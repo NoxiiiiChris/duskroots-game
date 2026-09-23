@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Import Duskroot world assets from the approved reference sheet.
+"""SUPERSEDED by Codex visuals v2. Historical reference importer; do not rerun.
+
+Import Duskroot world assets from the approved reference sheet.
 
 Source: tools/world_props/source/world_assets_reference_v1.png (user-supplied
 HD pixel-art reference, 2026-09-23). The sheet is upscaled pixel art on a

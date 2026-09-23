@@ -1,0 +1,554 @@
+{
+  "density_px_per_m": 40,
+  "status": "PASS",
+  "counts": {
+    "tree": 6,
+    "rock": 12,
+    "bush": 1,
+    "plant": 32,
+    "prop": 9
+  },
+  "failures": {},
+  "assets": [
+    {
+      "id": "tree_oak_a",
+      "size": [
+        139,
+        216
+      ],
+      "colors": 12,
+      "errors": []
+    },
+    {
+      "id": "tree_plum_a",
+      "size": [
+        151,
+        235
+      ],
+      "colors": 12,
+      "errors": []
+    },
+    {
+      "id": "tree_pine_a",
+      "size": [
+        175,
+        299
+      ],
+      "colors": 11,
+      "errors": []
+    },
+    {
+      "id": "tree_oak_b",
+      "size": [
+        118,
+        182
+      ],
+      "colors": 12,
+      "errors": []
+    },
+    {
+      "id": "tree_oak_c",
+      "size": [
+        176,
+        273
+      ],
+      "colors": 12,
+      "errors": []
+    },
+    {
+      "id": "tree_dead_a",
+      "size": [
+        114,
+        200
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "id": "stump_a",
+      "size": [
+        35,
+        35
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "id": "log_mossy_a",
+      "size": [
+        71,
+        28
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "sprout_a",
+      "size": [
+        39,
+        30
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "id": "rock_boulder_a",
+      "size": [
+        110,
+        85
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "rock_mossy_a",
+      "size": [
+        91,
+        73
+      ],
+      "colors": 10,
+      "errors": []
+    },
+    {
+      "id": "rock_boulder_b",
+      "size": [
+        76,
+        59
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "rock_mossy_b",
+      "size": [
+        62,
+        50
+      ],
+      "colors": 10,
+      "errors": []
+    },
+    {
+      "id": "rock_cluster_a",
+      "size": [
+        92,
+        60
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "rock_small_a",
+      "size": [
+        32,
+        25
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "rock_small_b",
+      "size": [
+        25,
+        21
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "rock_spire_a",
+      "size": [
+        79,
+        98
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "rock_cluster_b",
+      "size": [
+        97,
+        64
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "pebble_a",
+      "size": [
+        10,
+        10
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "pebble_b",
+      "size": [
+        10,
+        8
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "pebble_c",
+      "size": [
+        13,
+        10
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "pebble_d",
+      "size": [
+        10,
+        10
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "pebble_e",
+      "size": [
+        10,
+        8
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "rock_pair_a",
+      "size": [
+        47,
+        30
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "grass_a",
+      "size": [
+        34,
+        18
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "id": "grass_b",
+      "size": [
+        48,
+        23
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "id": "grass_c",
+      "size": [
+        52,
+        26
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "id": "grass_flowers_a",
+      "size": [
+        42,
+        28
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "id": "grass_d",
+      "size": [
+        39,
+        21
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "id": "flower_yellow_a",
+      "size": [
+        10,
+        21
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "id": "clover_a",
+      "size": [
+        15,
+        16
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "id": "weed_a",
+      "size": [
+        43,
+        30
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "id": "daisy_a",
+      "size": [
+        12,
+        26
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "id": "daisy_b",
+      "size": [
+        10,
+        23
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "id": "flower_purple_a",
+      "size": [
+        13,
+        29
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "id": "sprout_tall_a",
+      "size": [
+        47,
+        37
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "id": "plant_broad_a",
+      "size": [
+        53,
+        42
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "id": "fern_a",
+      "size": [
+        33,
+        40
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "id": "flower_yellow_b",
+      "size": [
+        12,
+        26
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "id": "berry_bush_a",
+      "size": [
+        59,
+        43
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "id": "plant_small_a",
+      "size": [
+        31,
+        25
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "id": "fern_curl_a",
+      "size": [
+        30,
+        37
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "id": "signpost_a",
+      "size": [
+        55,
+        73
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "id": "fence_a",
+      "size": [
+        87,
+        46
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "id": "fence_post_a",
+      "size": [
+        10,
+        44
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "id": "lantern_post_a",
+      "size": [
+        35,
+        86
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "barrels_crates_a",
+      "size": [
+        49,
+        50
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "id": "log_mossy_b",
+      "size": [
+        65,
+        25
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "stump_b",
+      "size": [
+        25,
+        26
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "id": "branches_a",
+      "size": [
+        24,
+        19
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "id": "leaves_pile_a",
+      "size": [
+        19,
+        13
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "id": "pebbles_a",
+      "size": [
+        22,
+        10
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "rock_small_c",
+      "size": [
+        37,
+        29
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "pebble_pair_a",
+      "size": [
+        18,
+        11
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "sticks_a",
+      "size": [
+        17,
+        12
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "id": "mushroom_red_a",
+      "size": [
+        18,
+        21
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "id": "mushrooms_red_b",
+      "size": [
+        30,
+        22
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "id": "pebbles_b",
+      "size": [
+        22,
+        10
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "id": "twigs_a",
+      "size": [
+        17,
+        12
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "id": "rock_pile_a",
+      "size": [
+        38,
+        26
+      ],
+      "colors": 8,
+      "errors": []
+    }
+  ]
+}
