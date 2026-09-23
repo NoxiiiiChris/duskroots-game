@@ -5,6 +5,7 @@ extends WorldRoot
 
 signal fallback_activated
 const START_DEADLINE_USEC := 10000000
+const SPAWN_CLEARING_METRES := 3.0
 
 var runtime: ChunkRuntimeCoordinator
 var terrain: Dictionary = {}
@@ -15,6 +16,7 @@ var started_usec := 0
 var ready_msec := 0.0
 var step_peak_ms := 0.0
 var ready_spawn := Vector3.ZERO
+var props := WorldPropCatalog.load_default()
 
 func _ready() -> void:
 	configure_substrate(ChunkRuntimeCoordinator.STREAMING)
@@ -87,9 +89,17 @@ func _physics_process(_delta: float) -> void:
 		if not runtime.collision_ready(key,int(body.get_meta("token"))):
 			fail("Stale collision completion")
 			return
+		_place_props(body,coord)
 	if status=="LOADING" and runtime.settled():
 		status = "COLLISION_READY"
 		ready_msec = (Time.get_ticks_usec()-started_usec)/1000.0
+
+func _place_props(body: StaticBody3D, coord: ChunkCoord) -> void:
+	for candidate: Dictionary in WorldPropScatter.candidates(runtime.seed,props,coord,SPAWN,SPAWN_CLEARING_METRES):
+		var hit := terrain_ray(candidate.x,candidate.z)
+		if hit.is_empty() or hit.collider!=body: continue
+		# Children of the chunk body, so eviction frees them with their ground.
+		body.add_child(WorldPropScatter.build(candidate,hit.position.y))
 
 ## Resident ground under a world position (streaming may lag behind sprinting).
 func has_ground(position: Vector3) -> bool:
