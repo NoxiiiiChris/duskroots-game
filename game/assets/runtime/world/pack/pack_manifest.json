@@ -1,0 +1,8394 @@
+{
+  "schema": 1,
+  "px_per_metre": 24,
+  "source": "Duskroot_Tiles-Props",
+  "inputs": {
+    "terrain/gras_terrain.png": "7ff9945d479105e5fdb41e26651f6e02960100a6c17bdf561cb4b48358f45596",
+    "terrain/stone_terrain.png": "157189554313b089a12d2772ad5caf87dd29211cf72124570cb4db3eefc06812",
+    "terrain/dessert_terrain.png": "235c6853b90e799561f96ff43fb5f88a85591c5f5bfe8c176efe224b6da05a55",
+    "terrain/snow_terrain.png": "fd45acf4b11de505d4caba4150d4cefb69a558e2255e7dedae89f70d8e935e2b",
+    "terrain/swamp_terrain.png": "1d883ed141d7a57ecbea86761e764380853e773004851e782393cdffc36ce389",
+    "terrain/magic_terrain.png": "dd30e02608fe630516a12dd2e848b311c30f40010f687b13e61b946ac3b45330",
+    "terrain/dirt_stairs.png": "af0ae4b45702e0b918d3bb5624f070576d7227923295fbec9e68e5f1c5e6aa8e",
+    "terrain/sand_stairs.png": "2a652e508aac12b1855e99a4ee1491d2f133d91c0b19df66bffd2a3f7dd229a7",
+    "terrain/stone_stairs.png": "3d128b43c9256ab201122ea118cda39b84d45ad734bd73925813102a25fe0d93",
+    "terrain/wood_stairs.png": "9399142324f696a6c0ef3b17d9cb6ab6bf695bba9a8712e07f5d9f8499c6a82f",
+    "foliage/trees.png": "34c5a8d271bba2016ca0ac04ea85fc5b3fe27845db4a6711a5f1542dbda70d8a",
+    "foliage/bushes_grass.png": "b5d680818cc066afd061528d551d662c20d1ed9a28efb129c8ccc91673f7ae30",
+    "props/rocks.png": "e95fbf988c3d14d82581f0b992d8eac5f8385670f5db1718941b658b44d1543c",
+    "foliage/particles.png": "a6a636bf09c96da6176c2b2aa65a94a48c371be2728097a48aedb89ca736e0c5"
+  },
+  "terrain": {
+    "grass": {
+      "box": [
+        400,
+        365,
+        537,
+        629
+      ],
+      "side": "res://assets/runtime/world/pack/terrain/grass_side.png"
+    },
+    "stone": {
+      "box": [
+        398,
+        322,
+        538,
+        653
+      ],
+      "side": "res://assets/runtime/world/pack/terrain/stone_side.png"
+    },
+    "desert": {
+      "box": [
+        405,
+        350,
+        536,
+        607
+      ],
+      "side": "res://assets/runtime/world/pack/terrain/desert_side.png"
+    },
+    "snow": {
+      "box": [
+        376,
+        313,
+        522,
+        644
+      ],
+      "side": "res://assets/runtime/world/pack/terrain/snow_side.png"
+    },
+    "swamp": {
+      "box": [
+        372,
+        299,
+        513,
+        604
+      ],
+      "side": "res://assets/runtime/world/pack/terrain/swamp_side.png"
+    },
+    "magic": {
+      "box": [
+        410,
+        349,
+        534,
+        624
+      ],
+      "side": "res://assets/runtime/world/pack/terrain/magic_side.png"
+    },
+    "stairs_dirt": {
+      "box": [
+        82,
+        114,
+        613,
+        603
+      ],
+      "sprite": "res://assets/runtime/world/pack/terrain/stairs_dirt.png"
+    },
+    "stairs_sand": {
+      "box": [
+        76,
+        76,
+        607,
+        628
+      ],
+      "sprite": "res://assets/runtime/world/pack/terrain/stairs_sand.png"
+    },
+    "stairs_stone": {
+      "box": [
+        77,
+        87,
+        590,
+        596
+      ],
+      "sprite": "res://assets/runtime/world/pack/terrain/stairs_stone.png"
+    },
+    "stairs_wood": {
+      "box": [
+        111,
+        89,
+        569,
+        613
+      ],
+      "sprite": "res://assets/runtime/world/pack/terrain/stairs_wood.png"
+    }
+  },
+  "sprites": [
+    {
+      "id": "tree_00",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        10,
+        5,
+        168,
+        257
+      ],
+      "size": [
+        126,
+        202
+      ],
+      "world_height_m": 8.417,
+      "texture": "res://assets/runtime/world/pack/tree/tree_00.png"
+    },
+    {
+      "id": "tree_01",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        133,
+        217,
+        183,
+        259
+      ],
+      "size": [
+        40,
+        34
+      ],
+      "world_height_m": 1.417,
+      "texture": "res://assets/runtime/world/pack/tree/tree_01.png"
+    },
+    {
+      "id": "tree_02",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        174,
+        83,
+        267,
+        249
+      ],
+      "size": [
+        74,
+        131
+      ],
+      "world_height_m": 5.458,
+      "texture": "res://assets/runtime/world/pack/tree/tree_02.png"
+    },
+    {
+      "id": "tree_03",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        274,
+        152,
+        346,
+        252
+      ],
+      "size": [
+        57,
+        80
+      ],
+      "world_height_m": 3.333,
+      "texture": "res://assets/runtime/world/pack/tree/tree_03.png"
+    },
+    {
+      "id": "tree_04",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        352,
+        13,
+        498,
+        257
+      ],
+      "size": [
+        117,
+        195
+      ],
+      "world_height_m": 8.125,
+      "texture": "res://assets/runtime/world/pack/tree/tree_04.png"
+    },
+    {
+      "id": "tree_05",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        463,
+        216,
+        513,
+        259
+      ],
+      "size": [
+        40,
+        34
+      ],
+      "world_height_m": 1.417,
+      "texture": "res://assets/runtime/world/pack/tree/tree_05.png"
+    },
+    {
+      "id": "tree_06",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        508,
+        93,
+        602,
+        253
+      ],
+      "size": [
+        75,
+        128
+      ],
+      "world_height_m": 5.333,
+      "texture": "res://assets/runtime/world/pack/tree/tree_06.png"
+    },
+    {
+      "id": "tree_07",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        611,
+        153,
+        670,
+        249
+      ],
+      "size": [
+        47,
+        77
+      ],
+      "world_height_m": 3.208,
+      "texture": "res://assets/runtime/world/pack/tree/tree_07.png"
+    },
+    {
+      "id": "tree_08",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        673,
+        209,
+        711,
+        258
+      ],
+      "size": [
+        30,
+        39
+      ],
+      "world_height_m": 1.625,
+      "texture": "res://assets/runtime/world/pack/tree/tree_08.png"
+    },
+    {
+      "id": "tree_09",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        716,
+        21,
+        860,
+        257
+      ],
+      "size": [
+        115,
+        189
+      ],
+      "world_height_m": 7.875,
+      "texture": "res://assets/runtime/world/pack/tree/tree_09.png"
+    },
+    {
+      "id": "tree_10",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        827,
+        213,
+        883,
+        259
+      ],
+      "size": [
+        45,
+        37
+      ],
+      "world_height_m": 1.542,
+      "texture": "res://assets/runtime/world/pack/tree/tree_10.png"
+    },
+    {
+      "id": "tree_11",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        875,
+        86,
+        982,
+        252
+      ],
+      "size": [
+        86,
+        133
+      ],
+      "world_height_m": 5.542,
+      "texture": "res://assets/runtime/world/pack/tree/tree_11.png"
+    },
+    {
+      "id": "tree_12",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        986,
+        152,
+        1049,
+        251
+      ],
+      "size": [
+        50,
+        79
+      ],
+      "world_height_m": 3.292,
+      "texture": "res://assets/runtime/world/pack/tree/tree_12.png"
+    },
+    {
+      "id": "tree_13",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1061,
+        48,
+        1193,
+        258
+      ],
+      "size": [
+        106,
+        168
+      ],
+      "world_height_m": 7.0,
+      "texture": "res://assets/runtime/world/pack/tree/tree_13.png"
+    },
+    {
+      "id": "tree_14",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1168,
+        223,
+        1214,
+        258
+      ],
+      "size": [
+        37,
+        28
+      ],
+      "world_height_m": 1.167,
+      "texture": "res://assets/runtime/world/pack/tree/tree_14.png"
+    },
+    {
+      "id": "tree_15",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1204,
+        116,
+        1289,
+        251
+      ],
+      "size": [
+        68,
+        108
+      ],
+      "world_height_m": 4.5,
+      "texture": "res://assets/runtime/world/pack/tree/tree_15.png"
+    },
+    {
+      "id": "tree_16",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1298,
+        161,
+        1352,
+        251
+      ],
+      "size": [
+        43,
+        72
+      ],
+      "world_height_m": 3.0,
+      "texture": "res://assets/runtime/world/pack/tree/tree_16.png"
+    },
+    {
+      "id": "tree_17",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1367,
+        183,
+        1426,
+        258
+      ],
+      "size": [
+        47,
+        60
+      ],
+      "world_height_m": 2.5,
+      "texture": "res://assets/runtime/world/pack/tree/tree_17.png"
+    },
+    {
+      "id": "tree_18",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        10,
+        265,
+        161,
+        455
+      ],
+      "size": [
+        121,
+        152
+      ],
+      "world_height_m": 6.333,
+      "texture": "res://assets/runtime/world/pack/tree/tree_18.png"
+    },
+    {
+      "id": "tree_19",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        127,
+        414,
+        183,
+        457
+      ],
+      "size": [
+        45,
+        34
+      ],
+      "world_height_m": 1.417,
+      "texture": "res://assets/runtime/world/pack/tree/tree_19.png"
+    },
+    {
+      "id": "tree_20",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        165,
+        303,
+        281,
+        453
+      ],
+      "size": [
+        93,
+        120
+      ],
+      "world_height_m": 5.0,
+      "texture": "res://assets/runtime/world/pack/tree/tree_20.png"
+    },
+    {
+      "id": "tree_21",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        278,
+        360,
+        342,
+        453
+      ],
+      "size": [
+        51,
+        74
+      ],
+      "world_height_m": 3.083,
+      "texture": "res://assets/runtime/world/pack/tree/tree_21.png"
+    },
+    {
+      "id": "tree_22",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        352,
+        269,
+        635,
+        455
+      ],
+      "size": [
+        226,
+        149
+      ],
+      "world_height_m": 6.208,
+      "texture": "res://assets/runtime/world/pack/tree/tree_22.png"
+    },
+    {
+      "id": "tree_23",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        482,
+        415,
+        535,
+        457
+      ],
+      "size": [
+        42,
+        34
+      ],
+      "world_height_m": 1.417,
+      "texture": "res://assets/runtime/world/pack/tree/tree_23.png"
+    },
+    {
+      "id": "tree_24",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        633,
+        372,
+        693,
+        454
+      ],
+      "size": [
+        48,
+        66
+      ],
+      "world_height_m": 2.75,
+      "texture": "res://assets/runtime/world/pack/tree/tree_24.png"
+    },
+    {
+      "id": "tree_25",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        700,
+        269,
+        858,
+        452
+      ],
+      "size": [
+        126,
+        146
+      ],
+      "world_height_m": 6.083,
+      "texture": "res://assets/runtime/world/pack/tree/tree_25.png"
+    },
+    {
+      "id": "tree_26",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        821,
+        404,
+        882,
+        459
+      ],
+      "size": [
+        49,
+        44
+      ],
+      "world_height_m": 1.833,
+      "texture": "res://assets/runtime/world/pack/tree/tree_26.png"
+    },
+    {
+      "id": "tree_27",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        867,
+        289,
+        998,
+        452
+      ],
+      "size": [
+        105,
+        130
+      ],
+      "world_height_m": 5.417,
+      "texture": "res://assets/runtime/world/pack/tree/tree_27.png"
+    },
+    {
+      "id": "tree_28",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        995,
+        365,
+        1066,
+        450
+      ],
+      "size": [
+        57,
+        68
+      ],
+      "world_height_m": 2.833,
+      "texture": "res://assets/runtime/world/pack/tree/tree_28.png"
+    },
+    {
+      "id": "tree_29",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1071,
+        272,
+        1244,
+        456
+      ],
+      "size": [
+        138,
+        147
+      ],
+      "world_height_m": 6.125,
+      "texture": "res://assets/runtime/world/pack/tree/tree_29.png"
+    },
+    {
+      "id": "tree_30",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1206,
+        407,
+        1267,
+        459
+      ],
+      "size": [
+        49,
+        42
+      ],
+      "world_height_m": 1.75,
+      "texture": "res://assets/runtime/world/pack/tree/tree_30.png"
+    },
+    {
+      "id": "tree_31",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1252,
+        308,
+        1359,
+        452
+      ],
+      "size": [
+        86,
+        115
+      ],
+      "world_height_m": 4.792,
+      "texture": "res://assets/runtime/world/pack/tree/tree_31.png"
+    },
+    {
+      "id": "tree_32",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1366,
+        383,
+        1420,
+        454
+      ],
+      "size": [
+        43,
+        57
+      ],
+      "world_height_m": 2.375,
+      "texture": "res://assets/runtime/world/pack/tree/tree_32.png"
+    },
+    {
+      "id": "tree_33",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        10,
+        466,
+        178,
+        654
+      ],
+      "size": [
+        134,
+        150
+      ],
+      "world_height_m": 6.25,
+      "texture": "res://assets/runtime/world/pack/tree/tree_33.png"
+    },
+    {
+      "id": "tree_34",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        135,
+        605,
+        198,
+        659
+      ],
+      "size": [
+        50,
+        43
+      ],
+      "world_height_m": 1.792,
+      "texture": "res://assets/runtime/world/pack/tree/tree_34.png"
+    },
+    {
+      "id": "tree_35",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        181,
+        486,
+        303,
+        646
+      ],
+      "size": [
+        98,
+        128
+      ],
+      "world_height_m": 5.333,
+      "texture": "res://assets/runtime/world/pack/tree/tree_35.png"
+    },
+    {
+      "id": "tree_36",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        300,
+        554,
+        372,
+        649
+      ],
+      "size": [
+        58,
+        76
+      ],
+      "world_height_m": 3.167,
+      "texture": "res://assets/runtime/world/pack/tree/tree_36.png"
+    },
+    {
+      "id": "tree_37",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        378,
+        466,
+        535,
+        655
+      ],
+      "size": [
+        126,
+        151
+      ],
+      "world_height_m": 6.292,
+      "texture": "res://assets/runtime/world/pack/tree/tree_37.png"
+    },
+    {
+      "id": "tree_38",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        498,
+        603,
+        554,
+        653
+      ],
+      "size": [
+        45,
+        40
+      ],
+      "world_height_m": 1.667,
+      "texture": "res://assets/runtime/world/pack/tree/tree_38.png"
+    },
+    {
+      "id": "tree_39",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        542,
+        496,
+        653,
+        643
+      ],
+      "size": [
+        89,
+        118
+      ],
+      "world_height_m": 4.917,
+      "texture": "res://assets/runtime/world/pack/tree/tree_39.png"
+    },
+    {
+      "id": "tree_40",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        655,
+        559,
+        718,
+        643
+      ],
+      "size": [
+        50,
+        67
+      ],
+      "world_height_m": 2.792,
+      "texture": "res://assets/runtime/world/pack/tree/tree_40.png"
+    },
+    {
+      "id": "tree_41",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        725,
+        475,
+        879,
+        654
+      ],
+      "size": [
+        123,
+        143
+      ],
+      "world_height_m": 5.958,
+      "texture": "res://assets/runtime/world/pack/tree/tree_41.png"
+    },
+    {
+      "id": "tree_42",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        843,
+        612,
+        901,
+        659
+      ],
+      "size": [
+        46,
+        38
+      ],
+      "world_height_m": 1.583,
+      "texture": "res://assets/runtime/world/pack/tree/tree_42.png"
+    },
+    {
+      "id": "tree_43",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        888,
+        502,
+        995,
+        651
+      ],
+      "size": [
+        86,
+        119
+      ],
+      "world_height_m": 4.958,
+      "texture": "res://assets/runtime/world/pack/tree/tree_43.png"
+    },
+    {
+      "id": "tree_44",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        999,
+        562,
+        1063,
+        650
+      ],
+      "size": [
+        51,
+        70
+      ],
+      "world_height_m": 2.917,
+      "texture": "res://assets/runtime/world/pack/tree/tree_44.png"
+    },
+    {
+      "id": "tree_45",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1072,
+        472,
+        1239,
+        655
+      ],
+      "size": [
+        134,
+        146
+      ],
+      "world_height_m": 6.083,
+      "texture": "res://assets/runtime/world/pack/tree/tree_45.png"
+    },
+    {
+      "id": "tree_46",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1205,
+        607,
+        1261,
+        655
+      ],
+      "size": [
+        45,
+        38
+      ],
+      "world_height_m": 1.583,
+      "texture": "res://assets/runtime/world/pack/tree/tree_46.png"
+    },
+    {
+      "id": "tree_47",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1247,
+        497,
+        1366,
+        649
+      ],
+      "size": [
+        95,
+        122
+      ],
+      "world_height_m": 5.083,
+      "texture": "res://assets/runtime/world/pack/tree/tree_47.png"
+    },
+    {
+      "id": "tree_48",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1368,
+        555,
+        1433,
+        649
+      ],
+      "size": [
+        52,
+        75
+      ],
+      "world_height_m": 3.125,
+      "texture": "res://assets/runtime/world/pack/tree/tree_48.png"
+    },
+    {
+      "id": "tree_49",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        15,
+        664,
+        134,
+        852
+      ],
+      "size": [
+        95,
+        150
+      ],
+      "world_height_m": 6.25,
+      "texture": "res://assets/runtime/world/pack/tree/tree_49.png"
+    },
+    {
+      "id": "tree_50",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        109,
+        794,
+        156,
+        846
+      ],
+      "size": [
+        38,
+        42
+      ],
+      "world_height_m": 1.75,
+      "texture": "res://assets/runtime/world/pack/tree/tree_50.png"
+    },
+    {
+      "id": "tree_51",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        143,
+        677,
+        245,
+        850
+      ],
+      "size": [
+        82,
+        138
+      ],
+      "world_height_m": 5.75,
+      "texture": "res://assets/runtime/world/pack/tree/tree_51.png"
+    },
+    {
+      "id": "tree_52",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        230,
+        800,
+        269,
+        849
+      ],
+      "size": [
+        31,
+        39
+      ],
+      "world_height_m": 1.625,
+      "texture": "res://assets/runtime/world/pack/tree/tree_52.png"
+    },
+    {
+      "id": "tree_53",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        258,
+        727,
+        324,
+        847
+      ],
+      "size": [
+        53,
+        96
+      ],
+      "world_height_m": 4.0,
+      "texture": "res://assets/runtime/world/pack/tree/tree_53.png"
+    },
+    {
+      "id": "tree_54",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        341,
+        664,
+        451,
+        852
+      ],
+      "size": [
+        88,
+        150
+      ],
+      "world_height_m": 6.25,
+      "texture": "res://assets/runtime/world/pack/tree/tree_54.png"
+    },
+    {
+      "id": "tree_55",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        450,
+        768,
+        510,
+        849
+      ],
+      "size": [
+        48,
+        65
+      ],
+      "world_height_m": 2.708,
+      "texture": "res://assets/runtime/world/pack/tree/tree_55.png"
+    },
+    {
+      "id": "tree_56",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        504,
+        670,
+        577,
+        852
+      ],
+      "size": [
+        58,
+        146
+      ],
+      "world_height_m": 6.083,
+      "texture": "res://assets/runtime/world/pack/tree/tree_56.png"
+    },
+    {
+      "id": "tree_57",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        575,
+        806,
+        606,
+        849
+      ],
+      "size": [
+        25,
+        34
+      ],
+      "world_height_m": 1.417,
+      "texture": "res://assets/runtime/world/pack/tree/tree_57.png"
+    },
+    {
+      "id": "tree_58",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        602,
+        678,
+        671,
+        853
+      ],
+      "size": [
+        55,
+        140
+      ],
+      "world_height_m": 5.833,
+      "texture": "res://assets/runtime/world/pack/tree/tree_58.png"
+    },
+    {
+      "id": "tree_59",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        691,
+        724,
+        742,
+        848
+      ],
+      "size": [
+        41,
+        99
+      ],
+      "world_height_m": 4.125,
+      "texture": "res://assets/runtime/world/pack/tree/tree_59.png"
+    },
+    {
+      "id": "tree_60",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        752,
+        785,
+        775,
+        846
+      ],
+      "size": [
+        18,
+        49
+      ],
+      "world_height_m": 2.042,
+      "texture": "res://assets/runtime/world/pack/tree/tree_60.png"
+    },
+    {
+      "id": "tree_61",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        783,
+        672,
+        921,
+        857
+      ],
+      "size": [
+        110,
+        147
+      ],
+      "world_height_m": 6.125,
+      "texture": "res://assets/runtime/world/pack/tree/tree_61.png"
+    },
+    {
+      "id": "tree_62",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        934,
+        682,
+        1026,
+        844
+      ],
+      "size": [
+        74,
+        130
+      ],
+      "world_height_m": 5.417,
+      "texture": "res://assets/runtime/world/pack/tree/tree_62.png"
+    },
+    {
+      "id": "tree_63",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1017,
+        744,
+        1081,
+        851
+      ],
+      "size": [
+        51,
+        86
+      ],
+      "world_height_m": 3.583,
+      "texture": "res://assets/runtime/world/pack/tree/tree_63.png"
+    },
+    {
+      "id": "tree_64",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1214,
+        801,
+        1237,
+        847
+      ],
+      "size": [
+        18,
+        37
+      ],
+      "world_height_m": 1.542,
+      "texture": "res://assets/runtime/world/pack/tree/tree_64.png"
+    },
+    {
+      "id": "tree_65",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1248,
+        732,
+        1324,
+        847
+      ],
+      "size": [
+        61,
+        92
+      ],
+      "world_height_m": 3.833,
+      "texture": "res://assets/runtime/world/pack/tree/tree_65.png"
+    },
+    {
+      "id": "tree_66",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1341,
+        789,
+        1429,
+        856
+      ],
+      "size": [
+        70,
+        54
+      ],
+      "world_height_m": 2.25,
+      "texture": "res://assets/runtime/world/pack/tree/tree_66.png"
+    },
+    {
+      "id": "tree_67",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        911,
+        788,
+        959,
+        860
+      ],
+      "size": [
+        38,
+        57
+      ],
+      "world_height_m": 2.375,
+      "texture": "res://assets/runtime/world/pack/tree/tree_67.png"
+    },
+    {
+      "id": "tree_68",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1096,
+        673,
+        1233,
+        860
+      ],
+      "size": [
+        110,
+        150
+      ],
+      "world_height_m": 6.25,
+      "texture": "res://assets/runtime/world/pack/tree/tree_68.png"
+    },
+    {
+      "id": "tree_69",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1207,
+        883,
+        1280,
+        939
+      ],
+      "size": [
+        58,
+        45
+      ],
+      "world_height_m": 1.875,
+      "texture": "res://assets/runtime/world/pack/tree/tree_69.png"
+    },
+    {
+      "id": "tree_70",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1291,
+        876,
+        1359,
+        937
+      ],
+      "size": [
+        54,
+        49
+      ],
+      "world_height_m": 2.042,
+      "texture": "res://assets/runtime/world/pack/tree/tree_70.png"
+    },
+    {
+      "id": "tree_71",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1372,
+        887,
+        1419,
+        933
+      ],
+      "size": [
+        38,
+        37
+      ],
+      "world_height_m": 1.542,
+      "texture": "res://assets/runtime/world/pack/tree/tree_71.png"
+    },
+    {
+      "id": "tree_72",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1230,
+        938,
+        1308,
+        1005
+      ],
+      "size": [
+        62,
+        54
+      ],
+      "world_height_m": 2.25,
+      "texture": "res://assets/runtime/world/pack/tree/tree_72.png"
+    },
+    {
+      "id": "tree_73",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1285,
+        970,
+        1340,
+        1015
+      ],
+      "size": [
+        44,
+        36
+      ],
+      "world_height_m": 1.5,
+      "texture": "res://assets/runtime/world/pack/tree/tree_73.png"
+    },
+    {
+      "id": "tree_74",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1353,
+        947,
+        1429,
+        993
+      ],
+      "size": [
+        61,
+        37
+      ],
+      "world_height_m": 1.542,
+      "texture": "res://assets/runtime/world/pack/tree/tree_74.png"
+    },
+    {
+      "id": "tree_75",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        18,
+        856,
+        208,
+        1051
+      ],
+      "size": [
+        152,
+        156
+      ],
+      "world_height_m": 6.5,
+      "texture": "res://assets/runtime/world/pack/tree/tree_75.png"
+    },
+    {
+      "id": "tree_76",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        183,
+        997,
+        241,
+        1059
+      ],
+      "size": [
+        46,
+        50
+      ],
+      "world_height_m": 2.083,
+      "texture": "res://assets/runtime/world/pack/tree/tree_76.png"
+    },
+    {
+      "id": "tree_77",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        232,
+        891,
+        358,
+        1051
+      ],
+      "size": [
+        101,
+        128
+      ],
+      "world_height_m": 5.333,
+      "texture": "res://assets/runtime/world/pack/tree/tree_77.png"
+    },
+    {
+      "id": "tree_78",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        374,
+        856,
+        547,
+        1051
+      ],
+      "size": [
+        138,
+        156
+      ],
+      "world_height_m": 6.5,
+      "texture": "res://assets/runtime/world/pack/tree/tree_78.png"
+    },
+    {
+      "id": "tree_79",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        533,
+        990,
+        594,
+        1059
+      ],
+      "size": [
+        49,
+        55
+      ],
+      "world_height_m": 2.292,
+      "texture": "res://assets/runtime/world/pack/tree/tree_79.png"
+    },
+    {
+      "id": "tree_80",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        584,
+        903,
+        694,
+        1052
+      ],
+      "size": [
+        88,
+        119
+      ],
+      "world_height_m": 4.958,
+      "texture": "res://assets/runtime/world/pack/tree/tree_80.png"
+    },
+    {
+      "id": "tree_81",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        722,
+        875,
+        872,
+        1049
+      ],
+      "size": [
+        120,
+        139
+      ],
+      "world_height_m": 5.792,
+      "texture": "res://assets/runtime/world/pack/tree/tree_81.png"
+    },
+    {
+      "id": "tree_82",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        863,
+        956,
+        931,
+        1046
+      ],
+      "size": [
+        54,
+        72
+      ],
+      "world_height_m": 3.0,
+      "texture": "res://assets/runtime/world/pack/tree/tree_82.png"
+    },
+    {
+      "id": "tree_83",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        929,
+        875,
+        1071,
+        1047
+      ],
+      "size": [
+        114,
+        138
+      ],
+      "world_height_m": 5.75,
+      "texture": "res://assets/runtime/world/pack/tree/tree_83.png"
+    },
+    {
+      "id": "tree_84",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        947,
+        1028,
+        958,
+        1036
+      ],
+      "size": [
+        9,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/tree/tree_84.png"
+    },
+    {
+      "id": "tree_85",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1029,
+        1018,
+        1042,
+        1026
+      ],
+      "size": [
+        9,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/tree/tree_85.png"
+    },
+    {
+      "id": "tree_86",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1083,
+        922,
+        1148,
+        1036
+      ],
+      "size": [
+        52,
+        91
+      ],
+      "world_height_m": 3.792,
+      "texture": "res://assets/runtime/world/pack/tree/tree_86.png"
+    },
+    {
+      "id": "tree_87",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1156,
+        947,
+        1205,
+        1035
+      ],
+      "size": [
+        39,
+        70
+      ],
+      "world_height_m": 2.917,
+      "texture": "res://assets/runtime/world/pack/tree/tree_87.png"
+    },
+    {
+      "id": "tree_88",
+      "kind": "tree",
+      "sheet": "foliage/trees.png",
+      "source_box": [
+        1348,
+        1002,
+        1418,
+        1041
+      ],
+      "size": [
+        56,
+        31
+      ],
+      "world_height_m": 1.292,
+      "texture": "res://assets/runtime/world/pack/tree/tree_88.png"
+    },
+    {
+      "id": "bush_00",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        29,
+        44,
+        330,
+        295
+      ],
+      "size": [
+        46,
+        39
+      ],
+      "world_height_m": 1.625,
+      "texture": "res://assets/runtime/world/pack/bush/bush_00.png"
+    },
+    {
+      "id": "bush_01",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        350,
+        71,
+        592,
+        290
+      ],
+      "size": [
+        37,
+        34
+      ],
+      "world_height_m": 1.417,
+      "texture": "res://assets/runtime/world/pack/bush/bush_01.png"
+    },
+    {
+      "id": "bush_02",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        618,
+        60,
+        866,
+        292
+      ],
+      "size": [
+        38,
+        36
+      ],
+      "world_height_m": 1.5,
+      "texture": "res://assets/runtime/world/pack/bush/bush_02.png"
+    },
+    {
+      "id": "bush_03",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        892,
+        77,
+        1136,
+        295
+      ],
+      "size": [
+        38,
+        34
+      ],
+      "world_height_m": 1.417,
+      "texture": "res://assets/runtime/world/pack/bush/bush_03.png"
+    },
+    {
+      "id": "bush_04",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        1158,
+        77,
+        1418,
+        300
+      ],
+      "size": [
+        40,
+        34
+      ],
+      "world_height_m": 1.417,
+      "texture": "res://assets/runtime/world/pack/bush/bush_04.png"
+    },
+    {
+      "id": "bush_05",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        29,
+        331,
+        282,
+        533
+      ],
+      "size": [
+        39,
+        31
+      ],
+      "world_height_m": 1.292,
+      "texture": "res://assets/runtime/world/pack/bush/bush_05.png"
+    },
+    {
+      "id": "bush_06",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        296,
+        323,
+        539,
+        524
+      ],
+      "size": [
+        37,
+        31
+      ],
+      "world_height_m": 1.292,
+      "texture": "res://assets/runtime/world/pack/bush/bush_06.png"
+    },
+    {
+      "id": "bush_07",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        555,
+        338,
+        729,
+        534
+      ],
+      "size": [
+        27,
+        30
+      ],
+      "world_height_m": 1.25,
+      "texture": "res://assets/runtime/world/pack/bush/bush_07.png"
+    },
+    {
+      "id": "bush_08",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        998,
+        396,
+        1177,
+        531
+      ],
+      "size": [
+        28,
+        21
+      ],
+      "world_height_m": 0.875,
+      "texture": "res://assets/runtime/world/pack/bush/bush_08.png"
+    },
+    {
+      "id": "bush_09",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        1197,
+        341,
+        1421,
+        537
+      ],
+      "size": [
+        34,
+        30
+      ],
+      "world_height_m": 1.25,
+      "texture": "res://assets/runtime/world/pack/bush/bush_09.png"
+    },
+    {
+      "id": "bush_10",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        754,
+        336,
+        981,
+        540
+      ],
+      "size": [
+        35,
+        31
+      ],
+      "world_height_m": 1.292,
+      "texture": "res://assets/runtime/world/pack/bush/bush_10.png"
+    },
+    {
+      "id": "bush_11",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        29,
+        567,
+        197,
+        715
+      ],
+      "size": [
+        26,
+        23
+      ],
+      "world_height_m": 0.958,
+      "texture": "res://assets/runtime/world/pack/bush/bush_11.png"
+    },
+    {
+      "id": "bush_12",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        224,
+        548,
+        421,
+        719
+      ],
+      "size": [
+        30,
+        26
+      ],
+      "world_height_m": 1.083,
+      "texture": "res://assets/runtime/world/pack/bush/bush_12.png"
+    },
+    {
+      "id": "bush_13",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        448,
+        563,
+        617,
+        719
+      ],
+      "size": [
+        26,
+        24
+      ],
+      "world_height_m": 1.0,
+      "texture": "res://assets/runtime/world/pack/bush/bush_13.png"
+    },
+    {
+      "id": "bush_14",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        644,
+        548,
+        813,
+        725
+      ],
+      "size": [
+        26,
+        27
+      ],
+      "world_height_m": 1.125,
+      "texture": "res://assets/runtime/world/pack/bush/bush_14.png"
+    },
+    {
+      "id": "bush_15",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        849,
+        588,
+        1001,
+        715
+      ],
+      "size": [
+        23,
+        20
+      ],
+      "world_height_m": 0.833,
+      "texture": "res://assets/runtime/world/pack/bush/bush_15.png"
+    },
+    {
+      "id": "bush_16",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        1029,
+        555,
+        1212,
+        726
+      ],
+      "size": [
+        28,
+        26
+      ],
+      "world_height_m": 1.083,
+      "texture": "res://assets/runtime/world/pack/bush/bush_16.png"
+    },
+    {
+      "id": "bush_17",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        1233,
+        596,
+        1418,
+        720
+      ],
+      "size": [
+        28,
+        19
+      ],
+      "world_height_m": 0.792,
+      "texture": "res://assets/runtime/world/pack/bush/bush_17.png"
+    },
+    {
+      "id": "bush_18",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        1053,
+        774,
+        1208,
+        890
+      ],
+      "size": [
+        24,
+        18
+      ],
+      "world_height_m": 0.75,
+      "texture": "res://assets/runtime/world/pack/bush/bush_18.png"
+    },
+    {
+      "id": "bush_19",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        1228,
+        774,
+        1421,
+        894
+      ],
+      "size": [
+        30,
+        18
+      ],
+      "world_height_m": 0.75,
+      "texture": "res://assets/runtime/world/pack/bush/bush_19.png"
+    },
+    {
+      "id": "bush_20",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        29,
+        746,
+        240,
+        908
+      ],
+      "size": [
+        32,
+        25
+      ],
+      "world_height_m": 1.042,
+      "texture": "res://assets/runtime/world/pack/bush/bush_20.png"
+    },
+    {
+      "id": "bush_21",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        258,
+        769,
+        423,
+        905
+      ],
+      "size": [
+        25,
+        21
+      ],
+      "world_height_m": 0.875,
+      "texture": "res://assets/runtime/world/pack/bush/bush_21.png"
+    },
+    {
+      "id": "bush_22",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        452,
+        742,
+        604,
+        908
+      ],
+      "size": [
+        23,
+        26
+      ],
+      "world_height_m": 1.083,
+      "texture": "res://assets/runtime/world/pack/bush/bush_22.png"
+    },
+    {
+      "id": "bush_23",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        635,
+        786,
+        820,
+        912
+      ],
+      "size": [
+        28,
+        19
+      ],
+      "world_height_m": 0.792,
+      "texture": "res://assets/runtime/world/pack/bush/bush_23.png"
+    },
+    {
+      "id": "bush_24",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        851,
+        742,
+        1023,
+        908
+      ],
+      "size": [
+        26,
+        26
+      ],
+      "world_height_m": 1.083,
+      "texture": "res://assets/runtime/world/pack/bush/bush_24.png"
+    },
+    {
+      "id": "bush_25",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        38,
+        941,
+        144,
+        1029
+      ],
+      "size": [
+        16,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/bush/bush_25.png"
+    },
+    {
+      "id": "bush_26",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        192,
+        931,
+        363,
+        1053
+      ],
+      "size": [
+        26,
+        19
+      ],
+      "world_height_m": 0.792,
+      "texture": "res://assets/runtime/world/pack/bush/bush_26.png"
+    },
+    {
+      "id": "bush_27",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        411,
+        927,
+        551,
+        1048
+      ],
+      "size": [
+        22,
+        19
+      ],
+      "world_height_m": 0.792,
+      "texture": "res://assets/runtime/world/pack/bush/bush_27.png"
+    },
+    {
+      "id": "bush_28",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        594,
+        957,
+        722,
+        1053
+      ],
+      "size": [
+        20,
+        15
+      ],
+      "world_height_m": 0.625,
+      "texture": "res://assets/runtime/world/pack/bush/bush_28.png"
+    },
+    {
+      "id": "bush_29",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        1019,
+        941,
+        1190,
+        1053
+      ],
+      "size": [
+        26,
+        17
+      ],
+      "world_height_m": 0.708,
+      "texture": "res://assets/runtime/world/pack/bush/bush_29.png"
+    },
+    {
+      "id": "bush_30",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        1229,
+        917,
+        1410,
+        1054
+      ],
+      "size": [
+        28,
+        21
+      ],
+      "world_height_m": 0.875,
+      "texture": "res://assets/runtime/world/pack/bush/bush_30.png"
+    },
+    {
+      "id": "bush_31",
+      "kind": "bush",
+      "sheet": "foliage/bushes_grass.png",
+      "source_box": [
+        772,
+        927,
+        968,
+        1062
+      ],
+      "size": [
+        30,
+        21
+      ],
+      "world_height_m": 0.875,
+      "texture": "res://assets/runtime/world/pack/bush/bush_31.png"
+    },
+    {
+      "id": "rock_00",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        18,
+        53,
+        413,
+        347
+      ],
+      "size": [
+        99,
+        74
+      ],
+      "world_height_m": 3.083,
+      "texture": "res://assets/runtime/world/pack/rock/rock_00.png"
+    },
+    {
+      "id": "rock_01",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        446,
+        63,
+        782,
+        356
+      ],
+      "size": [
+        84,
+        73
+      ],
+      "world_height_m": 3.042,
+      "texture": "res://assets/runtime/world/pack/rock/rock_01.png"
+    },
+    {
+      "id": "rock_02",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        811,
+        106,
+        1161,
+        347
+      ],
+      "size": [
+        88,
+        60
+      ],
+      "world_height_m": 2.5,
+      "texture": "res://assets/runtime/world/pack/rock/rock_02.png"
+    },
+    {
+      "id": "rock_03",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        1185,
+        42,
+        1429,
+        356
+      ],
+      "size": [
+        61,
+        78
+      ],
+      "world_height_m": 3.25,
+      "texture": "res://assets/runtime/world/pack/rock/rock_03.png"
+    },
+    {
+      "id": "rock_04",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        1235,
+        434,
+        1429,
+        574
+      ],
+      "size": [
+        48,
+        35
+      ],
+      "world_height_m": 1.458,
+      "texture": "res://assets/runtime/world/pack/rock/rock_04.png"
+    },
+    {
+      "id": "rock_05",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        27,
+        379,
+        289,
+        582
+      ],
+      "size": [
+        66,
+        51
+      ],
+      "world_height_m": 2.125,
+      "texture": "res://assets/runtime/world/pack/rock/rock_05.png"
+    },
+    {
+      "id": "rock_06",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        310,
+        370,
+        621,
+        589
+      ],
+      "size": [
+        78,
+        55
+      ],
+      "world_height_m": 2.292,
+      "texture": "res://assets/runtime/world/pack/rock/rock_06.png"
+    },
+    {
+      "id": "rock_07",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        655,
+        446,
+        902,
+        591
+      ],
+      "size": [
+        62,
+        36
+      ],
+      "world_height_m": 1.5,
+      "texture": "res://assets/runtime/world/pack/rock/rock_07.png"
+    },
+    {
+      "id": "rock_08",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        929,
+        374,
+        1210,
+        618
+      ],
+      "size": [
+        70,
+        61
+      ],
+      "world_height_m": 2.542,
+      "texture": "res://assets/runtime/world/pack/rock/rock_08.png"
+    },
+    {
+      "id": "rock_09",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        28,
+        619,
+        229,
+        766
+      ],
+      "size": [
+        50,
+        37
+      ],
+      "world_height_m": 1.542,
+      "texture": "res://assets/runtime/world/pack/rock/rock_09.png"
+    },
+    {
+      "id": "rock_10",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        259,
+        628,
+        480,
+        769
+      ],
+      "size": [
+        55,
+        35
+      ],
+      "world_height_m": 1.458,
+      "texture": "res://assets/runtime/world/pack/rock/rock_10.png"
+    },
+    {
+      "id": "rock_11",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        983,
+        648,
+        1214,
+        775
+      ],
+      "size": [
+        58,
+        32
+      ],
+      "world_height_m": 1.333,
+      "texture": "res://assets/runtime/world/pack/rock/rock_11.png"
+    },
+    {
+      "id": "rock_12",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        1255,
+        673,
+        1423,
+        777
+      ],
+      "size": [
+        42,
+        26
+      ],
+      "world_height_m": 1.083,
+      "texture": "res://assets/runtime/world/pack/rock/rock_12.png"
+    },
+    {
+      "id": "rock_13",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        518,
+        614,
+        693,
+        780
+      ],
+      "size": [
+        44,
+        42
+      ],
+      "world_height_m": 1.75,
+      "texture": "res://assets/runtime/world/pack/rock/rock_13.png"
+    },
+    {
+      "id": "rock_14",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        727,
+        643,
+        941,
+        780
+      ],
+      "size": [
+        54,
+        34
+      ],
+      "world_height_m": 1.417,
+      "texture": "res://assets/runtime/world/pack/rock/rock_14.png"
+    },
+    {
+      "id": "rock_15",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        38,
+        814,
+        261,
+        922
+      ],
+      "size": [
+        56,
+        27
+      ],
+      "world_height_m": 1.125,
+      "texture": "res://assets/runtime/world/pack/rock/rock_15.png"
+    },
+    {
+      "id": "rock_16",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        304,
+        818,
+        459,
+        926
+      ],
+      "size": [
+        39,
+        27
+      ],
+      "world_height_m": 1.125,
+      "texture": "res://assets/runtime/world/pack/rock/rock_16.png"
+    },
+    {
+      "id": "rock_17",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        499,
+        811,
+        627,
+        918
+      ],
+      "size": [
+        32,
+        27
+      ],
+      "world_height_m": 1.125,
+      "texture": "res://assets/runtime/world/pack/rock/rock_17.png"
+    },
+    {
+      "id": "rock_18",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        662,
+        825,
+        865,
+        927
+      ],
+      "size": [
+        51,
+        26
+      ],
+      "world_height_m": 1.083,
+      "texture": "res://assets/runtime/world/pack/rock/rock_18.png"
+    },
+    {
+      "id": "rock_19",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        911,
+        817,
+        1036,
+        913
+      ],
+      "size": [
+        31,
+        24
+      ],
+      "world_height_m": 1.0,
+      "texture": "res://assets/runtime/world/pack/rock/rock_19.png"
+    },
+    {
+      "id": "rock_20",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        1084,
+        839,
+        1235,
+        922
+      ],
+      "size": [
+        38,
+        21
+      ],
+      "world_height_m": 0.875,
+      "texture": "res://assets/runtime/world/pack/rock/rock_20.png"
+    },
+    {
+      "id": "rock_21",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        1278,
+        821,
+        1406,
+        921
+      ],
+      "size": [
+        32,
+        25
+      ],
+      "world_height_m": 1.042,
+      "texture": "res://assets/runtime/world/pack/rock/rock_21.png"
+    },
+    {
+      "id": "rock_22",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        1178,
+        963,
+        1253,
+        1007
+      ],
+      "size": [
+        19,
+        11
+      ],
+      "world_height_m": 0.458,
+      "texture": "res://assets/runtime/world/pack/rock/rock_22.png"
+    },
+    {
+      "id": "rock_23",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        50,
+        964,
+        134,
+        1035
+      ],
+      "size": [
+        21,
+        18
+      ],
+      "world_height_m": 0.75,
+      "texture": "res://assets/runtime/world/pack/rock/rock_23.png"
+    },
+    {
+      "id": "rock_24",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        182,
+        981,
+        241,
+        1029
+      ],
+      "size": [
+        15,
+        12
+      ],
+      "world_height_m": 0.5,
+      "texture": "res://assets/runtime/world/pack/rock/rock_24.png"
+    },
+    {
+      "id": "rock_25",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        290,
+        965,
+        391,
+        1044
+      ],
+      "size": [
+        25,
+        20
+      ],
+      "world_height_m": 0.833,
+      "texture": "res://assets/runtime/world/pack/rock/rock_25.png"
+    },
+    {
+      "id": "rock_26",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        434,
+        954,
+        573,
+        1053
+      ],
+      "size": [
+        35,
+        25
+      ],
+      "world_height_m": 1.042,
+      "texture": "res://assets/runtime/world/pack/rock/rock_26.png"
+    },
+    {
+      "id": "rock_27",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        624,
+        977,
+        710,
+        1042
+      ],
+      "size": [
+        22,
+        16
+      ],
+      "world_height_m": 0.667,
+      "texture": "res://assets/runtime/world/pack/rock/rock_27.png"
+    },
+    {
+      "id": "rock_28",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        756,
+        963,
+        851,
+        1053
+      ],
+      "size": [
+        24,
+        22
+      ],
+      "world_height_m": 0.917,
+      "texture": "res://assets/runtime/world/pack/rock/rock_28.png"
+    },
+    {
+      "id": "rock_29",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        900,
+        953,
+        1005,
+        1042
+      ],
+      "size": [
+        26,
+        22
+      ],
+      "world_height_m": 0.917,
+      "texture": "res://assets/runtime/world/pack/rock/rock_29.png"
+    },
+    {
+      "id": "rock_30",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        1045,
+        950,
+        1126,
+        1022
+      ],
+      "size": [
+        20,
+        18
+      ],
+      "world_height_m": 0.75,
+      "texture": "res://assets/runtime/world/pack/rock/rock_30.png"
+    },
+    {
+      "id": "rock_31",
+      "kind": "rock",
+      "sheet": "props/rocks.png",
+      "source_box": [
+        1287,
+        955,
+        1409,
+        1039
+      ],
+      "size": [
+        30,
+        21
+      ],
+      "world_height_m": 0.875,
+      "texture": "res://assets/runtime/world/pack/rock/rock_31.png"
+    },
+    {
+      "id": "particle_00",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        235,
+        52,
+        281,
+        83
+      ],
+      "size": [
+        12,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_00.png"
+    },
+    {
+      "id": "particle_01",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        491,
+        43,
+        519,
+        84
+      ],
+      "size": [
+        7,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_01.png"
+    },
+    {
+      "id": "particle_02",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        687,
+        50,
+        728,
+        95
+      ],
+      "size": [
+        10,
+        11
+      ],
+      "world_height_m": 0.458,
+      "texture": "res://assets/runtime/world/pack/particle/particle_02.png"
+    },
+    {
+      "id": "particle_03",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        761,
+        52,
+        817,
+        84
+      ],
+      "size": [
+        14,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_03.png"
+    },
+    {
+      "id": "particle_04",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        869,
+        49,
+        915,
+        81
+      ],
+      "size": [
+        12,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_04.png"
+    },
+    {
+      "id": "particle_05",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1028,
+        39,
+        1078,
+        84
+      ],
+      "size": [
+        12,
+        11
+      ],
+      "world_height_m": 0.458,
+      "texture": "res://assets/runtime/world/pack/particle/particle_05.png"
+    },
+    {
+      "id": "particle_06",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1161,
+        52,
+        1188,
+        79
+      ],
+      "size": [
+        7,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_06.png"
+    },
+    {
+      "id": "particle_07",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1256,
+        39,
+        1309,
+        92
+      ],
+      "size": [
+        13,
+        13
+      ],
+      "world_height_m": 0.542,
+      "texture": "res://assets/runtime/world/pack/particle/particle_07.png"
+    },
+    {
+      "id": "particle_08",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1345,
+        47,
+        1369,
+        76
+      ],
+      "size": [
+        6,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_08.png"
+    },
+    {
+      "id": "particle_09",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        42,
+        59,
+        92,
+        126
+      ],
+      "size": [
+        12,
+        17
+      ],
+      "world_height_m": 0.708,
+      "texture": "res://assets/runtime/world/pack/particle/particle_09.png"
+    },
+    {
+      "id": "particle_10",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        118,
+        52,
+        162,
+        125
+      ],
+      "size": [
+        11,
+        18
+      ],
+      "world_height_m": 0.75,
+      "texture": "res://assets/runtime/world/pack/particle/particle_10.png"
+    },
+    {
+      "id": "particle_11",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        199,
+        71,
+        247,
+        131
+      ],
+      "size": [
+        12,
+        15
+      ],
+      "world_height_m": 0.625,
+      "texture": "res://assets/runtime/world/pack/particle/particle_11.png"
+    },
+    {
+      "id": "particle_12",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        292,
+        53,
+        368,
+        126
+      ],
+      "size": [
+        19,
+        18
+      ],
+      "world_height_m": 0.75,
+      "texture": "res://assets/runtime/world/pack/particle/particle_12.png"
+    },
+    {
+      "id": "particle_13",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        402,
+        50,
+        441,
+        126
+      ],
+      "size": [
+        10,
+        19
+      ],
+      "world_height_m": 0.792,
+      "texture": "res://assets/runtime/world/pack/particle/particle_13.png"
+    },
+    {
+      "id": "particle_14",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        458,
+        92,
+        515,
+        134
+      ],
+      "size": [
+        14,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_14.png"
+    },
+    {
+      "id": "particle_15",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        547,
+        46,
+        616,
+        134
+      ],
+      "size": [
+        17,
+        22
+      ],
+      "world_height_m": 0.917,
+      "texture": "res://assets/runtime/world/pack/particle/particle_15.png"
+    },
+    {
+      "id": "particle_16",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        642,
+        70,
+        680,
+        122
+      ],
+      "size": [
+        10,
+        13
+      ],
+      "world_height_m": 0.542,
+      "texture": "res://assets/runtime/world/pack/particle/particle_16.png"
+    },
+    {
+      "id": "particle_17",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        703,
+        104,
+        733,
+        131
+      ],
+      "size": [
+        8,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_17.png"
+    },
+    {
+      "id": "particle_18",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        761,
+        101,
+        785,
+        134
+      ],
+      "size": [
+        6,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_18.png"
+    },
+    {
+      "id": "particle_19",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        805,
+        83,
+        868,
+        134
+      ],
+      "size": [
+        16,
+        13
+      ],
+      "world_height_m": 0.542,
+      "texture": "res://assets/runtime/world/pack/particle/particle_19.png"
+    },
+    {
+      "id": "particle_20",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        920,
+        83,
+        944,
+        122
+      ],
+      "size": [
+        6,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_20.png"
+    },
+    {
+      "id": "particle_21",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        949,
+        38,
+        1001,
+        135
+      ],
+      "size": [
+        13,
+        24
+      ],
+      "world_height_m": 1.0,
+      "texture": "res://assets/runtime/world/pack/particle/particle_21.png"
+    },
+    {
+      "id": "particle_22",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1012,
+        93,
+        1070,
+        131
+      ],
+      "size": [
+        14,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_22.png"
+    },
+    {
+      "id": "particle_23",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1088,
+        71,
+        1111,
+        107
+      ],
+      "size": [
+        6,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_23.png"
+    },
+    {
+      "id": "particle_24",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1134,
+        88,
+        1167,
+        130
+      ],
+      "size": [
+        8,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_24.png"
+    },
+    {
+      "id": "particle_25",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1190,
+        74,
+        1213,
+        106
+      ],
+      "size": [
+        6,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_25.png"
+    },
+    {
+      "id": "particle_26",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1226,
+        96,
+        1292,
+        130
+      ],
+      "size": [
+        16,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_26.png"
+    },
+    {
+      "id": "particle_27",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1331,
+        98,
+        1382,
+        134
+      ],
+      "size": [
+        13,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_27.png"
+    },
+    {
+      "id": "particle_28",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1382,
+        64,
+        1406,
+        106
+      ],
+      "size": [
+        6,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_28.png"
+    },
+    {
+      "id": "particle_29",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1158,
+        148,
+        1172,
+        170
+      ],
+      "size": [
+        4,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_29.png"
+    },
+    {
+      "id": "particle_30",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1179,
+        141,
+        1199,
+        156
+      ],
+      "size": [
+        5,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_30.png"
+    },
+    {
+      "id": "particle_31",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1279,
+        159,
+        1308,
+        176
+      ],
+      "size": [
+        6,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_31.png"
+    },
+    {
+      "id": "particle_32",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        331,
+        158,
+        378,
+        188
+      ],
+      "size": [
+        12,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_32.png"
+    },
+    {
+      "id": "particle_33",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        563,
+        156,
+        593,
+        194
+      ],
+      "size": [
+        8,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_33.png"
+    },
+    {
+      "id": "particle_34",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        634,
+        186,
+        665,
+        214
+      ],
+      "size": [
+        8,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_34.png"
+    },
+    {
+      "id": "particle_35",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        644,
+        150,
+        714,
+        205
+      ],
+      "size": [
+        18,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_35.png"
+    },
+    {
+      "id": "particle_36",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        786,
+        158,
+        830,
+        196
+      ],
+      "size": [
+        11,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_36.png"
+    },
+    {
+      "id": "particle_37",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        954,
+        150,
+        978,
+        185
+      ],
+      "size": [
+        6,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_37.png"
+    },
+    {
+      "id": "particle_38",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1026,
+        156,
+        1068,
+        203
+      ],
+      "size": [
+        10,
+        12
+      ],
+      "world_height_m": 0.5,
+      "texture": "res://assets/runtime/world/pack/particle/particle_38.png"
+    },
+    {
+      "id": "particle_39",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1137,
+        160,
+        1151,
+        186
+      ],
+      "size": [
+        4,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_39.png"
+    },
+    {
+      "id": "particle_40",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1151,
+        176,
+        1177,
+        219
+      ],
+      "size": [
+        6,
+        11
+      ],
+      "world_height_m": 0.458,
+      "texture": "res://assets/runtime/world/pack/particle/particle_40.png"
+    },
+    {
+      "id": "particle_41",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1189,
+        177,
+        1246,
+        217
+      ],
+      "size": [
+        13,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_41.png"
+    },
+    {
+      "id": "particle_42",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1265,
+        181,
+        1283,
+        209
+      ],
+      "size": [
+        4,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_42.png"
+    },
+    {
+      "id": "particle_43",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1301,
+        188,
+        1323,
+        214
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_43.png"
+    },
+    {
+      "id": "particle_44",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1352,
+        159,
+        1390,
+        193
+      ],
+      "size": [
+        10,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_44.png"
+    },
+    {
+      "id": "particle_45",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1395,
+        177,
+        1418,
+        205
+      ],
+      "size": [
+        6,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_45.png"
+    },
+    {
+      "id": "particle_46",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        29,
+        150,
+        102,
+        228
+      ],
+      "size": [
+        18,
+        20
+      ],
+      "world_height_m": 0.833,
+      "texture": "res://assets/runtime/world/pack/particle/particle_46.png"
+    },
+    {
+      "id": "particle_47",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        118,
+        154,
+        176,
+        232
+      ],
+      "size": [
+        14,
+        20
+      ],
+      "world_height_m": 0.833,
+      "texture": "res://assets/runtime/world/pack/particle/particle_47.png"
+    },
+    {
+      "id": "particle_48",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        202,
+        160,
+        247,
+        232
+      ],
+      "size": [
+        11,
+        18
+      ],
+      "world_height_m": 0.75,
+      "texture": "res://assets/runtime/world/pack/particle/particle_48.png"
+    },
+    {
+      "id": "particle_49",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        269,
+        164,
+        314,
+        220
+      ],
+      "size": [
+        11,
+        13
+      ],
+      "world_height_m": 0.542,
+      "texture": "res://assets/runtime/world/pack/particle/particle_49.png"
+    },
+    {
+      "id": "particle_50",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        344,
+        187,
+        395,
+        234
+      ],
+      "size": [
+        13,
+        12
+      ],
+      "world_height_m": 0.5,
+      "texture": "res://assets/runtime/world/pack/particle/particle_50.png"
+    },
+    {
+      "id": "particle_51",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        418,
+        157,
+        495,
+        228
+      ],
+      "size": [
+        19,
+        18
+      ],
+      "world_height_m": 0.75,
+      "texture": "res://assets/runtime/world/pack/particle/particle_51.png"
+    },
+    {
+      "id": "particle_52",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        508,
+        179,
+        551,
+        232
+      ],
+      "size": [
+        11,
+        13
+      ],
+      "world_height_m": 0.542,
+      "texture": "res://assets/runtime/world/pack/particle/particle_52.png"
+    },
+    {
+      "id": "particle_53",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        564,
+        196,
+        616,
+        234
+      ],
+      "size": [
+        13,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_53.png"
+    },
+    {
+      "id": "particle_54",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        705,
+        188,
+        769,
+        239
+      ],
+      "size": [
+        16,
+        13
+      ],
+      "world_height_m": 0.542,
+      "texture": "res://assets/runtime/world/pack/particle/particle_54.png"
+    },
+    {
+      "id": "particle_55",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        812,
+        181,
+        858,
+        239
+      ],
+      "size": [
+        12,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_55.png"
+    },
+    {
+      "id": "particle_56",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        873,
+        158,
+        944,
+        234
+      ],
+      "size": [
+        18,
+        19
+      ],
+      "world_height_m": 0.792,
+      "texture": "res://assets/runtime/world/pack/particle/particle_56.png"
+    },
+    {
+      "id": "particle_57",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        983,
+        191,
+        1023,
+        228
+      ],
+      "size": [
+        10,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_57.png"
+    },
+    {
+      "id": "particle_58",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1086,
+        171,
+        1118,
+        225
+      ],
+      "size": [
+        8,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_58.png"
+    },
+    {
+      "id": "particle_59",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1172,
+        215,
+        1197,
+        233
+      ],
+      "size": [
+        5,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_59.png"
+    },
+    {
+      "id": "particle_60",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1282,
+        211,
+        1299,
+        223
+      ],
+      "size": [
+        4,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_60.png"
+    },
+    {
+      "id": "particle_61",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1328,
+        202,
+        1369,
+        232
+      ],
+      "size": [
+        10,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_61.png"
+    },
+    {
+      "id": "particle_62",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1382,
+        204,
+        1406,
+        226
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_62.png"
+    },
+    {
+      "id": "particle_63",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1010,
+        259,
+        1033,
+        297
+      ],
+      "size": [
+        6,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_63.png"
+    },
+    {
+      "id": "particle_64",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1093,
+        259,
+        1128,
+        291
+      ],
+      "size": [
+        9,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_64.png"
+    },
+    {
+      "id": "particle_65",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1254,
+        259,
+        1282,
+        287
+      ],
+      "size": [
+        7,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_65.png"
+    },
+    {
+      "id": "particle_66",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1294,
+        259,
+        1312,
+        277
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_66.png"
+    },
+    {
+      "id": "particle_67",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1347,
+        251,
+        1381,
+        275
+      ],
+      "size": [
+        7,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_67.png"
+    },
+    {
+      "id": "particle_68",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1361,
+        277,
+        1374,
+        291
+      ],
+      "size": [
+        3,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_68.png"
+    },
+    {
+      "id": "particle_69",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        136,
+        256,
+        197,
+        337
+      ],
+      "size": [
+        15,
+        20
+      ],
+      "world_height_m": 0.833,
+      "texture": "res://assets/runtime/world/pack/particle/particle_69.png"
+    },
+    {
+      "id": "particle_70",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        217,
+        254,
+        278,
+        338
+      ],
+      "size": [
+        15,
+        21
+      ],
+      "world_height_m": 0.875,
+      "texture": "res://assets/runtime/world/pack/particle/particle_70.png"
+    },
+    {
+      "id": "particle_71",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        300,
+        264,
+        365,
+        336
+      ],
+      "size": [
+        16,
+        18
+      ],
+      "world_height_m": 0.75,
+      "texture": "res://assets/runtime/world/pack/particle/particle_71.png"
+    },
+    {
+      "id": "particle_72",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        570,
+        304,
+        600,
+        332
+      ],
+      "size": [
+        8,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_72.png"
+    },
+    {
+      "id": "particle_73",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        587,
+        268,
+        660,
+        326
+      ],
+      "size": [
+        18,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_73.png"
+    },
+    {
+      "id": "particle_74",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        682,
+        257,
+        721,
+        312
+      ],
+      "size": [
+        10,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_74.png"
+    },
+    {
+      "id": "particle_75",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        710,
+        293,
+        754,
+        338
+      ],
+      "size": [
+        11,
+        11
+      ],
+      "world_height_m": 0.458,
+      "texture": "res://assets/runtime/world/pack/particle/particle_75.png"
+    },
+    {
+      "id": "particle_76",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        775,
+        262,
+        845,
+        332
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "world_height_m": 0.75,
+      "texture": "res://assets/runtime/world/pack/particle/particle_76.png"
+    },
+    {
+      "id": "particle_77",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        866,
+        269,
+        919,
+        336
+      ],
+      "size": [
+        13,
+        17
+      ],
+      "world_height_m": 0.708,
+      "texture": "res://assets/runtime/world/pack/particle/particle_77.png"
+    },
+    {
+      "id": "particle_78",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        946,
+        252,
+        994,
+        307
+      ],
+      "size": [
+        12,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_78.png"
+    },
+    {
+      "id": "particle_79",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1149,
+        283,
+        1173,
+        329
+      ],
+      "size": [
+        6,
+        12
+      ],
+      "world_height_m": 0.5,
+      "texture": "res://assets/runtime/world/pack/particle/particle_79.png"
+    },
+    {
+      "id": "particle_80",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1182,
+        311,
+        1201,
+        331
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_80.png"
+    },
+    {
+      "id": "particle_81",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1220,
+        280,
+        1250,
+        322
+      ],
+      "size": [
+        8,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_81.png"
+    },
+    {
+      "id": "particle_82",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1232,
+        324,
+        1245,
+        334
+      ],
+      "size": [
+        3,
+        2
+      ],
+      "world_height_m": 0.083,
+      "texture": "res://assets/runtime/world/pack/particle/particle_82.png"
+    },
+    {
+      "id": "particle_83",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1296,
+        286,
+        1348,
+        316
+      ],
+      "size": [
+        13,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_83.png"
+    },
+    {
+      "id": "particle_84",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1378,
+        273,
+        1405,
+        312
+      ],
+      "size": [
+        7,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_84.png"
+    },
+    {
+      "id": "particle_85",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1402,
+        303,
+        1419,
+        324
+      ],
+      "size": [
+        4,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_85.png"
+    },
+    {
+      "id": "particle_86",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        29,
+        249,
+        109,
+        342
+      ],
+      "size": [
+        20,
+        23
+      ],
+      "world_height_m": 0.958,
+      "texture": "res://assets/runtime/world/pack/particle/particle_86.png"
+    },
+    {
+      "id": "particle_87",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        386,
+        262,
+        464,
+        342
+      ],
+      "size": [
+        20,
+        20
+      ],
+      "world_height_m": 0.833,
+      "texture": "res://assets/runtime/world/pack/particle/particle_87.png"
+    },
+    {
+      "id": "particle_88",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        493,
+        254,
+        552,
+        342
+      ],
+      "size": [
+        15,
+        22
+      ],
+      "world_height_m": 0.917,
+      "texture": "res://assets/runtime/world/pack/particle/particle_88.png"
+    },
+    {
+      "id": "particle_89",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        937,
+        313,
+        966,
+        344
+      ],
+      "size": [
+        7,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_89.png"
+    },
+    {
+      "id": "particle_90",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1050,
+        291,
+        1113,
+        345
+      ],
+      "size": [
+        16,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_90.png"
+    },
+    {
+      "id": "particle_91",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1203,
+        329,
+        1225,
+        342
+      ],
+      "size": [
+        6,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_91.png"
+    },
+    {
+      "id": "particle_92",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1350,
+        316,
+        1396,
+        345
+      ],
+      "size": [
+        12,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_92.png"
+    },
+    {
+      "id": "particle_93",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        39,
+        374,
+        84,
+        414
+      ],
+      "size": [
+        11,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_93.png"
+    },
+    {
+      "id": "particle_94",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        206,
+        372,
+        232,
+        407
+      ],
+      "size": [
+        6,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_94.png"
+    },
+    {
+      "id": "particle_95",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        281,
+        372,
+        317,
+        407
+      ],
+      "size": [
+        9,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_95.png"
+    },
+    {
+      "id": "particle_96",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        353,
+        369,
+        390,
+        404
+      ],
+      "size": [
+        9,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_96.png"
+    },
+    {
+      "id": "particle_97",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        421,
+        361,
+        468,
+        414
+      ],
+      "size": [
+        12,
+        13
+      ],
+      "world_height_m": 0.542,
+      "texture": "res://assets/runtime/world/pack/particle/particle_97.png"
+    },
+    {
+      "id": "particle_98",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        634,
+        369,
+        670,
+        398
+      ],
+      "size": [
+        9,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_98.png"
+    },
+    {
+      "id": "particle_99",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        957,
+        359,
+        997,
+        395
+      ],
+      "size": [
+        10,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_99.png"
+    },
+    {
+      "id": "particle_100",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1041,
+        387,
+        1060,
+        411
+      ],
+      "size": [
+        5,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_100.png"
+    },
+    {
+      "id": "particle_101",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1124,
+        376,
+        1161,
+        411
+      ],
+      "size": [
+        9,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_101.png"
+    },
+    {
+      "id": "particle_102",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1214,
+        364,
+        1287,
+        418
+      ],
+      "size": [
+        18,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_102.png"
+    },
+    {
+      "id": "particle_103",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        122,
+        377,
+        168,
+        425
+      ],
+      "size": [
+        12,
+        12
+      ],
+      "world_height_m": 0.5,
+      "texture": "res://assets/runtime/world/pack/particle/particle_103.png"
+    },
+    {
+      "id": "particle_104",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        227,
+        398,
+        265,
+        435
+      ],
+      "size": [
+        10,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_104.png"
+    },
+    {
+      "id": "particle_105",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        330,
+        411,
+        354,
+        438
+      ],
+      "size": [
+        6,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_105.png"
+    },
+    {
+      "id": "particle_106",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        385,
+        421,
+        405,
+        442
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_106.png"
+    },
+    {
+      "id": "particle_107",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        451,
+        398,
+        484,
+        433
+      ],
+      "size": [
+        8,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_107.png"
+    },
+    {
+      "id": "particle_108",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        517,
+        369,
+        573,
+        434
+      ],
+      "size": [
+        14,
+        16
+      ],
+      "world_height_m": 0.667,
+      "texture": "res://assets/runtime/world/pack/particle/particle_108.png"
+    },
+    {
+      "id": "particle_109",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        603,
+        403,
+        636,
+        434
+      ],
+      "size": [
+        8,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_109.png"
+    },
+    {
+      "id": "particle_110",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        700,
+        418,
+        730,
+        450
+      ],
+      "size": [
+        8,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_110.png"
+    },
+    {
+      "id": "particle_111",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        708,
+        368,
+        777,
+        427
+      ],
+      "size": [
+        17,
+        15
+      ],
+      "world_height_m": 0.625,
+      "texture": "res://assets/runtime/world/pack/particle/particle_111.png"
+    },
+    {
+      "id": "particle_112",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        780,
+        424,
+        811,
+        450
+      ],
+      "size": [
+        8,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_112.png"
+    },
+    {
+      "id": "particle_113",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        828,
+        428,
+        847,
+        449
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_113.png"
+    },
+    {
+      "id": "particle_114",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        832,
+        363,
+        902,
+        450
+      ],
+      "size": [
+        18,
+        22
+      ],
+      "world_height_m": 0.917,
+      "texture": "res://assets/runtime/world/pack/particle/particle_114.png"
+    },
+    {
+      "id": "particle_115",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        894,
+        395,
+        923,
+        424
+      ],
+      "size": [
+        7,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_115.png"
+    },
+    {
+      "id": "particle_116",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        972,
+        414,
+        1022,
+        455
+      ],
+      "size": [
+        12,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_116.png"
+    },
+    {
+      "id": "particle_117",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1075,
+        389,
+        1107,
+        427
+      ],
+      "size": [
+        8,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_117.png"
+    },
+    {
+      "id": "particle_118",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1158,
+        406,
+        1192,
+        438
+      ],
+      "size": [
+        8,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_118.png"
+    },
+    {
+      "id": "particle_119",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1255,
+        392,
+        1321,
+        441
+      ],
+      "size": [
+        16,
+        12
+      ],
+      "world_height_m": 0.5,
+      "texture": "res://assets/runtime/world/pack/particle/particle_119.png"
+    },
+    {
+      "id": "particle_120",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1345,
+        371,
+        1409,
+        436
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "world_height_m": 0.667,
+      "texture": "res://assets/runtime/world/pack/particle/particle_120.png"
+    },
+    {
+      "id": "particle_121",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        405,
+        472,
+        438,
+        497
+      ],
+      "size": [
+        8,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_121.png"
+    },
+    {
+      "id": "particle_122",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        797,
+        473,
+        813,
+        491
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_122.png"
+    },
+    {
+      "id": "particle_123",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        944,
+        464,
+        965,
+        491
+      ],
+      "size": [
+        5,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_123.png"
+    },
+    {
+      "id": "particle_124",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1080,
+        461,
+        1115,
+        485
+      ],
+      "size": [
+        9,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_124.png"
+    },
+    {
+      "id": "particle_125",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1146,
+        482,
+        1161,
+        497
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_125.png"
+    },
+    {
+      "id": "particle_126",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1342,
+        461,
+        1373,
+        496
+      ],
+      "size": [
+        8,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_126.png"
+    },
+    {
+      "id": "particle_127",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        97,
+        482,
+        135,
+        524
+      ],
+      "size": [
+        10,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_127.png"
+    },
+    {
+      "id": "particle_128",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        485,
+        455,
+        533,
+        529
+      ],
+      "size": [
+        12,
+        18
+      ],
+      "world_height_m": 0.75,
+      "texture": "res://assets/runtime/world/pack/particle/particle_128.png"
+    },
+    {
+      "id": "particle_129",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        690,
+        472,
+        739,
+        530
+      ],
+      "size": [
+        12,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_129.png"
+    },
+    {
+      "id": "particle_130",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        764,
+        484,
+        781,
+        501
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_130.png"
+    },
+    {
+      "id": "particle_131",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1009,
+        524,
+        1020,
+        535
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_131.png"
+    },
+    {
+      "id": "particle_132",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1020,
+        473,
+        1044,
+        513
+      ],
+      "size": [
+        6,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_132.png"
+    },
+    {
+      "id": "particle_133",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1060,
+        495,
+        1072,
+        506
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_133.png"
+    },
+    {
+      "id": "particle_134",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1112,
+        524,
+        1126,
+        536
+      ],
+      "size": [
+        4,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_134.png"
+    },
+    {
+      "id": "particle_135",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1132,
+        513,
+        1142,
+        524
+      ],
+      "size": [
+        2,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_135.png"
+    },
+    {
+      "id": "particle_136",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1162,
+        493,
+        1187,
+        518
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_136.png"
+    },
+    {
+      "id": "particle_137",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1293,
+        473,
+        1312,
+        501
+      ],
+      "size": [
+        5,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_137.png"
+    },
+    {
+      "id": "particle_138",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1324,
+        503,
+        1348,
+        526
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_138.png"
+    },
+    {
+      "id": "particle_139",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1394,
+        473,
+        1415,
+        507
+      ],
+      "size": [
+        5,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_139.png"
+    },
+    {
+      "id": "particle_140",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        26,
+        455,
+        91,
+        545
+      ],
+      "size": [
+        16,
+        22
+      ],
+      "world_height_m": 0.917,
+      "texture": "res://assets/runtime/world/pack/particle/particle_140.png"
+    },
+    {
+      "id": "particle_141",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        146,
+        467,
+        218,
+        545
+      ],
+      "size": [
+        18,
+        20
+      ],
+      "world_height_m": 0.833,
+      "texture": "res://assets/runtime/world/pack/particle/particle_141.png"
+    },
+    {
+      "id": "particle_142",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        226,
+        464,
+        303,
+        547
+      ],
+      "size": [
+        19,
+        21
+      ],
+      "world_height_m": 0.875,
+      "texture": "res://assets/runtime/world/pack/particle/particle_142.png"
+    },
+    {
+      "id": "particle_143",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        327,
+        470,
+        389,
+        549
+      ],
+      "size": [
+        16,
+        20
+      ],
+      "world_height_m": 0.833,
+      "texture": "res://assets/runtime/world/pack/particle/particle_143.png"
+    },
+    {
+      "id": "particle_144",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        421,
+        497,
+        463,
+        545
+      ],
+      "size": [
+        10,
+        12
+      ],
+      "world_height_m": 0.5,
+      "texture": "res://assets/runtime/world/pack/particle/particle_144.png"
+    },
+    {
+      "id": "particle_145",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        505,
+        545,
+        525,
+        561
+      ],
+      "size": [
+        5,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_145.png"
+    },
+    {
+      "id": "particle_146",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        547,
+        520,
+        560,
+        541
+      ],
+      "size": [
+        3,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_146.png"
+    },
+    {
+      "id": "particle_147",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        559,
+        465,
+        599,
+        541
+      ],
+      "size": [
+        10,
+        19
+      ],
+      "world_height_m": 0.792,
+      "texture": "res://assets/runtime/world/pack/particle/particle_147.png"
+    },
+    {
+      "id": "particle_148",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        616,
+        466,
+        684,
+        543
+      ],
+      "size": [
+        17,
+        19
+      ],
+      "world_height_m": 0.792,
+      "texture": "res://assets/runtime/world/pack/particle/particle_148.png"
+    },
+    {
+      "id": "particle_149",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        728,
+        514,
+        785,
+        548
+      ],
+      "size": [
+        14,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_149.png"
+    },
+    {
+      "id": "particle_150",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        822,
+        473,
+        880,
+        549
+      ],
+      "size": [
+        14,
+        19
+      ],
+      "world_height_m": 0.792,
+      "texture": "res://assets/runtime/world/pack/particle/particle_150.png"
+    },
+    {
+      "id": "particle_151",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        900,
+        490,
+        944,
+        547
+      ],
+      "size": [
+        11,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_151.png"
+    },
+    {
+      "id": "particle_152",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        946,
+        507,
+        981,
+        547
+      ],
+      "size": [
+        9,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_152.png"
+    },
+    {
+      "id": "particle_153",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1031,
+        520,
+        1075,
+        547
+      ],
+      "size": [
+        11,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_153.png"
+    },
+    {
+      "id": "particle_154",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1211,
+        509,
+        1242,
+        545
+      ],
+      "size": [
+        8,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_154.png"
+    },
+    {
+      "id": "particle_155",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1251,
+        480,
+        1295,
+        545
+      ],
+      "size": [
+        11,
+        16
+      ],
+      "world_height_m": 0.667,
+      "texture": "res://assets/runtime/world/pack/particle/particle_155.png"
+    },
+    {
+      "id": "particle_156",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1367,
+        512,
+        1386,
+        545
+      ],
+      "size": [
+        5,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_156.png"
+    },
+    {
+      "id": "particle_157",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        48,
+        577,
+        72,
+        601
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_157.png"
+    },
+    {
+      "id": "particle_158",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        81,
+        606,
+        90,
+        616
+      ],
+      "size": [
+        2,
+        2
+      ],
+      "world_height_m": 0.083,
+      "texture": "res://assets/runtime/world/pack/particle/particle_158.png"
+    },
+    {
+      "id": "particle_159",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        323,
+        575,
+        363,
+        616
+      ],
+      "size": [
+        10,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_159.png"
+    },
+    {
+      "id": "particle_160",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        671,
+        591,
+        689,
+        611
+      ],
+      "size": [
+        4,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_160.png"
+    },
+    {
+      "id": "particle_161",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        948,
+        588,
+        970,
+        611
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_161.png"
+    },
+    {
+      "id": "particle_162",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1225,
+        575,
+        1246,
+        600
+      ],
+      "size": [
+        5,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_162.png"
+    },
+    {
+      "id": "particle_163",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1388,
+        598,
+        1399,
+        609
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_163.png"
+    },
+    {
+      "id": "particle_164",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        56,
+        632,
+        68,
+        645
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_164.png"
+    },
+    {
+      "id": "particle_165",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        103,
+        615,
+        153,
+        657
+      ],
+      "size": [
+        12,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_165.png"
+    },
+    {
+      "id": "particle_166",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        224,
+        594,
+        256,
+        624
+      ],
+      "size": [
+        8,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_166.png"
+    },
+    {
+      "id": "particle_167",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        277,
+        618,
+        292,
+        632
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_167.png"
+    },
+    {
+      "id": "particle_168",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        299,
+        625,
+        327,
+        660
+      ],
+      "size": [
+        7,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_168.png"
+    },
+    {
+      "id": "particle_169",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        401,
+        596,
+        433,
+        622
+      ],
+      "size": [
+        8,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_169.png"
+    },
+    {
+      "id": "particle_170",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        443,
+        631,
+        457,
+        646
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_170.png"
+    },
+    {
+      "id": "particle_171",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        483,
+        593,
+        514,
+        621
+      ],
+      "size": [
+        8,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_171.png"
+    },
+    {
+      "id": "particle_172",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        561,
+        591,
+        609,
+        647
+      ],
+      "size": [
+        12,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_172.png"
+    },
+    {
+      "id": "particle_173",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        642,
+        618,
+        664,
+        642
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_173.png"
+    },
+    {
+      "id": "particle_174",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        750,
+        593,
+        780,
+        623
+      ],
+      "size": [
+        8,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_174.png"
+    },
+    {
+      "id": "particle_175",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        780,
+        633,
+        803,
+        656
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_175.png"
+    },
+    {
+      "id": "particle_176",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        843,
+        588,
+        889,
+        649
+      ],
+      "size": [
+        12,
+        15
+      ],
+      "world_height_m": 0.625,
+      "texture": "res://assets/runtime/world/pack/particle/particle_176.png"
+    },
+    {
+      "id": "particle_177",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        907,
+        622,
+        927,
+        641
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_177.png"
+    },
+    {
+      "id": "particle_178",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        984,
+        615,
+        1000,
+        632
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_178.png"
+    },
+    {
+      "id": "particle_179",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1046,
+        600,
+        1069,
+        622
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_179.png"
+    },
+    {
+      "id": "particle_180",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1140,
+        635,
+        1155,
+        651
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_180.png"
+    },
+    {
+      "id": "particle_181",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1156,
+        596,
+        1183,
+        627
+      ],
+      "size": [
+        7,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_181.png"
+    },
+    {
+      "id": "particle_182",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1206,
+        613,
+        1225,
+        645
+      ],
+      "size": [
+        5,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_182.png"
+    },
+    {
+      "id": "particle_183",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1260,
+        614,
+        1278,
+        639
+      ],
+      "size": [
+        4,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_183.png"
+    },
+    {
+      "id": "particle_184",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1290,
+        613,
+        1300,
+        624
+      ],
+      "size": [
+        2,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_184.png"
+    },
+    {
+      "id": "particle_185",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1351,
+        599,
+        1373,
+        625
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_185.png"
+    },
+    {
+      "id": "particle_186",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1402,
+        624,
+        1415,
+        636
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_186.png"
+    },
+    {
+      "id": "particle_187",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        202,
+        630,
+        239,
+        678
+      ],
+      "size": [
+        9,
+        12
+      ],
+      "world_height_m": 0.5,
+      "texture": "res://assets/runtime/world/pack/particle/particle_187.png"
+    },
+    {
+      "id": "particle_188",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        350,
+        630,
+        395,
+        675
+      ],
+      "size": [
+        11,
+        11
+      ],
+      "world_height_m": 0.458,
+      "texture": "res://assets/runtime/world/pack/particle/particle_188.png"
+    },
+    {
+      "id": "particle_189",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        500,
+        637,
+        527,
+        664
+      ],
+      "size": [
+        7,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_189.png"
+    },
+    {
+      "id": "particle_190",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        588,
+        655,
+        604,
+        671
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_190.png"
+    },
+    {
+      "id": "particle_191",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        655,
+        657,
+        666,
+        668
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_191.png"
+    },
+    {
+      "id": "particle_192",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        709,
+        639,
+        749,
+        679
+      ],
+      "size": [
+        10,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_192.png"
+    },
+    {
+      "id": "particle_193",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        831,
+        651,
+        851,
+        672
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_193.png"
+    },
+    {
+      "id": "particle_194",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        917,
+        663,
+        928,
+        674
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_194.png"
+    },
+    {
+      "id": "particle_195",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        957,
+        641,
+        988,
+        672
+      ],
+      "size": [
+        8,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_195.png"
+    },
+    {
+      "id": "particle_196",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1015,
+        660,
+        1026,
+        670
+      ],
+      "size": [
+        3,
+        2
+      ],
+      "world_height_m": 0.083,
+      "texture": "res://assets/runtime/world/pack/particle/particle_196.png"
+    },
+    {
+      "id": "particle_197",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1079,
+        639,
+        1112,
+        671
+      ],
+      "size": [
+        8,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_197.png"
+    },
+    {
+      "id": "particle_198",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1182,
+        645,
+        1204,
+        675
+      ],
+      "size": [
+        6,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_198.png"
+    },
+    {
+      "id": "particle_199",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1310,
+        633,
+        1345,
+        670
+      ],
+      "size": [
+        9,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_199.png"
+    },
+    {
+      "id": "particle_200",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        668,
+        715,
+        685,
+        734
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_200.png"
+    },
+    {
+      "id": "particle_201",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        143,
+        706,
+        192,
+        773
+      ],
+      "size": [
+        12,
+        17
+      ],
+      "world_height_m": 0.708,
+      "texture": "res://assets/runtime/world/pack/particle/particle_201.png"
+    },
+    {
+      "id": "particle_202",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        310,
+        699,
+        364,
+        743
+      ],
+      "size": [
+        14,
+        11
+      ],
+      "world_height_m": 0.458,
+      "texture": "res://assets/runtime/world/pack/particle/particle_202.png"
+    },
+    {
+      "id": "particle_203",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        433,
+        699,
+        479,
+        776
+      ],
+      "size": [
+        12,
+        19
+      ],
+      "world_height_m": 0.792,
+      "texture": "res://assets/runtime/world/pack/particle/particle_203.png"
+    },
+    {
+      "id": "particle_204",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        488,
+        756,
+        506,
+        775
+      ],
+      "size": [
+        4,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_204.png"
+    },
+    {
+      "id": "particle_205",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        684,
+        745,
+        703,
+        762
+      ],
+      "size": [
+        5,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_205.png"
+    },
+    {
+      "id": "particle_206",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        739,
+        722,
+        773,
+        762
+      ],
+      "size": [
+        8,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_206.png"
+    },
+    {
+      "id": "particle_207",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        892,
+        700,
+        930,
+        747
+      ],
+      "size": [
+        10,
+        12
+      ],
+      "world_height_m": 0.5,
+      "texture": "res://assets/runtime/world/pack/particle/particle_207.png"
+    },
+    {
+      "id": "particle_208",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        928,
+        711,
+        962,
+        762
+      ],
+      "size": [
+        8,
+        13
+      ],
+      "world_height_m": 0.542,
+      "texture": "res://assets/runtime/world/pack/particle/particle_208.png"
+    },
+    {
+      "id": "particle_209",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1076,
+        719,
+        1112,
+        773
+      ],
+      "size": [
+        9,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_209.png"
+    },
+    {
+      "id": "particle_210",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1143,
+        757,
+        1162,
+        775
+      ],
+      "size": [
+        5,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_210.png"
+    },
+    {
+      "id": "particle_211",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1176,
+        725,
+        1217,
+        773
+      ],
+      "size": [
+        10,
+        12
+      ],
+      "world_height_m": 0.5,
+      "texture": "res://assets/runtime/world/pack/particle/particle_211.png"
+    },
+    {
+      "id": "particle_212",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1297,
+        695,
+        1328,
+        749
+      ],
+      "size": [
+        8,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_212.png"
+    },
+    {
+      "id": "particle_213",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        49,
+        711,
+        103,
+        785
+      ],
+      "size": [
+        14,
+        18
+      ],
+      "world_height_m": 0.75,
+      "texture": "res://assets/runtime/world/pack/particle/particle_213.png"
+    },
+    {
+      "id": "particle_214",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        136,
+        782,
+        149,
+        807
+      ],
+      "size": [
+        3,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_214.png"
+    },
+    {
+      "id": "particle_215",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        222,
+        729,
+        273,
+        781
+      ],
+      "size": [
+        13,
+        13
+      ],
+      "world_height_m": 0.542,
+      "texture": "res://assets/runtime/world/pack/particle/particle_215.png"
+    },
+    {
+      "id": "particle_216",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        349,
+        757,
+        389,
+        793
+      ],
+      "size": [
+        9,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_216.png"
+    },
+    {
+      "id": "particle_217",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        549,
+        712,
+        600,
+        781
+      ],
+      "size": [
+        13,
+        17
+      ],
+      "world_height_m": 0.708,
+      "texture": "res://assets/runtime/world/pack/particle/particle_217.png"
+    },
+    {
+      "id": "particle_218",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        619,
+        734,
+        655,
+        785
+      ],
+      "size": [
+        9,
+        13
+      ],
+      "world_height_m": 0.542,
+      "texture": "res://assets/runtime/world/pack/particle/particle_218.png"
+    },
+    {
+      "id": "particle_219",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        766,
+        699,
+        844,
+        808
+      ],
+      "size": [
+        20,
+        27
+      ],
+      "world_height_m": 1.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_219.png"
+    },
+    {
+      "id": "particle_220",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        817,
+        760,
+        848,
+        803
+      ],
+      "size": [
+        8,
+        11
+      ],
+      "world_height_m": 0.458,
+      "texture": "res://assets/runtime/world/pack/particle/particle_220.png"
+    },
+    {
+      "id": "particle_221",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        878,
+        730,
+        920,
+        789
+      ],
+      "size": [
+        10,
+        15
+      ],
+      "world_height_m": 0.625,
+      "texture": "res://assets/runtime/world/pack/particle/particle_221.png"
+    },
+    {
+      "id": "particle_222",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        992,
+        709,
+        1039,
+        781
+      ],
+      "size": [
+        12,
+        18
+      ],
+      "world_height_m": 0.75,
+      "texture": "res://assets/runtime/world/pack/particle/particle_222.png"
+    },
+    {
+      "id": "particle_223",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1025,
+        744,
+        1060,
+        797
+      ],
+      "size": [
+        9,
+        13
+      ],
+      "world_height_m": 0.542,
+      "texture": "res://assets/runtime/world/pack/particle/particle_223.png"
+    },
+    {
+      "id": "particle_224",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1245,
+        735,
+        1292,
+        796
+      ],
+      "size": [
+        12,
+        15
+      ],
+      "world_height_m": 0.625,
+      "texture": "res://assets/runtime/world/pack/particle/particle_224.png"
+    },
+    {
+      "id": "particle_225",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1346,
+        733,
+        1407,
+        790
+      ],
+      "size": [
+        15,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_225.png"
+    },
+    {
+      "id": "particle_226",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        383,
+        823,
+        392,
+        833
+      ],
+      "size": [
+        2,
+        2
+      ],
+      "world_height_m": 0.083,
+      "texture": "res://assets/runtime/world/pack/particle/particle_226.png"
+    },
+    {
+      "id": "particle_227",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        420,
+        835,
+        443,
+        859
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_227.png"
+    },
+    {
+      "id": "particle_228",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        469,
+        822,
+        480,
+        833
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_228.png"
+    },
+    {
+      "id": "particle_229",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        574,
+        835,
+        585,
+        846
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_229.png"
+    },
+    {
+      "id": "particle_230",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        757,
+        827,
+        778,
+        848
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_230.png"
+    },
+    {
+      "id": "particle_231",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        916,
+        823,
+        936,
+        843
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_231.png"
+    },
+    {
+      "id": "particle_232",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1030,
+        833,
+        1039,
+        843
+      ],
+      "size": [
+        2,
+        2
+      ],
+      "world_height_m": 0.083,
+      "texture": "res://assets/runtime/world/pack/particle/particle_232.png"
+    },
+    {
+      "id": "particle_233",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1092,
+        817,
+        1124,
+        848
+      ],
+      "size": [
+        8,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_233.png"
+    },
+    {
+      "id": "particle_234",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1132,
+        810,
+        1158,
+        836
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_234.png"
+    },
+    {
+      "id": "particle_235",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1164,
+        835,
+        1175,
+        846
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_235.png"
+    },
+    {
+      "id": "particle_236",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1221,
+        842,
+        1231,
+        852
+      ],
+      "size": [
+        2,
+        2
+      ],
+      "world_height_m": 0.083,
+      "texture": "res://assets/runtime/world/pack/particle/particle_236.png"
+    },
+    {
+      "id": "particle_237",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1338,
+        837,
+        1358,
+        858
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_237.png"
+    },
+    {
+      "id": "particle_238",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1395,
+        848,
+        1406,
+        859
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_238.png"
+    },
+    {
+      "id": "particle_239",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        56,
+        849,
+        93,
+        885
+      ],
+      "size": [
+        9,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_239.png"
+    },
+    {
+      "id": "particle_240",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        145,
+        847,
+        183,
+        885
+      ],
+      "size": [
+        10,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_240.png"
+    },
+    {
+      "id": "particle_241",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        232,
+        841,
+        255,
+        865
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_241.png"
+    },
+    {
+      "id": "particle_242",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        274,
+        874,
+        297,
+        897
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_242.png"
+    },
+    {
+      "id": "particle_243",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        402,
+        888,
+        415,
+        900
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_243.png"
+    },
+    {
+      "id": "particle_244",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        582,
+        871,
+        603,
+        892
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_244.png"
+    },
+    {
+      "id": "particle_245",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        627,
+        844,
+        646,
+        863
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_245.png"
+    },
+    {
+      "id": "particle_246",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        655,
+        880,
+        675,
+        900
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_246.png"
+    },
+    {
+      "id": "particle_247",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        658,
+        846,
+        672,
+        861
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_247.png"
+    },
+    {
+      "id": "particle_248",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        755,
+        860,
+        771,
+        876
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_248.png"
+    },
+    {
+      "id": "particle_249",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        799,
+        845,
+        845,
+        890
+      ],
+      "size": [
+        12,
+        11
+      ],
+      "world_height_m": 0.458,
+      "texture": "res://assets/runtime/world/pack/particle/particle_249.png"
+    },
+    {
+      "id": "particle_250",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        995,
+        868,
+        1009,
+        883
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_250.png"
+    },
+    {
+      "id": "particle_251",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1003,
+        841,
+        1024,
+        862
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_251.png"
+    },
+    {
+      "id": "particle_252",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1018,
+        877,
+        1040,
+        899
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_252.png"
+    },
+    {
+      "id": "particle_253",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1037,
+        851,
+        1056,
+        871
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_253.png"
+    },
+    {
+      "id": "particle_254",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1114,
+        854,
+        1133,
+        874
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_254.png"
+    },
+    {
+      "id": "particle_255",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1137,
+        849,
+        1171,
+        882
+      ],
+      "size": [
+        8,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_255.png"
+    },
+    {
+      "id": "particle_256",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1190,
+        851,
+        1217,
+        879
+      ],
+      "size": [
+        7,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_256.png"
+    },
+    {
+      "id": "particle_257",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1216,
+        882,
+        1228,
+        893
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_257.png"
+    },
+    {
+      "id": "particle_258",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1266,
+        861,
+        1279,
+        874
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_258.png"
+    },
+    {
+      "id": "particle_259",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1282,
+        827,
+        1327,
+        875
+      ],
+      "size": [
+        11,
+        12
+      ],
+      "world_height_m": 0.5,
+      "texture": "res://assets/runtime/world/pack/particle/particle_259.png"
+    },
+    {
+      "id": "particle_260",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1317,
+        885,
+        1326,
+        895
+      ],
+      "size": [
+        2,
+        2
+      ],
+      "world_height_m": 0.083,
+      "texture": "res://assets/runtime/world/pack/particle/particle_260.png"
+    },
+    {
+      "id": "particle_261",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        38,
+        898,
+        49,
+        909
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_261.png"
+    },
+    {
+      "id": "particle_262",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        125,
+        890,
+        142,
+        907
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_262.png"
+    },
+    {
+      "id": "particle_263",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        213,
+        882,
+        238,
+        907
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_263.png"
+    },
+    {
+      "id": "particle_264",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        294,
+        823,
+        371,
+        901
+      ],
+      "size": [
+        19,
+        20
+      ],
+      "world_height_m": 0.833,
+      "texture": "res://assets/runtime/world/pack/particle/particle_264.png"
+    },
+    {
+      "id": "particle_265",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        347,
+        901,
+        360,
+        913
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_265.png"
+    },
+    {
+      "id": "particle_266",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        442,
+        874,
+        475,
+        907
+      ],
+      "size": [
+        8,
+        8
+      ],
+      "world_height_m": 0.333,
+      "texture": "res://assets/runtime/world/pack/particle/particle_266.png"
+    },
+    {
+      "id": "particle_267",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        510,
+        832,
+        577,
+        906
+      ],
+      "size": [
+        17,
+        18
+      ],
+      "world_height_m": 0.75,
+      "texture": "res://assets/runtime/world/pack/particle/particle_267.png"
+    },
+    {
+      "id": "particle_268",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        532,
+        911,
+        543,
+        922
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_268.png"
+    },
+    {
+      "id": "particle_269",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        574,
+        901,
+        586,
+        912
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_269.png"
+    },
+    {
+      "id": "particle_270",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        639,
+        900,
+        650,
+        910
+      ],
+      "size": [
+        2,
+        2
+      ],
+      "world_height_m": 0.083,
+      "texture": "res://assets/runtime/world/pack/particle/particle_270.png"
+    },
+    {
+      "id": "particle_271",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        679,
+        832,
+        748,
+        910
+      ],
+      "size": [
+        17,
+        20
+      ],
+      "world_height_m": 0.833,
+      "texture": "res://assets/runtime/world/pack/particle/particle_271.png"
+    },
+    {
+      "id": "particle_272",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        680,
+        910,
+        690,
+        920
+      ],
+      "size": [
+        2,
+        2
+      ],
+      "world_height_m": 0.083,
+      "texture": "res://assets/runtime/world/pack/particle/particle_272.png"
+    },
+    {
+      "id": "particle_273",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        746,
+        894,
+        756,
+        906
+      ],
+      "size": [
+        2,
+        2
+      ],
+      "world_height_m": 0.083,
+      "texture": "res://assets/runtime/world/pack/particle/particle_273.png"
+    },
+    {
+      "id": "particle_274",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        831,
+        894,
+        851,
+        913
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_274.png"
+    },
+    {
+      "id": "particle_275",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        877,
+        840,
+        982,
+        913
+      ],
+      "size": [
+        26,
+        18
+      ],
+      "world_height_m": 0.75,
+      "texture": "res://assets/runtime/world/pack/particle/particle_275.png"
+    },
+    {
+      "id": "particle_276",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        884,
+        905,
+        896,
+        916
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_276.png"
+    },
+    {
+      "id": "particle_277",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1086,
+        878,
+        1152,
+        923
+      ],
+      "size": [
+        16,
+        11
+      ],
+      "world_height_m": 0.458,
+      "texture": "res://assets/runtime/world/pack/particle/particle_277.png"
+    },
+    {
+      "id": "particle_278",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1305,
+        895,
+        1314,
+        905
+      ],
+      "size": [
+        2,
+        2
+      ],
+      "world_height_m": 0.083,
+      "texture": "res://assets/runtime/world/pack/particle/particle_278.png"
+    },
+    {
+      "id": "particle_279",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1327,
+        902,
+        1352,
+        926
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_279.png"
+    },
+    {
+      "id": "particle_280",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1360,
+        872,
+        1394,
+        907
+      ],
+      "size": [
+        8,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_280.png"
+    },
+    {
+      "id": "particle_281",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        136,
+        941,
+        148,
+        954
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_281.png"
+    },
+    {
+      "id": "particle_282",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        685,
+        949,
+        703,
+        968
+      ],
+      "size": [
+        4,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_282.png"
+    },
+    {
+      "id": "particle_283",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        715,
+        966,
+        726,
+        977
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_283.png"
+    },
+    {
+      "id": "particle_284",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        937,
+        952,
+        956,
+        971
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_284.png"
+    },
+    {
+      "id": "particle_285",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        985,
+        941,
+        1000,
+        957
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_285.png"
+    },
+    {
+      "id": "particle_286",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1016,
+        953,
+        1027,
+        963
+      ],
+      "size": [
+        2,
+        2
+      ],
+      "world_height_m": 0.083,
+      "texture": "res://assets/runtime/world/pack/particle/particle_286.png"
+    },
+    {
+      "id": "particle_287",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1075,
+        959,
+        1087,
+        971
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_287.png"
+    },
+    {
+      "id": "particle_288",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1142,
+        944,
+        1165,
+        968
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_288.png"
+    },
+    {
+      "id": "particle_289",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1168,
+        960,
+        1188,
+        979
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_289.png"
+    },
+    {
+      "id": "particle_290",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        40,
+        947,
+        76,
+        985
+      ],
+      "size": [
+        9,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_290.png"
+    },
+    {
+      "id": "particle_291",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        54,
+        1000,
+        66,
+        1013
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_291.png"
+    },
+    {
+      "id": "particle_292",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        197,
+        941,
+        244,
+        996
+      ],
+      "size": [
+        12,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_292.png"
+    },
+    {
+      "id": "particle_293",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        326,
+        941,
+        371,
+        993
+      ],
+      "size": [
+        11,
+        13
+      ],
+      "world_height_m": 0.542,
+      "texture": "res://assets/runtime/world/pack/particle/particle_293.png"
+    },
+    {
+      "id": "particle_294",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        446,
+        952,
+        476,
+        991
+      ],
+      "size": [
+        8,
+        10
+      ],
+      "world_height_m": 0.417,
+      "texture": "res://assets/runtime/world/pack/particle/particle_294.png"
+    },
+    {
+      "id": "particle_295",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        490,
+        972,
+        509,
+        990
+      ],
+      "size": [
+        5,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_295.png"
+    },
+    {
+      "id": "particle_296",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        551,
+        994,
+        563,
+        1006
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_296.png"
+    },
+    {
+      "id": "particle_297",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        577,
+        942,
+        616,
+        986
+      ],
+      "size": [
+        10,
+        11
+      ],
+      "world_height_m": 0.458,
+      "texture": "res://assets/runtime/world/pack/particle/particle_297.png"
+    },
+    {
+      "id": "particle_298",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        605,
+        995,
+        619,
+        1009
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_298.png"
+    },
+    {
+      "id": "particle_299",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        727,
+        991,
+        739,
+        1003
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_299.png"
+    },
+    {
+      "id": "particle_300",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        769,
+        941,
+        812,
+        993
+      ],
+      "size": [
+        11,
+        13
+      ],
+      "world_height_m": 0.542,
+      "texture": "res://assets/runtime/world/pack/particle/particle_300.png"
+    },
+    {
+      "id": "particle_301",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        881,
+        952,
+        918,
+        997
+      ],
+      "size": [
+        9,
+        11
+      ],
+      "world_height_m": 0.458,
+      "texture": "res://assets/runtime/world/pack/particle/particle_301.png"
+    },
+    {
+      "id": "particle_302",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        981,
+        991,
+        998,
+        1009
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_302.png"
+    },
+    {
+      "id": "particle_303",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1022,
+        972,
+        1037,
+        988
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_303.png"
+    },
+    {
+      "id": "particle_304",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1067,
+        992,
+        1083,
+        1009
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_304.png"
+    },
+    {
+      "id": "particle_305",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1085,
+        982,
+        1098,
+        994
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_305.png"
+    },
+    {
+      "id": "particle_306",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1146,
+        982,
+        1157,
+        994
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_306.png"
+    },
+    {
+      "id": "particle_307",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1157,
+        998,
+        1171,
+        1010
+      ],
+      "size": [
+        4,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_307.png"
+    },
+    {
+      "id": "particle_308",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1237,
+        949,
+        1288,
+        1000
+      ],
+      "size": [
+        13,
+        13
+      ],
+      "world_height_m": 0.542,
+      "texture": "res://assets/runtime/world/pack/particle/particle_308.png"
+    },
+    {
+      "id": "particle_309",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1353,
+        972,
+        1368,
+        987
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_309.png"
+    },
+    {
+      "id": "particle_310",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1374,
+        993,
+        1386,
+        1006
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_310.png"
+    },
+    {
+      "id": "particle_311",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        96,
+        968,
+        142,
+        1021
+      ],
+      "size": [
+        12,
+        13
+      ],
+      "world_height_m": 0.542,
+      "texture": "res://assets/runtime/world/pack/particle/particle_311.png"
+    },
+    {
+      "id": "particle_312",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        168,
+        1000,
+        187,
+        1020
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_312.png"
+    },
+    {
+      "id": "particle_313",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        233,
+        1006,
+        259,
+        1034
+      ],
+      "size": [
+        6,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_313.png"
+    },
+    {
+      "id": "particle_314",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        275,
+        1013,
+        310,
+        1049
+      ],
+      "size": [
+        9,
+        9
+      ],
+      "world_height_m": 0.375,
+      "texture": "res://assets/runtime/world/pack/particle/particle_314.png"
+    },
+    {
+      "id": "particle_315",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        366,
+        1022,
+        378,
+        1035
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_315.png"
+    },
+    {
+      "id": "particle_316",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        397,
+        994,
+        442,
+        1043
+      ],
+      "size": [
+        11,
+        12
+      ],
+      "world_height_m": 0.5,
+      "texture": "res://assets/runtime/world/pack/particle/particle_316.png"
+    },
+    {
+      "id": "particle_317",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        502,
+        1012,
+        529,
+        1039
+      ],
+      "size": [
+        7,
+        7
+      ],
+      "world_height_m": 0.292,
+      "texture": "res://assets/runtime/world/pack/particle/particle_317.png"
+    },
+    {
+      "id": "particle_318",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        577,
+        1027,
+        589,
+        1039
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_318.png"
+    },
+    {
+      "id": "particle_319",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        590,
+        1011,
+        603,
+        1024
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_319.png"
+    },
+    {
+      "id": "particle_320",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        653,
+        995,
+        696,
+        1044
+      ],
+      "size": [
+        11,
+        12
+      ],
+      "world_height_m": 0.5,
+      "texture": "res://assets/runtime/world/pack/particle/particle_320.png"
+    },
+    {
+      "id": "particle_321",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        738,
+        1034,
+        751,
+        1047
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_321.png"
+    },
+    {
+      "id": "particle_322",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        813,
+        997,
+        857,
+        1051
+      ],
+      "size": [
+        11,
+        14
+      ],
+      "world_height_m": 0.583,
+      "texture": "res://assets/runtime/world/pack/particle/particle_322.png"
+    },
+    {
+      "id": "particle_323",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        909,
+        1028,
+        920,
+        1039
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_323.png"
+    },
+    {
+      "id": "particle_324",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        921,
+        1042,
+        934,
+        1055
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_324.png"
+    },
+    {
+      "id": "particle_325",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        937,
+        1008,
+        957,
+        1028
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_325.png"
+    },
+    {
+      "id": "particle_326",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1009,
+        1021,
+        1027,
+        1039
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_326.png"
+    },
+    {
+      "id": "particle_327",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1082,
+        1013,
+        1108,
+        1039
+      ],
+      "size": [
+        6,
+        6
+      ],
+      "world_height_m": 0.25,
+      "texture": "res://assets/runtime/world/pack/particle/particle_327.png"
+    },
+    {
+      "id": "particle_328",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1143,
+        1012,
+        1156,
+        1025
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_328.png"
+    },
+    {
+      "id": "particle_329",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1179,
+        1029,
+        1196,
+        1046
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_329.png"
+    },
+    {
+      "id": "particle_330",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1264,
+        1021,
+        1278,
+        1034
+      ],
+      "size": [
+        4,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_330.png"
+    },
+    {
+      "id": "particle_331",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1297,
+        999,
+        1317,
+        1020
+      ],
+      "size": [
+        5,
+        5
+      ],
+      "world_height_m": 0.208,
+      "texture": "res://assets/runtime/world/pack/particle/particle_331.png"
+    },
+    {
+      "id": "particle_332",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1316,
+        1019,
+        1329,
+        1032
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "world_height_m": 0.125,
+      "texture": "res://assets/runtime/world/pack/particle/particle_332.png"
+    },
+    {
+      "id": "particle_333",
+      "kind": "particle",
+      "sheet": "foliage/particles.png",
+      "source_box": [
+        1382,
+        1008,
+        1399,
+        1025
+      ],
+      "size": [
+        4,
+        4
+      ],
+      "world_height_m": 0.167,
+      "texture": "res://assets/runtime/world/pack/particle/particle_333.png"
+    }
+  ]
+}
