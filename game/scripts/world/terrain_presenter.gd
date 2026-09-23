@@ -4,13 +4,18 @@ extends RefCounted
 ## (placeholder until Sprite-Fusion terrain tiles exist) over the height mesh.
 ## Does not decide semantic traversal.
 
-const TILE_METRES := 4.0
+const TILE_METRES := 8.0
 const TILE_PIXELS := 64
 const GRASS := [Color("566b4f"),Color("5d7355"),Color("647a5a"),Color("6c8160"),Color("4d6147")]
 static var _material: StandardMaterial3D
 
+const GROUND_TEXTURE := "res://assets/runtime/world/terrain/grass_a.png"
+
 static func ground_material() -> StandardMaterial3D:
 	if _material!=null: return _material
+	if ResourceLoader.exists(GROUND_TEXTURE):
+		_material = _make_material(load(GROUND_TEXTURE))
+		return _material
 	var image := Image.create(TILE_PIXELS,TILE_PIXELS,false,Image.FORMAT_RGB8)
 	for y in range(TILE_PIXELS):
 		for x in range(TILE_PIXELS):
@@ -20,15 +25,19 @@ static func ground_material() -> StandardMaterial3D:
 			h = absi(h^(h>>16))
 			var shade: int = 1+(h%3) if h%11!=0 else (4 if h%2==0 else 3)
 			image.set_pixel(x,y,GRASS[shade])
-	_material = StandardMaterial3D.new()
-	_material.albedo_texture = ImageTexture.create_from_image(image)
-	_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	_material.texture_repeat = true
-	_material.vertex_color_use_as_albedo = true
-	_material.roughness = 1.0
-	_material.metallic_specular = 0.0
-	_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_material = _make_material(ImageTexture.create_from_image(image))
 	return _material
+
+static func _make_material(texture: Texture2D) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = texture
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	material.texture_repeat = true
+	material.vertex_color_use_as_albedo = true
+	material.roughness = 1.0
+	material.metallic_specular = 0.0
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return material
 
 static func build(row: Dictionary) -> StaticBody3D:
 	var heights: Dictionary = {}
