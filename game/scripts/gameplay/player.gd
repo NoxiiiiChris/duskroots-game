@@ -17,7 +17,8 @@ const JUMP_VELOCITY := 7.0
 # Recovery after landing. Without it a held Space key retriggers on the first
 # grounded frame and the character chain-hops.
 const JUMP_COOLDOWN := 0.15
-const DIRECTIONS := ["north","north-east","east","south-east","south","south-west","west","north-west"]
+# Only the four cardinal clips are required; diagonal files stay unused on disk.
+const DIRECTIONS := CardinalFacing.DIRECTIONS
 # Live-tunable presentation of the night glow. The animation lab writes these;
 # nothing else does, and they never leave memory.
 const GLOW_DEFAULTS := {
@@ -466,16 +467,10 @@ func directional_animation(state: String) -> String:
 	return candidate if visual.sprite_frames.has_animation(candidate) else state
 
 func facing_for_input(input: Vector2) -> String:
-	if input.length_squared()<=0.0001:
-		return facing
-	var octant := posmod(int(roundi(atan2(input.x,-input.y)/(TAU/8.0))),DIRECTIONS.size())
-	return str(DIRECTIONS[octant])
+	return CardinalFacing.from_screen(input,facing)
 
 func facing_for_world_direction(world_direction: Vector3) -> String:
-	# movement_vector() rotates screen-relative input into world space by +PI/4;
-	# Godot's Y-axis rotation maps positive screen X towards negative world Z.
-	# The equivalent 2D (X,Z) inverse therefore uses +PI/4.
-	return facing_for_input(Vector2(world_direction.x,world_direction.z).rotated(PI/4.0))
+	return CardinalFacing.from_world(world_direction,facing)
 
 func locomotion_speed_scale(horizontal_speed: float) -> float:
 	var reference_speed := run_speed() if visual!=null and str(visual.animation).begins_with("run_") else walk_speed()

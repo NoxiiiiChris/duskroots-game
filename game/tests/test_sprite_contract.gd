@@ -366,7 +366,10 @@ func run() -> void:
 	await create_timer(0.95).timeout
 	check(not app.player.action_locked and app.player.visual.animation=="idle_south","Confirmed action returns cleanly to directional idle")
 	check(not app.player.occluded_outline.is_playing() and app.player.occluded_outline.frame==app.player.visual.frame,"Occlusion has a single animation clock")
-	check(app.player.facing_for_input(Vector2(0,-1))=="north" and app.player.facing_for_input(Vector2(1,0))=="east","Player input resolves to the expected eight-way facing")
+	check(app.player.facing_for_input(Vector2(0,-1))=="north" and app.player.facing_for_input(Vector2(1,0))=="east","Player input resolves to cardinal facing")
+	check(app.player.facing_for_input(Vector2(0.9,-0.4))=="east" and app.player.facing_for_input(Vector2(-0.3,0.8))=="south","Dominant input axis selects the cardinal facing")
+	app.player.facing = "north"
+	check(app.player.facing_for_input(Vector2(1,-1))=="north" and app.player.facing_for_input(Vector2(1,-0.9))=="north","Near-diagonal input keeps the last cardinal facing")
 	var east_world: Vector3 = app.player.movement_vector(Vector2.RIGHT,false)
 	check(app.player.facing_for_world_direction(east_world)=="east","World-space cursor direction reverses the isometric PI/4 movement transform")
 	app.player.facing = "south"
@@ -399,10 +402,11 @@ func run() -> void:
 	wall_shape.shape = wall_box
 	wall.add_child(wall_shape)
 	app.add_child(wall)
+	app.player.facing = "north"
 	Input.action_press("move_up")
 	Input.action_press("move_right")
 	await create_timer(1.5).timeout
-	check(app.player.visual.animation=="idle_north-east","Walking into a solid wall settles to directional idle rather than foot sliding")
+	check(app.player.visual.animation=="idle_north","Walking into a solid wall settles to directional idle rather than foot sliding")
 	Input.action_release("move_up")
 	Input.action_release("move_right")
 	wall.queue_free()

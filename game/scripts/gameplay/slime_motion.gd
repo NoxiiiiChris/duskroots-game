@@ -6,7 +6,6 @@ signal contact_hit(target: Node3D)
 
 const AnimationSystem = preload("res://scripts/presentation/sprite_animation_system.gd")
 const DATA_ROOT := "res://assets/runtime/creatures/slime/v2/"
-const DIRS := ["north","northeast","east","southeast","south","southwest","west","northwest"]
 const PIXEL_SIZE := 0.025
 var data: Dictionary
 var visual := AnimatedSprite3D.new()
@@ -103,9 +102,7 @@ func request_attack(direction: Vector3) -> bool:
 	return true
 
 func update_facing(direction: Vector3) -> void:
-	var screen := direction.rotated(Vector3.UP,-PI/4.0)
-	var octant := posmod(roundi(atan2(screen.x,-screen.z)/(TAU/8.0)),8)
-	facing = DIRS[octant]
+	facing = CardinalFacing.from_world(direction,facing)
 
 func kill() -> void:
 	if dead: return

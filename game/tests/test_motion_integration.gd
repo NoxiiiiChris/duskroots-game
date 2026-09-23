@@ -122,8 +122,8 @@ func run() -> void:
 	check(starts.size()==count,"GUI-consumed click never reaches attack")
 	panel.queue_free()
 	await process_frame
-	for d: String in DIRECTIONS:
-		var v := Vector2.UP.rotated(DIRECTIONS.find(d)*TAU/8.0)
+	for d: String in CardinalFacing.DIRECTIONS:
+		var v := Vector2.UP.rotated(CardinalFacing.DIRECTIONS.find(d)*TAU/4.0)
 		var world_direction: Vector3 = app.player.movement_vector(v,false)
 		for hand: String in ["left","right"]:
 			check(app.player.next_attack_hand==hand and app.player.start_punch(world_direction),"Start "+hand+" toward "+d)
