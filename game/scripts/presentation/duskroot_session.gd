@@ -61,6 +61,12 @@ func _physics_process(delta: float) -> void:
 		app.player.stamina_spender = func(cost: float) -> bool: return world.spend_stamina("local",cost)
 	var wants: bool = app.started and app.world_ready and not app.menu_open and app.player.wants_sprint()
 	app.player.sprint_allowed = world.exert("local",delta,wants)
+	var vitals: PlayerVitalsState = world.player_vitals("local")
+	if vitals!=null and not vitals.alive():
+		# Minimal defeat rule until the combat milestone defines penalties.
+		world.rest("local")
+		app.reset_position()
+		save_status = "You collapsed and woke at the start."
 
 func handle_input(event: InputEvent) -> bool:
 	if not app.started or app.menu_open:

@@ -42,6 +42,7 @@ var ui_layout_updates := 0
 var _ui_layout_queued := false
 var world_ready := false
 var last_safe_position := Vector3.ZERO
+var mobs: MobDirector
 
 func _ready() -> void:
 	# Keep the project identifier stable for existing user:// saves.
@@ -93,6 +94,11 @@ func _ready() -> void:
 	session = DuskrootSession.new()
 	add_child(session)
 	session.configure(self)
+	if world_root is GeneratedWorld:
+		mobs = MobDirector.new()
+		mobs.name = "Mobs"
+		add_child(mobs)
+		mobs.configure(world_root,player,session.world)
 	animation_showcase = AnimationShowcase.new()
 	add_child(animation_showcase)
 	animation_showcase.configure(self)

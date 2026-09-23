@@ -68,6 +68,13 @@ func spend_stamina(player_id: String, cost: float) -> bool:
 	state.players[player_id].vitals = owner.as_data()
 	return true
 
+## Authority-side damage; clients never submit health results.
+func damage_player(player_id: String, amount: float) -> bool:
+	var owner: PlayerVitalsState = vitals.get(player_id)
+	if owner==null or not owner.take_damage(amount): return false
+	state.players[player_id].vitals = owner.as_data()
+	return true
+
 func rest(player_id: String) -> void:
 	var owner: PlayerVitalsState = vitals.get(player_id)
 	if owner==null: return

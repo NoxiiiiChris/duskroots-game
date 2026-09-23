@@ -4,6 +4,8 @@ extends WorldRoot
 ## surface stays as the real fallback floor until spawn ground is verified.
 
 signal fallback_activated
+signal chunk_resident(key: String, coord: ChunkCoord)
+signal chunk_evicted(key: String)
 const START_DEADLINE_USEC := 10000000
 const SPAWN_CLEARING_METRES := 3.0
 
@@ -69,6 +71,7 @@ func _detach(key: String) -> void:
 	var body: StaticBody3D = terrain[key]
 	terrain.erase(key)
 	body.queue_free()
+	chunk_evicted.emit(key)
 
 func terrain_ray(x: float, z: float, actor: RID = RID()) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(Vector3(x,50,z),Vector3(x,-50,z),1)
@@ -90,6 +93,7 @@ func _physics_process(_delta: float) -> void:
 			fail("Stale collision completion")
 			return
 		_place_props(body,coord)
+		chunk_resident.emit(key,coord)
 	if status=="LOADING" and runtime.settled():
 		status = "COLLISION_READY"
 		ready_msec = (Time.get_ticks_usec()-started_usec)/1000.0

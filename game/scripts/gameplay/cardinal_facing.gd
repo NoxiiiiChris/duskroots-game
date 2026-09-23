@@ -25,3 +25,11 @@ static func from_screen(screen: Vector2, current: String) -> String:
 static func from_world(direction: Vector3, current: String) -> String:
 	var screen := direction.rotated(Vector3.UP,-PI/4.0)
 	return from_screen(Vector2(screen.x,screen.z),current)
+
+## Screen-space unit vector for a cardinal facing name.
+static func screen_vector(direction: String) -> Vector2:
+	match direction:
+		"north": return Vector2(0,-1)
+		"east": return Vector2(1,0)
+		"west": return Vector2(-1,0)
+	return Vector2(0,1)

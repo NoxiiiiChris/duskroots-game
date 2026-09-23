@@ -1,0 +1,79 @@
+extends SceneTree
+## Hostile Slime loop in the real start scene: spawn, chase, telegraphed
+## attack damages the player, punches defeat it, cooldown blocks respawn.
+
+var checks := 0
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("FAIL: "+message)
+
+func wait_until(condition: Callable, seconds: float) -> bool:
+	var deadline := Time.get_ticks_msec()+int(seconds*1000.0)
+	while not condition.call() and Time.get_ticks_msec()<deadline: await physics_frame
+	return condition.call()
+
+func teleport(app: Node, target: Vector3) -> void:
+	app.player.position = target
+	app.last_safe_position = target
+	app.player.velocity = Vector3.ZERO
+
+func run() -> void:
+	var seed := WorldSeed.create("1")
+	check(MobDirector.spawn_for(seed,ChunkCoord.create(3,2))==MobDirector.spawn_for(seed,ChunkCoord.create(3,2)),"Spawn derivation is deterministic")
+	var spawn := {}
+	for radius in range(1,6):
+		for x in range(-radius,radius+1):
+			for y in range(-radius,radius+1):
+				var candidate := MobDirector.spawn_for(seed,ChunkCoord.create(x,y))
+				if spawn.is_empty() and not candidate.is_empty() and Vector2(candidate.x,candidate.z-5.0).length()>MobDirector.START_CLEARING:
+					spawn = candidate
+	check(not spawn.is_empty() and spawn.element in Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS and spawn.size in SlimeBrain.SIZES,"A valid slime spawn exists near the start")
+	var app = load("res://scenes/main.tscn").instantiate()
+	root.add_child(app)
+	app.session.save_enabled = false
+	app.begin()
+	check(await wait_until(func(): return app.world_ready,12.0),"World ready")
+	var mobs: MobDirector = app.mobs
+	teleport(app,Vector3(spawn.x+4.0,app.player.position.y,spawn.z))
+	check(await wait_until(func(): return mobs.brains.has(spawn.spawn_id),10.0),"Slime spawns when its chunk becomes resident")
+	var brain: SlimeBrain = mobs.brains.get(spawn.spawn_id)
+	if brain==null:
+		finish(app)
+		return
+	check(brain.entity.faction_id=="hostile" and brain.entity.primary_element==spawn.element,"Slime entity carries deterministic element and faction")
+	check(await wait_until(func(): return brain.state==SlimeBrain.State.CHASE,4.0),"Slime notices the player and chases")
+	var vitals: PlayerVitalsState = app.session.world.player_vitals("local")
+	var before := vitals.health
+	check(await wait_until(func(): return vitals.health<before,8.0),"Telegraphed slime attack damages the player through the authority")
+	check(app.hud.bars[0].value<1.0,"HUD health bar projects the damage")
+	var hits := 0
+	while brain.state!=SlimeBrain.State.DEAD and hits<20:
+		await physics_frame
+		if app.player.attack_active or not is_instance_valid(brain): continue
+		var toward: Vector3 = brain.motion.global_position-app.player.global_position
+		if app.player.start_punch(toward): hits += 1
+		await create_timer(0.5).timeout
+	check(brain.state==SlimeBrain.State.DEAD and hits>=2,"Punches defeat the slime ("+str(hits)+" hits)")
+	check(await wait_until(func(): return not mobs.brains.has(spawn.spawn_id),4.0),"Defeated slime despawns after its death animation")
+	check(mobs.defeated_until.has(spawn.spawn_id) and mobs.spawn_generation.get(spawn.spawn_id)==1,"Defeat starts the respawn cooldown with a new entity generation")
+	var coord := ChunkRuntimeCoordinator.coord_for_position(Vector3(spawn.x,0,spawn.z))
+	mobs._on_chunk_resident(ChunkRuntimeCoordinator.key_for(coord),coord)
+	check(not mobs.brains.has(spawn.spawn_id),"Cooldown blocks immediate respawn")
+	app.session.world.damage_player("local",9999.0)
+	await physics_frame
+	await physics_frame
+	check(vitals.alive() and vitals.health==vitals.health_max and app.player.position.distance_to(app.world_root.spawn_point())<0.5,"Defeated player wakes at the start with full health")
+	finish(app)
+
+func finish(app: Node) -> void:
+	app.queue_free()
+	await process_frame
+	print("SLIME COMBAT: %d checks, %d failures" % [checks,failures])
+	quit(1 if failures else 0)

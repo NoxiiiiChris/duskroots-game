@@ -378,6 +378,13 @@ func sprinting() -> bool:
 func spend_stamina(cost: float) -> bool:
 	return not stamina_spender.is_valid() or bool(stamina_spender.call(cost))
 
+## Brief hit feedback; health itself is owned by the vitals authority.
+func show_hurt(_from: Vector3) -> void:
+	if visual==null: return
+	var tween := create_tween()
+	visual.modulate = Color(1.0,0.35,0.35)
+	tween.tween_property(visual,"modulate",Color.WHITE,0.25)
+
 func has_directional_clip(state: String) -> bool:
 	return visual!=null and visual.sprite_frames!=null and visual.sprite_frames.has_animation(state+"_"+facing)
 

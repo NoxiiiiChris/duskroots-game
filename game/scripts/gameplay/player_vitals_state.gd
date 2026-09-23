@@ -71,6 +71,16 @@ func try_spend_stamina(cost: float) -> bool:
 	_bump()
 	return true
 
+## Returns true when damage was applied.
+func take_damage(amount: float) -> bool:
+	if not is_finite(amount) or amount<=0.0 or health<=0.0: return false
+	health = maxf(0.0,health-amount)
+	_bump()
+	return true
+
+func alive() -> bool:
+	return health>0.0
+
 func rest() -> void:
 	health = health_max
 	stamina = stamina_max
