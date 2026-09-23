@@ -1,0 +1,68 @@
+extends SceneTree
+## Friendly Moosling loop in the real start scene: curious approach, trust
+## from calm proximity, taming with interact, following the player.
+
+var checks := 0
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("FAIL: "+message)
+
+func wait_until(condition: Callable, seconds: float) -> bool:
+	var deadline := Time.get_ticks_msec()+int(seconds*1000.0)
+	while not condition.call() and Time.get_ticks_msec()<deadline: await physics_frame
+	return condition.call()
+
+func press(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	Input.parse_input_event(event)
+	await process_frame
+	event = InputEventAction.new()
+	event.action = action
+	event.pressed = false
+	Input.parse_input_event(event)
+	await process_frame
+
+func run() -> void:
+	var seed := WorldSeed.create("1")
+	var starter := MobDirector.moosling_for(seed,ChunkRuntimeCoordinator.coord_for_position(MobDirector.STARTER_MOOSLING))
+	check(not starter.is_empty() and starter.element in ["nature","moon","star"],"Starter Moosling is always spawned near the start")
+	check(MobDirector.moosling_for(seed,ChunkCoord.create(9,4))==MobDirector.moosling_for(seed,ChunkCoord.create(9,4)),"Moosling spawn derivation is deterministic")
+	var app = load("res://scenes/main.tscn").instantiate()
+	root.add_child(app)
+	app.session.save_enabled = false
+	app.begin()
+	check(await wait_until(func(): return app.world_ready and app.mobs.mooslings.has(starter.spawn_id),12.0),"Starter Moosling exists once the world is ready")
+	var moosling: Moosling = app.mobs.mooslings.get(starter.spawn_id)
+	if moosling==null:
+		finish(app)
+		return
+	check(moosling.visual.sprite_frames.has_animation("walk_east") and not moosling.visual.sprite_frames.has_animation("walk_northeast"),"Moosling uses only the four cardinal clips")
+	app.player.position = Vector3(moosling.global_position.x-5.0,app.player.position.y,moosling.global_position.z)
+	app.last_safe_position = app.player.position
+	check(await wait_until(func(): return moosling.state==Moosling.State.CURIOUS,6.0),"Moosling becomes curious about the calm player")
+	check(await wait_until(func(): return moosling._player_distance()<=Moosling.COMFORT_DISTANCE+0.4,10.0),"Curious Moosling approaches to a comfortable distance")
+	check(not moosling.tame(),"Moosling cannot be tamed before it trusts the player")
+	check(await wait_until(func(): return moosling.can_be_tamed(),Moosling.TRUST_NEEDED+4.0),"Calm proximity builds enough trust")
+	check(moosling.prompt.visible,"Interact prompt shows when taming is possible")
+	await press("interact")
+	check(moosling.is_tamed() and app.mobs.companion==moosling and moosling.entity.faction_id=="player_companion","Interact tames the Moosling as the active companion")
+	var start: Vector3 = app.player.position
+	app.player.position = start+Vector3(10,0,0)
+	app.last_safe_position = app.player.position
+	check(await wait_until(func(): return moosling._player_distance()<=Moosling.FOLLOW_FAR,6.0),"Companion follows the player")
+	finish(app)
+
+func finish(app: Node) -> void:
+	app.queue_free()
+	await process_frame
+	print("MOOSLING COMPANION: %d checks, %d failures" % [checks,failures])
+	quit(1 if failures else 0)

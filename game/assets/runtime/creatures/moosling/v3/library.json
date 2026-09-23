@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "character": "moosling",
+  "character_type": "friendly_animal",
+  "gameplay_role": "player_companion",
+  "source_export": "Desktop/Moosling_Animations/2026-09-10_21-33-26_pixelart_v01",
+  "source_manifest_sha256": "cead978aca4e27732ad5a1573c48256890f4b3d5dc3e4817de85861e477d4ef5",
+  "directions": [
+    "north",
+    "east",
+    "south",
+    "west"
+  ],
+  "frame_size": [
+    112,
+    112
+  ],
+  "pivot": [
+    56,
+    102
+  ],
+  "timing_ms": {
+    "idle": [
+      300,
+      300,
+      300,
+      300,
+      300,
+      300,
+      300,
+      300
+    ],
+    "walk": [
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120
+    ]
+  }
+}

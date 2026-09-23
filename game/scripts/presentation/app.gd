@@ -174,6 +174,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			player.start_jump()
 			get_viewport().set_input_as_handled()
 			return
+		if event.is_action_pressed("interact") and mobs!=null and mobs.interact():
+			get_viewport().set_input_as_handled()
+			return
 		if event.is_action_pressed("sit"):
 			player.toggle_sit()
 			get_viewport().set_input_as_handled()

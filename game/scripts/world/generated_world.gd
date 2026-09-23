@@ -7,7 +7,9 @@ signal fallback_activated
 signal chunk_resident(key: String, coord: ChunkCoord)
 signal chunk_evicted(key: String)
 const START_DEADLINE_USEC := 10000000
-const SPAWN_CLEARING_METRES := 3.0
+const SPAWN_CLEARING_METRES := 5.0
+## Extra glades kept free of props (e.g. the starter Moosling): [position, radius].
+var prop_clearings: Array = []
 
 var runtime: ChunkRuntimeCoordinator
 var terrain: Dictionary = {}
@@ -100,10 +102,16 @@ func _physics_process(_delta: float) -> void:
 
 func _place_props(body: StaticBody3D, coord: ChunkCoord) -> void:
 	for candidate: Dictionary in WorldPropScatter.candidates(runtime.seed,props,coord,SPAWN,SPAWN_CLEARING_METRES):
+		if _in_clearing(candidate.x,candidate.z): continue
 		var hit := terrain_ray(candidate.x,candidate.z)
 		if hit.is_empty() or hit.collider!=body: continue
 		# Children of the chunk body, so eviction frees them with their ground.
 		body.add_child(WorldPropScatter.build(candidate,hit.position.y))
+
+func _in_clearing(x: float, z: float) -> bool:
+	for clearing: Array in prop_clearings:
+		if Vector2(x-clearing[0].x,z-clearing[0].z).length()<float(clearing[1]): return true
+	return false
 
 ## Resident ground under a world position (streaming may lag behind sprinting).
 func has_ground(position: Vector3) -> bool:

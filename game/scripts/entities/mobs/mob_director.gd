@@ -11,6 +11,9 @@ const PUNCH_DAMAGE := 22.0
 const PUNCH_REACH := 1.5
 const PUNCH_HIT_DELAY := 0.18
 const LAYER_MOBS := 4
+const MOOSLING_CHANCE := 0.12
+## A calm Moosling always lives close to the start so the first loop has one.
+const STARTER_MOOSLING := Vector3(7.0,0.0,-3.0)
 
 var world: GeneratedWorld
 var player: CharacterBody3D
@@ -19,9 +22,12 @@ var brains: Dictionary = {}      # spawn_id -> SlimeBrain
 var chunk_spawns: Dictionary = {} # chunk key -> Array[spawn_id]
 var defeated_until: Dictionary = {} # spawn_id -> msec
 var spawn_generation: Dictionary = {} # spawn_id -> int (new entity id per respawn)
+var mooslings: Dictionary = {}   # spawn_id -> Moosling (wild)
+var companion: Moosling
 
 func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_authority: DuskrootWorld) -> void:
 	world = generated
+	world.prop_clearings.append([STARTER_MOOSLING,3.5])
 	player = local_player
 	authority = world_authority
 	world.chunk_resident.connect(_on_chunk_resident)
@@ -44,7 +50,49 @@ static func spawn_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 	return {"spawn_id":"slime@"+coord.key(),"x":x,"z":z,"element":element,"size":size,"level":level,
 		"rng":digest.substr(28,8).hex_to_int()|1}
 
+static func moosling_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
+	var starter_coord := ChunkRuntimeCoordinator.coord_for_position(STARTER_MOOSLING)
+	var digest := seed.domain_hash("companions",coord.key())
+	var starter := coord.key()==starter_coord.key()
+	if not starter and digest.substr(0,7).hex_to_int()/float(0x10000000)>=MOOSLING_CHANCE: return {}
+	var x := STARTER_MOOSLING.x if starter else coord.x*16.0+2.0+digest.substr(7,7).hex_to_int()/float(0x10000000)*12.0
+	var z := STARTER_MOOSLING.z if starter else coord.y*16.0+2.0+digest.substr(14,7).hex_to_int()/float(0x10000000)*12.0
+	var roll := digest.substr(21,4).hex_to_int()%100
+	# Usually nature; rare moon/star variants carry only a subtle aura later.
+	var element := "moon" if roll<3 else ("star" if roll<5 else "nature")
+	return {"spawn_id":"moosling@"+coord.key(),"x":x,"z":z,"element":element,"rng":digest.substr(28,8).hex_to_int()|1}
+
 func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
+	_spawn_moosling(key,coord)
+	_spawn_slime(key,coord)
+
+func _spawn_moosling(key: String, coord: ChunkCoord) -> void:
+	var spawn := moosling_for(world.runtime.seed,coord)
+	if spawn.is_empty() or mooslings.has(spawn.spawn_id): return
+	if companion!=null and is_instance_valid(companion) and companion.entity.entity_id==spawn.spawn_id: return
+	var hit := world.terrain_ray(spawn.x,spawn.z)
+	if hit.is_empty(): return
+	var moosling := Moosling.new()
+	moosling.name = "Moosling_"+coord.key().replace(",","_").replace("-","n")
+	add_child(moosling)
+	moosling.global_position = hit.position
+	moosling.configure(Entity.create(spawn.spawn_id,"moosling",1,spawn.element,"wild",40.0),player,world.terrain_ray,spawn.rng)
+	moosling.tamed.connect(_on_moosling_tamed.bind(spawn.spawn_id))
+	mooslings[spawn.spawn_id] = moosling
+	chunk_spawns[key] = chunk_spawns.get(key,[])+[spawn.spawn_id]
+
+func _on_moosling_tamed(moosling: Moosling, spawn_id: String) -> void:
+	# The active companion leaves chunk ownership and travels with the player.
+	mooslings.erase(spawn_id)
+	companion = moosling
+
+func interact() -> bool:
+	if companion!=null and is_instance_valid(companion): return false
+	for moosling: Moosling in mooslings.values():
+		if is_instance_valid(moosling) and moosling.tame(): return true
+	return false
+
+func _spawn_slime(key: String, coord: ChunkCoord) -> void:
 	var spawn := spawn_for(world.runtime.seed,coord)
 	if spawn.is_empty(): return
 	if Vector2(spawn.x-WorldRoot.SPAWN.x,spawn.z-WorldRoot.SPAWN.z).length()<START_CLEARING: return
@@ -68,7 +116,7 @@ func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 	brain.defeated.connect(_on_defeated.bind(spawn.spawn_id))
 	slime.contact_hit.connect(_on_slime_contact.bind(brain))
 	brains[spawn.spawn_id] = brain
-	chunk_spawns[key] = [spawn.spawn_id]
+	chunk_spawns[key] = chunk_spawns.get(key,[])+[spawn.spawn_id]
 
 func _on_chunk_evicted(key: String) -> void:
 	for spawn_id: String in chunk_spawns.get(key,[]):
@@ -77,6 +125,10 @@ func _on_chunk_evicted(key: String) -> void:
 		if brain!=null and brain.state!=SlimeBrain.State.DEAD:
 			brain.motion.queue_free()
 			brains.erase(spawn_id)
+		var moosling: Moosling = mooslings.get(spawn_id)
+		if moosling!=null:
+			moosling.queue_free()
+			mooslings.erase(spawn_id)
 	chunk_spawns.erase(key)
 
 func _on_defeated(_brain: SlimeBrain, spawn_id: String) -> void:
@@ -105,4 +157,7 @@ func clear() -> void:
 	for brain: SlimeBrain in brains.values():
 		if is_instance_valid(brain): brain.motion.queue_free()
 	brains.clear()
+	for moosling: Moosling in mooslings.values():
+		if is_instance_valid(moosling): moosling.queue_free()
+	mooslings.clear()
 	chunk_spawns.clear()
