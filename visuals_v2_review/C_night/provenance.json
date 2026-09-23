@@ -1,0 +1,23 @@
+{
+  "purpose": "target mood mockup only; not runtime pixel art",
+  "generator": "built-in image_gen; exact model version not reported",
+  "original_size": [
+    1586,
+    992
+  ],
+  "crop": [
+    153,
+    0,
+    1433,
+    800
+  ],
+  "reference_paths": [
+    "tools/world_props/source/world_assets_reference_v1.png",
+    "game/art/references/game_style/main_logo.png"
+  ],
+  "reference_sha256": {
+    "tools/world_props/source/world_assets_reference_v1.png": "1ee3f0614969d755a7e1a3241bf4f50f4857d06d45af22aa2ea31ca931ab46e1",
+    "game/art/references/game_style/main_logo.png": "84b71af4fa2fe712176a09d86534f61ccffeb98dd3a0facc7d40a079c629b9b7"
+  },
+  "output_sha256": "29e4316fa67193c3b3bcdf92e1e2e7845dd5394d9ee2b0514358cdd98f4cb931"
+}
