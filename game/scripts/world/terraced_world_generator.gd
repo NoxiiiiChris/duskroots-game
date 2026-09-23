@@ -195,8 +195,9 @@ class Field:
 		if own==BAND_MIN: return "sand"
 		for dir: String in DIRS:
 			if is_water(x+DIRS[dir].x,y+DIRS[dir].y): return "sand"
-		if own==0: return "grass"
-		return "meadow" if own==1 else "forest_floor"
+		# Bands alternate so neighbouring terraces read apart; forest floor crowns the top.
+		if own>=BAND_MAX: return "forest_floor"
+		return "meadow" if own==1 else "grass"
 
 	func cell(x: int, y: int) -> Dictionary:
 		var kind := "ground"

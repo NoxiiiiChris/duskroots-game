@@ -231,15 +231,22 @@ func cursor_ground_direction(screen_position: Vector2) -> Vector3:
 	result.y = 0.0
 	return result
 
+const NIGHT_AMBIENT := Color("4a62a8")
+const NIGHT_AMBIENT_ENERGY := 0.72
+const MOON_COLOR := Color("9fb4e6")
+const MOON_ENERGY := 0.42
+
 func apply_atmosphere(night_factor: float) -> void:
 	if environment_settings == null or sun == null:
 		return
 	var daylight := 1.0-clampf(night_factor,0.0,1.0)
+	# Night follows the Codex moonlit mood (visuals v2 C): slate-blue, readable
+	# surfaces, never black; the rift glow and lanterns stay the warm accents.
 	environment_settings.background_color = Color("0a1026").lerp(Color("687b78"),daylight)
-	environment_settings.ambient_light_color = Color("182044").lerp(Color("87959b"),daylight)
-	environment_settings.ambient_light_energy = lerpf(0.035,0.62,daylight)
-	sun.light_energy = lerpf(0.02,0.95,daylight)
-	sun.light_color = Color("66708a").lerp(Color("ffd8ad"),daylight)
+	environment_settings.ambient_light_color = NIGHT_AMBIENT.lerp(Color("87959b"),daylight)
+	environment_settings.ambient_light_energy = lerpf(NIGHT_AMBIENT_ENERGY,0.5,daylight)
+	sun.light_energy = lerpf(MOON_ENERGY,0.58,daylight)
+	sun.light_color = MOON_COLOR.lerp(Color("ffd8ad"),daylight)
 	sun.rotation_degrees.x = -20-daylight*40
 	if player != null:
 		player.set_night_glow_factor(night_factor)

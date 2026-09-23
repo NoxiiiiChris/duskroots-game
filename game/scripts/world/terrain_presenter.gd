@@ -272,10 +272,17 @@ static func _tool(tools: Dictionary, key: String) -> SurfaceTool:
 		tools[key] = tool
 	return tools[key]
 
+## Triangle order that makes the quad front-facing along `normal`. Godot's
+## front faces wind clockwise, and double-sided back faces get flipped
+## normals, so a wrong winding lights a floor from below.
+static func _front_order(p: Array, normal: Vector3) -> Array:
+	var clockwise_normal: Vector3 = (p[2]-p[0]).cross(p[1]-p[0])
+	return [0,1,2,0,2,3] if clockwise_normal.dot(normal)>=0.0 else [0,2,1,0,3,2]
+
 ## Quad in nw, ne, se, sw order; zero normal means "derive from geometry".
 static func _quad(tool: SurfaceTool, p: Array, normal: Vector3, color: Color, world_uv: bool) -> void:
 	var n: Vector3 = normal if normal!=Vector3.ZERO else (p[3]-p[0]).cross(p[1]-p[0]).normalized()
-	for i: int in [0,2,1,0,3,2]:
+	for i: int in _front_order(p,n):
 		tool.set_normal(n)
 		tool.set_color(color)
 		if world_uv: tool.set_uv(Vector2(p[i].x,p[i].z)/TILE_METRES)
@@ -291,7 +298,7 @@ static func _wall(tool: SurfaceTool, low: Array, high: Array, inward: Vector3) -
 		var along: float = points[i].x if along_x else points[i].z
 		var top: float = high[0].y if i in [0,3] else high[1].y
 		uvs.append(Vector2(along/TILE_METRES,(top-points[i].y)/CLIFF_TEXTURE_METRES))
-	for i: int in [0,2,1,0,3,2]:
+	for i: int in _front_order(points,inward):
 		tool.set_normal(inward)
 		tool.set_color(Color("e6e6e6"))
 		tool.set_uv(uvs[i])
