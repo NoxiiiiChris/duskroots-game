@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "direction_manifest.schema.json",
+  "title": "Duskroot Direction Manifest",
+  "type": "object",
+  "required": ["schema_version", "character_id", "directions"],
+  "properties": {
+    "schema_version": {"type": "integer", "minimum": 1},
+    "character_id": {"type": "string", "minLength": 1},
+    "directions": {
+      "type": "object",
+      "required": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+      "properties": {
+        "N": {"$ref": "#/$defs/view"}, "NE": {"$ref": "#/$defs/view"},
+        "E": {"$ref": "#/$defs/view"}, "SE": {"$ref": "#/$defs/view"},
+        "S": {"$ref": "#/$defs/view"}, "SW": {"$ref": "#/$defs/view"},
+        "W": {"$ref": "#/$defs/view"}, "NW": {"$ref": "#/$defs/view"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "view": {
+      "type": "object",
+      "required": ["angle", "image_path", "parents", "qa_status"],
+      "properties": {
+        "angle": {"type": "integer", "minimum": 0, "maximum": 359},
+        "image_path": {"type": "string"},
+        "parents": {"type": "array", "items": {"enum": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]}, "uniqueItems": true},
+        "measurements_path": {"type": "string"},
+        "qa_status": {"enum": ["PASS", "FAIL", "PENDING"]}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

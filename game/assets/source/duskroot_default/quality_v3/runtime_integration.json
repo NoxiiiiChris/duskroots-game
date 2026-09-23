@@ -1,0 +1,9 @@
+{
+  "project": "/Users/christiandreger/Desktop/Websites - Projekte/Farming",
+  "runtime": "game/assets/runtime/characters/duskroot_default/quality_v3",
+  "authoring_parts": "game/assets/source/duskroot_default/quality_v3",
+  "registry_id": "characters:duskroot_default",
+  "backup": "/Users/christiandreger/Desktop/Duskroot_Backups/animation_integration_2026-09-10_19-03-03",
+  "contract": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/Documentation/domains/characters/animation-integration.md",
+  "original_physics_preserved": true
+}

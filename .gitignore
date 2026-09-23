@@ -1,0 +1,10 @@
+.tools/
+game/.godot/
+artifacts/*.log
+artifacts/*.png
+build/
+.DS_Store
+._*
+artifacts/
+__pycache__/
+*.pyc

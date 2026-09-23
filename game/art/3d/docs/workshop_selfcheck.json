@@ -1,0 +1,6184 @@
+{
+  "contract_version": "1.0.0",
+  "results": [
+    {
+      "file": "DR_BLD_Barn_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 2558676,
+        "root": "DR_BLD_Barn_A",
+        "extras": {
+          "dr_asset_id": "DR_BLD_Barn_A",
+          "dr_version": "1.0.0",
+          "dr_category": "BLD",
+          "dr_family": "Barn",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 1.1,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "building,barn,plank,painted",
+          "dr_notes": "4x3 modules, 3.6 m eaves. Central opening spans two cells; the loft door and hoist beam sit in the -Y gable.",
+          "dr_grid": "8,6,6.85489",
+          "dr_lod1_ratio": 0.4
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 35228,
+        "materials": [
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Wood_Painted_Red",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Roof_Shingle",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Rope"
+        ],
+        "size_m_xyz_yup": [
+          8.9375,
+          7.0394,
+          7.825
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.388
+      }
+    },
+    {
+      "file": "DR_BLD_Farmhouse_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 2534400,
+        "root": "DR_BLD_Farmhouse_A",
+        "extras": {
+          "dr_asset_id": "DR_BLD_Farmhouse_A",
+          "dr_version": "1.0.0",
+          "dr_category": "BLD",
+          "dr_family": "Farmhouse",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 1.1,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "building,home,plaster,shingle",
+          "dr_notes": "3x2 module shell on the 2 m grid. Front door faces -Y; porch, dormer, chimney and balcony are separable detail passes.",
+          "dr_grid": "6,4,4.77188",
+          "dr_lod1_ratio": 0.42
+        },
+        "nodes": 4,
+        "visual_meshes": 1,
+        "collision_nodes": 2,
+        "lod_nodes": 0,
+        "triangles": 35016,
+        "materials": [
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Plaster_Cream",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Glass_Warm",
+          "DR_MAT_Wood_Painted_Blue",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Fruit_Red",
+          "DR_MAT_Leaf_Green_Light",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Roof_Shingle",
+          "DR_MAT_Brick_Terracotta"
+        ],
+        "size_m_xyz_yup": [
+          6.7375,
+          5.158,
+          6.4572
+        ],
+        "min_y": -0.068,
+        "footprint_offset_m": 0.8038
+      }
+    },
+    {
+      "file": "DR_BLD_Stable_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 1849172,
+        "root": "DR_BLD_Stable_A",
+        "extras": {
+          "dr_asset_id": "DR_BLD_Stable_A",
+          "dr_version": "1.0.0",
+          "dr_category": "BLD",
+          "dr_family": "Stable",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 1.1,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "building,stable,animals,thatch",
+          "dr_notes": "Three stall bays with split doors and a shading awning. Animal sprites remain 2D; this is the shelter shell only.",
+          "dr_grid": "6,4,4.61062",
+          "dr_lod1_ratio": 0.42
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 26088,
+        "materials": [
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Thatch",
+          "DR_MAT_Roof_Shingle"
+        ],
+        "size_m_xyz_yup": [
+          6.8875,
+          4.8723,
+          5.8714
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.3196
+      }
+    },
+    {
+      "file": "DR_BLD_Storage_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 1530364,
+        "root": "DR_BLD_Storage_A",
+        "extras": {
+          "dr_asset_id": "DR_BLD_Storage_A",
+          "dr_version": "1.0.0",
+          "dr_category": "BLD",
+          "dr_family": "Storage",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 1.1,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "building,storage,seed-house,plank",
+          "dr_notes": "Seed and produce store: wide loading door, raised loading deck.",
+          "dr_grid": "4,4,4.58706",
+          "dr_lod1_ratio": 0.45
+        },
+        "nodes": 4,
+        "visual_meshes": 1,
+        "collision_nodes": 2,
+        "lod_nodes": 0,
+        "triangles": 20916,
+        "materials": [
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Glass_Warm",
+          "DR_MAT_Wood_Painted_Green",
+          "DR_MAT_Roof_Shingle"
+        ],
+        "size_m_xyz_yup": [
+          4.7975,
+          4.8372,
+          6.5605
+        ],
+        "min_y": -0.0657,
+        "footprint_offset_m": 0.8255
+      }
+    },
+    {
+      "file": "DR_BLD_Windmill_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 435608,
+        "root": "DR_BLD_Windmill_A",
+        "extras": {
+          "dr_asset_id": "DR_BLD_Windmill_A",
+          "dr_version": "1.0.0",
+          "dr_category": "BLD",
+          "dr_family": "Windmill",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 1.1,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "building,landmark,windmill",
+          "dr_notes": "Village landmark. Sails are static geometry; any rotation is a Godot-side animation on the sail node, not baked here.",
+          "dr_grid": "4.2,4.2,6.55",
+          "dr_lod1_ratio": 0.4
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 5968,
+        "materials": [
+          "DR_MAT_Plaster_Warm",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Roof_Shingle",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Glass_Warm",
+          "DR_MAT_Wood_Painted_Blue",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Cloth_Linen"
+        ],
+        "size_m_xyz_yup": [
+          5.9783,
+          8.6891,
+          4.0515
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0713
+      }
+    },
+    {
+      "file": "DR_BLD_Workshop_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 2137228,
+        "root": "DR_BLD_Workshop_A",
+        "extras": {
+          "dr_asset_id": "DR_BLD_Workshop_A",
+          "dr_version": "1.0.0",
+          "dr_category": "BLD",
+          "dr_family": "Workshop",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 1.1,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "building,workshop,crafting,stone,tile",
+          "dr_notes": "Stone base course to 1.05 m with plank upper storey; forge chimney on +X, covered work bay on -Y.",
+          "dr_grid": "4,4,4.83384",
+          "dr_lod1_ratio": 0.45
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 28844,
+        "materials": [
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Roof_Terracotta",
+          "DR_MAT_Brick_Terracotta",
+          "DR_MAT_Plaster_Warm",
+          "DR_MAT_Roof_Shingle"
+        ],
+        "size_m_xyz_yup": [
+          4.8375,
+          5.21,
+          5.83
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.4404
+      }
+    },
+    {
+      "file": "DR_FARM_Beehive_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 46108,
+        "root": "DR_FARM_Beehive_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_Beehive_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "Beehive",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 528,
+        "materials": [
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Roof_Shingle"
+        ],
+        "size_m_xyz_yup": [
+          0.62,
+          0.995,
+          0.62
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_FARM_Cart_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 283572,
+        "root": "DR_FARM_Cart_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_Cart_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "Cart",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 1.1,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "vehicle,farm,placeable",
+          "dr_notes": "Two-wheel hand cart. Wheels and shafts are separate nodes in the mesh but not rigged; Godot may split them for animation.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 3992,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          2.12,
+          1.01,
+          2.8227
+        ],
+        "min_y": -0.0,
+        "footprint_offset_m": 0.5382
+      }
+    },
+    {
+      "file": "DR_FARM_Compost_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 89436,
+        "root": "DR_FARM_Compost_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_Compost_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "Compost",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 984,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Soil_Dark",
+          "DR_MAT_Leaf_Green",
+          "DR_MAT_Hay_Gold",
+          "DR_MAT_Leaf_Autumn"
+        ],
+        "size_m_xyz_yup": [
+          1.3,
+          0.92,
+          1.14
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_FARM_Coop_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 174852,
+        "root": "DR_FARM_Coop_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_Coop_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "Coop",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,animals,building,placeable",
+          "dr_notes": "Raised chicken coop with ramp. Chickens themselves remain 2D sprite actors and are not part of this mesh.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.5
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 2232,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Glass_Warm",
+          "DR_MAT_Roof_Shingle"
+        ],
+        "size_m_xyz_yup": [
+          1.84,
+          1.8813,
+          1.8023
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.1161
+      }
+    },
+    {
+      "file": "DR_FARM_DryingRack_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 103212,
+        "root": "DR_FARM_DryingRack_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_DryingRack_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "DryingRack",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,decoration,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1376,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Cloth_Linen",
+          "DR_MAT_Cloth_Teal",
+          "DR_MAT_Cloth_Red"
+        ],
+        "size_m_xyz_yup": [
+          1.89,
+          1.8,
+          0.7
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_FARM_FeederChicken_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 32152,
+        "root": "DR_FARM_FeederChicken_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_FeederChicken_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "Feeder",
+          "dr_variant": "Chicken",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,animals,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 384,
+        "materials": [
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Hay_Gold"
+        ],
+        "size_m_xyz_yup": [
+          0.64,
+          0.52,
+          0.624
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_FARM_FeederHay_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 105964,
+        "root": "DR_FARM_FeederHay_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_FeederHay_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "Feeder",
+          "dr_variant": "Hay",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,animals,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1320,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Hay_Gold"
+        ],
+        "size_m_xyz_yup": [
+          1.4019,
+          1.0958,
+          0.7172
+        ],
+        "min_y": -0.0063,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_FARM_Grindstone_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 65444,
+        "root": "DR_FARM_Grindstone_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_Grindstone_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "Grindstone",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,station,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1016,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Warm"
+        ],
+        "size_m_xyz_yup": [
+          0.62,
+          0.9983,
+          0.6875
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0223
+      }
+    },
+    {
+      "file": "DR_FARM_MilkChurn_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 47872,
+        "root": "DR_FARM_MilkChurn_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_MilkChurn_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "MilkChurn",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,container,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 828,
+        "materials": [
+          "DR_MAT_Metal_Steel",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          0.45,
+          0.78,
+          0.4387
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_FARM_RaisedBed_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 61400,
+        "root": "DR_FARM_RaisedBed_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_RaisedBed_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "RaisedBed",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,placeable",
+          "dr_notes": "Tilled soil rows only; growth-stage crop art is 2D.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 748,
+        "materials": [
+          "DR_MAT_Soil_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          1.97,
+          0.46,
+          1.15
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_FARM_Scarecrow_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 81804,
+        "root": "DR_FARM_Scarecrow_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_Scarecrow_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "Scarecrow",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,decoration,placeable",
+          "dr_notes": "A prop, not a character. Straw head and cloth are geometry; no 2D character sprite is replaced by it.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1096,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Cloth_Red",
+          "DR_MAT_Cloth_Linen",
+          "DR_MAT_Rope",
+          "DR_MAT_Burlap",
+          "DR_MAT_Hay_Gold"
+        ],
+        "size_m_xyz_yup": [
+          1.421,
+          2.205,
+          0.6
+        ],
+        "min_y": -0.005,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_FARM_Trellis_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 67676,
+        "root": "DR_FARM_Trellis_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_Trellis_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "Trellis",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,decoration,placeable",
+          "dr_notes": "Support frame with generic climbing foliage. Crop plants stay 2D.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 752,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Leaf_Green",
+          "DR_MAT_Leaf_Green_Light"
+        ],
+        "size_m_xyz_yup": [
+          1.5212,
+          2.05,
+          0.3999
+        ],
+        "min_y": -0.005,
+        "footprint_offset_m": 0.0046
+      }
+    },
+    {
+      "file": "DR_FARM_Trough_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 52424,
+        "root": "DR_FARM_Trough_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_Trough_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "Trough",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,animals,water,placeable",
+          "dr_notes": "Water plane is a separate translucent slab for a shader swap.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 616,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Water_Trough"
+        ],
+        "size_m_xyz_yup": [
+          1.7,
+          0.59,
+          0.72
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_FARM_Wagon_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 484284,
+        "root": "DR_FARM_Wagon_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_Wagon_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "Wagon",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 1.4,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "vehicle,farm,market",
+          "dr_notes": "Four-wheel wagon with a linen tilt; doubles as a market vehicle.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.5
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 7040,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Cloth_Linen"
+        ],
+        "size_m_xyz_yup": [
+          2.56,
+          1.8391,
+          4.4197
+        ],
+        "min_y": -0.0,
+        "footprint_offset_m": 0.4999
+      }
+    },
+    {
+      "file": "DR_FARM_WaterBarrel_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 219588,
+        "root": "DR_FARM_WaterBarrel_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_WaterBarrel_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "WaterBarrel",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,water,placeable",
+          "dr_notes": "Rain barrel with a tap and a bucket; open top, water disc inside.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 3260,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Water_Trough",
+          "DR_MAT_Stone_Grey"
+        ],
+        "size_m_xyz_yup": [
+          1.0768,
+          0.98,
+          0.9389
+        ],
+        "min_y": -0.06,
+        "footprint_offset_m": 0.1232
+      }
+    },
+    {
+      "file": "DR_FARM_WaterPump_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 62148,
+        "root": "DR_FARM_WaterPump_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_WaterPump_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "WaterPump",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,water,station,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 924,
+        "materials": [
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Warm"
+        ],
+        "size_m_xyz_yup": [
+          0.761,
+          1.2794,
+          1.0336
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0473
+      }
+    },
+    {
+      "file": "DR_FARM_Wheelbarrow_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 143332,
+        "root": "DR_FARM_Wheelbarrow_A",
+        "extras": {
+          "dr_asset_id": "DR_FARM_Wheelbarrow_A",
+          "dr_version": "1.0.0",
+          "dr_category": "FARM",
+          "dr_family": "Wheelbarrow",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.8,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "vehicle,farm,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1988,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          0.6421,
+          0.77,
+          1.9674
+        ],
+        "min_y": -0.0,
+        "footprint_offset_m": 0.0684
+      }
+    },
+    {
+      "file": "DR_TOOL_Axe_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 62584,
+        "root": "DR_TOOL_Axe_A",
+        "extras": {
+          "dr_asset_id": "DR_TOOL_Axe_A",
+          "dr_version": "1.0.0",
+          "dr_category": "TOOL",
+          "dr_family": "Axe",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.45,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "tool,prop,placeable",
+          "dr_notes": "Axe struck into a chopping block; a single placeable group.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 900,
+        "materials": [
+          "DR_MAT_Bark_Oak",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Metal_Steel"
+        ],
+        "size_m_xyz_yup": [
+          0.5899,
+          1.1407,
+          0.6566
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0405
+      }
+    },
+    {
+      "file": "DR_TOOL_Hoe_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 19664,
+        "root": "DR_TOOL_Hoe_A",
+        "extras": {
+          "dr_asset_id": "DR_TOOL_Hoe_A",
+          "dr_version": "1.0.0",
+          "dr_category": "TOOL",
+          "dr_family": "Hoe",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.6,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "tool,prop,placeable",
+          "dr_notes": "Field tool prop, authored leaning so it reads as propped against a wall or rack. Visible world prop only - the 2D inventory icon and in-hand sprite for this tool are unchanged.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 248,
+        "materials": [
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          0.3218,
+          1.4395,
+          0.7066
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.3157
+      }
+    },
+    {
+      "file": "DR_TOOL_Pitchfork_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 32468,
+        "root": "DR_TOOL_Pitchfork_A",
+        "extras": {
+          "dr_asset_id": "DR_TOOL_Pitchfork_A",
+          "dr_version": "1.0.0",
+          "dr_category": "TOOL",
+          "dr_family": "Pitchfork",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.6,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "tool,prop,placeable",
+          "dr_notes": "Barn tool prop, authored leaning so it reads as propped against a wall or rack. Visible world prop only - the 2D inventory icon and in-hand sprite for this tool are unchanged.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 376,
+        "materials": [
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Metal_Steel"
+        ],
+        "size_m_xyz_yup": [
+          0.3895,
+          1.9744,
+          0.9208
+        ],
+        "min_y": 0.0,
+        "footprint_offset_m": 0.2501
+      }
+    },
+    {
+      "file": "DR_TOOL_Rake_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 38404,
+        "root": "DR_TOOL_Rake_A",
+        "extras": {
+          "dr_asset_id": "DR_TOOL_Rake_A",
+          "dr_version": "1.0.0",
+          "dr_category": "TOOL",
+          "dr_family": "Rake",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.6,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "tool,prop,placeable",
+          "dr_notes": "Field tool prop, authored leaning so it reads as propped against a wall or rack. Visible world prop only - the 2D inventory icon and in-hand sprite for this tool are unchanged.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 456,
+        "materials": [
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          0.4352,
+          1.5867,
+          0.7331
+        ],
+        "min_y": -0.0,
+        "footprint_offset_m": 0.2744
+      }
+    },
+    {
+      "file": "DR_TOOL_Scythe_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 44356,
+        "root": "DR_TOOL_Scythe_A",
+        "extras": {
+          "dr_asset_id": "DR_TOOL_Scythe_A",
+          "dr_version": "1.0.0",
+          "dr_category": "TOOL",
+          "dr_family": "Scythe",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.6,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "tool,prop,placeable",
+          "dr_notes": "Harvest tool prop, authored leaning so it reads as propped against a wall or rack. Visible world prop only - the 2D inventory icon and in-hand sprite for this tool are unchanged.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 572,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Steel"
+        ],
+        "size_m_xyz_yup": [
+          0.8762,
+          1.5335,
+          1.0524
+        ],
+        "min_y": 0.0,
+        "footprint_offset_m": 0.5218
+      }
+    },
+    {
+      "file": "DR_TOOL_Shovel_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 25488,
+        "root": "DR_TOOL_Shovel_A",
+        "extras": {
+          "dr_asset_id": "DR_TOOL_Shovel_A",
+          "dr_version": "1.0.0",
+          "dr_category": "TOOL",
+          "dr_family": "Shovel",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.6,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "tool,prop,placeable",
+          "dr_notes": "Field tool prop, authored leaning so it reads as propped against a wall or rack. Visible world prop only - the 2D inventory icon and in-hand sprite for this tool are unchanged.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 296,
+        "materials": [
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Metal_Steel"
+        ],
+        "size_m_xyz_yup": [
+          0.3685,
+          1.5012,
+          0.6871
+        ],
+        "min_y": -0.0,
+        "footprint_offset_m": 0.2018
+      }
+    },
+    {
+      "file": "DR_TOOL_Sickle_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 34644,
+        "root": "DR_TOOL_Sickle_A",
+        "extras": {
+          "dr_asset_id": "DR_TOOL_Sickle_A",
+          "dr_version": "1.0.0",
+          "dr_category": "TOOL",
+          "dr_family": "Sickle",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.45,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "tool,prop,placeable",
+          "dr_notes": "Lying flat on the ground.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 458,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Steel"
+        ],
+        "size_m_xyz_yup": [
+          0.6765,
+          0.0582,
+          0.4497
+        ],
+        "min_y": 0.012,
+        "footprint_offset_m": 0.3907
+      }
+    },
+    {
+      "file": "DR_TOOL_ToolSet_Leaning_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 80328,
+        "root": "DR_TOOL_ToolSet_Leaning_A",
+        "extras": {
+          "dr_asset_id": "DR_TOOL_ToolSet_Leaning_A",
+          "dr_version": "1.0.0",
+          "dr_category": "TOOL",
+          "dr_family": "ToolSet",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.6,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "tool,cluster",
+          "dr_notes": "Three tools leaning together; set dressing for barn and shed walls.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1080,
+        "materials": [
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Metal_Steel",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          1.1195,
+          1.9897,
+          0.9087
+        ],
+        "min_y": -0.0,
+        "footprint_offset_m": 0.2081
+      }
+    },
+    {
+      "file": "DR_TOOL_WateringCan_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 37804,
+        "root": "DR_TOOL_WateringCan_A",
+        "extras": {
+          "dr_asset_id": "DR_TOOL_WateringCan_A",
+          "dr_version": "1.0.0",
+          "dr_category": "TOOL",
+          "dr_family": "WateringCan",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.4,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "tool,prop,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 632,
+        "materials": [
+          "DR_MAT_Metal_Steel",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          0.6282,
+          0.4735,
+          0.4016
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.1543
+      }
+    },
+    {
+      "file": "DR_INF_BridgeDeck_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 45904,
+        "root": "DR_INF_BridgeDeck_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_BridgeDeck_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "BridgeDeck",
+          "dr_variant": "A",
+          "dr_pivot": "SURFACE",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "bridge,modular",
+          "dr_notes": "Walking surface at Z=0; structure hangs below so decks tile flush.",
+          "dr_grid": "1.8,2,0.26",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 528,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          1.8004,
+          0.2691,
+          2
+        ],
+        "min_y": -0.26,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_INF_BridgeRail_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 59264,
+        "root": "DR_INF_BridgeRail_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_BridgeRail_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "BridgeRail",
+          "dr_variant": "A",
+          "dr_pivot": "SURFACE",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "bridge,modular",
+          "dr_notes": "Pairs with BridgeDeck_A at the same origin.",
+          "dr_grid": "1.8,2,0.95",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 4,
+        "visual_meshes": 1,
+        "collision_nodes": 2,
+        "lod_nodes": 0,
+        "triangles": 704,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light"
+        ],
+        "size_m_xyz_yup": [
+          1.7799,
+          0.925,
+          2.0999
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_INF_BridgeRamp_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 34656,
+        "root": "DR_INF_BridgeRamp_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_BridgeRamp_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "BridgeRamp",
+          "dr_variant": "A",
+          "dr_pivot": "SURFACE",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "bridge,modular",
+          "dr_notes": "Bank approach: rises from -0.26 m at -Y to 0 m at +Y.",
+          "dr_grid": "1.8,1.4,0.4",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 396,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          1.8,
+          0.5269,
+          1.4585
+        ],
+        "min_y": -0.5289,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_INF_FenceGate_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 114256,
+        "root": "DR_INF_FenceGate_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_FenceGate_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "FenceGate",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "fence,gate,modular",
+          "dr_notes": "Closed leaf. Godot may re-parent the leaf node to animate opening.",
+          "dr_grid": "2,0.2,1.36",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1616,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          2.1943,
+          1.3513,
+          0.2449
+        ],
+        "min_y": -0.0013,
+        "footprint_offset_m": 0.005
+      }
+    },
+    {
+      "file": "DR_INF_FencePicket_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 74080,
+        "root": "DR_INF_FencePicket_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_FencePicket_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "FencePicket",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "fence,garden,modular",
+          "dr_notes": "",
+          "dr_grid": "2,0.14,0.9",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 904,
+        "materials": [
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Stone_Grey"
+        ],
+        "size_m_xyz_yup": [
+          2.0837,
+          0.8709,
+          0.1574
+        ],
+        "min_y": -0.0009,
+        "footprint_offset_m": 0.0369
+      }
+    },
+    {
+      "file": "DR_INF_FenceRail_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 43888,
+        "root": "DR_INF_FenceRail_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_FenceRail_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "FenceRail",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "fence,paddock,modular",
+          "dr_notes": "Heavier paddock rail for animal enclosures.",
+          "dr_grid": "2,0.2,1.3",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 588,
+        "materials": [
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Wood_Warm"
+        ],
+        "size_m_xyz_yup": [
+          2.1225,
+          1.2921,
+          0.2351
+        ],
+        "min_y": -0.0021,
+        "footprint_offset_m": 0.0563
+      }
+    },
+    {
+      "file": "DR_INF_FenceStone_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 68212,
+        "root": "DR_INF_FenceStone_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_FenceStone_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "FenceStone",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "fence,stone,modular",
+          "dr_notes": "",
+          "dr_grid": "2,0.42,1",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 836,
+        "materials": [
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Dark"
+        ],
+        "size_m_xyz_yup": [
+          2,
+          0.99,
+          0.4365
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_INF_FenceWood_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 43668,
+        "root": "DR_INF_FenceWood_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_FenceWood_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "FenceWood",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "fence,modular",
+          "dr_notes": "Post sits on the left seam; tiling at 2 m gives one post per joint.",
+          "dr_grid": "2,0.2,1.1",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 588,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Wood_Light"
+        ],
+        "size_m_xyz_yup": [
+          2.0905,
+          1.1014,
+          0.171
+        ],
+        "min_y": -0.0014,
+        "footprint_offset_m": 0.0402
+      }
+    },
+    {
+      "file": "DR_INF_FenceWood_Corner_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 29256,
+        "root": "DR_INF_FenceWood_Corner_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_FenceWood_Corner_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "FenceWood",
+          "dr_variant": "Corner",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "fence,modular",
+          "dr_notes": "",
+          "dr_grid": "0.7,0.7,1.18",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 308,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Wood_Light"
+        ],
+        "size_m_xyz_yup": [
+          0.5657,
+          1.1718,
+          0.5657
+        ],
+        "min_y": -0.0018,
+        "footprint_offset_m": 0.2379
+      }
+    },
+    {
+      "file": "DR_INF_FenceWood_Post_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 14948,
+        "root": "DR_INF_FenceWood_Post_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_FenceWood_Post_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "FenceWood",
+          "dr_variant": "Post",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "fence,modular",
+          "dr_notes": "End cap / run terminator.",
+          "dr_grid": "0.2,0.2,1.18",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 132,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Stone_Grey"
+        ],
+        "size_m_xyz_yup": [
+          0.2073,
+          1.1704,
+          0.2073
+        ],
+        "min_y": -0.0004,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_INF_GateArch_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 123916,
+        "root": "DR_INF_GateArch_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_GateArch_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "GateArch",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "gate,landmark",
+          "dr_notes": "Farm entrance. Sign face is blank geometry; Godot may project a 2D label texture onto it without changing this mesh.",
+          "dr_grid": "3.5,0.4,2.75",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 4,
+        "visual_meshes": 1,
+        "collision_nodes": 2,
+        "lod_nodes": 0,
+        "triangles": 1580,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Rope",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Glass_Warm",
+          "DR_MAT_Lamp_Glow"
+        ],
+        "size_m_xyz_yup": [
+          3.54,
+          2.735,
+          0.506
+        ],
+        "min_y": 0.005,
+        "footprint_offset_m": 0.033
+      }
+    },
+    {
+      "file": "DR_INF_PathCorner_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 75548,
+        "root": "DR_INF_PathCorner_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_PathCorner_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "PathCorner",
+          "dr_variant": "A",
+          "dr_pivot": "SURFACE",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "path,ground,modular",
+          "dr_notes": "Ground pivot at the walking surface; stones stand ~4 cm proud. Arms point +Y (N), -Y (S), +X (E), -X (W).",
+          "dr_grid": "2,2,0.1",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 936,
+        "materials": [
+          "DR_MAT_Soil_Dark",
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm"
+        ],
+        "size_m_xyz_yup": [
+          2.0046,
+          0.1271,
+          1.9976
+        ],
+        "min_y": -0.08,
+        "footprint_offset_m": 0.0082
+      }
+    },
+    {
+      "file": "DR_INF_PathCross_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 112252,
+        "root": "DR_INF_PathCross_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_PathCross_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "PathCross",
+          "dr_variant": "A",
+          "dr_pivot": "SURFACE",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "path,ground,modular",
+          "dr_notes": "Ground pivot at the walking surface; stones stand ~4 cm proud. Arms point +Y (N), -Y (S), +X (E), -X (W).",
+          "dr_grid": "2,2,0.1",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 1420,
+        "materials": [
+          "DR_MAT_Soil_Dark",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Stone_Grey"
+        ],
+        "size_m_xyz_yup": [
+          2.0581,
+          0.1283,
+          2.0217
+        ],
+        "min_y": -0.08,
+        "footprint_offset_m": 0.0135
+      }
+    },
+    {
+      "file": "DR_INF_PathEnd_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 52188,
+        "root": "DR_INF_PathEnd_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_PathEnd_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "PathEnd",
+          "dr_variant": "A",
+          "dr_pivot": "SURFACE",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "path,ground,modular",
+          "dr_notes": "Ground pivot at the walking surface; stones stand ~4 cm proud. Arms point +Y (N), -Y (S), +X (E), -X (W).",
+          "dr_grid": "2,2,0.1",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 628,
+        "materials": [
+          "DR_MAT_Soil_Dark",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Stone_Grey"
+        ],
+        "size_m_xyz_yup": [
+          1.99,
+          0.1237,
+          1.992
+        ],
+        "min_y": -0.08,
+        "footprint_offset_m": 0.001
+      }
+    },
+    {
+      "file": "DR_INF_PathStraight_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 85572,
+        "root": "DR_INF_PathStraight_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_PathStraight_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "PathStraight",
+          "dr_variant": "A",
+          "dr_pivot": "SURFACE",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "path,ground,modular",
+          "dr_notes": "Ground pivot at the walking surface; stones stand ~4 cm proud. Arms point +Y (N), -Y (S), +X (E), -X (W).",
+          "dr_grid": "2,2,0.1",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 1068,
+        "materials": [
+          "DR_MAT_Soil_Dark",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Stone_Grey"
+        ],
+        "size_m_xyz_yup": [
+          1.99,
+          0.1279,
+          2.005
+        ],
+        "min_y": -0.08,
+        "footprint_offset_m": 0.0036
+      }
+    },
+    {
+      "file": "DR_INF_PathTee_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 98896,
+        "root": "DR_INF_PathTee_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_PathTee_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "PathTee",
+          "dr_variant": "A",
+          "dr_pivot": "SURFACE",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "path,ground,modular",
+          "dr_notes": "Ground pivot at the walking surface; stones stand ~4 cm proud. Arms point +Y (N), -Y (S), +X (E), -X (W).",
+          "dr_grid": "2,2,0.1",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 1244,
+        "materials": [
+          "DR_MAT_Soil_Dark",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Stone_Grey"
+        ],
+        "size_m_xyz_yup": [
+          1.99,
+          0.1246,
+          1.992
+        ],
+        "min_y": -0.08,
+        "footprint_offset_m": 0.001
+      }
+    },
+    {
+      "file": "DR_INF_StepsStone_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 71688,
+        "root": "DR_INF_StepsStone_A",
+        "extras": {
+          "dr_asset_id": "DR_INF_StepsStone_A",
+          "dr_version": "1.0.0",
+          "dr_category": "INF",
+          "dr_family": "StepsStone",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.7,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "path,stone",
+          "dr_notes": "Four risers, total 0.68 m: matches Deck_A + Foundation_A heights.",
+          "dr_grid": "1.6,1.5,0.7",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 880,
+        "materials": [
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Dark"
+        ],
+        "size_m_xyz_yup": [
+          1.5517,
+          0.68,
+          1.503
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.5674
+      }
+    },
+    {
+      "file": "DR_MOD_Awning_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 61312,
+        "root": "DR_MOD_Awning_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_Awning_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "Awning",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.7,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "roof,modular",
+          "dr_notes": "Mounts on a wall plane at X=0; the lean-to projects toward -Y.",
+          "dr_grid": "2,1.1,2.3",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 4,
+        "visual_meshes": 1,
+        "collision_nodes": 2,
+        "lod_nodes": 0,
+        "triangles": 752,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Roof_Shingle",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Weathered"
+        ],
+        "size_m_xyz_yup": [
+          2.01,
+          2.3818,
+          1.1465
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.5318
+      }
+    },
+    {
+      "file": "DR_MOD_Balcony_A.glb",
+      "errors": [],
+      "warnings": [
+        "no '-colonly' collision node on a knee-height or taller asset; Godot will fall back to no collision"
+      ],
+      "info": {
+        "bytes": 57408,
+        "root": "DR_MOD_Balcony_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_Balcony_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "Balcony",
+          "dr_variant": "A",
+          "dr_pivot": "MOUNT_FLOOR",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "platform,modular",
+          "dr_notes": "Pivot on the balcony floor line; mount at storey height.",
+          "dr_grid": "2,0.85,0.9",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 704,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          2,
+          1.461,
+          0.8801
+        ],
+        "min_y": -0.526,
+        "footprint_offset_m": 0.45
+      }
+    },
+    {
+      "file": "DR_MOD_BeamCross_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 15828,
+        "root": "DR_MOD_BeamCross_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_BeamCross_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "BeamCross",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "structure,modular",
+          "dr_notes": "Horizontal tie beam; pivot at the beam underside centre.",
+          "dr_grid": "2,0.16,0.16",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 228,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          2,
+          0.16,
+          0.248
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.044
+      }
+    },
+    {
+      "file": "DR_MOD_BeamPost_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 17280,
+        "root": "DR_MOD_BeamPost_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_BeamPost_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "BeamPost",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "structure,modular",
+          "dr_notes": "",
+          "dr_grid": "0.16,0.16,2.5",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 176,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Stone_Grey"
+        ],
+        "size_m_xyz_yup": [
+          0.6714,
+          2.5413,
+          0.288
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_MOD_Chimney_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 184948,
+        "root": "DR_MOD_Chimney_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_Chimney_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "Chimney",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "roof,stone,modular",
+          "dr_notes": "",
+          "dr_grid": "0.6,0.6,1.95",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 2404,
+        "materials": [
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Brick_Terracotta"
+        ],
+        "size_m_xyz_yup": [
+          0.715,
+          1.89,
+          0.715
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_MOD_CornerPost_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 13960,
+        "root": "DR_MOD_CornerPost_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_CornerPost_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "CornerPost",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "structure,modular",
+          "dr_notes": "Sits on a building corner; hides the seam between two wall runs.",
+          "dr_grid": "0.2,0.2,2.5",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 132,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Stone_Warm"
+        ],
+        "size_m_xyz_yup": [
+          0.27,
+          2.555,
+          0.27
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_MOD_Deck_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 41624,
+        "root": "DR_MOD_Deck_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_Deck_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "Deck",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "platform,modular",
+          "dr_notes": "",
+          "dr_grid": "2,1.6,0.3",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 484,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          2,
+          0.3,
+          1.64
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.02
+      }
+    },
+    {
+      "file": "DR_MOD_DoorBarn_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 161400,
+        "root": "DR_MOD_DoorBarn_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_DoorBarn_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "DoorBarn",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "door,barn,modular",
+          "dr_notes": "",
+          "dr_grid": "2.6,0.1,3",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 2440,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          2.6022,
+          3,
+          0.1731
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0491
+      }
+    },
+    {
+      "file": "DR_MOD_DoorLeaf_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 80428,
+        "root": "DR_MOD_DoorLeaf_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_DoorLeaf_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "DoorLeaf",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "door,modular",
+          "dr_notes": "Standalone leaf; pivot on the hinge-side ground line is at -DOOR_W/2.",
+          "dr_grid": "1,0.08,2.1",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1176,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          1.0005,
+          2.1,
+          0.1531
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0452
+      }
+    },
+    {
+      "file": "DR_MOD_FoundationCorner_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 48328,
+        "root": "DR_MOD_FoundationCorner_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_FoundationCorner_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "Foundation",
+          "dr_variant": "Corner",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "structure,stone,modular",
+          "dr_notes": "",
+          "dr_grid": "0.4,0.4,0.3",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 572,
+        "materials": [
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Dark"
+        ],
+        "size_m_xyz_yup": [
+          0.7024,
+          0.3,
+          0.7011
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0105
+      }
+    },
+    {
+      "file": "DR_MOD_Foundation_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 74944,
+        "root": "DR_MOD_Foundation_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_Foundation_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "Foundation",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "structure,stone,modular",
+          "dr_notes": "",
+          "dr_grid": "2,0.4,0.3",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 924,
+        "materials": [
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Dark"
+        ],
+        "size_m_xyz_yup": [
+          2,
+          0.3,
+          0.7061
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0009
+      }
+    },
+    {
+      "file": "DR_MOD_Gable_A.glb",
+      "errors": [],
+      "warnings": [
+        "no '-colonly' collision node on a knee-height or taller asset; Godot will fall back to no collision"
+      ],
+      "info": {
+        "bytes": 29668,
+        "root": "DR_MOD_Gable_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_Gable_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "Gable",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "roof,gable,modular",
+          "dr_notes": "Pivot on the wall-plate centre; peak height = width/2 * tan(40 deg).",
+          "dr_grid": "4,0.16,1.68",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 444,
+        "materials": [
+          "DR_MAT_Plaster_Cream",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          4.0926,
+          1.8143,
+          0.26
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.01
+      }
+    },
+    {
+      "file": "DR_MOD_Gable_Boards_A.glb",
+      "errors": [],
+      "warnings": [
+        "no '-colonly' collision node on a knee-height or taller asset; Godot will fall back to no collision"
+      ],
+      "info": {
+        "bytes": 58232,
+        "root": "DR_MOD_Gable_Boards_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_Gable_Boards_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "Gable",
+          "dr_variant": "Boards",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "roof,gable,barn,modular",
+          "dr_notes": "",
+          "dr_grid": "4,0.16,1.68",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 796,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          4.0926,
+          1.8143,
+          0.26
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.01
+      }
+    },
+    {
+      "file": "DR_MOD_RoofRidge_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 16684,
+        "root": "DR_MOD_RoofRidge_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_RoofRidge_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "RoofRidge",
+          "dr_variant": "A",
+          "dr_pivot": "MOUNT_RIDGE",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "roof,modular",
+          "dr_notes": "",
+          "dr_grid": "2,0.36,0.16",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 192,
+        "materials": [
+          "DR_MAT_Roof_Shingle"
+        ],
+        "size_m_xyz_yup": [
+          1.98,
+          0.1547,
+          0.348
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_MOD_RoofShingle_A.glb",
+      "errors": [],
+      "warnings": [
+        "no '-colonly' collision node on a knee-height or taller asset; Godot will fall back to no collision"
+      ],
+      "info": {
+        "bytes": 69040,
+        "root": "DR_MOD_RoofShingle_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_RoofShingle_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "RoofSlope",
+          "dr_variant": "Shingle",
+          "dr_pivot": "MOUNT_EAVE",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "roof,shingle,modular",
+          "dr_notes": "Pivot on the eave line; slope climbs +Y and +Z at 40 deg.",
+          "dr_grid": "2,2.4,0",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 916,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Roof_Shingle",
+          "DR_MAT_Wood_Weathered"
+        ],
+        "size_m_xyz_yup": [
+          2.0375,
+          1.7681,
+          1.96
+        ],
+        "min_y": -0.12,
+        "footprint_offset_m": 0.9052
+      }
+    },
+    {
+      "file": "DR_MOD_RoofThatch_A.glb",
+      "errors": [],
+      "warnings": [
+        "no '-colonly' collision node on a knee-height or taller asset; Godot will fall back to no collision"
+      ],
+      "info": {
+        "bytes": 45064,
+        "root": "DR_MOD_RoofThatch_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_RoofThatch_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "RoofSlope",
+          "dr_variant": "Thatch",
+          "dr_pivot": "MOUNT_EAVE",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "roof,thatch,modular",
+          "dr_notes": "Pivot on the eave line; slope climbs +Y and +Z at 40 deg.",
+          "dr_grid": "2,2.4,0",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 680,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Thatch"
+        ],
+        "size_m_xyz_yup": [
+          2.0447,
+          1.9049,
+          2.1174
+        ],
+        "min_y": -0.1292,
+        "footprint_offset_m": 0.889
+      }
+    },
+    {
+      "file": "DR_MOD_RoofTile_A.glb",
+      "errors": [],
+      "warnings": [
+        "no '-colonly' collision node on a knee-height or taller asset; Godot will fall back to no collision"
+      ],
+      "info": {
+        "bytes": 84136,
+        "root": "DR_MOD_RoofTile_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_RoofTile_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "RoofSlope",
+          "dr_variant": "Tile",
+          "dr_pivot": "MOUNT_EAVE",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "roof,tile,modular",
+          "dr_notes": "Pivot on the eave line; slope climbs +Y and +Z at 40 deg.",
+          "dr_grid": "2,2.4,0",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 1132,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Roof_Terracotta",
+          "DR_MAT_Brick_Terracotta"
+        ],
+        "size_m_xyz_yup": [
+          2.0375,
+          1.7683,
+          1.9601
+        ],
+        "min_y": -0.12,
+        "footprint_offset_m": 0.9053
+      }
+    },
+    {
+      "file": "DR_MOD_Stair_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 37356,
+        "root": "DR_MOD_Stair_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_Stair_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "Stair",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.7,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "platform,modular",
+          "dr_notes": "Top tread is at Z = 0.68; matches Deck_A plus one riser.",
+          "dr_grid": "1.1,1.2,0.68",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 440,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          1.24,
+          0.8113,
+          1.271
+        ],
+        "min_y": -0.0657,
+        "footprint_offset_m": 0.45
+      }
+    },
+    {
+      "file": "DR_MOD_WallPlank_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 55132,
+        "root": "DR_MOD_WallPlank_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_WallPlank_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "WallPlank",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "wall,plank,barn,modular",
+          "dr_notes": "Board-and-batten wall for barns, stables and sheds.",
+          "dr_grid": "2,0.22,2.5",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 660,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          2.035,
+          2.5,
+          0.275
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0215
+      }
+    },
+    {
+      "file": "DR_MOD_WallPlank_Door_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 130144,
+        "root": "DR_MOD_WallPlank_Door_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_WallPlank_Door_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "WallPlank",
+          "dr_variant": "Door",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "wall,plank,door,modular",
+          "dr_notes": "",
+          "dr_grid": "2,0.22,2.5",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1836,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          2.035,
+          2.54,
+          0.3615
+        ],
+        "min_y": -0.04,
+        "footprint_offset_m": 0.0354
+      }
+    },
+    {
+      "file": "DR_MOD_WallPlank_Red_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 54012,
+        "root": "DR_MOD_WallPlank_Red_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_WallPlank_Red_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "WallPlank",
+          "dr_variant": "Red",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "wall,plank,painted,modular",
+          "dr_notes": "Material variant of WallPlank_A; identical footprint and snapping.",
+          "dr_grid": "2,0.22,2.5",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 660,
+        "materials": [
+          "DR_MAT_Wood_Painted_Red",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          2.035,
+          2.5,
+          0.275
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0215
+      }
+    },
+    {
+      "file": "DR_MOD_WallPlank_Window_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 176064,
+        "root": "DR_MOD_WallPlank_Window_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_WallPlank_Window_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "WallPlank",
+          "dr_variant": "Window",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "wall,plank,window,modular",
+          "dr_notes": "",
+          "dr_grid": "2,0.22,2.5",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 2404,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Glass_Warm",
+          "DR_MAT_Wood_Painted_Green",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          2.035,
+          2.5,
+          0.275
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0215
+      }
+    },
+    {
+      "file": "DR_MOD_WallPlaster_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 50584,
+        "root": "DR_MOD_WallPlaster_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_WallPlaster_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "WallPlaster",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "wall,plaster,modular",
+          "dr_notes": "Half-timbered plaster wall. Tiles on the 2 m grid; exterior face is -Y.",
+          "dr_grid": "2,0.2,2.5",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 616,
+        "materials": [
+          "DR_MAT_Plaster_Cream",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          2,
+          2.5,
+          0.343
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0085
+      }
+    },
+    {
+      "file": "DR_MOD_WallPlaster_Door_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 126396,
+        "root": "DR_MOD_WallPlaster_Door_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_WallPlaster_Door_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "WallPlaster",
+          "dr_variant": "Door",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "wall,plaster,door,modular",
+          "dr_notes": "",
+          "dr_grid": "2,0.2,2.5",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1792,
+        "materials": [
+          "DR_MAT_Plaster_Cream",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          2,
+          2.535,
+          0.3445
+        ],
+        "min_y": -0.035,
+        "footprint_offset_m": 0.0093
+      }
+    },
+    {
+      "file": "DR_MOD_WallPlaster_Window_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 155868,
+        "root": "DR_MOD_WallPlaster_Window_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_WallPlaster_Window_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "WallPlaster",
+          "dr_variant": "Window",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "wall,plaster,window,modular",
+          "dr_notes": "",
+          "dr_grid": "2,0.2,2.5",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 2140,
+        "materials": [
+          "DR_MAT_Plaster_Cream",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Glass_Warm",
+          "DR_MAT_Wood_Painted_Blue",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          2,
+          2.5,
+          0.343
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0085
+      }
+    },
+    {
+      "file": "DR_MOD_WallStone_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 265012,
+        "root": "DR_MOD_WallStone_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_WallStone_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "WallStone",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "wall,stone,modular",
+          "dr_notes": "",
+          "dr_grid": "2,0.2,2.5",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 3432,
+        "materials": [
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm"
+        ],
+        "size_m_xyz_yup": [
+          2,
+          2.5,
+          0.2834
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0043
+      }
+    },
+    {
+      "file": "DR_MOD_WallStone_Window_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 327064,
+        "root": "DR_MOD_WallStone_Window_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_WallStone_Window_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "WallStone",
+          "dr_variant": "Window",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "wall,stone,window,modular",
+          "dr_notes": "",
+          "dr_grid": "2,0.2,2.5",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 4224,
+        "materials": [
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Glass_Warm"
+        ],
+        "size_m_xyz_yup": [
+          2,
+          2.5,
+          0.306
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_MOD_Window_A.glb",
+      "errors": [],
+      "warnings": [
+        "no '-colonly' collision node on a knee-height or taller asset; Godot will fall back to no collision"
+      ],
+      "info": {
+        "bytes": 99756,
+        "root": "DR_MOD_Window_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_Window_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "Window",
+          "dr_variant": "A",
+          "dr_pivot": "MOUNT_SILL",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "window,modular",
+          "dr_notes": "Pivot on the sill centre.",
+          "dr_grid": "0.9,0.12,1",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 1436,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Glass_Warm",
+          "DR_MAT_Wood_Painted_Blue",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          1.8495,
+          1.02,
+          0.117
+        ],
+        "min_y": -0.01,
+        "footprint_offset_m": 0.031
+      }
+    },
+    {
+      "file": "DR_MOD_Window_Flower_A.glb",
+      "errors": [],
+      "warnings": [
+        "no '-colonly' collision node on a knee-height or taller asset; Godot will fall back to no collision"
+      ],
+      "info": {
+        "bytes": 115840,
+        "root": "DR_MOD_Window_Flower_A",
+        "extras": {
+          "dr_asset_id": "DR_MOD_Window_Flower_A",
+          "dr_version": "1.0.0",
+          "dr_category": "MOD",
+          "dr_family": "Window",
+          "dr_variant": "Flower",
+          "dr_pivot": "MOUNT_SILL",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "window,decoration,modular",
+          "dr_notes": "Pivot on the sill centre; the flower box hangs below it.",
+          "dr_grid": "0.9,0.3,1",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 1580,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Glass_Warm",
+          "DR_MAT_Wood_Painted_Red",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Fruit_Red",
+          "DR_MAT_Leaf_Green_Light"
+        ],
+        "size_m_xyz_yup": [
+          1.8495,
+          1.18,
+          0.2
+        ],
+        "min_y": -0.17,
+        "footprint_offset_m": 0.055
+      }
+    },
+    {
+      "file": "DR_NAT_Boulder_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 38524,
+        "root": "DR_NAT_Boulder_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_Boulder_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "Boulder",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.8,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,rock,landmark",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.45
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 320,
+        "materials": [
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Grass_Moss"
+        ],
+        "size_m_xyz_yup": [
+          4.5454,
+          1.6111,
+          4.6934
+        ],
+        "min_y": -0.0231,
+        "footprint_offset_m": 0.0929
+      }
+    },
+    {
+      "file": "DR_NAT_Bush_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 20944,
+        "root": "DR_NAT_Bush_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_Bush_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "Bush",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,foliage,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 196,
+        "materials": [
+          "DR_MAT_Bark_Oak",
+          "DR_MAT_Foliage_Bush",
+          "DR_MAT_Leaf_Green_Light"
+        ],
+        "size_m_xyz_yup": [
+          1.4339,
+          1.0707,
+          1.7601
+        ],
+        "min_y": -0.0796,
+        "footprint_offset_m": 0.0824
+      }
+    },
+    {
+      "file": "DR_NAT_Bush_Berry_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 46600,
+        "root": "DR_NAT_Bush_Berry_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_Bush_Berry_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "Bush",
+          "dr_variant": "Berry",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,foliage,placeable",
+          "dr_notes": "Decorative berries only; foraging pickups stay 2D sprites.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 436,
+        "materials": [
+          "DR_MAT_Bark_Oak",
+          "DR_MAT_Foliage_Bush",
+          "DR_MAT_Leaf_Green",
+          "DR_MAT_Fruit_Red"
+        ],
+        "size_m_xyz_yup": [
+          1.1792,
+          0.8525,
+          1.4218
+        ],
+        "min_y": 0.0103,
+        "footprint_offset_m": 0.0825
+      }
+    },
+    {
+      "file": "DR_NAT_FlowerPatch_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 45820,
+        "root": "DR_NAT_FlowerPatch_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_FlowerPatch_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "FlowerPatch",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,ground,decoration",
+          "dr_notes": "Decorative ground scatter, not a crop. Growable plants are 2D.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 504,
+        "materials": [
+          "DR_MAT_Grass_Moss",
+          "DR_MAT_Leaf_Green",
+          "DR_MAT_Fruit_Red",
+          "DR_MAT_Lamp_Glow",
+          "DR_MAT_Cloth_Teal"
+        ],
+        "size_m_xyz_yup": [
+          0.5332,
+          0.3317,
+          0.5312
+        ],
+        "min_y": -0.0014,
+        "footprint_offset_m": 0.0435
+      }
+    },
+    {
+      "file": "DR_NAT_GrassTuft_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 19424,
+        "root": "DR_NAT_GrassTuft_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_GrassTuft_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "GrassTuft",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,ground,decoration",
+          "dr_notes": "Ground scatter. Crops and harvestable plants remain 2D.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 252,
+        "materials": [
+          "DR_MAT_Grass_Moss"
+        ],
+        "size_m_xyz_yup": [
+          0.3995,
+          0.2827,
+          0.5446
+        ],
+        "min_y": -0.0013,
+        "footprint_offset_m": 0.0229
+      }
+    },
+    {
+      "file": "DR_NAT_Hedge_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 89968,
+        "root": "DR_NAT_Hedge_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_Hedge_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "Hedge",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,foliage,modular",
+          "dr_notes": "Tiles on the 2 m grid like the fence modules.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 868,
+        "materials": [
+          "DR_MAT_Foliage_Bush",
+          "DR_MAT_Leaf_Green",
+          "DR_MAT_Leaf_Green_Light"
+        ],
+        "size_m_xyz_yup": [
+          2,
+          1.1878,
+          1.1615
+        ],
+        "min_y": -0.019,
+        "footprint_offset_m": 0.013
+      }
+    },
+    {
+      "file": "DR_NAT_Log_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 63508,
+        "root": "DR_NAT_Log_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_Log_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "Log",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.4,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,deadwood,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 808,
+        "materials": [
+          "DR_MAT_Bark_Oak",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Grass_Moss"
+        ],
+        "size_m_xyz_yup": [
+          0.8168,
+          0.5186,
+          2.3621
+        ],
+        "min_y": -0.0115,
+        "footprint_offset_m": 0.008
+      }
+    },
+    {
+      "file": "DR_NAT_Reeds_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 34952,
+        "root": "DR_NAT_Reeds_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_Reeds_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "Reeds",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,water,foliage",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 388,
+        "materials": [
+          "DR_MAT_Leaf_Green",
+          "DR_MAT_Bark_Oak",
+          "DR_MAT_Hay_Gold",
+          "DR_MAT_Leaf_Green_Light"
+        ],
+        "size_m_xyz_yup": [
+          0.6726,
+          1.3438,
+          0.5123
+        ],
+        "min_y": -0.0,
+        "footprint_offset_m": 0.0349
+      }
+    },
+    {
+      "file": "DR_NAT_RockCluster_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 40508,
+        "root": "DR_NAT_RockCluster_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_RockCluster_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "Rock",
+          "dr_variant": "Cluster",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.6,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,rock,cluster",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 340,
+        "materials": [
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Grass_Moss"
+        ],
+        "size_m_xyz_yup": [
+          2.9821,
+          0.7559,
+          3.0134
+        ],
+        "min_y": -0.0148,
+        "footprint_offset_m": 0.0088
+      }
+    },
+    {
+      "file": "DR_NAT_Rock_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 23892,
+        "root": "DR_NAT_Rock_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_Rock_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "Rock",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.5,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,rock,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 180,
+        "materials": [
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Grass_Moss"
+        ],
+        "size_m_xyz_yup": [
+          0.9895,
+          0.4148,
+          0.9628
+        ],
+        "min_y": -0.005,
+        "footprint_offset_m": 0.0606
+      }
+    },
+    {
+      "file": "DR_NAT_Rock_B.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 23884,
+        "root": "DR_NAT_Rock_B",
+        "extras": {
+          "dr_asset_id": "DR_NAT_Rock_B",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "Rock",
+          "dr_variant": "B",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.5,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,rock,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 180,
+        "materials": [
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Grass_Moss"
+        ],
+        "size_m_xyz_yup": [
+          1.6463,
+          0.7217,
+          1.6233
+        ],
+        "min_y": -0.0078,
+        "footprint_offset_m": 0.0736
+      }
+    },
+    {
+      "file": "DR_NAT_Rock_C.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 23876,
+        "root": "DR_NAT_Rock_C",
+        "extras": {
+          "dr_asset_id": "DR_NAT_Rock_C",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "Rock",
+          "dr_variant": "C",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.5,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,rock,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 180,
+        "materials": [
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Grass_Moss"
+        ],
+        "size_m_xyz_yup": [
+          2.6293,
+          1.2087,
+          2.5661
+        ],
+        "min_y": -0.0135,
+        "footprint_offset_m": 0.0378
+      }
+    },
+    {
+      "file": "DR_NAT_Sapling_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 27308,
+        "root": "DR_NAT_Sapling_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_Sapling_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "Sapling",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,tree,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 265,
+        "materials": [
+          "DR_MAT_Bark_Oak",
+          "DR_MAT_Leaf_Green_Light",
+          "DR_MAT_Leaf_Green",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Rope"
+        ],
+        "size_m_xyz_yup": [
+          1.147,
+          1.7041,
+          1.1099
+        ],
+        "min_y": -0.005,
+        "footprint_offset_m": 0.1112
+      }
+    },
+    {
+      "file": "DR_NAT_Stump_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 59728,
+        "root": "DR_NAT_Stump_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_Stump_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "Stump",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,deadwood,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 855,
+        "materials": [
+          "DR_MAT_Bark_Oak",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Grass_Moss"
+        ],
+        "size_m_xyz_yup": [
+          1.1174,
+          0.4966,
+          1.062
+        ],
+        "min_y": -0.0056,
+        "footprint_offset_m": 0.0451
+      }
+    },
+    {
+      "file": "DR_NAT_Stump_Roots_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 37656,
+        "root": "DR_NAT_Stump_Roots_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_Stump_Roots_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "Stump",
+          "dr_variant": "Roots",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.4,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,deadwood,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 469,
+        "materials": [
+          "DR_MAT_Bark_Oak",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Grass_Moss"
+        ],
+        "size_m_xyz_yup": [
+          1.385,
+          0.6976,
+          1.3013
+        ],
+        "min_y": -0.0526,
+        "footprint_offset_m": 0.0439
+      }
+    },
+    {
+      "file": "DR_NAT_TreeApple_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 80360,
+        "root": "DR_NAT_TreeApple_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_TreeApple_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "TreeApple",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.8,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,tree,orchard",
+          "dr_notes": "Orchard tree. The fruit spheres are scenery; any harvestable crop or pickup remains a 2D sprite.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.35
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 831,
+        "materials": [
+          "DR_MAT_Bark_Oak",
+          "DR_MAT_Leaf_Green_Light",
+          "DR_MAT_Leaf_Green",
+          "DR_MAT_Fruit_Red",
+          "DR_MAT_Grass_Moss"
+        ],
+        "size_m_xyz_yup": [
+          3.6675,
+          3.9957,
+          3.5931
+        ],
+        "min_y": -0.0043,
+        "footprint_offset_m": 0.2901
+      }
+    },
+    {
+      "file": "DR_NAT_TreeAutumn_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 54824,
+        "root": "DR_NAT_TreeAutumn_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_TreeAutumn_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "TreeAutumn",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.8,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,tree,seasonal",
+          "dr_notes": "Season variant: same construction, autumn palette only.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.35
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 591,
+        "materials": [
+          "DR_MAT_Bark_Oak",
+          "DR_MAT_Leaf_Autumn",
+          "DR_MAT_Clay_Pot",
+          "DR_MAT_Grass_Moss"
+        ],
+        "size_m_xyz_yup": [
+          4.4488,
+          4.9468,
+          4.7306
+        ],
+        "min_y": -0.0066,
+        "footprint_offset_m": 0.208
+      }
+    },
+    {
+      "file": "DR_NAT_TreeBirch_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 77040,
+        "root": "DR_NAT_TreeBirch_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_TreeBirch_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "TreeBirch",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.8,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,tree,foliage",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.4
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 875,
+        "materials": [
+          "DR_MAT_Bark_Birch",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Leaf_Green_Light",
+          "DR_MAT_Leaf_Green"
+        ],
+        "size_m_xyz_yup": [
+          2.6797,
+          5.4424,
+          3.1546
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.1969
+      }
+    },
+    {
+      "file": "DR_NAT_TreeDead_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 25292,
+        "root": "DR_NAT_TreeDead_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_TreeDead_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "TreeDead",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.9,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,tree,landmark",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 382,
+        "materials": [
+          "DR_MAT_Wood_Weathered"
+        ],
+        "size_m_xyz_yup": [
+          3.2664,
+          5.2854,
+          3.7257
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.4541
+      }
+    },
+    {
+      "file": "DR_NAT_TreeOak_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 59304,
+        "root": "DR_NAT_TreeOak_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_TreeOak_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "TreeOak",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.8,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,tree,foliage",
+          "dr_notes": "Faceted canopy blobs read as painted leaf clusters under the game's directional key light.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.35
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 631,
+        "materials": [
+          "DR_MAT_Bark_Oak",
+          "DR_MAT_Leaf_Green",
+          "DR_MAT_Leaf_Green_Light",
+          "DR_MAT_Grass_Moss"
+        ],
+        "size_m_xyz_yup": [
+          4.938,
+          5.7453,
+          4.8578
+        ],
+        "min_y": -0.0076,
+        "footprint_offset_m": 0.3711
+      }
+    },
+    {
+      "file": "DR_NAT_TreeOak_B.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 50468,
+        "root": "DR_NAT_TreeOak_B",
+        "extras": {
+          "dr_asset_id": "DR_NAT_TreeOak_B",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "TreeOak",
+          "dr_variant": "B",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.8,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,tree,foliage",
+          "dr_notes": "Smaller silhouette variant.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.35
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 523,
+        "materials": [
+          "DR_MAT_Bark_Oak",
+          "DR_MAT_Leaf_Green_Light",
+          "DR_MAT_Leaf_Green",
+          "DR_MAT_Grass_Moss"
+        ],
+        "size_m_xyz_yup": [
+          3.7549,
+          4.4415,
+          3.6235
+        ],
+        "min_y": -0.0064,
+        "footprint_offset_m": 0.3237
+      }
+    },
+    {
+      "file": "DR_NAT_TreePine_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 34296,
+        "root": "DR_NAT_TreePine_A",
+        "extras": {
+          "dr_asset_id": "DR_NAT_TreePine_A",
+          "dr_version": "1.0.0",
+          "dr_category": "NAT",
+          "dr_family": "TreePine",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.8,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "nature,tree,conifer",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.4
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 374,
+        "materials": [
+          "DR_MAT_Bark_Pine",
+          "DR_MAT_Leaf_Green",
+          "DR_MAT_Leaf_Green_Light",
+          "DR_MAT_Grass_Moss"
+        ],
+        "size_m_xyz_yup": [
+          3.0464,
+          5.6062,
+          3.0346
+        ],
+        "min_y": -0.0062,
+        "footprint_offset_m": 0.0342
+      }
+    },
+    {
+      "file": "DR_PROP_Anvil_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 36284,
+        "root": "DR_PROP_Anvil_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Anvil_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Anvil",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "station,crafting,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 524,
+        "materials": [
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          0.85,
+          0.675,
+          0.5938
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.115
+      }
+    },
+    {
+      "file": "DR_PROP_Barrel_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 149232,
+        "root": "DR_PROP_Barrel_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Barrel_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Barrel",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "container,storage,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 2096,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          0.708,
+          0.78,
+          0.6902
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_Barrel_Open_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 161404,
+        "root": "DR_PROP_Barrel_Open_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Barrel_Open_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Barrel",
+          "dr_variant": "Open",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "container,water,placeable",
+          "dr_notes": "Water surface is a separate translucent disc; Godot may swap it for the project's water shader material.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 2284,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Water_Trough"
+        ],
+        "size_m_xyz_yup": [
+          0.708,
+          0.7,
+          0.6902
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_Barrel_Small_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 121660,
+        "root": "DR_PROP_Barrel_Small_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Barrel_Small_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Barrel",
+          "dr_variant": "Small",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "container,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1676,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          0.5079,
+          0.46,
+          0.5079
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_Barrel_Stack_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 433024,
+        "root": "DR_PROP_Barrel_Stack_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Barrel_Stack_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Barrel",
+          "dr_variant": "Stack",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "container,cluster",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 6288,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          1.308,
+          1.4051,
+          1.2319
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.2108
+      }
+    },
+    {
+      "file": "DR_PROP_Basket_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 82828,
+        "root": "DR_PROP_Basket_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Basket_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Basket",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "container,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1396,
+        "materials": [
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Rope"
+        ],
+        "size_m_xyz_yup": [
+          0.4133,
+          0.4278,
+          0.4145
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0058
+      }
+    },
+    {
+      "file": "DR_PROP_Basket_Produce_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 105020,
+        "root": "DR_PROP_Basket_Produce_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Basket_Produce_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Basket",
+          "dr_variant": "Produce",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "container,market,placeable",
+          "dr_notes": "Generic produce shapes only; specific crops stay 2D sprites.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1548,
+        "materials": [
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Rope",
+          "DR_MAT_Fruit_Red",
+          "DR_MAT_Leaf_Green_Light",
+          "DR_MAT_Hay_Gold"
+        ],
+        "size_m_xyz_yup": [
+          0.4527,
+          0.2997,
+          0.4413
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_BenchWood_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 27844,
+        "root": "DR_PROP_BenchWood_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_BenchWood_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Bench",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "furniture,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 308,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          1.55,
+          0.4675,
+          0.42
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_Bucket_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 27864,
+        "root": "DR_PROP_Bucket_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Bucket_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Bucket",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "container,tool,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 452,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          0.3041,
+          0.3954,
+          0.3107
+        ],
+        "min_y": 0.006,
+        "footprint_offset_m": 0.0071
+      }
+    },
+    {
+      "file": "DR_PROP_ClayPot_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 10248,
+        "root": "DR_PROP_ClayPot_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_ClayPot_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "ClayPot",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "container,decoration,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 174,
+        "materials": [
+          "DR_MAT_Clay_Pot"
+        ],
+        "size_m_xyz_yup": [
+          0.3468,
+          0.3,
+          0.3468
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_Crate_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 93856,
+        "root": "DR_PROP_Crate_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Crate_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Crate",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "container,storage,placeable",
+          "dr_notes": "World prop. The 2D inventory icon for any stored item is unaffected by this mesh.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1240,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          0.62,
+          0.6722,
+          0.62
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_Crate_Open_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 92364,
+        "root": "DR_PROP_Crate_Open_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Crate_Open_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Crate",
+          "dr_variant": "Open",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "container,storage,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1144,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Hay_Gold"
+        ],
+        "size_m_xyz_yup": [
+          0.62,
+          0.6478,
+          0.62
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_Crate_Small_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 79028,
+        "root": "DR_PROP_Crate_Small_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Crate_Small_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Crate",
+          "dr_variant": "Small",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "container,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1064,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          0.4,
+          0.4372,
+          0.4
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_Crate_Stack_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 255012,
+        "root": "DR_PROP_Crate_Stack_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Crate_Stack_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Crate",
+          "dr_variant": "Stack",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "container,cluster",
+          "dr_notes": "Pre-composed group for quick set dressing.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 3544,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          0.7539,
+          1.8072,
+          0.7239
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0482
+      }
+    },
+    {
+      "file": "DR_PROP_HayBale_Round_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 145540,
+        "root": "DR_PROP_HayBale_Round_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_HayBale_Round_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "HayBale",
+          "dr_variant": "Round",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,hay,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 2468,
+        "materials": [
+          "DR_MAT_Hay_Gold",
+          "DR_MAT_Rope"
+        ],
+        "size_m_xyz_yup": [
+          1.07,
+          1.13,
+          1.13
+        ],
+        "min_y": -0.015,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_HayBale_Square_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 41580,
+        "root": "DR_PROP_HayBale_Square_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_HayBale_Square_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "HayBale",
+          "dr_variant": "Square",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,hay,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 504,
+        "materials": [
+          "DR_MAT_Hay_Gold",
+          "DR_MAT_Rope"
+        ],
+        "size_m_xyz_yup": [
+          0.96,
+          0.518,
+          0.545
+        ],
+        "min_y": -0.0176,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_HayBale_Stack_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 75120,
+        "root": "DR_PROP_HayBale_Stack_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_HayBale_Stack_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "HayBale",
+          "dr_variant": "Stack",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,hay,cluster",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 980,
+        "materials": [
+          "DR_MAT_Hay_Gold",
+          "DR_MAT_Rope"
+        ],
+        "size_m_xyz_yup": [
+          1.95,
+          1.505,
+          0.95
+        ],
+        "min_y": -0.0125,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_Ladder_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 51900,
+        "root": "DR_PROP_Ladder_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Ladder_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Ladder",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "prop,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 824,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light"
+        ],
+        "size_m_xyz_yup": [
+          0.49,
+          2.55,
+          0.05
+        ],
+        "min_y": -0.005,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_LanternPost_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 77760,
+        "root": "DR_PROP_LanternPost_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_LanternPost_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Lantern",
+          "dr_variant": "Post",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "lighting,placeable",
+          "dr_notes": "Emissive DR_MAT_Lamp_Glow marks the flame; Godot should add its own OmniLight3D rather than relying on emission alone.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 996,
+        "materials": [
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Glass_Warm",
+          "DR_MAT_Lamp_Glow"
+        ],
+        "size_m_xyz_yup": [
+          0.3,
+          2.205,
+          0.5201
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.1101
+      }
+    },
+    {
+      "file": "DR_PROP_Lantern_Hanging_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 62008,
+        "root": "DR_PROP_Lantern_Hanging_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Lantern_Hanging_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Lantern",
+          "dr_variant": "Hanging",
+          "dr_pivot": "HANG_TOP",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "lighting,placeable",
+          "dr_notes": "Pivot at the hook top; the lantern hangs below its mount.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 2,
+        "visual_meshes": 1,
+        "collision_nodes": 0,
+        "lod_nodes": 0,
+        "triangles": 848,
+        "materials": [
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Glass_Warm",
+          "DR_MAT_Lamp_Glow"
+        ],
+        "size_m_xyz_yup": [
+          0.1402,
+          0.9075,
+          0.1402
+        ],
+        "min_y": 0.0925,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_Lantern_Table_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 62500,
+        "root": "DR_PROP_Lantern_Table_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Lantern_Table_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Lantern",
+          "dr_variant": "Table",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "lighting,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 820,
+        "materials": [
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Glass_Warm",
+          "DR_MAT_Lamp_Glow"
+        ],
+        "size_m_xyz_yup": [
+          0.116,
+          0.2572,
+          0.116
+        ],
+        "min_y": 0.014,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_LogStack_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 37828,
+        "root": "DR_PROP_LogStack_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_LogStack_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "LogStack",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "timber,cluster,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 640,
+        "materials": [
+          "DR_MAT_Bark_Oak",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Bark_Pine",
+          "DR_MAT_Wood_Warm"
+        ],
+        "size_m_xyz_yup": [
+          1.4465,
+          1.3594,
+          2.1502
+        ],
+        "min_y": 0.0256,
+        "footprint_offset_m": 0.0027
+      }
+    },
+    {
+      "file": "DR_PROP_PlanterBox_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 76968,
+        "root": "DR_PROP_PlanterBox_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_PlanterBox_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "PlanterBox",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "farm,decoration,placeable",
+          "dr_notes": "Boarded planter with tilled soil rows. Any planted crop remains a 2D sprite placed by the Godot side.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 924,
+        "materials": [
+          "DR_MAT_Soil_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          1.105,
+          0.45,
+          0.4788
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0002
+      }
+    },
+    {
+      "file": "DR_PROP_Rack_Tool_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 39244,
+        "root": "DR_PROP_Rack_Tool_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Rack_Tool_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Rack",
+          "dr_variant": "Tool",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "storage,station,placeable",
+          "dr_notes": "Pairs with the DR_TOOL props; hooks are at Z=1.30.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 576,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light"
+        ],
+        "size_m_xyz_yup": [
+          1.28,
+          1.55,
+          0.28
+        ],
+        "min_y": 0.005,
+        "footprint_offset_m": 0.06
+      }
+    },
+    {
+      "file": "DR_PROP_Sack_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 30700,
+        "root": "DR_PROP_Sack_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Sack_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Sack",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "container,grain,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 382,
+        "materials": [
+          "DR_MAT_Burlap",
+          "DR_MAT_Rope"
+        ],
+        "size_m_xyz_yup": [
+          0.4307,
+          0.5399,
+          0.4277
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0041
+      }
+    },
+    {
+      "file": "DR_PROP_Sack_Pile_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 81268,
+        "root": "DR_PROP_Sack_Pile_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Sack_Pile_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Sack",
+          "dr_variant": "Pile",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "container,grain,cluster",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1146,
+        "materials": [
+          "DR_MAT_Burlap",
+          "DR_MAT_Rope"
+        ],
+        "size_m_xyz_yup": [
+          0.8378,
+          0.8223,
+          0.6264
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0375
+      }
+    },
+    {
+      "file": "DR_PROP_Shelf_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 74280,
+        "root": "DR_PROP_Shelf_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Shelf_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Shelf",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "furniture,storage,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1096,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Clay_Pot"
+        ],
+        "size_m_xyz_yup": [
+          1.11,
+          1.62,
+          0.3633
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0058
+      }
+    },
+    {
+      "file": "DR_PROP_SignPost_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 35976,
+        "root": "DR_PROP_SignPost_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_SignPost_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Sign",
+          "dr_variant": "Post",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.4,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "signage,placeable",
+          "dr_notes": "Blank board face for a Godot-side 2D label or decal.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 396,
+        "materials": [
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Light"
+        ],
+        "size_m_xyz_yup": [
+          0.99,
+          1.795,
+          0.3
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_Sign_Hanging_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 32216,
+        "root": "DR_PROP_Sign_Hanging_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Sign_Hanging_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Sign",
+          "dr_variant": "Hanging",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.4,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "signage,placeable",
+          "dr_notes": "Post at the origin; the board projects toward -Y.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 364,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Rope",
+          "DR_MAT_Wood_Light"
+        ],
+        "size_m_xyz_yup": [
+          0.7,
+          2.3,
+          0.75
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.325
+      }
+    },
+    {
+      "file": "DR_PROP_Stool_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 27620,
+        "root": "DR_PROP_Stool_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Stool_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Stool",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "furniture,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 416,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          0.3348,
+          0.4684,
+          0.3348
+        ],
+        "min_y": -0.0009,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_TableWood_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 42152,
+        "root": "DR_PROP_TableWood_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_TableWood_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Table",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "furniture,placeable",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 484,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          1.46,
+          0.7775,
+          1.22
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_WoodPile_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 53480,
+        "root": "DR_PROP_WoodPile_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_WoodPile_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "WoodPile",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "firewood,storage,placeable",
+          "dr_notes": "Stacked cordwood between four stakes.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 820,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Bark_Oak",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark"
+        ],
+        "size_m_xyz_yup": [
+          1.5803,
+          0.9832,
+          1.29
+        ],
+        "min_y": -0.0019,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_PROP_WoodPile_B.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 26920,
+        "root": "DR_PROP_WoodPile_B",
+        "extras": {
+          "dr_asset_id": "DR_PROP_WoodPile_B",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "WoodPile",
+          "dr_variant": "Loose",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "firewood,cluster",
+          "dr_notes": "",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 384,
+        "materials": [
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Bark_Oak",
+          "DR_MAT_Wood_Warm"
+        ],
+        "size_m_xyz_yup": [
+          0.9131,
+          0.4074,
+          0.8147
+        ],
+        "min_y": -0.0304,
+        "footprint_offset_m": 0.0561
+      }
+    },
+    {
+      "file": "DR_PROP_Workbench_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 72944,
+        "root": "DR_PROP_Workbench_A",
+        "extras": {
+          "dr_asset_id": "DR_PROP_Workbench_A",
+          "dr_version": "1.0.0",
+          "dr_category": "PROP",
+          "dr_family": "Workbench",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "station,crafting,placeable",
+          "dr_notes": "Visual station only; crafting logic and its UI stay 2D/GDScript.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 884,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Metal_Steel"
+        ],
+        "size_m_xyz_yup": [
+          1.85,
+          1.1032,
+          1.11
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.195
+      }
+    },
+    {
+      "file": "DR_VIL_Brazier_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 85388,
+        "root": "DR_VIL_Brazier_A",
+        "extras": {
+          "dr_asset_id": "DR_VIL_Brazier_A",
+          "dr_version": "1.0.0",
+          "dr_category": "VIL",
+          "dr_family": "Brazier",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "village,lighting,placeable",
+          "dr_notes": "Emissive flame geometry marks the light source; Godot should add its own OmniLight3D and particles.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1056,
+        "materials": [
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Lamp_Glow"
+        ],
+        "size_m_xyz_yup": [
+          0.7815,
+          1.3793,
+          0.7631
+        ],
+        "min_y": -0.0013,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_VIL_Bunting_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 61912,
+        "root": "DR_VIL_Bunting_A",
+        "extras": {
+          "dr_asset_id": "DR_VIL_Bunting_A",
+          "dr_version": "1.0.0",
+          "dr_category": "VIL",
+          "dr_family": "Bunting",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.4,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "village,decoration,festival",
+          "dr_notes": "Two posts with a sagging pennant line; spans 4 m on the grid.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 4,
+        "visual_meshes": 1,
+        "collision_nodes": 2,
+        "lod_nodes": 0,
+        "triangles": 752,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Rope",
+          "DR_MAT_Cloth_Red",
+          "DR_MAT_Cloth_Teal",
+          "DR_MAT_Cloth_Cream",
+          "DR_MAT_Lamp_Glow"
+        ],
+        "size_m_xyz_yup": [
+          4.3,
+          2.555,
+          0.3
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_VIL_MarketDisplay_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 72744,
+        "root": "DR_VIL_MarketDisplay_A",
+        "extras": {
+          "dr_asset_id": "DR_VIL_MarketDisplay_A",
+          "dr_version": "1.0.0",
+          "dr_category": "VIL",
+          "dr_family": "MarketDisplay",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.4,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "village,market,placeable",
+          "dr_notes": "Tiered produce rack. Generic produce shapes only - item icons and pickups stay 2D.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 740,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Fruit_Red",
+          "DR_MAT_Leaf_Green_Light",
+          "DR_MAT_Hay_Gold",
+          "DR_MAT_Leaf_Autumn",
+          "DR_MAT_Wood_Light"
+        ],
+        "size_m_xyz_yup": [
+          1.34,
+          1.0102,
+          0.8323
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0288
+      }
+    },
+    {
+      "file": "DR_VIL_MarketStall_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 502128,
+        "root": "DR_VIL_MarketStall_A",
+        "extras": {
+          "dr_asset_id": "DR_VIL_MarketStall_A",
+          "dr_version": "1.0.0",
+          "dr_category": "VIL",
+          "dr_family": "MarketStall",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.6,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "village,market,placeable",
+          "dr_notes": "Awning sags on seven ribs with a scalloped valance. Traders and customers remain 2D sprite actors.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.5
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 7380,
+        "materials": [
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Cloth_Cream",
+          "DR_MAT_Cloth_Red",
+          "DR_MAT_Rope",
+          "DR_MAT_Fruit_Red",
+          "DR_MAT_Leaf_Green_Light",
+          "DR_MAT_Hay_Gold",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Glass_Warm",
+          "DR_MAT_Lamp_Glow"
+        ],
+        "size_m_xyz_yup": [
+          2.94,
+          2.4494,
+          2.0134
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0317
+      }
+    },
+    {
+      "file": "DR_VIL_MarketStall_B.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 254400,
+        "root": "DR_VIL_MarketStall_B",
+        "extras": {
+          "dr_asset_id": "DR_VIL_MarketStall_B",
+          "dr_version": "1.0.0",
+          "dr_category": "VIL",
+          "dr_family": "MarketStall",
+          "dr_variant": "B",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.6,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "village,market,placeable",
+          "dr_notes": "Narrower grain stall; same construction, different cloth and goods.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.5
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 3422,
+        "materials": [
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Cloth_Linen",
+          "DR_MAT_Cloth_Teal",
+          "DR_MAT_Burlap",
+          "DR_MAT_Rope"
+        ],
+        "size_m_xyz_yup": [
+          2.54,
+          2.4476,
+          1.8627
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0314
+      }
+    },
+    {
+      "file": "DR_VIL_NoticeBoard_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 106252,
+        "root": "DR_VIL_NoticeBoard_A",
+        "extras": {
+          "dr_asset_id": "DR_VIL_NoticeBoard_A",
+          "dr_version": "1.0.0",
+          "dr_category": "VIL",
+          "dr_family": "NoticeBoard",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.4,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "village,signage",
+          "dr_notes": "Blank paper geometry; quest text is Godot-side 2D UI, not baked into this mesh.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 1316,
+        "materials": [
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Weathered",
+          "DR_MAT_Roof_Shingle",
+          "DR_MAT_Paper_Notice",
+          "DR_MAT_Metal_Iron"
+        ],
+        "size_m_xyz_yup": [
+          1.95,
+          2.3967,
+          0.99
+        ],
+        "min_y": -0.005,
+        "footprint_offset_m": 0.0
+      }
+    },
+    {
+      "file": "DR_VIL_VillageSign_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 44100,
+        "root": "DR_VIL_VillageSign_A",
+        "extras": {
+          "dr_asset_id": "DR_VIL_VillageSign_A",
+          "dr_version": "1.0.0",
+          "dr_category": "VIL",
+          "dr_family": "VillageSign",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": 0.6,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "village,signage",
+          "dr_notes": "Three directional arms; faces are blank for Godot-side labels.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.0
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 492,
+        "materials": [
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Wood_Warm"
+        ],
+        "size_m_xyz_yup": [
+          1.517,
+          2.53,
+          1.5746
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.2347
+      }
+    },
+    {
+      "file": "DR_VIL_Well_A.glb",
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "bytes": 313736,
+        "root": "DR_VIL_Well_A",
+        "extras": {
+          "dr_asset_id": "DR_VIL_Well_A",
+          "dr_version": "1.0.0",
+          "dr_category": "VIL",
+          "dr_family": "Well",
+          "dr_variant": "A",
+          "dr_pivot": "GROUND_CENTER",
+          "dr_xy_tol": -1.0,
+          "dr_author": "Claude Code (Duskroot 3D workstream)",
+          "dr_license": "Project-internal (Duskroot). Generated original geometry.",
+          "dr_units": "m",
+          "dr_tags": "village,landmark,water",
+          "dr_notes": "Village well: coursed ring, winch, rope and bucket, shingled roof from the same roof module used by the buildings.",
+          "dr_grid": "",
+          "dr_lod1_ratio": 0.5
+        },
+        "nodes": 3,
+        "visual_meshes": 1,
+        "collision_nodes": 1,
+        "lod_nodes": 0,
+        "triangles": 4292,
+        "materials": [
+          "DR_MAT_Stone_Dark",
+          "DR_MAT_Stone_Grey",
+          "DR_MAT_Stone_Warm",
+          "DR_MAT_Water_Trough",
+          "DR_MAT_Wood_Dark",
+          "DR_MAT_Wood_Light",
+          "DR_MAT_Metal_Iron",
+          "DR_MAT_Rope",
+          "DR_MAT_Wood_Warm",
+          "DR_MAT_Roof_Shingle",
+          "DR_MAT_Wood_Weathered"
+        ],
+        "size_m_xyz_yup": [
+          2.1,
+          3.0851,
+          1.7374
+        ],
+        "min_y": 0,
+        "footprint_offset_m": 0.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "source_of_truth": "game/art/3d/tools/dr/spec.py (PALETTE)",
+  "colour_space": "sRGB hex, converted to linear at material build",
+  "materials": {
+    "DR_MAT_Wood_Warm": {
+      "hex": "#7A5B45",
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Wood_Dark": {
+      "hex": "#4E3A2C",
+      "roughness": 0.68,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Wood_Light": {
+      "hex": "#A98159",
+      "roughness": 0.74,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Wood_Weathered": {
+      "hex": "#8C7A66",
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Wood_Painted_Red": {
+      "hex": "#9E4B39",
+      "roughness": 0.62,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Wood_Painted_Blue": {
+      "hex": "#4A6C8C",
+      "roughness": 0.62,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Wood_Painted_Green": {
+      "hex": "#5B7A4E",
+      "roughness": 0.62,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Plaster_Cream": {
+      "hex": "#E3D4AD",
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Plaster_Warm": {
+      "hex": "#D8C08F",
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Stone_Grey": {
+      "hex": "#8A8F8C",
+      "roughness": 0.82,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Stone_Warm": {
+      "hex": "#A3937A",
+      "roughness": 0.84,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Stone_Dark": {
+      "hex": "#5F6360",
+      "roughness": 0.8,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Brick_Terracotta": {
+      "hex": "#A9603F",
+      "roughness": 0.78,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Roof_Terracotta": {
+      "hex": "#B8674C",
+      "roughness": 0.7,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Roof_Slate": {
+      "hex": "#5A5F6B",
+      "roughness": 0.6,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Roof_Shingle": {
+      "hex": "#6E5340",
+      "roughness": 0.76,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Thatch": {
+      "hex": "#C4A05A",
+      "roughness": 0.9,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Metal_Iron": {
+      "hex": "#6B7178",
+      "roughness": 0.46,
+      "metallic": 0.62,
+      "alpha": 1.0
+    },
+    "DR_MAT_Metal_Brass": {
+      "hex": "#C39B47",
+      "roughness": 0.38,
+      "metallic": 0.8,
+      "alpha": 1.0
+    },
+    "DR_MAT_Metal_Steel": {
+      "hex": "#AFB5BB",
+      "roughness": 0.32,
+      "metallic": 0.72,
+      "alpha": 1.0
+    },
+    "DR_MAT_Cloth_Linen": {
+      "hex": "#DCCBA6",
+      "roughness": 0.92,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Cloth_Red": {
+      "hex": "#A8503F",
+      "roughness": 0.9,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Cloth_Teal": {
+      "hex": "#3F7A78",
+      "roughness": 0.9,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Cloth_Cream": {
+      "hex": "#EFE2C4",
+      "roughness": 0.92,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Burlap": {
+      "hex": "#BBA477",
+      "roughness": 0.94,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Rope": {
+      "hex": "#A88A5C",
+      "roughness": 0.9,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Leaf_Green": {
+      "hex": "#527659",
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Leaf_Green_Light": {
+      "hex": "#6B8F58",
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Leaf_Autumn": {
+      "hex": "#B5732F",
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Foliage_Bush": {
+      "hex": "#5E7F4E",
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Bark_Oak": {
+      "hex": "#5C4536",
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Bark_Birch": {
+      "hex": "#C6C0AE",
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Bark_Pine": {
+      "hex": "#6B4A34",
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Hay_Gold": {
+      "hex": "#C7A24C",
+      "roughness": 0.92,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Soil_Dark": {
+      "hex": "#715444",
+      "roughness": 0.94,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Grass_Moss": {
+      "hex": "#819669",
+      "roughness": 0.9,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Fruit_Red": {
+      "hex": "#B33A32",
+      "roughness": 0.62,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Glass_Warm": {
+      "hex": "#F2D9A0",
+      "roughness": 0.14,
+      "metallic": 0.0,
+      "alpha": 0.42
+    },
+    "DR_MAT_Water_Trough": {
+      "hex": "#4C9696",
+      "roughness": 0.1,
+      "metallic": 0.0,
+      "alpha": 0.72
+    },
+    "DR_MAT_Lamp_Glow": {
+      "hex": "#FFD79A",
+      "roughness": 0.3,
+      "metallic": 0.0,
+      "alpha": 1.0,
+      "emission_strength": 2.4
+    },
+    "DR_MAT_Clay_Pot": {
+      "hex": "#B5754F",
+      "roughness": 0.8,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Paper_Notice": {
+      "hex": "#EDE3CB",
+      "roughness": 0.94,
+      "metallic": 0.0,
+      "alpha": 1.0
+    },
+    "DR_MAT_Chalk_White": {
+      "hex": "#F0EDE4",
+      "roughness": 0.9,
+      "metallic": 0.0,
+      "alpha": 1.0
+    }
+  }
+}

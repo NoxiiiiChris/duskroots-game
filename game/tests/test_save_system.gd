@@ -1,0 +1,86 @@
+extends SceneTree
+
+const World = preload("res://scripts/gameplay/duskroot_world.gd")
+const Saves = preload("res://scripts/persistence/save_system.gd")
+const Schema = preload("res://scripts/gameplay/save_schema.gd")
+var checks := 0
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if ok:
+		print("PASS: "+message)
+	else:
+		failures += 1
+		push_error("FAIL: "+message)
+
+func write_fixture(path: String, content: String) -> void:
+	var file := FileAccess.open(path,FileAccess.WRITE)
+	file.store_string(content)
+	file.close()
+
+func envelope(state: Dictionary) -> String:
+	var content := JSON.stringify(state)
+	return JSON.stringify({"format":"duskroot","data":content,"checksum":content.sha256_text()})
+
+func run() -> void:
+	var folder := "user://test_runs/schema3_"+Crypto.new().generate_random_bytes(8).hex_encode()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+	var path := folder+"/new.json"
+	var save := Saves.new(path)
+	var world := World.new()
+	check(not save.load_game().ok and not FileAccess.file_exists(path),"Missing save does not create or invent state")
+	check(save.save_game(world.state).ok,"Schema 3 writes a verified atomic snapshot")
+	var loaded := save.load_game()
+	check(loaded.ok and loaded.state==world.state and loaded.state.schema is int and not loaded.recovered,"Roundtrip is exact and JSON integers normalize")
+	world.tick(1)
+	check(save.save_game(world.state).ok and save.read_file(path+".bak1").state.minute==360,"Second commit preserves prior generation")
+	world.tick(1)
+	check(save.save_game(world.state).ok and save.read_file(path+".bak2").state.minute==360,"Third commit rotates two verified backups")
+	var committed := FileAccess.get_file_as_string(path)
+	write_fixture(path+".tmp","interrupted")
+	check(save.load_game().state==world.state and FileAccess.get_file_as_string(path)==committed,"Interrupted temp cannot replace committed save")
+	write_fixture(path,"corrupt")
+	loaded = save.load_game()
+	check(loaded.ok and loaded.recovered and loaded.state.minute==364,"Corrupt primary recovers last verified backup")
+	check(save.save_game(loaded.state).ok and save.read_file(path+".bak1").state.minute==364,"Save after recovery does not rotate corruption over backup")
+	for field: String in ["seed","revision","day","minute"]:
+		for bad in [true,"1",-1,1.5,NAN,INF]:
+			var invalid := world.state.duplicate(true)
+			invalid[field] = bad
+			var before := FileAccess.get_file_as_string(path)
+			check(not save.save_game(invalid).ok and FileAccess.get_file_as_string(path)==before,"Invalid field cannot touch save: "+field+" / "+str(bad))
+	var invalid := world.state.duplicate(true)
+	invalid.players.local.extra = 1
+	check(not save.save_game(invalid).ok,"Unknown private fields fail closed")
+	invalid = world.state.duplicate(true)
+	invalid.extra = 1
+	check(not save.save_game(invalid).ok,"Unknown world fields fail closed")
+	for schema: int in [1,2,4]:
+		var legacy_path := folder+"/legacy%d.json" % schema
+		var legacy := world.state.duplicate(true)
+		legacy.schema = schema
+		var raw := envelope(legacy)
+		write_fixture(legacy_path,raw)
+		var selected := Saves.new(legacy_path)
+		check(selected.load_game().get("code")=="INCOMPATIBLE_SCHEMA","Schema is explicitly incompatible: "+str(schema))
+		check(not selected.save_game(world.state).ok and FileAccess.get_file_as_string(legacy_path)==raw,"Incompatible existing save is byte-preserved: "+str(schema))
+	# Never inspect original save bytes: path guards must reject before FileAccess.
+	var protected := Saves.new(Saves.PROTECTED_LEGACY_PATH)
+	check(not protected.save_game(world.state).ok and not protected.read_file(Saves.PROTECTED_LEGACY_PATH).ok,"Original user save is neither opened nor overwritten")
+	check(Saves.protected_path("user://duskroot/saves/../saves/hearth.json.bak1") and not Saves.protected_path(Saves.DEFAULT_PATH),"Normalized legacy path/generations protected; new path distinct")
+	check(protected.copy_atomic(path,Saves.PROTECTED_LEGACY_PATH)==ERR_UNAUTHORIZED,"Atomic-copy helper cannot overwrite protected save")
+	var malformed_path := folder+"/malformed.json"
+	for malformed: String in ["{",JSON.stringify({"format":"other"}),JSON.stringify({"format":"duskroot","data":"{}","checksum":"bad"}),envelope({"schema":3})]:
+		write_fixture(malformed_path,malformed)
+		check(not save.read_file(malformed_path).ok,"Malformed/checksum/shape failure rejects without state")
+	write_fixture(malformed_path,"x".repeat(Saves.MAX_BYTES+1))
+	check(not save.read_file(malformed_path).ok,"Oversized save rejected before parsing")
+	for file: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(folder.path_join(file)))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(folder))
+	print("SAVE SYSTEM: %d checks, %d failures" % [checks,failures])
+	quit(1 if failures else 0)

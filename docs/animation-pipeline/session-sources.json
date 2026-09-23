@@ -1,0 +1,816 @@
+{
+  "schema_version": 1,
+  "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+  "sources": [
+    {
+      "id": "01a077d4-5f9a-7fd1-aa61-dcf0c2500b7e",
+      "path": "/Users/christiandreger/.codex/sessions/2026/09/06/rollout-2026-09-06T19-46-41-01a077d4-5f9a-7fd1-aa61-dcf0c2500b7e.jsonl",
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "sha256": "9c0506f10a359b7cbfc69416665505b7da567f19fb87b26d76329033d29a167e",
+      "bytes": 18388689,
+      "lines": 1434,
+      "last_event_timestamp": "2026-09-06T18:52:59.055Z",
+      "events_by_type": {
+        "session_meta": 1,
+        "event_msg": 665,
+        "response_item": 598,
+        "world_state": 3,
+        "turn_context": 7,
+        "token_usage_record": 158,
+        "compacted": 2
+      },
+      "tool_calls": 153,
+      "coverage": "Full chronological record scan; all user/assistant messages and tool-call inventory reviewed; binary image bodies indexed but not visually re-reviewed in this audit; encrypted subagent payloads unavailable.",
+      "read_only_snapshot": "Read bytes once, hash and line-index this captured byte buffer. No raw log copied into repository.",
+      "unchanged_after_read": true
+    },
+    {
+      "id": "01a07c31-792d-7bd2-85c2-6c1c84b9f0bb",
+      "path": "/Users/christiandreger/.codex/sessions/2026/09/07/rollout-2026-09-07T16-06-52-01a07c31-792d-7bd2-85c2-6c1c84b9f0bb.jsonl",
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "sha256": "b8fb98339cc24badd227dd28f012766454dfba47aaf73e021dd3e1298e4df880",
+      "bytes": 73026477,
+      "lines": 1226,
+      "last_event_timestamp": "2026-09-07T19:19:49.803Z",
+      "events_by_type": {
+        "session_meta": 1,
+        "event_msg": 538,
+        "response_item": 497,
+        "world_state": 17,
+        "turn_context": 4,
+        "token_usage_record": 137,
+        "inter_agent_communication_metadata": 30,
+        "compacted": 2
+      },
+      "tool_calls": 135,
+      "coverage": "Full chronological record scan; all user/assistant messages and tool-call inventory reviewed; binary image bodies indexed but not visually re-reviewed in this audit; encrypted subagent payloads unavailable.",
+      "read_only_snapshot": "Read bytes once, hash and line-index this captured byte buffer. No raw log copied into repository.",
+      "unchanged_after_read": true
+    },
+    {
+      "id": "01a07d39-53d6-7170-8b16-e4fcec2fa484",
+      "path": "/Users/christiandreger/.codex/sessions/2026/09/07/rollout-2026-09-07T20-55-04-01a07d39-53d6-7170-8b16-e4fcec2fa484.jsonl",
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "sha256": "d56d20f0fbda0a12b2153a8994129e52fd99c0bec96272c660c84200e580cf1a",
+      "bytes": 5702870,
+      "lines": 407,
+      "last_event_timestamp": "2026-09-07T19:20:48.318Z",
+      "events_by_type": {
+        "session_meta": 1,
+        "response_item": 171,
+        "compacted": 1,
+        "event_msg": 184,
+        "world_state": 1,
+        "turn_context": 1,
+        "inter_agent_communication_metadata": 1,
+        "token_usage_record": 47
+      },
+      "tool_calls": 47,
+      "coverage": "Full chronological record scan; all user/assistant messages and tool-call inventory reviewed; binary image bodies indexed but not visually re-reviewed in this audit; encrypted subagent payloads unavailable.",
+      "read_only_snapshot": "Read bytes once, hash and line-index this captured byte buffer. No raw log copied into repository.",
+      "unchanged_after_read": true
+    },
+    {
+      "id": "01a07d39-9ddb-7e10-9156-3b091793d2e5",
+      "path": "/Users/christiandreger/.codex/sessions/2026/09/07/rollout-2026-09-07T20-55-23-01a07d39-9ddb-7e10-9156-3b091793d2e5.jsonl",
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "sha256": "8e0ce623926f1bf8e9e9eee3353a810cdc25092947fcb36d0b154a00b1b85ed4",
+      "bytes": 4714561,
+      "lines": 336,
+      "last_event_timestamp": "2026-09-07T19:13:36.908Z",
+      "events_by_type": {
+        "session_meta": 1,
+        "response_item": 138,
+        "compacted": 1,
+        "event_msg": 154,
+        "world_state": 1,
+        "turn_context": 1,
+        "inter_agent_communication_metadata": 1,
+        "token_usage_record": 39
+      },
+      "tool_calls": 38,
+      "coverage": "Full chronological record scan; all user/assistant messages and tool-call inventory reviewed; binary image bodies indexed but not visually re-reviewed in this audit; encrypted subagent payloads unavailable.",
+      "read_only_snapshot": "Read bytes once, hash and line-index this captured byte buffer. No raw log copied into repository.",
+      "unchanged_after_read": true
+    },
+    {
+      "id": "01a0866f-afb8-75c3-b3be-44bb60331c87",
+      "path": "/Users/christiandreger/.codex/sessions/2026/09/09/rollout-2026-09-09T15-51-01-01a0866f-afb8-75c3-b3be-44bb60331c87.jsonl",
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "sha256": "b9aba3db73552e55021993bb2cf3b645d12873193e471c3e3f1f7bdd6175ee64",
+      "bytes": 17601054,
+      "lines": 545,
+      "last_event_timestamp": "2026-09-09T15:23:14.353Z",
+      "events_by_type": {
+        "session_meta": 1,
+        "event_msg": 238,
+        "response_item": 221,
+        "world_state": 1,
+        "turn_context": 4,
+        "token_usage_record": 80
+      },
+      "tool_calls": 76,
+      "coverage": "Full chronological record scan; all user/assistant messages and tool-call inventory reviewed; binary image bodies indexed but not visually re-reviewed in this audit; encrypted subagent payloads unavailable.",
+      "read_only_snapshot": "Read bytes once, hash and line-index this captured byte buffer. No raw log copied into repository.",
+      "unchanged_after_read": true
+    },
+    {
+      "id": "01a0876a-355c-79e2-8349-fc1f8cf5dfba",
+      "path": "/Users/christiandreger/.codex/sessions/2026/09/09/rollout-2026-09-09T20-24-39-01a0876a-355c-79e2-8349-fc1f8cf5dfba.jsonl",
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "sha256": "5b0e46ef07b9dcde4c9ff452014fdd7d353fc32e84b6eded98f74ec107395c8b",
+      "bytes": 76686768,
+      "lines": 3686,
+      "last_event_timestamp": "2026-09-10T18:26:36.852Z",
+      "events_by_type": {
+        "session_meta": 1,
+        "event_msg": 1763,
+        "response_item": 1454,
+        "world_state": 8,
+        "turn_context": 11,
+        "token_usage_record": 444,
+        "compacted": 5
+      },
+      "tool_calls": 433,
+      "coverage": "Full chronological record scan; all user/assistant messages and tool-call inventory reviewed; binary image bodies indexed but not visually re-reviewed in this audit; encrypted subagent payloads unavailable.",
+      "read_only_snapshot": "Read bytes once, hash and line-index this captured byte buffer. No raw log copied into repository.",
+      "unchanged_after_read": true
+    },
+    {
+      "id": "1018f4e0-0bd1-47ab-903f-916dce9f8702",
+      "path": "/Users/christiandreger/.codex/attachments/1018f4e0-0bd1-47ab-903f-916dce9f8702/pasted-text.txt",
+      "sha256": "bf1e904bcd50a09916341be75d10046a2af1209c3460ba0fc030ab7e7d9d8615",
+      "bytes": 12222,
+      "lines": 194,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "coverage": "Full project-specific attachment text read; not copied verbatim."
+    },
+    {
+      "id": "c509fa95-0e88-4a0a-8601-f77ff5ea328a",
+      "path": "/Users/christiandreger/.codex/attachments/c509fa95-0e88-4a0a-8601-f77ff5ea328a/pasted-text.txt",
+      "sha256": "c6e893e27226035addad6b556cc604dcb7179b54db3c01d9fb8e5dd7613faff9",
+      "bytes": 13424,
+      "lines": 256,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "coverage": "Full project-specific attachment text read; not copied verbatim."
+    }
+  ],
+  "preserved_script_versions": [
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/_source/arm_mesh.py",
+      "version": "_source",
+      "sha256": "e314c84fef4670f48b98f37ec6fd5bd67ceb9374024805ab0583575f57670422",
+      "bytes": 2478,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/_source/audit.py",
+      "version": "_source",
+      "sha256": "efa39113bf66bea63983e69e875ffc28dbee1b6772237c28f6fb78f1d8bcf477",
+      "bytes": 1197,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/_source/build_motion.py",
+      "version": "_source",
+      "sha256": "a141ea80a054fdea9c38529cd2e1ae564d9d076a6627321a70d514e0e62c8858",
+      "bytes": 21348,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/_source/build_previews.py",
+      "version": "_source",
+      "sha256": "96e9d73a69265896be10ecbe4a4b93ce4625041f45ecd42a985b1b529d566538",
+      "bytes": 6446,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/_source/compare_reference.py",
+      "version": "_source",
+      "sha256": "388c1ed0902075684e62c2f3498dc46ab22890665ee724351c8d4e73d5044703",
+      "bytes": 722,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/_source/complete_arms.py",
+      "version": "_source",
+      "sha256": "5e2b404e51e888decc96e6304fe6bf5a59b2dc84360d3392f16c62dff72a65e5",
+      "bytes": 5853,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/_source/package_metadata.py",
+      "version": "_source",
+      "sha256": "1303e9dd1c018463ac0fef1904929321a89cb48900784ee63013cc0515a592ce",
+      "bytes": 8533,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/_source/rebuild.py",
+      "version": "_source",
+      "sha256": "34e36041603e9533d98f6e75d097951ffe202390b4bf314222e110e679a80d28",
+      "bytes": 230,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/_source/review_arms.py",
+      "version": "_source",
+      "sha256": "d0538027258ea3926fe48098ce99ac3928124836c7f4515beca2845e94c39c32",
+      "bytes": 1209,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/_source/review_sources.py",
+      "version": "_source",
+      "sha256": "973a121d25c5f235f787f4438b57e6d5eea0a9987835b2d2fe60e5bd255a552e",
+      "bytes": 914,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/_source/verify_exports.py",
+      "version": "_source",
+      "sha256": "6fed5e3a45512dbe77d02df9c2aeb36fbe9ce9f28406ffac6d5d21ed9a1ffd74",
+      "bytes": 4801,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v2/_source/arm_mesh.py",
+      "version": "versions/quality_v2/_source",
+      "sha256": "e314c84fef4670f48b98f37ec6fd5bd67ceb9374024805ab0583575f57670422",
+      "bytes": 2478,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v2/_source/audit.py",
+      "version": "versions/quality_v2/_source",
+      "sha256": "efa39113bf66bea63983e69e875ffc28dbee1b6772237c28f6fb78f1d8bcf477",
+      "bytes": 1197,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v2/_source/build_motion.py",
+      "version": "versions/quality_v2/_source",
+      "sha256": "040a9f435657af1aed4328f20afa0661376bc87e41624247634a799bab289523",
+      "bytes": 22068,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v2/_source/build_previews.py",
+      "version": "versions/quality_v2/_source",
+      "sha256": "c997f88be4e049d4674599047c1b3c73a4e57702ee092855dad6613de3fddf0d",
+      "bytes": 6461,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v2/_source/compare_reference.py",
+      "version": "versions/quality_v2/_source",
+      "sha256": "388c1ed0902075684e62c2f3498dc46ab22890665ee724351c8d4e73d5044703",
+      "bytes": 722,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v2/_source/complete_arms.py",
+      "version": "versions/quality_v2/_source",
+      "sha256": "5e2b404e51e888decc96e6304fe6bf5a59b2dc84360d3392f16c62dff72a65e5",
+      "bytes": 5853,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v2/_source/leg_skin.py",
+      "version": "versions/quality_v2/_source",
+      "sha256": "32719d24e1e46ea3824f84a20381e507a7804093f35dc0eda79d025d89483450",
+      "bytes": 2057,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v2/_source/package_metadata.py",
+      "version": "versions/quality_v2/_source",
+      "sha256": "18023fc6e0497da8cd32e5654bfde52c0188ab0db91a27e410cbf6d96cf5b109",
+      "bytes": 9313,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v2/_source/rebuild.py",
+      "version": "versions/quality_v2/_source",
+      "sha256": "716350f2d7278db38e5c0167c789f3805198d45a5367d8795c031f06bb6344c1",
+      "bytes": 1779,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v2/_source/repair_lower_body.py",
+      "version": "versions/quality_v2/_source",
+      "sha256": "fbaae0724296033e478dd8578e2e50893d8891c84150a6b290e5f055168731fa",
+      "bytes": 5122,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v2/_source/repair_side_torso.py",
+      "version": "versions/quality_v2/_source",
+      "sha256": "bc53b4cec4d6b8818c90512bd5aa3f1231cf7cb250eb940d12efe78fcffa0833",
+      "bytes": 2171,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v2/_source/review_arms.py",
+      "version": "versions/quality_v2/_source",
+      "sha256": "d0538027258ea3926fe48098ce99ac3928124836c7f4515beca2845e94c39c32",
+      "bytes": 1209,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v2/_source/review_sources.py",
+      "version": "versions/quality_v2/_source",
+      "sha256": "973a121d25c5f235f787f4438b57e6d5eea0a9987835b2d2fe60e5bd255a552e",
+      "bytes": 914,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v2/_source/verify_exports.py",
+      "version": "versions/quality_v2/_source",
+      "sha256": "90fdc4ac834ac48fc36412998e3b61394439dcda6b15ec0a77095cd8481393b1",
+      "bytes": 4735,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v2/_source/verify_quality_v2.py",
+      "version": "versions/quality_v2/_source",
+      "sha256": "d44b36023d5c2275889d38874f426517e389fbe219ea164086cd51410506ff90",
+      "bytes": 2913,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/arm_mesh.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "e314c84fef4670f48b98f37ec6fd5bd67ceb9374024805ab0583575f57670422",
+      "bytes": 2478,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/audit.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "efa39113bf66bea63983e69e875ffc28dbee1b6772237c28f6fb78f1d8bcf477",
+      "bytes": 1197,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/build_motion.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "040a9f435657af1aed4328f20afa0661376bc87e41624247634a799bab289523",
+      "bytes": 22068,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/build_previews.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "e0ae87a99b4e3f260a421297794834e299117b669aade57a638a64076ebf2c81",
+      "bytes": 6547,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/compare_reference.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "388c1ed0902075684e62c2f3498dc46ab22890665ee724351c8d4e73d5044703",
+      "bytes": 722,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/complete_arms.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "5e2b404e51e888decc96e6304fe6bf5a59b2dc84360d3392f16c62dff72a65e5",
+      "bytes": 5853,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/leg_skin.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "32719d24e1e46ea3824f84a20381e507a7804093f35dc0eda79d025d89483450",
+      "bytes": 2057,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/package_metadata.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "5ef56835301fa586add6cabe90df502b26047985dc18442cf104b444fa8ffab3",
+      "bytes": 9574,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/rebuild.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "b667c3ce91ce7deb43813e9d864319ebcbc111c902432fc3d304e385edbc3166",
+      "bytes": 1875,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/repair_lower_body.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "fbaae0724296033e478dd8578e2e50893d8891c84150a6b290e5f055168731fa",
+      "bytes": 5122,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/repair_side_heels.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "502f1907e823139a5cb4794cf5ab6c957dc6d819d2dab375458fc6a49c591cc5",
+      "bytes": 2189,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/repair_side_torso.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "bc53b4cec4d6b8818c90512bd5aa3f1231cf7cb250eb940d12efe78fcffa0833",
+      "bytes": 2171,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/review_arms.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "d0538027258ea3926fe48098ce99ac3928124836c7f4515beca2845e94c39c32",
+      "bytes": 1209,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/review_sources.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "973a121d25c5f235f787f4438b57e6d5eea0a9987835b2d2fe60e5bd255a552e",
+      "bytes": 914,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/verify_exports.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "ff960f7c02d38a40568d341ffb6670ab2c0b28f670b9492a7a5171d00c652bee",
+      "bytes": 5046,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3/_source/verify_quality_v2.py",
+      "version": "versions/quality_v3/_source",
+      "sha256": "d44b36023d5c2275889d38874f426517e389fbe219ea164086cd51410506ff90",
+      "bytes": 2913,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/arm_mesh.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "e314c84fef4670f48b98f37ec6fd5bd67ceb9374024805ab0583575f57670422",
+      "bytes": 2478,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/audit.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "efa39113bf66bea63983e69e875ffc28dbee1b6772237c28f6fb78f1d8bcf477",
+      "bytes": 1197,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/build_motion.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "4c9e863550347de239e966d4d4e4ea4bc40611bc6a1e568d3a422f8638d9d65e",
+      "bytes": 22249,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/build_previews.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "b9442bde548a333a93d031780e2be75eb888054b46559a063d62171d927f6eb1",
+      "bytes": 6541,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/compare_reference.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "388c1ed0902075684e62c2f3498dc46ab22890665ee724351c8d4e73d5044703",
+      "bytes": 722,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/complete_arms.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "5e2b404e51e888decc96e6304fe6bf5a59b2dc84360d3392f16c62dff72a65e5",
+      "bytes": 5853,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/leg_skin.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "d5edeb41bc6ecbed7bb6381d5e7be1f18ed0993c9b9d8e7fe32132da6bfd8f70",
+      "bytes": 2181,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/package_metadata.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "0168687a53e19509395666f98f1be6e045181617146226a1fd595b72fd57a6cc",
+      "bytes": 9632,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/rebuild.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "e08d9b3217a16cd38e50ec79c6384a8ee0dc60cf4c6a0e07f8bba0e107974abe",
+      "bytes": 2008,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/rebuild_side_gait.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "7d6ff34f7bdfb37959a28314c582c6e95bf5e18c2dee888eeb69777d7fe1b2f2",
+      "bytes": 5066,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/repair_lower_body.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "fbaae0724296033e478dd8578e2e50893d8891c84150a6b290e5f055168731fa",
+      "bytes": 5122,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/repair_side_heels.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "502f1907e823139a5cb4794cf5ab6c957dc6d819d2dab375458fc6a49c591cc5",
+      "bytes": 2189,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/repair_side_torso.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "bc53b4cec4d6b8818c90512bd5aa3f1231cf7cb250eb940d12efe78fcffa0833",
+      "bytes": 2171,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/review_arms.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "d0538027258ea3926fe48098ce99ac3928124836c7f4515beca2845e94c39c32",
+      "bytes": 1209,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/review_sources.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "973a121d25c5f235f787f4438b57e6d5eea0a9987835b2d2fe60e5bd255a552e",
+      "bytes": 914,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/verify_exports.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "ff960f7c02d38a40568d341ffb6670ab2c0b28f670b9492a7a5171d00c652bee",
+      "bytes": 5046,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/verify_quality_v2.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "d44b36023d5c2275889d38874f426517e389fbe219ea164086cd51410506ff90",
+      "bytes": 2913,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4/_source/verify_side_gait.py",
+      "version": "versions/quality_v4/_source",
+      "sha256": "e3760419b6560154dfdbb558603d9bd1fb3b6e1d4087cd5d896bb6be02d940b2",
+      "bytes": 3615,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/arm_mesh.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "e314c84fef4670f48b98f37ec6fd5bd67ceb9374024805ab0583575f57670422",
+      "bytes": 2478,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/audit.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "efa39113bf66bea63983e69e875ffc28dbee1b6772237c28f6fb78f1d8bcf477",
+      "bytes": 1197,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/build_motion.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "c7dcf9d57ed522e1fbd7d0b694e5fb4c23faac705c82c4a12a229f1649f0b29d",
+      "bytes": 22394,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/build_motion_before_jump_rebuild.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "4c9e863550347de239e966d4d4e4ea4bc40611bc6a1e568d3a422f8638d9d65e",
+      "bytes": 22249,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/build_previews.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "40684ea0faaed59d10861bb162436b977288918236bee906937977ed8730bb0d",
+      "bytes": 6544,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/compare_reference.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "388c1ed0902075684e62c2f3498dc46ab22890665ee724351c8d4e73d5044703",
+      "bytes": 722,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/complete_arms.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "5e2b404e51e888decc96e6304fe6bf5a59b2dc84360d3392f16c62dff72a65e5",
+      "bytes": 5853,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/complete_far_limbs.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "3cbdd9db9adcdfdd60211712757d21e270fe28a2a0330492777364633d881f39",
+      "bytes": 3566,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/jump_rebuild.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "1fafb5a19479d37c6ea58d05ccbd44af4eee583d47bde4cce20e7904ddb31a63",
+      "bytes": 3736,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/leg_skin.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "d5edeb41bc6ecbed7bb6381d5e7be1f18ed0993c9b9d8e7fe32132da6bfd8f70",
+      "bytes": 2181,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/package_metadata.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "39c189912056b9e9e1742121cdb650574f12a94ca4ccc63fe468df970f0ad8f7",
+      "bytes": 10227,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/rebuild.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "c3be01423ede4c75be7622b28d357668cc6965c37ae2c5905b39ab71e2dd6e39",
+      "bytes": 2142,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/rebuild_side_gait.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "7d6ff34f7bdfb37959a28314c582c6e95bf5e18c2dee888eeb69777d7fe1b2f2",
+      "bytes": 5066,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/repair_lower_body.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "fbaae0724296033e478dd8578e2e50893d8891c84150a6b290e5f055168731fa",
+      "bytes": 5122,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/repair_side_heels.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "502f1907e823139a5cb4794cf5ab6c957dc6d819d2dab375458fc6a49c591cc5",
+      "bytes": 2189,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/repair_side_torso.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "bc53b4cec4d6b8818c90512bd5aa3f1231cf7cb250eb940d12efe78fcffa0833",
+      "bytes": 2171,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/review_arms.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "d0538027258ea3926fe48098ce99ac3928124836c7f4515beca2845e94c39c32",
+      "bytes": 1209,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/review_sources.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "973a121d25c5f235f787f4438b57e6d5eea0a9987835b2d2fe60e5bd255a552e",
+      "bytes": 914,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/verify_exports.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "1df274a889208f402ae26d1679b98ccfa2da4b027f27206c15be991c084789e8",
+      "bytes": 5535,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/verify_far_limbs_and_jumps.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "08ac3cd063b7dd5e7a9d4183695950b31ae2a3fbea2f925ca6df77ff0d4ed24d",
+      "bytes": 7016,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/verify_quality_v2.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "d44b36023d5c2275889d38874f426517e389fbe219ea164086cd51410506ff90",
+      "bytes": 2913,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    },
+    {
+      "path": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/_source/verify_side_gait.py",
+      "version": "versions/quality_v5/_source",
+      "sha256": "e3760419b6560154dfdbb558603d9bd1fb3b6e1d4087cd5d896bb6be02d940b2",
+      "bytes": 3615,
+      "snapshot_utc": "2026-09-10T18:40:26.943883+00:00",
+      "kind": "currently preserved script; historical same-version filename alone does not prove byte identity at every prior execution"
+    }
+  ]
+}

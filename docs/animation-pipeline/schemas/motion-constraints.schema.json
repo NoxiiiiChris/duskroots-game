@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "duskroot://animation/motion-constraints-v1",
+  "title": "Duskroot animation motion constraints",
+  "type": "object",
+  "required": ["clip_name", "foundation_version", "hard_constraints", "idle_tolerances", "calibration_reason", "occlusion", "palette_lock"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "clip_name": {"type": "string"},
+    "foundation_version": {"type": "string"},
+    "hard_constraints": {"type": "object"},
+    "idle_tolerances": {"type": "object", "additionalProperties": {"type": "number"}},
+    "calibration_reason": {"type": "string", "minLength": 1},
+    "occlusion": {"type": "string", "minLength": 1},
+    "palette_lock": {"type": "string", "minLength": 1}
+  },
+  "additionalProperties": true
+}

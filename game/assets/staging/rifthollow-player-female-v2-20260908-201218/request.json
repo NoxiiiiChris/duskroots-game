@@ -1,0 +1,68 @@
+{
+  "asset_id": "rifthollow-player-female-v2",
+  "category": "characters",
+  "domain": "player",
+  "mode": "standard",
+  "style_profile": "duskroots_rifthollow_v2",
+  "style_profile_version": 2,
+  "body_preset": "feminine-slender",
+  "user_instructions": "A rifthollow female version with female body.",
+  "description": "A rifthollow female version with female body.. Duskroots Rifthollow character. Adult female, slender and non-sexualized: slightly narrower shoulders, distinctly narrower waist between ribcage and hips, light compact pelvis, slimmer arms and lower legs, and smaller hands and feet; visibly more delicate than default in every view. A black, compact and immediately readable silhouette with distinct limbs and no muddy internal shading. Crisp luminous rifts open through the body and emit restrained moon-white, pale cyan or warm stellar energy. Deep black, indigo and violet body values with a small controlled luminous accent palette. Authored pixel art with hard alpha, nearest-neighbour-safe clusters, limited surface tones and no soft antialiasing. Full body, centered, consistent scale and feet line, low top-down isometric readability, transparent background. Non-negotiable anatomy: One rounded cranium tapering into a short neck; the rear is a smooth single dome, never a center seam, cleft, paired lobes, heart shape or buttock-like split. The selected body preset must visibly change the silhouette in every direction. Keep identity, body proportions, rift placement, scale, foot line and handedness coherent across all eight rotations. Avoid: photorealism, soft painterly edges, blur, semi-transparent edge pixels, busy background, text, logo, watermark, copied commercial game character, generic medieval human, vertical center seam on the rear head, two-lobed or buttock-like head silhouette, unchanged default body proportions, broad blocky torso, thick cylindrical waist, exaggerated sexualized anatomy.",
+  "variant_edit_description": "Create a new feminine-slender variant of the existing Rifthollow across all eight rotations. User request: A rifthollow female version with female body.. Body: Adult female, slender and non-sexualized: slightly narrower shoulders, distinctly narrower waist between ribcage and hips, light compact pelvis, slimmer arms and lower legs, and smaller hands and feet; visibly more delicate than default in every view. Head: One rounded cranium tapering into a short neck; the rear is a smooth single dome, never a center seam, cleft, paired lobes, heart shape or buttock-like split. Make the body silhouette visibly different in front, side, three-quarter and rear; do not only recolor. Preserve identity, palette, rift placement, scale, foot line and handedness.",
+  "generation_operation": "create-character-state",
+  "size": 256,
+  "seed": null,
+  "reference": {
+    "strategy": "default-8-view",
+    "set_id": "default-8-view",
+    "provider_character_id": "6117c1c7-e9b3-43dc-8ca7-33f601b056bc",
+    "provenance": "game/assets/references/provenance/rifthollow_default_8view_v1.json",
+    "directions": {
+      "north": "game/assets/references/style/rifthollow_default_8view_v1/north.png",
+      "north-east": "game/assets/references/style/rifthollow_default_8view_v1/north-east.png",
+      "east": "game/assets/references/style/rifthollow_default_8view_v1/east.png",
+      "south-east": "game/assets/references/style/rifthollow_default_8view_v1/south-east.png",
+      "south": "game/assets/references/style/rifthollow_default_8view_v1/south.png",
+      "south-west": "game/assets/references/style/rifthollow_default_8view_v1/south-west.png",
+      "west": "game/assets/references/style/rifthollow_default_8view_v1/west.png",
+      "north-west": "game/assets/references/style/rifthollow_default_8view_v1/north-west.png"
+    }
+  },
+  "directions": [
+    "north",
+    "north-east",
+    "east",
+    "south-east",
+    "south",
+    "south-west",
+    "west",
+    "north-west"
+  ],
+  "animations": {
+    "idle": {
+      "description": "still breathing idle pose with restrained rift pulse",
+      "frame_count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "walk": {
+      "description": "grounded readable walking cycle without foot sliding",
+      "frame_count": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "run": {
+      "description": "faster committed running cycle distinct from walking",
+      "frame_count": 8,
+      "fps": 10,
+      "loop": true
+    },
+    "action": {
+      "description": "brief one-shot gesture shaping a small rift-energy farming tool",
+      "frame_count": 8,
+      "fps": 8,
+      "loop": false
+    }
+  },
+  "live": true
+}

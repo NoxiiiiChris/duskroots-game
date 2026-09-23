@@ -1,0 +1,187 @@
+{
+  "source_sha256": "80b13080cf91fa7dacac67dc3d4310fea15ef556e566d786640fd200fe002afb",
+  "assets": {
+    "portrait": {
+      "region_xyxy": [
+        24,
+        24,
+        596,
+        600
+      ],
+      "native_size": [
+        64,
+        64
+      ],
+      "sha256": "b13272a75a94d9cb6be10c84f1acf5df9174dbc2699a6db7907e42c3d4f7245f"
+    },
+    "bar_frame": {
+      "region_xyxy": [
+        600,
+        96,
+        1236,
+        232
+      ],
+      "native_size": [
+        124,
+        12
+      ],
+      "sha256": "1e2bed8a4cf0b002293955f535c25aff0f9db2226ac3066ffa1f22ab9c192b63"
+    },
+    "corner_tl": {
+      "region_xyxy": [
+        628,
+        272,
+        744,
+        392
+      ],
+      "native_size": [
+        16,
+        16
+      ],
+      "sha256": "22c1bfaafdf20604df355fdbad3dcd971911feb5ba3869b5382492f1c9edfd53"
+    },
+    "corner_tr": {
+      "region_xyxy": [
+        776,
+        272,
+        896,
+        392
+      ],
+      "native_size": [
+        16,
+        16
+      ],
+      "sha256": "c9831f9552a881a0dbd188c8a31d57e3d8c88cede9c2b50e353b380b6926b2bd"
+    },
+    "corner_bl": {
+      "region_xyxy": [
+        920,
+        272,
+        1048,
+        392
+      ],
+      "native_size": [
+        16,
+        16
+      ],
+      "sha256": "de104c794657b9e8c02d118d0781205c6fadb794cc06b1a28b89187b732e45ab"
+    },
+    "corner_br": {
+      "region_xyxy": [
+        1092,
+        272,
+        1224,
+        392
+      ],
+      "native_size": [
+        16,
+        16
+      ],
+      "sha256": "76f634cce9b481610c830fcc31e3796a1066a758c3fb6bc6600e7aaa47defa54"
+    },
+    "cap_left": {
+      "region_xyxy": [
+        716,
+        444,
+        812,
+        584
+      ],
+      "native_size": [
+        12,
+        16
+      ],
+      "sha256": "521a034429ee16202511977f1d249da1fbd8c0c95bda0806086aabc2621aa4bc"
+    },
+    "cap_right": {
+      "region_xyxy": [
+        960,
+        444,
+        1072,
+        584
+      ],
+      "native_size": [
+        12,
+        16
+      ],
+      "sha256": "dbd5ccd5245487ee32b6adc3281233f1c7e1fdcf4650de067f145f9795cedc4b"
+    },
+    "heart": {
+      "region_xyxy": [
+        64,
+        644,
+        368,
+        920
+      ],
+      "native_size": [
+        16,
+        16
+      ],
+      "sha256": "668a1ace5ccdb53a90486dc90f8b5f1eeb28ccc4349677a3d1fd5a02c158bd78"
+    },
+    "lightning": {
+      "region_xyxy": [
+        520,
+        632,
+        740,
+        924
+      ],
+      "native_size": [
+        16,
+        16
+      ],
+      "sha256": "884cecd793dc1079fc513e6c8a01754e46f492d477b2c7c8e97ca8960c869968"
+    },
+    "moon": {
+      "region_xyxy": [
+        908,
+        640,
+        1184,
+        920
+      ],
+      "native_size": [
+        16,
+        16
+      ],
+      "sha256": "a100b9069939a6dc13079e8892b5c3425d03d4731ad9abb820c4433ba309f7b7"
+    },
+    "compass": {
+      "region_xyxy": [
+        64,
+        932,
+        368,
+        1224
+      ],
+      "native_size": [
+        16,
+        16
+      ],
+      "sha256": "246ca39a28e78abaa0162b631dd59064a3ed0b5e179b7e6f4eaa91be92dddb7d"
+    },
+    "clock": {
+      "region_xyxy": [
+        476,
+        928,
+        784,
+        1224
+      ],
+      "native_size": [
+        16,
+        16
+      ],
+      "sha256": "bcb0007f1ead12627cdc031f045dcea857141934989e98417ca97e083a6d0a6d"
+    },
+    "location": {
+      "region_xyxy": [
+        940,
+        940,
+        1152,
+        1224
+      ],
+      "native_size": [
+        16,
+        16
+      ],
+      "sha256": "51a6c17825987fd4abc68ca0346293d75d7b5ef78267f45fe9acfb8318bb20c3"
+    }
+  }
+}

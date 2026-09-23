@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "title": "Duskroot",
+  "spawn": [0, 0.1, 5],
+  "bounds": [-24, 24, -22, 20],
+  "palette": {"grass":"819669", "soil":"715444", "path":"c9b78d", "water":"4c9696", "wood":"725443", "wall":"e3d4ad", "roof":"b8674c", "leaf":"527659"},
+  "landmarks": [
+	{"id":"hearth_farm", "name":"Hearth Farm", "position":[-8,0,-3], "size":[5,3,4], "roof":"b8674c", "hint":"A home for shared mornings. Farming and saving arrive in milestone 2.", "visit":[-8,0,0.5]},
+	{"id":"willow_workshop", "name":"Willow Workshop", "position":[7,0,-4], "size":[3.5,2.4,3], "roof":"698783", "hint":"The future workshop. Crafting queues arrive in milestone 4.", "visit":[7,0,-1.5]},
+	{"id":"bramble_market", "name":"Bramble Market", "position":[-8,0,-16], "size":[4.5,2.8,3.5], "roof":"b8674c", "hint":"The future village hub. Merchants and relationships arrive in milestone 4.", "visit":[-8,0,-13]},
+	{"id":"forest_marker", "name":"Whispering Grove", "position":[17,0,-15], "size":[0,0,0], "roof":"527659", "hint":"The stream leads into the grove. Foraging and fishing arrive in milestone 4.", "visit":[17,0,-15]}
+  ]
+}

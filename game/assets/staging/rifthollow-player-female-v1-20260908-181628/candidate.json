@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "candidate_id": "rifthollow-player-female-v1-20260908-181628",
+  "asset_id": "rifthollow-player-female-v1",
+  "version": "v001",
+  "category": "characters",
+  "domain": "player",
+  "status": "rejected",
+  "style_profile": "duskroots_rifthollow_v1",
+  "provider": {
+    "name": "pixellab",
+    "mode": "standard",
+    "character_id": "965ec6c9-def4-4632-a854-c13044fc9edd",
+    "job_id": "926abd0b-4092-476c-b9e0-3242a5559a98"
+  },
+  "format": "image_sequences",
+  "frame": {
+    "width": 256,
+    "height": 256,
+    "anchor": [
+      128,
+      193
+    ]
+  },
+  "directions": [
+    "north",
+    "north-east",
+    "east",
+    "south-east",
+    "south",
+    "south-west",
+    "west",
+    "north-west"
+  ],
+  "clips": {
+    "idle_east": {
+      "frames": [
+        "frames/idle/east/frame_000.png"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "idle_north": {
+      "frames": [
+        "frames/idle/north/frame_000.png"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "idle_north-east": {
+      "frames": [
+        "frames/idle/north-east/frame_000.png"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "idle_north-west": {
+      "frames": [
+        "frames/idle/north-west/frame_000.png"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "idle_south": {
+      "frames": [
+        "frames/idle/south/frame_000.png"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "idle_south-east": {
+      "frames": [
+        "frames/idle/south-east/frame_000.png"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "idle_south-west": {
+      "frames": [
+        "frames/idle/south-west/frame_000.png"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "idle_west": {
+      "frames": [
+        "frames/idle/west/frame_000.png"
+      ],
+      "fps": 1,
+      "loop": true
+    }
+  },
+  "rejection_reason": "User visual review rejected the candidate: rear head reads as a split two-lobed shape, feminine slender waist and delicate proportions are not visible, and the single-south-reference strategy preserved the base body instead of creating the requested variant.",
+  "reviewed_by": "user",
+  "reviewed_at": "2026-09-08T19:12:47Z"
+}

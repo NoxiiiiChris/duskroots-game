@@ -1,0 +1,7725 @@
+{
+  "south": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            166.0
+          ],
+          [
+            114.5,
+            176.175
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "leg_left": [
+          [
+            138.0,
+            166.0
+          ],
+          [
+            140.0,
+            177.825
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            135.0
+          ],
+          [
+            107.64144108846725,
+            145.71688437679077
+          ],
+          [
+            120.0,
+            149.75
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            135.0
+          ],
+          [
+            146.35855891153275,
+            145.71688437679077
+          ],
+          [
+            134.0,
+            149.75
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/south/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            166.0
+          ],
+          [
+            114.5,
+            176.175
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "leg_left": [
+          [
+            138.0,
+            166.0
+          ],
+          [
+            140.0,
+            177.825
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            134.56
+          ],
+          [
+            107.37941520709036,
+            145.0921739168167
+          ],
+          [
+            120.0,
+            148.21
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            134.56
+          ],
+          [
+            146.35855891153275,
+            145.27688437679078
+          ],
+          [
+            134.0,
+            149.31
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          0.96
+        ],
+        "lean_x": 0,
+        "body_bob_y": -0.55
+      },
+      "head_translation": [
+        0,
+        -1
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/south/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            166.0
+          ],
+          [
+            114.5,
+            176.175
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "leg_left": [
+          [
+            138.0,
+            166.0
+          ],
+          [
+            140.0,
+            177.825
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            135.44
+          ],
+          [
+            109.34318208534074,
+            147.1447174711904
+          ],
+          [
+            120.0,
+            154.59
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            135.44
+          ],
+          [
+            146.35855891153275,
+            146.15688437679077
+          ],
+          [
+            134.0,
+            150.19
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          0.99
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0.55
+      },
+      "head_translation": [
+        0,
+        1
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/south/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            166.0
+          ],
+          [
+            114.5,
+            176.175
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "leg_left": [
+          [
+            138.0,
+            166.0
+          ],
+          [
+            140.0,
+            177.825
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            136.32
+          ],
+          [
+            115.87233702331379,
+            150.04810297517434
+          ],
+          [
+            120.0,
+            163.17
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            136.32
+          ],
+          [
+            146.35855891153275,
+            147.03688437679077
+          ],
+          [
+            134.0,
+            151.07
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": 0,
+        "body_bob_y": 1.6500000000000001
+      },
+      "head_translation": [
+        0,
+        2
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/south/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            166.0
+          ],
+          [
+            114.5,
+            176.175
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "leg_left": [
+          [
+            138.0,
+            166.0
+          ],
+          [
+            140.0,
+            177.825
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            136.76
+          ],
+          [
+            115.82165887744894,
+            151.30444581097387
+          ],
+          [
+            120.0,
+            165.26
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            136.76
+          ],
+          [
+            146.35855891153275,
+            147.47688437679076
+          ],
+          [
+            134.0,
+            151.51
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": 0,
+        "body_bob_y": 2.2
+      },
+      "head_translation": [
+        0,
+        2
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/south/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            166.0
+          ],
+          [
+            114.5,
+            176.175
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "leg_left": [
+          [
+            138.0,
+            166.0
+          ],
+          [
+            140.0,
+            177.825
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            135.44
+          ],
+          [
+            111.11840950534791,
+            147.8469841311991
+          ],
+          [
+            120.0,
+            157.34
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            135.44
+          ],
+          [
+            146.35855891153275,
+            146.15688437679077
+          ],
+          [
+            134.0,
+            150.19
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0.55
+      },
+      "head_translation": [
+        0,
+        1
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/south/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            166.0
+          ],
+          [
+            114.5,
+            176.175
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "leg_left": [
+          [
+            138.0,
+            166.0
+          ],
+          [
+            140.0,
+            177.825
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            135.0
+          ],
+          [
+            108.35419085283469,
+            146.17287880447353
+          ],
+          [
+            120.0,
+            151.95
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            135.0
+          ],
+          [
+            146.35855891153275,
+            145.71688437679077
+          ],
+          [
+            134.0,
+            149.75
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/south/frame_06"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            166.0
+          ],
+          [
+            114.5,
+            176.175
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "leg_left": [
+          [
+            138.0,
+            166.0
+          ],
+          [
+            140.0,
+            177.825
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            135.0
+          ],
+          [
+            107.64144108846725,
+            145.71688437679077
+          ],
+          [
+            120.0,
+            149.75
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            135.0
+          ],
+          [
+            146.35855891153275,
+            145.71688437679077
+          ],
+          [
+            134.0,
+            149.75
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/south/frame_07"
+    }
+  ],
+  "southwest": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            164.0
+          ],
+          [
+            116.06049999999999,
+            173.41649999999998
+          ],
+          [
+            115.121,
+            182.833
+          ]
+        ],
+        "leg_left": [
+          [
+            135.0,
+            164.0
+          ],
+          [
+            134.4395,
+            176.58350000000002
+          ],
+          [
+            133.879,
+            189.167
+          ]
+        ],
+        "arm_right": [
+          [
+            112.0,
+            133.0
+          ],
+          [
+            99.59022900362251,
+            136.87267140582156
+          ],
+          [
+            107.809,
+            146.945
+          ]
+        ],
+        "arm_left": [
+          [
+            140.0,
+            134.0
+          ],
+          [
+            145.6823416480463,
+            145.69234764257712
+          ],
+          [
+            132.879,
+            147.945
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          164
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": -0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southwest/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            164.0
+          ],
+          [
+            116.06049999999999,
+            173.41649999999998
+          ],
+          [
+            115.121,
+            182.833
+          ]
+        ],
+        "leg_left": [
+          [
+            135.0,
+            164.0
+          ],
+          [
+            134.4395,
+            176.58350000000002
+          ],
+          [
+            133.879,
+            189.167
+          ]
+        ],
+        "arm_right": [
+          [
+            112.5656,
+            132.6888
+          ],
+          [
+            100.29315223161021,
+            136.97680953498755
+          ],
+          [
+            109.7886,
+            145.8558
+          ]
+        ],
+        "arm_left": [
+          [
+            140.5656,
+            133.6888
+          ],
+          [
+            146.24794164804626,
+            145.3811476425771
+          ],
+          [
+            133.44459999999998,
+            147.63379999999998
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          164
+        ],
+        "scale": [
+          1.0,
+          0.96
+        ],
+        "lean_x": 0.707,
+        "body_bob_y": -0.389
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southwest/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            164.0
+          ],
+          [
+            116.06049999999999,
+            173.41649999999998
+          ],
+          [
+            115.121,
+            182.833
+          ]
+        ],
+        "leg_left": [
+          [
+            135.0,
+            164.0
+          ],
+          [
+            134.4395,
+            176.58350000000002
+          ],
+          [
+            133.879,
+            189.167
+          ]
+        ],
+        "arm_right": [
+          [
+            111.4344,
+            133.3112
+          ],
+          [
+            99.16105340360336,
+            137.59663618838496
+          ],
+          [
+            101.5874,
+            150.3682
+          ]
+        ],
+        "arm_left": [
+          [
+            139.4344,
+            134.3112
+          ],
+          [
+            145.1167416480463,
+            146.00354764257713
+          ],
+          [
+            132.3134,
+            148.2562
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          164
+        ],
+        "scale": [
+          1.0,
+          0.99
+        ],
+        "lean_x": -0.707,
+        "body_bob_y": 0.389
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southwest/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            164.0
+          ],
+          [
+            116.06049999999999,
+            173.41649999999998
+          ],
+          [
+            115.121,
+            182.833
+          ]
+        ],
+        "leg_left": [
+          [
+            135.0,
+            164.0
+          ],
+          [
+            134.4395,
+            176.58350000000002
+          ],
+          [
+            133.879,
+            189.167
+          ]
+        ],
+        "arm_right": [
+          [
+            109.7376,
+            133.9336
+          ],
+          [
+            98.5623614883406,
+            144.0420269913916
+          ],
+          [
+            89.99260000000001,
+            156.4366
+          ]
+        ],
+        "arm_left": [
+          [
+            137.7376,
+            134.9336
+          ],
+          [
+            143.4199416480463,
+            146.62594764257713
+          ],
+          [
+            130.61659999999998,
+            148.8786
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          164
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": -2.828,
+        "body_bob_y": 1.167
+      },
+      "head_translation": [
+        -2,
+        1
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southwest/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            164.0
+          ],
+          [
+            116.06049999999999,
+            173.41649999999998
+          ],
+          [
+            115.121,
+            182.833
+          ]
+        ],
+        "leg_left": [
+          [
+            135.0,
+            164.0
+          ],
+          [
+            134.4395,
+            176.58350000000002
+          ],
+          [
+            133.879,
+            189.167
+          ]
+        ],
+        "arm_right": [
+          [
+            109.172,
+            134.2448
+          ],
+          [
+            96.91837088616951,
+            144.8598221291501
+          ],
+          [
+            87.306,
+            157.9148
+          ]
+        ],
+        "arm_left": [
+          [
+            137.172,
+            135.2448
+          ],
+          [
+            142.85434164804627,
+            146.93714764257712
+          ],
+          [
+            130.051,
+            149.1898
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          164
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": -3.5349999999999997,
+        "body_bob_y": 1.556
+      },
+      "head_translation": [
+        -2,
+        2
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southwest/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            164.0
+          ],
+          [
+            116.06049999999999,
+            173.41649999999998
+          ],
+          [
+            115.121,
+            182.833
+          ]
+        ],
+        "leg_left": [
+          [
+            135.0,
+            164.0
+          ],
+          [
+            134.4395,
+            176.58350000000002
+          ],
+          [
+            133.879,
+            189.167
+          ]
+        ],
+        "arm_right": [
+          [
+            110.8688,
+            133.3112
+          ],
+          [
+            99.41311612663785,
+            139.45671112549564
+          ],
+          [
+            97.48679999999999,
+            152.31320000000002
+          ]
+        ],
+        "arm_left": [
+          [
+            138.8688,
+            134.3112
+          ],
+          [
+            144.55114164804627,
+            146.00354764257713
+          ],
+          [
+            131.74779999999998,
+            148.2562
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          164
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": -1.414,
+        "body_bob_y": 0.389
+      },
+      "head_translation": [
+        -1,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southwest/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            164.0
+          ],
+          [
+            116.06049999999999,
+            173.41649999999998
+          ],
+          [
+            115.121,
+            182.833
+          ]
+        ],
+        "leg_left": [
+          [
+            135.0,
+            164.0
+          ],
+          [
+            134.4395,
+            176.58350000000002
+          ],
+          [
+            133.879,
+            189.167
+          ]
+        ],
+        "arm_right": [
+          [
+            112.0,
+            133.0
+          ],
+          [
+            99.53648015784238,
+            136.69603478665218
+          ],
+          [
+            104.981,
+            148.501
+          ]
+        ],
+        "arm_left": [
+          [
+            140.0,
+            134.0
+          ],
+          [
+            145.6823416480463,
+            145.69234764257712
+          ],
+          [
+            132.879,
+            147.945
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          164
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": -0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southwest/frame_06"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            164.0
+          ],
+          [
+            116.06049999999999,
+            173.41649999999998
+          ],
+          [
+            115.121,
+            182.833
+          ]
+        ],
+        "leg_left": [
+          [
+            135.0,
+            164.0
+          ],
+          [
+            134.4395,
+            176.58350000000002
+          ],
+          [
+            133.879,
+            189.167
+          ]
+        ],
+        "arm_right": [
+          [
+            112.0,
+            133.0
+          ],
+          [
+            99.59022900362251,
+            136.87267140582156
+          ],
+          [
+            107.809,
+            146.945
+          ]
+        ],
+        "arm_left": [
+          [
+            140.0,
+            134.0
+          ],
+          [
+            145.6823416480463,
+            145.69234764257712
+          ],
+          [
+            132.879,
+            147.945
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          164
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": -0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southwest/frame_07"
+    }
+  ],
+  "west": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            124.0,
+            164.0
+          ],
+          [
+            123.5,
+            173.5
+          ],
+          [
+            123.0,
+            183.0
+          ]
+        ],
+        "leg_left": [
+          [
+            130.0,
+            167.0
+          ],
+          [
+            127.0,
+            177.5
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            140.0
+          ],
+          [
+            124.0,
+            152.0
+          ],
+          [
+            111.0,
+            152.0
+          ]
+        ],
+        "arm_left": [
+          [
+            133.0,
+            142.0
+          ],
+          [
+            138.0,
+            154.0
+          ],
+          [
+            125.0,
+            154.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          171
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/west/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            124.0,
+            164.0
+          ],
+          [
+            123.5,
+            173.5
+          ],
+          [
+            123.0,
+            183.0
+          ]
+        ],
+        "leg_left": [
+          [
+            130.0,
+            167.0
+          ],
+          [
+            127.0,
+            177.5
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            119.8,
+            140.0
+          ],
+          [
+            126.75991967839099,
+            150.9799598391955
+          ],
+          [
+            113.8,
+            152.0
+          ]
+        ],
+        "arm_left": [
+          [
+            133.8,
+            142.0
+          ],
+          [
+            138.8,
+            154.0
+          ],
+          [
+            125.80000000000001,
+            154.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          171
+        ],
+        "scale": [
+          1.0,
+          0.96
+        ],
+        "lean_x": 1,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        1,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/west/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            124.0,
+            164.0
+          ],
+          [
+            123.5,
+            173.5
+          ],
+          [
+            123.0,
+            183.0
+          ]
+        ],
+        "leg_left": [
+          [
+            130.0,
+            167.0
+          ],
+          [
+            127.0,
+            177.5
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            118.2,
+            140.0
+          ],
+          [
+            115.18397431775085,
+            152.64529909033445
+          ],
+          [
+            102.2,
+            152.0
+          ]
+        ],
+        "arm_left": [
+          [
+            132.2,
+            142.0
+          ],
+          [
+            137.2,
+            154.0
+          ],
+          [
+            124.19999999999999,
+            154.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          171
+        ],
+        "scale": [
+          1.0,
+          0.99
+        ],
+        "lean_x": -1,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        -1,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/west/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            124.0,
+            164.0
+          ],
+          [
+            123.5,
+            173.5
+          ],
+          [
+            123.0,
+            183.0
+          ]
+        ],
+        "leg_left": [
+          [
+            130.0,
+            167.0
+          ],
+          [
+            127.0,
+            177.5
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            115.8,
+            140.0
+          ],
+          [
+            101.468616573209,
+            147.67154143302253
+          ],
+          [
+            85.8,
+            152.0
+          ]
+        ],
+        "arm_left": [
+          [
+            129.8,
+            142.0
+          ],
+          [
+            134.8,
+            154.0
+          ],
+          [
+            121.80000000000001,
+            154.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          171
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": -4,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        -3,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/west/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            124.0,
+            164.0
+          ],
+          [
+            123.5,
+            173.5
+          ],
+          [
+            123.0,
+            183.0
+          ]
+        ],
+        "leg_left": [
+          [
+            130.0,
+            167.0
+          ],
+          [
+            127.0,
+            177.5
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            140.0
+          ],
+          [
+            99.14129521978238,
+            147.76356185440153
+          ],
+          [
+            82.0,
+            152.0
+          ]
+        ],
+        "arm_left": [
+          [
+            129.0,
+            142.0
+          ],
+          [
+            134.0,
+            154.0
+          ],
+          [
+            121.0,
+            154.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          171
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": -5,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        -4,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/west/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            124.0,
+            164.0
+          ],
+          [
+            123.5,
+            173.5
+          ],
+          [
+            123.0,
+            183.0
+          ]
+        ],
+        "leg_left": [
+          [
+            130.0,
+            167.0
+          ],
+          [
+            127.0,
+            177.5
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            117.4,
+            140.0
+          ],
+          [
+            109.26643191323986,
+            150.14125584816975
+          ],
+          [
+            96.4,
+            152.0
+          ]
+        ],
+        "arm_left": [
+          [
+            131.4,
+            142.0
+          ],
+          [
+            136.4,
+            154.0
+          ],
+          [
+            123.4,
+            154.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          171
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": -2,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        -1,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/west/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            124.0,
+            164.0
+          ],
+          [
+            123.5,
+            173.5
+          ],
+          [
+            123.0,
+            183.0
+          ]
+        ],
+        "leg_left": [
+          [
+            130.0,
+            167.0
+          ],
+          [
+            127.0,
+            177.5
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            140.0
+          ],
+          [
+            119.96419413859206,
+            152.96419413859206
+          ],
+          [
+            107.0,
+            152.0
+          ]
+        ],
+        "arm_left": [
+          [
+            133.0,
+            142.0
+          ],
+          [
+            138.0,
+            154.0
+          ],
+          [
+            125.0,
+            154.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          171
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/west/frame_06"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            124.0,
+            164.0
+          ],
+          [
+            123.5,
+            173.5
+          ],
+          [
+            123.0,
+            183.0
+          ]
+        ],
+        "leg_left": [
+          [
+            130.0,
+            167.0
+          ],
+          [
+            127.0,
+            177.5
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            140.0
+          ],
+          [
+            124.0,
+            152.0
+          ],
+          [
+            111.0,
+            152.0
+          ]
+        ],
+        "arm_left": [
+          [
+            133.0,
+            142.0
+          ],
+          [
+            138.0,
+            154.0
+          ],
+          [
+            125.0,
+            154.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          171
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/west/frame_07"
+    }
+  ],
+  "northwest": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [
+            [
+              137,
+              139
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            138.0,
+            168.0
+          ],
+          [
+            138.0605,
+            177.08350000000002
+          ],
+          [
+            138.121,
+            186.167
+          ]
+        ],
+        "leg_left": [
+          [
+            119.0,
+            170.0
+          ],
+          [
+            116.43950000000001,
+            178.41649999999998
+          ],
+          [
+            113.879,
+            186.833
+          ]
+        ],
+        "arm_right": [
+          [
+            141.0,
+            135.0
+          ],
+          [
+            146.78157139098707,
+            146.6436004848552
+          ],
+          [
+            133.879,
+            145.055
+          ]
+        ],
+        "arm_left": [
+          [
+            118.0,
+            137.0
+          ],
+          [
+            105.00909561183357,
+            137.48621309887565
+          ],
+          [
+            113.809,
+            147.055
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          164
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": -0.0,
+        "body_bob_y": -0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northwest/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            138.0,
+            168.0
+          ],
+          [
+            138.0605,
+            177.08350000000002
+          ],
+          [
+            138.121,
+            186.167
+          ]
+        ],
+        "leg_left": [
+          [
+            119.0,
+            170.0
+          ],
+          [
+            116.43950000000001,
+            178.41649999999998
+          ],
+          [
+            113.879,
+            186.833
+          ]
+        ],
+        "arm_right": [
+          [
+            141.5656,
+            135.3112
+          ],
+          [
+            148.85840467911416,
+            146.07293777381196
+          ],
+          [
+            135.8586,
+            146.1442
+          ]
+        ],
+        "arm_left": [
+          [
+            118.5656,
+            137.3112
+          ],
+          [
+            105.57469561183358,
+            137.79741309887567
+          ],
+          [
+            114.3746,
+            147.36620000000002
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          164
+        ],
+        "scale": [
+          1.0,
+          0.96
+        ],
+        "lean_x": 0.707,
+        "body_bob_y": 0.389
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northwest/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            138.0,
+            168.0
+          ],
+          [
+            138.0605,
+            177.08350000000002
+          ],
+          [
+            138.121,
+            186.167
+          ]
+        ],
+        "leg_left": [
+          [
+            119.0,
+            170.0
+          ],
+          [
+            116.43950000000001,
+            178.41649999999998
+          ],
+          [
+            113.879,
+            186.833
+          ]
+        ],
+        "arm_right": [
+          [
+            140.4344,
+            134.6888
+          ],
+          [
+            139.1912998482872,
+            147.62922897329187
+          ],
+          [
+            127.65740000000001,
+            141.6318
+          ]
+        ],
+        "arm_left": [
+          [
+            117.4344,
+            136.6888
+          ],
+          [
+            104.44349561183357,
+            137.17501309887564
+          ],
+          [
+            113.2434,
+            146.7438
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          164
+        ],
+        "scale": [
+          1.0,
+          0.99
+        ],
+        "lean_x": -0.707,
+        "body_bob_y": -0.389
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northwest/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            138.0,
+            168.0
+          ],
+          [
+            138.0605,
+            177.08350000000002
+          ],
+          [
+            138.121,
+            186.167
+          ]
+        ],
+        "leg_left": [
+          [
+            119.0,
+            170.0
+          ],
+          [
+            116.43950000000001,
+            178.41649999999998
+          ],
+          [
+            113.879,
+            186.833
+          ]
+        ],
+        "arm_right": [
+          [
+            138.7376,
+            134.0664
+          ],
+          [
+            127.81622243047757,
+            141.11789005416108
+          ],
+          [
+            116.06259999999999,
+            135.5634
+          ]
+        ],
+        "arm_left": [
+          [
+            115.7376,
+            136.0664
+          ],
+          [
+            102.74669561183357,
+            136.55261309887564
+          ],
+          [
+            111.5466,
+            146.1214
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          164
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": -2.828,
+        "body_bob_y": -1.167
+      },
+      "head_translation": [
+        -2,
+        -1
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northwest/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            138.0,
+            168.0
+          ],
+          [
+            138.0605,
+            177.08350000000002
+          ],
+          [
+            138.121,
+            186.167
+          ]
+        ],
+        "leg_left": [
+          [
+            119.0,
+            170.0
+          ],
+          [
+            116.43950000000001,
+            178.41649999999998
+          ],
+          [
+            113.879,
+            186.833
+          ]
+        ],
+        "arm_right": [
+          [
+            138.172,
+            133.7552
+          ],
+          [
+            125.8259882092005,
+            137.82656253132046
+          ],
+          [
+            113.376,
+            134.08520000000001
+          ]
+        ],
+        "arm_left": [
+          [
+            115.172,
+            135.7552
+          ],
+          [
+            102.18109561183357,
+            136.24141309887565
+          ],
+          [
+            110.981,
+            145.8102
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          164
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": -3.5349999999999997,
+        "body_bob_y": -1.556
+      },
+      "head_translation": [
+        -2,
+        -2
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northwest/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [
+            [
+              123,
+              148
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            138.0,
+            168.0
+          ],
+          [
+            138.0605,
+            177.08350000000002
+          ],
+          [
+            138.121,
+            186.167
+          ]
+        ],
+        "leg_left": [
+          [
+            119.0,
+            170.0
+          ],
+          [
+            116.43950000000001,
+            178.41649999999998
+          ],
+          [
+            113.879,
+            186.833
+          ]
+        ],
+        "arm_right": [
+          [
+            139.8688,
+            134.6888
+          ],
+          [
+            134.58668740133788,
+            146.56732206695153
+          ],
+          [
+            123.5568,
+            139.68679999999998
+          ]
+        ],
+        "arm_left": [
+          [
+            116.8688,
+            136.6888
+          ],
+          [
+            103.87789561183357,
+            137.17501309887564
+          ],
+          [
+            112.67779999999999,
+            146.7438
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          164
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": -1.414,
+        "body_bob_y": -0.389
+      },
+      "head_translation": [
+        -1,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northwest/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            138.0,
+            168.0
+          ],
+          [
+            138.0605,
+            177.08350000000002
+          ],
+          [
+            138.121,
+            186.167
+          ]
+        ],
+        "leg_left": [
+          [
+            119.0,
+            170.0
+          ],
+          [
+            116.43950000000001,
+            178.41649999999998
+          ],
+          [
+            113.879,
+            186.833
+          ]
+        ],
+        "arm_right": [
+          [
+            141.0,
+            135.0
+          ],
+          [
+            143.32207627212964,
+            147.79093279578987
+          ],
+          [
+            131.051,
+            143.499
+          ]
+        ],
+        "arm_left": [
+          [
+            118.0,
+            137.0
+          ],
+          [
+            105.00909561183357,
+            137.48621309887565
+          ],
+          [
+            113.809,
+            147.055
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          164
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": -0.0,
+        "body_bob_y": -0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northwest/frame_06"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [
+            [
+              137,
+              139
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            138.0,
+            168.0
+          ],
+          [
+            138.0605,
+            177.08350000000002
+          ],
+          [
+            138.121,
+            186.167
+          ]
+        ],
+        "leg_left": [
+          [
+            119.0,
+            170.0
+          ],
+          [
+            116.43950000000001,
+            178.41649999999998
+          ],
+          [
+            113.879,
+            186.833
+          ]
+        ],
+        "arm_right": [
+          [
+            141.0,
+            135.0
+          ],
+          [
+            146.78157139098707,
+            146.6436004848552
+          ],
+          [
+            133.879,
+            145.055
+          ]
+        ],
+        "arm_left": [
+          [
+            118.0,
+            137.0
+          ],
+          [
+            105.00909561183357,
+            137.48621309887565
+          ],
+          [
+            113.809,
+            147.055
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          164
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": -0.0,
+        "body_bob_y": -0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northwest/frame_07"
+    }
+  ],
+  "north": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            141.0,
+            167.0
+          ],
+          [
+            141.5,
+            178.325
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "leg_left": [
+          [
+            118.0,
+            167.0
+          ],
+          [
+            115.0,
+            176.675
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "arm_right": [
+          [
+            149.0,
+            139.0
+          ],
+          [
+            159.0,
+            146.0
+          ],
+          [
+            145.0,
+            148.0
+          ]
+        ],
+        "arm_left": [
+          [
+            108.0,
+            139.0
+          ],
+          [
+            98.0,
+            146.0
+          ],
+          [
+            112.0,
+            148.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          167
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0,
+        "body_bob_y": -0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/north/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            141.0,
+            167.0
+          ],
+          [
+            141.5,
+            178.325
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "leg_left": [
+          [
+            118.0,
+            167.0
+          ],
+          [
+            115.0,
+            176.675
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "arm_right": [
+          [
+            149.0,
+            139.44
+          ],
+          [
+            159.0,
+            146.44
+          ],
+          [
+            145.0,
+            148.44
+          ]
+        ],
+        "arm_left": [
+          [
+            108.0,
+            139.44
+          ],
+          [
+            98.0,
+            146.44
+          ],
+          [
+            112.0,
+            148.44
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          167
+        ],
+        "scale": [
+          1.0,
+          0.96
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0.55
+      },
+      "head_translation": [
+        0,
+        1
+      ],
+      "layer_order": [
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/north/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            141.0,
+            167.0
+          ],
+          [
+            141.5,
+            178.325
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "leg_left": [
+          [
+            118.0,
+            167.0
+          ],
+          [
+            115.0,
+            176.675
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "arm_right": [
+          [
+            149.0,
+            137.26
+          ],
+          [
+            157.7,
+            133.20999999999998
+          ],
+          [
+            148.9,
+            124.81
+          ]
+        ],
+        "arm_left": [
+          [
+            108.0,
+            138.56
+          ],
+          [
+            98.0,
+            145.56
+          ],
+          [
+            112.0,
+            147.56
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          167
+        ],
+        "scale": [
+          1.0,
+          0.99
+        ],
+        "lean_x": 0,
+        "body_bob_y": -0.55
+      },
+      "head_translation": [
+        0,
+        -1
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/north/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            141.0,
+            167.0
+          ],
+          [
+            141.5,
+            178.325
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "leg_left": [
+          [
+            118.0,
+            167.0
+          ],
+          [
+            115.0,
+            176.675
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "arm_right": [
+          [
+            149.0,
+            135.84
+          ],
+          [
+            157.16000000000003,
+            127.2
+          ],
+          [
+            150.52,
+            114.48
+          ]
+        ],
+        "arm_left": [
+          [
+            108.0,
+            137.68
+          ],
+          [
+            98.0,
+            144.68
+          ],
+          [
+            112.0,
+            146.68
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          167
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": 0,
+        "body_bob_y": -1.6500000000000001
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/north/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            141.0,
+            167.0
+          ],
+          [
+            141.5,
+            178.325
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "leg_left": [
+          [
+            118.0,
+            167.0
+          ],
+          [
+            115.0,
+            176.675
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "arm_right": [
+          [
+            149.0,
+            135.24
+          ],
+          [
+            157.0,
+            125.24000000000001
+          ],
+          [
+            151.0,
+            111.24000000000001
+          ]
+        ],
+        "arm_left": [
+          [
+            108.0,
+            137.24
+          ],
+          [
+            98.0,
+            144.24
+          ],
+          [
+            112.0,
+            146.24
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          167
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": 0,
+        "body_bob_y": -2.2
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/north/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            141.0,
+            167.0
+          ],
+          [
+            141.5,
+            178.325
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "leg_left": [
+          [
+            118.0,
+            167.0
+          ],
+          [
+            115.0,
+            176.675
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "arm_right": [
+          [
+            149.0,
+            137.0
+          ],
+          [
+            157.44,
+            130.73999999999998
+          ],
+          [
+            149.68,
+            120.25999999999999
+          ]
+        ],
+        "arm_left": [
+          [
+            108.0,
+            138.56
+          ],
+          [
+            98.0,
+            145.56
+          ],
+          [
+            112.0,
+            147.56
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          167
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0,
+        "body_bob_y": -0.55
+      },
+      "head_translation": [
+        0,
+        -1
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/north/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            141.0,
+            167.0
+          ],
+          [
+            141.5,
+            178.325
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "leg_left": [
+          [
+            118.0,
+            167.0
+          ],
+          [
+            115.0,
+            176.675
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "arm_right": [
+          [
+            149.0,
+            137.9
+          ],
+          [
+            157.9,
+            135.55
+          ],
+          [
+            148.29999999999998,
+            128.75000000000003
+          ]
+        ],
+        "arm_left": [
+          [
+            108.0,
+            139.0
+          ],
+          [
+            98.0,
+            146.0
+          ],
+          [
+            112.0,
+            148.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          167
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0,
+        "body_bob_y": -0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/north/frame_06"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            141.0,
+            167.0
+          ],
+          [
+            141.5,
+            178.325
+          ],
+          [
+            142.0,
+            189.65
+          ]
+        ],
+        "leg_left": [
+          [
+            118.0,
+            167.0
+          ],
+          [
+            115.0,
+            176.675
+          ],
+          [
+            112.0,
+            186.35
+          ]
+        ],
+        "arm_right": [
+          [
+            149.0,
+            139.0
+          ],
+          [
+            159.0,
+            146.0
+          ],
+          [
+            145.0,
+            148.0
+          ]
+        ],
+        "arm_left": [
+          [
+            108.0,
+            139.0
+          ],
+          [
+            98.0,
+            146.0
+          ],
+          [
+            112.0,
+            148.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          167
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0,
+        "body_bob_y": -0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/north/frame_07"
+    }
+  ],
+  "northeast": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [
+            [
+              156,
+              133
+            ],
+            [
+              157,
+              134
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            137.0,
+            168.0
+          ],
+          [
+            136.9395,
+            178.58350000000002
+          ],
+          [
+            136.879,
+            189.167
+          ]
+        ],
+        "leg_left": [
+          [
+            117.0,
+            167.0
+          ],
+          [
+            118.56049999999999,
+            175.41649999999998
+          ],
+          [
+            120.121,
+            183.833
+          ]
+        ],
+        "arm_right": [
+          [
+            137.0,
+            136.0
+          ],
+          [
+            149.99090438816646,
+            136.48621309887565
+          ],
+          [
+            141.191,
+            146.055
+          ]
+        ],
+        "arm_left": [
+          [
+            112.0,
+            134.0
+          ],
+          [
+            106.21842860901292,
+            145.64360048485517
+          ],
+          [
+            119.121,
+            144.055
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          161
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": -0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northeast/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            137.0,
+            168.0
+          ],
+          [
+            136.9395,
+            178.58350000000002
+          ],
+          [
+            136.879,
+            189.167
+          ]
+        ],
+        "leg_left": [
+          [
+            117.0,
+            167.0
+          ],
+          [
+            118.56049999999999,
+            175.41649999999998
+          ],
+          [
+            120.121,
+            183.833
+          ]
+        ],
+        "arm_right": [
+          [
+            136.4344,
+            136.3112
+          ],
+          [
+            149.19130976002174,
+            138.8134496627361
+          ],
+          [
+            139.2114,
+            147.1442
+          ]
+        ],
+        "arm_left": [
+          [
+            111.4344,
+            134.3112
+          ],
+          [
+            105.65282860901293,
+            145.95480048485518
+          ],
+          [
+            118.55539999999999,
+            144.36620000000002
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          161
+        ],
+        "scale": [
+          1.0,
+          0.96
+        ],
+        "lean_x": -0.707,
+        "body_bob_y": 0.389
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northeast/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [
+            [
+              153,
+              124
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            137.0,
+            168.0
+          ],
+          [
+            136.9395,
+            178.58350000000002
+          ],
+          [
+            136.879,
+            189.167
+          ]
+        ],
+        "leg_left": [
+          [
+            117.0,
+            167.0
+          ],
+          [
+            118.56049999999999,
+            175.41649999999998
+          ],
+          [
+            120.121,
+            183.833
+          ]
+        ],
+        "arm_right": [
+          [
+            137.5656,
+            135.6888
+          ],
+          [
+            149.12743273864425,
+            129.74539830369727
+          ],
+          [
+            147.4126,
+            142.6318
+          ]
+        ],
+        "arm_left": [
+          [
+            112.5656,
+            133.6888
+          ],
+          [
+            106.78402860901294,
+            145.33240048485516
+          ],
+          [
+            119.6866,
+            143.7438
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          161
+        ],
+        "scale": [
+          1.0,
+          0.99
+        ],
+        "lean_x": 0.707,
+        "body_bob_y": -0.389
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northeast/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            137.0,
+            168.0
+          ],
+          [
+            136.9395,
+            178.58350000000002
+          ],
+          [
+            136.879,
+            189.167
+          ]
+        ],
+        "leg_left": [
+          [
+            117.0,
+            167.0
+          ],
+          [
+            118.56049999999999,
+            175.41649999999998
+          ],
+          [
+            120.121,
+            183.833
+          ]
+        ],
+        "arm_right": [
+          [
+            139.2624,
+            135.0664
+          ],
+          [
+            149.77179541565613,
+            127.41443241006691
+          ],
+          [
+            159.00740000000002,
+            136.5634
+          ]
+        ],
+        "arm_left": [
+          [
+            114.2624,
+            133.0664
+          ],
+          [
+            108.48082860901293,
+            144.71000048485516
+          ],
+          [
+            121.3834,
+            143.1214
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          161
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": 2.828,
+        "body_bob_y": -1.167
+      },
+      "head_translation": [
+        2,
+        -1
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northeast/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [
+            [
+              144,
+              124
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            137.0,
+            168.0
+          ],
+          [
+            136.9395,
+            178.58350000000002
+          ],
+          [
+            136.879,
+            189.167
+          ]
+        ],
+        "leg_left": [
+          [
+            117.0,
+            167.0
+          ],
+          [
+            118.56049999999999,
+            175.41649999999998
+          ],
+          [
+            120.121,
+            183.833
+          ]
+        ],
+        "arm_right": [
+          [
+            139.828,
+            134.7552
+          ],
+          [
+            150.86710709245867,
+            127.889479746361
+          ],
+          [
+            161.69400000000002,
+            135.08520000000001
+          ]
+        ],
+        "arm_left": [
+          [
+            114.828,
+            132.7552
+          ],
+          [
+            109.04642860901292,
+            144.39880048485517
+          ],
+          [
+            121.949,
+            142.8102
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          161
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": 3.5349999999999997,
+        "body_bob_y": -1.556
+      },
+      "head_translation": [
+        2,
+        -2
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northeast/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            137.0,
+            168.0
+          ],
+          [
+            136.9395,
+            178.58350000000002
+          ],
+          [
+            136.879,
+            189.167
+          ]
+        ],
+        "leg_left": [
+          [
+            117.0,
+            167.0
+          ],
+          [
+            118.56049999999999,
+            175.41649999999998
+          ],
+          [
+            120.121,
+            183.833
+          ]
+        ],
+        "arm_right": [
+          [
+            138.1312,
+            135.6888
+          ],
+          [
+            148.62263988526595,
+            128.0122324640598
+          ],
+          [
+            151.5132,
+            140.68679999999998
+          ]
+        ],
+        "arm_left": [
+          [
+            113.1312,
+            133.6888
+          ],
+          [
+            107.34962860901292,
+            145.33240048485516
+          ],
+          [
+            120.2522,
+            143.7438
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          161
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 1.414,
+        "body_bob_y": -0.389
+      },
+      "head_translation": [
+        1,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northeast/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [
+            [
+              155,
+              128
+            ],
+            [
+              157,
+              129
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            137.0,
+            168.0
+          ],
+          [
+            136.9395,
+            178.58350000000002
+          ],
+          [
+            136.879,
+            189.167
+          ]
+        ],
+        "leg_left": [
+          [
+            117.0,
+            167.0
+          ],
+          [
+            118.56049999999999,
+            175.41649999999998
+          ],
+          [
+            120.121,
+            183.833
+          ]
+        ],
+        "arm_right": [
+          [
+            137.0,
+            136.0
+          ],
+          [
+            149.58774418097858,
+            132.75212431976837
+          ],
+          [
+            144.019,
+            144.499
+          ]
+        ],
+        "arm_left": [
+          [
+            112.0,
+            134.0
+          ],
+          [
+            106.21842860901292,
+            145.64360048485517
+          ],
+          [
+            119.121,
+            144.055
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          161
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": -0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northeast/frame_06"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [
+            [
+              156,
+              133
+            ],
+            [
+              157,
+              134
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            137.0,
+            168.0
+          ],
+          [
+            136.9395,
+            178.58350000000002
+          ],
+          [
+            136.879,
+            189.167
+          ]
+        ],
+        "leg_left": [
+          [
+            117.0,
+            167.0
+          ],
+          [
+            118.56049999999999,
+            175.41649999999998
+          ],
+          [
+            120.121,
+            183.833
+          ]
+        ],
+        "arm_right": [
+          [
+            137.0,
+            136.0
+          ],
+          [
+            149.99090438816646,
+            136.48621309887565
+          ],
+          [
+            141.191,
+            146.055
+          ]
+        ],
+        "arm_left": [
+          [
+            112.0,
+            134.0
+          ],
+          [
+            106.21842860901292,
+            145.64360048485517
+          ],
+          [
+            119.121,
+            144.055
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          161
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": -0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/northeast/frame_07"
+    }
+  ],
+  "east": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            125.0,
+            166.0
+          ],
+          [
+            124.5,
+            177.0
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            131.0,
+            164.0
+          ],
+          [
+            133.5,
+            173.5
+          ],
+          [
+            136.0,
+            183.0
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            141.0
+          ],
+          [
+            114.0,
+            153.0
+          ],
+          [
+            127.0,
+            153.0
+          ]
+        ],
+        "arm_left": [
+          [
+            135.0,
+            139.0
+          ],
+          [
+            130.0,
+            151.0
+          ],
+          [
+            143.0,
+            151.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          170
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/east/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            125.0,
+            166.0
+          ],
+          [
+            124.5,
+            177.0
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            131.0,
+            164.0
+          ],
+          [
+            133.5,
+            173.5
+          ],
+          [
+            136.0,
+            183.0
+          ]
+        ],
+        "arm_right": [
+          [
+            118.2,
+            141.0
+          ],
+          [
+            111.24008032160901,
+            151.9799598391955
+          ],
+          [
+            124.2,
+            153.0
+          ]
+        ],
+        "arm_left": [
+          [
+            134.2,
+            139.0
+          ],
+          [
+            129.2,
+            151.0
+          ],
+          [
+            142.2,
+            151.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          170
+        ],
+        "scale": [
+          1.0,
+          0.96
+        ],
+        "lean_x": -1,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        -1,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/east/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            125.0,
+            166.0
+          ],
+          [
+            124.5,
+            177.0
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            131.0,
+            164.0
+          ],
+          [
+            133.5,
+            173.5
+          ],
+          [
+            136.0,
+            183.0
+          ]
+        ],
+        "arm_right": [
+          [
+            119.8,
+            141.0
+          ],
+          [
+            122.81602568224918,
+            153.64529909033445
+          ],
+          [
+            135.8,
+            153.0
+          ]
+        ],
+        "arm_left": [
+          [
+            135.8,
+            139.0
+          ],
+          [
+            130.8,
+            151.0
+          ],
+          [
+            143.8,
+            151.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          170
+        ],
+        "scale": [
+          1.0,
+          0.99
+        ],
+        "lean_x": 1,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        1,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/east/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            125.0,
+            166.0
+          ],
+          [
+            124.5,
+            177.0
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            131.0,
+            164.0
+          ],
+          [
+            133.5,
+            173.5
+          ],
+          [
+            136.0,
+            183.0
+          ]
+        ],
+        "arm_right": [
+          [
+            122.2,
+            141.0
+          ],
+          [
+            136.53138342679097,
+            148.67154143302253
+          ],
+          [
+            152.2,
+            153.0
+          ]
+        ],
+        "arm_left": [
+          [
+            138.2,
+            139.0
+          ],
+          [
+            133.2,
+            151.0
+          ],
+          [
+            146.2,
+            151.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          170
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": 4,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        3,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/east/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            125.0,
+            166.0
+          ],
+          [
+            124.5,
+            177.0
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            131.0,
+            164.0
+          ],
+          [
+            133.5,
+            173.5
+          ],
+          [
+            136.0,
+            183.0
+          ]
+        ],
+        "arm_right": [
+          [
+            123.0,
+            141.0
+          ],
+          [
+            138.85870478021764,
+            148.76356185440153
+          ],
+          [
+            156.0,
+            153.0
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            139.0
+          ],
+          [
+            134.0,
+            151.0
+          ],
+          [
+            147.0,
+            151.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          170
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": 5,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        4,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/east/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            125.0,
+            166.0
+          ],
+          [
+            124.5,
+            177.0
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            131.0,
+            164.0
+          ],
+          [
+            133.5,
+            173.5
+          ],
+          [
+            136.0,
+            183.0
+          ]
+        ],
+        "arm_right": [
+          [
+            120.6,
+            141.0
+          ],
+          [
+            128.73356808676016,
+            151.14125584816975
+          ],
+          [
+            141.6,
+            153.0
+          ]
+        ],
+        "arm_left": [
+          [
+            136.6,
+            139.0
+          ],
+          [
+            131.6,
+            151.0
+          ],
+          [
+            144.6,
+            151.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          170
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 2,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        1,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/east/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            125.0,
+            166.0
+          ],
+          [
+            124.5,
+            177.0
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            131.0,
+            164.0
+          ],
+          [
+            133.5,
+            173.5
+          ],
+          [
+            136.0,
+            183.0
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            141.0
+          ],
+          [
+            118.03580586140794,
+            153.96419413859206
+          ],
+          [
+            131.0,
+            153.0
+          ]
+        ],
+        "arm_left": [
+          [
+            135.0,
+            139.0
+          ],
+          [
+            130.0,
+            151.0
+          ],
+          [
+            143.0,
+            151.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          170
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/east/frame_06"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            125.0,
+            166.0
+          ],
+          [
+            124.5,
+            177.0
+          ],
+          [
+            124.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            131.0,
+            164.0
+          ],
+          [
+            133.5,
+            173.5
+          ],
+          [
+            136.0,
+            183.0
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            141.0
+          ],
+          [
+            114.0,
+            153.0
+          ],
+          [
+            127.0,
+            153.0
+          ]
+        ],
+        "arm_left": [
+          [
+            135.0,
+            139.0
+          ],
+          [
+            130.0,
+            151.0
+          ],
+          [
+            143.0,
+            151.0
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          170
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/east/frame_07"
+    }
+  ],
+  "southeast": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [
+            [
+              147,
+              138
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            120.0,
+            166.0
+          ],
+          [
+            118.93950000000001,
+            176.41649999999998
+          ],
+          [
+            117.879,
+            186.833
+          ]
+        ],
+        "leg_left": [
+          [
+            139.0,
+            164.0
+          ],
+          [
+            141.5605,
+            174.58350000000002
+          ],
+          [
+            144.121,
+            185.167
+          ]
+        ],
+        "arm_right": [
+          [
+            117.0,
+            133.0
+          ],
+          [
+            111.31765835195368,
+            144.6923476425771
+          ],
+          [
+            124.121,
+            146.945
+          ]
+        ],
+        "arm_left": [
+          [
+            141.0,
+            133.0
+          ],
+          [
+            153.40977099637752,
+            136.87267140582156
+          ],
+          [
+            145.191,
+            146.945
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southeast/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [
+            [
+              145,
+              138
+            ],
+            [
+              146,
+              138
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            120.0,
+            166.0
+          ],
+          [
+            118.93950000000001,
+            176.41649999999998
+          ],
+          [
+            117.879,
+            186.833
+          ]
+        ],
+        "leg_left": [
+          [
+            139.0,
+            164.0
+          ],
+          [
+            141.5605,
+            174.58350000000002
+          ],
+          [
+            144.121,
+            185.167
+          ]
+        ],
+        "arm_right": [
+          [
+            116.4344,
+            132.6888
+          ],
+          [
+            109.34155472589197,
+            143.58336497146917
+          ],
+          [
+            122.1414,
+            145.8558
+          ]
+        ],
+        "arm_left": [
+          [
+            140.4344,
+            132.6888
+          ],
+          [
+            152.8441709963775,
+            136.56147140582155
+          ],
+          [
+            144.6254,
+            146.63379999999998
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          0.96
+        ],
+        "lean_x": -0.707,
+        "body_bob_y": -0.389
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southeast/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            120.0,
+            166.0
+          ],
+          [
+            118.93950000000001,
+            176.41649999999998
+          ],
+          [
+            117.879,
+            186.833
+          ]
+        ],
+        "leg_left": [
+          [
+            139.0,
+            164.0
+          ],
+          [
+            141.5605,
+            174.58350000000002
+          ],
+          [
+            144.121,
+            185.167
+          ]
+        ],
+        "arm_right": [
+          [
+            117.5656,
+            133.3112
+          ],
+          [
+            117.994184648658,
+            146.30413327924586
+          ],
+          [
+            130.3426,
+            150.3682
+          ]
+        ],
+        "arm_left": [
+          [
+            141.5656,
+            133.3112
+          ],
+          [
+            153.97537099637748,
+            137.18387140582158
+          ],
+          [
+            145.7566,
+            147.2562
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          0.99
+        ],
+        "lean_x": 0.707,
+        "body_bob_y": 0.389
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southeast/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [
+            [
+              149,
+              139
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            120.0,
+            166.0
+          ],
+          [
+            118.93950000000001,
+            176.41649999999998
+          ],
+          [
+            117.879,
+            186.833
+          ]
+        ],
+        "leg_left": [
+          [
+            139.0,
+            164.0
+          ],
+          [
+            141.5605,
+            174.58350000000002
+          ],
+          [
+            144.121,
+            185.167
+          ]
+        ],
+        "arm_right": [
+          [
+            119.2624,
+            133.9336
+          ],
+          [
+            129.33891036312212,
+            146.455727916998
+          ],
+          [
+            141.9374,
+            156.4366
+          ]
+        ],
+        "arm_left": [
+          [
+            143.2624,
+            133.9336
+          ],
+          [
+            155.67217099637753,
+            137.80627140582158
+          ],
+          [
+            147.45340000000002,
+            147.8786
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": 2.828,
+        "body_bob_y": 1.167
+      },
+      "head_translation": [
+        2,
+        1
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southeast/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            120.0,
+            166.0
+          ],
+          [
+            118.93950000000001,
+            176.41649999999998
+          ],
+          [
+            117.879,
+            186.833
+          ]
+        ],
+        "leg_left": [
+          [
+            139.0,
+            164.0
+          ],
+          [
+            141.5605,
+            174.58350000000002
+          ],
+          [
+            144.121,
+            185.167
+          ]
+        ],
+        "arm_right": [
+          [
+            119.828,
+            134.2448
+          ],
+          [
+            130.94570186927666,
+            147.42100289182156
+          ],
+          [
+            144.624,
+            157.9148
+          ]
+        ],
+        "arm_left": [
+          [
+            143.828,
+            134.2448
+          ],
+          [
+            156.2377709963775,
+            138.11747140582156
+          ],
+          [
+            148.019,
+            148.1898
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          1
+        ],
+        "lean_x": 3.5349999999999997,
+        "body_bob_y": 1.556
+      },
+      "head_translation": [
+        2,
+        2
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southeast/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [
+            [
+              147,
+              139
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            120.0,
+            166.0
+          ],
+          [
+            118.93950000000001,
+            176.41649999999998
+          ],
+          [
+            117.879,
+            186.833
+          ]
+        ],
+        "leg_left": [
+          [
+            139.0,
+            164.0
+          ],
+          [
+            141.5605,
+            174.58350000000002
+          ],
+          [
+            144.121,
+            185.167
+          ]
+        ],
+        "arm_right": [
+          [
+            118.1312,
+            133.3112
+          ],
+          [
+            123.63576686748856,
+            145.0882855308666
+          ],
+          [
+            134.44320000000002,
+            152.31320000000002
+          ]
+        ],
+        "arm_left": [
+          [
+            142.1312,
+            133.3112
+          ],
+          [
+            154.5409709963775,
+            137.18387140582158
+          ],
+          [
+            146.3222,
+            147.2562
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 1.414,
+        "body_bob_y": 0.389
+      },
+      "head_translation": [
+        1,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southeast/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [
+            [
+              123,
+              138
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [
+            [
+              147,
+              138
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            120.0,
+            166.0
+          ],
+          [
+            118.93950000000001,
+            176.41649999999998
+          ],
+          [
+            117.879,
+            186.833
+          ]
+        ],
+        "leg_left": [
+          [
+            139.0,
+            164.0
+          ],
+          [
+            141.5605,
+            174.58350000000002
+          ],
+          [
+            144.121,
+            185.167
+          ]
+        ],
+        "arm_right": [
+          [
+            117.0,
+            133.0
+          ],
+          [
+            114.25292103289611,
+            145.70643762619937
+          ],
+          [
+            126.949,
+            148.501
+          ]
+        ],
+        "arm_left": [
+          [
+            141.0,
+            133.0
+          ],
+          [
+            153.40977099637752,
+            136.87267140582156
+          ],
+          [
+            145.191,
+            146.945
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southeast/frame_06"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -2,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            2,
+            1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [
+            [
+              147,
+              138
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            120.0,
+            166.0
+          ],
+          [
+            118.93950000000001,
+            176.41649999999998
+          ],
+          [
+            117.879,
+            186.833
+          ]
+        ],
+        "leg_left": [
+          [
+            139.0,
+            164.0
+          ],
+          [
+            141.5605,
+            174.58350000000002
+          ],
+          [
+            144.121,
+            185.167
+          ]
+        ],
+        "arm_right": [
+          [
+            117.0,
+            133.0
+          ],
+          [
+            111.31765835195368,
+            144.6923476425771
+          ],
+          [
+            124.121,
+            146.945
+          ]
+        ],
+        "arm_left": [
+          [
+            141.0,
+            133.0
+          ],
+          [
+            153.40977099637752,
+            136.87267140582156
+          ],
+          [
+            145.191,
+            146.945
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1.0,
+          0.98
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/fight_right/southeast/frame_07"
+    }
+  ]
+}

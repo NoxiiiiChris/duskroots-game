@@ -1,0 +1,628 @@
+extends CharacterBody3D
+
+signal attack_started(hand: String, direction: String)
+signal attack_ended(hand: String, direction: String, cancelled: bool)
+
+const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
+const CharacterLight := preload("res://scripts/presentation/character_light.gd")
+const WHITE_GLOW_SHADER := preload("res://art/shaders/character/dr_character_white_glow.gdshader")
+const CHARACTER_ID := "duskroot_default"
+const WALK_SPEED := 4.5
+const RUN_SPEED := 7.0
+const WALK_ANIMATION_RATE := 1.45
+const VISUAL_LOGICAL_HEIGHT := 4.2
+const IDLE_BREATH_CYCLES_PER_SECOND := 0.32
+const GRAVITY := 24.0
+const JUMP_VELOCITY := 7.0
+# Recovery after landing. Without it a held Space key retriggers on the first
+# grounded frame and the character chain-hops.
+const JUMP_COOLDOWN := 0.15
+const DIRECTIONS := ["north","north-east","east","south-east","south","south-west","west","north-west"]
+# Live-tunable presentation of the night glow. The animation lab writes these;
+# nothing else does, and they never leave memory.
+const GLOW_DEFAULTS := {
+	"radius": 6.0,
+	"strength": 2.35,
+	"bloom": 0.55,
+	"softness": 0.45,
+	"light_power": 1.0,
+	"core_tint": 1.0,
+	"body_tint": 0.0,
+	"body_depth": 0.30,
+	"daylight_tint": 0.0,
+	"colour": Color(0.92,0.97,1.0),
+	"body_colour": Color(0.06,0.06,0.08)
+}
+const RIFT_LIGHT_ENERGY := 0.62
+const RIFT_LIGHT_RANGE := 5.0
+# Two slow, incommensurable sines. A single one reads as a mechanical loop; this
+# pair only repeats visibly after roughly two minutes.
+const PULSE_PRIMARY_HZ := 0.21
+const PULSE_SECONDARY_HZ := 0.077
+const PULSE_DEPTH := 0.16
+const PULSE_LIGHT_GAIN := 1.35
+const PULSE_LIGHT_LAG := 0.12
+var controls_enabled := false
+var bounds := Vector4(-24, 24, -22, 20)
+var visual: AnimatedSprite3D
+var occluded_outline: AnimatedSprite3D
+var glow_overlay: AnimatedSprite3D
+var sprite_glow_material: ShaderMaterial
+var action_locked := false
+var attack_active := false
+var attack_hand := ""
+var attack_direction := ""
+var next_attack_hand := "left"
+var jump_state := "jump"
+var jump_landing := false
+var jump_pose_elapsed := 0.0
+var jump_landing_elapsed := 0.0
+var jump_active := false
+var jump_motion := Vector3.ZERO
+var jump_cooldown := 0.0
+var sitting := false
+var sleeping := false
+var showcase_active := false
+var showcase_clip := ""
+var facing := "south"
+var idle_breath_elapsed := 0.0
+var night_glow_factor := 0.0
+var glow_tuning := GLOW_DEFAULTS.duplicate(true)
+var rift_light: OmniLight3D
+var glow_elapsed := 0.0
+var glow_pulse := 1.0
+var visual_assets_ready := false
+var _asset_error_reported := false
+# Development override so the animation lab can inspect the night glow at any
+# hour. Negative means "off"; the atmosphere keeps full authority.
+var night_preview := -1.0
+
+func _ready() -> void:
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.32
+	capsule.height = 1.6
+	shape.shape = capsule
+	shape.position.y = 0.8
+	add_child(shape)
+	var light := CharacterLight.new()
+	light.name = "PlayerLight"
+	light.configure(VISUAL_LOGICAL_HEIGHT,0.0,false)
+	add_child(light)
+	# Deliberately a sibling of PlayerLight rather than part of it: the warm
+	# CharacterLight halo stays switched off for the farmer, while the rift emits
+	# its own cool light that follows the glow colour and the same pulse.
+	rift_light = OmniLight3D.new()
+	rift_light.name = "RiftNightLight"
+	rift_light.position = Vector3(0,1.15,0)
+	rift_light.omni_range = RIFT_LIGHT_RANGE
+	rift_light.omni_attenuation = 1.8
+	rift_light.shadow_enabled = false
+	rift_light.light_specular = 0.0
+	rift_light.light_bake_mode = Light3D.BAKE_DISABLED
+	rift_light.light_energy = 0.0
+	rift_light.visible = false
+	add_child(rift_light)
+	visual = AnimatedSprite3D.new()
+	visual.sprite_frames = build_sprite_frames()
+	visual_assets_ready = has_required_visual_assets()
+	if visual_assets_ready:
+		visual.animation = "idle_south"
+		visual.play(visual.animation)
+	else:
+		report_missing_visual_assets_once()
+		visual.visible = false
+	visual.pixel_size = AssetCatalog.render_pixel_size("characters",CHARACTER_ID,VISUAL_LOGICAL_HEIGHT)
+	visual.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	AssetCatalog.apply_pivot(visual,"characters",CHARACTER_ID)
+	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	visual.no_depth_test = false
+	visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	visual.flip_h = false
+	add_child(visual)
+	build_white_glow_overlay()
+	visual.animation_finished.connect(_on_animation_finished)
+	occluded_outline = AnimatedSprite3D.new()
+	occluded_outline.sprite_frames = visual.sprite_frames
+	if visual_assets_ready:
+		occluded_outline.animation = visual.animation
+		occluded_outline.play(visual.animation)
+	occluded_outline.pixel_size = visual.pixel_size
+	occluded_outline.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	occluded_outline.position = visual.position
+	occluded_outline.offset = visual.offset
+	occluded_outline.texture_filter = visual.texture_filter
+	occluded_outline.no_depth_test = true
+	occluded_outline.modulate = Color(1.0,0.91,0.65,0.42)
+	occluded_outline.visible = false
+	occluded_outline.stop()
+	add_child(occluded_outline)
+	visual.frame_changed.connect(sync_occlusion)
+	visual.frame_changed.connect(sync_white_sprite_glow)
+	visual.animation_changed.connect(sync_occlusion)
+	visual.animation_changed.connect(sync_white_sprite_glow)
+	sync_occlusion()
+	sync_white_sprite_glow()
+
+func has_required_visual_assets() -> bool:
+	if visual == null or visual.sprite_frames == null:
+		return false
+	for direction: String in DIRECTIONS:
+		var clip := "idle_"+direction
+		if not visual.sprite_frames.has_animation(clip) or visual.sprite_frames.get_frame_count(clip)<1 or visual.sprite_frames.get_frame_texture(clip,0)==null:
+			return false
+	return true
+
+func report_missing_visual_assets_once() -> void:
+	if _asset_error_reported:
+		return
+	_asset_error_reported = true
+	push_error("Player asset '%s' is missing required directional idle frames; rendering is disabled safely." % CHARACTER_ID)
+
+func sync_occlusion() -> void:
+	if not visual_assets_ready or occluded_outline==null or visual==null:
+		return
+	occluded_outline.animation = visual.animation
+	occluded_outline.set_frame_and_progress(visual.frame,visual.frame_progress)
+
+func build_white_glow_overlay() -> void:
+	sprite_glow_material = ShaderMaterial.new()
+	sprite_glow_material.shader = WHITE_GLOW_SHADER
+	sprite_glow_material.render_priority = 1
+	glow_overlay = AnimatedSprite3D.new()
+	glow_overlay.name = "WhiteNightGlow"
+	glow_overlay.sprite_frames = visual.sprite_frames
+	glow_overlay.no_depth_test = false
+	glow_overlay.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	glow_overlay.material_override = sprite_glow_material
+	glow_overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glow_overlay.visible = false
+	add_child(glow_overlay)
+	sync_white_glow_geometry()
+	apply_glow_tuning()
+
+# The player owns the tunables, not the development panel, so they survive the
+# panel being rebuilt or never opened at all. sync_white_sprite_glow() writes a
+# disjoint set of uniforms, so per-frame syncing can never clobber these.
+func apply_glow_tuning() -> void:
+	if sprite_glow_material!=null:
+		var colour: Color = glow_tuning.colour
+		var body: Color = glow_tuning.body_colour
+		sprite_glow_material.set_shader_parameter("glow_radius",float(glow_tuning.radius))
+		sprite_glow_material.set_shader_parameter("glow_strength",float(glow_tuning.strength))
+		sprite_glow_material.set_shader_parameter("bloom_strength",float(glow_tuning.bloom))
+		sprite_glow_material.set_shader_parameter("glow_softness",float(glow_tuning.softness))
+		sprite_glow_material.set_shader_parameter("light_power",float(glow_tuning.light_power))
+		sprite_glow_material.set_shader_parameter("core_tint",float(glow_tuning.core_tint))
+		sprite_glow_material.set_shader_parameter("body_tint",float(glow_tuning.body_tint))
+		sprite_glow_material.set_shader_parameter("body_depth",float(glow_tuning.body_depth))
+		sprite_glow_material.set_shader_parameter("daylight_tint",float(glow_tuning.daylight_tint))
+		sprite_glow_material.set_shader_parameter("glow_colour",Vector3(colour.r,colour.g,colour.b))
+		sprite_glow_material.set_shader_parameter("body_colour",Vector3(body.r,body.g,body.b))
+	if glow_overlay!=null:
+		glow_overlay.visible = glow_overlay_wanted()
+	if rift_light!=null:
+		# Pull the world light towards white so a saturated pick lights the ground
+		# rather than flooding it with one flat hue.
+		rift_light.light_color = (glow_tuning.colour as Color).lerp(Color.WHITE,0.25)
+
+# The overlay also carries the colour overrides, so it has to stay on whenever
+# a tint is meant to show outside the night window.
+func glow_overlay_wanted() -> bool:
+	if night_glow_factor>0.01:
+		return true
+	return float(glow_tuning.daylight_tint)>0.01 and (float(glow_tuning.body_tint)>0.01 or float(glow_tuning.core_tint)>0.01)
+
+func set_glow_tuning(key: String, value: Variant) -> void:
+	if not glow_tuning.has(key):
+		return
+	glow_tuning[key] = value
+	apply_glow_tuning()
+
+func reset_glow_tuning() -> void:
+	glow_tuning = GLOW_DEFAULTS.duplicate(true)
+	apply_glow_tuning()
+
+# A breath, not a blink: flattened troughs and rounded crests.
+func glow_pulse_value(elapsed: float) -> float:
+	var wave := sin(elapsed*TAU*PULSE_PRIMARY_HZ)*0.68+sin(elapsed*TAU*PULSE_SECONDARY_HZ+1.7)*0.32
+	wave = wave*(0.75+0.25*absf(wave))
+	return 1.0+wave*PULSE_DEPTH
+
+func _process(delta: float) -> void:
+	glow_elapsed += delta
+	glow_pulse = glow_pulse_value(glow_elapsed)
+	if sprite_glow_material!=null:
+		sprite_glow_material.set_shader_parameter("glow_pulse",glow_pulse)
+	update_rift_light()
+
+func update_rift_light() -> void:
+	if rift_light==null:
+		return
+	# smoothstep keeps the ground dark through dusk; the raw night factor would
+	# already be pooling light under the farmer in the late afternoon.
+	var shaped := smoothstep(0.18,0.90,night_glow_factor)
+	rift_light.visible = shaped>0.002
+	# The light trails the sprite a little so the world reads as lit by the
+	# character instead of the two blinking in lockstep.
+	var light_pulse := 1.0+(glow_pulse_value(glow_elapsed-PULSE_LIGHT_LAG)-1.0)*PULSE_LIGHT_GAIN
+	rift_light.light_energy = RIFT_LIGHT_ENERGY*float(glow_tuning.light_power)*shaped*light_pulse
+
+# This is an overlay, never a second interpretation of the authored sprite.
+# Copy every geometric Sprite3D property so both billboards share the exact
+# anchor, scale and camera-facing plane. Do not add a depth offset here: that
+# would make the glow appear parallel-shifted along the map.
+func sync_white_glow_geometry() -> void:
+	if glow_overlay==null or visual==null:
+		return
+	glow_overlay.position = visual.position
+	glow_overlay.rotation = visual.rotation
+	glow_overlay.scale = visual.scale
+	glow_overlay.pixel_size = visual.pixel_size
+	glow_overlay.offset = visual.offset
+	glow_overlay.centered = visual.centered
+	glow_overlay.flip_h = visual.flip_h
+	glow_overlay.flip_v = visual.flip_v
+	glow_overlay.billboard = visual.billboard
+	glow_overlay.texture_filter = visual.texture_filter
+
+func sync_white_sprite_glow() -> void:
+	if not visual_assets_ready or sprite_glow_material==null or glow_overlay==null or visual==null or visual.sprite_frames==null:
+		return
+	if not visual.sprite_frames.has_animation(visual.animation) or visual.frame>=visual.sprite_frames.get_frame_count(visual.animation):
+		return
+	var frame_texture := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame) as Texture2D
+	if frame_texture==null:
+		return
+	glow_overlay.animation = visual.animation
+	glow_overlay.set_frame_and_progress(visual.frame,visual.frame_progress)
+	sync_white_glow_geometry()
+	glow_overlay.visible = glow_overlay_wanted()
+	sprite_glow_material.set_shader_parameter("sprite_texture",frame_texture)
+	var size := frame_texture.get_size()
+	if size.x>0 and size.y>0:
+		sprite_glow_material.set_shader_parameter("texel_size",Vector2(1.0/size.x,1.0/size.y))
+	sprite_glow_material.set_shader_parameter("night_factor",night_glow_factor)
+
+func set_night_glow_factor(value: float) -> void:
+	night_glow_factor = clampf(value,0.0,1.0)
+	# The atmosphere keeps calling this every frame, so the lab cannot simply set
+	# the factor once. It parks an override here instead, disabled by default.
+	if night_preview>=0.0:
+		night_glow_factor = clampf(night_preview,0.0,1.0)
+	if sprite_glow_material!=null:
+		sprite_glow_material.set_shader_parameter("night_factor",night_glow_factor)
+	if glow_overlay!=null:
+		glow_overlay.visible = glow_overlay_wanted()
+	update_rift_light()
+
+# Pass a negative value to hand authority back to the atmosphere, which
+# reasserts the real night factor on its next frame.
+func set_night_preview(value: float) -> void:
+	night_preview = value
+	set_night_glow_factor(night_glow_factor)
+
+func build_sprite_frames() -> SpriteFrames:
+	return AssetCatalog.sprite_frames("characters",CHARACTER_ID)
+
+func play_tool_action(verb: String = "hoe") -> void:
+	if sleeping or showcase_active or jump_active or jump_landing or attack_active:
+		return
+	if sitting:
+		stop_sitting()
+	var clip := directional_animation("gather" if verb=="harvest" else "action")
+	if not visual.sprite_frames.has_animation(clip) or visual.sprite_frames.get_animation_loop(clip):
+		return
+	action_locked = true
+	visual.speed_scale = 1.0
+	visual.stop()
+	visual.play(clip)
+	visual.set_frame_and_progress(0,0)
+
+func _on_animation_finished() -> void:
+	if attack_active and visual.animation=="punch_"+attack_hand+"_"+attack_direction:
+		finish_attack(false)
+	elif visual.animation.begins_with("action") or visual.animation.begins_with("gather"):
+		action_locked = false
+
+func finish_attack(cancelled: bool) -> void:
+	if not attack_active:
+		return
+	var hand := attack_hand
+	var direction := attack_direction
+	attack_active = false
+	action_locked = false
+	attack_hand = ""
+	attack_direction = ""
+	attack_ended.emit(hand,direction,cancelled)
+
+func start_punch(world_direction: Vector3) -> bool:
+	if not controls_enabled or action_locked or jump_active or jump_landing or sitting or sleeping or showcase_active:
+		return false
+	if not world_direction.is_finite() or Vector2(world_direction.x,world_direction.z).length_squared()<=0.0001:
+		return false
+	var direction := facing_for_world_direction(world_direction)
+	var clip := "punch_"+next_attack_hand+"_"+direction
+	if visual==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(clip) or visual.sprite_frames.get_animation_loop(clip) or visual.sprite_frames.get_frame_count(clip)!=8:
+		return false
+	facing = direction
+	attack_direction = direction
+	attack_hand = next_attack_hand
+	attack_active = true
+	action_locked = true
+	visual.speed_scale = 1.0
+	visual.stop()
+	visual.play(clip)
+	visual.set_frame_and_progress(0,0)
+	# Only a started attack advances the hand; rejected rapid clicks are dropped.
+	next_attack_hand = "right" if attack_hand=="left" else "left"
+	attack_started.emit(attack_hand,attack_direction)
+	return true
+
+func has_directional_clip(state: String) -> bool:
+	return visual!=null and visual.sprite_frames!=null and visual.sprite_frames.has_animation(state+"_"+facing)
+
+func start_jump() -> bool:
+	if not controls_enabled or action_locked or sitting or sleeping or showcase_active or jump_active or jump_landing or jump_cooldown>0.0 or not is_on_floor() or not has_directional_clip("jump"):
+		return false
+	jump_active = true
+	jump_landing = false
+	jump_pose_elapsed = 0.0
+	jump_state = "sprint_jump" if Input.is_action_pressed("sprint") and Vector2(velocity.x,velocity.z).length()>walk_speed() and has_directional_clip("sprint_jump") else "jump"
+	jump_motion = Vector3(velocity.x,0,velocity.z)
+	velocity.y = JUMP_VELOCITY
+	play_directional_state(jump_state,1.0)
+	visual.pause()
+	return true
+
+func toggle_sit() -> bool:
+	if not controls_enabled or action_locked or sleeping or showcase_active:
+		return false
+	if sitting:
+		stop_sitting()
+		return true
+	if jump_active or jump_landing or not is_on_floor() or not has_directional_clip("sit"):
+		return false
+	sitting = true
+	play_directional_state("sit",1.0)
+	return true
+
+func stop_sitting() -> void:
+	if not sitting:
+		return
+	sitting = false
+	play_directional_state("idle",1.0)
+
+func start_sleep() -> bool:
+	if action_locked or jump_active or jump_landing or showcase_active or not has_directional_clip("sleep"):
+		return false
+	stop_sitting()
+	sleeping = true
+	play_directional_state("sleep",1.0)
+	return true
+
+func stop_sleep() -> void:
+	if not sleeping:
+		return
+	sleeping = false
+	play_directional_state("idle",1.0)
+
+func reset_local_animation_state() -> void:
+	finish_attack(true)
+	next_attack_hand = "left"
+	jump_landing = false
+	jump_pose_elapsed = 0.0
+	action_locked = false
+	jump_active = false
+	jump_motion = Vector3.ZERO
+	jump_cooldown = 0.0
+	sitting = false
+	sleeping = false
+	showcase_active = false
+	showcase_clip = ""
+	facing = "south"
+	velocity = Vector3.ZERO
+	if visual!=null:
+		play_directional_state("idle",1.0)
+
+func open_animation_showcase(clip: String) -> bool:
+	if visual==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(clip):
+		return false
+	# The laboratory owns only transient presentation state. Entering it always
+	# leaves gameplay actions in a clean local state and never touches DuskrootWorld.
+	finish_attack(true)
+	action_locked = false
+	jump_active = false
+	jump_landing = false
+	sitting = false
+	sleeping = false
+	showcase_active = true
+	showcase_clip = clip
+	velocity = Vector3.ZERO
+	visual.speed_scale = 1.0
+	visual.play(clip)
+	visual.set_frame_and_progress(0,0)
+	return true
+
+func close_animation_showcase() -> void:
+	if not showcase_active:
+		return
+	showcase_active = false
+	showcase_clip = ""
+	play_directional_state("idle",1.0)
+
+func play_directional_state(state: String, speed: float) -> bool:
+	var clip := directional_animation(state)
+	if visual==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(clip):
+		return false
+	visual.speed_scale = speed
+	if visual.animation!=clip or not visual.is_playing():
+		visual.play(clip)
+		visual.set_frame_and_progress(0,0)
+	return true
+
+func directional_animation(state: String) -> String:
+	var candidate := state+"_"+facing
+	return candidate if visual.sprite_frames.has_animation(candidate) else state
+
+func facing_for_input(input: Vector2) -> String:
+	if input.length_squared()<=0.0001:
+		return facing
+	var octant := posmod(int(roundi(atan2(input.x,-input.y)/(TAU/8.0))),DIRECTIONS.size())
+	return str(DIRECTIONS[octant])
+
+func facing_for_world_direction(world_direction: Vector3) -> String:
+	# movement_vector() rotates screen-relative input into world space by +PI/4;
+	# Godot's Y-axis rotation maps positive screen X towards negative world Z.
+	# The equivalent 2D (X,Z) inverse therefore uses +PI/4.
+	return facing_for_input(Vector2(world_direction.x,world_direction.z).rotated(PI/4.0))
+
+func locomotion_speed_scale(horizontal_speed: float) -> float:
+	var reference_speed := run_speed() if visual!=null and str(visual.animation).begins_with("run_") else walk_speed()
+	return clampf(horizontal_speed/reference_speed,0.25,1.0)
+
+func play_locomotion(clip: String) -> void:
+	if visual.animation==clip and visual.is_playing():
+		return
+	var previous := str(visual.animation)
+	var preserve_phase := (previous.begins_with("walk_") or previous.begins_with("run_")) and visual.sprite_frames.get_frame_count(previous)==visual.sprite_frames.get_frame_count(clip)
+	var frame := visual.frame
+	var progress := visual.frame_progress
+	visual.play(clip)
+	if preserve_phase:
+		visual.set_frame_and_progress(frame,progress)
+
+# Accepts a direction, never an externally supplied position/result.
+func movement_vector(direction: Vector2, running: bool) -> Vector3:
+	var limited := direction.limit_length(1.0)
+	return Vector3(limited.x, 0, limited.y).rotated(Vector3.UP, PI / 4.0) * (run_speed() if running else walk_speed())
+
+func walk_speed() -> float:
+	return AssetCatalog.locomotion_speed("characters",CHARACTER_ID,"walkSpeed",WALK_SPEED)
+
+func run_speed() -> float:
+	return AssetCatalog.locomotion_speed("characters",CHARACTER_ID,"runSpeed",RUN_SPEED)
+
+func walk_animation_rate() -> float:
+	return AssetCatalog.locomotion_speed("characters",CHARACTER_ID,"walkAnimationRate",WALK_ANIMATION_RATE)
+
+func idle_breath_scale(elapsed: float) -> Vector3:
+	var breath := maxf(0.0,sin(elapsed*TAU*IDLE_BREATH_CYCLES_PER_SECOND))
+	return Vector3.ONE*(1.0+breath*0.012)
+
+func apply_idle_breathing(delta: float, idle: bool) -> void:
+	# Authored breathing pixels already contain the motion; never scale them again.
+	if has_directional_clip("idle") and visual.sprite_frames.get_frame_count("idle_"+facing)>1:
+		visual.scale = Vector3.ONE
+		idle_breath_elapsed = 0.0
+		return
+	if idle:
+		idle_breath_elapsed += delta
+		visual.scale = idle_breath_scale(idle_breath_elapsed)
+	else:
+		idle_breath_elapsed = 0.0
+		visual.scale = Vector3.ONE
+
+func _physics_process(delta: float) -> void:
+	var direction := Vector2.ZERO
+	jump_cooldown = maxf(0.0,jump_cooldown-delta)
+	if controls_enabled:
+		direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if direction.length_squared()>0.0001:
+		# A one-shot jump keeps its take-off direction until landing.
+		if not jump_active and not jump_landing and not action_locked:
+			facing = facing_for_input(direction)
+		if sitting:
+			stop_sitting()
+		if sleeping:
+			stop_sleep()
+	var movement_blocked := action_locked or sitting or sleeping or showcase_active
+	var motion := Vector3.ZERO if movement_blocked else movement_vector(direction, controls_enabled and Input.is_action_pressed("sprint"))
+	# The arc is committed at take-off: input during the jump steers neither the
+	# sprite nor the body, so a jump cannot be turned mid-air.
+	if jump_active:
+		motion = jump_motion
+	velocity.x = motion.x
+	velocity.z = motion.z
+	if showcase_active:
+		velocity.y = 0.0
+	elif is_on_floor() and not jump_active:
+		velocity.y = 0.0
+	else:
+		velocity.y -= GRAVITY * delta
+	move_and_slide()
+	position.x = clampf(position.x, bounds.x, bounds.y)
+	position.z = clampf(position.z, bounds.z, bounds.w)
+	if position.y < -5.0:
+		position = Vector3(0, 0.1, 5)
+	var actual := get_real_velocity()
+	var moving := Vector2(actual.x,actual.z).length_squared()>0.01
+	if jump_active and is_on_floor() and velocity.y<=0.0:
+		jump_active = false
+		jump_motion = Vector3.ZERO
+		jump_cooldown = JUMP_COOLDOWN
+		jump_landing = true
+		jump_landing_elapsed = 0.0
+	if not visual_assets_ready:
+		return
+	if showcase_active:
+		if visual.animation!=showcase_clip or not visual.is_playing():
+			visual.play(showcase_clip)
+		visual.speed_scale = 1.0
+	elif jump_active or jump_landing:
+		update_jump_pose(delta)
+	elif sleeping:
+		play_directional_state("sleep",1.0)
+	elif sitting:
+		play_directional_state("sit",1.0)
+	elif not action_locked and moving:
+		var next_animation := directional_animation("run" if controls_enabled and Input.is_action_pressed("sprint") else "walk")
+		play_locomotion(next_animation)
+		visual.speed_scale = locomotion_speed_scale(Vector2(actual.x,actual.z).length())
+	elif not action_locked:
+		var idle_animation := directional_animation("idle")
+		if visual.animation!=idle_animation or not visual.is_playing():
+			visual.play(idle_animation)
+		visual.speed_scale = 1.0
+	apply_idle_breathing(delta,not action_locked and not moving and not jump_active and not jump_landing and not sitting and not sleeping and not showcase_active)
+	visual.rotation = Vector3.ZERO
+	sync_occlusion()
+	occluded_outline.flip_h = false
+	occluded_outline.rotation = Vector3.ZERO
+	occluded_outline.scale = visual.scale
+	occluded_outline.position = visual.position
+	if glow_overlay!=null:
+		sync_white_glow_geometry()
+	var camera := get_viewport().get_camera_3d()
+	if camera:
+		var ray := PhysicsRayQueryParameters3D.create(camera.global_position,global_position+Vector3(0,1,0),3,[get_rid()])
+		occluded_outline.visible = not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+func jump_frame_seconds(index: int) -> float:
+	var clip := jump_state+"_"+facing
+	return visual.sprite_frames.get_frame_duration(clip,index)/visual.sprite_frames.get_animation_speed(clip)
+
+func update_jump_pose(delta: float) -> void:
+	var clip := jump_state+"_"+facing
+	if visual.animation!=clip:
+		visual.animation = clip
+	visual.speed_scale = 1.0
+	visual.pause()
+	if jump_landing:
+		jump_landing_elapsed += delta
+		var landing_time := jump_frame_seconds(6)
+		var recovery_time := jump_frame_seconds(7)
+		visual.set_frame_and_progress(6 if jump_landing_elapsed<landing_time else 7,0.0)
+		if jump_landing_elapsed>=landing_time+recovery_time:
+			jump_landing = false
+		return
+	jump_pose_elapsed += delta
+	var remaining := jump_pose_elapsed
+	var index := 0
+	while index<4 and remaining>=jump_frame_seconds(index):
+		remaining -= jump_frame_seconds(index)
+		index += 1
+	# Airborne timing can stretch without ever displaying a grounded pose.
+	if index>=4:
+		index = 4 if velocity.y>0.0 else 5
+	visual.set_frame_and_progress(index,0.0)

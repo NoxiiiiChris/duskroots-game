@@ -1,0 +1,1489 @@
+{
+  "south": {
+    "reference": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/references/character/Idle/rotations/south.png",
+    "reference_sha256": "d78792b4b247913258ccaa47c0e84dd6f2271e7532b7225b9d072e41004b0cfc",
+    "normalization": [
+      0,
+      1
+    ],
+    "order": [
+      "leg_right",
+      "leg_left",
+      "torso",
+      "arm_right",
+      "arm_left",
+      "head"
+    ],
+    "pivots": {
+      "head": [
+        128,
+        134
+      ],
+      "torso": [
+        128,
+        166
+      ],
+      "arm_left": [
+        139,
+        135
+      ],
+      "arm_right": [
+        115,
+        135
+      ],
+      "leg_left": [
+        138,
+        166
+      ],
+      "leg_right": [
+        117,
+        166
+      ]
+    },
+    "bones": {
+      "leg_right": [
+        [
+          117,
+          166
+        ],
+        [
+          114,
+          177
+        ],
+        [
+          112,
+          188
+        ]
+      ],
+      "leg_left": [
+        [
+          138,
+          166
+        ],
+        [
+          140,
+          177
+        ],
+        [
+          142,
+          188
+        ]
+      ],
+      "arm_right": [
+        [
+          115,
+          135
+        ],
+        [
+          108,
+          150
+        ],
+        [
+          101,
+          165
+        ]
+      ],
+      "arm_left": [
+        [
+          139,
+          135
+        ],
+        [
+          146,
+          150
+        ],
+        [
+          152,
+          165
+        ]
+      ]
+    },
+    "parts": {
+      "leg_right": "parts/south/leg_right.png",
+      "leg_left": "parts/south/leg_left.png",
+      "torso": "parts/south/torso.png",
+      "arm_right": "parts/south/arm_right.png",
+      "arm_left": "parts/south/arm_left.png",
+      "head": "parts/south/head.png"
+    },
+    "source_records": [
+      {
+        "file": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/2d/characters/player/duskroot/rigging_test/body_parts/head/south.png",
+        "sha256": "c93167382039e217fc0793c230384082ff9d337e5645706853de20aab6b11a79",
+        "placement_top_left_character_px": [
+          45,
+          10
+        ],
+        "aligned_exact_source_pixels": 3122,
+        "source_opaque_pixels": 3122
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/2d/characters/player/duskroot/rigging_test/body_parts/torso/south.png",
+        "sha256": "daa149c64240d4305426abcba32e3185cbdcf28dc7865058399460c7fbe7c27c",
+        "placement_top_left_character_px": [
+          50,
+          60
+        ],
+        "aligned_exact_source_pixels": 1100,
+        "source_opaque_pixels": 1222
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/2d/characters/player/duskroot/rigging_test/body_parts/arms/right/south.png",
+        "sha256": "ea2e7c959580e1de8b6e652656a8533d50a088157c2ede058a43679bad1561a5",
+        "placement_top_left_character_px": [
+          119,
+          119
+        ],
+        "aligned_exact_source_pixels": 496,
+        "source_opaque_pixels": 496
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/2d/characters/player/duskroot/rigging_test/body_parts/arms/left/south.png",
+        "sha256": "5f1094232a2a8e86072366a781cdb4bc8067704e56b58aea1eee40d759e517e1",
+        "placement_top_left_character_px": [
+          26,
+          51
+        ],
+        "aligned_exact_source_pixels": 536,
+        "source_opaque_pixels": 537
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/2d/characters/player/duskroot/rigging_test/body_parts/legs/right/south.png",
+        "sha256": "da1f2c06e5dab4aa320673fa651e1e395b83d8474b7fdf731b830830573a0e69",
+        "placement_top_left_character_px": [
+          63,
+          85
+        ],
+        "aligned_exact_source_pixels": 429,
+        "source_opaque_pixels": 449
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/2d/characters/player/duskroot/rigging_test/body_parts/legs/left/south.png",
+        "sha256": "cb6e8c0e521f43ea41bcaa1ad8303cef3e605d5fc943b73a539631455431a6a1",
+        "placement_top_left_character_px": [
+          38,
+          85
+        ],
+        "aligned_exact_source_pixels": 422,
+        "source_opaque_pixels": 446
+      }
+    ]
+  },
+  "southwest": {
+    "reference": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/references/character/Idle/rotations/south-west.png",
+    "reference_sha256": "a50dbc699899aa14b4c9e3a45cfc756bb7db68358b4b244f07f61ab6f1568c06",
+    "normalization": [
+      0,
+      0
+    ],
+    "order": [
+      "arm_right",
+      "leg_right",
+      "leg_left",
+      "torso",
+      "arm_left",
+      "head"
+    ],
+    "pivots": {
+      "head": [
+        125,
+        128
+      ],
+      "torso": [
+        125,
+        164
+      ],
+      "arm_left": [
+        140,
+        134
+      ],
+      "arm_right": [
+        112,
+        133
+      ],
+      "leg_left": [
+        135,
+        164
+      ],
+      "leg_right": [
+        117,
+        164
+      ]
+    },
+    "bones": {
+      "leg_right": [
+        [
+          117,
+          164
+        ],
+        [
+          115,
+          174
+        ],
+        [
+          113,
+          184
+        ]
+      ],
+      "leg_left": [
+        [
+          135,
+          164
+        ],
+        [
+          136,
+          176
+        ],
+        [
+          136,
+          188
+        ]
+      ],
+      "arm_right": [
+        [
+          112,
+          133
+        ],
+        [
+          110,
+          148
+        ],
+        [
+          107,
+          162
+        ]
+      ],
+      "arm_left": [
+        [
+          140,
+          134
+        ],
+        [
+          144,
+          149
+        ],
+        [
+          147,
+          164
+        ]
+      ]
+    },
+    "parts": {
+      "leg_right": "parts/southwest/leg_right.png",
+      "leg_left": "parts/southwest/leg_left.png",
+      "torso": "parts/southwest/torso.png",
+      "arm_right": "parts/southwest/arm_right.png",
+      "arm_left": "parts/southwest/arm_left.png",
+      "head": "parts/southwest/head.png"
+    },
+    "source_records": [
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/front/southwest/head.png",
+        "sha256": "c9288cd3f7cf3dd867f74e1884cfba75facfc0ed345dea7d170ebd990e96478f",
+        "placement_top_left_character_px": [
+          4,
+          -15
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/front/southwest/torso.png",
+        "sha256": "6ec074c1329bb352f1e41754a2ca02487844570c54f6da93466aeef777b5eaf7",
+        "placement_top_left_character_px": [
+          6,
+          19
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/front/southwest/arm_left.png",
+        "sha256": "a498b781dbde143bd1293d68165e6e3f799355beaf8759ef78255a4355f6c05a",
+        "placement_top_left_character_px": [
+          26,
+          20
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/front/southwest/arm_right.png",
+        "sha256": "b85f878b0f2cd6c435a27b5d81c15adeac294f939aec568555d5a1d4bb5d7756",
+        "placement_top_left_character_px": [
+          -18,
+          13
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/front/southwest/leg_left.png",
+        "sha256": "50cf6e947417d9b88f82375098edd68ace1b3ed6cf80fc5dc7f6720659831efb",
+        "placement_top_left_character_px": [
+          18,
+          45
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/front/southwest/leg_right.png",
+        "sha256": "09b5c6b5954ac977308edfa788b0a501b62763fddd44700394fe60001a43d419",
+        "placement_top_left_character_px": [
+          -8,
+          49
+        ]
+      }
+    ]
+  },
+  "west": {
+    "reference": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/references/character/Idle/rotations/west.png",
+    "reference_sha256": "9518c8f5c8a9a506ef2e8b80d508ca6a5d97bc1ae2f5008ad60f1e8d10368ba8",
+    "normalization": [
+      0,
+      3
+    ],
+    "order": [
+      "arm_right",
+      "leg_right",
+      "leg_left",
+      "torso",
+      "arm_left",
+      "head"
+    ],
+    "pivots": {
+      "head": [
+        125,
+        134
+      ],
+      "torso": [
+        127,
+        171
+      ],
+      "arm_left": [
+        133,
+        142
+      ],
+      "arm_right": [
+        119,
+        140
+      ],
+      "leg_left": [
+        133,
+        170
+      ],
+      "leg_right": [
+        119,
+        169
+      ]
+    },
+    "bones": {
+      "leg_right": [
+        [
+          119,
+          169
+        ],
+        [
+          120,
+          178
+        ],
+        [
+          122,
+          188
+        ]
+      ],
+      "leg_left": [
+        [
+          133,
+          170
+        ],
+        [
+          134,
+          179
+        ],
+        [
+          134,
+          188
+        ]
+      ],
+      "arm_right": [
+        [
+          119,
+          140
+        ],
+        [
+          120,
+          154
+        ],
+        [
+          120,
+          167
+        ]
+      ],
+      "arm_left": [
+        [
+          133,
+          142
+        ],
+        [
+          132,
+          156
+        ],
+        [
+          131,
+          169
+        ]
+      ]
+    },
+    "parts": {
+      "leg_right": "parts/west/leg_right.png",
+      "leg_left": "parts/west/leg_left.png",
+      "torso": "parts/west/torso.png",
+      "arm_right": "parts/west/arm_right.png",
+      "arm_left": "parts/west/arm_left.png",
+      "head": "parts/west/head.png"
+    },
+    "source_records": [
+      {
+        "file": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/references/character/Idle/rotations/west.png",
+        "sha256": "9518c8f5c8a9a506ef2e8b80d508ca6a5d97bc1ae2f5008ad60f1e8d10368ba8",
+        "method": "direction-specific pixel masks and minimal hidden torso completion",
+        "mask_geometry": {
+          "head_y": 130,
+          "leg_y": 168,
+          "arms": {
+            "arm_left": [
+              [
+                126,
+                130
+              ],
+              [
+                138,
+                131
+              ],
+              [
+                143,
+                139
+              ],
+              [
+                142,
+                151
+              ],
+              [
+                143,
+                162
+              ],
+              [
+                136,
+                168
+              ],
+              [
+                127,
+                168
+              ],
+              [
+                120,
+                161
+              ],
+              [
+                122,
+                153
+              ],
+              [
+                124,
+                147
+              ],
+              [
+                120,
+                140
+              ]
+            ]
+          },
+          "torso": [
+            [
+              118,
+              127
+            ],
+            [
+              132,
+              127
+            ],
+            [
+              139,
+              132
+            ],
+            [
+              141,
+              143
+            ],
+            [
+              140,
+              157
+            ],
+            [
+              136,
+              166
+            ],
+            [
+              124,
+              170
+            ],
+            [
+              116,
+              166
+            ],
+            [
+              112,
+              156
+            ],
+            [
+              111,
+              143
+            ],
+            [
+              114,
+              133
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "northwest": {
+    "reference": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/references/character/Idle/rotations/north-west.png",
+    "reference_sha256": "fc65b3ace1077bc6a319678456ef95b90c36991e1050063d5f2887cc8795b955",
+    "normalization": [
+      0,
+      2
+    ],
+    "order": [
+      "arm_right",
+      "leg_right",
+      "leg_left",
+      "torso",
+      "arm_left",
+      "head"
+    ],
+    "pivots": {
+      "head": [
+        126,
+        130
+      ],
+      "torso": [
+        129,
+        164
+      ],
+      "arm_left": [
+        118,
+        137
+      ],
+      "arm_right": [
+        141,
+        135
+      ],
+      "leg_left": [
+        119,
+        170
+      ],
+      "leg_right": [
+        138,
+        168
+      ]
+    },
+    "bones": {
+      "leg_right": [
+        [
+          138,
+          168
+        ],
+        [
+          137,
+          176
+        ],
+        [
+          136,
+          185
+        ]
+      ],
+      "leg_left": [
+        [
+          119,
+          170
+        ],
+        [
+          118,
+          179
+        ],
+        [
+          116,
+          188
+        ]
+      ],
+      "arm_right": [
+        [
+          141,
+          135
+        ],
+        [
+          143,
+          148
+        ],
+        [
+          145,
+          162
+        ]
+      ],
+      "arm_left": [
+        [
+          118,
+          137
+        ],
+        [
+          114,
+          152
+        ],
+        [
+          110,
+          166
+        ]
+      ]
+    },
+    "parts": {
+      "leg_right": "parts/northwest/leg_right.png",
+      "leg_left": "parts/northwest/leg_left.png",
+      "torso": "parts/northwest/torso.png",
+      "arm_right": "parts/northwest/arm_right.png",
+      "arm_left": "parts/northwest/arm_left.png",
+      "head": "parts/northwest/head.png"
+    },
+    "source_records": [
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/back/northwest/head.png",
+        "sha256": "e41d1cd346af2994b41cb50488407e211937474e8e8657a7b5df1f716036afcb",
+        "placement_top_left_character_px": [
+          8,
+          -19
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/back/northwest/torso.png",
+        "sha256": "475ca744e2ae1d7090fd8af6a0afb1f763b557dc5dd56a277d2bdaa63d6abf47",
+        "placement_top_left_character_px": [
+          9,
+          27
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/back/northwest/arm_left.png",
+        "sha256": "53c4e2b03aae93c2ff5e3ebf279fd03b31be465dc58aa96a7c3d5bee0e420a1b",
+        "placement_top_left_character_px": [
+          -13,
+          20
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/back/northwest/arm_right.png",
+        "sha256": "2b0d28b50ea8295e1246c66bcf756ce3efd9bd3286137684cd835e45b9d27a24",
+        "placement_top_left_character_px": [
+          20,
+          16
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/back/northwest/leg_left.png",
+        "sha256": "c3d79f08b1baa5be7721f5f9d19344fdae0092492335a10141224965f729da40",
+        "placement_top_left_character_px": [
+          -9,
+          55
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/back/northwest/leg_right.png",
+        "sha256": "be832e751a7dd2bb2cede96a054c1f7b38fe037a56b4d444ec6ed4efa9ad08d1",
+        "placement_top_left_character_px": [
+          16,
+          49
+        ]
+      }
+    ]
+  },
+  "north": {
+    "reference": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/references/character/Idle/rotations/north.png",
+    "reference_sha256": "9995ec715911476a6a98ceab0e8921b963bc4b5b827a2dfa08f82c728ce21bf8",
+    "normalization": [
+      0,
+      0
+    ],
+    "order": [
+      "leg_left",
+      "leg_right",
+      "torso",
+      "arm_left",
+      "arm_right",
+      "head"
+    ],
+    "pivots": {
+      "head": [
+        128,
+        134
+      ],
+      "torso": [
+        128,
+        167
+      ],
+      "arm_left": [
+        108,
+        139
+      ],
+      "arm_right": [
+        149,
+        139
+      ],
+      "leg_left": [
+        118,
+        167
+      ],
+      "leg_right": [
+        141,
+        167
+      ]
+    },
+    "bones": {
+      "leg_right": [
+        [
+          141,
+          167
+        ],
+        [
+          142,
+          178
+        ],
+        [
+          142,
+          188
+        ]
+      ],
+      "leg_left": [
+        [
+          118,
+          167
+        ],
+        [
+          115,
+          178
+        ],
+        [
+          112,
+          188
+        ]
+      ],
+      "arm_right": [
+        [
+          149,
+          139
+        ],
+        [
+          150,
+          152
+        ],
+        [
+          152,
+          165
+        ]
+      ],
+      "arm_left": [
+        [
+          108,
+          139
+        ],
+        [
+          106,
+          152
+        ],
+        [
+          103,
+          165
+        ]
+      ]
+    },
+    "parts": {
+      "leg_right": "parts/north/leg_right.png",
+      "leg_left": "parts/north/leg_left.png",
+      "torso": "parts/north/torso.png",
+      "arm_right": "parts/north/arm_right.png",
+      "arm_left": "parts/north/arm_left.png",
+      "head": "parts/north/head.png"
+    },
+    "source_records": [
+      {
+        "file": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/references/character/Idle/rotations/north.png",
+        "sha256": "9995ec715911476a6a98ceab0e8921b963bc4b5b827a2dfa08f82c728ce21bf8",
+        "method": "direction-specific pixel masks and minimal hidden torso completion",
+        "mask_geometry": {
+          "head_y": 133,
+          "leg_y": 166,
+          "arms": {
+            "arm_left": [
+              [
+                105,
+                135
+              ],
+              [
+                113,
+                133
+              ],
+              [
+                116,
+                141
+              ],
+              [
+                113,
+                150
+              ],
+              [
+                111,
+                159
+              ],
+              [
+                112,
+                164
+              ],
+              [
+                107,
+                167
+              ],
+              [
+                94,
+                166
+              ],
+              [
+                91,
+                155
+              ],
+              [
+                95,
+                141
+              ]
+            ],
+            "arm_right": [
+              [
+                144,
+                133
+              ],
+              [
+                152,
+                136
+              ],
+              [
+                161,
+                144
+              ],
+              [
+                165,
+                156
+              ],
+              [
+                162,
+                167
+              ],
+              [
+                148,
+                167
+              ],
+              [
+                142,
+                160
+              ],
+              [
+                141,
+                149
+              ],
+              [
+                139,
+                140
+              ]
+            ]
+          },
+          "torso": [
+            [
+              114,
+              130
+            ],
+            [
+              126,
+              128
+            ],
+            [
+              141,
+              130
+            ],
+            [
+              148,
+              135
+            ],
+            [
+              150,
+              144
+            ],
+            [
+              149,
+              159
+            ],
+            [
+              143,
+              167
+            ],
+            [
+              137,
+              171
+            ],
+            [
+              118,
+              171
+            ],
+            [
+              109,
+              166
+            ],
+            [
+              106,
+              158
+            ],
+            [
+              105,
+              144
+            ],
+            [
+              109,
+              135
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "northeast": {
+    "reference": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/references/character/Idle/rotations/north-east.png",
+    "reference_sha256": "7f519487922c666e162fa6036cc8060094f530b986fc3f47fb01797fc3e4f741",
+    "normalization": [
+      0,
+      1
+    ],
+    "order": [
+      "arm_left",
+      "leg_left",
+      "leg_right",
+      "torso",
+      "arm_right",
+      "head"
+    ],
+    "pivots": {
+      "head": [
+        128,
+        130
+      ],
+      "torso": [
+        126,
+        161
+      ],
+      "arm_left": [
+        112,
+        134
+      ],
+      "arm_right": [
+        137,
+        136
+      ],
+      "leg_left": [
+        117,
+        167
+      ],
+      "leg_right": [
+        137,
+        168
+      ]
+    },
+    "bones": {
+      "leg_right": [
+        [
+          137,
+          168
+        ],
+        [
+          138,
+          178
+        ],
+        [
+          139,
+          188
+        ]
+      ],
+      "leg_left": [
+        [
+          117,
+          167
+        ],
+        [
+          118,
+          176
+        ],
+        [
+          118,
+          185
+        ]
+      ],
+      "arm_right": [
+        [
+          137,
+          136
+        ],
+        [
+          141,
+          152
+        ],
+        [
+          145,
+          167
+        ]
+      ],
+      "arm_left": [
+        [
+          112,
+          134
+        ],
+        [
+          110,
+          148
+        ],
+        [
+          109,
+          163
+        ]
+      ]
+    },
+    "parts": {
+      "leg_right": "parts/northeast/leg_right.png",
+      "leg_left": "parts/northeast/leg_left.png",
+      "torso": "parts/northeast/torso.png",
+      "arm_right": "parts/northeast/arm_right.png",
+      "arm_left": "parts/northeast/arm_left.png",
+      "head": "parts/northeast/head.png"
+    },
+    "source_records": [
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/back/northeast/head.png",
+        "sha256": "d95e33a23b291904f8c5c672f4e4542bb864d210934f017dd06744b901b49e4c",
+        "placement_top_left_character_px": [
+          8,
+          -42
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/back/northeast/torso.png",
+        "sha256": "290b623b6a9630beefb771bba43edda31a7b91b5fac9437a97bf95883d371afb",
+        "placement_top_left_character_px": [
+          1,
+          24
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/back/northeast/arm_left.png",
+        "sha256": "7b84370810621e7cf751f0f00f88deb9cc994022ccb5348f46ec9b02c1bb894d",
+        "placement_top_left_character_px": [
+          -14,
+          2
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/back/northeast/arm_right.png",
+        "sha256": "48e6898d619438c84b2a6cfab5d2492ddf5f3622dfade5917ba765413d0ac220",
+        "placement_top_left_character_px": [
+          20,
+          4
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/back/northeast/leg_left.png",
+        "sha256": "e56a2563bd0aae9619a4e306efebe9da4e47f20a4106509475da58c29bf42982",
+        "placement_top_left_character_px": [
+          -5,
+          53
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/back/northeast/leg_right.png",
+        "sha256": "6054c3e9698f9f26e573af4f3c36f857b2357c382fee40731a6855362acff29e",
+        "placement_top_left_character_px": [
+          16,
+          58
+        ]
+      }
+    ]
+  },
+  "east": {
+    "reference": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/references/character/Idle/rotations/east.png",
+    "reference_sha256": "c8fdcb6254b110dcbd17a8fdc9f17b0ee04d1c345ce449b26a2eec5ba9d6f175",
+    "normalization": [
+      0,
+      2
+    ],
+    "order": [
+      "arm_left",
+      "leg_left",
+      "leg_right",
+      "torso",
+      "arm_right",
+      "head"
+    ],
+    "pivots": {
+      "head": [
+        129,
+        133
+      ],
+      "torso": [
+        129,
+        170
+      ],
+      "arm_right": [
+        119,
+        141
+      ],
+      "arm_left": [
+        135,
+        139
+      ],
+      "leg_right": [
+        124,
+        169
+      ],
+      "leg_left": [
+        136,
+        168
+      ]
+    },
+    "bones": {
+      "leg_right": [
+        [
+          124,
+          169
+        ],
+        [
+          123,
+          178
+        ],
+        [
+          122,
+          188
+        ]
+      ],
+      "leg_left": [
+        [
+          136,
+          168
+        ],
+        [
+          134,
+          178
+        ],
+        [
+          133,
+          188
+        ]
+      ],
+      "arm_right": [
+        [
+          119,
+          141
+        ],
+        [
+          121,
+          154
+        ],
+        [
+          123,
+          168
+        ]
+      ],
+      "arm_left": [
+        [
+          135,
+          139
+        ],
+        [
+          136,
+          152
+        ],
+        [
+          136,
+          166
+        ]
+      ]
+    },
+    "parts": {
+      "leg_right": "parts/east/leg_right.png",
+      "leg_left": "parts/east/leg_left.png",
+      "torso": "parts/east/torso.png",
+      "arm_right": "parts/east/arm_right.png",
+      "arm_left": "parts/east/arm_left.png",
+      "head": "parts/east/head.png"
+    },
+    "source_records": [
+      {
+        "file": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/references/character/Idle/rotations/east.png",
+        "sha256": "c8fdcb6254b110dcbd17a8fdc9f17b0ee04d1c345ce449b26a2eec5ba9d6f175",
+        "method": "direction-specific pixel masks and minimal hidden torso completion",
+        "mask_geometry": {
+          "head_y": 130,
+          "leg_y": 168,
+          "arms": {
+            "arm_right": [
+              [
+                118,
+                130
+              ],
+              [
+                126,
+                131
+              ],
+              [
+                129,
+                137
+              ],
+              [
+                126,
+                143
+              ],
+              [
+                127,
+                149
+              ],
+              [
+                134,
+                158
+              ],
+              [
+                131,
+                165
+              ],
+              [
+                125,
+                168
+              ],
+              [
+                114,
+                167
+              ],
+              [
+                109,
+                155
+              ],
+              [
+                108,
+                145
+              ],
+              [
+                112,
+                135
+              ]
+            ]
+          },
+          "torso": [
+            [
+              120,
+              127
+            ],
+            [
+              131,
+              127
+            ],
+            [
+              138,
+              132
+            ],
+            [
+              142,
+              141
+            ],
+            [
+              142,
+              157
+            ],
+            [
+              137,
+              167
+            ],
+            [
+              121,
+              169
+            ],
+            [
+              116,
+              165
+            ],
+            [
+              115,
+              154
+            ],
+            [
+              114,
+              143
+            ],
+            [
+              115,
+              134
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "southeast": {
+    "reference": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/references/character/Idle/rotations/south-east.png",
+    "reference_sha256": "a594ec95ceff7f30ed10a018f54c8b39a4e2ebd95933cf9f25dfbac33b614cd2",
+    "normalization": [
+      0,
+      0
+    ],
+    "order": [
+      "arm_left",
+      "leg_left",
+      "leg_right",
+      "torso",
+      "arm_right",
+      "head"
+    ],
+    "pivots": {
+      "head": [
+        129,
+        127
+      ],
+      "torso": [
+        128,
+        166
+      ],
+      "arm_left": [
+        141,
+        133
+      ],
+      "arm_right": [
+        117,
+        133
+      ],
+      "leg_left": [
+        139,
+        164
+      ],
+      "leg_right": [
+        120,
+        166
+      ]
+    },
+    "bones": {
+      "leg_right": [
+        [
+          120,
+          166
+        ],
+        [
+          120,
+          177
+        ],
+        [
+          120,
+          188
+        ]
+      ],
+      "leg_left": [
+        [
+          139,
+          164
+        ],
+        [
+          140,
+          174
+        ],
+        [
+          142,
+          184
+        ]
+      ],
+      "arm_right": [
+        [
+          117,
+          133
+        ],
+        [
+          113,
+          150
+        ],
+        [
+          109,
+          166
+        ]
+      ],
+      "arm_left": [
+        [
+          141,
+          133
+        ],
+        [
+          145,
+          148
+        ],
+        [
+          149,
+          162
+        ]
+      ]
+    },
+    "parts": {
+      "leg_right": "parts/southeast/leg_right.png",
+      "leg_left": "parts/southeast/leg_left.png",
+      "torso": "parts/southeast/torso.png",
+      "arm_right": "parts/southeast/arm_right.png",
+      "arm_left": "parts/southeast/arm_left.png",
+      "head": "parts/southeast/head.png"
+    },
+    "source_records": [
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/front/southeast/head.png",
+        "sha256": "df304755321aaafb3a6cc1f8457dfb4396a99fc295c0cc29c9c9bce8533d9ca9",
+        "placement_top_left_character_px": [
+          52,
+          10
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/front/southeast/torso.png",
+        "sha256": "592b3e9e5a2418592a60111a7ddad05b804417b21f10f2c716291eace3b8d3ff",
+        "placement_top_left_character_px": [
+          59,
+          59
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/front/southeast/arm_left.png",
+        "sha256": "14bf0a35a57b0a2ede847acaf0ed726704c0558b2f5e09b39a0da5d07a8889c4",
+        "placement_top_left_character_px": [
+          73,
+          54
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/front/southeast/arm_right.png",
+        "sha256": "530a79293218120a499bf931385353d30ce0179948f8bc4d639e8c55aef1dcfc",
+        "placement_top_left_character_px": [
+          32,
+          58
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/front/southeast/leg_left.png",
+        "sha256": "e2337f380ae6067f9585360e7c496dc17882b09cd7c9158a08e9f702ef37a84f",
+        "placement_top_left_character_px": [
+          65,
+          85
+        ]
+      },
+      {
+        "file": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/front/southeast/leg_right.png",
+        "sha256": "609691ed821a2f64be440e0b8fd71dae7bfd5c3ef70c43fa5d28e0138af3a670",
+        "placement_top_left_character_px": [
+          38,
+          86
+        ]
+      }
+    ]
+  }
+}

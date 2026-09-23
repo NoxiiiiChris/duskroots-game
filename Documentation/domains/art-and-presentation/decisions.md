@@ -1,0 +1,93 @@
+# Decisions
+
+## 2026-09-20 — Binding sprite-driven 2.5D presentation
+
+Status: `ACCEPTED` as an architecture decision, not runtime implementation.
+The [global architecture decision](../../architecture.md#binding-sprite-driven-presentation-architecture--2026-09-20)
+owns the complete rule:
+
+- visible characters, animals, mobs, buildings, trees, props, terrain and other
+  world content default to 2D sprites/assets in a spatially composed 2.5D scene;
+- Sprite Fusion is the central production workflow where applicable, without a
+  blanket direction requirement for static assets; future directional output
+  is limited to North, South, East and West under the global dominant-axis/
+  last-facing rule;
+- Node3D placement, logical height/depth, semantic terrain, collision,
+  navigation, lighting, camera and invisible proxies remain valid technical
+  infrastructure rather than visible 3D asset production; and
+- true visible 3D requires a later concrete documented technical exception.
+  Migration item 3 grants none and changes no runtime or active asset.
+
+Older PixelLab, GPT Image, Blender/bake and class-wide real-3D target statements
+below are retained only as current implementation/history or item 4 inventory
+input where labelled; they do not override this decision.
+
+- Entity element is gameplay data. Character rifts, Slime palettes and rare
+  Moosling auras only visualize that state and cannot mutate it.
+- Moosling-v3 and Slime-v2 are explicit user-accepted creature production
+  baselines and do not count against or wait for the 0/500 world-object program.
+  Do not regenerate them; technical hash/import/backup/runtime proof remains.
+
+- Living beings, crops, ordinary items, NPC/animal assets and all other visible
+  world assets default to 2D.
+- `SUPERSEDED` (2026-09-20): the former class-wide real-3D exception for
+  Rift-energy tools and active manifestations. Visible tools, magic and effects
+  now follow the 2D default; a specific later technical exception is required
+  for any true visible 3D use.
+- User clarification (2026-09-11): all visible world objects must be
+  high-quality 2D pixel-art sprites/tiles over isometric spatial 2.5D surfaces.
+  Blender models serve as reference only. Retain the isolated feature-flagged
+  3D spike as a technical comparison, never a production alternative.
+  Diagnostic blockout bakes are not accepted game art. Invisible collision and
+  shadow proxies remain spatial. The former energy-tool/magic exception is
+  superseded by the 2026-09-20 rule above.
+- Environment bake packages keep albedo, normal, depth/position, optional
+  height, material/emission, visual bounds, pivots, collision and shadow proxies
+  synchronized. Numeric maps are not colour-corrected.
+- The clean bootstrap contains no buildings, decorative world props or fixture
+  actors. Retained source assets do not imply runtime placement.
+- Curve deformation is presentation-only and does not change collision.
+- The opt-in R3 curve prototype keeps a flat near field, bends a subdivided
+  diagnostic plane and moves upright sprites/invisible shadow references by
+  the same foot-anchor drop. Physical roots remain unchanged. Far picking,
+  broad foundations and combined moving-curve/raster/shadow qualification are
+  explicitly open; see [curve contract](../../rebaseline/R3-curve-presentation.md).
+- The R3 raster candidate is explicit and diagnostic-only. It must not replace
+  the preserved smooth follow/zoom camera implicitly. Ambient-only 32-PPM
+  integer-scale pixel equivalence is not combined lighting/post-process/curve
+  acceptance or authorization to start production world art. Rebase-phase
+  ownership remains open; an unrepresentable local pose fails closed.
+- R3 backend qualification uses explicit CLI overrides only. Compatibility's
+  depth-mapped sprite shadow receiver fails the new pixel regression;
+  Forward+ passes the bounded comparison. No production switch or shadow-
+  disabling workaround is accepted by those results alone. See
+  [backend decision boundary](../../rebaseline/R3-render-backend-decision.md).
+- Logical tiles must resolve into cohesive organic contour families; visible
+  cube/voxel/isolated-floor-plate terrain is rejected.
+- Authored animation metadata is preferred over artificial motion substitutes.
+- The implemented 2D body-rift glow shader belongs to character presentation;
+  it does not satisfy the separate sprite-based energy-tool action/presentation
+  contract.
+- `game/assets/registry/assets.json` is the canonical 2D asset runtime contract;
+  the former manifest is a retained legacy import source.
+- Existing generated assets remain immutable candidates: the pre-migration
+  PixelLab path may write only to staging, validation is technical, and
+  promotion/activation require explicit human decisions in separate steps.
+  This is retained implementation evidence, not the target provider decision.
+- `SUPERSEDED AS TARGET` (2026-09-21): the former
+  `duskroots_rifthollow_v2` eight-view/eight-direction production requirement.
+  It remains retained PixelLab implementation/history only. Future directional
+  production requires the four cardinal outputs; the complete normal
+  Idle/South PNG is the canonical Sprite-Fusion Rifthollow input, with identity
+  references and explicit anatomy constraints retained as review evidence.
+- PixelPlanets, if adopted post-R4, is a commit-pinned MIT third-party shader
+  source for isolated `SubViewport`/`TextureRect` preview globes only. Its
+  output is seeded presentation, never terrain, gameplay or authority data.
+- `SUPERSEDED AS TARGET WORKFLOW` (2026-09-20): the GPT Image 2.0 world/object
+  provider decision. Its guarded references/source/staging/runtime/previews/
+  registry flow, semantic IDs, 0/500 count and first-100 gate remain item 4/18
+  migration inputs; Sprite Fusion is the target central workflow where
+  applicable. No provider call or generation is authorized by this decision.
+- Environmental sway/pulse uses bounded versioned shaders over canonical static
+  sprites, stable `WorldAddress` phase, offscreen suspension and reduced motion.
+  Shader animation cannot change gameplay, collision, navigation or authority.

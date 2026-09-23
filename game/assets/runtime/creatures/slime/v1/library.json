@@ -1,0 +1,446 @@
+{
+  "schema_version": 1,
+  "character": "slime",
+  "frame_size": [
+    96,
+    96
+  ],
+  "pivot": [
+    48,
+    72
+  ],
+  "directions": [
+    "south",
+    "southwest",
+    "west",
+    "northwest",
+    "north",
+    "northeast",
+    "east",
+    "southeast"
+  ],
+  "timing_ms": {
+    "idle": [
+      175,
+      175,
+      175,
+      175,
+      175,
+      175,
+      175,
+      175
+    ],
+    "walk": [
+      80,
+      70,
+      45,
+      50,
+      60,
+      75,
+      65,
+      45,
+      50,
+      60,
+      70,
+      80
+    ],
+    "attack": [
+      100,
+      100,
+      100,
+      100,
+      45,
+      45,
+      65,
+      75,
+      65,
+      45,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60
+    ],
+    "death": [
+      85,
+      85,
+      85,
+      85,
+      85,
+      85,
+      85,
+      85,
+      85,
+      85,
+      85,
+      85,
+      85,
+      85,
+      85,
+      85
+    ]
+  },
+  "height_px": {
+    "idle": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "walk": [
+      0,
+      0,
+      1,
+      5,
+      9,
+      11,
+      8,
+      3,
+      0,
+      0,
+      0,
+      0
+    ],
+    "attack": [
+      0,
+      0,
+      0,
+      0,
+      2,
+      10,
+      19,
+      22,
+      15,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "death": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "movement_weights": {
+    "idle": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "walk": [
+      0,
+      0,
+      0.3,
+      1,
+      1,
+      1,
+      1,
+      0.7,
+      0.1,
+      0,
+      0,
+      0
+    ],
+    "attack": [
+      0,
+      0,
+      0,
+      0,
+      0.3,
+      1,
+      1,
+      1,
+      1,
+      0.8,
+      0.2,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "death": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "events": {
+    "attack": {
+      "anticipation": 0,
+      "takeoff": 400,
+      "active_start": 630,
+      "impact": 740,
+      "active_end": 800,
+      "recovery_end": 1100
+    }
+  },
+  "summaries": {
+    "idle_south": {
+      "frames": 8,
+      "distinct_poses": 6,
+      "duration_ms": 1400,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "idle_southwest": {
+      "frames": 8,
+      "distinct_poses": 6,
+      "duration_ms": 1400,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "idle_west": {
+      "frames": 8,
+      "distinct_poses": 6,
+      "duration_ms": 1400,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "idle_northwest": {
+      "frames": 8,
+      "distinct_poses": 6,
+      "duration_ms": 1400,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "idle_north": {
+      "frames": 8,
+      "distinct_poses": 6,
+      "duration_ms": 1400,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "idle_northeast": {
+      "frames": 8,
+      "distinct_poses": 6,
+      "duration_ms": 1400,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "idle_east": {
+      "frames": 8,
+      "distinct_poses": 6,
+      "duration_ms": 1400,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "idle_southeast": {
+      "frames": 8,
+      "distinct_poses": 6,
+      "duration_ms": 1400,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "walk_south": {
+      "frames": 12,
+      "distinct_poses": 11,
+      "duration_ms": 750,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "walk_southwest": {
+      "frames": 12,
+      "distinct_poses": 10,
+      "duration_ms": 750,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "walk_west": {
+      "frames": 12,
+      "distinct_poses": 10,
+      "duration_ms": 750,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "walk_northwest": {
+      "frames": 12,
+      "distinct_poses": 10,
+      "duration_ms": 750,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "walk_north": {
+      "frames": 12,
+      "distinct_poses": 11,
+      "duration_ms": 750,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "walk_northeast": {
+      "frames": 12,
+      "distinct_poses": 11,
+      "duration_ms": 750,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "walk_east": {
+      "frames": 12,
+      "distinct_poses": 11,
+      "duration_ms": 750,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "walk_southeast": {
+      "frames": 12,
+      "distinct_poses": 11,
+      "duration_ms": 750,
+      "loop": true,
+      "layer_recomposition_equal": true
+    },
+    "attack_south": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1100,
+      "loop": false,
+      "layer_recomposition_equal": true
+    },
+    "attack_southwest": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1100,
+      "loop": false,
+      "layer_recomposition_equal": true
+    },
+    "attack_west": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1100,
+      "loop": false,
+      "layer_recomposition_equal": true
+    },
+    "attack_northwest": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1100,
+      "loop": false,
+      "layer_recomposition_equal": true
+    },
+    "attack_north": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1100,
+      "loop": false,
+      "layer_recomposition_equal": true
+    },
+    "attack_northeast": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1100,
+      "loop": false,
+      "layer_recomposition_equal": true
+    },
+    "attack_east": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1100,
+      "loop": false,
+      "layer_recomposition_equal": true
+    },
+    "attack_southeast": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1100,
+      "loop": false,
+      "layer_recomposition_equal": true
+    },
+    "death_south": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1360,
+      "loop": false,
+      "layer_recomposition_equal": true
+    },
+    "death_southwest": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1360,
+      "loop": false,
+      "layer_recomposition_equal": true
+    },
+    "death_west": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1360,
+      "loop": false,
+      "layer_recomposition_equal": true
+    },
+    "death_northwest": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1360,
+      "loop": false,
+      "layer_recomposition_equal": true
+    },
+    "death_north": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1360,
+      "loop": false,
+      "layer_recomposition_equal": true
+    },
+    "death_northeast": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1360,
+      "loop": false,
+      "layer_recomposition_equal": true
+    },
+    "death_east": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1360,
+      "loop": false,
+      "layer_recomposition_equal": true
+    },
+    "death_southeast": {
+      "frames": 16,
+      "distinct_poses": 15,
+      "duration_ms": 1360,
+      "loop": false,
+      "layer_recomposition_equal": true
+    }
+  },
+  "status": "candidate; pending animation visual review",
+  "source_review_sha256": "56ed191154f8c26d5f361b3e0f2561cbb66ac4f9068c12fe1eb1a978623e889e"
+}

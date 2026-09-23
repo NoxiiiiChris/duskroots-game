@@ -1,0 +1,224 @@
+# Duskroot motion integration — quality_v5, 2026-09-10
+
+Status: `Implemented` for the local default character. The user explicitly
+requested source repairs, review, backup and activation. This is a local
+revision of the existing identity, not promotion of the rejected PixelLab v1
+candidate. Product M1 remains `Partially Implemented`.
+
+Target supersession (2026-09-21): this file's eight-direction counts, mappings,
+hashes and reviews describe the preserved active quality_v5 implementation.
+They do not require eight directions for future production. New directional
+sets use North, South, East and West; diagonal movement resolves to those states
+through the binding dominant-axis/last-facing rule. No active file changes or
+diagonal-file removal are authorized by that decision.
+
+## Active assets and sources
+
+- Registry: `game/assets/registry/assets.json`, existing
+  `characters:duskroot_default`, `approved`, `motion_revision: quality_v5`.
+- Runtime: `game/assets/runtime/characters/duskroot_default/quality_v5/`.
+- Authoring: `game/assets/source/duskroot_default/quality_v5/`, with `.gdignore`:
+  complete parts, earlier parts, per-frame layers, anatomical pivots, palette
+  repairs, original reference provenance and composition scripts. Godot imports
+  only runtime PNGs; no copied UID/import sidecars or second runtime rig.
+- Desktop: `/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5`.
+  The successful original `../../breathing_idle` is preserved byte-for-byte.
+- 448 versioned final frames and 56 sheets; plus 64 existing idle frames.
+  Runtime contains these 512 frames and eight retained single-frame sit poses:
+  520 PNGs, 72 directional clips. Action/gather compatibility aliases retain
+  one idle pose until dedicated farming-action art exists.
+
+Direction mapping is explicit, without mirroring: `northeast` → `north-east`,
+`southeast` → `south-east`, `southwest` → `south-west`, `northwest` → `north-west`;
+cardinal names remain unchanged. All eight directions use their own references.
+
+## Clip contract
+
+| Desktop | Runtime state | Frames/direction | Frame durations, milliseconds | Total | Loop |
+|---|---|---:|---|---:|---|
+| breathing_idle | idle | 8 | 300 × 8 | 2400 ms | true |
+| walk | walk | 8 | 100 × 8 | 800 ms | true |
+| sprint | run | 8 | 70 × 8 | 560 ms | true |
+| jump | jump | 8 | 50,60,60,80,90,60,90,110 | 600 ms | false |
+| sprint_jump | sprint_jump | 8 | 30,40,50,70,70,40,70,80 | 450 ms | false |
+| sleep | sleep | 8 | 450 × 8 | 3600 ms | true |
+| fight/left | punch_left | 8 | 60,60,40,40,50,60,70,80 | 460 ms | false |
+| fight/right | punch_right | 8 | 60,60,40,40,50,60,70,80 | 460 ms | false |
+
+Each PNG is transparent RGBA, 256 × 256, hard alpha, with anchor (128,192).
+Sheets are 2048 × 256, eight columns without gaps. Canvas offset from idle is
+(0,0); the character is not scaled. Sleep uses the documented same-canvas
+support arrangement. Native Sprite3D pixel size/offset and glow/occlusion
+geometry remain tied to the existing registry. Authored idle disables the old
+whole-sprite breathing transform to avoid applying breathing twice.
+
+`sprite_animation_system.gd` validates optional `frame_durations_ms` and adds
+SpriteFrames weights `duration_ms * fps / 1000`. The loader preserves these
+weights when adding aliases. Up to 128 clips are supported (the active set has
+72). Walk/run phase and frame progress survive speed or direction changes.
+
+## Repairs and visual review
+
+The rejected heel-only repair treated a symptom. The actual source defect was
+an x128 cut assigning one visible boot to independently animated legs. The near
+sole now follows the original curved occlusion boundary: East/right
+[114,182,140,192), West/left [115,182,141,192), both 26 × 10 px. All 226/238
+opaque original sole texels remain intact and translate by integer pixels.
+The calf has one continuous skin map, without a separately rotated/cut boot.
+
+V5 additionally rebuilds complete far arms and legs from the material and
+volume of the same direction, preserving original visible far-foot texels.
+There is no mirrored opposite-view substitute, global foot enlargement or
+invented glowing detail. Former far arms had four material shades and reduced
+width; their completed sources now match near-arm volume and shading.
+
+| View / part | Near / far median perpendicular width | Near / far material shades | Near / far shading pixels |
+|---|---:|---:|---:|
+| East arm | 20 / 20 px | 11 / 11 | 303 / 346 |
+| West arm | 22.5 / 22.5 px | 13 / 13 | 365 / 418 |
+| East leg | 22.5 / 22.5 px | 12 / 12 | 252 / 266 |
+| West leg | 24 / 24 px | 12 / 11 | 258 / 270 |
+
+The full-part comparison uses six cross-sections normal to the two bones.
+Occlusion is measured separately: visible area must not be mistaken for missing
+source geometry. Per-frame comparison uses opposing gait phases i versus i+4,
+or the corresponding opposite-hand punch. Walk/run far-to-near width ratios
+are 0.97–1.07, with at least comparable shading detail. Source outline medians
+are 2 px; rasterized poses and outline runs are recorded individually.
+`far_limb_and_jump_validation.json` has 2,192 checks covering source and frame
+connectivity, shading, matched-phase widths, invariant jump torso and attached
+roots. `SIDE_PIXEL_REVIEW.md` explains the definitions and exact values.
+The historical v4 side-gait JSON preserves near-sole provenance; its old far
+limb measurements are explicitly superseded.
+
+Both jumps were rebuilt as 128 independently composed frames. Normal jump uses
+one unscaled completed torso; sprint_jump uses one fixed forward-lean torso
+from sprint phase 00. Their texture, silhouette and opaque area stay identical
+after reversing translation in every frame. No per-frame belly scaling,
+filler or changing core patch is allowed. Shoulder and hip roots follow the
+same torso translation; head adds a subtle -1/+1 px follow-through while face
+pixels remain unchanged. Sprint-jump 00/07 exactly match sprint 00.
+The original jump_south's 600 ms, launch/flight/landing character remains the
+reference; its torso squash is intentionally replaced by controlled weight
+shift under the user's newer rigid-torso requirement.
+
+V5 contains 177 pixel-changed frames versus v4. All 128 jump frames were freshly
+composed; 15 rest/boundary poses reproduce their predecessor naturally.
+The other changes are 32 E/W gait frames and 32 E/W punch frames. Sleep and the
+successful original breathing_idle remain byte-identical.
+
+Review every direction/frame against its own reference and intact parts, then
+play all directions synchronously at native size and integer Nearest Neighbor
+zoom. Check the full limb and its actual visible portion, silhouette width,
+outline, texture depth, joints, face and contact. Review 07→00 for loops and
+full one-shots plus return pose. Automated pixel counts never replace this
+visual gate; a rejected revision must remain inactive.
+
+`quality_review.json` binds the reviewed 448 frames to hashes. All changed
+frames were inspected in contact sheets. Actual synchronized browser playback
+covered all eight directions; jumps, gaits and punches at 1×/2×, explicit gait
+seams, preserved idle/sleep rechecked at 1× with prior 2× review retained.
+Original Godot jump_south playback/captures remain in the isolated reference
+lab from earlier in this task. The current game's separate graphical evidence
+uses main.tscn, real player state/input/physics and the existing Animation Lab;
+see `artifacts/motion-v5/` and the validation status for completed results.
+
+An existing scene change was first observed during v5 verification:
+`main.tscn` sets the old authoring `Body.visible=false`. Its author is unknown;
+it was preserved, not attributed to this rebuild. Exact current hash and
+original-backup verification are in `observed_scene_changes.json`. Reference
+animation tracks are unchanged. Do not silently classify this as an unchanged
+original scene or restore over it without checking subsequent work.
+
+## Jump presentation and physics
+
+Gravity 24, jump velocity 7, walk speed 4.5, run speed 7 and cooldown 0.15 remain
+unchanged. PNGs contain body pose, never the world-space flight arc. The
+original rig's sprite displacement is not baked again into these PNGs.
+`start_jump` selects sprint_jump only from actual sprint movement. It starts
+world velocity immediately, preserving responsiveness. Frames 00–03 advance
+using authored durations; 04 is held while rising, 05 while falling. Only
+actual `is_on_floor()` starts 06 (landing) and 07 (recovery). Sprint_jump 07
+matches sprint 00. Airborne facing and launch movement remain committed.
+
+The table reports preview durations, not a promise of a fixed physical flight
+time. Runtime flight can extend frames 04/05; landing and recovery keep their
+own durations. Initial compression overlaps the beginning of world ascent
+because the existing jump input is immediate. A grounded anticipation delay
+would be a separate gameplay change, not an implicit physics adjustment.
+
+## One click, one anatomical hand
+
+`punch` is the existing named Input Action, default left mouse button. The app
+handles the pressed edge in `_unhandled_input`, after GUI consumption, and
+projects the cursor onto the player ground plane/world. The existing inverse
+isometric facing conversion selects the direction before starting the strike.
+
+`player.start_punch(direction)` returns whether a real eight-frame non-looping
+clip started. It alternates left → right only after acceptance. Busy clicks
+are dropped, never queued or counted; holding the button does not repeat.
+Facing and movement stay locked during that single 460 ms strike. Jump,
+landing, sit, sleep, disabled controls and the lab block starting an attack.
+The existing state machine resumes idle/walk/run after animation completion.
+
+Hooks: `attack_started(hand, direction)` and
+`attack_ended(hand, direction, cancelled)`. End fires once on the matching
+animation's completion, or with `cancelled=true` on reset/lab interruption.
+There are no hitboxes, damage, stamina costs, authoritative networking or weapon
+rigs yet. These hooks are the bounded extension point, not a second state
+machine.
+
+## Backup and restore
+
+Dated backup, created before replacement:
+`/Users/christiandreger/Desktop/Duskroot_Backups/animation_integration_2026-09-10_19-03-03`.
+`manifest.json` records relative original paths, SHA-256 hashes and new paths;
+`originals/` preserves affected assets, scripts, scenes, resources, imports,
+registry and documentation. Its README contains restoration instructions.
+It is outside `game/`, so Godot cannot import backup copies or duplicate UIDs.
+
+To restore: close Godot/game; verify every backup file against its manifest;
+preserve any newer work first; copy the listed originals back to the recorded
+project root; remove only manifest-listed new paths after confirming they still
+belong to this revision; then run headless editor import and `tools/check.py`.
+The latest nested checkpoint `quality_v5_2026-09-10_20-15-03` records the
+listed runtime/source/script state immediately before v5, including quality_v4
+and the observed scene change. It is not a complete project snapshot; its
+restoration_note distinguishes task-created documentation without a pre-task
+original. The parent backup is the complete rollback for this task.
+The parent backup restores the pre-task game. Inactive v3/v4/fallback runtime
+folders have `.gdignore`, preventing duplicate imports.
+No broad deletion of current assets or Godot cache is required. Old source
+PNGs were never overwritten. Do not restore blindly over subsequent work.
+
+## Rebuild, import and checks
+
+Use `_source/rebuild.py` into a new Desktop version. Never call historical
+`make_sources()` over completed parts, edit active exported frames in place,
+copy `.uid`/`.import` files, or regenerate an eight-panel sheet as one image.
+The new version must repeat all visual gates and retain complete per-frame
+composition metadata. `tools/import_character_motion.py` is versioned: it requires a matching `quality_vN` directory/review version, exact hashes, a
+matching pre-integration registry backup and absent destination folders. Do not rerun it
+over an active version. Each later migration requires its own reviewed version and registry-matching
+backup checkpoint. The original task backup remains the full rollback source.
+
+Reproducible project checks:
+
+```sh
+python3 tools/check_asset_pipeline.py
+python3 tools/check.py
+.tools/Godot.app/Contents/MacOS/Godot --path game --script res://tests/test_motion_integration.gd -- --capture-motion
+```
+
+The last command runs actual viewport mouse events, GUI consumption, fast
+clicks/holding, both hands in all directions, measured displacement, normal and
+sprint jump/grounded landing, then all authored clips in the existing lab. It
+disables saves. Headless and graphical JSON reports distinguish execution modes.
+The aggregate includes the new motion-integration regression suite.
+Current numerical results live in the validation status, not in this contract.
+
+Remaining limits: the fully hidden E/W far arms lack complete original artwork
+and are locally reconstructed. Art inspection is the agent's recorded review,
+not a claimed later human acceptance. Target hardware/export/co-op acceptance,
+combat damage and precise stride-to-distance tuning beyond the measured
+unchanged movement speeds remain separate work.

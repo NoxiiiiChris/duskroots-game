@@ -1,0 +1,7372 @@
+{
+  "south": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            166.0
+          ],
+          [
+            114.0,
+            177.0
+          ],
+          [
+            112.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            138.0,
+            166.0
+          ],
+          [
+            140.0,
+            177.0
+          ],
+          [
+            142.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            135.0
+          ],
+          [
+            106.47041978340728,
+            149.18612918765052
+          ],
+          [
+            97.94083956681457,
+            163.37225837530104
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            135.0
+          ],
+          [
+            147.5295802165927,
+            149.18612918765052
+          ],
+          [
+            155.06463853781716,
+            163.4767868385687
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          154
+        ],
+        "scale": [
+          1.04,
+          0.95
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/south/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            166.0
+          ],
+          [
+            114.0,
+            177.0
+          ],
+          [
+            112.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            138.0,
+            166.0
+          ],
+          [
+            140.0,
+            177.0
+          ],
+          [
+            142.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            135.0
+          ],
+          [
+            105.03429143259697,
+            148.21683217528278
+          ],
+          [
+            95.06858286519395,
+            161.43366435056555
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            135.0
+          ],
+          [
+            148.96570856740303,
+            148.21683217528278
+          ],
+          [
+            157.95326953407226,
+            161.6415760413833
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          154
+        ],
+        "scale": [
+          1.08,
+          0.9
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        2
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/south/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            164.0
+          ],
+          [
+            115.56009990433601,
+            175.31046805903748
+          ],
+          [
+            115.11046787741358,
+            186.48176301711487
+          ]
+        ],
+        "leg_left": [
+          [
+            138.0,
+            164.0
+          ],
+          [
+            138.44963202692242,
+            175.1712949580774
+          ],
+          [
+            138.89926405384483,
+            186.34258991615482
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            135.0
+          ],
+          [
+            98.44705536226536,
+            134.99511941685395
+          ],
+          [
+            81.8941107245307,
+            134.99023883370788
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            135.0
+          ],
+          [
+            155.55294463773464,
+            134.99511941685395
+          ],
+          [
+            171.68327101372859,
+            135.89654662074454
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          154
+        ],
+        "scale": [
+          0.98,
+          1.04
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/south/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            6,
+            -3
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -6,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            162.0
+          ],
+          [
+            116.94923201726053,
+            173.40164122448732
+          ],
+          [
+            117.86438986081012,
+            184.5444634038721
+          ]
+        ],
+        "leg_left": [
+          [
+            138.0,
+            162.0
+          ],
+          [
+            137.0848421564504,
+            173.14282217938478
+          ],
+          [
+            136.1696843129008,
+            184.2856443587696
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            135.0
+          ],
+          [
+            103.29875169149105,
+            123.29184950461361
+          ],
+          [
+            91.59750338298211,
+            111.58369900922722
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            135.0
+          ],
+          [
+            150.70124830850895,
+            123.29184950461361
+          ],
+          [
+            162.74451676034357,
+            112.52339163001312
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          154
+        ],
+        "scale": [
+          0.94,
+          1.1
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/south/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            5,
+            -3
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -5,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            162.0
+          ],
+          [
+            116.5513514034268,
+            173.39292387566917
+          ],
+          [
+            117.07707287163885,
+            184.5608966969945
+          ]
+        ],
+        "leg_left": [
+          [
+            138.0,
+            162.0
+          ],
+          [
+            137.47427853178795,
+            173.16797282132532
+          ],
+          [
+            136.94855706357592,
+            184.33594564265064
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            135.0
+          ],
+          [
+            100.25343407163106,
+            127.48077176032882
+          ],
+          [
+            85.50686814326214,
+            119.96154352065764
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            135.0
+          ],
+          [
+            153.74656592836894,
+            127.48077176032882
+          ],
+          [
+            168.52803135344035,
+            120.96093434767673
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          154
+        ],
+        "scale": [
+          0.97,
+          1.06
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/south/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            164.0
+          ],
+          [
+            115.56009990433601,
+            175.31046805903748
+          ],
+          [
+            115.11046787741358,
+            186.48176301711487
+          ]
+        ],
+        "leg_left": [
+          [
+            138.0,
+            164.0
+          ],
+          [
+            138.44963202692242,
+            175.1712949580774
+          ],
+          [
+            138.89926405384483,
+            186.34258991615482
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            135.0
+          ],
+          [
+            98.6976842812078,
+            137.86958223524275
+          ],
+          [
+            82.3953685624156,
+            140.7391644704855
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            135.0
+          ],
+          [
+            155.30231571879222,
+            137.86958223524275
+          ],
+          [
+            171.03105500123337,
+            141.55831651477448
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          154
+        ],
+        "scale": [
+          1.02,
+          0.98
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -1
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/south/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -4,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            4,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            166.0
+          ],
+          [
+            112.13544678662714,
+            176.3119407501335
+          ],
+          [
+            108.25570132626649,
+            186.79752967793394
+          ]
+        ],
+        "leg_left": [
+          [
+            138.0,
+            166.0
+          ],
+          [
+            141.87974546036065,
+            176.48558892780042
+          ],
+          [
+            145.7594909207213,
+            186.97117785560084
+          ]
+        ],
+        "arm_right": [
+          [
+            115.0,
+            135.0
+          ],
+          [
+            103.29184950461361,
+            146.70124830850895
+          ],
+          [
+            91.58369900922722,
+            158.4024966170179
+          ]
+        ],
+        "arm_left": [
+          [
+            139.0,
+            135.0
+          ],
+          [
+            150.70815049538638,
+            146.70124830850895
+          ],
+          [
+            161.47660836998688,
+            158.74451676034357
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          154
+        ],
+        "scale": [
+          1.12,
+          0.85
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        3
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/south/frame_06"
+    },
+    {
+      "targets": {
+        "leg_right": [
+          [
+            117,
+            166
+          ],
+          [
+            114,
+            177
+          ],
+          [
+            112,
+            188
+          ]
+        ],
+        "leg_left": [
+          [
+            138,
+            166
+          ],
+          [
+            140,
+            177
+          ],
+          [
+            142,
+            188
+          ]
+        ],
+        "arm_right": [
+          [
+            115,
+            135
+          ],
+          [
+            108,
+            150
+          ],
+          [
+            101,
+            165
+          ]
+        ],
+        "arm_left": [
+          [
+            139,
+            135
+          ],
+          [
+            146,
+            150
+          ],
+          [
+            152,
+            165
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1,
+          1
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_right",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/south/frame_07"
+    }
+  ],
+  "southwest": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            164.0
+          ],
+          [
+            115.0,
+            174.0
+          ],
+          [
+            113.0,
+            184.0
+          ]
+        ],
+        "leg_left": [
+          [
+            135.0,
+            164.0
+          ],
+          [
+            136.0,
+            176.0
+          ],
+          [
+            136.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            112.0,
+            133.0
+          ],
+          [
+            108.60104158402903,
+            147.74608699575924
+          ],
+          [
+            104.30034945836249,
+            161.4027354586959
+          ]
+        ],
+        "arm_left": [
+          [
+            140.0,
+            134.0
+          ],
+          [
+            145.39013065848914,
+            148.5583821726322
+          ],
+          [
+            149.78467519571922,
+            163.21061675682793
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          148
+        ],
+        "scale": [
+          1.04,
+          0.95
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southwest/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            164.0
+          ],
+          [
+            115.0,
+            174.0
+          ],
+          [
+            113.0,
+            184.0
+          ]
+        ],
+        "leg_left": [
+          [
+            135.0,
+            164.0
+          ],
+          [
+            136.0,
+            176.0
+          ],
+          [
+            136.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            112.0,
+            133.0
+          ],
+          [
+            107.23208834864506,
+            147.361999111714
+          ],
+          [
+            101.66866956440138,
+            160.55473845694192
+          ]
+        ],
+        "arm_left": [
+          [
+            140.0,
+            134.0
+          ],
+          [
+            146.7326785507298,
+            147.98824647811665
+          ],
+          [
+            152.48297365177214,
+            162.163369273032
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          148
+        ],
+        "scale": [
+          1.08,
+          0.9
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        2
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southwest/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            162.0
+          ],
+          [
+            116.41119487211752,
+            172.18102688933584
+          ],
+          [
+            115.82238974423502,
+            182.36205377867168
+          ]
+        ],
+        "leg_left": [
+          [
+            135.0,
+            162.0
+          ],
+          [
+            134.32019085722078,
+            174.0223899258589
+          ],
+          [
+            132.6501136457,
+            185.90560675075776
+          ]
+        ],
+        "arm_right": [
+          [
+            112.0,
+            133.0
+          ],
+          [
+            98.18252969864278,
+            139.17069805379515
+          ],
+          [
+            84.69137051956994,
+            143.9653434009422
+          ]
+        ],
+        "arm_left": [
+          [
+            140.0,
+            134.0
+          ],
+          [
+            154.8672118857209,
+            138.46833422486267
+          ],
+          [
+            169.20955297925997,
+            143.78785036419157
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          148
+        ],
+        "scale": [
+          0.98,
+          1.04
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southwest/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            5,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -6,
+            -5
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            160.0
+          ],
+          [
+            117.65633879844707,
+            170.1768963530957
+          ],
+          [
+            118.31267759689415,
+            180.35379270619146
+          ]
+        ],
+        "leg_left": [
+          [
+            135.0,
+            160.0
+          ],
+          [
+            132.86009728505883,
+            171.84992896057133
+          ],
+          [
+            129.75426874382856,
+            183.44103887604015
+          ]
+        ],
+        "arm_right": [
+          [
+            112.0,
+            133.0
+          ],
+          [
+            97.47733847738444,
+            128.7464952921689
+          ],
+          [
+            84.09486987977817,
+            123.65635440668427
+          ]
+        ],
+        "arm_left": [
+          [
+            140.0,
+            134.0
+          ],
+          [
+            154.2191047752598,
+            127.76966618950605
+          ],
+          [
+            168.5899879241975,
+            122.52774693034354
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          148
+        ],
+        "scale": [
+          0.94,
+          1.1
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southwest/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            5,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -5,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            160.0
+          ],
+          [
+            117.30077041386818,
+            170.1936027565401
+          ],
+          [
+            117.60154082773636,
+            180.38720551308018
+          ]
+        ],
+        "leg_left": [
+          [
+            135.0,
+            160.0
+          ],
+          [
+            133.27495741265886,
+            171.91739183176668
+          ],
+          [
+            130.57554476053247,
+            183.6098326091895
+          ]
+        ],
+        "arm_right": [
+          [
+            112.0,
+            133.0
+          ],
+          [
+            96.86731974220768,
+            132.95541059068702
+          ],
+          [
+            82.59701006655345,
+            131.78996571385704
+          ]
+        ],
+        "arm_left": [
+          [
+            140.0,
+            134.0
+          ],
+          [
+            155.39116514317126,
+            131.9721845410319
+          ],
+          [
+            170.65308784365305,
+            130.9359821068914
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          148
+        ],
+        "scale": [
+          0.97,
+          1.06
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southwest/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            162.0
+          ],
+          [
+            116.41119487211752,
+            172.18102688933584
+          ],
+          [
+            115.82238974423502,
+            182.36205377867168
+          ]
+        ],
+        "leg_left": [
+          [
+            135.0,
+            162.0
+          ],
+          [
+            134.32019085722078,
+            174.0223899258589
+          ],
+          [
+            132.6501136457,
+            185.90560675075776
+          ]
+        ],
+        "arm_right": [
+          [
+            112.0,
+            133.0
+          ],
+          [
+            99.31441972823676,
+            141.25082136327356
+          ],
+          [
+            86.73647517855767,
+            148.0915311879334
+          ]
+        ],
+        "arm_left": [
+          [
+            140.0,
+            134.0
+          ],
+          [
+            153.98805608829275,
+            140.73307410257573
+          ],
+          [
+            167.32487426832077,
+            148.22502183550034
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          148
+        ],
+        "scale": [
+          1.02,
+          0.98
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -1
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southwest/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            -3,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            4,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            117.0,
+            164.0
+          ],
+          [
+            113.29390271730628,
+            173.50078117478822
+          ],
+          [
+            109.58780543461256,
+            183.00156234957643
+          ]
+        ],
+        "leg_left": [
+          [
+            135.0,
+            164.0
+          ],
+          [
+            138.06858588501538,
+            175.64404485847956
+          ],
+          [
+            140.15236401701853,
+            187.46173789462605
+          ]
+        ],
+        "arm_right": [
+          [
+            112.0,
+            133.0
+          ],
+          [
+            105.47432786938629,
+            146.65340994930318
+          ],
+          [
+            98.30553682418665,
+            159.04729694855672
+          ]
+        ],
+        "arm_left": [
+          [
+            140.0,
+            134.0
+          ],
+          [
+            148.4283139952493,
+            147.03700591383944
+          ],
+          [
+            155.90530705818082,
+            160.38221384541077
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          148
+        ],
+        "scale": [
+          1.12,
+          0.85
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        3
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southwest/frame_06"
+    },
+    {
+      "targets": {
+        "leg_right": [
+          [
+            117,
+            164
+          ],
+          [
+            115,
+            174
+          ],
+          [
+            113,
+            184
+          ]
+        ],
+        "leg_left": [
+          [
+            135,
+            164
+          ],
+          [
+            136,
+            176
+          ],
+          [
+            136,
+            188
+          ]
+        ],
+        "arm_right": [
+          [
+            112,
+            133
+          ],
+          [
+            110,
+            148
+          ],
+          [
+            107,
+            162
+          ]
+        ],
+        "arm_left": [
+          [
+            140,
+            134
+          ],
+          [
+            144,
+            149
+          ],
+          [
+            147,
+            164
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          125,
+          164
+        ],
+        "scale": [
+          1,
+          1
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southwest/frame_07"
+    }
+  ],
+  "west": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            124.0,
+            164.0
+          ],
+          [
+            124.0,
+            173.0
+          ],
+          [
+            120.0,
+            183.0
+          ]
+        ],
+        "leg_left": [
+          [
+            130.0,
+            167.0
+          ],
+          [
+            130.0,
+            178.0
+          ],
+          [
+            127.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            140.0
+          ],
+          [
+            119.04547020952214,
+            154.03559519436374
+          ],
+          [
+            118.16127143087391,
+            167.0054908192266
+          ]
+        ],
+        "arm_left": [
+          [
+            133.0,
+            142.0
+          ],
+          [
+            131.05010165185092,
+            155.89956461303322
+          ],
+          [
+            129.1682185943671,
+            168.80144494723083
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          152
+        ],
+        "scale": [
+          1.04,
+          0.95
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/west/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            124.0,
+            164.0
+          ],
+          [
+            124.0,
+            173.0
+          ],
+          [
+            120.0,
+            183.0
+          ]
+        ],
+        "leg_left": [
+          [
+            130.0,
+            167.0
+          ],
+          [
+            130.0,
+            178.0
+          ],
+          [
+            127.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            140.0
+          ],
+          [
+            118.09072982639118,
+            154.00618533903452
+          ],
+          [
+            116.32642738474523,
+            166.88590726516327
+          ]
+        ],
+        "arm_left": [
+          [
+            133.0,
+            142.0
+          ],
+          [
+            130.10923414544828,
+            155.7347541941659
+          ],
+          [
+            127.35418386333089,
+            168.47876054786036
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          152
+        ],
+        "scale": [
+          1.08,
+          0.9
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        2
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/west/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            -3
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            124.0,
+            162.0
+          ],
+          [
+            125.25255790864058,
+            170.91241261867413
+          ],
+          [
+            122.68321664327496,
+            181.3717857099301
+          ]
+        ],
+        "leg_left": [
+          [
+            130.0,
+            165.0
+          ],
+          [
+            128.46909588943927,
+            175.89294875615727
+          ],
+          [
+            124.10656067361391,
+            185.37811014069277
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            140.0
+          ],
+          [
+            110.32708282340148,
+            151.03542059225032
+          ],
+          [
+            101.5863143267508,
+            160.65825624957913
+          ]
+        ],
+        "arm_left": [
+          [
+            133.0,
+            142.0
+          ],
+          [
+            122.84664656842781,
+            151.69068697738098
+          ],
+          [
+            113.3656599442903,
+            160.64115582727513
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          152
+        ],
+        "scale": [
+          0.98,
+          1.04
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/west/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            5,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -5,
+            -5
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            124.0,
+            160.0
+          ],
+          [
+            126.32937140592269,
+            168.69333243660162
+          ],
+          [
+            125.05385855179162,
+            179.3878668799024
+          ]
+        ],
+        "leg_left": [
+          [
+            130.0,
+            163.0
+          ],
+          [
+            127.15299050387227,
+            173.62518408917975
+          ],
+          [
+            121.66702257397986,
+            182.50798521676288
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            140.0
+          ],
+          [
+            106.04077348351831,
+            145.3905888448775
+          ],
+          [
+            93.71256596583771,
+            149.51554937814367
+          ]
+        ],
+        "arm_left": [
+          [
+            133.0,
+            142.0
+          ],
+          [
+            119.40616417070811,
+            145.49394153446508
+          ],
+          [
+            106.76065199662244,
+            148.6705784125251
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          152
+        ],
+        "scale": [
+          0.94,
+          1.1
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/west/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            4,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -5,
+            -5
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            124.0,
+            160.0
+          ],
+          [
+            126.02455948909478,
+            168.76933058306713
+          ],
+          [
+            124.3765897733925,
+            179.41283544829494
+          ]
+        ],
+        "leg_left": [
+          [
+            130.0,
+            163.0
+          ],
+          [
+            127.52553840221748,
+            173.7180707126376
+          ],
+          [
+            122.35291766442313,
+            182.78691819745833
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            140.0
+          ],
+          [
+            107.40317271927837,
+            147.906554054777
+          ],
+          [
+            96.16760029388021,
+            154.44581336097005
+          ]
+        ],
+        "arm_left": [
+          [
+            133.0,
+            142.0
+          ],
+          [
+            120.3971328260179,
+            148.1780044508696
+          ],
+          [
+            108.6585404539895,
+            153.85298895510894
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          152
+        ],
+        "scale": [
+          0.97,
+          1.06
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/west/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            -3
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            124.0,
+            162.0
+          ],
+          [
+            125.25255790864058,
+            170.91241261867413
+          ],
+          [
+            122.68321664327496,
+            181.3717857099301
+          ]
+        ],
+        "leg_left": [
+          [
+            130.0,
+            165.0
+          ],
+          [
+            128.46909588943927,
+            175.89294875615727
+          ],
+          [
+            124.10656067361391,
+            185.37811014069277
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            140.0
+          ],
+          [
+            111.63207866304093,
+            151.94628541314762
+          ],
+          [
+            104.03683300975428,
+            162.49674717869277
+          ]
+        ],
+        "arm_left": [
+          [
+            133.0,
+            142.0
+          ],
+          [
+            124.0089306991109,
+            152.77778608187273
+          ],
+          [
+            115.60211106385924,
+            162.74399818178046
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          152
+        ],
+        "scale": [
+          1.02,
+          0.98
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -1
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/west/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            -3,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            4,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            124.0,
+            164.0
+          ],
+          [
+            122.43716640099763,
+            172.86326977710988
+          ],
+          [
+            116.7614536122795,
+            182.01675459656423
+          ]
+        ],
+        "leg_left": [
+          [
+            130.0,
+            167.0
+          ],
+          [
+            131.91012995433624,
+            177.8328852831343
+          ],
+          [
+            130.6921884719689,
+            188.20190734625714
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            140.0
+          ],
+          [
+            116.82505530397113,
+            153.86613196133715
+          ],
+          [
+            113.90069159750088,
+            166.5329428035452
+          ]
+        ],
+        "arm_left": [
+          [
+            133.0,
+            142.0
+          ],
+          [
+            128.87631517440064,
+            155.41622985264942
+          ],
+          [
+            124.97758140314518,
+            167.8580896405136
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          152
+        ],
+        "scale": [
+          1.12,
+          0.85
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        3
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/west/frame_06"
+    },
+    {
+      "targets": {
+        "leg_right": [
+          [
+            124,
+            164
+          ],
+          [
+            124,
+            173
+          ],
+          [
+            120,
+            183
+          ]
+        ],
+        "leg_left": [
+          [
+            130,
+            167
+          ],
+          [
+            130,
+            178
+          ],
+          [
+            127,
+            188
+          ]
+        ],
+        "arm_right": [
+          [
+            119,
+            140
+          ],
+          [
+            120,
+            154
+          ],
+          [
+            120,
+            167
+          ]
+        ],
+        "arm_left": [
+          [
+            133,
+            142
+          ],
+          [
+            132,
+            156
+          ],
+          [
+            131,
+            169
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          127,
+          171
+        ],
+        "scale": [
+          1,
+          1
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/west/frame_07"
+    }
+  ],
+  "northwest": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            138.0,
+            168.0
+          ],
+          [
+            137.0,
+            176.0
+          ],
+          [
+            136.0,
+            185.0
+          ]
+        ],
+        "leg_left": [
+          [
+            119.0,
+            170.0
+          ],
+          [
+            118.0,
+            179.0
+          ],
+          [
+            116.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            141.0,
+            135.0
+          ],
+          [
+            144.21125359284395,
+            147.75491475324108
+          ],
+          [
+            147.51635959725138,
+            161.50541562774123
+          ]
+        ],
+        "arm_left": [
+          [
+            118.0,
+            137.0
+          ],
+          [
+            112.60986934151086,
+            151.5583821726322
+          ],
+          [
+            107.31359109458523,
+            165.12117822400535
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          151
+        ],
+        "scale": [
+          1.04,
+          0.95
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northwest/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            138.0,
+            168.0
+          ],
+          [
+            137.0,
+            176.0
+          ],
+          [
+            136.0,
+            185.0
+          ]
+        ],
+        "leg_left": [
+          [
+            119.0,
+            170.0
+          ],
+          [
+            118.0,
+            179.0
+          ],
+          [
+            116.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            141.0,
+            135.0
+          ],
+          [
+            145.3941590177576,
+            147.39723221233916
+          ],
+          [
+            149.97519435231385,
+            160.77684787436573
+          ]
+        ],
+        "arm_left": [
+          [
+            118.0,
+            137.0
+          ],
+          [
+            111.26732144927021,
+            150.98824647811665
+          ],
+          [
+            104.72151921533911,
+            163.9941095065459
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          151
+        ],
+        "scale": [
+          1.08,
+          0.9
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        2
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northwest/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            -2,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            138.0,
+            166.0
+          ],
+          [
+            135.8963471235779,
+            173.7829714489725
+          ],
+          [
+            133.65352114619574,
+            182.55621096668656
+          ]
+        ],
+        "leg_left": [
+          [
+            119.0,
+            168.0
+          ],
+          [
+            119.26228983989901,
+            177.0515857196342
+          ],
+          [
+            118.53431161105647,
+            186.24234454022846
+          ]
+        ],
+        "arm_right": [
+          [
+            141.0,
+            135.0
+          ],
+          [
+            153.11510647242474,
+            140.12095646943146
+          ],
+          [
+            166.08139485931574,
+            145.76678373104477
+          ]
+        ],
+        "arm_left": [
+          [
+            118.0,
+            137.0
+          ],
+          [
+            103.1327881142791,
+            141.46833422486267
+          ],
+          [
+            89.11675814302443,
+            145.4117976575435
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          151
+        ],
+        "scale": [
+          0.98,
+          1.04
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northwest/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            -4,
+            -5
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            5,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            138.0,
+            164.0
+          ],
+          [
+            134.96352181289078,
+            171.46858756521002
+          ],
+          [
+            131.668224580679,
+            179.90310095670912
+          ]
+        ],
+        "leg_left": [
+          [
+            119.0,
+            166.0
+          ],
+          [
+            120.36344557963362,
+            174.95215148170413
+          ],
+          [
+            120.76096533297817,
+            184.16312200851078
+          ]
+        ],
+        "arm_right": [
+          [
+            141.0,
+            135.0
+          ],
+          [
+            153.54583241995272,
+            131.05005203952467
+          ],
+          [
+            167.08007939123686,
+            126.94832570537146
+          ]
+        ],
+        "arm_left": [
+          [
+            118.0,
+            137.0
+          ],
+          [
+            103.78089522474019,
+            130.76966618950607
+          ],
+          [
+            90.55020500081181,
+            124.69111075269001
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          151
+        ],
+        "scale": [
+          0.94,
+          1.1
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northwest/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            -4,
+            -5
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            4,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            138.0,
+            164.0
+          ],
+          [
+            135.22602150046384,
+            171.57000946393802
+          ],
+          [
+            132.2270919465838,
+            180.11438899266128
+          ]
+        ],
+        "leg_left": [
+          [
+            119.0,
+            166.0
+          ],
+          [
+            120.05018942430955,
+            174.99428163741098
+          ],
+          [
+            120.12600878383387,
+            184.21351432916583
+          ]
+        ],
+        "arm_right": [
+          [
+            141.0,
+            135.0
+          ],
+          [
+            154.1494542081372,
+            134.69692570530808
+          ],
+          [
+            168.29052144110196,
+            134.52309385330565
+          ]
+        ],
+        "arm_left": [
+          [
+            118.0,
+            137.0
+          ],
+          [
+            102.60883485682874,
+            134.9721845410319
+          ],
+          [
+            88.20928273848503,
+            132.81512663937437
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          151
+        ],
+        "scale": [
+          0.97,
+          1.06
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northwest/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            -2,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            138.0,
+            166.0
+          ],
+          [
+            135.8963471235779,
+            173.7829714489725
+          ],
+          [
+            133.65352114619574,
+            182.55621096668656
+          ]
+        ],
+        "leg_left": [
+          [
+            119.0,
+            168.0
+          ],
+          [
+            119.26228983989901,
+            177.0515857196342
+          ],
+          [
+            118.53431161105647,
+            186.24234454022846
+          ]
+        ],
+        "arm_right": [
+          [
+            141.0,
+            135.0
+          ],
+          [
+            152.1678330110654,
+            141.94834554674404
+          ],
+          [
+            164.09453965247974,
+            149.54792900175283
+          ]
+        ],
+        "arm_left": [
+          [
+            118.0,
+            137.0
+          ],
+          [
+            104.01194391170725,
+            143.73307410257573
+          ],
+          [
+            90.7827614537634,
+            149.8149102968867
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          151
+        ],
+        "scale": [
+          1.02,
+          0.98
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -1
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northwest/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            138.0,
+            168.0
+          ],
+          [
+            138.40437766832324,
+            176.0521102017646
+          ],
+          [
+            138.9824035143134,
+            185.0890281565414
+          ]
+        ],
+        "leg_left": [
+          [
+            119.0,
+            170.0
+          ],
+          [
+            116.45235864798542,
+            178.68962159944294
+          ],
+          [
+            112.91990954295864,
+            187.20559502121895
+          ]
+        ],
+        "arm_right": [
+          [
+            141.0,
+            135.0
+          ],
+          [
+            146.90926809514997,
+            146.7507680846676
+          ],
+          [
+            153.1267382080318,
+            159.452857101653
+          ]
+        ],
+        "arm_left": [
+          [
+            118.0,
+            137.0
+          ],
+          [
+            109.57168600475069,
+            150.03700591383944
+          ],
+          [
+            101.45157402723325,
+            162.12269089536107
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          151
+        ],
+        "scale": [
+          1.12,
+          0.85
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        3
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northwest/frame_06"
+    },
+    {
+      "targets": {
+        "leg_right": [
+          [
+            138,
+            168
+          ],
+          [
+            137,
+            176
+          ],
+          [
+            136,
+            185
+          ]
+        ],
+        "leg_left": [
+          [
+            119,
+            170
+          ],
+          [
+            118,
+            179
+          ],
+          [
+            116,
+            188
+          ]
+        ],
+        "arm_right": [
+          [
+            141,
+            135
+          ],
+          [
+            143,
+            148
+          ],
+          [
+            145,
+            162
+          ]
+        ],
+        "arm_left": [
+          [
+            118,
+            137
+          ],
+          [
+            114,
+            152
+          ],
+          [
+            110,
+            166
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          164
+        ],
+        "scale": [
+          1,
+          1
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_right",
+        "leg_right",
+        "leg_left",
+        "torso",
+        "arm_left",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northwest/frame_07"
+    }
+  ],
+  "north": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            141.0,
+            167.0
+          ],
+          [
+            142.0,
+            178.0
+          ],
+          [
+            142.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            118.0,
+            167.0
+          ],
+          [
+            115.0,
+            178.0
+          ],
+          [
+            112.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            149.0,
+            139.0
+          ],
+          [
+            151.35339191784777,
+            151.8242561765199
+          ],
+          [
+            154.7013057310638,
+            164.54398388977214
+          ]
+        ],
+        "arm_left": [
+          [
+            108.0,
+            139.0
+          ],
+          [
+            104.65208618678396,
+            151.71972771325224
+          ],
+          [
+            100.30965047819964,
+            164.33492696323685
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          152
+        ],
+        "scale": [
+          1.04,
+          0.95
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/north/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            141.0,
+            167.0
+          ],
+          [
+            142.0,
+            178.0
+          ],
+          [
+            142.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            118.0,
+            167.0
+          ],
+          [
+            115.0,
+            178.0
+          ],
+          [
+            112.0,
+            188.0
+          ]
+        ],
+        "arm_right": [
+          [
+            149.0,
+            139.0
+          ],
+          [
+            152.6809995813647,
+            151.5080071187217
+          ],
+          [
+            157.34014676346317,
+            163.80810254662566
+          ]
+        ],
+        "arm_left": [
+          [
+            108.0,
+            139.0
+          ],
+          [
+            103.34085281790152,
+            151.30009542790395
+          ],
+          [
+            97.70355803506922,
+            163.39227916499016
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          152
+        ],
+        "scale": [
+          1.08,
+          0.9
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        2
+      ],
+      "layer_order": [
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/north/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            3,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            141.0,
+            165.0
+          ],
+          [
+            140.45936395818086,
+            176.03212185711735
+          ],
+          [
+            139.06763294858018,
+            185.93480254453306
+          ]
+        ],
+        "leg_left": [
+          [
+            118.0,
+            165.0
+          ],
+          [
+            116.56009990433601,
+            176.31046805903748
+          ],
+          [
+            114.98102670771195,
+            186.63066804933337
+          ]
+        ],
+        "arm_right": [
+          [
+            149.0,
+            139.0
+          ],
+          [
+            161.20461949321714,
+            143.58772961559245
+          ],
+          [
+            173.831857248175,
+            147.26915144414824
+          ]
+        ],
+        "arm_left": [
+          [
+            108.0,
+            139.0
+          ],
+          [
+            95.37276224504215,
+            142.68142182855578
+          ],
+          [
+            82.32290622834361,
+            145.45653587007493
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          152
+        ],
+        "scale": [
+          0.98,
+          1.04
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/north/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -5,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            6,
+            -3
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            141.0,
+            163.0
+          ],
+          [
+            139.11891633016134,
+            173.88400313428227
+          ],
+          [
+            136.53072587913613,
+            183.54326139717296
+          ]
+        ],
+        "leg_left": [
+          [
+            118.0,
+            163.0
+          ],
+          [
+            117.94923201726053,
+            174.40164122448732
+          ],
+          [
+            117.63964498941853,
+            184.83735662268555
+          ]
+        ],
+        "arm_right": [
+          [
+            149.0,
+            139.0
+          ],
+          [
+            160.87398392689113,
+            133.6140455159804
+          ],
+          [
+            172.40594771045662,
+            127.28839841117488
+          ]
+        ],
+        "arm_left": [
+          [
+            108.0,
+            139.0
+          ],
+          [
+            96.46803621643453,
+            132.6743528951945
+          ],
+          [
+            85.27809257619472,
+            125.40901316960307
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          152
+        ],
+        "scale": [
+          0.94,
+          1.1
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/north/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -5,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            5,
+            -3
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            141.0,
+            163.0
+          ],
+          [
+            139.4999084670027,
+            173.94302176698145
+          ],
+          [
+            137.25039792356407,
+            183.6867224148338
+          ]
+        ],
+        "leg_left": [
+          [
+            118.0,
+            163.0
+          ],
+          [
+            117.5513514034268,
+            174.39292387566917
+          ],
+          [
+            116.87775175250975,
+            184.81147768655313
+          ]
+        ],
+        "arm_right": [
+          [
+            149.0,
+            139.0
+          ],
+          [
+            161.95718125454573,
+            137.5469157158484
+          ],
+          [
+            174.87946301238898,
+            135.0944406046777
+          ]
+        ],
+        "arm_left": [
+          [
+            108.0,
+            139.0
+          ],
+          [
+            95.07771824215675,
+            136.5475248888293
+          ],
+          [
+            82.190335981016,
+            133.0956589506395
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          152
+        ],
+        "scale": [
+          0.97,
+          1.06
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/north/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            3,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            141.0,
+            165.0
+          ],
+          [
+            140.45936395818086,
+            176.03212185711735
+          ],
+          [
+            139.06763294858018,
+            185.93480254453306
+          ]
+        ],
+        "leg_left": [
+          [
+            118.0,
+            165.0
+          ],
+          [
+            116.56009990433601,
+            176.31046805903748
+          ],
+          [
+            114.98102670771195,
+            186.63066804933337
+          ]
+        ],
+        "arm_right": [
+          [
+            149.0,
+            139.0
+          ],
+          [
+            160.22255301210794,
+            145.6373416282746
+          ],
+          [
+            172.01868246056694,
+            151.4555312122602
+          ]
+        ],
+        "arm_left": [
+          [
+            108.0,
+            139.0
+          ],
+          [
+            96.20387055154102,
+            144.81818958398563
+          ],
+          [
+            83.83416466673098,
+            149.81722712368224
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          152
+        ],
+        "scale": [
+          1.02,
+          0.98
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -1
+      ],
+      "layer_order": [
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/north/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            4,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -4,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            141.0,
+            167.0
+          ],
+          [
+            143.89493770734845,
+            177.65923710546735
+          ],
+          [
+            145.63141948401775,
+            187.50731463558944
+          ]
+        ],
+        "leg_left": [
+          [
+            118.0,
+            167.0
+          ],
+          [
+            113.13544678662714,
+            177.3119407501335
+          ],
+          [
+            108.44454175092122,
+            186.6390737472548
+          ]
+        ],
+        "arm_right": [
+          [
+            149.0,
+            139.0
+          ],
+          [
+            154.3859544840196,
+            150.87398392689113
+          ],
+          [
+            160.71160158882512,
+            162.40594771045662
+          ]
+        ],
+        "arm_left": [
+          [
+            108.0,
+            139.0
+          ],
+          [
+            101.67435289519449,
+            150.53196378356546
+          ],
+          [
+            94.40901316960307,
+            161.72190742380528
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          152
+        ],
+        "scale": [
+          1.12,
+          0.85
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        3
+      ],
+      "layer_order": [
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/north/frame_06"
+    },
+    {
+      "targets": {
+        "leg_right": [
+          [
+            141,
+            167
+          ],
+          [
+            142,
+            178
+          ],
+          [
+            142,
+            188
+          ]
+        ],
+        "leg_left": [
+          [
+            118,
+            167
+          ],
+          [
+            115,
+            178
+          ],
+          [
+            112,
+            188
+          ]
+        ],
+        "arm_right": [
+          [
+            149,
+            139
+          ],
+          [
+            150,
+            152
+          ],
+          [
+            152,
+            165
+          ]
+        ],
+        "arm_left": [
+          [
+            108,
+            139
+          ],
+          [
+            106,
+            152
+          ],
+          [
+            103,
+            165
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          167
+        ],
+        "scale": [
+          1,
+          1
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_left",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/north/frame_07"
+    }
+  ],
+  "northeast": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            137.0,
+            168.0
+          ],
+          [
+            138.0,
+            178.0
+          ],
+          [
+            139.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            117.0,
+            167.0
+          ],
+          [
+            118.0,
+            176.0
+          ],
+          [
+            118.0,
+            185.0
+          ]
+        ],
+        "arm_right": [
+          [
+            137.0,
+            136.0
+          ],
+          [
+            142.48398307005266,
+            151.5539682938913
+          ],
+          [
+            147.8741137285418,
+            166.1123504665235
+          ]
+        ],
+        "arm_left": [
+          [
+            112.0,
+            134.0
+          ],
+          [
+            108.69489399559255,
+            147.75050087450018
+          ],
+          [
+            106.29152170088066,
+            162.59044028182294
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          150
+        ],
+        "scale": [
+          1.04,
+          0.95
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northeast/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            137.0,
+            168.0
+          ],
+          [
+            138.0,
+            178.0
+          ],
+          [
+            139.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            117.0,
+            167.0
+          ],
+          [
+            118.0,
+            176.0
+          ],
+          [
+            118.0,
+            185.0
+          ]
+        ],
+        "arm_right": [
+          [
+            137.0,
+            136.0
+          ],
+          [
+            143.91955486752846,
+            150.97062992780408
+          ],
+          [
+            150.65223341825822,
+            164.95887640592073
+          ]
+        ],
+        "arm_left": [
+          [
+            112.0,
+            134.0
+          ],
+          [
+            107.41896466544374,
+            147.3796156620266
+          ],
+          [
+            103.63343646377623,
+            161.92849109053927
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          150
+        ],
+        "scale": [
+          1.08,
+          0.9
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        2
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northeast/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [
+            [
+              155,
+              133
+            ]
+          ],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            137.0,
+            166.0
+          ],
+          [
+            136.5985370591409,
+            176.04185378837576
+          ],
+          [
+            136.19707411828182,
+            186.08370757675152
+          ]
+        ],
+        "leg_left": [
+          [
+            117.0,
+            165.0
+          ],
+          [
+            119.24282597738215,
+            173.77323951771407
+          ],
+          [
+            120.49538388602275,
+            182.6856521363882
+          ]
+        ],
+        "arm_right": [
+          [
+            137.0,
+            136.0
+          ],
+          [
+            152.71839380018713,
+            140.99320501704452
+          ],
+          [
+            167.58560568590804,
+            145.4615392419072
+          ]
+        ],
+        "arm_left": [
+          [
+            112.0,
+            134.0
+          ],
+          [
+            99.03371161310902,
+            139.6458272616133
+          ],
+          [
+            85.74111210393363,
+            146.66770722987468
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          150
+        ],
+        "scale": [
+          0.98,
+          1.04
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northeast/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -5,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            5,
+            -5
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            137.0,
+            164.0
+          ],
+          [
+            135.37773537526385,
+            173.9180773079932
+          ],
+          [
+            133.75547075052773,
+            183.8361546159864
+          ]
+        ],
+        "leg_left": [
+          [
+            117.0,
+            163.0
+          ],
+          [
+            120.29529723221175,
+            171.43451339149908
+          ],
+          [
+            122.62466863813444,
+            180.1278458281007
+          ]
+        ],
+        "arm_right": [
+          [
+            137.0,
+            136.0
+          ],
+          [
+            152.2075193265912,
+            129.61788781582817
+          ],
+          [
+            166.42662410185102,
+            123.38755400533424
+          ]
+        ],
+        "arm_left": [
+          [
+            112.0,
+            134.0
+          ],
+          [
+            98.46575302871585,
+            129.89827366584677
+          ],
+          [
+            83.7913131324224,
+            126.6331835093471
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          150
+        ],
+        "scale": [
+          0.94,
+          1.1
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northeast/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -5,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            4,
+            -5
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": [
+            [
+              117,
+              142
+            ]
+          ]
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            137.0,
+            164.0
+          ],
+          [
+            135.7248595213466,
+            173.9686517021962
+          ],
+          [
+            134.44971904269318,
+            183.93730340439242
+          ]
+        ],
+        "leg_left": [
+          [
+            117.0,
+            163.0
+          ],
+          [
+            119.99892955388002,
+            171.54437952872325
+          ],
+          [
+            122.0234890429748,
+            180.31371011179036
+          ]
+        ],
+        "arm_right": [
+          [
+            137.0,
+            136.0
+          ],
+          [
+            153.38277816799882,
+            134.1014269837214
+          ],
+          [
+            168.7739433111701,
+            132.07361152475332
+          ]
+        ],
+        "arm_left": [
+          [
+            112.0,
+            134.0
+          ],
+          [
+            97.85893276703524,
+            133.82616814799755
+          ],
+          [
+            82.85549495193241,
+            134.77319176351216
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          150
+        ],
+        "scale": [
+          0.97,
+          1.06
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northeast/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            2,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            137.0,
+            166.0
+          ],
+          [
+            136.5985370591409,
+            176.04185378837576
+          ],
+          [
+            136.19707411828182,
+            186.08370757675152
+          ]
+        ],
+        "leg_left": [
+          [
+            117.0,
+            165.0
+          ],
+          [
+            119.24282597738215,
+            173.77323951771407
+          ],
+          [
+            120.49538388602275,
+            182.6856521363882
+          ]
+        ],
+        "arm_right": [
+          [
+            137.0,
+            136.0
+          ],
+          [
+            151.74692971864167,
+            143.3843120108405
+          ],
+          [
+            165.73498580693445,
+            150.1173861134162
+          ]
+        ],
+        "arm_left": [
+          [
+            112.0,
+            134.0
+          ],
+          [
+            100.07329335858567,
+            141.5995834550088
+          ],
+          [
+            88.03895099508719,
+            150.60927844863124
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          150
+        ],
+        "scale": [
+          1.02,
+          0.98
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -1
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northeast/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            3,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 179,
+          "foot_translation_px": [
+            -3,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            137.0,
+            168.0
+          ],
+          [
+            139.7212895296815,
+            177.67442935245515
+          ],
+          [
+            142.44257905936303,
+            187.3488587049103
+          ]
+        ],
+        "leg_left": [
+          [
+            117.0,
+            167.0
+          ],
+          [
+            116.42197415400983,
+            176.0369179547768
+          ],
+          [
+            114.85914055500746,
+            184.90018773188666
+          ]
+        ],
+        "arm_right": [
+          [
+            137.0,
+            136.0
+          ],
+          [
+            145.73651601298118,
+            149.98832684615724
+          ],
+          [
+            154.1648300082305,
+            163.02533275999667
+          ]
+        ],
+        "arm_left": [
+          [
+            112.0,
+            134.0
+          ],
+          [
+            105.78252988711816,
+            146.70208901698538
+          ],
+          [
+            100.20817868882224,
+            160.66370098402047
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          150
+        ],
+        "scale": [
+          1.12,
+          0.85
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        3
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northeast/frame_06"
+    },
+    {
+      "targets": {
+        "leg_right": [
+          [
+            137,
+            168
+          ],
+          [
+            138,
+            178
+          ],
+          [
+            139,
+            188
+          ]
+        ],
+        "leg_left": [
+          [
+            117,
+            167
+          ],
+          [
+            118,
+            176
+          ],
+          [
+            118,
+            185
+          ]
+        ],
+        "arm_right": [
+          [
+            137,
+            136
+          ],
+          [
+            141,
+            152
+          ],
+          [
+            145,
+            167
+          ]
+        ],
+        "arm_left": [
+          [
+            112,
+            134
+          ],
+          [
+            110,
+            148
+          ],
+          [
+            109,
+            163
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          126,
+          161
+        ],
+        "scale": [
+          1,
+          1
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/northeast/frame_07"
+    }
+  ],
+  "east": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            125.0,
+            166.0
+          ],
+          [
+            125.0,
+            177.0
+          ],
+          [
+            127.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            131.0,
+            164.0
+          ],
+          [
+            131.0,
+            173.0
+          ],
+          [
+            133.0,
+            183.0
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            141.0
+          ],
+          [
+            121.87956733631944,
+            153.83386504353237
+          ],
+          [
+            124.82714996330412,
+            167.66541436590035
+          ]
+        ],
+        "arm_left": [
+          [
+            135.0,
+            139.0
+          ],
+          [
+            136.88188305748383,
+            151.9018803341976
+          ],
+          [
+            137.8340971267973,
+            165.8694602378961
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          152
+        ],
+        "scale": [
+          1.04,
+          0.95
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/east/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            125.0,
+            166.0
+          ],
+          [
+            125.0,
+            177.0
+          ],
+          [
+            127.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            131.0,
+            164.0
+          ],
+          [
+            131.0,
+            173.0
+          ],
+          [
+            133.0,
+            183.0
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            141.0
+          ],
+          [
+            122.74579812258884,
+            153.60829078126017
+          ],
+          [
+            126.627311817612,
+            167.20732940299175
+          ]
+        ],
+        "arm_left": [
+          [
+            135.0,
+            139.0
+          ],
+          [
+            137.7550502821174,
+            151.74400635369446
+          ],
+          [
+            139.65506829619767,
+            165.61447612029468
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          152
+        ],
+        "scale": [
+          1.08,
+          0.9
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        2
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/east/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            -3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            125.0,
+            164.0
+          ],
+          [
+            126.53090411056073,
+            174.89294875615727
+          ],
+          [
+            130.04234435860457,
+            185.50755131039443
+          ]
+        ],
+        "leg_left": [
+          [
+            131.0,
+            162.0
+          ],
+          [
+            129.7474420913594,
+            170.91241261867413
+          ],
+          [
+            130.3362472192419,
+            181.09343950800996
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            141.0
+          ],
+          [
+            129.22120475162436,
+            149.2781020424595
+          ],
+          [
+            140.11477631068337,
+            158.2964222124058
+          ]
+        ],
+        "arm_left": [
+          [
+            135.0,
+            139.0
+          ],
+          [
+            144.48098662413753,
+            147.95046884989415
+          ],
+          [
+            153.89412192822286,
+            158.3135226347098
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          152
+        ],
+        "scale": [
+          0.98,
+          1.04
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/east/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            6,
+            -5
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            -5,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            125.0,
+            162.0
+          ],
+          [
+            127.84700949612773,
+            172.62518408917975
+          ],
+          [
+            132.62587064483358,
+            182.73273008815445
+          ]
+        ],
+        "leg_left": [
+          [
+            131.0,
+            160.0
+          ],
+          [
+            128.6706285940773,
+            168.69333243660162
+          ],
+          [
+            128.01428979563025,
+            178.87022878969734
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            141.0
+          ],
+          [
+            131.96281683049077,
+            143.22831322285379
+          ],
+          [
+            145.87395731618776,
+            145.7739311021127
+          ]
+        ],
+        "arm_left": [
+          [
+            135.0,
+            139.0
+          ],
+          [
+            147.6455121740857,
+            142.17663687806
+          ],
+          [
+            160.9220433469725,
+            146.61890206773128
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          152
+        ],
+        "scale": [
+          0.94,
+          1.1
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/east/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            5,
+            -5
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            -4,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            125.0,
+            162.0
+          ],
+          [
+            127.47446159778252,
+            172.7180707126376
+          ],
+          [
+            131.8976633251355,
+            182.98623931658744
+          ]
+        ],
+        "leg_left": [
+          [
+            131.0,
+            160.0
+          ],
+          [
+            128.9754405109052,
+            168.76933058306713
+          ],
+          [
+            128.67467009703702,
+            178.9629333396072
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            141.0
+          ],
+          [
+            131.24161231865864,
+            145.81070970228564
+          ],
+          [
+            144.34749943927096,
+            151.12443935120152
+          ]
+        ],
+        "arm_left": [
+          [
+            135.0,
+            139.0
+          ],
+          [
+            146.7385923720284,
+            144.67498450423935
+          ],
+          [
+            158.83843959938025,
+            151.71726375706265
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          152
+        ],
+        "scale": [
+          0.97,
+          1.06
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/east/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            -3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            125.0,
+            164.0
+          ],
+          [
+            126.53090411056073,
+            174.89294875615727
+          ],
+          [
+            130.04234435860457,
+            185.50755131039443
+          ]
+        ],
+        "leg_left": [
+          [
+            131.0,
+            162.0
+          ],
+          [
+            129.7474420913594,
+            170.91241261867413
+          ],
+          [
+            130.3362472192419,
+            181.09343950800996
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            141.0
+          ],
+          [
+            128.21839361721666,
+            150.3819624342703
+          ],
+          [
+            138.02103690007078,
+            160.5754988505056
+          ]
+        ],
+        "arm_left": [
+          [
+            135.0,
+            139.0
+          ],
+          [
+            143.40681963525165,
+            148.96621209990772
+          ],
+          [
+            151.58631495417575,
+            160.3282478474179
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          152
+        ],
+        "scale": [
+          1.02,
+          0.98
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -1
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/east/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -4,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 177,
+          "foot_translation_px": [
+            3,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            125.0,
+            166.0
+          ],
+          [
+            123.08987004566377,
+            176.8328852831343
+          ],
+          [
+            123.14935559735194,
+            188.01306692160244
+          ]
+        ],
+        "leg_left": [
+          [
+            131.0,
+            164.0
+          ],
+          [
+            132.56283359900237,
+            172.86326977710988
+          ],
+          [
+            136.2689308816961,
+            182.3640509518981
+          ]
+        ],
+        "arm_right": [
+          [
+            119.0,
+            141.0
+          ],
+          [
+            123.87310383604071,
+            153.2169087335203
+          ],
+          [
+            128.9711587264253,
+            166.4081875318259
+          ]
+        ],
+        "arm_left": [
+          [
+            135.0,
+            139.0
+          ],
+          [
+            138.89873377125548,
+            151.4418597878642
+          ],
+          [
+            142.0480485320696,
+            165.0830406948575
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          152
+        ],
+        "scale": [
+          1.12,
+          0.85
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        3
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/east/frame_06"
+    },
+    {
+      "targets": {
+        "leg_right": [
+          [
+            125,
+            166
+          ],
+          [
+            125,
+            177
+          ],
+          [
+            127,
+            188
+          ]
+        ],
+        "leg_left": [
+          [
+            131,
+            164
+          ],
+          [
+            131,
+            173
+          ],
+          [
+            133,
+            183
+          ]
+        ],
+        "arm_right": [
+          [
+            119,
+            141
+          ],
+          [
+            121,
+            154
+          ],
+          [
+            123,
+            168
+          ]
+        ],
+        "arm_left": [
+          [
+            135,
+            139
+          ],
+          [
+            136,
+            152
+          ],
+          [
+            136,
+            166
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          129,
+          170
+        ],
+        "scale": [
+          1,
+          1
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/east/frame_07"
+    }
+  ],
+  "southeast": [
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            120.0,
+            166.0
+          ],
+          [
+            120.0,
+            177.0
+          ],
+          [
+            120.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            139.0,
+            164.0
+          ],
+          [
+            140.0,
+            174.0
+          ],
+          [
+            142.0,
+            184.0
+          ]
+        ],
+        "arm_right": [
+          [
+            117.0,
+            133.0
+          ],
+          [
+            111.42216451838382,
+            149.5495544151504
+          ],
+          [
+            105.93818144833115,
+            165.10352270904167
+          ]
+        ],
+        "arm_left": [
+          [
+            141.0,
+            133.0
+          ],
+          [
+            146.39013065848914,
+            147.5583821726322
+          ],
+          [
+            151.68640890541477,
+            161.12117822400535
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          151
+        ],
+        "scale": [
+          1.04,
+          0.95
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southeast/frame_00"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            0,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            120.0,
+            166.0
+          ],
+          [
+            120.0,
+            177.0
+          ],
+          [
+            120.0,
+            188.0
+          ]
+        ],
+        "leg_left": [
+          [
+            139.0,
+            164.0
+          ],
+          [
+            140.0,
+            174.0
+          ],
+          [
+            142.0,
+            184.0
+          ]
+        ],
+        "arm_right": [
+          [
+            117.0,
+            133.0
+          ],
+          [
+            109.89356881567288,
+            148.95301337749152
+          ],
+          [
+            102.97401394814442,
+            163.9236433052956
+          ]
+        ],
+        "arm_left": [
+          [
+            141.0,
+            133.0
+          ],
+          [
+            147.7326785507298,
+            146.98824647811665
+          ],
+          [
+            154.2784807846609,
+            159.9941095065459
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          151
+        ],
+        "scale": [
+          1.08,
+          0.9
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        2
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southeast/frame_01"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            -3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            120.0,
+            164.0
+          ],
+          [
+            121.53090411056073,
+            174.89294875615727
+          ],
+          [
+            123.06180822112144,
+            185.78589751231453
+          ]
+        ],
+        "leg_left": [
+          [
+            139.0,
+            162.0
+          ],
+          [
+            138.5985370591409,
+            172.04185378837576
+          ],
+          [
+            139.1873421870234,
+            182.2228806777116
+          ]
+        ],
+        "arm_right": [
+          [
+            117.0,
+            133.0
+          ],
+          [
+            100.43042428534662,
+            138.51807580922636
+          ],
+          [
+            84.71203048515949,
+            143.51128082627088
+          ]
+        ],
+        "arm_left": [
+          [
+            141.0,
+            133.0
+          ],
+          [
+            155.8672118857209,
+            137.46833422486267
+          ],
+          [
+            169.8832418569756,
+            141.4117976575435
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          151
+        ],
+        "scale": [
+          0.98,
+          1.04
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southeast/frame_02"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            6,
+            -5
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            -5,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            120.0,
+            162.0
+          ],
+          [
+            122.84700949612773,
+            172.62518408917975
+          ],
+          [
+            125.69401899225545,
+            183.2503681783595
+          ]
+        ],
+        "leg_left": [
+          [
+            139.0,
+            160.0
+          ],
+          [
+            137.37773537526385,
+            169.9180773079932
+          ],
+          [
+            136.7213965768168,
+            180.09497366108894
+          ]
+        ],
+        "arm_right": [
+          [
+            117.0,
+            133.0
+          ],
+          [
+            100.80406612207736,
+            126.4661094421503
+          ],
+          [
+            85.59654679548613,
+            120.08399725797847
+          ]
+        ],
+        "arm_left": [
+          [
+            141.0,
+            133.0
+          ],
+          [
+            155.2191047752598,
+            126.76966618950605
+          ],
+          [
+            168.44979499918819,
+            120.69111075269001
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          151
+        ],
+        "scale": [
+          0.94,
+          1.1
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southeast/frame_03"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            5,
+            -5
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            -5,
+            -4
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            120.0,
+            162.0
+          ],
+          [
+            122.47446159778252,
+            172.7180707126376
+          ],
+          [
+            124.94892319556503,
+            183.43614142527517
+          ]
+        ],
+        "leg_left": [
+          [
+            139.0,
+            160.0
+          ],
+          [
+            137.7248595213466,
+            169.9686517021962
+          ],
+          [
+            137.4240891074784,
+            180.1622544587363
+          ]
+        ],
+        "arm_right": [
+          [
+            117.0,
+            133.0
+          ],
+          [
+            99.62560880717362,
+            131.23066942641088
+          ],
+          [
+            83.2428306391748,
+            129.33209641013227
+          ]
+        ],
+        "arm_left": [
+          [
+            141.0,
+            133.0
+          ],
+          [
+            156.39116514317126,
+            130.9721845410319
+          ],
+          [
+            170.79071726151497,
+            128.81512663937437
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          151
+        ],
+        "scale": [
+          0.97,
+          1.06
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -2
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southeast/frame_04"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            -3,
+            -2
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            120.0,
+            164.0
+          ],
+          [
+            121.53090411056073,
+            174.89294875615727
+          ],
+          [
+            123.06180822112144,
+            185.78589751231453
+          ]
+        ],
+        "leg_left": [
+          [
+            139.0,
+            162.0
+          ],
+          [
+            138.5985370591409,
+            172.04185378837576
+          ],
+          [
+            139.1873421870234,
+            182.2228806777116
+          ]
+        ],
+        "arm_right": [
+          [
+            117.0,
+            133.0
+          ],
+          [
+            101.49419665100942,
+            141.03554991910525
+          ],
+          [
+            86.74726693236774,
+            148.4198619299457
+          ]
+        ],
+        "arm_left": [
+          [
+            141.0,
+            133.0
+          ],
+          [
+            154.98805608829275,
+            139.73307410257573
+          ],
+          [
+            168.21723854623662,
+            145.8149102968867
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          151
+        ],
+        "scale": [
+          1.02,
+          0.98
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        -1
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southeast/frame_05"
+    },
+    {
+      "leg_pixel_repairs": {
+        "leg_right": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 182,
+          "foot_translation_px": [
+            -4,
+            0
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        },
+        "leg_left": {
+          "closed_sampling_pixels": [],
+          "foot_top_y": 178,
+          "foot_translation_px": [
+            3,
+            -1
+          ],
+          "sole_resampled": false,
+          "continuous_calf_skin": true
+        }
+      },
+      "arm_pixel_repairs": {
+        "arm_right": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        },
+        "arm_left": {
+          "filled_sampling_pinholes": [],
+          "removed_detached_sampling_pixels": []
+        }
+      },
+      "closed_core_pixels": [],
+      "removed_isolated_resampling_pixels": [],
+      "targets": {
+        "leg_right": [
+          [
+            120.0,
+            166.0
+          ],
+          [
+            118.08987004566377,
+            176.8328852831343
+          ],
+          [
+            116.17974009132753,
+            187.66577056626858
+          ]
+        ],
+        "leg_left": [
+          [
+            139.0,
+            164.0
+          ],
+          [
+            141.7212895296815,
+            173.67442935245515
+          ],
+          [
+            145.42738681237523,
+            183.17521052724337
+          ]
+        ],
+        "arm_right": [
+          [
+            117.0,
+            133.0
+          ],
+          [
+            107.95528196928694,
+            147.93964777847503
+          ],
+          [
+            99.21876595630576,
+            161.92797462463227
+          ]
+        ],
+        "arm_left": [
+          [
+            141.0,
+            133.0
+          ],
+          [
+            149.4283139952493,
+            146.03700591383944
+          ],
+          [
+            157.54842597276675,
+            158.12269089536107
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          151
+        ],
+        "scale": [
+          1.12,
+          0.85
+        ],
+        "lean_x": 0.0,
+        "body_bob_y": 0.0
+      },
+      "head_translation": [
+        0,
+        3
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southeast/frame_06"
+    },
+    {
+      "targets": {
+        "leg_right": [
+          [
+            120,
+            166
+          ],
+          [
+            120,
+            177
+          ],
+          [
+            120,
+            188
+          ]
+        ],
+        "leg_left": [
+          [
+            139,
+            164
+          ],
+          [
+            140,
+            174
+          ],
+          [
+            142,
+            184
+          ]
+        ],
+        "arm_right": [
+          [
+            117,
+            133
+          ],
+          [
+            113,
+            150
+          ],
+          [
+            109,
+            166
+          ]
+        ],
+        "arm_left": [
+          [
+            141,
+            133
+          ],
+          [
+            145,
+            148
+          ],
+          [
+            149,
+            162
+          ]
+        ]
+      },
+      "torso": {
+        "pivot": [
+          128,
+          166
+        ],
+        "scale": [
+          1,
+          1
+        ],
+        "lean_x": 0,
+        "body_bob_y": 0
+      },
+      "head_translation": [
+        0,
+        0
+      ],
+      "layer_order": [
+        "arm_left",
+        "leg_left",
+        "leg_right",
+        "torso",
+        "arm_right",
+        "head"
+      ],
+      "parts_directory": "poses/jump/southeast/frame_07"
+    }
+  ]
+}

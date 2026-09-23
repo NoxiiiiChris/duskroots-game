@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "rifthollow_default_8view_v1",
+  "provider": "pixellab",
+  "provider_character_id": "6117c1c7-e9b3-43dc-8ca7-33f601b056bc",
+  "source_metadata": "game/art/references/character/metadata.json",
+  "copied_without_pixel_changes": true,
+  "purpose": "Binding eight-direction identity reference for Duskroots Rifthollow variants",
+  "directions": {
+    "north": {
+      "source": "game/art/references/character/Idle/rotations/north.png",
+      "controlled_copy": "game/assets/references/style/rifthollow_default_8view_v1/north.png",
+      "sha256": "9995ec715911476a6a98ceab0e8921b963bc4b5b827a2dfa08f82c728ce21bf8"
+    },
+    "north-east": {
+      "source": "game/art/references/character/Idle/rotations/north-east.png",
+      "controlled_copy": "game/assets/references/style/rifthollow_default_8view_v1/north-east.png",
+      "sha256": "7f519487922c666e162fa6036cc8060094f530b986fc3f47fb01797fc3e4f741"
+    },
+    "east": {
+      "source": "game/art/references/character/Idle/rotations/east.png",
+      "controlled_copy": "game/assets/references/style/rifthollow_default_8view_v1/east.png",
+      "sha256": "c8fdcb6254b110dcbd17a8fdc9f17b0ee04d1c345ce449b26a2eec5ba9d6f175"
+    },
+    "south-east": {
+      "source": "game/art/references/character/Idle/rotations/south-east.png",
+      "controlled_copy": "game/assets/references/style/rifthollow_default_8view_v1/south-east.png",
+      "sha256": "a594ec95ceff7f30ed10a018f54c8b39a4e2ebd95933cf9f25dfbac33b614cd2"
+    },
+    "south": {
+      "source": "game/art/references/character/Idle/rotations/south.png",
+      "controlled_copy": "game/assets/references/style/rifthollow_default_8view_v1/south.png",
+      "sha256": "d78792b4b247913258ccaa47c0e84dd6f2271e7532b7225b9d072e41004b0cfc"
+    },
+    "south-west": {
+      "source": "game/art/references/character/Idle/rotations/south-west.png",
+      "controlled_copy": "game/assets/references/style/rifthollow_default_8view_v1/south-west.png",
+      "sha256": "a50dbc699899aa14b4c9e3a45cfc756bb7db68358b4b244f07f61ab6f1568c06"
+    },
+    "west": {
+      "source": "game/art/references/character/Idle/rotations/west.png",
+      "controlled_copy": "game/assets/references/style/rifthollow_default_8view_v1/west.png",
+      "sha256": "9518c8f5c8a9a506ef2e8b80d508ca6a5d97bc1ae2f5008ad60f1e8d10368ba8"
+    },
+    "north-west": {
+      "source": "game/art/references/character/Idle/rotations/north-west.png",
+      "controlled_copy": "game/assets/references/style/rifthollow_default_8view_v1/north-west.png",
+      "sha256": "fc65b3ace1077bc6a319678456ef95b90c36991e1050063d5f2887cc8795b955"
+    }
+  }
+}

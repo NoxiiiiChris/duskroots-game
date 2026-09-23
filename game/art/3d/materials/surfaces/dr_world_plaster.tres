@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://art/shaders/world/dr_world_duskroot_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/3d/textures/dr_surface_plaster_albedo.png" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://art/3d/textures/dr_surface_plaster_normal.png" id="3_normal"]
+[ext_resource type="Texture2D" path="res://art/3d/textures/dr_surface_plaster_orm.png" id="4_orm"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/normal_texture = ExtResource("3_normal")
+shader_parameter/orm_texture = ExtResource("4_orm")
+shader_parameter/texture_scale = 1.75
+shader_parameter/colour_bands = 6.0
+shader_parameter/dusk_factor = 0.35
+shader_parameter/amber_response = 0.18

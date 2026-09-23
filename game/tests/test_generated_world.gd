@@ -1,0 +1,195 @@
+extends SceneTree
+## One bounded suite; --world-visible adds the real 60-second graphical walk/captures.
+
+var checks := 0
+var failures := 0
+var captured: Array[String] = []
+var seen_chunks: Dictionary = {}
+var min_y := 100.0
+var max_frame_ms := 0.0
+var frame_times: Array[float] = []
+var walk_started := 0
+var app
+var output_dir := ""
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("FAIL: "+message)
+
+func frames(count: int) -> void:
+	for i in range(count): await physics_frame
+
+func canonical_numbers(value: Variant) -> Variant:
+	# JSON parser returns floats: retype integer fixture fields, keep config metre float.
+	if typeof(value)==TYPE_FLOAT: return int(value)
+	if typeof(value)==TYPE_ARRAY:
+		var rows: Array = []
+		for item: Variant in value: rows.append(canonical_numbers(item))
+		return rows
+	if typeof(value)==TYPE_DICTIONARY:
+		var data := {}
+		for key: Variant in value: data[key] = canonical_numbers(value[key])
+		return data
+	return value
+
+func data_checks() -> void:
+	var fixtures: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/generated_world_v1.json"))
+	var config := WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE)
+	for raw: Dictionary in fixtures.cases:
+		var gold: Dictionary = canonical_numbers(raw)
+		var coord := ChunkCoord.create(gold.coord[0],gold.coord[1])
+		var plan := ChunkStreamingPlan.create(config,gold.world,coord,{})
+		var ledger := ChunkRequestLedger.bootstrap(plan)
+		var envelope := ChunkGenerationRequestEnvelope.create(ledger,WorldSeed.create(gold.seed))
+		var batch := WorldGenerationResultBatch.create(envelope)
+		check(batch!=null,"Valid result factory "+str(gold.coord))
+		if batch==null: continue
+		var data: Dictionary = batch.as_data(envelope)
+		check(batch.generation_calls==1,"Exactly one generation call")
+		check(WorldGenerationResultBatch.exact(data.results[0].chunk,gold.chunk),"Full independent chunk snapshot")
+		check(WorldGenerationResultBatch.exact(data.results[0].borders,gold.borders),"Full independent closed borders")
+		check(data.results[0].chunk_hash==gold.chunk_hash,"Independent canonical SHA256")
+		var restored := batch.chunk_at(0,envelope)
+		check(restored!=null and WorldGenerationResultBatch.exact(restored.canonical_data(config),gold.canonical),"Full public typed reconstruction")
+		data.results[0].chunk.surfaces[0].elevation_mm += 1
+		restored.surfaces[0].elevation_mm += 1
+		check(batch.valid(envelope) and batch.generation_calls==1,"Output copies isolated, accessors never regenerate")
+		var wrong := ChunkGenerationRequestEnvelope.create(ledger,WorldSeed.create("2"))
+		check(not batch.valid(wrong),"Wrong generation binding rejected")
+		batch._data.results[0].chunk.surfaces[0].elevation_mm += 1
+		check(not batch.valid(envelope) and batch.as_data(envelope).is_empty(),"Private fault injection fails closed")
+	var residents := {}
+	for x in range(-1,2):
+		for y in range(-1,2): residents["overworld/"+str(x)+","+str(y)] = ChunkCoord.create(x,y)
+	var empty := ChunkGenerationRequestEnvelope.create(ChunkRequestLedger.bootstrap(ChunkStreamingPlan.create(config,"overworld",ChunkCoord.create(0,0),residents)),WorldSeed.create("1"))
+	var zero := WorldGenerationResultBatch.create(empty)
+	check(zero!=null and zero.valid(empty) and zero.generation_calls==0 and zero.as_data(empty).results.is_empty(),"Empty envelope does no work")
+	check(WorldGenerationResultBatch.create(null)==null and WorldGenerationResultBatch.create(empty,1.0)==null,"Invalid input and float version rejected")
+	var manager := ChunkManager.new(config)
+	var runtime := ChunkRuntimeCoordinator.new(manager)
+	var job := runtime.next()
+	check(not job.is_empty() and manager.live_count()==1,"Runtime issues one bounded request")
+	var expected := ChunkGenerationRequestEnvelope.create(runtime.ledger,runtime.seed)
+	var stale := WorldGenerationResultBatch.create(expected)
+	check(not runtime.admit(stale,expected,int(job.token),int(job.run)),"Duplicate data admission rejected")
+	runtime.abort("Injected cancellation")
+	check(not runtime.admit(stale,expected,int(job.token),int(job.run)) and not runtime.collision_ready(job.row.request.chunk_key,int(job.token),int(job.run)),"Stale data and collision rejected after cancellation")
+	check(manager.live_count()==0,"Cancellation releases all owned lifecycle entries")
+
+func capture(name: String) -> void:
+	if output_dir.is_empty(): return
+	await RenderingServer.frame_post_draw
+	var path := output_dir+"/"+name+".png"
+	check(root.get_texture().get_image().save_png(path)==OK,"Real viewport capture "+name)
+	captured.append(path)
+
+func run() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--world-output="): output_dir = arg.trim_prefix("--world-output=")
+	var visual := "--world-visible" in OS.get_cmdline_user_args()
+	if not output_dir.is_empty(): DirAccess.make_dir_recursive_absolute(output_dir)
+	data_checks()
+	app = load("res://scenes/generated_world.tscn").instantiate()
+	if app.get_script()==null:
+		check(false,"Scene script must load")
+		finish()
+		return
+	root.add_child(app)
+	var deadline := Time.get_ticks_msec()+12000
+	while not app.released and Time.get_ticks_msec()<deadline: await physics_frame
+	var world: GeneratedWorld = app.world_root
+	check(app.released and world.status=="READY","Scene releases only after real collider/ray/capsule readiness: "+world.failure)
+	if world.status!="READY":
+		finish()
+		return
+	await frames(12)
+	check(app.player.is_on_floor(),"Player actually stands on generated collision")
+	check(world.chunk_manager.live_count()==9 and world.runtime.generated==9,"Exactly nine live chunks and nine generation calls")
+	check(world.terrain.size()==9 and world.runtime.pending.is_empty(),"No pending work at ready")
+	check(not app.session.save_enabled,"Slice save path disabled")
+	for body: StaticBody3D in world.terrain.values():
+		var faces: PackedVector3Array = body.get_meta("faces")
+		# Mesh.get_faces builds a snapped BVH. Compare actual renderer vertices instead.
+		var arrays: Array = body.get_node("TechnicalTerrain").mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var mesh_faces := PackedVector3Array()
+		for index: int in arrays[Mesh.ARRAY_INDEX]: mesh_faces.append(vertices[index])
+		check(vertices.size()<=81 and faces.size()==384,"Bounded indexed geometry")
+		check(faces==mesh_faces and body.get_node("TerrainCollision").shape.get_faces()==faces,"Visible and collision triangles identical")
+	if visual: await capture("01-ready")
+	walk_started = Time.get_ticks_msec()
+	var duration := 60000 if visual else 4000
+	var previous := Time.get_ticks_usec()
+	var jump_done := false
+	var punch_done := false
+	var hit_bound := false
+	while Time.get_ticks_msec()-walk_started<duration:
+		var elapsed := Time.get_ticks_msec()-walk_started
+		var phase := mini(3,int(elapsed/(duration/4.0)))
+		var actions := ["move_right","move_down","move_left","move_up"]
+		for action: String in actions: Input.action_release(action)
+		Input.action_press(actions[phase])
+		Input.action_press("sprint")
+		if elapsed>duration/3 and not jump_done and app.player.is_on_floor(): jump_done = app.player.start_jump()
+		if elapsed>duration*2/3 and not punch_done and app.player.is_on_floor(): punch_done = app.player.start_punch(Vector3(1,0,0))
+		await physics_frame
+		var now := Time.get_ticks_usec()
+		var dt := (now-previous)/1000.0
+		previous = now
+		frame_times.append(dt)
+		max_frame_ms = maxf(max_frame_ms,dt)
+		min_y = minf(min_y,app.player.position.y)
+		seen_chunks[str(floori(app.player.position.x/16.0))+","+str(floori(app.player.position.z/16.0))] = true
+		hit_bound = hit_bound or absf(app.player.position.x+15)<0.05 or absf(app.player.position.x-31)<0.05 or absf(app.player.position.z+15)<0.05 or absf(app.player.position.z-31)<0.05
+		if world.status!="READY": break
+	for action: String in ["move_right","move_down","move_left","move_up","sprint"]: Input.action_release(action)
+	await frames(30)
+	check(world.status=="READY" and app.safety_resets==0 and min_y> -4.0,"Traversal retains real ground without safety fallback")
+	check(seen_chunks.size()>=2,"Movement crosses a generated chunk seam")
+	check(jump_done and punch_done,"Unchanged jump and alternating-strike input hooks usable")
+	check(app.player.is_on_floor(),"Player lands on generated terrain")
+	if visual:
+		check(hit_bound,"60-second walk reaches protected loaded-area boundary")
+		await capture("02-after-walk")
+	var hashes := {}
+	for key: String in world.terrain: hashes[key] = world.terrain[key].get_meta("chunk_hash")
+	var report := {"status":world.status,"walk_ms":Time.get_ticks_msec()-walk_started,"chunks_seen":seen_chunks.keys(),
+		"boundary_stop":hit_bound,"generation_calls":world.runtime.generated,"live_chunks":world.chunk_manager.live_count(),
+		"startup_ms":world.ready_msec,"generation_peak_ms":world.runtime.peak_ms,"step_peak_ms":world.step_peak_ms,
+		"memory_delta_bytes":world.memory_delta,"max_frame_ms":max_frame_ms,"safety_resets":app.safety_resets,"captures":captured}
+	frame_times.sort()
+	report["p95_frame_ms"] = frame_times[int(frame_times.size()*0.95)] if not frame_times.is_empty() else 0
+	if not output_dir.is_empty():
+		var file := FileAccess.open(output_dir+"/runtime.json",FileAccess.WRITE)
+		file.store_string(JSON.stringify(report,"  "))
+	print("GENERATED WORLD EVIDENCE: "+JSON.stringify(report))
+	# Failure rollback is a real physical fallback, not a READY result.
+	app.player.set_physics_process(false)
+	app.released = false
+	world.fail("Injected collision failure")
+	await frames(30)
+	check(world.status=="FAILED_FALLBACK" and world.chunk_manager.live_count()==0,"Failure releases owned terrain and manager entries")
+	check(app.player.is_on_floor() and world.get_node("BootstrapSurface").visible,"Safe fallback is actual colliding neutral floor")
+	app.queue_free()
+	await frames(3)
+	# Same scene rebuilt after teardown: compare all nine hashes and safe spawn.
+	app = load("res://scenes/generated_world.tscn").instantiate()
+	root.add_child(app)
+	deadline = Time.get_ticks_msec()+12000
+	while not app.released and Time.get_ticks_msec()<deadline: await physics_frame
+	world = app.world_root
+	check(world.status=="READY" and world.terrain.size()==9,"Bounded revisit returns ready")
+	for key: String in hashes:
+		check(world.terrain.has(key) and world.terrain[key].get_meta("chunk_hash")==hashes[key],"Revisit preserves "+key)
+	finish()
+
+func finish() -> void:
+	if is_instance_valid(app): app.queue_free()
+	await frames(3)
+	print("GENERATED WORLD TESTS: %d checks, %d failures" % [checks,failures])
+	quit(1 if failures else 0)

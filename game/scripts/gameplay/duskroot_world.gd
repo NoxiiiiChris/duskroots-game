@@ -1,0 +1,119 @@
+class_name DuskrootWorld
+extends RefCounted
+## Minimal local authority. World addresses and persistent positions follow in R3.
+
+const Weather = preload("res://scripts/gameplay/weather_system.gd")
+const Clock = preload("res://scripts/gameplay/time_system.gd")
+const STATE_SCHEMA := 3
+const MAX_COUNTER := 2147483647
+const INTENT_KEYS := ["id","epoch","verb","revision","actor_revision"]
+var state: Dictionary
+var positions: Dictionary = {}
+var epoch := ""
+var high_water: Dictionary = {}
+var recent: Dictionary = {}
+var last_action: Dictionary = {}
+var elapsed := 0.0
+var minute_fraction := 0.0
+
+func _init(seed_value: int = 8157) -> void:
+	if seed_value<0 or seed_value>1000000:
+		state = {}
+		return
+	state = {"schema":STATE_SCHEMA,"seed":seed_value,"revision":0,"day":1,"minute":Clock.DAWN,"weather":Weather.for_day(seed_value,1),"season":"Spring","players":{}}
+	add_player("local")
+	reset_runtime()
+
+func reset_runtime() -> void:
+	epoch = Crypto.new().generate_random_bytes(16).hex_encode()
+	high_water.clear()
+	recent.clear()
+	last_action.clear()
+	positions.clear()
+	elapsed = 0
+	minute_fraction = 0
+
+func add_player(player_id: String) -> bool:
+	if state.is_empty() or player_id.is_empty() or player_id.length()>64:
+		return false
+	if state.players.has(player_id):
+		return true
+	if state.players.size()>=4:
+		return false
+	state.players[player_id] = {"revision":0}
+	return true
+
+func set_position(player_id: String, position: Vector3) -> void:
+	# Trusted local/server physics, never client-supplied position data.
+	if not state.is_empty() and state.players.has(player_id) and position.is_finite():
+		positions[player_id] = position
+
+func disconnect_player(player_id: String) -> void:
+	positions.erase(player_id)
+
+func request(actor_id: String, intent: Dictionary) -> Dictionary:
+	if state.is_empty() or not state.players.has(actor_id) or not positions.has(actor_id):
+		return result(false,"Unknown or disconnected player.")
+	if intent.size()!=INTENT_KEYS.size() or not intent.has_all(INTENT_KEYS):
+		return result(false,"Unsupported action fields.")
+	if intent.epoch!=epoch or not whole(intent.id,1,MAX_COUNTER):
+		return result(false,"Invalid session or request ID.")
+	var sequence := int(intent.id)
+	var key := actor_id+":"+str(sequence)
+	if recent.has(key):
+		return recent[key].duplicate(true)
+	if sequence<=high_water.get(actor_id,0):
+		return result(false,"Expired request. Resynchronize before retrying.")
+	high_water[actor_id] = sequence
+	var response: Dictionary
+	if elapsed-float(last_action.get(actor_id,-1.0))<0.15:
+		response = result(false,"Please wait before another action.")
+	else:
+		last_action[actor_id] = elapsed
+		if not intent.verb is String or not whole(intent.revision,0,MAX_COUNTER) or intent.revision!=state.revision:
+			response = result(false,"Invalid action or stale world revision.")
+		elif not whole(intent.actor_revision,0,MAX_COUNTER) or intent.actor_revision!=state.players[actor_id].revision:
+			response = result(false,"Invalid or stale player revision.")
+		else:
+			# No domain verbs exist until their later product milestones.
+			response = result(false,"World actions are not available in this foundation.")
+	recent[key] = response.duplicate(true)
+	if recent.size()>128:
+		recent.erase(recent.keys()[0])
+	return response
+
+func result(ok: bool, message: String) -> Dictionary:
+	return {"ok":ok,"message":message,"revision":state.get("revision",0)}
+
+func tick(delta: float) -> void:
+	if state.is_empty() or not is_finite(delta) or delta<0 or delta>60 or state.revision>=MAX_COUNTER:
+		return
+	var next_fraction := minute_fraction+delta*Clock.MINUTES_PER_SECOND
+	var whole_minutes := int(next_fraction)
+	var revision_cost := 1 if state.minute+whole_minutes<Clock.END_OF_DAY else 2
+	if whole_minutes>0 and state.revision>MAX_COUNTER-revision_cost:
+		return
+	if state.day>=1000000 and state.minute+whole_minutes>=Clock.END_OF_DAY:
+		return
+	elapsed += delta
+	minute_fraction = next_fraction-whole_minutes
+	if whole_minutes==0:
+		return
+	state.minute += whole_minutes
+	state.revision += 1
+	if state.minute>=Clock.END_OF_DAY:
+		var remainder: int = state.minute-Clock.END_OF_DAY
+		next_day()
+		state.minute += remainder
+
+func next_day() -> void:
+	if state.is_empty() or state.day>=1000000 or state.revision>=MAX_COUNTER:
+		return
+	state.day += 1
+	state.minute = Clock.DAWN
+	state.weather = Weather.for_day(int(state.seed),int(state.day))
+	state.season = Clock.season(int(state.day))
+	state.revision += 1
+
+static func whole(value: Variant, low: int, high: int) -> bool:
+	return (value is int or value is float) and is_finite(float(value)) and float(value)==floor(float(value)) and value>=low and value<=high

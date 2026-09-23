@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "feature_inventory.schema.json",
+  "title": "Duskroot Feature Inventory",
+  "type": "object",
+  "required": ["schema_version", "character_id", "features"],
+  "properties": {
+    "schema_version": {"type": "integer", "minimum": 1},
+    "character_id": {"type": "string", "minLength": 1},
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "required", "character_side", "states"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "category": {"type": "string", "minLength": 1},
+          "required": {"type": "boolean"},
+          "character_side": {"enum": ["left", "right", "center", "front", "rear", "bilateral", "none"]},
+          "description": {"type": "string"},
+          "states": {
+            "type": "object",
+            "required": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+            "properties": {
+              "N": {"$ref": "#/$defs/state"}, "NE": {"$ref": "#/$defs/state"},
+              "E": {"$ref": "#/$defs/state"}, "SE": {"$ref": "#/$defs/state"},
+              "S": {"$ref": "#/$defs/state"}, "SW": {"$ref": "#/$defs/state"},
+              "W": {"$ref": "#/$defs/state"}, "NW": {"$ref": "#/$defs/state"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "$defs": {
+    "state": {
+      "enum": ["VISIBLE", "PARTIALLY_OCCLUDED", "ANGLE_OCCLUDED", "NOT_APPLICABLE", "ERROR_MISSING", "UNASSESSED"]
+    }
+  },
+  "additionalProperties": false
+}

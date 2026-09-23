@@ -1,0 +1,2096 @@
+{
+  "frames": {
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/north/frames/frame_00.png",
+      "sha256": "0ae1c0b1b0dc67059c17dfba9ac7dc75682eadad26d3c0e722f4295e712b4c18"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/north/frames/frame_01.png",
+      "sha256": "e6b77f724ec8d8a607521b3bdfc6b54e9cee6f98e159b7e6fc1797c3da0ca739"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/north/frames/frame_02.png",
+      "sha256": "7fe6f80204ffe9ecd59f82472e2fc2c9d809771b4aa0d8eeb1ee4d7b70fd0e71"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/north/frames/frame_03.png",
+      "sha256": "c98d7c2361a41898f7bf264ce50ef9581ce17ea2a15b5f54ade055958f1bbf62"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/north/frames/frame_04.png",
+      "sha256": "0e13abdc6accd76a5a546b60a0811920275a03b58a485f5712a30914c4db154e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/north/frames/frame_05.png",
+      "sha256": "c98d7c2361a41898f7bf264ce50ef9581ce17ea2a15b5f54ade055958f1bbf62"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/north/frames/frame_06.png",
+      "sha256": "7fe6f80204ffe9ecd59f82472e2fc2c9d809771b4aa0d8eeb1ee4d7b70fd0e71"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/north/frames/frame_07.png",
+      "sha256": "e6b77f724ec8d8a607521b3bdfc6b54e9cee6f98e159b7e6fc1797c3da0ca739"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northeast/frames/frame_00.png",
+      "sha256": "21230e0b5a49273040f8d287c89e88956d9b5bc23eff53a3e11ca25181dbe925"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northeast/frames/frame_01.png",
+      "sha256": "db2de3e9f5edd2c1f7c30960e1ee47ec5266238385b498695ed249a4d5436cdd"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northeast/frames/frame_02.png",
+      "sha256": "effc820161b4a5cafe38275e0855c6f5c9e3a51fdd336e6491ae88ba44d804b3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northeast/frames/frame_03.png",
+      "sha256": "730a7e47039138796406fca96bc0dacf4a13272d198a66afdbfab000aa61f66c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northeast/frames/frame_04.png",
+      "sha256": "a584271f842a2b7708c631fab61e896fcc39fe586393d9a4c0b3cfa1b0182cfa"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northeast/frames/frame_05.png",
+      "sha256": "730a7e47039138796406fca96bc0dacf4a13272d198a66afdbfab000aa61f66c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northeast/frames/frame_06.png",
+      "sha256": "effc820161b4a5cafe38275e0855c6f5c9e3a51fdd336e6491ae88ba44d804b3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northeast/frames/frame_07.png",
+      "sha256": "db2de3e9f5edd2c1f7c30960e1ee47ec5266238385b498695ed249a4d5436cdd"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/east/frames/frame_00.png",
+      "sha256": "d79a82e246ed835d27a79029ac89486b41cba845489c459d953fc385f325b282"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/east/frames/frame_01.png",
+      "sha256": "97aba2f856fae91d82b95cc3b40e6891650f699ac30af90cd0e793e42a6dae80"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/east/frames/frame_02.png",
+      "sha256": "60a07c5e2bc43adbdd459ae1f08a2a74846bd68e43ff74db0be26698daddfa79"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/east/frames/frame_03.png",
+      "sha256": "8a6a9ded48d2ecefdeabeb90291ca150e0f9f9362462de422a65b884fcd0c636"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/east/frames/frame_04.png",
+      "sha256": "d422ecaef278fed21eea22e8babe7b603dfb9f707608599795c73fe6465c0816"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/east/frames/frame_05.png",
+      "sha256": "8a6a9ded48d2ecefdeabeb90291ca150e0f9f9362462de422a65b884fcd0c636"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/east/frames/frame_06.png",
+      "sha256": "60a07c5e2bc43adbdd459ae1f08a2a74846bd68e43ff74db0be26698daddfa79"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/east/frames/frame_07.png",
+      "sha256": "97aba2f856fae91d82b95cc3b40e6891650f699ac30af90cd0e793e42a6dae80"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southeast/frames/frame_00.png",
+      "sha256": "0e3c5bc534471ec5ccc6a212c0cf22baf7845cd52db78687b4fe0bd350bbdf4f"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southeast/frames/frame_01.png",
+      "sha256": "8b350ae3c757f356ecfd93a2b65f428cf2da5721f2699fcb35434d99a89ef6c6"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southeast/frames/frame_02.png",
+      "sha256": "11dfb83a9aa79a5d0dcaa4cfbb32c1a0fde8b8acd031a388a7dc95d248c1cb3b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southeast/frames/frame_03.png",
+      "sha256": "12e1ecd2f0498a3b34f3a035e05850bdfba2aa9f8a1e77e8f77eb520bf704443"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southeast/frames/frame_04.png",
+      "sha256": "a7ac9b1e8b7fb7f1d0ab244c99c0cccccdb1acc45ba7ed5e3bb7187ae8c938f2"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southeast/frames/frame_05.png",
+      "sha256": "12e1ecd2f0498a3b34f3a035e05850bdfba2aa9f8a1e77e8f77eb520bf704443"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southeast/frames/frame_06.png",
+      "sha256": "11dfb83a9aa79a5d0dcaa4cfbb32c1a0fde8b8acd031a388a7dc95d248c1cb3b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southeast/frames/frame_07.png",
+      "sha256": "8b350ae3c757f356ecfd93a2b65f428cf2da5721f2699fcb35434d99a89ef6c6"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/south/frames/frame_00.png",
+      "sha256": "cffd8a74306d4ac6004bbc246e41a87c194a0a5c10bedf9227aa567fe5852a30"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/south/frames/frame_01.png",
+      "sha256": "c3282cbbc04722d7a7d213d686d0fe70cff992df8e098f371db6c97a43f65314"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/south/frames/frame_02.png",
+      "sha256": "e6f26631692709249abdf7d8127a8d4079e7d21bfbafb9001ee265a53d4e0bad"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/south/frames/frame_03.png",
+      "sha256": "cf47c2544b0426dfabd696b06cfec16383e3f4cb389c6cc052c3cbd31e152b46"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/south/frames/frame_04.png",
+      "sha256": "7eae54b6ca43cbfd76de35d3f360b6dbe7a85a777cd7341f5b4c34a0a2bc8d81"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/south/frames/frame_05.png",
+      "sha256": "cf47c2544b0426dfabd696b06cfec16383e3f4cb389c6cc052c3cbd31e152b46"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/south/frames/frame_06.png",
+      "sha256": "e6f26631692709249abdf7d8127a8d4079e7d21bfbafb9001ee265a53d4e0bad"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/south/frames/frame_07.png",
+      "sha256": "c3282cbbc04722d7a7d213d686d0fe70cff992df8e098f371db6c97a43f65314"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southwest/frames/frame_00.png",
+      "sha256": "875a119039c3c4c3d8169c1c27a48e18a1b7a4829c9375647e9c6136348e64c4"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southwest/frames/frame_01.png",
+      "sha256": "1b7a5cacba871dae5417658c7d502bf86aa43a72d07c4ffa5991e44982553afb"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southwest/frames/frame_02.png",
+      "sha256": "653b196ccbcfaacdc3e92223594eb104844ad37772e2e35d80ffd7076ee465aa"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southwest/frames/frame_03.png",
+      "sha256": "54dee6c84a108ca75d39f980ffef93abbd0d4ab0fb6552fce39cee6d24455394"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southwest/frames/frame_04.png",
+      "sha256": "f37c9552f6a930d6fc6cd551a0d84f4bec1710cadf24d81aac3dd4a6b80bf1cc"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southwest/frames/frame_05.png",
+      "sha256": "54dee6c84a108ca75d39f980ffef93abbd0d4ab0fb6552fce39cee6d24455394"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southwest/frames/frame_06.png",
+      "sha256": "653b196ccbcfaacdc3e92223594eb104844ad37772e2e35d80ffd7076ee465aa"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/southwest/frames/frame_07.png",
+      "sha256": "1b7a5cacba871dae5417658c7d502bf86aa43a72d07c4ffa5991e44982553afb"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/west/frames/frame_00.png",
+      "sha256": "e0ad61b408fe75c73e3ceeb8e9e5c4bf0cf4e7a2e51292931bb82f75c4fd92ad"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/west/frames/frame_01.png",
+      "sha256": "375c4c2830f62a83cd855af8955af22832ff82e6ca87963056e5e35190652100"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/west/frames/frame_02.png",
+      "sha256": "c989c79af1a9f2004ef995eb2ac79ec3deed2661b6440274c75a15ac640e20f4"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/west/frames/frame_03.png",
+      "sha256": "c7bbc5816426d8dbc18480153dddd1bfaaec36bf06b33421bc5c49bf8fa37a19"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/west/frames/frame_04.png",
+      "sha256": "ecd03063816d6c4fe88417f5aee9450c80b2e0a5352fbde3f1d009d93a5415b4"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/west/frames/frame_05.png",
+      "sha256": "c7bbc5816426d8dbc18480153dddd1bfaaec36bf06b33421bc5c49bf8fa37a19"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/west/frames/frame_06.png",
+      "sha256": "c989c79af1a9f2004ef995eb2ac79ec3deed2661b6440274c75a15ac640e20f4"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/west/frames/frame_07.png",
+      "sha256": "375c4c2830f62a83cd855af8955af22832ff82e6ca87963056e5e35190652100"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northwest/frames/frame_00.png",
+      "sha256": "4e01e200c8e56d6da994f92f0c7d43b7cd89d1e742730cf3a8acb400debfb32f"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northwest/frames/frame_01.png",
+      "sha256": "01d09fc493078d2b994d47e487e789560415e428930664a61be065d2201bc23b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northwest/frames/frame_02.png",
+      "sha256": "653655052ea5863ed7cf783084b2ba5ff5b5356acb637af5b7c9028a4a346008"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northwest/frames/frame_03.png",
+      "sha256": "84f7be5b0d41b717a85aec5a5b8962f0e86a09ae5d6a662a3663fed1fa20b37d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northwest/frames/frame_04.png",
+      "sha256": "0428e11c00a2701ca038cdfccce2690fdf11414f3343a77c9d80fc5c8bba795b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northwest/frames/frame_05.png",
+      "sha256": "84f7be5b0d41b717a85aec5a5b8962f0e86a09ae5d6a662a3663fed1fa20b37d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northwest/frames/frame_06.png",
+      "sha256": "653655052ea5863ed7cf783084b2ba5ff5b5356acb637af5b7c9028a4a346008"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/breathing_idle/northwest/frames/frame_07.png",
+      "sha256": "01d09fc493078d2b994d47e487e789560415e428930664a61be065d2201bc23b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/north/frames/frame_00.png",
+      "sha256": "cb73ea97b116609b328a36b9dee76e11d0428bbcad8840a469bb00b9f5fa044f"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/north/frames/frame_01.png",
+      "sha256": "52d0cfefa202ca6a71c5417f88ebda033f26fc88ada01ee7438bf47733bb16cf"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/north/frames/frame_02.png",
+      "sha256": "a027d082d0951e2db7cc4095a7e5266d2f9a7862f2adebd7d7e991a11c45c44e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/north/frames/frame_03.png",
+      "sha256": "e7650573c49a19ff1dfcc589a436f72ade942d3dd758db9ebd0dad401a54eccd"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/north/frames/frame_04.png",
+      "sha256": "00200fb0d298b202d8bb73cf981f61bcbe12c4e14654e1f16a2d59b9f05c5b20"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/north/frames/frame_05.png",
+      "sha256": "b2e48d32be51b477c73f2ec272e0c0c2409670e68491536b0686d9714e60942e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/north/frames/frame_06.png",
+      "sha256": "9f681174fc0811674f69e74c5ee8f53103423d6e52a286e2f467ca9619aa0203"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/north/frames/frame_07.png",
+      "sha256": "339163fa3821e232bed2fffb952ae3db4fc3bf60ce4f9734bcd36742ee66ac01"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northeast/frames/frame_00.png",
+      "sha256": "2e63ffe40c24163583fdd99d4a53e70a127c4eda1feeb3459b29766bed335c87"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northeast/frames/frame_01.png",
+      "sha256": "a02ce40aac268b8e414563c9ff858b41fa41798c100c4f7c678cb157c0f96d69"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northeast/frames/frame_02.png",
+      "sha256": "f63049e2f18c165b7d6af425bef7ed67df2881ac59c87e6960f17de5c8a4f17e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northeast/frames/frame_03.png",
+      "sha256": "807fd67e8b4b873d9aeb2f36ab2a96f79048727ea45f184c6a647174db6e2805"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northeast/frames/frame_04.png",
+      "sha256": "4356577ba4c3d4b6ec60a9905bfe0c1a96f49c27a8075ec858a8ef5aaad61521"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northeast/frames/frame_05.png",
+      "sha256": "ebfb44d9eee0cadf844b4c8690a64916fc72947ad3ac10fdd775f882b1befd8a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northeast/frames/frame_06.png",
+      "sha256": "ded5b993f1a4938b54b153e409622d1cddeea945559c9c01481241aea524d0f5"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northeast/frames/frame_07.png",
+      "sha256": "807328e9c5d274a63f4c08b56445bc1a956936006a83cbb45ed1b2238d2e1beb"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/east/frames/frame_00.png",
+      "sha256": "6cada75a6a29bba481332c005b2e8fe6c81d75b1a13e54ed524342726303e3f0"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/east/frames/frame_01.png",
+      "sha256": "ae0e58afcb2c6168bd2bf472bdbffb413c365291b4a7c1c18e376e61b60c7c7d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/east/frames/frame_02.png",
+      "sha256": "f850d52d841d3374fd182b9729c5af4201f3c7751864f9ca5e10c394193e4bf5"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/east/frames/frame_03.png",
+      "sha256": "dd3f6396066e60cd7901c7b279e35df73aabff8ede333bb122c7527bcf389d21"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/east/frames/frame_04.png",
+      "sha256": "029e598cd6daa99bfc9effa217cd80cfe89bd9bbba3fe49936055427dfc3098f"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/east/frames/frame_05.png",
+      "sha256": "f0d5f9a90992e4dc6f19e89824adac0a8a2f346cf4e9238c81738ea1d178f088"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/east/frames/frame_06.png",
+      "sha256": "a181dfa30e4c8b46efcc8ca7fd885aa19198082a81348f03e47b0b8ccecee142"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/east/frames/frame_07.png",
+      "sha256": "7d68680f6cdbd67713de493e885fad3488dfc38cb7064489d1a648fd0b763f85"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southeast/frames/frame_00.png",
+      "sha256": "9f90624ad03cd9409f6b700d182b3dde59a549a25a85c56719593cb588579855"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southeast/frames/frame_01.png",
+      "sha256": "7e793506f978966cadfdb1dde8501ffa3a5c89e6691685fdd551c25540df19e4"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southeast/frames/frame_02.png",
+      "sha256": "762733f25966d61f9d7601716db4b1b2c2e175ba3cbc589b5cd5388b06c0668e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southeast/frames/frame_03.png",
+      "sha256": "1d4d40f8ec4d01ea1449685267726f055778329b909bfbf0e626e4221aeb95c2"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southeast/frames/frame_04.png",
+      "sha256": "3d0fcb36f8ba8d275dba0b2f9618c74a014535e6151a6c6cb8d09af9a2942c0c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southeast/frames/frame_05.png",
+      "sha256": "189655b3c285d0b2a7afe621366716cf041d188276989e2c31001a62efe87ee3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southeast/frames/frame_06.png",
+      "sha256": "282f43bf5605a1e8a543c27ddd2177532005a2b37ab6d8e5ed53d1f90bd44cd6"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southeast/frames/frame_07.png",
+      "sha256": "ff4d01f2e626e772320a404091e1af0285d7a44f2aa721eeff031e7e508f1797"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/south/frames/frame_00.png",
+      "sha256": "79e8ad67d17669447c7c52709d5fc9041990f9035d84bb652bd73bee34c84199"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/south/frames/frame_01.png",
+      "sha256": "aecc6f3dda23a96f8a315e8e8cb49ffd50468c3e19389ed3c253c9dc13c94589"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/south/frames/frame_02.png",
+      "sha256": "5416aede478196ceb3205b0c3accd17337a618bacc1953874865aba2f7ded2bd"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/south/frames/frame_03.png",
+      "sha256": "18168228cc43c9e0ed98c71d48bf5b1fd1dcf9acf166a7f45c3aaeb443a92abb"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/south/frames/frame_04.png",
+      "sha256": "531352ff0b8194f85c55ee8207d4c8219baedb68e0f829c1f8493ed4df763035"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/south/frames/frame_05.png",
+      "sha256": "164680d1ff2243335e3067808ee6246fe4b3ad3dcc88451a4ca1205a2ef35847"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/south/frames/frame_06.png",
+      "sha256": "3a1277e9d25eb1391cee2a8e882dddd74045f49498d7fd33f9923072fd36a85b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/south/frames/frame_07.png",
+      "sha256": "d60120057aeb60a0b85e10515d56cbac72703602e536250e860c116f11b0bcfc"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southwest/frames/frame_00.png",
+      "sha256": "6863ccf450b27f360b9568e415f91036096643204dfa6fa1c8ce41a9beff5717"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southwest/frames/frame_01.png",
+      "sha256": "4f78ad86b2ccc7f1c9aceae35ee5243803dbb7e0315678449be376990fc5623d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southwest/frames/frame_02.png",
+      "sha256": "824e2da13a02328825f9a33c582ea5a74469fd6ed8b0aec6accf6190ab2ae1fe"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southwest/frames/frame_03.png",
+      "sha256": "002a643ad5b67fb4d5b32f2588230af81bedb5f1ae9b2c321b2e06b303a1156b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southwest/frames/frame_04.png",
+      "sha256": "227c53072582c6046b2ec2cf61779fc676e957f0139e5e61eed953badd4bbe4e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southwest/frames/frame_05.png",
+      "sha256": "b07d2a872e2342f91b31405f1c72467052fdf9c0d05e066271125660a7c2d5c9"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southwest/frames/frame_06.png",
+      "sha256": "1b6d5465814eb6eaefd218e8e3d55bed1d0787f472125fa915785f7cdde5416e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/southwest/frames/frame_07.png",
+      "sha256": "0cd7e9e6a983066a961ccb25644dbe0bdfbbca86ac0733d80c27077f07e1276d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/west/frames/frame_00.png",
+      "sha256": "8280441f849c096257143a2cd21b07ffe5f0117bc5e3a12f5482956bbb9b3dcf"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/west/frames/frame_01.png",
+      "sha256": "973da46f9191e0632ebd88ac7a3b1b5d1acc72a78b874ac8e572a05b502b4f21"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/west/frames/frame_02.png",
+      "sha256": "d6e300ddfac93dbecef899e0c0892b657f27bcfa9130f5d4d8e6d7fd5140a479"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/west/frames/frame_03.png",
+      "sha256": "fa23f016c1484e46e90ae731aad40b28a5a4a29f51176b1d42da232defaa698b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/west/frames/frame_04.png",
+      "sha256": "6a9084632852ff472e7dd7be47e2ea2c413396106f11c47ba02087f4497dd1a1"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/west/frames/frame_05.png",
+      "sha256": "05c3eaa721543c60145d47ea94baf6c219b4b84e749291572d9c5a38740f11ca"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/west/frames/frame_06.png",
+      "sha256": "dc3919655e4d5e3ee86a6f05c5b6188fb2524f91e068150fb8c3fc9538977f1e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/west/frames/frame_07.png",
+      "sha256": "bc81cfd7213d65cf456cac13c5ed1fb29e960721b4cc7735fe0845cb99c90f6b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northwest/frames/frame_00.png",
+      "sha256": "6f6671ff1d24c603ed774390323034ebab6716d25debcf4842e94fb4374db0ae"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northwest/frames/frame_01.png",
+      "sha256": "2ae3c10376f68f53af933d32482d0dd85fa6ac7f5d1a77e6bb41935dc93763b2"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northwest/frames/frame_02.png",
+      "sha256": "ef09971f69fe5686a73cbca4f0fbe1b5033322e77be52b0d4e7919dfd10a04a1"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northwest/frames/frame_03.png",
+      "sha256": "4ea149a1acab650028b77e634795d9ed1b4a97ae3011f1b7e3c4368950c694b0"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northwest/frames/frame_04.png",
+      "sha256": "d6304d53022ed42be0febf7ce8245d8c16f2d43b3114a5e84443fbee49f801c7"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northwest/frames/frame_05.png",
+      "sha256": "c436073f66ad5f46d2314a09f4e42f19e62e4352020071010c46d27df3b09d60"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northwest/frames/frame_06.png",
+      "sha256": "a5459dd55f168907ffbae9bab5e30e0541d9040d5de000cbdbc96ed077c41d30"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/walk/northwest/frames/frame_07.png",
+      "sha256": "cb8777da8d8ddc51dd38ad87d5a742c54308a98e55ee13be310990fa5a5a4999"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/north/frames/frame_00.png",
+      "sha256": "1cad670b5bbb84e4f358100499188e215484af6d209b2eae50ef2ecd3c193463"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/north/frames/frame_01.png",
+      "sha256": "fd868dfe043542cebbc8c8fceecffef833c578d394f283d6c2f741f96a915913"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/north/frames/frame_02.png",
+      "sha256": "5c7f88ea417cb97b3944f4d603d9e6231d65a2660e448aba39728a5186bbea54"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/north/frames/frame_03.png",
+      "sha256": "ead1004a119adf7c623506addf91f8bc4067d385892926c60fd9d04365a6a456"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/north/frames/frame_04.png",
+      "sha256": "337392ae4e9df00961bf867ea72dacda670f62158beae4b2681e4086d3a1f59c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/north/frames/frame_05.png",
+      "sha256": "2ef8e62fa8c4316a5c0775a48f59c4c97cb3e131e5bd873d599839460ee0379d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/north/frames/frame_06.png",
+      "sha256": "ebdd693a68d0d251758ffaf7b9f274d449eba46c1bb84e0735469ba2de667717"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/north/frames/frame_07.png",
+      "sha256": "9f1ad2116b2c2c968fbf081bc07eeca416c16284f5e3526b5a74e610306e17a7"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northeast/frames/frame_00.png",
+      "sha256": "fd1998b27df0221904882a956b1c52fff96f378d14bcbf39bd6447a4236b0efb"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northeast/frames/frame_01.png",
+      "sha256": "5eae5c8b89204dd71af1d6d801c7c446c865fd11875a3f8b159160b7403e9b38"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northeast/frames/frame_02.png",
+      "sha256": "ccf2550e00974f6aeddf5bd83053c98f0ac722321769a07e89eb6600695d806c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northeast/frames/frame_03.png",
+      "sha256": "a85efad95368fcd777417ee055d0d9ddbb2b4663567ffc66a5f9960d35a524c2"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northeast/frames/frame_04.png",
+      "sha256": "4a96813956e3b65376e4d72ae22eea00c92fc3567d62ae1ce47833658dd2884e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northeast/frames/frame_05.png",
+      "sha256": "4f5f660a6ba8b29ecb248fe0a390c02c6bbde1dad114f4a80391fc4156f49a87"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northeast/frames/frame_06.png",
+      "sha256": "e5d7944d0613e5288f4f4b99fab978d5ca0cf33c03a9a10dd2828feac1f2be4d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northeast/frames/frame_07.png",
+      "sha256": "047a68138bf9e874155aa9b78532c203e7e524312a52dfa2659390e18381fa53"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/east/frames/frame_00.png",
+      "sha256": "852dbb8463d4aff65fa9a562d1db1df980843100d57ab5316f19b9e52e9a763c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/east/frames/frame_01.png",
+      "sha256": "d0798881936e260868a00a372fb0198d89bd7aa7188cde94747a07cd19dab57a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/east/frames/frame_02.png",
+      "sha256": "63079b7248dfe6ac83747212ea4fc4228d9029c15eb509c423bf4897f0078bad"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/east/frames/frame_03.png",
+      "sha256": "716fde6a6dbc34f9f161f426b93cb3832f3644e3f1264ec29a89a8f6fc86d71f"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/east/frames/frame_04.png",
+      "sha256": "15b13b451f6f0d8beb9160aa40ab395b2f66a5fb0ff63f439784c3421acd869a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/east/frames/frame_05.png",
+      "sha256": "bd21321fd8a3ea2e29bbfca0bf1b4e289d26eef2058c1404ae31527520286dfd"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/east/frames/frame_06.png",
+      "sha256": "a9cfa1cfbaa82d68208b5cbe5f37eaecfd3218da57d0cd50d78c706479b5b5f1"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/east/frames/frame_07.png",
+      "sha256": "611431559e13534cb4e29a7ce8b192b2ac765dddcadd80d0c58657a3d4f3c1f5"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southeast/frames/frame_00.png",
+      "sha256": "dc6c2ef5ff5e09bd35ddb5ba4c0d73d9075eb9138e204a4efda66b89495590a9"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southeast/frames/frame_01.png",
+      "sha256": "6840b5fbb796dff19f06d74298b205cef901ce90d88b542f354adecd5c604441"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southeast/frames/frame_02.png",
+      "sha256": "d4368f31980255e87ae283c89ffa24c67a4ce8930cbc2f0c51628fb590a8e14e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southeast/frames/frame_03.png",
+      "sha256": "a93a0733ca53a6bdabdcf849f0403ac5202a002daa2d416d10ec1d687119c4e6"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southeast/frames/frame_04.png",
+      "sha256": "9898974b89ebbd1c08de6f7d73e8363e43a86674e1575d5ec09975af8a2ad2fc"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southeast/frames/frame_05.png",
+      "sha256": "3a3a8a55a35b7a9dcff5f3fc4e7ff6319d705bde56facfa4c5427c362eb3b10a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southeast/frames/frame_06.png",
+      "sha256": "06c7fc16f74d5e550d58aed57cff1dfa71f76133d2dcbf75f9e2ba2cc98733a6"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southeast/frames/frame_07.png",
+      "sha256": "6cdad41cf62fae2c6a72dda29ebe11b6b59d97305f36c94789497fc9b9725087"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/south/frames/frame_00.png",
+      "sha256": "f3d7ad6b4c3e4eb53bab0475f955b50df7696757cb37522348e31051e7d5b9ac"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/south/frames/frame_01.png",
+      "sha256": "95c17e557bd94eb18f4aacd3be920dad5b1bc712c2a1a62377027716cb1e3416"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/south/frames/frame_02.png",
+      "sha256": "0754a1ec5fd849a56839f544a2c6c35758d307754ea484303e927e611ed1d9f5"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/south/frames/frame_03.png",
+      "sha256": "d064b57490283ccd035fce75f9e9bc0ec8ca6b5386605377e012ac4b5283899e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/south/frames/frame_04.png",
+      "sha256": "0c1f6f3be234652eb18b81739c7aaca26ff26c32edec4f1ee36a2967af5991cd"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/south/frames/frame_05.png",
+      "sha256": "c2756a8c8c06a57a6c5b0eb9e13caf89e9993c0e74723e85286a20af0e6db0d8"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/south/frames/frame_06.png",
+      "sha256": "97f71a8784f166e87e51310953c57133bd220861bce2afcef77e58f2d1cf45b3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/south/frames/frame_07.png",
+      "sha256": "32a7729a8d802d6990cfd39446a9fe3152adf3531ac728a1a5f6adc9a55e8f31"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southwest/frames/frame_00.png",
+      "sha256": "742038c8d8812e689d7ed6d1d214c603ffe8cb04c1bd22e84b51429c16e5fe5c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southwest/frames/frame_01.png",
+      "sha256": "06e66d203245816a5213b4ae57d8aa0afab2c68faf1eff045a5fb11e635a811a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southwest/frames/frame_02.png",
+      "sha256": "dd8f297d9ce7d16b6cad0d2acb021bfa42da10b634a6b64799969ec7c64216c5"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southwest/frames/frame_03.png",
+      "sha256": "12ef52c50bfc466043a73fe303c9960902f682176ba23db5582e497c67fe7e1e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southwest/frames/frame_04.png",
+      "sha256": "91246f38818e2e90035998e43db6ebf30d44960afbd8d4b965b7f76a655fbab2"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southwest/frames/frame_05.png",
+      "sha256": "7a040027852483064c5babc9ce7e7bfd5fe3a5ea26b5d3358f4cf1337b8a7e6d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southwest/frames/frame_06.png",
+      "sha256": "26ded1b11a0f48212a729ba2cd3e86cd9eea7dc42a5b43905519ea13c3ac9d8c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/southwest/frames/frame_07.png",
+      "sha256": "0f525adf30354b2af4bac85d1f1f44aa23ed475f14fb0660e28be70e55e0c47e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/west/frames/frame_00.png",
+      "sha256": "118319e95b8fa93cfd379a5edd37a081a2a36e22b11cf5c1b6e5c94f440c5265"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/west/frames/frame_01.png",
+      "sha256": "f5b206ad7ab7daaa0f090984aed36c0dbf49fba6fde5d7c260b2e8e3abf81977"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/west/frames/frame_02.png",
+      "sha256": "3348a74615a2d3aed3ec3e2f7fcced5c2152371e485ea84b43dd4ec4b9a8f537"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/west/frames/frame_03.png",
+      "sha256": "9356ff1af29b20fe658f06c6e662b43a3257d39534884595420c14a2a3d6d37b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/west/frames/frame_04.png",
+      "sha256": "2e997cd2ecf53c56ca897ec50c4b3b4c185fb89f84029e776b2f88872b242ed2"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/west/frames/frame_05.png",
+      "sha256": "88eb78f8e254d6098f24fe9f6fa04dd5d75486dcc2cb8cfa86945b8bb080b864"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/west/frames/frame_06.png",
+      "sha256": "2b1c9723ba5bd2557a1226fe64b76c8697a1c17e64a657392273ef0f4f4e2fdd"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/west/frames/frame_07.png",
+      "sha256": "c89c33761bc3e12c7d20c9fb10b1cf2c209a5a11b132e0d769674b198a88094a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northwest/frames/frame_00.png",
+      "sha256": "f9047a46ae882131e53d58efa78a10da70160db8a2f56e20027a8864b79ef0d9"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northwest/frames/frame_01.png",
+      "sha256": "8c71c52d664f60007975366728186cb3bb3ac950b7d0b4983d2f251bba53d864"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northwest/frames/frame_02.png",
+      "sha256": "c45e914352a53af70442d88c2b04cbc58c38d7a8fbcafa8928775773e4fa937d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northwest/frames/frame_03.png",
+      "sha256": "937a5808924551c47b9d168a39deb70ede520f975ca7e0925bfc764aed6f754f"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northwest/frames/frame_04.png",
+      "sha256": "fa86591bd763d6c29422aadc0a623a37d897cadce34fb21e232e92bd7bf36aa1"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northwest/frames/frame_05.png",
+      "sha256": "7be9a03e1de32142773e060fe56f5999454c78561b295b9607fe6045bd291d05"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northwest/frames/frame_06.png",
+      "sha256": "14d8d7711c7fd3401abdc6f0b5070f435dc78a5e2e9320b77f70ccc8bdf84921"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint/northwest/frames/frame_07.png",
+      "sha256": "6f70729caafff4743811e39f374ab66d7981dc1610337c442ce3ff775ab19fed"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/north/frames/frame_00.png",
+      "sha256": "f74d83c9a9cf5cb7653d68471b5f3201134cadc6cb11c6dad18f052ab05e3fab"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/north/frames/frame_01.png",
+      "sha256": "c25b47ea45f26fbbd2932b2730e4118a46db1b5ae665788af488b0d9af7c687e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/north/frames/frame_02.png",
+      "sha256": "3b4467ea5b7cc82d6846f39966afae2bf87da6e5ee6e1828345830a7fb825bb3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/north/frames/frame_03.png",
+      "sha256": "63f88e46a3d2c8eeb0d89d3909a512b35d9532e6d1775be89e3499d0986bcaaa"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/north/frames/frame_04.png",
+      "sha256": "d69ee5c875e3a9695aac1a9a63809da03ff433f08a8122d04fda68bbb97049de"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/north/frames/frame_05.png",
+      "sha256": "341f45436367607b7f62a69fb8712f3e3ccc151d458cdf55ee6f943832019540"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/north/frames/frame_06.png",
+      "sha256": "974e4011a31976e51c96d0c736b5db803567a06889f20966c5d70c3d93f78240"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/north/frames/frame_07.png",
+      "sha256": "8ab329a4bcc32a71f1035eaed58bbfea29de03f8ab082335233d532d89b50b47"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northeast/frames/frame_00.png",
+      "sha256": "d8a2d70bd06b5d94d835ed2bd3ad7db030dda038cfbcb139dd6aeec20286ed6e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northeast/frames/frame_01.png",
+      "sha256": "70de1a7ddccbb9e9de57c4819f319df77ff02e576bd4a3ffb27a26e52c411fa5"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northeast/frames/frame_02.png",
+      "sha256": "2b1dcac7f0e0c6c4e9685e14318d1f903126a5704d98c17d2df18635758ead1c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northeast/frames/frame_03.png",
+      "sha256": "033fa4adb597c8926ecdaa8e008ff0ccf1d06a4945edacadb09f1de7a380bd46"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northeast/frames/frame_04.png",
+      "sha256": "fb0c442af8fbae8666bc7a2f7bfd3acb6e3e5281dd9e7e146102a22ffaee6373"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northeast/frames/frame_05.png",
+      "sha256": "275483348b6040e7928d6493a75b77bbcf20dfc28f8f79e3a1f1a0152f5f53b4"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northeast/frames/frame_06.png",
+      "sha256": "00722d70632244909482cdeef6554e6b472c2c6a7585c715fea84b15bbc7d6dc"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northeast/frames/frame_07.png",
+      "sha256": "30d7dc20101e293be8ac2c8183460c9b2beaae10e9fe8fd86556278ad1cb9329"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/east/frames/frame_00.png",
+      "sha256": "bfcdb7daddceec774efe62e64f07a5484fddc05129f39bb8965cb875a81ae4b0"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/east/frames/frame_01.png",
+      "sha256": "c185b24db478f72c2316e7c115f2636cedf752c945b5aa5901b4976919e1f074"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/east/frames/frame_02.png",
+      "sha256": "178ce2719bde2d08e0f11dd11878d82543959a39209d263ec47bc7dc517fa3fd"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/east/frames/frame_03.png",
+      "sha256": "6012933a405b4f07dbe857a3313f895e4b8f3468abee0a40bb1c0978293a0dd4"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/east/frames/frame_04.png",
+      "sha256": "2cd6841d5b27e815d8d4ac5494cb7f382afd74bd23145879c386b40b76efba8d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/east/frames/frame_05.png",
+      "sha256": "4f59f92783a6a531588402debbc49f74e8e1fda6c1b86150f7b5a6ef7a5914d1"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/east/frames/frame_06.png",
+      "sha256": "7ddb775a6d49b5fa29d1a3694cc9f87d8f8ac3628a5919856c7f3009f0991783"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/east/frames/frame_07.png",
+      "sha256": "a513502eacb85758be9c9e87a2e044ba7d4c043bf20cf96de6d7592cb8f1f70f"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southeast/frames/frame_00.png",
+      "sha256": "4163a21f517d82953997b4f23951218d7605bd7241e6612b6bcb62c30144b0cd"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southeast/frames/frame_01.png",
+      "sha256": "4584e48decad07c7beae27053e0104e0e4f3822a110f80e7228bd5bebf55b9bd"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southeast/frames/frame_02.png",
+      "sha256": "5a3823e552a661e98bc43f363a8b8a84bde6d978039dc148bf95917d5bd3867f"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southeast/frames/frame_03.png",
+      "sha256": "0e94d7220406a21844d8879c3ab8ffea34db6e322c217f80b0e45040ac853374"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southeast/frames/frame_04.png",
+      "sha256": "89fb951b75e7ed3c3dd06aca46b21b9f304eedcf0d2c5aca115c72a40570be02"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southeast/frames/frame_05.png",
+      "sha256": "0a82a789bc1e64f8833d50b074f59f1e40cbfeb1ed886125e6c73b12f5a7e5e3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southeast/frames/frame_06.png",
+      "sha256": "b9025371caf214e2181339e0d84435baf30e1c198a2b2a42cbbf4b9888ca379a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southeast/frames/frame_07.png",
+      "sha256": "25d623f2966d52fd70e6ccac7a397c9dceddc62699e68d8a0aec12f420e5fdc8"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/south/frames/frame_00.png",
+      "sha256": "cee3f8cc1403ce30362847d42d1d2980675c33c9796138f71e4fe8e4a81a53d0"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/south/frames/frame_01.png",
+      "sha256": "0ebd1de936796ff8ef9d625915448bc103c45fb1cb7bc0dd46ca133750a0b7d9"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/south/frames/frame_02.png",
+      "sha256": "63dbd206201a2d8825df8897f0af7c0eafb5067037d1696cc6e4c4338e2a84bf"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/south/frames/frame_03.png",
+      "sha256": "6dbbb1fb88f4671d0f21d6cdddde2d1bf9eb7515993b2c7cc996fd80e9b0ff02"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/south/frames/frame_04.png",
+      "sha256": "123bdc98d35a0e3ff65040c2fe5146669ae75b03a298dc5f1fe5cf6e8168f72d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/south/frames/frame_05.png",
+      "sha256": "9c640deb3c1067aa50c98752e30e0ced5d1669f5544351cee0051348ad59228a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/south/frames/frame_06.png",
+      "sha256": "8a76ee9c1f4435543ed360e04ecfc5fc34ada481947e753e6fe3fa61373bcbee"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/south/frames/frame_07.png",
+      "sha256": "24e1865d113718707f1ae000432fc24c18aad9d934ca87c5dcc74c794c8024e9"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southwest/frames/frame_00.png",
+      "sha256": "7fb29099298f78d1d43332b0509d22d5e0800bf53a498e75e9e46726d9d57298"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southwest/frames/frame_01.png",
+      "sha256": "9f32624a9455428c45bbbb50d256ad06e3d565c350ada89981fc5dcc872013d5"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southwest/frames/frame_02.png",
+      "sha256": "56ab87331fc729660a15da706278e4ef050c2da63d80eacd7444ba386d1eaa0b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southwest/frames/frame_03.png",
+      "sha256": "fb0c5ee9430a6aee2d877cd9564c84b14036523b3481f780a2626103507b604d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southwest/frames/frame_04.png",
+      "sha256": "67b3962bbdd15a7c145c7c3db4406670a14fcf81a5a280899bd81a33fa9461ce"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southwest/frames/frame_05.png",
+      "sha256": "edbcb6fe68cd2ba92be9dbad256d0cefd0fa2b24275201ec90ee235526aee637"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southwest/frames/frame_06.png",
+      "sha256": "7f3604330fbe0085d2a7d4171519cb429de0c7dcc4b44ff3cdcdb0362315ca02"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/southwest/frames/frame_07.png",
+      "sha256": "fc439a7c1d6de93187546b0fa870c6de7fa8f6f6cc698f46f453bc6fa17ea596"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/west/frames/frame_00.png",
+      "sha256": "3c06a6bf0ff1a08b2f878cde542ec91c9cbfdfa1b759c2bcf28ab57a36cc024c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/west/frames/frame_01.png",
+      "sha256": "f3b41fcf9209904c739441224a560027fd4fcd40f353c362ebf9e5fcb97bd97d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/west/frames/frame_02.png",
+      "sha256": "530a3fb824d72f107aebec516f78f444262a6e955e10b23ac60d6efc89a07f67"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/west/frames/frame_03.png",
+      "sha256": "ce292a6ea0034e70c26aca8805790eea2168cb705aaf63c9698f09e09b5f1263"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/west/frames/frame_04.png",
+      "sha256": "1a0768af1345c695f83ae1aaadb4de6c1b8e58d684507a970168e15b1c4311a6"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/west/frames/frame_05.png",
+      "sha256": "d050b9b52f3165179fd26802d3e3594ffda540ad6c5ea91f27e4bcb929f15183"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/west/frames/frame_06.png",
+      "sha256": "6a0f72ab414fc25334d9bf748c5fd00a2f3820d2c5f03bef6996cb51e5da66c8"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/west/frames/frame_07.png",
+      "sha256": "5e069c6888b65064cd4a366618a5129ec95825f3e6717c0063debd6780aa80dd"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northwest/frames/frame_00.png",
+      "sha256": "6ec61950d1c1eba8073b363d0b46adbc81f02b452817a8d1a1e3141c5d9e8d59"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northwest/frames/frame_01.png",
+      "sha256": "d5486ea30fad4b21121e9de6ef3d7762bbc6cd0a9f098c890e847f4c0ec13607"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northwest/frames/frame_02.png",
+      "sha256": "5ae0afb53bac6af3da8d344a9763a6c72c9bc07a89f5ef6958318d42758053ca"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northwest/frames/frame_03.png",
+      "sha256": "6143b9a739fc5f5e3a0f578b43f58a2773de163684e268ec9e200cefc3c94196"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northwest/frames/frame_04.png",
+      "sha256": "63bf8aa0f60cf73f6c4a96ff652f81f9b3694adf5d20342702e5bab76e70bc84"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northwest/frames/frame_05.png",
+      "sha256": "c453583fff0c359d6cc83e27732972f58f2677457fa369bdfc792c5b3a39ffaa"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northwest/frames/frame_06.png",
+      "sha256": "b0558a7253bc23bcd393cfca4f689ff2f1a5715a33fa0db3a3b4e91a675ed577"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/jump/northwest/frames/frame_07.png",
+      "sha256": "02f396166a459757d7d3cfbdde162716a43a20d0c30e1999a195d97266143b61"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/north/frames/frame_00.png",
+      "sha256": "1cad670b5bbb84e4f358100499188e215484af6d209b2eae50ef2ecd3c193463"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/north/frames/frame_01.png",
+      "sha256": "5dcf1e4e958400abb10f680f82bb9158a5e0ac4ea5ad27a7503759f7be2f0b0b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/north/frames/frame_02.png",
+      "sha256": "5dc2209d5094bce445c14a2c447d89c1d9a3557cb609d20da5509748e28c4d25"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/north/frames/frame_03.png",
+      "sha256": "59e6d3183877b5902397c50c7a5eee11639d54694fa2cddafd01ddca2fcdb792"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/north/frames/frame_04.png",
+      "sha256": "7d13ac86823a37954fafecae4c4ed891d98c4fce9735ab7c8f461719f706df96"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/north/frames/frame_05.png",
+      "sha256": "5ef9643272fc56c52391563a807e87981efb59ebd81d13f5f0ab0d5b5bb9d593"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/north/frames/frame_06.png",
+      "sha256": "75bdcef2c59156830ae5d159483ce3e3e885d9aff388c6b2d6edae3892fc33bc"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/north/frames/frame_07.png",
+      "sha256": "1cad670b5bbb84e4f358100499188e215484af6d209b2eae50ef2ecd3c193463"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northeast/frames/frame_00.png",
+      "sha256": "fd1998b27df0221904882a956b1c52fff96f378d14bcbf39bd6447a4236b0efb"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northeast/frames/frame_01.png",
+      "sha256": "d16360ee414775f13c59ceb4be127858a4b59dd4c7fda1890bbee43e469e1d87"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northeast/frames/frame_02.png",
+      "sha256": "67902839febf733f91b41c8cfd8aec7f3301cef86b55850e6a6ffad79062d911"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northeast/frames/frame_03.png",
+      "sha256": "e57aa86e7bf350c6c31ea554768c9b820aa4f1cef6016608783f46ad788f5693"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northeast/frames/frame_04.png",
+      "sha256": "0ba355c216124652e26a20fb63839520bac6d997fb426c16132d1bb8966802c8"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northeast/frames/frame_05.png",
+      "sha256": "2a780ec0ecc39d67d80c4c68a6130f936fe46aab46440ac591037d108c8f8936"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northeast/frames/frame_06.png",
+      "sha256": "b4dc782b44311b9774e761ef02bcb34ad80ca2a9a1626cbc7ba7c775ceb005d3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northeast/frames/frame_07.png",
+      "sha256": "fd1998b27df0221904882a956b1c52fff96f378d14bcbf39bd6447a4236b0efb"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/east/frames/frame_00.png",
+      "sha256": "852dbb8463d4aff65fa9a562d1db1df980843100d57ab5316f19b9e52e9a763c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/east/frames/frame_01.png",
+      "sha256": "9b0521aae9d12add689e7ec30ab92fc5b7f8638a544174986e425b5ffa36527e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/east/frames/frame_02.png",
+      "sha256": "01b46bb753dafd7bb6c3e5ee0d1a8a864a6d46220684ab7fd9c8129698b7781b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/east/frames/frame_03.png",
+      "sha256": "b1347c3ec03496b3938be056a5386c7f3c47fa55b6d215b78d3774b7452f77a5"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/east/frames/frame_04.png",
+      "sha256": "bc84f4a698c525d4cb801ed653b9c2e497458f353f035af5c8b2b642b0914115"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/east/frames/frame_05.png",
+      "sha256": "81663e5a438714bf392163e630a42a96d43a5be92e211619b91921920db276ee"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/east/frames/frame_06.png",
+      "sha256": "e80a1ba57295c2d8519707ddca05a330825dddddb2eab340957034e9de745d6e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/east/frames/frame_07.png",
+      "sha256": "852dbb8463d4aff65fa9a562d1db1df980843100d57ab5316f19b9e52e9a763c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southeast/frames/frame_00.png",
+      "sha256": "dc6c2ef5ff5e09bd35ddb5ba4c0d73d9075eb9138e204a4efda66b89495590a9"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southeast/frames/frame_01.png",
+      "sha256": "cc2090433ef4b9ea609d45e7957c5bec72789ae56ec17bc5045484f97bc1aa5f"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southeast/frames/frame_02.png",
+      "sha256": "19457b50e7d1b85f54fec0c001245baac2570c5bf81defa07d42b7b5e172fc75"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southeast/frames/frame_03.png",
+      "sha256": "a75885696d06d9721f981f57daabbeb4efc790c0d77b9a4fd18bda958eef46b5"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southeast/frames/frame_04.png",
+      "sha256": "2acd181f367a1e1ee15ac036e04dca3e4654b95e14d0711cb4ecc8b93ac881ff"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southeast/frames/frame_05.png",
+      "sha256": "5ee7fd70fda208b2dd8b2e8638ffd9f052689ed82fce6fbc6f345d73142107a7"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southeast/frames/frame_06.png",
+      "sha256": "5116629a482eec7f89629ac79d4881ed8df59bc4ffc5e4ef62fdfb6b9252f1d4"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southeast/frames/frame_07.png",
+      "sha256": "dc6c2ef5ff5e09bd35ddb5ba4c0d73d9075eb9138e204a4efda66b89495590a9"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/south/frames/frame_00.png",
+      "sha256": "f3d7ad6b4c3e4eb53bab0475f955b50df7696757cb37522348e31051e7d5b9ac"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/south/frames/frame_01.png",
+      "sha256": "b105065565949477cc95df27f23eb48af067d4694e2a8a6e1285764512b6d778"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/south/frames/frame_02.png",
+      "sha256": "153e3bcda9dcf0fd620a5501b3ab3f7ca63611ea2932ffef7cb2891560426f74"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/south/frames/frame_03.png",
+      "sha256": "b752defbca411a2f26e386213ad3047ff137b08f5292bf7d7074669a6316c0d2"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/south/frames/frame_04.png",
+      "sha256": "4406b20693fbac9c767d9f102560fb496160db71648352ef4f98f8f5869dfa4c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/south/frames/frame_05.png",
+      "sha256": "e79723efb8b674cc39d5591f9f4418322b216ec2fc3087c2fd878f52cc6a5ca8"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/south/frames/frame_06.png",
+      "sha256": "92176f48ceecedc004a7ba17455805a69c3e3809bad1e861c393c28a874d9b3b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/south/frames/frame_07.png",
+      "sha256": "f3d7ad6b4c3e4eb53bab0475f955b50df7696757cb37522348e31051e7d5b9ac"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southwest/frames/frame_00.png",
+      "sha256": "742038c8d8812e689d7ed6d1d214c603ffe8cb04c1bd22e84b51429c16e5fe5c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southwest/frames/frame_01.png",
+      "sha256": "a635c34c6907bd5bbf9f5b815a0e74e3b27ce91607bc1583d0f6065a95998dda"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southwest/frames/frame_02.png",
+      "sha256": "6e646f0c244d0c22dbb2a6a8eca728de8fccc4e8267cc8b9269d489dc6fb7eaf"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southwest/frames/frame_03.png",
+      "sha256": "72d88c7901b4383d7f41691893b76133769c0333cef9b08a3d769665aa0a1b2d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southwest/frames/frame_04.png",
+      "sha256": "8e5d1cacf5fbf557e6ca262bc90a4967b2dc9ac1b657200edb5a997844ba017c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southwest/frames/frame_05.png",
+      "sha256": "8d9a27eeab05c8162b918906e769e0657856d7291ffd3e289b4483af0d31e561"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southwest/frames/frame_06.png",
+      "sha256": "cf53d9dec466e685a0e9518b2692d734099cb8e71cec16e6592f0f8c66b91f5c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/southwest/frames/frame_07.png",
+      "sha256": "742038c8d8812e689d7ed6d1d214c603ffe8cb04c1bd22e84b51429c16e5fe5c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/west/frames/frame_00.png",
+      "sha256": "118319e95b8fa93cfd379a5edd37a081a2a36e22b11cf5c1b6e5c94f440c5265"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/west/frames/frame_01.png",
+      "sha256": "c9e928349e5b336eb1eb0750d84b338f3d24a491c6993cd8fab69737f2c0a10d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/west/frames/frame_02.png",
+      "sha256": "c3c6032fa4f23597abc2633285977e972fedcd3fbe8c5508d7a49d9d733d00c6"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/west/frames/frame_03.png",
+      "sha256": "18734bc770dcee99c9d1e61a65e2f5bed67877f71f835e505926c6c9ea7e0269"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/west/frames/frame_04.png",
+      "sha256": "45203a86747e7b4dff87118d5cd8643b44a8208d4b8ac639a04d99cf5da3dfbe"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/west/frames/frame_05.png",
+      "sha256": "c74774bd5b76ef0da8ac63382a0c33d356688503e8f3e909fa99ed64266dd5f8"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/west/frames/frame_06.png",
+      "sha256": "b6632229a626505903351cc0bbe877874d5a31c65b03f19468cf8609750ac344"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/west/frames/frame_07.png",
+      "sha256": "118319e95b8fa93cfd379a5edd37a081a2a36e22b11cf5c1b6e5c94f440c5265"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northwest/frames/frame_00.png",
+      "sha256": "f9047a46ae882131e53d58efa78a10da70160db8a2f56e20027a8864b79ef0d9"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northwest/frames/frame_01.png",
+      "sha256": "8f2452b582d4db326908c05cdd37d028b955b359e88aff3c04e08e4f83cb2841"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northwest/frames/frame_02.png",
+      "sha256": "5171854bf2a0da9488304473a733d013e70e8da6be98172053542c4bc593ba5e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northwest/frames/frame_03.png",
+      "sha256": "ba9a5779b9a0f3bb5e46f28beb13c9ee871ecc780c41f19dbbf36458b1830e1e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northwest/frames/frame_04.png",
+      "sha256": "8fa233505f752acb969d202f4ff13b2346e4329fe25a4834300d16191766a83f"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northwest/frames/frame_05.png",
+      "sha256": "a3c37a16db68a1660075025288ce1b6843e7ddf76bf2fa52b09e6943cb1fad45"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northwest/frames/frame_06.png",
+      "sha256": "92e64b99f88ea53d526c7725b6591e34f63d29f430ebe8698bbd55c2d2c0114e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sprint_jump/northwest/frames/frame_07.png",
+      "sha256": "f9047a46ae882131e53d58efa78a10da70160db8a2f56e20027a8864b79ef0d9"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/north/frames/frame_00.png",
+      "sha256": "7fbc457e3ce30032f2ddfe81f2fd971573457df5d7d6708f343f3f9f4ab93d41"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/north/frames/frame_01.png",
+      "sha256": "25d9cf5aa5a28c2ea29c02490508d700c47534bf34a8b4349c13d604bd62b2d2"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/north/frames/frame_02.png",
+      "sha256": "8f1a8920bb1a6726696f2d48b3015ed70f32cc2ab6a5cc77eea87a7ad2d94dac"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/north/frames/frame_03.png",
+      "sha256": "c85c3348471a14a6ab5599c0ea5e40cf09e1b4ce321fc373cd7608424468053b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/north/frames/frame_04.png",
+      "sha256": "6feed0eeb735245d03ee8c695ccfe29642a8fe05006d04205e78b7ad8de0588b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/north/frames/frame_05.png",
+      "sha256": "c85c3348471a14a6ab5599c0ea5e40cf09e1b4ce321fc373cd7608424468053b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/north/frames/frame_06.png",
+      "sha256": "8f1a8920bb1a6726696f2d48b3015ed70f32cc2ab6a5cc77eea87a7ad2d94dac"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/north/frames/frame_07.png",
+      "sha256": "25d9cf5aa5a28c2ea29c02490508d700c47534bf34a8b4349c13d604bd62b2d2"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northeast/frames/frame_00.png",
+      "sha256": "94946951ab47862e8cdc5b3d7e9b9689a7229811106b5faa2ae38a02eee9a719"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northeast/frames/frame_01.png",
+      "sha256": "76d1e81f1c4a05957a606d215a2781c57962b4bb2452a91b2cfe1b0b9edee30c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northeast/frames/frame_02.png",
+      "sha256": "7029ba850d7a3c9290005cea24d569dac5a653b596276281c03ec9dd68363a40"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northeast/frames/frame_03.png",
+      "sha256": "94f87de0ff3fce358bd4d793033a89f4347c5e367061954d0d33df2c1e7fb6e5"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northeast/frames/frame_04.png",
+      "sha256": "17424a62903c5372ec69832fa4aea0f4f4c58e93af96fff6b3adc2eafc511eb3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northeast/frames/frame_05.png",
+      "sha256": "94f87de0ff3fce358bd4d793033a89f4347c5e367061954d0d33df2c1e7fb6e5"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northeast/frames/frame_06.png",
+      "sha256": "7029ba850d7a3c9290005cea24d569dac5a653b596276281c03ec9dd68363a40"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northeast/frames/frame_07.png",
+      "sha256": "76d1e81f1c4a05957a606d215a2781c57962b4bb2452a91b2cfe1b0b9edee30c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/east/frames/frame_00.png",
+      "sha256": "124ee0487c4cae5df0b8cc791919e268effc9d3322a40418ab41bb334f078eb2"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/east/frames/frame_01.png",
+      "sha256": "76cfa51d1e5482ad9bbe8de8366ca0bfb9747fd7187077f3fa8e606311c55235"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/east/frames/frame_02.png",
+      "sha256": "11111aa843e6ffcc8269fcea32abd8de2a71c565c586c92910713b5e20440750"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/east/frames/frame_03.png",
+      "sha256": "993f5a56fdcc34e7ba53e71fdbc6cf739f994e378e26cc5271cb9997d40a50b1"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/east/frames/frame_04.png",
+      "sha256": "fcffc200a85d7349eea5eb823b42b7fae36b3add984d77e032453799249afe5a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/east/frames/frame_05.png",
+      "sha256": "993f5a56fdcc34e7ba53e71fdbc6cf739f994e378e26cc5271cb9997d40a50b1"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/east/frames/frame_06.png",
+      "sha256": "11111aa843e6ffcc8269fcea32abd8de2a71c565c586c92910713b5e20440750"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/east/frames/frame_07.png",
+      "sha256": "76cfa51d1e5482ad9bbe8de8366ca0bfb9747fd7187077f3fa8e606311c55235"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southeast/frames/frame_00.png",
+      "sha256": "1c14073beb04e4450673b5a44e09082bf29f4bd20aaf8c4f2aa875d1e1ea4762"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southeast/frames/frame_01.png",
+      "sha256": "4b322d3c084ed11c77dc1b6401b447b0e770bd85162bdaded2d53d9a500226e6"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southeast/frames/frame_02.png",
+      "sha256": "1f00a5185ca90fbd368f404a1d3340eda35c11a30d6a56573b674b35339c5be7"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southeast/frames/frame_03.png",
+      "sha256": "890cb5b2bb4471386ae6ebd7758d62f42db54316877ee2c0d7adfe02279930b3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southeast/frames/frame_04.png",
+      "sha256": "eb349e6db49e818aa3399de3056819064f67b378334e1b089723aafb785ac336"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southeast/frames/frame_05.png",
+      "sha256": "890cb5b2bb4471386ae6ebd7758d62f42db54316877ee2c0d7adfe02279930b3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southeast/frames/frame_06.png",
+      "sha256": "1f00a5185ca90fbd368f404a1d3340eda35c11a30d6a56573b674b35339c5be7"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southeast/frames/frame_07.png",
+      "sha256": "4b322d3c084ed11c77dc1b6401b447b0e770bd85162bdaded2d53d9a500226e6"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/south/frames/frame_00.png",
+      "sha256": "61b55f49e72f8eedaca821d6857f1dc776f086a1618f493a88f09b541c260278"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/south/frames/frame_01.png",
+      "sha256": "3a4f816dd1f2b9bcd15c4e7eb3aff3eff63030dfdf06787e3054055a6c2ef846"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/south/frames/frame_02.png",
+      "sha256": "bb9c9bf7ab9d11e528e098b6272a75c2059d0a4f5028bc47731fc25e8f65bbfa"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/south/frames/frame_03.png",
+      "sha256": "4aec507fe15378effe8aa1ea680f32da4aff4837462b0556d049ecbe58dbd408"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/south/frames/frame_04.png",
+      "sha256": "1fd3ef1011715d2ce3aa6d9a184e8dd3d55acf25f7e9672018a6fb138b416eba"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/south/frames/frame_05.png",
+      "sha256": "4aec507fe15378effe8aa1ea680f32da4aff4837462b0556d049ecbe58dbd408"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/south/frames/frame_06.png",
+      "sha256": "bb9c9bf7ab9d11e528e098b6272a75c2059d0a4f5028bc47731fc25e8f65bbfa"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/south/frames/frame_07.png",
+      "sha256": "3a4f816dd1f2b9bcd15c4e7eb3aff3eff63030dfdf06787e3054055a6c2ef846"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southwest/frames/frame_00.png",
+      "sha256": "c095f6aa66186912a3a9a852cd34d0539cd6af244d6d176bfd6b76798c778a6b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southwest/frames/frame_01.png",
+      "sha256": "e36ccdf15f22fe74646348da15ddf70b8b909ad25a6dd7300d9e1fefd1cc561a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southwest/frames/frame_02.png",
+      "sha256": "1474478bfd2566395784bcf9de02cf346de21150fdf198a48af16bc487ea1c4a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southwest/frames/frame_03.png",
+      "sha256": "bb8979e1f00db8850c0cc147f2c1127c55017e47edf2acd9db694c2080fb49c9"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southwest/frames/frame_04.png",
+      "sha256": "e274e211614990d4ea40a95f607cc7aa9c2940fdb322fd1f88be2e791ef125a3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southwest/frames/frame_05.png",
+      "sha256": "bb8979e1f00db8850c0cc147f2c1127c55017e47edf2acd9db694c2080fb49c9"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southwest/frames/frame_06.png",
+      "sha256": "1474478bfd2566395784bcf9de02cf346de21150fdf198a48af16bc487ea1c4a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/southwest/frames/frame_07.png",
+      "sha256": "e36ccdf15f22fe74646348da15ddf70b8b909ad25a6dd7300d9e1fefd1cc561a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/west/frames/frame_00.png",
+      "sha256": "24cfe6c7a1dc5fa287a4573734d4b5337f1833c3f26ec7b16b1fb5158754978f"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/west/frames/frame_01.png",
+      "sha256": "4d24a76475f419d8ec3bab3e8577d7bebfc56cae4db364dc3b6a7f5fe6320e32"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/west/frames/frame_02.png",
+      "sha256": "5e894a4ae89b1f5a4e15761c0ce50035ce3d58b6423412166891860901b2da69"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/west/frames/frame_03.png",
+      "sha256": "41fa6b2d03f5fc42cc2bc2ba8d95752d19beb4b87d83a0c4c107d8df770bf29b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/west/frames/frame_04.png",
+      "sha256": "d4270068e99f0fa7ff9df36f629d69cfc10e985293ccdd454310bcf1a627cc40"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/west/frames/frame_05.png",
+      "sha256": "41fa6b2d03f5fc42cc2bc2ba8d95752d19beb4b87d83a0c4c107d8df770bf29b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/west/frames/frame_06.png",
+      "sha256": "5e894a4ae89b1f5a4e15761c0ce50035ce3d58b6423412166891860901b2da69"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/west/frames/frame_07.png",
+      "sha256": "4d24a76475f419d8ec3bab3e8577d7bebfc56cae4db364dc3b6a7f5fe6320e32"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northwest/frames/frame_00.png",
+      "sha256": "9091453fc8bb6f1bdbc255d361f0357df59ce82eec490a173d29a4bb4ebb7f81"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northwest/frames/frame_01.png",
+      "sha256": "fac15212de91315c77cd1e906d5742f513538a8f1b0345334b25fe3fdc661a9c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northwest/frames/frame_02.png",
+      "sha256": "dfb934115484d87dd60433f0b97e9e8cf20fd596dc465fdda9de361022b603b1"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northwest/frames/frame_03.png",
+      "sha256": "85a59fdcf4bf7d4b218d6d8e25f1a0d51606c6d82b12c5ae1d62fd807e8987e0"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northwest/frames/frame_04.png",
+      "sha256": "825e1cac8f9c5903911a7f52ab039a9cd94e684cbffb0d404f55fab1919cb787"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northwest/frames/frame_05.png",
+      "sha256": "85a59fdcf4bf7d4b218d6d8e25f1a0d51606c6d82b12c5ae1d62fd807e8987e0"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northwest/frames/frame_06.png",
+      "sha256": "dfb934115484d87dd60433f0b97e9e8cf20fd596dc465fdda9de361022b603b1"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/sleep/northwest/frames/frame_07.png",
+      "sha256": "fac15212de91315c77cd1e906d5742f513538a8f1b0345334b25fe3fdc661a9c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/north/frames/frame_00.png",
+      "sha256": "63b8df60508d375b11aa417ec1b7b13458a2d7e86e2e02bae33511deb813455e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/north/frames/frame_01.png",
+      "sha256": "3c855342332b97276e3fd2dd819e477ba070869230f32850ecd6cf660a2d9299"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/north/frames/frame_02.png",
+      "sha256": "a6d7683ed65be9b25414cb41be5a3078862201b41386baa4ec408ff8b58b7507"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/north/frames/frame_03.png",
+      "sha256": "43734737c9f6ca51999eeab4bf8311adf4c626eb991569e77bab5a826576eab4"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/north/frames/frame_04.png",
+      "sha256": "10516b40901b6dc4196fe7724d0581a82989315ab0790e436abe7489af7d3331"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/north/frames/frame_05.png",
+      "sha256": "49560cdeaaef851b0968da6915de42c2f537ade94748e3d007859c6e4cac48ba"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/north/frames/frame_06.png",
+      "sha256": "249c5063012e52458d32242722fead1cc572b9fbce360bcaaead1d4dff341481"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/north/frames/frame_07.png",
+      "sha256": "63b8df60508d375b11aa417ec1b7b13458a2d7e86e2e02bae33511deb813455e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northeast/frames/frame_00.png",
+      "sha256": "7c19ecda05c68e5cf53ec7fe1c2a7ba7a552d212648567d453cdf4c28f4c8f8e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northeast/frames/frame_01.png",
+      "sha256": "2ea755428d0039bf235a47d2192b575928e46264ae1075bdf9ecfceb273a1849"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northeast/frames/frame_02.png",
+      "sha256": "f485d0512c86e931211ee052d1a9ae540d71546e704bd49079c7da27faaf223d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northeast/frames/frame_03.png",
+      "sha256": "a99f9cabe297a2392b83f6999264fdcfaec1826c436d4620cad4d411b928f8bc"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northeast/frames/frame_04.png",
+      "sha256": "dff3d884c3b73ef85dd7d77c112d3e4bff2cd4e8b19104eeebf3de8fb595e558"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northeast/frames/frame_05.png",
+      "sha256": "b501dd296629262c032de8c54ed9aae08e2bf5d2b9e4b032b631477103419624"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northeast/frames/frame_06.png",
+      "sha256": "3e81fa65e6ebf1034483ee1a0f59d57cda2777c09e5aa6eb22c89b48850f7889"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northeast/frames/frame_07.png",
+      "sha256": "7c19ecda05c68e5cf53ec7fe1c2a7ba7a552d212648567d453cdf4c28f4c8f8e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/east/frames/frame_00.png",
+      "sha256": "76d4a6e3c7f3bffb44389449a7c8d46f89c2a9d630e9aacf522b672c5f4275cf"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/east/frames/frame_01.png",
+      "sha256": "ca8504b4132b1727ea58f7a231a4499a7c00e7040fdffa268030c38899cd087a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/east/frames/frame_02.png",
+      "sha256": "4e955b966cf50074cc86f98472528076cfa99d1a50f830494ee101b6469056ae"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/east/frames/frame_03.png",
+      "sha256": "eed922e49b550419a87673fab2ef04d32ca97a8c558e2e30daad6651845ef78d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/east/frames/frame_04.png",
+      "sha256": "c59df2cd596261c48567562f256aa3261afded4ff87bd63c69ae4f9e9092edd4"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/east/frames/frame_05.png",
+      "sha256": "8e9da50b1dcf5d59369412d9a1bfa52320a0395fa5877c040cd78245780e06f4"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/east/frames/frame_06.png",
+      "sha256": "73e101b9a7cac3fbd68c3304ef47bf926afba80ca253848e549239903adbf47c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/east/frames/frame_07.png",
+      "sha256": "76d4a6e3c7f3bffb44389449a7c8d46f89c2a9d630e9aacf522b672c5f4275cf"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southeast/frames/frame_00.png",
+      "sha256": "e86b3ddf782c7e7033cd6c05444bed4e4b8f49e314fc0eb9d2e007d646e2b5d3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southeast/frames/frame_01.png",
+      "sha256": "814bce26993b5c738b96bff61dbfa4b81f487414ea3d807741a6fdcaa9479966"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southeast/frames/frame_02.png",
+      "sha256": "214bbc9752f0a064fa44e7b09515d50a3b449e13e20702b15ca4e26113db8f26"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southeast/frames/frame_03.png",
+      "sha256": "5679ade518ed8b5e602612b84ff2fad4f18e2b07e9b63beb24a53469f634baae"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southeast/frames/frame_04.png",
+      "sha256": "e1d67ef3adf79de575c011d3c9e4af812d7202af8e94b7813f635d770029889b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southeast/frames/frame_05.png",
+      "sha256": "8f2b586aa484d297ebfee3ca8e771f525c1f3a99f1d1dd3c2607e89cef7f3f77"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southeast/frames/frame_06.png",
+      "sha256": "27ccea2d2f84145f8ffe8d60035b9dd41c99d2e90efaf1dfe70c9bbb0b31915e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southeast/frames/frame_07.png",
+      "sha256": "e86b3ddf782c7e7033cd6c05444bed4e4b8f49e314fc0eb9d2e007d646e2b5d3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/south/frames/frame_00.png",
+      "sha256": "cfb7899e7b878701a9b526f43e7dfb022dfcce920957e61e30ac029978d8b375"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/south/frames/frame_01.png",
+      "sha256": "37c69783fed928fb016a2d31ae7591682fb0c8436e85d7941bf63f98cad98e59"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/south/frames/frame_02.png",
+      "sha256": "dfe60bbaedd44b82797921088516cfea5047a0fb177fd963de4da19ed8021728"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/south/frames/frame_03.png",
+      "sha256": "71e85832cef0097dc705fa0914ca2f4215a8b5de9c7cca5c4508979002d7d430"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/south/frames/frame_04.png",
+      "sha256": "3f9c81969bb35b7ebc1e2b7743193dde30aa38ce4ab1761f01d3c234c4fd52fa"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/south/frames/frame_05.png",
+      "sha256": "efe285910add5689cb2fec310dff1a486a720f4d2eb5ada24909ae7532c20e13"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/south/frames/frame_06.png",
+      "sha256": "7fc3fb2564923bad6af4065e62e6e7fefecf6a5e564d711f1f3884371901fe2b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/south/frames/frame_07.png",
+      "sha256": "cfb7899e7b878701a9b526f43e7dfb022dfcce920957e61e30ac029978d8b375"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southwest/frames/frame_00.png",
+      "sha256": "3f2c0b1d6a182f37d641847be501559b237cf9c2328e6098d566648b000d9011"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southwest/frames/frame_01.png",
+      "sha256": "6bf57fc95eb972a1528b5908e2d86bd245d1376657876b10658e77e4541bbfa7"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southwest/frames/frame_02.png",
+      "sha256": "d6c0aca5d97db9655ce67a79d99dfab2bc0f85b52545954fb488c73a9207734d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southwest/frames/frame_03.png",
+      "sha256": "2cab60592b5d9c10168b43e6e9274dad0ff04580c3f0393ad3d6c3dacaed120b"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southwest/frames/frame_04.png",
+      "sha256": "1726443e8b2fb943224abc468bdb37b495a864f6aa8374923ca0e1c58ad444ed"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southwest/frames/frame_05.png",
+      "sha256": "90dad2d2e61c2cc2f57cd205ac45e8c65456d475644e395b5fe4e89d83aef96a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southwest/frames/frame_06.png",
+      "sha256": "8832d6559a6d494ffcfbbd8a3cd21a0062f8a36369d1f8c2ee86abcd9f13b09e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/southwest/frames/frame_07.png",
+      "sha256": "3f2c0b1d6a182f37d641847be501559b237cf9c2328e6098d566648b000d9011"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/west/frames/frame_00.png",
+      "sha256": "e8fe6311af0da3525e4e1ef889a17699488b0dc3dbd04d19b7830636cedf63e6"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/west/frames/frame_01.png",
+      "sha256": "8c4fae451e4193f5b860b66b1b660632a827b78b5161ea65c745fb367c22ddfc"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/west/frames/frame_02.png",
+      "sha256": "5ad533e0e0f844e045e96cfac9e0f8a338a4eb144567286680bf31bfb562045e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/west/frames/frame_03.png",
+      "sha256": "c92118ec8a569bdb79410e7d815cea6dec6b5cac620978c445d69b151a573be2"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/west/frames/frame_04.png",
+      "sha256": "8533b4cfdaa5786e3494d7ed474d029c1383a2dba10da0172193aeb72e01c782"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/west/frames/frame_05.png",
+      "sha256": "2cb07329b1b592f1355854f30e2fa9eefcaa7f1007a1b1cdca8f83e182b61e65"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/west/frames/frame_06.png",
+      "sha256": "c93d6ae4e72792856f9dcf838ac13529f247b4e1323da390965672f8d68ac819"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/west/frames/frame_07.png",
+      "sha256": "e8fe6311af0da3525e4e1ef889a17699488b0dc3dbd04d19b7830636cedf63e6"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northwest/frames/frame_00.png",
+      "sha256": "45454241c3575fe3eb0abace59ce9f0182090aa3676b214ebdbd669dede5cf51"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northwest/frames/frame_01.png",
+      "sha256": "7d754792113516dc10b703ef7b5a81d587ee255a194b2edead06213f66ff9c94"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northwest/frames/frame_02.png",
+      "sha256": "f21f0d8c0af545b23703f67415e9c7e132d020749c398f6cf0d04669fa153bdd"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northwest/frames/frame_03.png",
+      "sha256": "fcad408542d641013eb741671694da83110681dbaef6f96280ed7a74edb0f824"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northwest/frames/frame_04.png",
+      "sha256": "0353dbdd42b690481821d3fb7ff864a5357aad3173ae664bcd2b8bdf5fff3328"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northwest/frames/frame_05.png",
+      "sha256": "5df23fb6a85f5dc1b6acd081d3a173aea695bccb2a03fc92951c06007035279a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northwest/frames/frame_06.png",
+      "sha256": "80ed24376a7e65b6fdb16ba71b117af9de30898664ddc0e53c3331175126aae1"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/left/northwest/frames/frame_07.png",
+      "sha256": "45454241c3575fe3eb0abace59ce9f0182090aa3676b214ebdbd669dede5cf51"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/north/frames/frame_00.png",
+      "sha256": "63b8df60508d375b11aa417ec1b7b13458a2d7e86e2e02bae33511deb813455e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/north/frames/frame_01.png",
+      "sha256": "3c855342332b97276e3fd2dd819e477ba070869230f32850ecd6cf660a2d9299"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/north/frames/frame_02.png",
+      "sha256": "c131d684dacaecb898bbd72848c97d528476bd11848b40b9c0a0c8c546008f4e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/north/frames/frame_03.png",
+      "sha256": "9c981a8072973ae663be5a2862a3365ed75259e45487a77656f238b935af2017"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/north/frames/frame_04.png",
+      "sha256": "4a26bcd0d754a5b8acd2c622cd73fedee701e1387fae3906194db8ea615b89b1"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/north/frames/frame_05.png",
+      "sha256": "d51e77bfe1edb477ac60504c4d0f5efcab1db1015e042baf938cc6f0a27f2ee1"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/north/frames/frame_06.png",
+      "sha256": "4b02a740df91e38881ea6d27d81a19b0204bf7caa7014e9bd095c0af5e418832"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/north/frames/frame_07.png",
+      "sha256": "63b8df60508d375b11aa417ec1b7b13458a2d7e86e2e02bae33511deb813455e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northeast/frames/frame_00.png",
+      "sha256": "7c19ecda05c68e5cf53ec7fe1c2a7ba7a552d212648567d453cdf4c28f4c8f8e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northeast/frames/frame_01.png",
+      "sha256": "d6a791a545621b2d906ff1fffcb3e9dcd58370e8fcba2287b5ea21dd64e378e3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northeast/frames/frame_02.png",
+      "sha256": "3219d834b8a55d363a8f217d502c2dfa41d708c61251add0c0fb682a08940ef2"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northeast/frames/frame_03.png",
+      "sha256": "6c3ca709a281c579f3ff303834aa25a3dc643fcf2f03f04f35bf49b3a8609b16"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northeast/frames/frame_04.png",
+      "sha256": "f65d6fa3ba02dcf9d2f84cc48355bdfb886a10b7b7528a1bb73f61c940fc5904"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northeast/frames/frame_05.png",
+      "sha256": "1d2e8acd5af57a72462f9d778e6c430afe2a5d5c4cf5d8ec6bf71c1bc8264491"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northeast/frames/frame_06.png",
+      "sha256": "ed607b45f73fd177f8f04b47eb4251790464bb20502bb597f41ee048b93b0b6f"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northeast/frames/frame_07.png",
+      "sha256": "7c19ecda05c68e5cf53ec7fe1c2a7ba7a552d212648567d453cdf4c28f4c8f8e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/east/frames/frame_00.png",
+      "sha256": "76d4a6e3c7f3bffb44389449a7c8d46f89c2a9d630e9aacf522b672c5f4275cf"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/east/frames/frame_01.png",
+      "sha256": "b393714c091aaf0c98b852d3a8e1074eddcf7d141f11c5e468f924afa9c10a6a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/east/frames/frame_02.png",
+      "sha256": "971a69d945f5fa759861f683d07c43abeb26690821b7e2e295aa77a457f5cb79"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/east/frames/frame_03.png",
+      "sha256": "647b45b7dcb0828c2dfb29941e440b5c52c9c437474e1bd236acac09204d6cf9"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/east/frames/frame_04.png",
+      "sha256": "b62f745ae8367fb408057747bc33daf053914940bd044c677932aa5aba862cf9"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/east/frames/frame_05.png",
+      "sha256": "2c4a715fbfde5342206fd1d4b23a44b1afa97cb633cc72ceffb7c52dc03f984f"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/east/frames/frame_06.png",
+      "sha256": "b287b31330760f60af6d9145186df97c6108e5a6d902a34094917ebbc492b65f"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/east/frames/frame_07.png",
+      "sha256": "76d4a6e3c7f3bffb44389449a7c8d46f89c2a9d630e9aacf522b672c5f4275cf"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southeast/frames/frame_00.png",
+      "sha256": "e86b3ddf782c7e7033cd6c05444bed4e4b8f49e314fc0eb9d2e007d646e2b5d3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southeast/frames/frame_01.png",
+      "sha256": "5d6bd2edabc8eb5bfa3e2575902ad0d52d45d193f6a3ed904747c98ea1c20041"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southeast/frames/frame_02.png",
+      "sha256": "4d38ad595191dfaeadc2d09f421fd5176fc96b9e9a2f64efd5ff88e1f596dd7c"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southeast/frames/frame_03.png",
+      "sha256": "02c553656a9e859e56dc62349ed281fe88407c0c52ea048a68645981ce163a4d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southeast/frames/frame_04.png",
+      "sha256": "176864a3bcf380ebabee523e7c42aba1c4b993753f260dae0496dbaf5cc194b4"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southeast/frames/frame_05.png",
+      "sha256": "ce3e8779afa3a1f347c22b472b8766f6bab3daf4dc74aa7ae19c3bf8e8c36c37"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southeast/frames/frame_06.png",
+      "sha256": "c5c9d2b9e15db508a8fd83d6f9ef7c2ee19440076899eacaf0117235737fef22"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southeast/frames/frame_07.png",
+      "sha256": "e86b3ddf782c7e7033cd6c05444bed4e4b8f49e314fc0eb9d2e007d646e2b5d3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/south/frames/frame_00.png",
+      "sha256": "cfb7899e7b878701a9b526f43e7dfb022dfcce920957e61e30ac029978d8b375"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/south/frames/frame_01.png",
+      "sha256": "22e31382e04199a36c62267e06ff6f4619eb426e53f4a1c2c6c35aa0cdef23ad"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/south/frames/frame_02.png",
+      "sha256": "11cd64f9d9d395035f5d7fd5a546871f03e6974c664d378b4ac4e22f06ed6bbd"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/south/frames/frame_03.png",
+      "sha256": "de65c79baea7a8a75a5956764768335f522efe4605b4db4c131b6963bfb0d5b3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/south/frames/frame_04.png",
+      "sha256": "67a094ebfd98247136a908d3a52bbc14404b9ee0fd147527a0bf41cd6771bbaa"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/south/frames/frame_05.png",
+      "sha256": "06c2aed0bfd397bbad6e1c2e1ac21ff060f29d80e35c4efa4ee5547426c2e447"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/south/frames/frame_06.png",
+      "sha256": "c892c8a6fb6247649db17d63e709c2dd7b8a8f45a729ead677172379be6ccc6e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/south/frames/frame_07.png",
+      "sha256": "cfb7899e7b878701a9b526f43e7dfb022dfcce920957e61e30ac029978d8b375"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southwest/frames/frame_00.png",
+      "sha256": "3f2c0b1d6a182f37d641847be501559b237cf9c2328e6098d566648b000d9011"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southwest/frames/frame_01.png",
+      "sha256": "7797a5d24cd1319ccd78801f62eff0a715098c678219acc5e24ca7ea943e8d8d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southwest/frames/frame_02.png",
+      "sha256": "0f8c47c0f2a0997c4cd28e274d6be7d14629926c063437da51fd7a23e1b77bf5"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southwest/frames/frame_03.png",
+      "sha256": "f806fab0f396d9b5063b7856f1d661d907992356e6774d80e31fd15893a6f105"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southwest/frames/frame_04.png",
+      "sha256": "841d38da7702b427e072579b3284ac8246154adbb8310862d3e357b76311d6b9"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southwest/frames/frame_05.png",
+      "sha256": "a8e51d36f81bf8722f6c70c3eef91a22bc8e72821f0cd6734b930ad1379580e3"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southwest/frames/frame_06.png",
+      "sha256": "4eb4b6896cd5262385b2cc5e52eb42d0e2264e558338c254711a18360316182e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/southwest/frames/frame_07.png",
+      "sha256": "3f2c0b1d6a182f37d641847be501559b237cf9c2328e6098d566648b000d9011"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/west/frames/frame_00.png",
+      "sha256": "e8fe6311af0da3525e4e1ef889a17699488b0dc3dbd04d19b7830636cedf63e6"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/west/frames/frame_01.png",
+      "sha256": "62955c3f11ef10fe7e3b4f0cc6dadcec0da09fbe2c59c3ba61aec44464ba294f"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/west/frames/frame_02.png",
+      "sha256": "60f1dcc03205efdbbf76eb11fd351e8b7f4c980103bcb44f667dab0ee07c9278"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/west/frames/frame_03.png",
+      "sha256": "3c7973a570f98a7d33eb45c5d18440f26cc94cc4c7c747f2f06ad37af1b87ed1"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/west/frames/frame_04.png",
+      "sha256": "949cfa2132ffd0166a07da8d0cdeb2155ad67ddbe7348953f7c3a98412ec4771"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/west/frames/frame_05.png",
+      "sha256": "caeb5b94e03e0d713d34d8371dbc8b35eb5dffabebc5b7708af3f0dff3498741"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/west/frames/frame_06.png",
+      "sha256": "81c82e10f6f48580a9b721729bb8dc3b77ed8ed83b9264c3671cb650b48c1727"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/west/frames/frame_07.png",
+      "sha256": "e8fe6311af0da3525e4e1ef889a17699488b0dc3dbd04d19b7830636cedf63e6"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northwest/frames/frame_00.png",
+      "sha256": "45454241c3575fe3eb0abace59ce9f0182090aa3676b214ebdbd669dede5cf51"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_01.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northwest/frames/frame_01.png",
+      "sha256": "a453db5cb98dfc6cd80568b8ae9677ca221ad6e83d5517e59d3fffc6917d6825"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_02.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northwest/frames/frame_02.png",
+      "sha256": "0db83cdb02b809331aba4a6e2556cde2332aae1e7d2f9bcd9e5bbe68c2530a99"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_03.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northwest/frames/frame_03.png",
+      "sha256": "6e81d180a9af72e148968eefa06b91e76d650a58d1601598b703b9240ab1a950"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_04.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northwest/frames/frame_04.png",
+      "sha256": "56d47d8d2a22a9131d8f4543d1c4593efc69fcba1a055a99e946dd72d295f0ff"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_05.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northwest/frames/frame_05.png",
+      "sha256": "693edee33c77ea6772fd322a94e6f7ff655d8e987d35f503c48ac4b9bd98b163"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_06.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northwest/frames/frame_06.png",
+      "sha256": "cfe4293df6fe66cf3b4cf5db1d6f4f892c3f5c723f3761f4fcd009a6773ef389"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_07.png": {
+      "source": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5/fight/right/northwest/frames/frame_07.png",
+      "sha256": "45454241c3575fe3eb0abace59ce9f0182090aa3676b214ebdbd669dede5cf51"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/north/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/assets/runtime/characters/duskroot_default/quality_v4/animations/sit/north/frame_00.png",
+      "sha256": "292d0952a37e4b589a107b72784c459b8e371f67eadc5f09b18d92c269683e8d"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/north-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/assets/runtime/characters/duskroot_default/quality_v4/animations/sit/north-east/frame_00.png",
+      "sha256": "b89d999b73aed0ebed66fff46f7b16b6581cfb0c0d74fb1073ce705e9d639470"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/assets/runtime/characters/duskroot_default/quality_v4/animations/sit/east/frame_00.png",
+      "sha256": "16741a8d089667df6fede6add9169c5ea90bce496d37a3cb64f7c926e368fc01"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/south-east/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/assets/runtime/characters/duskroot_default/quality_v4/animations/sit/south-east/frame_00.png",
+      "sha256": "7e86f96271a6eb5642b6467844636eed9ec7c329754ab8174066975cda9765cf"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/south/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/assets/runtime/characters/duskroot_default/quality_v4/animations/sit/south/frame_00.png",
+      "sha256": "b46d057448395e31214b2021768f5dbbd64252d6e8a13829e0f7ab6d9967a4ea"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/south-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/assets/runtime/characters/duskroot_default/quality_v4/animations/sit/south-west/frame_00.png",
+      "sha256": "1333320bff0f15d37290b4f730746883ecd07e8aab5ba80aa108b679f61d798e"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/assets/runtime/characters/duskroot_default/quality_v4/animations/sit/west/frame_00.png",
+      "sha256": "68a9bad756d24c2f9078fbd83fb746036312f9db6b88da2352668c5e4bbf544a"
+    },
+    "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/north-west/frame_00.png": {
+      "source": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/assets/runtime/characters/duskroot_default/quality_v4/animations/sit/north-west/frame_00.png",
+      "sha256": "2227533a6599cb8b50e034ae86d576dfd48eb6a5103574eb28518b89f7078030"
+    }
+  },
+  "directions": [
+    "north",
+    "north-east",
+    "east",
+    "south-east",
+    "south",
+    "south-west",
+    "west",
+    "north-west"
+  ],
+  "source_parts": "res://assets/source/duskroot_default/quality_v5",
+  "backup": "/Users/christiandreger/Desktop/Duskroot_Backups/animation_integration_2026-09-10_19-03-03/checkpoints/quality_v5_2026-09-10_20-15-03"
+}

@@ -1,0 +1,26 @@
+{
+  "families": {
+    "Pixelify Sans": {
+      "role": "lore, dialogue, Label3D world text",
+      "license": "SIL Open Font License 1.1",
+      "source": "https://github.com/google/fonts/tree/baa2e5561af8a4873b058859dcfe158bdd033942/ofl/pixelifysans",
+      "revision": "baa2e5561af8a4873b058859dcfe158bdd033942",
+      "files": {
+        "PixelifySans.ttf": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5",
+        "OFL.txt": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7"
+      }
+    },
+    "Rubik": {
+      "role": "all screen UI",
+      "license": "SIL Open Font License 1.1",
+      "source": "https://github.com/google/fonts/tree/baa2e5561af8a4873b058859dcfe158bdd033942/ofl/rubik",
+      "upstream_project": "https://github.com/googlefonts/rubik",
+      "revision": "baa2e5561af8a4873b058859dcfe158bdd033942",
+      "upstream_revision": "9167c98fa8699d75ee51769eba20d81beb16bcb5",
+      "files": {
+        "Rubik.ttf": "1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88",
+        "Rubik-OFL.txt": "472cbe7c25441df63e9c7864b43eb3c0f4b3df950c66a76224e6cfe1eae843fb"
+      }
+    }
+  }
+}

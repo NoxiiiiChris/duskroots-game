@@ -1,0 +1,87 @@
+schema_version: 1
+pipeline_id: duskroot_animate_foundation
+
+states:
+  - LEGACY_DISCOVERY
+  - LEGACY_BACKUP
+  - LEGACY_BASELINE
+  - COMPONENT_AUDIT
+  - PIXEL_PROFILE_LOCK
+  - REFERENCE_ANALYSIS
+  - SOUTH_DRAFT
+  - SOUTH_MEASURE
+  - SOUTH_REPAIR
+  - SOUTH_LOCKED
+  - EAST_BUILD
+  - EAST_QA
+  - WEST_BUILD
+  - WEST_QA
+  - NORTH_BUILD
+  - NORTH_QA
+  - CARDINAL_LOCKED
+  - NE_BUILD
+  - NE_QA
+  - SE_BUILD
+  - SE_QA
+  - SW_BUILD
+  - SW_QA
+  - NW_BUILD
+  - NW_QA
+  - TURNTABLE_QA
+  - SHEET_ASSEMBLY
+  - REGRESSION
+  - FOUNDATION_VALIDATED
+  - REFERENCE
+  - SOUTH_CANDIDATE
+  - CARDINALS_VALIDATED
+  - DIAGONALS_VALIDATED
+  - MACHINE_QA_PASS
+  - HUMAN_REVIEW
+  - FOUNDATION_PROMOTED
+  - ANIMATION_READY
+
+hard_gates:
+  LEGACY_BACKUP:
+    requires: [backup_exists, hash_manifest_exists]
+  PIXEL_PROFILE_LOCK:
+    requires: [logical_grid_measured, scale_integer, alpha_policy_known, anchor_policy_known]
+  SOUTH_LOCKED:
+    requires: [south_raster_pass, south_geometry_pass, south_semantic_pass, feature_inventory_complete]
+  CARDINAL_LOCKED:
+    requires: [south_pass, east_pass, west_pass, north_pass]
+  TURNTABLE_QA:
+    requires: [N_pass, NE_pass, E_pass, SE_pass, S_pass, SW_pass, W_pass, NW_pass, feature_continuity_pass]
+  FOUNDATION_VALIDATED:
+    requires: [all_hard_gates_pass, regression_pass]
+  FOUNDATION_PROMOTED:
+    requires: [foundation_validated, machine_qa_pass, human_review_approved, approval_artifact_hashes_match, promoted_version_manifest]
+  ANIMATION_READY:
+    requires: [foundation_promoted, handoff_manifest_valid]
+
+promotion_progression:
+  - REFERENCE
+  - SOUTH_CANDIDATE
+  - SOUTH_LOCKED
+  - CARDINALS_VALIDATED
+  - DIAGONALS_VALIDATED
+  - MACHINE_QA_PASS
+  - HUMAN_REVIEW
+  - FOUNDATION_PROMOTED
+  - ANIMATION_READY
+
+repair_transition:
+  from_any_qa_failure: LOCALIZE_AND_REPIXEL
+  after_repair: RETURN_TO_FAILED_QA
+  max_attempts_from_defaults: true
+
+forbidden_shortcuts:
+  - global_resize_to_match
+  - fractional_transform
+  - blur
+  - smoothing
+  - antialiased_edge_cleanup
+  - blind_horizontal_mirror_for_asymmetric_character
+  - skip_cardinal_gate_before_diagonals
+  - start_animation_before_foundation_validated
+  - start_animation_before_foundation_promoted
+  - start_animation_before_animation_ready

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "canonical_character.schema.json",
+  "title": "Duskroot Canonical Character",
+  "type": "object",
+  "required": ["schema_version", "character_id", "pixel_profile", "direction_convention", "frame_anchor", "canonical_south"],
+  "properties": {
+    "schema_version": {"type": "integer", "minimum": 1},
+    "character_id": {"type": "string", "minLength": 1},
+    "character_name": {"type": "string"},
+    "archetype": {"type": "string"},
+    "pixel_profile": {
+      "type": "object",
+      "required": ["logical_width", "logical_height", "output_width", "output_height", "integer_scale", "alpha_allowed", "light_direction"],
+      "properties": {
+        "logical_width": {"type": "integer", "minimum": 1},
+        "logical_height": {"type": "integer", "minimum": 1},
+        "output_width": {"type": "integer", "minimum": 1},
+        "output_height": {"type": "integer", "minimum": 1},
+        "integer_scale": {"type": "integer", "minimum": 1},
+        "alpha_allowed": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 0, "maximum": 255},
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "light_direction": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "direction_convention": {
+      "type": "object",
+      "required": ["order", "angles"],
+      "properties": {
+        "order": {
+          "type": "array",
+          "prefixItems": [
+            {"const": "N"}, {"const": "NE"}, {"const": "E"}, {"const": "SE"},
+            {"const": "S"}, {"const": "SW"}, {"const": "W"}, {"const": "NW"}
+          ],
+          "items": false,
+          "minItems": 8,
+          "maxItems": 8
+        },
+        "angles": {
+          "type": "object",
+          "required": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+          "properties": {
+            "N": {"const": 0}, "NE": {"const": 45}, "E": {"const": 90}, "SE": {"const": 135},
+            "S": {"const": 180}, "SW": {"const": 225}, "W": {"const": 270}, "NW": {"const": 315}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "frame_anchor": {"$ref": "#/$defs/point"},
+    "palette": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^#[0-9A-Fa-f]{8}$"},
+      "uniqueItems": true
+    },
+    "asymmetry": {"type": "array", "items": {"type": "string"}},
+    "canonical_south": {
+      "type": "object",
+      "required": ["image_path", "measurements_path", "qa_status"],
+      "properties": {
+        "image_path": {"type": "string", "minLength": 1},
+        "measurements_path": {"type": "string", "minLength": 1},
+        "qa_status": {"enum": ["PASS", "FAIL"]}
+      },
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "point": {
+      "type": "object",
+      "required": ["x", "y"],
+      "properties": {
+        "x": {"type": "integer"},
+        "y": {"type": "integer"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,44 @@
+{
+  "asset_id": "rifthollow-pipeline-dryrun",
+  "category": "characters",
+  "domain": "player",
+  "mode": "standard",
+  "style_profile": "duskroots_rifthollow_v1",
+  "description": "Rifthollow field keeper with calm moon-white rifts. Duskroots Rifthollow character. A black, compact and immediately readable silhouette with distinct limbs and no muddy internal shading. Crisp luminous rifts open through the body and emit restrained moon-white, pale cyan or warm stellar energy. Deep black, indigo and violet body values with a small controlled luminous accent palette. Authored pixel art with hard alpha, nearest-neighbour-safe clusters, limited surface tones and no soft antialiasing. Full body, centered, consistent scale and feet line, low top-down isometric readability, transparent background. Avoid: photorealism, soft painterly edges, blur, semi-transparent edge pixels, busy background, text, logo, watermark, copied commercial game character, generic medieval human.",
+  "size": 256,
+  "seed": 8157,
+  "reference": "game/art/references/character/Idle/rotations/south.png",
+  "directions": [
+    "north",
+    "north-east",
+    "east",
+    "south-east",
+    "south",
+    "south-west",
+    "west",
+    "north-west"
+  ],
+  "animations": {
+    "idle": {
+      "description": "still breathing idle pose with restrained rift pulse",
+      "frame_count": 1,
+      "loop": true
+    },
+    "walk": {
+      "description": "grounded readable walking cycle without foot sliding",
+      "frame_count": 8,
+      "loop": true
+    },
+    "run": {
+      "description": "faster committed running cycle distinct from walking",
+      "frame_count": 8,
+      "loop": true
+    },
+    "action": {
+      "description": "brief one-shot gesture shaping a small rift-energy farming tool",
+      "frame_count": 8,
+      "loop": false
+    }
+  },
+  "live": false
+}

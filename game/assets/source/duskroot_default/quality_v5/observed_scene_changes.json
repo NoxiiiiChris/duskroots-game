@@ -1,0 +1,8 @@
+{
+  "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/scenes/main.tscn": {
+    "observed_sha256": "cf90311dd1a8af8abf461e3d7529de5060924f333350d3a5286665e62837b45f",
+    "backup_file": "/Users/christiandreger/Desktop/Duskroot_Backups/animation_integration_2026-09-10_19-03-03/originals/game/scenes/main.tscn",
+    "difference": "Body.visible=false; first observed during v5 verification, author unknown. Preserved. The editor reference tracks and runtime player are unchanged.",
+    "status": "observed_existing_change_not_authored_by_this_rebuild"
+  }
+}

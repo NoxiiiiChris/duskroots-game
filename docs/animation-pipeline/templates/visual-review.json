@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "reviewer": null,
+  "reviewer_kind": "agent_or_user",
+  "reviewed_at": null,
+  "character": null,
+  "animation": null,
+  "files_sha256": {},
+  "pixel_grid_review": {
+    "decision_and_source_evidence_path": null,
+    "native_nn_grid_and_detail_evidence_paths": [],
+    "observed": false,
+    "status": "REVIEW"
+  },
+  "reference_reconstruction_reviews": [{
+    "direction": null,
+    "original_reference_sha256": null,
+    "parts_masks_rig_sha256": {},
+    "independent_reference_and_part_pose_paths": [],
+    "overlay_and_difference_paths": [],
+    "isolated_parts_and_maximum_motion_evidence_paths": [],
+    "registration_tolerance_and_reason": null,
+    "recomposition_and_layer_reconstruction_evidence_path": null,
+    "observed": false,
+    "status": "REVIEW"
+  }],
+  "timing_reviews": [{
+    "direction": null,
+    "frame_count": null,
+    "distinct_pose_count": null,
+    "manifest_duration_ms": null,
+    "preview_duration_ms": null,
+    "playback_evidence_path": null,
+    "observed": false,
+    "status": "REVIEW"
+  }],
+  "findings": [{"direction": null, "frame": null, "body_part": null, "method": "native + integer NN + actual playback", "reference_id": null, "reference_sha256": null, "measurement": null, "tolerance": null, "calibration_reason": null, "status": "REVIEW", "evidence_path": null, "observed": false, "reason": "Fill after viewing"}],
+  "note": "Evidence worksheet, not executable approval. Repeat direction records for every required direction, hash all reviewed inputs and evidence, and fill only after actual inspection. Missing raster/independent part reconstruction evidence remains REVIEW. Translate to the QA CLI approvals schema only after all required findings are resolved."
+}

@@ -1,0 +1,132 @@
+{
+  "source": "game/art/2d/ui/duskroot_hud_tileset_v1.png",
+  "sha256": "7f7d9eeb7886afd1b096edf4ac33980894a6e571f7bd36475b399f4870f97cef",
+  "regions": {
+    "bar_frame": {
+      "rect": [
+        174,
+        625,
+        406,
+        84
+      ],
+      "native_size": [
+        106,
+        10
+      ]
+    },
+    "energy_frame": {
+      "rect": [
+        174,
+        759,
+        406,
+        84
+      ],
+      "native_size": [
+        106,
+        10
+      ]
+    },
+    "mana_frame": {
+      "rect": [
+        174,
+        897,
+        406,
+        84
+      ],
+      "native_size": [
+        106,
+        10
+      ]
+    },
+    "fill_area": {
+      "rect": [
+        185,
+        650,
+        329,
+        38
+      ],
+      "native_size": [
+        125,
+        7
+      ]
+    },
+    "heart": {
+      "rect": [
+        52,
+        1033,
+        193,
+        174
+      ],
+      "native_size": [
+        10,
+        10
+      ]
+    },
+    "lightning": {
+      "rect": [
+        291,
+        1024,
+        158,
+        191
+      ],
+      "native_size": [
+        10,
+        10
+      ]
+    },
+    "moon": {
+      "rect": [
+        488,
+        1022,
+        187,
+        192
+      ],
+      "native_size": [
+        10,
+        10
+      ]
+    },
+    "portrait": {
+      "rect": [
+        731,
+        43,
+        489,
+        495
+      ],
+      "native_size": [
+        52,
+        52
+      ]
+    },
+    "compass": {
+      "rect": [
+        730,
+        577,
+        314,
+        324
+      ],
+      "native_size": [
+        10,
+        10
+      ]
+    },
+    "clock": {
+      "rect": [
+        1000,
+        791,
+        222,
+        218
+      ],
+      "native_size": [
+        10,
+        10
+      ]
+    }
+  },
+  "inner_window": [
+    185,
+    650,
+    329,
+    38
+  ]
+}

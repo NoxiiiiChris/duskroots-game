@@ -1,0 +1,36 @@
+{
+  "group_id": "f14966cd-8d0c-402e-a10e-8af72d288e32",
+  "states": [
+    {
+      "character": {
+        "id": "6948f25a-768a-4e37-9d0a-f78413402dec",
+        "name": "sitting down",
+        "prompt": "A black humanoid blob creature with white energy  details for my game \"dusk root\"",
+        "size": {
+          "width": 256,
+          "height": 256
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-09-07T19:30:37.745921+00:00"
+      },
+      "folder": "sitting_down",
+      "frames": {
+        "rotations": {
+          "south": "sitting_down/rotations/south.png",
+          "south-east": "sitting_down/rotations/south-east.png",
+          "east": "sitting_down/rotations/east.png",
+          "north-east": "sitting_down/rotations/north-east.png",
+          "north": "sitting_down/rotations/north.png",
+          "north-west": "sitting_down/rotations/north-west.png",
+          "west": "sitting_down/rotations/west.png",
+          "south-west": "sitting_down/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-09-07T20:18:58.099885"
+}

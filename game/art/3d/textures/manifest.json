@@ -1,0 +1,261 @@
+{
+  "generator": "game/art/3d/tools/generate_textures.py",
+  "nativeSize": [
+    64,
+    64
+  ],
+  "pixelBlock": 4,
+  "schemaVersion": 1,
+  "surfaces": {
+    "cloth": {
+      "files": {
+        "albedo": {
+          "path": "dr_surface_cloth_albedo.png",
+          "sha256": "9e3a2d18f794a30452f7f1df50fb992d79c7984f779eac59e3e0971d799550a4"
+        },
+        "normal": {
+          "path": "dr_surface_cloth_normal.png",
+          "sha256": "4608dd997cb88f667b3838b48d0e01eba03d351ccf3815ddd8535583aa85a8c0"
+        },
+        "orm": {
+          "path": "dr_surface_cloth_orm.png",
+          "sha256": "a24adf5f3e5c945c2bdeda96865349b4ea450bc155429e759d59cf8f45bfea32"
+        }
+      },
+      "material": "dr_world_cloth.tres",
+      "metallic": 0.0,
+      "palette": [
+        "bda982",
+        "dccba6",
+        "a8503f",
+        "3f7a78"
+      ],
+      "roughness": 0.92
+    },
+    "foliage": {
+      "files": {
+        "albedo": {
+          "path": "dr_surface_foliage_albedo.png",
+          "sha256": "86ec705d78bffdfa5c2e9d972c0fcd79197b700de9c815c3649c89da3b849ecb"
+        },
+        "normal": {
+          "path": "dr_surface_foliage_normal.png",
+          "sha256": "9634fe8afd8a6b61ac3400129007c9093bd0c451a85c2f37a66caaea488e7a1b"
+        },
+        "orm": {
+          "path": "dr_surface_foliage_orm.png",
+          "sha256": "31ee0c3fc33425f8faaf4e9386d395e28d775ad34f866210bcdb7e897d208245"
+        }
+      },
+      "material": "dr_world_foliage.tres",
+      "metallic": 0.0,
+      "palette": [
+        "3e6247",
+        "527659",
+        "6b8f58",
+        "b5732f"
+      ],
+      "roughness": 0.88
+    },
+    "ground": {
+      "files": {
+        "albedo": {
+          "path": "dr_surface_ground_albedo.png",
+          "sha256": "acc2847a95fd554072a9742f990aa1918fa67ec81db0506868315dca1adfb4ad"
+        },
+        "normal": {
+          "path": "dr_surface_ground_normal.png",
+          "sha256": "78513b6425c5cb26583e90adba141c1a5babc4e2fc2b594d5eb5d8318daf279d"
+        },
+        "orm": {
+          "path": "dr_surface_ground_orm.png",
+          "sha256": "c3d087fbfbdb0ab0b7f1d9957d08df4f915493d66b8cfa185b22a57ef3b1cec3"
+        }
+      },
+      "material": "dr_world_ground.tres",
+      "metallic": 0.0,
+      "palette": [
+        "5f483a",
+        "715444",
+        "819669",
+        "8a6a4b"
+      ],
+      "roughness": 0.95
+    },
+    "metal": {
+      "files": {
+        "albedo": {
+          "path": "dr_surface_metal_albedo.png",
+          "sha256": "9e871de4ad2c1b763e8698ddc9f79bbefadefbef3bfecc45e925c608e2e3666c"
+        },
+        "normal": {
+          "path": "dr_surface_metal_normal.png",
+          "sha256": "0feafc52e3c76b20f4b9a3c301dda2092d9d887fd5904a3f83104c636be01924"
+        },
+        "orm": {
+          "path": "dr_surface_metal_orm.png",
+          "sha256": "4af8f7871182d1ce9e816561c46fa33bc6389e552617e5ee583a1154a727188e"
+        }
+      },
+      "material": "dr_world_metal.tres",
+      "metallic": 0.68,
+      "palette": [
+        "59616b",
+        "6b7178",
+        "8f969d",
+        "444a52"
+      ],
+      "roughness": 0.46
+    },
+    "plank": {
+      "files": {
+        "albedo": {
+          "path": "dr_surface_plank_albedo.png",
+          "sha256": "506f41f9186148c9dd31e75676289e4d38548418dac0b8787d1102163c99079a"
+        },
+        "normal": {
+          "path": "dr_surface_plank_normal.png",
+          "sha256": "d76b0254db1a9074cc244b3c3ebb37307e4f3dee2143e9cb0c804b13803627ff"
+        },
+        "orm": {
+          "path": "dr_surface_plank_orm.png",
+          "sha256": "d21843cf01bb71f069e6093186f7589a89502380e0f99ade395680144adbff4e"
+        }
+      },
+      "material": "dr_world_plank.tres",
+      "metallic": 0.0,
+      "palette": [
+        "806044",
+        "a98159",
+        "6f4f39",
+        "c09263"
+      ],
+      "roughness": 0.76
+    },
+    "plaster": {
+      "files": {
+        "albedo": {
+          "path": "dr_surface_plaster_albedo.png",
+          "sha256": "9e02546858780ed4880da8ff58aebd4e49d3d0a3b69a6c68299ac2f54dfbc44c"
+        },
+        "normal": {
+          "path": "dr_surface_plaster_normal.png",
+          "sha256": "9af96b8ffc14ab28399117e46daff52021d9dd01eb3e17d33060de6425b38c33"
+        },
+        "orm": {
+          "path": "dr_surface_plaster_orm.png",
+          "sha256": "31ee0c3fc33425f8faaf4e9386d395e28d775ad34f866210bcdb7e897d208245"
+        }
+      },
+      "material": "dr_world_plaster.tres",
+      "metallic": 0.0,
+      "palette": [
+        "d8c08f",
+        "e3d4ad",
+        "cbb37f",
+        "f0dfb8"
+      ],
+      "roughness": 0.88
+    },
+    "shingle": {
+      "files": {
+        "albedo": {
+          "path": "dr_surface_shingle_albedo.png",
+          "sha256": "d9a193bb62a8409f7c85b415e09c5993dd9a69b31aad9af12d19aa50c839cb9d"
+        },
+        "normal": {
+          "path": "dr_surface_shingle_normal.png",
+          "sha256": "9e3e35fc054cf76dafb5006874141374d5dabaa8554c00f7243be8fe7d27df0a"
+        },
+        "orm": {
+          "path": "dr_surface_shingle_orm.png",
+          "sha256": "c3e342694ed543413b6777ce1079c42225bd30ecc7376f43c2917726dd19e2b3"
+        }
+      },
+      "material": "dr_world_shingle.tres",
+      "metallic": 0.0,
+      "palette": [
+        "5a4436",
+        "6e5340",
+        "825f46",
+        "44352c"
+      ],
+      "roughness": 0.78
+    },
+    "stone": {
+      "files": {
+        "albedo": {
+          "path": "dr_surface_stone_albedo.png",
+          "sha256": "3bf1948910aac6857b3461fa5f5dcdc03e6c4899febe15c6cb820fc9560150b0"
+        },
+        "normal": {
+          "path": "dr_surface_stone_normal.png",
+          "sha256": "aa349aed1e382e160046525b2e74329c35cfc1c7070cf2d19d03b4378dc156c4"
+        },
+        "orm": {
+          "path": "dr_surface_stone_orm.png",
+          "sha256": "a9cf13ea2aeca02facf84ca77beec88ac232eacc0a49ee7155ce3a10219c2f91"
+        }
+      },
+      "material": "dr_world_stone.tres",
+      "metallic": 0.0,
+      "palette": [
+        "777b79",
+        "8a8f8c",
+        "5f6360",
+        "a3937a"
+      ],
+      "roughness": 0.84
+    },
+    "thatch": {
+      "files": {
+        "albedo": {
+          "path": "dr_surface_thatch_albedo.png",
+          "sha256": "ec35aed1790d6da34de2f6455b9ff7ab39ebcd97f0ef852ce9534001739a0b0e"
+        },
+        "normal": {
+          "path": "dr_surface_thatch_normal.png",
+          "sha256": "70868c9367154d83bb412395bd722c8b1ba10e74836e96242fcda2d1d6e147d7"
+        },
+        "orm": {
+          "path": "dr_surface_thatch_orm.png",
+          "sha256": "a24adf5f3e5c945c2bdeda96865349b4ea450bc155429e759d59cf8f45bfea32"
+        }
+      },
+      "material": "dr_world_thatch.tres",
+      "metallic": 0.0,
+      "palette": [
+        "b58e45",
+        "c4a05a",
+        "d2b469",
+        "8d6c34"
+      ],
+      "roughness": 0.92
+    },
+    "wood": {
+      "files": {
+        "albedo": {
+          "path": "dr_surface_wood_albedo.png",
+          "sha256": "63dc1f3d00251a937a07c16e181f1250117a0319372e98fbdb555283350077ea"
+        },
+        "normal": {
+          "path": "dr_surface_wood_normal.png",
+          "sha256": "6baa3fbfd9990093d025d8ff1893124bb9621b42df2c3c4d436b9cfad4a48d5a"
+        },
+        "orm": {
+          "path": "dr_surface_wood_orm.png",
+          "sha256": "44d6191e339f34511d2825d8d358b327ddf8151b115348a2d7861a53fdae49bb"
+        }
+      },
+      "material": "dr_world_wood.tres",
+      "metallic": 0.0,
+      "palette": [
+        "6a4935",
+        "7a5b45",
+        "8c684b",
+        "4e3a2c"
+      ],
+      "roughness": 0.72
+    }
+  }
+}

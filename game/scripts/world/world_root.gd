@@ -1,0 +1,43 @@
+class_name WorldRoot
+extends Node3D
+## Explicit bounded bootstrap; no content or generation is implied.
+
+const SPAWN := Vector3(0, 0.1, 5)
+const BOUNDS := Vector4(-24, 24, -22, 20)
+const SURFACE_SIZE := Vector3(52, 1, 48)
+var generation_config := WorldGenerationConfig.new()
+var chunk_manager := ChunkManager.new(generation_config)
+var origin_address := WorldAddress.from_cells("overworld",0,0,"ground",generation_config)
+
+func configure_substrate(value: Variant) -> bool:
+	# Only while empty: never silently discard a live lifecycle on config change.
+	if chunk_manager.live_count()!=0: return false
+	var settings := WorldGenerationConfig.from_data(value)
+	if settings==null: return false
+	generation_config = settings
+	chunk_manager = ChunkManager.new(settings)
+	origin_address = WorldAddress.from_cells("overworld",0,0,"ground",settings)
+	return true
+
+func _ready() -> void:
+	name = "WorldRoot"
+	var floor_body := StaticBody3D.new()
+	floor_body.name = "BootstrapSurface"
+	floor_body.position.y = -0.5
+	add_child(floor_body)
+	var shape := BoxShape3D.new()
+	shape.size = SURFACE_SIZE
+	var collision := CollisionShape3D.new()
+	collision.name = "GroundCollision"
+	collision.shape = shape
+	floor_body.add_child(collision)
+	var mesh := BoxMesh.new()
+	mesh.size = SURFACE_SIZE
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color("707b72")
+	material.roughness = 1.0
+	mesh.material = material
+	var surface := MeshInstance3D.new()
+	surface.name = "NeutralSurface"
+	surface.mesh = mesh
+	floor_body.add_child(surface)

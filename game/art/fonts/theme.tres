@@ -1,0 +1,14 @@
+[gd_resource type="Theme" load_steps=3 format=3]
+
+[ext_resource type="FontVariation" path="res://art/fonts/screen_regular.tres" id="1"]
+[ext_resource type="FontVariation" path="res://art/fonts/screen_bold.tres" id="2"]
+
+[resource]
+default_font = ExtResource("1")
+default_font_size = 16
+Button/fonts/font = ExtResource("2")
+RichTextLabel/fonts/normal_font = ExtResource("1")
+RichTextLabel/fonts/bold_font = ExtResource("2")
+RichTextLabel/fonts/italics_font = ExtResource("1")
+RichTextLabel/fonts/bold_italics_font = ExtResource("2")
+RichTextLabel/fonts/mono_font = ExtResource("1")

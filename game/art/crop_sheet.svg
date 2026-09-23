@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="192" viewBox="0 0 288 192">
+ <defs>
+  <g id="sunroot_early" stroke="#263b37" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+   <path fill="#7b543b" d="M46 86h5l-3-30h5l5 29 4-34h5l-2 34 12-20 4 3-11 22z"/>
+   <path fill="#6e9c65" d="M50 67C35 54 29 67 47 76M57 67C66 49 80 56 64 75M56 78C42 68 37 79 53 86M63 78C75 67 83 77 67 87"/>
+   <path fill="#a6c478" stroke="none" d="M49 74h6v10h-6z"/>
+  </g>
+  <g id="stargrain_early" stroke="#263b37" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+   <path fill="#7b543b" d="M47 87h5l-1-36h4l4 35 6-39 4 1-4 40 11-22 4 3-10 23z"/>
+   <path fill="#7eaa6c" d="M51 68C35 55 32 68 48 76M58 67C69 48 80 57 65 75M57 79C42 69 38 81 54 87M64 79C76 68 83 79 68 88"/>
+   <path fill="#c0d58a" stroke="none" d="M52 71h5v11h-5z"/>
+  </g>
+  <g id="cloudbean_early" stroke="#263b37" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+   <path fill="#7b543b" d="M47 87h5l-2-34h4l4 33 5-37h4l-2 38 12-20 4 3-11 22z"/>
+   <path fill="#679b83" d="M51 69C35 54 30 68 47 77M58 68C68 50 80 58 65 76M57 80C41 68 39 81 54 88M64 80C76 68 83 78 68 88"/>
+   <path fill="#a8d0c0" stroke="none" d="M48 70h6v11h-6z"/>
+  </g>
+  <g id="sunroot_mature" stroke="#263b37" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+   <path fill="#7b543b" d="M45 89h6l-2-39h5l5 37 6-44h5l-3 44 13-27 4 3-12 30z"/>
+   <path fill="#5e965c" d="M50 65C28 46 25 63 47 76M58 65C68 39 85 50 65 75M56 80C35 60 31 80 53 89M65 80C80 61 91 76 69 90"/>
+   <path fill="#8fba6c" stroke="none" d="M45 62l9 5-4 9-8-5zM63 54l10 6-4 9-9-6zM50 79l9 5-4 9-9-5z"/>
+   <path fill="#ed9b3f" d="M37 77q7-7 13 1l-3 16q-5 7-10 0zM58 72q8-7 14 1l-3 19q-6 7-11 0z"/>
+   <path fill="#f5c15d" stroke="none" d="M42 78l4 1-2 11-4-1zM63 74l4 1-2 14-4-1z"/>
+  </g>
+  <g id="stargrain_mature" stroke="#263b37" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+   <path fill="#7b543b" d="M45 89h6l-2-40h5l5 39 6-45h5l-3 45 13-29 4 3-12 31z"/>
+   <path fill="#6d995c" d="M50 64C29 44 25 62 47 76M58 64C68 39 86 50 65 75M56 81C36 60 32 80 53 90M65 81C81 61 91 77 69 91"/>
+   <path fill="#efc85f" d="M37 63h10v12H37zM65 55h11v13H65zM49 47h10v12H49z"/>
+   <path fill="#fff0a3" stroke="none" d="M39 65h3v7h-3zM67 57h3v8h-3zM51 49h3v8h-3z"/>
+  </g>
+  <g id="cloudbean_mature" stroke="#263b37" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+   <path fill="#7b543b" d="M45 89h6l-2-40h5l5 39 6-45h5l-3 45 13-29 4 3-12 31z"/>
+   <path fill="#5b967a" d="M50 64C29 44 25 62 47 76M58 64C68 39 86 50 65 75M56 81C36 60 32 80 53 90M65 81C81 61 91 77 69 91"/>
+   <path fill="#9ac9b0" d="M35 69q8-8 14 0l-3 17q-6 6-11 0zM62 60q8-7 14 1l-3 17q-6 6-11 0zM49 78q8-7 14 1l-3 15q-6 6-11 0z"/>
+   <path fill="#d9f0d6" stroke="none" d="M40 71l4 1-2 11-4-1zM67 62l4 1-2 11-4-1zM54 80l4 1-2 9-4-1z"/>
+  </g>
+ </defs>
+ <!-- Row 0: young growth stages. Row 1: harvest-ready stages. -->
+ <g transform="translate(0,0)"><use xlink:href="#sunroot_early"/></g>
+ <g transform="translate(96,0)"><use xlink:href="#stargrain_early"/></g>
+ <g transform="translate(192,0)"><use xlink:href="#cloudbean_early"/></g>
+ <g transform="translate(0,96)"><use xlink:href="#sunroot_mature"/></g>
+ <g transform="translate(96,96)"><use xlink:href="#stargrain_mature"/></g>
+ <g transform="translate(192,96)"><use xlink:href="#cloudbean_mature"/></g>
+</svg>

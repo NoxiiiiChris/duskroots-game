@@ -1,0 +1,49 @@
+schema_version: 1
+
+# Measured Duskroot project profile. These values were measured from the
+# accepted quality_v5 source and Idle rotation references; they are not
+# generic sprite defaults.
+pixel_profile:
+  logical_frame:
+    width: 256
+    height: 256
+  output_frame:
+    width: 256
+    height: 256
+  integer_scale: 1
+  alpha_mode: binary
+  alpha_allowed: [0, 255]
+  anchor: [128, 192]
+  light_direction: top_left
+  outline_measurement: logical-pixel-native
+  direction_order: [N, NE, E, SE, S, SW, W, NW]
+  direction_angles:
+    N: 0
+    NE: 45
+    E: 90
+    SE: 135
+    S: 180
+    SW: 225
+    W: 270
+    NW: 315
+
+raster_thresholds:
+  block_purity_new: 1.0
+  block_purity_legacy_min: 0.995
+  grid_alignment_new: 1.0
+  unexpected_palette_colors: 0
+  intermediate_alpha_pixels: 0
+  unexplained_components: 0
+
+repair:
+  max_attempts_per_failure: 4
+  prefer_local_repixel: true
+  allow_global_resize_as_repair: false
+  allow_blur_or_smoothing: false
+  allow_fractional_transform: false
+
+migration:
+  require_backup: true
+  require_hash_manifest: true
+  require_baseline_before_modification: true
+  preserve_legacy_until_promoted: true

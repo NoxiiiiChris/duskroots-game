@@ -1,0 +1,2406 @@
+{
+  "assets": [
+    {
+      "collision_shapes": 1,
+      "file": "DR_BLD_Barn_A.glb",
+      "materials": 11,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_BLD_Barn_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        8.938,
+        7.039,
+        7.825
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_BLD_Barn_A_lod1.glb",
+      "materials": 11,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_BLD_Barn_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        8.935,
+        7.04,
+        7.818
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 2,
+      "file": "DR_BLD_Farmhouse_A.glb",
+      "materials": 15,
+      "mesh_instances": 1,
+      "nodes": 7,
+      "root_name": "DR_BLD_Farmhouse_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        6.737,
+        5.158,
+        6.457
+      ],
+      "static_bodies": 2
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_BLD_Farmhouse_A_lod1.glb",
+      "materials": 15,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_BLD_Farmhouse_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        6.735,
+        5.154,
+        6.453
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_BLD_Stable_A.glb",
+      "materials": 10,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_BLD_Stable_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        6.888,
+        4.872,
+        5.871
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_BLD_Stable_A_lod1.glb",
+      "materials": 10,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_BLD_Stable_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        6.885,
+        4.872,
+        5.868
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 2,
+      "file": "DR_BLD_Storage_A.glb",
+      "materials": 11,
+      "mesh_instances": 1,
+      "nodes": 7,
+      "root_name": "DR_BLD_Storage_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        4.798,
+        4.837,
+        6.56
+      ],
+      "static_bodies": 2
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_BLD_Storage_A_lod1.glb",
+      "materials": 11,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_BLD_Storage_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        4.795,
+        4.837,
+        6.557
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_BLD_Windmill_A.glb",
+      "materials": 13,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_BLD_Windmill_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        5.978,
+        8.689,
+        4.051
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_BLD_Windmill_A_lod1.glb",
+      "materials": 13,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_BLD_Windmill_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        5.975,
+        8.687,
+        4.048
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_BLD_Workshop_A.glb",
+      "materials": 12,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_BLD_Workshop_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        4.838,
+        5.21,
+        5.83
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_BLD_Workshop_A_lod1.glb",
+      "materials": 12,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_BLD_Workshop_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        4.835,
+        5.206,
+        5.823
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_Beehive_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_Beehive_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.62,
+        0.995,
+        0.62
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_Cart_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_Cart_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.438,
+        1.01,
+        2.823
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_Compost_A.glb",
+      "materials": 7,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_Compost_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.3,
+        0.92,
+        1.14
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_Coop_A.glb",
+      "materials": 6,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_Coop_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.84,
+        1.881,
+        1.802
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_FARM_Coop_A_lod1.glb",
+      "materials": 6,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_FARM_Coop_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        1.837,
+        1.881,
+        1.799
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_DryingRack_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_DryingRack_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.89,
+        1.8,
+        0.7
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_FeederChicken_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_FeederChicken_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.64,
+        0.52,
+        0.624
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_FeederHay_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_FeederHay_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.402,
+        1.096,
+        0.717
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_Grindstone_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_Grindstone_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.676,
+        0.995,
+        0.62
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_MilkChurn_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_MilkChurn_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.45,
+        0.78,
+        0.439
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_RaisedBed_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_RaisedBed_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.97,
+        0.46,
+        1.15
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_Scarecrow_A.glb",
+      "materials": 6,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_Scarecrow_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.421,
+        2.205,
+        0.6
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_Trellis_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_Trellis_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.521,
+        2.05,
+        0.4
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_Trough_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_Trough_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.7,
+        0.59,
+        0.72
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_Wagon_A.glb",
+      "materials": 6,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_Wagon_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.735,
+        1.839,
+        4.16
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_FARM_Wagon_A_lod1.glb",
+      "materials": 6,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_FARM_Wagon_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        1.733,
+        1.837,
+        4.158
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_WaterBarrel_A.glb",
+      "materials": 7,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_WaterBarrel_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.077,
+        0.98,
+        0.939
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_WaterPump_A.glb",
+      "materials": 6,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_WaterPump_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.761,
+        1.279,
+        1.049
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_FARM_Wheelbarrow_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_FARM_Wheelbarrow_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.642,
+        0.77,
+        2.13
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_TOOL_Axe_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_TOOL_Axe_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.59,
+        1.141,
+        0.657
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_TOOL_Hoe_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_TOOL_Hoe_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.322,
+        1.44,
+        0.707
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_TOOL_Pitchfork_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_TOOL_Pitchfork_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.389,
+        1.974,
+        0.921
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_TOOL_Rake_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_TOOL_Rake_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.435,
+        1.587,
+        0.733
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_TOOL_Scythe_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_TOOL_Scythe_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.876,
+        1.534,
+        1.052
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_TOOL_Shovel_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_TOOL_Shovel_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.369,
+        1.501,
+        0.698
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_TOOL_Sickle_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_TOOL_Sickle_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.677,
+        0.058,
+        0.45
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_TOOL_ToolSet_Leaning_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_TOOL_ToolSet_Leaning_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.119,
+        1.99,
+        0.909
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_TOOL_WateringCan_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_TOOL_WateringCan_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.628,
+        0.474,
+        0.402
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_INF_BridgeDeck_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_INF_BridgeDeck_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.8,
+        0.269,
+        2.0
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 2,
+      "file": "DR_INF_BridgeRail_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 7,
+      "root_name": "DR_INF_BridgeRail_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.78,
+        0.925,
+        2.1
+      ],
+      "static_bodies": 2
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_INF_BridgeRamp_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_INF_BridgeRamp_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.8,
+        0.527,
+        1.458
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_INF_FenceGate_A.glb",
+      "materials": 6,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_INF_FenceGate_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.194,
+        1.351,
+        0.245
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_INF_FencePicket_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_INF_FencePicket_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.084,
+        0.871,
+        0.157
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_INF_FenceRail_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_INF_FenceRail_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.123,
+        1.292,
+        0.235
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_INF_FenceStone_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_INF_FenceStone_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.0,
+        0.99,
+        0.437
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_INF_FenceWood_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_INF_FenceWood_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.09,
+        1.101,
+        0.171
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_INF_FenceWood_Corner_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_INF_FenceWood_Corner_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.566,
+        1.172,
+        0.566
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_INF_FenceWood_Post_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_INF_FenceWood_Post_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.207,
+        1.17,
+        0.207
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 2,
+      "file": "DR_INF_GateArch_A.glb",
+      "materials": 9,
+      "mesh_instances": 1,
+      "nodes": 7,
+      "root_name": "DR_INF_GateArch_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        3.54,
+        2.735,
+        0.506
+      ],
+      "static_bodies": 2
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_INF_PathCorner_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_INF_PathCorner_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.005,
+        0.127,
+        1.998
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_INF_PathCross_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_INF_PathCross_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.058,
+        0.128,
+        2.022
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_INF_PathEnd_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_INF_PathEnd_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.99,
+        0.124,
+        1.992
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_INF_PathStraight_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_INF_PathStraight_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.99,
+        0.128,
+        2.005
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_INF_PathTee_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_INF_PathTee_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.99,
+        0.125,
+        1.992
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_INF_StepsStone_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_INF_StepsStone_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.552,
+        0.68,
+        1.503
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 2,
+      "file": "DR_MOD_Awning_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 7,
+      "root_name": "DR_MOD_Awning_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.01,
+        2.382,
+        1.146
+      ],
+      "static_bodies": 2
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_MOD_Balcony_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_MOD_Balcony_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.0,
+        1.461,
+        0.88
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_MOD_BeamCross_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_MOD_BeamCross_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.0,
+        0.16,
+        0.248
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_BeamPost_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_BeamPost_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.671,
+        2.541,
+        0.288
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_Chimney_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_Chimney_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.715,
+        1.89,
+        0.715
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_CornerPost_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_CornerPost_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.27,
+        2.555,
+        0.27
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_Deck_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_Deck_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.0,
+        0.3,
+        1.64
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_DoorBarn_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_DoorBarn_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.602,
+        3.0,
+        0.173
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_DoorLeaf_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_DoorLeaf_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.001,
+        2.1,
+        0.153
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_FoundationCorner_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_FoundationCorner_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.702,
+        0.3,
+        0.701
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_Foundation_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_Foundation_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.0,
+        0.3,
+        0.706
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_MOD_Gable_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_MOD_Gable_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        4.093,
+        1.814,
+        0.26
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_MOD_Gable_Boards_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_MOD_Gable_Boards_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        4.093,
+        1.814,
+        0.26
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_MOD_RoofRidge_A.glb",
+      "materials": 1,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_MOD_RoofRidge_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.98,
+        0.155,
+        0.348
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_MOD_RoofShingle_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_MOD_RoofShingle_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.037,
+        1.768,
+        1.96
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_MOD_RoofThatch_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_MOD_RoofThatch_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.045,
+        1.905,
+        2.117
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_MOD_RoofTile_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_MOD_RoofTile_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.037,
+        1.768,
+        1.96
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_Stair_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_Stair_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.24,
+        0.811,
+        1.271
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_WallPlank_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_WallPlank_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.035,
+        2.5,
+        0.275
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_WallPlank_Door_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_WallPlank_Door_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.035,
+        2.54,
+        0.362
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_WallPlank_Red_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_WallPlank_Red_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.035,
+        2.5,
+        0.275
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_WallPlank_Window_A.glb",
+      "materials": 8,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_WallPlank_Window_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.035,
+        2.5,
+        0.275
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_WallPlaster_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_WallPlaster_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.0,
+        2.5,
+        0.343
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_WallPlaster_Door_A.glb",
+      "materials": 6,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_WallPlaster_Door_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.0,
+        2.535,
+        0.345
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_WallPlaster_Window_A.glb",
+      "materials": 6,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_WallPlaster_Window_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.0,
+        2.5,
+        0.343
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_WallStone_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_WallStone_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.0,
+        2.5,
+        0.283
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_MOD_WallStone_Window_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_MOD_WallStone_Window_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.0,
+        2.5,
+        0.306
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_MOD_Window_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_MOD_Window_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.85,
+        1.02,
+        0.117
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_MOD_Window_Flower_A.glb",
+      "materials": 7,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_MOD_Window_Flower_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.849,
+        1.18,
+        0.2
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_Boulder_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_Boulder_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        4.545,
+        1.611,
+        4.693
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_NAT_Boulder_A_lod1.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_NAT_Boulder_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        4.6,
+        1.621,
+        4.706
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_Bush_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_Bush_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.434,
+        1.071,
+        1.76
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_Bush_Berry_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_Bush_Berry_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.179,
+        0.853,
+        1.422
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_NAT_FlowerPatch_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_NAT_FlowerPatch_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.533,
+        0.332,
+        0.531
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_NAT_GrassTuft_A.glb",
+      "materials": 1,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_NAT_GrassTuft_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.399,
+        0.283,
+        0.545
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_Hedge_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_Hedge_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.0,
+        1.188,
+        1.161
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_Log_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_Log_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.817,
+        0.519,
+        2.362
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_Reeds_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_Reeds_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.673,
+        1.344,
+        0.512
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_RockCluster_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_RockCluster_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.982,
+        0.756,
+        3.013
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_Rock_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_Rock_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.99,
+        0.415,
+        0.963
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_Rock_B.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_Rock_B2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.646,
+        0.722,
+        1.623
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_Rock_C.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_Rock_C2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.629,
+        1.209,
+        2.566
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_Sapling_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_Sapling_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.147,
+        1.704,
+        1.11
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_Stump_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_Stump_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.117,
+        0.497,
+        1.062
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_Stump_Roots_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_Stump_Roots_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.385,
+        0.698,
+        1.301
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_TreeApple_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_TreeApple_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        3.668,
+        3.996,
+        3.593
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_NAT_TreeApple_A_lod1.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_NAT_TreeApple_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        3.668,
+        3.982,
+        3.593
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_TreeAutumn_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_TreeAutumn_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        4.449,
+        4.947,
+        4.731
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_NAT_TreeAutumn_A_lod1.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_NAT_TreeAutumn_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        4.33,
+        4.928,
+        4.731
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_TreeBirch_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_TreeBirch_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.68,
+        5.442,
+        3.155
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_NAT_TreeBirch_A_lod1.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_NAT_TreeBirch_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        2.68,
+        5.442,
+        3.155
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_TreeDead_A.glb",
+      "materials": 1,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_TreeDead_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        3.266,
+        5.285,
+        3.726
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_TreeOak_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_TreeOak_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        4.938,
+        5.745,
+        4.858
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_NAT_TreeOak_A_lod1.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_NAT_TreeOak_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        4.928,
+        5.725,
+        4.858
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_TreeOak_B.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_TreeOak_B2",
+      "root_type": "Node3D",
+      "size_m": [
+        3.755,
+        4.442,
+        3.624
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_NAT_TreeOak_B_lod1.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_NAT_TreeOak_B_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        3.755,
+        4.35,
+        3.624
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_NAT_TreePine_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_NAT_TreePine_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        3.046,
+        5.606,
+        3.035
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_NAT_TreePine_A_lod1.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_NAT_TreePine_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        3.107,
+        5.601,
+        3.068
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Anvil_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Anvil_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.85,
+        0.675,
+        0.594
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Barrel_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Barrel_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.708,
+        0.78,
+        0.69
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Barrel_Open_A.glb",
+      "materials": 6,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Barrel_Open_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.708,
+        0.7,
+        0.69
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Barrel_Small_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Barrel_Small_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.508,
+        0.46,
+        0.508
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Barrel_Stack_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Barrel_Stack_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.308,
+        1.405,
+        1.232
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Basket_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Basket_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.413,
+        0.429,
+        0.424
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Basket_Produce_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Basket_Produce_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.453,
+        0.3,
+        0.441
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_BenchWood_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_BenchWood_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.55,
+        0.468,
+        0.42
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Bucket_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Bucket_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.304,
+        0.393,
+        0.33
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_ClayPot_A.glb",
+      "materials": 1,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_ClayPot_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.347,
+        0.3,
+        0.347
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Crate_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Crate_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.62,
+        0.672,
+        0.62
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Crate_Open_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Crate_Open_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.62,
+        0.648,
+        0.62
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Crate_Small_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Crate_Small_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.4,
+        0.437,
+        0.4
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Crate_Stack_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Crate_Stack_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.754,
+        1.807,
+        0.724
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_HayBale_Round_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_HayBale_Round_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.07,
+        1.13,
+        1.13
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_HayBale_Square_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_HayBale_Square_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.96,
+        0.518,
+        0.545
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_HayBale_Stack_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_HayBale_Stack_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.95,
+        1.505,
+        0.95
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Ladder_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Ladder_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.49,
+        2.55,
+        0.05
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_LanternPost_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_LanternPost_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.3,
+        2.205,
+        0.52
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_PROP_Lantern_Hanging_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 3,
+      "root_name": "DR_PROP_Lantern_Hanging_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.14,
+        0.908,
+        0.14
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Lantern_Table_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Lantern_Table_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.116,
+        0.256,
+        0.116
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_LogStack_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_LogStack_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.447,
+        1.359,
+        2.15
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_PlanterBox_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_PlanterBox_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.105,
+        0.45,
+        0.479
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Rack_Tool_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Rack_Tool_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.28,
+        1.55,
+        0.28
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Sack_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Sack_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.431,
+        0.54,
+        0.428
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Sack_Pile_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Sack_Pile_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.838,
+        0.822,
+        0.626
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Shelf_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Shelf_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.11,
+        1.62,
+        0.363
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_SignPost_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_SignPost_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.99,
+        1.795,
+        0.3
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Sign_Hanging_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Sign_Hanging_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.7,
+        2.3,
+        0.75
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Stool_A.glb",
+      "materials": 2,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Stool_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.335,
+        0.468,
+        0.335
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_TableWood_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_TableWood_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.46,
+        0.777,
+        1.22
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_WoodPile_A.glb",
+      "materials": 5,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_WoodPile_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.58,
+        0.983,
+        1.29
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_WoodPile_B.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_WoodPile_B2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.913,
+        0.407,
+        0.815
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_PROP_Workbench_A.glb",
+      "materials": 6,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_PROP_Workbench_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.85,
+        1.103,
+        1.11
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_VIL_Brazier_A.glb",
+      "materials": 3,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_VIL_Brazier_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        0.781,
+        1.379,
+        0.763
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 2,
+      "file": "DR_VIL_Bunting_A.glb",
+      "materials": 7,
+      "mesh_instances": 1,
+      "nodes": 7,
+      "root_name": "DR_VIL_Bunting_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        4.3,
+        2.555,
+        0.3
+      ],
+      "static_bodies": 2
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_VIL_MarketDisplay_A.glb",
+      "materials": 7,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_VIL_MarketDisplay_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.34,
+        1.01,
+        0.832
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_VIL_MarketStall_A.glb",
+      "materials": 14,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_VIL_MarketStall_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.94,
+        2.449,
+        2.013
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_VIL_MarketStall_A_lod1.glb",
+      "materials": 14,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_VIL_MarketStall_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        3.032,
+        2.454,
+        1.994
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_VIL_MarketStall_B.glb",
+      "materials": 9,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_VIL_MarketStall_B2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.54,
+        2.448,
+        1.863
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_VIL_MarketStall_B_lod1.glb",
+      "materials": 9,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_VIL_MarketStall_B_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        2.535,
+        2.442,
+        1.858
+      ],
+      "static_bodies": 0
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_VIL_NoticeBoard_A.glb",
+      "materials": 8,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_VIL_NoticeBoard_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.95,
+        2.397,
+        0.99
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_VIL_VillageSign_A.glb",
+      "materials": 4,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_VIL_VillageSign_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        1.517,
+        2.53,
+        1.575
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 1,
+      "file": "DR_VIL_Well_A.glb",
+      "materials": 11,
+      "mesh_instances": 1,
+      "nodes": 5,
+      "root_name": "DR_VIL_Well_A2",
+      "root_type": "Node3D",
+      "size_m": [
+        2.1,
+        3.085,
+        1.737
+      ],
+      "static_bodies": 1
+    },
+    {
+      "collision_shapes": 0,
+      "file": "DR_VIL_Well_A_lod1.glb",
+      "materials": 11,
+      "mesh_instances": 1,
+      "nodes": 2,
+      "root_name": "DR_VIL_Well_A_lod1",
+      "root_type": "Node3D",
+      "size_m": [
+        2.1,
+        3.086,
+        1.735
+      ],
+      "static_bodies": 0
+    }
+  ],
+  "checked": 160,
+  "errors": []
+}

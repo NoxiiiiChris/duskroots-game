@@ -1,0 +1,301 @@
+{
+  "east": {
+    "reference": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/references/character/Idle/rotations/east.png",
+    "reference_sha256": "c8fdcb6254b110dcbd17a8fdc9f17b0ee04d1c345ce449b26a2eec5ba9d6f175",
+    "normalization": [
+      0,
+      2
+    ],
+    "near": "leg_right",
+    "far": "leg_left",
+    "overlap_boundary_by_y": {
+      "166": 137,
+      "167": 137,
+      "168": 137,
+      "169": 137,
+      "170": 137,
+      "171": 137,
+      "172": 137,
+      "173": 137,
+      "174": 137,
+      "175": 137,
+      "176": 137,
+      "177": 135,
+      "178": 135,
+      "179": 135,
+      "180": 135,
+      "181": 135,
+      "182": 136,
+      "183": 138,
+      "184": 138,
+      "185": 139,
+      "186": 139,
+      "187": 148,
+      "188": 148,
+      "189": 148,
+      "190": 148,
+      "191": 148
+    },
+    "parts": {
+      "leg_right": {
+        "path": "side_gait_parts/east/leg_right.png",
+        "bbox": [
+          114,
+          159,
+          140,
+          192
+        ],
+        "bones": [
+          [
+            125,
+            166
+          ],
+          [
+            125,
+            177
+          ],
+          [
+            127,
+            188
+          ]
+        ],
+        "foot_rigid_top_y": 182,
+        "retained_reference_pixels": 496
+      },
+      "leg_left": {
+        "path": "side_gait_parts/east/leg_left.png",
+        "bbox": [
+          125,
+          160,
+          144,
+          187
+        ],
+        "bones": [
+          [
+            131,
+            164
+          ],
+          [
+            131,
+            173
+          ],
+          [
+            133,
+            183
+          ]
+        ],
+        "foot_rigid_top_y": 177,
+        "retained_reference_pixels": 55,
+        "hidden_polygon": [
+          [
+            129,
+            160
+          ],
+          [
+            135,
+            161
+          ],
+          [
+            137,
+            165
+          ],
+          [
+            137,
+            173
+          ],
+          [
+            138,
+            176
+          ],
+          [
+            140,
+            178
+          ],
+          [
+            143,
+            180
+          ],
+          [
+            143,
+            184
+          ],
+          [
+            141,
+            186
+          ],
+          [
+            128,
+            186
+          ],
+          [
+            125,
+            184
+          ],
+          [
+            125,
+            176
+          ],
+          [
+            125,
+            168
+          ],
+          [
+            126,
+            163
+          ]
+        ]
+      }
+    },
+    "old_error": "vertical x128 mask split one near foot between two separately moving limbs",
+    "mirrored": false
+  },
+  "west": {
+    "reference": "/Users/christiandreger/Desktop/Websites - Projekte/Farming/game/art/references/character/Idle/rotations/west.png",
+    "reference_sha256": "9518c8f5c8a9a506ef2e8b80d508ca6a5d97bc1ae2f5008ad60f1e8d10368ba8",
+    "normalization": [
+      0,
+      3
+    ],
+    "near": "leg_left",
+    "far": "leg_right",
+    "overlap_boundary_by_y": {
+      "167": 116,
+      "168": 116,
+      "169": 116,
+      "170": 116,
+      "171": 116,
+      "172": 116,
+      "173": 116,
+      "174": 116,
+      "175": 116,
+      "176": 116,
+      "177": 119,
+      "178": 119,
+      "179": 119,
+      "180": 119,
+      "181": 119,
+      "182": 119,
+      "183": 117,
+      "184": 117,
+      "185": 115,
+      "186": 115,
+      "187": 115,
+      "188": 105,
+      "189": 105,
+      "190": 105,
+      "191": 105
+    },
+    "parts": {
+      "leg_left": {
+        "path": "side_gait_parts/west/leg_left.png",
+        "bbox": [
+          115,
+          160,
+          141,
+          192
+        ],
+        "bones": [
+          [
+            130,
+            167
+          ],
+          [
+            130,
+            178
+          ],
+          [
+            127,
+            188
+          ]
+        ],
+        "foot_rigid_top_y": 182,
+        "retained_reference_pixels": 494
+      },
+      "leg_right": {
+        "path": "side_gait_parts/west/leg_right.png",
+        "bbox": [
+          110,
+          160,
+          132,
+          188
+        ],
+        "bones": [
+          [
+            124,
+            164
+          ],
+          [
+            124,
+            173
+          ],
+          [
+            120,
+            183
+          ]
+        ],
+        "foot_rigid_top_y": 177,
+        "retained_reference_pixels": 67,
+        "hidden_polygon": [
+          [
+            121,
+            160
+          ],
+          [
+            128,
+            161
+          ],
+          [
+            131,
+            165
+          ],
+          [
+            131,
+            174
+          ],
+          [
+            130,
+            181
+          ],
+          [
+            129,
+            184
+          ],
+          [
+            126,
+            187
+          ],
+          [
+            114,
+            187
+          ],
+          [
+            110,
+            184
+          ],
+          [
+            110,
+            181
+          ],
+          [
+            112,
+            178
+          ],
+          [
+            117,
+            175
+          ],
+          [
+            117,
+            168
+          ],
+          [
+            118,
+            164
+          ]
+        ]
+      }
+    },
+    "old_error": "vertical x128 mask split one near foot between two separately moving limbs",
+    "mirrored": false
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "qa_report.schema.json",
+  "title": "Duskroot QA Report",
+  "type": "object",
+  "required": ["schema_version", "overall", "hard_gates", "failures", "evidence"],
+  "properties": {
+    "schema_version": {"type": "integer", "minimum": 1},
+    "overall": {"enum": ["PASS", "FAIL"]},
+    "hard_gates": {
+      "type": "object",
+      "additionalProperties": {"enum": ["PASS", "FAIL", "PENDING"]}
+    },
+    "soft_scores": {
+      "type": "object",
+      "additionalProperties": {"type": "number", "minimum": 0, "maximum": 100}
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": {"type": "string"},
+          "message": {"type": "string"},
+          "direction": {"type": "string"},
+          "metric": {"type": "string"},
+          "measured": {},
+          "expected": {}
+        },
+        "additionalProperties": true
+      }
+    },
+    "evidence": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "id": "rifthollow_south_v1",
+  "source": "game/art/references/character/Idle/rotations/south.png",
+  "controlled_copy": "game/assets/references/style/rifthollow_south_v1.png",
+  "sha256": "d78792b4b247913258ccaa47c0e84dd6f2271e7532b7225b9d072e41004b0cfc",
+  "copied_without_pixel_changes": true,
+  "purpose": "Binding South-facing identity reference for duskroots_rifthollow_v1"
+}

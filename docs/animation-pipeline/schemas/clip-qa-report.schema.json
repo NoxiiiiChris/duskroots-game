@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "duskroot://animation/clip-qa-report-v1",
+  "title": "Duskroot clip QA report",
+  "type": "object",
+  "required": ["report_type", "clip_name", "character_id", "foundation_version", "direction_order", "directions", "loop_continuity", "anchor_stability", "direction_consistency", "palette_consistency", "anatomy_degradation", "provenance", "repeat_render", "artifact_forensics", "machine_qa", "overall", "visual_status", "human_review", "integration_authorized"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "report_type": {"const": "clip_qa"},
+    "clip_name": {"type": "string"},
+    "character_id": {"type": "string"},
+    "foundation_version": {"type": "string"},
+    "direction_order": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "directions": {"type": "object"},
+    "loop_continuity": {"type": "object"},
+    "anchor_stability": {"type": "object"},
+    "direction_consistency": {"enum": ["PASS", "FAIL", "REVIEW"]},
+    "palette_consistency": {"enum": ["PASS", "FAIL", "REVIEW"]},
+    "anatomy_degradation": {"enum": ["PASS", "FAIL", "REVIEW"]},
+    "provenance": {"type": "object"},
+    "repeat_render": {"type": "object"},
+    "artifact_forensics": {"type": "object"},
+    "machine_qa": {"enum": ["PASS", "FAIL", "REVIEW"]},
+    "overall": {"enum": ["PASS", "FAIL", "REVIEW"]},
+    "visual_status": {"enum": ["PASS", "FAIL", "REVIEW", "PENDING"]},
+    "human_review": {"enum": ["APPROVED", "REJECTED", "PENDING"]},
+    "integration_authorized": {"const": false}
+  },
+  "additionalProperties": true
+}

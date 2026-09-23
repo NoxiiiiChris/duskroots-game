@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "id": "walk_import",
+      "source_id": "01a077d4-5f9a-7fd1-aa61-dcf0c2500b7e",
+      "lines": [
+        286,
+        888
+      ],
+      "classification": "A",
+      "summary": "Nutzer beauftragt Richtungs-Idle und neue Walking-GIFs; North ausdrücklich aus Walk/north. 9 Frames, anschließend 1.45 cadence und Transform-Idle.",
+      "evidence_limit": "User implementation request; final success is assistant/test evidence, no explicit pixel-quality approval."
+    },
+    {
+      "id": "render_geometry",
+      "source_id": "01a077d4-5f9a-7fd1-aa61-dcf0c2500b7e",
+      "lines": [
+        895,
+        1434
+      ],
+      "classification": "A",
+      "summary": "Glow/Outline/Occlusion-Korrekturen nach Nutzerkritik an Größe/Verzerrung; separates synchronisiertes Overlay.",
+      "evidence_limit": "Rendering history, not artwork-quality approval."
+    },
+    {
+      "id": "rejected_generation",
+      "source_id": "01a07c31-792d-7bd2-85c2-6c1c84b9f0bb",
+      "lines": [
+        9,
+        1020
+      ],
+      "classification": "A",
+      "summary": "Neue Zustände und mehrere Staging-Versuche; Sit/Sleep-Piloten verworfen, Runtime-/Testfehler korrigiert; Walk bleibt 72 PNGs unverändert.",
+      "evidence_limit": "No production approval; 1309/489 historical missing-asset tests are obsolete."
+    },
+    {
+      "id": "pose_concepts",
+      "source_id": "01a07c31-792d-7bd2-85c2-6c1c84b9f0bb",
+      "lines": [
+        1026,
+        1226
+      ],
+      "classification": "A",
+      "summary": "Vier ImageGen batches: South Sit/Sleep, drei Sleep-Richtungen, vier Sleep-Richtungen, sieben Sit-Richtungen. L1150 Nutzer akzeptiert Desktop-Bilder als Referenz.",
+      "evidence_limit": "Pose/composition reference approval only; no exact image hash in user message."
+    },
+    {
+      "id": "pose_staging",
+      "source_id": "01a07d39-53d6-7170-8b16-e4fcec2fa484",
+      "lines": [
+        1,
+        407
+      ],
+      "classification": "A",
+      "summary": "Isolierte 128 Sit/Sleep-Stagingframes aus eigener richtungsspezifischer Pixelgeometrie.",
+      "evidence_limit": "Technical staging evidence, independent visual acceptance unfinished at accessible EOF."
+    },
+    {
+      "id": "upright_staging",
+      "source_id": "01a07d39-9ddb-7e10-9156-3b091793d2e5",
+      "lines": [
+        1,
+        336
+      ],
+      "classification": "A",
+      "summary": "192 Upright-Stagingframes, 885 checks; Idle candidate, Run still accelerated Walk, Jump midair running/landing-pop.",
+      "evidence_limit": "Explicit assistant rejection of Run/Jump promotion."
+    },
+    {
+      "id": "capture_failure_correction",
+      "source_id": "01a0866f-afb8-75c3-b3be-44bb60331c87",
+      "lines": [
+        9,
+        255
+      ],
+      "classification": "A",
+      "summary": "Erster Screenshot-Sheet erfasst 0–0.7s statt 2.5s. Nutzer korrigiert; transparenter SubViewport liefert anschließend 20 Frames bei 8 FPS, 70x120.",
+      "evidence_limit": "Corrected export is tool/test supported, not an eight-frame production standard."
+    },
+    {
+      "id": "jump_editor",
+      "source_id": "01a0866f-afb8-75c3-b3be-44bb60331c87",
+      "lines": [
+        262,
+        542
+      ],
+      "classification": "A",
+      "summary": "jump_south 0.6s, four keyed phases, 21 tracks/84 keys, Body Y 2/-15/3/0; editor playback and saved track validation.",
+      "evidence_limit": "Editor motion reference; physics height must be separated."
+    },
+    {
+      "id": "front_parts",
+      "source_id": "01a0876a-355c-79e2-8349-fc1f8cf5dfba",
+      "lines": [
+        9,
+        197
+      ],
+      "classification": "A",
+      "summary": "Originalparts per pixel-offset registriert; nach Nutzersteuerung nur Torsi ergänzt, sieben moderate Posen; zwei Southeast-Fußrandpixel bewusst unverändert.",
+      "evidence_limit": "Torso-only adequacy was limited to moderate tested poses, not arbitrary locomotion."
+    },
+    {
+      "id": "back_parts",
+      "source_id": "01a0876a-355c-79e2-8349-fc1f8cf5dfba",
+      "lines": [
+        204,
+        331
+      ],
+      "classification": "A",
+      "summary": "NorthEast/NorthWest Torsi rekonstruiert, North als Referenz; NW duplicate leg pixel removed, depth shading refined.",
+      "evidence_limit": "Assistant pixel-match/compositing evidence, no live Smack Studio test."
+    },
+    {
+      "id": "consolidate",
+      "source_id": "01a0876a-355c-79e2-8349-fc1f8cf5dfba",
+      "lines": [
+        338,
+        367
+      ],
+      "classification": "A",
+      "summary": "24 Teile in Duskroot_Rigging_Final, Hashvergleich; Nutzer autorisierte historische Löschung einzelner Ausgaben/Tempordner.",
+      "evidence_limit": "Historical cleanup is not authorization to repeat it."
+    },
+    {
+      "id": "breathing",
+      "source_id": "01a0876a-355c-79e2-8349-fc1f8cf5dfba",
+      "lines": [
+        374,
+        902
+      ],
+      "classification": "A",
+      "summary": "Erst fünf, dann acht Richtungen; eigene N/E/W-Masken; lokale North-/West-Seam-Korrekturen; 8x300ms, 256x256, baseline [128,192]; später ausdrückliche Nutzerfreigabe.",
+      "evidence_limit": "L902 accepts Breathing Idle quality; hashes must still match inspected historical _qa records."
+    },
+    {
+      "id": "motion_v1",
+      "source_id": "01a0876a-355c-79e2-8349-fc1f8cf5dfba",
+      "lines": [
+        902,
+        1879
+      ],
+      "classification": "A",
+      "summary": "448 frames across seven clips; complete_arms and continuous arm warp after damaged hidden arms; subsequent user rejects feet, North strike, head and rear seams.",
+      "evidence_limit": "v1 negatives are user-evidenced, despite prior assistant checks."
+    },
+    {
+      "id": "motion_v2",
+      "source_id": "01a0876a-355c-79e2-8349-fc1f8cf5dfba",
+      "lines": [
+        1879,
+        2320
+      ],
+      "classification": "A",
+      "summary": "Rigid feet/continuous leg skin, local torso ownership repairs, North elbow/occlusion corrections, subtle jump head; separate quality_v2.",
+      "evidence_limit": "Assistant/test repair evidence only; later feet criticism prevents blanket approval."
+    },
+    {
+      "id": "motion_v3_integration",
+      "source_id": "01a0876a-355c-79e2-8349-fc1f8cf5dfba",
+      "lines": [
+        2330,
+        2924
+      ],
+      "classification": "A",
+      "summary": "Dated backup; heel repair; existing input indentation fixed; durations/land-at-ground/alternation/phase continuity; quality_v3 integrated and tested.",
+      "evidence_limit": "Integration explicitly authorized by L2330; L2924 still rejects side gait quality."
+    },
+    {
+      "id": "motion_v4_side",
+      "source_id": "01a0876a-355c-79e2-8349-fc1f8cf5dfba",
+      "lines": [
+        2924,
+        3208
+      ],
+      "classification": "A",
+      "summary": "Pixel diagnosis identifies vertical cut splitting one foot between two legs. rebuild_side_gait follows occlusion line, original near sole 26px, 970 checks.",
+      "evidence_limit": "Better technical evidence; subsequent jump rebuild request does not constitute side approval."
+    },
+    {
+      "id": "motion_v5",
+      "source_id": "01a0876a-355c-79e2-8349-fc1f8cf5dfba",
+      "lines": [
+        3208,
+        3686
+      ],
+      "classification": "A",
+      "summary": "Far limbs rebuilt; jump torso rigid; parented shoulders/hips/head. 2192 geometry/texture checks, 5438 Godot/9 Python/272 graphical checks reported with outputs.",
+      "evidence_limit": "No subsequent explicit user quality acceptance in accessible source. Ratios 97–107% are historical observations, not universal tolerances."
+    },
+    {
+      "id": "pipeline_derivation",
+      "source_id": "01a0876a-355c-79e2-8349-fc1f8cf5dfba",
+      "lines": [
+        433,
+        3686
+      ],
+      "classification": "B",
+      "summary": "Reuse verified per-direction baselines, local repairs and independent frame composition; validate isolated limbs and final animation; separate art approval from runtime checks.",
+      "evidence_limit": "Derived engineering workflow, not a new historic fact."
+    },
+    {
+      "id": "new_gates",
+      "source_id": "01a0876a-355c-79e2-8349-fc1f8cf5dfba",
+      "lines": [
+        1879,
+        3686
+      ],
+      "classification": "C",
+      "summary": "Hash-bound review invalidation, portable parameterized CLI, local-axis measurements and negative fixtures proposed for new skills.",
+      "evidence_limit": "New safeguards introduced by present task."
+    }
+  ]
+}
