@@ -235,8 +235,8 @@ func apply_atmosphere(night_factor: float) -> void:
 	var daylight := 1.0-clampf(night_factor,0.0,1.0)
 	environment_settings.background_color = Color("0a1026").lerp(Color("687b78"),daylight)
 	environment_settings.ambient_light_color = Color("182044").lerp(Color("87959b"),daylight)
-	environment_settings.ambient_light_energy = lerpf(0.035,0.20,daylight)
-	sun.light_energy = lerpf(0.02,0.48,daylight)
+	environment_settings.ambient_light_energy = lerpf(0.035,0.62,daylight)
+	sun.light_energy = lerpf(0.02,0.95,daylight)
 	sun.light_color = Color("66708a").lerp(Color("ffd8ad"),daylight)
 	sun.rotation_degrees.x = -20-daylight*40
 	if player != null:

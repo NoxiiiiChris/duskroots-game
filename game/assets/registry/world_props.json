@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "density": 0.3,
+  "cover_density": 0.28,
   "props": [
     {
       "id": "tree_oak_a",
@@ -8,27 +9,27 @@
       "status": "approved",
       "texture": "res://assets/runtime/world/trees/tree_oak_a/tree_oak_a.png",
       "anchor_px": [
-        59,
-        161
+        18,
+        57
       ],
-      "world_height_m": 6.9188,
-      "collision_radius_m": 0.432,
+      "world_height_m": 5.7,
+      "collision_radius_m": 0.35,
       "weight": 8,
-      "source": "procedural:tools/world_props/generate.py"
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
     },
     {
-      "id": "tree_oak_b",
+      "id": "tree_plum_a",
       "category": "tree",
       "status": "approved",
-      "texture": "res://assets/runtime/world/trees/tree_oak_b/tree_oak_b.png",
+      "texture": "res://assets/runtime/world/trees/tree_plum_a/tree_plum_a.png",
       "anchor_px": [
-        53,
-        135
+        16,
+        56
       ],
-      "world_height_m": 5.8219,
-      "collision_radius_m": 0.378,
-      "weight": 6,
-      "source": "procedural:tools/world_props/generate.py"
+      "world_height_m": 5.6,
+      "collision_radius_m": 0.35,
+      "weight": 2,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
     },
     {
       "id": "tree_pine_a",
@@ -36,27 +37,41 @@
       "status": "approved",
       "texture": "res://assets/runtime/world/trees/tree_pine_a/tree_pine_a.png",
       "anchor_px": [
-        50,
-        205
+        15,
+        58
       ],
-      "world_height_m": 8.775,
-      "collision_radius_m": 0.405,
-      "weight": 9,
-      "source": "procedural:tools/world_props/generate.py"
+      "world_height_m": 5.8,
+      "collision_radius_m": 0.3,
+      "weight": 10,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
     },
     {
-      "id": "tree_pine_b",
+      "id": "tree_oak_b",
       "category": "tree",
       "status": "approved",
-      "texture": "res://assets/runtime/world/trees/tree_pine_b/tree_pine_b.png",
+      "texture": "res://assets/runtime/world/trees/tree_oak_b/tree_oak_b.png",
       "anchor_px": [
-        40,
-        154
+        13,
+        33
       ],
-      "world_height_m": 6.6234,
-      "collision_radius_m": 0.351,
-      "weight": 7,
-      "source": "procedural:tools/world_props/generate.py"
+      "world_height_m": 3.3,
+      "collision_radius_m": 0.28,
+      "weight": 5,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "tree_oak_c",
+      "category": "tree",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/trees/tree_oak_c/tree_oak_c.png",
+      "anchor_px": [
+        9,
+        27
+      ],
+      "world_height_m": 2.7,
+      "collision_radius_m": 0.22,
+      "weight": 4,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
     },
     {
       "id": "tree_dead_a",
@@ -64,97 +79,13 @@
       "status": "approved",
       "texture": "res://assets/runtime/world/trees/tree_dead_a/tree_dead_a.png",
       "anchor_px": [
-        73,
-        129
+        11,
+        41
       ],
-      "world_height_m": 5.5688,
-      "collision_radius_m": 0.297,
+      "world_height_m": 4.1,
+      "collision_radius_m": 0.22,
       "weight": 1,
-      "source": "procedural:tools/world_props/generate.py"
-    },
-    {
-      "id": "bush_round_a",
-      "category": "bush",
-      "status": "approved",
-      "texture": "res://assets/runtime/world/bushes/bush_round_a/bush_round_a.png",
-      "anchor_px": [
-        29,
-        40
-      ],
-      "world_height_m": 1.7719,
-      "collision_radius_m": 0.608,
-      "weight": 7,
-      "source": "procedural:tools/world_props/generate.py"
-    },
-    {
-      "id": "bush_berry_a",
-      "category": "bush",
-      "status": "approved",
-      "texture": "res://assets/runtime/world/bushes/bush_berry_a/bush_berry_a.png",
-      "anchor_px": [
-        24,
-        34
-      ],
-      "world_height_m": 1.5188,
-      "collision_radius_m": 0.54,
-      "weight": 3,
-      "source": "procedural:tools/world_props/generate.py"
-    },
-    {
-      "id": "fern_broad_a",
-      "category": "plant",
-      "status": "approved",
-      "texture": "res://assets/runtime/world/plants/fern_broad_a/fern_broad_a.png",
-      "anchor_px": [
-        21,
-        29
-      ],
-      "world_height_m": 1.3078,
-      "collision_radius_m": 0.0,
-      "weight": 6,
-      "source": "procedural:tools/world_props/generate.py"
-    },
-    {
-      "id": "rock_boulder_a",
-      "category": "rock",
-      "status": "approved",
-      "texture": "res://assets/runtime/world/rocks/rock_boulder_a/rock_boulder_a.png",
-      "anchor_px": [
-        26,
-        35
-      ],
-      "world_height_m": 1.5609,
-      "collision_radius_m": 0.837,
-      "weight": 3,
-      "source": "procedural:tools/world_props/generate.py"
-    },
-    {
-      "id": "rock_small_a",
-      "category": "rock",
-      "status": "approved",
-      "texture": "res://assets/runtime/world/rocks/rock_small_a/rock_small_a.png",
-      "anchor_px": [
-        14,
-        18
-      ],
-      "world_height_m": 0.8438,
-      "collision_radius_m": 0.486,
-      "weight": 4,
-      "source": "procedural:tools/world_props/generate.py"
-    },
-    {
-      "id": "rock_flat_a",
-      "category": "rock",
-      "status": "approved",
-      "texture": "res://assets/runtime/world/rocks/rock_flat_a/rock_flat_a.png",
-      "anchor_px": [
-        21,
-        19
-      ],
-      "world_height_m": 0.8859,
-      "collision_radius_m": 0.675,
-      "weight": 2,
-      "source": "procedural:tools/world_props/generate.py"
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
     },
     {
       "id": "stump_a",
@@ -162,55 +93,787 @@
       "status": "approved",
       "texture": "res://assets/runtime/world/props/stump_a/stump_a.png",
       "anchor_px": [
-        17,
-        26
+        8,
+        24
       ],
-      "world_height_m": 1.1813,
-      "collision_radius_m": 0.513,
+      "world_height_m": 1.2,
+      "collision_radius_m": 0.4,
       "weight": 2,
-      "source": "procedural:tools/world_props/generate.py"
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
     },
     {
-      "id": "grass_tuft_a",
+      "id": "log_mossy_a",
+      "category": "prop",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/props/log_mossy_a/log_mossy_a.png",
+      "anchor_px": [
+        31,
+        20
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.45,
+      "weight": 1,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "sprout_a",
       "category": "plant",
       "status": "approved",
-      "texture": "res://assets/runtime/world/plants/grass_tuft_a/grass_tuft_a.png",
+      "texture": "res://assets/runtime/world/plants/sprout_a/sprout_a.png",
+      "anchor_px": [
+        8,
+        20
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.0,
+      "weight": 2,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "rock_boulder_a",
+      "category": "rock",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/rocks/rock_boulder_a/rock_boulder_a.png",
+      "anchor_px": [
+        9,
+        37
+      ],
+      "world_height_m": 1.85,
+      "collision_radius_m": 0.7,
+      "weight": 1,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "rock_mossy_a",
+      "category": "rock",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/rocks/rock_mossy_a/rock_mossy_a.png",
+      "anchor_px": [
+        16,
+        37
+      ],
+      "world_height_m": 1.85,
+      "collision_radius_m": 0.7,
+      "weight": 1,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "rock_boulder_b",
+      "category": "rock",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/rocks/rock_boulder_b/rock_boulder_b.png",
+      "anchor_px": [
+        22,
+        31
+      ],
+      "world_height_m": 1.55,
+      "collision_radius_m": 0.6,
+      "weight": 1,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "rock_mossy_b",
+      "category": "rock",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/rocks/rock_mossy_b/rock_mossy_b.png",
+      "anchor_px": [
+        11,
+        26
+      ],
+      "world_height_m": 1.3,
+      "collision_radius_m": 0.45,
+      "weight": 1,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "rock_cluster_a",
+      "category": "rock",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/rocks/rock_cluster_a/rock_cluster_a.png",
+      "anchor_px": [
+        22,
+        32
+      ],
+      "world_height_m": 1.6,
+      "collision_radius_m": 0.6,
+      "weight": 1,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "rock_small_a",
+      "category": "rock",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/rocks/rock_small_a/rock_small_a.png",
+      "anchor_px": [
+        6,
+        15
+      ],
+      "world_height_m": 0.75,
+      "collision_radius_m": 0.25,
+      "weight": 1,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "rock_small_b",
+      "category": "rock",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/rocks/rock_small_b/rock_small_b.png",
+      "anchor_px": [
+        8,
+        13
+      ],
+      "world_height_m": 0.65,
+      "collision_radius_m": 0.25,
+      "weight": 1,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "rock_spire_a",
+      "category": "rock",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/rocks/rock_spire_a/rock_spire_a.png",
+      "anchor_px": [
+        22,
+        47
+      ],
+      "world_height_m": 2.35,
+      "collision_radius_m": 0.6,
+      "weight": 1,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "rock_cluster_b",
+      "category": "rock",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/rocks/rock_cluster_b/rock_cluster_b.png",
+      "anchor_px": [
+        31,
+        38
+      ],
+      "world_height_m": 1.9,
+      "collision_radius_m": 0.65,
+      "weight": 1,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "pebble_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/pebble_a/pebble_a.png",
+      "anchor_px": [
+        4,
+        8
+      ],
+      "world_height_m": 0.4,
+      "collision_radius_m": 0.0,
+      "weight": 3,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "pebble_b",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/pebble_b/pebble_b.png",
+      "anchor_px": [
+        3,
+        6
+      ],
+      "world_height_m": 0.3,
+      "collision_radius_m": 0.0,
+      "weight": 3,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "pebble_c",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/pebble_c/pebble_c.png",
+      "anchor_px": [
+        4,
+        10
+      ],
+      "world_height_m": 0.5,
+      "collision_radius_m": 0.0,
+      "weight": 3,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "pebble_d",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/pebble_d/pebble_d.png",
+      "anchor_px": [
+        4,
+        8
+      ],
+      "world_height_m": 0.4,
+      "collision_radius_m": 0.0,
+      "weight": 3,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "pebble_e",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/pebble_e/pebble_e.png",
+      "anchor_px": [
+        4,
+        5
+      ],
+      "world_height_m": 0.25,
+      "collision_radius_m": 0.0,
+      "weight": 3,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "rock_pair_a",
+      "category": "rock",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/rocks/rock_pair_a/rock_pair_a.png",
+      "anchor_px": [
+        12,
+        19
+      ],
+      "world_height_m": 0.95,
+      "collision_radius_m": 0.35,
+      "weight": 1,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "grass_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/grass_a/grass_a.png",
       "anchor_px": [
         10,
         17
       ],
-      "world_height_m": 0.7594,
+      "world_height_m": 0.85,
       "collision_radius_m": 0.0,
-      "weight": 14,
-      "source": "procedural:tools/world_props/generate.py"
+      "weight": 10,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
     },
     {
-      "id": "grass_tuft_flowers_a",
+      "id": "grass_b",
       "category": "plant",
       "status": "approved",
-      "texture": "res://assets/runtime/world/plants/grass_tuft_flowers_a/grass_tuft_flowers_a.png",
+      "texture": "res://assets/runtime/world/plants/grass_b/grass_b.png",
       "anchor_px": [
-        11,
-        18
+        12,
+        19
       ],
-      "world_height_m": 0.8016,
+      "world_height_m": 0.95,
       "collision_radius_m": 0.0,
-      "weight": 7,
-      "source": "procedural:tools/world_props/generate.py"
+      "weight": 10,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
     },
     {
-      "id": "mushroom_cluster_a",
+      "id": "grass_c",
       "category": "plant",
       "status": "approved",
-      "texture": "res://assets/runtime/world/plants/mushroom_cluster_a/mushroom_cluster_a.png",
+      "texture": "res://assets/runtime/world/plants/grass_c/grass_c.png",
       "anchor_px": [
-        11,
+        14,
+        17
+      ],
+      "world_height_m": 0.85,
+      "collision_radius_m": 0.0,
+      "weight": 10,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "grass_flowers_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/grass_flowers_a/grass_flowers_a.png",
+      "anchor_px": [
+        12,
+        22
+      ],
+      "world_height_m": 1.1,
+      "collision_radius_m": 0.0,
+      "weight": 5,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "grass_d",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/grass_d/grass_d.png",
+      "anchor_px": [
+        10,
+        20
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.0,
+      "weight": 8,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "flower_yellow_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/flower_yellow_a/flower_yellow_a.png",
+      "anchor_px": [
+        8,
+        13
+      ],
+      "world_height_m": 0.65,
+      "collision_radius_m": 0.0,
+      "weight": 3,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "clover_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/clover_a/clover_a.png",
+      "anchor_px": [
+        7,
         15
       ],
-      "world_height_m": 0.7172,
+      "world_height_m": 0.75,
+      "collision_radius_m": 0.0,
+      "weight": 4,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "weed_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/weed_a/weed_a.png",
+      "anchor_px": [
+        8,
+        22
+      ],
+      "world_height_m": 1.1,
+      "collision_radius_m": 0.0,
+      "weight": 5,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "daisy_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/daisy_a/daisy_a.png",
+      "anchor_px": [
+        8,
+        20
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.0,
+      "weight": 3,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "daisy_b",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/daisy_b/daisy_b.png",
+      "anchor_px": [
+        7,
+        18
+      ],
+      "world_height_m": 0.9,
+      "collision_radius_m": 0.0,
+      "weight": 3,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "flower_purple_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/flower_purple_a/flower_purple_a.png",
+      "anchor_px": [
+        5,
+        22
+      ],
+      "world_height_m": 1.1,
       "collision_radius_m": 0.0,
       "weight": 2,
-      "source": "procedural:tools/world_props/generate.py"
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "sprout_tall_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/sprout_tall_a/sprout_tall_a.png",
+      "anchor_px": [
+        6,
+        20
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.0,
+      "weight": 3,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "plant_broad_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/plant_broad_a/plant_broad_a.png",
+      "anchor_px": [
+        8,
+        26
+      ],
+      "world_height_m": 1.3,
+      "collision_radius_m": 0.0,
+      "weight": 4,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "fern_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/fern_a/fern_a.png",
+      "anchor_px": [
+        10,
+        22
+      ],
+      "world_height_m": 1.1,
+      "collision_radius_m": 0.0,
+      "weight": 5,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "flower_yellow_b",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/flower_yellow_b/flower_yellow_b.png",
+      "anchor_px": [
+        10,
+        23
+      ],
+      "world_height_m": 1.15,
+      "collision_radius_m": 0.0,
+      "weight": 3,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "berry_bush_a",
+      "category": "bush",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/bushes/berry_bush_a/berry_bush_a.png",
+      "anchor_px": [
+        2,
+        25
+      ],
+      "world_height_m": 1.25,
+      "collision_radius_m": 0.0,
+      "weight": 3,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "plant_small_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/plant_small_a/plant_small_a.png",
+      "anchor_px": [
+        10,
+        19
+      ],
+      "world_height_m": 0.95,
+      "collision_radius_m": 0.0,
+      "weight": 4,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "fern_curl_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/fern_curl_a/fern_curl_a.png",
+      "anchor_px": [
+        8,
+        20
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.0,
+      "weight": 3,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "signpost_a",
+      "category": "prop",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/props/signpost_a/signpost_a.png",
+      "anchor_px": [
+        10,
+        41
+      ],
+      "world_height_m": 2.05,
+      "collision_radius_m": 0.2,
+      "weight": 0,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "fence_a",
+      "category": "prop",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/props/fence_a/fence_a.png",
+      "anchor_px": [
+        18,
+        25
+      ],
+      "world_height_m": 1.25,
+      "collision_radius_m": 0.3,
+      "weight": 0,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "fence_post_a",
+      "category": "prop",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/props/fence_post_a/fence_post_a.png",
+      "anchor_px": [
+        4,
+        23
+      ],
+      "world_height_m": 1.15,
+      "collision_radius_m": 0.15,
+      "weight": 0,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "lantern_post_a",
+      "category": "prop",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/props/lantern_post_a/lantern_post_a.png",
+      "anchor_px": [
+        14,
+        45
+      ],
+      "world_height_m": 2.25,
+      "collision_radius_m": 0.2,
+      "weight": 0,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "barrels_crates_a",
+      "category": "prop",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/props/barrels_crates_a/barrels_crates_a.png",
+      "anchor_px": [
+        14,
+        41
+      ],
+      "world_height_m": 2.05,
+      "collision_radius_m": 0.7,
+      "weight": 0,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "log_mossy_b",
+      "category": "prop",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/props/log_mossy_b/log_mossy_b.png",
+      "anchor_px": [
+        32,
+        18
+      ],
+      "world_height_m": 0.9,
+      "collision_radius_m": 0.45,
+      "weight": 1,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "stump_b",
+      "category": "prop",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/props/stump_b/stump_b.png",
+      "anchor_px": [
+        15,
+        19
+      ],
+      "world_height_m": 0.95,
+      "collision_radius_m": 0.4,
+      "weight": 2,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "branches_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/branches_a/branches_a.png",
+      "anchor_px": [
+        20,
+        13
+      ],
+      "world_height_m": 0.65,
+      "collision_radius_m": 0.0,
+      "weight": 2,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "leaves_pile_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/leaves_pile_a/leaves_pile_a.png",
+      "anchor_px": [
+        9,
+        13
+      ],
+      "world_height_m": 0.65,
+      "collision_radius_m": 0.0,
+      "weight": 2,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "pebbles_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/pebbles_a/pebbles_a.png",
+      "anchor_px": [
+        7,
+        7
+      ],
+      "world_height_m": 0.35,
+      "collision_radius_m": 0.0,
+      "weight": 3,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "rock_small_c",
+      "category": "rock",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/rocks/rock_small_c/rock_small_c.png",
+      "anchor_px": [
+        14,
+        18
+      ],
+      "world_height_m": 0.9,
+      "collision_radius_m": 0.4,
+      "weight": 1,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
+    },
+    {
+      "id": "pebble_pair_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/pebble_pair_a/pebble_pair_a.png",
+      "anchor_px": [
+        14,
+        12
+      ],
+      "world_height_m": 0.6,
+      "collision_radius_m": 0.0,
+      "weight": 3,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "sticks_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/sticks_a/sticks_a.png",
+      "anchor_px": [
+        20,
+        11
+      ],
+      "world_height_m": 0.55,
+      "collision_radius_m": 0.0,
+      "weight": 2,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "mushroom_red_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/mushroom_red_a/mushroom_red_a.png",
+      "anchor_px": [
+        8,
+        13
+      ],
+      "world_height_m": 0.65,
+      "collision_radius_m": 0.0,
+      "weight": 1,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "mushrooms_red_b",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/mushrooms_red_b/mushrooms_red_b.png",
+      "anchor_px": [
+        4,
+        13
+      ],
+      "world_height_m": 0.65,
+      "collision_radius_m": 0.0,
+      "weight": 2,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "pebbles_b",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/pebbles_b/pebbles_b.png",
+      "anchor_px": [
+        4,
+        7
+      ],
+      "world_height_m": 0.35,
+      "collision_radius_m": 0.0,
+      "weight": 2,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "twigs_a",
+      "category": "plant",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/plants/twigs_a/twigs_a.png",
+      "anchor_px": [
+        10,
+        9
+      ],
+      "world_height_m": 0.45,
+      "collision_radius_m": 0.0,
+      "weight": 2,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png",
+      "layer": "cover"
+    },
+    {
+      "id": "rock_pile_a",
+      "category": "rock",
+      "status": "approved",
+      "texture": "res://assets/runtime/world/rocks/rock_pile_a/rock_pile_a.png",
+      "anchor_px": [
+        10,
+        14
+      ],
+      "world_height_m": 0.7,
+      "collision_radius_m": 0.35,
+      "weight": 1,
+      "source": "reference:tools/world_props/source/world_assets_reference_v1.png"
     }
   ]
 }
