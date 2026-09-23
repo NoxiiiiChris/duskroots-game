@@ -3,10 +3,13 @@ extends Node3D
 ## Spawns, sleeps and resolves combat for wild mobs on resident chunks.
 ## Spawn identity is deterministic (seed + chunk); unloaded mobs are removed
 ## and reconstruct on revisit; defeated spawns wait for their cooldown.
+## Cooldowns and the tamed companion persist through the DuskrootWorld
+## authority (save schema 5), measured in game minutes.
 
 const SLIME_CHANCE := 0.3
 const START_CLEARING := 14.0
-const RESPAWN_SECONDS := 120.0
+## Two real minutes at 4 game minutes per second.
+const RESPAWN_MINUTES := 480
 const PUNCH_DAMAGE := 22.0
 const PUNCH_REACH := 1.5
 const PUNCH_HIT_DELAY := 0.18
@@ -19,7 +22,7 @@ var player: CharacterBody3D
 var authority: DuskrootWorld
 var brains: Dictionary = {}      # spawn_id -> SlimeBrain
 var chunk_spawns: Dictionary = {} # chunk key -> Array[spawn_id]
-var defeated_until: Dictionary = {} # spawn_id -> msec
+var defeated_until: Dictionary = {} # spawn_id -> game minute (mirrors authority)
 var spawn_generation: Dictionary = {} # spawn_id -> int (new entity id per respawn)
 var mooslings: Dictionary = {}   # spawn_id -> Moosling (wild)
 var companion: Moosling
@@ -33,6 +36,45 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 	world.chunk_evicted.connect(_on_chunk_evicted)
 	world.fallback_activated.connect(clear)
 	player.attack_started.connect(_on_player_attack)
+	world.chunk_resident.connect(func(_key: String, _coord: ChunkCoord) -> void: restore_companion(),CONNECT_ONE_SHOT)
+	sync_from_authority()
+
+## Rebuilds cooldown mirrors after a new or loaded session.
+func sync_from_authority() -> void:
+	defeated_until.clear()
+	spawn_generation.clear()
+	if authority==null or authority.state.is_empty(): return
+	for spawn_id: String in authority.state.mobs.defeated:
+		var entry: Dictionary = authority.state.mobs.defeated[spawn_id]
+		defeated_until[spawn_id] = int(entry.respawn_at)
+		spawn_generation[spawn_id] = int(entry.generation)
+
+## A saved companion rejoins beside the player once ground is resident.
+func restore_companion() -> void:
+	if authority==null: return
+	var saved := authority.companion()
+	if saved.is_empty() or (companion!=null and is_instance_valid(companion) and companion.entity.entity_id==saved.spawn_id): return
+	if companion!=null and is_instance_valid(companion): companion.queue_free()
+	var wild: Moosling = mooslings.get(saved.spawn_id)
+	if wild!=null:
+		mooslings.erase(saved.spawn_id)
+		wild.queue_free()
+	var moosling := Moosling.new()
+	moosling.name = "Companion"
+	add_child(moosling)
+	moosling.global_position = player.global_position+Vector3(-1.2,0,0.6)
+	var entity := Entity.create(saved.spawn_id,"moosling",1,saved.element,"player_companion",40.0)
+	moosling.configure(entity,player,world.terrain_ray,saved.spawn_id.hash()|1)
+	moosling.follow()
+	companion = moosling
+
+## Called after a session load replaced the authority state.
+func reload_from_authority() -> void:
+	clear()
+	if companion!=null and is_instance_valid(companion): companion.queue_free()
+	companion = null
+	sync_from_authority()
+	restore_companion()
 
 static func spawn_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 	var digest := seed.domain_hash("mobs",coord.key())
@@ -93,6 +135,7 @@ func _on_moosling_tamed(moosling: Moosling, spawn_id: String) -> void:
 	# The active companion leaves chunk ownership and travels with the player.
 	mooslings.erase(spawn_id)
 	companion = moosling
+	if authority!=null: authority.set_companion(spawn_id,moosling.entity.primary_element)
 
 func interact() -> bool:
 	if companion!=null and is_instance_valid(companion): return false
@@ -110,7 +153,7 @@ func _spawn_slime(key: String, coord: ChunkCoord) -> void:
 	spawn.x = spot.x
 	spawn.z = spot.z
 	if brains.has(spawn.spawn_id): return
-	if Time.get_ticks_msec()<int(defeated_until.get(spawn.spawn_id,0)): return
+	if authority!=null and authority.total_minutes()<int(defeated_until.get(spawn.spawn_id,0)): return
 	var hit := world.terrain_ray(spawn.x,spawn.z)
 	if hit.is_empty(): return
 	var generation: int = spawn_generation.get(spawn.spawn_id,0)
@@ -146,8 +189,9 @@ func _on_chunk_evicted(key: String) -> void:
 
 func _on_defeated(_brain: SlimeBrain, spawn_id: String) -> void:
 	brains.erase(spawn_id)
-	defeated_until[spawn_id] = Time.get_ticks_msec()+int(RESPAWN_SECONDS*1000.0)
+	defeated_until[spawn_id] = (authority.total_minutes() if authority!=null else 0)+RESPAWN_MINUTES
 	spawn_generation[spawn_id] = int(spawn_generation.get(spawn_id,0))+1
+	if authority!=null: authority.mark_defeated(spawn_id,defeated_until[spawn_id],spawn_generation[spawn_id])
 
 func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
 	if target==player and brain.state!=SlimeBrain.State.DEAD:

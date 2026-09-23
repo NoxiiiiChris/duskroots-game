@@ -64,6 +64,15 @@ func run() -> void:
 	app.player.position = start+Vector3(10,0,0)
 	app.last_safe_position = app.player.position
 	check(await wait_until(func(): return moosling._player_distance()<=Moosling.FOLLOW_FAR,6.0),"Companion follows the player")
+	# Persistence: the tamed companion lives in the authority state and returns after a load.
+	var saved: Dictionary = app.session.world.companion()
+	check(saved.get("spawn_id","")==starter.spawn_id,"Tamed companion is recorded in the save state")
+	app.session.world.state = app.session.world.state.duplicate(true)
+	app.mobs.reload_from_authority()
+	await physics_frame
+	var restored: Moosling = app.mobs.companion
+	check(restored!=null and restored!=moosling and restored.is_tamed() and restored.entity.entity_id==starter.spawn_id and not app.mobs.mooslings.has(starter.spawn_id),"Loaded session restores the companion without a wild duplicate")
+	check(await wait_until(func(): return restored._player_distance()<=Moosling.FOLLOW_FAR,6.0),"Restored companion follows the player")
 	finish(app)
 
 func finish(app: Node) -> void:

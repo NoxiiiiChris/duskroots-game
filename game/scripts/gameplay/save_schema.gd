@@ -2,21 +2,30 @@ extends RefCounted
 
 const World = preload("res://scripts/gameplay/duskroot_world.gd")
 const Clock = preload("res://scripts/gameplay/time_system.gd")
-const FIELDS := ["schema","seed","revision","day","minute","weather","season","players"]
+const FIELDS := ["schema","seed","revision","day","minute","weather","season","players","mobs"]
 
-const PREVIOUS_SCHEMA := 3
+## Older schemas import in memory only; their files are never rewritten.
+const IMPORTED_SCHEMAS := [3,4]
+
+## JSON numbers arrive as floats; compare by value like the schema check.
+static func _imported(schema: Variant) -> bool:
+	if typeof(schema) not in [TYPE_INT,TYPE_FLOAT]: return false
+	for imported: int in IMPORTED_SCHEMAS:
+		if schema==imported: return true
+	return false
 
 static func migrate(value: Variant) -> Dictionary:
-	if value is Dictionary and value.get("schema")==PREVIOUS_SCHEMA and value.get("players") is Dictionary:
-		# In-memory upgrade only; the schema-3 file itself is never rewritten.
+	if value is Dictionary and _imported(value.get("schema")) and value.get("players") is Dictionary and not value.has("mobs"):
+		# In-memory upgrade only; the older file itself is never rewritten.
 		var upgraded: Dictionary = value.duplicate(true)
 		upgraded.schema = World.STATE_SCHEMA
 		for actor: Variant in upgraded.players.values():
 			if actor is Dictionary and not actor.has("vitals"):
 				actor.vitals = PlayerVitalsState.new().as_data()
+		upgraded.mobs = World.empty_mobs()
 		return {"ok":true,"state":upgraded,"migrated":true}
 	if not value is Dictionary or value.get("schema")!=World.STATE_SCHEMA:
-		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":"Incompatible save schema. Duskroot reads schema 3 and 4; other saves are preserved, not migrated."}
+		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":"Incompatible save schema. Duskroot reads schemas 3 to 5; other saves are preserved, not migrated."}
 	return {"ok":true,"state":value.duplicate(true),"migrated":false}
 
 static func validate(value: Variant) -> bool:
@@ -38,7 +47,25 @@ static func validate(value: Variant) -> bool:
 			return false
 		if not PlayerVitalsState.valid_data(actor.get("vitals")):
 			return false
+	return valid_mobs(value.mobs)
+
+static func valid_mobs(mobs: Variant) -> bool:
+	if not mobs is Dictionary or mobs.size()!=2 or not mobs.has_all(["companion","defeated"]):
+		return false
+	var companion: Variant = mobs.companion
+	if not companion is Dictionary: return false
+	if not companion.is_empty():
+		if companion.size()!=2 or not _id(companion.get("spawn_id")) or not companion.get("element") in Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS:
+			return false
+	if not mobs.defeated is Dictionary or mobs.defeated.size()>World.MAX_DEFEATED: return false
+	for spawn_id: Variant in mobs.defeated:
+		var entry: Variant = mobs.defeated[spawn_id]
+		if not _id(spawn_id) or not entry is Dictionary or entry.size()!=2: return false
+		if not World.whole(entry.get("respawn_at"),0,World.MAX_COUNTER) or not World.whole(entry.get("generation"),0,1000000): return false
 	return true
+
+static func _id(value: Variant) -> bool:
+	return value is String and not value.is_empty() and value.length()<=64
 
 static func normalize(state: Dictionary) -> void:
 	for field: String in ["schema","seed","revision","day","minute"]:
@@ -46,3 +73,6 @@ static func normalize(state: Dictionary) -> void:
 	for actor: Dictionary in state.players.values():
 		actor.revision = int(actor.revision)
 		actor.vitals = PlayerVitalsState.from_data(actor.vitals).as_data()
+	for entry: Dictionary in state.mobs.defeated.values():
+		entry.respawn_at = int(entry.respawn_at)
+		entry.generation = int(entry.generation)

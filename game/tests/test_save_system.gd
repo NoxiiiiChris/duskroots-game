@@ -59,7 +59,7 @@ func run() -> void:
 	invalid = world.state.duplicate(true)
 	invalid.extra = 1
 	check(not save.save_game(invalid).ok,"Unknown world fields fail closed")
-	for schema: int in [1,2,5]:
+	for schema: int in [1,2,6]:
 		var legacy_path := folder+"/legacy%d.json" % schema
 		var legacy := world.state.duplicate(true)
 		legacy.schema = schema
@@ -73,13 +73,35 @@ func run() -> void:
 	var v3 := world.state.duplicate(true)
 	v3.schema = 3
 	v3.players.local.erase("vitals")
+	v3.erase("mobs")
 	var v3_raw := envelope(v3)
 	write_fixture(v3_path,v3_raw)
 	var v3_save := Saves.new(v3_path)
 	var imported := v3_save.load_game()
-	check(imported.ok and imported.migrated and imported.state.schema==4 and PlayerVitalsState.valid_data(imported.state.players.local.vitals),"Schema 3 upgrades in memory with default vitals")
+	check(imported.ok and imported.migrated and imported.state.schema==5 and PlayerVitalsState.valid_data(imported.state.players.local.vitals) and imported.state.mobs==World.empty_mobs(),"Schema 3 upgrades in memory with default vitals and empty mob memory")
 	check(not v3_save.save_game(imported.state).ok and FileAccess.get_file_as_string(v3_path)==v3_raw,"Schema-3 file is byte-preserved, never rewritten")
-	check(Saves.write_protected(Saves.PREVIOUS_PATH) and not Saves.write_protected(Saves.DEFAULT_PATH),"Previous default path is write-protected")
+	check(Saves.write_protected(Saves.PREVIOUS_PATH) and Saves.write_protected(Saves.OLDER_PATH) and not Saves.write_protected(Saves.DEFAULT_PATH),"Previous default paths are write-protected")
+	# Schema 4 imports read-only; schema 5 persists the companion and cooldowns.
+	var v4_path := folder+"/v4.json"
+	var v4 := world.state.duplicate(true)
+	v4.schema = 4
+	v4.erase("mobs")
+	var v4_raw := envelope(v4)
+	write_fixture(v4_path,v4_raw)
+	var v4_save := Saves.new(v4_path)
+	var v4_loaded := v4_save.load_game()
+	check(v4_loaded.ok and v4_loaded.migrated and v4_loaded.state.schema==5 and v4_loaded.state.mobs==World.empty_mobs(),"Schema 4 upgrades in memory to schema 5")
+	check(not v4_save.save_game(v4_loaded.state).ok and FileAccess.get_file_as_string(v4_path)==v4_raw,"Schema-4 file is byte-preserved, never rewritten")
+	var mob_world := World.new(4242)
+	check(mob_world.set_companion("moosling@0,0","nature") and mob_world.mark_defeated("slime@3,2",mob_world.total_minutes()+480,2),"Authority records companion and cooldown")
+	var mob_path := folder+"/mobs.json"
+	var mob_save := Saves.new(mob_path)
+	check(mob_save.save_game(mob_world.state).ok,"Schema-5 state with mob memory saves")
+	var mob_loaded := mob_save.load_game()
+	check(mob_loaded.ok and mob_loaded.state==mob_world.state and mob_loaded.state.mobs.companion.spawn_id=="moosling@0,0" and mob_loaded.state.mobs.defeated["slime@3,2"].generation==2,"Companion and cooldown survive a save roundtrip")
+	var bad_mobs := mob_world.state.duplicate(true)
+	bad_mobs.mobs.companion.element = "plasma"
+	check(not Schema.validate(bad_mobs),"Invalid companion element is rejected")
 	var bad_vitals := world.state.duplicate(true)
 	bad_vitals.players.local.vitals.stamina = 500.0
 	check(not save.save_game(bad_vitals).ok,"Out-of-range vitals fail closed")

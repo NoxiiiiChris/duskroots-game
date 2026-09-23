@@ -104,6 +104,11 @@ func tame() -> bool:
 	tamed.emit(self)
 	return true
 
+## Restores an already-tamed companion (save load) without the trust ritual.
+func follow() -> void:
+	state = State.FOLLOW
+	entity.faction_id = "player_companion"
+
 func _roll() -> float:
 	rng_state ^= rng_state<<13
 	rng_state ^= rng_state>>7

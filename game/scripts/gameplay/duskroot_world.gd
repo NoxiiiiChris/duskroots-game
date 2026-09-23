@@ -4,7 +4,9 @@ extends RefCounted
 
 const Weather = preload("res://scripts/gameplay/weather_system.gd")
 const Clock = preload("res://scripts/gameplay/time_system.gd")
-const STATE_SCHEMA := 4
+const STATE_SCHEMA := 5
+## Persistent mob memory: tamed companion and defeated-spawn cooldowns.
+const MAX_DEFEATED := 256
 const MAX_COUNTER := 2147483647
 const INTENT_KEYS := ["id","epoch","verb","revision","actor_revision"]
 var state: Dictionary
@@ -21,7 +23,7 @@ func _init(seed_value: int = 8157) -> void:
 	if seed_value<0 or seed_value>1000000:
 		state = {}
 		return
-	state = {"schema":STATE_SCHEMA,"seed":seed_value,"revision":0,"day":1,"minute":Clock.DAWN,"weather":Weather.for_day(seed_value,1),"season":"Spring","players":{}}
+	state = {"schema":STATE_SCHEMA,"seed":seed_value,"revision":0,"day":1,"minute":Clock.DAWN,"weather":Weather.for_day(seed_value,1),"season":"Spring","players":{},"mobs":empty_mobs()}
 	add_player("local")
 	reset_runtime()
 
@@ -38,6 +40,40 @@ func reset_runtime() -> void:
 	for player_id: String in state.players:
 		var restored := PlayerVitalsState.from_data(state.players[player_id].get("vitals"))
 		vitals[player_id] = restored if restored!=null else PlayerVitalsState.new()
+
+static func empty_mobs() -> Dictionary:
+	return {"companion":{},"defeated":{}}
+
+## Game minutes since day 1, 00:00; drives persistent respawn cooldowns.
+func total_minutes() -> int:
+	return (int(state.day)-1)*Clock.END_OF_DAY+int(state.minute) if not state.is_empty() else 0
+
+func _touch() -> void:
+	if int(state.revision)<MAX_COUNTER: state.revision = int(state.revision)+1
+
+func companion() -> Dictionary:
+	return state.mobs.companion if not state.is_empty() else {}
+
+func set_companion(spawn_id: String, element: String) -> bool:
+	if state.is_empty() or spawn_id.is_empty() or spawn_id.length()>64 or not element in Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS: return false
+	state.mobs.companion = {"spawn_id":spawn_id,"element":element}
+	_touch()
+	return true
+
+## Records a defeated spawn; expired entries are pruned to keep saves bounded.
+func mark_defeated(spawn_id: String, respawn_at: int, generation: int) -> bool:
+	if state.is_empty() or spawn_id.is_empty() or spawn_id.length()>64: return false
+	var defeated: Dictionary = state.mobs.defeated
+	var now := total_minutes()
+	for key: String in defeated.keys():
+		if int(defeated[key].respawn_at)<=now: defeated.erase(key)
+	if defeated.size()>=MAX_DEFEATED and not defeated.has(spawn_id): return false
+	defeated[spawn_id] = {"respawn_at":maxi(respawn_at,0),"generation":clampi(generation,0,1000000)}
+	_touch()
+	return true
+
+func defeated_entry(spawn_id: String) -> Dictionary:
+	return state.mobs.defeated.get(spawn_id,{}) if not state.is_empty() else {}
 
 func add_player(player_id: String) -> bool:
 	if state.is_empty() or player_id.is_empty() or player_id.length()>64:

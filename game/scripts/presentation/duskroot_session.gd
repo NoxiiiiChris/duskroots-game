@@ -114,6 +114,7 @@ func load_session() -> void:
 		return
 	world.state = response.state
 	world.reset_runtime()
+	if app.mobs!=null: app.mobs.reload_from_authority()
 	request_id = 0
 	day_seen = int(world.state.day)
 	save_enabled = true
