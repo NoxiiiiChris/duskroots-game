@@ -45,6 +45,7 @@ func run() -> void:
 	if moosling==null:
 		finish(app)
 		return
+	check(moosling.visual.shaded and moosling.visual.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and moosling.has_node("BlobShadow"),"Moosling is lit by the scene (dark at night) and uses a ground blob shadow")
 	check(moosling.visual.sprite_frames.has_animation("walk_east") and not moosling.visual.sprite_frames.has_animation("walk_northeast"),"Moosling uses only the four cardinal clips")
 	app.player.position = Vector3(moosling.global_position.x-5.0,app.player.position.y,moosling.global_position.z)
 	app.last_safe_position = app.player.position

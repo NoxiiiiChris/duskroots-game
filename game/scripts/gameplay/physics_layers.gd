@@ -1,0 +1,8 @@
+class_name PhysicsLayers
+extends RefCounted
+## Single source of truth for collision layer bits.
+
+const GROUND := 1        # terrain and the bootstrap fallback floor
+const SOLID_PROPS := 2   # trees, rocks, occluders
+const MOBS := 4          # creatures (slimes, mooslings)
+const PLAYER := 8        # local player bodies

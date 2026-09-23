@@ -43,8 +43,8 @@ func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, 
 	home = global_position
 
 func _ready() -> void:
-	collision_layer = MobDirector.LAYER_MOBS
-	collision_mask = 2
+	collision_layer = PhysicsLayers.MOBS
+	collision_mask = PhysicsLayers.SOLID_PROPS|PhysicsLayers.PLAYER
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA_ROOT+"library.json"))
 	var clips := {}
 	var paths := {}
@@ -63,7 +63,11 @@ func _ready() -> void:
 	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	# Lit like the world: at night the Moosling darkens instead of glowing.
+	visual.shaded = true
+	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(visual)
+	add_child(BlobShadow.create(Vector2(0.8,0.45)))
 	visual.play("idle_south")
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()

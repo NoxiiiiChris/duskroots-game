@@ -10,7 +10,6 @@ const RESPAWN_SECONDS := 120.0
 const PUNCH_DAMAGE := 22.0
 const PUNCH_REACH := 1.5
 const PUNCH_HIT_DELAY := 0.18
-const LAYER_MOBS := 4
 const MOOSLING_CHANCE := 0.12
 ## A calm Moosling always lives close to the start so the first loop has one.
 const STARTER_MOOSLING := Vector3(7.0,0.0,-3.0)
@@ -105,8 +104,8 @@ func _spawn_slime(key: String, coord: ChunkCoord) -> void:
 		SlimeBrain.BASE_HEALTH*float(SlimeBrain.SIZES[spawn.size].health)*(1.0+0.1*(spawn.level-1)))
 	var slime := SlimeMotion.new()
 	slime.name = "Slime_"+coord.key().replace(",","_").replace("-","n")
-	slime.collision_layer = LAYER_MOBS
-	slime.collision_mask = 2
+	slime.collision_layer = PhysicsLayers.MOBS
+	slime.collision_mask = PhysicsLayers.SOLID_PROPS|PhysicsLayers.PLAYER
 	add_child(slime)
 	slime.global_position = hit.position
 	var brain := SlimeBrain.new()

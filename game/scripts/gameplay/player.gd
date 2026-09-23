@@ -84,8 +84,8 @@ var _asset_error_reported := false
 var night_preview := -1.0
 
 func _ready() -> void:
-	# Layer 1: ground. Layer 2: solid world props/occluders.
-	collision_mask = 3
+	collision_layer = PhysicsLayers.PLAYER
+	collision_mask = PhysicsLayers.GROUND|PhysicsLayers.SOLID_PROPS|PhysicsLayers.MOBS
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.32

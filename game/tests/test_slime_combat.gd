@@ -51,7 +51,14 @@ func run() -> void:
 	check(await wait_until(func(): return brain.state==SlimeBrain.State.CHASE,4.0),"Slime notices the player and chases")
 	var vitals: PlayerVitalsState = app.session.world.player_vitals("local")
 	var before := vitals.health
-	check(await wait_until(func(): return vitals.health<before,8.0),"Telegraphed slime attack damages the player through the authority")
+	var closest := [INF]
+	var track := func() -> bool:
+		var d: float = Vector2(brain.motion.global_position.x-app.player.global_position.x,brain.motion.global_position.z-app.player.global_position.z).length()
+		closest[0] = minf(closest[0],d)
+		return vitals.health<before
+	check(await wait_until(track,8.0),"Telegraphed slime attack damages the player through the authority")
+	check(closest[0]>0.7,"Slime body never overlaps the player while attacking: "+str(closest[0]))
+	check(brain.motion.visual.billboard==BaseMaterial3D.BILLBOARD_FIXED_Y and brain.motion.visual.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and brain.motion.blob_shadow!=null,"Slime is an upright sprite with a ground blob shadow")
 	check(app.hud.bars[0].value<1.0,"HUD health bar projects the damage")
 	var hits := 0
 	while brain.state!=SlimeBrain.State.DEAD and hits<20:

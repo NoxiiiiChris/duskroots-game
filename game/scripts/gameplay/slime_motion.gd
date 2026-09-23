@@ -28,6 +28,10 @@ var preview_loop := false
 var tint := Color.WHITE
 var eye_material := ShaderMaterial.new()
 var marker_log: Array[String] = []
+var blob_shadow: BlobShadow
+## Centre distance at which a lunge touches a target; bodies now collide, so
+## this must exceed the sum of both capsule radii (0.46 + 0.32).
+const CONTACT_REACH := 1.05
 
 func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA_ROOT+"library.json"))
@@ -44,13 +48,18 @@ func _ready() -> void:
 	visual.pixel_size = PIXEL_SIZE
 	visual.offset = Vector2(0,24)
 	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	visual.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	visual.no_depth_test = false
 	add_child(visual)
 	var shader := Shader.new()
-	shader.code = "shader_type spatial; render_mode unshaded,cull_disabled,depth_prepass_alpha; uniform sampler2D frame_texture: source_color,filter_nearest; uniform vec4 body_tint: source_color=vec4(1.0); void vertex(){MODELVIEW_MATRIX=VIEW_MATRIX*mat4(INV_VIEW_MATRIX[0],INV_VIEW_MATRIX[1],INV_VIEW_MATRIX[2],MODEL_MATRIX[3]);} void fragment(){vec4 c=texture(frame_texture,UV); ALBEDO=mix(c.rgb*body_tint.rgb,c.rgb,step(0.90,c.r)); ALPHA=c.a;}"
+	# Upright (Y-axis) billboard like every other world sprite, lit by the
+	# scene so it darkens at night; only the eyes keep a faint glow.
+	shader.code = "shader_type spatial; render_mode cull_disabled,depth_prepass_alpha,specular_disabled; uniform sampler2D frame_texture: source_color,filter_nearest; uniform vec4 body_tint: source_color=vec4(1.0); void vertex(){vec3 r=normalize(vec3(INV_VIEW_MATRIX[0].x,0.0,INV_VIEW_MATRIX[0].z)); vec3 u=vec3(0.0,1.0,0.0); MODELVIEW_MATRIX=VIEW_MATRIX*mat4(vec4(r,0.0),vec4(u,0.0),vec4(cross(r,u),0.0),MODEL_MATRIX[3]); MODELVIEW_NORMAL_MATRIX=mat3(MODELVIEW_MATRIX);} void fragment(){vec4 c=texture(frame_texture,UV); float eye=step(0.90,c.r); ALBEDO=mix(c.rgb*body_tint.rgb,c.rgb,eye); EMISSION=c.rgb*eye*0.35; ALPHA=c.a; ALPHA_SCISSOR_THRESHOLD=0.5;}"
 	eye_material.shader = shader
 	visual.material_override = eye_material
+	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	blob_shadow = BlobShadow.create(Vector2(1.1,0.6))
+	add_child(blob_shadow)
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.46
@@ -182,7 +191,7 @@ func advance(delta: float) -> void:
 			for target in contact_targets:
 				if not is_instance_valid(target): continue
 				var nearest := Geometry3D.get_closest_point_to_segment(target.global_position,previous,global_position)
-				if nearest.distance_to(target.global_position)<=0.65:
+				if nearest.distance_to(target.global_position)<=CONTACT_REACH:
 					register_hit(target)
 					if dead:
 						render_pose()
@@ -206,6 +215,7 @@ func render_pose() -> void:
 	visual.pause()
 	visual.set_frame_and_progress(frame_at(time_ms),0)
 	visual.position.y = height_px*PIXEL_SIZE
+	if blob_shadow!=null: blob_shadow.follow(visual.position.y)
 	eye_material.set_shader_parameter("frame_texture",visual.sprite_frames.get_frame_texture(animation,visual.frame))
 	eye_material.set_shader_parameter("body_tint",tint)
 
