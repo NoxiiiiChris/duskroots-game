@@ -1,9 +1,10 @@
 class_name TerrainPresenter
 extends RefCounted
 ## Terrain v2 presentation and collision for one generated chunk: terrace
-## tops, cliff faces between levels, water with a shelving bed and shore foam.
-## Textures follow the Codex terrain contract (20 px per metre) and fall back
-## to neutral procedural placeholders. Does not decide semantic traversal.
+## tops, cliff faces between levels, water with a shelving bed. Ground and
+## cliff textures follow the Codex terrain contract (20 px per metre) with
+## procedural placeholders; water is Claude's pixel-art shader with depth
+## bands. Does not decide semantic traversal.
 
 const TERRAIN_DIR := "res://assets/runtime/world/terrain/"
 const LEGACY_GRASS := "res://assets/runtime/world/terrain/grass_a.png"
@@ -16,9 +17,7 @@ const RAIL_METRES := 1.2
 const DEEP_BLOCK_METRES := 2.0
 const WATER_BED_METRES := 0.35
 const WATER_SURFACE_METRES := 0.02
-const SHORE_METRES := 0.6
-const WATER_FRAMES := 4
-const WATER_FPS := 3.0
+const WATER_SHADER := "res://scripts/world/terrain_water.gdshader"
 const BIOMES := ["grass","meadow","forest_floor","dirt","sand"]
 const PALETTES := {
 	"grass":[Color("4f6a45"),Color("587550"),Color("5f7c55"),Color("688560"),Color("46603f")],
@@ -32,11 +31,9 @@ const OPPOSITE := {"n":"s","e":"w","s":"n","w":"e"}
 const STEP := {"n":Vector2i(0,-1),"e":Vector2i(1,0),"s":Vector2i(0,1),"w":Vector2i(-1,0)}
 
 static var _materials: Dictionary = {}
-static var _water_frames: Array[Texture2D] = []
-static var _water_frame := -1
+static var _water_shader: Shader
 
-## Shared material for a surface key ("ground:<biome>", "cliff:<biome>",
-## "shore:<biome>", "water").
+## Shared material for a surface key ("ground:<biome>", "cliff:<biome>").
 static func material(key: String) -> StandardMaterial3D:
 	if _materials.has(key): return _materials[key]
 	var parts := key.split(":")
@@ -50,26 +47,14 @@ static func material(key: String) -> StandardMaterial3D:
 		"cliff":
 			texture = _load(["cliff_face_"+biome+"_a.png","cliff_face_grass_a.png"])
 			if texture==null: texture = ImageTexture.create_from_image(_cliff_image(biome))
-		"shore":
-			texture = _load(["shore_edge_"+biome+".png","shore_edge_sand.png"])
-			if texture==null: texture = ImageTexture.create_from_image(_shore_image())
-		"water":
-			_water_frames.clear()
-			for frame in range(WATER_FRAMES):
-				var loaded := _load(["water_surface_"+str(frame)+".png"])
-				_water_frames.append(loaded if loaded!=null else ImageTexture.create_from_image(_water_image(frame)))
-			texture = _water_frames[0]
 	var result := StandardMaterial3D.new()
 	result.albedo_texture = texture
 	result.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	result.texture_repeat = true
 	result.vertex_color_use_as_albedo = true
 	result.roughness = 1.0
-	result.metallic_specular = 0.0 if kind!="water" else 0.35
+	result.metallic_specular = 0.0
 	result.cull_mode = BaseMaterial3D.CULL_DISABLED
-	if kind=="shore":
-		result.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		result.alpha_scissor_threshold = 0.5
 	_materials[key] = result
 	return result
 
@@ -78,13 +63,16 @@ static func _load(names: Array) -> Texture2D:
 		if ResourceLoader.exists(TERRAIN_DIR+file): return load(TERRAIN_DIR+file)
 	return null
 
-## Water frames advance on one shared material; call once per frame.
-static func animate(seconds: float) -> void:
-	if not _materials.has("water") or _water_frames.size()!=WATER_FRAMES: return
-	var frame := int(seconds*WATER_FPS)%WATER_FRAMES
-	if frame==_water_frame: return
-	_water_frame = frame
-	_materials["water"].albedo_texture = _water_frames[frame]
+## Per-chunk water material: the shader reads this chunk's shore-distance
+## corner field, so depth bands continue seamlessly across chunk seams.
+static func water_material(shore: PackedFloat32Array, origin: Vector2) -> ShaderMaterial:
+	if _water_shader==null: _water_shader = load(WATER_SHADER)
+	var image := Image.create_from_data(9,9,false,Image.FORMAT_RF,shore.to_byte_array())
+	var result := ShaderMaterial.new()
+	result.shader = _water_shader
+	result.set_shader_parameter("shore_field",ImageTexture.create_from_image(image))
+	result.set_shader_parameter("chunk_origin",origin)
+	return result
 
 static func _hash(x: int, y: int, salt: int) -> int:
 	# Integer hash keeps placeholders identical on every platform and run.
@@ -121,33 +109,6 @@ static func _cliff_image(biome: String) -> Image:
 				if (x+y/6*13)%23==0: color = Color("3a342b")
 				if y==height-1: color = color.darkened(0.3)
 			image.set_pixel(x,y,color)
-	return image
-
-static func _shore_image() -> Image:
-	var width := int(TILE_METRES)*PX_PER_METRE
-	var height := int(SHORE_METRES*PX_PER_METRE)
-	var image := Image.create(width,height,false,Image.FORMAT_RGBA8)
-	for y in range(height):
-		for x in range(width):
-			var wave := int(2.0+1.5*sin(x*TAU/40.0))
-			if y<=wave: image.set_pixel(x,y,Color("e4eef0"))
-			elif y<=wave+2 and _hash(x,y,3)%3!=0: image.set_pixel(x,y,Color("a9cbd3"))
-			else: image.set_pixel(x,y,Color(0,0,0,0))
-	return image
-
-static func _water_image(frame: int) -> Image:
-	var size := int(TILE_METRES)*PX_PER_METRE
-	var image := Image.create(size,size,false,Image.FORMAT_RGB8)
-	image.fill(Color("3b6f8f"))
-	for y in range(size):
-		for x in range(size):
-			if _hash(x,y,9)%97==0: image.set_pixel(x,y,Color("35657f"))
-	# Short ripple dashes drift one step per frame and wrap seamlessly.
-	for i in range(60):
-		var h := _hash(i,0,11)
-		var x := (h%size+frame*5)%size
-		var y := (h/size)%size
-		for d in range(3+h%4): image.set_pixel((x+d)%size,y,Color("6b9cb8"))
 	return image
 
 ## One cell's corner heights in metres (ramp raise, shelving water bed).
@@ -211,10 +172,9 @@ static func build(row: Dictionary) -> StaticBody3D:
 			floor_faces.append_array(PackedVector3Array([p.nw,p.se,p.ne,p.nw,p.sw,p.se]))
 			if water:
 				var level_y := float(cell.level)*LEVEL_METRES+WATER_SURFACE_METRES
-				var tint := Color("7f93a8") if cell.kind=="water_deep" else Color.WHITE
 				var q := {}
 				for corner: String in p: q[corner] = Vector3(p[corner].x,level_y,p[corner].z)
-				_quad(_tool(tools,"water"),[q.nw,q.ne,q.se,q.sw],Vector3.UP,tint,true)
+				_quad(_tool(tools,"water"),[q.nw,q.ne,q.se,q.sw],Vector3.UP,Color.WHITE,true)
 			else:
 				var shade := Color.WHITE.darkened(0.12-0.04*float(clampi(int(cell.level)+1,0,3)))
 				_quad(_tool(tools,"ground:"+str(cell.biome)),[p.nw,p.ne,p.se,p.sw],Vector3.ZERO,shade,true)
@@ -238,14 +198,17 @@ static func build(row: Dictionary) -> StaticBody3D:
 				if cell.kind=="water_deep" and other.kind!="water_deep":
 					var lid := [low[0]+Vector3.UP*DEEP_BLOCK_METRES,low[1]+Vector3.UP*DEEP_BLOCK_METRES]
 					wall_faces.append_array(PackedVector3Array([low[0],lid[0],lid[1],low[0],lid[1],low[1]]))
-				if water and not str(other.kind).begins_with("water"):
-					_shore(_tool(tools,"shore:"+("sand" if other.biome=="water" else str(other.biome))),at,side,float(cell.level)*LEVEL_METRES+WATER_SURFACE_METRES*2.0,metres)
 	var mesh := ArrayMesh.new()
 	var keys := tools.keys()
 	keys.sort()
 	for key: String in keys:
 		var tool: SurfaceTool = tools[key]
-		tool.set_material(material(key))
+		if key=="water":
+			var shore: PackedFloat32Array = row.get("shore",PackedFloat32Array())
+			if shore.size()!=81: return null
+			tool.set_material(water_material(shore,Vector2(cx,cy)*metres))
+		else:
+			tool.set_material(material(key))
 		tool.commit(mesh)
 	var body := StaticBody3D.new()
 	body.name = "Terrain_"+row.request.chunk_key.replace("/","_").replace(",","_").replace("-","n")
@@ -311,21 +274,5 @@ static func _wall(tool: SurfaceTool, low: Array, high: Array, inward: Vector3) -
 	for i: int in [0,2,1,0,3,2]:
 		tool.set_normal(inward)
 		tool.set_color(Color("e6e6e6"))
-		tool.set_uv(uvs[i])
-		tool.add_vertex(points[i])
-
-## Foam strip inside a water cell along a land edge (v = 0 at the bank).
-static func _shore(tool: SurfaceTool, at: Vector2i, side: String, y: float, metres: float) -> void:
-	var a := _point(at,CORNERS[side][0],y,metres)
-	var b := _point(at,CORNERS[side][1],y,metres)
-	var inward := -Vector3(STEP[side].x,0,STEP[side].y)*SHORE_METRES
-	var along_x := side in ["n","s"]
-	var points := [a,b,b+inward,a+inward]
-	var uvs := []
-	for i in range(4):
-		uvs.append(Vector2((points[i].x if along_x else points[i].z)/TILE_METRES,0.0 if i<2 else 1.0))
-	for i: int in [0,2,1,0,3,2]:
-		tool.set_normal(Vector3.UP)
-		tool.set_color(Color.WHITE)
 		tool.set_uv(uvs[i])
 		tool.add_vertex(points[i])

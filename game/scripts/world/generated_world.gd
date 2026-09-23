@@ -62,7 +62,6 @@ func _process(_delta: float) -> void:
 	if status=="LOADING" and Time.get_ticks_usec()-started_usec>START_DEADLINE_USEC:
 		fail("Start deadline exceeded")
 		return
-	TerrainPresenter.animate(Time.get_ticks_msec()/1000.0)
 	var before := Time.get_ticks_usec()
 	for key: String in runtime.update(ChunkRuntimeCoordinator.coord_for_position(focus)):
 		_detach(key)

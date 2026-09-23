@@ -208,6 +208,37 @@ func generate(coord: ChunkCoord) -> WorldChunkState:
 			chunk.tiles.append(tile)
 	return chunk if chunk.valid(_config) else null
 
+## Shore distance in metres at the chunk's 9x9 cell corners (capped at
+## SHORE_REACH cells), for the water shader's depth bands. Shared corners
+## match their neighbour chunk exactly. Empty when the chunk has no water.
+const SHORE_REACH := 4
+
+func shore_distances(coord: ChunkCoord) -> PackedFloat32Array:
+	var result := PackedFloat32Array()
+	if not valid() or coord==null or not coord.valid(): return result
+	var size: int = _config.get_value("chunk_cells")
+	var metres: float = _config.get_value("cell_metres")
+	var field := Field.new(self)
+	var wet := false
+	for y in range(size):
+		for x in range(size):
+			wet = wet or field.is_water(coord.x*size+x,coord.y*size+y)
+	if not wet: return result
+	for j in range(size+1):
+		for i in range(size+1):
+			var vx := coord.x*size+i
+			var vy := coord.y*size+j
+			var best := float(SHORE_REACH)*metres
+			for cy in range(vy-SHORE_REACH,vy+SHORE_REACH):
+				for cx in range(vx-SHORE_REACH,vx+SHORE_REACH):
+					if field.is_water(cx,cy): continue
+					# Distance from the vertex to the dry cell's square.
+					var dx := maxf(maxf(float(cx-vx),0.0),float(vx-cx-1))*metres
+					var dy := maxf(maxf(float(cy-vy),0.0),float(vy-cy-1))*metres
+					best = minf(best,sqrt(dx*dx+dy*dy))
+			result.append(best)
+	return result
+
 ## Centre of the nearest cell whose 5x5 neighbourhood is dry, flat and level.
 func open_point_near(position: Vector3, max_ring: int = 48) -> Vector3:
 	if not valid(): return position
