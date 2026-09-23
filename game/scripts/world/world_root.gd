@@ -31,6 +31,9 @@ func is_ready_for_play() -> bool:
 func set_focus(_position: Vector3) -> void:
 	pass
 
+func set_night_factor(_value: float) -> void:
+	pass
+
 func prepare_spawn_for(_player: CharacterBody3D) -> void:
 	pass
 

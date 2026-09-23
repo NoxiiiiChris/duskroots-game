@@ -252,6 +252,8 @@ func apply_atmosphere(night_factor: float) -> void:
 		player.set_night_glow_factor(night_factor)
 	if flashlight != null:
 		flashlight.set_night_factor(night_factor)
+	if world_root != null:
+		world_root.set_night_factor(night_factor)
 
 func panel_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

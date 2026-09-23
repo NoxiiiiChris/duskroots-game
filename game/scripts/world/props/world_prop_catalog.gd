@@ -5,9 +5,14 @@ extends RefCounted
 ## simply yields an empty catalog so the world stays playable.
 ## Two scatter layers: "main" (trees, rocks, props; sparse grid) and "cover"
 ## (grass, flowers, pebbles; dense grid). Weight 0 = loaded, never scattered.
+## Schema 2 adds biomes: per-biome densities and per-prop biome weights, plus
+## a wind strength per prop. Schema-1 manifests load into biome ANY.
 
-const MANIFEST_PATH := "res://assets/registry/world_props.json"
-const SCHEMA := 1
+const MANIFEST_PATH := "res://assets/registry/biome_props.json"
+const SCHEMA := 2
+const ANY := "*"
+## "review": the user chose these assets; screenshot sign-off still pending.
+const LOADABLE := ["approved","review"]
 const CATEGORIES := ["tree","rock","bush","plant","prop"]
 const RUNTIME_ROOT := "res://assets/runtime/world/"
 const LAYERS := ["main","cover"]
@@ -16,7 +21,9 @@ var props: Array[Dictionary] = []
 var density := 0.0
 var cover_density := 0.0
 var errors: PackedStringArray = []
-var _total_weight := {"main":0,"cover":0}
+var biomes: Dictionary = {}      # biome -> {density, cover_density, particles, night_particles}
+var particles: Dictionary = {}   # group -> Array[Texture2D]
+var _total_weight := {}          # "layer/biome" -> int
 
 static func load_default() -> WorldPropCatalog:
 	return from_file(MANIFEST_PATH, RUNTIME_ROOT)
@@ -30,20 +37,39 @@ static func from_file(path: String, texture_root: String = RUNTIME_ROOT) -> Worl
 
 func parse(data: Variant, texture_root: String) -> void:
 	props.clear()
-	_total_weight = {"main":0,"cover":0}
-	if not data is Dictionary or data.get("schema")!=float(SCHEMA) and data.get("schema")!=SCHEMA:
-		errors.append("World prop manifest must be a schema-%d object" % SCHEMA)
+	_total_weight = {}
+	var schema := int(data.get("schema",0)) if data is Dictionary and typeof(data.get("schema")) in [TYPE_INT,TYPE_FLOAT] else 0
+	if schema not in [1,SCHEMA]:
+		errors.append("World prop manifest must be a schema-1 or schema-%d object" % SCHEMA)
 		return
 	var raw_density: Variant = data.get("density",0.0)
 	density = _unit(raw_density)
 	cover_density = _unit(data.get("cover_density",0.0))
+	biomes.clear()
+	if data.get("biomes") is Dictionary:
+		for biome: Variant in data.biomes:
+			var entry: Variant = data.biomes[biome]
+			if not DuskrootsAssetContract.safe_id(str(biome)) or not entry is Dictionary: continue
+			biomes[str(biome)] = {"density":_unit(entry.get("density",0.0)),"cover_density":_unit(entry.get("cover_density",0.0)),
+				"particles":_strings(entry.get("particles",[])),"night_particles":_strings(entry.get("night_particles",[]))}
+	particles.clear()
+	if data.get("particles") is Dictionary:
+		for group: Variant in data.particles:
+			var textures: Array[Texture2D] = []
+			for path: Variant in data.particles[group] if data.particles[group] is Array else []:
+				var text := str(path)
+				if text.begins_with(texture_root) and not text.contains("..") and ResourceLoader.exists(text):
+					textures.append(load(text))
+			if not textures.is_empty(): particles[str(group)] = textures
 	var seen := {}
 	for entry: Variant in data.get("props",[]) if data.get("props") is Array else []:
 		var prop := _validated(entry, texture_root)
 		if prop.is_empty() or seen.has(prop.id): continue
 		seen[prop.id] = true
 		props.append(prop)
-		_total_weight[prop.layer] += int(prop.weight)
+		for biome: String in prop.biomes:
+			var key: String = prop.layer+"/"+biome
+			_total_weight[key] = int(_total_weight.get(key,0))+int(prop.biomes[biome])
 
 func _validated(entry: Variant, texture_root: String) -> Dictionary:
 	if not entry is Dictionary:
@@ -53,7 +79,7 @@ func _validated(entry: Variant, texture_root: String) -> Dictionary:
 	if not DuskrootsAssetContract.safe_id(id):
 		errors.append("Invalid prop id: "+id)
 		return {}
-	if str(entry.get("status",""))!="approved":
+	if str(entry.get("status","")) not in LOADABLE:
 		return {}
 	var texture_path := str(entry.get("texture",""))
 	if not texture_path.begins_with(texture_root) or texture_path.contains("..") or not ResourceLoader.exists(texture_path):
@@ -65,8 +91,17 @@ func _validated(entry: Variant, texture_root: String) -> Dictionary:
 	var radius := float(entry.get("collision_radius_m",0.0))
 	var weight := int(entry.get("weight",1))
 	var layer := str(entry.get("layer","main"))
+	var wind := float(entry.get("wind",0.0))
+	var weights := {}
+	if entry.get("biomes") is Dictionary:
+		for biome: Variant in entry.biomes:
+			var value := int(entry.biomes[biome]) if typeof(entry.biomes[biome]) in [TYPE_INT,TYPE_FLOAT] else -1
+			if value>0 and value<=100 and DuskrootsAssetContract.safe_id(str(biome)): weights[str(biome)] = value
+	elif weight>0:
+		weights[ANY] = weight
 	if texture==null or not anchor is Array or anchor.size()!=2 or not is_finite(height) or height<0.2 or height>30.0 \
 			or not is_finite(radius) or radius<0.0 or radius>4.0 or weight<0 or weight>100 or layer not in LAYERS \
+			or not is_finite(wind) or wind<0.0 or wind>2.0 \
 			or str(entry.get("category","")) not in CATEGORIES:
 		errors.append("Invalid prop metadata: "+id)
 		return {}
@@ -77,27 +112,41 @@ func _validated(entry: Variant, texture_root: String) -> Dictionary:
 		errors.append("Anchor outside texture: "+id)
 		return {}
 	return {"id":id,"category":str(entry.category),"texture":texture,"anchor":Vector2(ax,ay),
-		"pixel_size":height/size.y,"collision_radius":radius,"weight":weight,"layer":layer}
+		"pixel_size":height/size.y,"collision_radius":radius,"weight":weight,"layer":layer,"wind":wind,"biomes":weights}
+
+static func _strings(value: Variant) -> PackedStringArray:
+	var result := PackedStringArray()
+	for item: Variant in value if value is Array else []:
+		if item is String: result.append(item)
+	return result
 
 static func _unit(value: Variant) -> float:
 	return clampf(float(value),0.0,1.0) if (value is float or value is int) and is_finite(float(value)) else 0.0
 
-func layer_density(layer: String) -> float:
-	return cover_density if layer=="cover" else density
+## Scatter chance for a layer in a biome (manifest-wide values for schema 1).
+func layer_density(layer: String, biome: String = ANY) -> float:
+	var entry: Dictionary = biomes.get(biome,{})
+	if entry.is_empty(): return cover_density if layer=="cover" else density
+	return float(entry.cover_density) if layer=="cover" else float(entry.density)
+
+func _weights_key(layer: String, biome: String) -> String:
+	return layer+"/"+(biome if _total_weight.has(layer+"/"+biome) else ANY)
 
 func is_empty() -> bool:
-	return layer_empty("main") and layer_empty("cover")
+	return props.is_empty()
 
-func layer_empty(layer: String) -> bool:
-	return int(_total_weight.get(layer,0))<=0 or layer_density(layer)<=0.0
+func layer_empty(layer: String, biome: String = ANY) -> bool:
+	return int(_total_weight.get(_weights_key(layer,biome),0))<=0 or layer_density(layer,biome)<=0.0
 
 ## Deterministic weighted pick from a hash value in [0, 2^28).
-func pick(roll: int, layer: String = "main") -> Dictionary:
-	var total := int(_total_weight.get(layer,0))
+func pick(roll: int, layer: String = "main", biome: String = ANY) -> Dictionary:
+	var key := _weights_key(layer,biome)
+	var total := int(_total_weight.get(key,0))
 	if total<=0: return {}
+	var own: String = key.get_slice("/",1)
 	var target := roll % total
 	for prop: Dictionary in props:
-		if prop.layer!=layer: continue
-		target -= int(prop.weight)
+		if prop.layer!=layer or not prop.biomes.has(own): continue
+		target -= int(prop.biomes[own])
 		if target<0: return prop
 	return {}

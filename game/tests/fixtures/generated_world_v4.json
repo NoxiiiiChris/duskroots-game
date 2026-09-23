@@ -1,7 +1,7 @@
 {
   "cases": [
     {
-      "chunk_hash": "7f77a995efe73d83c3a6486526be64335574b846d74f2efd8c546f2054d3b5ac",
+      "chunk_hash": "26497f76668cf5dfc3ac3586452e66a87659dd02289f75f3aec73d4813d13714",
       "coord": [
         0,
         0
@@ -11,51 +11,50 @@
       }
     },
     {
-      "chunk_hash": "924db1fe7314435847b3f9810f2e493495b1ccd672d2115540872160afd4f2a3",
+      "chunk_hash": "9838729e51c20c8b58e179ec913d4d506dd7611225be3fd04c6fa7a0a1bb5bf6",
       "coord": [
         -1,
         -1
       ],
       "kinds": {
-        "ground": 64
+        "ground": 63,
+        "water_shallow": 1
       }
     },
     {
-      "chunk_hash": "f9129e48e57dd4b2767c11bcf42800bc118aad890299e151ade4f7cb1535ca33",
+      "chunk_hash": "50bfc1cd55fbbe515e7a98601ca4bb2f392ec4660136b151ec5e3844cb190c46",
       "coord": [
         3,
         -2
       ],
       "kinds": {
-        "ground": 64
+        "ground": 31,
+        "water_shallow": 33
       }
     },
     {
-      "chunk_hash": "43e601625d52c337a510e688bbcc4eb91c222204588f52012ed91e6f5bbf4bc2",
+      "chunk_hash": "dcdeb8a247e6104ac4272613862b5f0d63bea3be2346917178d3b2db63de8aae",
       "coord": [
         -6,
         4
       ],
       "kinds": {
-        "ground": 62,
-        "ramp": 1,
-        "water_shallow": 1
+        "ground": 64
       }
     },
     {
-      "chunk_hash": "52e4e71ee539e8c8e32ea01625296ade6d5962d880b4674d77807517ee99b7e9",
+      "chunk_hash": "fbf4f454cb24a4585e17231ced76bccf1429c0729b4df03e20f72bca183fbba5",
       "coord": [
         10,
         10
       ],
       "kinds": {
-        "ground": 62,
-        "ramp": 2
+        "ground": 64
       }
     }
   ],
-  "contract": "r4-terrace-v3",
-  "identity": "4d9760c27759af741ba27273b07fd1285c04bd05baa13eb7abc91020c3383c60",
+  "contract": "r4-terrace-v4",
+  "identity": "c54d720c3d1f71f9fde46e971eb6d72f2a380e24626528cfb2e2d54819c85730",
   "seed": "1",
-  "version": 3
+  "version": 4
 }

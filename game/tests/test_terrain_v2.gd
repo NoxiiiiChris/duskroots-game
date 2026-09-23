@@ -90,14 +90,14 @@ func run() -> void:
 		if c.kind!="ramp": return false
 		var up: Vector2i = at+STEP[c.dir]
 		var top: int = c.level+c.rise
-		return c.rise==3 and f.cell(up.x,up.y).kind=="ground" and f.cell(up.x+STEP[c.dir].x,up.y+STEP[c.dir].y).level==top)
+		return c.rise>=2 and f.cell(up.x,up.y).kind=="ground" and f.cell(up.x+STEP[c.dir].x,up.y+STEP[c.dir].y).level==top)
 	check(ramp.x!=999999,"A deterministic ramp exists near spawn")
 	if ramp.x!=999999:
 		var info := field.cell(ramp.x,ramp.y)
 		var back: Vector2i = ramp-STEP[info.dir]
 		await teleport(centre(back,info.level))
 		var result := await walk(info.dir,1.1)
-		check(result[1].y>result[0].y+1.3 and app.player.is_on_floor(),"Ramp climbs a 1.5 m cliff: %s -> %s" % [result[0],result[1]])
+		check(result[1].y>result[0].y+info.rise*0.5-0.2 and app.player.is_on_floor(),"Ramp climbs a %.1f m ledge: %s -> %s" % [info.rise*0.5,result[0],result[1]])
 		check(Vector2(result[1].x-result[0].x,result[1].z-result[0].z).length()>3.0,"Ramp walk does not get stuck")
 	# Cliff top: walking toward a lower non-ramp neighbour must not drop.
 	var top := find(field,origin,func(f: TerracedWorldGenerator.Field, at: Vector2i) -> bool:

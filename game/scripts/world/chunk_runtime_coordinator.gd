@@ -95,7 +95,8 @@ static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationC
 		borders[side] = source.border(coord,side)
 	out["chunk"] = chunk
 	out["borders"] = borders
-	out["shore"] = source.shore_distances(coord)
+	out["water"] = source.shore_distances(coord)
+	out["pools"] = source.pools(coord)
 	# Snapshot and hash are pure and expensive; keep them off the main thread.
 	out["snapshot"] = WorldGenerationResultBatch.snapshot(chunk,settings) if chunk!=null else {}
 	out["hash"] = chunk.base_hash(settings) if chunk!=null else ""
@@ -120,7 +121,7 @@ func collect() -> Array[Dictionary]:
 		peak_ms = maxf(peak_ms,float(job.out.ms))
 		pending[key] = {"coord":job.coord,"token":job.token}
 		rows.append({"request":{"chunk_key":key},"token":job.token,
-			"chunk":job.out.snapshot,"borders":job.out.borders,"shore":job.out.get("shore",PackedFloat32Array()),"chunk_hash":job.out.hash})
+			"chunk":job.out.snapshot,"borders":job.out.borders,"water":job.out.get("water",PackedFloat32Array()),"pools":job.out.get("pools",[]),"chunk_hash":job.out.hash})
 	return rows
 
 func collision_ready(key: String, token: int) -> bool:

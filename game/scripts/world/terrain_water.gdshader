@@ -1,24 +1,27 @@
 shader_type spatial;
-render_mode cull_disabled, specular_schlick_ggx;
-// Pixel-art water for terrain v2. Every sample is snapped to the 20 px/m
-// world texel grid and quantised into hard colour bands by distance from the
-// shore (per-chunk 9x9 corner field, continuous across chunks). Foam and
-// glints step in time, so the surface stays clean: no gradients, no noise.
+render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
+// Clear pixel-art lake water. Lakes keep the 2 m cell grid as their outline;
+// hard colour bands follow the distance to the bank (per-chunk 9x9 corner
+// field, continuous across chunks). Every sample snaps to the world texel
+// grid; shallow bands are translucent so the sand bed shows through, deep
+// bands stay nearly opaque. Foam and glints step in whole pixels and whole
+// time steps: no gradients, no noise.
 
 uniform sampler2D shore_field : filter_linear, repeat_disable;
 uniform vec2 chunk_origin = vec2(0.0);
-uniform float px_per_metre = 20.0;
 uniform float cell_metres = 2.0;
-uniform vec3 foam_color : source_color = vec3(0.886, 0.953, 0.937);
-uniform vec3 edge_color : source_color = vec3(0.412, 0.745, 0.765);
-uniform vec3 shallow_color : source_color = vec3(0.235, 0.573, 0.659);
-uniform vec3 mid_color : source_color = vec3(0.157, 0.412, 0.553);
-uniform vec3 deep_color : source_color = vec3(0.106, 0.267, 0.420);
-uniform vec3 glint_color : source_color = vec3(0.620, 0.855, 0.882);
-// Band limits in metres from the nearest bank.
-uniform float edge_band = 0.7;
-uniform float shallow_band = 1.9;
-uniform float mid_band = 3.6;
+uniform float px_per_metre = 24.0;
+uniform vec3 foam_color : source_color = vec3(0.925, 0.973, 0.965);
+uniform vec3 edge_color : source_color = vec3(0.490, 0.835, 0.824);
+uniform vec3 shallow_color : source_color = vec3(0.290, 0.690, 0.765);
+uniform vec3 mid_color : source_color = vec3(0.184, 0.510, 0.667);
+uniform vec3 deep_color : source_color = vec3(0.114, 0.345, 0.522);
+uniform vec3 glint_color : source_color = vec3(0.780, 0.941, 0.945);
+// Band limits in metres from the bank.
+uniform float foam_depth = 0.18;
+uniform float edge_depth = 0.7;
+uniform float shallow_depth = 1.9;
+uniform float mid_depth = 3.6;
 uniform float step_fps = 6.0;
 
 varying vec3 world_pos;
@@ -39,32 +42,28 @@ void fragment() {
 	vec2 corner = (snapped - chunk_origin) / cell_metres;
 	float d = texture(shore_field, (corner + 0.5) / 9.0).r;
 	float t = floor(TIME * step_fps);
-	// Foam line breathes by whole pixels in 3 px clusters along the bank.
+	// Foam line breathes by whole pixels in 3 px clusters along the shore.
 	float cluster = hash(floor(px / 3.0) + vec2(floor(t / 3.0), 0.0));
-	float foam = 0.18 + 0.05 * floor(2.0 * (0.5 + 0.5 * sin(t * 0.35 + (px.x + px.y) * 0.07))) + (cluster > 0.75 ? 0.05 : 0.0);
-	float rim = foam + 0.1;
+	float foam = foam_depth + 0.05 * floor(2.0 * (0.5 + 0.5 * sin(t * 0.35 + (px.x + px.y) * 0.07))) + (cluster > 0.75 ? 0.05 : 0.0);
 	vec3 color = deep_color;
-	if (d < foam) color = foam_color;
-	// One-pixel rim under the foam separates it cleanly from the shallows.
-	else if (d < rim) color = edge_color * 0.82;
-	else if (d < edge_band) color = edge_color;
-	else if (d < shallow_band) color = shallow_color;
-	else if (d < mid_band) color = mid_color;
-	// Glints: short screen-horizontal dashes. The iso camera's screen rows run
-	// along world pixel diagonals (x + y constant), so dashes stay crisp. They
-	// drift a pixel per step in alternating directions and blink on their own phase.
-	// Two adjacent diagonals together read as one solid screen row.
+	float alpha = 0.92;
+	if (d < foam) { color = foam_color; alpha = 1.0; }
+	else if (d < edge_depth) { color = edge_color; alpha = 0.5; }
+	else if (d < shallow_depth) { color = shallow_color; alpha = 0.66; }
+	else if (d < mid_depth) { color = mid_color; alpha = 0.8; }
+	// Glints: screen-horizontal dashes (iso screen rows run along world pixel
+	// diagonals), drifting a pixel per step and blinking on their own phase.
 	float row = px.x + px.y - mod(px.x + px.y, 2.0);
-	if (d >= rim + 0.25 && mod(row, 8.0) == 0.0) {
+	if (d >= foam + 0.3 && mod(row, 8.0) == 0.0) {
 		float dir = mod(row, 16.0) == 0.0 ? 1.0 : -1.0;
 		float x = px.x - px.y + mod(px.x + px.y, 2.0) + dir * 2.0 * floor(t * 0.5);
-		float seg = floor(x / 32.0);
-		float h = hash(vec2(seg, row));
+		float h = hash(vec2(floor(x / 32.0), row));
 		float len = 6.0 + 2.0 * mod(floor(h * 1000.0), 4.0);
 		float life = fract(h * 13.0 + t / 40.0);
-		if (h < 0.14 && mod(x, 32.0) < len && life < 0.55) color = d < edge_band ? foam_color : glint_color;
+		if (h < 0.14 && mod(x, 32.0) < len && life < 0.55) { color = glint_color; alpha = 1.0; }
 	}
 	ALBEDO = color;
-	ROUGHNESS = 0.85;
-	SPECULAR = 0.2;
+	ALPHA = alpha;
+	ROUGHNESS = 0.8;
+	SPECULAR = 0.25;
 }

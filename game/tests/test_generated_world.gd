@@ -64,7 +64,7 @@ func data_checks() -> void:
 		batch._data.results[0].chunk.surfaces[0].elevation_mm += 1
 		check(not batch.valid(envelope) and batch.as_data(envelope).is_empty(),"Private fault injection fails closed")
 	# Terrace golden: generator identity and chunk hashes are locked.
-	var v2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/generated_world_v3.json"))
+	var v2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/generated_world_v4.json"))
 	var terraced := TerracedWorldGenerator.create(WorldSeed.create(v2.seed),config)
 	check(terraced.identity()==v2.identity and terraced.identity()!=HierarchicalWorldGenerator.create(WorldSeed.create(v2.seed),config).identity(),"Terrace terrain has its own locked identity")
 	for case: Dictionary in v2.cases:

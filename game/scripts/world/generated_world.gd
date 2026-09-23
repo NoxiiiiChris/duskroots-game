@@ -10,6 +10,7 @@ const START_DEADLINE_USEC := 10000000
 const SPAWN_CLEARING_METRES := 5.0
 ## Wading speed factor on shallow water cells.
 const SHALLOW_SPEED := 0.55
+const POND_SPEED := 0.7
 ## Extra glades kept free of props (e.g. the starter Moosling): [position, radius].
 var prop_clearings: Array = []
 
@@ -25,6 +26,7 @@ var ready_spawn := Vector3.ZERO
 ## Nearest open, dry, level ground to the nominal spawn (terrain v2).
 var spawn_anchor := SPAWN
 var props := WorldPropCatalog.load_default()
+var wind: WindParticles
 
 func _ready() -> void:
 	configure_substrate(ChunkRuntimeCoordinator.STREAMING)
@@ -36,6 +38,10 @@ func _ready() -> void:
 		return
 	spawn_anchor = runtime.generator.open_point_near(SPAWN)
 	focus = spawn_anchor
+	wind = WindParticles.new()
+	wind.name = "WindParticles"
+	wind.configure(self,props)
+	add_child(wind)
 
 func spawn_point() -> Vector3:
 	if status=="READY": return ready_spawn
@@ -53,6 +59,9 @@ func is_ready_for_play() -> bool:
 
 func set_focus(position: Vector3) -> void:
 	focus = position
+
+func set_night_factor(value: float) -> void:
+	if wind!=null: wind.set_night_factor(value)
 
 func prepare_spawn_for(player: CharacterBody3D) -> void:
 	if status=="COLLISION_READY": prepare_spawn(player)
@@ -112,12 +121,16 @@ func _physics_process(_delta: float) -> void:
 		ready_msec = (Time.get_ticks_usec()-started_usec)/1000.0
 
 func _place_props(body: StaticBody3D, coord: ChunkCoord) -> void:
-	for candidate: Dictionary in WorldPropScatter.candidates(runtime.seed,props,coord,spawn_anchor,SPAWN_CLEARING_METRES):
+	for candidate: Dictionary in WorldPropScatter.candidates(runtime.seed,props,coord,spawn_anchor,SPAWN_CLEARING_METRES,_prop_biome):
 		if _in_clearing(candidate.x,candidate.z) or not is_open_ground(candidate.x,candidate.z): continue
 		var hit := terrain_ray(candidate.x,candidate.z)
 		if hit.is_empty() or hit.collider!=body: continue
 		# Children of the chunk body, so eviction frees them with their ground.
 		body.add_child(WorldPropScatter.build(candidate,hit.position.y))
+
+## Biome for prop scatter; empty (skip) where props must not stand.
+func _prop_biome(x: float, z: float) -> String:
+	return str(cell_at(x,z).get("biome","")) if is_open_ground(x,z) else ""
 
 func _in_clearing(x: float, z: float) -> bool:
 	for clearing: Array in prop_clearings:
@@ -137,7 +150,8 @@ func is_open_ground(x: float, z: float) -> bool:
 	var cells := _chunk_cells(x,z)
 	var at := Vector2i(floori(x/2.0),floori(z/2.0))
 	var cell: Dictionary = cells.get(at,{})
-	if cell.is_empty() or cell.kind!="ground": return false
+	if cell.is_empty() or cell.kind!="ground" or cell.biome=="beach": return false
+	if not _pool_at(x,z,0.4).is_empty(): return false
 	for step: Vector2i in [Vector2i(-1,0),Vector2i(1,0),Vector2i(0,-1),Vector2i(0,1)]:
 		var other: Dictionary = cells.get(at+step,{})
 		if other.is_empty() or other.kind!="ground" or other.level!=cell.level: return false
@@ -158,8 +172,18 @@ func open_spot_near(x: float, z: float, rings: int = 3) -> Dictionary:
 				if is_open_ground(px,pz): return {"x":px,"z":pz}
 	return {}
 
+## Pond or puddle whose rounded outline (plus margin, in metres) covers x, z.
+func _pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
+	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0,z)))
+	if not terrain.has(key): return {}
+	for pool: Dictionary in terrain[key].get_meta("pools",[]):
+		if TerracedWorldGenerator.pool_distance(pool,x,z)*float(pool.radius)<margin: return pool
+	return {}
+
 func speed_scale_at(position: Vector3) -> float:
-	return SHALLOW_SPEED if cell_at(position.x,position.z).get("kind","")=="water_shallow" else 1.0
+	if cell_at(position.x,position.z).get("kind","")=="water_shallow": return SHALLOW_SPEED
+	# Wading through a pond slows a little less than a lake shore.
+	return POND_SPEED if _pool_at(position.x,position.z).get("kind","")=="pond" else 1.0
 
 ## Resident ground under a world position (streaming may lag behind sprinting).
 func has_ground(position: Vector3) -> bool:
