@@ -54,6 +54,14 @@ func _process(delta: float) -> void:
 	weather_particles.position = app.player.position+Vector3(0,7,0)
 	weather_particles.emitting = app.started and world.state.weather=="rain"
 
+func _physics_process(delta: float) -> void:
+	if app==null or app.player==null:
+		return
+	if app.player.stamina_spender.is_null():
+		app.player.stamina_spender = func(cost: float) -> bool: return world.spend_stamina("local",cost)
+	var wants: bool = app.started and app.world_ready and not app.menu_open and app.player.wants_sprint()
+	app.player.sprint_allowed = world.exert("local",delta,wants)
+
 func handle_input(event: InputEvent) -> bool:
 	if not app.started or app.menu_open:
 		return false
@@ -66,6 +74,7 @@ func day_transition() -> void:
 	if day_seen==world.state.day:
 		return
 	day_seen = int(world.state.day)
+	world.rest("local")
 	app.player.stop_sleep()
 	app.reset_position()
 	if save_enabled:

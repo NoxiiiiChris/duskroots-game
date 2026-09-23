@@ -21,8 +21,8 @@ func intent(world: RefCounted, id: int) -> Dictionary:
 
 func run() -> void:
 	var world := World.new()
-	check(Schema.validate(world.state),"Minimal schema-3 world is valid")
-	check(world.state.keys().size()==8 and world.state.players.local=={"revision":0},"Only minimal clock and private record fields exist")
+	check(Schema.validate(world.state),"Minimal schema-4 world is valid")
+	check(world.state.keys().size()==8 and world.state.players.local.keys()==["revision","vitals"] and world.state.players.local.revision==0,"Only minimal clock and private record fields exist")
 	for seed_value: int in [-1,1000001]:
 		var invalid := World.new(seed_value)
 		check(invalid.state.is_empty() and not invalid.request("local",{}).ok,"Invalid seed fails closed: "+str(seed_value))
@@ -92,5 +92,28 @@ func run() -> void:
 	before = world.state.duplicate(true)
 	world.tick(1)
 	check(world.state==before,"Maximum day cannot overflow persisted calendar")
+	vitals_checks()
 	print("SESSION STATE: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
+
+func vitals_checks() -> void:
+	var world := World.new()
+	var vitals: PlayerVitalsState = world.player_vitals("local")
+	check(vitals!=null and vitals.stamina==vitals.stamina_max,"New player starts with full stamina")
+	check(not world.exert("local",0.1,false) and vitals.stamina==vitals.stamina_max,"Walking does not consume stamina")
+	check(world.exert("local",1.0,true) and is_equal_approx(vitals.stamina,vitals.stamina_max-PlayerVitalsState.SPRINT_COST_PER_SECOND),"Sprinting consumes stamina per authority step")
+	check(world.state.players.local.vitals.stamina==vitals.stamina and Schema.validate(world.state),"Authority mirrors vitals into valid save state")
+	for i in range(20): world.exert("local",1.0,true)
+	check(vitals.stamina==0.0 and not world.exert("local",0.1,true),"Stamina floors at zero and then refuses sprint")
+	check(not world.spend_stamina("local",PlayerVitalsState.SPRINT_JUMP_COST) and vitals.stamina==0.0,"Empty stamina cannot authorize a strenuous action")
+	world.exert("local",PlayerVitalsState.RECOVERY_DELAY*0.5,false)
+	check(vitals.stamina==0.0,"Recovery waits for its delay")
+	world.exert("local",PlayerVitalsState.RECOVERY_DELAY*0.5,false)
+	world.exert("local",0.5,false)
+	check(vitals.stamina>0.0 and vitals.stamina<PlayerVitalsState.SPRINT_RESTART_MIN,"Recovery starts after the delay")
+	check(not world.exert("local",0.1,true),"Sprint cannot restart below the restart threshold")
+	var revision := vitals.revision
+	world.rest("local")
+	check(vitals.stamina==vitals.stamina_max and vitals.revision>revision,"Rest restores stamina through the authority")
+	check(not world.exert("local",NAN,true) and not world.exert("local",-1.0,true) and vitals.stamina==vitals.stamina_max,"Invalid step durations are ignored")
+	check(PlayerVitalsState.from_data({"health":1}) == null,"Malformed vitals are rejected")

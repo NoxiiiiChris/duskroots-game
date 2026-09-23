@@ -88,7 +88,7 @@ func run() -> void:
 		check(typography.SCREEN_REGULAR.has_char(glyph.unicode_at(0)) and typography.LORE_REGULAR.has_char(glyph.unicode_at(0)),"Screen and lore fonts cover "+glyph)
 	if "--visual" in OS.get_cmdline_user_args():
 		await capture("typography-%dx%d-title" % [root.size.x,root.size.y])
-	check(app.session.saver.base_path=="user://duskroot/saves/rebaseline-v3.json","Clean session uses new path without touching legacy save")
+	check(app.session.saver.base_path=="user://duskroot/saves/rebaseline-v4.json","Clean session uses new path without touching legacy save")
 	app.begin()
 	app.player.set_physics_process(false)
 	app.session.time_frozen = true

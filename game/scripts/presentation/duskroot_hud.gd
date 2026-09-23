@@ -246,6 +246,12 @@ func refresh(world: RefCounted, session: Node) -> void:
 		coordinates_label.text = "X %+.1f Y %+.1f Z %+.1f" % [at.x,at.y,at.z]
 	if last_state.get("facing")!=str(player.facing):
 		heading_label.text = "LOOK %s" % FACING_LABELS.get(str(player.facing),"S")
+	var vitals: PlayerVitalsState = world.player_vitals("local") if world.has_method("player_vitals") else null
+	if vitals!=null and last_state.get("vitals_revision",-1)!=vitals.revision:
+		bars[0].set_value(vitals.health/vitals.health_max)
+		bars[1].set_value(vitals.rift_energy/vitals.rift_energy_max)
+		bars[2].set_value(vitals.stamina/vitals.stamina_max)
+	next_state["vitals_revision"] = vitals.revision if vitals!=null else -1
 	active_night_factor = next_night_factor
 	last_state = next_state
 	sync_portrait_texture()

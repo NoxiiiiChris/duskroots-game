@@ -4,11 +4,12 @@ extends RefCounted
 
 const Weather = preload("res://scripts/gameplay/weather_system.gd")
 const Clock = preload("res://scripts/gameplay/time_system.gd")
-const STATE_SCHEMA := 3
+const STATE_SCHEMA := 4
 const MAX_COUNTER := 2147483647
 const INTENT_KEYS := ["id","epoch","verb","revision","actor_revision"]
 var state: Dictionary
 var positions: Dictionary = {}
+var vitals: Dictionary = {}
 var epoch := ""
 var high_water: Dictionary = {}
 var recent: Dictionary = {}
@@ -32,6 +33,11 @@ func reset_runtime() -> void:
 	positions.clear()
 	elapsed = 0
 	minute_fraction = 0
+	vitals.clear()
+	if state.is_empty(): return
+	for player_id: String in state.players:
+		var restored := PlayerVitalsState.from_data(state.players[player_id].get("vitals"))
+		vitals[player_id] = restored if restored!=null else PlayerVitalsState.new()
 
 func add_player(player_id: String) -> bool:
 	if state.is_empty() or player_id.is_empty() or player_id.length()>64:
@@ -40,8 +46,33 @@ func add_player(player_id: String) -> bool:
 		return true
 	if state.players.size()>=4:
 		return false
-	state.players[player_id] = {"revision":0}
+	state.players[player_id] = {"revision":0,"vitals":PlayerVitalsState.new().as_data()}
+	vitals[player_id] = PlayerVitalsState.new()
 	return true
+
+func player_vitals(player_id: String) -> PlayerVitalsState:
+	return vitals.get(player_id)
+
+## Sprint intent for one physics step; returns whether sprinting is authorized.
+func exert(player_id: String, delta: float, wants_sprint: bool) -> bool:
+	var owner: PlayerVitalsState = vitals.get(player_id)
+	if owner==null: return false
+	var revision := owner.revision
+	var allowed := owner.exert(delta,wants_sprint)
+	if owner.revision!=revision: state.players[player_id].vitals = owner.as_data()
+	return allowed
+
+func spend_stamina(player_id: String, cost: float) -> bool:
+	var owner: PlayerVitalsState = vitals.get(player_id)
+	if owner==null or not owner.try_spend_stamina(cost): return false
+	state.players[player_id].vitals = owner.as_data()
+	return true
+
+func rest(player_id: String) -> void:
+	var owner: PlayerVitalsState = vitals.get(player_id)
+	if owner==null: return
+	owner.rest()
+	state.players[player_id].vitals = owner.as_data()
 
 func set_position(player_id: String, position: Vector3) -> void:
 	# Trusted local/server physics, never client-supplied position data.

@@ -47,7 +47,7 @@ func run() -> void:
 		return
 	check(server.actors.size()==3 and world.state.players.size()==4,"Host plus three connected clients own distinct player slots")
 	for client in clients:
-		check(client.latest.state.players.size()==1 and client.latest.state.players.has(client.actor_id) and client.actor_id!="local" and client.latest.state.players[client.actor_id]=={"revision":0},"Snapshot contains only recipient's minimal private record")
+		check(client.latest.state.players.size()==1 and client.latest.state.players.has(client.actor_id) and client.actor_id!="local" and client.latest.state.players[client.actor_id].revision==0 and client.latest.state.players[client.actor_id].size()==2,"Snapshot contains only recipient's minimal private record")
 		check(not client.latest.state.has("storage") and not client.latest.state.has("plots"),"Wire snapshot contains no removed state")
 	var client: Node = clients[0]
 	var request := intent(client,1)
@@ -84,7 +84,7 @@ func run() -> void:
 	var departed: String = client.actor_id
 	client.close()
 	check(await wait_until(func(): return not world.positions.has(departed)),"Real ENet disconnect removes authoritative presence")
-	check(world.state.players[departed]=={"revision":0},"Disconnect preserves minimal private identity")
+	check(world.state.players[departed].revision==0 and world.state.players[departed].has("vitals"),"Disconnect preserves minimal private identity")
 	server.close()
 	check(await wait_until(func(): return not clients[1].active and not clients[2].active),"Host close ends remaining client sessions")
 	for connection in clients:

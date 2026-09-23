@@ -46,6 +46,10 @@ const PULSE_LIGHT_LAG := 0.12
 var controls_enabled := false
 var bounds := Vector4(-24, 24, -22, 20)
 var safe_spawn := Vector3(0, 0.1, 5)
+## Set each physics step by the vitals authority; without one, sprint is free.
+var sprint_allowed := true
+## Optional authority hook for strenuous actions: func(cost: float) -> bool.
+var stamina_spender: Callable
 var visual: AnimatedSprite3D
 var occluded_outline: AnimatedSprite3D
 var glow_overlay: AnimatedSprite3D
@@ -361,6 +365,17 @@ func start_punch(world_direction: Vector3) -> bool:
 	attack_started.emit(attack_hand,attack_direction)
 	return true
 
+## Raw player intent, before the stamina authority decides.
+func wants_sprint() -> bool:
+	return controls_enabled and Input.is_action_pressed("sprint") and not (action_locked or sitting or sleeping or showcase_active) \
+		and Input.get_vector("move_left","move_right","move_up","move_down").length_squared()>0.0001
+
+func sprinting() -> bool:
+	return sprint_allowed and wants_sprint()
+
+func spend_stamina(cost: float) -> bool:
+	return not stamina_spender.is_valid() or bool(stamina_spender.call(cost))
+
 func has_directional_clip(state: String) -> bool:
 	return visual!=null and visual.sprite_frames!=null and visual.sprite_frames.has_animation(state+"_"+facing)
 
@@ -370,7 +385,7 @@ func start_jump() -> bool:
 	jump_active = true
 	jump_landing = false
 	jump_pose_elapsed = 0.0
-	jump_state = "sprint_jump" if Input.is_action_pressed("sprint") and Vector2(velocity.x,velocity.z).length()>walk_speed() and has_directional_clip("sprint_jump") else "jump"
+	jump_state = "sprint_jump" if sprinting() and Vector2(velocity.x,velocity.z).length()>walk_speed() and has_directional_clip("sprint_jump") and spend_stamina(PlayerVitalsState.SPRINT_JUMP_COST) else "jump"
 	jump_motion = Vector3(velocity.x,0,velocity.z)
 	velocity.y = JUMP_VELOCITY
 	play_directional_state(jump_state,1.0)
@@ -533,7 +548,7 @@ func _physics_process(delta: float) -> void:
 		if sleeping:
 			stop_sleep()
 	var movement_blocked := action_locked or sitting or sleeping or showcase_active
-	var motion := Vector3.ZERO if movement_blocked else movement_vector(direction, controls_enabled and Input.is_action_pressed("sprint"))
+	var motion := Vector3.ZERO if movement_blocked else movement_vector(direction, sprinting())
 	# The arc is committed at take-off: input during the jump steers neither the
 	# sprite nor the body, so a jump cannot be turned mid-air.
 	if jump_active:
@@ -573,7 +588,7 @@ func _physics_process(delta: float) -> void:
 	elif sitting:
 		play_directional_state("sit",1.0)
 	elif not action_locked and moving:
-		var next_animation := directional_animation("run" if controls_enabled and Input.is_action_pressed("sprint") else "walk")
+		var next_animation := directional_animation("run" if sprinting() else "walk")
 		play_locomotion(next_animation)
 		visual.speed_scale = locomotion_speed_scale(Vector2(actual.x,actual.z).length())
 	elif not action_locked:

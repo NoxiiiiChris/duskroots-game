@@ -4,9 +4,19 @@ const World = preload("res://scripts/gameplay/duskroot_world.gd")
 const Clock = preload("res://scripts/gameplay/time_system.gd")
 const FIELDS := ["schema","seed","revision","day","minute","weather","season","players"]
 
+const PREVIOUS_SCHEMA := 3
+
 static func migrate(value: Variant) -> Dictionary:
+	if value is Dictionary and value.get("schema")==PREVIOUS_SCHEMA and value.get("players") is Dictionary:
+		# In-memory upgrade only; the schema-3 file itself is never rewritten.
+		var upgraded: Dictionary = value.duplicate(true)
+		upgraded.schema = World.STATE_SCHEMA
+		for actor: Variant in upgraded.players.values():
+			if actor is Dictionary and not actor.has("vitals"):
+				actor.vitals = PlayerVitalsState.new().as_data()
+		return {"ok":true,"state":upgraded,"migrated":true}
 	if not value is Dictionary or value.get("schema")!=World.STATE_SCHEMA:
-		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":"Incompatible save schema. Rebaseline requires schema 3; earlier saves are preserved, not migrated."}
+		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":"Incompatible save schema. Duskroot reads schema 3 and 4; other saves are preserved, not migrated."}
 	return {"ok":true,"state":value.duplicate(true),"migrated":false}
 
 static func validate(value: Variant) -> bool:
@@ -24,7 +34,9 @@ static func validate(value: Variant) -> bool:
 		if not player_id is String or player_id.is_empty() or player_id.length()>64:
 			return false
 		var actor = value.players[player_id]
-		if not actor is Dictionary or actor.size()!=1 or not World.whole(actor.get("revision"),0,World.MAX_COUNTER):
+		if not actor is Dictionary or actor.size()!=2 or not World.whole(actor.get("revision"),0,World.MAX_COUNTER):
+			return false
+		if not PlayerVitalsState.valid_data(actor.get("vitals")):
 			return false
 	return true
 
@@ -33,3 +45,4 @@ static func normalize(state: Dictionary) -> void:
 		state[field] = int(state[field])
 	for actor: Dictionary in state.players.values():
 		actor.revision = int(actor.revision)
+		actor.vitals = PlayerVitalsState.from_data(actor.vitals).as_data()

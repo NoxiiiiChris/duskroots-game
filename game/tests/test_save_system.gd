@@ -33,7 +33,7 @@ func run() -> void:
 	var save := Saves.new(path)
 	var world := World.new()
 	check(not save.load_game().ok and not FileAccess.file_exists(path),"Missing save does not create or invent state")
-	check(save.save_game(world.state).ok,"Schema 3 writes a verified atomic snapshot")
+	check(save.save_game(world.state).ok,"Schema 4 writes a verified atomic snapshot")
 	var loaded := save.load_game()
 	check(loaded.ok and loaded.state==world.state and loaded.state.schema is int and not loaded.recovered,"Roundtrip is exact and JSON integers normalize")
 	world.tick(1)
@@ -59,7 +59,7 @@ func run() -> void:
 	invalid = world.state.duplicate(true)
 	invalid.extra = 1
 	check(not save.save_game(invalid).ok,"Unknown world fields fail closed")
-	for schema: int in [1,2,4]:
+	for schema: int in [1,2,5]:
 		var legacy_path := folder+"/legacy%d.json" % schema
 		var legacy := world.state.duplicate(true)
 		legacy.schema = schema
@@ -68,13 +68,30 @@ func run() -> void:
 		var selected := Saves.new(legacy_path)
 		check(selected.load_game().get("code")=="INCOMPATIBLE_SCHEMA","Schema is explicitly incompatible: "+str(schema))
 		check(not selected.save_game(world.state).ok and FileAccess.get_file_as_string(legacy_path)==raw,"Incompatible existing save is byte-preserved: "+str(schema))
+	# Schema 3 imports read-only with default vitals and is never rewritten.
+	var v3_path := folder+"/v3.json"
+	var v3 := world.state.duplicate(true)
+	v3.schema = 3
+	v3.players.local.erase("vitals")
+	var v3_raw := envelope(v3)
+	write_fixture(v3_path,v3_raw)
+	var v3_save := Saves.new(v3_path)
+	var imported := v3_save.load_game()
+	check(imported.ok and imported.migrated and imported.state.schema==4 and PlayerVitalsState.valid_data(imported.state.players.local.vitals),"Schema 3 upgrades in memory with default vitals")
+	check(not v3_save.save_game(imported.state).ok and FileAccess.get_file_as_string(v3_path)==v3_raw,"Schema-3 file is byte-preserved, never rewritten")
+	check(Saves.write_protected(Saves.PREVIOUS_PATH) and not Saves.write_protected(Saves.DEFAULT_PATH),"Previous default path is write-protected")
+	var bad_vitals := world.state.duplicate(true)
+	bad_vitals.players.local.vitals.stamina = 500.0
+	check(not save.save_game(bad_vitals).ok,"Out-of-range vitals fail closed")
+	bad_vitals.players.local.vitals.stamina = NAN
+	check(not save.save_game(bad_vitals).ok,"Non-finite vitals fail closed")
 	# Never inspect original save bytes: path guards must reject before FileAccess.
 	var protected := Saves.new(Saves.PROTECTED_LEGACY_PATH)
 	check(not protected.save_game(world.state).ok and not protected.read_file(Saves.PROTECTED_LEGACY_PATH).ok,"Original user save is neither opened nor overwritten")
 	check(Saves.protected_path("user://duskroot/saves/../saves/hearth.json.bak1") and not Saves.protected_path(Saves.DEFAULT_PATH),"Normalized legacy path/generations protected; new path distinct")
 	check(protected.copy_atomic(path,Saves.PROTECTED_LEGACY_PATH)==ERR_UNAUTHORIZED,"Atomic-copy helper cannot overwrite protected save")
 	var malformed_path := folder+"/malformed.json"
-	for malformed: String in ["{",JSON.stringify({"format":"other"}),JSON.stringify({"format":"duskroot","data":"{}","checksum":"bad"}),envelope({"schema":3})]:
+	for malformed: String in ["{",JSON.stringify({"format":"other"}),JSON.stringify({"format":"duskroot","data":"{}","checksum":"bad"}),envelope({"schema":4})]:
 		write_fixture(malformed_path,malformed)
 		check(not save.read_file(malformed_path).ok,"Malformed/checksum/shape failure rejects without state")
 	write_fixture(malformed_path,"x".repeat(Saves.MAX_BYTES+1))

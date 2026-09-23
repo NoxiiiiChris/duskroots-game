@@ -2,7 +2,9 @@ extends RefCounted
 
 const Schema = preload("res://scripts/gameplay/save_schema.gd")
 const MAX_BYTES := 2097152
-const DEFAULT_PATH := "user://duskroot/saves/rebaseline-v3.json"
+const DEFAULT_PATH := "user://duskroot/saves/rebaseline-v4.json"
+## Schema-3 saves are imported read-only; their files are never rewritten.
+const PREVIOUS_PATH := "user://duskroot/saves/rebaseline-v3.json"
 const PROTECTED_LEGACY_PATH := "user://duskroot/saves/hearth.json"
 var base_path: String
 var last_duration_ms := 0
@@ -15,10 +17,20 @@ static func protected_path(path: String) -> bool:
 	var legacy := ProjectSettings.globalize_path(PROTECTED_LEGACY_PATH).simplify_path()
 	return absolute==legacy or absolute.begins_with(legacy+".")
 
+static func write_protected(path: String) -> bool:
+	var absolute := ProjectSettings.globalize_path(path).simplify_path()
+	var previous := ProjectSettings.globalize_path(PREVIOUS_PATH).simplify_path()
+	return protected_path(path) or absolute==previous or absolute.begins_with(previous+".")
+
+func import_path() -> String:
+	return PREVIOUS_PATH if base_path==DEFAULT_PATH else ""
+
 func has_save() -> bool:
-	for suffix: String in ["",".bak1",".bak2"]:
-		if FileAccess.file_exists(base_path+suffix):
-			return true
+	for path: String in [base_path,import_path()]:
+		if path.is_empty(): continue
+		for suffix: String in ["",".bak1",".bak2"]:
+			if FileAccess.file_exists(path+suffix):
+				return true
 	return false
 
 func read_file(path: String) -> Dictionary:
@@ -51,28 +63,30 @@ func read_file(path: String) -> Dictionary:
 
 func load_game() -> Dictionary:
 	var start := Time.get_ticks_msec()
-	for suffix: String in ["",".bak1",".bak2"]:
-		var candidate := read_file(base_path+suffix)
-		if candidate.get("code")=="INCOMPATIBLE_SCHEMA":
-			return candidate
-		if candidate.ok:
-			candidate.recovered = not suffix.is_empty()
-			candidate.message = "Recovered a verified Duskroot backup. The latest unsaved changes may be missing." if candidate.recovered else "Duskroot session loaded."
-			last_duration_ms = Time.get_ticks_msec()-start
-			return candidate
+	for path: String in [base_path,import_path()]:
+		if path.is_empty(): continue
+		for suffix: String in ["",".bak1",".bak2"]:
+			var candidate := read_file(path+suffix)
+			if candidate.get("code")=="INCOMPATIBLE_SCHEMA":
+				return candidate
+			if candidate.ok:
+				candidate.recovered = not suffix.is_empty()
+				candidate.message = "Recovered a verified Duskroot backup. The latest unsaved changes may be missing." if candidate.recovered else "Duskroot session loaded."
+				last_duration_ms = Time.get_ticks_msec()-start
+				return candidate
 	last_duration_ms = Time.get_ticks_msec()-start
 	return failure("No valid Duskroot save or backup found. Existing files were preserved; no new session was loaded.")
 
 func save_game(state: Dictionary) -> Dictionary:
 	var start := Time.get_ticks_msec()
-	if protected_path(base_path):
+	if write_protected(base_path):
 		return failure("Legacy save path is protected; it was not changed.")
 	if not Schema.validate(state):
 		return failure("Refused to save invalid world state.")
 	if FileAccess.file_exists(base_path):
 		var existing := read_file(base_path)
-		if existing.get("code")=="INCOMPATIBLE_SCHEMA":
-			return failure("Refused to replace incompatible existing save.")
+		if existing.get("code")=="INCOMPATIBLE_SCHEMA" or existing.get("migrated",false):
+			return failure("Refused to replace an older or incompatible existing save.")
 	var directory := ProjectSettings.globalize_path(base_path.get_base_dir())
 	var error := DirAccess.make_dir_recursive_absolute(directory)
 	if error!=OK:
@@ -106,7 +120,7 @@ func save_game(state: Dictionary) -> Dictionary:
 	return {"ok":true,"message":"Duskroot saved · %d ms" % last_duration_ms}
 
 func copy_atomic(source: String, destination: String) -> Error:
-	if protected_path(source) or protected_path(destination):
+	if protected_path(source) or write_protected(destination):
 		return ERR_UNAUTHORIZED
 	var staging := destination+".tmp"
 	var error := DirAccess.copy_absolute(ProjectSettings.globalize_path(source),ProjectSettings.globalize_path(staging))

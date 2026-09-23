@@ -135,7 +135,7 @@ func run() -> void:
 		check(faces==mesh_faces and body.get_node("TerrainCollision").shape.get_faces()==faces,"Visible and collision triangles identical")
 	if visual: await capture("01-ready")
 	walk_started = Time.get_ticks_msec()
-	var duration := 60000 if visual else 4000
+	var duration := 60000 if visual else 8000
 	var previous := Time.get_ticks_usec()
 	var jump_done := false
 	var punch_done := false
