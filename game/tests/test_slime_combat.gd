@@ -48,6 +48,15 @@ func run() -> void:
 		finish(app)
 		return
 	check(brain.entity.faction_id=="hostile" and brain.entity.primary_element==spawn.element,"Slime entity carries deterministic element and faction")
+	# Terraces: stand beside the slime on its own step so it can reach the player.
+	var world: GeneratedWorld = app.world_root
+	var home: Vector3 = brain.motion.global_position
+	var home_level: int = world.cell_at(home.x,home.z).get("level",0)
+	for offset: Vector3 in [Vector3(2.5,0,0),Vector3(-2.5,0,0),Vector3(0,0,2.5),Vector3(0,0,-2.5)]:
+		var cell := world.cell_at(home.x+offset.x,home.z+offset.z)
+		if cell.get("kind","")=="ground" and cell.level==home_level:
+			teleport(app,home+offset+Vector3.UP*0.1)
+			break
 	check(await wait_until(func(): return brain.state==SlimeBrain.State.CHASE,4.0),"Slime notices the player and chases")
 	var vitals: PlayerVitalsState = app.session.world.player_vitals("local")
 	var before := vitals.health

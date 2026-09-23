@@ -10,9 +10,13 @@ const TERRAIN_DIR := "res://assets/runtime/world/terrain/"
 const LEGACY_GRASS := "res://assets/runtime/world/terrain/grass_a.png"
 const TILE_METRES := 8.0
 const PX_PER_METRE := 20
-const LEVEL_METRES := 1.5
-## Invisible rail above a cliff top: higher than a jump (≈1.0 m), so terraces
-## change only on ramps.
+## Terrain height grid (one 0.5 m step) and the cliff texture's 1.5 m band.
+const STEP_METRES := 0.5
+const CLIFF_TEXTURE_METRES := 1.5
+## Edges at least this high are cliffs: CLIFFS layer plus an invisible rail
+## higher than a jump, so they change only on ramps. Lower edges (0.5 m
+## walk-up, 1.0 m jump-up) collide on the ground layer and stay climbable.
+const CLIFF_METRES := 1.4
 const RAIL_METRES := 1.2
 const DEEP_BLOCK_METRES := 2.0
 const WATER_BED_METRES := 0.35
@@ -92,7 +96,7 @@ static func _ground_image(biome: String) -> Image:
 
 static func _cliff_image(biome: String) -> Image:
 	var width := int(TILE_METRES)*PX_PER_METRE
-	var height := int(LEVEL_METRES*PX_PER_METRE)
+	var height := int(CLIFF_TEXTURE_METRES*PX_PER_METRE)
 	var lip: Array = PALETTES.get(biome,PALETTES.grass)
 	var rock := [Color("5d5446"),Color("675d4d"),Color("534b3f"),Color("716655")]
 	var image := Image.create(width,height,false,Image.FORMAT_RGB8)
@@ -114,8 +118,8 @@ static func _cliff_image(biome: String) -> Image:
 ## One cell's corner heights in metres (ramp raise, shelving water bed).
 static func _corner(cells: Dictionary, at: Vector2i, corner: String) -> float:
 	var cell: Dictionary = cells[at]
-	var y := float(cell.level)*LEVEL_METRES
-	if cell.kind=="ramp" and str(cell.dir) in corner: y += LEVEL_METRES
+	var y := float(cell.level)*STEP_METRES
+	if cell.kind=="ramp" and str(cell.dir) in corner: y += float(cell.rise)*STEP_METRES
 	if str(cell.kind).begins_with("water"):
 		var ox := 0 if "w" in corner else 1
 		var oy := 0 if "n" in corner else 1
@@ -144,8 +148,9 @@ static func _cells(row: Dictionary) -> Dictionary:
 		var tile: Dictionary = kinds.get(local,{})
 		if tile.is_empty(): return {}
 		var contour: String = tile.contour_id
-		cells[Vector2i(cx,cy)+local] = {"level":int(surface.elevation_mm)/TerracedWorldGenerator.LEVEL_MM,
-			"kind":tile.terrain_id,"dir":contour.trim_prefix("ramp_") if contour.begins_with("ramp_") else "","biome":surface.material_id}
+		var ramp := contour.trim_prefix("ramp_").split("_") if contour.begins_with("ramp_") else PackedStringArray(["","0"])
+		cells[Vector2i(cx,cy)+local] = {"level":int(surface.elevation_mm)/TerracedWorldGenerator.STEP_MM,
+			"kind":tile.terrain_id,"dir":ramp[0],"rise":int(ramp[1]),"biome":surface.material_id}
 	for side: String in ["west","east","north","south"]:
 		for cell: Dictionary in row.borders.get(side,[]):
 			cells[Vector2i(int(cell.x),int(cell.y))] = cell
@@ -160,6 +165,7 @@ static func build(row: Dictionary) -> StaticBody3D:
 	var tools := {}
 	var floor_faces := PackedVector3Array()
 	var wall_faces := PackedVector3Array()
+	var step_faces := PackedVector3Array()
 	for y in range(cy,cy+8):
 		for x in range(cx,cx+8):
 			var at := Vector2i(x,y)
@@ -171,12 +177,14 @@ static func build(row: Dictionary) -> StaticBody3D:
 			# Collision floor (water keeps its bed under the surface).
 			floor_faces.append_array(PackedVector3Array([p.nw,p.se,p.ne,p.nw,p.sw,p.se]))
 			if water:
-				var level_y := float(cell.level)*LEVEL_METRES+WATER_SURFACE_METRES
+				var level_y := float(cell.level)*STEP_METRES+WATER_SURFACE_METRES
 				var q := {}
 				for corner: String in p: q[corner] = Vector3(p[corner].x,level_y,p[corner].z)
 				_quad(_tool(tools,"water"),[q.nw,q.ne,q.se,q.sw],Vector3.UP,Color.WHITE,true)
 			else:
-				var shade := Color.WHITE.darkened(0.12-0.04*float(clampi(int(cell.level)+1,0,3)))
+				# Higher bands read slightly brighter; mounds share their band's tone.
+				var band := floori(float(cell.level)/TerracedWorldGenerator.BAND_STEPS)
+				var shade := Color.WHITE.darkened(0.12-0.04*float(clampi(band+1,0,3)))
 				_quad(_tool(tools,"ground:"+str(cell.biome)),[p.nw,p.ne,p.se,p.sw],Vector3.ZERO,shade,true)
 			for side: String in STEP:
 				var other_at: Vector2i = at+STEP[side]
@@ -193,8 +201,11 @@ static func build(row: Dictionary) -> StaticBody3D:
 					var upper: Dictionary = other
 					var biome := str(upper.biome) if upper.biome!="water" else "sand"
 					_wall(_tool(tools,"cliff:"+biome),low,high,inward)
-					var rail := [high[0]+Vector3.UP*RAIL_METRES,high[1]+Vector3.UP*RAIL_METRES]
-					wall_faces.append_array(PackedVector3Array([low[0],rail[0],rail[1],low[0],rail[1],low[1]]))
+					if maxf(high[0].y-low[0].y,high[1].y-low[1].y)>=CLIFF_METRES:
+						var rail := [high[0]+Vector3.UP*RAIL_METRES,high[1]+Vector3.UP*RAIL_METRES]
+						wall_faces.append_array(PackedVector3Array([low[0],rail[0],rail[1],low[0],rail[1],low[1]]))
+					else:
+						step_faces.append_array(PackedVector3Array([low[0],high[0],high[1],low[0],high[1],low[1]]))
 				if cell.kind=="water_deep" and other.kind!="water_deep":
 					var lid := [low[0]+Vector3.UP*DEEP_BLOCK_METRES,low[1]+Vector3.UP*DEEP_BLOCK_METRES]
 					wall_faces.append_array(PackedVector3Array([low[0],lid[0],lid[1],low[0],lid[1],low[1]]))
@@ -220,6 +231,15 @@ static func build(row: Dictionary) -> StaticBody3D:
 	collision.name = "TerrainCollision"
 	collision.shape = shape
 	body.add_child(collision)
+	if not step_faces.is_empty():
+		# Climbable step faces: the player steps/jumps up, mobs ray-snap over them.
+		var step_shape := ConcavePolygonShape3D.new()
+		step_shape.set_faces(step_faces)
+		step_shape.backface_collision = true
+		var step_collision := CollisionShape3D.new()
+		step_collision.name = "StepCollision"
+		step_collision.shape = step_shape
+		body.add_child(step_collision)
 	if not wall_faces.is_empty():
 		# Separate body/layer: ground rays (props, mobs) never land on rails.
 		var walls := StaticBody3D.new()
@@ -270,7 +290,7 @@ static func _wall(tool: SurfaceTool, low: Array, high: Array, inward: Vector3) -
 	for i in range(4):
 		var along: float = points[i].x if along_x else points[i].z
 		var top: float = high[0].y if i in [0,3] else high[1].y
-		uvs.append(Vector2(along/TILE_METRES,(top-points[i].y)/LEVEL_METRES))
+		uvs.append(Vector2(along/TILE_METRES,(top-points[i].y)/CLIFF_TEXTURE_METRES))
 	for i: int in [0,2,1,0,3,2]:
 		tool.set_normal(inward)
 		tool.set_color(Color("e6e6e6"))

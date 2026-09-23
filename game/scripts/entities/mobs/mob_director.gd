@@ -73,7 +73,10 @@ func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 func _spawn_moosling(key: String, coord: ChunkCoord) -> void:
 	var spawn := moosling_for(world.runtime.seed,coord,starter_position())
 	if spawn.is_empty() or mooslings.has(spawn.spawn_id): return
-	if not world.is_open_ground(spawn.x,spawn.z): return
+	var spot := world.open_spot_near(spawn.x,spawn.z)
+	if spot.is_empty(): return
+	spawn.x = spot.x
+	spawn.z = spot.z
 	if companion!=null and is_instance_valid(companion) and companion.entity.entity_id==spawn.spawn_id: return
 	var hit := world.terrain_ray(spawn.x,spawn.z)
 	if hit.is_empty(): return
@@ -101,7 +104,11 @@ func _spawn_slime(key: String, coord: ChunkCoord) -> void:
 	var spawn := spawn_for(world.runtime.seed,coord)
 	if spawn.is_empty(): return
 	if Vector2(spawn.x-world.spawn_anchor.x,spawn.z-world.spawn_anchor.z).length()<START_CLEARING: return
-	if not world.is_open_ground(spawn.x,spawn.z): return
+	# Terraces: shift onto the nearest open cell instead of dropping the spawn.
+	var spot := world.open_spot_near(spawn.x,spawn.z)
+	if spot.is_empty(): return
+	spawn.x = spot.x
+	spawn.z = spot.z
 	if brains.has(spawn.spawn_id): return
 	if Time.get_ticks_msec()<int(defeated_until.get(spawn.spawn_id,0)): return
 	var hit := world.terrain_ray(spawn.x,spawn.z)

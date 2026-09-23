@@ -63,13 +63,13 @@ func data_checks() -> void:
 		check(not batch.valid(wrong),"Wrong generation binding rejected")
 		batch._data.results[0].chunk.surfaces[0].elevation_mm += 1
 		check(not batch.valid(envelope) and batch.as_data(envelope).is_empty(),"Private fault injection fails closed")
-	# Terrain v2 golden: terrace generator identity and chunk hashes are locked.
-	var v2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/generated_world_v2.json"))
+	# Terrace golden: generator identity and chunk hashes are locked.
+	var v2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/generated_world_v3.json"))
 	var terraced := TerracedWorldGenerator.create(WorldSeed.create(v2.seed),config)
-	check(terraced.identity()==v2.identity and terraced.identity()!=HierarchicalWorldGenerator.create(WorldSeed.create(v2.seed),config).identity(),"Terrain v2 has its own locked identity")
+	check(terraced.identity()==v2.identity and terraced.identity()!=HierarchicalWorldGenerator.create(WorldSeed.create(v2.seed),config).identity(),"Terrace terrain has its own locked identity")
 	for case: Dictionary in v2.cases:
 		var chunk := terraced.generate(ChunkCoord.create(int(case.coord[0]),int(case.coord[1])))
-		check(chunk!=null and chunk.base_hash(config)==case.chunk_hash,"Terrain v2 golden chunk "+str(case.coord))
+		check(chunk!=null and chunk.base_hash(config)==case.chunk_hash,"Terrace golden chunk "+str(case.coord))
 	var residents := {}
 	for x in range(-1,2):
 		for y in range(-1,2): residents["overworld/"+str(x)+","+str(y)] = ChunkCoord.create(x,y)

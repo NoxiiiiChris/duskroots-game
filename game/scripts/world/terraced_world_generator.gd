@@ -1,16 +1,23 @@
 class_name TerracedWorldGenerator
 extends RefCounted
-## Terrain v2: 1.5 m terraces derived from the R4 v1 height field plus a
-## seeded mid-scale detail term. Cliffs sit between cells of different level,
-## deterministic ramps are the only walkable transitions, water fills the
-## lowest terrace. Pure data like v1: no scene, asset or global RNG owner.
+## Terrain v3: stepped terraces on a 0.5 m height grid. Broad 1.5 m bands
+## come from the R4 v1 height field plus a seeded detail term; small seeded
+## mounds add 0.5 m steps inside a band, so edges are 0.5, 1.0, 1.5 m or
+## more. Small steps are climbable, cliffs (>= 1.5 m) get deterministic
+## ramps, water fills the lowest band. Pure data like v1: no scene, asset or
+## global RNG owner.
 
-const VERSION := 2
-const CONTRACT := "r4-terrace-v2"
-const LEVEL_MM := 1500
-const LEVEL_MIN := -1
-const LEVEL_MAX := 3
+const VERSION := 3
+const CONTRACT := "r4-terrace-v3"
+const STEP_MM := 500
+const BAND_STEPS := 3
+const BAND_MM := STEP_MM*BAND_STEPS
+const BAND_MIN := -1
+const BAND_MAX := 3
 const DETAIL_CELLS := 10
+const MOUND_CELLS := 6
+## Mound field (0..1000) above which a cell rises one 0.5 m step.
+const MOUND_THRESHOLD := 640
 ## Terrace value below which the lowest level holds water / deep water.
 const WATER_MM := -400
 const DEEP_MM := -900
@@ -49,6 +56,8 @@ class Field:
 	var raw := {}
 	var levels := {}
 	var water := {}
+	var mounds := {}
+	var bands := {}
 	var candidates := {}
 	var ramps := {}
 
@@ -84,26 +93,54 @@ class Field:
 		raw[key] = ChunkCoord.floor_div(height*15+fine*12,8)
 		return raw[key]
 
-	func raw_level(x: int, y: int) -> int:
-		return clampi(ChunkCoord.floor_div(value(x,y),LEVEL_MM),LEVEL_MIN,LEVEL_MAX)
+	func raw_band(x: int, y: int) -> int:
+		return clampi(ChunkCoord.floor_div(value(x,y),BAND_MM),BAND_MIN,BAND_MAX)
 
-	## Removes one-cell pillars, pits, ridges and trenches so every cliff
-	## and terrace has a readable run of at least two cells.
+	## One-cell pillars, pits, ridges and trenches are removed on both grids
+	## so every edge has a readable run of at least two cells.
+	static func _despeckle(own: int, a: int, b: int) -> int:
+		return maxi(a,b) if own>maxi(a,b) else (mini(a,b) if own<mini(a,b) else own)
+
+	func band(x: int, y: int) -> int:
+		var key := Vector2i(x,y)
+		if bands.has(key): return bands[key]
+		var own := raw_band(x,y)
+		for axis: Array in [["n","s"],["e","w"]]:
+			own = _despeckle(own,raw_band(x+DIRS[axis[0]].x,y+DIRS[axis[0]].y),raw_band(x+DIRS[axis[1]].x,y+DIRS[axis[1]].y))
+		bands[key] = own
+		return own
+
+	func mound(x: int, y: int) -> int:
+		var key := Vector2i(x,y)
+		if not mounds.has(key):
+			var digest := owner._seed.domain_hash("terrace-mound",CONTRACT+"|"+owner._world+"|"+str(x)+","+str(y))
+			mounds[key] = digest.substr(0,7).hex_to_int()%1001
+		return mounds[key]
+
+	func raw_steps(x: int, y: int) -> int:
+		var mx := ChunkCoord.floor_div(x,MOUND_CELLS)
+		var my := ChunkCoord.floor_div(y,MOUND_CELLS)
+		var field := HierarchicalWorldGenerator._blend(mound(mx,my),mound(mx+1,my),mound(mx,my+1),mound(mx+1,my+1),
+			posmod(x,MOUND_CELLS),posmod(y,MOUND_CELLS),MOUND_CELLS)
+		# Water and its banks stay flat so shores read cleanly.
+		var dry := not is_water(x,y)
+		for dir: String in DIRS: dry = dry and not is_water(x+DIRS[dir].x,y+DIRS[dir].y)
+		return band(x,y)*BAND_STEPS+(1 if dry and field>MOUND_THRESHOLD else 0)
+
+	## Height in 0.5 m steps.
 	func level(x: int, y: int) -> int:
 		var key := Vector2i(x,y)
 		if levels.has(key): return levels[key]
-		var own := raw_level(x,y)
-		for axis: Array in [["n","s"],["e","w"]]:
-			var a := raw_level(x+DIRS[axis[0]].x,y+DIRS[axis[0]].y)
-			var b := raw_level(x+DIRS[axis[1]].x,y+DIRS[axis[1]].y)
-			if own>maxi(a,b): own = maxi(a,b)
-			elif own<mini(a,b): own = mini(a,b)
+		var own := raw_steps(x,y)
+		if not is_water(x,y):
+			for axis: Array in [["n","s"],["e","w"]]:
+				own = _despeckle(own,raw_steps(x+DIRS[axis[0]].x,y+DIRS[axis[0]].y),raw_steps(x+DIRS[axis[1]].x,y+DIRS[axis[1]].y))
 		levels[key] = own
 		return own
 
 	func is_water(x: int, y: int) -> bool:
 		var key := Vector2i(x,y)
-		if not water.has(key): water[key] = level(x,y)==LEVEL_MIN and value(x,y)<WATER_MM
+		if not water.has(key): water[key] = band(x,y)==BAND_MIN and value(x,y)<WATER_MM
 		return water[key]
 
 	## Deep water keeps a full ring of wadeable water around it.
@@ -114,7 +151,8 @@ class Field:
 				if not is_water(x+dx,y+dy): return false
 		return true
 
-	## Direction a cell could ramp up to, before neighbour arbitration.
+	## Direction a cell could ramp up to, before neighbour arbitration. Only
+	## cliffs (1.0 to 1.5 m) get ramps; 0.5 m steps are simply climbed.
 	func candidate(x: int, y: int) -> String:
 		var key := Vector2i(x,y)
 		if candidates.has(key): return candidates[key]
@@ -124,7 +162,8 @@ class Field:
 			for dir: String in DIRS:
 				var d: Vector2i = DIRS[dir]
 				var back: Vector2i = DIRS[OPPOSITE[dir]]
-				if level(x+d.x,y+d.y)!=own+1 or is_water(x+d.x,y+d.y): continue
+				var rise := level(x+d.x,y+d.y)-own
+				if rise<2 or rise>BAND_STEPS or is_water(x+d.x,y+d.y): continue
 				if level(x+back.x,y+back.y)!=own or is_deep(x+back.x,y+back.y): continue
 				var sides_ok := true
 				for side: String in SIDES[dir]:
@@ -152,8 +191,8 @@ class Field:
 	func biome(x: int, y: int) -> String:
 		if is_water(x,y): return "water"
 		if not ramp(x,y).is_empty(): return "dirt"
-		var own := level(x,y)
-		if own==LEVEL_MIN: return "sand"
+		var own := band(x,y)
+		if own==BAND_MIN: return "sand"
 		for dir: String in DIRS:
 			if is_water(x+DIRS[dir].x,y+DIRS[dir].y): return "sand"
 		if own==0: return "grass"
@@ -164,7 +203,10 @@ class Field:
 		if is_deep(x,y): kind = "water_deep"
 		elif is_water(x,y): kind = "water_shallow"
 		elif not ramp(x,y).is_empty(): kind = "ramp"
-		return {"x":x,"y":y,"level":level(x,y),"kind":kind,"dir":ramp(x,y),"biome":biome(x,y)}
+		var dir := ramp(x,y)
+		var rise := 0
+		if not dir.is_empty(): rise = level(x+DIRS[dir].x,y+DIRS[dir].y)-level(x,y)
+		return {"x":x,"y":y,"level":level(x,y),"kind":kind,"dir":dir,"rise":rise,"biome":biome(x,y)}
 
 func cell(x: int, y: int) -> Dictionary:
 	return Field.new(self).cell(x,y) if valid() else {}
@@ -196,7 +238,7 @@ func generate(coord: ChunkCoord) -> WorldChunkState:
 			var info := field.cell(coord.x*size+x,coord.y*size+y)
 			var surface := Surface.new()
 			surface.address = WorldAddress.create(_world,coord,x,y,"ground",_config)
-			surface.elevation_mm = int(info.level)*LEVEL_MM
+			surface.elevation_mm = int(info.level)*STEP_MM
 			surface.traversable = info.kind!="water_deep"
 			surface.material_id = info.biome
 			chunk.surfaces.append(surface)
@@ -204,7 +246,7 @@ func generate(coord: ChunkCoord) -> WorldChunkState:
 			tile.address = WorldAddress.create(_world,coord,x,y,"ground",_config)
 			tile.terrain_id = info.kind
 			tile.material_id = info.biome
-			tile.contour_id = "ramp_"+str(info.dir) if info.kind=="ramp" else "flat"
+			tile.contour_id = "ramp_"+str(info.dir)+"_"+str(info.rise) if info.kind=="ramp" else "flat"
 			chunk.tiles.append(tile)
 	return chunk if chunk.valid(_config) else null
 
@@ -251,7 +293,7 @@ func open_point_near(position: Vector3, max_ring: int = 48) -> Vector3:
 			for dx in range(-ring,ring+1):
 				if maxi(absi(dx),absi(dy))!=ring: continue
 				if _open(field,cx+dx,cy+dy,2):
-					return Vector3((cx+dx+0.5)*metres,float(field.level(cx+dx,cy+dy)*LEVEL_MM)/1000.0,(cy+dy+0.5)*metres)
+					return Vector3((cx+dx+0.5)*metres,float(field.level(cx+dx,cy+dy)*STEP_MM)/1000.0,(cy+dy+0.5)*metres)
 	return position
 
 static func _open(field: Field, x: int, y: int, radius: int) -> bool:

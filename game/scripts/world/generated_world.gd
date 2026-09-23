@@ -143,6 +143,21 @@ func is_open_ground(x: float, z: float) -> bool:
 		if other.is_empty() or other.kind!="ground" or other.level!=cell.level: return false
 	return true
 
+## Nearest open cell centre to (x, z) within `rings` cells, in the same
+## resident chunk data; empty when none (deterministic ring order).
+func open_spot_near(x: float, z: float, rings: int = 3) -> Dictionary:
+	var cx := floori(x/2.0)
+	var cz := floori(z/2.0)
+	if is_open_ground(x,z): return {"x":x,"z":z}
+	for ring in range(1,rings+1):
+		for dz in range(-ring,ring+1):
+			for dx in range(-ring,ring+1):
+				if maxi(absi(dx),absi(dz))!=ring: continue
+				var px := (cx+dx)*2.0+1.0
+				var pz := (cz+dz)*2.0+1.0
+				if is_open_ground(px,pz): return {"x":px,"z":pz}
+	return {}
+
 func speed_scale_at(position: Vector3) -> float:
 	return SHALLOW_SPEED if cell_at(position.x,position.z).get("kind","")=="water_shallow" else 1.0
 

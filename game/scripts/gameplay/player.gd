@@ -17,6 +17,9 @@ const JUMP_VELOCITY := 7.0
 # Recovery after landing. Without it a held Space key retriggers on the first
 # grounded frame and the character chain-hops.
 const JUMP_COOLDOWN := 0.15
+## Terrain steps up to this height are climbed without a ramp (0.5 m steps by
+## walking; 1.0 m ledges from a jump). Cliff rails stay out of reach.
+const STEP_UP := 0.55
 # Only the four cardinal clips are required; diagonal files stay unused on disk.
 const DIRECTIONS := CardinalFacing.DIRECTIONS
 # Live-tunable presentation of the night glow. The animation lab writes these;
@@ -519,6 +522,27 @@ func movement_vector(direction: Vector2, running: bool) -> Vector3:
 	var limited := direction.limit_length(1.0)
 	return Vector3(limited.x, 0, limited.y).rotated(Vector3.UP, PI / 4.0) * (run_speed() if running else walk_speed())
 
+## Lifts the body onto a terrain step it walked into, if the raised body
+## fits and lands on a floor. Only ground-layer walls count (not props/mobs).
+func step_up(motion: Vector3) -> bool:
+	if motion.length_squared()<0.000001 or not is_on_wall(): return false
+	var blocked := false
+	for index in range(get_slide_collision_count()):
+		var hit := get_slide_collision(index)
+		var body := hit.get_collider() as CollisionObject3D
+		if body!=null and body.collision_layer&PhysicsLayers.GROUND and absf(hit.get_normal().y)<0.3:
+			blocked = true
+	if not blocked: return false
+	# Far enough that the capsule base clears the step edge, not its rim.
+	var forward := motion.normalized()*maxf(motion.length(),0.2)
+	var raised := global_transform.translated(Vector3.UP*STEP_UP)
+	if test_move(global_transform,Vector3.UP*STEP_UP) or test_move(raised,forward): return false
+	var landing := KinematicCollision3D.new()
+	var moved := raised.translated(forward)
+	if not test_move(moved,Vector3.DOWN*(STEP_UP+0.05),landing) or landing.get_normal().y<0.7: return false
+	global_position = moved.origin+landing.get_travel()
+	return true
+
 func walk_speed() -> float:
 	return AssetCatalog.locomotion_speed("characters",CHARACTER_ID,"walkSpeed",WALK_SPEED)
 
@@ -572,7 +596,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	else:
 		velocity.y -= GRAVITY * delta
+	var horizontal := Vector3(velocity.x,0.0,velocity.z)
 	move_and_slide()
+	step_up(horizontal*delta)
 	position.x = clampf(position.x, bounds.x, bounds.y)
 	position.z = clampf(position.z, bounds.z, bounds.w)
 	if position.y < safe_spawn.y-8.0:
