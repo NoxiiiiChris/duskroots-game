@@ -1,0 +1,323 @@
+{
+  "status": "PASS",
+  "asset_count": 35,
+  "water_surface_frames": "owned by Claude shader, not generated here",
+  "failures": {},
+  "assets": [
+    {
+      "name": "ground_grass_a",
+      "size": [
+        160,
+        160
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "name": "ground_grass_b",
+      "size": [
+        160,
+        160
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "name": "ground_grass_c",
+      "size": [
+        160,
+        160
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "name": "cliff_face_grass_a",
+      "size": [
+        160,
+        30
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "name": "cliff_corner_grass_outer",
+      "size": [
+        30,
+        30
+      ],
+      "colors": 4,
+      "errors": []
+    },
+    {
+      "name": "cliff_corner_grass_inner",
+      "size": [
+        30,
+        30
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "name": "shore_edge_grass",
+      "size": [
+        160,
+        12
+      ],
+      "colors": 4,
+      "errors": []
+    },
+    {
+      "name": "ground_meadow_a",
+      "size": [
+        160,
+        160
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "name": "ground_meadow_b",
+      "size": [
+        160,
+        160
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "name": "ground_meadow_c",
+      "size": [
+        160,
+        160
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "name": "cliff_face_meadow_a",
+      "size": [
+        160,
+        30
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "name": "cliff_corner_meadow_outer",
+      "size": [
+        30,
+        30
+      ],
+      "colors": 4,
+      "errors": []
+    },
+    {
+      "name": "cliff_corner_meadow_inner",
+      "size": [
+        30,
+        30
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "name": "shore_edge_meadow",
+      "size": [
+        160,
+        12
+      ],
+      "colors": 4,
+      "errors": []
+    },
+    {
+      "name": "ground_forest_floor_a",
+      "size": [
+        160,
+        160
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "name": "ground_forest_floor_b",
+      "size": [
+        160,
+        160
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "name": "ground_forest_floor_c",
+      "size": [
+        160,
+        160
+      ],
+      "colors": 7,
+      "errors": []
+    },
+    {
+      "name": "cliff_face_forest_floor_a",
+      "size": [
+        160,
+        30
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "name": "cliff_corner_forest_floor_outer",
+      "size": [
+        30,
+        30
+      ],
+      "colors": 4,
+      "errors": []
+    },
+    {
+      "name": "cliff_corner_forest_floor_inner",
+      "size": [
+        30,
+        30
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "name": "shore_edge_forest_floor",
+      "size": [
+        160,
+        12
+      ],
+      "colors": 4,
+      "errors": []
+    },
+    {
+      "name": "ground_dirt_a",
+      "size": [
+        160,
+        160
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "name": "ground_dirt_b",
+      "size": [
+        160,
+        160
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "name": "ground_dirt_c",
+      "size": [
+        160,
+        160
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "name": "cliff_face_dirt_a",
+      "size": [
+        160,
+        30
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "name": "cliff_corner_dirt_outer",
+      "size": [
+        30,
+        30
+      ],
+      "colors": 4,
+      "errors": []
+    },
+    {
+      "name": "cliff_corner_dirt_inner",
+      "size": [
+        30,
+        30
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "name": "shore_edge_dirt",
+      "size": [
+        160,
+        12
+      ],
+      "colors": 4,
+      "errors": []
+    },
+    {
+      "name": "ground_sand_a",
+      "size": [
+        160,
+        160
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "name": "ground_sand_b",
+      "size": [
+        160,
+        160
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "name": "ground_sand_c",
+      "size": [
+        160,
+        160
+      ],
+      "colors": 6,
+      "errors": []
+    },
+    {
+      "name": "cliff_face_sand_a",
+      "size": [
+        160,
+        30
+      ],
+      "colors": 8,
+      "errors": []
+    },
+    {
+      "name": "cliff_corner_sand_outer",
+      "size": [
+        30,
+        30
+      ],
+      "colors": 4,
+      "errors": []
+    },
+    {
+      "name": "cliff_corner_sand_inner",
+      "size": [
+        30,
+        30
+      ],
+      "colors": 5,
+      "errors": []
+    },
+    {
+      "name": "shore_edge_sand",
+      "size": [
+        160,
+        12
+      ],
+      "colors": 4,
+      "errors": []
+    }
+  ]
+}
