@@ -59,6 +59,7 @@ func _ready() -> void:
 	player.set_physics_process(false)
 	reset_position()
 	world_root.set_focus(player.position)
+	player.terrain_speed_scale = world_root.speed_scale_at(player.position)
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = CAMERA_DEFAULT_SIZE
@@ -136,6 +137,7 @@ func _physics_process(_delta: float) -> void:
 			player.set_physics_process(true)
 		return
 	world_root.set_focus(player.position)
+	player.terrain_speed_scale = world_root.speed_scale_at(player.position)
 	# Streaming can lag a sprinting player; never let them walk off loaded ground.
 	if world_root.has_ground(player.position):
 		last_safe_position = player.position

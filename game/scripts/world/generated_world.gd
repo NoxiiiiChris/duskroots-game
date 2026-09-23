@@ -8,6 +8,8 @@ signal chunk_resident(key: String, coord: ChunkCoord)
 signal chunk_evicted(key: String)
 const START_DEADLINE_USEC := 10000000
 const SPAWN_CLEARING_METRES := 5.0
+## Wading speed factor on shallow water cells.
+const SHALLOW_SPEED := 0.55
 ## Extra glades kept free of props (e.g. the starter Moosling): [position, radius].
 var prop_clearings: Array = []
 
@@ -20,6 +22,8 @@ var started_usec := 0
 var ready_msec := 0.0
 var step_peak_ms := 0.0
 var ready_spawn := Vector3.ZERO
+## Nearest open, dry, level ground to the nominal spawn (terrain v2).
+var spawn_anchor := SPAWN
 var props := WorldPropCatalog.load_default()
 
 func _ready() -> void:
@@ -27,10 +31,17 @@ func _ready() -> void:
 	super._ready()
 	started_usec = Time.get_ticks_usec()
 	runtime = ChunkRuntimeCoordinator.new(chunk_manager)
-	if not runtime.failed.is_empty(): fail(runtime.failed)
+	if not runtime.failed.is_empty():
+		fail(runtime.failed)
+		return
+	spawn_anchor = runtime.generator.open_point_near(SPAWN)
+	focus = spawn_anchor
 
 func spawn_point() -> Vector3:
-	return ready_spawn if status=="READY" else super.spawn_point()
+	if status=="READY": return ready_spawn
+	# While loading, park over the terrain-aware anchor so streaming starts there.
+	if status!="FAILED_FALLBACK": return Vector3(spawn_anchor.x,SPAWN.y,spawn_anchor.z)
+	return super.spawn_point()
 
 func play_bounds() -> Vector4:
 	if status!="READY": return super.play_bounds()
@@ -51,6 +62,7 @@ func _process(_delta: float) -> void:
 	if status=="LOADING" and Time.get_ticks_usec()-started_usec>START_DEADLINE_USEC:
 		fail("Start deadline exceeded")
 		return
+	TerrainPresenter.animate(Time.get_ticks_msec()/1000.0)
 	var before := Time.get_ticks_usec()
 	for key: String in runtime.update(ChunkRuntimeCoordinator.coord_for_position(focus)):
 		_detach(key)
@@ -101,8 +113,8 @@ func _physics_process(_delta: float) -> void:
 		ready_msec = (Time.get_ticks_usec()-started_usec)/1000.0
 
 func _place_props(body: StaticBody3D, coord: ChunkCoord) -> void:
-	for candidate: Dictionary in WorldPropScatter.candidates(runtime.seed,props,coord,SPAWN,SPAWN_CLEARING_METRES):
-		if _in_clearing(candidate.x,candidate.z): continue
+	for candidate: Dictionary in WorldPropScatter.candidates(runtime.seed,props,coord,spawn_anchor,SPAWN_CLEARING_METRES):
+		if _in_clearing(candidate.x,candidate.z) or not is_open_ground(candidate.x,candidate.z): continue
 		var hit := terrain_ray(candidate.x,candidate.z)
 		if hit.is_empty() or hit.collider!=body: continue
 		# Children of the chunk body, so eviction frees them with their ground.
@@ -112,6 +124,28 @@ func _in_clearing(x: float, z: float) -> bool:
 	for clearing: Array in prop_clearings:
 		if Vector2(x-clearing[0].x,z-clearing[0].z).length()<float(clearing[1]): return true
 	return false
+
+## Semantic terrain cell (level, kind, dir, biome) under a resident point.
+func cell_at(x: float, z: float) -> Dictionary:
+	return _chunk_cells(x,z).get(Vector2i(floori(x/2.0),floori(z/2.0)),{})
+
+func _chunk_cells(x: float, z: float) -> Dictionary:
+	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0,z)))
+	return terrain[key].get_meta("cells",{}) if terrain.has(key) else {}
+
+## Dry, flat ground away from cliff edges and water (props, mob spawns).
+func is_open_ground(x: float, z: float) -> bool:
+	var cells := _chunk_cells(x,z)
+	var at := Vector2i(floori(x/2.0),floori(z/2.0))
+	var cell: Dictionary = cells.get(at,{})
+	if cell.is_empty() or cell.kind!="ground": return false
+	for step: Vector2i in [Vector2i(-1,0),Vector2i(1,0),Vector2i(0,-1),Vector2i(0,1)]:
+		var other: Dictionary = cells.get(at+step,{})
+		if other.is_empty() or other.kind!="ground" or other.level!=cell.level: return false
+	return true
+
+func speed_scale_at(position: Vector3) -> float:
+	return SHALLOW_SPEED if cell_at(position.x,position.z).get("kind","")=="water_shallow" else 1.0
 
 ## Resident ground under a world position (streaming may lag behind sprinting).
 func has_ground(position: Vector3) -> bool:

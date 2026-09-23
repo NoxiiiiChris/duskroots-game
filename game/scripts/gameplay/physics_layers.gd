@@ -6,3 +6,4 @@ const GROUND := 1        # terrain and the bootstrap fallback floor
 const SOLID_PROPS := 2   # trees, rocks, occluders
 const MOBS := 4          # creatures (slimes, mooslings)
 const PLAYER := 8        # local player bodies
+const CLIFFS := 16       # terrace cliff walls, edge rails and deep-water blockers

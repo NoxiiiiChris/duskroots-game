@@ -26,7 +26,7 @@ var companion: Moosling
 
 func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_authority: DuskrootWorld) -> void:
 	world = generated
-	world.prop_clearings.append([STARTER_MOOSLING,3.5])
+	world.prop_clearings.append([starter_position(),3.5])
 	player = local_player
 	authority = world_authority
 	world.chunk_resident.connect(_on_chunk_resident)
@@ -49,13 +49,18 @@ static func spawn_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 	return {"spawn_id":"slime@"+coord.key(),"x":x,"z":z,"element":element,"size":size,"level":level,
 		"rng":digest.substr(28,8).hex_to_int()|1}
 
-static func moosling_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
-	var starter_coord := ChunkRuntimeCoordinator.coord_for_position(STARTER_MOOSLING)
+## Starter Moosling stands on open ground near the (terrain-aware) spawn.
+func starter_position() -> Vector3:
+	if world==null or world.runtime==null or world.runtime.generator==null: return STARTER_MOOSLING
+	return world.runtime.generator.open_point_near(world.spawn_anchor+STARTER_MOOSLING-WorldRoot.SPAWN,12)
+
+static func moosling_for(seed: WorldSeed, coord: ChunkCoord, starter_at: Vector3 = STARTER_MOOSLING) -> Dictionary:
+	var starter_coord := ChunkRuntimeCoordinator.coord_for_position(starter_at)
 	var digest := seed.domain_hash("companions",coord.key())
 	var starter := coord.key()==starter_coord.key()
 	if not starter and digest.substr(0,7).hex_to_int()/float(0x10000000)>=MOOSLING_CHANCE: return {}
-	var x := STARTER_MOOSLING.x if starter else coord.x*16.0+2.0+digest.substr(7,7).hex_to_int()/float(0x10000000)*12.0
-	var z := STARTER_MOOSLING.z if starter else coord.y*16.0+2.0+digest.substr(14,7).hex_to_int()/float(0x10000000)*12.0
+	var x := starter_at.x if starter else coord.x*16.0+2.0+digest.substr(7,7).hex_to_int()/float(0x10000000)*12.0
+	var z := starter_at.z if starter else coord.y*16.0+2.0+digest.substr(14,7).hex_to_int()/float(0x10000000)*12.0
 	var roll := digest.substr(21,4).hex_to_int()%100
 	# Usually nature; rare moon/star variants carry only a subtle aura later.
 	var element := "moon" if roll<3 else ("star" if roll<5 else "nature")
@@ -66,8 +71,9 @@ func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 	_spawn_slime(key,coord)
 
 func _spawn_moosling(key: String, coord: ChunkCoord) -> void:
-	var spawn := moosling_for(world.runtime.seed,coord)
+	var spawn := moosling_for(world.runtime.seed,coord,starter_position())
 	if spawn.is_empty() or mooslings.has(spawn.spawn_id): return
+	if not world.is_open_ground(spawn.x,spawn.z): return
 	if companion!=null and is_instance_valid(companion) and companion.entity.entity_id==spawn.spawn_id: return
 	var hit := world.terrain_ray(spawn.x,spawn.z)
 	if hit.is_empty(): return
@@ -94,7 +100,8 @@ func interact() -> bool:
 func _spawn_slime(key: String, coord: ChunkCoord) -> void:
 	var spawn := spawn_for(world.runtime.seed,coord)
 	if spawn.is_empty(): return
-	if Vector2(spawn.x-WorldRoot.SPAWN.x,spawn.z-WorldRoot.SPAWN.z).length()<START_CLEARING: return
+	if Vector2(spawn.x-world.spawn_anchor.x,spawn.z-world.spawn_anchor.z).length()<START_CLEARING: return
+	if not world.is_open_ground(spawn.x,spawn.z): return
 	if brains.has(spawn.spawn_id): return
 	if Time.get_ticks_msec()<int(defeated_until.get(spawn.spawn_id,0)): return
 	var hit := world.terrain_ray(spawn.x,spawn.z)
@@ -105,7 +112,7 @@ func _spawn_slime(key: String, coord: ChunkCoord) -> void:
 	var slime := SlimeMotion.new()
 	slime.name = "Slime_"+coord.key().replace(",","_").replace("-","n")
 	slime.collision_layer = PhysicsLayers.MOBS
-	slime.collision_mask = PhysicsLayers.SOLID_PROPS|PhysicsLayers.PLAYER
+	slime.collision_mask = PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.PLAYER
 	add_child(slime)
 	slime.global_position = hit.position
 	var brain := SlimeBrain.new()

@@ -46,6 +46,8 @@ const PULSE_LIGHT_LAG := 0.12
 var controls_enabled := false
 var bounds := Vector4(-24, 24, -22, 20)
 var safe_spawn := Vector3(0, 0.1, 5)
+## Ground speed factor supplied by the world (e.g. wading in shallow water).
+var terrain_speed_scale := 1.0
 ## Set each physics step by the vitals authority; without one, sprint is free.
 var sprint_allowed := true
 ## Optional authority hook for strenuous actions: func(cost: float) -> bool.
@@ -85,7 +87,7 @@ var night_preview := -1.0
 
 func _ready() -> void:
 	collision_layer = PhysicsLayers.PLAYER
-	collision_mask = PhysicsLayers.GROUND|PhysicsLayers.SOLID_PROPS|PhysicsLayers.MOBS
+	collision_mask = PhysicsLayers.GROUND|PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.MOBS
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.32
@@ -557,7 +559,7 @@ func _physics_process(delta: float) -> void:
 		if sleeping:
 			stop_sleep()
 	var movement_blocked := action_locked or sitting or sleeping or showcase_active
-	var motion := Vector3.ZERO if movement_blocked else movement_vector(direction, sprinting())
+	var motion := Vector3.ZERO if movement_blocked else movement_vector(direction, sprinting())*terrain_speed_scale
 	# The arc is committed at take-off: input during the jump steers neither the
 	# sprite nor the body, so a jump cannot be turned mid-air.
 	if jump_active:

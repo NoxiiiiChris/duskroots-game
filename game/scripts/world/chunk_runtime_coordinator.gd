@@ -1,7 +1,7 @@
 class_name ChunkRuntimeCoordinator
 extends RefCounted
 ## Streams generated chunks around a moving center. Generation runs on the
-## WorkerThreadPool (HierarchicalWorldGenerator is pure data); admission and
+## WorkerThreadPool (TerracedWorldGenerator is pure data); admission and
 ## lifecycle stay on the main thread through ChunkManager.
 
 ## Generation identity profile. Changing it changes every chunk hash and the
@@ -19,7 +19,7 @@ var generation_config := WorldGenerationConfig.from_data(PROFILE)
 var config: WorldGenerationConfig
 var manager: ChunkManager
 var seed: WorldSeed
-var generator: HierarchicalWorldGenerator
+var generator: TerracedWorldGenerator
 var center: ChunkCoord
 var residents: Dictionary = {}   # key -> ChunkCoord, collision verified
 var pending: Dictionary = {}     # key -> {coord, token}, attached, awaiting collision
@@ -36,7 +36,7 @@ func _init(owner_manager: ChunkManager, seed_text: String = "1") -> void:
 	if seed==null or config==null or not config.valid() or generation_config==null:
 		failed = "Invalid streaming configuration"
 		return
-	generator = HierarchicalWorldGenerator.create(seed,generation_config,WORLD)
+	generator = TerracedWorldGenerator.create(seed,generation_config,WORLD)
 	if generator==null:
 		failed = "Generator rejected"
 
@@ -87,7 +87,7 @@ func _distance(key: String) -> int:
 	var coord := ChunkStreamingPlan._coord_from_key(key,WORLD)
 	return maxi(absi(coord.x-center.x),absi(coord.y-center.y))
 
-static func _generate(source: HierarchicalWorldGenerator, settings: WorldGenerationConfig, coord: ChunkCoord, out: Dictionary) -> void:
+static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationConfig, coord: ChunkCoord, out: Dictionary) -> void:
 	var started := Time.get_ticks_usec()
 	var chunk := source.generate(coord)
 	var borders := {}

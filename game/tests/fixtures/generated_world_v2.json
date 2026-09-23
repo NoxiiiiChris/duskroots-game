@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "chunk_hash": "a3b3c2fe2d3e0e18c3e93050dc36a3c8794ead39b0c18faf8a9f879f0d49b4e2",
+      "coord": [
+        0,
+        0
+      ],
+      "kinds": {
+        "ground": 59,
+        "ramp": 5
+      }
+    },
+    {
+      "chunk_hash": "132a8ebc0e5c7f58e2b97c8b68454bd46bbe3c9a91d357a26762abe3386d5b1d",
+      "coord": [
+        -1,
+        -1
+      ],
+      "kinds": {
+        "ground": 64
+      }
+    },
+    {
+      "chunk_hash": "864a9fe0c080da614b37c7c6a9d0581303aa785a557e4fd8561855e6e171978b",
+      "coord": [
+        3,
+        -2
+      ],
+      "kinds": {
+        "ground": 61,
+        "ramp": 3
+      }
+    },
+    {
+      "chunk_hash": "ddb5c97db394434347db052188b68cd778aedf920686fb1751b8c5827aade72e",
+      "coord": [
+        -6,
+        4
+      ],
+      "kinds": {
+        "ground": 50,
+        "ramp": 2,
+        "water_shallow": 12
+      }
+    },
+    {
+      "chunk_hash": "2088f9383d07980f49965af5fb24e0146490f2738b27e8803f7535b6fb8d4714",
+      "coord": [
+        10,
+        10
+      ],
+      "kinds": {
+        "ground": 64
+      }
+    }
+  ],
+  "contract": "r4-terrace-v2",
+  "identity": "d5aa9d4d4e8f3c0674709f09006d49fae65abb80bcc90e658af0345419ffc532",
+  "seed": "1",
+  "version": 2
+}

@@ -37,6 +37,9 @@ func prepare_spawn_for(_player: CharacterBody3D) -> void:
 func has_ground(_position: Vector3) -> bool:
 	return true
 
+func speed_scale_at(_position: Vector3) -> float:
+	return 1.0
+
 func _ready() -> void:
 	name = "WorldRoot"
 	var floor_body := StaticBody3D.new()

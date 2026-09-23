@@ -39,6 +39,9 @@ func run() -> void:
 	var app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	app.session.save_enabled = false
+	# Terrain v2 moves the starter onto open ground near the terrain-aware spawn.
+	var starter_at: Vector3 = app.mobs.starter_position()
+	starter = MobDirector.moosling_for(seed,ChunkRuntimeCoordinator.coord_for_position(starter_at),starter_at)
 	app.begin()
 	check(await wait_until(func(): return app.world_ready and app.mobs.mooslings.has(starter.spawn_id),12.0),"Starter Moosling exists once the world is ready")
 	var moosling: Moosling = app.mobs.mooslings.get(starter.spawn_id)
@@ -47,7 +50,8 @@ func run() -> void:
 		return
 	check(moosling.visual.shaded and moosling.visual.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and moosling.has_node("BlobShadow"),"Moosling is lit by the scene (dark at night) and uses a ground blob shadow")
 	check(moosling.visual.sprite_frames.has_animation("walk_east") and not moosling.visual.sprite_frames.has_animation("walk_northeast"),"Moosling uses only the four cardinal clips")
-	app.player.position = Vector3(moosling.global_position.x-5.0,app.player.position.y,moosling.global_position.z)
+	# Same terrace: the starter stands in an open 5x5-cell patch.
+	app.player.position = Vector3(moosling.global_position.x-3.5,moosling.global_position.y+0.1,moosling.global_position.z)
 	app.last_safe_position = app.player.position
 	check(await wait_until(func(): return moosling.state==Moosling.State.CURIOUS,6.0),"Moosling becomes curious about the calm player")
 	check(await wait_until(func(): return moosling._player_distance()<=Moosling.COMFORT_DISTANCE+0.4,10.0),"Curious Moosling approaches to a comfortable distance")

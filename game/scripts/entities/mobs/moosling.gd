@@ -20,6 +20,8 @@ const INTERACT_RADIUS := 2.6
 const FOLLOW_NEAR := 2.0
 const FOLLOW_FAR := 3.2
 const FOLLOW_TELEPORT := 22.0
+## A companion blocked by a cliff rejoins the player after this long.
+const FOLLOW_STUCK_SECONDS := 1.2
 
 var entity: Entity
 var data: Dictionary
@@ -34,6 +36,7 @@ var timer := 1.0
 var wander_to := Vector3.ZERO
 var ground_probe: Callable
 var rng_state := 1
+var stuck_time := 0.0
 
 func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int) -> void:
 	entity = record
@@ -44,7 +47,7 @@ func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, 
 
 func _ready() -> void:
 	collision_layer = PhysicsLayers.MOBS
-	collision_mask = PhysicsLayers.SOLID_PROPS|PhysicsLayers.PLAYER
+	collision_mask = PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.PLAYER
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA_ROOT+"library.json"))
 	var clips := {}
 	var paths := {}
@@ -165,7 +168,8 @@ func _physics_process(delta: float) -> void:
 				move = -to_player.normalized()
 				speed = WALK_SPEED*1.5
 		State.FOLLOW:
-			if distance>FOLLOW_TELEPORT:
+			if distance>FOLLOW_TELEPORT or stuck_time>FOLLOW_STUCK_SECONDS:
+				stuck_time = 0.0
 				global_position = player.global_position-to_player.normalized()*FOLLOW_NEAR
 			elif distance>FOLLOW_FAR:
 				move = to_player.normalized()
@@ -177,6 +181,9 @@ func _physics_process(delta: float) -> void:
 				_face(to_player)
 	velocity = Vector3(move.x,0,move.z)*speed
 	move_and_slide()
+	# Terraces: following into a cliff face makes no progress, so it catches up.
+	var blocked := state==State.FOLLOW and distance>FOLLOW_FAR and get_real_velocity().length()<speed*0.25
+	stuck_time = stuck_time+delta if blocked else 0.0
 	if move.length_squared()>0.0:
 		_face(move)
 	_snap_to_ground()
