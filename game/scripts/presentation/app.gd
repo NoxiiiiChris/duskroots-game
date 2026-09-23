@@ -1,7 +1,6 @@
 extends Node3D
 
 const Player = preload("res://scripts/gameplay/player.gd")
-const BootstrapWorld = preload("res://scripts/world/world_root.gd")
 const Bindings = preload("res://scripts/gameplay/input_bindings.gd")
 const DuskrootSession = preload("res://scripts/presentation/duskroot_session.gd")
 const DuskrootHud = preload("res://scripts/presentation/duskroot_hud.gd")
@@ -41,6 +40,8 @@ var zoom_target := CAMERA_DEFAULT_SIZE
 var animation_showcase
 var ui_layout_updates := 0
 var _ui_layout_queued := false
+var world_ready := false
+var last_safe_position := Vector3.ZERO
 
 func _ready() -> void:
 	# Keep the project identifier stable for existing user:// saves.
@@ -48,10 +49,15 @@ func _ready() -> void:
 	Bindings.install()
 	world_root = create_world()
 	add_child(world_root)
+	if world_root.has_signal("fallback_activated"):
+		world_root.fallback_activated.connect(_on_world_fallback)
 	player = Player.new()
 	player.name = "LocalRifthollow"
 	add_child(player)
+	# Physics waits for verified spawn ground; see _physics_process.
+	player.set_physics_process(false)
 	reset_position()
+	world_root.set_focus(player.position)
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = CAMERA_DEFAULT_SIZE
@@ -98,15 +104,38 @@ func _ready() -> void:
 		capture_scene()
 
 func create_world() -> WorldRoot:
-	return BootstrapWorld.new()
+	return GeneratedWorld.new()
 
 func reset_position() -> void:
 	if animation_showcase!=null and animation_showcase.is_open():
 		animation_showcase.close()
 	player.reset_local_animation_state()
-	player.position = BootstrapWorld.SPAWN
-	player.bounds = BootstrapWorld.BOUNDS
+	player.position = world_root.spawn_point()
+	player.bounds = world_root.play_bounds()
+	player.safe_spawn = player.position
 	player.velocity = Vector3.ZERO
+	last_safe_position = player.position
+
+func _on_world_fallback() -> void:
+	if world_ready: reset_position()
+
+func _physics_process(_delta: float) -> void:
+	if not world_ready:
+		world_root.prepare_spawn_for(player)
+		if world_root.is_ready_for_play():
+			world_ready = true
+			reset_position()
+			focus = player.position+Vector3(0,0,-1)
+			place_camera()
+			player.set_physics_process(true)
+		return
+	world_root.set_focus(player.position)
+	# Streaming can lag a sprinting player; never let them walk off loaded ground.
+	if world_root.has_ground(player.position):
+		last_safe_position = player.position
+	else:
+		player.position = last_safe_position
+		player.velocity = Vector3.ZERO
 
 func place_camera() -> void:
 	camera.position = focus + CAMERA_OFFSET

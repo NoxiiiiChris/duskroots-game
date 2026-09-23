@@ -1,101 +1,168 @@
 class_name ChunkRuntimeCoordinator
 extends RefCounted
-## Owns issuance/admission. Frozen ChunkManager remains the lifecycle engine.
+## Streams generated chunks around a moving center. Generation runs on the
+## WorkerThreadPool (HierarchicalWorldGenerator is pure data); admission and
+## lifecycle stay on the main thread through ChunkManager.
 
+## Generation identity profile. Changing it changes every chunk hash and the
+## golden fixtures, so streaming radii live in STREAMING instead.
 const PROFILE := {"version":1,"chunk_cells":8,"cell_metres":2.0,"max_surfaces":1,
 	"active_radius":1,"unload_radius":2,"max_live_chunks":9,"jobs_per_frame":1,"local_cell_limit":256}
-var config := WorldGenerationConfig.from_data(PROFILE)
+const STREAMING := {"version":1,"chunk_cells":8,"cell_metres":2.0,"max_surfaces":1,
+	"active_radius":2,"unload_radius":3,"max_live_chunks":49,"jobs_per_frame":2,"local_cell_limit":256}
+const WORLD := "overworld"
+const CHUNK_METRES := 16.0
+## Main-thread admission (validation + mesh build) costs ~4 ms per chunk.
+const COLLECT_PER_FRAME := 1
+
+var generation_config := WorldGenerationConfig.from_data(PROFILE)
+var config: WorldGenerationConfig
 var manager: ChunkManager
 var seed: WorldSeed
-var ledger: ChunkRequestLedger
-var residents: Dictionary = {}
-var tokens: Dictionary = {}
-var pending: Dictionary = {}
-var issued: Dictionary = {}
-var run_generation := 1
+var generator: HierarchicalWorldGenerator
+var center: ChunkCoord
+var residents: Dictionary = {}   # key -> ChunkCoord, collision verified
+var pending: Dictionary = {}     # key -> {coord, token}, attached, awaiting collision
+var jobs: Dictionary = {}        # key -> {coord, token, task, out}
 var generated := 0
 var failed := ""
-var last_ms := 0.0
 var peak_ms := 0.0
+var _backlog := true
 
 func _init(owner_manager: ChunkManager, seed_text: String = "1") -> void:
 	manager = owner_manager
 	seed = WorldSeed.create(seed_text)
-	if manager==null or seed==null or manager.config==null or not WorldGenerationResultBatch.exact(manager.config.as_data(),PROFILE):
-		failed = "Invalid slice configuration"
+	config = manager.config if manager!=null else null
+	if seed==null or config==null or not config.valid() or generation_config==null:
+		failed = "Invalid streaming configuration"
+		return
+	generator = HierarchicalWorldGenerator.create(seed,generation_config,WORLD)
+	if generator==null:
+		failed = "Generator rejected"
 
-func next() -> Dictionary:
-	if not failed.is_empty() or not pending.is_empty() or residents.size()==9: return {}
-	var start := Time.get_ticks_usec()
-	var plan := ChunkStreamingPlan.create(config,"overworld",ChunkCoord.create(0,0),residents)
+static func coord_for_position(position: Vector3) -> ChunkCoord:
+	return ChunkCoord.create(floori(position.x/CHUNK_METRES),floori(position.z/CHUNK_METRES))
+
+static func key_for(coord: ChunkCoord) -> String:
+	return WORLD+"/"+coord.key()
+
+## Recenters the target set. Returns keys the owner must detach (evicted).
+func update(new_center: ChunkCoord) -> Array[String]:
+	var evicted: Array[String] = []
+	if not failed.is_empty() or new_center==null: return evicted
+	if center!=null and center.key()==new_center.key() and not _backlog: return evicted
+	center = new_center
+	var live := residents.duplicate()
+	for key: String in pending: live[key] = pending[key].coord
+	for key: String in jobs: live[key] = jobs[key].coord
+	var plan := ChunkStreamingPlan.create(config,WORLD,center,live)
 	if plan==null:
 		abort("Streaming plan rejected")
-		return {}
-	ledger = ChunkRequestLedger.bootstrap(plan) if ledger==null else ChunkRequestLedger.advance(ledger,plan)
-	var envelope := ChunkGenerationRequestEnvelope.create(ledger,seed)
-	if envelope==null:
-		abort("Request envelope rejected")
-		return {}
-	var source: Dictionary = envelope.as_data()
-	if source.requests.size()!=1:
-		abort("Expected exactly one started request")
-		return {}
-	var request: Dictionary = source.requests[0]
-	if issued.has(request.request_key):
-		abort("Request already executed")
-		return {}
-	var coord := ChunkCoord.from_strings(request.chunk_coord.x,request.chunk_coord.y)
-	var token := manager.request("overworld",coord)
-	if token==0:
-		abort("Manager capacity or token exhausted")
-		return {}
-	tokens[request.chunk_key] = token
-	issued[request.request_key] = true
-	var batch := WorldGenerationResultBatch.create(envelope)
-	if batch==null:
-		abort("Generation result rejected")
-		return {}
-	generated += batch.generation_calls
-	if not admit(batch,envelope,token,run_generation):
-		abort("Admission rejected")
-		return {}
-	var data: Dictionary = batch.as_data(envelope)
-	last_ms = (Time.get_ticks_usec()-start)/1000.0
-	peak_ms = maxf(peak_ms,last_ms)
-	return {"row":data.results[0],"token":token,"run":run_generation}
+		return evicted
+	var data: Dictionary = plan.as_data()
+	for key: String in data.evict_keys:
+		release(key)
+		evicted.append(key)
+	var budget: int = config.get_value("jobs_per_frame")
+	# Nearest chunks first so the ground under the player is ready earliest.
+	var requests: Array = data.request_keys.duplicate()
+	requests.sort_custom(func(a: String, b: String) -> bool: return _distance(a)<_distance(b))
+	_backlog = false
+	for key: String in requests:
+		if jobs.has(key): continue
+		if jobs.size()>=budget*2:
+			_backlog = true
+			break
+		var coord := ChunkStreamingPlan._coord_from_key(key,WORLD)
+		var token := manager.request(WORLD,coord)
+		if token==0:
+			abort("Manager capacity or token exhausted")
+			return evicted
+		var out := {}
+		var task := WorkerThreadPool.add_task(_generate.bind(generator,generation_config,coord,out))
+		jobs[key] = {"coord":coord,"token":token,"task":task,"out":out}
+	return evicted
 
-func admit(batch: WorldGenerationResultBatch, expected: ChunkGenerationRequestEnvelope, token: int, generation: int) -> bool:
-	if generation!=run_generation or not failed.is_empty() or batch==null or expected==null or ledger==null: return false
-	if not batch.valid(expected): return false
-	var source: Dictionary = expected.as_data()
-	if source.ledger.ledger_key!=ledger.ledger_key() or source.generator.seed!=seed.value: return false
-	if not WorldGenerationResultBatch.exact(source.generator.config,config.as_data()): return false
-	var data: Dictionary = batch.as_data(expected)
-	if data.results.size()!=1: return false
-	var request: Dictionary = data.results[0].request
-	var key: String = request.chunk_key
-	if not issued.has(request.request_key) or tokens.get(key,0)!=token or pending.has(key) or residents.has(key): return false
-	var current: Dictionary = ledger.as_data()
-	if not current.active_tickets.has(request.ticket) or not current.started.has(request.ticket): return false
-	var chunk := batch.chunk_at(0,expected)
-	if chunk==null or chunk.world_id!="overworld" or chunk.generation_identity!=source.generator.generation_identity: return false
-	if not manager.accept_data(chunk,token): return false
-	pending[key] = {"coord":chunk.coord,"request_key":request.request_key,"token":token,"run":generation}
-	return true
+func _distance(key: String) -> int:
+	var coord := ChunkStreamingPlan._coord_from_key(key,WORLD)
+	return maxi(absi(coord.x-center.x),absi(coord.y-center.y))
 
-func collision_ready(key: String, token: int, generation: int) -> bool:
-	if generation!=run_generation or not failed.is_empty() or not pending.has(key) or tokens.get(key,0)!=token: return false
-	if pending[key].run!=generation or pending[key].token!=token: return false
+static func _generate(source: HierarchicalWorldGenerator, settings: WorldGenerationConfig, coord: ChunkCoord, out: Dictionary) -> void:
+	var started := Time.get_ticks_usec()
+	var chunk := source.generate(coord)
+	var borders := {}
+	for side: String in ["west","east","north","south"]:
+		borders[side] = source.border(coord,side)
+	out["chunk"] = chunk
+	out["borders"] = borders
+	# Snapshot and hash are pure and expensive; keep them off the main thread.
+	out["snapshot"] = WorldGenerationResultBatch.snapshot(chunk,settings) if chunk!=null else {}
+	out["hash"] = chunk.base_hash(settings) if chunk!=null else ""
+	out["ms"] = (Time.get_ticks_usec()-started)/1000.0
+
+## Completed, admitted rows ready for presentation (at most jobs_per_frame).
+func collect() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	if not failed.is_empty(): return rows
+	for key: String in jobs.keys():
+		if rows.size()>=COLLECT_PER_FRAME: break
+		var job: Dictionary = jobs[key]
+		if not WorkerThreadPool.is_task_completed(job.task): continue
+		WorkerThreadPool.wait_for_task_completion(job.task)
+		jobs.erase(key)
+		_backlog = true
+		var chunk: WorldChunkState = job.out.get("chunk")
+		if chunk==null or chunk.generation_identity!=generator.identity() or not manager.accept_data(chunk,job.token):
+			abort("Generated chunk rejected: "+key)
+			return []
+		generated += 1
+		peak_ms = maxf(peak_ms,float(job.out.ms))
+		pending[key] = {"coord":job.coord,"token":job.token}
+		rows.append({"request":{"chunk_key":key},"token":job.token,
+			"chunk":job.out.snapshot,"borders":job.out.borders,"chunk_hash":job.out.hash})
+	return rows
+
+func collision_ready(key: String, token: int) -> bool:
+	if not failed.is_empty() or not pending.has(key) or pending[key].token!=token: return false
 	if not manager.mark_collision_ready(key,token): return false
 	residents[key] = pending[key].coord
 	pending.erase(key)
 	return true
 
+## True once every chunk within active radius of the center is resident.
+func settled() -> bool:
+	if center==null or not failed.is_empty(): return false
+	var radius: int = config.get_value("active_radius")
+	for x in range(center.x-radius,center.x+radius+1):
+		for y in range(center.y-radius,center.y+radius+1):
+			if not residents.has(key_for(ChunkCoord.create(x,y))): return false
+	return true
+
+func release(key: String) -> void:
+	var token := 0
+	if residents.has(key):
+		token = manager_token(key)
+		residents.erase(key)
+	elif pending.has(key):
+		token = pending[key].token
+		pending.erase(key)
+	elif jobs.has(key):
+		token = jobs[key].token
+		# The worker only writes its own dictionary; finish it before dropping.
+		WorkerThreadPool.wait_for_task_completion(jobs[key].task)
+		jobs.erase(key)
+	if token!=0: manager.cancel(key,token)
+
+func manager_token(key: String) -> int:
+	return manager.token_for(key)
+
 func abort(reason: String) -> void:
 	failed = reason
-	run_generation += 1
-	for key: String in tokens:
-		manager.cancel(key,tokens[key])
-	tokens.clear()
+	for key: String in jobs:
+		WorkerThreadPool.wait_for_task_completion(jobs[key].task)
+	for key: String in residents.keys()+pending.keys()+jobs.keys():
+		var token := manager_token(key)
+		if token!=0: manager.cancel(key,token)
+	jobs.clear()
 	pending.clear()
 	residents.clear()

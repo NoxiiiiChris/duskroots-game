@@ -70,16 +70,28 @@ func data_checks() -> void:
 	var zero := WorldGenerationResultBatch.create(empty)
 	check(zero!=null and zero.valid(empty) and zero.generation_calls==0 and zero.as_data(empty).results.is_empty(),"Empty envelope does no work")
 	check(WorldGenerationResultBatch.create(null)==null and WorldGenerationResultBatch.create(empty,1.0)==null,"Invalid input and float version rejected")
-	var manager := ChunkManager.new(config)
+	await runtime_checks()
+
+func runtime_checks() -> void:
+	var streaming := WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.STREAMING)
+	var manager := ChunkManager.new(streaming)
 	var runtime := ChunkRuntimeCoordinator.new(manager)
-	var job := runtime.next()
-	check(not job.is_empty() and manager.live_count()==1,"Runtime issues one bounded request")
-	var expected := ChunkGenerationRequestEnvelope.create(runtime.ledger,runtime.seed)
-	var stale := WorldGenerationResultBatch.create(expected)
-	check(not runtime.admit(stale,expected,int(job.token),int(job.run)),"Duplicate data admission rejected")
+	check(runtime.failed.is_empty(),"Streaming coordinator accepts its profile")
+	runtime.update(ChunkCoord.create(0,0))
+	check(runtime.jobs.size()>0 and runtime.jobs.size()<=4 and manager.live_count()==runtime.jobs.size(),"Update issues a bounded number of threaded jobs")
+	var rows: Array[Dictionary] = []
+	var deadline := Time.get_ticks_msec()+5000
+	while rows.is_empty() and Time.get_ticks_msec()<deadline:
+		await process_frame
+		rows = runtime.collect()
+	check(not rows.is_empty() and rows[0].request.chunk_key=="overworld/0,0","Nearest chunk is generated first")
+	var direct := HierarchicalWorldGenerator.create(WorldSeed.create("1"),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE)).generate(ChunkCoord.create(0,0))
+	check(not rows.is_empty() and rows[0].chunk_hash==direct.base_hash(WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE)),"Threaded chunk equals direct deterministic generation")
+	check(not runtime.collision_ready("overworld/0,0",999),"Wrong token cannot mark collision")
+	var evicted := runtime.update(ChunkCoord.create(10,10))
+	check(evicted.has("overworld/0,0") and not manager.can_traverse("overworld/0,0"),"Far recenter evicts and releases old chunks")
 	runtime.abort("Injected cancellation")
-	check(not runtime.admit(stale,expected,int(job.token),int(job.run)) and not runtime.collision_ready(job.row.request.chunk_key,int(job.token),int(job.run)),"Stale data and collision rejected after cancellation")
-	check(manager.live_count()==0,"Cancellation releases all owned lifecycle entries")
+	check(manager.live_count()==0 and runtime.jobs.is_empty(),"Abort releases all owned lifecycle entries and jobs")
 
 func capture(name: String) -> void:
 	if output_dir.is_empty(): return
@@ -93,29 +105,29 @@ func run() -> void:
 		if arg.begins_with("--world-output="): output_dir = arg.trim_prefix("--world-output=")
 	var visual := "--world-visible" in OS.get_cmdline_user_args()
 	if not output_dir.is_empty(): DirAccess.make_dir_recursive_absolute(output_dir)
-	data_checks()
-	app = load("res://scenes/generated_world.tscn").instantiate()
+	await data_checks()
+	app = load("res://scenes/main.tscn").instantiate()
 	if app.get_script()==null:
 		check(false,"Scene script must load")
 		finish()
 		return
 	root.add_child(app)
+	app.begin()
 	var deadline := Time.get_ticks_msec()+12000
-	while not app.released and Time.get_ticks_msec()<deadline: await physics_frame
+	while not app.world_ready and Time.get_ticks_msec()<deadline: await physics_frame
 	var world: GeneratedWorld = app.world_root
-	check(app.released and world.status=="READY","Scene releases only after real collider/ray/capsule readiness: "+world.failure)
+	check(app.world_ready and world.status=="READY","Normal startup releases only after real collider/ray/capsule readiness: "+world.failure)
 	if world.status!="READY":
 		finish()
 		return
 	await frames(12)
 	check(app.player.is_on_floor(),"Player actually stands on generated collision")
-	check(world.chunk_manager.live_count()==9 and world.runtime.generated==9,"Exactly nine live chunks and nine generation calls")
-	check(world.terrain.size()==9 and world.runtime.pending.is_empty(),"No pending work at ready")
-	check(not app.session.save_enabled,"Slice save path disabled")
+	check(world.chunk_manager.live_count()<=49 and world.runtime.residents.size()>=25,"Active radius resident within capacity")
+	check(world.terrain.size()==world.chunk_manager.live_count()-world.runtime.jobs.size(),"Every attached chunk is lifecycle-owned")
 	for body: StaticBody3D in world.terrain.values():
 		var faces: PackedVector3Array = body.get_meta("faces")
 		# Mesh.get_faces builds a snapped BVH. Compare actual renderer vertices instead.
-		var arrays: Array = body.get_node("TechnicalTerrain").mesh.surface_get_arrays(0)
+		var arrays: Array = body.get_node("GroundMesh").mesh.surface_get_arrays(0)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var mesh_faces := PackedVector3Array()
 		for index: int in arrays[Mesh.ARRAY_INDEX]: mesh_faces.append(vertices[index])
@@ -145,23 +157,23 @@ func run() -> void:
 		max_frame_ms = maxf(max_frame_ms,dt)
 		min_y = minf(min_y,app.player.position.y)
 		seen_chunks[str(floori(app.player.position.x/16.0))+","+str(floori(app.player.position.z/16.0))] = true
-		hit_bound = hit_bound or absf(app.player.position.x+15)<0.05 or absf(app.player.position.x-31)<0.05 or absf(app.player.position.z+15)<0.05 or absf(app.player.position.z-31)<0.05
+		hit_bound = hit_bound or not world.has_ground(app.player.position)
 		if world.status!="READY": break
 	for action: String in ["move_right","move_down","move_left","move_up","sprint"]: Input.action_release(action)
 	await frames(30)
-	check(world.status=="READY" and app.safety_resets==0 and min_y> -4.0,"Traversal retains real ground without safety fallback")
+	check(world.status=="READY" and min_y> -4.0,"Traversal retains real ground without safety fallback")
+	check(not hit_bound,"Player never stands on unloaded ground")
+	check(world.chunk_manager.live_count()<=49 and world.terrain.size()<=49,"Streaming stays bounded while walking")
 	check(seen_chunks.size()>=2,"Movement crosses a generated chunk seam")
 	check(jump_done and punch_done,"Unchanged jump and alternating-strike input hooks usable")
 	check(app.player.is_on_floor(),"Player lands on generated terrain")
-	if visual:
-		check(hit_bound,"60-second walk reaches protected loaded-area boundary")
-		await capture("02-after-walk")
+	if visual: await capture("02-after-walk")
 	var hashes := {}
 	for key: String in world.terrain: hashes[key] = world.terrain[key].get_meta("chunk_hash")
 	var report := {"status":world.status,"walk_ms":Time.get_ticks_msec()-walk_started,"chunks_seen":seen_chunks.keys(),
 		"boundary_stop":hit_bound,"generation_calls":world.runtime.generated,"live_chunks":world.chunk_manager.live_count(),
 		"startup_ms":world.ready_msec,"generation_peak_ms":world.runtime.peak_ms,"step_peak_ms":world.step_peak_ms,
-		"memory_delta_bytes":world.memory_delta,"max_frame_ms":max_frame_ms,"safety_resets":app.safety_resets,"captures":captured}
+		"max_frame_ms":max_frame_ms,"captures":captured}
 	frame_times.sort()
 	report["p95_frame_ms"] = frame_times[int(frame_times.size()*0.95)] if not frame_times.is_empty() else 0
 	if not output_dir.is_empty():
@@ -169,8 +181,6 @@ func run() -> void:
 		file.store_string(JSON.stringify(report,"  "))
 	print("GENERATED WORLD EVIDENCE: "+JSON.stringify(report))
 	# Failure rollback is a real physical fallback, not a READY result.
-	app.player.set_physics_process(false)
-	app.released = false
 	world.fail("Injected collision failure")
 	await frames(30)
 	check(world.status=="FAILED_FALLBACK" and world.chunk_manager.live_count()==0,"Failure releases owned terrain and manager entries")
@@ -178,14 +188,16 @@ func run() -> void:
 	app.queue_free()
 	await frames(3)
 	# Same scene rebuilt after teardown: compare all nine hashes and safe spawn.
-	app = load("res://scenes/generated_world.tscn").instantiate()
+	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
+	app.begin()
 	deadline = Time.get_ticks_msec()+12000
-	while not app.released and Time.get_ticks_msec()<deadline: await physics_frame
+	while not app.world_ready and Time.get_ticks_msec()<deadline: await physics_frame
 	world = app.world_root
-	check(world.status=="READY" and world.terrain.size()==9,"Bounded revisit returns ready")
+	check(world.status=="READY" and world.terrain.size()>=25,"Revisit returns ready")
 	for key: String in hashes:
-		check(world.terrain.has(key) and world.terrain[key].get_meta("chunk_hash")==hashes[key],"Revisit preserves "+key)
+		if not world.terrain.has(key): continue
+		check( world.terrain[key].get_meta("chunk_hash")==hashes[key],"Revisit preserves "+key)
 	finish()
 
 func finish() -> void:

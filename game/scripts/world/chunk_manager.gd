@@ -42,5 +42,8 @@ func cancel(key: String, token: int) -> bool:
 	_requests.erase(key)
 	return true
 
+func token_for(key: String) -> int:
+	return int(_requests[key].token) if _requests.has(key) else 0
+
 func live_count() -> int:
 	return _requests.size()

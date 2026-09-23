@@ -214,7 +214,8 @@ func run() -> void:
 	var malformed_sequence := {"jump_south":{"fps":8,"loop":false,"path":"jump/south/frame_000.png"}}
 	var missing_sequence := {"jump_south":["res://art/2d/characters/player/duskroot/variants/default/jump/south/frame_missing.png"]}
 	check(AnimationBuilder.build_image_sequences(malformed_sequence,missing_sequence,Vector2(256,256)).get_animation_names().is_empty(),"Missing or damaged sequence clips fail closed without invented frames")
-	var app = load("res://scenes/main.tscn").instantiate()
+	var app = Node3D.new()
+	app.set_script(load("res://tests/fixtures/bootstrap_app.gd"))
 	root.add_child(app)
 	app.begin()
 	await create_timer(0.1).timeout

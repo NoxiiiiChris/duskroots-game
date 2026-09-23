@@ -1,6 +1,34 @@
 class_name TerrainPresenter
 extends RefCounted
-## Temporary technical presentation only. Does not decide semantic traversal.
+## Ground presentation for generated chunks: a procedural pixel ground tile
+## (placeholder until Sprite-Fusion terrain tiles exist) over the height mesh.
+## Does not decide semantic traversal.
+
+const TILE_METRES := 4.0
+const TILE_PIXELS := 64
+const GRASS := [Color("566b4f"),Color("5d7355"),Color("647a5a"),Color("6c8160"),Color("4d6147")]
+static var _material: StandardMaterial3D
+
+static func ground_material() -> StandardMaterial3D:
+	if _material!=null: return _material
+	var image := Image.create(TILE_PIXELS,TILE_PIXELS,false,Image.FORMAT_RGB8)
+	for y in range(TILE_PIXELS):
+		for x in range(TILE_PIXELS):
+			# Integer hash keeps the tile identical on every platform and run.
+			var h := (x*374761393+y*668265263)^0x5bd1e995
+			h = (h^(h>>13))*1274126177
+			h = absi(h^(h>>16))
+			var shade: int = 1+(h%3) if h%11!=0 else (4 if h%2==0 else 3)
+			image.set_pixel(x,y,GRASS[shade])
+	_material = StandardMaterial3D.new()
+	_material.albedo_texture = ImageTexture.create_from_image(image)
+	_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	_material.texture_repeat = true
+	_material.vertex_color_use_as_albedo = true
+	_material.roughness = 1.0
+	_material.metallic_specular = 0.0
+	_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return _material
 
 static func build(row: Dictionary) -> StaticBody3D:
 	var heights: Dictionary = {}
@@ -34,17 +62,13 @@ static func build(row: Dictionary) -> StaticBody3D:
 	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in range(faces.size()):
 		var height := faces[i].y
-		# A neutral diagnostic height tint, not a biome/material selection rule.
-		builder.set_color(Color("607870").lerp(Color("a3ab8b"),clampf((height+2.2)/4.4,0.0,1.0)))
+		# Subtle height shading multiplied over the ground tile.
+		builder.set_color(Color("c9cfbf").lerp(Color.WHITE,clampf((height+2.2)/4.4,0.0,1.0)))
+		builder.set_uv(Vector2(faces[i].x,faces[i].z)/TILE_METRES)
 		builder.add_vertex(faces[i])
 	builder.generate_normals()
 	builder.index()
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.roughness = 1.0
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	builder.set_material(material)
+	builder.set_material(ground_material())
 	var mesh := builder.commit()
 	var body := StaticBody3D.new()
 	body.name = "Terrain_"+row.request.chunk_key.replace("/","_").replace(",","_").replace("-","n")
@@ -57,7 +81,7 @@ static func build(row: Dictionary) -> StaticBody3D:
 	collision.shape = shape
 	body.add_child(collision)
 	var visual := MeshInstance3D.new()
-	visual.name = "TechnicalTerrain"
+	visual.name = "GroundMesh"
 	visual.mesh = mesh
 	body.add_child(visual)
 	body.set_meta("chunk_key",row.request.chunk_key)

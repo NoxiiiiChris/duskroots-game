@@ -61,7 +61,8 @@ func walk_to(scene: Node, target: Vector3) -> bool:
 	return false
 
 func run() -> void:
-	var scene = load("res://scenes/main.tscn").instantiate()
+	var scene = Node3D.new()
+	scene.set_script(load("res://tests/fixtures/bootstrap_app.gd"))
 	root.add_child(scene)
 	await frames(4)
 	check(not scene.started and scene.menu.visible,"Fresh launch shows title; movement is disabled")

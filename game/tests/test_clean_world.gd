@@ -38,7 +38,8 @@ func capture(label: String) -> void:
 	check(root.get_texture().get_image().save_png(folder+"/"+label+".png")==OK,"Graphical clean-world capture: "+label)
 
 func run() -> void:
-	var app = load("res://scenes/main.tscn").instantiate()
+	var app = Node3D.new()
+	app.set_script(load("res://tests/fixtures/bootstrap_app.gd"))
 	root.add_child(app)
 	await frames(5)
 	app.session.save_enabled = false

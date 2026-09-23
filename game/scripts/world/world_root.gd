@@ -19,6 +19,24 @@ func configure_substrate(value: Variant) -> bool:
 	origin_address = WorldAddress.from_cells("overworld",0,0,"ground",settings)
 	return true
 
+func spawn_point() -> Vector3:
+	return SPAWN
+
+func play_bounds() -> Vector4:
+	return BOUNDS
+
+func is_ready_for_play() -> bool:
+	return true
+
+func set_focus(_position: Vector3) -> void:
+	pass
+
+func prepare_spawn_for(_player: CharacterBody3D) -> void:
+	pass
+
+func has_ground(_position: Vector3) -> bool:
+	return true
+
 func _ready() -> void:
 	name = "WorldRoot"
 	var floor_body := StaticBody3D.new()

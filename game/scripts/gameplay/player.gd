@@ -45,6 +45,7 @@ const PULSE_LIGHT_GAIN := 1.35
 const PULSE_LIGHT_LAG := 0.12
 var controls_enabled := false
 var bounds := Vector4(-24, 24, -22, 20)
+var safe_spawn := Vector3(0, 0.1, 5)
 var visual: AnimatedSprite3D
 var occluded_outline: AnimatedSprite3D
 var glow_overlay: AnimatedSprite3D
@@ -548,8 +549,9 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	position.x = clampf(position.x, bounds.x, bounds.y)
 	position.z = clampf(position.z, bounds.z, bounds.w)
-	if position.y < -5.0:
-		position = Vector3(0, 0.1, 5)
+	if position.y < safe_spawn.y-8.0:
+		position = safe_spawn
+		velocity = Vector3.ZERO
 	var actual := get_real_velocity()
 	var moving := Vector2(actual.x,actual.z).length_squared()>0.01
 	if jump_active and is_on_floor() and velocity.y<=0.0:

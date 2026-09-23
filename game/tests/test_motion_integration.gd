@@ -50,7 +50,9 @@ func mouse(pressed: bool, point: Vector2) -> void:
 
 func run() -> void:
 	root.close_requested.connect(func(): push_error("MOTION INTERRUPTED: window close requested before completion"))
-	app = load("res://scenes/main.tscn").instantiate()
+	# Flat bootstrap floor keeps speed/jump-height measurements terrain-independent.
+	app = Node3D.new()
+	app.set_script(load("res://tests/fixtures/bootstrap_app.gd"))
 	app.tree_exiting.connect(func():
 		if not completed: push_error("MOTION INTERRUPTED: application exited before completion"))
 	root.add_child(app)
