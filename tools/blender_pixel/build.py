@@ -30,9 +30,13 @@ import sheets  # noqa: E402
 BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
 
 
+PROFILE_OVERRIDE: str | None = None  # set by --profile (e.g. duskroot_pixel_256 alternative)
+
+
 def load(character: str) -> tuple[dict, dict]:
     char = json.loads((TOOLS / "characters" / character / "character.json").read_text())
-    prof = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
+    name = PROFILE_OVERRIDE or char["profile"]
+    prof = json.loads((TOOLS / "profiles" / f"{name}.json").read_text())
     return char, prof
 
 
@@ -40,6 +44,8 @@ def render_raw(character: str, animation: str, raw_root: Path) -> Path:
     char, _ = load(character)
     cmd = [BLENDER, "--background", str(REPO / char["blend"]), "--python", str(TOOLS / "blender_entry.py"), "--",
            "--character", character, "--animation", animation, "--out", str(raw_root)]
+    if PROFILE_OVERRIDE:
+        cmd += ["--profile", PROFILE_OVERRIDE]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0 or "DUSKROOT_MANIFEST" not in proc.stdout:
         sys.stderr.write(proc.stdout[-4000:] + proc.stderr[-4000:])
@@ -93,7 +99,8 @@ def export_animation(character: str, animation: str, out_root: Path) -> dict:
 
 def build_character_sprites(character: str, animations: list[str], post_only: bool = False,
                             out_root: Path | None = None) -> list[dict]:
-    out_root = out_root or REPO / "build" / "sprites" / character
+    suffix = "" if not PROFILE_OVERRIDE else "_" + PROFILE_OVERRIDE.removeprefix("duskroot_pixel_")
+    out_root = out_root or REPO / "build" / "sprites" / f"{character}{suffix}"
     results = []
     for anim in animations:
         if not post_only:
@@ -109,7 +116,10 @@ def main() -> None:
     ap.add_argument("animations", nargs="+")
     ap.add_argument("--post-only", action="store_true")
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--profile", help="override character.json profile (alternative proposals)")
     a = ap.parse_args()
+    global PROFILE_OVERRIDE
+    PROFILE_OVERRIDE = a.profile
     res = build_character_sprites(a.character, a.animations, a.post_only, a.out)
     print(json.dumps([{k: (v if k != "qa" else {"ok": v["ok"], "errors": v["errors"][:5], **v["stats"]})
                        for k, v in r.items()} for r in res], indent=2))

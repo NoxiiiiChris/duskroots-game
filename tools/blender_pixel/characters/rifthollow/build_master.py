@@ -292,7 +292,7 @@ def build_material(marks_img) -> bpy.types.Material:
     dbw = nt.nodes.new("ShaderNodeRGBToBW"); dbw.location = (-220, 200)
     L(d2rgb.outputs["Color"], dbw.inputs[0])
     # key energy = pi, so lit == cos(angle to key) (+ rim contribution)
-    body = _ramp(nt, [(0.0, _rgba("deep")), (0.08, _rgba("shadow")), (0.30, _rgba("base")), (0.80, _rgba("light"))], -40, 200)
+    body = _ramp(nt, [(0.0, _rgba("deep")), (0.08, _rgba("shadow")), (0.30, _rgba("base")), (0.90, _rgba("light"))], -40, 200)
     body.name = "RH_body_bands"
     L(dbw.outputs[0], body.inputs[0])
 
@@ -301,14 +301,14 @@ def build_material(marks_img) -> bpy.types.Material:
     lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.location = (-600, -150)
     lw.inputs["Blend"].default_value = 0.5
     fpow = nt.nodes.new("ShaderNodeMath"); fpow.location = (-400, -150)
-    fpow.operation = "POWER"; fpow.inputs[1].default_value = 1.6
+    fpow.operation = "POWER"; fpow.inputs[1].default_value = 1.3
     L(lw.outputs["Facing"], fpow.inputs[0])
     gmul = nt.nodes.new("ShaderNodeMath"); gmul.location = (-220, -150)
     gmul.operation = "MULTIPLY"; gmul.name = "RH_gloss_amount"
     L(fpow.outputs[0], gmul.inputs[0])
     L(dbw.outputs[0], gmul.inputs[1])
     black = (0, 0, 0, 1)
-    edge = _ramp(nt, [(0.0, black), (0.40, _rgba("sheen"))], -40, -150)
+    edge = _ramp(nt, [(0.0, black), (0.20, _rgba("sheen_dim")), (0.34, _rgba("sheen"))], -40, -150)
     edge.name = "RH_edge_sheen"
     L(gmul.outputs[0], edge.inputs[0])
 

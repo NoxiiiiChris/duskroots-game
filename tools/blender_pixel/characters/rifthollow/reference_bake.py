@@ -20,16 +20,17 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import barycentric_transform
 
-# 128x128 = four 64x64 sides: ~0.015 x 0.022 m per texel, i.e. about one texel per
-# logical sprite pixel (0.02 m). Lines stay 1 px wide and stable instead of breaking up.
-TEX_W, TEX_H = 128, 128
+# 256x256 = four 128x128 sides (~0.0075 x 0.011 m per texel): about one texel per
+# supersampled render pixel. Line width is normalised later in screen space
+# (pixelpost.pixelize thins to 1 px), so the texture only has to be complete.
+TEX_W, TEX_H = 256, 256
 FACE_RGB = (238, 233, 238)  # reference eye colour; never an energy line
 ENERGY_DILATE = 0           # texels; texel ~ logical pixel, so no widening is needed
 # character side facing the camera in each reference view (root rotates, camera fixed)
 QUADRANT_FOR_VIEW = {"S": "front", "N": "back", "E": "neg_x", "W": "pos_x"}
 PRIMARY_VIEW = "S"
 FACING_PRIMARY = 0.50    # cos 60 deg
-FACING_SECONDARY = 0.80  # cos 37 deg
+FACING_SECONDARY = 0.87  # cos 30 deg: secondary views only paint what they see nearly head-on
 BRIGHT_MIN = 450       # r+g+b; line cores only (excludes grey sheen and soft line fringes)
 _OUTPUT_W = 256  # set from the profile in bake()
 

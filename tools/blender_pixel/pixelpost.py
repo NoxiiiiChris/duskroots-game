@@ -219,8 +219,39 @@ def _thin(mask: list[list[bool]]) -> list[list[bool]]:
     return m
 
 
+def _prune_spurs(m: list[list[bool]], length: int) -> list[list[bool]]:
+    """Remove side branches up to `length` px (end points next to a junction) -> calmer lines."""
+    h, w = len(m), len(m[0])
+    m = [row[:] for row in m]
+
+    def deg(x, y):
+        return sum(1 for dx, dy in _N8 if 0 <= x + dx < w and 0 <= y + dy < h and m[y + dy][x + dx])
+    for _ in range(length):
+        ends = []
+        for y in range(h):
+            for x in range(w):
+                if m[y][x] and deg(x, y) == 1:
+                    # only prune if this end belongs to a short branch that meets a junction
+                    path, (px, py), prev = [(x, y)], (x, y), None
+                    for _step in range(length):
+                        nxt = [(px + dx, py + dy) for dx, dy in _N8 if 0 <= px + dx < w and 0 <= py + dy < h
+                               and m[py + dy][px + dx] and (px + dx, py + dy) not in path]
+                        if len(nxt) != 1:
+                            break
+                        px, py = nxt[0]
+                        if deg(px, py) >= 3:
+                            ends.append((x, y))
+                            break
+                        path.append((px, py))
+        if not ends:
+            break
+        for x, y in ends:
+            m[y][x] = False
+    return m
+
+
 def pixelize(hi: Image.Image, factor: int, line: tuple[int, int, int], face: tuple[int, int, int],
-             outline: tuple[int, int, int] | None, min_line: int = 2) -> Image.Image:
+             outline: tuple[int, int, int] | None, min_line: int = 3, spur: int = 2) -> Image.Image:
     """Supersampled render -> pixel-art logical frame.
 
     Body colours: majority of non-marking pixels per block (stable clusters, no
@@ -259,7 +290,7 @@ def pixelize(hi: Image.Image, factor: int, line: tuple[int, int, int], face: tup
             dst[x, y] = (*body, 255)
             lmask[y][x] = nline > 0
             fmask[y][x] = nface >= half
-    skel = _thin(lmask)
+    skel = _prune_spurs(_thin(lmask), spur)
     # drop tiny specks (connected components smaller than min_line)
     seen = [[False] * w for _ in range(h)]
     for y in range(h):

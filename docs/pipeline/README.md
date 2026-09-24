@@ -13,7 +13,7 @@ from the brief. It does not replace the brief.
 | Branch / worktree | `feature/blender-pixel-pipeline` in `../Farming-BlenderPipeline` (isolated from `main`) |
 | Last milestone | Reference-projected energy lines and face; pixel-art finishing (1-px lines, majority downsample, inner outline); glow mask sheets; walk direction fixed. QA passes |
 | Master file | `art/blender/characters/rifthollow/rifthollow_master.blend` (rebuilt by `tools/blender_pixel/characters/rifthollow/build_master.py`) |
-| Render profile | `tools/blender_pixel/profiles/duskroot_pixel.json` |
+| Render profile | `tools/blender_pixel/profiles/duskroot_pixel.json` (active, 128×2). Alternative proposal: `duskroot_pixel_256.json` (256×1, reference density), built with `--profile duskroot_pixel_256` into `build/sprites/rifthollow_256/` |
 | Build command | `python3 tools/blender_pixel/build.py rifthollow static idle walk` → `build/sprites/rifthollow/` (git-ignored), including `preview.html` |
 | User gates passed (2026-09-24) | 8 directions (overrides the 4-direction project rule for this pipeline); 128×128 logical ×2; camera elevation 25°; model shape approved after iterative corrections. White lines are **energy lines** (glow later via Godot shader), not gloss |
 | Next step | User review of the pixel-art finishing and the corrected face/walk (`build/sprites/rifthollow/preview.html`, `docs/pipeline/qa/`). Then Godot import notes, an isolated preview scene with the glow shader, and brief section 80 doc cleanup (coordinated with the main session) |
@@ -74,7 +74,7 @@ Phase 2 reuse: add `characters/<name>/{character.json, build_master.py, actions.
 | anchor | (128,192): the world origin maps to it through camera shift | Existing Duskroot standard |
 | directions | N NE E SE S SW W NW; the character rotates about Z (S 0°, SE 45°, E 90°, … SW 315°) | Brief: 8 real renders, no mirroring |
 | EEVEE | 1 sample, film filter 0, Standard view, transparent film, no motion blur | Native low-res composition, no AA |
-| supersample | render 2× (256²), reduce with `pixelpost.pixelize` | Body: majority colour per 2×2 block (no point-sampling noise). Energy lines: coverage mask → Zhang-Suen 1-px skeleton, specks removed. Face: majority |
+| supersample | render 2×, reduce with `pixelpost.pixelize` | Body: majority colour per 2×2 block (no point-sampling noise). Energy lines: coverage mask → Zhang-Suen 1-px skeleton, spurs ≤2 px pruned, components <3 px removed. Face: majority |
 | post | alpha ≥128 → 255 else 0; palette limit 24, no dither; `outline: inner_dark` (silhouette pixels → `deep`) | Pixel-art look close to the reference: 1-px lines and a dark contour (pending user review) |
 
 Community techniques adopted: native low-res render with AA off (KitagawaGameDev); Shader-to-RGB and constant ramp NPR (Blender Studio); rotating direction root with a fixed camera (DirectionalSpriteBatchRender, blender_renderActions); packing with rows as directions and columns as frames (blender_directional_spritesheets). Only the concepts were adopted; no third-party code or add-ons are used.
