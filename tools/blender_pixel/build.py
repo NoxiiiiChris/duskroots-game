@@ -23,6 +23,7 @@ REPO = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
 import contact  # noqa: E402
 import pixelpost  # noqa: E402
+import preview  # noqa: E402
 import qa  # noqa: E402
 import sheets  # noqa: E402
 
@@ -91,6 +92,7 @@ def build_character_sprites(character: str, animations: list[str], post_only: bo
         if not post_only:
             render_raw(character, anim, out_root / "renders" / "raw")
         results.append(export_animation(character, anim, out_root))
+    preview.build_preview(character, out_root)
     return results
 
 

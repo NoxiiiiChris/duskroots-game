@@ -2,8 +2,8 @@
 
 The saved `art/blender/characters/rifthollow/rifthollow_master.blend` is the
 canonical source of truth. This script documents and reproduces how its base
-was built (geometry, UVs, markings, materials, rig, render rig). Actions are
-authored by `actions.py`. Re-running rebuilds the scene from nothing.
+was built (geometry, UVs, markings, materials, rig, render rig, actions from
+`actions.py`). Re-running rebuilds the scene from nothing.
 
     Blender --background --factory-startup --python build_master.py -- --save
 """
@@ -25,10 +25,12 @@ sys.path.insert(0, str(HERE.parent.parent))
 
 import importlib  # noqa: E402
 
+import actions  # noqa: E402
 import blender_render_rig  # noqa: E402
 import markings  # noqa: E402
 
 # live MCP sessions keep modules cached between runs
+importlib.reload(actions)
 importlib.reload(markings)
 importlib.reload(blender_render_rig)
 build_render_rig = blender_render_rig.build_render_rig
@@ -105,8 +107,9 @@ for side in "LR":
 TORSO_DEPTH = 1.2
 
 # head sits on the body: its underside is buried in neck/shoulders (no visible neck)
-HEAD_CENTER = (0.0, -0.005, 0.815)
-HEAD_RADII = (0.315, 0.285, 0.275)
+HEAD_CENTER = (0.0, -0.005, 0.834)
+HEAD_RADII = (0.298, 0.282, 0.300)  # rounder, slightly egg-shaped (user 2026-09-24)
+HEAD_EGG_TAPER = 0.07  # top narrows by this fraction
 
 CHAR_SCALE = markings.CHAR_SCALE  # single source: markings.py (UV atlas shares it)
 J = {k: tuple(c * CHAR_SCALE for c in v) for k, v in J.items()}
@@ -210,7 +213,8 @@ def build_head(col) -> bpy.types.Object:
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=1.0)
     for v in bm.verts:
-        v.co = Vector((v.co.x * HEAD_RADII[0], v.co.y * HEAD_RADII[1], v.co.z * HEAD_RADII[2]))
+        taper = 1.0 - HEAD_EGG_TAPER * max(v.co.z, 0.0)
+        v.co = Vector((v.co.x * HEAD_RADII[0] * taper, v.co.y * HEAD_RADII[1] * taper, v.co.z * HEAD_RADII[2]))
         # flatten the underside slightly (chin sits on the body like the reference)
         if v.co.z < -0.15:
             v.co.z = -0.15 + (v.co.z + 0.15) * 0.75
@@ -401,6 +405,21 @@ for _s in "LR":
     ]
 
 
+def _calibrate_pole(rig, con, side: str) -> float:
+    """Pole angle that keeps the rest pose unchanged (searched, so it holds for any proportions)."""
+    best = (0.0, 1e9)
+    for tenth in range(-1800, 1800, 5):
+        con.pole_angle = math.radians(tenth / 10)
+        bpy.context.view_layer.update()
+        err = 0.0
+        for n in (f"THIGH.{side}", f"SHIN.{side}"):
+            q = rig.pose.bones[n].matrix.to_quaternion()
+            err += q.rotation_difference(rig.data.bones[n].matrix_local.to_quaternion()).angle
+        if err < best[1]:
+            best = (con.pole_angle, err)
+    return best[0]
+
+
 def build_rig(col, root_obj):
     arm = bpy.data.armatures.new("RIFTHOLLOW_rig_data")
     arm.display_type = "OCTAHEDRAL"
@@ -422,15 +441,24 @@ def build_rig(col, root_obj):
     # the COG/pelvis bone points up; COG itself should not be connected
     eb["COG"].use_connect = False
     for s in "LR":
-        sx = eb[f"FOOT.{s}"].head.x
+        # leg IK: IK_FOOT sits at the ankle and owns the foot (planted feet for walk/idle)
+        ank = eb[f"FOOT.{s}"].head.copy()
+        knee = eb[f"SHIN.{s}"].head.copy()
         ik = eb.new(f"IK_FOOT.{s}")
-        ik.head = (sx, 0.0, 0.0); ik.tail = (sx, -0.16, 0.0); ik.parent = eb["ROOT"]; ik.use_deform = False
+        ik.head = ank; ik.tail = (ank.x, ank.y - 0.16, ank.z); ik.parent = eb["ROOT"]; ik.use_deform = False
+        eb[f"FOOT.{s}"].use_connect = False
+        eb[f"FOOT.{s}"].parent = ik
         pole = eb.new(f"POLE_KNEE.{s}")
-        pole.head = (sx, -0.45, 0.17); pole.tail = (sx, -0.55, 0.17); pole.parent = eb["ROOT"]; pole.use_deform = False
-        # roll bones so local X is the natural hinge axis
+        pole.head = (knee.x, -0.5, knee.z); pole.tail = (knee.x, -0.6, knee.z)
+        pole.parent = eb["ROOT"]; pole.use_deform = False
+    # Consistent rolls: local Z points forward (-Y) on every spine/limb bone, so
+    # rot X = bend forward/back and rot Z = swing sideways everywhere; feet: Z up.
     for b in eb:
-        if b.name.startswith(("THIGH", "SHIN", "FOOT")):
-            b.roll = 0.0
+        if b.name.startswith("FOOT"):
+            b.align_roll(Vector((0.0, 0.0, 1.0)))
+        elif b.name in ("COG", "SPINE", "CHEST", "NECK", "HEAD") or b.name.startswith(
+                ("THIGH", "SHIN", "UPPERARM", "FOREARM", "HAND")):
+            b.align_roll(Vector((0.0, -1.0, 0.0)))
     bpy.ops.object.mode_set(mode="OBJECT")
 
     pb = rig.pose.bones
@@ -438,12 +466,8 @@ def build_rig(col, root_obj):
         c = pb[f"SHIN.{s}"].constraints.new("IK")
         c.target = rig; c.subtarget = f"IK_FOOT.{s}"
         c.pole_target = rig; c.pole_subtarget = f"POLE_KNEE.{s}"
-        c.pole_angle = math.radians(-90)
         c.chain_count = 2
-        cr = pb[f"FOOT.{s}"].constraints.new("COPY_ROTATION")
-        cr.target = rig; cr.subtarget = f"IK_FOOT.{s}"
-        cr.mix_mode = "BEFORE"; cr.target_space = "LOCAL_OWNER_ORIENT"; cr.owner_space = "LOCAL"
-        cr.enabled = False  # foot follows shin by default; enable per action if needed
+        c.pole_angle = _calibrate_pole(rig, c, s)
     for p in pb:
         p.rotation_mode = "XYZ"
     # bone collections: controls vs deform
@@ -502,9 +526,12 @@ def build(save: bool = False) -> dict:
 
     profile = load_profile()
     build_render_rig(scene, profile, target=root)
+    scene.render.fps = 24
+    info_actions = actions.build_all(rig)
 
     info = {"objects": sorted(o.name for o in bpy.data.objects),
-            "body_faces": len(body.data.polygons), "head_faces": len(head.data.polygons)}
+            "body_faces": len(body.data.polygons), "head_faces": len(head.data.polygons),
+            "actions": info_actions}
     if save:
         ASSET_DIR.mkdir(parents=True, exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH), relative_remap=True, compress=True)

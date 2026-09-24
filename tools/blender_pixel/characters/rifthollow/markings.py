@@ -22,7 +22,7 @@ TEX_W = 256
 TEX_H = 128
 # Global Rifthollow design scale (single source; build_master imports it).
 # Calibrated so the South render matches the reference height (118 of 256 px).
-CHAR_SCALE = 1.19
+CHAR_SCALE = 1.13
 # Character-space extent covered by each half of the atlas (scaled metres).
 X_MIN, X_MAX = -0.48, 0.48
 Z_MIN, Z_MAX = 0.0, 1.40
@@ -48,16 +48,16 @@ FRONT_CRACKS = [
     # left forearm
     [(-0.207, 0.440), (-0.218, 0.395), (-0.222, 0.355)],
 ]
-FRONT_EYES = [(-0.100, 0.875), (0.100, 0.875)]  # eye blocks (EYE_W x EYE_H texels)
+FRONT_EYES = [(-0.098, 0.893), (0.098, 0.893)]  # eye blocks (EYE_W x EYE_H texels)
 EYE_W, EYE_H = 6, 10
-FRONT_MOUTH = [(-0.028, 0.815), (0.028, 0.815)]
+FRONT_MOUTH = [(-0.028, 0.833), (0.028, 0.833)]
 
 # Back view (x as seen from behind: +x = character's right side on screen-left).
 BACK_CRACKS = [
     # skull crack (reference north view: branching crack over the back of the head)
-    [(-0.200, 0.915), (-0.080, 0.870), (0.020, 0.905), (0.120, 0.845)],
-    [(0.020, 0.905), (0.060, 0.985)],
-    [(-0.080, 0.870), (-0.110, 0.790)],
+    [(-0.190, 0.935), (-0.080, 0.890), (0.020, 0.925), (0.115, 0.865)],
+    [(0.020, 0.925), (0.060, 1.005)],
+    [(-0.080, 0.890), (-0.105, 0.810)],
     # back torso crack
     [(-0.040, 0.560), (0.000, 0.480), (0.060, 0.430)],
     [(0.000, 0.480), (-0.060, 0.410)],

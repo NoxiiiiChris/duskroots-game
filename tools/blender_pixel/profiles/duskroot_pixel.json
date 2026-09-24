@@ -10,7 +10,7 @@
   "output_height": 256,
 
   "camera_name": "DUSKROOT_SPRITE_CAMERA",
-  "camera_elevation_deg": 35.264,
+  "camera_elevation_deg": 25.0,
   "camera_distance": 20.0,
   "ortho_scale": 2.56,
   "frame_anchor": [128, 192],
