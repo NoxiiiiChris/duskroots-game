@@ -2,6 +2,8 @@
 
 Godot project: `game/project.godot`; project scope is this Farming directory (currently no Git repository). Follow the user's supplied Global Codex Operating Base. Load only relevant domain documentation. Do not modify unrelated active work. Root `README.md`, `Documentation/domains/`, and `Project_Knowledge/project-state/README.md` provide navigation; historical statuses are not fresh runtime evidence.
 
+**Binding product plan (2026-09-24): [Documentation/alpha-plan.md](Documentation/alpha-plan.md)** — first Steam Playtest, phases A1-A9, many points still to be asked of the user (§13). Sprite-Fusion items 12-20 are shelved.
+
 Canonical supplied Sprite-Fusion migration specification: [Documentation/sprite-fusion-migration.md](Documentation/sprite-fusion-migration.md). Its ordered execution remains in the existing [clean-world plan](Documentation/rebaseline-clean-world-plan.md); persistence of the specification does not itself authorize architecture, runtime, asset, provider or promotion changes.
 
 Binding presentation decision: [Documentation/architecture.md](Documentation/architecture.md#binding-sprite-driven-presentation-architecture--2026-09-20) with domain consequences in [art and presentation decisions](Documentation/domains/art-and-presentation/decisions.md). Duskroots targets 2D-sprite-driven spatial 2.5D presentation; this accepted documentation decision is not runtime or asset implementation. The clean-world plan owns the remaining ordered migration.

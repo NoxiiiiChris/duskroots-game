@@ -383,6 +383,13 @@ through 2D sprites, sheets, decals or masks over the retained spatial runtime.
 
 ### Binding post-R4 execution order
 
+**Superseded 2026-09-24 (user decision):** the binding order is now the
+[Alpha plan](alpha-plan.md) (first Steam Playtest). Steps 1-2 below are
+done; steps 3-4 (M4 mobs, M6 combat) move into Alpha phases A7/A6. The
+Sprite-Fusion items 12-20 above are shelved as not gameplay-relevant.
+
+
+
 1. Entity foundation and PlayerEntity: identity, level/XP, element, faction,
    vitals/revision and HUD projection. Black body remains; primary element owns
    the rift/accent palette.
