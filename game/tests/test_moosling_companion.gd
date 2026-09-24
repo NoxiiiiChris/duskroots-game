@@ -38,11 +38,11 @@ func run() -> void:
 	check(MobDirector.moosling_for(seed,ChunkCoord.create(9,4))==MobDirector.moosling_for(seed,ChunkCoord.create(9,4)),"Moosling spawn derivation is deterministic")
 	var app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
+	app.begin()
 	app.session.save_enabled = false
 	# Terrain v2 moves the starter onto open ground near the terrain-aware spawn.
 	var starter_at: Vector3 = app.mobs.starter_position()
 	starter = MobDirector.moosling_for(seed,ChunkRuntimeCoordinator.coord_for_position(starter_at),starter_at)
-	app.begin()
 	check(await wait_until(func(): return app.world_ready and app.mobs.mooslings.has(starter.spawn_id),12.0),"Starter Moosling exists once the world is ready")
 	var moosling: Moosling = app.mobs.mooslings.get(starter.spawn_id)
 	if moosling==null:

@@ -40,23 +40,26 @@ func button_named(parent: Node, text: String) -> Button:
 	return null
 
 func run() -> void:
+	var folder := "user://test_runs/clean_ui_"+Crypto.new().generate_random_bytes(6).hex_encode()
 	var app = load("res://scenes/main.tscn").instantiate()
+	app.catalogue_root = folder
 	root.add_child(app)
 	await frames(3)
-	var folder := "user://test_runs/clean_ui_"+Crypto.new().generate_random_bytes(6).hex_encode()
-	var path := folder+"/duskroot.json"
-	app.session.saver = Saves.new(path)
-	app.show_menu()
-	var start := button_named(app.menu,"Start Duskroot")
-	check(start!=null,"Title offers start for an isolated unsaved session")
+	var start := button_named(app.menu,"Play")
+	check(start!=null and app.world_root==null,"Title offers Play; no world exists yet")
 	start.pressed.emit()
+	button_named(app.menu,"New world").pressed.emit()
+	button_named(app.menu,"Choose element").pressed.emit()
 	await frames(2)
-	# A new game first asks for the element (ENTITY-002), then starts.
-	check(not app.started and app.menu_items.has_node("Element_storm"),"Start asks for the player's element first")
+	# A new world first asks for the element (ENTITY-002), then loads.
+	check(not app.started and app.menu_items.has_node("Element_storm"),"A new world asks for the player's element first")
 	app.menu_items.get_node("Element_storm").pressed.emit()
-	await frames(2)
-	check(app.started and app.session.save_enabled,"Start enters a save-enabled session")
+	var deadline := Time.get_ticks_msec()+20000
+	while app.app_state=="loading" and Time.get_ticks_msec()<deadline: await physics_frame
+	await frames(4)
+	check(app.started and app.session.save_enabled,"The new world starts save-enabled")
 	check(app.session.world.player_entity("local").primary_element=="storm","The chosen element is stored with the new character")
+	var path: String = app.catalogue.save_path(app.descriptor)
 	app.session.time_frozen = true
 	app.session.world.state.minute = 1140
 	await create_timer(0.2).timeout
@@ -78,19 +81,19 @@ func run() -> void:
 	await press("menu")
 	check(not app.menu_open and app.player.controls_enabled,"Escape resumes clean-world controls")
 	await press("save_session")
-	check(FileAccess.file_exists(path) and app.session.saver.load_game().ok,"F5 writes only the explicitly isolated verified save")
+	check(FileAccess.file_exists(path) and app.session.saver.load_game().ok,"F5 writes the world's own verified save")
 	app.session.world.state.minute = 800
 	app.session.load_session()
 	await frames(3)
 	check(app.session.world.state.minute==720,"Load restores isolated clock state")
 	app.show_menu()
-	check(button_named(app.menu,"Load last Duskroot session")!=null and button_named(app.menu,"Save & quit")!=null,"Saved-session menu retains load/save choices")
-	var committed := FileAccess.get_file_as_string(path)
-	app.session.start_session()
-	check(not app.session.save_enabled and not app.session.save_session() and FileAccess.get_file_as_string(path)==committed,"Starting a local session cannot overwrite existing save")
+	check(button_named(app.menu,"Reload last save")!=null and button_named(app.menu,"Save & quit")!=null and button_named(app.menu,"Save & exit to title")!=null,"The pause menu offers reload, save & exit and save & quit")
+	app.close_world(false)
 	for suffix: String in ["",".tmp",".bak1",".bak2",".bak1.tmp",".bak2.tmp"]:
 		if FileAccess.file_exists(path+suffix):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path.get_base_dir()+"/world.json"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(folder))
 	print("PLAYABLE DUSKROOT: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)

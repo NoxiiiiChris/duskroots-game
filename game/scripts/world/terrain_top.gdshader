@@ -35,12 +35,24 @@ uniform float macro_strength = 0.07;
 // Kernel reach beyond a cell edge (m) and the jitter that roughens it.
 uniform float blend_metres = 0.9;
 uniform float jitter = 0.32;
+// Edge readability (2026-09-24): a dark outline where the terrace drops
+// away, a light lip just inside it, and a stepped contact shade at the foot
+// of the next wall up. Distances come from the contour mesher (metres).
+uniform float outline_metres = 0.07;
+uniform float lip_metres = 0.14;
+uniform float outline_dark = 0.5;
+uniform float lip_light = 1.16;
+uniform float foot_metres = 0.5;
+uniform float foot_shade = 0.3;
 
 varying vec3 world_pos;
 // Terrace level of this surface + 1 (from the contour mesher). Contoured
 // edges do not follow cells, so a pixel's own cell may lie on another level;
 // blending uses the surface's own level, never the cell's.
 varying float surface_level;
+// Distance to this terrace's own drop edge, and to the next wall's foot.
+varying float edge_metres;
+varying float foot_metres_left;
 
 float hash(vec2 p) {
 	uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u);
@@ -76,6 +88,8 @@ vec4 overlay_color(int set, vec2 uv) {
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	surface_level = UV2.x;
+	edge_metres = UV2.y;
+	foot_metres_left = COLOR.a;
 }
 
 void fragment() {
@@ -138,7 +152,16 @@ void fragment() {
 	// Macro patches: bilinear value noise over 24 m, cut into three steps.
 	float n = value_noise(p / macro_metres);
 	float macro = n < 0.33 ? 1.0 - macro_strength : (n > 0.67 ? 1.0 + macro_strength : 1.0);
-	ALBEDO = color * tint_of[biome] * COLOR.rgb * macro;
+	// Edges on whole texels: the outline and lip read as pixel lines.
+	float edge = floor(edge_metres * px_per_metre + 0.5) / px_per_metre;
+	float shade = 1.0;
+	if (edge < outline_metres) shade = outline_dark;
+	else if (edge < lip_metres) shade = lip_light;
+	// Two-step contact shade toward the foot of a higher wall.
+	float foot = foot_metres_left;
+	if (foot < foot_metres * 0.45) shade *= 1.0 - foot_shade;
+	else if (foot < foot_metres) shade *= 1.0 - foot_shade * 0.5;
+	ALBEDO = color * tint_of[biome] * COLOR.rgb * macro * shade;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

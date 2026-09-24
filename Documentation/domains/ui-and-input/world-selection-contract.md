@@ -98,3 +98,13 @@ world-preparation pipeline; collision, required systems and a valid addressed
 spawn must be ready before gameplay input. Errors/cancel never replace a save
 or let an old request activate a scene. Existing request_id is not load cancellation.
 M7/M8 and this contract's catalogue/delete/preview protections remain unchanged.
+
+## Amendment 2026-09-24 (user decisions)
+
+Implemented locally: `WorldDescriptor`, `WorldCatalogue`, world list with
+PixelPlanets preview (commit `8ec6ee305527946ae415f4e7875587c974add273`,
+provenance `game/art/vendor/pixelplanets/provenance.json`; shown: earth-like Rivers/LandMasses only),
+word-or-number seeds, final delete after confirmation. The protected-legacy
+clauses above are superseded: old saves are no longer read and the user
+removes the files. Details: [decisions](decisions.md#2026-09-24--local-worlds-bootstrap-and-settings-runtime-user-decisions).
+Multiplayer tab remains `Planned` (M7).

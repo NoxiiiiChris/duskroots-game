@@ -217,10 +217,11 @@ func check_maps() -> void:
 func run() -> void:
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
+	# No world exists at the title: begin() opens the (unsaved) test world.
+	app.begin()
 	app.session.save_enabled = false
 	app.session.time_frozen = true
 	app.session.world.state.minute = 720
-	app.begin()
 	# A/B captures must share a fixed camera, not different points in follow lerp.
 	# This disables only this fixture's presentation process, not player physics.
 	app.set_process(false)

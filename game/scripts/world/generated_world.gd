@@ -15,6 +15,8 @@ const POND_SPEED := 0.7
 var prop_clearings: Array = []
 
 var runtime: ChunkRuntimeCoordinator
+## Canonical decimal world seed (WorldDescriptor.seed); set before _ready.
+var seed_text := "1"
 var terrain: Dictionary = {}
 var status := "LOADING"
 var failure := ""
@@ -32,7 +34,7 @@ func _ready() -> void:
 	configure_substrate(ChunkRuntimeCoordinator.STREAMING)
 	super._ready()
 	started_usec = Time.get_ticks_usec()
-	runtime = ChunkRuntimeCoordinator.new(chunk_manager)
+	runtime = ChunkRuntimeCoordinator.new(chunk_manager,seed_text)
 	if not runtime.failed.is_empty():
 		fail(runtime.failed)
 		return
@@ -53,6 +55,13 @@ func play_bounds() -> Vector4:
 	if status!="READY": return super.play_bounds()
 	var limit := float(ChunkCoord.LIMIT)
 	return Vector4(-limit,limit,-limit,limit)
+
+## Measured start-area progress: chunks with verified collision out of the
+## chunks the start area requires (no timed estimates).
+func load_progress() -> Dictionary:
+	if runtime==null: return {"done":0,"total":1,"status":status}
+	var progress := runtime.settle_progress()
+	return {"done":progress.x,"total":progress.y,"status":status}
 
 func is_ready_for_play() -> bool:
 	return status in ["READY","FAILED_FALLBACK"]

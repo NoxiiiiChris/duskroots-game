@@ -200,6 +200,8 @@ commands = [
     ('slime-combat-tests', ['--headless', '--script', 'res://tests/test_slime_combat.gd']),
     ('moosling-companion-tests', ['--headless', '--script', 'res://tests/test_moosling_companion.gd']),
     ('entity-foundation-tests', ['--headless', '--script', 'res://tests/test_entity_foundation.gd']),
+    ('settings-tests', ['--headless', '--script', 'res://tests/test_settings.gd']),
+    ('world-catalogue-tests', ['--headless', '--script', 'res://tests/test_world_catalogue.gd']),
 ]
 check_duskroot_naming()
 check_typography()

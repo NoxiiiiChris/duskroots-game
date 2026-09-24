@@ -99,7 +99,7 @@ static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationC
 	out["pools"] = source.pools(coord)
 	# Contoured terrace/shore geometry is pure data: build it off the main thread.
 	var size := 8
-	out["mesh"] = TerrainContourMesher.mesh(source.cells_around(coord,2),coord.x*size,coord.y*size,source.edge_seed())
+	out["mesh"] = TerrainContourMesher.mesh(source.cells_around(coord,3),coord.x*size,coord.y*size,source.edge_seed())
 	# Snapshot and hash are pure and expensive; keep them off the main thread.
 	out["snapshot"] = WorldGenerationResultBatch.snapshot(chunk,settings) if chunk!=null else {}
 	out["hash"] = chunk.base_hash(settings) if chunk!=null else ""
@@ -135,6 +135,17 @@ func collision_ready(key: String, token: int) -> bool:
 	return true
 
 ## True once every chunk within active radius of the center is resident.
+## [resident, required] chunks of the active area that settled() waits for.
+func settle_progress() -> Vector2i:
+	var radius: int = config.get_value("active_radius") if config!=null else 0
+	var total := (radius*2+1)*(radius*2+1)
+	if center==null: return Vector2i(0,total)
+	var done := 0
+	for x in range(center.x-radius,center.x+radius+1):
+		for y in range(center.y-radius,center.y+radius+1):
+			if residents.has(key_for(ChunkCoord.create(x,y))): done += 1
+	return Vector2i(done,total)
+
 func settled() -> bool:
 	if center==null or not failed.is_empty(): return false
 	var radius: int = config.get_value("active_radius")

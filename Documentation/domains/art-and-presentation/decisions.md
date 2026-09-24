@@ -91,3 +91,15 @@ input where labelled; they do not override this decision.
 - Environmental sway/pulse uses bounded versioned shaders over canonical static
   sprites, stable `WorldAddress` phase, offscreen suspension and reduced motion.
   Shader animation cannot change gameplay, collision, navigation or authority.
+
+## 2026-09-24 — Terrace edge readability (user request)
+
+Height steps were hard to read wherever no wall faces the camera. Terrace tops
+now carry the metric distance to their own drop edge and to the foot of the
+next wall up (from the contour mesher's fields, identical from every camera
+position). `terrain_top.gdshader` draws a dark pixel outline (0.07 m) with a
+light lip inside it and a two-step contact shade (0.5 m) at wall feet; walls
+darken 30 % toward their foot. Geometric, no screen-space pass. Status:
+`Implemented`, accepted by the user 2026-09-24 (tuning uniforms: outline_metres,
+lip_metres, outline_dark, lip_light, foot_metres, foot_shade).
+

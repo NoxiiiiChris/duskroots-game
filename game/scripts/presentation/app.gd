@@ -43,23 +43,40 @@ var _ui_layout_queued := false
 var world_ready := false
 var last_safe_position := Vector3.ZERO
 var mobs: MobDirector
+## Application settings: loaded and applied before any other service.
+var settings: DuskrootSettings
+var settings_menu: SettingsMenu
+var settings_path := SettingsStore.DEFAULT_PATH
+## Local world catalogue and the world currently open (null: none, or an
+## unsaved developer/test world opened through begin()).
+var catalogue: WorldCatalogue
+var catalogue_root := WorldCatalogue.DEFAULT_ROOT
+var descriptor: WorldDescriptor
+var world_menu: WorldMenu
+var backdrop: SpaceBackdrop
+## Observable application state (single owner: this script):
+## title -> worlds -> loading -> playing, and back to title on exit.
+var app_state := "startup"
+## Every load request gets a new epoch; readiness from an older request can
+## never activate gameplay.
+var load_epoch := 0
+var load_error := ""
 
 func _ready() -> void:
 	# Keep the project identifier stable for existing user:// saves.
 	get_window().title = "Duskroots"
 	Bindings.install()
-	world_root = create_world()
-	add_child(world_root)
-	if world_root.has_signal("fallback_activated"):
-		world_root.fallback_activated.connect(_on_world_fallback)
-	player = Player.new()
-	player.name = "LocalRifthollow"
-	add_child(player)
-	# Physics waits for verified spawn ground; see _physics_process.
-	player.set_physics_process(false)
-	reset_position()
-	world_root.set_focus(player.position)
-	player.terrain_speed_scale = world_root.speed_scale_at(player.position)
+	# Settings first: controls, audio and display are applied before the
+	# world, the player, audio playback or the menu exist.
+	# Test runners (SceneTree scripts) never read or write the player's file.
+	if get_tree().get_script()!=null and settings_path==SettingsStore.DEFAULT_PATH:
+		settings_path = "user://duskroot_test_runs/settings.cfg"
+	settings = DuskrootSettings.new()
+	add_child(settings)
+	settings.start(settings_path,[InputSettingsAdapter.new(),AudioSettingsAdapter.new(),DisplaySettingsAdapter.new(get_window())])
+	if get_tree().get_script()!=null and catalogue_root==WorldCatalogue.DEFAULT_ROOT:
+		catalogue_root = "user://duskroot_test_runs/worlds"
+	catalogue = WorldCatalogue.new(catalogue_root)
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = CAMERA_DEFAULT_SIZE
@@ -89,26 +106,28 @@ func _ready() -> void:
 	sun.shadow_bias = 0.03
 	sun.shadow_normal_bias = 0.6
 	add_child(sun)
-	flashlight = Flashlight.new()
-	flashlight.name = "DuskrootFlashlight"
-	add_child(flashlight)
-	flashlight.configure(self,player,camera)
+	# No world exists at launch: the title, world list and loading screen
+	# sit on a calm space backdrop.
+	backdrop = SpaceBackdrop.new()
+	add_child(backdrop)
 	build_ui()
+	settings_menu = SettingsMenu.new()
+	add_child(settings_menu)
+	settings_menu.configure(self,settings)
+	world_menu = WorldMenu.new()
+	add_child(world_menu)
+	world_menu.configure(self)
 	post_process = PostProcess.new()
 	post_process.name = "GlobalPostProcess"
 	add_child(post_process)
 	session = DuskrootSession.new()
 	add_child(session)
 	session.configure(self)
-	if world_root is GeneratedWorld:
-		mobs = MobDirector.new()
-		mobs.name = "Mobs"
-		add_child(mobs)
-		mobs.configure(world_root,player,session.world)
 	animation_showcase = AnimationShowcase.new()
 	add_child(animation_showcase)
 	animation_showcase.configure(self)
 	get_tree().auto_accept_quit = false
+	app_state = "title"
 	show_menu()
 	if "--play" in OS.get_cmdline_user_args():
 		begin()
@@ -117,6 +136,105 @@ func _ready() -> void:
 
 func create_world() -> WorldRoot:
 	return GeneratedWorld.new()
+
+## Load request: builds the world, player and session for `target` (null:
+## an unsaved developer/test world) behind the loading screen. Gameplay
+## starts only when this request's readiness barrier passes.
+func open_world(target: WorldDescriptor, element: String = "") -> bool:
+	if world_root!=null: close_world(false)
+	load_epoch += 1
+	load_error = ""
+	descriptor = target
+	app_state = "loading"
+	world_root = create_world()
+	if world_root is GeneratedWorld and target!=null:
+		world_root.seed_text = target.seed
+	add_child(world_root)
+	if world_root.has_signal("fallback_activated"):
+		world_root.fallback_activated.connect(_on_world_fallback)
+	player = Player.new()
+	player.name = "LocalRifthollow"
+	add_child(player)
+	# Physics waits for verified spawn ground; see _physics_process.
+	player.set_physics_process(false)
+	player.controls_enabled = false
+	reset_position()
+	world_root.set_focus(player.position)
+	player.terrain_speed_scale = world_root.speed_scale_at(player.position)
+	focus = player.position+Vector3(0,0,-1)
+	place_camera()
+	flashlight = Flashlight.new()
+	flashlight.name = "DuskrootFlashlight"
+	add_child(flashlight)
+	flashlight.configure(self,player,camera)
+	hud.player = player
+	var opened: Dictionary = session.open(target,catalogue,element)
+	if not opened.ok:
+		_fail_load(str(opened.message))
+		return false
+	if world_root is GeneratedWorld:
+		mobs = MobDirector.new()
+		mobs.name = "Mobs"
+		add_child(mobs)
+		mobs.configure(world_root,player,session.world)
+	if target!=null:
+		menu_open = true
+		menu_scrim.show()
+		menu.show()
+		world_menu.show_loading(target)
+	return true
+
+## Leaves the open world (optionally saving first) and frees everything the
+## load request created. Returns false if a requested save failed.
+func close_world(save: bool) -> bool:
+	if save and started and session.save_enabled and not session.save_session():
+		return false
+	load_epoch += 1
+	started = false
+	world_ready = false
+	if animation_showcase!=null and animation_showcase.is_open(): animation_showcase.close()
+	for node: Node in [mobs,flashlight,player,world_root]:
+		if node!=null and is_instance_valid(node):
+			remove_child(node)
+			node.queue_free()
+	mobs = null
+	flashlight = null
+	player = null
+	world_root = null
+	hud.player = null
+	hud.hide()
+	session.close()
+	descriptor = null
+	app_state = "title"
+	backdrop.show()
+	return true
+
+func cancel_load() -> void:
+	if app_state!="loading": return
+	close_world(false)
+	world_menu.show_list()
+
+func _fail_load(message: String) -> void:
+	var failed := descriptor
+	load_error = message
+	close_world(false)
+	menu_open = true
+	menu_scrim.show()
+	menu.show()
+	world_menu.show_failed(failed,message)
+
+func _world_ready_reached(epoch: int) -> void:
+	if epoch!=load_epoch or app_state!="loading": return
+	app_state = "playing"
+	backdrop.hide()
+	world_menu.close()
+	begin()
+
+func exit_to_title() -> void:
+	if not close_world(true):
+		show_menu()
+		return
+	show_menu()
 
 func reset_position() -> void:
 	if animation_showcase!=null and animation_showcase.is_open():
@@ -132,7 +250,14 @@ func _on_world_fallback() -> void:
 	if world_ready: reset_position()
 
 func _physics_process(_delta: float) -> void:
+	if world_root==null or player==null:
+		return
 	if not world_ready:
+		# A catalogue world never falls back to the bootstrap floor: the
+		# request fails visibly with retry/back instead.
+		if descriptor!=null and world_root is GeneratedWorld and world_root.status=="FAILED_FALLBACK":
+			_fail_load("The world could not be prepared: "+str(world_root.failure))
+			return
 		world_root.prepare_spawn_for(player)
 		if world_root.is_ready_for_play():
 			world_ready = true
@@ -140,6 +265,7 @@ func _physics_process(_delta: float) -> void:
 			focus = player.position+Vector3(0,0,-1)
 			place_camera()
 			player.set_physics_process(true)
+			_world_ready_reached(load_epoch)
 		return
 	world_root.set_focus(player.position)
 	player.terrain_speed_scale = world_root.speed_scale_at(player.position)
@@ -155,7 +281,7 @@ func place_camera() -> void:
 	camera.look_at(focus,Vector3.UP)
 
 func _process(delta: float) -> void:
-	if started:
+	if started and player!=null:
 		focus = focus.lerp(player.position+Vector3(0,0,-1),1.0-exp(-4.5*delta))
 		camera.size = lerpf(camera.size,zoom_target,1.0-exp(-CAMERA_ZOOM_SMOOTHING*delta))
 		place_camera()
@@ -172,6 +298,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if started and not menu_open and event.is_action_pressed("animation_showcase"):
 		animation_showcase.open()
 		get_viewport().set_input_as_handled()
+		return
+	if settings_menu!=null and settings_menu.is_open():
+		if event.is_action_pressed("menu"):
+			settings_menu.back()
+			get_viewport().set_input_as_handled()
+		return
+	if world_menu!=null and world_menu.is_open():
+		if event.is_action_pressed("menu"):
+			world_menu.back()
+			get_viewport().set_input_as_handled()
 		return
 	if session.handle_input(event):
 		get_viewport().set_input_as_handled()
@@ -389,8 +525,14 @@ func menu_button(text: String, callback: Callable) -> Button:
 	return button
 
 func show_menu() -> void:
+	if settings_menu!=null and settings_menu.is_open():
+		settings.revert_pending()
+		settings.cancel_draft()
+		settings_menu.close()
+	if world_menu!=null and world_menu.is_open() and app_state!="loading":
+		world_menu.close()
 	menu_open = true
-	player.controls_enabled = false
+	if player!=null: player.controls_enabled = false
 	hud.hide()
 	menu_scrim.show()
 	menu.show()
@@ -408,52 +550,36 @@ func show_menu() -> void:
 		logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		menu_items.add_child(logo)
+		menu_items.add_child(label("Small paths.\nNew beginnings.",36))
+		var play := menu_button("Play",show_worlds)
+		play.name = "PlayButton"
+		menu_button("Settings",show_settings).name = "SettingsButton"
+		menu_button("Credits",show_credits)
+		menu_button("Quit",quit_game).name = "QuitButton"
+		play.grab_focus()
 	else:
 		menu_items.add_child(label("A MOMENT TO REST",17,Color("e1c682")))
-	menu_items.add_child(label("Small paths.\nNew beginnings." if not started else "A world taking shape.",36 if not started else 26))
-	var description := label("Explore the clean playable foundation.\nWorld content and farming are not available yet.",17)
-	menu_items.add_child(description)
-	var first := menu_button("Continue" if started else ("Continue Duskroot" if session.saver.has_save() else "Start Duskroot"),resume if started else show_element_choice)
-	if started:
+		if descriptor!=null: menu_items.add_child(label(descriptor.display_name,26))
+		var first := menu_button("Continue",resume)
+		first.name = "ContinueButton"
 		menu_button("Return to spawn",restart)
 		if session.save_enabled:
-			menu_button("Save session",session.save_session)
-			if session.save_failed:
-				menu_button("Quit without saving…",confirm_unsaved_quit)
-	if session.saver.has_save():
-		menu_button("Load last Duskroot session",confirm_load if started else session.load_session)
-	menu_button("Credits",show_credits)
-	menu_button("Save & quit" if started and session.save_enabled else "Quit",quit_game)
-	first.grab_focus()
+			menu_button("Save",session.save_session)
+			if session.saver!=null and session.saver.has_save():
+				menu_button("Reload last save",confirm_load).name = "ReloadButton"
+		menu_button("Settings",show_settings).name = "SettingsButton"
+		if session.save_failed:
+			menu_button("Quit without saving…",confirm_unsaved_quit)
+		menu_button("Save & exit to title" if session.save_enabled else "Exit to title",exit_to_title).name = "ExitToTitle"
+		menu_button("Save & quit" if session.save_enabled else "Quit",quit_game).name = "QuitButton"
+		first.grab_focus()
 	request_pixel_ui_layout()
 
-const ELEMENT_NAMES := {"shadow":"Shadow","light":"Light","flame":"Flame","frost":"Frost","storm":"Storm","nature":"Nature"}
-const ELEMENT_LINES := {"shadow":"Quiet, deep and patient.","light":"Clear, warm and steady.","flame":"Bright, quick and fierce.",
-	"frost":"Calm, sharp and enduring.","storm":"Restless, loud and swift.","nature":"Rooted, growing and kind."}
+func show_worlds() -> void:
+	world_menu.show_list()
 
-## New game: the player picks one of the six base elements. It colours the
-## rift cracks and the HUD and is stored with the character; only a later
-## evolution can change it.
-func show_element_choice() -> void:
-	for child in menu_items.get_children():
-		menu_items.remove_child(child)
-		child.queue_free()
-	menu_items.add_child(label("CHOOSE YOUR ELEMENT",20,Color("e1c682")))
-	menu_items.add_child(label("It colours your rift and stays with you.",17))
-	var first: Button = null
-	for element_id: String in Entity.BASE_ELEMENTS:
-		var button := menu_button("%s · %s" % [ELEMENT_NAMES[element_id],ELEMENT_LINES[element_id]],choose_element.bind(element_id))
-		button.name = "Element_"+element_id
-		button.add_theme_color_override("font_color",ElementMatrix.palette(element_id).hud)
-		if first==null: first = button
-	menu_button("Back",show_menu)
-	if first!=null: first.grab_focus()
-	request_pixel_ui_layout()
-
-func choose_element(element_id: String) -> void:
-	if not session.world.choose_player_element("local",element_id): return
-	player.apply_element(element_id)
-	session.start_session()
+func show_settings() -> void:
+	settings_menu.show_settings()
 
 func show_credits() -> void:
 	for child in menu_items.get_children():
@@ -464,11 +590,21 @@ func show_credits() -> void:
 	menu_button("Back",show_menu).grab_focus()
 	request_pixel_ui_layout()
 
+## Starts play in the open world. Without one (developer --play, tests) it
+## opens an unsaved test world first; play starts when it is ready.
 func begin() -> void:
+	if world_root==null:
+		open_world(null)
+		return
+	if not world_ready:
+		return
 	started = true
+	app_state = "playing"
+	backdrop.hide()
 	resume()
 
 func resume() -> void:
+	if player==null: return
 	menu_open = false
 	menu_scrim.hide()
 	menu.hide()
@@ -479,8 +615,8 @@ func confirm_load() -> void:
 	for child in menu_items.get_children():
 		menu_items.remove_child(child)
 		child.queue_free()
-	menu_items.add_child(label("Reload the last Duskroot session?\nCurrent unsaved changes will be discarded.",20))
-	menu_button("Load saved session",session.load_session)
+	menu_items.add_child(label("Reload the last save of this world?\nCurrent unsaved changes will be discarded.",20))
+	menu_button("Reload saved state",session.load_session)
 	menu_button("Cancel",show_menu).grab_focus()
 	request_pixel_ui_layout()
 

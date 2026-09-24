@@ -1,0 +1,59 @@
+{
+  "source": "https://github.com/Deep-Fold/PixelPlanets",
+  "commit": "8ec6ee305527946ae415f4e7875587c974add273",
+  "license": "MIT (LICENSE, Copyright (c) 2020 Deep-Fold)",
+  "retrieved": "2026-09-24",
+  "approved_by": "user in session 2026-09-24",
+  "scope": "Earth-like planet types only (user decisions 2026-09-24): Rivers, LandMasses; the six other planet types were removed again the same day",
+  "modifications": [
+    "res://Planets/ paths rewritten to res://art/vendor/pixelplanets/Planets/",
+    "uid attributes removed from .tscn (fresh engine UIDs, no duplicates)",
+    "global randf/randi replaced by the Planet's own RandomNumberGenerator 'rng' so previews never touch the global RNG and are seed-deterministic"
+  ],
+  "files": {
+    "LICENSE": {
+      "upstream_sha256": "6fb28a1810f02c8080bea61f4434fd9287e1197a91aeeac97835a854397a3821",
+      "vendored_sha256": "6fb28a1810f02c8080bea61f4434fd9287e1197a91aeeac97835a854397a3821"
+    },
+    "Planets/Planet.gd": {
+      "upstream_sha256": "8a86a1714fbf85099e776511e93f3bfa45cae56539e7aadf889fa8afb2570bc4",
+      "vendored_sha256": "9fefc61c010b171f2c6b47f5b45594033fd85af1213bce61bb474a1424d7cc1e"
+    },
+    "Planets/Rivers/LandRivers.gdshader": {
+      "upstream_sha256": "2887c98cddc294c4686d7300112a156de7a469d4ff62536664ca631ac903e36d",
+      "vendored_sha256": "2887c98cddc294c4686d7300112a156de7a469d4ff62536664ca631ac903e36d"
+    },
+    "Planets/Rivers/Rivers.gd": {
+      "upstream_sha256": "ae28d41d7b0dc9c1cf263205ee4f551d2bfae9c43c7c525a85cdb055c2053bfe",
+      "vendored_sha256": "5dcaea794b82c11f0c6ab9214ffae916d7321284396a4aa7ac2ad5e9d2066872"
+    },
+    "Planets/Rivers/Rivers.tscn": {
+      "upstream_sha256": "4032fe95e6a7074cb51b211ec8edb66d4adbde47a9d918eb2a422abe18e33a8c",
+      "vendored_sha256": "30097b7092321bf67d1ea6d53ee42dc77174674804a5affbc4378367bc19ac4b"
+    },
+    "Planets/LandMasses/Clouds.gdshader": {
+      "upstream_sha256": "39cc73de060a5af9393df627e3451920d22f3d27a7b24add697f0f8a86f195ff",
+      "vendored_sha256": "39cc73de060a5af9393df627e3451920d22f3d27a7b24add697f0f8a86f195ff"
+    },
+    "Planets/LandMasses/LandMasses.gd": {
+      "upstream_sha256": "622d4740fdac3768073d740bb044a2ee852d958bd5984d92dbf723c656b8b3d3",
+      "vendored_sha256": "af55dc077cfbf0d393b86794cb29a453a15cb63e6793a8fc164c633841666caa"
+    },
+    "Planets/LandMasses/LandMasses.tscn": {
+      "upstream_sha256": "2092ac35158acdfdbf7eab5e04b4f9e028bee96e6ebd7219e341a7cad50b4d69",
+      "vendored_sha256": "69e636c7b62c0ab3adbc72f6aa560dca8944360fb3bd12c52f0eaa4ec8bb09b1"
+    },
+    "Planets/LandMasses/PlanetLandmass.gdshader": {
+      "upstream_sha256": "00f9958306fccccdb2406e77ce9194e46493245cd7573cb323e365f640874267",
+      "vendored_sha256": "00f9958306fccccdb2406e77ce9194e46493245cd7573cb323e365f640874267"
+    },
+    "Planets/LandMasses/PlanetUnder.gdshader": {
+      "upstream_sha256": "196e81811f8c0247787187b346087f8d2642fc7c9f91fe0183c564b93f03d951",
+      "vendored_sha256": "196e81811f8c0247787187b346087f8d2642fc7c9f91fe0183c564b93f03d951"
+    },
+    "Planets/Planet.tscn": {
+      "upstream_sha256": "8b4bb39c8a1cded74f233d9e7ef665817c94884f18ec58405d40be73a1c336c2",
+      "vendored_sha256": "3866e91478f185c51dee1339e1e393bcbdbedeb0e7178093b39703b85e55e895"
+    }
+  }
+}

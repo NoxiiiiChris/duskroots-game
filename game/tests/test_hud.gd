@@ -83,13 +83,15 @@ func run() -> void:
 	check((app.ui_layer.scale*root.get_stretch_transform().get_scale()).is_equal_approx(Vector2.ONE*ui_scale.gui_scale(render_size)),"GUI uses effective integer screen scale")
 	check(ui_scale.gui_scale(Vector2i(1920,1080))==2 and ui_scale.gui_scale(Vector2i(3840,2160))==4,"Full HD and UHD use readable GUI scaling")
 	check(app.menu.position.y+app.menu.size.y<=canvas.y and app.menu.position.x+app.menu.size.x<=canvas.x,"Title menu fits logical canvas without offscreen controls")
-	check(not app.world_root.get_child(0) is Label3D,"Clean bootstrap does not instantiate removed lore signs")
+	check(app.world_root==null,"The title generates no world")
 	for glyph in "ÄÖÜäöüß·":
 		check(typography.SCREEN_REGULAR.has_char(glyph.unicode_at(0)) and typography.LORE_REGULAR.has_char(glyph.unicode_at(0)),"Screen and lore fonts cover "+glyph)
 	if "--visual" in OS.get_cmdline_user_args():
 		await capture("typography-%dx%d-title" % [root.size.x,root.size.y])
-	check(app.session.saver.base_path=="user://duskroot/saves/rebaseline-v6.json","Clean session uses new path without touching legacy save")
+	check(app.session.world==null and app.session.saver==null,"No world or save is open at the title")
 	app.begin()
+	var start_deadline := Time.get_ticks_msec()+20000
+	while not app.started and Time.get_ticks_msec()<start_deadline: await physics_frame
 	app.player.set_physics_process(false)
 	app.session.time_frozen = true
 	app.session.world.state.minute = 854

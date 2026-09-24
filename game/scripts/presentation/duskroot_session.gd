@@ -4,8 +4,9 @@ extends Node
 const World = preload("res://scripts/gameplay/duskroot_world.gd")
 const Saves = preload("res://scripts/persistence/save_system.gd")
 const Clock = preload("res://scripts/gameplay/time_system.gd")
-var world := World.new()
-var saver: RefCounted
+## The open world's authority state; null while no world is open.
+var world: World = null
+var saver: RefCounted = null
 var app: Node3D
 var save_enabled := false
 var request_id := 0
@@ -17,7 +18,6 @@ var weather_particles: CPUParticles3D
 
 func configure(owner_app: Node3D) -> void:
 	app = owner_app
-	saver = Saves.new(Saves.DEFAULT_PATH)
 	weather_particles = CPUParticles3D.new()
 	weather_particles.amount = 70
 	weather_particles.lifetime = 0.8
@@ -36,8 +36,53 @@ func configure(owner_app: Node3D) -> void:
 	weather_particles.emitting = false
 	app.add_child(weather_particles)
 
+## Opens the authority state for `target` (null: an unsaved developer/test
+## world). A catalogue world loads its own save; a new one takes `element`
+## and is saved at once so it never exists without a verified save.
+func open(target: WorldDescriptor, catalogue: WorldCatalogue, element: String = "") -> Dictionary:
+	close()
+	if target==null:
+		world = World.new()
+		save_status = "Local test world · not saved"
+		day_seen = int(world.state.day)
+		return {"ok":true,"message":save_status}
+	var candidate := World.new(target.gameplay_seed())
+	var candidate_saver := Saves.new(catalogue.save_path(target))
+	if candidate_saver.has_save():
+		var response: Dictionary = candidate_saver.load_game()
+		if not response.ok: return {"ok":false,"message":response.message}
+		# Local ownership is explicit. Future co-op snapshots require identity design.
+		if response.state.players.size()!=1 or not response.state.players.has("local"):
+			return {"ok":false,"message":"This save requires a co-op session; local loading is refused."}
+		if int(response.state.seed)!=target.gameplay_seed():
+			return {"ok":false,"message":"This save does not belong to the selected world; nothing was loaded."}
+		candidate.state = response.state
+		candidate.reset_runtime()
+		save_status = response.message
+	else:
+		if element!="" and not candidate.choose_player_element("local",element):
+			return {"ok":false,"message":"The chosen element is not available."}
+		var first: Dictionary = candidate_saver.save_game(candidate.state)
+		if not first.ok: return {"ok":false,"message":"The new world could not be saved: "+str(first.message)}
+		save_status = "New world saved · F5 to save"
+	world = candidate
+	saver = candidate_saver
+	save_enabled = true
+	save_failed = false
+	request_id = 0
+	day_seen = int(world.state.day)
+	return {"ok":true,"message":save_status}
+
+func close() -> void:
+	world = null
+	saver = null
+	save_enabled = false
+	save_failed = false
+	time_frozen = false
+	if weather_particles!=null: weather_particles.emitting = false
+
 func _process(delta: float) -> void:
-	if app==null:
+	if app==null or world==null or app.player==null:
 		return
 	var showcase_open: bool = app.animation_showcase!=null and app.animation_showcase.is_open()
 	if app.started and not showcase_open:
@@ -58,7 +103,7 @@ func _process(delta: float) -> void:
 	weather_particles.emitting = app.started and world.state.weather=="rain"
 
 func _physics_process(delta: float) -> void:
-	if app==null or app.player==null:
+	if app==null or app.player==null or world==null:
 		return
 	if app.player.stamina_spender.is_null():
 		app.player.stamina_spender = func(cost: float) -> bool: return world.spend_stamina("local",cost)
@@ -72,7 +117,7 @@ func _physics_process(delta: float) -> void:
 		save_status = "You collapsed and woke at the start."
 
 func handle_input(event: InputEvent) -> bool:
-	if not app.started or app.menu_open:
+	if not app.started or app.menu_open or world==null:
 		return false
 	if event.is_action_pressed("save_session"):
 		save_session()
@@ -89,24 +134,21 @@ func day_transition() -> void:
 	if save_enabled:
 		save_session()
 
-func start_session() -> void:
-	# Existing saves are never overwritten by a new unsaved local session.
-	save_enabled = not saver.has_save()
-	save_status = "Not saved yet · F5 to save" if save_enabled else "Local session · existing save protected"
-	app.begin()
-
 func save_session() -> bool:
-	if not save_enabled:
+	if not save_enabled or saver==null or world==null:
 		# The bottom hint bar is gone, so this has to reach the clock panel
 		# instead of a transient line nobody would see.
-		save_status = "Local session: existing saves are protected. Load the Duskroot session from the menu to save progress."
+		save_status = "This test world is not saved."
 		return false
 	var response: Dictionary = saver.save_game(world.state)
 	save_failed = not response.ok
 	save_status = response.message
 	return response.ok
 
+## Reloads the open world's last verified save (menu, after confirmation).
 func load_session() -> void:
+	if saver==null or world==null:
+		return
 	var response: Dictionary = saver.load_game()
 	if not response.ok:
 		save_status = response.message

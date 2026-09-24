@@ -5,6 +5,7 @@ const TYPES := ["idle","walk","run","jump","sit","sleep","sprint_jump","punch_le
 const DIRECTIONS := ["north","north-east","east","south-east","south","south-west","west","north-west"]
 
 const Clock := preload("res://scripts/gameplay/time_system.gd")
+const Player := preload("res://scripts/gameplay/player.gd")
 const UiScale = preload("res://scripts/presentation/duskroot_ui_scale.gd")
 
 const GLOW_ROWS := [
@@ -150,7 +151,7 @@ func build_colour_row(column: VBoxContainer, caption: String, key: String) -> Co
 	picker.edit_alpha = false
 	picker.custom_minimum_size.y = 24
 	picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	picker.color = app.player.glow_tuning[key]
+	picker.color = _tuning(key)
 	picker.color_changed.connect(func(value: Color) -> void: app.player.set_glow_tuning(key,value))
 	row.add_child(picker)
 	column.add_child(row)
@@ -216,7 +217,7 @@ func build_tuning_row(column: VBoxContainer, key: String, caption: String, minim
 	slider.min_value = minimum
 	slider.max_value = maximum
 	slider.step = step
-	slider.value = float(app.player.glow_tuning[key])
+	slider.value = float(_tuning(key))
 	slider.custom_minimum_size.y = 18
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -233,6 +234,12 @@ func build_tuning_row(column: VBoxContainer, key: String, caption: String, minim
 
 # set_value_no_signal is essential here: a plain assignment would re-emit
 # value_changed and write the seeded value straight back through the player.
+## The panel is built before any player exists (no world at launch); it
+## shows the defaults until open() syncs it with the live player.
+func _tuning(key: String) -> Variant:
+	var source: Dictionary = app.player.glow_tuning if app.player!=null else Player.GLOW_DEFAULTS
+	return source[key]
+
 func sync_tuning_controls() -> void:
 	if app==null or app.player==null:
 		return

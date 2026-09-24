@@ -1,5 +1,61 @@
 # Decisions
 
+## 2026-09-24 — Local worlds, bootstrap and settings runtime (user decisions)
+
+Status: runtime `Implemented` for settings core/adapters/interim UI, bootstrap
+without launch-time world, local catalogue, seed input, planet preview and the
+readiness-barrier load; visual menu pass `Planned` (see redesign amendment).
+User decisions of this session, which amend the older contracts where they
+differ:
+
+- **Old saves retired.** The single save slot (`rebaseline-v6.json`) and the
+  read-only imports of schemas 3-5 and `hearth.json` are removed from code;
+  schemas other than 6 are incompatible and byte-preserved. The user deletes
+  the old files themselves (agents never delete user data). This supersedes
+  the "protected legacy save / never delete hearth.json or rebaseline-v3.json"
+  clauses of the world-selection and application-shell contracts.
+- **Catalogue:** `user://duskroot/worlds/<world_id>/world.json` + `save.json`
+  (`WorldCatalogue`, `WorldDescriptor`). New worlds are named "World N" by
+  default (editable); seeds accept digits (strict 0..2^64-1, no coercion) or
+  any words (SHA-256 -> 63-bit number, shown to the player); empty = random,
+  chosen once. The element belongs to each world's PlayerEntity. A new world
+  is saved at once. Deleting is **final** after an explicit confirmation.
+- **Flow:** Title -> Worlds (globe preview, Play/Delete/New) -> New world
+  (name, seed) -> Element -> Loading (measured start-area chunks, Cancel) ->
+  Play. Pause menu: Save & exit to title. A catalogue world never falls back to
+  the bootstrap floor: failure shows the reason with Retry/Back.
+- **Preview:** vendored PixelPlanets (Deep-Fold, MIT, commit 8ec6ee30). Shown
+  are only earth-like worlds (user refinement 2026-09-24): Rivers and
+  LandMasses, in natural colours (green/forest/steppe with seed-weighted sand
+  and earth, blue-turquoise water, white clouds); the seed varies type,
+  mixture, land share, rivers, cloud cover, light and rotation through the
+  planet's own RNG. Visual only. Only these two types stay vendored.
+- **Menu look (for the redesign pass):** title and world-selection components
+  float "headless" in the space backdrop (no panel backgrounds); the planets
+  float there too. Focus/hover styling is decided with mockups in that pass.
+- **Backdrop:** calm pixel-art space with drifting, twinkling stars and rare
+  shooting stars behind title, world list and loading screen.
+- **Settings:** controller defaults (stick/d-pad, A jump, X interact, Y sit,
+  RB run, Start menu; not remappable yet), Escape and left mouse fixed, two
+  slots per action (zoom: = / - and wheel; numpad dropped), audio Master only,
+  graphics mode/size/monitor/VSync/FPS cap with 15 s confirmation.
+
+## 2026-09-24 — Menu redesign amendment (user decision)
+
+Status: `Planned`. The user rejects the current menu visuals (start, Escape/
+pause, settings, element choice, credits, confirmation dialogs) and orders a
+complete rebuild with new, own components. Kept: the logo and the Rubik/
+Pixelify font roles. Style: derived from the accepted HUD (same pixel frame and
+colour language). Order: the App-Shell logic slices first (settings core,
+bootstrap, world selection, loading), then the complete menu pass; menu UI
+built before that is interim. This amends the application-shell contract's
+"preserve the main-menu visual concept/Theme, no new title design" clause;
+all other clauses stay binding. Confirmed settings scope: controller defaults
+(stick/d-pad move, A jump, X interact, Y sit, RB run, Start menu; not yet
+remappable), Escape and left mouse fixed, audio Master volume/mute only (no
+sounds exist yet), graphics mode/size/monitor/VSync/FPS cap with 15 s
+display confirmation. Unresolved questions are asked, not decided by agents.
+
 - Post-R4 character setup persists the new PlayerEntity and one of six base
   elements. Accent-colour choices are restricted to the selected element's
   palette; UI cannot assign Sun, Moon or Star directly.
