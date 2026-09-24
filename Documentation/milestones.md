@@ -1,5 +1,11 @@
 # Duskroots production milestones
 
+**2026-09-24:** the binding product order is the [Alpha plan](alpha-plan.md)
+(first Steam Playtest, phases A1-A9, mapped onto M0-M8 in its §12). The
+Sprite-Fusion migration items 12-20 are shelved (user decision). Status rows
+below lag behind the runtime; see the latest session handoff.
+
+
 2026-09-23 migration item 8: the central Sprite Fusion development adapter
 exists with an offline default. It can stage the complete eight-view provider
 batch and reserves only reviewed N/S/E/W for later integration. It has no

@@ -2,6 +2,8 @@
 
 Godot project: `game/project.godot`; project scope is this Farming directory (currently no Git repository). Follow the user's supplied Global Codex Operating Base. Load only relevant domain documentation. Do not modify unrelated active work. Root `README.md`, `Documentation/domains/`, and `Project_Knowledge/project-state/README.md` provide navigation; historical statuses are not fresh runtime evidence.
 
+**Binding product plan (2026-09-24): [Documentation/alpha-plan.md](Documentation/alpha-plan.md)** — first Steam Playtest, phases A1-A9, many points still to be asked of the user (§13). Sprite-Fusion items 12-20 are shelved.
+
 Sprite-Fusion, PixelLab and the 2D part-based animation pipeline are archived (2026-09-24, external backup `~/Desktop/Duskroot_Archive/2026-09-24_old_player_character_and_pipelines.zip`, sha256 `f335bb89…`); their documents are historical evidence only.
 
 Binding presentation decision: [Documentation/architecture.md](Documentation/architecture.md#binding-sprite-driven-presentation-architecture--2026-09-20) with domain consequences in [art and presentation decisions](Documentation/domains/art-and-presentation/decisions.md). Duskroots targets 2D-sprite-driven spatial 2.5D presentation; this accepted documentation decision is not runtime or asset implementation. The clean-world plan owns the remaining ordered migration.

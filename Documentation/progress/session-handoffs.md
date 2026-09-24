@@ -3755,3 +3755,23 @@ Open / waiting on the user:
 
 Next: complete menu redesign (HUD style; components float headless in space; earth-like planets float too;
 focus/hover via mockups) → M4 (mob foundation + Moosling) → M6 (combat + Slime).
+
+## SESSION HANDOFF — Claude menu redesign + Alpha planning (2026-09-24, late)
+
+Commits: `84ce2464` (App-Shell logic, edge outlines), `7cb95a85` (floating menu redesign, DE/EN, bold
+font fix). Suites: 42/43 green, `test_render_spike` 27 failures pre-existing.
+
+New binding plan: **[Documentation/alpha-plan.md](../alpha-plan.md)** (first Steam Playtest). It replaces the
+post-R4 binding order; Sprite-Fusion items 12-20 are shelved; the user reworks the player character (do not
+touch player sprites). All decisions come from nine question rounds with the user and are listed there.
+
+Next session starts **phase A1 (terrain foundation)**:
+1. Read alpha-plan.md §3 and §11-§13, `TerrainContourMesher`, `TerracedWorldGenerator`, `ChunkRuntimeCoordinator`,
+   `GeneratedWorld`, `TerrainPresenter`.
+2. Ask the user open point §13.10 once a small spike shows the options (refine natural terrain too, or edits only).
+3. Build: fine field (0.5 m / 0.25 m) derived deterministically, per-chunk edit deltas under `worlds/<id>/edits/`,
+   fine mesher with soft/hard columns and visual parity, dirty rebuild with atomic swap, simple flooding,
+   headless-capable edit authority (intents, revisions, duplicate/stale rejection), tests + captures.
+Working rules: ask instead of deciding (many questions welcome), German chat, Godot editor may be open
+(no headless `--import`; run suites one by one; `tools/check.py` imports first), commit only own files
+(other agents' docs stay uncommitted; mixed files: stage only own hunks).
