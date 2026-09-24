@@ -11,13 +11,13 @@ from the brief. It does not replace the brief.
 |---|---|
 | Phase | 1: Rifthollow vertical slice. Phase 2 (other mobs, props) not started |
 | Branch / worktree | `feature/blender-pixel-pipeline` in `../Farming-BlenderPipeline` (isolated from `main`) |
-| Last milestone | Reference-projected energy lines and face; pixel-art finishing (1-px lines, majority downsample, inner outline); glow mask sheets; walk direction fixed. QA passes |
+| Last milestone | 192×192 active, face +4 px, 2-px outline; Run and Jump actions following the game clip contract; game glow: separate `rift_radius` (3) in the shader and player.gd. QA passes for static, idle, walk, run and jump |
 | Master file | `art/blender/characters/rifthollow/rifthollow_master.blend` (rebuilt by `tools/blender_pixel/characters/rifthollow/build_master.py`) |
-| Render profile | `tools/blender_pixel/profiles/duskroot_pixel.json` (active, 128×2). Kept in parallel by user decision (2026-09-24): `duskroot_pixel_256.json` (256×1, reference density), built with `--profile duskroot_pixel_256` into `build/sprites/rifthollow_256/` |
+| Render profile | **Active: `tools/blender_pixel/profiles/duskroot_pixel_192.json`** (native 192×192 frame, anchor (96,144), 2-px dark outline; user decision 2026-09-24). Also kept: `duskroot_pixel.json` (128×2). Kept in parallel by user decision (2026-09-24): `duskroot_pixel_256.json` (256×1, reference density), built with `--profile duskroot_pixel_256` into `build/sprites/rifthollow_256/` |
 | Build command | `python3 tools/blender_pixel/build.py rifthollow static idle walk` → `build/sprites/rifthollow/` (git-ignored), including `preview.html` |
 | User gates passed (2026-09-24) | 8 directions (overrides the 4-direction project rule for this pipeline); 128×128 logical ×2; camera elevation 25°; model shape approved after iterative corrections. White lines are **energy lines** (glow later via Godot shader), not gloss |
-| Open decisions (2026-09-24) | Resolution middle ground (profiles `duskroot_pixel_160`/`_192`: native frames 160²/192², anchors (80,120)/(96,144)); face offset (bake `face_offset_px`, candidates 0/2/4/6 reference px in `build/variants/`). Variant sprites: `build/sprites/rifthollow_<res>_f<offset>/` |
-| Next step | User review of the pixel-art finishing and the corrected face/walk (`build/sprites/rifthollow/preview.html`, `docs/pipeline/qa/`). Then Godot import notes, an isolated preview scene with the glow shader, and brief section 80 doc cleanup (coordinated with the main session) |
+| Decided (2026-09-24) | 192×192 native; face offset 4 px (`character.json` `marking_sources.face_offset_px`). Former candidates (still on disk, not canonical): Resolution middle ground (profiles `duskroot_pixel_160`/`_192`: native frames 160²/192², anchors (80,120)/(96,144)); face offset (bake `face_offset_px`, candidates 0/2/4/6 reference px in `build/variants/`). Variant sprites: `build/sprites/rifthollow_<res>_f<offset>/` |
+| Next step | User review of run/jump (`build/sprites/compare.html`). Then Godot integration of the 192 frames (registry entry with `frame_durations_ms`, `ground_cycle_m` → `walkCycleMetres`/`runCycleMetres` conversion, anchor 96,144), a Godot compile/test run for the shader change, sprint_jump if wanted, and brief section 80 doc cleanup (coordinated with the main session) |
 
 ### Known visual issues
 - Energy lines on diagonals and sides come from the E/W/N reference views, which do not agree exactly with South. South wins where it sees the surface head-on (`reference_bake.FACING_PRIMARY`).
@@ -32,6 +32,7 @@ from the brief. It does not replace the brief.
 - A save fails with "Unable to change object mode while transforming" if a transform is active in the Blender UI. Retry after the UI is idle.
 
 ### Parallel-integration concerns
+- Game files changed on this branch (user decision 2026-09-24): `game/art/shaders/character/dr_character_white_glow.gdshader` (new uniform `rift_radius`, the crack aura; `glow_radius` stays the outline halo; the default 6 reproduces the old look), `game/scripts/gameplay/player.gd` (`GLOW_DEFAULTS.rift_radius = 3.0` plus the uniform write), `game/scripts/presentation/animation_showcase.gd` (lab slider). Not yet verified in Godot, only through the WebGL translation. `test_art_ui.gd` checks the shader identifiers, which are all kept.
 - Nothing under `game/`, the shared `Documentation/` or `Project_Knowledge/` has been modified. `AGENTS.md` and `docs/animation-pipeline/standard.md` still state the 4-direction rule; they must be amended with the user's 8-direction decision in coordination with the main session.
 - Godot integration (import presets, SpriteFrames, live player) is not done. Frames follow the existing standard (256×256 RGBA, alpha 0/255, anchor 128,192, nearest, no mipmaps).
 
@@ -65,7 +66,7 @@ Phase 2 reuse: add `characters/<name>/{character.json, build_master.py, actions.
 - Markings: `textures/rifthollow_marks.png` (128×128, Non-Color, Closest; R = energy lines, G = eyes/mouth). It uses a box UV with four 64×64 sides, about 1 texel per sprite pixel. It is baked by `reference_bake.py`: each bright pixel of the S/N/E/W reference views (sources in `character.json` `marking_sources`) is ray-cast from the identical sprite camera onto the rest mesh, and the hit texel is painted. South paints first and wins; secondary views only paint surfaces they see head-on. UVs stick to the rest mesh, so the lines deform with the rig and match in every direction.
 - Material `RH_MAT_skin`: Diffuse → Shader to RGB → constant ramp (deep, shadow, base, light), plus lit-edge sheen, plus energy and face colours from the marks, all through flat Emission. The Standard view transform keeps the band colours exact.
 - Rig: `ROOT`, `COG`, `SPINE`, `CHEST`, `NECK`, `HEAD`, and `UPPERARM`/`FOREARM`/`HAND` and `THIGH`/`SHIN`/`FOOT` for `.L`/`.R` (deform). Controls: `IK_FOOT.L/R` (they own the feet, which keeps them planted) and `POLE_KNEE.L/R`; the pole angle is auto-calibrated. Rolls are aligned: local Z points forward on every spine and limb bone. Bone collections are `DEFORM` and `CONTROLS`. `COG` scale gives body squash. Stress poses were verified with clay renders.
-- Actions are single and direction-independent: `RIFTHOLLOW_IDLE` (frames 1–36, loop) and `RIFTHOLLOW_WALK` (frames 1–16, in place, loop; linear planted-foot slide).
+- Actions are single and direction-independent: `RIFTHOLLOW_IDLE` (frames 1–36, loop), `RIFTHOLLOW_WALK` (frames 1–16, in place, 8 × 100 ms), `RIFTHOLLOW_RUN` (frames 1–16, in place, lean plus flight phase, 8 × 70 ms) and `RIFTHOLLOW_JUMP` (8 keyed poses; frame semantics fixed by `player.gd update_jump_pose`: 0–3 take-off, 4 rising hold, 5 falling hold, 6 landing, 7 recovery; durations 50/60/60/80/90/60/90/110 ms; in place, physics moves the body).
 
 ## PIXEL_RENDER_PROFILE
 

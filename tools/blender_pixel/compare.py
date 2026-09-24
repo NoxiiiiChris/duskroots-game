@@ -27,9 +27,9 @@ VARIANT_RE = re.compile(r"^rifthollow_(\d+)_f(\d+)$")
 
 
 def game_root() -> Path:
-    """Live game sources: DUSKROOT_GAME, else the sibling main checkout, else this checkout."""
+    """Game sources: DUSKROOT_GAME, else this checkout (the branch that will ship), else the main checkout."""
     env = os.environ.get("DUSKROOT_GAME")
-    for cand in ([Path(env)] if env else []) + [REPO.parent / "Farming" / "game", REPO / "game"]:
+    for cand in ([Path(env)] if env else []) + [REPO / "game", REPO.parent / "Farming" / "game"]:
         if (cand / "art/shaders/character/dr_character_white_glow.gdshader").exists():
             return cand
     raise FileNotFoundError("game shader not found")
@@ -119,12 +119,14 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-rad
  <span class="grp" id="dirs"></span>
  <span class="grp"><button id="play" class="on">Pause</button><button id="step">Frame +1</button><button id="cyc">Richtungen durchlaufen</button></span>
  <span class="grp"><label>Auflösung</label><span id="resbtns" class="grp"></span></span>
- <span class="grp"><label>Gesicht tiefer</label><select id="face"></select></span>
+ <span class="grp"><label>Gesicht tiefer (Varianten)</label><select id="face"></select></span>
  <span class="grp"><label>Zoom</label><select id="zoom"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
   <label>Hintergrund</label><select id="bg"><option value="#586c58">Gras</option><option value="#1c2330">Nacht</option><option value="#c8c2b0">Hell</option><option value="checker">Karo</option></select>
   <button id="crop" class="on">Ausschnitt</button></span>
  <span class="grp"><button id="glow" class="on">Spiel-Glow</button><label>Nacht</label><input id="night" type="range" min="0" max="1" step="0.01" value="1"><span id="nightv">1.00</span>
-  <label>Element</label><select id="element"></select><button id="pulse" class="on">Puls</button></span>
+  <label>Element</label><select id="element"></select><button id="pulse" class="on">Puls</button>
+  <label>Riss-Radius</label><input id="rift" type="range" min="0.5" max="8" step="0.5"><span id="riftv"></span>
+  <label>Outline-Radius</label><input id="orad" type="range" min="1" max="10" step="0.5"><span id="oradv"></span></span>
  <span id="info"></span>
 </header>
 <main id="cols"></main>
@@ -135,7 +137,7 @@ const ORDER=["N","NE","E","SE","S","SW","W","NW"];
 const CROP=[48,44,160,168]; // in 256-frame units, scaled per variant
 let anim="walk",dir="S",frame=0,playing=true,zoom=2,bg="#586c58",crop=true,cycle=false,last=0;
 let glowOn=true,night=1,element="",pulseOn=true,face=DATA.faces[0];
-const shown=new Set(DATA.resolutions);
+const shown=new Set(DATA.resolutions.includes("aktiv")?["aktiv"]:DATA.resolutions);
 const imgs={};function img(src){if(!imgs[src]){const i=new Image();i.src=src;imgs[src]=i}return imgs[src]}
 // ---- controls
 const $=id=>document.getElementById(id);
@@ -145,7 +147,7 @@ $("element").add(new Option("keins (Nacht-Standard)",""));for(const e in DATA.pa
 $("element").onchange=e=>{element=e.target.value};
 for(const d of ORDER){const b=document.createElement("button");b.textContent=d;b.onclick=()=>{dir=d;mark()};$("dirs").append(b)}
 function mark(){for(const b of $("dirs").children)b.classList.toggle("on",b.textContent===dir)}mark();
-for(const r of DATA.resolutions){const b=document.createElement("button");b.textContent=r;b.className="on";
+for(const r of DATA.resolutions){const b=document.createElement("button");b.textContent=r;b.className=shown.has(r)?"on":"";
  b.onclick=()=>{shown.has(r)?shown.delete(r):shown.add(r);b.classList.toggle("on",shown.has(r));layout()};$("resbtns").append(b)}
 const tog=(id,fn)=>{$(id).onclick=()=>fn($(id))};
 tog("play",b=>{playing=!playing;b.textContent=playing?"Pause":"Abspielen";b.classList.toggle("on",playing)});
@@ -154,13 +156,17 @@ tog("cyc",b=>{cycle=!cycle;b.classList.toggle("on",cycle)});tog("glow",b=>{glowO
 tog("pulse",b=>{pulseOn=!pulseOn;b.classList.toggle("on",pulseOn)});
 $("zoom").onchange=e=>{zoom=+e.target.value};$("bg").onchange=e=>{bg=e.target.value};
 $("night").oninput=e=>{night=+e.target.value;$("nightv").textContent=night.toFixed(2)};
+let riftR=DATA.tuning.rift_radius??DATA.tuning.radius, outR=DATA.tuning.radius;
+$("rift").value=riftR;$("riftv").textContent=riftR;$("orad").value=outR;$("oradv").textContent=outR;
+$("rift").oninput=e=>{riftR=+e.target.value;$("riftv").textContent=riftR};
+$("orad").oninput=e=>{outR=+e.target.value;$("oradv").textContent=outR};
 // ---- columns
 let cols=[];
 function layout(){const m=$("cols");m.replaceChildren();cols=[];
  for(const r of [...DATA.resolutions.filter(r=>shown.has(r)),"ref"]){
   const f=document.createElement("figure"),cap=document.createElement("figcaption"),c=document.createElement("canvas");
-  cap.textContent=r==="ref"?"Referenz":`${r}×${r}`;const s=document.createElement("small");
-  s.textContent=r==="ref"?"PixelLab, 256 nativ":(r===128?"×2 → 256, aktiv":(r===256?"×1":"×1 nativ"));cap.append(s);
+  cap.textContent=r==="ref"?"Referenz":(r==="aktiv"?DATA.active_label:`${r}×${r}`);const s=document.createElement("small");
+  s.textContent=r==="ref"?"PixelLab, 256 nativ":(r==="aktiv"?"Gesicht +4 px, Outline 2 px":(r===128?"×2 → 256":(r===256?"×1":"×1 nativ")));cap.append(s);
   f.append(cap,c);m.append(f);cols.push({r,c,ctx:c.getContext("2d")})}}
 layout();
 // ---- WebGL glow (game shader)
@@ -194,7 +200,7 @@ function glowFor(sheet,fx,fy,fs,t){
  const d=DATA.tuning,set1=(n,v)=>U[n]&&gl.uniform1f(U[n],v),set3=(n,v)=>U[n]&&gl.uniform3fv(U[n],v);
  gl.uniform1i(U.sprite_texture,0);U.texel_size&&gl.uniform2f(U.texel_size,1/fs,1/fs);
  for(const [k,v] of Object.entries(DATA.uniform_defaults))if(v.type==="float")set1(k,parseFloat(v.value));
- set1("glow_radius",d.radius);set1("glow_strength",d.strength);set1("bloom_strength",d.bloom);set1("glow_softness",d.softness);
+ set1("glow_radius",outR);set1("rift_radius",riftR);set1("glow_strength",d.strength);set1("bloom_strength",d.bloom);set1("glow_softness",d.softness);
  set1("light_power",d.light_power);set1("core_tint",d.core_tint);set1("body_tint",d.body_tint);set1("body_depth",d.body_depth);
  set1("daylight_tint",element?d.ELEMENT_DAYLIGHT_TINT:d.daylight_tint);set1("night_factor",night);
  set1("glow_pulse",pulseOn?pulseValue(t):1);set1("camera_depth_bias",0);
@@ -204,8 +210,11 @@ function glowFor(sheet,fx,fy,fs,t){
 function paintBg(ctx,w,h){if(bg!=="checker"){ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);return}
  for(let y=0;y<h;y+=16)for(let x=0;x<w;x+=16){ctx.fillStyle=((x+y)/16)%2?"#9a9a9a":"#bdbdbd";ctx.fillRect(x,y,16,16)}}
 function tick(ts){
- const any=DATA.variants[`${DATA.resolutions[0]}_${face}`].anims[anim].meta;
- if(playing&&ts-last>1000/any.fps){last=ts;frame++;if(cycle&&frame%any.frames_per_direction===0){dir=ORDER[(ORDER.indexOf(dir)+1)%8];mark()}}
+ const base=DATA.variants[`${DATA.resolutions[0]}_${face}`];
+ if(!base.anims[anim]){requestAnimationFrame(tick);return}
+ const any=base.anims[anim].meta;
+ const dur=(any.frame_durations_ms&&any.frame_durations_ms[frame%any.frames_per_direction])||1000/any.fps;
+ if(playing&&ts-last>dur){last=ts;frame++;if(cycle&&frame%any.frames_per_direction===0){dir=ORDER[(ORDER.indexOf(dir)+1)%8];mark()}}
  const fi=frame%any.frames_per_direction,t=ts/1000;
  for(const col of cols){const {r,c,ctx}=col;
   const [cx,cy,cw,ch]=crop?CROP:[0,0,256,256],W=cw*zoom,H=ch*zoom;
@@ -237,11 +246,8 @@ def build_compare() -> Path:
         shutil.copyfile(REPO / REF_DIR / f"{name}.png", refs_out / f"{name}.png")
         refs[d] = f"_reference/{name}.png"
     variants, resolutions, faces, animations = {}, set(), set(), []
-    for vdir in sorted(SPRITES.iterdir()):
-        m = VARIANT_RE.match(vdir.name)
-        if not m or not (vdir / "exports" / "metadata").exists():
-            continue
-        res, face = int(m.group(1)), int(m.group(2))
+
+    def read_anims(vdir):
         anims = {}
         for mp in sorted((vdir / "exports" / "metadata").glob("*.json")):
             if mp.stem.endswith("_qa"):
@@ -250,11 +256,31 @@ def build_compare() -> Path:
             anims[meta["animation"]] = {"meta": meta, "sheet": f"{vdir.name}/exports/sheets/{meta['sheet']}"}
             if meta["animation"] not in animations:
                 animations.append(meta["animation"])
+        return anims
+    active = SPRITES / "rifthollow"
+    active_anims = read_anims(active) if (active / "exports" / "metadata").exists() else {}
+    for vdir in sorted(SPRITES.iterdir()):
+        m = VARIANT_RE.match(vdir.name)
+        if not m or not (vdir / "exports" / "metadata").exists():
+            continue
+        res, face = int(m.group(1)), int(m.group(2))
+        anims = read_anims(vdir)
         if anims:
             variants[f"{res}_{face}"] = {"anims": anims}
             resolutions.add(res)
             faces.add(face)
-    data = {"variants": variants, "resolutions": sorted(resolutions), "faces": sorted(faces),
+    order = sorted(resolutions)
+    if active_anims:
+        # the active build does not depend on the face selector: register it for every offset
+        for face in faces or {0}:
+            variants[f"aktiv_{face}"] = {"anims": active_anims}
+        faces = faces or {0}
+        order = ["aktiv"] + order
+        am = next(iter(active_anims.values()))["meta"]
+        active_label = f"{am['frame_size'][0]}×{am['frame_size'][1]} aktiv"
+    else:
+        active_label = ""
+    data = {"variants": variants, "resolutions": order, "faces": sorted(faces), "active_label": active_label,
             "animations": sorted(animations, key=lambda a: (a != "walk", a)), "refs": refs,
             "glsl": glsl, "uniform_defaults": uniform_defaults, "tuning": tuning, "palettes": palettes,
             "game_source": str(game)}

@@ -81,7 +81,78 @@ WALK_KEYS = {
     13: _walk_passing("R", "L", -1),
 }
 
-ACTION_KEYS = {"RIFTHOLLOW_IDLE": IDLE_KEYS, "RIFTHOLLOW_WALK": WALK_KEYS}
+# --- RUN (in place): lean, bent arms, flight phase; mirrored halves. Game contract:
+# 8 frames x 70 ms loop (player.gd plays run clips scaled to ground speed).
+R_STRIDE = 0.13
+R_LIFT = 0.13
+R_ARM = 42
+
+
+def _arm(side: str, swing: float, bend: float, out: float = 4.0):
+    return {f"UPPERARM.{side}": {"rot": (swing, 0, out if side == "L" else -out)},
+            f"FOREARM.{side}": {"rot": (bend, 0, 0)}}
+
+
+def _run_phase(a: str, b: str, phase: int):
+    """a = leg that lands at phase 0; b = the other one. Arms swing opposite to the legs."""
+    sign = 1 if a == "L" else -1
+    cog = {0: (0.0, -0.030, 0.0), 1: (0.0, -0.040, 0.0), 2: (0.0, 0.000, 0.0), 3: (0.0, 0.022, 0.0)}[phase]
+    feet = {
+        0: ({"loc": (0, R_STRIDE, 0.0), "rot": (10, 0, 0)}, {"loc": (0, -R_STRIDE, 0.035), "rot": (-30, 0, 0)}),
+        1: ({"loc": (0, 0.045, 0.0)}, {"loc": (0, -0.07, 0.085), "rot": (-20, 0, 0)}),
+        2: ({"loc": (0, -0.035, 0.0), "rot": (-8, 0, 0)}, {"loc": (0, 0.02, R_LIFT), "rot": (-10, 0, 0)}),
+        3: ({"loc": (0, -0.105, 0.03), "rot": (-32, 0, 0)}, {"loc": (0, 0.105, 0.05), "rot": (8, 0, 0)}),
+    }[phase]
+    swing = {0: 1.0, 1: 0.55, 2: 0.0, 3: -0.6}[phase]
+    pose = {
+        "COG": {"loc": cog},
+        "SPINE": {"rot": (12, 6 * sign * swing, 0)},
+        "CHEST": {"rot": (4, 0, 0)},
+        "HEAD": {"rot": (-9, -5 * sign * swing, 0)},
+        f"IK_FOOT.{a}": feet[0],
+        f"IK_FOOT.{b}": feet[1],
+    }
+    pose.update(_arm(a, -R_ARM * swing, 70))  # arm on the landing-leg side swings back
+    pose.update(_arm(b, R_ARM * swing, 80))
+    return pose
+
+
+RUN_KEYS = {1 + 2 * i: _run_phase("L", "R", i) for i in range(4)}
+RUN_KEYS.update({9 + 2 * i: _run_phase("R", "L", i) for i in range(4)})
+
+# --- JUMP (in place; player.gd moves the body). Game contract, 8 frames:
+# 0-3 take-off (timed), 4 rising (held), 5 falling (held), 6 landing, 7 recovery.
+JUMP_POSES = [
+    # 0 anticipation
+    {"COG": {"loc": (0, -0.05, 0)}, "SPINE": {"rot": (10, 0, 0)}, "HEAD": {"rot": (-6, 0, 0)},
+     **_arm("L", -28, 20), **_arm("R", -28, 20)},
+    # 1 deep crouch, squash
+    {"COG": {"loc": (0, -0.09, 0), "scale": (1.06, 0.93, 1.06)}, "SPINE": {"rot": (18, 0, 0)},
+     "HEAD": {"rot": (-10, 0, 0)}, **_arm("L", -50, 25, 10), **_arm("R", -50, 25, 10)},
+    # 2 push-off, stretch, heels up
+    {"COG": {"loc": (0, 0.02, 0), "scale": (0.96, 1.06, 0.96)}, "SPINE": {"rot": (-4, 0, 0)},
+     "IK_FOOT.L": {"loc": (0, 0, 0.012), "rot": (-25, 0, 0)}, "IK_FOOT.R": {"loc": (0, 0, 0.012), "rot": (-25, 0, 0)},
+     **_arm("L", 60, 20, 8), **_arm("R", 60, 20, 8)},
+    # 3 take-off: feet leave, arms up
+    {"COG": {"loc": (0, 0.03, 0), "scale": (0.95, 1.08, 0.95)}, "HEAD": {"rot": (5, 0, 0)},
+     "IK_FOOT.L": {"loc": (0, 0, 0.06), "rot": (-30, 0, 0)}, "IK_FOOT.R": {"loc": (0, 0, 0.06), "rot": (-30, 0, 0)},
+     **_arm("L", 70, 10, 38), **_arm("R", 70, 10, 38)},  # up and out: stays visible beside the big head
+    # 4 rising (held): legs tucked
+    {"SPINE": {"rot": (6, 0, 0)}, "IK_FOOT.L": {"loc": (0, 0.03, 0.14), "rot": (-10, 0, 0)},
+     "IK_FOOT.R": {"loc": (0, 0.01, 0.12), "rot": (-10, 0, 0)}, **_arm("L", 55, 40, 40), **_arm("R", 55, 40, 40)},
+    # 5 falling (held): legs reach down, arms out for balance
+    {"HEAD": {"rot": (-5, 0, 0)}, "IK_FOOT.L": {"loc": (0, 0.02, 0.05), "rot": (10, 0, 0)},
+     "IK_FOOT.R": {"loc": (0, 0.0, 0.04), "rot": (10, 0, 0)}, **_arm("L", 20, 15, 55), **_arm("R", 20, 15, 55)},
+    # 6 landing impact, squash
+    {"COG": {"loc": (0, -0.08, 0), "scale": (1.08, 0.90, 1.08)}, "SPINE": {"rot": (15, 0, 0)},
+     "HEAD": {"rot": (-8, 0, 0)}, **_arm("L", 30, 30, 22), **_arm("R", 30, 30, 22)},
+    # 7 recovery
+    {"COG": {"loc": (0, -0.02, 0)}, "SPINE": {"rot": (4, 0, 0)}, **_arm("L", 5, 8), **_arm("R", 5, 8)},
+]
+JUMP_KEYS = {1 + 3 * i: pose for i, pose in enumerate(JUMP_POSES)}
+
+ACTION_KEYS = {"RIFTHOLLOW_IDLE": IDLE_KEYS, "RIFTHOLLOW_WALK": WALK_KEYS,
+               "RIFTHOLLOW_RUN": RUN_KEYS, "RIFTHOLLOW_JUMP": JUMP_KEYS}
 
 CHANNELS = ("location", "rotation_euler", "scale")
 
@@ -130,7 +201,7 @@ def build_all(rig) -> list[str]:
     names = []
     for spec in char["animations"].values():
         action = build_action(rig, spec["action"], spec)
-        if spec["action"] == "RIFTHOLLOW_WALK":
+        if spec["action"] in ("RIFTHOLLOW_WALK", "RIFTHOLLOW_RUN"):
             linearize(action, '"IK_FOOT.', index=1)  # planted foot: constant backward slide
         names.append(action.name)
     return names

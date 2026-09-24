@@ -36,6 +36,8 @@ const DIRECTIONS := CardinalFacing.DIRECTIONS
 # nothing else does, and they never leave memory.
 const GLOW_DEFAULTS := {
 	"radius": 6.0,
+	# Aura reach around the rift cracks only (texels); the outline keeps "radius".
+	"rift_radius": 3.0,
 	"strength": 2.35,
 	"bloom": 0.55,
 	"softness": 0.45,
@@ -232,6 +234,7 @@ func apply_glow_tuning() -> void:
 		var colour: Color = glow_tuning.colour
 		var body: Color = glow_tuning.body_colour
 		sprite_glow_material.set_shader_parameter("glow_radius",float(glow_tuning.radius))
+		sprite_glow_material.set_shader_parameter("rift_radius",float(glow_tuning.get("rift_radius",glow_tuning.radius)))
 		sprite_glow_material.set_shader_parameter("glow_strength",float(glow_tuning.strength))
 		sprite_glow_material.set_shader_parameter("bloom_strength",float(glow_tuning.bloom))
 		sprite_glow_material.set_shader_parameter("glow_softness",float(glow_tuning.softness))

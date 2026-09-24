@@ -1,6 +1,6 @@
 {
   "character": "rifthollow",
-  "profile": "duskroot_pixel",
+  "profile": "duskroot_pixel_192",
   "blend": "art/blender/characters/rifthollow/rifthollow_master.blend",
   "direction_root": "RIFTHOLLOW_ROOT",
   "rig": "RIFTHOLLOW_RIG",
@@ -69,7 +69,8 @@
         148,
         126
       ]
-    }
+    },
+    "face_offset_px": 4
   },
   "animations": {
     "idle": {
@@ -86,7 +87,15 @@
       ],
       "fps": 4,
       "loop": true,
-      "frame_count_rationale": "1.5 s breathing loop; 6 phases (exhaled, rise x2, inhaled peak, fall x2) at 4 fps; subtle 1-px motion reads better with few, held frames"
+      "frame_count_rationale": "1.5 s breathing loop; 6 phases (exhaled, rise x2, inhaled peak, fall x2) at 4 fps; subtle 1-px motion reads better with few, held frames",
+      "frame_durations_ms": [
+        250,
+        250,
+        250,
+        250,
+        250,
+        250
+      ]
     },
     "walk": {
       "action": "RIFTHOLLOW_WALK",
@@ -102,9 +111,87 @@
         13,
         15
       ],
-      "fps": 12,
+      "fps": 10,
       "loop": true,
-      "frame_count_rationale": "0.67 s stride cycle; 8 phases (contact, down, passing, up per leg) at 12 fps"
+      "frame_count_rationale": "stride cycle; 8 phases (contact, down, passing, up per leg); 100 ms per frame = game walk clip contract (player.gd scales playback to ground speed)",
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "ground_cycle_m": 0.38
+    },
+    "run": {
+      "action": "RIFTHOLLOW_RUN",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 14,
+      "loop": true,
+      "frame_durations_ms": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+      ],
+      "ground_cycle_m": 0.52,
+      "frame_count_rationale": "8 phases (contact, absorb, push/passing, flight per leg) x 70 ms = game run clip contract"
+    },
+    "jump": {
+      "action": "RIFTHOLLOW_JUMP",
+      "frame_start": 1,
+      "frame_end": 22,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19,
+        22
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        50,
+        60,
+        60,
+        80,
+        90,
+        60,
+        90,
+        110
+      ],
+      "frame_semantics": [
+        "anticipation",
+        "crouch",
+        "push_off",
+        "take_off",
+        "rising_hold",
+        "falling_hold",
+        "landing",
+        "recovery"
+      ],
+      "frame_count_rationale": "8 frames with fixed meaning = game jump contract (player.gd update_jump_pose: 0-3 timed take-off, 4 held while rising, 5 held while falling, 6 landing, 7 recovery); in place, physics moves the body"
     }
   }
 }

@@ -76,7 +76,8 @@ def process_frames(raw_paths: list[Path], profile: dict, fixed_palette: list | N
         bands = style["bands"]
         line, face = tuple(bands[style["energy_band"]]), tuple(bands[style["face_band"]])
         outline = tuple(bands[style["outline_band"]]) if profile.get("outline") == "inner_dark" else None
-        cleaned = [pixelize(c, ss, line, face, outline) for c in cleaned]
+        cleaned = [pixelize(c, ss, line, face, outline, outline_width=profile.get("outline_width", 1))
+                   for c in cleaned]
     if fixed_palette:
         palette = [tuple(c) for c in fixed_palette]
     else:
@@ -122,19 +123,36 @@ _N8 = [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
 _N4 = [(0, -1), (-1, 0), (1, 0), (0, 1)]
 
 
-def inner_outline(img: Image.Image, colour: tuple[int, int, int], keep: list[tuple[int, int, int]]) -> Image.Image:
-    """Silhouette pixels touching transparency (4-neighbourhood) become the outline colour."""
+def inner_outline(img: Image.Image, colour: tuple[int, int, int], keep: list[tuple[int, int, int]],
+                  width: int = 1) -> Image.Image:
+    """Silhouette pixels within `width` px (4-neighbourhood steps) of transparency become the outline colour.
+
+    Rings beyond the first skip marking pixels and only follow the silhouette, so
+    energy lines that reach the edge stay intact.
+    """
     out = img.copy()
-    src, dst = img.load(), out.load()
     w, h = img.size
     keep = set(keep)
-    for y in range(h):
-        for x in range(w):
-            p = src[x, y]
-            if not p[3] or p[:3] in keep:
-                continue
-            if any(not (0 <= x + dx < w and 0 <= y + dy < h) or not src[x + dx, y + dy][3] for dx, dy in _N4):
-                dst[x, y] = (*colour, 255)
+    edge = {(x, y) for y in range(h) for x in range(w) if not img.getpixel((x, y))[3]}
+    ring = edge
+    for _ in range(width):
+        src = out.load()
+        nxt = set()
+        for x, y in ring:
+            for dx, dy in _N4:
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in edge:
+                    p = src[nx, ny]
+                    if p[3] and p[:3] not in keep:
+                        nxt.add((nx, ny))
+        # frame border counts as transparency
+        if ring is edge:
+            nxt |= {(x, y) for y in range(h) for x in range(w) if (x in (0, w - 1) or y in (0, h - 1))
+                    and src[x, y][3] and src[x, y][:3] not in keep}
+        for x, y in nxt:
+            src[x, y] = (*colour, 255)
+        edge |= nxt
+        ring = nxt
     return out
 
 
@@ -251,7 +269,8 @@ def _prune_spurs(m: list[list[bool]], length: int) -> list[list[bool]]:
 
 
 def pixelize(hi: Image.Image, factor: int, line: tuple[int, int, int], face: tuple[int, int, int],
-             outline: tuple[int, int, int] | None, min_line: int = 3, spur: int = 2) -> Image.Image:
+             outline: tuple[int, int, int] | None, min_line: int = 3, spur: int = 2,
+             outline_width: int = 1) -> Image.Image:
     """Supersampled render -> pixel-art logical frame.
 
     Body colours: majority of non-marking pixels per block (stable clusters, no
@@ -316,5 +335,5 @@ def pixelize(hi: Image.Image, factor: int, line: tuple[int, int, int], face: tup
             if fmask[y][x] and dst[x, y][3]:
                 dst[x, y] = (*face, 255)
     if outline:
-        out = inner_outline(out, outline, [line, face])
+        out = inner_outline(out, outline, [line, face], outline_width)
     return out

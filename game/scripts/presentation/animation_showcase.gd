@@ -9,6 +9,7 @@ const UiScale = preload("res://scripts/presentation/duskroot_ui_scale.gd")
 
 const GLOW_ROWS := [
 	["radius","Radius",1.0,16.0,0.5],
+	["rift_radius","Riss-Radius",0.5,16.0,0.5],
 	["strength","Stärke",0.0,4.0,0.05],
 	["bloom","Bloom",0.0,2.0,0.01],
 	["softness","Weichzeichnen",0.0,1.0,0.01],

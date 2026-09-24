@@ -11,6 +11,10 @@ uniform float night_factor : hint_range(0.0, 1.0, 0.01) = 0.0;
 // fixed one-texel stride, so this widens the aura without ever stepping over
 // the one-pixel cracks.
 uniform float glow_radius : hint_range(1.0, 16.0, 0.5) = 6.0;
+// Reach of the aura around the rift cracks only, in source texels. The body
+// outline keeps glow_radius, so the cracks can stay subtle while the night
+// outline keeps its width. Equal to glow_radius reproduces the shared halo.
+uniform float rift_radius : hint_range(0.5, 16.0, 0.5) = 6.0;
 // Blends the crisp max() dilation into a distance-weighted average. This is the
 // blur; there is no second pass.
 uniform float glow_softness : hint_range(0.0, 1.0, 0.01) = 0.45;
@@ -94,6 +98,9 @@ float silhouette_mask(vec2 sample_uv) {
 
 void fragment() {
 	float radius = max(glow_radius, 1.0);
+	float rift = max(rift_radius, 0.5);
+	float rift_ratio = rift / radius;
+	bool rift_own_taps = abs(rift_ratio - 1.0) > 0.01;
 
 	// The character occupies about a sixth of the 256px frame. Probing its
 	// dilated reach first lets the empty padding leave before paying for the
@@ -101,7 +108,7 @@ void fragment() {
 	float reach = 0.0;
 	for (int i = -1; i <= 1; i++) {
 		for (int j = -1; j <= 1; j++) {
-			vec2 probe = clamp(UV + vec2(float(i), float(j)) * radius * texel_size, vec2(0.0), vec2(1.0));
+			vec2 probe = clamp(UV + vec2(float(i), float(j)) * max(radius, rift) * texel_size, vec2(0.0), vec2(1.0));
 			reach = max(reach, texture(sprite_texture, probe).a);
 		}
 	}
@@ -116,6 +123,10 @@ void fragment() {
 	float sigma = max(1.0, radius * mix(0.30, 0.85, glow_softness));
 	float sigma2 = sigma * sigma;
 	float bloom2 = radius * radius * 1.8225;
+	float sigma_w = max(1.0, rift * mix(0.30, 0.85, glow_softness));
+	float sigma_w2 = sigma_w * sigma_w;
+	float bloom2_w = rift * rift * 1.8225;
+	float reach_w2 = (rift + 0.5) * (rift + 0.5);
 
 	float nearby_white = 0.0;
 	float nearby_silhouette = 0.0;
@@ -124,9 +135,11 @@ void fragment() {
 	float soft_white = 0.0;
 	float soft_silhouette = 0.0;
 	float soft_weight = 0.0;
+	float soft_weight_w = 0.0;
 	float bloom_white = 0.0;
 	float bloom_silhouette = 0.0;
 	float bloom_weight = 0.0;
+	float bloom_weight_w = 0.0;
 
 	// Detail block at a fixed one-texel stride. The rift cracks are a single
 	// pixel wide, so this stride must not scale with the radius.
@@ -136,10 +149,15 @@ void fragment() {
 			vec2 masks = sprite_masks(UV + step_px * texel_size);
 			// Rational falloff rather than exp(): same shape, far cheaper across
 			// an unrolled kernel.
-			float weight = 1.0 / (1.0 + dot(step_px, step_px) / sigma2);
-			nearby_white = max(nearby_white, masks.x);
+			float d2 = dot(step_px, step_px);
+			float weight = 1.0 / (1.0 + d2 / sigma2);
+			float weight_w = 1.0 / (1.0 + d2 / sigma_w2);
+			if (d2 <= reach_w2) {
+				nearby_white = max(nearby_white, masks.x);
+			}
 			nearby_silhouette = max(nearby_silhouette, masks.y);
-			soft_white += masks.x * weight;
+			soft_white += masks.x * weight_w;
+			soft_weight_w += weight_w;
 			soft_silhouette += masks.y * weight;
 			soft_weight += weight;
 		}
@@ -158,21 +176,30 @@ void fragment() {
 			vec2 offset_px = vec2(cos(angle), sin(angle)) * ring_radius;
 			vec2 masks = sprite_masks(UV + offset_px * texel_size);
 			float distance_squared = dot(offset_px, offset_px);
-			outer_white = max(outer_white, masks.x);
+			// The rift aura uses the same ring pattern scaled to rift_radius; only
+			// when the two radii differ does that cost a second fetch.
+			vec2 offset_w = offset_px * rift_ratio;
+			float white_tap = rift_own_taps ? white_mask(UV + offset_w * texel_size) : masks.x;
+			float distance_w = dot(offset_w, offset_w);
+			outer_white = max(outer_white, white_tap);
 			outer_silhouette = max(outer_silhouette, masks.y);
 			float weight = 1.0 / (1.0 + distance_squared / sigma2);
-			soft_white += masks.x * weight;
+			float weight_w = 1.0 / (1.0 + distance_w / sigma_w2);
+			soft_white += white_tap * weight_w;
+			soft_weight_w += weight_w;
 			soft_silhouette += masks.y * weight;
 			soft_weight += weight;
 			float bloom_falloff = 1.0 / (1.0 + distance_squared / bloom2);
-			bloom_white += masks.x * bloom_falloff;
+			float bloom_falloff_w = 1.0 / (1.0 + distance_w / bloom2_w);
+			bloom_white += white_tap * bloom_falloff_w;
+			bloom_weight_w += bloom_falloff_w;
 			bloom_silhouette += masks.y * bloom_falloff;
 			bloom_weight += bloom_falloff;
 		}
 	}
-	soft_white /= max(soft_weight, 0.0001);
+	soft_white /= max(soft_weight_w, 0.0001);
 	soft_silhouette /= max(soft_weight, 0.0001);
-	bloom_white /= max(bloom_weight, 0.0001);
+	bloom_white /= max(bloom_weight_w, 0.0001);
 	bloom_silhouette /= max(bloom_weight, 0.0001);
 
 	// Every term stays a difference against the local mask, so the glow remains

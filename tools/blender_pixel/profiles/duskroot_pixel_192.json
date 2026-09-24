@@ -1,7 +1,7 @@
 {
   "profile": "duskroot_pixel_192",
   "schema_version": 1,
-  "notes": "Middle-ground test (2026-09-24): native 192x192 frame, same world framing as the 256 frame (ortho_scale unchanged), anchor at the same relative position. The game scales frames via pixel_size.",
+  "notes": "ACTIVE profile (user decision 2026-09-24): native 192x192 frame, same world framing as the 256 frame (ortho_scale unchanged), anchor (96,144). The game scales frames via pixel_size.",
   "logical_width": 192,
   "logical_height": 192,
   "integer_scale": 1,
@@ -58,5 +58,6 @@
   "dither": false,
   "outline": "inner_dark",
   "output_format": "PNG_RGBA",
-  "sheet_layout": "directions_as_rows"
+  "sheet_layout": "directions_as_rows",
+  "outline_width": 2
 }
