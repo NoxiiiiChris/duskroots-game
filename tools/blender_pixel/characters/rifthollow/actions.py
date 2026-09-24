@@ -120,34 +120,51 @@ def _run_phase(a: str, b: str, phase: int):
 RUN_KEYS = {1 + 2 * i: _run_phase("L", "R", i) for i in range(4)}
 RUN_KEYS.update({9 + 2 * i: _run_phase("R", "L", i) for i in range(4)})
 
-# --- JUMP (in place; player.gd moves the body). Game contract, 8 frames:
-# 0-3 take-off (timed), 4 rising (held), 5 falling (held), 6 landing, 7 recovery.
+# --- JUMP (in place; player.gd moves the body). 12 calm key poses with small
+# pose deltas; held phases (rise, apex, fall) are driven by the game's physics.
+# Frame meaning lives in character.json "jump" -> "phases".
+def _feet(z, y=0.0, rot=0.0, zr=None, yr=None, rotr=None):
+    return {"IK_FOOT.L": {"loc": (0, y, z), "rot": (rot, 0, 0)},
+            "IK_FOOT.R": {"loc": (0, y if yr is None else yr, z if zr is None else zr),
+                          "rot": (rot if rotr is None else rotr, 0, 0)}}
+
+
 JUMP_POSES = [
-    # 0 anticipation
-    {"COG": {"loc": (0, -0.05, 0)}, "SPINE": {"rot": (10, 0, 0)}, "HEAD": {"rot": (-6, 0, 0)},
-     **_arm("L", -28, 20), **_arm("R", -28, 20)},
-    # 1 deep crouch, squash
-    {"COG": {"loc": (0, -0.09, 0), "scale": (1.06, 0.93, 1.06)}, "SPINE": {"rot": (18, 0, 0)},
-     "HEAD": {"rot": (-10, 0, 0)}, **_arm("L", -50, 25, 10), **_arm("R", -50, 25, 10)},
-    # 2 push-off, stretch, heels up
-    {"COG": {"loc": (0, 0.02, 0), "scale": (0.96, 1.06, 0.96)}, "SPINE": {"rot": (-4, 0, 0)},
-     "IK_FOOT.L": {"loc": (0, 0, 0.012), "rot": (-25, 0, 0)}, "IK_FOOT.R": {"loc": (0, 0, 0.012), "rot": (-25, 0, 0)},
-     **_arm("L", 60, 20, 8), **_arm("R", 60, 20, 8)},
-    # 3 take-off: feet leave, arms up
-    {"COG": {"loc": (0, 0.03, 0), "scale": (0.95, 1.08, 0.95)}, "HEAD": {"rot": (5, 0, 0)},
-     "IK_FOOT.L": {"loc": (0, 0, 0.06), "rot": (-30, 0, 0)}, "IK_FOOT.R": {"loc": (0, 0, 0.06), "rot": (-30, 0, 0)},
-     **_arm("L", 70, 10, 38), **_arm("R", 70, 10, 38)},  # up and out: stays visible beside the big head
-    # 4 rising (held): legs tucked
-    {"SPINE": {"rot": (6, 0, 0)}, "IK_FOOT.L": {"loc": (0, 0.03, 0.14), "rot": (-10, 0, 0)},
-     "IK_FOOT.R": {"loc": (0, 0.01, 0.12), "rot": (-10, 0, 0)}, **_arm("L", 55, 40, 40), **_arm("R", 55, 40, 40)},
-    # 5 falling (held): legs reach down, arms out for balance
-    {"HEAD": {"rot": (-5, 0, 0)}, "IK_FOOT.L": {"loc": (0, 0.02, 0.05), "rot": (10, 0, 0)},
-     "IK_FOOT.R": {"loc": (0, 0.0, 0.04), "rot": (10, 0, 0)}, **_arm("L", 20, 15, 55), **_arm("R", 20, 15, 55)},
-    # 6 landing impact, squash
-    {"COG": {"loc": (0, -0.08, 0), "scale": (1.08, 0.90, 1.08)}, "SPINE": {"rot": (15, 0, 0)},
-     "HEAD": {"rot": (-8, 0, 0)}, **_arm("L", 30, 30, 22), **_arm("R", 30, 30, 22)},
-    # 7 recovery
-    {"COG": {"loc": (0, -0.02, 0)}, "SPINE": {"rot": (4, 0, 0)}, **_arm("L", 5, 8), **_arm("R", 5, 8)},
+    # 0 anticipation: small dip, arms start back
+    {"COG": {"loc": (0, -0.03, 0)}, "SPINE": {"rot": (6, 0, 0)}, "HEAD": {"rot": (-4, 0, 0)},
+     **_arm("L", -18, 15, 6), **_arm("R", -18, 15, 6)},
+    # 1 crouch: squash (1-2 px), arms back
+    {"COG": {"loc": (0, -0.07, 0), "scale": (1.04, 0.95, 1.04)}, "SPINE": {"rot": (14, 0, 0)},
+     "HEAD": {"rot": (-8, 0, 0)}, **_arm("L", -38, 22, 8), **_arm("R", -38, 22, 8)},
+    # 2 push: body rising, heels up, arms swinging through
+    {"COG": {"loc": (0, -0.02, 0)}, "SPINE": {"rot": (6, 0, 0)}, **_feet(0.008, rot=-18),
+     **_arm("L", 10, 20, 10), **_arm("R", 10, 20, 10)},
+    # 3 launch: stretch (1-2 px), toes leave the ground, arms forward-up
+    {"COG": {"loc": (0, 0.02, 0), "scale": (0.97, 1.05, 0.97)}, "HEAD": {"rot": (3, 0, 0)},
+     **_feet(0.04, rot=-26), **_arm("L", 45, 12, 22), **_arm("R", 45, 12, 22)},
+    # 4 lift: stretch relaxes, knees start to come up
+    {"COG": {"loc": (0, 0.01, 0), "scale": (0.99, 1.02, 0.99)}, "SPINE": {"rot": (3, 0, 0)},
+     **_feet(0.08, 0.01, -18, zr=0.07), **_arm("L", 55, 25, 30), **_arm("R", 55, 25, 30)},
+    # 5 rise (held while going up): compact tuck
+    {"SPINE": {"rot": (6, 0, 0)}, **_feet(0.12, 0.03, -10, zr=0.105, yr=0.01),
+     **_arm("L", 50, 38, 36), **_arm("R", 50, 38, 36)},
+    # 6 apex (held around the top): hang, tuck opens slightly, arms float out
+    {"SPINE": {"rot": (4, 0, 0)}, "HEAD": {"rot": (2, 0, 0)}, **_feet(0.10, 0.025, -4, zr=0.09, yr=0.01),
+     **_arm("L", 35, 30, 46), **_arm("R", 35, 30, 46)},
+    # 7 fall entry: legs begin to reach down
+    {"SPINE": {"rot": (2, 0, 0)}, **_feet(0.07, 0.02, 4, zr=0.06),
+     **_arm("L", 25, 22, 52), **_arm("R", 25, 22, 52)},
+    # 8 fall (held until touch-down): legs extended, arms up-out for balance
+    {"HEAD": {"rot": (-3, 0, 0)}, **_feet(0.035, 0.015, 8, zr=0.03),
+     **_arm("L", 20, 18, 58), **_arm("R", 20, 18, 58)},
+    # 9 impact: squash (1-2 px), knees bend
+    {"COG": {"loc": (0, -0.06, 0), "scale": (1.05, 0.94, 1.05)}, "SPINE": {"rot": (12, 0, 0)},
+     "HEAD": {"rot": (-6, 0, 0)}, **_arm("L", 25, 28, 30), **_arm("R", 25, 28, 30)},
+    # 10 absorb: settling up, arms coming down
+    {"COG": {"loc": (0, -0.04, 0), "scale": (1.02, 0.98, 1.02)}, "SPINE": {"rot": (8, 0, 0)},
+     "HEAD": {"rot": (-3, 0, 0)}, **_arm("L", 12, 18, 16), **_arm("R", 12, 18, 16)},
+    # 11 recovery: back towards idle
+    {"COG": {"loc": (0, -0.012, 0)}, "SPINE": {"rot": (3, 0, 0)}, **_arm("L", 3, 6, 3), **_arm("R", 3, 6, 3)},
 ]
 JUMP_KEYS = {1 + 3 * i: pose for i, pose in enumerate(JUMP_POSES)}
 

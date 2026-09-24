@@ -70,6 +70,7 @@ def sheet_metadata(character: str, animation: str, spec: dict, profile: dict, di
         "sample_frames": spec.get("sample_frames"),
         "frame_durations_ms": spec.get("frame_durations_ms"),
         "frame_semantics": spec.get("frame_semantics"),
+        "phases": spec.get("phases"),
         "ground_cycle_m": spec.get("ground_cycle_m"),
         "loop": spec.get("loop", False),
         "fps": spec.get("fps"),

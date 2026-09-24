@@ -158,7 +158,7 @@
     "jump": {
       "action": "RIFTHOLLOW_JUMP",
       "frame_start": 1,
-      "frame_end": 22,
+      "frame_end": 34,
       "sample_frames": [
         1,
         4,
@@ -167,31 +167,62 @@
         13,
         16,
         19,
-        22
+        22,
+        25,
+        28,
+        31,
+        34
       ],
       "fps": 10,
       "loop": false,
       "frame_durations_ms": [
+        70,
+        110,
         50,
         60,
         60,
+        120,
+        140,
         80,
+        120,
         90,
-        60,
-        90,
-        110
+        110,
+        160
       ],
       "frame_semantics": [
         "anticipation",
         "crouch",
-        "push_off",
-        "take_off",
-        "rising_hold",
-        "falling_hold",
-        "landing",
+        "push",
+        "launch",
+        "lift",
+        "rise_hold",
+        "apex_hold",
+        "fall_entry",
+        "fall_hold",
+        "impact",
+        "absorb",
         "recovery"
       ],
-      "frame_count_rationale": "8 frames with fixed meaning = game jump contract (player.gd update_jump_pose: 0-3 timed take-off, 4 held while rising, 5 held while falling, 6 landing, 7 recovery); in place, physics moves the body"
+      "phases": {
+        "ground": [
+          0,
+          1
+        ],
+        "takeoff": [
+          2,
+          4
+        ],
+        "rise_hold": 5,
+        "apex": 6,
+        "apex_speed": 1.2,
+        "fall_entry": 7,
+        "fall_hold": 8,
+        "landing": [
+          9,
+          11
+        ]
+      },
+      "frame_count_rationale": "12 key poses with small deltas (research: calm pixel-art jumps = few readable poses + uneven holds). 0-1 ground anticipation (180 ms; played before the impulse if the game adopts 'ground', else as part of take-off), 2-4 take-off in the air (170 ms), 5 held while rising, 6 held while |vy| < apex_speed (hang time), 7 timed, 8 held until touch-down, 9-11 landing. Held durations are nominal. In place: physics moves the body. Integration: player.gd update_jump_pose must read 'phases'."
     }
   }
 }

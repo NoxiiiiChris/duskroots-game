@@ -84,7 +84,8 @@ def parse_glow_defaults(player_src: str) -> dict:
     for key, val in re.findall(r'"(\w+)":\s*(Color\([^)]*\)|-?[\d.]+)', block):
         m = re.match(r"Color\(([^)]*)\)", val.strip())
         out[key] = [float(x) for x in m.group(1).split(",")] if m else float(val)
-    for const in ("PULSE_PRIMARY_HZ", "PULSE_SECONDARY_HZ", "PULSE_DEPTH", "ELEMENT_DAYLIGHT_TINT"):
+    for const in ("PULSE_PRIMARY_HZ", "PULSE_SECONDARY_HZ", "PULSE_DEPTH", "ELEMENT_DAYLIGHT_TINT",
+                  "JUMP_VELOCITY", "GRAVITY", "VISUAL_LOGICAL_HEIGHT"):
         m = re.search(rf"const {const}\s*:?=\s*([\d.]+)", player_src)
         out[const] = float(m.group(1))
     return out
@@ -125,6 +126,7 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-rad
   <button id="crop" class="on">Ausschnitt</button></span>
  <span class="grp"><button id="glow" class="on">Spiel-Glow</button><label>Nacht</label><input id="night" type="range" min="0" max="1" step="0.01" value="1"><span id="nightv">1.00</span>
   <label>Element</label><select id="element"></select><button id="pulse" class="on">Puls</button>
+  <button id="groundmode" class="on" title="Hocke am Boden, dann Impuls (Vorschlag). Aus = aktuelles Spielverhalten: Impuls sofort">Hocke am Boden</button>
   <label>Riss-Radius</label><input id="rift" type="range" min="0.5" max="8" step="0.5"><span id="riftv"></span>
   <label>Outline-Radius</label><input id="orad" type="range" min="1" max="10" step="0.5"><span id="oradv"></span></span>
  <span id="info"></span>
@@ -153,6 +155,7 @@ const tog=(id,fn)=>{$(id).onclick=()=>fn($(id))};
 tog("play",b=>{playing=!playing;b.textContent=playing?"Pause":"Abspielen";b.classList.toggle("on",playing)});
 tog("step",()=>{frame++});tog("crop",b=>{crop=!crop;b.classList.toggle("on",crop)});
 tog("cyc",b=>{cycle=!cycle;b.classList.toggle("on",cycle)});tog("glow",b=>{glowOn=!glowOn;b.classList.toggle("on",glowOn)});
+tog("groundmode",b=>{groundMode=!groundMode;b.classList.toggle("on",groundMode);J=null});
 tog("pulse",b=>{pulseOn=!pulseOn;b.classList.toggle("on",pulseOn)});
 $("zoom").onchange=e=>{zoom=+e.target.value};$("bg").onchange=e=>{bg=e.target.value};
 $("night").oninput=e=>{night=+e.target.value;$("nightv").textContent=night.toFixed(2)};
@@ -207,28 +210,61 @@ function glowFor(sheet,fx,fy,fs,t){
  set3("glow_colour",element?hexLin(DATA.palettes[element]):d.colour.slice(0,3).map(srgb2lin));
  set3("body_colour",d.body_colour.slice(0,3).map(srgb2lin));
  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return gcan}
+// Game-faithful jump: take-off frames timed, then rise/apex/fall frames held by
+// the same ballistic physics as player.gd (JUMP_VELOCITY, GRAVITY), landing timed.
+let J=null,groundMode=true;
+function jumpSim(m,ts){
+ const P=m.phases,D=m.frame_durations_ms,g=DATA.tuning.GRAVITY,v0=DATA.tuning.JUMP_VELOCITY;
+ if(!J||J.m!==m)J={m,start:ts,land:null,pause:null};
+ let t=(ts-J.start)/1000;
+ const G=P.ground&&groundMode?P.ground:null;
+ if(G){let e=t*1000,i=G[0];while(i<=G[1]&&e>=D[i]){e-=D[i];i++}
+  if(i<=G[1])return [i,0];
+  t=(t*1000-D.slice(G[0],G[1]+1).reduce((a,b)=>a+b,0))/1000} // flight clock starts after the crouch
+ if(J.pause!==null){if(ts-J.pause>700){J.start=ts;J.land=null;J.pause=null;
+   if(cycle){dir=ORDER[(ORDER.indexOf(dir)+1)%8];mark()}}return [P.landing[1],0]}
+ const vy=v0-g*t,h=Math.max(0,v0*t-0.5*g*t*t);
+ if(J.land===null&&t>0.05&&h<=0)J.land=ts;
+ if(J.land!==null){let e=ts-J.land,i=P.landing[0];
+  while(i<P.landing[1]&&e>=D[i]){e-=D[i];i++}
+  if(i===P.landing[1]&&e>=D[i])J.pause=ts;return [i,0]}
+ let e=t*1000,i=(P.ground&&!groundMode)?P.ground[0]:P.takeoff[0];
+ while(i<=P.takeoff[1]&&e>=D[i]){e-=D[i];i++}
+ if(i<=P.takeoff[1])return [i,h];
+ if(vy>P.apex_speed)return [P.rise_hold,h];
+ if(vy>=-P.apex_speed)return [P.apex,h];
+ const tf=(v0+P.apex_speed)/g; // moment the fall starts
+ return [(t-tf)*1000<D[P.fall_entry]?P.fall_entry:P.fall_hold,h]}
 function paintBg(ctx,w,h){if(bg!=="checker"){ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);return}
  for(let y=0;y<h;y+=16)for(let x=0;x<w;x+=16){ctx.fillStyle=((x+y)/16)%2?"#9a9a9a":"#bdbdbd";ctx.fillRect(x,y,16,16)}}
 function tick(ts){
  const base=DATA.variants[`${DATA.resolutions[0]}_${face}`];
  if(!base.anims[anim]){requestAnimationFrame(tick);return}
  const any=base.anims[anim].meta;
- const dur=(any.frame_durations_ms&&any.frame_durations_ms[frame%any.frames_per_direction])||1000/any.fps;
- if(playing&&ts-last>dur){last=ts;frame++;if(cycle&&frame%any.frames_per_direction===0){dir=ORDER[(ORDER.indexOf(dir)+1)%8];mark()}}
- const fi=frame%any.frames_per_direction,t=ts/1000;
+ let fi, height=0;
+ if(anim==="jump"&&any.phases&&playing){[fi,height]=jumpSim(any,ts)}
+ else{
+  const dur=(any.frame_durations_ms&&any.frame_durations_ms[frame%any.frames_per_direction])||1000/any.fps;
+  if(playing&&ts-last>dur){last=ts;frame++;if(cycle&&frame%any.frames_per_direction===0){dir=ORDER[(ORDER.indexOf(dir)+1)%8];mark()}}
+  fi=frame%any.frames_per_direction}
+ const t=ts/1000;
  for(const col of cols){const {r,c,ctx}=col;
-  const [cx,cy,cw,ch]=crop?CROP:[0,0,256,256],W=cw*zoom,H=ch*zoom;
+  const [cx,cy,cw,ch]=crop?CROP:[0,0,256,256],extra=(anim==="jump"?80:0),W=cw*zoom,H=(ch+extra)*zoom;
   if(c.width!==W||c.height!==H){c.width=W;c.height=H}
   ctx.imageSmoothingEnabled=false;paintBg(ctx,W,H);
-  if(r==="ref"){const im=img(DATA.refs[dir]);if(im.complete)ctx.drawImage(im,cx,cy,cw,ch,0,0,W,H);continue}
+  const oy=extra*zoom,ppm=256/DATA.tuning.VISUAL_LOGICAL_HEIGHT,lift=height*ppm*zoom;
+  if(r==="ref"){const im=img(DATA.refs[dir]);if(im.complete)ctx.drawImage(im,cx,cy,cw,ch,0,oy,W,ch*zoom);continue}
+  if(anim==="jump"){const gx=(128-cx)*zoom,gy=oy+(192-cy)*zoom,s=Math.max(0.35,1-height*0.6);
+   ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(gx,gy,22*zoom*s,6*zoom*s,0,0,7);ctx.fill()}
   const v=DATA.variants[`${r}_${face}`];if(!v||!v.anims[anim])continue;
   const m=v.anims[anim].meta,fs=m.frame_size[0],k=fs/256,row=m.directions.indexOf(dir);
   const sheet=img(v.anims[anim].sheet);if(!sheet.complete)continue;
   const sx=fi*fs+cx*k,sy=row*fs+cy*k;
-  ctx.drawImage(sheet,sx,sy,cw*k,ch*k,0,0,W,H);
-  if(glowOn&&gl&&(night>0.005||element)){const g=glowFor(sheet,fi*fs,row*fs,fs,t);ctx.drawImage(g,cx*k,cy*k,cw*k,ch*k,0,0,W,H)}
+  ctx.drawImage(sheet,sx,sy,cw*k,ch*k,0,oy-lift,W,ch*zoom);
+  if(glowOn&&gl&&(night>0.005||element)){const g=glowFor(sheet,fi*fs,row*fs,fs,t);ctx.drawImage(g,cx*k,cy*k,cw*k,ch*k,0,oy-lift,W,ch*zoom)}
   if(!crop){ctx.fillStyle="#f44";ctx.fillRect((128-3)*zoom,192*zoom,7*zoom,zoom)}}
- $("info").textContent=`${anim} · ${dir} · Frame ${fi+1}/${any.frames_per_direction} · ${any.fps} fps · Gesicht +${face} px`;
+ const sem=any.frame_semantics?` (${any.frame_semantics[fi]})`:"";
+ $("info").textContent=`${anim} · ${dir} · Frame ${fi+1}/${any.frames_per_direction}${sem}`+(anim==="jump"&&playing?` · Höhe ${height.toFixed(2)} m (Spielphysik)`:"");
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 </script></body></html>"""
