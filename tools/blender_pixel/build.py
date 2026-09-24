@@ -1,0 +1,111 @@
+"""Reproducible sprite build: Blender master -> 8-direction pixel frames -> strips -> sheets -> metadata -> QA.
+
+    python3 tools/blender_pixel/build.py rifthollow idle walk
+    python3 tools/blender_pixel/build.py rifthollow static            # static 8-direction foundation
+    python3 tools/blender_pixel/build.py rifthollow idle --post-only  # reuse existing raw renders
+
+Python API:  build_character_sprites("rifthollow", ["idle", "walk"])
+Output (generated, git-ignored): build/sprites/<character>/
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+TOOLS = Path(__file__).resolve().parent
+REPO = TOOLS.parents[1]
+sys.path.insert(0, str(TOOLS))
+import contact  # noqa: E402
+import pixelpost  # noqa: E402
+import qa  # noqa: E402
+import sheets  # noqa: E402
+
+BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
+
+
+def load(character: str) -> tuple[dict, dict]:
+    char = json.loads((TOOLS / "characters" / character / "character.json").read_text())
+    prof = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
+    return char, prof
+
+
+def render_raw(character: str, animation: str, raw_root: Path) -> Path:
+    char, _ = load(character)
+    cmd = [BLENDER, "--background", str(REPO / char["blend"]), "--python", str(TOOLS / "blender_entry.py"), "--",
+           "--character", character, "--animation", animation, "--out", str(raw_root)]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0 or "DUSKROOT_MANIFEST" not in proc.stdout:
+        sys.stderr.write(proc.stdout[-4000:] + proc.stderr[-4000:])
+        raise RuntimeError(f"Blender render failed for {character}/{animation}")
+    return raw_root / animation / "manifest.json"
+
+
+def export_animation(character: str, animation: str, out_root: Path) -> dict:
+    char, prof = load(character)
+    manifest = json.loads((out_root / "renders" / "raw" / animation / "manifest.json").read_text())
+    order = [d for d in prof["direction_order"] if d in manifest["frames"]]
+    raw_paths = [Path(p) for d in order for p in manifest["frames"][d]]
+    logical, final, palette = pixelpost.process_frames(raw_paths, prof, char.get("palette"))
+    n = len(manifest["frames"][order[0]])
+    tok = prof["direction_file_tokens"]
+    per_dir: dict[str, list[Image.Image]] = {}
+    for di, d in enumerate(order):
+        per_dir[d] = final[di * n:(di + 1) * n]
+        for i in range(n):
+            name = f"{character}_{animation}_{tok[d]}_{i:03d}.png"
+            lp = out_root / "renders" / "logical" / animation / tok[d] / name
+            fp = out_root / "exports" / "frames" / animation / tok[d] / name
+            lp.parent.mkdir(parents=True, exist_ok=True)
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            logical[di * n + i].save(lp)
+            per_dir[d][i].save(fp)
+        sp = out_root / "exports" / "strips" / f"{character}_{animation}_{tok[d]}_strip.png"
+        sp.parent.mkdir(parents=True, exist_ok=True)
+        sheets.build_strip(per_dir[d]).save(sp)
+    sheet_path = out_root / "exports" / "sheets" / f"{character}_{animation}_sheet.png"
+    sheet_path.parent.mkdir(parents=True, exist_ok=True)
+    sheets.build_sprite_sheet(per_dir, order, prof["sheet_layout"]).save(sheet_path)
+    meta = sheets.sheet_metadata(character, animation, manifest["spec"], prof, order, n, palette, sheet_path,
+                                 char["blend"])
+    sheets.write_json(out_root / "exports" / "metadata" / f"{character}_{animation}.json", meta)
+    ref = Image.open(REPO / char["canonical_reference"]).convert("RGBA")
+    contact.contact_sheet([(d, per_dir[d]) for d in order],
+                          out_root / "exports" / "contact_sheets" / f"{character}_{animation}_contact.png",
+                          reference=ref)
+    report = qa.validate_export(out_root / "exports", character, animation)
+    sheets.write_json(out_root / "exports" / "metadata" / f"{character}_{animation}_qa.json", report)
+    return {"animation": animation, "sheet": str(sheet_path), "qa": report}
+
+
+def build_character_sprites(character: str, animations: list[str], post_only: bool = False,
+                            out_root: Path | None = None) -> list[dict]:
+    out_root = out_root or REPO / "build" / "sprites" / character
+    results = []
+    for anim in animations:
+        if not post_only:
+            render_raw(character, anim, out_root / "renders" / "raw")
+        results.append(export_animation(character, anim, out_root))
+    return results
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("character")
+    ap.add_argument("animations", nargs="+")
+    ap.add_argument("--post-only", action="store_true")
+    ap.add_argument("--out", type=Path)
+    a = ap.parse_args()
+    res = build_character_sprites(a.character, a.animations, a.post_only, a.out)
+    print(json.dumps([{k: (v if k != "qa" else {"ok": v["ok"], "errors": v["errors"][:5], **v["stats"]})
+                       for k, v in r.items()} for r in res], indent=2))
+    sys.exit(0 if all(r["qa"]["ok"] for r in res) else 1)
+
+
+if __name__ == "__main__":
+    main()

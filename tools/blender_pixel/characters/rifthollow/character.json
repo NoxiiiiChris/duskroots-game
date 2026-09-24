@@ -1,0 +1,10 @@
+{
+  "character": "rifthollow",
+  "profile": "duskroot_pixel",
+  "blend": "art/blender/characters/rifthollow/rifthollow_master.blend",
+  "direction_root": "RIFTHOLLOW_ROOT",
+  "rig": "RIFTHOLLOW_RIG",
+  "canonical_reference": "game/assets/references/style/rifthollow_south_v1.png",
+  "canonical_reference_sha256": "d78792b4b247913258ccaa47c0e84dd6f2271e7532b7225b9d072e41004b0cfc",
+  "animations": {}
+}

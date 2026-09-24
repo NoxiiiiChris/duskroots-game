@@ -1,0 +1,193 @@
+"""Reusable Duskroot sprite render rig + direction renderer (runs inside Blender).
+
+Fixed orthographic camera, fixed lights, rotating character direction root.
+All constants come from profiles/<profile>.json. Character specifics come from
+characters/<name>/character.json.
+"""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+TOOLS = Path(__file__).resolve().parent
+PROFILES = TOOLS / "profiles"
+CHARACTERS = TOOLS / "characters"
+REPO = TOOLS.parents[1]
+
+
+def load_profile(name: str = "duskroot_pixel") -> dict:
+    return json.loads((PROFILES / f"{name}.json").read_text())
+
+
+def load_character(name: str) -> dict:
+    return json.loads((CHARACTERS / name / "character.json").read_text())
+
+
+def _collection(scene, name):
+    col = bpy.data.collections.get(name) or bpy.data.collections.new(name)
+    if col.name not in scene.collection.children:
+        scene.collection.children.link(col)
+    return col
+
+
+def apply_render_settings(scene, profile: dict) -> None:
+    r = scene.render
+    r.engine = profile["render_engine"]
+    r.resolution_x = profile["logical_width"]
+    r.resolution_y = profile["logical_height"]
+    r.resolution_percentage = 100
+    r.film_transparent = profile["film_transparent"]
+    r.filter_size = profile["film_filter_size"]
+    r.use_motion_blur = profile["motion_blur"]
+    r.image_settings.file_format = "PNG"
+    r.image_settings.color_mode = "RGBA"
+    r.image_settings.color_depth = "8"
+    r.dither_intensity = 0.0
+    scene.eevee.taa_render_samples = profile["samples"]
+    scene.eevee.taa_samples = profile["samples"]
+    scene.view_settings.view_transform = profile["view_transform"]
+    scene.view_settings.look = "None"
+    scene.view_settings.exposure = 0.0
+    scene.view_settings.gamma = 1.0
+    scene.display_settings.display_device = "sRGB"
+    scene.sequencer_colorspace_settings.name = "sRGB"
+
+
+def build_render_rig(scene, profile: dict, target=None) -> dict:
+    """Create DUSKROOT_RENDER: camera rig + light rig. Idempotent."""
+    col = _collection(scene, "DUSKROOT_RENDER")
+    apply_render_settings(scene, profile)
+
+    # --- camera: fixed, orthographic, looking at the world origin from the South
+    cam_data = bpy.data.cameras.get(profile["camera_name"]) or bpy.data.cameras.new(profile["camera_name"])
+    cam_data.type = "ORTHO"
+    cam_data.ortho_scale = profile["ortho_scale"]
+    cam_data.clip_start = 0.1
+    cam_data.clip_end = 100.0
+    cam = bpy.data.objects.get(profile["camera_name"]) or bpy.data.objects.new(profile["camera_name"], cam_data)
+    if cam.name not in col.objects:
+        col.objects.link(cam)
+    el = math.radians(profile["camera_elevation_deg"])
+    d = profile["camera_distance"]
+    cam.location = (0.0, -d * math.cos(el), d * math.sin(el))
+    cam.rotation_euler = (math.pi / 2 - el, 0.0, 0.0)
+    # anchor: world origin (feet contact) must land on frame_anchor in the output canvas
+    ax, ay = profile["frame_anchor"]
+    ow, oh = profile["output_width"], profile["output_height"]
+    cam_data.shift_x = -(ax - ow / 2) / ow
+    cam_data.shift_y = (ay - oh / 2) / ow  # shift is relative to the larger dimension
+    scene.camera = cam
+
+    # --- world: black, no ambient (bands are fully light-rig controlled)
+    world = bpy.data.worlds.get("DUSKROOT_SPRITE_WORLD") or bpy.data.worlds.new("DUSKROOT_SPRITE_WORLD")
+    world.use_nodes = True
+    nt = world.node_tree
+    bg = next((n for n in nt.nodes if n.type == "BACKGROUND"), None) or nt.nodes.new("ShaderNodeBackground")
+    wout = next((n for n in nt.nodes if n.type == "OUTPUT_WORLD"), None) or nt.nodes.new("ShaderNodeOutputWorld")
+    if not wout.inputs["Surface"].is_linked:
+        nt.links.new(bg.outputs[0], wout.inputs["Surface"])
+    bg.inputs["Color"].default_value = (0.0, 0.0, 0.0, 1.0)
+    bg.inputs["Strength"].default_value = 0.0
+    scene.world = world
+
+    # --- light rig: key (upper left front) + gloss rim (upper right back), fixed to camera space
+    lights = {
+        "DUSKROOT_KEY": dict(energy=math.pi, rot=(math.radians(50), 0.0, math.radians(-35))),
+        "DUSKROOT_RIM": dict(energy=0.45 * math.pi, rot=(math.radians(-60), 0.0, math.radians(-150))),
+    }
+    for name, spec in lights.items():
+        ld = bpy.data.lights.get(name) or bpy.data.lights.new(name, "SUN")
+        ld.energy = spec["energy"]
+        ld.angle = 0.0
+        ld.use_shadow = True
+        ob = bpy.data.objects.get(name) or bpy.data.objects.new(name, ld)
+        if ob.name not in col.objects:
+            col.objects.link(ob)
+        ob.rotation_euler = spec["rot"]
+    return {"camera": cam.name, "lights": list(lights)}
+
+
+def set_direction(root, profile: dict, direction: str) -> None:
+    root.rotation_mode = "XYZ"
+    root.rotation_euler = (0.0, 0.0, math.radians(profile["direction_angles_deg"][direction]))
+
+
+def render_raw(scene, path: Path) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    scene.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+    return path
+
+
+def render_character(character: str, animation: str | None, out_dir: Path, profile_name: str = "duskroot_pixel",
+                     directions: list[str] | None = None) -> dict:
+    """Render raw logical frames for one animation (or the static rest pose) in all directions.
+
+    Returns a manifest {direction: [raw frame paths]} plus the resolved sampling.
+    """
+    profile = load_profile(profile_name)
+    char = load_character(character)
+    scene = bpy.context.scene
+    apply_render_settings(scene, profile)
+    root = bpy.data.objects[char["direction_root"]]
+    rig = bpy.data.objects.get(char["rig"])
+    directions = directions or profile["direction_order"]
+
+    if animation is None:
+        spec = {"action": None, "sample_frames": [scene.frame_current], "loop": False, "fps": 1}
+        if rig and rig.animation_data:
+            rig.animation_data.action = None
+        if rig:
+            for pb in rig.pose.bones:
+                pb.location = (0, 0, 0); pb.rotation_euler = (0, 0, 0); pb.scale = (1, 1, 1)
+    else:
+        spec = char["animations"][animation]
+        action = bpy.data.actions[spec["action"]]
+        rig.animation_data_create()
+        rig.animation_data.action = action
+        if hasattr(rig.animation_data, "action_slot") and action.slots:
+            rig.animation_data.action_slot = action.slots[0]
+    name = animation or "static"
+    manifest = {}
+    for d in directions:
+        set_direction(root, profile, d)
+        tok = profile["direction_file_tokens"][d]
+        frames = []
+        for i, f in enumerate(spec["sample_frames"]):
+            scene.frame_set(f)
+            frames.append(str(render_raw(scene, out_dir / name / tok / f"{character}_{name}_{tok}_{i:03d}.png")))
+        manifest[d] = frames
+    set_direction(root, profile, "S")
+    return {"character": character, "animation": name, "spec": spec, "frames": manifest}
+
+
+def render_clay_review(root, out_dir: Path, angles=(0, 45, 90, 180), size: int = 512) -> list[str]:
+    """Smooth grey shape-review renders (modeling QA only, never sprite output)."""
+    scene = bpy.context.scene
+    mat = bpy.data.materials.new("REVIEW_CLAY")
+    mat.use_nodes = True
+    bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = (0.6, 0.6, 0.6, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.6
+    vl = scene.view_layers[0]
+    r = scene.render
+    saved = (vl.material_override, r.resolution_x, r.resolution_y, r.filter_size, scene.eevee.taa_render_samples,
+             tuple(root.rotation_euler))
+    vl.material_override = mat
+    r.resolution_x = r.resolution_y = size
+    r.filter_size = 1.5
+    scene.eevee.taa_render_samples = 16
+    paths = []
+    try:
+        for ang in angles:
+            root.rotation_euler = (0.0, 0.0, math.radians(ang))
+            paths.append(str(render_raw(scene, out_dir / f"clay_{ang:03d}.png")))
+    finally:
+        vl.material_override, r.resolution_x, r.resolution_y, r.filter_size, scene.eevee.taa_render_samples, rot = saved
+        root.rotation_euler = rot
+        bpy.data.materials.remove(mat)
+    return paths
