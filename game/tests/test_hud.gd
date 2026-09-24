@@ -59,7 +59,8 @@ func run() -> void:
 	if not registry.validation_errors().is_empty():
 		print("UI_TEST_REGISTRY_ERRORS ",registry.validation_errors())
 	check(app.menu.size.x >= 560,"Menu has readable minimum width")
-	check(app.menu_items.get_child_count()>0 and app.menu_scroll.size.y>=120,"Title contents are populated and visible")
+	var play_entry := app.menu_items.find_child("PlayButton",true,false) as Control
+	check(app.menu_items.get_child_count()>0 and play_entry!=null and play_entry.is_visible_in_tree() and play_entry.size.y>=20,"Title contents are populated and visible")
 	var fade = preload("res://scripts/presentation/duskroot_ui_fade_controller.gd").new()
 	check(fade.advance(2.5)==1.0,"Idle grace lasts 2.5 seconds")
 	check(is_equal_approx(fade.advance(0.1),0.9),"Idle fade reaches midpoint after 0.1 seconds")

@@ -66,52 +66,52 @@ static func read_descriptor(path: String) -> WorldDescriptor:
 	if json.parse(text)!=OK: return null
 	return WorldDescriptor.from_data(json.data)
 
-## Next free "World N" default name.
-func default_name() -> String:
+## Next free "World N" default name (`word` is the menu language's "World").
+func default_name(word: String = "World") -> String:
 	var used := {}
 	for descriptor: WorldDescriptor in list(): used[descriptor.display_name] = true
 	var number := 1
-	while used.has("World %d" % number): number += 1
-	return "World %d" % number
+	while used.has("%s %d" % [word,number]): number += 1
+	return "%s %d" % [word,number]
 
 ## Creates and stores a new world. Returns {ok, descriptor, message}.
 func create(name: String, seed_text: String) -> Dictionary:
-	if list().size()>=MAX_WORLDS: return _failure("The world list is full.")
+	if list().size()>=MAX_WORLDS: return _failure(DuskrootLocale.t("MSG_WORLD_FULL"))
 	var descriptor := WorldDescriptor.create(name,seed_text)
-	if descriptor==null: return _failure("Name or seed is invalid.")
+	if descriptor==null: return _failure(DuskrootLocale.t("MSG_WORLD_INPUT"))
 	var final_folder := folder_for(descriptor.world_id)
-	if DirAccess.dir_exists_absolute(final_folder): return _failure("World identity already exists.")
+	if DirAccess.dir_exists_absolute(final_folder): return _failure(DuskrootLocale.t("MSG_WORLD_EXISTS"))
 	var staging := final_folder+".tmp"
 	var error := DirAccess.make_dir_recursive_absolute(staging)
-	if error!=OK: return _failure("Cannot create the world folder (%s)." % error_string(error))
+	if error!=OK: return _failure(DuskrootLocale.t("MSG_WORLD_FOLDER") % error_string(error))
 	var file := FileAccess.open(staging+"/"+DESCRIPTOR_FILE,FileAccess.WRITE)
 	if file==null:
 		_remove_folder(staging)
-		return _failure("Cannot write the world data.")
+		return _failure(DuskrootLocale.t("MSG_WORLD_WRITE"))
 	file.store_string(JSON.stringify(descriptor.as_data(),"\t"))
 	file.close()
 	var check := read_descriptor(staging+"/"+DESCRIPTOR_FILE)
 	if check==null or check.as_data()!=descriptor.as_data():
 		_remove_folder(staging)
-		return _failure("World data did not verify; nothing was created.")
+		return _failure(DuskrootLocale.t("MSG_WORLD_VERIFY"))
 	error = DirAccess.rename_absolute(staging,final_folder)
 	if error!=OK:
 		_remove_folder(staging)
-		return _failure("Cannot finish creating the world (%s)." % error_string(error))
-	return {"ok":true,"descriptor":descriptor,"message":"World created."}
+		return _failure(DuskrootLocale.t("MSG_WORLD_FINISH") % error_string(error))
+	return {"ok":true,"descriptor":descriptor,"message":DuskrootLocale.t("MSG_WORLD_CREATED")}
 
 ## Final deletion of one catalogue world after the UI's explicit confirmation.
 func delete(world_id: String) -> Dictionary:
-	if not WorldDescriptor.valid_world_id(world_id): return _failure("Invalid world identity.")
+	if not WorldDescriptor.valid_world_id(world_id): return _failure(DuskrootLocale.t("MSG_WORLD_ID"))
 	var folder := folder_for(world_id)
 	var inside := ProjectSettings.globalize_path(folder).simplify_path()
 	var parent := ProjectSettings.globalize_path(root).simplify_path()
-	if inside.get_base_dir()!=parent or not DirAccess.dir_exists_absolute(folder): return _failure("World not found.")
-	if find(world_id)==null: return _failure("World data is unreadable; it was not deleted.")
-	if not DirAccess.get_directories_at(folder).is_empty(): return _failure("World folder has unexpected content; it was not deleted.")
+	if inside.get_base_dir()!=parent or not DirAccess.dir_exists_absolute(folder): return _failure(DuskrootLocale.t("MSG_WORLD_NOT_FOUND"))
+	if find(world_id)==null: return _failure(DuskrootLocale.t("MSG_WORLD_UNREADABLE"))
+	if not DirAccess.get_directories_at(folder).is_empty(): return _failure(DuskrootLocale.t("MSG_WORLD_CONTENT"))
 	var error := _remove_folder(folder)
-	if error!=OK: return _failure("World could not be deleted completely (%s)." % error_string(error))
-	return {"ok":true,"message":"World deleted."}
+	if error!=OK: return _failure(DuskrootLocale.t("MSG_WORLD_DELETE_PARTIAL") % error_string(error))
+	return {"ok":true,"message":DuskrootLocale.t("MSG_WORLD_DELETED")}
 
 ## Removes the files of one flat folder, the descriptor last so an
 ## interrupted delete stays listable, then the folder itself.

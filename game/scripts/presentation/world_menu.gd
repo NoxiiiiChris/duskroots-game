@@ -1,19 +1,15 @@
 class_name WorldMenu
 extends Node
-## World selection, creation, deletion and the loading screen inside the
-## menu panel (application shell, local world catalogue). Interim visuals:
-## the complete menu redesign (HUD-derived style) follows the logic slices.
+## World selection, creation, deletion and the loading screen as floating
+## screens in space (menu redesign 2026-09-24, mockup variant A).
 ##
 ## Views: list -> new -> element -> (create + load), list -> delete confirm,
-## loading -> gameplay or failure (retry/back). Selection only shows a
-## preview; nothing is created, loaded or deleted without an explicit button.
+## loading -> gameplay or failure (retry/back). Focusing a world only swaps
+## the floating planet; nothing is created, loaded or deleted without an
+## explicit entry (Enter / click / the Delete key opens the confirmation).
 
-const ACCENT := Color("e1c682")
-const NOTE_COLOR := Color("c9ceb5")
-const ERROR_COLOR := Color("ffb49a")
-const ELEMENT_NAMES := {"shadow":"Shadow","light":"Light","flame":"Flame","frost":"Frost","storm":"Storm","nature":"Nature"}
-const ELEMENT_LINES := {"shadow":"Quiet, deep and patient.","light":"Clear, warm and steady.","flame":"Bright, quick and fierce.",
-	"frost":"Calm, sharp and enduring.","storm":"Restless, loud and swift.","nature":"Rooted, growing and kind."}
+const ELEMENT_KEYS := {"shadow":"ELEMENT_SHADOW","light":"ELEMENT_LIGHT","flame":"ELEMENT_FLAME",
+	"frost":"ELEMENT_FROST","storm":"ELEMENT_STORM","nature":"ELEMENT_NATURE"}
 
 var app: Node
 var view := ""
@@ -24,8 +20,12 @@ var message_is_error := false
 var draft_name := ""
 var draft_seed := ""
 var preview: PlanetPreview
+var _planet_holder: Control
+var _world_caption: Label
+var _world_seed: Label
 var _progress_label: Label
-var _progress_bar: ProgressBar
+var _progress_bar: DuskrootHudBar
+var _element_line: Label
 var _loading: WorldDescriptor
 
 func configure(owner_app: Node) -> void:
@@ -33,7 +33,6 @@ func configure(owner_app: Node) -> void:
 	name = "WorldMenu"
 	preview = PlanetPreview.new()
 	preview.name = "PlanetPreview"
-	preview.custom_minimum_size = Vector2(210,210)
 
 func is_open() -> bool:
 	return view!=""
@@ -59,13 +58,16 @@ func back() -> void:
 		"failed":
 			show_list()
 
-func _clear() -> void:
+func _t(key: String) -> String:
+	return DuskrootLocale.t(key)
+
+func _begin_view(name_of_view: String) -> void:
+	view = name_of_view
 	_detach_preview()
-	for child in app.menu_items.get_children():
-		app.menu_items.remove_child(child)
-		child.queue_free()
+	MenuLayout.clear(app.menu_items)
 	_progress_label = null
 	_progress_bar = null
+	_element_line = null
 
 func _detach_preview() -> void:
 	if preview.get_parent()!=null: preview.get_parent().remove_child(preview)
@@ -74,19 +76,43 @@ func _say(text: String, error := false) -> void:
 	message = text
 	message_is_error = error
 
-func _add_message() -> void:
+func _add_message(parent: Control) -> void:
 	if message=="": return
-	var line: Label = app.label(message,16,ERROR_COLOR if message_is_error else NOTE_COLOR)
+	var line := MenuStyle.note(message,MenuStyle.NOTE_SIZE+1,MenuStyle.ERROR if message_is_error else MenuStyle.IDLE)
 	line.name = "WorldMessage"
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	app.menu_items.add_child(line)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	parent.add_child(line)
 
-func _format_seed(seed: String) -> String:
-	return "Seed "+seed
+func _centred(parent: Control, text: String, size: int, colour: Color) -> Label:
+	var line := MenuStyle.note(text,size,colour)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if size>=MenuStyle.TITLE_SIZE: line.add_theme_font_override("font",MenuStyle.Typography.SCREEN_BOLD)
+	parent.add_child(line)
+	return line
+
+## Big planet size: whole multiples of the 100 px planet stay crisp.
+func _planet_size() -> int:
+	return 300 if app.menu.size.y>=700.0 else 200
+
+## The floating planet: preview inside a holder so it can drift freely.
+func _floating_planet(parent: Control, descriptor: WorldDescriptor) -> void:
+	var size := _planet_size()
+	_planet_holder = Control.new()
+	_planet_holder.name = "PlanetHolder"
+	_planet_holder.custom_minimum_size = Vector2(size,size+12)
+	_planet_holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_planet_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(_planet_holder)
+	preview.size = Vector2(size,size)
+	preview.position = Vector2(0,6)
+	_planet_holder.add_child(preview)
+	preview.show_world(descriptor)
+	MenuLayout.float_gently(preview)
 
 func show_list(select_id: String = "") -> void:
-	view = "list"
-	_clear()
+	_begin_view("list")
 	worlds = app.catalogue.list()
 	if select_id!="":
 		selected = null
@@ -98,52 +124,80 @@ func show_list(select_id: String = "") -> void:
 			if descriptor.world_id==selected.world_id: still = descriptor
 		selected = still
 	if selected==null and not worlds.is_empty(): selected = worlds[0]
-	app.menu_items.add_child(app.label("WORLDS",20,ACCENT))
+	var halves := MenuLayout.split(app.menu_items)
+	var left: VBoxContainer = halves[0]
+	var right: VBoxContainer = halves[1]
+	# Left: the selected world floating in space, with its actions.
 	if selected!=null:
-		app.menu_items.add_child(preview)
-		preview.show_world(selected)
-		var caption: Label = app.label("%s · %s" % [selected.display_name,_format_seed(selected.seed)],16,NOTE_COLOR)
-		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		app.menu_items.add_child(caption)
+		_floating_planet(left,selected)
+		_world_caption = _centred(left,selected.display_name,MenuStyle.TITLE_SIZE,MenuStyle.ACCENT)
+		_world_caption.name = "WorldCaption"
+		_world_seed = _centred(left,_t("WORLD_SEED") % selected.seed,MenuStyle.NOTE_SIZE,MenuStyle.DIM)
 	else:
 		preview.clear()
-		app.menu_items.add_child(app.label("No worlds yet. Create your first one.",17,NOTE_COLOR))
-	var first: Button = null
-	for descriptor: WorldDescriptor in worlds:
-		var marker := "▶ " if selected!=null and descriptor.world_id==selected.world_id else ""
-		var button: Button = app.menu_button(marker+descriptor.display_name,_select.bind(descriptor.world_id))
-		button.name = "World_"+descriptor.world_id
-		if marker!="": first = button
-	for entry: Dictionary in app.catalogue.broken:
-		var broken: Button = app.menu_button("Unreadable world (%s)" % str(entry.folder).substr(0,8),func() -> void: pass)
-		broken.disabled = true
-		broken.tooltip_text = str(entry.reason)
-	_add_message()
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation",8)
-	app.menu_items.add_child(actions)
-	var play := _in_row(app.menu_button("Play",_play_selected),actions)
+		_centred(left,_t("WORLDS_EMPTY"),MenuStyle.SMALL_SIZE,MenuStyle.IDLE)
+	var actions := MenuLayout.row(left)
+	var play := MenuLayout.entry(actions,_t("WORLD_PLAY"),_play_selected,MenuStyle.SMALL_SIZE+2)
 	play.name = "PlayWorld"
 	play.disabled = selected==null
-	var remove := _in_row(app.menu_button("Delete",_confirm_delete),actions)
+	var remove := MenuLayout.entry(actions,_t("WORLD_DELETE"),_confirm_delete,MenuStyle.SMALL_SIZE+2)
 	remove.name = "DeleteWorld"
 	remove.disabled = selected==null
-	var create: Button = app.menu_button("New world",show_new)
+	_add_message(left)
+	# Right: the list, each world with its own small planet.
+	right.add_child(MenuStyle.heading(_t("WORLDS_HEADING")))
+	var focus_target: Control = null
+	for descriptor: WorldDescriptor in worlds:
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation",36)
+		right.add_child(line)
+		var thumb := PlanetPreview.new()
+		thumb.custom_minimum_size = Vector2(36,36)
+		thumb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(thumb)
+		thumb.show_world(descriptor)
+		thumb.freeze_after()
+		var entry := MenuLayout.entry(line,descriptor.display_name,_play.bind(descriptor.world_id))
+		entry.name = "World_"+descriptor.world_id
+		entry.focus_entered.connect(_preview_world.bind(descriptor.world_id))
+		if selected!=null and descriptor.world_id==selected.world_id: focus_target = entry
+	for entry: Dictionary in app.catalogue.broken:
+		var broken := MenuStyle.note(_t("WORLD_UNREADABLE") % str(entry.folder).substr(0,8),MenuStyle.SMALL_SIZE,MenuStyle.DISABLED)
+		broken.tooltip_text = str(entry.reason)
+		right.add_child(broken)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 14
+	right.add_child(gap)
+	var create := MenuLayout.entry(right,_t("WORLD_NEW"),show_new)
 	create.name = "NewWorld"
-	app.menu_button("Back",back).name = "WorldsBack"
-	(play if selected!=null else create).grab_focus()
-	if first!=null and selected==null: first.grab_focus()
+	MenuLayout.entry(right,_t("COMMON_BACK"),back).name = "WorldsBack"
+	MenuLayout.hints(app.menu_items,_t("HINT_WORLDS"))
+	(focus_target if focus_target!=null else create).grab_focus()
 	app.request_pixel_ui_layout()
 
-func _in_row(button: Button, row: HBoxContainer) -> Button:
-	app.menu_items.remove_child(button)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(button)
-	return button
+## Focus only swaps the floating planet and caption (no rebuild).
+func _preview_world(world_id: String) -> void:
+	for descriptor: WorldDescriptor in worlds:
+		if descriptor.world_id!=world_id: continue
+		if selected!=null and selected.world_id==world_id: return
+		selected = descriptor
+		message = ""
+		preview.show_world(descriptor)
+		if _world_caption!=null and is_instance_valid(_world_caption): _world_caption.text = descriptor.display_name
+		if _world_seed!=null and is_instance_valid(_world_seed): _world_seed.text = _t("WORLD_SEED") % descriptor.seed
+
+func _unhandled_input(event: InputEvent) -> void:
+	if view=="list" and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_DELETE and selected!=null:
+		get_viewport().set_input_as_handled()
+		_confirm_delete()
 
 func _select(world_id: String) -> void:
 	message = ""
 	show_list(world_id)
+
+func _play(world_id: String) -> void:
+	_preview_world(world_id)
+	_play_selected()
 
 func _play_selected() -> void:
 	if selected==null: return
@@ -158,72 +212,85 @@ func _has_save(descriptor: WorldDescriptor) -> bool:
 	return FileAccess.file_exists(app.catalogue.save_path(descriptor)) or FileAccess.file_exists(app.catalogue.save_path(descriptor)+".bak1")
 
 func show_new() -> void:
-	view = "new"
-	_clear()
-	if draft_name=="": draft_name = app.catalogue.default_name()
-	app.menu_items.add_child(app.label("NEW WORLD",20,ACCENT))
-	app.menu_items.add_child(app.label("Name",16,NOTE_COLOR))
-	var name_field := _field(draft_name,"World name")
+	_begin_view("new")
+	if draft_name=="": draft_name = app.catalogue.default_name(_t("WORLD_DEFAULT_NAME"))
+	var column := MenuLayout.column(app.menu_items,400,10)
+	column.add_child(MenuStyle.heading(_t("NEW_WORLD_HEADING")))
+	column.add_child(MenuStyle.note(_t("NEW_WORLD_NAME"),MenuStyle.NOTE_SIZE,MenuStyle.DIM))
+	var name_field := MenuStyle.field(draft_name,_t("NEW_WORLD_NAME_PLACEHOLDER"))
 	name_field.name = "WorldName"
 	name_field.max_length = WorldDescriptor.NAME_LIMIT
 	name_field.text_changed.connect(func(text: String) -> void: draft_name = text)
-	app.menu_items.add_child(app.label("Seed (empty for a random world; numbers or any words)",16,NOTE_COLOR))
-	var seed_field := _field(draft_seed,"Random")
+	name_field.text_submitted.connect(func(_text: String) -> void: _new_next())
+	column.add_child(name_field)
+	column.add_child(MenuStyle.note(_t("NEW_WORLD_SEED"),MenuStyle.NOTE_SIZE,MenuStyle.DIM))
+	var seed_field := MenuStyle.field(draft_seed,_t("NEW_WORLD_SEED_PLACEHOLDER"))
 	seed_field.name = "WorldSeed"
 	seed_field.max_length = 64
-	var hint: Label = app.label(_seed_hint(draft_seed),15,NOTE_COLOR)
+	column.add_child(seed_field)
+	var hint := MenuStyle.note(_seed_hint(draft_seed),MenuStyle.NOTE_SIZE,MenuStyle.DIM)
 	hint.name = "SeedHint"
-	app.menu_items.add_child(hint)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(hint)
 	seed_field.text_changed.connect(func(text: String) -> void:
 		draft_seed = text
 		hint.text = _seed_hint(text))
-	_add_message()
-	app.menu_button("Choose element",_new_next).name = "NewWorldNext"
-	app.menu_button("Back",back)
+	seed_field.text_submitted.connect(func(_text: String) -> void: _new_next())
+	_add_message(column)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 6
+	column.add_child(gap)
+	var next := MenuLayout.entry(column,_t("NEW_WORLD_NEXT"),_new_next)
+	next.name = "NewWorldNext"
+	next.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var back_entry := MenuLayout.entry(column,_t("COMMON_BACK"),back)
+	back_entry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	MenuLayout.hints(app.menu_items,_t("HINT_MENU"))
 	name_field.grab_focus()
 	app.request_pixel_ui_layout()
 
-func _field(text: String, placeholder: String) -> LineEdit:
-	var field := LineEdit.new()
-	field.text = text
-	field.placeholder_text = placeholder
-	field.custom_minimum_size.y = 44
-	field.add_theme_font_size_override("font_size",18)
-	app.menu_items.add_child(field)
-	return field
-
 func _seed_hint(text: String) -> String:
-	if text.strip_edges()=="": return "A random seed is chosen once when the world is created."
+	if text.strip_edges()=="": return _t("SEED_HINT_RANDOM")
 	var seed := WorldDescriptor.seed_from_input(text)
-	if seed=="": return "Numbers must be 0 to 18446744073709551615 without a leading zero or sign."
-	return "World seed: "+seed
+	if seed=="": return _t("SEED_HINT_INVALID")
+	return _t("SEED_HINT_VALUE") % seed
 
 func _new_next() -> void:
 	message = ""
 	if WorldDescriptor.clean_display_name(draft_name)=="":
-		_say("Please enter a name.",true)
+		_say(_t("NEW_WORLD_NAME_MISSING"),true)
 		show_new()
 		return
 	if draft_seed.strip_edges()!="" and WorldDescriptor.seed_from_input(draft_seed)=="":
-		_say("That seed is not valid.",true)
+		_say(_t("NEW_WORLD_SEED_INVALID"),true)
 		show_new()
 		return
 	show_elements(null)
 
 ## Element choice for a new world (or a world that never saved).
 func show_elements(existing: WorldDescriptor) -> void:
-	view = "element"
-	_clear()
-	app.menu_items.add_child(app.label("CHOOSE YOUR ELEMENT",20,ACCENT))
-	app.menu_items.add_child(app.label("It colours your rift and stays with you in this world.",17))
-	var first: Button = null
+	_begin_view("element")
+	var column := MenuLayout.column(app.menu_items,460,8)
+	var heading := MenuStyle.heading(_t("ELEMENT_HEADING"))
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(heading)
+	_centred(column,_t("ELEMENT_BODY"),MenuStyle.SMALL_SIZE,MenuStyle.IDLE)
+	var first: MenuEntry = null
 	for element_id: String in Entity.BASE_ELEMENTS:
-		var button: Button = app.menu_button("%s · %s" % [ELEMENT_NAMES[element_id],ELEMENT_LINES[element_id]],_choose_element.bind(element_id,existing))
-		button.name = "Element_"+element_id
-		button.add_theme_color_override("font_color",ElementMatrix.palette(element_id).hud)
-		if first==null: first = button
-	_add_message()
-	app.menu_button("Back",back)
+		var colour: Color = ElementMatrix.palette(element_id).hud
+		var entry := MenuLayout.entry(column,_t(ELEMENT_KEYS[element_id]),_choose_element.bind(element_id,existing))
+		entry.name = "Element_"+element_id
+		entry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		entry.tint(colour.darkened(0.15),colour.lightened(0.25))
+		entry.focus_entered.connect(func() -> void:
+			if _element_line!=null and is_instance_valid(_element_line): _element_line.text = _t(ELEMENT_KEYS[element_id]+"_LINE"))
+		if first==null: first = entry
+	_element_line = _centred(column,"",MenuStyle.SMALL_SIZE,MenuStyle.DIM)
+	_element_line.name = "ElementLine"
+	_add_message(column)
+	var back_entry := MenuLayout.entry(column,_t("COMMON_BACK"),back)
+	back_entry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	MenuLayout.hints(app.menu_items,_t("HINT_MENU"))
 	if first!=null: first.grab_focus()
 	app.request_pixel_ui_layout()
 
@@ -244,61 +311,80 @@ func _choose_element(element_id: String, existing: WorldDescriptor) -> void:
 
 func _confirm_delete() -> void:
 	if selected==null: return
-	view = "delete"
-	_clear()
-	app.menu_items.add_child(app.label("DELETE WORLD?",20,ACCENT))
-	var text: Label = app.label("\"%s\" will be deleted permanently.\nThis cannot be undone." % selected.display_name,18)
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	app.menu_items.add_child(text)
-	app.menu_button("Delete permanently",_delete_selected).name = "ConfirmDelete"
-	app.menu_button("Cancel",back).grab_focus()
+	_begin_view("delete")
+	var column := MenuLayout.column(app.menu_items,440,12)
+	var heading := MenuStyle.heading(_t("DELETE_HEADING"))
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(heading)
+	_floating_planet(column,selected)
+	_centred(column,_t("DELETE_BODY") % selected.display_name,MenuStyle.SMALL_SIZE,MenuStyle.IDLE)
+	var confirm := MenuLayout.entry(column,_t("DELETE_CONFIRM"),_delete_selected)
+	confirm.name = "ConfirmDelete"
+	confirm.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	confirm.tint(MenuStyle.ERROR.darkened(0.2),MenuStyle.ERROR)
+	var cancel := MenuLayout.entry(column,_t("COMMON_CANCEL"),back)
+	cancel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	MenuLayout.hints(app.menu_items,_t("HINT_MENU"))
+	cancel.grab_focus()
 	app.request_pixel_ui_layout()
 
 func _delete_selected() -> void:
 	if selected==null: return
 	var result: Dictionary = app.catalogue.delete(selected.world_id)
-	_say(str(result.message),not result.ok)
+	_say(_t("DELETE_DONE") if result.ok else str(result.message),not result.ok)
 	if result.ok: selected = null
 	show_list()
 
 func show_loading(descriptor: WorldDescriptor) -> void:
-	view = "loading"
+	_begin_view("loading")
 	_loading = descriptor
-	_clear()
-	app.menu_items.add_child(app.label("PREPARING %s" % descriptor.display_name.to_upper(),20,ACCENT))
-	app.menu_items.add_child(preview)
-	preview.show_world(descriptor)
-	_progress_label = app.label("Opening the world…",16,NOTE_COLOR)
+	var column := MenuLayout.column(app.menu_items,440,10)
+	_floating_planet(column,descriptor)
+	_centred(column,descriptor.display_name,MenuStyle.TITLE_SIZE,MenuStyle.ACCENT)
+	_progress_label = _centred(column,_t("LOAD_OPENING"),MenuStyle.NOTE_SIZE+1,MenuStyle.DIM)
 	_progress_label.name = "LoadStatus"
-	app.menu_items.add_child(_progress_label)
-	_progress_bar = ProgressBar.new()
+	# The HUD's own bar, three times its native size.
+	var bar_holder := Control.new()
+	bar_holder.custom_minimum_size = DuskrootHudBar.NATIVE_SIZE*3
+	bar_holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	bar_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(bar_holder)
+	_progress_bar = DuskrootHudBar.new()
 	_progress_bar.name = "LoadProgress"
-	_progress_bar.custom_minimum_size.y = 18
-	_progress_bar.show_percentage = false
-	_progress_bar.max_value = 1.0
-	app.menu_items.add_child(_progress_bar)
-	app.menu_button("Cancel",back).name = "CancelLoad"
+	_progress_bar.configure(Color("587fff"),0.0)
+	_progress_bar.scale = Vector2(3,3)
+	bar_holder.add_child(_progress_bar)
+	var cancel := MenuLayout.entry(column,_t("COMMON_CANCEL"),back)
+	cancel.name = "CancelLoad"
+	cancel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	MenuLayout.hints(app.menu_items,_t("HINT_LOADING"))
+	cancel.grab_focus()
 	app.request_pixel_ui_layout()
 
 func _process(_delta: float) -> void:
 	if view!="loading" or _progress_bar==null or app.world_root==null or not app.world_root.has_method("load_progress"): return
 	var progress: Dictionary = app.world_root.load_progress()
 	var total := maxi(1,int(progress.total))
-	_progress_bar.value = float(progress.done)/float(total)
+	_progress_bar.set_value(float(progress.done)/float(total))
 	match str(progress.status):
-		"LOADING": _progress_label.text = "Shaping terrain · %d / %d areas" % [progress.done,total]
-		"COLLISION_READY": _progress_label.text = "Finding a safe place to start…"
-		_: _progress_label.text = "Almost there…"
+		"LOADING": _progress_label.text = _t("LOAD_TERRAIN") % [progress.done,total]
+		"COLLISION_READY": _progress_label.text = _t("LOAD_SPAWN")
+		_: _progress_label.text = _t("LOAD_ALMOST")
 
 func show_failed(descriptor: WorldDescriptor, reason: String) -> void:
-	view = "failed"
-	_clear()
-	app.menu_items.add_child(app.label("THE WORLD COULD NOT OPEN",20,ACCENT))
-	var text: Label = app.label(reason,17,ERROR_COLOR)
+	_begin_view("failed")
+	var column := MenuLayout.column(app.menu_items,460,12)
+	var heading := MenuStyle.heading(_t("LOAD_FAILED_HEADING"))
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(heading)
+	var text := _centred(column,reason,MenuStyle.SMALL_SIZE,MenuStyle.ERROR)
 	text.name = "LoadError"
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	app.menu_items.add_child(text)
 	if descriptor!=null:
-		app.menu_button("Try again",func() -> void: app.open_world(descriptor,"")).name = "RetryLoad"
-	app.menu_button("Back to worlds",back).grab_focus()
+		var retry := MenuLayout.entry(column,_t("LOAD_RETRY"),func() -> void: app.open_world(descriptor,""))
+		retry.name = "RetryLoad"
+		retry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var back_entry := MenuLayout.entry(column,_t("LOAD_BACK"),back)
+	back_entry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back_entry.grab_focus()
+	MenuLayout.hints(app.menu_items,_t("HINT_MENU"))
 	app.request_pixel_ui_layout()

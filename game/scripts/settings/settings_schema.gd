@@ -8,7 +8,8 @@ extends RefCounted
 ## WorldGenerationConfig. Only options with a real runtime consumer exist.
 
 const VERSION := 1
-const CATEGORIES := ["controls","graphics","audio"]
+const CATEGORIES := ["general","controls","graphics","audio"]
+const LANGUAGES := ["system","en","de"]
 
 const WINDOW_MODES := ["windowed","fullscreen","exclusive_fullscreen"]
 const WINDOW_SIZES := ["1280x800","1440x900","1600x900","1600x1000","1920x1080","1920x1200","2560x1440"]
@@ -19,8 +20,9 @@ const FPS_CAPS := [0,30,60,90,120,144,165,240]
 ## "punch" keeps its cursor-aimed mouse dispatch (one-click alternating-hand
 ## contract); the animation lab is a developer context.
 const REBINDABLE := ["move_up","move_down","move_left","move_right","sprint","jump","interact","sit","zoom_in","zoom_out","save_session"]
-const ACTION_LABELS := {"move_up":"Move up","move_down":"Move down","move_left":"Move left","move_right":"Move right",
-	"sprint":"Run","jump":"Jump","interact":"Interact","sit":"Sit","zoom_in":"Zoom in","zoom_out":"Zoom out","save_session":"Quick save"}
+## Translation keys (data/localization/ui.json) of the rebindable actions.
+const ACTION_LABELS := {"move_up":"ACTION_MOVE_UP","move_down":"ACTION_MOVE_DOWN","move_left":"ACTION_MOVE_LEFT","move_right":"ACTION_MOVE_RIGHT",
+	"sprint":"ACTION_SPRINT","jump":"ACTION_JUMP","interact":"ACTION_INTERACT","sit":"ACTION_SIT","zoom_in":"ACTION_ZOOM_IN","zoom_out":"ACTION_ZOOM_OUT","save_session":"ACTION_QUICK_SAVE"}
 ## Inputs that can never be bound: Escape opens the menu and cancels capture;
 ## the left mouse button is the attack.
 const RESERVED := ["key:%d" % KEY_ESCAPE,"mouse:%d" % MOUSE_BUTTON_LEFT]
@@ -31,16 +33,17 @@ static var _definitions: Array[Dictionary] = []
 static func definitions() -> Array[Dictionary]:
 	if not _definitions.is_empty(): return _definitions
 	var result: Array[Dictionary] = []
+	result.append({"id":"general/language","category":"general","type":"enum","default":"system","options":LANGUAGES,"label":"SET_LANGUAGE"})
 	for action: String in REBINDABLE:
 		result.append({"id":"controls/"+action,"category":"controls","type":"binding","default":default_binding(action),"label":ACTION_LABELS[action]})
-	result.append({"id":"controls/stick_deadzone","category":"controls","type":"float","default":0.25,"min":0.05,"max":0.6,"label":"Stick deadzone"})
-	result.append({"id":"graphics/window_mode","category":"graphics","type":"enum","default":"windowed","options":WINDOW_MODES,"confirm":true,"label":"Display mode"})
-	result.append({"id":"graphics/window_size","category":"graphics","type":"enum","default":"1280x800","options":WINDOW_SIZES,"confirm":true,"label":"Window size"})
-	result.append({"id":"graphics/monitor","category":"graphics","type":"int","default":0,"min":0,"max":7,"confirm":true,"label":"Monitor"})
-	result.append({"id":"graphics/vsync","category":"graphics","type":"bool","default":true,"label":"VSync"})
-	result.append({"id":"graphics/fps_cap","category":"graphics","type":"enum","default":0,"options":FPS_CAPS,"label":"Frame rate cap"})
-	result.append({"id":"audio/master_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"Master volume"})
-	result.append({"id":"audio/master_mute","category":"audio","type":"bool","default":false,"label":"Mute"})
+	result.append({"id":"controls/stick_deadzone","category":"controls","type":"float","default":0.25,"min":0.05,"max":0.6,"label":"SET_DEADZONE"})
+	result.append({"id":"graphics/window_mode","category":"graphics","type":"enum","default":"windowed","options":WINDOW_MODES,"confirm":true,"label":"SET_WINDOW_MODE"})
+	result.append({"id":"graphics/window_size","category":"graphics","type":"enum","default":"1280x800","options":WINDOW_SIZES,"confirm":true,"label":"SET_WINDOW_SIZE"})
+	result.append({"id":"graphics/monitor","category":"graphics","type":"int","default":0,"min":0,"max":7,"confirm":true,"label":"SET_MONITOR"})
+	result.append({"id":"graphics/vsync","category":"graphics","type":"bool","default":true,"label":"SET_VSYNC"})
+	result.append({"id":"graphics/fps_cap","category":"graphics","type":"enum","default":0,"options":FPS_CAPS,"label":"SET_FPS_CAP"})
+	result.append({"id":"audio/master_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_VOLUME"})
+	result.append({"id":"audio/master_mute","category":"audio","type":"bool","default":false,"label":"SET_MUTE"})
 	_definitions = result
 	return _definitions
 
@@ -149,17 +152,21 @@ static func input_label(text: String) -> String:
 	if text.begins_with("key:"):
 		var local: int = DisplayServer.keyboard_get_keycode_from_physical(code) if DisplayServer.get_name()!="headless" else KEY_NONE
 		var name := OS.get_keycode_string(local if local!=KEY_NONE else code)
-		return name if name!="" else OS.get_keycode_string(code)
+		if name=="": name = OS.get_keycode_string(code)
+		# Common key names are translated (KEYNAME_*); letters stay as printed.
+		DuskrootLocale.install()
+		var key := "KEYNAME_"+name.to_upper().replace(" ","_")
+		return DuskrootLocale.t(key) if DuskrootLocale.table.has(key) else name
 	match code:
-		MOUSE_BUTTON_RIGHT: return "Right mouse"
-		MOUSE_BUTTON_MIDDLE: return "Middle mouse"
-		MOUSE_BUTTON_WHEEL_UP: return "Wheel up"
-		MOUSE_BUTTON_WHEEL_DOWN: return "Wheel down"
-		MOUSE_BUTTON_WHEEL_LEFT: return "Wheel left"
-		MOUSE_BUTTON_WHEEL_RIGHT: return "Wheel right"
-		MOUSE_BUTTON_XBUTTON1: return "Mouse back"
-		MOUSE_BUTTON_XBUTTON2: return "Mouse forward"
-	return "Mouse %d" % code
+		MOUSE_BUTTON_RIGHT: return DuskrootLocale.t("INPUT_MOUSE_RIGHT")
+		MOUSE_BUTTON_MIDDLE: return DuskrootLocale.t("INPUT_MOUSE_MIDDLE")
+		MOUSE_BUTTON_WHEEL_UP: return DuskrootLocale.t("INPUT_WHEEL_UP")
+		MOUSE_BUTTON_WHEEL_DOWN: return DuskrootLocale.t("INPUT_WHEEL_DOWN")
+		MOUSE_BUTTON_WHEEL_LEFT: return DuskrootLocale.t("INPUT_WHEEL_LEFT")
+		MOUSE_BUTTON_WHEEL_RIGHT: return DuskrootLocale.t("INPUT_WHEEL_RIGHT")
+		MOUSE_BUTTON_XBUTTON1: return DuskrootLocale.t("INPUT_MOUSE_BACK")
+		MOUSE_BUTTON_XBUTTON2: return DuskrootLocale.t("INPUT_MOUSE_FORWARD")
+	return DuskrootLocale.t("INPUT_MOUSE_N") % code
 
 ## Actions (other than `except`) that already use `input`.
 static func conflicts(values: Dictionary, input: String, except: String = "") -> PackedStringArray:

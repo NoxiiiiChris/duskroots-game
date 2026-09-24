@@ -37,7 +37,7 @@ func run() -> void:
 	check(ProjectSettings.get_setting("application/config/name")=="Duskroot","Stable project identifier preserves existing save directory")
 	check(app.name=="Duskroot","Main scene root uses the Duskroot name")
 	check(app.menu.position.y+app.menu.size.y<=root.get_visible_rect().size.y+1.0,"Duskroot title menu fits the logical viewport")
-	check(app.menu_scrim.visible and app.world_root==null,"The title uses the modal scrim and generates no world")
+	check(not app.menu_scrim.visible and app.backdrop.visible and app.world_root==null,"The title floats over the space backdrop (no scrim) and generates no world")
 	app.begin()
 	var start_deadline := Time.get_ticks_msec()+20000
 	while not app.started and Time.get_ticks_msec()<start_deadline: await physics_frame

@@ -16,7 +16,9 @@ const PLANETS := {
 	"land_masses":"res://art/vendor/pixelplanets/Planets/LandMasses/LandMasses.tscn",
 }
 const TYPES := ["rivers","land_masses"]
-## Planet pixels; the viewport is three planets wide so rings fit.
+## Planet pixels; earth-like planets have no rings, so the viewport is
+## exactly one planet and the preview fills its rect (scale it by whole
+## multiples of 100 for crisp pixels).
 const PIXELS := 100
 
 var viewport: SubViewport
@@ -30,7 +32,7 @@ func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	viewport = SubViewport.new()
-	viewport.size = Vector2i(PIXELS*3,PIXELS*3)
+	viewport.size = Vector2i(PIXELS,PIXELS)
 	viewport.transparent_bg = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(viewport)
@@ -76,7 +78,7 @@ func show_world(descriptor: WorldDescriptor) -> void:
 	# Materials are sub-resources of the scene: give this instance its own.
 	for child: Node in planet.get_children():
 		if child is CanvasItem and child.material!=null: child.material = child.material.duplicate()
-	planet.position = Vector2(PIXELS,PIXELS)
+	planet.position = Vector2.ZERO
 	viewport.add_child(planet)
 	planet.rng.seed = int(parameters.colour_seed)
 	planet.set_pixels(PIXELS)
@@ -89,6 +91,12 @@ func show_world(descriptor: WorldDescriptor) -> void:
 		if material.get_shader_parameter("river_cutoff")!=null: material.set_shader_parameter("river_cutoff",parameters.river_cutoff)
 	planet.set_light(parameters.light)
 	planet.set_rotates(parameters.rotation)
+
+## List thumbnails: render a few frames, then keep the still image.
+func freeze_after(frames: int = 4) -> void:
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	for i in range(frames): await get_tree().process_frame
+	if is_instance_valid(viewport): viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 func clear() -> void:
 	if planet!=null:

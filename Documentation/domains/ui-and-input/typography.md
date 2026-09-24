@@ -33,3 +33,12 @@ semantic runtime roles, the global Theme and all active prompt/instruction
 contracts. HUD tests cover `ÄÖÜäöüß`, coordinates, time punctuation and both
 font roles. Historical snapshots, changelogs and provenance retain the earlier
 single-family state as evidence only.
+
+## 2026-09-24 — Weight axis fix (user decision: fix globally)
+
+`screen_bold.tres`, `screen_regular.tres`, `bold.tres` and `regular.tres`
+stored the weight as `{"wght": …}`; Godot ignores string keys in
+`variation_opentype`, so every "Bold" role rendered at 400. The axis is now
+keyed by its OpenType tag (`2003265652` = `wght`). Bold roles (HUD names,
+menu entries, headings) now render at 700 as this contract always required.
+

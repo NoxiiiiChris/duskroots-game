@@ -43,7 +43,7 @@ func open(target: WorldDescriptor, catalogue: WorldCatalogue, element: String = 
 	close()
 	if target==null:
 		world = World.new()
-		save_status = "Local test world · not saved"
+		save_status = DuskrootLocale.t("MSG_TEST_WORLD")
 		day_seen = int(world.state.day)
 		return {"ok":true,"message":save_status}
 	var candidate := World.new(target.gameplay_seed())
@@ -53,18 +53,18 @@ func open(target: WorldDescriptor, catalogue: WorldCatalogue, element: String = 
 		if not response.ok: return {"ok":false,"message":response.message}
 		# Local ownership is explicit. Future co-op snapshots require identity design.
 		if response.state.players.size()!=1 or not response.state.players.has("local"):
-			return {"ok":false,"message":"This save requires a co-op session; local loading is refused."}
+			return {"ok":false,"message":DuskrootLocale.t("MSG_COOP_SAVE")}
 		if int(response.state.seed)!=target.gameplay_seed():
-			return {"ok":false,"message":"This save does not belong to the selected world; nothing was loaded."}
+			return {"ok":false,"message":DuskrootLocale.t("MSG_FOREIGN_SAVE")}
 		candidate.state = response.state
 		candidate.reset_runtime()
 		save_status = response.message
 	else:
 		if element!="" and not candidate.choose_player_element("local",element):
-			return {"ok":false,"message":"The chosen element is not available."}
+			return {"ok":false,"message":DuskrootLocale.t("MSG_ELEMENT_UNAVAILABLE")}
 		var first: Dictionary = candidate_saver.save_game(candidate.state)
-		if not first.ok: return {"ok":false,"message":"The new world could not be saved: "+str(first.message)}
-		save_status = "New world saved · F5 to save"
+		if not first.ok: return {"ok":false,"message":DuskrootLocale.t("MSG_NEW_WORLD_UNSAVED")+str(first.message)}
+		save_status = DuskrootLocale.t("MSG_NEW_WORLD_SAVED")
 	world = candidate
 	saver = candidate_saver
 	save_enabled = true
@@ -114,7 +114,7 @@ func _physics_process(delta: float) -> void:
 		# Minimal defeat rule until the combat milestone defines penalties.
 		world.rest("local")
 		app.reset_position()
-		save_status = "You collapsed and woke at the start."
+		save_status = DuskrootLocale.t("MSG_COLLAPSED")
 
 func handle_input(event: InputEvent) -> bool:
 	if not app.started or app.menu_open or world==null:
@@ -138,7 +138,7 @@ func save_session() -> bool:
 	if not save_enabled or saver==null or world==null:
 		# The bottom hint bar is gone, so this has to reach the clock panel
 		# instead of a transient line nobody would see.
-		save_status = "This test world is not saved."
+		save_status = DuskrootLocale.t("MSG_TEST_WORLD_UNSAVED")
 		return false
 	var response: Dictionary = saver.save_game(world.state)
 	save_failed = not response.ok
@@ -155,7 +155,7 @@ func load_session() -> void:
 		return
 	# Local Duskroot ownership is explicit. Future co-op snapshots require identity design.
 	if response.state.players.size()!=1 or not response.state.players.has("local"):
-		save_status = "This save requires a co-op session; local loading is refused."
+		save_status = DuskrootLocale.t("MSG_COOP_SAVE")
 		return
 	world.state = response.state
 	world.reset_runtime()

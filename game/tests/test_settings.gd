@@ -33,6 +33,8 @@ func check(ok: bool, message: String) -> void:
 		push_error("FAIL: "+message)
 
 func run() -> void:
+	DuskrootLocale.forced = "en"
+	DuskrootLocale.apply("en")
 	_wipe()
 	schema_checks()
 	store_checks()
@@ -271,6 +273,13 @@ func ui_checks() -> void:
 	check(menu.is_open() and app.menu_open and app.player==null and app.world_root==null,"Settings open modally in the title menu, before any world exists")
 	var apply := app.menu_items.find_child("Apply",true,false) as Button
 	check(apply!=null and apply.disabled and app.menu_items.find_child("Tab_controls",true,false)!=null,"Settings start clean with tabs and a disabled Apply")
+	# Floating components: no panels, focus shows the gem (redesign 2026-09-24).
+	var language := app.menu_items.find_child("Language",true,false) as MenuOption
+	check(language!=null and language.labels.size()==3,"General offers the language switch (System/English/Deutsch)")
+	language.grab_focus()
+	await process_frame
+	check(language.gem.visible and not (app.menu_items.find_child("Tab_audio",true,false) as MenuEntry).gem.visible,"Only the focused entry shows the gem")
+	(app.menu_items.find_child("Tab_controls",true,false) as Button).pressed.emit()
 	# Capture: the opening event is ignored, the next key binds.
 	var slot := app.menu_items.find_child("Bind_jump",true,false).find_child("Slot1",true,false) as Button
 	slot.pressed.emit()
@@ -292,9 +301,9 @@ func ui_checks() -> void:
 	check(app.menu_items.find_child("SettingsStatus",true,false)!=null,"Apply shows its result")
 	# Graphics: a display change shows the countdown; Back reverts it.
 	(app.menu_items.find_child("Tab_graphics",true,false) as Button).pressed.emit()
-	var mode := app.menu_items.find_child("WindowMode",true,false) as OptionButton
+	var mode := app.menu_items.find_child("WindowMode",true,false) as MenuOption
 	check(mode!=null and app.menu_items.find_child("VSync",true,false)!=null and app.menu_items.find_child("FpsCap",true,false)!=null,"Graphics lists display mode, VSync and FPS cap")
-	mode.item_selected.emit(1)
+	mode.step(1)
 	(app.menu_items.find_child("Apply",true,false) as Button).pressed.emit()
 	check(app.settings.confirming and app.menu_items.find_child("Countdown",true,false)!=null,"A display change asks for timed confirmation")
 	menu.back()
@@ -305,6 +314,17 @@ func ui_checks() -> void:
 	menu.back()
 	check(not menu.is_open() and not app.settings.dirty() and app.settings.value("audio/master_volume")==0.8,"Back discards unapplied edits and returns to the menu")
 	check(app.menu_items.find_child("SettingsButton",true,false)!=null,"The main menu is shown again")
+	# Language: German applies at once and re-labels the menus.
+	DuskrootLocale.forced = ""
+	app.settings.set_draft("general/language","de")
+	check(app.settings.apply_draft().ok and TranslationServer.get_locale()=="de" and DuskrootLocale.t("MENU_PLAY")=="Spielen","German applies through the settings")
+	app.show_menu()
+	check((app.menu_items.find_child("PlayButton",true,false) as Button).text=="Spielen" and (app.menu_items.find_child("SettingsButton",true,false) as Button).text=="Einstellungen","The title is German")
+	app.settings.set_draft("general/language","en")
+	app.settings.apply_draft()
+	app.show_menu()
+	check((app.menu_items.find_child("PlayButton",true,false) as Button).text=="Play","Switching back to English re-labels the title")
+	DuskrootLocale.forced = "en"
 	app.queue_free()
 	await process_frame
 	InputSettingsAdapter.new().apply(SettingsSchema.defaults())

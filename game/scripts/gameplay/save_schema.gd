@@ -8,7 +8,7 @@ const FIELDS := ["schema","seed","revision","day","minute","weather","season","p
 ## with the single save slot (user decision 2026-09-24).
 static func migrate(value: Variant) -> Dictionary:
 	if not value is Dictionary or value.get("schema")!=World.STATE_SCHEMA:
-		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":"Incompatible save schema. Duskroot reads schema %d; other saves are preserved, not migrated." % World.STATE_SCHEMA}
+		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":DuskrootLocale.t("MSG_SAVE_SCHEMA") % World.STATE_SCHEMA}
 	return {"ok":true,"state":value.duplicate(true),"migrated":false}
 
 static func validate(value: Variant) -> bool:

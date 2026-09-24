@@ -1,22 +1,24 @@
 class_name SettingsMenu
 extends Node
-## Settings screen inside the existing menu panel (same Theme, styles and
-## UiScale). Edits only the Draft of DuskrootSettings; Apply/Cancel/Defaults
-## are explicit, dirty state and errors are visible, display changes show
-## the timed confirmation, and key capture is modal: it ignores the event
-## that opened it, repeats and releases, and Escape cancels it.
+## Settings as a floating screen (menu redesign 2026-09-24). Edits only the
+## Draft of DuskrootSettings; Apply/Back/Defaults are explicit, dirty state
+## and errors are visible, display changes show the timed confirmation, and
+## key capture is modal: it ignores the event that opened it, repeats and
+## releases, and Escape cancels it.
 
-const ERROR_COLOR := Color("ffb49a")
-const NOTE_COLOR := Color("c9ceb5")
-const ACCENT := Color("e1c682")
+const TAB_KEYS := {"general":"SET_TAB_GENERAL","controls":"SET_TAB_CONTROLS","graphics":"SET_TAB_GRAPHICS","audio":"SET_TAB_AUDIO"}
+const WINDOW_MODE_KEYS := ["SET_MODE_WINDOWED","SET_MODE_FULLSCREEN","SET_MODE_EXCLUSIVE"]
+const LANGUAGE_KEYS := ["SET_LANGUAGE_SYSTEM","SET_LANGUAGE_EN","SET_LANGUAGE_DE"]
 
 var app: Node
 var settings: DuskrootSettings
-var category := "controls"
+var category := "general"
 var open := false
 var capturing := {}
 var status_text := ""
+var status_is_error := false
 var _countdown: Label
+var _focus_name := ""
 
 func configure(owner_app: Node, state: DuskrootSettings) -> void:
 	app = owner_app
@@ -24,6 +26,9 @@ func configure(owner_app: Node, state: DuskrootSettings) -> void:
 	name = "SettingsMenu"
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	settings.confirmation_changed.connect(_on_confirmation)
+	# A new language re-labels the open screen at once.
+	settings.applied_changed.connect(func(ids: PackedStringArray) -> void:
+		if open and "general/language" in ids: _rebuild())
 
 func is_open() -> bool:
 	return open
@@ -31,9 +36,14 @@ func is_open() -> bool:
 func is_capturing() -> bool:
 	return not capturing.is_empty()
 
+func _t(key: String) -> String:
+	return DuskrootLocale.t(key)
+
 func show_settings(which: String = "") -> void:
 	open = true
-	if which!="": category = which
+	if which!="":
+		category = which
+		_focus_name = "Tab_"+which
 	_rebuild()
 
 ## Escape / Back: leave capture first, then discard Draft edits and return.
@@ -53,186 +63,178 @@ func close() -> void:
 	capturing = {}
 	status_text = ""
 
-func _clear() -> void:
-	for child in app.menu_items.get_children():
-		app.menu_items.remove_child(child)
-		child.queue_free()
-
-func _button(text: String, callback: Callable, parent: Node, size := 18) -> Button:
-	var button: Button = app.menu_button(text,callback)
-	app.menu_items.remove_child(button)
-	button.add_theme_font_size_override("font_size",size)
-	button.custom_minimum_size.y = 40
-	parent.add_child(button)
-	return button
-
-func _row(parent: Node = null) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation",8)
-	(parent if parent!=null else app.menu_items).add_child(row)
-	return row
-
-func _name_label(text: String, parent: Node) -> Label:
-	var name_label: Label = app.label(text,17)
-	name_label.custom_minimum_size.x = 150
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(name_label)
-	return name_label
+func _say(text: String, error: bool) -> void:
+	status_text = text
+	status_is_error = error
 
 func _rebuild() -> void:
 	if not open: return
-	_clear()
+	var remembered := _focus_name
+	var focused := app.get_viewport().gui_get_focus_owner()
+	if remembered=="" and focused!=null and app.menu_items.is_ancestor_of(focused): remembered = str(app.menu_items.get_path_to(focused))
+	_focus_name = ""
+	MenuLayout.clear(app.menu_items)
 	_countdown = null
 	if settings.confirming:
 		_build_confirmation()
 		app.request_pixel_ui_layout()
 		return
-	app.menu_items.add_child(app.label("SETTINGS",20,ACCENT))
-	var tabs := _row()
-	var focus_target: Button = null
+	var column := MenuLayout.column(app.menu_items,680,10,34)
+	var heading := MenuStyle.heading(_t("SET_HEADING"))
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(heading)
+	var tabs := MenuLayout.row(column,40)
 	for which: String in SettingsSchema.CATEGORIES:
-		var tab := _button(which.capitalize(),show_settings.bind(which),tabs)
+		var tab := MenuLayout.entry(tabs,_t(TAB_KEYS[which]),show_settings.bind(which),MenuStyle.SMALL_SIZE+2)
 		tab.name = "Tab_"+which
-		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab.disabled = which==category
-		if which==category: tab.add_theme_color_override("font_disabled_color",Color("213d36"))
-		if focus_target==null and which!=category: focus_target = tab
+		if which==category: tab.tint(MenuStyle.ACCENT.darkened(0.1),MenuStyle.ACCENT)
 	for notice: String in settings.notices:
-		app.menu_items.add_child(app.label(notice,15,ERROR_COLOR))
+		column.add_child(MenuStyle.note(notice,MenuStyle.NOTE_SIZE,MenuStyle.ERROR))
+	# The category body scrolls without any panel when it is long.
+	var scroll := ScrollContainer.new()
+	scroll.name = "Body"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.custom_minimum_size = Vector2(680,maxf(200.0,app.menu.size.y-250.0))
+	column.add_child(scroll)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation",6)
+	scroll.add_child(body)
 	match category:
-		"controls": _build_controls()
-		"graphics": _build_graphics()
-		"audio": _build_audio()
+		"general": _build_general(body)
+		"controls": _build_controls(body)
+		"graphics": _build_graphics(body)
+		"audio": _build_audio(body)
+	# Only as tall as its content; long lists scroll within the free space.
+	scroll.custom_minimum_size.y = clampf(body.get_combined_minimum_size().y+4.0,60.0,maxf(200.0,app.menu.size.y-250.0))
 	if status_text!="":
-		var status: Label = app.label(status_text,16,ERROR_COLOR if settings.last_error!="" else NOTE_COLOR)
+		var status := MenuStyle.note(status_text,MenuStyle.NOTE_SIZE+1,MenuStyle.ERROR if status_is_error else MenuStyle.IDLE)
 		status.name = "SettingsStatus"
-		app.menu_items.add_child(status)
+		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(status)
 	if settings.dirty():
-		var pending: Label = app.label("Unapplied changes",16,ACCENT)
+		var pending := MenuStyle.note(_t("SET_DIRTY"),MenuStyle.NOTE_SIZE+1,MenuStyle.ACCENT)
 		pending.name = "DirtyNotice"
-		app.menu_items.add_child(pending)
-	var footer := _row()
-	var apply := _button("Apply",_apply,footer)
+		pending.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(pending)
+	var footer := MenuLayout.row(column,48)
+	var apply := MenuLayout.entry(footer,_t("SET_APPLY"),_apply)
 	apply.name = "Apply"
 	apply.disabled = not settings.dirty()
-	var cancel := _button("Back",back,footer)
-	cancel.name = "Back"
-	var defaults := _button("Defaults",_defaults,footer)
-	defaults.name = "Defaults"
-	for button: Button in [apply,cancel,defaults]: button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	(focus_target if focus_target!=null else cancel).grab_focus()
+	MenuLayout.entry(footer,_t("COMMON_BACK"),back).name = "Back"
+	MenuLayout.entry(footer,_t("SET_DEFAULTS"),_defaults).name = "Defaults"
+	MenuLayout.hints(app.menu_items,_t("HINT_SETTINGS"))
+	# Focus comes back to the same control: by path, else by name.
+	var target: Control = null
+	if remembered!="":
+		target = app.menu_items.get_node_or_null(NodePath(remembered)) as Control
+		if target==null: target = app.menu_items.find_child(remembered,true,false) as Control
+	if target==null or target.focus_mode==Control.FOCUS_NONE or (target is BaseButton and target.disabled):
+		target = app.menu_items.find_child("Tab_"+category,true,false) as Control
+	target.grab_focus()
 	app.request_pixel_ui_layout()
 
-func _build_controls() -> void:
+func _build_general(body: VBoxContainer) -> void:
+	var languages := []
+	for key: String in LANGUAGE_KEYS: languages.append(_t(key))
+	_option(body,"general/language",languages).name = "Language"
+	var note := MenuStyle.note(_t("SET_LANGUAGE_NOTE"),MenuStyle.NOTE_SIZE,MenuStyle.DIM)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(note)
+
+func _build_controls(body: VBoxContainer) -> void:
 	for action: String in SettingsSchema.REBINDABLE:
 		var id := "controls/"+action
-		var row := _row()
-		row.name = "Bind_"+action
-		_name_label(SettingsSchema.ACTION_LABELS[action],row)
+		var line := MenuLayout.setting_row(body,_t(SettingsSchema.ACTION_LABELS[action]))
+		line.name = "Bind_"+action
 		var slots: Array = settings.draft_value(id)
 		for slot in range(SettingsSchema.SLOTS):
 			var text := SettingsSchema.input_label(slots[slot])
-			if capturing.get("id","")==id and capturing.get("slot",-1)==slot: text = "Press…"
-			var button := _button(text,_start_capture.bind(id,slot),row,16)
+			if capturing.get("id","")==id and capturing.get("slot",-1)==slot: text = _t("SET_PRESS")
+			var button := MenuLayout.entry(line,text,_start_capture.bind(id,slot),MenuStyle.SMALL_SIZE)
 			button.name = "Slot%d" % slot
-			button.custom_minimum_size.x = 118
-		var reset := _button("↺",_reset_action.bind(id),row,16)
-		reset.tooltip_text = "Default for this action"
-		reset.custom_minimum_size.x = 40
+			button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+			button.custom_minimum_size.x = 150
+		var reset := MenuLayout.entry(line,_t("SET_RESET"),_reset_action.bind(id),MenuStyle.NOTE_SIZE+1)
+		reset.name = "Reset"
+		reset.tooltip_text = _t("SET_RESET_TIP")
 	if is_capturing():
-		app.menu_items.add_child(app.label("Press a key or mouse button. Escape cancels.",15,ACCENT))
-	_slider("controls/stick_deadzone",0.05,0.6,0.01,func(v: float) -> String: return "%d%%" % roundi(v*100.0))
-	app.menu_items.add_child(app.label("Controller: stick/d-pad move · A jump · X interact · Y sit · RB run · Start menu. Attack stays on the mouse.",14,NOTE_COLOR))
+		body.add_child(MenuStyle.note(_t("SET_CAPTURE_HINT"),MenuStyle.NOTE_SIZE,MenuStyle.ACCENT))
+	_slider(body,"controls/stick_deadzone",0.05,0.6,0.01,func(v: float) -> String: return "%d%%" % roundi(v*100.0))
+	var pad := MenuStyle.note(_t("SET_CONTROLLER_NOTE"),MenuStyle.NOTE_SIZE,MenuStyle.DIM)
+	pad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(pad)
 
-func _build_graphics() -> void:
+func _build_graphics(body: VBoxContainer) -> void:
 	if not DisplaySettingsAdapter.has_display():
-		app.menu_items.add_child(app.label("No display attached: window options are stored but not applied.",15,NOTE_COLOR))
-	var mode := _option("graphics/window_mode",["Windowed","Fullscreen","Exclusive fullscreen"])
-	mode.name = "WindowMode"
-	var size := _option("graphics/window_size",SettingsSchema.WINDOW_SIZES)
+		body.add_child(MenuStyle.note(_t("SET_NO_DISPLAY"),MenuStyle.NOTE_SIZE,MenuStyle.DIM))
+	var modes := []
+	for key: String in WINDOW_MODE_KEYS: modes.append(_t(key))
+	_option(body,"graphics/window_mode",modes).name = "WindowMode"
+	var size := _option(body,"graphics/window_size",SettingsSchema.WINDOW_SIZES)
 	size.name = "WindowSize"
 	size.disabled = settings.draft_value("graphics/window_mode")!="windowed"
 	var screens := DisplaySettingsAdapter.screen_count()
-	var monitor_row := _row()
-	_name_label("Monitor",monitor_row)
-	var monitor := OptionButton.new()
+	var monitors := []
+	for index in range(screens): monitors.append(_t("SET_MONITOR_N") % (index+1))
+	var monitor_row := MenuLayout.setting_row(body,_t("SET_MONITOR"))
+	var monitor := MenuOption.new(monitors,clampi(int(settings.draft_value("graphics/monitor")),0,screens-1))
 	monitor.name = "Monitor"
-	for index in range(screens): monitor.add_item("Monitor %d" % (index+1),index)
-	monitor.select(clampi(int(settings.draft_value("graphics/monitor")),0,screens-1))
 	monitor.disabled = screens<2
-	monitor.item_selected.connect(func(index: int) -> void: _edit("graphics/monitor",index))
-	_style_option(monitor)
+	monitor.value_changed.connect(func(index: int) -> void: _edit("graphics/monitor",index,"Monitor"))
 	monitor_row.add_child(monitor)
-	_toggle("graphics/vsync").name = "VSync"
+	_toggle(body,"graphics/vsync").name = "VSync"
 	var caps := []
-	for cap: int in SettingsSchema.FPS_CAPS: caps.append("Unlimited" if cap==0 else "%d FPS" % cap)
-	_option("graphics/fps_cap",caps).name = "FpsCap"
-	app.menu_items.add_child(app.label("Display changes must be confirmed within %d seconds or they revert." % int(DuskrootSettings.CONFIRM_SECONDS),14,NOTE_COLOR))
+	for cap: int in SettingsSchema.FPS_CAPS: caps.append(_t("SET_FPS_UNLIMITED") if cap==0 else _t("SET_FPS_N") % cap)
+	_option(body,"graphics/fps_cap",caps).name = "FpsCap"
+	var note := MenuStyle.note(_t("SET_CONFIRM_NOTE") % int(DuskrootSettings.CONFIRM_SECONDS),MenuStyle.NOTE_SIZE,MenuStyle.DIM)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(note)
 
-func _build_audio() -> void:
-	_slider("audio/master_volume",0.0,1.0,0.01,func(v: float) -> String: return "%d%%" % roundi(v*100.0))
-	_toggle("audio/master_mute").name = "Mute"
-	app.menu_items.add_child(app.label("Duskroot plays no sounds yet; this volume will apply to all of them.",14,NOTE_COLOR))
+func _build_audio(body: VBoxContainer) -> void:
+	_slider(body,"audio/master_volume",0.0,1.0,0.01,func(v: float) -> String: return "%d%%" % roundi(v*100.0))
+	_toggle(body,"audio/master_mute").name = "Mute"
+	var note := MenuStyle.note(_t("SET_AUDIO_NOTE"),MenuStyle.NOTE_SIZE,MenuStyle.DIM)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(note)
 
-func _option(id: String, labels: Array) -> OptionButton:
+func _option(body: VBoxContainer, id: String, labels: Array) -> MenuOption:
 	var entry := SettingsSchema.definition(id)
-	var row := _row()
-	_name_label(entry.label,row)
-	var option := OptionButton.new()
-	for index in range(labels.size()): option.add_item(str(labels[index]),index)
-	option.select(maxi(0,entry.options.find(settings.draft_value(id))))
-	option.item_selected.connect(func(index: int) -> void: _edit(id,entry.options[index]))
-	_style_option(option)
-	row.add_child(option)
+	var line := MenuLayout.setting_row(body,_t(entry.label))
+	var option := MenuOption.new(labels,maxi(0,entry.options.find(settings.draft_value(id))))
+	option.value_changed.connect(func(index: int) -> void: _edit(id,entry.options[index],option.name))
+	line.add_child(option)
 	return option
 
-func _style_option(option: OptionButton) -> void:
-	option.custom_minimum_size = Vector2(240,40)
-	option.add_theme_font_size_override("font_size",16)
-	option.add_theme_color_override("font_color",Color("213d36"))
-	option.add_theme_color_override("font_focus_color",Color("213d36"))
-	option.add_theme_color_override("font_hover_color",Color("213d36"))
-	option.add_theme_color_override("font_disabled_color",Color(0.13,0.24,0.21,0.5))
-	for style_name: String in ["normal","hover","focus","disabled","pressed"]:
-		var style: StyleBoxFlat = app.panel_style(Color("e4d2a0") if style_name!="focus" else Color("b9cead"))
-		if style_name=="disabled": style.bg_color = Color("8f846a")
-		style.content_margin_left = 10
-		option.add_theme_stylebox_override(style_name,style)
-
-func _toggle(id: String) -> CheckButton:
-	var row := _row()
-	_name_label(SettingsSchema.definition(id).label,row)
-	var toggle := CheckButton.new()
-	toggle.button_pressed = bool(settings.draft_value(id))
-	toggle.toggled.connect(func(on: bool) -> void: _edit(id,on))
-	row.add_child(toggle)
+func _toggle(body: VBoxContainer, id: String) -> MenuOption:
+	var line := MenuLayout.setting_row(body,_t(SettingsSchema.definition(id).label))
+	var toggle := MenuOption.new([_t("SET_OFF"),_t("SET_ON")],1 if bool(settings.draft_value(id)) else 0)
+	toggle.value_changed.connect(func(index: int) -> void: _edit(id,index==1,toggle.name))
+	line.add_child(toggle)
 	return toggle
 
-func _slider(id: String, low: float, high: float, step: float, format: Callable) -> HSlider:
-	var row := _row()
-	_name_label(SettingsSchema.definition(id).label,row)
-	var slider := HSlider.new()
-	slider.name = id.get_file().to_pascal_case()
-	slider.min_value = low
-	slider.max_value = high
-	slider.step = step
-	slider.value = float(settings.draft_value(id))
-	slider.custom_minimum_size = Vector2(200,40)
-	var readout: Label = app.label(format.call(slider.value),16)
+func _slider(body: VBoxContainer, id: String, low: float, high: float, step: float, format: Callable) -> HSlider:
+	var line := MenuLayout.setting_row(body,_t(SettingsSchema.definition(id).label))
+	var slide := MenuStyle.slider(float(settings.draft_value(id)),low,high,step)
+	slide.name = id.get_file().to_pascal_case()
+	var readout := MenuStyle.note(format.call(slide.value),MenuStyle.SMALL_SIZE,MenuStyle.IDLE)
 	readout.custom_minimum_size.x = 56
-	slider.value_changed.connect(func(v: float) -> void:
+	slide.value_changed.connect(func(v: float) -> void:
 		readout.text = format.call(v)
 		if settings.set_draft(id,v): _refresh_footer())
-	row.add_child(slider)
-	row.add_child(readout)
-	return slider
+	line.add_child(slide)
+	line.add_child(readout)
+	return slide
 
-func _edit(id: String, new_value: Variant) -> void:
+func _edit(id: String, new_value: Variant, keep_focus: String = "") -> void:
 	status_text = ""
 	settings.last_error = ""
-	if settings.set_draft(id,new_value): _rebuild()
+	if settings.set_draft(id,new_value):
+		_focus_name = keep_focus
+		_rebuild()
 
-## Sliders rebuild only the footer state so dragging keeps focus.
+## Sliders only refresh the footer so dragging keeps focus.
 func _refresh_footer() -> void:
 	var apply := app.menu_items.find_child("Apply",true,false) as Button
 	if apply!=null: apply.disabled = not settings.dirty()
@@ -243,7 +245,8 @@ func _reset_action(id: String) -> void:
 
 func _defaults() -> void:
 	settings.reset_draft(category)
-	status_text = "%s defaults loaded. Apply to use them." % category.capitalize()
+	_say(_t("SET_DEFAULTS_LOADED"),false)
+	_focus_name = "Defaults"
 	_rebuild()
 
 func _apply() -> void:
@@ -251,25 +254,35 @@ func _apply() -> void:
 	if result.confirm and result.ok:
 		status_text = ""
 	elif result.ok:
-		status_text = "Settings applied and saved."
+		_say(_t("SET_SAVED"),false)
 	else:
-		status_text = str(result.error)
+		_say(str(result.error),true)
+	_focus_name = "Back"
 	_rebuild()
 
 func _build_confirmation() -> void:
-	app.menu_items.add_child(app.label("KEEP THESE DISPLAY SETTINGS?",20,ACCENT))
-	_countdown = app.label("",18)
+	var column := MenuLayout.column(app.menu_items,460,12)
+	var heading := MenuStyle.heading(_t("SET_KEEP_HEADING"))
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(heading)
+	_countdown = MenuStyle.note("",MenuStyle.SMALL_SIZE+2,MenuStyle.ACCENT)
 	_countdown.name = "Countdown"
-	app.menu_items.add_child(_countdown)
+	_countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_countdown)
 	_on_confirmation(settings.seconds_left())
-	var keep: Button = app.menu_button("Keep",_confirm)
+	var keep := MenuLayout.entry(column,_t("SET_KEEP"),_confirm)
 	keep.name = "Keep"
-	app.menu_button("Revert",settings.revert_pending).name = "Revert"
+	keep.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var revert := MenuLayout.entry(column,_t("SET_REVERT"),settings.revert_pending)
+	revert.name = "Revert"
+	revert.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	MenuLayout.hints(app.menu_items,_t("HINT_MENU"))
 	keep.grab_focus()
 
 func _confirm() -> void:
 	var result := settings.confirm_pending()
-	status_text = "Settings applied and saved." if result.ok else str(result.error)
+	if result.ok: _say(_t("SET_SAVED"),false)
+	else: _say(str(result.error),true)
 	_rebuild()
 
 func _on_confirmation(left: float) -> void:
@@ -281,7 +294,7 @@ func _on_confirmation(left: float) -> void:
 	if _countdown==null:
 		_rebuild()
 		return
-	_countdown.text = "Reverting in %d seconds." % ceili(left)
+	_countdown.text = _t("SET_REVERTING") % ceili(left)
 
 func _start_capture(id: String, slot: int) -> void:
 	status_text = ""
@@ -306,7 +319,7 @@ func _input(event: InputEvent) -> void:
 	var input := SettingsSchema.input_from_event(event)
 	if input=="":
 		if (event is InputEventKey or event is InputEventMouseButton) and event.pressed and not event.is_echo():
-			status_text = "That input is reserved and cannot be bound."
+			_say(_t("SET_RESERVED"),true)
 			_rebuild()
 		return
 	var id: String = capturing.id
@@ -314,7 +327,8 @@ func _input(event: InputEvent) -> void:
 	capturing = {}
 	var others := SettingsSchema.conflicts(settings.draft,input,id)
 	if settings.bind_draft(id,slot,input):
-		status_text = "" if others.is_empty() else "Swapped with %s." % SettingsSchema.ACTION_LABELS[others[0].get_file()]
+		if others.is_empty(): status_text = ""
+		else: _say(_t("SET_SWAPPED") % _t(SettingsSchema.ACTION_LABELS[others[0].get_file()]),false)
 	else:
-		status_text = "Cannot bind that: another action would have no input left."
+		_say(_t("SET_BIND_REFUSED"),true)
 	_rebuild()

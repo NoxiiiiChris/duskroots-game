@@ -52,8 +52,8 @@ func run() -> void:
 	button_named(app.menu,"Choose element").pressed.emit()
 	await frames(2)
 	# A new world first asks for the element (ENTITY-002), then loads.
-	check(not app.started and app.menu_items.has_node("Element_storm"),"A new world asks for the player's element first")
-	app.menu_items.get_node("Element_storm").pressed.emit()
+	check(not app.started and app.menu_items.find_child("Element_storm",true,false)!=null,"A new world asks for the player's element first")
+	(app.menu_items.find_child("Element_storm",true,false) as Button).pressed.emit()
 	var deadline := Time.get_ticks_msec()+20000
 	while app.app_state=="loading" and Time.get_ticks_msec()<deadline: await physics_frame
 	await frames(4)

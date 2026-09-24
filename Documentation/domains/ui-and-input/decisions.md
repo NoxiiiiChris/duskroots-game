@@ -1,5 +1,29 @@
 # Decisions
 
+## 2026-09-24 — Menu redesign direction (user decision after mockups)
+
+Status: `Partially Implemented` while the pass is in progress. From three
+mockups on the real space backdrop the user chose variant A: menu components
+float without panels; the focused/hovered entry turns the HUD gold accent with
+a soft blue glow and the HUD gem arrow before it; other entries are plain
+Rubik text. Layout: title with logo on top and centred entries; world list
+with a large floating planet left and entries with mini planets right; key
+hints at the bottom. Menus are switchable German/English (Settings), which
+introduces a small localization table; this supersedes "the German source is
+not a localization switch" for menus. In-game menus keep a dark scrim over the
+world for readability.
+
+Implemented 2026-09-24 (`game/scripts/presentation/menu/`: MenuStyle,
+MenuEntry, MenuOption, MenuLayout, DuskrootLocale; `game/data/localization/
+ui.json`, 212 keys EN/DE): title, world list with floating planet and mini
+planets, new world, element choice, loading screen with the HUD bar, delete
+and error dialogs, settings (tabs General/Controls/Graphics/Audio, options as
+"‹ value ›" switchers, sliders with the HUD gem, key slots), pause menu and
+credits. Setting `general/language` = System/English/Deutsch (System follows
+the OS when German or English; test runners pin English). Common key names
+and all menu-visible save/world messages are translated (user decisions).
+Pointer hover takes focus, so mouse, keyboard and controller share one state.
+
 ## 2026-09-24 — Local worlds, bootstrap and settings runtime (user decisions)
 
 Status: runtime `Implemented` for settings core/adapters/interim UI, bootstrap
