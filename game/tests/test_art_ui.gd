@@ -37,6 +37,14 @@ func run() -> void:
 	check(ProjectSettings.get_setting("application/config/name")=="Duskroot","Stable project identifier preserves existing save directory")
 	check(app.name=="Duskroot","Main scene root uses the Duskroot name")
 	check(app.menu.position.y+app.menu.size.y<=root.get_visible_rect().size.y+1.0,"Duskroot title menu fits the logical viewport")
+	check(not app.menu_scrim.visible and app.backdrop.visible and app.world_root==null,"The title floats over the space backdrop (no scrim) and generates no world")
+	app.begin()
+	var start_deadline := Time.get_ticks_msec()+20000
+	while not app.started and Time.get_ticks_msec()<start_deadline: await physics_frame
+	# The running session drives the atmosphere from its clock: pin it to noon
+	# so the daylight/night checks below control the light themselves.
+	app.session.time_frozen = true
+	app.session.world.state.minute = 720
 	check(app.post_process is CanvasLayer,"Global post-process is attached to the presentation scene")
 	check(app.post_process.layer==100 and app.hud.output_layer.layer>100,"World post-process remains below the crisp HUD output")
 	var overlay: ColorRect = app.post_process.overlay
@@ -110,8 +118,6 @@ func run() -> void:
 
 	var farm_nodes: Array[Node] = app.world_root.find_children("*Soil*","",true,false)+app.world_root.find_children("*Crop*","",true,false)
 	check(app.world_root.has_node("BootstrapSurface") and farm_nodes.is_empty(),"Clean bootstrap has its neutral surface and no soil/crop presenter")
-	check(app.menu_scrim.visible,"Pause menu uses a deliberate modal scrim")
-	app.begin()
 	await frames(2)
 	check(not app.menu_scrim.visible,"Starting Duskroot removes the menu scrim")
 	check(app.player.visual.animation=="idle_south","Player settles into the south idle animation")
@@ -124,7 +130,7 @@ func run() -> void:
 	var rift_light := app.player.get_node_or_null("RiftNightLight") as OmniLight3D
 	await frames(2)
 	check(rift_light!=null and not rift_light.visible and is_zero_approx(rift_light.light_energy),"Rift light emits nothing in daylight")
-	app.apply_atmosphere(1.0)
+	app.session.world.state.minute = 1380
 	await frames(2)
 	check(rift_light!=null and rift_light.visible and rift_light.light_energy>0.3,"Rift light emits into the world at night")
 	var resting_pulse: float = app.player.glow_pulse_value(0.0)
@@ -135,7 +141,7 @@ func run() -> void:
 		pulse_low = minf(pulse_low,sampled)
 		pulse_high = maxf(pulse_high,sampled)
 	check(pulse_low>0.80 and pulse_high<1.20 and pulse_high-pulse_low>0.20,"Night glow breathes within a restrained band")
-	app.apply_atmosphere(0.0)
+	app.session.world.state.minute = 720
 	await frames(2)
 	app.player.play_tool_action()
 	check(app.player.action_locked and app.player.visual.animation=="action_south","Tool action enters its directional fallback clip")

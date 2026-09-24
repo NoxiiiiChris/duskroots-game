@@ -42,6 +42,11 @@ func run() -> void:
 	app.set_script(load("res://tests/fixtures/bootstrap_app.gd"))
 	root.add_child(app)
 	await frames(5)
+	check(app.world_root==null and app.player==null and app.backdrop.visible,"The title shows space; no world exists before a load request")
+	await capture("title-day")
+	app.begin()
+	var deadline := Time.get_ticks_msec()+20000
+	while not app.started and Time.get_ticks_msec()<deadline: await physics_frame
 	app.session.save_enabled = false
 	app.session.time_frozen = true
 	check(app.world_root is WorldRoot,"Production scene creates typed WorldRoot")
@@ -66,8 +71,6 @@ func run() -> void:
 		for removed: String in ["valley.gd","sprite_showcase.gd","farming_presenter.gd"]:
 			check(not source.contains(removed),"Live composition has no removed preload: "+file.get_file()+" / "+removed)
 	app.session.world.state.minute = 720
-	await capture("title-day")
-	app.begin()
 	await frames(8)
 	check(app.player.is_on_floor() and absf(app.player.position.y)<0.02,"Spawn settles on ready ground")
 	check(app.hud.visible and app.hud.output_layer.visible,"Clean gameplay enables both HUD layers")

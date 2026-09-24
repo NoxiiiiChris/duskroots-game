@@ -119,8 +119,11 @@ func run() -> void:
 		# And from below: the face blocks walking up.
 		await teleport(centre(top+Vector2i(1,0),level-3))
 		result = await walk("w",1.2,0.3)
-		# The contoured cliff face wanders up to ~0.75 m around the cell edge.
-		check(absf(result[1].y-(level-3)*0.5)<0.2 and result[1].x>(top.x+1)*2.0-0.8,"A 1.5 m cliff cannot be walked or jumped up: %s" % result[1])
+		# The contoured cliff face wanders up to ~0.75 m around the cell edge; a
+		# rounded plateau corner may let the player slide around it onto other
+		# low ground, which is fine as long as they never get inside or on top.
+		var under := field.cell(floori(result[1].x/2.0),floori(result[1].z/2.0))
+		check(absf(result[1].y-(level-3)*0.5)<0.2 and (result[1].x>(top.x+1)*2.0-0.8 or int(under.level)<=level-3),"A 1.5 m cliff cannot be walked or jumped up: %s (top %s, level %d)" % [result[1],top,level])
 	# Small steps: 0.5 m is walked up, 1.0 m is jumped up, no ramp needed.
 	for rise in [1,2]:
 		var base := find(field,origin,func(f: TerracedWorldGenerator.Field, at: Vector2i) -> bool:

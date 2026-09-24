@@ -16,7 +16,7 @@ extends RefCounted
 ## Corners round with a radius that follows the local shape (a lone corner
 ## rounds more than a long straight edge), staircases become slopes and
 ## bays, and the noise makes every edge individual. Everything depends only
-## on world coordinates and cells within two cells, so neighbouring chunks
+## on world coordinates and cells within three cells, so neighbouring chunks
 ## agree exactly at their seams. Pure data: safe on worker threads.
 
 const CELL := 2.0
@@ -28,10 +28,18 @@ const NOISE_AMP := 0.13
 const NOISE_FREQ := 0.45
 const CLIFF_LEVELS := 3
 const RAIL := 1.2
+const LEDGE_PROBE := 0.6
 const WATER_BED := 0.35
 const WATER_SURFACE := 0.02
 const WATER_KINDS := ["water_shallow","water_deep"]
 const EPSILON := 0.0001
+## The terrace field rises about 1 per 2.2 m across an edge: field -> metres.
+const FIELD_METRES := 2.2
+## Edge readability (2026-09-24): top faces carry the distance to their own
+## drop edge (UV2.y, outline + lip) and to the foot of the next wall up
+## (COLOR.a, contact shade), both in metres; "no edge" is FAR.
+const FAR := 9.0
+const WALL_FOOT_SHADE := 0.3
 
 var cells: Dictionary
 var cx := 0
@@ -47,7 +55,7 @@ var step_faces := PackedVector3Array()
 var wall_faces := PackedVector3Array()
 
 ## `cells`: Vector2i -> generator cell dictionary covering this chunk plus at
-## least one ring (two for exact seams). Returns surfaces (per material key:
+## least one ring (three for exact seams). Returns surfaces (per material key:
 ## vertex arrays) plus floor/step/wall collision faces.
 static func mesh(source: Dictionary, chunk_x: int, chunk_y: int, seed: int) -> Dictionary:
 	var mesher := TerrainContourMesher.new()
@@ -107,7 +115,12 @@ func _effective(at: Vector2i, info: Dictionary, point: Vector2) -> float:
 
 func _sample(index: Vector2i) -> Dictionary:
 	if _samples.has(index): return _samples[index]
-	var point := Vector2(index)*(CELL/FINE)
+	var sample := _evaluate(Vector2(index)*(CELL/FINE))
+	_samples[index] = sample
+	return sample
+
+## Smoothed terrace/lake fields at any world point (uncached).
+func _evaluate(point: Vector2) -> Dictionary:
 	var home := Vector2i(floori(point.x/CELL),floori(point.y/CELL))
 	var weights := PackedFloat32Array()
 	var levels := PackedFloat32Array()
@@ -149,7 +162,6 @@ func _sample(index: Vector2i) -> Dictionary:
 	for t: int in sorted:
 		if _g(sample,t)>=0.0: sample.level = t
 	sample.thresholds = sorted
-	_samples[index] = sample
 	return sample
 
 ## Terrace field for threshold t: smoothed [level >= t] plus noise, minus 0.5.
@@ -272,13 +284,20 @@ func _bands(corners: Array) -> void:
 	var levels := [low]
 	var sorted := union.keys()
 	sorted.sort()
+	var above := -1
 	for t: int in sorted:
 		if t>low and t<=high: levels.append(t)
-	# Vertex = [x, z, bed, g(levels[1]), g(levels[2]), ...].
+		if t>high and above<0: above = t
+	# Vertex = [x, z, bed, g(levels[1]), g(levels[2]), ..., g(low), g(above)].
+	# The last two only feed the edge distances of the lowest/highest band.
+	var own_low := 2+levels.size()
+	var own_above := own_low+1
 	var polygon := []
 	for sample: Dictionary in corners:
 		var vertex := [sample.point.x,sample.point.y,_bed(sample)]
 		for k in range(1,levels.size()): vertex.append(_g(sample,levels[k]))
+		vertex.append(_g(sample,low))
+		vertex.append(_g(sample,above) if above>=0 else -FAR)
 		polygon.append(vertex)
 	for band in range(levels.size()):
 		var piece := polygon
@@ -286,9 +305,16 @@ func _bands(corners: Array) -> void:
 		if band<levels.size()-1: piece = _clip(piece,3+band,false)
 		if piece.size()>=3:
 			var y := float(levels[band])*STEP
+			var own := 2+band if band>0 else own_low
+			var up := 3+band if band<levels.size()-1 else own_above
 			var points := []
-			for vertex: Array in piece: points.append(Vector3(vertex[0],y-float(vertex[2]),vertex[1]))
-			_top_polygon(points,int(levels[band]))
+			var rims := []
+			var feet := []
+			for vertex: Array in piece:
+				points.append(Vector3(vertex[0],y-float(vertex[2]),vertex[1]))
+				rims.append(clampf(float(vertex[own])*FIELD_METRES,0.0,FAR))
+				feet.append(clampf(-float(vertex[up])*FIELD_METRES,0.0,1.0))
+			_top_polygon(points,int(levels[band]),rims,feet)
 		if band>0: _wall(polygon,2+band,float(levels[band-1]),float(levels[band]),float(low))
 
 ## Water/ice surface clipped to the smoothed shore; `dist` (UV2.y) is the
@@ -378,17 +404,30 @@ func _wall(polygon: Array, index: int, bottom: float, top: float, ground: float 
 	var facing := Vector3(normal.x,0.0,normal.y)
 	var tone: Color = surface[1].darkened(0.08)
 	var by_x := absf(along.x)>=absf(along.y)
+	# Walls darken toward their foot so wall and ground faces separate.
+	var foot_tone := tone.darkened(WALL_FOOT_SHADE)
 	for tri: Array in [[quad[0],quad[1],quad[2]],[quad[0],quad[2],quad[3]]]:
 		var uvs := []
+		var colors := []
 		for point: Vector3 in tri:
 			uvs.append(Vector2((point.x if by_x else point.z)/CELL,(y1-point.y)/CELL))
-		_emit_uv(key,tri,facing,tone,uvs)
+			colors.append(tone if absf(point.y-y1)<0.001 else foot_tone)
+		_emit_full(key,tri,facing,tone,uvs,[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO],TerrainPresenter.TOP_TILE_METRES,false,colors)
 	var faces := PackedVector3Array([quad[3],quad[0],quad[1],quad[3],quad[1],quad[2]])
-	if top-minf(bottom,ground)>=CLIFF_LEVELS:
+	if top-minf(bottom,ground)>=CLIFF_LEVELS or _cliff_across(mid,normal):
 		var rail := [quad[0]+Vector3.UP*RAIL,quad[1]+Vector3.UP*RAIL]
 		wall_faces.append_array(PackedVector3Array([quad[3],rail[0],rail[1],quad[3],rail[1],quad[2]]))
 	else:
 		step_faces.append_array(faces)
+
+## Contour smoothing can leave a thin intermediate ledge at the foot (or lip)
+## of a cliff; each of its walls alone is a climbable step. Probe the real
+## ground a little way out on both sides: a total drop of CLIFF_LEVELS across
+## that span makes every wall in it a railed cliff wall.
+func _cliff_across(mid: Vector2, normal: Vector2) -> bool:
+	var low := int(_evaluate(mid+normal*LEDGE_PROBE).level)
+	var high := int(_evaluate(mid-normal*LEDGE_PROBE).level)
+	return high-low>=CLIFF_LEVELS
 
 static func _shade(level: int) -> float:
 	var band := floori(float(level)/TerracedWorldGenerator.BAND_STEPS)
@@ -396,11 +435,18 @@ static func _shade(level: int) -> float:
 
 ## Flat or sloped top polygon (convex, fan) on the blended top material;
 ## UV2.x carries level+1 so the shader blends only biomes of this level.
-func _top_polygon(points: Array, level: int) -> void:
+func _top_polygon(points: Array, level: int, rims: Array = [], feet: Array = []) -> void:
 	var tone := Color.WHITE.darkened(_shade(level))
 	for i in range(1,points.size()-1):
 		var tri := [points[0],points[i],points[i+1]]
-		_emit("top:blend",tri,Vector3.UP,tone,Vector2(float(level)+1.0,0.0),TerrainPresenter.TOP_TILE_METRES,true)
+		var uv2s := []
+		var colors := []
+		for k: int in [0,i,i+1]:
+			uv2s.append(Vector2(float(level)+1.0,float(rims[k]) if not rims.is_empty() else FAR))
+			var shaded := tone
+			shaded.a = float(feet[k]) if not feet.is_empty() else 1.0
+			colors.append(shaded)
+		_emit_full("top:blend",tri,Vector3.UP,tone,[],uv2s,TerrainPresenter.TOP_TILE_METRES,true,colors)
 		floor_faces.append_array(PackedVector3Array(tri))
 
 func _water_polygon(kind: String, points: Array, distances: Array) -> void:
@@ -419,7 +465,7 @@ func _emit_uv(key: String, tri: Array, normal: Vector3, color: Color, uvs: Array
 	_emit_full(key,tri,normal,color,uvs,[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO],TerrainPresenter.TOP_TILE_METRES)
 
 ## Appends one triangle, wound front-facing along its normal.
-func _emit_full(key: String, tri: Array, normal: Vector3, color: Color, uvs: Array, uv2s: Array, tile: float, geometric: bool = false) -> void:
+func _emit_full(key: String, tri: Array, normal: Vector3, color: Color, uvs: Array, uv2s: Array, tile: float, geometric: bool = false, colors: Array = []) -> void:
 	var n := normal
 	if geometric:
 		n = (tri[2]-tri[0]).cross(tri[1]-tri[0]).normalized()
@@ -435,6 +481,6 @@ func _emit_full(key: String, tri: Array, normal: Vector3, color: Color, uvs: Arr
 		var point: Vector3 = tri[i]
 		target.vertices.append(point)
 		target.normals.append(n)
-		target.colors.append(color)
+		target.colors.append(colors[i] if not colors.is_empty() else color)
 		target.uvs.append(uvs[i] if not uvs.is_empty() else Vector2(point.x,point.z)/tile)
 		target.uv2s.append(uv2s[i])

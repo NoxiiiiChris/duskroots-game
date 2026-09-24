@@ -45,6 +45,8 @@ func run() -> void:
 	var app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	app.begin()
+	var start_deadline := Time.get_ticks_msec()+20000
+	while not app.started and Time.get_ticks_msec()<start_deadline: await physics_frame
 	app.session.time_frozen = true
 	for i in range(4):
 		await process_frame

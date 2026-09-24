@@ -67,9 +67,12 @@ func run() -> void:
 	root.add_child(scene)
 	await frames(4)
 	check(not scene.started and scene.menu.visible,"Fresh launch shows title; movement is disabled")
-	check(not scene.player.controls_enabled,"Title cannot move the player")
+	check(scene.player==null and scene.world_root==null,"The title has no world and no player to move")
 	check(scene.camera.projection == Camera3D.PROJECTION_ORTHOGONAL,"Camera uses orthographic projection")
 	check(is_equal_approx(scene.camera.size,scene.CAMERA_DEFAULT_SIZE),"Camera starts at the default zoom")
+	scene.begin()
+	var deadline := Time.get_ticks_msec()+20000
+	while not scene.started and Time.get_ticks_msec()<deadline: await physics_frame
 	check(TimeSystem.night_factor(scene.session.world.state.minute)>0.99,"Dawn starts with a dark atmosphere fade")
 	check(has_key_binding("zoom_in",KEY_EQUAL) and has_key_binding("zoom_out",KEY_MINUS),"Plus and minus keys are bound to zoom")
 	check(has_mouse_binding("zoom_in",MOUSE_BUTTON_WHEEL_UP) and has_mouse_binding("zoom_out",MOUSE_BUTTON_WHEEL_DOWN),"Mouse wheel is bound to zoom")
@@ -83,7 +86,6 @@ func run() -> void:
 	var up: Vector3 = scene.player.movement_vector(Vector2.UP,false)
 	check(up.dot(scene.camera.global_basis.y)>0,"Up input projects toward screen top")
 	check(absf(scene.player.movement_vector(Vector2.RIGHT,true).length()-scene.player.run_speed())<0.001,"Sprint uses bounded speed")
-	scene.begin()
 	await frames(3)
 	scene.session.world.state.minute = 1140
 	# Flashlight intensity is intentionally delta-smoothed. A wall-clock wait keeps

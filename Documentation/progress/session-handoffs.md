@@ -3722,3 +3722,36 @@ Everything else is 0 failures, including generated_world 193, playable 193, tran
 
 Next per the binding plan (rebaseline-clean-world-plan.md:404-422): App-Shell → M4 (mob foundation +
 Moosling) → M6 (combat + Slime). Memory: `project_duskroot_session_2026_09_23.md`, `reference_godot_mcp.md`.
+
+## SESSION HANDOFF — Claude App-Shell logic + edge readability (2026-09-24)
+
+State: UNCOMMITTED on top of 6f10938e (ask the user before committing; the plugin install and other agents'
+work stay uncommitted as before). Godot editor was open: no headless `--import`, suites run one by one.
+
+Done:
+- Cliff ledge fix: `TerrainContourMesher._cliff_across` (0.6 m probes); chunks mesh with 3 cell rings.
+- App-Shell (plan step 2), logic complete, menus interim:
+  - Settings: `game/scripts/settings/` (schema, store `user://duskroot/settings.cfg`, `DuskrootSettings`
+    Default/Saved/Draft/Applied, input/audio/display adapters, 15 s display confirmation);
+    UI `scripts/presentation/settings_menu.gd`. Tests: `tests/test_settings.gd` (102/0).
+  - Bootstrap: no world at launch; `SpaceBackdrop` (`art/shaders/ui/space_backdrop.gdshader`); `app.gd`
+    `app_state`, `open_world/close_world/cancel_load/exit_to_title`, `load_epoch` readiness barrier.
+  - Worlds: `WorldDescriptor`, `WorldCatalogue` (`user://duskroot/worlds/<id>/world.json + save.json`),
+    `world_menu.gd`, `PlanetPreview` (vendored PixelPlanets 8ec6ee30, only Rivers/LandMasses in natural
+    colours). Old save slot and v3-v5/hearth imports removed from code (user decision; the user deletes the
+    files). Tests: `tests/test_world_catalogue.gd` (78/0).
+- Edge readability (user request): terrace tops carry the distance to their drop edge (UV2.y) and to the next
+  wall's foot (COLOR.a); `terrain_top.gdshader` draws a dark outline, a light lip and a two-step foot shade;
+  walls darken toward their foot. Review captures: `artifacts/world-review/edges_*.png` (before: `final_*`).
+
+Verification (2026-09-24, one by one, no import): all 43 runner suites green except `test_render_spike`
+(27 failures, pre-existing and identical at HEAD). Ported to the no-world-at-launch flow: foundation,
+clean_world, hud, playable, entity_foundation, save_system, art_ui, no_inventory, moosling, render_spike.
+
+Open / waiting on the user:
+- Edge outlines: accepted by the user as they are (2026-09-24). Unused planet types removed.
+- Delete the old save files (command given in chat); reset Controls to Defaults once in Settings (their
+  stored settings still hold the old numpad zoom binding without the mouse wheel).
+
+Next: complete menu redesign (HUD style; components float headless in space; earth-like planets float too;
+focus/hover via mockups) → M4 (mob foundation + Moosling) → M6 (combat + Slime).

@@ -102,8 +102,10 @@ func player_checks() -> void:
 	var app: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
+	app.begin()
 	check(app.session.world.choose_player_element("local","frost"),"New game: element chosen through the authority")
-	app.session.start_session()
+	var deadline := Time.get_ticks_msec()+20000
+	while not app.started and Time.get_ticks_msec()<deadline: await physics_frame
 	for i in range(6): await process_frame
 	var palette := ElementMatrix.palette("frost")
 	check(app.player.element=="frost" and app.player.glow_tuning.colour==palette.glow and app.player.has_node("ElementParticles"),"Player accents follow the entity's element (cracks, glow, particles)")

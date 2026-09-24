@@ -24,10 +24,11 @@ var post_process: CanvasLayer
 var flashlight: Node3D
 var environment_settings: Environment
 var hud: DuskrootHud
-var menu: PanelContainer
+var menu: Control
 var menu_scrim: ColorRect
-var menu_items: VBoxContainer
-var menu_scroll: ScrollContainer
+var menu_items: Control
+## Column the current screen adds its entries to (menu_button).
+var menu_target: Control
 var diagnostics: Label
 var ui_layer: CanvasLayer
 var started := false
@@ -43,23 +44,43 @@ var _ui_layout_queued := false
 var world_ready := false
 var last_safe_position := Vector3.ZERO
 var mobs: MobDirector
+## Application settings: loaded and applied before any other service.
+var settings: DuskrootSettings
+var settings_menu: SettingsMenu
+var settings_path := SettingsStore.DEFAULT_PATH
+## Local world catalogue and the world currently open (null: none, or an
+## unsaved developer/test world opened through begin()).
+var catalogue: WorldCatalogue
+var catalogue_root := WorldCatalogue.DEFAULT_ROOT
+var descriptor: WorldDescriptor
+var world_menu: WorldMenu
+var backdrop: SpaceBackdrop
+## Observable application state (single owner: this script):
+## title -> worlds -> loading -> playing, and back to title on exit.
+var app_state := "startup"
+## Every load request gets a new epoch; readiness from an older request can
+## never activate gameplay.
+var load_epoch := 0
+var load_error := ""
 
 func _ready() -> void:
 	# Keep the project identifier stable for existing user:// saves.
 	get_window().title = "Duskroots"
 	Bindings.install()
-	world_root = create_world()
-	add_child(world_root)
-	if world_root.has_signal("fallback_activated"):
-		world_root.fallback_activated.connect(_on_world_fallback)
-	player = Player.new()
-	player.name = "LocalRifthollow"
-	add_child(player)
-	# Physics waits for verified spawn ground; see _physics_process.
-	player.set_physics_process(false)
-	reset_position()
-	world_root.set_focus(player.position)
-	player.terrain_speed_scale = world_root.speed_scale_at(player.position)
+	# Settings first: controls, audio and display are applied before the
+	# world, the player, audio playback or the menu exist.
+	# Test runners (SceneTree scripts) never read or write the player's file.
+	if get_tree().get_script()!=null and settings_path==SettingsStore.DEFAULT_PATH:
+		settings_path = "user://duskroot_test_runs/settings.cfg"
+	settings = DuskrootSettings.new()
+	add_child(settings)
+	# Test runners assert English texts on any machine.
+	if get_tree().get_script()!=null: DuskrootLocale.forced = "en"
+	DuskrootLocale.install()
+	settings.start(settings_path,[LocaleSettingsAdapter.new(),InputSettingsAdapter.new(),AudioSettingsAdapter.new(),DisplaySettingsAdapter.new(get_window())])
+	if get_tree().get_script()!=null and catalogue_root==WorldCatalogue.DEFAULT_ROOT:
+		catalogue_root = "user://duskroot_test_runs/worlds"
+	catalogue = WorldCatalogue.new(catalogue_root)
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = CAMERA_DEFAULT_SIZE
@@ -89,26 +110,28 @@ func _ready() -> void:
 	sun.shadow_bias = 0.03
 	sun.shadow_normal_bias = 0.6
 	add_child(sun)
-	flashlight = Flashlight.new()
-	flashlight.name = "DuskrootFlashlight"
-	add_child(flashlight)
-	flashlight.configure(self,player,camera)
+	# No world exists at launch: the title, world list and loading screen
+	# sit on a calm space backdrop.
+	backdrop = SpaceBackdrop.new()
+	add_child(backdrop)
 	build_ui()
+	settings_menu = SettingsMenu.new()
+	add_child(settings_menu)
+	settings_menu.configure(self,settings)
+	world_menu = WorldMenu.new()
+	add_child(world_menu)
+	world_menu.configure(self)
 	post_process = PostProcess.new()
 	post_process.name = "GlobalPostProcess"
 	add_child(post_process)
 	session = DuskrootSession.new()
 	add_child(session)
 	session.configure(self)
-	if world_root is GeneratedWorld:
-		mobs = MobDirector.new()
-		mobs.name = "Mobs"
-		add_child(mobs)
-		mobs.configure(world_root,player,session.world)
 	animation_showcase = AnimationShowcase.new()
 	add_child(animation_showcase)
 	animation_showcase.configure(self)
 	get_tree().auto_accept_quit = false
+	app_state = "title"
 	show_menu()
 	if "--play" in OS.get_cmdline_user_args():
 		begin()
@@ -117,6 +140,105 @@ func _ready() -> void:
 
 func create_world() -> WorldRoot:
 	return GeneratedWorld.new()
+
+## Load request: builds the world, player and session for `target` (null:
+## an unsaved developer/test world) behind the loading screen. Gameplay
+## starts only when this request's readiness barrier passes.
+func open_world(target: WorldDescriptor, element: String = "") -> bool:
+	if world_root!=null: close_world(false)
+	load_epoch += 1
+	load_error = ""
+	descriptor = target
+	app_state = "loading"
+	world_root = create_world()
+	if world_root is GeneratedWorld and target!=null:
+		world_root.seed_text = target.seed
+	add_child(world_root)
+	if world_root.has_signal("fallback_activated"):
+		world_root.fallback_activated.connect(_on_world_fallback)
+	player = Player.new()
+	player.name = "LocalRifthollow"
+	add_child(player)
+	# Physics waits for verified spawn ground; see _physics_process.
+	player.set_physics_process(false)
+	player.controls_enabled = false
+	reset_position()
+	world_root.set_focus(player.position)
+	player.terrain_speed_scale = world_root.speed_scale_at(player.position)
+	focus = player.position+Vector3(0,0,-1)
+	place_camera()
+	flashlight = Flashlight.new()
+	flashlight.name = "DuskrootFlashlight"
+	add_child(flashlight)
+	flashlight.configure(self,player,camera)
+	hud.player = player
+	var opened: Dictionary = session.open(target,catalogue,element)
+	if not opened.ok:
+		_fail_load(str(opened.message))
+		return false
+	if world_root is GeneratedWorld:
+		mobs = MobDirector.new()
+		mobs.name = "Mobs"
+		add_child(mobs)
+		mobs.configure(world_root,player,session.world)
+	if target!=null:
+		menu_open = true
+		menu_scrim.show()
+		menu.show()
+		world_menu.show_loading(target)
+	return true
+
+## Leaves the open world (optionally saving first) and frees everything the
+## load request created. Returns false if a requested save failed.
+func close_world(save: bool) -> bool:
+	if save and started and session.save_enabled and not session.save_session():
+		return false
+	load_epoch += 1
+	started = false
+	world_ready = false
+	if animation_showcase!=null and animation_showcase.is_open(): animation_showcase.close()
+	for node: Node in [mobs,flashlight,player,world_root]:
+		if node!=null and is_instance_valid(node):
+			remove_child(node)
+			node.queue_free()
+	mobs = null
+	flashlight = null
+	player = null
+	world_root = null
+	hud.player = null
+	hud.hide()
+	session.close()
+	descriptor = null
+	app_state = "title"
+	backdrop.show()
+	return true
+
+func cancel_load() -> void:
+	if app_state!="loading": return
+	close_world(false)
+	world_menu.show_list()
+
+func _fail_load(message: String) -> void:
+	var failed := descriptor
+	load_error = message
+	close_world(false)
+	menu_open = true
+	menu_scrim.show()
+	menu.show()
+	world_menu.show_failed(failed,message)
+
+func _world_ready_reached(epoch: int) -> void:
+	if epoch!=load_epoch or app_state!="loading": return
+	app_state = "playing"
+	backdrop.hide()
+	world_menu.close()
+	begin()
+
+func exit_to_title() -> void:
+	if not close_world(true):
+		show_menu()
+		return
+	show_menu()
 
 func reset_position() -> void:
 	if animation_showcase!=null and animation_showcase.is_open():
@@ -132,7 +254,14 @@ func _on_world_fallback() -> void:
 	if world_ready: reset_position()
 
 func _physics_process(_delta: float) -> void:
+	if world_root==null or player==null:
+		return
 	if not world_ready:
+		# A catalogue world never falls back to the bootstrap floor: the
+		# request fails visibly with retry/back instead.
+		if descriptor!=null and world_root is GeneratedWorld and world_root.status=="FAILED_FALLBACK":
+			_fail_load(DuskrootLocale.t("MSG_WORLD_PREPARE")+str(world_root.failure))
+			return
 		world_root.prepare_spawn_for(player)
 		if world_root.is_ready_for_play():
 			world_ready = true
@@ -140,6 +269,7 @@ func _physics_process(_delta: float) -> void:
 			focus = player.position+Vector3(0,0,-1)
 			place_camera()
 			player.set_physics_process(true)
+			_world_ready_reached(load_epoch)
 		return
 	world_root.set_focus(player.position)
 	player.terrain_speed_scale = world_root.speed_scale_at(player.position)
@@ -155,7 +285,7 @@ func place_camera() -> void:
 	camera.look_at(focus,Vector3.UP)
 
 func _process(delta: float) -> void:
-	if started:
+	if started and player!=null:
 		focus = focus.lerp(player.position+Vector3(0,0,-1),1.0-exp(-4.5*delta))
 		camera.size = lerpf(camera.size,zoom_target,1.0-exp(-CAMERA_ZOOM_SMOOTHING*delta))
 		place_camera()
@@ -172,6 +302,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if started and not menu_open and event.is_action_pressed("animation_showcase"):
 		animation_showcase.open()
 		get_viewport().set_input_as_handled()
+		return
+	if settings_menu!=null and settings_menu.is_open():
+		if event.is_action_pressed("menu"):
+			settings_menu.back()
+			get_viewport().set_input_as_handled()
+		return
+	if world_menu!=null and world_menu.is_open():
+		if event.is_action_pressed("menu"):
+			world_menu.back()
+			get_viewport().set_input_as_handled()
 		return
 	if session.handle_input(event):
 		get_viewport().set_input_as_handled()
@@ -311,7 +451,7 @@ func build_ui() -> void:
 	layer.add_child(hud)
 	hud.hide()
 	menu_scrim = ColorRect.new()
-	menu_scrim.color = Color(0.02,0.04,0.03,0.36)
+	menu_scrim.color = Color(0.02,0.03,0.07,0.62)
 	# This CanvasLayer owns a logical integer-scaled canvas; explicit dimensions
 	# come from layout_pixel_ui(), so opposite anchors must stay equal.
 	menu_scrim.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
@@ -324,20 +464,20 @@ func build_ui() -> void:
 	diagnostics.visible = "--debug-ui" in OS.get_cmdline_user_args()
 	diagnostics.position = Vector2(28,28)
 	hud.add_child(diagnostics)
-	menu = PanelContainer.new()
-	menu.position = Vector2(350,190)
-	menu.custom_minimum_size = Vector2(UiScale.PANEL_WIDTH,0)
+	# Floating menus (redesign 2026-09-24): a full-canvas root without any
+	# panel; every screen builds its own layout inside `menu_items`.
+	menu = Control.new()
+	menu.name = "MenuRoot"
+	menu.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu.z_index = 10
-	menu.add_theme_stylebox_override("panel",panel_style(Color(0.12,0.08,0.06,0.99)))
+	menu.theme = Typography.THEME
 	layer.add_child(menu)
-	menu_scroll = ScrollContainer.new()
-	menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	menu_scroll.follow_focus = true
-	menu.add_child(menu_scroll)
-	menu_items = VBoxContainer.new()
-	menu_items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	menu_items.add_theme_constant_override("separation",13)
-	menu_scroll.add_child(menu_items)
+	menu_items = Control.new()
+	menu_items.name = "MenuContent"
+	menu_items.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	menu_items.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu.add_child(menu_items)
 	get_viewport().size_changed.connect(request_pixel_ui_layout)
 	request_pixel_ui_layout()
 
@@ -358,117 +498,132 @@ func layout_pixel_ui() -> void:
 	var canvas := UiScale.gui_canvas(render_size)
 	UiScale.apply_layer(ui_layer,get_viewport(),UiScale.gui_scale(render_size))
 	var screen := Vector2(canvas)
-	var logo := menu_items.get_node_or_null("TitleLogo") as TextureRect
+	menu.position = Vector2.ZERO
+	menu.size = screen
+	var logo := menu_items.find_child("TitleLogo",true,false) as TextureRect
 	if logo != null:
-		logo.custom_minimum_size.y = 100 if canvas.y < 700 else 225
-	menu.custom_minimum_size.x = UiScale.panel_width(canvas)
-	menu_scroll.custom_minimum_size = Vector2(menu.custom_minimum_size.x-40,minf(menu_items.get_combined_minimum_size().y,maxf(120,canvas.y-72)))
-	menu.reset_size()
-	UiScale.center(menu,canvas)
+		logo.custom_minimum_size = Vector2(380,120 if canvas.y < 600 else 190)
 	menu_scrim.size = screen
 	ui_layout_updates += 1
 
-func menu_button(text: String, callback: Callable) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.custom_minimum_size.y = 46
-	button.add_theme_font_size_override("font_size",20)
-	button.add_theme_color_override("font_color",Color("213d36"))
-	button.add_theme_color_override("font_focus_color",Color("213d36"))
-	button.add_theme_color_override("font_hover_color",Color("213d36"))
-	button.add_theme_stylebox_override("normal",panel_style(Color("e4d2a0")))
-	button.add_theme_stylebox_override("hover",panel_style(Color("f3e2b4")))
-	button.add_theme_stylebox_override("focus",panel_style(Color("b9cead")))
-	for style_name: String in ["normal","hover","focus"]:
-		var style := button.get_theme_stylebox(style_name).duplicate() as StyleBoxFlat
-		style.content_margin_top = 9
-		style.content_margin_bottom = 9
-		button.add_theme_stylebox_override(style_name,style)
-	button.pressed.connect(callback)
-	menu_items.add_child(button)
-	return button
+## Starts a new floating screen: clears the menu and returns its centred
+## column, which menu_button() fills.
+func menu_screen(width: int = MenuLayout.COLUMN_WIDTH, top: int = 0) -> VBoxContainer:
+	MenuLayout.clear(menu_items)
+	menu_target = MenuLayout.column(menu_items,width,12,top)
+	return menu_target
+
+## A floating entry centred in the current column.
+func menu_button(text: String, callback: Callable) -> MenuEntry:
+	if menu_target==null or not is_instance_valid(menu_target): menu_screen()
+	var entry := MenuLayout.entry(menu_target,text,callback)
+	entry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	return entry
+
+func _centered_note(parent: Control, text: String, size: int = MenuStyle.SMALL_SIZE, colour: Color = MenuStyle.IDLE) -> Label:
+	var line := MenuStyle.note(text,size,colour)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(line)
+	return line
 
 func show_menu() -> void:
+	if settings_menu!=null and settings_menu.is_open():
+		settings.revert_pending()
+		settings.cancel_draft()
+		settings_menu.close()
+	if world_menu!=null and world_menu.is_open() and app_state!="loading":
+		world_menu.close()
 	menu_open = true
-	player.controls_enabled = false
+	if player!=null: player.controls_enabled = false
 	hud.hide()
-	menu_scrim.show()
+	# Title and world screens float in space; in-game menus darken the world.
+	menu_scrim.visible = started
 	menu.show()
-	menu.position.y = 100 if not started else 190
-	for child in menu_items.get_children():
-		menu_items.remove_child(child)
-		child.queue_free()
 	if not started:
+		var column := menu_screen(MenuLayout.COLUMN_WIDTH)
 		var logo := TextureRect.new()
 		logo.name = "TitleLogo"
 		logo.texture = DUSKROOT_LOGO
-		logo.custom_minimum_size = Vector2(300,100 if UiScale.gui_canvas(get_window().size).y < 700 else 225)
+		logo.custom_minimum_size = Vector2(380,190)
 		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		menu_items.add_child(logo)
+		column.add_child(logo)
+		var gap := Control.new()
+		gap.custom_minimum_size.y = 18
+		column.add_child(gap)
+		var play := menu_button(tr("MENU_PLAY"),show_worlds)
+		play.name = "PlayButton"
+		menu_button(tr("MENU_SETTINGS"),show_settings).name = "SettingsButton"
+		menu_button(tr("MENU_CREDITS"),show_credits).name = "CreditsButton"
+		menu_button(tr("MENU_QUIT"),quit_game).name = "QuitButton"
+		MenuLayout.hints(menu_items,tr("HINT_MENU"))
+		play.grab_focus()
 	else:
-		menu_items.add_child(label("A MOMENT TO REST",17,Color("e1c682")))
-	menu_items.add_child(label("Small paths.\nNew beginnings." if not started else "A world taking shape.",36 if not started else 26))
-	var description := label("Explore the clean playable foundation.\nWorld content and farming are not available yet.",17)
-	menu_items.add_child(description)
-	var first := menu_button("Continue" if started else ("Continue Duskroot" if session.saver.has_save() else "Start Duskroot"),resume if started else show_element_choice)
-	if started:
-		menu_button("Return to spawn",restart)
+		var column := menu_screen()
+		column.add_child(_heading_centered(tr("PAUSE_HEADING")))
+		if descriptor!=null: _centered_note(column,descriptor.display_name,MenuStyle.TITLE_SIZE,MenuStyle.ACCENT)
+		var first := menu_button(tr("PAUSE_CONTINUE"),resume)
+		first.name = "ContinueButton"
+		menu_button(tr("PAUSE_RESPAWN"),restart).name = "RespawnButton"
 		if session.save_enabled:
-			menu_button("Save session",session.save_session)
-			if session.save_failed:
-				menu_button("Quit without saving…",confirm_unsaved_quit)
-	if session.saver.has_save():
-		menu_button("Load last Duskroot session",confirm_load if started else session.load_session)
-	menu_button("Credits",show_credits)
-	menu_button("Save & quit" if started and session.save_enabled else "Quit",quit_game)
-	first.grab_focus()
+			menu_button(tr("PAUSE_SAVE"),_save_from_menu).name = "SaveButton"
+			if session.saver!=null and session.saver.has_save():
+				menu_button(tr("PAUSE_RELOAD"),confirm_load).name = "ReloadButton"
+		menu_button(tr("MENU_SETTINGS"),show_settings).name = "SettingsButton"
+		if session.save_failed:
+			menu_button(tr("PAUSE_QUIT_UNSAVED"),confirm_unsaved_quit).name = "QuitUnsaved"
+		menu_button(tr("PAUSE_EXIT_SAVE") if session.save_enabled else tr("PAUSE_EXIT"),exit_to_title).name = "ExitToTitle"
+		menu_button(tr("PAUSE_QUIT_SAVE") if session.save_enabled else tr("MENU_QUIT"),quit_game).name = "QuitButton"
+		if session.save_status!="": _centered_note(column,session.save_status,MenuStyle.NOTE_SIZE,MenuStyle.DIM).name = "SaveStatus"
+		MenuLayout.hints(menu_items,tr("HINT_PAUSE"))
+		first.grab_focus()
 	request_pixel_ui_layout()
 
-const ELEMENT_NAMES := {"shadow":"Shadow","light":"Light","flame":"Flame","frost":"Frost","storm":"Storm","nature":"Nature"}
-const ELEMENT_LINES := {"shadow":"Quiet, deep and patient.","light":"Clear, warm and steady.","flame":"Bright, quick and fierce.",
-	"frost":"Calm, sharp and enduring.","storm":"Restless, loud and swift.","nature":"Rooted, growing and kind."}
+func _heading_centered(text: String) -> Label:
+	var heading := MenuStyle.heading(text)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return heading
 
-## New game: the player picks one of the six base elements. It colours the
-## rift cracks and the HUD and is stored with the character; only a later
-## evolution can change it.
-func show_element_choice() -> void:
-	for child in menu_items.get_children():
-		menu_items.remove_child(child)
-		child.queue_free()
-	menu_items.add_child(label("CHOOSE YOUR ELEMENT",20,Color("e1c682")))
-	menu_items.add_child(label("It colours your rift and stays with you.",17))
-	var first: Button = null
-	for element_id: String in Entity.BASE_ELEMENTS:
-		var button := menu_button("%s · %s" % [ELEMENT_NAMES[element_id],ELEMENT_LINES[element_id]],choose_element.bind(element_id))
-		button.name = "Element_"+element_id
-		button.add_theme_color_override("font_color",ElementMatrix.palette(element_id).hud)
-		if first==null: first = button
-	menu_button("Back",show_menu)
-	if first!=null: first.grab_focus()
-	request_pixel_ui_layout()
+func _save_from_menu() -> void:
+	session.save_session()
+	show_menu()
 
-func choose_element(element_id: String) -> void:
-	if not session.world.choose_player_element("local",element_id): return
-	player.apply_element(element_id)
-	session.start_session()
+func show_worlds() -> void:
+	world_menu.show_list()
+
+func show_settings() -> void:
+	settings_menu.show_settings()
 
 func show_credits() -> void:
-	for child in menu_items.get_children():
-		menu_items.remove_child(child)
-		child.queue_free()
-	menu_items.add_child(label("DUSKROOT",28))
-	menu_items.add_child(label("An original Duskroot world in progress.\nBuilt with Godot Engine 4.5.2 (MIT).\nGodot: godotengine.org/license\nConcept art: AI-generated pitch references.",17))
-	menu_button("Back",show_menu).grab_focus()
+	var column := menu_screen()
+	column.add_child(_heading_centered(tr("MENU_CREDITS")))
+	_centered_note(column,"DUSKROOT",MenuStyle.TITLE_SIZE,MenuStyle.ACCENT)
+	_centered_note(column,tr("CREDITS_BODY"),MenuStyle.SMALL_SIZE,MenuStyle.IDLE)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 12
+	column.add_child(gap)
+	menu_button(tr("COMMON_BACK"),show_menu).grab_focus()
+	MenuLayout.hints(menu_items,tr("HINT_BACK"))
 	request_pixel_ui_layout()
 
+## Starts play in the open world. Without one (developer --play, tests) it
+## opens an unsaved test world first; play starts when it is ready.
 func begin() -> void:
+	if world_root==null:
+		open_world(null)
+		return
+	if not world_ready:
+		return
 	started = true
+	app_state = "playing"
+	backdrop.hide()
 	resume()
 
 func resume() -> void:
+	if player==null: return
 	menu_open = false
 	menu_scrim.hide()
 	menu.hide()
@@ -476,12 +631,12 @@ func resume() -> void:
 	hud.show()
 
 func confirm_load() -> void:
-	for child in menu_items.get_children():
-		menu_items.remove_child(child)
-		child.queue_free()
-	menu_items.add_child(label("Reload the last Duskroot session?\nCurrent unsaved changes will be discarded.",20))
-	menu_button("Load saved session",session.load_session)
-	menu_button("Cancel",show_menu).grab_focus()
+	var column := menu_screen()
+	column.add_child(_heading_centered(tr("RELOAD_HEADING")))
+	_centered_note(column,tr("RELOAD_BODY"))
+	menu_button(tr("RELOAD_CONFIRM"),session.load_session).name = "ConfirmReload"
+	menu_button(tr("COMMON_CANCEL"),show_menu).grab_focus()
+	MenuLayout.hints(menu_items,tr("HINT_MENU"))
 	request_pixel_ui_layout()
 
 func quit_game() -> void:
@@ -491,12 +646,12 @@ func quit_game() -> void:
 	get_tree().quit()
 
 func confirm_unsaved_quit() -> void:
-	for child in menu_items.get_children():
-		menu_items.remove_child(child)
-		child.queue_free()
-	menu_items.add_child(label("Quit without saving?\nChanges since the last good save will be lost.",20))
-	menu_button("Quit and discard unsaved changes",func(): get_tree().quit())
-	menu_button("Keep playing",show_menu).grab_focus()
+	var column := menu_screen()
+	column.add_child(_heading_centered(tr("QUIT_UNSAVED_HEADING")))
+	_centered_note(column,tr("QUIT_UNSAVED_BODY"))
+	menu_button(tr("QUIT_UNSAVED_CONFIRM"),func(): get_tree().quit()).name = "ConfirmQuitUnsaved"
+	menu_button(tr("QUIT_UNSAVED_KEEP"),show_menu).grab_focus()
+	MenuLayout.hints(menu_items,tr("HINT_MENU"))
 	request_pixel_ui_layout()
 
 func _notification(what: int) -> void:

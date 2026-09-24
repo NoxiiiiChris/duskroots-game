@@ -1,0 +1,854 @@
+{
+ "ACTION_INTERACT": {
+  "en": "Interact",
+  "de": "Interagieren"
+ },
+ "ACTION_JUMP": {
+  "en": "Jump",
+  "de": "Springen"
+ },
+ "ACTION_MOVE_DOWN": {
+  "en": "Move down",
+  "de": "Nach unten"
+ },
+ "ACTION_MOVE_LEFT": {
+  "en": "Move left",
+  "de": "Nach links"
+ },
+ "ACTION_MOVE_RIGHT": {
+  "en": "Move right",
+  "de": "Nach rechts"
+ },
+ "ACTION_MOVE_UP": {
+  "en": "Move up",
+  "de": "Nach oben"
+ },
+ "ACTION_QUICK_SAVE": {
+  "en": "Quick save",
+  "de": "Schnellspeichern"
+ },
+ "ACTION_SIT": {
+  "en": "Sit",
+  "de": "Sitzen"
+ },
+ "ACTION_SPRINT": {
+  "en": "Run",
+  "de": "Rennen"
+ },
+ "ACTION_ZOOM_IN": {
+  "en": "Zoom in",
+  "de": "Heranzoomen"
+ },
+ "ACTION_ZOOM_OUT": {
+  "en": "Zoom out",
+  "de": "Herauszoomen"
+ },
+ "COMMON_BACK": {
+  "en": "Back",
+  "de": "Zurück"
+ },
+ "COMMON_CANCEL": {
+  "en": "Cancel",
+  "de": "Abbrechen"
+ },
+ "CREDITS_BODY": {
+  "en": "An original Duskroot world in progress.\nBuilt with Godot Engine 4.5.2 (MIT) · godotengine.org/license\nPlanet previews: PixelPlanets by Deep-Fold (MIT).\nFonts: Rubik and Pixelify Sans (SIL OFL 1.1).\nConcept art: AI-generated pitch references.",
+  "de": "Eine eigene Duskroot-Welt im Entstehen.\nErstellt mit der Godot Engine 4.5.2 (MIT) · godotengine.org/license\nPlanetenvorschau: PixelPlanets von Deep-Fold (MIT).\nSchriften: Rubik und Pixelify Sans (SIL OFL 1.1).\nKonzeptkunst: KI-generierte Pitch-Referenzen."
+ },
+ "DELETE_BODY": {
+  "en": "\"%s\" will be deleted permanently. This cannot be undone.",
+  "de": "„%s“ wird endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+ },
+ "DELETE_CONFIRM": {
+  "en": "Delete permanently",
+  "de": "Endgültig löschen"
+ },
+ "DELETE_DONE": {
+  "en": "World deleted.",
+  "de": "Welt gelöscht."
+ },
+ "DELETE_HEADING": {
+  "en": "Delete world?",
+  "de": "Welt löschen?"
+ },
+ "ELEMENT_BODY": {
+  "en": "It colours your rift and stays with you in this world.",
+  "de": "Es färbt deinen Riss und bleibt dir in dieser Welt."
+ },
+ "ELEMENT_FLAME": {
+  "en": "Flame",
+  "de": "Flamme"
+ },
+ "ELEMENT_FLAME_LINE": {
+  "en": "Bright, quick and fierce.",
+  "de": "Hell, schnell und wild."
+ },
+ "ELEMENT_FROST": {
+  "en": "Frost",
+  "de": "Frost"
+ },
+ "ELEMENT_FROST_LINE": {
+  "en": "Calm, sharp and enduring.",
+  "de": "Ruhig, scharf und ausdauernd."
+ },
+ "ELEMENT_HEADING": {
+  "en": "Choose your element",
+  "de": "Wähle dein Element"
+ },
+ "ELEMENT_LIGHT": {
+  "en": "Light",
+  "de": "Licht"
+ },
+ "ELEMENT_LIGHT_LINE": {
+  "en": "Clear, warm and steady.",
+  "de": "Klar, warm und beständig."
+ },
+ "ELEMENT_NATURE": {
+  "en": "Nature",
+  "de": "Natur"
+ },
+ "ELEMENT_NATURE_LINE": {
+  "en": "Rooted, growing and kind.",
+  "de": "Verwurzelt, wachsend und gütig."
+ },
+ "ELEMENT_SHADOW": {
+  "en": "Shadow",
+  "de": "Schatten"
+ },
+ "ELEMENT_SHADOW_LINE": {
+  "en": "Quiet, deep and patient.",
+  "de": "Still, tief und geduldig."
+ },
+ "ELEMENT_STORM": {
+  "en": "Storm",
+  "de": "Sturm"
+ },
+ "ELEMENT_STORM_LINE": {
+  "en": "Restless, loud and swift.",
+  "de": "Rastlos, laut und flink."
+ },
+ "HINT_BACK": {
+  "en": "Enter / Esc  back",
+  "de": "Enter / Esc  zurück"
+ },
+ "HINT_LOADING": {
+  "en": "Esc  cancel",
+  "de": "Esc  abbrechen"
+ },
+ "HINT_MENU": {
+  "en": "Enter  choose   ·   Esc  back",
+  "de": "Enter  wählen   ·   Esc  zurück"
+ },
+ "HINT_PAUSE": {
+  "en": "Enter  choose   ·   Esc  continue",
+  "de": "Enter  wählen   ·   Esc  weiterspielen"
+ },
+ "HINT_SETTINGS": {
+  "en": "Arrows  change   ·   Enter  choose   ·   Esc  back",
+  "de": "Pfeile  ändern   ·   Enter  wählen   ·   Esc  zurück"
+ },
+ "HINT_WORLDS": {
+  "en": "Enter  play   ·   Del  delete   ·   Esc  back",
+  "de": "Enter  spielen   ·   Entf  löschen   ·   Esc  zurück"
+ },
+ "INPUT_MOUSE_BACK": {
+  "en": "Mouse back",
+  "de": "Maus zurück"
+ },
+ "INPUT_MOUSE_FORWARD": {
+  "en": "Mouse forward",
+  "de": "Maus vor"
+ },
+ "INPUT_MOUSE_MIDDLE": {
+  "en": "Middle mouse",
+  "de": "Mittlere Maustaste"
+ },
+ "INPUT_MOUSE_N": {
+  "en": "Mouse %d",
+  "de": "Maustaste %d"
+ },
+ "INPUT_MOUSE_RIGHT": {
+  "en": "Right mouse",
+  "de": "Rechte Maustaste"
+ },
+ "INPUT_WHEEL_DOWN": {
+  "en": "Wheel down",
+  "de": "Mausrad runter"
+ },
+ "INPUT_WHEEL_LEFT": {
+  "en": "Wheel left",
+  "de": "Mausrad links"
+ },
+ "INPUT_WHEEL_RIGHT": {
+  "en": "Wheel right",
+  "de": "Mausrad rechts"
+ },
+ "INPUT_WHEEL_UP": {
+  "en": "Wheel up",
+  "de": "Mausrad hoch"
+ },
+ "KEYNAME_ALT": {
+  "en": "Alt",
+  "de": "Alt"
+ },
+ "KEYNAME_APOSTROPHE": {
+  "en": "Apostrophe",
+  "de": "Apostroph"
+ },
+ "KEYNAME_BACKSLASH": {
+  "en": "BackSlash",
+  "de": "Rückstrich"
+ },
+ "KEYNAME_BACKSPACE": {
+  "en": "Backspace",
+  "de": "Rücktaste"
+ },
+ "KEYNAME_BRACKETLEFT": {
+  "en": "BracketLeft",
+  "de": "Eckige Klammer auf"
+ },
+ "KEYNAME_BRACKETRIGHT": {
+  "en": "BracketRight",
+  "de": "Eckige Klammer zu"
+ },
+ "KEYNAME_CAPSLOCK": {
+  "en": "CapsLock",
+  "de": "Feststell"
+ },
+ "KEYNAME_COMMA": {
+  "en": "Comma",
+  "de": "Komma"
+ },
+ "KEYNAME_CTRL": {
+  "en": "Ctrl",
+  "de": "Strg"
+ },
+ "KEYNAME_DELETE": {
+  "en": "Delete",
+  "de": "Entf"
+ },
+ "KEYNAME_DOWN": {
+  "en": "Down",
+  "de": "Pfeil runter"
+ },
+ "KEYNAME_END": {
+  "en": "End",
+  "de": "Ende"
+ },
+ "KEYNAME_ENTER": {
+  "en": "Enter",
+  "de": "Eingabe"
+ },
+ "KEYNAME_EQUAL": {
+  "en": "Equal",
+  "de": "Gleich"
+ },
+ "KEYNAME_ESCAPE": {
+  "en": "Escape",
+  "de": "Escape"
+ },
+ "KEYNAME_HOME": {
+  "en": "Home",
+  "de": "Pos1"
+ },
+ "KEYNAME_INSERT": {
+  "en": "Insert",
+  "de": "Einfg"
+ },
+ "KEYNAME_KP_ENTER": {
+  "en": "Kp Enter",
+  "de": "Ziffernblock Eingabe"
+ },
+ "KEYNAME_LEFT": {
+  "en": "Left",
+  "de": "Pfeil links"
+ },
+ "KEYNAME_MINUS": {
+  "en": "Minus",
+  "de": "Minus"
+ },
+ "KEYNAME_PAGEDOWN": {
+  "en": "PageDown",
+  "de": "Bild runter"
+ },
+ "KEYNAME_PAGEUP": {
+  "en": "PageUp",
+  "de": "Bild hoch"
+ },
+ "KEYNAME_PERIOD": {
+  "en": "Period",
+  "de": "Punkt"
+ },
+ "KEYNAME_QUOTELEFT": {
+  "en": "QuoteLeft",
+  "de": "Akzent"
+ },
+ "KEYNAME_RIGHT": {
+  "en": "Right",
+  "de": "Pfeil rechts"
+ },
+ "KEYNAME_SEMICOLON": {
+  "en": "Semicolon",
+  "de": "Semikolon"
+ },
+ "KEYNAME_SHIFT": {
+  "en": "Shift",
+  "de": "Umschalt"
+ },
+ "KEYNAME_SLASH": {
+  "en": "Slash",
+  "de": "Schrägstrich"
+ },
+ "KEYNAME_SPACE": {
+  "en": "Space",
+  "de": "Leertaste"
+ },
+ "KEYNAME_TAB": {
+  "en": "Tab",
+  "de": "Tab"
+ },
+ "KEYNAME_UP": {
+  "en": "Up",
+  "de": "Pfeil hoch"
+ },
+ "LOAD_ALMOST": {
+  "en": "Almost there…",
+  "de": "Gleich geschafft …"
+ },
+ "LOAD_BACK": {
+  "en": "Back to worlds",
+  "de": "Zurück zu den Welten"
+ },
+ "LOAD_FAILED_HEADING": {
+  "en": "The world could not open",
+  "de": "Die Welt konnte nicht geöffnet werden"
+ },
+ "LOAD_OPENING": {
+  "en": "Opening the world…",
+  "de": "Die Welt öffnet sich …"
+ },
+ "LOAD_RETRY": {
+  "en": "Try again",
+  "de": "Nochmal versuchen"
+ },
+ "LOAD_SPAWN": {
+  "en": "Finding a safe place to start…",
+  "de": "Suche einen sicheren Startplatz …"
+ },
+ "LOAD_TERRAIN": {
+  "en": "Shaping terrain · %d / %d areas",
+  "de": "Gelände entsteht · %d / %d Bereiche"
+ },
+ "MENU_CREDITS": {
+  "en": "Credits",
+  "de": "Credits"
+ },
+ "MENU_PLAY": {
+  "en": "Play",
+  "de": "Spielen"
+ },
+ "MENU_QUIT": {
+  "en": "Quit",
+  "de": "Beenden"
+ },
+ "MENU_SETTINGS": {
+  "en": "Settings",
+  "de": "Einstellungen"
+ },
+ "MSG_COLLAPSED": {
+  "en": "You collapsed and woke at the start.",
+  "de": "Du bist zusammengebrochen und am Start erwacht."
+ },
+ "MSG_COOP_SAVE": {
+  "en": "This save requires a co-op session; local loading is refused.",
+  "de": "Dieser Spielstand braucht eine Koop-Sitzung; lokales Laden ist nicht möglich."
+ },
+ "MSG_ELEMENT_UNAVAILABLE": {
+  "en": "The chosen element is not available.",
+  "de": "Das gewählte Element ist nicht verfügbar."
+ },
+ "MSG_FOREIGN_SAVE": {
+  "en": "This save does not belong to the selected world; nothing was loaded.",
+  "de": "Dieser Spielstand gehört nicht zur gewählten Welt; es wurde nichts geladen."
+ },
+ "MSG_NEW_WORLD_SAVED": {
+  "en": "New world saved · F5 to save",
+  "de": "Neue Welt gespeichert · F5 zum Speichern"
+ },
+ "MSG_NEW_WORLD_UNSAVED": {
+  "en": "The new world could not be saved: ",
+  "de": "Die neue Welt konnte nicht gespeichert werden: "
+ },
+ "MSG_SAVE_BACKUP": {
+  "en": "Backup creation failed; previous save retained.",
+  "de": "Sicherung fehlgeschlagen; der vorige Spielstand bleibt erhalten."
+ },
+ "MSG_SAVE_CHECKSUM": {
+  "en": "Save checksum mismatch.",
+  "de": "Die Prüfsumme des Spielstands stimmt nicht."
+ },
+ "MSG_SAVE_COMMIT": {
+  "en": "Save commit failed; previous save retained: ",
+  "de": "Speichern fehlgeschlagen; der vorige Spielstand bleibt erhalten: "
+ },
+ "MSG_SAVE_DIR": {
+  "en": "Cannot create save directory: ",
+  "de": "Der Speicherordner kann nicht angelegt werden: "
+ },
+ "MSG_SAVE_DONE": {
+  "en": "Duskroot saved · %d ms",
+  "de": "Gespeichert · %d ms"
+ },
+ "MSG_SAVE_ENVELOPE": {
+  "en": "Save envelope is invalid.",
+  "de": "Die Hülle des Spielstands ist ungültig."
+ },
+ "MSG_SAVE_INCOMPATIBLE_EXISTING": {
+  "en": "Refused to replace an incompatible existing save.",
+  "de": "Ein inkompatibler vorhandener Spielstand wird nicht ersetzt."
+ },
+ "MSG_SAVE_INVALID_STATE": {
+  "en": "Refused to save invalid world state.",
+  "de": "Ein ungültiger Weltzustand wird nicht gespeichert."
+ },
+ "MSG_SAVE_LOADED": {
+  "en": "Duskroot session loaded.",
+  "de": "Spielstand geladen."
+ },
+ "MSG_SAVE_MALFORMED": {
+  "en": "Save is incomplete or malformed.",
+  "de": "Der Spielstand ist unvollständig oder fehlerhaft."
+ },
+ "MSG_SAVE_NONE": {
+  "en": "No valid save or backup found for this world. Existing files were preserved.",
+  "de": "Für diese Welt gibt es keinen gültigen Spielstand oder Sicherung. Vorhandene Dateien bleiben erhalten."
+ },
+ "MSG_SAVE_OPEN": {
+  "en": "Save file could not be opened.",
+  "de": "Der Spielstand konnte nicht geöffnet werden."
+ },
+ "MSG_SAVE_PAYLOAD": {
+  "en": "Save payload is malformed.",
+  "de": "Der Inhalt des Spielstands ist fehlerhaft."
+ },
+ "MSG_SAVE_RECOVERED": {
+  "en": "Recovered a verified Duskroot backup. The latest unsaved changes may be missing.",
+  "de": "Eine geprüfte Sicherung wurde geladen. Die letzten ungespeicherten Änderungen fehlen eventuell."
+ },
+ "MSG_SAVE_ROTATE": {
+  "en": "Backup rotation failed; previous save retained.",
+  "de": "Sicherungen konnten nicht rotiert werden; der vorige Spielstand bleibt erhalten."
+ },
+ "MSG_SAVE_SCHEMA": {
+  "en": "Incompatible save schema. Duskroot reads schema %d; other saves are preserved, not migrated.",
+  "de": "Inkompatibles Spielstandformat. Duskroot liest Format %d; andere Spielstände bleiben unverändert erhalten."
+ },
+ "MSG_SAVE_SIZE": {
+  "en": "Save file exceeds the size limit.",
+  "de": "Der Spielstand überschreitet die Größengrenze."
+ },
+ "MSG_SAVE_TEMP": {
+  "en": "Cannot write temporary save; previous save retained.",
+  "de": "Temporärer Spielstand nicht schreibbar; der vorige bleibt erhalten."
+ },
+ "MSG_SAVE_VALUES": {
+  "en": "Save values failed validation.",
+  "de": "Die Werte des Spielstands sind ungültig."
+ },
+ "MSG_SAVE_VERIFY": {
+  "en": "Temporary save verification failed; previous save retained.",
+  "de": "Prüfung des temporären Spielstands fehlgeschlagen; der vorige bleibt erhalten."
+ },
+ "MSG_TEST_WORLD": {
+  "en": "Local test world · not saved",
+  "de": "Testwelt · wird nicht gespeichert"
+ },
+ "MSG_TEST_WORLD_UNSAVED": {
+  "en": "This test world is not saved.",
+  "de": "Diese Testwelt wird nicht gespeichert."
+ },
+ "MSG_WORLD_CONTENT": {
+  "en": "World folder has unexpected content; it was not deleted.",
+  "de": "Der Weltordner enthält Unerwartetes; die Welt wurde nicht gelöscht."
+ },
+ "MSG_WORLD_CREATED": {
+  "en": "World created.",
+  "de": "Welt erstellt."
+ },
+ "MSG_WORLD_DELETED": {
+  "en": "World deleted.",
+  "de": "Welt gelöscht."
+ },
+ "MSG_WORLD_DELETE_PARTIAL": {
+  "en": "World could not be deleted completely (%s).",
+  "de": "Die Welt konnte nicht vollständig gelöscht werden (%s)."
+ },
+ "MSG_WORLD_EXISTS": {
+  "en": "World identity already exists.",
+  "de": "Diese Weltidentität existiert bereits."
+ },
+ "MSG_WORLD_FINISH": {
+  "en": "Cannot finish creating the world (%s).",
+  "de": "Die Welt konnte nicht fertig erstellt werden (%s)."
+ },
+ "MSG_WORLD_FOLDER": {
+  "en": "Cannot create the world folder (%s).",
+  "de": "Der Weltordner kann nicht angelegt werden (%s)."
+ },
+ "MSG_WORLD_FULL": {
+  "en": "The world list is full.",
+  "de": "Die Weltenliste ist voll."
+ },
+ "MSG_WORLD_ID": {
+  "en": "Invalid world identity.",
+  "de": "Ungültige Weltidentität."
+ },
+ "MSG_WORLD_INPUT": {
+  "en": "Name or seed is invalid.",
+  "de": "Name oder Seed ist ungültig."
+ },
+ "MSG_WORLD_NOT_FOUND": {
+  "en": "World not found.",
+  "de": "Welt nicht gefunden."
+ },
+ "MSG_WORLD_PREPARE": {
+  "en": "The world could not be prepared: ",
+  "de": "Die Welt konnte nicht vorbereitet werden: "
+ },
+ "MSG_WORLD_UNREADABLE": {
+  "en": "World data is unreadable; it was not deleted.",
+  "de": "Die Weltdaten sind unlesbar; die Welt wurde nicht gelöscht."
+ },
+ "MSG_WORLD_VERIFY": {
+  "en": "World data did not verify; nothing was created.",
+  "de": "Die Weltdaten waren fehlerhaft; es wurde nichts erstellt."
+ },
+ "MSG_WORLD_WRITE": {
+  "en": "Cannot write the world data.",
+  "de": "Die Weltdaten können nicht geschrieben werden."
+ },
+ "NEW_WORLD_HEADING": {
+  "en": "New world",
+  "de": "Neue Welt"
+ },
+ "NEW_WORLD_NAME": {
+  "en": "Name",
+  "de": "Name"
+ },
+ "NEW_WORLD_NAME_MISSING": {
+  "en": "Please enter a name.",
+  "de": "Bitte gib einen Namen ein."
+ },
+ "NEW_WORLD_NAME_PLACEHOLDER": {
+  "en": "World name",
+  "de": "Weltname"
+ },
+ "NEW_WORLD_NEXT": {
+  "en": "Choose element",
+  "de": "Element wählen"
+ },
+ "NEW_WORLD_SEED": {
+  "en": "Seed · empty for a random world · numbers or any words",
+  "de": "Seed · leer für eine Zufallswelt · Zahlen oder beliebige Wörter"
+ },
+ "NEW_WORLD_SEED_INVALID": {
+  "en": "That seed is not valid.",
+  "de": "Dieser Seed ist ungültig."
+ },
+ "NEW_WORLD_SEED_PLACEHOLDER": {
+  "en": "Random",
+  "de": "Zufällig"
+ },
+ "PAUSE_CONTINUE": {
+  "en": "Continue",
+  "de": "Weiterspielen"
+ },
+ "PAUSE_EXIT": {
+  "en": "Exit to title",
+  "de": "Zum Titel"
+ },
+ "PAUSE_EXIT_SAVE": {
+  "en": "Save & exit to title",
+  "de": "Speichern & zum Titel"
+ },
+ "PAUSE_HEADING": {
+  "en": "A moment to rest",
+  "de": "Einen Moment Ruhe"
+ },
+ "PAUSE_QUIT_SAVE": {
+  "en": "Save & quit",
+  "de": "Speichern & beenden"
+ },
+ "PAUSE_QUIT_UNSAVED": {
+  "en": "Quit without saving…",
+  "de": "Ohne Speichern beenden …"
+ },
+ "PAUSE_RELOAD": {
+  "en": "Reload last save",
+  "de": "Letzten Spielstand laden"
+ },
+ "PAUSE_RESPAWN": {
+  "en": "Return to spawn",
+  "de": "Zurück zum Startpunkt"
+ },
+ "PAUSE_SAVE": {
+  "en": "Save",
+  "de": "Speichern"
+ },
+ "QUIT_UNSAVED_BODY": {
+  "en": "Changes since the last good save will be lost.",
+  "de": "Änderungen seit dem letzten gültigen Speichern gehen verloren."
+ },
+ "QUIT_UNSAVED_CONFIRM": {
+  "en": "Quit and discard changes",
+  "de": "Beenden und verwerfen"
+ },
+ "QUIT_UNSAVED_HEADING": {
+  "en": "Quit without saving?",
+  "de": "Ohne Speichern beenden?"
+ },
+ "QUIT_UNSAVED_KEEP": {
+  "en": "Keep playing",
+  "de": "Weiterspielen"
+ },
+ "RELOAD_BODY": {
+  "en": "Unsaved changes in this world will be discarded.",
+  "de": "Ungespeicherte Änderungen in dieser Welt gehen verloren."
+ },
+ "RELOAD_CONFIRM": {
+  "en": "Reload saved state",
+  "de": "Spielstand laden"
+ },
+ "RELOAD_HEADING": {
+  "en": "Reload the last save?",
+  "de": "Letzten Spielstand laden?"
+ },
+ "SEED_HINT_INVALID": {
+  "en": "Numbers must be 0 to 18446744073709551615, without a leading zero or sign.",
+  "de": "Zahlen müssen zwischen 0 und 18446744073709551615 liegen, ohne führende Null oder Vorzeichen."
+ },
+ "SEED_HINT_RANDOM": {
+  "en": "A random seed is chosen once when the world is created.",
+  "de": "Beim Erschaffen wird einmalig ein zufälliger Seed gewählt."
+ },
+ "SEED_HINT_VALUE": {
+  "en": "World seed: %s",
+  "de": "Welt-Seed: %s"
+ },
+ "SET_APPLY": {
+  "en": "Apply",
+  "de": "Übernehmen"
+ },
+ "SET_AUDIO_NOTE": {
+  "en": "Duskroot plays no sounds yet; this volume will apply to all of them.",
+  "de": "Duskroot spielt noch keine Klänge; diese Lautstärke gilt später für alle."
+ },
+ "SET_BIND_REFUSED": {
+  "en": "Cannot bind that: another action would have no input left.",
+  "de": "Nicht möglich: Eine andere Aktion hätte dann keine Eingabe mehr."
+ },
+ "SET_CAPTURE_HINT": {
+  "en": "Press a key or mouse button. Escape cancels.",
+  "de": "Drücke eine Taste oder Maustaste. Escape bricht ab."
+ },
+ "SET_CONFIRM_NOTE": {
+  "en": "Display changes must be confirmed within %d seconds or they revert.",
+  "de": "Anzeige-Änderungen müssen innerhalb von %d Sekunden bestätigt werden, sonst werden sie zurückgesetzt."
+ },
+ "SET_CONTROLLER_NOTE": {
+  "en": "Controller: stick / d-pad move · A jump · X interact · Y sit · RB run · Start menu. The attack stays on the mouse.",
+  "de": "Controller: Stick / Steuerkreuz bewegen · A springen · X interagieren · Y sitzen · RB rennen · Start Menü. Angriff bleibt auf der Maus."
+ },
+ "SET_DEADZONE": {
+  "en": "Stick deadzone",
+  "de": "Stick-Totzone"
+ },
+ "SET_DEFAULTS": {
+  "en": "Defaults",
+  "de": "Standard"
+ },
+ "SET_DEFAULTS_LOADED": {
+  "en": "Defaults loaded. Apply to use them.",
+  "de": "Standardwerte geladen. Übernehmen, um sie zu nutzen."
+ },
+ "SET_DIRTY": {
+  "en": "Unapplied changes",
+  "de": "Nicht übernommene Änderungen"
+ },
+ "SET_FPS_CAP": {
+  "en": "Frame rate cap",
+  "de": "Bildraten-Limit"
+ },
+ "SET_FPS_N": {
+  "en": "%d FPS",
+  "de": "%d FPS"
+ },
+ "SET_FPS_UNLIMITED": {
+  "en": "Unlimited",
+  "de": "Unbegrenzt"
+ },
+ "SET_HEADING": {
+  "en": "Settings",
+  "de": "Einstellungen"
+ },
+ "SET_KEEP": {
+  "en": "Keep",
+  "de": "Behalten"
+ },
+ "SET_KEEP_HEADING": {
+  "en": "Keep these display settings?",
+  "de": "Diese Anzeige behalten?"
+ },
+ "SET_LANGUAGE": {
+  "en": "Language",
+  "de": "Sprache"
+ },
+ "SET_LANGUAGE_DE": {
+  "en": "Deutsch",
+  "de": "Deutsch"
+ },
+ "SET_LANGUAGE_EN": {
+  "en": "English",
+  "de": "English"
+ },
+ "SET_LANGUAGE_NOTE": {
+  "en": "System follows your computer's language when it is German or English.",
+  "de": "System folgt der Sprache deines Computers, wenn sie Deutsch oder Englisch ist."
+ },
+ "SET_LANGUAGE_SYSTEM": {
+  "en": "System",
+  "de": "System"
+ },
+ "SET_MODE_EXCLUSIVE": {
+  "en": "Exclusive fullscreen",
+  "de": "Exklusives Vollbild"
+ },
+ "SET_MODE_FULLSCREEN": {
+  "en": "Fullscreen",
+  "de": "Vollbild"
+ },
+ "SET_MODE_WINDOWED": {
+  "en": "Windowed",
+  "de": "Fenster"
+ },
+ "SET_MONITOR": {
+  "en": "Monitor",
+  "de": "Monitor"
+ },
+ "SET_MONITOR_N": {
+  "en": "Monitor %d",
+  "de": "Monitor %d"
+ },
+ "SET_MUTE": {
+  "en": "Mute",
+  "de": "Stumm"
+ },
+ "SET_NO_DISPLAY": {
+  "en": "No display attached: window options are stored but not applied.",
+  "de": "Kein Bildschirm verbunden: Fensteroptionen werden gespeichert, aber nicht angewendet."
+ },
+ "SET_OFF": {
+  "en": "Off",
+  "de": "Aus"
+ },
+ "SET_ON": {
+  "en": "On",
+  "de": "An"
+ },
+ "SET_PRESS": {
+  "en": "Press…",
+  "de": "Taste …"
+ },
+ "SET_RESERVED": {
+  "en": "That input is reserved and cannot be bound.",
+  "de": "Diese Eingabe ist reserviert und kann nicht belegt werden."
+ },
+ "SET_RESET": {
+  "en": "Reset",
+  "de": "Zurücksetzen"
+ },
+ "SET_RESET_TIP": {
+  "en": "Default for this action",
+  "de": "Standard für diese Aktion"
+ },
+ "SET_REVERT": {
+  "en": "Revert",
+  "de": "Zurücksetzen"
+ },
+ "SET_REVERTING": {
+  "en": "Reverting in %d seconds.",
+  "de": "Wird in %d Sekunden zurückgesetzt."
+ },
+ "SET_SAVED": {
+  "en": "Settings applied and saved.",
+  "de": "Einstellungen übernommen und gespeichert."
+ },
+ "SET_SWAPPED": {
+  "en": "Swapped with %s.",
+  "de": "Getauscht mit %s."
+ },
+ "SET_TAB_AUDIO": {
+  "en": "Audio",
+  "de": "Audio"
+ },
+ "SET_TAB_CONTROLS": {
+  "en": "Controls",
+  "de": "Steuerung"
+ },
+ "SET_TAB_GENERAL": {
+  "en": "General",
+  "de": "Allgemein"
+ },
+ "SET_TAB_GRAPHICS": {
+  "en": "Graphics",
+  "de": "Grafik"
+ },
+ "SET_VOLUME": {
+  "en": "Master volume",
+  "de": "Gesamtlautstärke"
+ },
+ "SET_VSYNC": {
+  "en": "VSync",
+  "de": "VSync"
+ },
+ "SET_WINDOW_MODE": {
+  "en": "Display mode",
+  "de": "Anzeigemodus"
+ },
+ "SET_WINDOW_SIZE": {
+  "en": "Window size",
+  "de": "Fenstergröße"
+ },
+ "WORLDS_EMPTY": {
+  "en": "No worlds yet.\nCreate your first one.",
+  "de": "Noch keine Welten.\nErschaffe deine erste."
+ },
+ "WORLDS_HEADING": {
+  "en": "Worlds",
+  "de": "Welten"
+ },
+ "WORLD_DEFAULT_NAME": {
+  "en": "World",
+  "de": "Welt"
+ },
+ "WORLD_DELETE": {
+  "en": "Delete",
+  "de": "Löschen"
+ },
+ "WORLD_NEW": {
+  "en": "New world",
+  "de": "Neue Welt"
+ },
+ "WORLD_PLAY": {
+  "en": "Play",
+  "de": "Spielen"
+ },
+ "WORLD_SEED": {
+  "en": "Seed %s",
+  "de": "Seed %s"
+ },
+ "WORLD_UNREADABLE": {
+  "en": "Unreadable world (%s)",
+  "de": "Unlesbare Welt (%s)"
+ }
+}

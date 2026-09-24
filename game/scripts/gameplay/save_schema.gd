@@ -4,33 +4,11 @@ const World = preload("res://scripts/gameplay/duskroot_world.gd")
 const Clock = preload("res://scripts/gameplay/time_system.gd")
 const FIELDS := ["schema","seed","revision","day","minute","weather","season","players","mobs"]
 
-## Older schemas import in memory only; their files are never rewritten.
-const IMPORTED_SCHEMAS := [3,4,5]
-
-## JSON numbers arrive as floats; compare by value like the schema check.
-static func _imported(schema: Variant) -> bool:
-	if typeof(schema) not in [TYPE_INT,TYPE_FLOAT]: return false
-	for imported: int in IMPORTED_SCHEMAS:
-		if schema==imported: return true
-	return false
-
+## Only the current schema is read; older formats were retired together
+## with the single save slot (user decision 2026-09-24).
 static func migrate(value: Variant) -> Dictionary:
-	if value is Dictionary and _imported(value.get("schema")) and value.get("players") is Dictionary:
-		# In-memory upgrade only; the older file itself is never rewritten.
-		var upgraded: Dictionary = value.duplicate(true)
-		upgraded.schema = World.STATE_SCHEMA
-		for player_id: Variant in upgraded.players:
-			var actor: Variant = upgraded.players[player_id]
-			if not actor is Dictionary: continue
-			if not actor.has("vitals"): actor.vitals = PlayerVitalsState.new().as_data()
-			# Pre-entity saves never chose an element: default, marked migrated.
-			if not actor.has("entity") and player_id is String:
-				var record := PlayerEntity.create(player_id,PlayerEntity.DEFAULT_ELEMENT,"migrated")
-				if record!=null: actor.entity = record.as_data()
-		if not upgraded.has("mobs"): upgraded.mobs = World.empty_mobs()
-		return {"ok":true,"state":upgraded,"migrated":true}
 	if not value is Dictionary or value.get("schema")!=World.STATE_SCHEMA:
-		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":"Incompatible save schema. Duskroot reads schemas 3 to 6; other saves are preserved, not migrated."}
+		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":DuskrootLocale.t("MSG_SAVE_SCHEMA") % World.STATE_SCHEMA}
 	return {"ok":true,"state":value.duplicate(true),"migrated":false}
 
 static func validate(value: Variant) -> bool:
