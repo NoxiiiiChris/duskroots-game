@@ -38,9 +38,9 @@ const DIRECTIONS := CardinalFacing.DIRECTIONS
 # Live-tunable presentation of the night glow. The animation lab writes these;
 # nothing else does, and they never leave memory.
 const GLOW_DEFAULTS := {
-	"radius": 6.0,
+	"radius": 3.0,
 	# Aura reach around the rift cracks only (texels); the outline keeps "radius".
-	"rift_radius": 3.0,
+	"rift_radius": 1.0,
 	"strength": 2.35,
 	"bloom": 0.55,
 	"softness": 0.45,
