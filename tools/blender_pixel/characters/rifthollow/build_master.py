@@ -75,14 +75,14 @@ J = {
     "head_top": (0.0, 0.0, 1.11),
 }
 for side, sx in (("L", 1.0), ("R", -1.0)):  # Blender convention: .L = +X
-    J[f"hip.{side}"] = (0.115 * sx, 0.0, 0.30)
-    J[f"knee.{side}"] = (0.130 * sx, -0.012, 0.165)
-    J[f"ankle.{side}"] = (0.140 * sx, 0.0, 0.058)
-    J[f"toe.{side}"] = (0.150 * sx, -0.105, 0.042)  # subtle forward foot
-    J[f"shoulder.{side}"] = (0.165 * sx, 0.0, 0.525)  # below chest: sloped shoulders
-    J[f"elbow.{side}"] = (0.236 * sx, 0.010, 0.440)
-    J[f"wrist.{side}"] = (0.262 * sx, -0.005, 0.345)
-    J[f"hand.{side}"] = (0.268 * sx, -0.010, 0.270)
+    J[f"hip.{side}"] = (0.100 * sx, 0.0, 0.30)
+    J[f"knee.{side}"] = (0.110 * sx, -0.012, 0.165)
+    J[f"ankle.{side}"] = (0.118 * sx, 0.0, 0.058)
+    J[f"toe.{side}"] = (0.126 * sx, -0.105, 0.042)  # subtle forward foot
+    J[f"shoulder.{side}"] = (0.150 * sx, 0.0, 0.525)  # below chest: sloped shoulders
+    J[f"elbow.{side}"] = (0.205 * sx, 0.010, 0.440)
+    J[f"wrist.{side}"] = (0.222 * sx, -0.005, 0.345)
+    J[f"hand.{side}"] = (0.226 * sx, -0.010, 0.275)
 
 # Skin radii (x, y) per skeleton vertex.
 SKIN = {
@@ -91,8 +91,8 @@ SKIN = {
 for side in "LR":
     SKIN.update({
         f"hip.{side}": (0.105, 0.105), f"knee.{side}": (0.090, 0.092), f"ankle.{side}": (0.092, 0.095),
-        f"toe.{side}": (0.088, 0.070), f"shoulder.{side}": (0.110, 0.110), f"elbow.{side}": (0.090, 0.090),
-        f"wrist.{side}": (0.078, 0.078), f"hand.{side}": (0.088, 0.084),
+        f"toe.{side}": (0.088, 0.070), f"shoulder.{side}": (0.110, 0.110), f"elbow.{side}": (0.082, 0.082),
+        f"wrist.{side}": (0.064, 0.064), f"hand.{side}": (0.086, 0.080),  # forearm tapers into a round hand
     })
 EDGES = [("pelvis", "spine"), ("spine", "chest"), ("chest", "neck")]
 for side in "LR":
@@ -104,8 +104,8 @@ for side in "LR":
 
 TORSO_DEPTH = 1.2
 
-# head sits on the body (bottom ~0.62 overlaps the neck top at ~0.64)
-HEAD_CENTER = (0.0, -0.005, 0.860)
+# head sits on the body: its underside is buried in neck/shoulders (no visible neck)
+HEAD_CENTER = (0.0, -0.005, 0.815)
 HEAD_RADII = (0.315, 0.285, 0.275)
 
 CHAR_SCALE = markings.CHAR_SCALE  # single source: markings.py (UV atlas shares it)
@@ -192,7 +192,7 @@ def build_body(col) -> bpy.types.Object:
     for v in bm.verts:
         z = v.co.z
         # torso/legs slightly deeper (user 2026-09-24: side views too flat); arms untouched
-        if z < 0.30 * k or abs(v.co.x) < 0.17 * k:
+        if z < 0.30 * k or abs(v.co.x) < 0.15 * k:
             v.co.y *= TORSO_DEPTH
         # gentle belly/buttock volume so the blob body is not a tube
         if 0.28 * k < z < 0.62 * k and abs(v.co.x) < 0.24 * k:
