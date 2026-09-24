@@ -97,6 +97,9 @@ static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationC
 	out["borders"] = borders
 	out["water"] = source.shore_distances(coord)
 	out["pools"] = source.pools(coord)
+	# Contoured terrace/shore geometry is pure data: build it off the main thread.
+	var size := 8
+	out["mesh"] = TerrainContourMesher.mesh(source.cells_around(coord,2),coord.x*size,coord.y*size,source.edge_seed())
 	# Snapshot and hash are pure and expensive; keep them off the main thread.
 	out["snapshot"] = WorldGenerationResultBatch.snapshot(chunk,settings) if chunk!=null else {}
 	out["hash"] = chunk.base_hash(settings) if chunk!=null else ""
@@ -121,7 +124,7 @@ func collect() -> Array[Dictionary]:
 		peak_ms = maxf(peak_ms,float(job.out.ms))
 		pending[key] = {"coord":job.coord,"token":job.token}
 		rows.append({"request":{"chunk_key":key},"token":job.token,
-			"chunk":job.out.snapshot,"borders":job.out.borders,"water":job.out.get("water",PackedFloat32Array()),"pools":job.out.get("pools",[]),"chunk_hash":job.out.hash})
+			"chunk":job.out.snapshot,"borders":job.out.borders,"water":job.out.get("water",PackedFloat32Array()),"pools":job.out.get("pools",[]),"mesh":job.out.get("mesh",{}),"chunk_hash":job.out.hash})
 	return rows
 
 func collision_ready(key: String, token: int) -> bool:

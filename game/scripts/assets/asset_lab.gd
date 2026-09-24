@@ -106,7 +106,7 @@ func build_world() -> void:
 	world.set_meta("asset_lab_environment",environment)
 	add_child(world)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-55,-28,0)
+	sun.rotation_degrees = Vector3(-55,-90,0)
 	sun.light_color = Color("66708a")
 	sun.light_energy = 0.20
 	sun.shadow_enabled = true

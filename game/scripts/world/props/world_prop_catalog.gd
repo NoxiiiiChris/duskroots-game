@@ -7,9 +7,13 @@ extends RefCounted
 ## (grass, flowers, pebbles; dense grid). Weight 0 = loaded, never scattered.
 ## Schema 2 adds biomes: per-biome densities and per-prop biome weights, plus
 ## a wind strength per prop. Schema-1 manifests load into biome ANY.
+## Schema 3 adds the sprite ground footprint (collision_footprint_m [width,
+## depth], collision_offset_m [x, z] from the anchor) and an optional
+## normal/height map (normal_texture, depth_strength) for sprite volume.
+## Schema-2 manifests still load (cylinder of collision_radius_m, flat).
 
 const MANIFEST_PATH := "res://assets/registry/biome_props.json"
-const SCHEMA := 2
+const SCHEMA := 3
 const ANY := "*"
 ## "review": the user chose these assets; screenshot sign-off still pending.
 const LOADABLE := ["approved","review"]
@@ -39,8 +43,8 @@ func parse(data: Variant, texture_root: String) -> void:
 	props.clear()
 	_total_weight = {}
 	var schema := int(data.get("schema",0)) if data is Dictionary and typeof(data.get("schema")) in [TYPE_INT,TYPE_FLOAT] else 0
-	if schema not in [1,SCHEMA]:
-		errors.append("World prop manifest must be a schema-1 or schema-%d object" % SCHEMA)
+	if schema not in [1,2,SCHEMA]:
+		errors.append("World prop manifest must be a schema-1 to schema-%d object" % SCHEMA)
 		return
 	var raw_density: Variant = data.get("density",0.0)
 	density = _unit(raw_density)
@@ -111,8 +115,40 @@ func _validated(entry: Variant, texture_root: String) -> Dictionary:
 	if ax<0.0 or ay<0.0 or ax>size.x or ay>size.y:
 		errors.append("Anchor outside texture: "+id)
 		return {}
+	var footprint := Vector2.ZERO
+	var offset := Vector2.ZERO
+	if entry.has("collision_footprint_m"):
+		footprint = _pair(entry.collision_footprint_m,0.0,8.0)
+		offset = _pair(entry.get("collision_offset_m",[0.0,0.0]),-8.0,8.0)
+		if not footprint.is_finite() or not offset.is_finite() or footprint.x<=0.0 or footprint.y<=0.0:
+			errors.append("Invalid prop footprint: "+id)
+			return {}
+	var normal: Texture2D = null
+	var depth := 0.0
+	var normal_path := str(entry.get("normal_texture",""))
+	if not normal_path.is_empty():
+		depth = float(entry.get("depth_strength",0.0)) if typeof(entry.get("depth_strength")) in [TYPE_INT,TYPE_FLOAT] else -1.0
+		if not normal_path.begins_with(texture_root) or normal_path.contains("..") or not is_finite(depth) or depth<0.0 or depth>2.0:
+			errors.append("Invalid prop depth map: "+id)
+			return {}
+		# A missing or mis-sized map falls back to the flat sprite.
+		if ResourceLoader.exists(normal_path):
+			normal = load(normal_path) as Texture2D
+		if normal==null or normal.get_size()!=size:
+			normal = null
+			depth = 0.0
 	return {"id":id,"category":str(entry.category),"texture":texture,"anchor":Vector2(ax,ay),
-		"pixel_size":height/size.y,"collision_radius":radius,"weight":weight,"layer":layer,"wind":wind,"biomes":weights}
+		"pixel_size":height/size.y,"collision_radius":radius,"footprint":footprint,"footprint_offset":offset,
+		"normal_texture":normal,"depth_strength":depth,
+		"weight":weight,"layer":layer,"wind":wind,"biomes":weights}
+
+## [a, b] numbers within [low, high]; non-finite Vector2 when invalid.
+static func _pair(value: Variant, low: float, high: float) -> Vector2:
+	if not value is Array or value.size()!=2: return Vector2(INF,INF)
+	for item: Variant in value:
+		if typeof(item) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(item)) or float(item)<low or float(item)>high:
+			return Vector2(INF,INF)
+	return Vector2(float(value[0]),float(value[1]))
 
 static func _strings(value: Variant) -> PackedStringArray:
 	var result := PackedStringArray()

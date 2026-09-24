@@ -1,11 +1,16 @@
 class_name WindParticles
 extends Node3D
-## Subtle wind particles around the view focus. The biome under the focus
-## picks the particle groups from the biome registry (leaves, seeds, needles,
-## snow, dust; fireflies or wisps at night). Few particles, pixel-exact size
-## (24 px per metre), nearest filtering, no shadows.
+## Subtle ambient particles around the view focus. The biome under the focus
+## picks the particle groups from the biome registry (seeds, snow, dust;
+## fireflies or wisps at night). Leaves fall from tree crowns instead
+## (TreeLeafEmitter); this node only switches those on near the focus.
+## The box emitter stays world-anchored and jumps in whole SNAP_METRES steps,
+## so live particles are never dragged along with the view; emitters are
+## rebuilt only when the biome's group set changes. Few particles,
+## pixel-exact size (24 px per metre), nearest filtering, no shadows.
 
 const FOLLOW_SECONDS := 0.75
+const SNAP_METRES := 8.0
 const PX_PER_METRE := 24.0
 const EXTENT := Vector3(15.0,4.0,15.0)
 const TEXTURES_PER_GROUP := 3
@@ -40,15 +45,17 @@ func groups_for(biome: String) -> PackedStringArray:
 	var result: PackedStringArray = entry.night_particles if night>0.5 else entry.particles
 	var available := PackedStringArray()
 	for group: String in result:
-		if catalog.particles.has(group) and MOTION.has(group): available.append(group)
+		if catalog.particles.has(group) and MOTION.has(group) and group not in TreeLeafEmitter.LEAF_GROUPS: available.append(group)
 	return available
 
 func _process(delta: float) -> void:
 	if world==null: return
-	global_position = world.focus
+	var snapped := Vector3(snappedf(world.focus.x,SNAP_METRES),0.0,snappedf(world.focus.z,SNAP_METRES))
+	if not global_position.is_equal_approx(snapped): global_position = snapped
 	_timer -= delta
 	if _timer>0.0: return
 	_timer = FOLLOW_SECONDS
+	update_leaf_emitters()
 	var cell := world.cell_at(world.focus.x,world.focus.z)
 	var wanted := groups_for(str(cell.get("biome","")))
 	if wanted==active: return
@@ -58,6 +65,16 @@ func _process(delta: float) -> void:
 	for group: String in wanted:
 		if not _emitters.has(group): _emitters[group] = _build(group)
 		for emitter: CPUParticles3D in _emitters[group]: emitter.emitting = true
+
+## Tree crowns near the focus shed leaves; distant ones stay idle.
+func update_leaf_emitters() -> void:
+	if not is_inside_tree(): return
+	var limit := TreeLeafEmitter.ACTIVE_METRES*TreeLeafEmitter.ACTIVE_METRES
+	for node: Node in get_tree().get_nodes_in_group(TreeLeafEmitter.GROUP):
+		var emitter := node as TreeLeafEmitter
+		if emitter==null: continue
+		var offset := emitter.global_position-world.focus
+		emitter.emitting = offset.x*offset.x+offset.z*offset.z<limit
 
 func _build(group: String) -> Array[CPUParticles3D]:
 	var result: Array[CPUParticles3D] = []
@@ -70,6 +87,7 @@ func _build(group: String) -> Array[CPUParticles3D]:
 		emitter.name = "%s_%d" % [group,index]
 		emitter.amount = int(motion[0])
 		emitter.lifetime = 7.0
+		# Built once per group; preprocess fills the box without re-running on moves.
 		emitter.preprocess = 7.0
 		emitter.randomness = 1.0
 		emitter.local_coords = false

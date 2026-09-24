@@ -67,7 +67,7 @@ func run() -> void:
 		return vitals.health<before
 	check(await wait_until(track,8.0),"Telegraphed slime attack damages the player through the authority")
 	check(closest[0]>0.7,"Slime body never overlaps the player while attacking: "+str(closest[0]))
-	check(brain.motion.visual.billboard==BaseMaterial3D.BILLBOARD_FIXED_Y and brain.motion.visual.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and brain.motion.blob_shadow!=null,"Slime is an upright sprite with a ground blob shadow")
+	check(brain.motion.visual.billboard==BaseMaterial3D.BILLBOARD_FIXED_Y and brain.motion.visual.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and brain.motion.sun_shadow!=null and brain.motion.sun_shadow.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY,"Slime is an upright sprite casting the sun shadow")
 	check(app.hud.bars[0].value<1.0,"HUD health bar projects the damage")
 	var hits := 0
 	while brain.state!=SlimeBrain.State.DEAD and hits<20:

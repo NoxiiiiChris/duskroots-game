@@ -6,8 +6,22 @@ render_mode cull_disabled, depth_draw_opaque;
 // pixels while crowns and bushes sway. Quads carry `pad` spare texels on both
 // sides for the shifted rows. The phase comes from the world position (no
 // per-instance uniforms: thousands of props share few materials).
+//
+// Volume (tools/tile_pack/depth_maps.py): an optional normal/height map
+// (RGB normal, A height, 0 outside the sprite) bends the lighting normal and
+// offsets the written depth. The silhouette sits on the footprint's centre
+// plane and the bulge reaches its front edge, so actors in front of or behind
+// the footprint sort per pixel. Lighting is quantised into a few tone steps
+// so the sprite stays pixel art instead of turning into smooth gradients.
 
 uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_disable;
+uniform sampler2D normal_tex : filter_nearest, repeat_disable;
+uniform bool has_normal = false;
+// 0 = flat sprite; 1 = full normal-map lighting and depth.
+uniform float depth_strength = 0.0;
+// Footprint depth in metres and the centre plane's distance behind the anchor.
+uniform float footprint_depth = 0.0;
+uniform float plane_behind = 0.0;
 uniform float tex_width = 32.0;
 uniform float tex_height = 32.0;
 uniform float pad = 4.0;
@@ -17,16 +31,48 @@ uniform float max_sway_px = 3.0;
 uniform float step_fps = 8.0;
 uniform float sway = 1.0;
 uniform bool mirrored = false;
+// Yaw of the (fixed) game camera, CardinalFacing.SCREEN_YAW. The quad faces
+// this yaw in EVERY pass: a view-derived billboard would turn toward the sun
+// in the shadow pass and shade half of its own visible sprite.
+uniform float view_yaw = 0.7853982;
+// Upright sprites are lit like the ground they stand on (mostly up, a little
+// toward the viewer), so a sun behind the view never blackens them.
+uniform float face_tilt = 0.45;
+// Shadow passes render from the light, whose view axis differs from the
+// camera's. There the caster is sheared along the light ray in proportion to
+// height: the shadow on the ground is unchanged and stays attached at the
+// foot, while the caster no longer coincides with the visible sprite (no
+// self-shadowed half, no acne stripes).
+uniform vec3 camera_back = vec3(0.57735, 0.57735, 0.57735);
+uniform float caster_shear = 0.25;
+// The depth bulge fades in over this height so the bottom rows meet the
+// ground exactly instead of sinking behind it.
+uniform float ground_blend_metres = 0.35;
+uniform float light_steps = 4.0;
 varying float phase;
+varying vec3 lit_normal;
+varying vec3 right_axis;
+varying vec3 facing_axis;
+varying float local_height;
 
 void vertex() {
-	// Same basis as BaseMaterial3D's BILLBOARD_FIXED_Y.
+	vec3 right = vec3(cos(view_yaw), 0.0, -sin(view_yaw));
+	vec3 facing = vec3(sin(view_yaw), 0.0, cos(view_yaw));
+	local_height = VERTEX.y;
+	vec3 view_back = normalize(INV_VIEW_MATRIX[2].xyz);
+	if (dot(view_back, camera_back) < 0.999) {
+		vec3 shift = -view_back * caster_shear * max(VERTEX.y, 0.0);
+		VERTEX += vec3(dot(shift, right), shift.y, dot(shift, facing));
+	}
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
-		vec4(normalize(cross(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[2].xyz)), 0.0),
+		vec4(right, 0.0),
 		vec4(0.0, 1.0, 0.0, 0.0),
-		vec4(normalize(cross(INV_VIEW_MATRIX[0].xyz, vec3(0.0, 1.0, 0.0))), 0.0),
+		vec4(facing, 0.0),
 		MODEL_MATRIX[3]);
 	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+	lit_normal = normalize(vec3(0.0, 1.0, 0.0) + facing * face_tilt);
+	right_axis = right;
+	facing_axis = facing;
 	phase = dot(NODE_POSITION_WORLD.xz, vec2(0.37, 0.23));
 }
 
@@ -42,9 +88,38 @@ void fragment() {
 	float sx = tx - shift;
 	if (mirrored) sx = tex_width - 1.0 - sx;
 	if (sx < 0.0 || sx >= tex_width) discard;
-	vec4 texel = texture(albedo_tex, vec2((sx + 0.5) / tex_width, (ty + 0.5) / tex_height));
+	vec2 texel_uv = vec2((sx + 0.5) / tex_width, (ty + 0.5) / tex_height);
+	vec4 texel = texture(albedo_tex, texel_uv);
 	if (texel.a < 0.5) discard;
 	ALBEDO = texel.rgb;
+	vec3 world_normal = lit_normal;
+	if (has_normal && depth_strength > 0.0) {
+		vec4 packed = texture(normal_tex, texel_uv);
+		vec3 n = packed.rgb * 2.0 - 1.0;
+		if (mirrored) n.x = -n.x;
+		// Tangent space: x = sprite right, y = up, z = toward the viewer.
+		vec3 bent = normalize(right_axis * n.x + vec3(0.0, 1.0, 0.0) * n.y + facing_axis * n.z);
+		// Keep the ground-like base so volume never flips a sprite into shade.
+		world_normal = normalize(mix(lit_normal, normalize(bent + lit_normal * 0.6), clamp(depth_strength, 0.0, 1.0)));
+		// Silhouette on the footprint centre plane, bulge toward the front edge.
+		float toward = (packed.a * 0.5 * footprint_depth - plane_behind) * clamp(depth_strength, 0.0, 1.0);
+		toward *= smoothstep(0.0, ground_blend_metres, local_height);
+		vec3 view_position = VERTEX + (VIEW_MATRIX * vec4(facing_axis * toward, 0.0)).xyz;
+		vec4 clip_position = PROJECTION_MATRIX * vec4(view_position, 1.0);
+		float projected_depth = clip_position.z / clip_position.w;
+		// Compatibility uses -1..1 clip Z; other renderers use 0..1.
+		DEPTH = CLIP_SPACE_FAR < 0.0 ? projected_depth * 0.5 + 0.5 : projected_depth;
+	} else {
+		DEPTH = FRAGCOORD.z;
+	}
+	NORMAL = normalize((VIEW_MATRIX * vec4(world_normal, 0.0)).xyz);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
+}
+
+void light() {
+	// Quantised Lambert: a few hard tone steps, like hand-shaded pixel art.
+	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	ndl = floor(ndl * light_steps + 0.5) / light_steps;
+	DIFFUSE_LIGHT += ndl * ATTENUATION * LIGHT_COLOR / PI;
 }

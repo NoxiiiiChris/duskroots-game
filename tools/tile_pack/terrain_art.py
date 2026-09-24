@@ -150,25 +150,32 @@ LEAVES = [["LL", ".S"], [".L", "LS"], ["L.", "LS"], ["LLS"]]
 
 
 def grass(palette: dict, salt: int) -> Canvas:
-    # Smaller, calmer tone patches: mostly base, few shade/light islands.
-    canvas, level = toned(palette, salt, 6, 0.0, (0.36, 0.64))
-    light = {"L": rgb(palette["high"]), "S": rgb(palette["shade"])}
-    dark = {"L": rgb(palette["light"]), "S": rgb(palette["outline"])}
-    # Many blade tufts: bright ones on base/shade, darker ones on light patches.
+    # Calm field (user feedback 2026-09-23: the old speckle was too busy):
+    # large, mostly-base tone patches; tufts grouped into a few clusters with
+    # low contrast (light blades, shade stems) instead of an even speckle.
+    canvas, level = toned(palette, salt, 3, 0.0, (0.3, 0.7))
+    soft = {"L": rgb(palette["light"]), "S": rgb(palette["shade"])}
+    lit = {"L": rgb(palette["high"]), "S": rgb(palette["shade"])}
+
     def tuft(x: int, y: int, r: float) -> None:
         on_light = level[y % SIZE][x % SIZE] == 2
-        stamp(canvas, x, y, TUFTS[int(r * len(TUFTS))], dark if on_light else light)
-    scatter(canvas, 620, salt + 1, tuft)
-    # Tiny leaf clusters break up the flat areas without dithering.
+        stamp(canvas, x, y, TUFTS[int(r * len(TUFTS))], lit if on_light else soft)
+
+    for cluster in range(26):
+        cx = int(hashed(cluster, 1, salt + 1) * SIZE)
+        cy = int(hashed(cluster, 2, salt + 1) * SIZE)
+        for k in range(4 + int(hashed(cluster, 3, salt + 1) * 4)):
+            tuft(cx + int((hashed(k, cluster, salt + 5) - 0.5) * 16),
+                 cy + int((hashed(cluster, k, salt + 6) - 0.5) * 12), hashed(k, 9, cluster))
+    # A few loose leaves keep large flat areas from looking empty.
     def leaf(x: int, y: int, r: float) -> None:
-        on_light = level[y % SIZE][x % SIZE] == 2
-        stamp(canvas, x, y, LEAVES[int(r * len(LEAVES))], dark if on_light else light)
-    scatter(canvas, 520, salt + 4, leaf)
+        stamp(canvas, x, y, LEAVES[int(r * len(LEAVES))], soft)
+    scatter(canvas, 80, salt + 4, leaf)
     flowers = palette["flower"]
-    scatter(canvas, 22, salt + 2, lambda x, y, r: stamp(canvas, x, y, FLOWER,
+    scatter(canvas, 14, salt + 2, lambda x, y, r: stamp(canvas, x, y, FLOWER,
             {"O": rgb(palette["outline"]), "F": rgb(flowers[int(r * len(flowers))])}))
     stones = palette["stone"]
-    scatter(canvas, 9, salt + 3, lambda x, y, r: stamp(canvas, x, y, PEBBLE,
+    scatter(canvas, 6, salt + 3, lambda x, y, r: stamp(canvas, x, y, PEBBLE,
             {"O": rgb(stones[0]), "B": rgb(stones[1]), "L": rgb(stones[2])}))
     return canvas
 
@@ -338,12 +345,13 @@ def overlay(biome: str, palette: dict, salt: int) -> Overlay:
                 fx = x + int((hashed(k, x, salt) - 0.5) * 24)
                 fy = y + int((hashed(k, y, salt) - 0.5) * 18)
                 stamp(canvas, fx, fy, FLOWER, {"O": out, "F": colour})
-        for x, y, r in spots[12:18]:   # clover
+        for x, y, r in spots[12:16]:   # clover
             for k in range(5):
                 blob(canvas, x + int((hashed(k, 7, x) - 0.5) * 14), y + int((hashed(k, 8, y) - 0.5) * 10), 2.2, k,
                      rgb(palette["high"]), rgb(palette["shade"]), None)
-        for x, y, r in spots[18:26]:   # tall grass clumps
-            stamp(canvas, x, y, ["L.L.L", ".LLL.", "LSLSL", ".SSS."], {"L": rgb(palette["high"]), "S": out})
+        for x, y, r in spots[18:23]:   # tall grass clumps (fewer, larger)
+            stamp(canvas, x, y, ["L..L..L", ".L.L.L.", ".LLLLL.", "LSLSLSL", ".SSSSS."],
+                  {"L": rgb(palette["light"]), "S": rgb(palette["shade"])})
     elif biome == "desert":
         for x, y, r in spots[4:10]:   # dry grass tufts
             stamp(canvas, x, y, ["Y.Y.Y", ".YYY.", "..S.."], {"Y": rgb("c9b25a"), "S": out})

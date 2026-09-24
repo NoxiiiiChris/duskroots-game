@@ -55,12 +55,20 @@ Status: `ACCEPTED` as a project-wide target decision; runtime and active assets
 are unchanged by this documentation update. Every future direction-dependent
 player, character, creature, mob, tool and effect contract uses only North,
 South, East and West. Diagonal movement remains fully available and normalized;
-only visible facing/animation resolves to a cardinal state. After the existing
-camera-relative movement mapping, the larger absolute presentation-axis
-component selects its signed cardinal direction. An exact component tie reuses
-the previous cardinal axis and applies the current sign on that axis; if no
-prior facing exists, the existing deterministic South default is used. Zero
-input preserves the last facing.
+only visible facing/animation resolves to a cardinal state.
+
+Amended 2026-09-23 (user decision, runtime in `CardinalFacing`): the
+isometric camera stays (`SCREEN_YAW = 45°`, screen input rotated into the
+world; a trial north-facing camera was reverted the same day). For held
+direction keys the **most
+recently pressed key that still contributes to the movement wins** (W then D →
+East, D then W → North; releasing it returns to the key still held; a key
+cancelled by its opposite is skipped). Without a key order (analog input,
+mobs, cursor/world directions) the larger absolute screen-axis component
+selects the signed cardinal direction; near a diagonal the previous facing is
+kept while its axis is within `KEEP_RATIO` (0.85) of the other. With no prior
+facing the deterministic South default applies. Zero input preserves the last
+facing.
 
 No future acceptance gate requires diagonal clips or variants. Static assets
 still receive no directional variants unless gameplay/camera behavior proves a

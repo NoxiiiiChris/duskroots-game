@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "px_per_metre": 24,
   "biomes": {
     "grass": {
@@ -399,14 +399,24 @@
         202
       ],
       "world_height_m": 8.417,
-      "collision_radius_m": 0.84,
+      "collision_radius_m": 0.244,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "forest": 6,
         "stone": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.487,
+        0.487
+      ],
+      "collision_offset_m": [
+        0.021,
+        -0.195
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_00_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_01",
@@ -425,7 +435,9 @@
         "forest": 4,
         "stone": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_01_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_02",
@@ -437,7 +449,7 @@
         131
       ],
       "world_height_m": 5.458,
-      "collision_radius_m": 0.493,
+      "collision_radius_m": 0.169,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
@@ -445,7 +457,17 @@
         "stone": 2,
         "grass": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.338,
+        0.338
+      ],
+      "collision_offset_m": [
+        0.021,
+        -0.135
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_02_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_03",
@@ -457,14 +479,24 @@
         80
       ],
       "world_height_m": 3.333,
-      "collision_radius_m": 0.38,
+      "collision_radius_m": 0.094,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "forest": 4,
         "stone": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.188,
+        0.188
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.075
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_03_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_04",
@@ -476,14 +508,24 @@
         195
       ],
       "world_height_m": 8.125,
-      "collision_radius_m": 0.78,
+      "collision_radius_m": 0.225,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "forest": 6,
         "stone": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.45,
+        0.45
+      ],
+      "collision_offset_m": [
+        0.021,
+        -0.18
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_04_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_05",
@@ -502,7 +544,9 @@
         "forest": 4,
         "stone": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_05_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_06",
@@ -514,7 +558,7 @@
         128
       ],
       "world_height_m": 5.333,
-      "collision_radius_m": 0.5,
+      "collision_radius_m": 0.169,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
@@ -522,7 +566,17 @@
         "stone": 2,
         "grass": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.338,
+        0.338
+      ],
+      "collision_offset_m": [
+        0.021,
+        -0.135
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_06_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_07",
@@ -534,14 +588,24 @@
         77
       ],
       "world_height_m": 3.208,
-      "collision_radius_m": 0.313,
+      "collision_radius_m": 0.206,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "forest": 4,
         "stone": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.412,
+        0.412
+      ],
+      "collision_offset_m": [
+        0.146,
+        -0.165
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_07_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_08",
@@ -553,14 +617,24 @@
         39
       ],
       "world_height_m": 1.625,
-      "collision_radius_m": 0.2,
+      "collision_radius_m": 0.075,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "forest": 4,
         "stone": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.15,
+        0.15
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.06
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_08_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_09",
@@ -572,14 +646,24 @@
         189
       ],
       "world_height_m": 7.875,
-      "collision_radius_m": 0.767,
+      "collision_radius_m": 0.581,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "forest": 6,
         "stone": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.163,
+        1.163
+      ],
+      "collision_offset_m": [
+        0.458,
+        -0.465
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_09_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_10",
@@ -598,7 +682,9 @@
         "forest": 4,
         "stone": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_10_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_11",
@@ -610,13 +696,23 @@
         133
       ],
       "world_height_m": 5.542,
-      "collision_radius_m": 0.573,
+      "collision_radius_m": 0.581,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 6
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.163,
+        1.163
+      ],
+      "collision_offset_m": [
+        -0.021,
+        -0.465
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_11_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_12",
@@ -628,13 +724,23 @@
         79
       ],
       "world_height_m": 3.292,
-      "collision_radius_m": 0.333,
+      "collision_radius_m": 0.375,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 6
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.75,
+        0.75
+      ],
+      "collision_offset_m": [
+        0.167,
+        -0.3
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_12_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_13",
@@ -646,13 +752,23 @@
         168
       ],
       "world_height_m": 7.0,
-      "collision_radius_m": 0.707,
+      "collision_radius_m": 0.581,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 6
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.163,
+        1.163
+      ],
+      "collision_offset_m": [
+        0.438,
+        -0.465
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_13_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_14",
@@ -670,7 +786,9 @@
       "biomes": {
         "snow": 3
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_14_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_15",
@@ -682,13 +800,23 @@
         108
       ],
       "world_height_m": 4.5,
-      "collision_radius_m": 0.453,
+      "collision_radius_m": 0.131,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 6
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.263,
+        0.263
+      ],
+      "collision_offset_m": [
+        0.021,
+        -0.105
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_15_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_16",
@@ -700,14 +828,24 @@
         72
       ],
       "world_height_m": 3.0,
-      "collision_radius_m": 0.287,
+      "collision_radius_m": 0.094,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "forest": 4,
         "stone": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.188,
+        0.188
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.075
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_16_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_17",
@@ -719,13 +857,23 @@
         60
       ],
       "world_height_m": 2.5,
-      "collision_radius_m": 0.313,
+      "collision_radius_m": 0.094,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 6
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.188,
+        0.188
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.075
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_17_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_18",
@@ -737,13 +885,23 @@
         152
       ],
       "world_height_m": 6.333,
-      "collision_radius_m": 0.807,
+      "collision_radius_m": 0.225,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grass": 8
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.45,
+        0.45
+      ],
+      "collision_offset_m": [
+        -0.021,
+        -0.18
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_18_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_19",
@@ -762,7 +920,9 @@
         "grass": 3,
         "swamp": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_19_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_20",
@@ -774,13 +934,23 @@
         120
       ],
       "world_height_m": 5.0,
-      "collision_radius_m": 0.62,
+      "collision_radius_m": 0.581,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grass": 8
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.163,
+        1.163
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.465
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_20_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_21",
@@ -792,13 +962,23 @@
         74
       ],
       "world_height_m": 3.083,
-      "collision_radius_m": 0.34,
+      "collision_radius_m": 0.113,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grass": 4
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.225,
+        0.225
+      ],
+      "collision_offset_m": [
+        -0.021,
+        -0.09
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_21_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_23",
@@ -817,7 +997,9 @@
         "grass": 3,
         "swamp": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_23_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_24",
@@ -829,13 +1011,23 @@
         66
       ],
       "world_height_m": 2.75,
-      "collision_radius_m": 0.32,
+      "collision_radius_m": 0.263,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grass": 4
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.525,
+        0.525
+      ],
+      "collision_offset_m": [
+        0.167,
+        -0.21
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_24_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_25",
@@ -847,13 +1039,23 @@
         146
       ],
       "world_height_m": 6.083,
-      "collision_radius_m": 0.84,
+      "collision_radius_m": 0.731,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grove": 6
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.463,
+        1.463
+      ],
+      "collision_offset_m": [
+        0.042,
+        -0.585
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_25_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_26",
@@ -871,7 +1073,9 @@
       "biomes": {
         "grove": 3
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_26_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_27",
@@ -883,13 +1087,23 @@
         130
       ],
       "world_height_m": 5.417,
-      "collision_radius_m": 0.7,
+      "collision_radius_m": 0.656,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grove": 6
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.312,
+        1.312
+      ],
+      "collision_offset_m": [
+        0.042,
+        -0.525
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_27_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_28",
@@ -907,7 +1121,9 @@
       "biomes": {
         "grove": 3
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_28_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_29",
@@ -919,13 +1135,23 @@
         147
       ],
       "world_height_m": 6.125,
-      "collision_radius_m": 0.92,
+      "collision_radius_m": 0.244,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "magic": 5
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.487,
+        0.487
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.195
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_29_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_30",
@@ -943,7 +1169,9 @@
       "biomes": {
         "magic": 3
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_30_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_31",
@@ -955,13 +1183,23 @@
         115
       ],
       "world_height_m": 4.792,
-      "collision_radius_m": 0.573,
+      "collision_radius_m": 0.6,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "magic": 5
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.2,
+        1.2
+      ],
+      "collision_offset_m": [
+        -0.021,
+        -0.48
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_31_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_32",
@@ -973,13 +1211,23 @@
         57
       ],
       "world_height_m": 2.375,
-      "collision_radius_m": 0.287,
+      "collision_radius_m": 0.075,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "magic": 5
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.15,
+        0.15
+      ],
+      "collision_offset_m": [
+        0.021,
+        -0.06
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_32_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_33",
@@ -991,13 +1239,23 @@
         150
       ],
       "world_height_m": 6.25,
-      "collision_radius_m": 0.893,
+      "collision_radius_m": 0.487,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "magic": 5
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.975,
+        0.975
+      ],
+      "collision_offset_m": [
+        0.292,
+        -0.39
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_33_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_34",
@@ -1015,7 +1273,9 @@
       "biomes": {
         "magic": 3
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_34_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_35",
@@ -1027,13 +1287,23 @@
         128
       ],
       "world_height_m": 5.333,
-      "collision_radius_m": 0.653,
+      "collision_radius_m": 0.6,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grove": 6
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.2,
+        1.2
+      ],
+      "collision_offset_m": [
+        0.021,
+        -0.48
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_35_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_36",
@@ -1051,7 +1321,9 @@
       "biomes": {
         "grove": 3
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_36_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_37",
@@ -1063,13 +1335,23 @@
         151
       ],
       "world_height_m": 6.292,
-      "collision_radius_m": 0.84,
+      "collision_radius_m": 0.787,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grove": 6
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.575,
+        1.575
+      ],
+      "collision_offset_m": [
+        0.312,
+        -0.63
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_37_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_38",
@@ -1087,7 +1369,9 @@
       "biomes": {
         "grove": 3
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_38_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_39",
@@ -1099,13 +1383,23 @@
         118
       ],
       "world_height_m": 4.917,
-      "collision_radius_m": 0.593,
+      "collision_radius_m": 0.6,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grove": 6
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.2,
+        1.2
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.48
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_39_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_40",
@@ -1123,7 +1417,9 @@
       "biomes": {
         "grove": 3
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_40_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_41",
@@ -1135,14 +1431,24 @@
         143
       ],
       "world_height_m": 5.958,
-      "collision_radius_m": 0.82,
+      "collision_radius_m": 0.656,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grass": 4,
         "swamp": 3
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.312,
+        1.312
+      ],
+      "collision_offset_m": [
+        0.25,
+        -0.525
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_41_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_42",
@@ -1161,7 +1467,9 @@
         "grass": 3,
         "swamp": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_42_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_43",
@@ -1173,14 +1481,24 @@
         119
       ],
       "world_height_m": 4.958,
-      "collision_radius_m": 0.573,
+      "collision_radius_m": 0.6,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grass": 4,
         "swamp": 3
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.2,
+        1.2
+      ],
+      "collision_offset_m": [
+        0.042,
+        -0.48
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_43_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_44",
@@ -1192,13 +1510,23 @@
         70
       ],
       "world_height_m": 2.917,
-      "collision_radius_m": 0.34,
+      "collision_radius_m": 0.356,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grass": 4
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.713,
+        0.713
+      ],
+      "collision_offset_m": [
+        0.167,
+        -0.285
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_44_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_45",
@@ -1210,13 +1538,23 @@
         146
       ],
       "world_height_m": 6.083,
-      "collision_radius_m": 0.893,
+      "collision_radius_m": 0.394,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 4
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.787,
+        0.787
+      ],
+      "collision_offset_m": [
+        0.104,
+        -0.315
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_45_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_46",
@@ -1234,7 +1572,9 @@
       "biomes": {
         "snow": 3
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_46_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_47",
@@ -1246,13 +1586,23 @@
         122
       ],
       "world_height_m": 5.083,
-      "collision_radius_m": 0.633,
+      "collision_radius_m": 0.6,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 4
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.2,
+        1.2
+      ],
+      "collision_offset_m": [
+        0.021,
+        -0.48
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_47_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_48",
@@ -1264,13 +1614,23 @@
         75
       ],
       "world_height_m": 3.125,
-      "collision_radius_m": 0.347,
+      "collision_radius_m": 0.225,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 4
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.45,
+        0.45
+      ],
+      "collision_offset_m": [
+        0.146,
+        -0.18
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_48_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_49",
@@ -1282,13 +1642,23 @@
         150
       ],
       "world_height_m": 6.25,
-      "collision_radius_m": 0.633,
+      "collision_radius_m": 0.638,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grass": 3
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.275,
+        1.275
+      ],
+      "collision_offset_m": [
+        0.021,
+        -0.51
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_49_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_50",
@@ -1307,7 +1677,9 @@
         "grass": 3,
         "swamp": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_50_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_51",
@@ -1319,13 +1691,23 @@
         138
       ],
       "world_height_m": 5.75,
-      "collision_radius_m": 0.547,
+      "collision_radius_m": 0.525,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grove": 6
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.05,
+        1.05
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.42
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_51_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_52",
@@ -1344,7 +1726,9 @@
         "grass": 3,
         "swamp": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_52_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_53",
@@ -1356,13 +1740,23 @@
         96
       ],
       "world_height_m": 4.0,
-      "collision_radius_m": 0.353,
+      "collision_radius_m": 0.338,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grass": 4
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.675,
+        0.675
+      ],
+      "collision_offset_m": [
+        0.021,
+        -0.27
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_53_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_54",
@@ -1374,13 +1768,23 @@
         150
       ],
       "world_height_m": 6.25,
-      "collision_radius_m": 0.587,
+      "collision_radius_m": 0.431,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 4
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.863,
+        0.863
+      ],
+      "collision_offset_m": [
+        0.271,
+        -0.345
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_54_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_55",
@@ -1392,13 +1796,23 @@
         65
       ],
       "world_height_m": 2.708,
-      "collision_radius_m": 0.32,
+      "collision_radius_m": 0.319,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 4
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.638,
+        0.638
+      ],
+      "collision_offset_m": [
+        -0.021,
+        -0.255
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_55_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_56",
@@ -1410,14 +1824,24 @@
         146
       ],
       "world_height_m": 6.083,
-      "collision_radius_m": 0.387,
+      "collision_radius_m": 0.131,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 2,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.263,
+        0.263
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.105
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_56_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_57",
@@ -1436,7 +1860,9 @@
         "grass": 3,
         "swamp": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_57_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_tree_58",
@@ -1448,14 +1874,24 @@
         140
       ],
       "world_height_m": 5.833,
-      "collision_radius_m": 0.367,
+      "collision_radius_m": 0.113,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 2,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.225,
+        0.225
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.09
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_58_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_59",
@@ -1467,14 +1903,24 @@
         99
       ],
       "world_height_m": 4.125,
-      "collision_radius_m": 0.273,
+      "collision_radius_m": 0.263,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 2,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.525,
+        0.525
+      ],
+      "collision_offset_m": [
+        0.042,
+        -0.21
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_59_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_60",
@@ -1486,14 +1932,24 @@
         49
       ],
       "world_height_m": 2.042,
-      "collision_radius_m": 0.15,
+      "collision_radius_m": 0.3,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
         "desert": 3,
         "forest": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.6,
+        0.27
+      ],
+      "collision_offset_m": [
+        -0.021,
+        -0.108
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_60_n.png",
+      "depth_strength": 0.6
     },
     {
       "id": "pack_tree_61",
@@ -1505,7 +1961,7 @@
         147
       ],
       "world_height_m": 6.125,
-      "collision_radius_m": 0.733,
+      "collision_radius_m": 0.487,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
@@ -1513,7 +1969,17 @@
         "swamp": 2,
         "stone": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.975,
+        0.975
+      ],
+      "collision_offset_m": [
+        -0.312,
+        -0.39
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_61_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_62",
@@ -1525,7 +1991,7 @@
         130
       ],
       "world_height_m": 5.417,
-      "collision_radius_m": 0.493,
+      "collision_radius_m": 0.188,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
@@ -1533,7 +1999,17 @@
         "swamp": 2,
         "stone": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.375,
+        0.375
+      ],
+      "collision_offset_m": [
+        0.021,
+        -0.15
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_62_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_63",
@@ -1545,7 +2021,7 @@
         86
       ],
       "world_height_m": 3.583,
-      "collision_radius_m": 0.34,
+      "collision_radius_m": 0.094,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
@@ -1553,7 +2029,17 @@
         "swamp": 2,
         "stone": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.188,
+        0.188
+      ],
+      "collision_offset_m": [
+        0.021,
+        -0.075
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_63_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_64",
@@ -1565,7 +2051,7 @@
         37
       ],
       "world_height_m": 1.542,
-      "collision_radius_m": 0.15,
+      "collision_radius_m": 0.319,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -1574,7 +2060,17 @@
         "swamp": 3,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.638,
+        0.287
+      ],
+      "collision_offset_m": [
+        -0.146,
+        -0.115
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_64_n.png",
+      "depth_strength": 0.6
     },
     {
       "id": "pack_tree_65",
@@ -1586,7 +2082,7 @@
         92
       ],
       "world_height_m": 3.833,
-      "collision_radius_m": 0.508,
+      "collision_radius_m": 1.125,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -1595,7 +2091,17 @@
         "swamp": 3,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        2.25,
+        1.012
+      ],
+      "collision_offset_m": [
+        0.25,
+        -0.405
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_65_n.png",
+      "depth_strength": 0.6
     },
     {
       "id": "pack_tree_66",
@@ -1607,7 +2113,7 @@
         54
       ],
       "world_height_m": 2.25,
-      "collision_radius_m": 0.583,
+      "collision_radius_m": 0.694,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -1615,7 +2121,17 @@
         "forest": 2,
         "swamp": 3
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.388,
+        0.624
+      ],
+      "collision_offset_m": [
+        -0.25,
+        -0.25
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_66_n.png",
+      "depth_strength": 0.6
     },
     {
       "id": "pack_tree_67",
@@ -1627,7 +2143,7 @@
         57
       ],
       "world_height_m": 2.375,
-      "collision_radius_m": 0.317,
+      "collision_radius_m": 0.713,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -1636,7 +2152,17 @@
         "swamp": 3,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.425,
+        0.641
+      ],
+      "collision_offset_m": [
+        -0.021,
+        -0.257
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_67_n.png",
+      "depth_strength": 0.6
     },
     {
       "id": "pack_tree_68",
@@ -1648,7 +2174,7 @@
         150
       ],
       "world_height_m": 6.25,
-      "collision_radius_m": 0.733,
+      "collision_radius_m": 0.131,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
@@ -1656,7 +2182,17 @@
         "swamp": 2,
         "stone": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.263,
+        0.263
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.105
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_68_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_69",
@@ -1668,7 +2204,7 @@
         45
       ],
       "world_height_m": 1.875,
-      "collision_radius_m": 0.483,
+      "collision_radius_m": 1.069,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -1677,7 +2213,17 @@
         "swamp": 3,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        2.138,
+        0.962
+      ],
+      "collision_offset_m": [
+        -0.083,
+        -0.385
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_69_n.png",
+      "depth_strength": 0.6
     },
     {
       "id": "pack_tree_70",
@@ -1689,7 +2235,7 @@
         49
       ],
       "world_height_m": 2.042,
-      "collision_radius_m": 0.45,
+      "collision_radius_m": 0.975,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -1698,7 +2244,17 @@
         "swamp": 3,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.95,
+        0.877
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.351
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_70_n.png",
+      "depth_strength": 0.6
     },
     {
       "id": "pack_tree_71",
@@ -1710,7 +2266,7 @@
         37
       ],
       "world_height_m": 1.542,
-      "collision_radius_m": 0.317,
+      "collision_radius_m": 0.713,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -1719,7 +2275,17 @@
         "swamp": 3,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.425,
+        0.641
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.257
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_71_n.png",
+      "depth_strength": 0.6
     },
     {
       "id": "pack_tree_72",
@@ -1731,7 +2297,7 @@
         54
       ],
       "world_height_m": 2.25,
-      "collision_radius_m": 0.517,
+      "collision_radius_m": 0.675,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -1739,7 +2305,17 @@
         "forest": 2,
         "swamp": 3
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.35,
+        0.608
+      ],
+      "collision_offset_m": [
+        0.125,
+        -0.243
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_72_n.png",
+      "depth_strength": 0.6
     },
     {
       "id": "pack_tree_73",
@@ -1751,7 +2327,7 @@
         36
       ],
       "world_height_m": 1.5,
-      "collision_radius_m": 0.367,
+      "collision_radius_m": 0.525,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -1759,7 +2335,17 @@
         "forest": 2,
         "swamp": 3
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.05,
+        0.473
+      ],
+      "collision_offset_m": [
+        0.083,
+        -0.189
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_73_n.png",
+      "depth_strength": 0.6
     },
     {
       "id": "pack_tree_74",
@@ -1771,14 +2357,24 @@
         37
       ],
       "world_height_m": 1.542,
-      "collision_radius_m": 0.508,
+      "collision_radius_m": 0.656,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
         "desert": 3,
         "forest": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.312,
+        0.591
+      ],
+      "collision_offset_m": [
+        -0.292,
+        -0.236
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_74_n.png",
+      "depth_strength": 0.6
     },
     {
       "id": "pack_tree_75",
@@ -1790,14 +2386,24 @@
         156
       ],
       "world_height_m": 6.5,
-      "collision_radius_m": 1.013,
+      "collision_radius_m": 0.619,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "swamp": 6,
         "grass": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.238,
+        1.238
+      ],
+      "collision_offset_m": [
+        0.562,
+        -0.495
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_75_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_76",
@@ -1809,14 +2415,24 @@
         50
       ],
       "world_height_m": 2.083,
-      "collision_radius_m": 0.307,
+      "collision_radius_m": 0.244,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "swamp": 6,
         "grass": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.487,
+        0.487
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.195
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_76_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_77",
@@ -1828,14 +2444,24 @@
         128
       ],
       "world_height_m": 5.333,
-      "collision_radius_m": 0.673,
+      "collision_radius_m": 0.656,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "swamp": 1,
         "grove": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.312,
+        1.312
+      ],
+      "collision_offset_m": [
+        -0.021,
+        -0.525
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_77_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_78",
@@ -1847,13 +2473,23 @@
         156
       ],
       "world_height_m": 6.5,
-      "collision_radius_m": 0.92,
+      "collision_radius_m": 0.562,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.125,
+        1.125
+      ],
+      "collision_offset_m": [
+        0.021,
+        -0.45
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_78_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_79",
@@ -1865,13 +2501,23 @@
         55
       ],
       "world_height_m": 2.292,
-      "collision_radius_m": 0.327,
+      "collision_radius_m": 0.169,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.338,
+        0.338
+      ],
+      "collision_offset_m": [
+        0.021,
+        -0.135
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_79_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_80",
@@ -1883,13 +2529,23 @@
         119
       ],
       "world_height_m": 4.958,
-      "collision_radius_m": 0.587,
+      "collision_radius_m": 0.638,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "snow": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.275,
+        1.275
+      ],
+      "collision_offset_m": [
+        0.021,
+        -0.51
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_80_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_81",
@@ -1901,13 +2557,23 @@
         139
       ],
       "world_height_m": 5.792,
-      "collision_radius_m": 0.8,
+      "collision_radius_m": 0.506,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grass": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.012,
+        1.012
+      ],
+      "collision_offset_m": [
+        0.375,
+        -0.405
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_81_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_82",
@@ -1919,13 +2585,23 @@
         72
       ],
       "world_height_m": 3.0,
-      "collision_radius_m": 0.36,
+      "collision_radius_m": 0.338,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grass": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.675,
+        0.675
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.27
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_82_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_83",
@@ -1937,14 +2613,24 @@
         138
       ],
       "world_height_m": 5.75,
-      "collision_radius_m": 0.76,
+      "collision_radius_m": 0.469,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grass": 1,
         "magic": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.938,
+        0.938
+      ],
+      "collision_offset_m": [
+        0.333,
+        -0.375
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_83_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_86",
@@ -1956,13 +2642,23 @@
         91
       ],
       "world_height_m": 3.792,
-      "collision_radius_m": 0.347,
+      "collision_radius_m": 0.206,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grass": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.412,
+        0.412
+      ],
+      "collision_offset_m": [
+        -0.062,
+        -0.165
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_86_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_87",
@@ -1974,14 +2670,24 @@
         70
       ],
       "world_height_m": 2.917,
-      "collision_radius_m": 0.26,
+      "collision_radius_m": 0.094,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
         "grass": 1,
         "magic": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        0.188,
+        0.188
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.075
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_87_n.png",
+      "depth_strength": 0.7
     },
     {
       "id": "pack_tree_88",
@@ -1993,14 +2699,24 @@
         31
       ],
       "world_height_m": 1.292,
-      "collision_radius_m": 0.467,
+      "collision_radius_m": 0.506,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
         "desert": 3,
         "forest": 1
       },
-      "source": "tools/tile_pack/build.py:foliage/trees.png"
+      "source": "tools/tile_pack/build.py:foliage/trees.png",
+      "collision_footprint_m": [
+        1.012,
+        0.456
+      ],
+      "collision_offset_m": [
+        0.125,
+        -0.182
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/tree_88_n.png",
+      "depth_strength": 0.6
     },
     {
       "id": "pack_bush_00",
@@ -2012,7 +2728,7 @@
         39
       ],
       "world_height_m": 1.625,
-      "collision_radius_m": 0.345,
+      "collision_radius_m": 0.75,
       "layer": "main",
       "wind": 0.6,
       "biomes": {
@@ -2020,7 +2736,17 @@
         "forest": 3,
         "swamp": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png"
+      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png",
+      "collision_footprint_m": [
+        1.5,
+        0.9
+      ],
+      "collision_offset_m": [
+        -0.062,
+        -0.36
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/bush_00_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_bush_01",
@@ -2032,7 +2758,7 @@
         34
       ],
       "world_height_m": 1.417,
-      "collision_radius_m": 0.278,
+      "collision_radius_m": 0.675,
       "layer": "main",
       "wind": 0.6,
       "biomes": {
@@ -2040,7 +2766,17 @@
         "forest": 3,
         "swamp": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png"
+      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png",
+      "collision_footprint_m": [
+        1.35,
+        0.81
+      ],
+      "collision_offset_m": [
+        0.042,
+        -0.324
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/bush_01_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_bush_02",
@@ -2052,14 +2788,24 @@
         36
       ],
       "world_height_m": 1.5,
-      "collision_radius_m": 0.285,
+      "collision_radius_m": 0.656,
       "layer": "main",
       "wind": 0.6,
       "biomes": {
         "grass": 3,
         "grove": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png"
+      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png",
+      "collision_footprint_m": [
+        1.312,
+        0.787
+      ],
+      "collision_offset_m": [
+        -0.229,
+        -0.315
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/bush_02_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_bush_03",
@@ -2071,14 +2817,24 @@
         34
       ],
       "world_height_m": 1.417,
-      "collision_radius_m": 0.285,
+      "collision_radius_m": 0.656,
       "layer": "main",
       "wind": 0.6,
       "biomes": {
         "grass": 3,
         "grove": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png"
+      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png",
+      "collision_footprint_m": [
+        1.312,
+        0.787
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.315
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/bush_03_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_bush_04",
@@ -2090,14 +2846,24 @@
         34
       ],
       "world_height_m": 1.417,
-      "collision_radius_m": 0.3,
+      "collision_radius_m": 0.675,
       "layer": "main",
       "wind": 0.6,
       "biomes": {
         "grass": 2,
         "swamp": 4
       },
-      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png"
+      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png",
+      "collision_footprint_m": [
+        1.35,
+        0.81
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.324
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/bush_04_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_bush_05",
@@ -2109,14 +2875,24 @@
         31
       ],
       "world_height_m": 1.292,
-      "collision_radius_m": 0.292,
+      "collision_radius_m": 0.713,
       "layer": "main",
       "wind": 0.6,
       "biomes": {
         "grass": 2,
         "swamp": 4
       },
-      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png"
+      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png",
+      "collision_footprint_m": [
+        1.425,
+        0.855
+      ],
+      "collision_offset_m": [
+        -0.354,
+        -0.342
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/bush_05_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_bush_06",
@@ -2188,14 +2964,24 @@
         30
       ],
       "world_height_m": 1.25,
-      "collision_radius_m": 0.255,
+      "collision_radius_m": 0.619,
       "layer": "main",
       "wind": 0.6,
       "biomes": {
         "grass": 3,
         "grove": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png"
+      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png",
+      "collision_footprint_m": [
+        1.238,
+        0.743
+      ],
+      "collision_offset_m": [
+        -0.125,
+        -0.297
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/bush_09_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_bush_10",
@@ -2207,14 +2993,24 @@
         31
       ],
       "world_height_m": 1.292,
-      "collision_radius_m": 0.262,
+      "collision_radius_m": 0.562,
       "layer": "main",
       "wind": 0.6,
       "biomes": {
         "grass": 2,
         "swamp": 4
       },
-      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png"
+      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png",
+      "collision_footprint_m": [
+        1.125,
+        0.675
+      ],
+      "collision_offset_m": [
+        -0.104,
+        -0.27
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/bush_10_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_bush_11",
@@ -2226,7 +3022,7 @@
         23
       ],
       "world_height_m": 0.958,
-      "collision_radius_m": 0.195,
+      "collision_radius_m": 0.487,
       "layer": "main",
       "wind": 0.6,
       "biomes": {
@@ -2234,7 +3030,17 @@
         "forest": 3,
         "swamp": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png"
+      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png",
+      "collision_footprint_m": [
+        0.975,
+        0.585
+      ],
+      "collision_offset_m": [
+        -0.021,
+        -0.234
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/bush_11_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_bush_12",
@@ -2246,14 +3052,24 @@
         26
       ],
       "world_height_m": 1.083,
-      "collision_radius_m": 0.225,
+      "collision_radius_m": 0.562,
       "layer": "main",
       "wind": 0.6,
       "biomes": {
         "grass": 3,
         "grove": 2
       },
-      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png"
+      "source": "tools/tile_pack/build.py:foliage/bushes_grass.png",
+      "collision_footprint_m": [
+        1.125,
+        0.675
+      ],
+      "collision_offset_m": [
+        0.188,
+        -0.27
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/bush_12_n.png",
+      "depth_strength": 0.8
     },
     {
       "id": "pack_bush_13",
@@ -2653,7 +3469,7 @@
         74
       ],
       "world_height_m": 3.083,
-      "collision_radius_m": 1.32,
+      "collision_radius_m": 1.819,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2662,7 +3478,17 @@
         "grass": 1,
         "magic": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        3.638,
+        2.183
+      ],
+      "collision_offset_m": [
+        1.167,
+        -0.873
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_00_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_01",
@@ -2674,7 +3500,7 @@
         73
       ],
       "world_height_m": 3.042,
-      "collision_radius_m": 1.12,
+      "collision_radius_m": 1.575,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2683,7 +3509,17 @@
         "grass": 1,
         "magic": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        3.15,
+        1.89
+      ],
+      "collision_offset_m": [
+        0.146,
+        -0.756
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_01_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_02",
@@ -2695,7 +3531,7 @@
         60
       ],
       "world_height_m": 2.5,
-      "collision_radius_m": 1.173,
+      "collision_radius_m": 1.613,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2704,7 +3540,17 @@
         "grass": 1,
         "magic": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        3.225,
+        1.935
+      ],
+      "collision_offset_m": [
+        0.188,
+        -0.774
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_02_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_03",
@@ -2716,7 +3562,7 @@
         78
       ],
       "world_height_m": 3.25,
-      "collision_radius_m": 0.813,
+      "collision_radius_m": 1.106,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2725,7 +3571,17 @@
         "grass": 1,
         "magic": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        2.213,
+        1.328
+      ],
+      "collision_offset_m": [
+        -0.167,
+        -0.531
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_03_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_04",
@@ -2737,7 +3593,7 @@
         35
       ],
       "world_height_m": 1.458,
-      "collision_radius_m": 0.64,
+      "collision_radius_m": 0.863,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2748,7 +3604,17 @@
         "snow": 1,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        1.725,
+        1.035
+      ],
+      "collision_offset_m": [
+        0.271,
+        -0.414
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_04_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_05",
@@ -2760,7 +3626,7 @@
         51
       ],
       "world_height_m": 2.125,
-      "collision_radius_m": 0.88,
+      "collision_radius_m": 1.163,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2771,7 +3637,17 @@
         "snow": 1,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        2.325,
+        1.395
+      ],
+      "collision_offset_m": [
+        0.125,
+        -0.558
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_05_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_06",
@@ -2783,7 +3659,7 @@
         55
       ],
       "world_height_m": 2.292,
-      "collision_radius_m": 1.04,
+      "collision_radius_m": 1.406,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2792,7 +3668,17 @@
         "grass": 1,
         "magic": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        2.812,
+        1.688
+      ],
+      "collision_offset_m": [
+        -0.979,
+        -0.675
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_06_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_07",
@@ -2804,7 +3690,7 @@
         36
       ],
       "world_height_m": 1.5,
-      "collision_radius_m": 0.827,
+      "collision_radius_m": 1.144,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2815,7 +3701,17 @@
         "snow": 1,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        2.288,
+        1.373
+      ],
+      "collision_offset_m": [
+        -0.521,
+        -0.549
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_07_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_08",
@@ -2827,7 +3723,7 @@
         61
       ],
       "world_height_m": 2.542,
-      "collision_radius_m": 0.933,
+      "collision_radius_m": 1.294,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2836,7 +3732,17 @@
         "grass": 1,
         "magic": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        2.587,
+        1.552
+      ],
+      "collision_offset_m": [
+        0.125,
+        -0.621
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_08_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_09",
@@ -2848,7 +3754,7 @@
         37
       ],
       "world_height_m": 1.542,
-      "collision_radius_m": 0.667,
+      "collision_radius_m": 0.938,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2859,7 +3765,17 @@
         "snow": 1,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        1.875,
+        1.125
+      ],
+      "collision_offset_m": [
+        0.375,
+        -0.45
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_09_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_10",
@@ -2871,7 +3787,7 @@
         35
       ],
       "world_height_m": 1.458,
-      "collision_radius_m": 0.733,
+      "collision_radius_m": 0.938,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2882,7 +3798,17 @@
         "snow": 1,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        1.875,
+        1.125
+      ],
+      "collision_offset_m": [
+        -0.292,
+        -0.45
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_10_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_11",
@@ -2894,7 +3820,7 @@
         32
       ],
       "world_height_m": 1.333,
-      "collision_radius_m": 0.773,
+      "collision_radius_m": 1.069,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2905,7 +3831,17 @@
         "snow": 1,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        2.138,
+        1.282
+      ],
+      "collision_offset_m": [
+        0.542,
+        -0.513
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_11_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_12",
@@ -2917,7 +3853,7 @@
         26
       ],
       "world_height_m": 1.083,
-      "collision_radius_m": 0.56,
+      "collision_radius_m": 0.675,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2928,7 +3864,17 @@
         "snow": 1,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        1.35,
+        0.81
+      ],
+      "collision_offset_m": [
+        0.375,
+        -0.324
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_12_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_13",
@@ -2940,7 +3886,7 @@
         42
       ],
       "world_height_m": 1.75,
-      "collision_radius_m": 0.587,
+      "collision_radius_m": 0.787,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2951,7 +3897,17 @@
         "snow": 1,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        1.575,
+        0.945
+      ],
+      "collision_offset_m": [
+        -0.5,
+        -0.378
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_13_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_14",
@@ -2963,7 +3919,7 @@
         34
       ],
       "world_height_m": 1.417,
-      "collision_radius_m": 0.72,
+      "collision_radius_m": 0.9,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2974,7 +3930,17 @@
         "snow": 1,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        1.8,
+        1.08
+      ],
+      "collision_offset_m": [
+        -0.5,
+        -0.432
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_14_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_15",
@@ -2986,7 +3952,7 @@
         27
       ],
       "world_height_m": 1.125,
-      "collision_radius_m": 0.747,
+      "collision_radius_m": 0.938,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -2997,7 +3963,17 @@
         "snow": 1,
         "desert": 1
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        1.875,
+        1.125
+      ],
+      "collision_offset_m": [
+        -0.583,
+        -0.45
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_15_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_16",
@@ -3009,7 +3985,7 @@
         27
       ],
       "world_height_m": 1.125,
-      "collision_radius_m": 0.52,
+      "collision_radius_m": 0.713,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -3019,7 +3995,17 @@
         "snow": 2,
         "desert": 2
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        1.425,
+        0.855
+      ],
+      "collision_offset_m": [
+        -0.167,
+        -0.342
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_16_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_17",
@@ -3031,7 +4017,7 @@
         27
       ],
       "world_height_m": 1.125,
-      "collision_radius_m": 0.427,
+      "collision_radius_m": 0.581,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -3041,7 +4027,17 @@
         "snow": 2,
         "desert": 2
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        1.163,
+        0.698
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.279
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_17_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_18",
@@ -3053,7 +4049,7 @@
         26
       ],
       "world_height_m": 1.083,
-      "collision_radius_m": 0.68,
+      "collision_radius_m": 0.806,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -3063,7 +4059,17 @@
         "snow": 2,
         "desert": 2
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        1.613,
+        0.968
+      ],
+      "collision_offset_m": [
+        0.438,
+        -0.387
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_18_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_19",
@@ -3075,7 +4081,7 @@
         24
       ],
       "world_height_m": 1.0,
-      "collision_radius_m": 0.413,
+      "collision_radius_m": 0.562,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -3085,7 +4091,17 @@
         "snow": 2,
         "desert": 2
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        1.125,
+        0.675
+      ],
+      "collision_offset_m": [
+        0.229,
+        -0.27
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_19_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_20",
@@ -3097,7 +4113,7 @@
         21
       ],
       "world_height_m": 0.875,
-      "collision_radius_m": 0.507,
+      "collision_radius_m": 0.656,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -3107,7 +4123,17 @@
         "snow": 2,
         "desert": 2
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        1.312,
+        0.787
+      ],
+      "collision_offset_m": [
+        -0.354,
+        -0.315
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_20_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_21",
@@ -3119,7 +4145,7 @@
         25
       ],
       "world_height_m": 1.042,
-      "collision_radius_m": 0.427,
+      "collision_radius_m": 0.506,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -3129,7 +4155,17 @@
         "snow": 2,
         "desert": 2
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        1.012,
+        0.607
+      ],
+      "collision_offset_m": [
+        -0.292,
+        -0.243
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_21_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_22",
@@ -3141,7 +4177,7 @@
         11
       ],
       "world_height_m": 0.458,
-      "collision_radius_m": 0.253,
+      "collision_radius_m": 0.206,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -3151,7 +4187,17 @@
         "snow": 2,
         "desert": 2
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        0.412,
+        0.247
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.099
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_22_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_23",
@@ -3163,7 +4209,7 @@
         18
       ],
       "world_height_m": 0.75,
-      "collision_radius_m": 0.28,
+      "collision_radius_m": 0.356,
       "layer": "main",
       "wind": 0.0,
       "biomes": {
@@ -3173,7 +4219,17 @@
         "snow": 2,
         "desert": 2
       },
-      "source": "tools/tile_pack/build.py:props/rocks.png"
+      "source": "tools/tile_pack/build.py:props/rocks.png",
+      "collision_footprint_m": [
+        0.713,
+        0.427
+      ],
+      "collision_offset_m": [
+        0.0,
+        -0.171
+      ],
+      "normal_texture": "res://assets/runtime/world/pack/depth/rock_23_n.png",
+      "depth_strength": 1.0
     },
     {
       "id": "pack_rock_24",

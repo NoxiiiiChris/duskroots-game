@@ -121,16 +121,29 @@ func _physics_process(_delta: float) -> void:
 		ready_msec = (Time.get_ticks_usec()-started_usec)/1000.0
 
 func _place_props(body: StaticBody3D, coord: ChunkCoord) -> void:
-	for candidate: Dictionary in WorldPropScatter.candidates(runtime.seed,props,coord,spawn_anchor,SPAWN_CLEARING_METRES,_prop_biome):
+	for candidate: Dictionary in WorldPropScatter.candidates(runtime.seed,props,coord,spawn_anchor,SPAWN_CLEARING_METRES,_prop_biome,_spacing_biome):
 		if _in_clearing(candidate.x,candidate.z) or not is_open_ground(candidate.x,candidate.z): continue
 		var hit := terrain_ray(candidate.x,candidate.z)
 		if hit.is_empty() or hit.collider!=body: continue
 		# Children of the chunk body, so eviction frees them with their ground.
-		body.add_child(WorldPropScatter.build(candidate,hit.position.y))
+		var prop := WorldPropScatter.build(candidate,hit.position.y)
+		var leaves := TreeLeafEmitter.create(candidate.prop,props,str(cell_at(candidate.x,candidate.z).get("biome","")),candidate.x,candidate.z)
+		if leaves!=null: prop.add_child(leaves)
+		body.add_child(prop)
 
 ## Biome for prop scatter; empty (skip) where props must not stand.
 func _prop_biome(x: float, z: float) -> String:
 	return str(cell_at(x,z).get("biome","")) if is_open_ground(x,z) else ""
+
+## Biome from the deterministic terrain field alone (no chunk residency), so
+## prop spacing against neighbouring chunks never depends on load order.
+var _spacing_field: TerracedWorldGenerator.Field
+func _spacing_biome(x: float, z: float) -> String:
+	# One cached field (noise setup is costly); dropped when its memo grows large.
+	if _spacing_field==null or _spacing_field.heights.size()>60000:
+		_spacing_field = TerracedWorldGenerator.Field.new(runtime.generator)
+	var cell: Dictionary = _spacing_field.cell(floori(x/2.0),floori(z/2.0))
+	return str(cell.get("biome","")) if cell.get("kind","")=="ground" and cell.get("biome","")!="beach" else ""
 
 func _in_clearing(x: float, z: float) -> bool:
 	for clearing: Array in prop_clearings:

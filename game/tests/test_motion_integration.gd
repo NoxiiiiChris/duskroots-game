@@ -141,7 +141,8 @@ func run() -> void:
 		await frames(8)
 		Input.action_press("move_right")
 		if running: Input.action_press("sprint")
-		await frames(3)
+		# Let the eased start reach full speed before measuring.
+		await frames(24)
 		var before: Vector3 = app.player.position
 		var elapsed := 0.0
 		for i in range(24):
@@ -150,7 +151,8 @@ func run() -> void:
 		var distance := Vector2(app.player.position.x-before.x,app.player.position.z-before.z).length()
 		var speed: float = app.player.run_speed() if running else app.player.walk_speed()
 		check(absf(distance/elapsed-speed)<0.2,"Measured movement speed remains "+str(speed))
-		check(absf(app.player.visual.speed_scale-1.0)<0.02,"Authored playback duration at intended movement speed")
+		var state := "run" if running else "walk"
+		check(absf(app.player.visual.speed_scale*app.player.cycle_speed(state)-speed)<0.15,"Playback rate keeps the feet planted at the intended movement speed")
 		await capture("sprint-east" if running else "walk-east")
 		check(app.player.start_jump(),"Jump starts from locomotion")
 		check(app.player.jump_state==("sprint_jump" if running else "jump"),"Correct normal/sprint jump state")

@@ -49,7 +49,8 @@ func walk_to(scene: Node, target: Vector3) -> bool:
 			for action: String in ["move_left","move_right","move_up","move_down"]:
 				Input.action_release(action)
 			return true
-		var input: Vector3 = remaining.normalized().rotated(Vector3.UP,-PI/4)
+		var screen_input: Vector2 = CardinalFacing.world_to_screen(remaining.normalized())
+		var input := Vector3(screen_input.x,0,screen_input.y)
 		Input.action_press("move_right",maxf(0,input.x))
 		Input.action_press("move_left",maxf(0,-input.x))
 		Input.action_press("move_down",maxf(0,input.z))
@@ -75,13 +76,13 @@ func run() -> void:
 	var toward: Vector3 = (scene.camera.position-scene.focus).normalized()
 	check(absf(toward.x-toward.y)<0.001 and absf(toward.y-toward.z)<0.001,"True isometric equal-axis camera")
 	var diagonal: Vector3 = scene.player.movement_vector(Vector2(1,1),false)
-	check(absf(diagonal.length()-4.5)<0.001,"Diagonal movement does not exceed walk speed")
+	check(absf(diagonal.length()-scene.player.walk_speed())<0.001,"Diagonal movement does not exceed walk speed")
 	check(scene.player.movement_vector(Vector2.ZERO,true)==Vector3.ZERO,"Zero input stops horizontal motion")
 	var right: Vector3 = scene.player.movement_vector(Vector2.RIGHT,false)
-	check(right.dot(scene.camera.global_basis.x)>4.49,"Right input follows screen-right camera axis")
+	check(right.dot(scene.camera.global_basis.x)>scene.player.walk_speed()-0.01,"Right input follows screen-right camera axis")
 	var up: Vector3 = scene.player.movement_vector(Vector2.UP,false)
 	check(up.dot(scene.camera.global_basis.y)>0,"Up input projects toward screen top")
-	check(absf(scene.player.movement_vector(Vector2.RIGHT,true).length()-7.0)<0.001,"Sprint uses bounded speed")
+	check(absf(scene.player.movement_vector(Vector2.RIGHT,true).length()-scene.player.run_speed())<0.001,"Sprint uses bounded speed")
 	scene.begin()
 	await frames(3)
 	scene.session.world.state.minute = 1140
@@ -121,7 +122,7 @@ func run() -> void:
 	scene.animation_showcase.close()
 	var before: Vector3 = scene.player.position
 	Input.action_press("move_right")
-	await frames(30)
+	await frames(60)
 	Input.action_release("move_right")
 	check(scene.player.position.distance_to(before)>1,"Real physics moves player from input")
 	scene.show_menu()
@@ -137,7 +138,7 @@ func run() -> void:
 	scene.player.velocity = Vector3.ZERO
 	Input.action_press("move_up")
 	Input.action_press("move_right")
-	await frames(80)
+	await frames(190)
 	Input.action_release("move_up")
 	Input.action_release("move_right")
 	check(scene.player.position.z<-4.0,"Former house footprint is traversable without a hidden wall")
@@ -145,7 +146,7 @@ func run() -> void:
 	scene.player.velocity = Vector3.ZERO
 	Input.action_press("move_right")
 	Input.action_press("move_down")
-	await frames(95)
+	await frames(225)
 	Input.action_release("move_right")
 	Input.action_release("move_down")
 	check(scene.player.position.x>14.6 and scene.player.is_on_floor(),"Former bridge footprint has continuous bootstrap collision")
@@ -153,7 +154,7 @@ func run() -> void:
 	scene.player.velocity = Vector3.ZERO
 	Input.action_press("move_right")
 	Input.action_press("move_down")
-	await frames(55)
+	await frames(130)
 	Input.action_release("move_right")
 	Input.action_release("move_down")
 	check(scene.player.position.x>12,"Former stream bank no longer blocks empty-world traversal")
@@ -164,7 +165,7 @@ func run() -> void:
 	check(not scene.player.occluded_outline.visible,"Removed house cannot leave an invisible occluder")
 	var occluder := StaticBody3D.new()
 	occluder.collision_layer = 2
-	occluder.position = scene.player.position+Vector3(3,3,3)
+	occluder.position = scene.player.position+scene.CAMERA_OFFSET.normalized()*5.2
 	var blocker := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(5,5,5)

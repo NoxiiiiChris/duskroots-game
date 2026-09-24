@@ -37,14 +37,61 @@ func run() -> void:
 	var cover := WorldPropScatter.candidates(WorldSeed.create("1"),layered,ChunkCoord.create(0,0),Vector3(99,0,99),0.0)
 	check(cover.size()==64 and cover[0].prop.id=="grass_x","Cover layer fills its dense 8x8 grid")
 	var cover_body := WorldPropScatter.build(cover[0],0.0)
-	check(cover_body.collision_layer==0 and cover_body.get_node("Sprite").cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"Ground cover has no collision and casts no shadow")
+	check(cover_body.collision_layer==0 and cover_body.get_node("Sprite").cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_ON,"Ground cover has no collision and casts the sun shadow like every prop")
 	cover_body.free()
 	var real := WorldPropCatalog.load_default()
 	check(real.errors.is_empty() and real.props.size()>=100 and not real.layer_empty("main","grass") and not real.layer_empty("cover","grass"),"Shipped biome manifest loads cleanly: "+str(real.errors))
 	check(real.biomes.has("snow") and not real.particles.is_empty() and real.pick(12345,"main","snow").biomes.has("snow"),"Biome weights pick biome props; particle groups load")
 	check(real.layer_empty("main","magic")==false and not "magic" in TerracedWorldGenerator.BIOMES,"Magic biome is built but not generated")
+	# Schema 3: collision follows the sprite footprint; volume maps for solids.
+	var footprints_ok := true
+	var depth_ok := true
+	var flat_ok := true
+	var tree_prop: Dictionary = {}
+	var rock_prop: Dictionary = {}
+	for entry: Dictionary in real.props:
+		var solid: bool = entry.collision_radius>0.0
+		if solid and (entry.footprint.x<=0.0 or entry.footprint.y<=0.0): footprints_ok = false
+		if entry.depth_strength>0.0:
+			var normal: Texture2D = entry.normal_texture
+			if normal==null or normal.get_size()!=entry.texture.get_size(): depth_ok = false
+			elif entry.id=="pack_rock_05":
+				var sprite_image: Image = entry.texture.get_image()
+				var normal_image: Image = normal.get_image()
+				for y in range(0,sprite_image.get_height(),3):
+					for x in range(0,sprite_image.get_width(),3):
+						if (sprite_image.get_pixel(x,y).a>0.5)!=(normal_image.get_pixel(x,y).a>0.0): depth_ok = false
+		if entry.layer=="cover" and (entry.depth_strength>0.0 or entry.collision_radius>0.0): flat_ok = false
+		if entry.category=="tree" and entry.footprint!=Vector2.ZERO and tree_prop.is_empty(): tree_prop = entry
+		if entry.category=="rock" and entry.footprint!=Vector2.ZERO and rock_prop.is_empty(): rock_prop = entry
+	check(footprints_ok,"Every solid shipped prop has a positive ground footprint")
+	check(depth_ok,"Depth maps match their sprite size and are transparent exactly where the sprite is")
+	check(flat_ok,"Ground cover and pebbles stay flat and walk-through")
+	var rock_shape := WorldPropScatter.collision_shape(rock_prop,false)
+	var rock_mirror := WorldPropScatter.collision_shape(rock_prop,true)
+	check(rock_shape.shape is BoxShape3D and is_equal_approx(rock_shape.shape.size.x,rock_prop.footprint.x) and is_equal_approx(rock_shape.shape.size.z,rock_prop.footprint.y),"Rock collision box has the measured footprint width and depth")
+	var local_rock: Vector3 = rock_shape.position.rotated(Vector3.UP,-CardinalFacing.SCREEN_YAW)
+	var local_mirror: Vector3 = rock_mirror.position.rotated(Vector3.UP,-CardinalFacing.SCREEN_YAW)
+	check(is_equal_approx(local_mirror.x,-local_rock.x) and is_equal_approx(local_mirror.z,local_rock.z) and local_rock.z<0.0,"Mirrored sprites mirror the footprint; it sits behind the front edge")
+	var tree_shape := WorldPropScatter.collision_shape(tree_prop,false)
+	check(tree_shape.shape is CylinderShape3D and is_equal_approx(tree_shape.shape.radius,tree_prop.footprint.x/2.0) and tree_prop.footprint.x<tree_prop.texture.get_width()*tree_prop.pixel_size*0.5,"Tree collision is its trunk, not its crown")
+	rock_shape.free()
+	rock_mirror.free()
+	tree_shape.free()
+	var leaves := TreeLeafEmitter.create(tree_prop,real,"grass",3.0,4.0)
+	check(leaves!=null and not leaves.local_coords and leaves.position.y>tree_prop.texture.get_height()*tree_prop.pixel_size*0.5,"Trees shed world-space leaves from their crown")
+	check(TreeLeafEmitter.create(rock_prop,real,"grass",3.0,4.0)==null and TreeLeafEmitter.create(tree_prop,real,"snow",3.0,4.0)==null,"Rocks and leafless biomes have no leaf emitter")
+	if leaves!=null: leaves.free()
+	var ambient := WindParticles.new()
+	ambient.configure(null,real)
+	var leaf_free := true
+	for biome: String in real.biomes:
+		for group: String in ambient.groups_for(biome):
+			if group in TreeLeafEmitter.LEAF_GROUPS: leaf_free = false
+	check(leaf_free,"Ambient wind particles carry no leaves")
+	ambient.free()
 	var empty := WorldPropCatalog.new()
-	empty.parse({"schema":3},"res://art/")
+	empty.parse({"schema":4},"res://art/")
 	check(empty.is_empty() and not empty.errors.is_empty(),"Wrong schema yields an empty catalog")
 	check(WorldPropCatalog.from_file("res://does/not/exist.json").is_empty(),"Missing manifest keeps the world playable")
 	var seed := WorldSeed.create("1")
@@ -60,12 +107,26 @@ func run() -> void:
 	for c: Dictionary in first:
 		inside = inside and c.x>=32.0 and c.x<48.0 and c.z>=-48.0 and c.z<-32.0
 	check(inside,"Candidates stay inside their chunk")
+	# No piles: main props keep their spacing, cover keeps clear of them.
+	var spaced := true
+	var cover_clear := true
+	for chunk_x in range(-2,3):
+		var dense := WorldPropScatter.candidates(seed,real,ChunkCoord.create(chunk_x,1),Vector3.ZERO,0.0,func(_x: float, _z: float) -> String: return "forest")
+		var mains := dense.filter(func(c: Dictionary) -> bool: return c.prop.layer=="main")
+		for a: Dictionary in mains:
+			for b: Dictionary in mains:
+				if a.key!=b.key and Vector2(a.x-b.x,a.z-b.z).length()<WorldPropScatter.MAIN_SPACING: spaced = false
+			for c: Dictionary in dense:
+				if c.prop.layer=="cover" and Vector2(a.x-c.x,a.z-c.z).length()<WorldPropScatter.COVER_CLEARANCE: cover_clear = false
+	check(spaced,"Main props (trees, rocks, bushes) keep a minimum spacing: no piles")
+	check(cover_clear,"Ground cover keeps clear of main props")
 	var other := WorldPropScatter.candidates(WorldSeed.create("2"),catalog,coord,Vector3.ZERO,0.0)
 	check(other.size()!=first.size() or other.is_empty() or other[0].x!=first[0].x,"Different seed changes placement")
 	var cleared := WorldPropScatter.candidates(seed,catalog,coord,Vector3(40,0,-40),100.0)
 	check(cleared.is_empty(),"Spawn clearing removes nearby candidates")
 	var body := WorldPropScatter.build(first[0],1.5)
 	check(body.position.y==1.5 and body.collision_layer==2 and body.get_node("Sprite").material_override is ShaderMaterial,"Built prop is a solid layer-2 wind-shader sprite on the ground")
+	check(body.get_node("Sprite").cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_ON and not body.has_node("BlobShadow"),"Props cast the real sun shadow, no blob")
 	body.free()
 	# In-world: props attach to their chunk body and leave with it.
 	var world := GeneratedWorld.new()

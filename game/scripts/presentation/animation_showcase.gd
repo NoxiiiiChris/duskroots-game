@@ -180,6 +180,12 @@ func build_time_controls(column: VBoxContainer) -> void:
 		if app!=null and app.session!=null:
 			app.session.time_frozen = pressed)
 	column.add_child(freeze_toggle)
+	# Progression has no gameplay source before M4/M6: test it from here.
+	var xp_button := Button.new()
+	xp_button.text = "+100 XP"
+	xp_button.pressed.connect(func() -> void:
+		if app!=null and app.session!=null: app.session.world.grant_xp("local",100))
+	column.add_child(xp_button)
 	night_toggle = CheckButton.new()
 	night_toggle.text = "Nachtvorschau"
 	night_toggle.button_pressed = true

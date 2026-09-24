@@ -1,20 +1,46 @@
 shader_type spatial;
 render_mode cull_disabled;
-// Terrace tops: a seamless 256 px pixel-art base tile per biome (8 m), plus
-// variation that stops the repeat from reading: a motif overlay (same pixel
-// density) that each 8 m block shows rotated, mirrored or not at all, and
-// large stepped light/shade patches in world space. All lookups snap to the
-// 32 px/m texel grid, so every change happens on whole pixels.
+// Terrace tops with blended biomes (v2, 2026-09-23). Every biome has a
+// seamless 256 px pixel-art base tile (8 m) plus a motif overlay that each
+// 8 m block shows rotated, mirrored or not at all, and large stepped
+// light/shade patches in world space. All lookups snap to the 32 px/m texel
+// grid, so every change happens on whole pixels.
+//
+// Biome borders no longer follow the 2 m cell staircase: each biome in the
+// 3x3 neighbourhood (same terrace level only) scores the sum of a soft kernel
+// of its cells' signed distances. Summing rounds convex corners (the
+// neighbours outvote a lone corner) and fills concave ones; a value-noise
+// jitter plus an ordered dither turns the tie zone into an organic, dithered
+// crossfade instead of a hard square edge.
 
-uniform sampler2D base_tex : source_color, filter_nearest, repeat_enable;
-uniform sampler2D overlay_tex : source_color, filter_nearest, repeat_disable;
+// All biome tiles side by side (slot i at x = i*256 px): base and overlay.
+// Two atlases instead of 14 samplers: the Compatibility renderer only has
+// 16 texture units per shader and the engine needs some for shadows/lights.
+uniform sampler2D base_atlas : source_color, filter_nearest, repeat_disable;
+uniform sampler2D over_atlas : source_color, filter_nearest, repeat_disable;
+uniform float atlas_slots = 7.0;
+// This chunk's cells plus the border ring (10x10): R = biome index / 255,
+// G = terrace level + 128 (/ 255).
+uniform sampler2D biome_map : filter_nearest, repeat_disable;
+uniform vec2 chunk_origin = vec2(0.0);
+uniform float cell_metres = 2.0;
+// Per biome index: texture set (0..6) and tint.
+uniform int set_of[12];
+uniform vec3 tint_of[12];
 uniform float tile_metres = 8.0;
 uniform float px_per_metre = 32.0;
 uniform float overlay_chance = 0.7;
 uniform float macro_metres = 24.0;
 uniform float macro_strength = 0.07;
+// Kernel reach beyond a cell edge (m) and the jitter that roughens it.
+uniform float blend_metres = 0.9;
+uniform float jitter = 0.32;
 
 varying vec3 world_pos;
+// Terrace level of this surface + 1 (from the contour mesher). Contoured
+// edges do not follow cells, so a pixel's own cell may lie on another level;
+// blending uses the surface's own level, never the cell's.
+varying float surface_level;
 
 float hash(vec2 p) {
 	uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u);
@@ -22,13 +48,80 @@ float hash(vec2 p) {
 	return float(n) * (1.0 / 4294967295.0);
 }
 
+float value_noise(vec2 x) {
+	vec2 i = floor(x);
+	vec2 f = fract(x);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+float bayer4(vec2 px) {
+	int index = int(mod(px.x, 4.0)) + int(mod(px.y, 4.0)) * 4;
+	int m[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+	return (float(m[index]) + 0.5) / 16.0;
+}
+
+vec2 atlas_uv(int set, vec2 uv) {
+	return vec2((float(set) + fract(uv.x)) / atlas_slots, fract(uv.y));
+}
+
+vec3 base_color(int set, vec2 uv) {
+	return texture(base_atlas, atlas_uv(set, uv)).rgb;
+}
+
+vec4 overlay_color(int set, vec2 uv) {
+	return texture(over_atlas, atlas_uv(set, uv));
+}
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	surface_level = UV2.x;
 }
 
 void fragment() {
-	vec2 p = (floor(world_pos.xz * px_per_metre) + 0.5) / px_per_metre;
-	vec3 color = texture(base_tex, p / tile_metres).rgb;
+	vec2 px = floor(world_pos.xz * px_per_metre);
+	vec2 p = (px + 0.5) / px_per_metre;
+	vec2 cell = floor(p / cell_metres);
+	vec2 local_cell = cell - floor(chunk_origin / cell_metres) + 1.0;
+	vec4 own = texelFetch(biome_map, ivec2(clamp(local_cell, vec2(0.0), vec2(9.0))), 0);
+	int own_biome = int(round(own.r * 255.0));
+	float own_level = surface_level > 0.5 ? (surface_level - 1.0 + 128.0) / 255.0 : own.g;
+	// Score each biome of the same-level 3x3 neighbourhood.
+	int ids[9];
+	float scores[9];
+	int count = 0;
+	for (int dy = -1; dy <= 1; dy++) {
+		for (int dx = -1; dx <= 1; dx++) {
+			vec2 at = local_cell + vec2(float(dx), float(dy));
+			if (at.x < 0.0 || at.y < 0.0 || at.x > 9.0 || at.y > 9.0) continue;
+			vec4 texel = texelFetch(biome_map, ivec2(at), 0);
+			if (abs(texel.g - own_level) > 0.001) continue;
+			int biome = int(round(texel.r * 255.0));
+			vec2 centre = (cell + vec2(float(dx), float(dy)) + 0.5) * cell_metres;
+			vec2 q = abs(p - centre) - 0.5 * cell_metres;
+			float signed_distance = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0);
+			float weight = clamp(0.5 - signed_distance / (2.0 * blend_metres), 0.0, 1.0);
+			if (weight <= 0.0) continue;
+			int slot = -1;
+			for (int k = 0; k < 9; k++) {
+				if (k < count && ids[k] == biome) slot = k;
+			}
+			if (slot < 0) { slot = count; ids[slot] = biome; scores[slot] = 0.0; count++; }
+			scores[slot] += weight;
+		}
+	}
+	// Winner with organic jitter and an ordered dither in the tie zone.
+	int biome = own_biome;
+	float best = -1.0;
+	float dither = bayer4(px) - 0.5;
+	for (int k = 0; k < 9; k++) {
+		if (k >= count) break;
+		float organic = value_noise(p * 1.1 + vec2(float(ids[k]) * 7.31, float(ids[k]) * 3.17)) - 0.5;
+		float score = scores[k] + organic * jitter + dither * 0.12;
+		if (score > best) { best = score; biome = ids[k]; }
+	}
+	int set = set_of[biome];
+	vec3 color = base_color(set, p / tile_metres);
 	// Overlay: per-block orientation (4 rotations x mirror) or hidden.
 	vec2 block = floor(p / tile_metres);
 	vec2 local = fract(p / tile_metres);
@@ -39,17 +132,13 @@ void fragment() {
 		else if (turn == 2) local = 1.0 - local;
 		else if (turn == 3) local = vec2(1.0 - local.y, local.x);
 		if (hash(block + vec2(9.0, 29.0)) < 0.5) local.x = 1.0 - local.x;
-		vec4 over = texture(overlay_tex, local);
+		vec4 over = overlay_color(set, local);
 		if (over.a > 0.5) color = over.rgb;
 	}
 	// Macro patches: bilinear value noise over 24 m, cut into three steps.
-	vec2 m = p / macro_metres;
-	vec2 i = floor(m);
-	vec2 f = fract(m);
-	f = f * f * (3.0 - 2.0 * f);
-	float n = mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+	float n = value_noise(p / macro_metres);
 	float macro = n < 0.33 ? 1.0 - macro_strength : (n > 0.67 ? 1.0 + macro_strength : 1.0);
-	ALBEDO = color * COLOR.rgb * macro;
+	ALBEDO = color * tint_of[biome] * COLOR.rgb * macro;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

@@ -47,6 +47,9 @@ func _process(delta: float) -> void:
 		if not time_frozen:
 			world.tick(delta)
 			day_transition()
+	# The PlayerEntity owns the element; presentation follows it.
+	var record: Entity = world.player_entity("local")
+	if record!=null and app.player!=null: app.player.apply_element(record.primary_element)
 	if app.hud != null:
 		app.hud.refresh(world,self)
 	# Authority clock drives presentation. Neither lighting nor UI owns time.

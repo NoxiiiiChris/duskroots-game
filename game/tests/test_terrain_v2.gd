@@ -46,6 +46,10 @@ func walk(dir: String, seconds: float, jump_after := -1.0) -> Array:
 	var start: Vector3 = app.player.position
 	var slowest := 1.0
 	for action: String in INPUTS[dir]: Input.action_press(action)
+	# Budgets were authored for the former 4.5 m/s walk; keep the distances.
+	var slow: float = 4.5/float(app.player.walk_speed())
+	seconds *= slow
+	if jump_after>=0.0: jump_after *= slow
 	var began := Time.get_ticks_msec()
 	var until := began+int(seconds*1000.0)
 	var jumped := false
@@ -115,7 +119,8 @@ func run() -> void:
 		# And from below: the face blocks walking up.
 		await teleport(centre(top+Vector2i(1,0),level-3))
 		result = await walk("w",1.2,0.3)
-		check(absf(result[1].y-(level-3)*0.5)<0.2 and result[1].x>(top.x+1)*2.0-0.05,"A 1.5 m cliff cannot be walked or jumped up: %s" % result[1])
+		# The contoured cliff face wanders up to ~0.75 m around the cell edge.
+		check(absf(result[1].y-(level-3)*0.5)<0.2 and result[1].x>(top.x+1)*2.0-0.8,"A 1.5 m cliff cannot be walked or jumped up: %s" % result[1])
 	# Small steps: 0.5 m is walked up, 1.0 m is jumped up, no ramp needed.
 	for rise in [1,2]:
 		var base := find(field,origin,func(f: TerracedWorldGenerator.Field, at: Vector2i) -> bool:
@@ -127,7 +132,8 @@ func run() -> void:
 		if base.x==999999: continue
 		var level: int = field.cell(base.x,base.y).level
 		await teleport(centre(base-Vector2i(1,0),level))
-		var result := await walk("e",1.3,0.35 if rise==2 else -1.0)
+		# Jump from about 0.7 m before the edge: at 1.9 m/s the arc covers ~1.1 m.
+		var result := await walk("e",1.3,0.55 if rise==2 else -1.0)
 		check(absf(result[1].y-(level+rise)*0.5)<0.2 and result[1].x>(base.x+1)*2.0+0.3,
 			("Walks" if rise==1 else "Jumps")+" up a %.1f m step without a ramp: %s -> %s" % [rise*0.5,result[0],result[1]])
 	# Shore: from a dry bank cell into shallow water on the same level.

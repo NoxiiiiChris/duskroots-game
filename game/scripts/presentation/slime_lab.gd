@@ -55,7 +55,7 @@ func _ready() -> void:
 	slime.locomotion_enabled = false
 	slime.contact_hit.connect(func(_node: Node3D): hit_count += 1)
 	add_child(target)
-	target.position = Vector3(0,0,-1.5).rotated(Vector3.UP,PI/4)
+	target.position = CardinalFacing.screen_to_world(Vector2(0,-1.5))
 	var target_mesh := MeshInstance3D.new()
 	var cylinder := CylinderMesh.new()
 	cylinder.top_radius = .12
@@ -173,5 +173,5 @@ func _physics_process(_delta: float) -> void:
 	if slime==null: return
 	if interactive:
 		var input := Vector3(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),0,float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W)))
-		slime.request_walk(input.rotated(Vector3.UP,PI/4))
+		slime.request_walk(CardinalFacing.screen_to_world(Vector2(input.x,input.z)))
 	status.text = "%s · %s\nFrame %02d · %.0f ms\nHöhe %.1f px · Treffer %d\n%s" % [slime.state,slime.facing,slime.visual.frame,slime.time_ms,slime.height_px,hit_count,"Logisch tot" if slime.dead else "Bereit"]

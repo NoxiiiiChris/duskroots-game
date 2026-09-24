@@ -166,7 +166,7 @@ func run() -> void:
 			var height := float(frame.get("height",64))
 			var anchor: Array = frame.get("anchor",[width/2,height])
 			var expected_offset := Vector2(width/2-float(anchor[0]),float(anchor[1])-height/2)*factor
-			check(actor.visual.offset==expected_offset and is_equal_approx(actor.visual.position.y,0.06),id+" uses the manifest baseline at its node origin")
+			check(actor.visual.offset==expected_offset and is_equal_approx(actor.visual.position.y,0.0),id+" uses the manifest baseline at its node origin")
 			var before := actor.visual.animation
 			check(not actor.play_state("missing_clip") and actor.visual.animation==before,id+" rejects unknown animation without changing state")
 			check(actor.configure(category,id) and animated_visual_count(actor)==1 and actor.character_light!=null,id+" reconfiguration replaces rather than duplicates its visual")
@@ -266,7 +266,8 @@ func run() -> void:
 	await physics_frame
 	await physics_frame
 	var steered_jump: bool = app.player.start_jump()
-	var takeoff_motion := Vector3(app.player.velocity.x,0,app.player.velocity.z)
+	# The committed arc (take-off follows the intended direction of travel).
+	var takeoff_motion: Vector3 = app.player.jump_motion
 	Input.action_release("move_up")
 	Input.action_press("move_down")
 	await physics_frame
@@ -371,8 +372,33 @@ func run() -> void:
 	check(app.player.facing_for_input(Vector2(0.9,-0.4))=="east" and app.player.facing_for_input(Vector2(-0.3,0.8))=="south","Dominant input axis selects the cardinal facing")
 	app.player.facing = "north"
 	check(app.player.facing_for_input(Vector2(1,-1))=="north" and app.player.facing_for_input(Vector2(1,-0.9))=="north","Near-diagonal input keeps the last cardinal facing")
+	# Held direction keys: the most recently pressed key wins the facing.
+	app.player.facing = "south"
+	app.player.controls_enabled = true
+	Input.action_press("move_up")
+	for i in range(3): await physics_frame
+	Input.action_press("move_right")
+	for i in range(3): await physics_frame
+	check(app.player.facing=="east","W then D faces east (last pressed key wins)")
+	Input.action_release("move_right")
+	for i in range(3): await physics_frame
+	check(app.player.facing=="north","Releasing the newest key returns to the key still held")
+	Input.action_release("move_up")
+	Input.action_press("move_right")
+	for i in range(3): await physics_frame
+	Input.action_press("move_up")
+	for i in range(3): await physics_frame
+	check(app.player.facing=="north","D then W faces north (last pressed key wins)")
+	Input.action_press("move_down")
+	for i in range(3): await physics_frame
+	check(app.player.facing=="east","A newest key cancelled by its opposite never becomes the facing")
+	for action: String in ["move_up","move_right","move_down"]: Input.action_release(action)
+	for i in range(3): await physics_frame
+	check(app.player.move_press_order.is_empty() and app.player.facing=="east","Released keys clear the order and keep the last facing")
+	check(CardinalFacing.from_pressed([],Vector2(0.9,-0.4),"south")=="east","Without a key order (analog) the dominant axis still decides")
+	app.player.facing = "north"
 	var east_world: Vector3 = app.player.movement_vector(Vector2.RIGHT,false)
-	check(app.player.facing_for_world_direction(east_world)=="east","World-space cursor direction reverses the isometric PI/4 movement transform")
+	check(app.player.facing_for_world_direction(east_world)=="east","World-space cursor direction reverses the screen-to-world movement transform")
 	app.player.facing = "south"
 	check(app.player.start_punch(east_world) and app.player.attack_active and app.player.visual.animation=="punch_left_east","Real left Punch starts toward cursor")
 	check(not app.player.start_punch(east_world) and app.player.next_attack_hand=="right","Rejected overlapping Punch does not change alternation")
@@ -385,13 +411,18 @@ func run() -> void:
 		check(not app.player.start_punch(east_world),"Punch is blocked while "+blocked_state)
 		app.player.set(blocked_state,false)
 	app.player.visual.animation = "walk_south"
-	check(is_equal_approx(app.player.locomotion_speed_scale(app.player.walk_speed()),1.0),"Walk respects authored timing at normal speed")
+	var walk_rate: float = app.player.locomotion_speed_scale(app.player.walk_speed())
+	check(absf(walk_rate*app.player.cycle_speed("walk")-app.player.walk_speed())<0.001 and walk_rate>1.5 and walk_rate<2.5,"Walk playback matches ground speed (feet stay planted, ~2x)")
 	app.player.visual.animation = "run_south"
-	check(is_equal_approx(app.player.locomotion_speed_scale(app.player.run_speed()),1.0),"Sprint respects its own authored timing at sprint speed")
+	var run_rate: float = app.player.locomotion_speed_scale(app.player.run_speed())
+	check(absf(run_rate*app.player.cycle_speed("run")-app.player.run_speed())<0.001 and run_rate>1.5 and run_rate<2.5,"Sprint playback matches its ground speed with its own cycle")
 	var breath_scale: Vector3 = app.player.idle_breath_scale(0.5)
 	check(app.player.idle_breath_scale(0.0)==Vector3.ONE and breath_scale.y>1.0 and is_equal_approx(breath_scale.x,breath_scale.y) and is_equal_approx(breath_scale.y,breath_scale.z),"Idle breath is subtle and uniformly scaled without sprite distortion")
 	check(app.player.visual.rotation==Vector3.ZERO and app.player.occluded_outline.rotation==Vector3.ZERO and app.player.glow_overlay.rotation==Vector3.ZERO,"Player sprite, glow overlay and occlusion silhouette remain locally upright")
 	check(app.player.glow_overlay.position==app.player.visual.position and app.player.glow_overlay.offset==app.player.visual.offset and app.player.glow_overlay.scale==app.player.visual.scale and is_equal_approx(app.player.glow_overlay.pixel_size,app.player.visual.pixel_size) and app.player.glow_overlay.centered==app.player.visual.centered and app.player.glow_overlay.billboard==app.player.visual.billboard,"Night outline uses the exact baseline, scale and billboard plane of the source sprite")
+	var sun_shadow: Node = app.player.get_node_or_null("SunShadow")
+	if sun_shadow is SpriteSunShadow: sun_shadow.sync()
+	check(sun_shadow is SpriteSunShadow and sun_shadow.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and app.player.visual.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and sun_shadow.animation==app.player.visual.animation,"Player casts the sun shadow from a synced camera-yaw twin, not its billboard")
 	app.player.position = Vector3(-8,0.1,1)
 	app.player.velocity = Vector3.ZERO
 	# Collision-animation contract is independent of deleted production houses.

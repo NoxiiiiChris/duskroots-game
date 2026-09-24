@@ -28,7 +28,7 @@
 - `ACCEPTED` (2026-09-21): every future directional player, character,
   creature and mob presentation uses only North, South, East and West.
   Diagonal movement stays normalized and selects a cardinal visible state by
-  the global dominant-axis/last-facing rule. No diagonal clip or variant is a
+  the global facing rule (held keys: last pressed wins; analog/mobs: dominant axis, amended 2026-09-23). No diagonal clip or variant is a
   future acceptance requirement.
 - The first Sprite-Fusion Rifthollow set must provide the required clips in the
   four cardinal directions from the complete normal Idle/South source and its

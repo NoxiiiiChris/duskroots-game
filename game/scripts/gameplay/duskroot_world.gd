@@ -4,7 +4,8 @@ extends RefCounted
 
 const Weather = preload("res://scripts/gameplay/weather_system.gd")
 const Clock = preload("res://scripts/gameplay/time_system.gd")
-const STATE_SCHEMA := 5
+## Schema 6 (2026-09-23): every player carries a PlayerEntity record.
+const STATE_SCHEMA := 6
 ## Persistent mob memory: tamed companion and defeated-spawn cooldowns.
 const MAX_DEFEATED := 256
 const MAX_COUNTER := 2147483647
@@ -12,6 +13,7 @@ const INTENT_KEYS := ["id","epoch","verb","revision","actor_revision"]
 var state: Dictionary
 var positions: Dictionary = {}
 var vitals: Dictionary = {}
+var entities: Dictionary = {}
 var epoch := ""
 var high_water: Dictionary = {}
 var recent: Dictionary = {}
@@ -36,10 +38,13 @@ func reset_runtime() -> void:
 	elapsed = 0
 	minute_fraction = 0
 	vitals.clear()
+	entities.clear()
 	if state.is_empty(): return
 	for player_id: String in state.players:
 		var restored := PlayerVitalsState.from_data(state.players[player_id].get("vitals"))
 		vitals[player_id] = restored if restored!=null else PlayerVitalsState.new()
+		var record := Entity.from_data(state.players[player_id].get("entity"))
+		entities[player_id] = record if record!=null else PlayerEntity.create(player_id,PlayerEntity.DEFAULT_ELEMENT)
 
 static func empty_mobs() -> Dictionary:
 	return {"companion":{},"defeated":{}}
@@ -82,9 +87,33 @@ func add_player(player_id: String) -> bool:
 		return true
 	if state.players.size()>=4:
 		return false
-	state.players[player_id] = {"revision":0,"vitals":PlayerVitalsState.new().as_data()}
+	var record := PlayerEntity.create(player_id,PlayerEntity.DEFAULT_ELEMENT)
+	state.players[player_id] = {"revision":0,"vitals":PlayerVitalsState.new().as_data(),"entity":record.as_data()}
 	vitals[player_id] = PlayerVitalsState.new()
+	entities[player_id] = record
 	return true
+
+func player_entity(player_id: String) -> Entity:
+	return entities.get(player_id)
+
+func _store_entity(player_id: String) -> void:
+	state.players[player_id].entity = entities[player_id].as_data()
+	_touch()
+
+## New-game element choice (six base elements, fresh level-1 record only).
+func choose_player_element(player_id: String, element: String) -> bool:
+	var record: Entity = entities.get(player_id)
+	if record==null or not PlayerEntity.choose_element(record,element): return false
+	_store_entity(player_id)
+	return true
+
+## Authority-side XP grant; returns levels gained. Sources arrive with M4/M6.
+func grant_xp(player_id: String, amount: int) -> int:
+	var record: Entity = entities.get(player_id)
+	if record==null or amount<=0 or amount>100000: return 0
+	var gained := record.add_xp(amount)
+	_store_entity(player_id)
+	return gained
 
 func player_vitals(player_id: String) -> PlayerVitalsState:
 	return vitals.get(player_id)

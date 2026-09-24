@@ -151,7 +151,8 @@ static func apply_pivot(sprite: SpriteBase3D, category: String, asset_id: String
 	var scale := frame_scale(category,asset_id)
 	sprite.centered = true
 	sprite.offset = Vector2(width/2-float(anchor[0]),float(anchor[1])-height/2)*scale
-	sprite.position.y = 0.06
+	# Feet on the ground exactly (a former 6 cm lift read as floating).
+	sprite.position.y = 0.0
 
 static func locomotion_speed(category: String, asset_id: String, key: String, fallback: float) -> float:
 	var locomotion = entry(category,asset_id).get("locomotion",{})

@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
-// Pixel-art ice for frozen lakes (snow biome). Same cell-grid outline and
+// Pixel-art ice for frozen lakes (snow biome). Same rounded shoreline and
 // bank-distance field as the lake water; bands go from a snow-dusted rim over
 // pale ice to clear blue ice in the middle. Hairline cracks and frost streaks are fixed per world
 // pixel (no animation beyond a slow, stepped sheen).
@@ -17,6 +17,8 @@ uniform vec3 crack_color : source_color = vec3(0.925, 0.973, 1.0);
 uniform vec3 sheen_color : source_color = vec3(0.976, 0.992, 1.0);
 
 varying vec3 world_pos;
+// Distance to the contoured shoreline (metres, from the mesh; 2 = open ice).
+varying float shore_distance;
 
 float hash(vec2 p) {
 	uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u);
@@ -26,13 +28,16 @@ float hash(vec2 p) {
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	shore_distance = UV2.y;
 }
 
 void fragment() {
 	vec2 px = floor(world_pos.xz * px_per_metre);
 	vec2 snapped = (px + 0.5) / px_per_metre;
 	vec2 corner = (snapped - chunk_origin) / cell_metres;
-	float d = texture(shore_field, (corner + 0.5) / 9.0).r;
+	float edge = shore_distance;
+	float field = texture(shore_field, (corner + 0.5) / 9.0).r;
+	float d = edge < cell_metres ? edge : max(field, cell_metres);
 	vec3 color = deep_color;
 	if (d < 0.25) color = snow_color;
 	else if (d < 1.2) color = pale_color;

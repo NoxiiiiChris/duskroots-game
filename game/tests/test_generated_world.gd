@@ -133,7 +133,8 @@ func run() -> void:
 	check(world.terrain.size()==world.chunk_manager.live_count()-world.runtime.jobs.size(),"Every attached chunk is lifecycle-owned")
 	for body: StaticBody3D in world.terrain.values():
 		var faces: PackedVector3Array = body.get_meta("faces")
-		check(faces.size()==384 and body.get_node("TerrainCollision").shape.get_faces()==faces,"One collision floor per terrace cell")
+		# Contoured floor: whole triangles covering at least every cell once.
+		check(faces.size()>=384 and faces.size()%3==0 and body.get_node("TerrainCollision").shape.get_faces()==faces,"Collision floor follows the contoured terrain")
 		check(body.get_node("GroundMesh").mesh.get_surface_count()>=1,"Terrace chunk has visible geometry")
 	if visual: await capture("01-ready")
 	walk_started = Time.get_ticks_msec()

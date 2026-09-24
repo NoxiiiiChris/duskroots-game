@@ -48,7 +48,7 @@ func run() -> void:
 	if moosling==null:
 		finish(app)
 		return
-	check(moosling.visual.shaded and moosling.visual.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and moosling.has_node("BlobShadow"),"Moosling is lit by the scene (dark at night) and uses a ground blob shadow")
+	check(moosling.visual.shaded and moosling.visual.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and moosling.get_node("SunShadow").cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and not moosling.has_node("BlobShadow"),"Moosling is lit by the scene (dark at night) and casts the sun shadow, no blob")
 	check(moosling.visual.sprite_frames.has_animation("walk_east") and not moosling.visual.sprite_frames.has_animation("walk_northeast"),"Moosling uses only the four cardinal clips")
 	# Same terrace: the starter stands in an open 5x5-cell patch.
 	app.player.position = Vector3(moosling.global_position.x-3.5,moosling.global_position.y+0.1,moosling.global_position.z)

@@ -51,7 +51,12 @@ func run() -> void:
 	check(start!=null,"Title offers start for an isolated unsaved session")
 	start.pressed.emit()
 	await frames(2)
+	# A new game first asks for the element (ENTITY-002), then starts.
+	check(not app.started and app.menu_items.has_node("Element_storm"),"Start asks for the player's element first")
+	app.menu_items.get_node("Element_storm").pressed.emit()
+	await frames(2)
 	check(app.started and app.session.save_enabled,"Start enters a save-enabled session")
+	check(app.session.world.player_entity("local").primary_element=="storm","The chosen element is stored with the new character")
 	app.session.time_frozen = true
 	app.session.world.state.minute = 1140
 	await create_timer(0.2).timeout

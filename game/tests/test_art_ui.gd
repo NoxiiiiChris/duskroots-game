@@ -105,10 +105,11 @@ func run() -> void:
 			var run_texture := app.player.visual.sprite_frames.get_frame_texture(run_name,0) as Texture2D if app.player.visual.sprite_frames.has_animation(run_name) else null
 			var walk_texture := app.player.visual.sprite_frames.get_frame_texture(walk_name,0) as Texture2D if app.player.visual.sprite_frames.has_animation(walk_name) else null
 			check(run_texture!=null and walk_texture!=null and app.player.visual.sprite_frames.get_frame_count(run_name)==9 and run_texture.resource_path==walk_texture.resource_path,"Duskroot uses the compatibility Walk alias for running only when no manifest Run exists in "+direction)
-	check(is_equal_approx(app.player.walk_speed(),4.5) and is_equal_approx(app.player.run_speed(),7.0) and is_equal_approx(app.player.walk_animation_rate(),1.0),"Duskroot preserves movement speeds and uses the reviewed playback durations")
+	check(is_equal_approx(app.player.walk_speed(),1.9) and is_equal_approx(app.player.run_speed(),3.9) and is_equal_approx(app.player.walk_animation_rate(),1.0),"Duskroot uses the stride-synced movement speeds (2026-09-23)")
 	check(is_equal_approx(app.player.visual.pixel_size,Catalog.render_pixel_size("characters","duskroot_default",4.2)),"Duskroot player sprite uses the enlarged authored presentation scale")
 
-	check(app.world_root.get_child_count()==1,"Clean bootstrap has one neutral surface and no soil/crop presenter")
+	var farm_nodes: Array[Node] = app.world_root.find_children("*Soil*","",true,false)+app.world_root.find_children("*Crop*","",true,false)
+	check(app.world_root.has_node("BootstrapSurface") and farm_nodes.is_empty(),"Clean bootstrap has its neutral surface and no soil/crop presenter")
 	check(app.menu_scrim.visible,"Pause menu uses a deliberate modal scrim")
 	app.begin()
 	await frames(2)

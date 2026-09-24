@@ -15,6 +15,8 @@ from pathlib import Path
 
 from PIL import Image
 
+import depth_maps
+
 ROOT = Path(__file__).resolve().parents[2]
 PACK = ROOT / "game/assets/runtime/world/pack"
 OUT = ROOT / "game/assets/registry/biome_props.json"
@@ -31,16 +33,24 @@ BIOMES = {
     "magic": {"density": 0.3, "cover_density": 0.3, "particles": ["spark_blue", "spark_purple"], "night_particles": ["spark_purple"]},
 }
 
-# role -> (category, layer, wind 0..1, collision radius as fraction of width)
+# role -> (category, layer, wind 0..1, solid, footprint depth as fraction of
+# its width, depth strength for the normal/height map; 0 stays flat)
 ROLES = {
-    "tree": ("tree", "main", 1.0, 0.16),
-    "shrub": ("bush", "main", 0.7, 0.0),
-    "bush": ("bush", "main", 0.6, 0.18),
-    "cover": ("plant", "cover", 0.8, 0.0),
-    "rock": ("rock", "main", 0.0, 0.32),
-    "pebble": ("rock", "cover", 0.0, 0.0),
-    "wood": ("prop", "main", 0.0, 0.2),
+    "tree": ("tree", "main", 1.0, True, 1.0, 0.7),
+    "shrub": ("bush", "main", 0.7, False, 0.0, 0.8),
+    "bush": ("bush", "main", 0.6, True, 0.6, 0.8),
+    "cover": ("plant", "cover", 0.8, False, 0.0, 0.0),
+    "rock": ("rock", "main", 0.0, True, 0.6, 1.0),
+    "pebble": ("rock", "cover", 0.0, False, 0.0, 0.0),
+    "wood": ("prop", "main", 0.0, True, 0.45, 0.6),
 }
+# Collision stays a little inside the visible silhouette so the player can
+# brush past edges without snagging on transparent-looking air.
+FOOTPRINT_INSET = 0.9
+# The lowest sprite row is the object's front edge (the camera looks down
+# north at 35 deg), so the footprint centre sits behind the anchor.
+BEHIND_ANCHOR = 0.4
+DEPTH_DIR = PACK / "depth"
 
 # sprite id -> (role, {biome: weight})
 G, F, S, D, W, M, A = "grass", "forest", "snow", "desert", "swamp", "magic", "grove"
@@ -130,21 +140,36 @@ def main() -> None:
         if sprite["id"] not in ASSIGN:
             continue
         role, weights = ASSIGN[sprite["id"]]
-        category, layer, wind, radius_share = ROLES[role]
+        category, layer, wind, solid, depth_share, depth_strength = ROLES[role]
         w, h = sprite["size"]
-        image = Image.open(PACK / sprite["kind"] / f"{sprite['id']}.png").getchannel("A")
+        source = Image.open(PACK / sprite["kind"] / f"{sprite['id']}.png").convert("RGBA")
+        image = source.getchannel("A")
         # Anchor: centre of the lowest opaque row (the foot of the sprite).
         row = [x for x in range(w) if image.getpixel((x, h - 1)) > 0]
         anchor_x = (row[0] + row[-1] + 1) / 2 if row else w / 2
-        props.append({
+        entry = {
             "id": "pack_" + sprite["id"], "category": category, "status": "review",
             "texture": sprite["texture"], "anchor_px": [anchor_x, h],
             "world_height_m": round(h / density, 3),
-            "collision_radius_m": round(w / density * radius_share, 3),
+            "collision_radius_m": 0.0,
             "layer": layer, "wind": wind, "biomes": weights,
             "source": "tools/tile_pack/build.py:" + sprite["sheet"],
-        })
-    data = {"schema": 2, "px_per_metre": density, "biomes": BIOMES,
+        }
+        if solid:
+            foot = depth_maps.footprint(source, "tree" if role == "tree" else role)
+            width = foot["width_px"] / density * FOOTPRINT_INSET
+            depth = width * depth_share
+            entry["collision_radius_m"] = round(width / 2, 3)
+            entry["collision_footprint_m"] = [round(width, 3), round(depth, 3)]
+            entry["collision_offset_m"] = [round((foot["center_px"] - anchor_x) / density, 3),
+                                           round(-depth * BEHIND_ANCHOR, 3)]
+        if depth_strength > 0:
+            normal = DEPTH_DIR / f"{sprite['id']}_n.png"
+            depth_maps.write_normal(source, "bush" if role == "shrub" else role, normal)
+            entry["normal_texture"] = "res://" + str(normal.relative_to(ROOT / "game"))
+            entry["depth_strength"] = depth_strength
+        props.append(entry)
+    data = {"schema": 3, "px_per_metre": density, "biomes": BIOMES,
             "particles": particles, "props": props}
     OUT.write_text(json.dumps(data, indent=2) + "\n")
     print(f"props {len(props)}, particle groups " + ", ".join(f"{k}:{len(v)}" for k, v in sorted(particles.items())))

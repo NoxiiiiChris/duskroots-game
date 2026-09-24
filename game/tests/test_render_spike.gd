@@ -39,7 +39,8 @@ func walk_segment(start: Vector3, destination: Vector3, mode: String, label: Str
 	app.player.velocity = Vector3.ZERO
 	await frames(12)
 	var delta: Vector3 = destination-start
-	var input: Vector3 = Vector3(delta.x,0,delta.z).normalized().rotated(Vector3.UP,-PI/4.0)
+	var screen_input: Vector2 = CardinalFacing.world_to_screen(Vector3(delta.x,0,delta.z).normalized())
+	var input := Vector3(screen_input.x,0,screen_input.y)
 	var actions: Array[String] = []
 	if input.x>0.1: actions.append("move_right")
 	if input.x< -0.1: actions.append("move_left")
@@ -55,7 +56,7 @@ func walk_segment(start: Vector3, destination: Vector3, mode: String, label: Str
 	var injected_release_recovered := false
 	var input_interruptions: Array[Dictionary] = []
 	var previous: Vector3 = app.player.position
-	for i in range(240):
+	for i in range(600):
 		await physics_frame
 		var point: Vector3 = app.player.position
 		# A focus change can clear a one-shot synthetic hold. Exercise that state

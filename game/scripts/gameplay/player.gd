@@ -7,9 +7,19 @@ const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
 const CharacterLight := preload("res://scripts/presentation/character_light.gd")
 const WHITE_GLOW_SHADER := preload("res://art/shaders/character/dr_character_white_glow.gdshader")
 const CHARACTER_ID := "duskroot_default"
-const WALK_SPEED := 4.5
-const RUN_SPEED := 7.0
-const WALK_ANIMATION_RATE := 1.45
+## Ground speeds (m/s). Chosen with the clips so the feet never slide: the
+## walk cycle covers WALK_CYCLE_METRES per loop, so it plays at about 2x
+## (user decision 2026-09-23: calmer, grounded movement).
+const WALK_SPEED := 1.9
+const RUN_SPEED := 3.9
+const WALK_ANIMATION_RATE := 1.0
+## Ground distance one full loop of each clip shows (two steps), measured from
+## the east clips: walk step ~23 px, run step ~35 px at 4.2 m / 256 px.
+const WALK_CYCLE_METRES := 0.75
+const RUN_CYCLE_METRES := 1.15
+## Speed changes ease in and out instead of snapping (m/s per second).
+const ACCELERATION := 14.0
+const DECELERATION := 20.0
 const VISUAL_LOGICAL_HEIGHT := 4.2
 const IDLE_BREATH_CYCLES_PER_SECOND := 0.32
 const GRAVITY := 24.0
@@ -38,6 +48,13 @@ const GLOW_DEFAULTS := {
 	"body_colour": Color(0.06,0.06,0.08)
 }
 const RIFT_LIGHT_ENERGY := 0.62
+## Element accents (ENTITY-002): the cracks carry the element colour in daylight
+## too; the black body never changes.
+const ELEMENT_DAYLIGHT_TINT := 0.55
+## Drift of the subtle element particles per element (gravity, m/s^2).
+const ELEMENT_DRIFT := {"flame":Vector3(0,0.45,0),"light":Vector3(0,0.3,0),"sun":Vector3(0,0.35,0),
+	"frost":Vector3(0,-0.25,0),"shadow":Vector3(0,-0.18,0),"moon":Vector3(0,-0.1,0),
+	"nature":Vector3(0.15,-0.12,0.1),"storm":Vector3(0.3,0.05,-0.2),"star":Vector3(0,0.12,0)}
 const RIFT_LIGHT_RANGE := 5.0
 # Two slow, incommensurable sines. A single one reads as a mechanical loop; this
 # pair only repeats visibly after roughly two minutes.
@@ -76,6 +93,13 @@ var sleeping := false
 var showcase_active := false
 var showcase_clip := ""
 var facing := "south"
+var move_press_order: Array = []
+var contact_shadow: ContactShadow
+## Target ground velocity from input this tick (before easing).
+var desired_motion := Vector3.ZERO
+## Primary element shown by the accents; set from the PlayerEntity only.
+var element := ""
+var element_particles: CPUParticles3D
 var idle_breath_elapsed := 0.0
 var night_glow_factor := 0.0
 var glow_tuning := GLOW_DEFAULTS.duplicate(true)
@@ -133,6 +157,11 @@ func _ready() -> void:
 	visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	visual.flip_h = false
 	add_child(visual)
+	# Real sun/moon shadow from a camera-yaw twin (no self-shadowed half),
+	# growing out of a small contact shadow at the feet.
+	SpriteSunShadow.attach(visual)
+	contact_shadow = ContactShadow.create(Vector2(0.62,0.3))
+	add_child(contact_shadow)
 	build_white_glow_overlay()
 	visual.animation_finished.connect(_on_animation_finished)
 	occluded_outline = AnimatedSprite3D.new()
@@ -149,6 +178,7 @@ func _ready() -> void:
 	occluded_outline.modulate = Color(1.0,0.91,0.65,0.42)
 	occluded_outline.visible = false
 	occluded_outline.stop()
+	occluded_outline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(occluded_outline)
 	visual.frame_changed.connect(sync_occlusion)
 	visual.frame_changed.connect(sync_white_sprite_glow)
@@ -225,6 +255,53 @@ func glow_overlay_wanted() -> bool:
 	if night_glow_factor>0.01:
 		return true
 	return float(glow_tuning.daylight_tint)>0.01 and (float(glow_tuning.body_tint)>0.01 or float(glow_tuning.core_tint)>0.01)
+
+## Applies the PlayerEntity's element to the presentation (never the reverse).
+func apply_element(element_id: String) -> void:
+	var palette := ElementMatrix.palette(element_id)
+	if palette.is_empty() or element_id==element: return
+	element = element_id
+	glow_tuning.colour = palette.glow
+	glow_tuning.daylight_tint = ELEMENT_DAYLIGHT_TINT
+	apply_glow_tuning()
+	_build_element_particles(element_id)
+
+## A few slow, glowing motes around the body in the element's colour.
+func _build_element_particles(element_id: String) -> void:
+	if element_particles!=null:
+		element_particles.queue_free()
+	element_particles = CPUParticles3D.new()
+	element_particles.name = "ElementParticles"
+	element_particles.amount = 6
+	element_particles.lifetime = 2.4
+	element_particles.randomness = 1.0
+	element_particles.local_coords = false
+	element_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	element_particles.emission_sphere_radius = 0.42
+	element_particles.position = Vector3(0,1.1,0)
+	element_particles.direction = Vector3.UP
+	element_particles.spread = 180.0
+	element_particles.initial_velocity_min = 0.02
+	element_particles.initial_velocity_max = 0.12
+	element_particles.gravity = ELEMENT_DRIFT.get(element_id,Vector3.ZERO)
+	var curve := Curve.new()
+	curve.add_point(Vector2(0.0,0.0))
+	curve.add_point(Vector2(0.2,1.0))
+	curve.add_point(Vector2(0.75,1.0))
+	curve.add_point(Vector2(1.0,0.0))
+	element_particles.scale_amount_curve = curve
+	var quad := QuadMesh.new()
+	# Two texels of the character sprite: a pixel-sized mote.
+	quad.size = Vector2.ONE*maxf(visual.pixel_size*2.0,0.03) if visual!=null else Vector2.ONE*0.03
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = ElementMatrix.PARTICLES.get(element_id,Color.WHITE)
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	quad.material = material
+	element_particles.mesh = quad
+	element_particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(element_particles)
 
 func set_glow_tuning(key: String, value: Variant) -> void:
 	if not glow_tuning.has(key):
@@ -400,7 +477,10 @@ func start_jump() -> bool:
 	jump_landing = false
 	jump_pose_elapsed = 0.0
 	jump_state = "sprint_jump" if sprinting() and Vector2(velocity.x,velocity.z).length()>walk_speed() and has_directional_clip("sprint_jump") and spend_stamina(PlayerVitalsState.SPRINT_JUMP_COST) else "jump"
-	jump_motion = Vector3(velocity.x,0,velocity.z)
+	# Take off along the intended direction: a player pressed against a step
+	# (eased velocity ~0) still jumps up onto it instead of straight up.
+	var current := Vector3(velocity.x,0,velocity.z)
+	jump_motion = desired_motion if desired_motion.length()>current.length() else current
 	velocity.y = JUMP_VELOCITY
 	play_directional_state(jump_state,1.0)
 	visual.pause()
@@ -497,14 +577,36 @@ func directional_animation(state: String) -> String:
 	return candidate if visual.sprite_frames.has_animation(candidate) else state
 
 func facing_for_input(input: Vector2) -> String:
-	return CardinalFacing.from_screen(input,facing)
+	return CardinalFacing.from_pressed(move_press_order,input,facing)
+
+## Newest-first held movement keys; the last pressed key sets the facing.
+func update_move_press_order() -> void:
+	var strengths := {}
+	if controls_enabled:
+		for action: String in CardinalFacing.ACTION_DIRECTIONS:
+			strengths[CardinalFacing.ACTION_DIRECTIONS[action]] = Input.get_action_strength(action) if Input.is_action_pressed(action) else 0.0
+	CardinalFacing.update_pressed(move_press_order,strengths,facing)
 
 func facing_for_world_direction(world_direction: Vector3) -> String:
 	return CardinalFacing.from_world(world_direction,facing)
 
+## Playback rate that keeps the feet planted: ground speed divided by the
+## speed the current clip shows at 1x (its cycle distance over its duration).
 func locomotion_speed_scale(horizontal_speed: float) -> float:
-	var reference_speed := run_speed() if visual!=null and str(visual.animation).begins_with("run_") else walk_speed()
-	return clampf(horizontal_speed/reference_speed,0.25,1.0)
+	var running := visual!=null and str(visual.animation).begins_with("run_")
+	return clampf(horizontal_speed/cycle_speed("run" if running else "walk"),0.3,3.0)
+
+## Ground speed a locomotion clip shows at 1x playback (m/s).
+func cycle_speed(state: String) -> float:
+	var metres := AssetCatalog.locomotion_speed("characters",CHARACTER_ID,state+"CycleMetres",RUN_CYCLE_METRES if state=="run" else WALK_CYCLE_METRES)
+	var clip := directional_animation(state)
+	if visual==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(clip):
+		return metres/0.8
+	var seconds := 0.0
+	var fps := maxf(1.0,visual.sprite_frames.get_animation_speed(clip))
+	for index in range(visual.sprite_frames.get_frame_count(clip)):
+		seconds += visual.sprite_frames.get_frame_duration(clip,index)/fps
+	return metres/maxf(0.05,seconds)
 
 func play_locomotion(clip: String) -> void:
 	if visual.animation==clip and visual.is_playing():
@@ -520,7 +622,7 @@ func play_locomotion(clip: String) -> void:
 # Accepts a direction, never an externally supplied position/result.
 func movement_vector(direction: Vector2, running: bool) -> Vector3:
 	var limited := direction.limit_length(1.0)
-	return Vector3(limited.x, 0, limited.y).rotated(Vector3.UP, PI / 4.0) * (run_speed() if running else walk_speed())
+	return CardinalFacing.screen_to_world(limited) * (run_speed() if running else walk_speed())
 
 ## Lifts the body onto a terrain step it walked into, if the raised body
 ## fits and lands on a floor. Only ground-layer walls count (not props/mobs).
@@ -572,6 +674,7 @@ func apply_idle_breathing(delta: float, idle: bool) -> void:
 func _physics_process(delta: float) -> void:
 	var direction := Vector2.ZERO
 	jump_cooldown = maxf(0.0,jump_cooldown-delta)
+	update_move_press_order()
 	if controls_enabled:
 		direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if direction.length_squared()>0.0001:
@@ -588,8 +691,18 @@ func _physics_process(delta: float) -> void:
 	# sprite nor the body, so a jump cannot be turned mid-air.
 	if jump_active:
 		motion = jump_motion
-	velocity.x = motion.x
-	velocity.z = motion.z
+	if not jump_active: desired_motion = Vector3(motion.x,0,motion.z)
+	if jump_active or movement_blocked or not controls_enabled:
+		velocity.x = motion.x
+		velocity.z = motion.z
+	else:
+		# Ease toward the target speed: starts, stops and walk<->run blend.
+		var current := Vector2(velocity.x,velocity.z)
+		var target := Vector2(motion.x,motion.z)
+		var rate := ACCELERATION if target.length()>=current.length() else DECELERATION
+		current = current.move_toward(target,rate*delta)
+		velocity.x = current.x
+		velocity.z = current.y
 	if showcase_active:
 		velocity.y = 0.0
 	elif is_on_floor() and not jump_active:
@@ -606,6 +719,8 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 	var actual := get_real_velocity()
 	var moving := Vector2(actual.x,actual.z).length_squared()>0.01
+	# Contact shadow only touches the ground while the player does.
+	if contact_shadow!=null: contact_shadow.visible = is_on_floor() and not jump_active
 	if jump_active and is_on_floor() and velocity.y<=0.0:
 		jump_active = false
 		jump_motion = Vector3.ZERO
@@ -625,7 +740,9 @@ func _physics_process(delta: float) -> void:
 	elif sitting:
 		play_directional_state("sit",1.0)
 	elif not action_locked and moving:
-		var next_animation := directional_animation("run" if sprinting() else "walk")
+		# Run clip only once the body is actually faster than a walk.
+		var fast := sprinting() and Vector2(actual.x,actual.z).length()>walk_speed()*1.15
+		var next_animation := directional_animation("run" if fast else "walk")
 		play_locomotion(next_animation)
 		visual.speed_scale = locomotion_speed_scale(Vector2(actual.x,actual.z).length())
 	elif not action_locked:

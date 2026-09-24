@@ -508,9 +508,11 @@
         "north-west"
       ],
       "locomotion": {
-        "walkSpeed": 4.5,
-        "runSpeed": 7.0,
-        "walkAnimationRate": 1.0
+        "walkSpeed": 1.9,
+        "runSpeed": 3.9,
+        "walkAnimationRate": 1.0,
+        "walkCycleMetres": 0.75,
+        "runCycleMetres": 1.15
       },
       "clips": {
         "idle_north": {

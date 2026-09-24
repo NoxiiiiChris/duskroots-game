@@ -3639,3 +3639,86 @@ Successor waits for this actual completed FINAL, all owned operations terminal,
 Goalcomplete, coordinator EXTERNAL archival AFTER FINAL and fresh sole-writer
 release. This writer must not self-archive, edit sources or run further tests.
 After successor-ID finalization, request external archival, send FINAL and STOP.
+
+## SESSION HANDOFF — Claude runtime takeover (2026-09-23)
+
+Owner: Claude (game implementation). Codex keeps prompt/documentation/Sprite-Fusion
+migration. Git was initialised this session (branch `main`, baseline `a90179f`);
+each side stages only its own paths.
+
+Completed (commits):
+- `65bc77e` four-cardinal facing (`CardinalFacing`, dominant axis + last-facing hysteresis) for player and SlimeMotion; quality_v5 diagonal files untouched.
+- `417f1c1` R4: streamed generated terrain (radius 2, unload 3, ≤49 live, WorkerThreadPool generation) is the normal start world; bootstrap surface remains real fallback; opt-in `generated_world.tscn` removed.
+- `b6df825` M1: `PlayerVitalsState` (health/rift energy/stamina, sprint drain, delayed recovery, rest), HUD bars bound, save schema 4 (`rebaseline-v4.json`); schema-3 saves import read-only.
+- `8db8672` export presets (macOS/Linux/Windows); Linux arm64 release export verified to start and play.
+- `ab88f7d` world-prop runtime (`world_props.json` manifest, deterministic per-chunk scatter, layer-2 collision).
+- `11c25cb` procedural HD pixel-art placeholder props + seamless grass (`tools/world_props/generate.py`).
+- `baea6a9` M6 slice: hostile Slime (Entity record, MobDirector spawns, chase/leash FSM, telegraphed attack damages player, punches defeat it, respawn cooldown, player defeat → respawn).
+- `3b87969` M4 slice: Moosling-v3 companion (cardinal clips imported with verified hashes, curiosity/wariness, trust, [E] tames, follows).
+
+Working correctly (headless, Godot 4.6.2): generated_world 196/0, world_props 13/0,
+slime_combat 13/0, moosling_companion 11/0, sprite_contract 4705/0, motion 246/0,
+session_state 51/0, save_system 53/0, foundation/clean_world/hud/no_inventory/
+playable/transport/slime_motion/world_substrate all 0 failures.
+Pre-existing, unchanged: test_art_ui "Rift light emits nothing in daylight" and
+test_render_spike bake-manifest hash fail on the baseline too.
+
+Open / next exact tasks:
+1. Persist companion + defeated-spawn state (new save boundary; currently in-memory).
+2. Night readability: after ~18:30 the world is near-black (atmosphere only lights the player).
+3. Replace procedural props with Codex GPT-Image batch (brief: `artifacts/claude/codex-auftrag-erste-welt-assets.md`); switch generator to "fill missing IDs only" once Codex entries land.
+4. Streaming origin rebasing for very long walks (float precision) — not started.
+5. Player name / HUD name placeholder; interaction prompt polish.
+
+Do not touch (Codex): `tools/sprite_fusion/**`, Documentation/prompt/agent structure, `game/assets/references/**`.
+Read first next session: this handoff → `git log --oneline` → `game/scripts/world/generated_world.gd`, `game/scripts/entities/mobs/mob_director.gd`.
+Validation tool: Godot 4.6.2 headless in a scratch copy (never import inside the shared checkout while the editor runs).
+
+## SESSION HANDOFF — Claude terrain v4 + persistence (2026-09-23, later)
+
+Completed (commits): c8a0f90 terrain v2 (terraces/cliffs/ramps/water) → cad3848 pixel water shader →
+42fad92e v3 varied 0.5 m steps + player step-up → 4bae5f54 lighting/moonlit night + face-winding fix →
+dc19fc67 save schema 5 (companion + respawn cooldowns, v3/v4 read-only) → 74d9758d tile pack
+(tools/tile_pack/*, assets/runtime/world/pack, registry/biome_props.json, status "review") →
+9f3b536c terrain v4 (fBm simplex terraces, biomes, grid lakes/ice, ponds/puddles, wind shader, particles).
+Checks green: terrain_v2 16/0, generated_world 202/0, world_props 19/0, slime 15/0, moosling 15/0,
+save_system 59/0. Not re-run: full check.py, export.
+User decisions: see Claude memory "duskroot-tile-pack-decisions" (derive textures, cleaned pack, pack
+replaces Codex staging props, magic built not generated). Lakes: straight cell-grid shores (user).
+Open: user screenshot sign-off (artifacts/claude/terrain-v4/), wind gust global, cliff_corner files unused,
+codex gpt-6-luna unavailable on ChatGPT account. Next per plan: Entity/PlayerEntity → App-Shell → M4 → M6
+(see artifacts/claude/plan-audit-2026-09-23.md).
+
+## SESSION HANDOFF — Claude world polish + Entity/PlayerEntity (2026-09-23 → 24)
+
+State: all work is UNCOMMITTED in the working tree on top of 9f3b536c (ask the user before committing).
+Binding tool from now on: Godot MCP Toolkit (editor plugin on :6550; bridge configured in root `.mcp.json`
+via `npx -y @npgamedev/godot-mcp-server`, `GODOT_MCP_PROJECT_PATH=…/Farming/game`). Never run a headless
+`--import` (so not `tools/check.py`) while the user's editor is open; run suites one by one instead.
+
+Done (the user checked it visually, "fine for now"):
+- World: iso camera kept; last-pressed facing (architecture amendment 2026-09-23); sun shadows for all props,
+  mobs, animals and the player growing out of `ContactShadow` (`SpriteSunShadow` twin; `BlobShadow` deleted);
+  cel-lit props with normal/depth maps (`tools/tile_pack/depth_maps.py`, registry schema 3, footprint collision);
+  prop spacing; leaves fall from tree crowns; calmer grass tile; translucent lake shader.
+- Locomotion: walk 1.9 / run 3.9 m/s, playback from the measured step length (0.75 / 1.15 m per loop), eased
+  acceleration; the Moosling waddle is synced (its catch-up speed still slides: it needs a run/hop clip).
+- Terrain: `game/scripts/world/terrain_contour_mesher.gd` builds natural terrace, shore and ramp edges
+  (Gaussian-smoothed level and water fields with fBm noise, marching triangles on 0.25 m, worker thread).
+  Biome crossfade in `terrain_top.gdshader` via atlases (Compatibility limit: 16 texture units).
+- Plan step G (review pending): Entity record, ElementMatrix, FactionMatrix, PlayerEntity; save schema 6
+  (`rebaseline-v6.json`; v5/v4/v3 read-only); new game → element choice; element accents plus HUD LV/XP;
+  dev panel +100 XP. Test: `game/tests/test_entity_foundation.gd` (57/0).
+
+Verification (2026-09-24, every runner suite run one by one, no import): 137,093 checks.
+Failing:
+1. render_spike 27: pre-existing, identical at HEAD.
+2. terrain_v2 "A 1.5 m cliff cannot be walked or jumped up": the contour smoothing can leave a thin 0.5 m
+   ledge at the foot of some cliffs (an intermediate threshold from a cell two cells away). That strip gets
+   step collision, so the player climbs one step, and the rail then blocks. FIRST TASK next session: suppress
+   sub-cliff slivers in `_bands`/`_wall` (e.g. merge thresholds whose zero lines lie within ~0.4 m, or rail
+   every strip in a triangle whose total drop is at least CLIFF_LEVELS) and keep `test_terrain_v2` green.
+Everything else is 0 failures, including generated_world 193, playable 193, transport 193 and save 61.
+
+Next per the binding plan (rebaseline-clean-world-plan.md:404-422): App-Shell → M4 (mob foundation +
+Moosling) → M6 (combat + Slime). Memory: `project_duskroot_session_2026_09_23.md`, `reference_godot_mcp.md`.

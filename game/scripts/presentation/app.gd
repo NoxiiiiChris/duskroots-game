@@ -79,10 +79,15 @@ func _ready() -> void:
 	environment.environment = environment_settings
 	add_child(environment)
 	sun = DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-55,-28,0)
+	# Shadows fall in front of upright sprites (never parallel to their
+	# camera-facing quads) and stay readable.
+	sun.rotation_degrees = Vector3(-55,SUN_YAW_DEGREES,0)
 	sun.light_color = Color("66708a")
 	sun.light_energy = 0.06
 	sun.shadow_enabled = true
+	# Low bias: sprite shadows must touch their feet (no peter-panning gap).
+	sun.shadow_bias = 0.03
+	sun.shadow_normal_bias = 0.6
 	add_child(sun)
 	flashlight = Flashlight.new()
 	flashlight.name = "DuskrootFlashlight"
@@ -231,6 +236,11 @@ func cursor_ground_direction(screen_position: Vector2) -> Vector3:
 	result.y = 0.0
 	return result
 
+## Light travels screen right-and-down (world +X under the isometric camera).
+const SUN_YAW_DEGREES := -90.0
+## Sun/moon elevation range; a floor keeps terraces from casting endless dusk shadows.
+const LIGHT_MIN_ELEVATION := 38.0
+const LIGHT_MAX_ELEVATION := 62.0
 const NIGHT_AMBIENT := Color("4a62a8")
 const NIGHT_AMBIENT_ENERGY := 0.72
 const MOON_COLOR := Color("9fb4e6")
@@ -247,7 +257,8 @@ func apply_atmosphere(night_factor: float) -> void:
 	environment_settings.ambient_light_energy = lerpf(NIGHT_AMBIENT_ENERGY,0.5,daylight)
 	sun.light_energy = lerpf(MOON_ENERGY,0.58,daylight)
 	sun.light_color = MOON_COLOR.lerp(Color("ffd8ad"),daylight)
-	sun.rotation_degrees.x = -20-daylight*40
+	sun.rotation_degrees.x = -lerpf(LIGHT_MIN_ELEVATION,LIGHT_MAX_ELEVATION,daylight)
+	SpriteSunShadow.light_travel = -sun.basis.z
 	if player != null:
 		player.set_night_glow_factor(night_factor)
 	if flashlight != null:
@@ -402,7 +413,7 @@ func show_menu() -> void:
 	menu_items.add_child(label("Small paths.\nNew beginnings." if not started else "A world taking shape.",36 if not started else 26))
 	var description := label("Explore the clean playable foundation.\nWorld content and farming are not available yet.",17)
 	menu_items.add_child(description)
-	var first := menu_button("Continue" if started else ("Continue Duskroot" if session.saver.has_save() else "Start Duskroot"),resume if started else session.start_session)
+	var first := menu_button("Continue" if started else ("Continue Duskroot" if session.saver.has_save() else "Start Duskroot"),resume if started else show_element_choice)
 	if started:
 		menu_button("Return to spawn",restart)
 		if session.save_enabled:
@@ -415,6 +426,34 @@ func show_menu() -> void:
 	menu_button("Save & quit" if started and session.save_enabled else "Quit",quit_game)
 	first.grab_focus()
 	request_pixel_ui_layout()
+
+const ELEMENT_NAMES := {"shadow":"Shadow","light":"Light","flame":"Flame","frost":"Frost","storm":"Storm","nature":"Nature"}
+const ELEMENT_LINES := {"shadow":"Quiet, deep and patient.","light":"Clear, warm and steady.","flame":"Bright, quick and fierce.",
+	"frost":"Calm, sharp and enduring.","storm":"Restless, loud and swift.","nature":"Rooted, growing and kind."}
+
+## New game: the player picks one of the six base elements. It colours the
+## rift cracks and the HUD and is stored with the character; only a later
+## evolution can change it.
+func show_element_choice() -> void:
+	for child in menu_items.get_children():
+		menu_items.remove_child(child)
+		child.queue_free()
+	menu_items.add_child(label("CHOOSE YOUR ELEMENT",20,Color("e1c682")))
+	menu_items.add_child(label("It colours your rift and stays with you.",17))
+	var first: Button = null
+	for element_id: String in Entity.BASE_ELEMENTS:
+		var button := menu_button("%s · %s" % [ELEMENT_NAMES[element_id],ELEMENT_LINES[element_id]],choose_element.bind(element_id))
+		button.name = "Element_"+element_id
+		button.add_theme_color_override("font_color",ElementMatrix.palette(element_id).hud)
+		if first==null: first = button
+	menu_button("Back",show_menu)
+	if first!=null: first.grab_focus()
+	request_pixel_ui_layout()
+
+func choose_element(element_id: String) -> void:
+	if not session.world.choose_player_element("local",element_id): return
+	player.apply_element(element_id)
+	session.start_session()
 
 func show_credits() -> void:
 	for child in menu_items.get_children():

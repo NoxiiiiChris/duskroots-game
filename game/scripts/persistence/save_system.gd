@@ -2,10 +2,11 @@ extends RefCounted
 
 const Schema = preload("res://scripts/gameplay/save_schema.gd")
 const MAX_BYTES := 2097152
-const DEFAULT_PATH := "user://duskroot/saves/rebaseline-v5.json"
-## Schema-4 and schema-3 saves are imported read-only; never rewritten.
-const PREVIOUS_PATH := "user://duskroot/saves/rebaseline-v4.json"
-const OLDER_PATH := "user://duskroot/saves/rebaseline-v3.json"
+const DEFAULT_PATH := "user://duskroot/saves/rebaseline-v6.json"
+## Schema-5, -4 and -3 saves are imported read-only; never rewritten.
+const PREVIOUS_PATH := "user://duskroot/saves/rebaseline-v5.json"
+const OLDER_PATH := "user://duskroot/saves/rebaseline-v4.json"
+const OLDEST_PATH := "user://duskroot/saves/rebaseline-v3.json"
 const PROTECTED_LEGACY_PATH := "user://duskroot/saves/hearth.json"
 var base_path: String
 var last_duration_ms := 0
@@ -21,14 +22,14 @@ static func protected_path(path: String) -> bool:
 static func write_protected(path: String) -> bool:
 	var absolute := ProjectSettings.globalize_path(path).simplify_path()
 	if protected_path(path): return true
-	for imported: String in [PREVIOUS_PATH,OLDER_PATH]:
+	for imported: String in [PREVIOUS_PATH,OLDER_PATH,OLDEST_PATH]:
 		var previous := ProjectSettings.globalize_path(imported).simplify_path()
 		if absolute==previous or absolute.begins_with(previous+"."): return true
 	return false
 
 func import_paths() -> Array[String]:
 	var paths: Array[String] = []
-	if base_path==DEFAULT_PATH: paths.assign([PREVIOUS_PATH,OLDER_PATH])
+	if base_path==DEFAULT_PATH: paths.assign([PREVIOUS_PATH,OLDER_PATH,OLDEST_PATH])
 	return paths
 
 func has_save() -> bool:

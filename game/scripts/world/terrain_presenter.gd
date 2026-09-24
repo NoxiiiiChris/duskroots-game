@@ -1,10 +1,12 @@
 class_name TerrainPresenter
 extends RefCounted
-## Terrain presentation and collision for one generated chunk: terrace tops,
-## cliff faces between levels, lakes (clear water or ice) on the cell grid,
-## rounded ponds and puddles. Tops use hand-drawn 256 px pixel-art tiles over
-## 8 m (tools/tile_pack/terrain_art.py); cliff faces use the cleaned pack cube
-## sides (one per 2 m cell); water surfaces are pixel-art shaders.
+## Terrain presentation and collision for one generated chunk. The geometry
+## (terrace tops, walls along natural contoured edges, eased ramps, lake
+## beds and surfaces) comes from TerrainContourMesher, normally built on the
+## generation worker; this class turns it into meshes, materials, collision
+## and the rounded ponds and puddles. Tops use hand-drawn 256 px pixel-art
+## tiles over 8 m (tools/tile_pack/terrain_art.py); walls use the cleaned pack
+## cube sides; water surfaces are pixel-art shaders.
 ## Does not decide semantic traversal.
 
 const PACK_DIR := "res://assets/runtime/world/pack/terrain/"
@@ -30,8 +32,14 @@ const SURFACES := {
 	"swamp":["swamp",Color.WHITE],"magic":["magic",Color.WHITE],"beach":["beach",Color.WHITE],
 	"water":["desert",Color(0.78,0.74,0.66)],"ice":["snow",Color.WHITE],
 }
-const CORNERS := {"n":["nw","ne"],"s":["sw","se"],"w":["nw","sw"],"e":["ne","se"]}
-const OPPOSITE := {"n":"s","e":"w","s":"n","w":"e"}
+## Blended tops: texture sets in shader slot order, and biome -> map index.
+const TOP_SETS := ["grass","stone","snow","desert","swamp","magic","beach"]
+const BIOME_INDEX := ["grass","grove","forest","stone","snow","desert","swamp","magic","beach","water","ice"]
+## Ramps: subdivisions per axis and how much the slope eases in/out at the
+## top and bottom (0 = straight wedge, 1 = smoothstep; 0.5 keeps the
+## steepest point under the player's 45 degree floor limit at 1.5 m rise).
+const RAMP_SEGMENTS := 6
+const RAMP_EASE := 0.5
 const STEP := {"n":Vector2i(0,-1),"e":Vector2i(1,0),"s":Vector2i(0,1),"w":Vector2i(-1,0)}
 
 static var _materials: Dictionary = {}
@@ -39,21 +47,11 @@ static var _shaders: Dictionary = {}
 
 const TOP_SHADER := "res://scripts/world/terrain_top.gdshader"
 
-## Shared material for "top:<set>" (variation shader) or "side:<set>" pack textures.
+## Shared material for "side:<set>" pack textures (tops use blend_material).
 static func material(key: String) -> Material:
 	if _materials.has(key): return _materials[key]
 	var parts := key.split(":")
 	var path := PACK_DIR+parts[1]+"_"+parts[0]+".png"
-	if parts[0]=="top" and ResourceLoader.exists(path):
-		var top := ShaderMaterial.new()
-		top.shader = load(TOP_SHADER)
-		top.set_shader_parameter("base_tex",load(path))
-		var overlay := PACK_DIR+parts[1]+"_overlay.png"
-		if ResourceLoader.exists(overlay): top.set_shader_parameter("overlay_tex",load(overlay))
-		else: top.set_shader_parameter("overlay_chance",0.0)
-		top.set_shader_parameter("tile_metres",TOP_TILE_METRES)
-		_materials[key] = top
-		return top
 	var result := StandardMaterial3D.new()
 	if ResourceLoader.exists(path):
 		result.albedo_texture = load(path)
@@ -84,6 +82,57 @@ static func lake_material(kind: String, depths: PackedFloat32Array, origin: Vect
 	result.set_shader_parameter("chunk_origin",origin)
 	return result
 
+## Per-chunk blended top material: shared biome textures plus this chunk's
+## 10x10 biome/level map (with the border ring, so borders blend across seams).
+static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMaterial:
+	var result := ShaderMaterial.new()
+	result.shader = load(TOP_SHADER)
+	result.set_shader_parameter("base_atlas",_atlas("top"))
+	result.set_shader_parameter("over_atlas",_atlas("overlay"))
+	result.set_shader_parameter("atlas_slots",float(TOP_SETS.size()))
+	var sets := PackedInt32Array()
+	var tints := PackedVector3Array()
+	for index in range(12):
+		var biome: String = BIOME_INDEX[mini(index,BIOME_INDEX.size()-1)]
+		var surface := _surface(biome)
+		sets.append(maxi(0,TOP_SETS.find(str(surface[0]))))
+		var tint: Color = surface[1]
+		tints.append(Vector3(tint.r,tint.g,tint.b))
+	result.set_shader_parameter("set_of",sets)
+	result.set_shader_parameter("tint_of",tints)
+	result.set_shader_parameter("tile_metres",TOP_TILE_METRES)
+	var image := Image.create(10,10,false,Image.FORMAT_RG8)
+	for y in range(10):
+		for x in range(10):
+			var cell: Dictionary = cells.get(Vector2i(cx-1+x,cy-1+y),cells.get(Vector2i(cx+clampi(x-1,0,7),cy+clampi(y-1,0,7)),{}))
+			var index := maxi(0,BIOME_INDEX.find(str(cell.get("biome","grass"))))
+			image.set_pixel(x,y,Color(index/255.0,clampi(int(cell.get("level",0))+128,0,255)/255.0,0))
+	result.set_shader_parameter("biome_map",ImageTexture.create_from_image(image))
+	result.set_shader_parameter("chunk_origin",Vector2(cx,cy)*CELL_METRES)
+	return result
+
+static var _atlases: Dictionary = {}
+## One texture holding every biome's 256 px tile side by side (TOP_SETS
+## order), built once from the pack PNGs. A missing file leaves its slot
+## neutral instead of breaking the terrain.
+static func _atlas(kind: String) -> ImageTexture:
+	if _atlases.has(kind): return _atlases[kind]
+	var size := 256
+	var atlas := Image.create(size*TOP_SETS.size(),size,false,Image.FORMAT_RGBA8)
+	atlas.fill(Color(0.48,0.54,0.42,1.0) if kind=="top" else Color(0,0,0,0))
+	for slot in range(TOP_SETS.size()):
+		var path: String = PACK_DIR+TOP_SETS[slot]+"_"+kind+".png"
+		if not ResourceLoader.exists(path): continue
+		var image: Image = (load(path) as Texture2D).get_image()
+		if image==null: continue
+		image = image.duplicate()
+		if image.is_compressed(): image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		if image.get_size()!=Vector2i(size,size): image.resize(size,size,Image.INTERPOLATE_NEAREST)
+		atlas.blit_rect(image,Rect2i(0,0,size,size),Vector2i(slot*size,0))
+	_atlases[kind] = ImageTexture.create_from_image(atlas)
+	return _atlases[kind]
+
 static func pool_material(kind: String) -> ShaderMaterial:
 	var key := "pool:"+kind
 	if not _materials.has(key):
@@ -98,25 +147,6 @@ static func _side_set(texture_set: String) -> String:
 
 static func _surface(biome: String) -> Array:
 	return SURFACES.get(biome,SURFACES.grass)
-
-## One cell's corner heights in metres (ramp raise, shelving lake bed).
-static func _corner(cells: Dictionary, at: Vector2i, corner: String) -> float:
-	var cell: Dictionary = cells[at]
-	var y := float(cell.level)*STEP_METRES
-	if cell.kind=="ramp" and str(cell.dir) in corner: y += float(cell.rise)*STEP_METRES
-	if str(cell.kind).begins_with("water"):
-		var ox := 0 if "w" in corner else 1
-		var oy := 0 if "n" in corner else 1
-		var submerged := true
-		for dx in [ox-1,ox]:
-			for dy in [oy-1,oy]:
-				var other: Dictionary = cells.get(at+Vector2i(dx,dy),{})
-				if other.is_empty() or not str(other.kind).begins_with("water"): submerged = false
-		if submerged: y -= WATER_BED_METRES
-	return y
-
-static func _point(at: Vector2i, corner: String, y: float) -> Vector3:
-	return Vector3((at.x+(1 if "e" in corner else 0))*CELL_METRES,y,(at.y+(1 if "s" in corner else 0))*CELL_METRES)
 
 static func _cells(row: Dictionary) -> Dictionary:
 	var cells := {}
@@ -145,69 +175,54 @@ static func build(row: Dictionary) -> StaticBody3D:
 	if cells.size()!=64+36: return null
 	var cx := int(row.chunk.coord.x)*8
 	var cy := int(row.chunk.coord.y)*8
-	var tools := {}
-	var floor_faces := PackedVector3Array()
-	var wall_faces := PackedVector3Array()
-	var step_faces := PackedVector3Array()
-	var lake_kinds := {"water":["water_shallow","water_deep"],"ice":["ice"]}
+	var data: Dictionary = row.get("mesh",{})
+	if data.is_empty():
+		# Rows built without the worker (tests, tools): contour from the ring we have.
+		data = TerrainContourMesher.mesh(cells,cx,cy,0)
+	var floor_faces: PackedVector3Array = data.floor
+	var step_faces: PackedVector3Array = data.steps
+	var wall_faces: PackedVector3Array = data.walls.duplicate()
+	# Deep water stays unwadeable: invisible lids along its cell edges.
 	for y in range(cy,cy+8):
 		for x in range(cx,cx+8):
 			var at := Vector2i(x,y)
 			var cell: Dictionary = cells[at]
-			var p := {}
-			for corner: String in ["nw","ne","sw","se"]:
-				p[corner] = _point(at,corner,_corner(cells,at,corner))
-			# Collision floor (water keeps its shelving bed under the surface).
-			floor_faces.append_array(PackedVector3Array([p.nw,p.se,p.ne,p.nw,p.sw,p.se]))
-			var band := floori(float(cell.level)/TerracedWorldGenerator.BAND_STEPS)
-			var surface := _surface(str(cell.biome))
-			# Higher bands read slightly brighter; mounds share their band's tone.
-			var tone: Color = surface[1].darkened(0.1-0.025*float(clampi(band,0,4)))
-			var texture_set: String = surface[0]
-			var top_key := "side:"+_side_set(texture_set) if cell.kind=="ramp" else "top:"+texture_set
-			# Ramps show the cube side (earth/stone path) at its 2 m scale.
-			_quad(_tool(tools,top_key),[p.nw,p.ne,p.se,p.sw],Vector3.ZERO,tone,CELL_METRES if cell.kind=="ramp" else TOP_TILE_METRES)
-			# Lake surfaces follow the cell grid (straight shores).
-			for lake: String in lake_kinds:
-				if str(cell.kind) in lake_kinds[lake]:
-					var level_y := float(cell.level)*STEP_METRES+WATER_SURFACE_METRES
-					var q := []
-					for corner: String in ["nw","ne","se","sw"]: q.append(Vector3(p[corner].x,level_y,p[corner].z))
-					_quad(_tool(tools,lake),q,Vector3.UP,Color.WHITE)
+			if cell.kind!="water_deep": continue
+			var bed := float(cell.level)*STEP_METRES-WATER_BED_METRES
 			for side: String in STEP:
-				var other_at: Vector2i = at+STEP[side]
-				var other: Dictionary = cells.get(other_at,{})
-				if other.is_empty(): continue
-				var mine: Array = CORNERS[side]
-				var theirs: Array = CORNERS[OPPOSITE[side]]
-				var low := [p[mine[0]],p[mine[1]]]
-				var high := [_point(other_at,theirs[0],_corner(cells,other_at,theirs[0])),
-					_point(other_at,theirs[1],_corner(cells,other_at,theirs[1]))]
-				var inward := -Vector3(STEP[side].x,0,STEP[side].y)
-				if high[0].y>low[0].y+0.001 or high[1].y>low[1].y+0.001:
-					# The lower cell owns the face, so each wall exists exactly once.
-					var upper := _surface(str(other.biome))
-					_wall(_tool(tools,"side:"+_side_set(str(upper[0]))),low,high,inward,upper[1])
-					if maxf(high[0].y-low[0].y,high[1].y-low[1].y)>=CLIFF_METRES:
-						var rail := [high[0]+Vector3.UP*RAIL_METRES,high[1]+Vector3.UP*RAIL_METRES]
-						wall_faces.append_array(PackedVector3Array([low[0],rail[0],rail[1],low[0],rail[1],low[1]]))
-					else:
-						step_faces.append_array(PackedVector3Array([low[0],high[0],high[1],low[0],high[1],low[1]]))
-				if cell.kind=="water_deep" and other.kind!="water_deep":
-					var lid := [low[0]+Vector3.UP*DEEP_BLOCK_METRES,low[1]+Vector3.UP*DEEP_BLOCK_METRES]
-					wall_faces.append_array(PackedVector3Array([low[0],lid[0],lid[1],low[0],lid[1],low[1]]))
+				var other: Dictionary = cells.get(at+STEP[side],{})
+				if other.is_empty() or other.kind=="water_deep": continue
+				var edge := _edge(at,side)
+				var low := [Vector3(edge[0].x,bed,edge[0].y),Vector3(edge[1].x,bed,edge[1].y)]
+				var lid := [low[0]+Vector3.UP*DEEP_BLOCK_METRES,low[1]+Vector3.UP*DEEP_BLOCK_METRES]
+				wall_faces.append_array(PackedVector3Array([low[0],lid[0],lid[1],low[0],lid[1],low[1]]))
 	var mesh := ArrayMesh.new()
-	var keys := tools.keys()
+	var surfaces: Dictionary = data.surfaces
+	var keys := surfaces.keys()
 	keys.sort()
 	var depths: PackedFloat32Array = row.get("water",PackedFloat32Array())
+	if depths.size()!=81:
+		# A chunk may carry only the shore of a neighbour's lake.
+		depths = PackedFloat32Array()
+		depths.resize(81)
 	for key: String in keys:
-		var tool: SurfaceTool = tools[key]
-		if key in lake_kinds:
-			if depths.size()!=81: return null
-			tool.set_material(lake_material(key,depths,Vector2(cx,cy)*CELL_METRES))
+		var surface: Dictionary = surfaces[key]
+		if surface.vertices.is_empty(): continue
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = surface.vertices
+		arrays[Mesh.ARRAY_NORMAL] = surface.normals
+		arrays[Mesh.ARRAY_COLOR] = surface.colors
+		arrays[Mesh.ARRAY_TEX_UV] = surface.uvs
+		arrays[Mesh.ARRAY_TEX_UV2] = surface.uv2s
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		var index := mesh.get_surface_count()-1
+		if key=="top:blend":
+			mesh.surface_set_material(index,blend_material(cells,cx,cy))
+		elif key in ["water","ice"]:
+			mesh.surface_set_material(index,lake_material(key,depths,Vector2(cx,cy)*CELL_METRES))
 		else:
-			tool.set_material(material(key))
-		tool.commit(mesh)
+			mesh.surface_set_material(index,material(key))
 	var body := StaticBody3D.new()
 	body.name = "Terrain_"+row.request.chunk_key.replace("/","_").replace(",","_").replace("-","n")
 	body.collision_layer = PhysicsLayers.GROUND
@@ -256,6 +271,16 @@ static func build(row: Dictionary) -> StaticBody3D:
 	body.set_meta("chunk_hash",row.chunk_hash)
 	return body
 
+## The two end points (x, z) of one cell edge.
+static func _edge(at: Vector2i, side: String) -> Array:
+	var nw := Vector2(at)*CELL_METRES
+	var se := Vector2(at+Vector2i(1,1))*CELL_METRES
+	match side:
+		"n": return [nw,Vector2(se.x,nw.y)]
+		"s": return [Vector2(nw.x,se.y),se]
+		"w": return [nw,Vector2(nw.x,se.y)]
+	return [Vector2(se.x,nw.y),se]
+
 ## Flat decal for a pond or puddle; the shader cuts the rounded outline.
 static func _pool(pool: Dictionary, index: int) -> MeshInstance3D:
 	var plane := PlaneMesh.new()
@@ -272,42 +297,21 @@ static func _pool(pool: Dictionary, index: int) -> MeshInstance3D:
 	instance.set_instance_shader_parameter("pool_phase",pool.phase)
 	return instance
 
-static func _tool(tools: Dictionary, key: String) -> SurfaceTool:
-	if not tools.has(key):
-		var tool := SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		tools[key] = tool
-	return tools[key]
+## Eased ramp parameter: straight in the middle, rounded at both ends.
+static func _ease(t: float) -> float:
+	return lerpf(t,t*t*(3.0-2.0*t),RAMP_EASE)
 
-## Triangle order that makes the quad front-facing along `normal`. Godot's
-## front faces wind clockwise, and double-sided back faces get flipped
-## normals, so a wrong winding lights a floor from below.
-static func _front_order(p: Array, normal: Vector3) -> Array:
-	var clockwise_normal: Vector3 = (p[2]-p[0]).cross(p[1]-p[0])
-	return [0,1,2,0,2,3] if clockwise_normal.dot(normal)>=0.0 else [0,2,1,0,3,2]
-
-## Quad in nw, ne, se, sw order; UVs repeat the texture every `tile_metres`.
-## A zero normal means "derive from geometry".
-static func _quad(tool: SurfaceTool, p: Array, normal: Vector3, color: Color, tile_metres: float = TOP_TILE_METRES) -> void:
-	var n: Vector3 = normal if normal!=Vector3.ZERO else (p[3]-p[0]).cross(p[1]-p[0]).normalized()
-	for i: int in _front_order(p,n):
-		tool.set_normal(n)
-		tool.set_color(color)
-		tool.set_uv(Vector2(p[i].x,p[i].z)/tile_metres)
-		tool.add_vertex(p[i])
-
-## Vertical face from the lower edge up to the neighbour's edge. The cube
-## side texture is 2 m tall; its grass/snow lip (v = 0) sits on the upper edge.
-static func _wall(tool: SurfaceTool, low: Array, high: Array, inward: Vector3, tone: Color) -> void:
-	var along_x := absf(high[1].x-high[0].x)>0.001
-	var points := [high[0],high[1],low[1],low[0]]
-	var uvs := []
-	for i in range(4):
-		var along: float = points[i].x if along_x else points[i].z
-		var top: float = high[0].y if i in [0,3] else high[1].y
-		uvs.append(Vector2(along/CELL_METRES,(top-points[i].y)/CELL_METRES))
-	for i: int in _front_order(points,inward):
-		tool.set_normal(inward)
-		tool.set_color(tone.darkened(0.08))
-		tool.set_uv(uvs[i])
-		tool.add_vertex(points[i])
+## (RAMP_SEGMENTS+1)^2 points over a ramp cell; heights blend the corner
+## heights through the eased parameter, so top and bottom edges round off.
+static func _ramp_grid(p: Dictionary) -> Array:
+	var rows := []
+	for j in range(RAMP_SEGMENTS+1):
+		var v := float(j)/RAMP_SEGMENTS
+		var row := []
+		for i in range(RAMP_SEGMENTS+1):
+			var u := float(i)/RAMP_SEGMENTS
+			var north: float = lerpf(p.nw.y,p.ne.y,_ease(u))
+			var south: float = lerpf(p.sw.y,p.se.y,_ease(u))
+			row.append(Vector3(lerpf(p.nw.x,p.ne.x,u),lerpf(north,south,_ease(v)),lerpf(p.nw.z,p.sw.z,v)))
+		rows.append(row)
+	return rows

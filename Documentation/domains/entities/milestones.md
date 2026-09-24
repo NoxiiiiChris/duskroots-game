@@ -2,9 +2,9 @@
 
 - R4 prerequisite — `Partially Implemented`: complete the visible deterministic
   world slice before adding world entities.
-- Entity foundation — `Planned`: schema, registry, element matrix, faction
+- Entity foundation — `Implemented, review pending` (2026-09-24): schema, registry, element matrix, faction
   matrix, level/XP, lifecycle, components and persistence boundary.
-- Player Entity — `Planned`: authoritative player vitals, level, XP, element,
+- Player Entity — `Implemented, review pending` (2026-09-24): authoritative player vitals, level, XP, element,
   faction and HUD projection.
 - M4 mob foundation — `Planned`: ecological spawning, FSM, Surface Graph,
   steering, sleeping, reconstruction and Moosling activation.

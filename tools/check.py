@@ -194,6 +194,12 @@ commands = [
     ('transport-tests', ['--headless', '--script', 'res://tests/test_duskroot_transport.gd']),
     ('world-pixel-projection-tests', ['--headless', '--script', 'res://tests/test_world_pixel_projection.gd']),
     ('curve-presentation-tests', ['--headless', '--script', 'res://tests/test_curve_presentation.gd']),
+    # World presentation, mobs and entities (previously run only by hand).
+    ('world-props-tests', ['--headless', '--script', 'res://tests/test_world_props.gd']),
+    ('terrain-v2-tests', ['--headless', '--script', 'res://tests/test_terrain_v2.gd']),
+    ('slime-combat-tests', ['--headless', '--script', 'res://tests/test_slime_combat.gd']),
+    ('moosling-companion-tests', ['--headless', '--script', 'res://tests/test_moosling_companion.gd']),
+    ('entity-foundation-tests', ['--headless', '--script', 'res://tests/test_entity_foundation.gd']),
 ]
 check_duskroot_naming()
 check_typography()
@@ -217,7 +223,7 @@ for name, args in commands:
     command = [engine, '--path', str(root / 'game'), *args]
     print('RUN:', repr(command), flush=True)
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=90)
+        result = subprocess.run(command, capture_output=True, text=True, timeout=240)  # hop-distance sweep alone takes ~130 s
     except (OSError, subprocess.TimeoutExpired) as error:
         print(f'FAILED: {error}', file=sys.stderr)
         sys.exit(1)

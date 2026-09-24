@@ -48,6 +48,12 @@ var active_night_factor := 0.0
 var fade_controller := Fade.new()
 var hover_rect := Rect2()
 var portrait_texture_updates := 0
+const XP_WIDTH := 104.0
+var level_label: Label
+var xp_back: ColorRect
+var xp_fill: ColorRect
+var entity_revision_seen := -1
+var element_seen := ""
 var layout_updates := 0
 var _portrait_source_frames: SpriteFrames
 var _last_night_factor := -1.0
@@ -87,6 +93,23 @@ func build() -> void:
 	var font := Typography.SCREEN_REGULAR
 	name_label = make_label("PLAYER NAME",Vector2(70,0),Typography.SCREEN_BOLD)
 	name_label.name = "PlayerNamePlaceholder"
+	level_label = make_label("LV 1",Vector2(152,0),Typography.SCREEN_BOLD)
+	level_label.name = "Level"
+	xp_back = ColorRect.new()
+	xp_back.name = "ExperienceTrack"
+	xp_back.position = Vector2(70,14)
+	xp_back.size = Vector2(XP_WIDTH,2)
+	xp_back.color = Color(0.05,0.05,0.07,0.85)
+	xp_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	xp_back.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	panel.add_child(xp_back)
+	xp_fill = ColorRect.new()
+	xp_fill.name = "Experience"
+	xp_fill.position = xp_back.position
+	xp_fill.size = Vector2(0,2)
+	xp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	xp_fill.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	panel.add_child(xp_fill)
 	# Only the supplied character is rendered here; world facing/rotation is
 	# deliberately not copied. The upper-body shader clips behind the ring.
 	avatar = TextureRect.new()
@@ -252,9 +275,25 @@ func refresh(world: RefCounted, session: Node) -> void:
 		bars[1].set_value(vitals.rift_energy/vitals.rift_energy_max)
 		bars[2].set_value(vitals.stamina/vitals.stamina_max)
 	next_state["vitals_revision"] = vitals.revision if vitals!=null else -1
+	var record: Entity = world.player_entity("local") if world.has_method("player_entity") else null
+	if record!=null and (record.entity_revision!=entity_revision_seen or record.primary_element!=element_seen):
+		apply_entity_projection(PlayerEntity.projection(record))
+		entity_revision_seen = record.entity_revision
+		element_seen = record.primary_element
 	active_night_factor = next_night_factor
 	last_state = next_state
 	sync_portrait_texture()
+
+## Level, XP and the element accent (portrait ring, level text, XP bar).
+func apply_entity_projection(view: Dictionary) -> void:
+	if view.is_empty() or level_label==null: return
+	var accent: Color = view.palette.get("hud",Color("f3ead2"))
+	level_label.text = "LV %d" % int(view.level)
+	level_label.add_theme_color_override("font_color",accent)
+	var next := int(view.xp_next)
+	xp_fill.size.x = XP_WIDTH if next<=0 else roundf(XP_WIDTH*float(view.xp)/float(next))
+	xp_fill.color = accent
+	if avatar_ring!=null: avatar_ring.modulate = Color.WHITE.lerp(accent,0.35)
 
 func sync_portrait_texture() -> void:
 	if player == null or player.visual == null or avatar == null:

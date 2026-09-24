@@ -230,6 +230,22 @@ func border(coord: ChunkCoord, side: String) -> Array[Dictionary]:
 		result.append(field.cell(x,y))
 	return result
 
+## Cells of a chunk plus `ring` cells around it (Vector2i -> cell), for the
+## contour mesher: two rings make terrace/shore outlines exact at seams.
+func cells_around(coord: ChunkCoord, ring: int) -> Dictionary:
+	var result := {}
+	if not valid() or coord==null or not coord.valid(): return result
+	var size: int = _config.get_value("chunk_cells")
+	var field := Field.new(self)
+	for y in range(coord.y*size-ring,coord.y*size+size+ring):
+		for x in range(coord.x*size-ring,coord.x*size+size+ring):
+			result[Vector2i(x,y)] = field.cell(x,y)
+	return result
+
+## Seed for presentation noise (edge wobble), stable per world.
+func edge_seed() -> int:
+	return int(_seeds.get("detail",0))^0x5bd1
+
 func generate(coord: ChunkCoord) -> WorldChunkState:
 	if not valid() or coord==null or not coord.valid(): return null
 	var chunk := WorldChunkState.new()

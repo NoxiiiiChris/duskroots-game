@@ -5,10 +5,17 @@ extends RefCounted
 ## `biome_at(x, z) -> String` picks each candidate's biome (density and prop
 ## weights); an empty biome skips the candidate. Props render as wind-swayed
 ## Y-billboard quads (world_prop_wind.gdshader).
+## Spacing (2026-09-23, no more piles): a main prop yields to any stronger
+## main candidate (higher digest priority) of this or a neighbouring chunk
+## within MAIN_SPACING, and ground cover keeps COVER_CLEARANCE from main props.
+## Neighbours are judged with `spacing_biome` (terrain-only, no residency), so
+## the result never depends on which chunks happen to be loaded.
 
 const CELLS_PER_AXIS := {"main":4,"cover":8}
 const CHUNK_METRES := 16.0
 const MARGIN := 0.6
+const MAIN_SPACING := 3.2
+const COVER_CLEARANCE := 1.5
 const WIND_SHADER := "res://scripts/world/props/world_prop_wind.gdshader"
 ## Spare texels left and right of each sprite for swayed rows.
 const WIND_PAD := 4
@@ -16,12 +23,39 @@ const WIND_PAD := 4
 const SWAY_PX := {"tree":3.0,"bush":1.5,"plant":1.0,"rock":0.0,"prop":0.0}
 static var _materials: Dictionary = {}
 
-static func candidates(seed: WorldSeed, catalog: WorldPropCatalog, coord: ChunkCoord, clearing: Vector3, clearing_radius: float, biome_at: Callable = Callable()) -> Array[Dictionary]:
+static func candidates(seed: WorldSeed, catalog: WorldPropCatalog, coord: ChunkCoord, clearing: Vector3, clearing_radius: float, biome_at: Callable = Callable(), spacing_biome: Callable = Callable()) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if seed==null or catalog==null or catalog.is_empty() or coord==null: return result
-	for layer: String in WorldPropCatalog.LAYERS:
-		_layer(result,seed,catalog,coord,clearing,clearing_radius,layer,biome_at)
+	var judge := spacing_biome if spacing_biome.is_valid() else biome_at
+	# Main candidates of the 3x3 chunk neighbourhood (before local filters).
+	var nearby: Array[Dictionary] = []
+	for dy in range(-1,2):
+		for dx in range(-1,2):
+			var other := ChunkCoord.create(coord.x+dx,coord.y+dy)
+			if other!=null: _layer(nearby,seed,catalog,other,Vector3.ZERO,0.0,"main",judge)
+	var main: Array[Dictionary] = []
+	_layer(main,seed,catalog,coord,clearing,clearing_radius,"main",biome_at)
+	for candidate: Dictionary in main:
+		if not _yields(candidate,nearby): result.append(candidate)
+	var cover: Array[Dictionary] = []
+	_layer(cover,seed,catalog,coord,clearing,clearing_radius,"cover",biome_at)
+	for candidate: Dictionary in cover:
+		var clear := true
+		for other: Dictionary in nearby:
+			if Vector2(candidate.x-other.x,candidate.z-other.z).length()<COVER_CLEARANCE:
+				clear = false
+				break
+		if clear: result.append(candidate)
 	return result
+
+## True when a stronger main candidate stands within MAIN_SPACING.
+static func _yields(candidate: Dictionary, nearby: Array[Dictionary]) -> bool:
+	for other: Dictionary in nearby:
+		if other.key==candidate.key: continue
+		if Vector2(candidate.x-other.x,candidate.z-other.z).length()>=MAIN_SPACING: continue
+		if other.priority>candidate.priority or (other.priority==candidate.priority and str(other.key)>str(candidate.key)):
+			return true
+	return false
 
 static func _layer(result: Array[Dictionary], seed: WorldSeed, catalog: WorldPropCatalog, coord: ChunkCoord, clearing: Vector3, clearing_radius: float, layer: String, biome_at: Callable) -> void:
 	var cells: int = CELLS_PER_AXIS[layer]
@@ -42,7 +76,8 @@ static func _layer(result: Array[Dictionary], seed: WorldSeed, catalog: WorldPro
 			var prop := catalog.pick(digest.substr(21,7).hex_to_int(),layer,biome)
 			if prop.is_empty(): continue
 			var flip := digest.substr(28,1).hex_to_int()%2==1
-			result.append({"prop":prop,"x":x,"z":z,"flip":flip,"key":layer+":"+coord.key()+"/"+str(gx)+","+str(gy)})
+			result.append({"prop":prop,"x":x,"z":z,"flip":flip,"key":layer+":"+coord.key()+"/"+str(gx)+","+str(gy),
+				"priority":digest.substr(35,7).hex_to_int()})
 
 ## One shared wind material per prop texture and orientation.
 static func wind_material(prop: Dictionary, mirrored: bool) -> ShaderMaterial:
@@ -58,6 +93,17 @@ static func wind_material(prop: Dictionary, mirrored: bool) -> ShaderMaterial:
 	material.set_shader_parameter("max_sway_px",float(SWAY_PX.get(prop.category,0.0)))
 	material.set_shader_parameter("sway",float(prop.get("wind",0.0)))
 	material.set_shader_parameter("mirrored",mirrored)
+	material.set_shader_parameter("view_yaw",CardinalFacing.SCREEN_YAW)
+	material.set_shader_parameter("camera_back",CardinalFacing.CAMERA_BACK)
+	var normal: Texture2D = prop.get("normal_texture")
+	if normal!=null and float(prop.get("depth_strength",0.0))>0.0:
+		var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
+		var offset: Vector2 = prop.get("footprint_offset",Vector2.ZERO)
+		material.set_shader_parameter("normal_tex",normal)
+		material.set_shader_parameter("has_normal",true)
+		material.set_shader_parameter("depth_strength",float(prop.depth_strength))
+		material.set_shader_parameter("footprint_depth",footprint.y)
+		material.set_shader_parameter("plane_behind",-offset.y)
 	_materials[key] = material
 	return material
 
@@ -67,7 +113,9 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = "Prop_"+str(prop.id)
 	body.position = Vector3(candidate.x,y,candidate.z)
-	body.collision_layer = 2 if float(prop.collision_radius)>0.0 else 0
+	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
+	var solid := footprint!=Vector2.ZERO or float(prop.collision_radius)>0.0
+	body.collision_layer = 2 if solid else 0
 	body.set_meta("prop_id",prop.id)
 	var texture: Texture2D = prop.texture
 	var size := Vector2(texture.get_size())
@@ -82,16 +130,59 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 	visual.name = "Sprite"
 	visual.mesh = quad
 	visual.material_override = wind_material(prop,candidate.flip)
-	if prop.layer=="cover":
-		# Ground cover is dense; its shadows would cost more than they add.
-		visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Every prop casts the real sun/moon shadow (same model as mobs, animals
+	# and the player); the shader keeps the caster off its own sprite.
+	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	body.add_child(visual)
-	if float(prop.collision_radius)>0.0:
-		var shape := CylinderShape3D.new()
-		shape.radius = prop.collision_radius
-		shape.height = 2.0
-		var collision := CollisionShape3D.new()
-		collision.shape = shape
-		collision.position.y = 1.0
-		body.add_child(collision)
+	if prop.layer=="main":
+		# The sun shadow grows out of a small contact shadow at the base.
+		var contact := ContactShadow.create(contact_size(prop))
+		var at := footprint_offset(prop,candidate.flip) if footprint!=Vector2.ZERO else Vector2.ZERO
+		contact.position = Vector3(at.x,0.03,at.y).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
+		body.add_child(contact)
+	if solid:
+		body.add_child(collision_shape(prop,candidate.flip))
 	return body
+
+## Contact shadow ellipse: trees at the trunk, rocks/wood at the footprint,
+## bushes and shrubs across half their width.
+static func contact_size(prop: Dictionary) -> Vector2:
+	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
+	var width: float = prop.texture.get_width()*float(prop.pixel_size)*0.5
+	if prop.category=="tree" and footprint!=Vector2.ZERO: width = footprint.x*1.8
+	elif footprint!=Vector2.ZERO: width = footprint.x*0.95
+	return Vector2(width,width*0.5)
+
+## Footprint centre relative to the anchor; mirrored sprites mirror it.
+static func footprint_offset(prop: Dictionary, flip: bool) -> Vector2:
+	var offset: Vector2 = prop.get("footprint_offset",Vector2.ZERO)
+	return Vector2(-offset.x if flip else offset.x,offset.y)
+
+## Collision matching the sprite's ground footprint (schema 3): a trunk
+## cylinder for trees, a box along the screen axes for rocks, bushes and
+## wood. Schema-2 props keep their centred cylinder.
+static func collision_shape(prop: Dictionary, flip: bool) -> CollisionShape3D:
+	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
+	var collision := CollisionShape3D.new()
+	collision.name = "Footprint"
+	collision.position.y = 1.0
+	if footprint==Vector2.ZERO:
+		var cylinder := CylinderShape3D.new()
+		cylinder.radius = prop.collision_radius
+		cylinder.height = 2.0
+		collision.shape = cylinder
+		return collision
+	var offset := footprint_offset(prop,flip)
+	if prop.category=="tree":
+		var trunk := CylinderShape3D.new()
+		trunk.radius = footprint.x/2.0
+		trunk.height = 2.0
+		collision.shape = trunk
+	else:
+		var box := BoxShape3D.new()
+		box.size = Vector3(footprint.x,2.0,footprint.y)
+		collision.shape = box
+		# Box axes follow the screen axes (isometric: rotated 45°).
+		collision.rotation.y = CardinalFacing.SCREEN_YAW
+	collision.position = Vector3(offset.x,1.0,offset.y).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
+	return collision

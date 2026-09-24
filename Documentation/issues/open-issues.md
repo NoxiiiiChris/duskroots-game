@@ -46,7 +46,10 @@ and its first evidence step is the unrerun post-Graphics-1 correction.
 - Severity: P1
 - Expected: serializable Entity base, component/archetype registry, level/XP,
   elements, factions, lifecycle, spawning, sleeping and persistence contracts.
-- Actual: no common Entity runtime exists.
+- Actual: `game/scripts/entities/entity.gd` holds the full contract record
+  (validation, XP curve, components, sleep/wake, persistence form);
+  `element_matrix.gd` and `faction_matrix.gd` are versioned data. Regression:
+  `game/tests/test_entity_foundation.gd`.
 - Cause/current knowledge: architecture is now specified; implementation follows
   accepted visible R4 inside consumer-owned vertical slices.
 - Workaround: do not describe player or isolated creature adapters as Entities.
@@ -64,7 +67,11 @@ and its first evidence step is the unrerun post-Graphics-1 correction.
 - Severity: P1
 - Expected: PlayerEntity with level, XP, element, faction, revision and vitals;
   element drives persistent accent palette and HUD.
-- Actual: active player has movement/presentation only; colour is runtime tuning.
+- Actual: `PlayerEntity` (world-scoped, `player:<id>`) persists in save schema 6
+  (`rebaseline-v6.json`; v5/v4/v3 import read-only). New game asks for one of
+  six base elements; element drives crack/glow colour, rift light, subtle
+  particles and the HUD accent (level + XP bar). XP has no gameplay source
+  yet (M4/M6); the development panel grants +100 XP for testing.
 - Cause/current knowledge: no player Entity/save contract is implemented.
 - Workaround: preserve black body, glow and HUD; never infer element from colour.
 - Affected milestones: M1 and post-R4 character setup.
@@ -76,7 +83,7 @@ and its first evidence step is the unrerun post-Graphics-1 correction.
 
 - Date: 2026-09-12
 - Domain: entities, characters, world-generation, persistence
-- Status: `Planned`
+- Status: `Implemented — user review pending` (2026-09-24)
 - Severity: P1
 - Expected: friendly M4 Moosling with deterministic spawn, navigation, trust,
   taming, one active companion and exploration/farm-help/healing talents.
@@ -92,7 +99,7 @@ and its first evidence step is the unrerun post-Graphics-1 correction.
 
 - Date: 2026-09-12
 - Domain: entities, magic-and-combat, characters
-- Status: `Planned`
+- Status: `Implemented — user review pending` (2026-09-24)
 - Severity: P1
 - Expected: first hostile M6 Slime with nine elements, three sizes, perception,
   leash, telegraphed jump, active hit window, death and respawn-point cooldown.
