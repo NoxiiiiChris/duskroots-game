@@ -159,5 +159,13 @@ static func locomotion_speed(category: String, asset_id: String, key: String, fa
 	var configured = locomotion.get(key,fallback) if locomotion is Dictionary else fallback
 	return float(configured) if (configured is int or configured is float) and float(configured)>0 and float(configured)<=100 else fallback
 
+## Optional per-state frame phases of a character (e.g. "jump", "fall"): which
+## frames play on the ground, which are held in the air, which land. Empty when
+## the registry entry has none; callers then use their legacy layout.
+static func clip_phases(category: String, asset_id: String, state: String) -> Dictionary:
+	var phases = entry(category,asset_id).get("clip_phases",{})
+	var value = phases.get(state,{}) if phases is Dictionary else {}
+	return value if value is Dictionary else {}
+
 static func available_ids(category: String, include_staging: bool = false) -> Array[String]:
 	return Registry.available_ids(category,include_staging)

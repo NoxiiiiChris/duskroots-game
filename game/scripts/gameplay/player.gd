@@ -27,6 +27,9 @@ const JUMP_VELOCITY := 7.0
 # Recovery after landing. Without it a held Space key retriggers on the first
 # grounded frame and the character chain-hops.
 const JUMP_COOLDOWN := 0.15
+## Frame layout of jump clips without registry "clip_phases": 0-3 timed take-off,
+## 4 held while rising, 5 held while falling, 6-7 landing (the original contract).
+const LEGACY_JUMP_PHASES := {"takeoff":[0,3],"rise_hold":4,"fall_hold":5,"landing":[6,7]}
 ## Terrain steps up to this height are climbed without a ramp (0.5 m steps by
 ## walking; 1.0 m ledges from a jump). Cliff rails stay out of reach.
 const STEP_UP := 0.55
@@ -90,6 +93,17 @@ var jump_landing_elapsed := 0.0
 var jump_active := false
 var jump_motion := Vector3.ZERO
 var jump_cooldown := 0.0
+# Ground crouch before the impulse (only for clips whose phases define "ground").
+var jump_windup := false
+var jump_windup_elapsed := 0.0
+# Ledge falls (walking off an edge, no jump); only with a "fall" clip.
+var fall_active := false
+var fall_landing := false
+var fall_heavy := false
+var fall_airborne := 0.0
+var fall_elapsed := 0.0
+var fall_land_elapsed := 0.0
+var fall_start_y := 0.0
 var sitting := false
 var sleeping := false
 var showcase_active := false
@@ -484,7 +498,12 @@ func start_jump() -> bool:
 	# (eased velocity ~0) still jumps up onto it instead of straight up.
 	var current := Vector3(velocity.x,0,velocity.z)
 	jump_motion = desired_motion if desired_motion.length()>current.length() else current
-	velocity.y = JUMP_VELOCITY
+	# A clip with a ground phase crouches first; the impulse follows in
+	# _physics_process once that crouch has played (or the ground vanishes).
+	jump_windup = jump_phases().has("ground")
+	jump_windup_elapsed = 0.0
+	if not jump_windup:
+		velocity.y = JUMP_VELOCITY
 	play_directional_state(jump_state,1.0)
 	visual.pause()
 	return true
@@ -525,6 +544,8 @@ func reset_local_animation_state() -> void:
 	finish_attack(true)
 	next_attack_hand = "left"
 	jump_landing = false
+	jump_windup = false
+	reset_fall_state()
 	jump_pose_elapsed = 0.0
 	action_locked = false
 	jump_active = false
@@ -548,6 +569,8 @@ func open_animation_showcase(clip: String) -> bool:
 	action_locked = false
 	jump_active = false
 	jump_landing = false
+	jump_windup = false
+	reset_fall_state()
 	sitting = false
 	sleeping = false
 	showcase_active = true
@@ -706,9 +729,15 @@ func _physics_process(delta: float) -> void:
 		current = current.move_toward(target,rate*delta)
 		velocity.x = current.x
 		velocity.z = current.y
+	if jump_windup:
+		jump_windup_elapsed += delta
+		if jump_windup_elapsed>=jump_ground_seconds() or not is_on_floor():
+			jump_windup = false
+			jump_pose_elapsed = 0.0
+			velocity.y = JUMP_VELOCITY
 	if showcase_active:
 		velocity.y = 0.0
-	elif is_on_floor() and not jump_active:
+	elif is_on_floor() and (not jump_active or jump_windup):
 		velocity.y = 0.0
 	else:
 		velocity.y -= GRAVITY * delta
@@ -723,8 +752,9 @@ func _physics_process(delta: float) -> void:
 	var actual := get_real_velocity()
 	var moving := Vector2(actual.x,actual.z).length_squared()>0.01
 	# Contact shadow only touches the ground while the player does.
-	if contact_shadow!=null: contact_shadow.visible = is_on_floor() and not jump_active
-	if jump_active and is_on_floor() and velocity.y<=0.0:
+	if contact_shadow!=null: contact_shadow.visible = is_on_floor() and (not jump_active or jump_windup)
+	update_fall_state(delta)
+	if jump_active and not jump_windup and is_on_floor() and velocity.y<=0.0:
 		jump_active = false
 		jump_motion = Vector3.ZERO
 		jump_cooldown = JUMP_COOLDOWN
@@ -738,6 +768,8 @@ func _physics_process(delta: float) -> void:
 		visual.speed_scale = 1.0
 	elif jump_active or jump_landing:
 		update_jump_pose(delta)
+	elif fall_active or fall_landing:
+		update_fall_pose(delta)
 	elif sleeping:
 		play_directional_state("sleep",1.0)
 	elif sitting:
@@ -753,7 +785,7 @@ func _physics_process(delta: float) -> void:
 		if visual.animation!=idle_animation or not visual.is_playing():
 			visual.play(idle_animation)
 		visual.speed_scale = 1.0
-	apply_idle_breathing(delta,not action_locked and not moving and not jump_active and not jump_landing and not sitting and not sleeping and not showcase_active)
+	apply_idle_breathing(delta,not action_locked and not moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not sitting and not sleeping and not showcase_active)
 	visual.rotation = Vector3.ZERO
 	sync_occlusion()
 	occluded_outline.flip_h = false
@@ -767,9 +799,34 @@ func _physics_process(delta: float) -> void:
 		var ray := PhysicsRayQueryParameters3D.create(camera.global_position,global_position+Vector3(0,1,0),3,[get_rid()])
 		occluded_outline.visible = not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
+func jump_phases() -> Dictionary:
+	var phases := AssetCatalog.clip_phases("characters",CHARACTER_ID,jump_state)
+	return phases if not phases.is_empty() else LEGACY_JUMP_PHASES
+
 func jump_frame_seconds(index: int) -> float:
-	var clip := jump_state+"_"+facing
+	return clip_frame_seconds(jump_state+"_"+facing,index)
+
+func clip_frame_seconds(clip: String, index: int) -> float:
 	return visual.sprite_frames.get_frame_duration(clip,index)/visual.sprite_frames.get_animation_speed(clip)
+
+func phase_seconds(clip: String, span: Array) -> float:
+	var seconds := 0.0
+	for index in range(int(span[0]),int(span[1])+1):
+		seconds += clip_frame_seconds(clip,index)
+	return seconds
+
+# Frame inside a timed span: [frame, finished].
+func timed_frame(clip: String, span: Array, elapsed: float) -> Array:
+	var remaining := elapsed
+	var index := int(span[0])
+	while index<int(span[1]) and remaining>=clip_frame_seconds(clip,index):
+		remaining -= clip_frame_seconds(clip,index)
+		index += 1
+	return [index,index==int(span[1]) and remaining>=clip_frame_seconds(clip,index)]
+
+func jump_ground_seconds() -> float:
+	var phases := jump_phases()
+	return phase_seconds(jump_state+"_"+facing,phases.ground) if phases.has("ground") and visual!=null else 0.0
 
 func update_jump_pose(delta: float) -> void:
 	var clip := jump_state+"_"+facing
@@ -777,21 +834,77 @@ func update_jump_pose(delta: float) -> void:
 		visual.animation = clip
 	visual.speed_scale = 1.0
 	visual.pause()
+	var phases := jump_phases()
+	if jump_windup:
+		visual.set_frame_and_progress(int(timed_frame(clip,phases.ground,jump_windup_elapsed)[0]),0.0)
+		return
 	if jump_landing:
 		jump_landing_elapsed += delta
-		var landing_time := jump_frame_seconds(6)
-		var recovery_time := jump_frame_seconds(7)
-		visual.set_frame_and_progress(6 if jump_landing_elapsed<landing_time else 7,0.0)
-		if jump_landing_elapsed>=landing_time+recovery_time:
+		var landing := timed_frame(clip,phases.landing,jump_landing_elapsed)
+		visual.set_frame_and_progress(int(landing[0]),0.0)
+		if landing[1]:
 			jump_landing = false
 		return
 	jump_pose_elapsed += delta
-	var remaining := jump_pose_elapsed
-	var index := 0
-	while index<4 and remaining>=jump_frame_seconds(index):
-		remaining -= jump_frame_seconds(index)
-		index += 1
+	var takeoff := timed_frame(clip,phases.takeoff,jump_pose_elapsed)
+	var index := int(takeoff[0])
 	# Airborne timing can stretch without ever displaying a grounded pose.
-	if index>=4:
-		index = 4 if velocity.y>0.0 else 5
+	if takeoff[1]:
+		if phases.has("apex") and absf(velocity.y)<=float(phases.get("apex_speed",0.0)):
+			index = int(phases.apex)
+		else:
+			index = int(phases.rise_hold) if velocity.y>0.0 else int(phases.fall_hold)
 	visual.set_frame_and_progress(index,0.0)
+
+func reset_fall_state() -> void:
+	fall_active = false
+	fall_landing = false
+	fall_heavy = false
+	fall_airborne = 0.0
+	fall_elapsed = 0.0
+	fall_land_elapsed = 0.0
+
+# Walking off an edge: after a short airborne delay the fall clip takes over;
+# the landing strength follows the drop height. Jumps never enter this path.
+func update_fall_state(delta: float) -> void:
+	if showcase_active or jump_active or jump_landing or not has_directional_clip("fall"):
+		if fall_active or fall_landing: reset_fall_state()
+		return
+	var phases := AssetCatalog.clip_phases("characters",CHARACTER_ID,"fall")
+	if phases.is_empty():
+		return
+	if not is_on_floor():
+		if fall_airborne==0.0:
+			fall_start_y = position.y
+		fall_airborne += delta
+		if not fall_active and velocity.y<0.0 and fall_airborne>=float(phases.get("start_delay",0.12)):
+			fall_active = true
+			fall_landing = false
+			fall_elapsed = 0.0
+		return
+	if fall_active:
+		var height := fall_start_y-position.y
+		fall_active = false
+		if height>=float(phases.get("min_height",0.7)):
+			fall_landing = true
+			fall_heavy = height>=float(phases.get("heavy_height",2.0))
+			fall_land_elapsed = 0.0
+	fall_airborne = 0.0
+
+func update_fall_pose(delta: float) -> void:
+	var clip := "fall_"+facing
+	if visual.animation!=clip:
+		visual.animation = clip
+	visual.speed_scale = 1.0
+	visual.pause()
+	var phases := AssetCatalog.clip_phases("characters",CHARACTER_ID,"fall")
+	if fall_landing:
+		fall_land_elapsed += delta
+		var landing := timed_frame(clip,phases.land_heavy if fall_heavy else phases.land_light,fall_land_elapsed)
+		visual.set_frame_and_progress(int(landing[0]),0.0)
+		if landing[1]:
+			fall_landing = false
+		return
+	fall_elapsed += delta
+	var enter := int(phases.enter)
+	visual.set_frame_and_progress(enter if fall_elapsed<clip_frame_seconds(clip,enter) else int(phases.hold),0.0)

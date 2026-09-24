@@ -158,7 +158,7 @@
     "jump": {
       "action": "RIFTHOLLOW_JUMP",
       "frame_start": 1,
-      "frame_end": 34,
+      "frame_end": 25,
       "sample_frames": [
         1,
         4,
@@ -168,39 +168,30 @@
         16,
         19,
         22,
-        25,
-        28,
-        31,
-        34
+        25
       ],
       "fps": 10,
       "loop": false,
       "frame_durations_ms": [
         70,
         110,
-        50,
-        60,
-        60,
-        120,
-        140,
         80,
-        120,
-        90,
+        160,
+        140,
+        160,
         110,
-        160
+        100,
+        140
       ],
       "frame_semantics": [
         "anticipation",
         "crouch",
-        "push",
         "launch",
-        "lift",
         "rise_hold",
         "apex_hold",
-        "fall_entry",
         "fall_hold",
         "impact",
-        "absorb",
+        "settle",
         "recovery"
       ],
       "phases": {
@@ -210,19 +201,65 @@
         ],
         "takeoff": [
           2,
-          4
+          2
         ],
-        "rise_hold": 5,
-        "apex": 6,
-        "apex_speed": 1.2,
-        "fall_entry": 7,
-        "fall_hold": 8,
+        "rise_hold": 3,
+        "apex": 4,
+        "apex_speed": 1.4,
+        "fall_hold": 5,
         "landing": [
-          9,
-          11
+          6,
+          8
         ]
       },
-      "frame_count_rationale": "12 key poses with small deltas (research: calm pixel-art jumps = few readable poses + uneven holds). 0-1 ground anticipation (180 ms; played before the impulse if the game adopts 'ground', else as part of take-off), 2-4 take-off in the air (170 ms), 5 held while rising, 6 held while |vy| < apex_speed (hang time), 7 timed, 8 held until touch-down, 9-11 landing. Held durations are nominal. In place: physics moves the body. Integration: player.gd update_jump_pose must read 'phases'."
+      "frame_count_rationale": "Pixel-art jump: 9 clearly different, held key poses (no soft in-betweens; user: previous version too fluid). 0-1 crouch on the ground before the impulse (180 ms), 2 launch stretch, 3 held while rising, 4 held while |vy| < apex_speed (hang), 5 held until touch-down, 6-8 landing. Held durations are nominal; the game drives them by physics."
+    },
+    "fall": {
+      "action": "RIFTHOLLOW_FALL",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        90,
+        160,
+        90,
+        120,
+        120,
+        170
+      ],
+      "frame_semantics": [
+        "enter",
+        "fall_hold",
+        "land_light",
+        "settle_light",
+        "land_heavy",
+        "recover_heavy"
+      ],
+      "phases": {
+        "start_delay": 0.12,
+        "enter": 0,
+        "hold": 1,
+        "land_light": [
+          2,
+          3
+        ],
+        "land_heavy": [
+          4,
+          5
+        ],
+        "min_height": 0.7,
+        "heavy_height": 2.0
+      },
+      "frame_count_rationale": "Subtle ledge fall: 0 when airborne longer than start_delay without a jump, 1 held while falling, landing by drop height: < min_height none, < heavy_height light (2-3), else heavy (4-5). Drops of climbable steps stay unanimated."
     }
   }
 }

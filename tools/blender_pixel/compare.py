@@ -126,6 +126,7 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-rad
   <button id="crop" class="on">Ausschnitt</button></span>
  <span class="grp"><button id="glow" class="on">Spiel-Glow</button><label>Nacht</label><input id="night" type="range" min="0" max="1" step="0.01" value="1"><span id="nightv">1.00</span>
   <label>Element</label><select id="element"></select><button id="pulse" class="on">Puls</button>
+  <label>Fallhöhe</label><select id="dropH"><option value="0.5">0,5 m (Stufe)</option><option value="1.5" selected>1,5 m (Terrasse)</option><option value="3">3 m</option></select>
   <button id="groundmode" class="on" title="Hocke am Boden, dann Impuls (Vorschlag). Aus = aktuelles Spielverhalten: Impuls sofort">Hocke am Boden</button>
   <label>Riss-Radius</label><input id="rift" type="range" min="0.5" max="8" step="0.5"><span id="riftv"></span>
   <label>Outline-Radius</label><input id="orad" type="range" min="1" max="10" step="0.5"><span id="oradv"></span></span>
@@ -155,6 +156,7 @@ const tog=(id,fn)=>{$(id).onclick=()=>fn($(id))};
 tog("play",b=>{playing=!playing;b.textContent=playing?"Pause":"Abspielen";b.classList.toggle("on",playing)});
 tog("step",()=>{frame++});tog("crop",b=>{crop=!crop;b.classList.toggle("on",crop)});
 tog("cyc",b=>{cycle=!cycle;b.classList.toggle("on",cycle)});tog("glow",b=>{glowOn=!glowOn;b.classList.toggle("on",glowOn)});
+$("dropH").onchange=()=>{F=null};
 tog("groundmode",b=>{groundMode=!groundMode;b.classList.toggle("on",groundMode);J=null});
 tog("pulse",b=>{pulseOn=!pulseOn;b.classList.toggle("on",pulseOn)});
 $("zoom").onchange=e=>{zoom=+e.target.value};$("bg").onchange=e=>{bg=e.target.value};
@@ -235,26 +237,44 @@ function jumpSim(m,ts){
  if(vy>=-P.apex_speed)return [P.apex,h];
  const tf=(v0+P.apex_speed)/g; // moment the fall starts
  return [(t-tf)*1000<D[P.fall_entry]?P.fall_entry:P.fall_hold,h]}
+// Ledge fall like player.gd update_fall_state: clip after start_delay, held
+// while falling, landing chosen by drop height (none / light / heavy).
+let F=null;
+function fallSim(m,ts){
+ const P=m.phases,D=m.frame_durations_ms,g=DATA.tuning.GRAVITY,H=+$("dropH").value;
+ if(!F||F.m!==m||F.H!==H)F={m,H,start:ts,land:null,pause:null};
+ if(F.pause!==null){if(ts-F.pause>700){F.start=ts;F.land=null;F.pause=null;if(cycle){dir=ORDER[(ORDER.indexOf(dir)+1)%8];mark()}}
+  return [P.land_light[1],0,"steht"]}
+ const t=(ts-F.start)/1000,tfall=Math.sqrt(2*H/g),h=Math.max(0,H-0.5*g*t*t);
+ if(t<tfall){if(t<P.start_delay)return [P.enter,h,"geht über Kante (Laufclip)"];
+  return [(t-P.start_delay)*1000<D[P.enter]?P.enter:P.hold,h,"fällt"]}
+ if(F.land===null)F.land=ts;
+ if(tfall<P.start_delay||H<P.min_height){F.pause=ts;return [P.land_light[1],0,"keine Landung (zu niedrig)"]}
+ const span=H>=P.heavy_height?P.land_heavy:P.land_light;let e=ts-F.land,i=span[0];
+ while(i<span[1]&&e>=D[i]){e-=D[i];i++}
+ if(i===span[1]&&e>=D[i])F.pause=ts;
+ return [i,0,H>=P.heavy_height?"harte Landung":"leichte Landung"]}
 function paintBg(ctx,w,h){if(bg!=="checker"){ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);return}
  for(let y=0;y<h;y+=16)for(let x=0;x<w;x+=16){ctx.fillStyle=((x+y)/16)%2?"#9a9a9a":"#bdbdbd";ctx.fillRect(x,y,16,16)}}
 function tick(ts){
  const base=DATA.variants[`${DATA.resolutions[0]}_${face}`];
  if(!base.anims[anim]){requestAnimationFrame(tick);return}
  const any=base.anims[anim].meta;
- let fi, height=0;
+ let fi, height=0, note="";
  if(anim==="jump"&&any.phases&&playing){[fi,height]=jumpSim(any,ts)}
+ else if(anim==="fall"&&any.phases&&playing){[fi,height,note]=fallSim(any,ts)}
  else{
   const dur=(any.frame_durations_ms&&any.frame_durations_ms[frame%any.frames_per_direction])||1000/any.fps;
   if(playing&&ts-last>dur){last=ts;frame++;if(cycle&&frame%any.frames_per_direction===0){dir=ORDER[(ORDER.indexOf(dir)+1)%8];mark()}}
   fi=frame%any.frames_per_direction}
  const t=ts/1000;
  for(const col of cols){const {r,c,ctx}=col;
-  const [cx,cy,cw,ch]=crop?CROP:[0,0,256,256],extra=(anim==="jump"?80:0),W=cw*zoom,H=(ch+extra)*zoom;
+  const [cx,cy,cw,ch]=crop?CROP:[0,0,256,256],extra=(anim==="jump"?80:(anim==="fall"?Math.min(190,Math.round(+$("dropH").value*256/DATA.tuning.VISUAL_LOGICAL_HEIGHT)+10):0)),W=cw*zoom,H=(ch+extra)*zoom;
   if(c.width!==W||c.height!==H){c.width=W;c.height=H}
   ctx.imageSmoothingEnabled=false;paintBg(ctx,W,H);
   const oy=extra*zoom,ppm=256/DATA.tuning.VISUAL_LOGICAL_HEIGHT,lift=height*ppm*zoom;
   if(r==="ref"){const im=img(DATA.refs[dir]);if(im.complete)ctx.drawImage(im,cx,cy,cw,ch,0,oy,W,ch*zoom);continue}
-  if(anim==="jump"){const gx=(128-cx)*zoom,gy=oy+(192-cy)*zoom,s=Math.max(0.35,1-height*0.6);
+  if(anim==="jump"||anim==="fall"){const gx=(128-cx)*zoom,gy=oy+(192-cy)*zoom,s=Math.max(0.35,1-height*0.6);
    ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(gx,gy,22*zoom*s,6*zoom*s,0,0,7);ctx.fill()}
   const v=DATA.variants[`${r}_${face}`];if(!v||!v.anims[anim])continue;
   const m=v.anims[anim].meta,fs=m.frame_size[0],k=fs/256,row=m.directions.indexOf(dir);
@@ -264,7 +284,7 @@ function tick(ts){
   if(glowOn&&gl&&(night>0.005||element)){const g=glowFor(sheet,fi*fs,row*fs,fs,t);ctx.drawImage(g,cx*k,cy*k,cw*k,ch*k,0,oy-lift,W,ch*zoom)}
   if(!crop){ctx.fillStyle="#f44";ctx.fillRect((128-3)*zoom,192*zoom,7*zoom,zoom)}}
  const sem=any.frame_semantics?` (${any.frame_semantics[fi]})`:"";
- $("info").textContent=`${anim} · ${dir} · Frame ${fi+1}/${any.frames_per_direction}${sem}`+(anim==="jump"&&playing?` · Höhe ${height.toFixed(2)} m (Spielphysik)`:"");
+ $("info").textContent=`${anim} · ${dir} · Frame ${fi+1}/${any.frames_per_direction}${sem}`+((anim==="jump"||anim==="fall")&&playing?` · Höhe ${height.toFixed(2)} m (Spielphysik)`:"")+(note?` · ${note}`:"");
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 </script></body></html>"""

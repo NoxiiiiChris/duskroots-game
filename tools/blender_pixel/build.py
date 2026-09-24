@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -41,8 +42,15 @@ def load(character: str) -> tuple[dict, dict]:
     return char, prof
 
 
+def _clear_generated(path: Path) -> None:
+    """Remove stale generated output of one animation (only below build/sprites or an explicit --out)."""
+    if path.exists():
+        shutil.rmtree(path)
+
+
 def render_raw(character: str, animation: str, raw_root: Path) -> Path:
     char, _ = load(character)
+    _clear_generated(raw_root / animation)
     blend = BLEND_OVERRIDE or REPO / char["blend"]
     cmd = [BLENDER, "--background", str(blend), "--python", str(TOOLS / "blender_entry.py"), "--",
            "--character", character, "--animation", animation, "--out", str(raw_root)]
@@ -64,6 +72,8 @@ def export_animation(character: str, animation: str, out_root: Path) -> dict:
     logical, final, palette = pixelpost.process_frames(raw_paths, prof, char.get("palette"), style)
     n = len(manifest["frames"][order[0]])
     tok = prof["direction_file_tokens"]
+    _clear_generated(out_root / "renders" / "logical" / animation)
+    _clear_generated(out_root / "exports" / "frames" / animation)
     per_dir: dict[str, list[Image.Image]] = {}
     for di, d in enumerate(order):
         per_dir[d] = final[di * n:(di + 1) * n]
