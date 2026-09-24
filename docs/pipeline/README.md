@@ -52,6 +52,7 @@ build.py (Pillow)       raw (2× supersampled) → alpha {0,255} → pixelize (m
 | `characters/rifthollow/actions.py` | Key poses for `RIFTHOLLOW_IDLE` and `RIFTHOLLOW_WALK` |
 | `characters/rifthollow/poses.py` | Rig stress poses (arms raised, crouch, leg lift, twist, jump/attack anticipation) |
 | `pixelpost.py`, `sheets.py`, `qa.py`, `contact.py`, `preview.py` | Post-processing, sheet builder, validation, QA images, HTML preview |
+| `compare.py` | `build/sprites/compare.html`: variants side by side with the reference, synchronised playback, directions, zoom, backgrounds, glow preview. Serve `build/sprites/` (launch config `sprite-compare`, port 8765) |
 | `dev_iterate.py`, `preview_static.py` | MCP authoring loop (rebuild, then static turnaround and clay) |
 
 Phase 2 reuse: add `characters/<name>/{character.json, build_master.py, actions.py}`. The profile, render rig, post-processing, sheets and QA stay unchanged.
