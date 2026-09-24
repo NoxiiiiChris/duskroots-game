@@ -1,7 +1,8 @@
 class_name DuskrootAnimationShowcase
 extends CanvasLayer
 
-const TYPES := ["idle","walk","run","jump","sit","sleep","sprint_jump","punch_left","punch_right"]
+# Clips of the Rifthollow (Blender pixel pipeline); sit, sleep and punch follow later.
+const TYPES := ["idle","walk","run","jump","sprint_jump","fall"]
 const DIRECTIONS := ["north","north-east","east","south-east","south","south-west","west","north-west"]
 
 const Clock := preload("res://scripts/gameplay/time_system.gd")
@@ -293,7 +294,7 @@ func selected_clip() -> String:
 	return TYPES[type_picker.selected]+"_"+DIRECTIONS[direction_picker.selected]
 
 func selected_provenance() -> String:
-	return "Original sitting pose retained" if TYPES[type_picker.selected]=="sit" else "Reviewed quality_v5 / measured directional source parts"
+	return "Blender pixel pipeline (art/blender/characters/rifthollow/rifthollow_master.blend)"
 
 func refresh_preview() -> void:
 	var clip := selected_clip()

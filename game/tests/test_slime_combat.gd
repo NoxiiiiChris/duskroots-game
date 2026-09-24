@@ -70,11 +70,20 @@ func run() -> void:
 	check(brain.motion.visual.billboard==BaseMaterial3D.BILLBOARD_FIXED_Y and brain.motion.visual.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and brain.motion.sun_shadow!=null and brain.motion.sun_shadow.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY,"Slime is an upright sprite casting the sun shadow")
 	check(app.hud.bars[0].value<1.0,"HUD health bar projects the damage")
 	var hits := 0
+	# The Rifthollow has no punch clips yet (user decision 2026-09-24): the click
+	# fails closed, and the same hit authority is exercised directly.
+	var can_punch: bool = app.player.visual.sprite_frames.has_animation("punch_left_south")
+	if not can_punch:
+		check(not app.player.start_punch(brain.motion.global_position-app.player.global_position) and not app.player.attack_active,"Punch fails closed without punch clips")
 	while brain.state!=SlimeBrain.State.DEAD and hits<20:
 		await physics_frame
 		if app.player.attack_active or not is_instance_valid(brain): continue
 		var toward: Vector3 = brain.motion.global_position-app.player.global_position
-		if app.player.start_punch(toward): hits += 1
+		if can_punch:
+			if app.player.start_punch(toward): hits += 1
+		else:
+			mobs._on_player_attack("left",app.player.facing_for_world_direction(toward))
+			hits += 1
 		await create_timer(0.5).timeout
 	check(brain.state==SlimeBrain.State.DEAD and hits>=2,"Punches defeat the slime ("+str(hits)+" hits)")
 	check(await wait_until(func(): return not mobs.brains.has(spawn.spawn_id),4.0),"Defeated slime despawns after its death animation")

@@ -14,7 +14,7 @@ var completed := false
 
 func _initialize() -> void:
 	captures = "--capture-motion" in OS.get_cmdline_user_args()
-	var revision := str(Loader.entry("characters","duskroot_default").get("motion_revision","unknown"))
+	var revision := str(Loader.entry("characters","rifthollow").get("motion_revision","unknown"))
 	output = ProjectSettings.globalize_path("res://../artifacts/motion-"+revision.trim_prefix("quality_"))
 	DirAccess.make_dir_recursive_absolute(output)
 	call_deferred("run")
@@ -62,20 +62,27 @@ func run() -> void:
 	app.player.attack_started.connect(func(hand: String,direction: String): starts.append([hand,direction]))
 	app.player.attack_ended.connect(func(hand: String,direction: String,cancelled: bool): ends.append([hand,direction,cancelled]))
 	var sf: SpriteFrames = app.player.visual.sprite_frames
-	var expected := {"idle":2.4,"walk":0.8,"run":0.56,"jump":0.6,"sprint_jump":0.45,"sleep":3.6,"punch_left":0.46,"punch_right":0.46}
+	# Clip lengths come from the registry (Blender pipeline metadata), never from guesses.
+	var entry: Dictionary = Loader.entry("characters","rifthollow")
+	var expected := {}
+	for state: String in ["idle","walk","run","jump","sprint_jump","fall"]:
+		var authored: Dictionary = entry.clips.get(state+"_south",{})
+		var total := 0.0
+		for ms in authored.get("frame_durations_ms",[]): total += float(ms)/1000.0
+		expected[state] = [authored.get("frames",[]).size(),total]
 	for state: String in expected:
 		for d: String in DIRECTIONS:
 			var clip := state+"_"+d
-			check(sf.has_animation(clip) and sf.get_frame_count(clip)==8,"Eight real frames: "+clip)
+			check(sf.has_animation(clip) and sf.get_frame_count(clip)==int(expected[state][0]) and int(expected[state][0])>=6,"Authored frame count: "+clip)
 			var duration := 0.0
 			for i in range(sf.get_frame_count(clip)):
 				duration += sf.get_frame_duration(clip,i)/sf.get_animation_speed(clip)
-			check(absf(duration-float(expected[state]))<0.00001,"Exact weighted duration: "+clip)
+			check(absf(duration-float(expected[state][1]))<0.00001,"Exact weighted duration: "+clip)
 	var metadata := {"test":{"fps":10,"loop":true,"frames":[],"frame_durations_ms":[0]}}
 	var paths := {"test":[sf.get_frame_texture("idle_south",0).resource_path]}
-	check(not Builder.sequence_validation_errors(metadata,paths,Vector2(256,256)).is_empty(),"Zero duration fails closed")
+	check(not Builder.sequence_validation_errors(metadata,paths,Vector2(192,192)).is_empty(),"Zero duration fails closed")
 	metadata.test.frame_durations_ms = [100,100]
-	check(not Builder.sequence_validation_errors(metadata,paths,Vector2(256,256)).is_empty(),"Mismatched duration count fails closed")
+	check(not Builder.sequence_validation_errors(metadata,paths,Vector2(192,192)).is_empty(),"Mismatched duration count fails closed")
 	app.player.visual.play("walk_east")
 	app.player.visual.set_frame_and_progress(5,0.4)
 	app.player.play_locomotion("run_north")
@@ -83,57 +90,15 @@ func run() -> void:
 	app.player.play_locomotion("walk_west")
 	check(app.player.visual.frame==5 and is_equal_approx(app.player.visual.frame_progress,0.4),"Sprint/walk transition preserves anatomical step phase")
 	app.player.play_directional_state("idle",1.0)
-	# Exercise actual viewport dispatch, rather than calling the input handler directly.
+	# Punch clips are not authored yet (user decision 2026-09-24): a real click
+	# must fail closed without locking movement or advancing the hand.
 	var point: Vector2 = app.camera.unproject_position(app.player.global_position+app.player.movement_vector(Vector2.RIGHT,false)*0.5)
 	await mouse(true,point)
-	check(starts.size()==1 and starts[0][0]=="left","First real left click starts exactly one left strike")
-	var first_direction: String = app.player.facing
-	for i in range(3):
-		await mouse(false,point)
-		await mouse(true,point)
-	check(starts.size()==1 and app.player.next_attack_hand=="right","Rapid clicks are dropped without advancing alternation")
-	Input.action_press("move_up")
-	await frames(2)
-	check(app.player.facing==first_direction and Vector2(app.player.velocity.x,app.player.velocity.z).is_zero_approx(),"Attack locks facing and movement until its end")
-	Input.action_release("move_up")
-	await create_timer(0.8).timeout
-	check(starts.size()==1 and ends.size()==1 and not app.player.attack_active,"Held mouse cannot repeat; animation_finished emits one end")
 	await mouse(false,point)
-	await mouse(true,point)
-	check(starts.size()==2 and starts[1][0]=="right","Next accepted click starts only the right hand")
-	await mouse(false,point)
-	await create_timer(0.55).timeout
-	await frames(2)
-	check(not app.player.action_locked and str(app.player.visual.animation).begins_with("idle_"),"Strike returns to normal idle")
-	var count := starts.size()
-	app.show_menu()
-	await process_frame
-	await mouse(true,Vector2(10,10))
-	await mouse(false,Vector2(10,10))
-	check(starts.size()==count,"Menu-consumed click does not attack")
-	app.resume()
-	# A normal GUI Control consuming the click also blocks the unhandled route.
-	var panel := Control.new()
-	panel.position = app.ui_layer.transform.affine_inverse()*point-Vector2(35,35)
-	panel.size = Vector2(70,70)
-	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	app.ui_layer.add_child(panel)
-	await process_frame
-	await mouse(true,point)
-	await mouse(false,point)
-	check(starts.size()==count,"GUI-consumed click never reaches attack")
-	panel.queue_free()
-	await process_frame
-	for d: String in CardinalFacing.DIRECTIONS:
-		var v := Vector2.UP.rotated(CardinalFacing.DIRECTIONS.find(d)*TAU/4.0)
-		var world_direction: Vector3 = app.player.movement_vector(v,false)
-		for hand: String in ["left","right"]:
-			check(app.player.next_attack_hand==hand and app.player.start_punch(world_direction),"Start "+hand+" toward "+d)
-			check(app.player.facing==d and app.player.visual.animation=="punch_"+hand+"_"+d,"Anatomical hand/direction mapping: "+hand+" "+d)
-			await create_timer(0.2).timeout
-			await capture("attack-"+hand+"-"+d)
-			await create_timer(0.4).timeout
-			check(not app.player.attack_active and not app.player.action_locked,"Complete "+hand+" "+d)
+	check(starts.is_empty() and not app.player.attack_active and not app.player.action_locked and app.player.next_attack_hand=="left","Without punch clips a click starts no strike and locks nothing")
+	var jump_phases: Dictionary = entry.get("clip_phases",{}).get("jump",{})
+	var sprint_phases: Dictionary = entry.get("clip_phases",{}).get("sprint_jump",{})
+	check(jump_phases.has("ground") and not sprint_phases.has("ground"),"Normal jump crouches on the ground; sprint jump keeps its momentum")
 	# Local displacement measures at both unchanged physics speeds.
 	for running: bool in [false,true]:
 		app.player.position = Vector3(0,0.1,5)
@@ -156,6 +121,18 @@ func run() -> void:
 		await capture("sprint-east" if running else "walk-east")
 		check(app.player.start_jump(),"Jump starts from locomotion")
 		check(app.player.jump_state==("sprint_jump" if running else "jump"),"Correct normal/sprint jump state")
+		var phases: Dictionary = sprint_phases if running else jump_phases
+		var landing_first := int(phases.landing[0])
+		var landing_last := int(phases.landing[1])
+		if not running:
+			check(app.player.jump_windup and is_zero_approx(app.player.velocity.y),"The impulse waits for the ground crouch")
+			var windup_ticks := 0
+			while app.player.jump_windup and windup_ticks<60:
+				check(app.player.is_on_floor() and app.player.visual.frame<=int(phases.ground[1]),"Crouch frames play on the ground")
+				await physics_frame
+				windup_ticks += 1
+			var crouch := float(windup_ticks)/Engine.physics_ticks_per_second
+			check(not app.player.jump_windup and crouch>0.15 and crouch<0.25 and app.player.velocity.y>0.0,"Impulse follows after the authored crouch ("+str(crouch)+" s)")
 		Input.action_release("move_right")
 		Input.action_release("sprint")
 		var maximum_y: float = app.player.position.y
@@ -167,24 +144,54 @@ func run() -> void:
 			await physics_frame
 			seen[app.player.visual.frame] = true
 			maximum_y = maxf(maximum_y,app.player.position.y)
-			if app.player.jump_active: check(app.player.visual.frame<6,"No airborne landing frame")
-			if app.player.visual.frame==6:
+			if app.player.jump_active: check(app.player.visual.frame<landing_first,"No airborne landing frame")
+			if app.player.visual.frame==landing_first:
 				grounded_landing = app.player.is_on_floor()
 				if captures and not landing_captured:
 					await capture("landing-"+str(running))
 					landing_captured = true
 			ticks += 1
-		check(grounded_landing and seen.has(7),"Ground contact precedes landing and recovery")
+		check(grounded_landing and seen.has(landing_last),"Ground contact precedes landing and recovery")
+		check(seen.has(int(phases.rise_hold)) and seen.has(int(phases.fall_hold)),"Airborne holds are driven by the physics")
 		check(maximum_y>0.85 and maximum_y<1.15,"Jump height remains consistent with velocity 7 / gravity 24")
 		await frames(3)
 		check(not app.player.jump_active and not app.player.jump_landing,"Jump cleanly exits after recovery")
+	# Ledge falls: dropped from a height without a jump, landing chosen by height.
+	var fall_phases: Dictionary = entry.get("clip_phases",{}).get("fall",{})
+	for drop: float in [0.4,1.2,2.6]:
+		app.player.position = Vector3(0,0.1+drop,5)
+		app.player.velocity = Vector3.ZERO
+		var seen_fall := {}
+		var saw_fall_clip := false
+		var heavy := false
+		var landed := false
+		var t := 0
+		while t<240:
+			await physics_frame
+			t += 1
+			if app.player.fall_active or app.player.fall_landing:
+				saw_fall_clip = saw_fall_clip or str(app.player.visual.animation).begins_with("fall_")
+				seen_fall[app.player.visual.frame] = true
+				heavy = heavy or app.player.fall_heavy
+			if app.player.is_on_floor() and not app.player.fall_active and not app.player.fall_landing and t>5:
+				landed = true
+				break
+		var expect_landing := drop>=float(fall_phases.min_height)
+		var expect_heavy := drop>=float(fall_phases.heavy_height)
+		var land_span: Array = fall_phases.land_heavy if expect_heavy else fall_phases.land_light
+		check(landed,"Drop %.1f m lands and returns to normal control" % drop)
+		if drop<0.5:
+			check(not seen_fall.has(int(fall_phases.land_light[0])) and not seen_fall.has(int(fall_phases.land_heavy[0])),"Low drop %.1f m plays no landing" % drop)
+		else:
+			check(saw_fall_clip and seen_fall.has(int(fall_phases.hold)),"Drop %.1f m shows the held fall pose" % drop)
+			check(expect_landing and seen_fall.has(int(land_span[1])) and heavy==expect_heavy,"Drop %.1f m plays the %s landing" % [drop,"heavy" if expect_heavy else "light"])
 	# Full authored one-shots/loops in the real game's existing lab state.
 	if captures:
 		for state: String in expected:
 			for d: String in DIRECTIONS:
 				print("MOTION CAPTURE: ",state,"_",d)
 				app.player.open_animation_showcase(state+"_"+d)
-				await create_timer(float(expected[state])+0.08).timeout
+				await create_timer(float(expected[state][1])+0.08).timeout
 				if d in ["east","west","north"]: await capture("clip-"+state+"-"+d)
 		app.player.close_animation_showcase()
 		# Freeze only the player's animation clock for exact E/W frame captures;
@@ -206,7 +213,7 @@ func run() -> void:
 		app.player.close_animation_showcase()
 		app.zoom_target = previous_zoom
 		app.camera.size = previous_zoom
-	var report := {"checks":checks,"failures":failures,"attacks_started":starts,"attacks_ended":ends,"graphical":captures,"physics":{"walk_speed":app.player.walk_speed(),"run_speed":app.player.run_speed(),"gravity":app.player.GRAVITY,"jump_velocity":app.player.JUMP_VELOCITY}}
+	var report := {"checks":checks,"failures":failures,"attacks_started":starts,"attacks_ended":ends,"character":"rifthollow","graphical":captures,"physics":{"walk_speed":app.player.walk_speed(),"run_speed":app.player.run_speed(),"gravity":app.player.GRAVITY,"jump_velocity":app.player.JUMP_VELOCITY}}
 	var file := FileAccess.open(output+("/graphical.json" if captures else "/headless.json"),FileAccess.WRITE)
 	file.store_string(JSON.stringify(report,"\t"))
 	print("MOTION INTEGRATION: ",checks," checks; ",failures," failures")

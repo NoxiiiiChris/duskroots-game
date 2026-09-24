@@ -168,7 +168,8 @@ func run() -> void:
 	check(not hit_bound,"Player never stands on unloaded ground")
 	check(world.chunk_manager.live_count()<=49 and world.terrain.size()<=49,"Streaming stays bounded while walking")
 	check(seen_chunks.size()>=2,"Movement crosses a generated chunk seam")
-	check(jump_done and punch_done,"Unchanged jump and alternating-strike input hooks usable")
+	# Punch clips follow later (user decision 2026-09-24): the strike hook fails closed.
+	check(jump_done and not punch_done and not app.player.attack_active,"Jump hook usable; strike hook fails closed until punch clips exist")
 	check(app.player.is_on_floor(),"Player lands on generated terrain")
 	if visual: await capture("02-after-walk")
 	var hashes := {}

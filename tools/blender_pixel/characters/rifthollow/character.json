@@ -260,6 +260,55 @@
         "heavy_height": 2.0
       },
       "frame_count_rationale": "Subtle ledge fall: 0 when airborne longer than start_delay without a jump, 1 held while falling, landing by drop height: < min_height none, < heavy_height light (2-3), else heavy (4-5). Drops of climbable steps stay unanimated."
+    },
+    "sprint_jump": {
+      "action": "RIFTHOLLOW_SPRINT_JUMP",
+      "frame_start": 1,
+      "frame_end": 19,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        50,
+        60,
+        140,
+        120,
+        140,
+        70,
+        80
+      ],
+      "frame_semantics": [
+        "push_off",
+        "launch",
+        "rise_hold",
+        "apex_hold",
+        "fall_hold",
+        "impact",
+        "recover"
+      ],
+      "phases": {
+        "takeoff": [
+          0,
+          1
+        ],
+        "rise_hold": 2,
+        "apex": 3,
+        "apex_speed": 1.4,
+        "fall_hold": 4,
+        "landing": [
+          5,
+          6
+        ]
+      },
+      "frame_count_rationale": "Running leap from a sprint: no ground crouch (momentum), 0-1 timed take-off, 2 held rising (stride split), 3 held at the apex, 4 held falling, 5-6 landing back into the run. Pixel-art timing: few clearly different held poses."
     }
   }
 }

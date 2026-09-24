@@ -182,8 +182,41 @@ FALL_POSES = [
 ]
 FALL_KEYS = {1 + 3 * i: pose for i, pose in enumerate(FALL_POSES)}
 
+# --- SPRINT JUMP (from a sprint): running leap, no ground crouch (keeps momentum).
+# Same held-pose pixel timing; stride split instead of a tuck.
+def _leap(front_z, front_y, back_z, back_y, front_rot=0.0, back_rot=0.0):
+    return {"IK_FOOT.L": {"loc": (0, front_y, front_z), "rot": (front_rot, 0, 0)},
+            "IK_FOOT.R": {"loc": (0, back_y, back_z), "rot": (back_rot, 0, 0)}}
+
+
+SPRINT_JUMP_POSES = [
+    # 0 push-off: lean, back leg extended, arms counter-swing
+    {"COG": {"loc": (0, -0.02, 0)}, "SPINE": {"rot": (16, 0, 0)}, "HEAD": {"rot": (-10, 0, 0)},
+     **_leap(0.0, 0.06, 0.03, -0.12, 0, -34), **_arm("L", -40, 70), **_arm("R", 38, 80)},
+    # 1 launch: stretch, front knee drives up
+    {"COG": {"loc": (0, 0.03, 0), "scale": (0.94, 1.08, 0.94)}, "SPINE": {"rot": (12, 0, 0)}, "HEAD": {"rot": (-8, 0, 0)},
+     **_leap(0.10, 0.08, 0.05, -0.13, -8, -30), **_arm("L", -30, 60, 10), **_arm("R", 50, 70, 10)},
+    # 2 rise (held): stride split
+    {"SPINE": {"rot": (10, 0, 0)}, "HEAD": {"rot": (-6, 0, 0)},
+     **_leap(0.12, 0.11, 0.09, -0.12, -6, -20), **_arm("L", -24, 50, 20), **_arm("R", 44, 60, 20)},
+    # 3 apex (held): legs gather slightly, arms float
+    {"SPINE": {"rot": (8, 0, 0)}, "HEAD": {"rot": (-4, 0, 0)},
+     **_leap(0.11, 0.08, 0.10, -0.07, -2, -10), **_arm("L", -10, 40, 32), **_arm("R", 30, 45, 32)},
+    # 4 fall (held): front leg reaches for the ground
+    {"SPINE": {"rot": (8, 0, 0)}, "HEAD": {"rot": (-5, 0, 0)},
+     **_leap(0.04, 0.12, 0.08, -0.06, 10, -12), **_arm("L", 10, 40, 30), **_arm("R", 10, 45, 30)},
+    # 5 impact: front foot lands, small squash
+    {"COG": {"loc": (0, -0.05, 0), "scale": (1.05, 0.94, 1.05)}, "SPINE": {"rot": (14, 0, 0)}, "HEAD": {"rot": (-8, 0, 0)},
+     **_leap(0.0, 0.08, 0.05, -0.08, 6, -24), **_arm("L", 20, 60), **_arm("R", -20, 70)},
+    # 6 recover into the run (run contact pose)
+    {"COG": {"loc": (0, -0.025, 0)}, "SPINE": {"rot": (12, 0, 0)}, "HEAD": {"rot": (-9, 0, 0)},
+     **_leap(0.0, 0.10, 0.04, -0.10, 8, -28), **_arm("L", 30, 70), **_arm("R", -34, 80)},
+]
+SPRINT_JUMP_KEYS = {1 + 3 * i: pose for i, pose in enumerate(SPRINT_JUMP_POSES)}
+
 ACTION_KEYS = {"RIFTHOLLOW_IDLE": IDLE_KEYS, "RIFTHOLLOW_WALK": WALK_KEYS,
-               "RIFTHOLLOW_RUN": RUN_KEYS, "RIFTHOLLOW_JUMP": JUMP_KEYS, "RIFTHOLLOW_FALL": FALL_KEYS}
+               "RIFTHOLLOW_RUN": RUN_KEYS, "RIFTHOLLOW_JUMP": JUMP_KEYS, "RIFTHOLLOW_FALL": FALL_KEYS,
+               "RIFTHOLLOW_SPRINT_JUMP": SPRINT_JUMP_KEYS}
 
 CHANNELS = ("location", "rotation_euler", "scale")
 

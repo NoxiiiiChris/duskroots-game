@@ -2,7 +2,7 @@
   "schema_version": 1,
   "active_style_profile": "duskroots_rifthollow_v1",
   "active_assets": {
-    "player": "duskroot_default"
+    "player": "rifthollow"
   },
   "legacy_source": "res://art/2d/duskroot_asset_manifest.json",
   "assets": {
@@ -480,2674 +480,6 @@
       "sheet": "res://art/2d/characters/player/char_farmer_male.svg",
       "columns": 8,
       "rows": 4
-    },
-    "characters:duskroot_default": {
-      "id": "duskroot_default",
-      "category": "characters",
-      "domain": "player",
-      "status": "approved",
-      "style_profile": "legacy_unclassified",
-      "runtime_compatible": true,
-      "format": "image_sequences",
-      "frame": {
-        "width": 256,
-        "height": 256,
-        "anchor": [
-          128,
-          192
-        ]
-      },
-      "directions": [
-        "north",
-        "north-east",
-        "east",
-        "south-east",
-        "south",
-        "south-west",
-        "west",
-        "north-west"
-      ],
-      "locomotion": {
-        "walkSpeed": 1.9,
-        "runSpeed": 3.9,
-        "walkAnimationRate": 1.0,
-        "walkCycleMetres": 0.75,
-        "runCycleMetres": 1.15
-      },
-      "clips": {
-        "idle_north": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "idle_north-east": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "idle_east": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "idle_south-east": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "idle_south": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "idle_south-west": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "idle_west": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "idle_north-west": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/north-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "walk_north": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "walk_north-east": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "walk_east": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "walk_south-east": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "walk_south": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "walk_south-west": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/south-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "walk_west": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "walk_north-west": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/walk/north-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "run_north": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "run_north-east": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "run_east": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "run_south-east": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "run_south": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "run_south-west": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/south-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "run_west": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "run_north-west": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/run/north-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "jump_north": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "jump_north-east": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "jump_east": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "jump_south-east": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "jump_south": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "jump_south-west": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/south-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "jump_west": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "jump_north-west": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/jump/north-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "sprint_jump_north": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sprint_jump_north-east": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sprint_jump_east": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sprint_jump_south-east": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sprint_jump_south": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sprint_jump_south-west": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/south-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sprint_jump_west": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sprint_jump_north-west": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sprint_jump/north-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sleep_north": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "sleep_north-east": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "sleep_east": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "sleep_south-east": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "sleep_south": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "sleep_south-west": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/south-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "sleep_west": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "sleep_north-west": {
-          "fps": 10,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sleep/north-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "punch_left_north": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_left_north-east": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_left_east": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_left_south-east": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_left_south": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_left_south-west": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/south-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_left_west": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_left_north-west": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_left/north-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_north": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_north-east": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_east": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_south-east": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-east/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_south": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_south-west": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/south-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_west": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_north-west": {
-          "fps": 10,
-          "loop": false,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_00.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_01.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_02.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_03.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_04.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_05.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_06.png",
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/punch_right/north-west/frame_07.png"
-          ],
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "sit_north": {
-          "fps": 1,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/north/frame_00.png"
-          ]
-        },
-        "sit_north-east": {
-          "fps": 1,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/north-east/frame_00.png"
-          ]
-        },
-        "sit_east": {
-          "fps": 1,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/east/frame_00.png"
-          ]
-        },
-        "sit_south-east": {
-          "fps": 1,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/south-east/frame_00.png"
-          ]
-        },
-        "sit_south": {
-          "fps": 1,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/south/frame_00.png"
-          ]
-        },
-        "sit_south-west": {
-          "fps": 1,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/south-west/frame_00.png"
-          ]
-        },
-        "sit_west": {
-          "fps": 1,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/west/frame_00.png"
-          ]
-        },
-        "sit_north-west": {
-          "fps": 1,
-          "loop": true,
-          "frames": [
-            "res://assets/runtime/characters/duskroot_default/quality_v5/animations/sit/north-west/frame_00.png"
-          ]
-        }
-      },
-      "animations": {
-        "idle_north": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "idle_north-east": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "idle_east": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "idle_south-east": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "idle_south": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "idle_south-west": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "idle_west": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "idle_north-west": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300,
-            300
-          ]
-        },
-        "walk_north": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "walk_north-east": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "walk_east": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "walk_south-east": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "walk_south": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "walk_south-west": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "walk_west": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "walk_north-west": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100,
-            100
-          ]
-        },
-        "run_north": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "run_north-east": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "run_east": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "run_south-east": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "run_south": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "run_south-west": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "run_west": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "run_north-west": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70,
-            70
-          ]
-        },
-        "jump_north": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "jump_north-east": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "jump_east": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "jump_south-east": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "jump_south": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "jump_south-west": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "jump_west": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "jump_north-west": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            50,
-            60,
-            60,
-            80,
-            90,
-            60,
-            90,
-            110
-          ]
-        },
-        "sprint_jump_north": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sprint_jump_north-east": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sprint_jump_east": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sprint_jump_south-east": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sprint_jump_south": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sprint_jump_south-west": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sprint_jump_west": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sprint_jump_north-west": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            30,
-            40,
-            50,
-            70,
-            70,
-            40,
-            70,
-            80
-          ]
-        },
-        "sleep_north": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "sleep_north-east": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "sleep_east": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "sleep_south-east": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "sleep_south": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "sleep_south-west": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "sleep_west": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "sleep_north-west": {
-          "fps": 10,
-          "loop": true,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450,
-            450
-          ]
-        },
-        "punch_left_north": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_left_north-east": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_left_east": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_left_south-east": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_left_south": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_left_south-west": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_left_west": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_left_north-west": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_north": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_north-east": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_east": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_south-east": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_south": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_south-west": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_west": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "punch_right_north-west": {
-          "fps": 10,
-          "loop": false,
-          "frameCount": 8,
-          "frame_durations_ms": [
-            60,
-            60,
-            40,
-            40,
-            50,
-            60,
-            70,
-            80
-          ]
-        },
-        "sit_north": {
-          "fps": 1,
-          "loop": true,
-          "frameCount": 1,
-          "frame_durations_ms": []
-        },
-        "sit_north-east": {
-          "fps": 1,
-          "loop": true,
-          "frameCount": 1,
-          "frame_durations_ms": []
-        },
-        "sit_east": {
-          "fps": 1,
-          "loop": true,
-          "frameCount": 1,
-          "frame_durations_ms": []
-        },
-        "sit_south-east": {
-          "fps": 1,
-          "loop": true,
-          "frameCount": 1,
-          "frame_durations_ms": []
-        },
-        "sit_south": {
-          "fps": 1,
-          "loop": true,
-          "frameCount": 1,
-          "frame_durations_ms": []
-        },
-        "sit_south-west": {
-          "fps": 1,
-          "loop": true,
-          "frameCount": 1,
-          "frame_durations_ms": []
-        },
-        "sit_west": {
-          "fps": 1,
-          "loop": true,
-          "frameCount": 1,
-          "frame_durations_ms": []
-        },
-        "sit_north-west": {
-          "fps": 1,
-          "loop": true,
-          "frameCount": 1,
-          "frame_durations_ms": []
-        }
-      },
-      "sequenceRoot": "assets/runtime/characters/duskroot_default/quality_v5/animations",
-      "provenance": {
-        "provider": "local authored composition",
-        "previous": {
-          "provider": "local authored composition",
-          "previous": {
-            "provider": "local authored composition",
-            "previous": {
-              "provider": "legacy",
-              "manifest": "res://art/2d/duskroot_asset_manifest.json",
-              "source_id": "duskroot_default"
-            },
-            "desktop_export": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v3",
-            "backup": "/Users/christiandreger/Desktop/Duskroot_Backups/animation_integration_2026-09-10_19-03-03",
-            "activation_authorization": "Explicit user request: FINALER QUALITÄTSFIX + SPIELINTEGRATION + KAMPFSYSTEM-GRUNDLAGE",
-            "visual_review": "res://assets/source/duskroot_default/quality_v3/quality_v3_review.json",
-            "side_review": "User rejected E/W walk/sprint quality. Four predecessor clips temporarily active pending source rebuild."
-          },
-          "desktop_export": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v4",
-          "backup": "/Users/christiandreger/Desktop/Duskroot_Backups/animation_integration_2026-09-10_19-03-03/checkpoints/quality_v4_2026-09-10_19-46-42",
-          "activation_authorization": "Explicit user request: FINALER QUALITÄTSFIX + SPIELINTEGRATION + KAMPFSYSTEM-GRUNDLAGE",
-          "visual_review": "res://assets/source/duskroot_default/quality_v4/quality_review.json"
-        },
-        "desktop_export": "/Users/christiandreger/Desktop/Duskroot_Rigging_Final/animations/versions/quality_v5",
-        "backup": "/Users/christiandreger/Desktop/Duskroot_Backups/animation_integration_2026-09-10_19-03-03/checkpoints/quality_v5_2026-09-10_20-15-03",
-        "activation_authorization": "Explicit user request: FINALER QUALITÄTSFIX + SPIELINTEGRATION + KAMPFSYSTEM-GRUNDLAGE",
-        "visual_review": "res://assets/source/duskroot_default/quality_v5/quality_review.json"
-      },
-      "sheet": "res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_00.png",
-      "motion_revision": "quality_v5"
     },
     "characters:farmer_female": {
       "id": "farmer_female",
@@ -17651,6 +14983,1878 @@
         "manifest": "res://art/2d/duskroot_asset_manifest.json",
         "source_id": "map"
       }
+    },
+    "characters:rifthollow": {
+      "id": "rifthollow",
+      "category": "characters",
+      "domain": "player",
+      "status": "approved",
+      "style_profile": "duskroots_rifthollow_v1",
+      "runtime_compatible": true,
+      "format": "image_sequences",
+      "frame": {
+        "width": 192,
+        "height": 192,
+        "anchor": [
+          96,
+          144
+        ]
+      },
+      "directions": [
+        "north",
+        "north-east",
+        "east",
+        "south-east",
+        "south",
+        "south-west",
+        "west",
+        "north-west"
+      ],
+      "locomotion": {
+        "walkSpeed": 1.9,
+        "runSpeed": 3.9,
+        "walkAnimationRate": 1.0,
+        "walkCycleMetres": 0.623,
+        "runCycleMetres": 0.853
+      },
+      "clips": {
+        "idle_north": {
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "idle_north-east": {
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-east/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "idle_east": {
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/east/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "idle_south-east": {
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-east/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "idle_south": {
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "idle_south-west": {
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-west/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "idle_west": {
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/west/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "idle_north-west": {
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-west/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "walk_north": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "walk_north-east": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-east/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-east/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-east/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "walk_east": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/east/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/east/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/east/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "walk_south-east": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-east/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-east/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-east/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "walk_south": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "walk_south-west": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-west/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-west/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/south-west/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "walk_west": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/west/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/west/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/west/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "walk_north-west": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-west/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-west/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/walk/north-west/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "run_north": {
+          "fps": 14,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "run_north-east": {
+          "fps": 14,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-east/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-east/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-east/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "run_east": {
+          "fps": 14,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/east/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/east/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/east/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "run_south-east": {
+          "fps": 14,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-east/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-east/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-east/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "run_south": {
+          "fps": 14,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "run_south-west": {
+          "fps": 14,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-west/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-west/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/south-west/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "run_west": {
+          "fps": 14,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/west/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/west/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/west/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "run_north-west": {
+          "fps": 14,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-west/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-west/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/run/north-west/frame_07.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "jump_north": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north/frame_07.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north/frame_08.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "jump_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-east/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-east/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-east/frame_07.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-east/frame_08.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "jump_east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/east/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/east/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/east/frame_07.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/east/frame_08.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "jump_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-east/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-east/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-east/frame_07.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-east/frame_08.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "jump_south": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south/frame_07.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south/frame_08.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "jump_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-west/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-west/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-west/frame_07.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-west/frame_08.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "jump_west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/west/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/west/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/west/frame_07.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/west/frame_08.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "jump_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-west/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-west/frame_06.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-west/frame_07.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-west/frame_08.png"
+          ],
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "sprint_jump_north": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north/frame_06.png"
+          ],
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "sprint_jump_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-east/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-east/frame_06.png"
+          ],
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "sprint_jump_east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/east/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/east/frame_06.png"
+          ],
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "sprint_jump_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-east/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-east/frame_06.png"
+          ],
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "sprint_jump_south": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south/frame_06.png"
+          ],
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "sprint_jump_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-west/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-west/frame_06.png"
+          ],
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "sprint_jump_west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/west/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/west/frame_06.png"
+          ],
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "sprint_jump_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-west/frame_05.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-west/frame_06.png"
+          ],
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "fall_north": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        },
+        "fall_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north-east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north-east/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        },
+        "fall_east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/east/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        },
+        "fall_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south-east/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south-east/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        },
+        "fall_south": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        },
+        "fall_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south-west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/south-west/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        },
+        "fall_west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/west/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        },
+        "fall_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north-west/frame_04.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/fall/north-west/frame_05.png"
+          ],
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        }
+      },
+      "animations": {
+        "idle_north": {
+          "fps": 4,
+          "loop": true,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "idle_north-east": {
+          "fps": 4,
+          "loop": true,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "idle_east": {
+          "fps": 4,
+          "loop": true,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "idle_south-east": {
+          "fps": 4,
+          "loop": true,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "idle_south": {
+          "fps": 4,
+          "loop": true,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "idle_south-west": {
+          "fps": 4,
+          "loop": true,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "idle_west": {
+          "fps": 4,
+          "loop": true,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "idle_north-west": {
+          "fps": 4,
+          "loop": true,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            250,
+            250,
+            250,
+            250,
+            250,
+            250
+          ]
+        },
+        "walk_north": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "walk_north-east": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "walk_east": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "walk_south-east": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "walk_south": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "walk_south-west": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "walk_west": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "walk_north-west": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "run_north": {
+          "fps": 14,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "run_north-east": {
+          "fps": 14,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "run_east": {
+          "fps": 14,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "run_south-east": {
+          "fps": 14,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "run_south": {
+          "fps": 14,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "run_south-west": {
+          "fps": 14,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "run_west": {
+          "fps": 14,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "run_north-west": {
+          "fps": 14,
+          "loop": true,
+          "frameCount": 8,
+          "frame_durations_ms": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ]
+        },
+        "jump_north": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 9,
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "jump_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 9,
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "jump_east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 9,
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "jump_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 9,
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "jump_south": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 9,
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "jump_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 9,
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "jump_west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 9,
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "jump_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 9,
+          "frame_durations_ms": [
+            70,
+            110,
+            80,
+            160,
+            140,
+            160,
+            110,
+            100,
+            140
+          ]
+        },
+        "sprint_jump_north": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 7,
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "sprint_jump_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 7,
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "sprint_jump_east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 7,
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "sprint_jump_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 7,
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "sprint_jump_south": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 7,
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "sprint_jump_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 7,
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "sprint_jump_west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 7,
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "sprint_jump_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 7,
+          "frame_durations_ms": [
+            50,
+            60,
+            140,
+            120,
+            140,
+            70,
+            80
+          ]
+        },
+        "fall_north": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        },
+        "fall_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        },
+        "fall_east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        },
+        "fall_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        },
+        "fall_south": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        },
+        "fall_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        },
+        "fall_west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        },
+        "fall_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 6,
+          "frame_durations_ms": [
+            90,
+            160,
+            90,
+            120,
+            120,
+            170
+          ]
+        }
+      },
+      "clip_phases": {
+        "jump": {
+          "ground": [
+            0,
+            1
+          ],
+          "takeoff": [
+            2,
+            2
+          ],
+          "rise_hold": 3,
+          "apex": 4,
+          "apex_speed": 1.4,
+          "fall_hold": 5,
+          "landing": [
+            6,
+            8
+          ]
+        },
+        "sprint_jump": {
+          "takeoff": [
+            0,
+            1
+          ],
+          "rise_hold": 2,
+          "apex": 3,
+          "apex_speed": 1.4,
+          "fall_hold": 4,
+          "landing": [
+            5,
+            6
+          ]
+        },
+        "fall": {
+          "start_delay": 0.12,
+          "enter": 0,
+          "hold": 1,
+          "land_light": [
+            2,
+            3
+          ],
+          "land_heavy": [
+            4,
+            5
+          ],
+          "min_height": 0.7,
+          "heavy_height": 2.0
+        }
+      },
+      "sequenceRoot": "assets/runtime/characters/rifthollow/v1/animations",
+      "provenance": {
+        "provider": "duskroot_blender_pixel_pipeline",
+        "manifest": "res://assets/runtime/characters/rifthollow/v1/provenance.json",
+        "source_blend": "art/blender/characters/rifthollow/rifthollow_master.blend",
+        "pipeline_commit": "1eb693aec4ff1dc21563e7056ae2cb2f541e1447"
+      },
+      "sheet": "res://assets/runtime/characters/rifthollow/v1/animations/idle/south/frame_00.png",
+      "motion_revision": "rifthollow_v1"
     }
   }
 }

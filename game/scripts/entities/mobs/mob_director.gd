@@ -201,7 +201,8 @@ func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
 func _on_player_attack(_hand: String, direction: String) -> void:
 	await get_tree().create_timer(PUNCH_HIT_DELAY).timeout
 	if not is_instance_valid(player): return
-	var forward: Vector3 = player.movement_vector(CardinalFacing.screen_vector(direction),false).normalized()
+	# The player faces eight directions; OctantFacing also resolves the four cardinals.
+	var forward: Vector3 = player.movement_vector(OctantFacing.screen_vector(direction),false).normalized()
 	for brain: SlimeBrain in brains.values():
 		if not is_instance_valid(brain) or brain.state==SlimeBrain.State.DEAD: continue
 		var offset := brain.motion.global_position-player.global_position

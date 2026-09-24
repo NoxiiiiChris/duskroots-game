@@ -1,0 +1,131 @@
+"""Export a checked pipeline build into the game: runtime frames, provenance, registry entry.
+
+    python3 tools/blender_pixel/godot_export.py rifthollow --version v1 [--activate]
+
+Reads build/sprites/<character>/exports (QA must pass for every exported
+animation), copies frames to game/assets/runtime/characters/<character>/<version>/
+animations/<state>/<direction>/frame_NN.png, writes provenance.json with sha256
+per file and registers the character in game/assets/registry/assets.json
+(--activate also makes it the active player asset). Nothing else is touched.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parent
+REPO = TOOLS.parents[1]
+GAME = REPO / "game"
+REGISTRY = GAME / "assets" / "registry" / "assets.json"
+DIR_NAMES = {"N": "north", "NE": "north-east", "E": "east", "SE": "south-east",
+             "S": "south", "SW": "south-west", "W": "west", "NW": "north-west"}
+EXPORT_ANIMATIONS = ["idle", "walk", "run", "jump", "sprint_jump", "fall"]
+# Game world height of one frame (player.gd VISUAL_LOGICAL_HEIGHT) vs the
+# pipeline camera's world height of one frame (profile ortho_scale).
+GAME_FRAME_METRES = 4.2
+GAME_SPEEDS = {"walkSpeed": 1.9, "runSpeed": 3.9, "walkAnimationRate": 1.0}
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def git_head() -> str:
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
+
+
+def export(character: str, version: str, activate: bool) -> dict:
+    char = json.loads((TOOLS / "characters" / character / "character.json").read_text())
+    prof = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
+    src = REPO / "build" / "sprites" / character / "exports"
+    rel_root = f"assets/runtime/characters/{character}/{version}/animations"
+    dst_root = GAME / rel_root
+    if dst_root.exists():
+        shutil.rmtree(dst_root)
+    world_scale = GAME_FRAME_METRES / prof["ortho_scale"]
+    clips, animations, phases, files = {}, {}, {}, {}
+    frame_size = None
+    for anim in EXPORT_ANIMATIONS:
+        meta = json.loads((src / "metadata" / f"{character}_{anim}.json").read_text())
+        qa = json.loads((src / "metadata" / f"{character}_{anim}_qa.json").read_text())
+        if not qa["ok"]:
+            raise SystemExit(f"QA failed for {anim}: {qa['errors'][:3]}")
+        frame_size = meta["frame_size"]
+        n = meta["frames_per_direction"]
+        durations = meta.get("frame_durations_ms") or [round(1000 / meta["fps"])] * n
+        for d in meta["directions"]:
+            dname = DIR_NAMES[d]
+            tok = prof["direction_file_tokens"][d]
+            paths = []
+            for i in range(n):
+                s = src / "frames" / anim / tok / f"{character}_{anim}_{tok}_{i:03d}.png"
+                t = dst_root / anim / dname / f"frame_{i:02d}.png"
+                t.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(s, t)
+                res = f"res://{rel_root}/{anim}/{dname}/frame_{i:02d}.png"
+                paths.append(res)
+                files[res] = {"sha256": sha256(t), "source": str(s.relative_to(REPO))}
+            name = f"{anim}_{dname}"
+            clips[name] = {"fps": meta["fps"], "loop": bool(meta["loop"]), "frames": paths,
+                           "frame_durations_ms": durations}
+            animations[name] = {"fps": meta["fps"], "loop": bool(meta["loop"]), "frameCount": n,
+                                "frame_durations_ms": durations}
+        if meta.get("phases"):
+            phases[anim] = meta["phases"]
+    walk = char["animations"]["walk"]["ground_cycle_m"] * world_scale
+    run = char["animations"]["run"]["ground_cycle_m"] * world_scale
+    blend = REPO / char["blend"]
+    provenance = {
+        "provider": "duskroot_blender_pixel_pipeline",
+        "character": character,
+        "version": version,
+        "source_blend": char["blend"],
+        "source_blend_sha256": sha256(blend),
+        "profile": prof["profile"],
+        "pipeline_commit": git_head(),
+        "canonical_reference": char["canonical_reference"],
+        "canonical_reference_sha256": char["canonical_reference_sha256"],
+        "build": "python3 tools/blender_pixel/build.py rifthollow static idle walk run jump fall sprint_jump",
+        "activation_authorization": "Explicit user request 2026-09-24: Rifthollow is the binding player character; everything old is archived",
+        "files": files,
+    }
+    prov_path = GAME / "assets" / "runtime" / "characters" / character / version / "provenance.json"
+    prov_path.write_text(json.dumps(provenance, indent=1) + "\n")
+    w, h = frame_size
+    entry = {
+        "id": character, "category": "characters", "domain": "player", "status": "approved",
+        "style_profile": "duskroots_rifthollow_v1", "runtime_compatible": True, "format": "image_sequences",
+        "frame": {"width": w, "height": h, "anchor": [round(prof["frame_anchor"][0]), round(prof["frame_anchor"][1])]},
+        "directions": [DIR_NAMES[d] for d in prof["direction_order"]],
+        "locomotion": {**GAME_SPEEDS, "walkCycleMetres": round(walk, 3), "runCycleMetres": round(run, 3)},
+        "clips": clips,
+        "animations": animations,
+        "clip_phases": phases,
+        "sequenceRoot": rel_root,
+        "provenance": {"provider": provenance["provider"], "manifest": f"res://assets/runtime/characters/{character}/{version}/provenance.json",
+                       "source_blend": char["blend"], "pipeline_commit": provenance["pipeline_commit"]},
+        "sheet": clips["idle_south"]["frames"][0],
+        "motion_revision": f"{character}_{version}",
+    }
+    reg = json.loads(REGISTRY.read_text())
+    reg["assets"][f"characters:{character}"] = entry
+    if activate:
+        reg["active_assets"]["player"] = character
+    REGISTRY.write_text(json.dumps(reg, indent=2, ensure_ascii=False) + "\n")
+    return {"frames": len(files), "clips": len(clips), "walkCycleMetres": entry["locomotion"]["walkCycleMetres"],
+            "runCycleMetres": entry["locomotion"]["runCycleMetres"], "frame": entry["frame"], "active": activate}
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("character")
+    ap.add_argument("--version", default="v1")
+    ap.add_argument("--activate", action="store_true")
+    a = ap.parse_args()
+    print(json.dumps(export(a.character, a.version, a.activate), indent=1))
+    sys.exit(0)

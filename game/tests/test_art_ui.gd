@@ -93,7 +93,7 @@ func run() -> void:
 	review_viewport.add_child(review_actor)
 	check(review_actor.get_node("ActorLight/WarmCharacterLight") is OmniLight3D,"Isolated review actor retains local light support")
 	review_viewport.free()
-	var character: Dictionary = Catalog.entry("characters","duskroot_default")
+	var character: Dictionary = Catalog.entry("characters","rifthollow")
 	for direction: String in character.directions:
 		var idle_name := "idle_"+direction
 		var idle_meta: Dictionary = character.animations.get(idle_name,{})
@@ -114,7 +114,7 @@ func run() -> void:
 			var walk_texture := app.player.visual.sprite_frames.get_frame_texture(walk_name,0) as Texture2D if app.player.visual.sprite_frames.has_animation(walk_name) else null
 			check(run_texture!=null and walk_texture!=null and app.player.visual.sprite_frames.get_frame_count(run_name)==9 and run_texture.resource_path==walk_texture.resource_path,"Duskroot uses the compatibility Walk alias for running only when no manifest Run exists in "+direction)
 	check(is_equal_approx(app.player.walk_speed(),1.9) and is_equal_approx(app.player.run_speed(),3.9) and is_equal_approx(app.player.walk_animation_rate(),1.0),"Duskroot uses the stride-synced movement speeds (2026-09-23)")
-	check(is_equal_approx(app.player.visual.pixel_size,Catalog.render_pixel_size("characters","duskroot_default",4.2)),"Duskroot player sprite uses the enlarged authored presentation scale")
+	check(is_equal_approx(app.player.visual.pixel_size,Catalog.render_pixel_size("characters","rifthollow",4.2)),"Duskroot player sprite uses the enlarged authored presentation scale")
 
 	var farm_nodes: Array[Node] = app.world_root.find_children("*Soil*","",true,false)+app.world_root.find_children("*Crop*","",true,false)
 	check(app.world_root.has_node("BootstrapSurface") and farm_nodes.is_empty(),"Clean bootstrap has its neutral surface and no soil/crop presenter")

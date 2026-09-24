@@ -66,7 +66,7 @@ func run() -> void:
 			forbidden.append(str(node.get_path()))
 	check(bodies==1,"No hidden house, station, prop or bridge collider exists")
 	check(forbidden.is_empty(),"Main scene contains no forbidden world scripts, fixture actors or signs: "+str(forbidden))
-	for file: String in ["res://scripts/presentation/app.gd","res://scripts/assets/asset_lab.gd","res://scripts/presentation/duskroot_session.gd"]:
+	for file: String in ["res://scripts/presentation/app.gd","res://scripts/presentation/duskroot_session.gd"]:
 		var source := FileAccess.get_file_as_string(file)
 		for removed: String in ["valley.gd","sprite_showcase.gd","farming_presenter.gd"]:
 			check(not source.contains(removed),"Live composition has no removed preload: "+file.get_file()+" / "+removed)
@@ -80,6 +80,8 @@ func run() -> void:
 	var aim: Vector3 = app.cursor_ground_direction(screen)
 	check(aim.normalized().dot(Vector3(4,0,-2).normalized())>0.999,"Cursor aim ray hits neutral surface at expected heading")
 	check(app.player.start_jump(),"Grounded bootstrap accepts jump")
+	# The Rifthollow crouches on the ground before the impulse.
+	while app.player.jump_windup: await physics_frame
 	await frames(10)
 	check(app.player.position.y>0.3,"Jump has real vertical physics above bootstrap")
 	await capture("jump-day")

@@ -189,7 +189,6 @@ commands = [
     ('sprite-contract-tests', ['--headless', '--script', 'res://tests/test_sprite_contract.gd']),
     ('motion-integration-tests', ['--headless', '--script', 'res://tests/test_motion_integration.gd']),
     ('asset-pipeline-tests', ['--headless', '--script', 'res://tests/test_asset_pipeline.gd']),
-    ('asset-lab-smoke', ['--headless', 'res://scenes/asset_lab.tscn', '--', '--smoke-asset-lab']),
     ('no-inventory-tests', ['--headless', '--script', 'res://tests/test_no_inventory.gd']),
     ('transport-tests', ['--headless', '--script', 'res://tests/test_duskroot_transport.gd']),
     ('world-pixel-projection-tests', ['--headless', '--script', 'res://tests/test_world_pixel_projection.gd']),
@@ -208,18 +207,6 @@ check_typography()
 check_hud_assets()
 check_surface_textures()
 (root / 'artifacts').mkdir(exist_ok=True)
-asset_unit = subprocess.run(
-    [sys.executable, '-m', 'unittest', 'tools/pixellab/test_pipeline.py', 'tools/pixellab/test_promotion.py'],
-    cwd=root,
-    capture_output=True,
-    text=True,
-    timeout=90,
-)
-asset_output = asset_unit.stdout + asset_unit.stderr
-(root / 'artifacts/pixellab-unit.log').write_text(asset_output)
-print(asset_output)
-if asset_unit.returncode:
-    sys.exit(1)
 godot_counts = {}
 for name, args in commands:
     command = [engine, '--path', str(root / 'game'), *args]
@@ -234,7 +221,7 @@ for name, args in commands:
     print(output)
     if result.returncode or 'SCRIPT ERROR:' in output or 'ERROR:' in output:
         sys.exit(1)
-    if name not in ('import', 'asset-lab-smoke'):
+    if name != 'import':
         summaries = re.findall(r'^[A-Z][A-Z _0-9-]*: (\d+) checks[,;] (\d+) failures\s*$', output, re.MULTILINE)
         if len(summaries) != 1 or int(summaries[0][1]) != 0:
             sys.exit(f'Missing, ambiguous or failing completion summary: {name}')

@@ -6,7 +6,7 @@ signal attack_ended(hand: String, direction: String, cancelled: bool)
 const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
 const CharacterLight := preload("res://scripts/presentation/character_light.gd")
 const WHITE_GLOW_SHADER := preload("res://art/shaders/character/dr_character_white_glow.gdshader")
-const CHARACTER_ID := "duskroot_default"
+const CHARACTER_ID := "rifthollow"
 ## Ground speeds (m/s). Chosen with the clips so the feet never slide: the
 ## walk cycle covers WALK_CYCLE_METRES per loop, so it plays at about 2x
 ## (user decision 2026-09-23: calmer, grounded movement).
@@ -33,8 +33,8 @@ const LEGACY_JUMP_PHASES := {"takeoff":[0,3],"rise_hold":4,"fall_hold":5,"landin
 ## Terrain steps up to this height are climbed without a ramp (0.5 m steps by
 ## walking; 1.0 m ledges from a jump). Cliff rails stay out of reach.
 const STEP_UP := 0.55
-# Only the four cardinal clips are required; diagonal files stay unused on disk.
-const DIRECTIONS := CardinalFacing.DIRECTIONS
+# The Rifthollow faces all eight directions (user decision 2026-09-24).
+const DIRECTIONS := OctantFacing.DIRECTIONS
 # Live-tunable presentation of the night glow. The animation lab writes these;
 # nothing else does, and they never leave memory.
 const GLOW_DEFAULTS := {
@@ -109,7 +109,6 @@ var sleeping := false
 var showcase_active := false
 var showcase_clip := ""
 var facing := "south"
-var move_press_order: Array = []
 var contact_shadow: ContactShadow
 ## Target ground velocity from input this tick (before easing).
 var desired_motion := Vector3.ZERO
@@ -602,19 +601,12 @@ func directional_animation(state: String) -> String:
 	var candidate := state+"_"+facing
 	return candidate if visual.sprite_frames.has_animation(candidate) else state
 
+## Eight-direction facing: W+D faces north-east (see OctantFacing).
 func facing_for_input(input: Vector2) -> String:
-	return CardinalFacing.from_pressed(move_press_order,input,facing)
-
-## Newest-first held movement keys; the last pressed key sets the facing.
-func update_move_press_order() -> void:
-	var strengths := {}
-	if controls_enabled:
-		for action: String in CardinalFacing.ACTION_DIRECTIONS:
-			strengths[CardinalFacing.ACTION_DIRECTIONS[action]] = Input.get_action_strength(action) if Input.is_action_pressed(action) else 0.0
-	CardinalFacing.update_pressed(move_press_order,strengths,facing)
+	return OctantFacing.from_screen(input,facing)
 
 func facing_for_world_direction(world_direction: Vector3) -> String:
-	return CardinalFacing.from_world(world_direction,facing)
+	return OctantFacing.from_world(world_direction,facing)
 
 ## Playback rate that keeps the feet planted: ground speed divided by the
 ## speed the current clip shows at 1x (its cycle distance over its duration).
@@ -700,7 +692,6 @@ func apply_idle_breathing(delta: float, idle: bool) -> void:
 func _physics_process(delta: float) -> void:
 	var direction := Vector2.ZERO
 	jump_cooldown = maxf(0.0,jump_cooldown-delta)
-	update_move_press_order()
 	if controls_enabled:
 		direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if direction.length_squared()>0.0001:

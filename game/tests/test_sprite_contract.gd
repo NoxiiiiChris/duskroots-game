@@ -10,20 +10,13 @@ var checks := 0
 var failures := 0
 
 const DIRECTIONS := ["north","north-east","east","south-east","south","south-west","west","north-west"]
-const NEW_ANIMATIONS := ["idle","walk","run","jump","sit","sleep","sprint_jump","punch_left","punch_right"]
-const RUNTIME_ROOT := "res://assets/runtime/characters/duskroot_default/quality_v5/animations/"
-const FRAME_SIZE := Vector2i(256,256)
-const ANCHOR := Vector2i(128,192)
-const WALK_SHA256 := {
-	"north":"79db578eb8dcfcebb11cca8ec1eec9d6afeb4e51f7fc5251e5aececb0909edc9",
-	"north-east":"c58665626b130eb5158f5b4831bad6ec7d744b0f285e730324707a0335d24045",
-	"east":"026d880695c3560e37e059819f06e1832c997782efed682dc27f09c509955c86",
-	"south-east":"59a8a07b43940b97fc2e054d1cd75de52cf6015e07f4cd4646ad7ce502eafb22",
-	"south":"a11cf842a88c7c4d57ff53d47a55a936018458c4db2c66984d226e30fe108950",
-	"south-west":"49bc96b81b6d4be66755fbeb146ab6ec9142ff39f822a4466330f748fb54552c",
-	"west":"d1b7aeecfe560b38a3ada3122b26e437cc1fff036f5f90a7d68fa8b2e35d1789",
-	"north-west":"88519ea5a6046c4777a660217558588503e6c9397bc81bc279de5a3cfde91759"
-}
+# Rifthollow (Blender pixel pipeline, user decision 2026-09-24): the binding player.
+const NEW_ANIMATIONS := ["idle","walk","run","jump","sprint_jump","fall"]
+const LOOPING := ["idle","walk","run"]
+const RUNTIME_ROOT := "res://assets/runtime/characters/rifthollow/v1/animations/"
+const PROVENANCE := "res://assets/runtime/characters/rifthollow/v1/provenance.json"
+const FRAME_SIZE := Vector2i(192,192)
+const ANCHOR := Vector2i(96,144)
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -55,23 +48,13 @@ func has_mouse_binding(action: String, button_index: int) -> bool:
 			return true
 	return false
 
-func walk_digest(direction: String) -> String:
-	var hashing := HashingContext.new()
-	hashing.start(HashingContext.HASH_SHA256)
-	for index in range(9):
-		var path := "res://art/2d/characters/player/duskroot/variants/default/walk/%s/frame_%03d.png" % [direction,index]
-		if not ResourceLoader.exists(path):
-			return ""
-		hashing.update(FileAccess.get_file_as_bytes(ProjectSettings.globalize_path(path)))
-	return hashing.finish().hex_encode()
-
 func check_image_contract(path: String, description: String) -> void:
 	var image := Image.new()
 	var error := image.load(ProjectSettings.globalize_path(path))
 	check(error==OK,"Loads authored PNG: "+description)
 	if error!=OK:
 		return
-	check(image.get_size()==FRAME_SIZE,"256x256 frame: "+description)
+	check(image.get_size()==FRAME_SIZE,"192x192 frame: "+description)
 	check(image.get_format()==Image.FORMAT_RGBA8,"RGBA8 frame: "+description)
 	var bytes := image.get_data()
 	var transparent := false
@@ -93,38 +76,47 @@ func check_image_contract(path: String, description: String) -> void:
 	check(hard_alpha,"Frame alpha edges are hard/nearest-neighbor safe: "+description)
 	check(max_y>=0 and min_y<ANCHOR.y and max_y<=ANCHOR.y+12,"Frame stays within the directional foot projection envelope: "+description)
 
-func check_duskroot_manifest_contract(duskroot: Dictionary) -> Dictionary:
-	var frame: Dictionary = duskroot.get("frame",{})
-	check(frame is Dictionary and int(frame.get("width",-1))==FRAME_SIZE.x and int(frame.get("height",-1))==FRAME_SIZE.y,"Duskroot manifest keeps the 256x256 frame contract")
+func check_player_manifest_contract(player: Dictionary) -> Dictionary:
+	var frame: Dictionary = player.get("frame",{})
+	check(frame is Dictionary and int(frame.get("width",-1))==FRAME_SIZE.x and int(frame.get("height",-1))==FRAME_SIZE.y,"Rifthollow manifest keeps the 192x192 frame contract")
 	var anchor: Array = frame.get("anchor",[])
-	check(anchor.size()==2 and int(anchor[0])==ANCHOR.x and int(anchor[1])==ANCHOR.y,"Duskroot manifest keeps pivot/anchor [128, 192]")
-	var directions: Array = duskroot.get("directions",[])
-	check(directions==DIRECTIONS,"Duskroot manifest declares exactly the eight canonical directions")
-	var animations: Dictionary = duskroot.get("animations",{})
-	var resolved: Dictionary = Catalog.sequence_frame_paths(duskroot)
+	check(anchor.size()==2 and int(anchor[0])==ANCHOR.x and int(anchor[1])==ANCHOR.y,"Rifthollow manifest keeps pivot/anchor [96, 144]")
+	var directions: Array = player.get("directions",[])
+	check(directions==DIRECTIONS,"Rifthollow manifest declares exactly the eight canonical directions")
+	var animations: Dictionary = player.get("animations",{})
+	var resolved: Dictionary = Catalog.sequence_frame_paths(player)
 	for direction: String in DIRECTIONS:
 		for animation: String in NEW_ANIMATIONS:
 			var name := animation+"_"+direction
 			var meta: Dictionary = animations.get(name,{})
 			var paths: Array = resolved.get(name,[])
-			var count := 1 if animation=="sit" else 8
-			check(int(meta.get("frameCount",-1))==count and paths.size()==count,"Reviewed frame count: "+name)
-			check(meta.get("loop",null)==(animation in ["idle","walk","run","sit","sleep"]),"Explicit loop semantics: "+name)
+			var count := int(meta.get("frameCount",-1))
+			check(count>=6 and paths.size()==count and meta.get("frame_durations_ms",[]).size()==count,"Authored frame count and durations: "+name)
+			check(meta.get("loop",null)==(animation in LOOPING),"Explicit loop semantics: "+name)
 			for index in range(count):
 				var expected := RUNTIME_ROOT+"%s/%s/frame_%02d.png" % [animation,direction,index]
-				check(index<paths.size() and paths[index]==expected,"Deterministic reviewed path: "+name+" "+str(index))
+				check(index<paths.size() and paths[index]==expected,"Deterministic pipeline path: "+name+" "+str(index))
 				if index<paths.size() and ResourceLoader.exists(paths[index]):
 					check_image_contract(paths[index],name+" frame "+str(index))
 		check(resolved.get("run_"+direction,[])!=resolved.get("walk_"+direction,[]),"Sprint is its own authored sequence: "+direction)
 	return resolved
 
-func check_walk_bytes_and_images(resolved: Dictionary) -> void:
-	for direction: String in DIRECTIONS:
-		check(walk_digest(direction)==WALK_SHA256[direction],"Walk source bytes remain unchanged: "+direction)
-		var paths: Array = resolved.get("walk_"+direction,[])
-		for index in range(8):
-			if index<paths.size() and ResourceLoader.exists(paths[index]):
-				check_image_contract(paths[index],"walk_%s frame %d" % [direction,index])
+## Every runtime frame is byte-identical to the pipeline export recorded in provenance.
+func check_provenance(resolved: Dictionary) -> void:
+	var provenance = JSON.parse_string(FileAccess.get_file_as_string(PROVENANCE))
+	check(provenance is Dictionary and provenance.get("provider","")=="duskroot_blender_pixel_pipeline","Rifthollow frames carry Blender-pipeline provenance")
+	if not provenance is Dictionary:
+		return
+	var files: Dictionary = provenance.get("files",{})
+	var all_match := true
+	var total := 0
+	for name: String in resolved:
+		for path: String in resolved[name]:
+			total += 1
+			var record: Dictionary = files.get(path,{})
+			var digest := FileAccess.get_sha256(ProjectSettings.globalize_path(path))
+			all_match = all_match and not record.is_empty() and digest==str(record.get("sha256",""))
+	check(total==files.size() and all_match,"All %d runtime frames match their provenance sha256" % total)
 
 func run() -> void:
 	check(Catalog.relative_asset_path("characters/player/char_farmer_male.svg")=="characters/player/char_farmer_male.svg" and Catalog.relative_asset_path("../outside.svg").is_empty() and Catalog.relative_asset_path("characters/..").is_empty() and Catalog.relative_asset_path("res://outside.svg").is_empty(),"Catalog accepts nested 2D asset paths and rejects paths outside its root")
@@ -175,27 +167,23 @@ func run() -> void:
 	check(Catalog.available_ids("npcs")==["npc_merchant"],"Only the physically supplied NPC sheet is enabled")
 	var creature_ids := Catalog.available_ids("creatures")
 	check(creature_ids.has("trex") and creature_ids.has("dragon_fire") and creature_ids.has("horse_brown"),"Registry exposes the supplied creature sheets")
-	var duskroot_entry := Catalog.entry("characters","duskroot_default")
-	var resolved_duskroot: Dictionary = check_duskroot_manifest_contract(duskroot_entry)
-	check_walk_bytes_and_images(resolved_duskroot)
-	var duskroot := Catalog.sprite_frames("characters","duskroot_default")
+	var player_entry := Catalog.entry("characters","rifthollow")
+	var resolved_player: Dictionary = check_player_manifest_contract(player_entry)
+	check_provenance(resolved_player)
+	var player_frames := Catalog.sprite_frames("characters","rifthollow")
 	for direction: String in DIRECTIONS:
 		for animation: String in NEW_ANIMATIONS:
 			var clip_name := animation+"_"+direction
-			var has_clip := duskroot.has_animation(clip_name)
-			var expected_frames: int = 1 if animation=="sit" else 8
-			check(has_clip and duskroot.get_frame_count(clip_name)==expected_frames,"Duskroot exposes the complete %d-frame %s clip for %s" % [expected_frames,animation,direction])
-		var walk_clip := "walk_"+direction
-		check(duskroot.has_animation(walk_clip) and duskroot.get_frame_count(walk_clip)==8,"Duskroot loads the reviewed 8-frame Walk clip for "+direction)
-		check(duskroot.has_animation("action_"+direction) and duskroot.has_animation("gather_"+direction) and duskroot.get_frame_count("action_"+direction)==1 and duskroot.get_frame_count("gather_"+direction)==1,"Duskroot exposes action fallbacks for "+direction)
-		var loop_contract := duskroot.has_animation("jump_"+direction) and duskroot.has_animation("idle_"+direction) and duskroot.has_animation("run_"+direction) and duskroot.has_animation("sit_"+direction) and duskroot.has_animation("sleep_"+direction)
-		check(loop_contract and not duskroot.get_animation_loop("jump_"+direction) and duskroot.get_animation_loop("idle_"+direction) and duskroot.get_animation_loop("run_"+direction) and duskroot.get_animation_loop("sit_"+direction) and duskroot.get_animation_loop("sleep_"+direction),"Duskroot loop/one-shot semantics are preserved for "+direction)
-		var run_frame := duskroot.get_frame_texture("run_"+direction,0) as Texture2D if duskroot.has_animation("run_"+direction) else null
-		var walk_frame := duskroot.get_frame_texture("walk_"+direction,0) as Texture2D
-		check(run_frame!=null and walk_frame!=null and run_frame.resource_path!=walk_frame.resource_path,"Duskroot Run does not borrow the Walk frame path for "+direction)
-	var north_walk := duskroot.get_frame_texture("walk_north",0) as Texture2D
-	check(north_walk!=null and north_walk.resource_path==RUNTIME_ROOT+"walk/north/frame_00.png","North walk starts from the supplied Walk/north sequence")
-	check(PlayerScript.CHARACTER_ID=="duskroot_default" and duskroot_entry.get("domain","")=="player","Character ID and player registry domain remain stable")
+			check(player_frames.has_animation(clip_name) and player_frames.get_frame_count(clip_name)==resolved_player.get(clip_name,[]).size(),"Rifthollow exposes the complete %s clip for %s" % [animation,direction])
+		check(player_frames.has_animation("action_"+direction) and player_frames.has_animation("gather_"+direction) and player_frames.get_frame_count("action_"+direction)==1 and player_frames.get_frame_count("gather_"+direction)==1,"Rifthollow exposes action fallbacks for "+direction)
+		check(not player_frames.get_animation_loop("jump_"+direction) and not player_frames.get_animation_loop("fall_"+direction) and player_frames.get_animation_loop("idle_"+direction) and player_frames.get_animation_loop("run_"+direction),"Rifthollow loop/one-shot semantics for "+direction)
+		var run_frame := player_frames.get_frame_texture("run_"+direction,0) as Texture2D
+		var walk_frame := player_frames.get_frame_texture("walk_"+direction,0) as Texture2D
+		check(run_frame!=null and walk_frame!=null and run_frame.resource_path!=walk_frame.resource_path,"Rifthollow Run does not borrow the Walk frame path for "+direction)
+	var phases: Dictionary = player_entry.get("clip_phases",{})
+	check(phases.has("jump") and phases.has("sprint_jump") and phases.has("fall") and Catalog.clip_phases("characters","rifthollow","jump").has("ground"),"Registry carries jump, sprint-jump and fall phases")
+	check(Catalog.entry("characters","duskroot_default").is_empty() and not ResourceLoader.exists("res://assets/runtime/characters/duskroot_default/quality_v5/animations/idle/south/frame_00.png"),"The old player is archived: no registry entry and no runtime frames")
+	check(PlayerScript.CHARACTER_ID=="rifthollow" and player_entry.get("domain","")=="player","Character ID and player registry domain")
 	check(Transport.VERSION==2 and Transport.INTENT_KEYS==["id","epoch","verb","revision","actor_revision"],"Protocol 2 preserves request identity and rejects retired action fields")
 	var save_source := FileAccess.get_file_as_string("res://scripts/persistence/save_system.gd")
 	check(save_source.contains('envelope.get("format")!="duskroot"'),"Save envelope keeps the stable duskroot format identifier")
@@ -212,7 +200,7 @@ func run() -> void:
 		check(AnimationBuilder.build_atlas(texture,Vector2(64,64),{"bad":clip},4).get_animation_names().is_empty(),"Malformed atlas rejected: "+str(clip))
 	check(AnimationBuilder.build_atlas(null,Vector2.ZERO,{}).get_animation_names().is_empty(),"Missing texture fails closed")
 	var malformed_sequence := {"jump_south":{"fps":8,"loop":false,"path":"jump/south/frame_000.png"}}
-	var missing_sequence := {"jump_south":["res://art/2d/characters/player/duskroot/variants/default/jump/south/frame_missing.png"]}
+	var missing_sequence := {"jump_south":["res://assets/runtime/characters/rifthollow/v1/animations/jump/south/frame_missing.png"]}
 	check(AnimationBuilder.build_image_sequences(malformed_sequence,missing_sequence,Vector2(256,256)).get_animation_names().is_empty(),"Missing or damaged sequence clips fail closed without invented frames")
 	var app = Node3D.new()
 	app.set_script(load("res://tests/fixtures/bootstrap_app.gd"))
@@ -237,7 +225,7 @@ func run() -> void:
 	var centre_ground_direction: Vector3 = app.cursor_ground_direction(root.get_visible_rect().size*0.5)
 	check(centre_ground_direction.is_finite() and is_zero_approx(centre_ground_direction.y) and centre_ground_direction.length_squared()>0.0001,"Camera cursor ray resolves a finite horizontal world direction")
 	var jump_started: bool = app.player.start_jump()
-	check(jump_started and app.player.jump_active and app.player.visual.animation=="jump_south","Grounded Space jump enters the directional one-shot clip")
+	check(jump_started and app.player.jump_active and app.player.jump_windup and app.player.visual.animation=="jump_south","Grounded Space jump enters the directional clip with its ground crouch")
 	app.player.play_tool_action("till")
 	check(not app.player.action_locked and app.player.visual.animation=="jump_south","Gameplay action input is gated during Jump and cannot strand action_locked")
 	check(not app.player.toggle_sit() and not app.player.start_sleep(),"Jump gates sit and sleep state changes")
@@ -279,19 +267,8 @@ func run() -> void:
 		await physics_frame
 		recovery_frames += 1
 	app.player.facing = "south"
-	check(app.player.toggle_sit() and app.player.sitting and app.player.visual.animation=="sit_south","Grounded C enters the directional sit loop")
-	Input.action_press("move_right")
-	await physics_frame
-	Input.action_release("move_right")
-	check(not app.player.sitting,"Movement input exits the local sit state")
-	check(app.player.toggle_sit() and app.player.sitting and app.player.toggle_sit() and not app.player.sitting,"C toggles sit in and out without movement")
-	app.player.facing = "south"
-	check(app.player.start_sleep() and app.player.sleeping and app.player.visual.animation=="sleep_south","Sleep domain enters the directional sleep loop")
-	Input.action_press("move_right")
-	await physics_frame
-	Input.action_release("move_right")
-	check(not app.player.sleeping and (app.player.visual.animation.begins_with("walk") or app.player.visual.animation.begins_with("idle")),"Movement exits sleep and leaves no stuck sleep state")
-	app.player.stop_sleep()
+	# Sit and sleep clips are not authored yet (user decision 2026-09-24): both fail closed.
+	check(not app.player.toggle_sit() and not app.player.sitting and not app.player.start_sleep() and not app.player.sleeping,"Sit and sleep fail closed until their clips exist")
 	var revision_before_showcase: int = app.session.world.state.revision
 	var epoch_before_showcase: String = app.session.world.epoch
 	var request_before_showcase: int = app.session.request_id
@@ -368,54 +345,37 @@ func run() -> void:
 	await create_timer(0.95).timeout
 	check(not app.player.action_locked and app.player.visual.animation=="idle_south","Confirmed action returns cleanly to directional idle")
 	check(not app.player.occluded_outline.is_playing() and app.player.occluded_outline.frame==app.player.visual.frame,"Occlusion has a single animation clock")
-	check(app.player.facing_for_input(Vector2(0,-1))=="north" and app.player.facing_for_input(Vector2(1,0))=="east","Player input resolves to cardinal facing")
-	check(app.player.facing_for_input(Vector2(0.9,-0.4))=="east" and app.player.facing_for_input(Vector2(-0.3,0.8))=="south","Dominant input axis selects the cardinal facing")
-	app.player.facing = "north"
-	check(app.player.facing_for_input(Vector2(1,-1))=="north" and app.player.facing_for_input(Vector2(1,-0.9))=="north","Near-diagonal input keeps the last cardinal facing")
-	# Held direction keys: the most recently pressed key wins the facing.
+	# Eight-direction player facing (user decision 2026-09-24).
 	app.player.facing = "south"
+	check(app.player.facing_for_input(Vector2(0,-1))=="north" and app.player.facing_for_input(Vector2(1,0))=="east" and app.player.facing_for_input(Vector2(-1,1))=="south-west","Player input resolves to all eight facings")
+	app.player.facing = "east"
+	check(app.player.facing_for_input(Vector2(1,-0.45))=="east","Near an octant boundary the current facing is kept (no flicker)")
+	app.player.facing = "south"
+	check(app.player.facing_for_input(Vector2(1,-0.45))=="north-east","Without that facing the nearest octant decides")
 	app.player.controls_enabled = true
 	Input.action_press("move_up")
-	for i in range(3): await physics_frame
 	Input.action_press("move_right")
 	for i in range(3): await physics_frame
-	check(app.player.facing=="east","W then D faces east (last pressed key wins)")
+	check(app.player.facing=="north-east","W+D faces north-east")
 	Input.action_release("move_right")
 	for i in range(3): await physics_frame
-	check(app.player.facing=="north","Releasing the newest key returns to the key still held")
+	check(app.player.facing=="north","Releasing D returns to north")
 	Input.action_release("move_up")
-	Input.action_press("move_right")
 	for i in range(3): await physics_frame
-	Input.action_press("move_up")
-	for i in range(3): await physics_frame
-	check(app.player.facing=="north","D then W faces north (last pressed key wins)")
-	Input.action_press("move_down")
-	for i in range(3): await physics_frame
-	check(app.player.facing=="east","A newest key cancelled by its opposite never becomes the facing")
-	for action: String in ["move_up","move_right","move_down"]: Input.action_release(action)
-	for i in range(3): await physics_frame
-	check(app.player.move_press_order.is_empty() and app.player.facing=="east","Released keys clear the order and keep the last facing")
-	check(CardinalFacing.from_pressed([],Vector2(0.9,-0.4),"south")=="east","Without a key order (analog) the dominant axis still decides")
+	check(app.player.facing=="north","Released keys keep the last facing")
+	check(CardinalFacing.from_pressed([],Vector2(0.9,-0.4),"south")=="east","Mobs keep the four-direction CardinalFacing rule")
 	app.player.facing = "north"
 	var east_world: Vector3 = app.player.movement_vector(Vector2.RIGHT,false)
 	check(app.player.facing_for_world_direction(east_world)=="east","World-space cursor direction reverses the screen-to-world movement transform")
 	app.player.facing = "south"
-	check(app.player.start_punch(east_world) and app.player.attack_active and app.player.visual.animation=="punch_left_east","Real left Punch starts toward cursor")
-	check(not app.player.start_punch(east_world) and app.player.next_attack_hand=="right","Rejected overlapping Punch does not change alternation")
-	app.player._on_animation_finished()
-	check(not app.player.action_locked and not app.player.attack_active,"Attack end releases state")
-	check(app.player.start_punch(east_world) and app.player.visual.animation=="punch_right_east","Next started Punch uses the right hand")
-	app.player._on_animation_finished()
-	for blocked_state in ["jump_active","jump_landing","sitting","sleeping","showcase_active"]:
-		app.player.set(blocked_state,true)
-		check(not app.player.start_punch(east_world),"Punch is blocked while "+blocked_state)
-		app.player.set(blocked_state,false)
+	# Punch clips follow later: a punch fails closed without state changes.
+	check(not app.player.start_punch(east_world) and not app.player.attack_active and not app.player.action_locked and app.player.next_attack_hand=="left","Punch fails closed until its clips exist")
 	app.player.visual.animation = "walk_south"
 	var walk_rate: float = app.player.locomotion_speed_scale(app.player.walk_speed())
 	check(absf(walk_rate*app.player.cycle_speed("walk")-app.player.walk_speed())<0.001 and walk_rate>1.5 and walk_rate<2.5,"Walk playback matches ground speed (feet stay planted, ~2x)")
 	app.player.visual.animation = "run_south"
 	var run_rate: float = app.player.locomotion_speed_scale(app.player.run_speed())
-	check(absf(run_rate*app.player.cycle_speed("run")-app.player.run_speed())<0.001 and run_rate>1.5 and run_rate<2.5,"Sprint playback matches its ground speed with its own cycle")
+	check(absf(run_rate*app.player.cycle_speed("run")-app.player.run_speed())<0.001 and run_rate>1.5 and run_rate<2.7,"Sprint playback matches its ground speed with its own cycle")
 	var breath_scale: Vector3 = app.player.idle_breath_scale(0.5)
 	check(app.player.idle_breath_scale(0.0)==Vector3.ONE and breath_scale.y>1.0 and is_equal_approx(breath_scale.x,breath_scale.y) and is_equal_approx(breath_scale.y,breath_scale.z),"Idle breath is subtle and uniformly scaled without sprite distortion")
 	check(app.player.visual.rotation==Vector3.ZERO and app.player.occluded_outline.rotation==Vector3.ZERO and app.player.glow_overlay.rotation==Vector3.ZERO,"Player sprite, glow overlay and occlusion silhouette remain locally upright")
@@ -438,7 +398,7 @@ func run() -> void:
 	Input.action_press("move_up")
 	Input.action_press("move_right")
 	await create_timer(1.5).timeout
-	check(app.player.visual.animation=="idle_north","Walking into a solid wall settles to directional idle rather than foot sliding")
+	check(app.player.visual.animation=="idle_north-east","Walking into a solid wall settles to directional idle rather than foot sliding")
 	Input.action_release("move_up")
 	Input.action_release("move_right")
 	wall.queue_free()

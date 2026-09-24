@@ -44,3 +44,12 @@
   project-local `.agents/skills/duskroot-*` workflows and their single shared
   `docs/animation-pipeline/` contract. Technical PASS, visual REVIEW, live
   Godot evidence and human approval remain separate gates.
+- `ACCEPTED` (2026-09-24, supersedes the 2026-09-21 four-direction rule for
+  the player, the quality_v5 preservation rule and the Sprite-Fusion/PixelLab
+  character path): the Blender-pipeline `rifthollow` is the binding player
+  character (192×192 frames, anchor (96,144), eight directions; idle, walk,
+  run, jump with ground crouch, sprint jump, ledge fall; phases in the registry
+  `clip_phases`). `duskroot_default`, its assets and the old character/asset
+  pipelines are archived outside the repository. Punch, sit and sleep fail
+  closed until their Rifthollow clips exist. Mobs keep four directions.
+  Canonical state: `docs/pipeline/README.md`.

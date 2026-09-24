@@ -1,9 +1,0 @@
-# Duskroot — wiederverwendbare Motion-Quellen quality_v5
-
-`parts/` enthält vollständige, anatomisch benannte Richtungs-Parts. `composition.json` enthält Referenzen, Drehpunkte, Knochen und Ebenen; `poses/` und `*_poses.json` enthalten jeden tatsächlichen Frame samt Einzelteilen und Zielgelenken. Frühere Parts bleiben unter `parts_before_quality_v*`. `jump_rebuild.py` erzeugt beide Sprünge unabhängig aus Parts, mit starrer Torso-Textur. `complete_far_limbs.py` dokumentiert die Fernflächen-Rekonstruktion. `leg_skin.py` erhält starre Sohlen und eine zusammenhängende Wade.
-
-Neue Version: `python rebuild.py --output <animations/versions/quality_vN>`. Nur mit Python + Pillow + NumPy. Niemals über existierende Exporte schreiben und niemals historische `make_sources()` über vollständige Parts ausführen. Danach Einzelbilder und tatsächliche Wiedergabe jeder Richtung prüfen; Spritesheets sind kein Ersatz für diese Prüfung.
-
-Aktuelle Prüfer: `verify_quality_v2.py` (historischer Name, aktuelle Parts), `verify_far_limbs_and_jumps.py`, `verify_exports.py`, `review_arms.py`. Messmethodik: SIDE_PIXEL_REVIEW.md; visuelle Belege: VISUAL_QA.md; exakte freigegebene Frame-Hashes: quality_review.json. Der v4-Prüfer verify_side_gait.py und seine alten Fernmaße sind historisch.
-
-Spielimport über tools/import_character_motion.py im Projekt: datiertes passendes Registry-Backup, neue Versionsordner, keine UID-/Importkopien, vorhandenes Zustandssystem. Maßgeblicher Projektvertrag: Documentation/domains/characters/animation-integration.md. Ursprung [128,192], Canvas 256², keine eingebrannte Flugkurve. Hintere Gliedmaßen bei jeder neuen Pose vollständig und sichtbar nach Überdeckung prüfen, einschließlich homologer Phasen, Outline und Schattierung. Kein Export wird allein wegen positiver Pixelzählungen freigegeben.
