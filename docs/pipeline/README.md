@@ -13,7 +13,7 @@ from the brief. It does not replace the brief.
 | Branch / worktree | `feature/blender-pixel-pipeline` in `../Farming-BlenderPipeline` (isolated from `main`) |
 | Last milestone | Reference-projected energy lines and face; pixel-art finishing (1-px lines, majority downsample, inner outline); glow mask sheets; walk direction fixed. QA passes |
 | Master file | `art/blender/characters/rifthollow/rifthollow_master.blend` (rebuilt by `tools/blender_pixel/characters/rifthollow/build_master.py`) |
-| Render profile | `tools/blender_pixel/profiles/duskroot_pixel.json` (active, 128×2). Alternative proposal: `duskroot_pixel_256.json` (256×1, reference density), built with `--profile duskroot_pixel_256` into `build/sprites/rifthollow_256/` |
+| Render profile | `tools/blender_pixel/profiles/duskroot_pixel.json` (active, 128×2). Kept in parallel by user decision (2026-09-24): `duskroot_pixel_256.json` (256×1, reference density), built with `--profile duskroot_pixel_256` into `build/sprites/rifthollow_256/` |
 | Build command | `python3 tools/blender_pixel/build.py rifthollow static idle walk` → `build/sprites/rifthollow/` (git-ignored), including `preview.html` |
 | User gates passed (2026-09-24) | 8 directions (overrides the 4-direction project rule for this pipeline); 128×128 logical ×2; camera elevation 25°; model shape approved after iterative corrections. White lines are **energy lines** (glow later via Godot shader), not gloss |
 | Next step | User review of the pixel-art finishing and the corrected face/walk (`build/sprites/rifthollow/preview.html`, `docs/pipeline/qa/`). Then Godot import notes, an isolated preview scene with the glow shader, and brief section 80 doc cleanup (coordinated with the main session) |
