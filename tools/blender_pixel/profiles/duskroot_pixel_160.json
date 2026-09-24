@@ -1,0 +1,62 @@
+{
+  "profile": "duskroot_pixel_160",
+  "schema_version": 1,
+  "notes": "Middle-ground test (2026-09-24): native 160x160 frame, same world framing as the 256 frame (ortho_scale unchanged), anchor at the same relative position. The game scales frames via pixel_size.",
+  "logical_width": 160,
+  "logical_height": 160,
+  "integer_scale": 1,
+  "output_width": 160,
+  "output_height": 160,
+  "camera_name": "DUSKROOT_SPRITE_CAMERA",
+  "camera_elevation_deg": 25.0,
+  "camera_distance": 20.0,
+  "ortho_scale": 2.56,
+  "frame_anchor": [
+    80,
+    120
+  ],
+  "direction_order": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW"
+  ],
+  "direction_angles_deg": {
+    "S": 0,
+    "SE": 45,
+    "E": 90,
+    "NE": 135,
+    "N": 180,
+    "NW": 225,
+    "W": 270,
+    "SW": 315
+  },
+  "direction_file_tokens": {
+    "N": "n",
+    "NE": "ne",
+    "E": "e",
+    "SE": "se",
+    "S": "s",
+    "SW": "sw",
+    "W": "w",
+    "NW": "nw"
+  },
+  "render_engine": "BLENDER_EEVEE",
+  "samples": 1,
+  "film_filter_size": 0.0,
+  "view_transform": "Standard",
+  "motion_blur": false,
+  "film_transparent": true,
+  "supersample": 2,
+  "line_mode": "thin_1px",
+  "alpha_threshold": 128,
+  "palette_limit": 24,
+  "dither": false,
+  "outline": "inner_dark",
+  "output_format": "PNG_RGBA",
+  "sheet_layout": "directions_as_rows"
+}

@@ -102,8 +102,11 @@ def _cast(scene, cam, trees, px, py):
 
 
 def bake(scene, cam, root, objs, profile, views: dict[str, Path], face_box: dict, out_path: Path,
-         set_direction, quadrants: dict) -> dict:
-    """views: {direction: reference png}. face_box: {direction: (x0, y0, x1, y1)} in reference pixels."""
+         set_direction, quadrants: dict, face_offset_px: float = 0.0) -> dict:
+    """views: {direction: reference png}. face_box: {direction: (x0, y0, x1, y1)} in reference pixels.
+
+    face_offset_px moves eyes and mouth down on the model by that many reference pixels.
+    """
     global _OUTPUT_W
     _OUTPUT_W = profile["output_width"]
     tex = [[[0, 0, 0, 0] for _ in range(TEX_W)] for _ in range(TEX_H)]
@@ -138,7 +141,7 @@ def bake(scene, cam, root, objs, profile, views: dict[str, Path], face_box: dict
                 for sx in (0.25, 0.75):
                     for sy in (0.25, 0.75):
                         px = o_cx + (x + sx - 0.5 - r_cx) * scale
-                        py = anchor_y - (r_bottom - (y + sy - 0.5)) * scale
+                        py = anchor_y - (r_bottom - (y + sy - 0.5 + (face_offset_px if face else 0.0))) * scale
                         res = _cast(scene, cam, trees, px, py)
                         if res is None:
                             misses += 1

@@ -31,6 +31,7 @@ BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Bl
 
 
 PROFILE_OVERRIDE: str | None = None  # set by --profile (e.g. duskroot_pixel_256 alternative)
+BLEND_OVERRIDE: Path | None = None    # set by --blend (variant masters, e.g. face-offset candidates)
 
 
 def load(character: str) -> tuple[dict, dict]:
@@ -42,7 +43,8 @@ def load(character: str) -> tuple[dict, dict]:
 
 def render_raw(character: str, animation: str, raw_root: Path) -> Path:
     char, _ = load(character)
-    cmd = [BLENDER, "--background", str(REPO / char["blend"]), "--python", str(TOOLS / "blender_entry.py"), "--",
+    blend = BLEND_OVERRIDE or REPO / char["blend"]
+    cmd = [BLENDER, "--background", str(blend), "--python", str(TOOLS / "blender_entry.py"), "--",
            "--character", character, "--animation", animation, "--out", str(raw_root)]
     if PROFILE_OVERRIDE:
         cmd += ["--profile", PROFILE_OVERRIDE]
@@ -117,9 +119,11 @@ def main() -> None:
     ap.add_argument("--post-only", action="store_true")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--profile", help="override character.json profile (alternative proposals)")
+    ap.add_argument("--blend", type=Path, help="render from a variant master instead of character.json blend")
     a = ap.parse_args()
-    global PROFILE_OVERRIDE
+    global PROFILE_OVERRIDE, BLEND_OVERRIDE
     PROFILE_OVERRIDE = a.profile
+    BLEND_OVERRIDE = a.blend
     res = build_character_sprites(a.character, a.animations, a.post_only, a.out)
     print(json.dumps([{k: (v if k != "qa" else {"ok": v["ok"], "errors": v["errors"][:5], **v["stats"]})
                        for k, v in r.items()} for r in res], indent=2))

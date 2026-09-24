@@ -16,6 +16,7 @@ from the brief. It does not replace the brief.
 | Render profile | `tools/blender_pixel/profiles/duskroot_pixel.json` (active, 128×2). Kept in parallel by user decision (2026-09-24): `duskroot_pixel_256.json` (256×1, reference density), built with `--profile duskroot_pixel_256` into `build/sprites/rifthollow_256/` |
 | Build command | `python3 tools/blender_pixel/build.py rifthollow static idle walk` → `build/sprites/rifthollow/` (git-ignored), including `preview.html` |
 | User gates passed (2026-09-24) | 8 directions (overrides the 4-direction project rule for this pipeline); 128×128 logical ×2; camera elevation 25°; model shape approved after iterative corrections. White lines are **energy lines** (glow later via Godot shader), not gloss |
+| Open decisions (2026-09-24) | Resolution middle ground (profiles `duskroot_pixel_160`/`_192`: native frames 160²/192², anchors (80,120)/(96,144)); face offset (bake `face_offset_px`, candidates 0/2/4/6 reference px in `build/variants/`). Variant sprites: `build/sprites/rifthollow_<res>_f<offset>/` |
 | Next step | User review of the pixel-art finishing and the corrected face/walk (`build/sprites/rifthollow/preview.html`, `docs/pipeline/qa/`). Then Godot import notes, an isolated preview scene with the glow shader, and brief section 80 doc cleanup (coordinated with the main session) |
 
 ### Known visual issues
@@ -52,7 +53,7 @@ build.py (Pillow)       raw (2× supersampled) → alpha {0,255} → pixelize (m
 | `characters/rifthollow/actions.py` | Key poses for `RIFTHOLLOW_IDLE` and `RIFTHOLLOW_WALK` |
 | `characters/rifthollow/poses.py` | Rig stress poses (arms raised, crouch, leg lift, twist, jump/attack anticipation) |
 | `pixelpost.py`, `sheets.py`, `qa.py`, `contact.py`, `preview.py` | Post-processing, sheet builder, validation, QA images, HTML preview |
-| `compare.py` | `build/sprites/compare.html`: variants side by side with the reference, synchronised playback, directions, zoom, backgrounds, glow preview. Serve `build/sprites/` (launch config `sprite-compare`, port 8765) |
+| `compare.py` | `build/sprites/compare.html`: resolution variants (128/160/192/256) × face offsets side by side with the reference; synchronised playback, directions, zoom, backgrounds. Glow = the game shader `dr_character_white_glow.gdshader` translated to WebGL2 at page-build time (defaults from `player.gd`, element palettes from `element_matrix.gd`). Serve `build/sprites/` (launch config `sprite-compare`, port 8765) |
 | `dev_iterate.py`, `preview_static.py` | MCP authoring loop (rebuild, then static turnaround and clay) |
 
 Phase 2 reuse: add `characters/<name>/{character.json, build_master.py, actions.py}`. The profile, render rig, post-processing, sheets and QA stay unchanged.

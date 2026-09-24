@@ -1,14 +1,18 @@
-"""Side-by-side comparison page for build variants (e.g. 128x2 vs 256x1) and the reference views.
+"""Comparison page: resolution variants x face offsets, the reference, and the in-game glow.
 
-    python3 tools/blender_pixel/compare.py rifthollow rifthollow_256
-    -> build/sprites/compare.html (serve build/sprites/ over http and open it)
+    python3 tools/blender_pixel/compare.py
+    -> build/sprites/compare.html (serve build/sprites/ over http, e.g. launch config "sprite-compare")
 
-Each column is one build directory under build/sprites/; the last column shows
-the reference rotation for the selected direction. Playback is synchronised.
+Variants are the build directories build/sprites/rifthollow_<res>_f<offset>/.
+The glow is the game's own shader (dr_character_white_glow.gdshader), translated
+to WebGL2 at page-build time, with the defaults of player.gd and the element
+palettes of element_matrix.gd, so the preview follows the game when those change.
 """
 from __future__ import annotations
 
 import json
+import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -19,131 +23,246 @@ SPRITES = REPO / "build" / "sprites"
 REF_DIR = "game/assets/references/style/rifthollow_default_8view_v1"
 REF_NAMES = {"N": "north", "NE": "north-east", "E": "east", "SE": "south-east",
              "S": "south", "SW": "south-west", "W": "west", "NW": "north-west"}
+VARIANT_RE = re.compile(r"^rifthollow_(\d+)_f(\d+)$")
+
+
+def game_root() -> Path:
+    """Live game sources: DUSKROOT_GAME, else the sibling main checkout, else this checkout."""
+    env = os.environ.get("DUSKROOT_GAME")
+    for cand in ([Path(env)] if env else []) + [REPO.parent / "Farming" / "game", REPO / "game"]:
+        if (cand / "art/shaders/character/dr_character_white_glow.gdshader").exists():
+            return cand
+    raise FileNotFoundError("game shader not found")
+
+
+def _match_brace(src: str, open_idx: int) -> int:
+    depth = 0
+    for i in range(open_idx, len(src)):
+        if src[i] == "{":
+            depth += 1
+        elif src[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+    raise ValueError("unbalanced braces")
+
+
+def godot_to_webgl(src: str) -> tuple[str, dict]:
+    """Translate the spatial glow shader into a GLSL ES 3.00 fragment shader + uniform defaults."""
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    src = "\n".join(l.split("//", 1)[0] for l in src.splitlines())
+    src = re.sub(r"^\s*(shader_type|render_mode)[^;]*;", "", src, flags=re.M)
+    defaults: dict = {}
+
+    def uni(m):
+        typ, name, default = m.group(1), m.group(2), m.group(4)
+        if default:
+            defaults[name] = {"type": typ, "value": default.strip()}
+        return f"uniform {typ} {name};"
+    src = re.sub(r"uniform\s+(\w+)\s+(\w+)\s*(:[^=;]*)?(?:=\s*([^;]+))?;", uni, src)
+    v = src.index("void vertex()")
+    src = src[:v] + src[_match_brace(src, src.index("{", v)) + 1:]
+    f = src.index("void fragment()")
+    body_open = src.index("{", f)
+    body_close = _match_brace(src, body_open)
+    body = src[body_open + 1:body_close]
+    body = re.sub(r"\bUV\b", "vUV", body)
+    main = ("void main() {\n vec3 ALBEDO = vec3(0.0); vec3 EMISSION = vec3(0.0); float ALPHA = 0.0;\n" + body +
+            "\n fragColor = vec4(linear_to_srgb(ALBEDO), ALPHA);\n}\n")
+    head = src[:f]
+    head = re.sub(r"\bUV\b", "vUV", head)
+    glsl = ("#version 300 es\nprecision highp float;\nin vec2 vUV;\nout vec4 fragColor;\n"
+            "vec3 linear_to_srgb(vec3 c){c=clamp(c,0.0,1.0);return mix(c*12.92,1.055*pow(c,vec3(1.0/2.4))-0.055,"
+            "step(vec3(0.0031308),c));}\n" + head + main)
+    return glsl, defaults
+
+
+def parse_glow_defaults(player_src: str) -> dict:
+    block = player_src[player_src.index("const GLOW_DEFAULTS"):]
+    block = block[:block.index("}") + 1]
+    out = {}
+    for key, val in re.findall(r'"(\w+)":\s*(Color\([^)]*\)|-?[\d.]+)', block):
+        m = re.match(r"Color\(([^)]*)\)", val.strip())
+        out[key] = [float(x) for x in m.group(1).split(",")] if m else float(val)
+    for const in ("PULSE_PRIMARY_HZ", "PULSE_SECONDARY_HZ", "PULSE_DEPTH", "ELEMENT_DAYLIGHT_TINT"):
+        m = re.search(rf"const {const}\s*:?=\s*([\d.]+)", player_src)
+        out[const] = float(m.group(1))
+    return out
+
+
+def parse_palettes(matrix_src: str) -> dict:
+    block = matrix_src[matrix_src.index("const PALETTES"):]
+    return {name: glow for name, glow in re.findall(r'"(\w+)":\{"glow":Color\("([0-9a-fA-F]{6})"\)', block)}
+
 
 PAGE = r"""<!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rifthollow Vergleich</title>
 <style>
 :root{--bg:#1d241d;--panel:#273027;--text:#e4e8df;--muted:#9aa596;--accent:#c9f06b}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,sans-serif}
-header{position:sticky;top:0;z-index:2;background:var(--panel);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border-bottom:1px solid #394439}
-header h1{font-size:15px;margin:0 8px 0 0}
-label{color:var(--muted)} select,button{background:#1a201a;color:var(--text);border:1px solid #465246;border-radius:6px;padding:4px 8px;font:inherit;cursor:pointer}
-button.on{border-color:var(--accent);color:var(--accent)}
-.dirs button{min-width:38px}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:12px}
-figure{margin:0;background:var(--panel);border-radius:10px;padding:10px}
-figcaption{font-weight:600;margin-bottom:6px} figcaption small{color:var(--muted);font-weight:400;margin-left:6px}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.4 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--panel);padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-bottom:1px solid #394439}
+header h1{font-size:14px;margin:0 6px 0 0}
+.grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+label{color:var(--muted)} select,button,input{background:#1a201a;color:var(--text);border:1px solid #465246;border-radius:6px;padding:3px 7px;font:inherit}
+button{cursor:pointer} button.on{border-color:var(--accent);color:var(--accent)}
+input[type=range]{padding:0;width:90px;accent-color:var(--accent)}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:10px}
+figure{margin:0;background:var(--panel);border-radius:10px;padding:8px}
+figcaption{font-weight:600;margin-bottom:5px} figcaption small{color:var(--muted);font-weight:400;margin-left:5px}
 canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px}
-#info{color:var(--muted)}
+#info,.note{color:var(--muted)} .note{padding:0 12px 12px;max-width:900px}
 </style></head><body>
 <header>
  <h1>Rifthollow Vergleich</h1>
- <label>Animation <select id="anim"></select></label>
- <span class="dirs" id="dirs"></span>
- <button id="play" class="on">Pause</button>
- <button id="step">Frame +1</button>
- <label>Zoom <select id="zoom"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
- <label>Hintergrund <select id="bg"><option value="#586c58">Gras</option><option value="#2a2f36">Nacht</option><option value="#c8c2b0">Hell</option><option value="checker">Karo</option></select></label>
- <button id="crop" class="on">Ausschnitt</button>
- <button id="glow">Glow-Vorschau</button>
- <button id="cyc">Richtungen durchlaufen</button>
+ <span class="grp"><label>Animation</label><select id="anim"></select></span>
+ <span class="grp" id="dirs"></span>
+ <span class="grp"><button id="play" class="on">Pause</button><button id="step">Frame +1</button><button id="cyc">Richtungen durchlaufen</button></span>
+ <span class="grp"><label>Auflösung</label><span id="resbtns" class="grp"></span></span>
+ <span class="grp"><label>Gesicht tiefer</label><select id="face"></select></span>
+ <span class="grp"><label>Zoom</label><select id="zoom"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+  <label>Hintergrund</label><select id="bg"><option value="#586c58">Gras</option><option value="#1c2330">Nacht</option><option value="#c8c2b0">Hell</option><option value="checker">Karo</option></select>
+  <button id="crop" class="on">Ausschnitt</button></span>
+ <span class="grp"><button id="glow" class="on">Spiel-Glow</button><label>Nacht</label><input id="night" type="range" min="0" max="1" step="0.01" value="1"><span id="nightv">1.00</span>
+  <label>Element</label><select id="element"></select><button id="pulse" class="on">Puls</button></span>
  <span id="info"></span>
 </header>
 <main id="cols"></main>
+<p class="note">Glow: der Spiel-Shader <code>dr_character_white_glow.gdshader</code>, automatisch nach WebGL übersetzt, mit den Standardwerten aus <code>player.gd</code> und den Elementfarben aus <code>element_matrix.gd</code>. Nicht enthalten ist das Boden-Licht (<code>rift_light</code>) der 3D-Welt. Der Halo-Radius wird wie im Spiel in Texeln des jeweiligen Frames gemessen und wirkt deshalb bei kleineren Frames relativ größer.</p>
 <script>
 const DATA=__DATA__;
 const ORDER=["N","NE","E","SE","S","SW","W","NW"];
-let crop=true;
-const CROP=[48,44,160,168]; // x, y, w, h of the 256 frame around the character
-let anim=null, dir="S", frame=0, playing=true, zoom=2, bg="#586c58", glow=false, cycle=false, last=0;
-const cols=[], sheets={}, glows={}, refs={};
-function load(src){const i=new Image();i.src=src;return i}
-for(const v of DATA.variants){for(const a in v.anims){sheets[v.key+a]=load(v.anims[a].sheet);glows[v.key+a]=load(v.anims[a].glow)}}
-for(const d in DATA.refs) refs[d]=load(DATA.refs[d]);
-const animSel=document.getElementById("anim");
-for(const a of DATA.animations) animSel.add(new Option(a,a));
-anim=DATA.animations.includes("walk")?"walk":DATA.animations[0]; animSel.value=anim;
-animSel.onchange=()=>{anim=animSel.value;frame=0};
-const dirsEl=document.getElementById("dirs");
-for(const d of ORDER){const b=document.createElement("button");b.textContent=d;b.onclick=()=>{dir=d;mark()};dirsEl.append(b)}
-function mark(){for(const b of dirsEl.children)b.classList.toggle("on",b.textContent===dir)}
-mark();
-const main=document.getElementById("cols");
-for(const v of [...DATA.variants,{key:"__ref",label:"Referenz",note:"PixelLab-Rotation, 256 nativ"}]){
- const f=document.createElement("figure"),cap=document.createElement("figcaption"),c=document.createElement("canvas");
- cap.textContent=v.label;const s=document.createElement("small");s.textContent=v.note||"";cap.append(s);
- f.append(cap,c);main.append(f);cols.push({v,c,ctx:c.getContext("2d")});
-}
-const tog=(id,fn)=>{const b=document.getElementById(id);b.onclick=()=>{fn(b)}};
+const CROP=[48,44,160,168]; // in 256-frame units, scaled per variant
+let anim="walk",dir="S",frame=0,playing=true,zoom=2,bg="#586c58",crop=true,cycle=false,last=0;
+let glowOn=true,night=1,element="",pulseOn=true,face=DATA.faces[0];
+const shown=new Set(DATA.resolutions);
+const imgs={};function img(src){if(!imgs[src]){const i=new Image();i.src=src;imgs[src]=i}return imgs[src]}
+// ---- controls
+const $=id=>document.getElementById(id);
+for(const a of DATA.animations)$("anim").add(new Option(a,a));$("anim").value=anim;$("anim").onchange=e=>{anim=e.target.value;frame=0};
+for(const f of DATA.faces)$("face").add(new Option(f+" px",f));$("face").onchange=e=>{face=+e.target.value};
+$("element").add(new Option("keins (Nacht-Standard)",""));for(const e in DATA.palettes)$("element").add(new Option(e,e));
+$("element").onchange=e=>{element=e.target.value};
+for(const d of ORDER){const b=document.createElement("button");b.textContent=d;b.onclick=()=>{dir=d;mark()};$("dirs").append(b)}
+function mark(){for(const b of $("dirs").children)b.classList.toggle("on",b.textContent===dir)}mark();
+for(const r of DATA.resolutions){const b=document.createElement("button");b.textContent=r;b.className="on";
+ b.onclick=()=>{shown.has(r)?shown.delete(r):shown.add(r);b.classList.toggle("on",shown.has(r));layout()};$("resbtns").append(b)}
+const tog=(id,fn)=>{$(id).onclick=()=>fn($(id))};
 tog("play",b=>{playing=!playing;b.textContent=playing?"Pause":"Abspielen";b.classList.toggle("on",playing)});
-tog("step",()=>{frame++});
-tog("crop",b=>{crop=!crop;b.classList.toggle("on",crop)});
-tog("glow",b=>{glow=!glow;b.classList.toggle("on",glow)});
-tog("cyc",b=>{cycle=!cycle;b.classList.toggle("on",cycle)});
-document.getElementById("zoom").onchange=e=>{zoom=+e.target.value};
-document.getElementById("bg").onchange=e=>{bg=e.target.value};
-function paintBg(ctx,w,h){
- if(bg!=="checker"){ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);return}
- for(let y=0;y<h;y+=16)for(let x=0;x<w;x+=16){ctx.fillStyle=((x+y)/16)%2?"#9a9a9a":"#bdbdbd";ctx.fillRect(x,y,16,16)}
+tog("step",()=>{frame++});tog("crop",b=>{crop=!crop;b.classList.toggle("on",crop)});
+tog("cyc",b=>{cycle=!cycle;b.classList.toggle("on",cycle)});tog("glow",b=>{glowOn=!glowOn;b.classList.toggle("on",glowOn)});
+tog("pulse",b=>{pulseOn=!pulseOn;b.classList.toggle("on",pulseOn)});
+$("zoom").onchange=e=>{zoom=+e.target.value};$("bg").onchange=e=>{bg=e.target.value};
+$("night").oninput=e=>{night=+e.target.value;$("nightv").textContent=night.toFixed(2)};
+// ---- columns
+let cols=[];
+function layout(){const m=$("cols");m.replaceChildren();cols=[];
+ for(const r of [...DATA.resolutions.filter(r=>shown.has(r)),"ref"]){
+  const f=document.createElement("figure"),cap=document.createElement("figcaption"),c=document.createElement("canvas");
+  cap.textContent=r==="ref"?"Referenz":`${r}×${r}`;const s=document.createElement("small");
+  s.textContent=r==="ref"?"PixelLab, 256 nativ":(r===128?"×2 → 256, aktiv":(r===256?"×1":"×1 nativ"));cap.append(s);
+  f.append(cap,c);m.append(f);cols.push({r,c,ctx:c.getContext("2d")})}}
+layout();
+// ---- WebGL glow (game shader)
+const gcan=document.createElement("canvas");
+const gl=gcan.getContext("webgl2",{premultipliedAlpha:false,preserveDrawingBuffer:true,alpha:true});
+let prog=null,tex=null,U={};
+if(gl){
+ const vs=`#version 300 es
+in vec2 p;out vec2 vUV;void main(){vUV=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);
+  if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
+ prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,DATA.glsl));
+ gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))console.error(gl.getProgramInfoLog(prog));
+ gl.useProgram(prog);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const loc=gl.getAttribLocation(prog,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+ tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+ for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ const n=gl.getProgramParameter(prog,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const u=gl.getActiveUniform(prog,i);U[u.name]=gl.getUniformLocation(prog,u.name)}
 }
-function meta(){return DATA.variants[0].anims[anim].meta}
+const fcan=document.createElement("canvas"),fctx=fcan.getContext("2d");
+const srgb2lin=c=>c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);
+function hexLin(h){return [0,2,4].map(i=>srgb2lin(parseInt(h.slice(i,i+2),16)/255))}
+function pulseValue(t){const d=DATA.tuning;let w=Math.sin(t*2*Math.PI*d.PULSE_PRIMARY_HZ)*0.68+Math.sin(t*2*Math.PI*d.PULSE_SECONDARY_HZ+1.7)*0.32;
+ w=w*(0.75+0.25*Math.abs(w));return 1+w*d.PULSE_DEPTH}
+function glowFor(sheet,fx,fy,fs,t){
+ fcan.width=fs;fcan.height=fs;fctx.clearRect(0,0,fs,fs);fctx.drawImage(sheet,fx,fy,fs,fs,0,0,fs,fs);
+ gcan.width=fs;gcan.height=fs;gl.viewport(0,0,fs,fs);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,fcan); // source_color: sampled linear, as in Godot
+ const d=DATA.tuning,set1=(n,v)=>U[n]&&gl.uniform1f(U[n],v),set3=(n,v)=>U[n]&&gl.uniform3fv(U[n],v);
+ gl.uniform1i(U.sprite_texture,0);U.texel_size&&gl.uniform2f(U.texel_size,1/fs,1/fs);
+ for(const [k,v] of Object.entries(DATA.uniform_defaults))if(v.type==="float")set1(k,parseFloat(v.value));
+ set1("glow_radius",d.radius);set1("glow_strength",d.strength);set1("bloom_strength",d.bloom);set1("glow_softness",d.softness);
+ set1("light_power",d.light_power);set1("core_tint",d.core_tint);set1("body_tint",d.body_tint);set1("body_depth",d.body_depth);
+ set1("daylight_tint",element?d.ELEMENT_DAYLIGHT_TINT:d.daylight_tint);set1("night_factor",night);
+ set1("glow_pulse",pulseOn?pulseValue(t):1);set1("camera_depth_bias",0);
+ set3("glow_colour",element?hexLin(DATA.palettes[element]):d.colour.slice(0,3).map(srgb2lin));
+ set3("body_colour",d.body_colour.slice(0,3).map(srgb2lin));
+ gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return gcan}
+function paintBg(ctx,w,h){if(bg!=="checker"){ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);return}
+ for(let y=0;y<h;y+=16)for(let x=0;x<w;x+=16){ctx.fillStyle=((x+y)/16)%2?"#9a9a9a":"#bdbdbd";ctx.fillRect(x,y,16,16)}}
 function tick(ts){
- const m=meta();
- if(playing && ts-last>1000/m.fps){last=ts;frame++;
-  if(cycle && frame%m.frames_per_direction===0){dir=ORDER[(ORDER.indexOf(dir)+1)%8];mark()}}
- const fi=frame%m.frames_per_direction;
- for(const col of cols){
-  const {v,c,ctx}=col;
-  const [cx,cy,cw,ch]=crop?CROP:[0,0,256,256], W=cw*zoom, H=ch*zoom;
+ const any=DATA.variants[`${DATA.resolutions[0]}_${face}`].anims[anim].meta;
+ if(playing&&ts-last>1000/any.fps){last=ts;frame++;if(cycle&&frame%any.frames_per_direction===0){dir=ORDER[(ORDER.indexOf(dir)+1)%8];mark()}}
+ const fi=frame%any.frames_per_direction,t=ts/1000;
+ for(const col of cols){const {r,c,ctx}=col;
+  const [cx,cy,cw,ch]=crop?CROP:[0,0,256,256],W=cw*zoom,H=ch*zoom;
   if(c.width!==W||c.height!==H){c.width=W;c.height=H}
-  ctx.imageSmoothingEnabled=false; paintBg(ctx,W,H);
-  const blit=(img,sx,sy)=>ctx.drawImage(img,sx+cx,sy+cy,cw,ch,0,0,W,H);
-  if(v.key==="__ref"){const r=refs[dir]; if(r&&r.complete) blit(r,0,0); continue}
-  const a=v.anims[anim]; if(!a) continue;
-  const row=a.meta.directions.indexOf(dir), sh=sheets[v.key+anim];
-  if(sh.complete) blit(sh,fi*256,row*256);
-  const g=glows[v.key+anim];
-  if(glow && g.complete){ctx.save();ctx.globalCompositeOperation="lighter";
-   ctx.filter=`blur(${1.5*zoom}px)`;ctx.globalAlpha=.9;blit(g,fi*256,row*256);
-   ctx.filter="none";ctx.globalAlpha=.55;blit(g,fi*256,row*256);ctx.restore()}
-  if(!crop){ctx.fillStyle="#f44";ctx.fillRect((128-3)*zoom,192*zoom,7*zoom,zoom)}
- }
- document.getElementById("info").textContent=`${anim} · ${dir} · Frame ${fi+1}/${m.frames_per_direction} · ${m.fps} fps`;
- requestAnimationFrame(tick);
-}
+  ctx.imageSmoothingEnabled=false;paintBg(ctx,W,H);
+  if(r==="ref"){const im=img(DATA.refs[dir]);if(im.complete)ctx.drawImage(im,cx,cy,cw,ch,0,0,W,H);continue}
+  const v=DATA.variants[`${r}_${face}`];if(!v||!v.anims[anim])continue;
+  const m=v.anims[anim].meta,fs=m.frame_size[0],k=fs/256,row=m.directions.indexOf(dir);
+  const sheet=img(v.anims[anim].sheet);if(!sheet.complete)continue;
+  const sx=fi*fs+cx*k,sy=row*fs+cy*k;
+  ctx.drawImage(sheet,sx,sy,cw*k,ch*k,0,0,W,H);
+  if(glowOn&&gl&&(night>0.005||element)){const g=glowFor(sheet,fi*fs,row*fs,fs,t);ctx.drawImage(g,cx*k,cy*k,cw*k,ch*k,0,0,W,H)}
+  if(!crop){ctx.fillStyle="#f44";ctx.fillRect((128-3)*zoom,192*zoom,7*zoom,zoom)}}
+ $("info").textContent=`${anim} · ${dir} · Frame ${fi+1}/${any.frames_per_direction} · ${any.fps} fps · Gesicht +${face} px`;
+ requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 </script></body></html>"""
 
 
-def build_compare(variants: list[str]) -> Path:
+def build_compare() -> Path:
+    game = game_root()
+    glsl, uniform_defaults = godot_to_webgl((game / "art/shaders/character/dr_character_white_glow.gdshader").read_text())
+    tuning = parse_glow_defaults((game / "scripts/gameplay/player.gd").read_text())
+    palettes = parse_palettes((game / "scripts/entities/element_matrix.gd").read_text())
     refs_out = SPRITES / "_reference"
     refs_out.mkdir(parents=True, exist_ok=True)
     refs = {}
     for d, name in REF_NAMES.items():
         shutil.copyfile(REPO / REF_DIR / f"{name}.png", refs_out / f"{name}.png")
         refs[d] = f"_reference/{name}.png"
-    data = {"variants": [], "refs": refs, "animations": []}
-    for key in variants:
-        meta_dir = SPRITES / key / "exports" / "metadata"
+    variants, resolutions, faces, animations = {}, set(), set(), []
+    for vdir in sorted(SPRITES.iterdir()):
+        m = VARIANT_RE.match(vdir.name)
+        if not m or not (vdir / "exports" / "metadata").exists():
+            continue
+        res, face = int(m.group(1)), int(m.group(2))
         anims = {}
-        for mp in sorted(meta_dir.glob("*.json")):
+        for mp in sorted((vdir / "exports" / "metadata").glob("*.json")):
             if mp.stem.endswith("_qa"):
                 continue
             meta = json.loads(mp.read_text())
-            a = meta["animation"]
-            anims[a] = {"meta": meta, "sheet": f"{key}/exports/sheets/{meta['sheet']}",
-                        "glow": f"{key}/exports/sheets/{meta.get('glow_sheet', meta['sheet'])}"}
-            if a not in data["animations"]:
-                data["animations"].append(a)
-        any_meta = next(iter(anims.values()))["meta"]
-        lw, sc = any_meta["logical_render_size"][0], any_meta["integer_scale"]
-        data["variants"].append({"key": key, "anims": anims, "label": f"{lw}×{lw} ×{sc}",
-                                 "note": "aktiv" if key == variants[0] else "Alternative"})
+            anims[meta["animation"]] = {"meta": meta, "sheet": f"{vdir.name}/exports/sheets/{meta['sheet']}"}
+            if meta["animation"] not in animations:
+                animations.append(meta["animation"])
+        if anims:
+            variants[f"{res}_{face}"] = {"anims": anims}
+            resolutions.add(res)
+            faces.add(face)
+    data = {"variants": variants, "resolutions": sorted(resolutions), "faces": sorted(faces),
+            "animations": sorted(animations, key=lambda a: (a != "walk", a)), "refs": refs,
+            "glsl": glsl, "uniform_defaults": uniform_defaults, "tuning": tuning, "palettes": palettes,
+            "game_source": str(game)}
     out = SPRITES / "compare.html"
     out.write_text(PAGE.replace("__DATA__", json.dumps(data)))
     return out
 
 
 if __name__ == "__main__":
-    print(build_compare(sys.argv[1:] or ["rifthollow", "rifthollow_256"]))
+    print(build_compare())
+    sys.exit(0)

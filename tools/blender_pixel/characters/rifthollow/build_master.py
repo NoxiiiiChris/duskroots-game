@@ -346,14 +346,17 @@ def build_material(marks_img) -> bpy.types.Material:
     return mat
 
 
-def bake_marks(scene, root, objs) -> dict:
+def bake_marks(scene, root, objs, face_offset_px: float | None = None) -> dict:
     """Project energy lines and face from the reference views onto the master (reference_bake.py)."""
     profile = load_profile()
     char = blender_render_rig.load_character("rifthollow")
     views = {d: REPO / p for d, p in char["marking_sources"]["views"].items()}
     boxes = {d: tuple(b) for d, b in char["marking_sources"]["face_box"].items()}
+    if face_offset_px is None:
+        face_offset_px = char["marking_sources"].get("face_offset_px", 0)
     stats = reference_bake.bake(scene, scene.camera, root, objs, profile, views, boxes, MARKS_PATH,
-                                blender_render_rig.set_direction, UV_QUADRANTS)
+                                blender_render_rig.set_direction, UV_QUADRANTS, face_offset_px)
+    stats["face_offset_px"] = face_offset_px
     return stats
 
 
@@ -482,7 +485,9 @@ def bind(obj, rig, head_rigid=False):
 
 
 # ---------------------------------------------------------------- main
-def build(save: bool = False) -> dict:
+def build(save: bool = False, face_offset_px: float | None = None, save_copy: Path | None = None) -> dict:
+    """save: write the canonical master. save_copy: write a variant .blend (e.g. face-offset
+    candidates) without touching the canonical file; its marks texture is packed into it."""
     reset_scene()
     scene = bpy.context.scene
     scene.name = "RIFTHOLLOW"
@@ -507,7 +512,7 @@ def build(save: bool = False) -> dict:
 
     profile = load_profile()
     build_render_rig(scene, profile, target=root)
-    bake_stats = bake_marks(scene, root, meshes)
+    bake_stats = bake_marks(scene, root, meshes, face_offset_px)
     mat = build_material(load_marks_image())
     for o in meshes:
         o.data.materials.append(mat)
@@ -517,6 +522,13 @@ def build(save: bool = False) -> dict:
     info = {"objects": sorted(o.name for o in bpy.data.objects),
             "body_faces": len(body.data.polygons), "head_faces": len(head.data.polygons),
             "actions": info_actions, "marks_bake": bake_stats}
+    if save_copy is not None:
+        Path(save_copy).parent.mkdir(parents=True, exist_ok=True)
+        bpy.data.images[MARKS_PATH.name].pack()
+        bpy.ops.wm.save_as_mainfile(filepath=str(save_copy), copy=True, compress=True)
+        bpy.data.images[MARKS_PATH.name].unpack(method="REMOVE")
+        load_marks_image()
+        info["saved_copy"] = str(save_copy)
     if save:
         ASSET_DIR.mkdir(parents=True, exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH), relative_remap=True, compress=True)
