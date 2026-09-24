@@ -41,7 +41,7 @@ _INHALE_HEAD_LAG = _pose(HEAD={"rot": (2, 0, -1)})
 IDLE_KEYS = {1: _EXHALE, 19: _INHALE, 22: {**_INHALE, **_INHALE_HEAD_LAG}}
 
 # --- WALK (in place, no root motion): contact / passing, mirrored halves.
-STRIDE = 0.095  # IK_FOOT local +Y = backward (the bone points forward)
+STRIDE = 0.095  # IK_FOOT local +Y = forward (the bone points toward -Y world = facing)
 LIFT = 0.075     # >= 3 logical px so the step reads from the front (S/N) views too
 ARM = 24
 SWAY = 0.014     # hip shift toward the planted foot (COG local X = world X)
@@ -52,8 +52,8 @@ def _walk_contact(front: str, back: str, sign: int):
         "COG": {"loc": (0.0, -0.016, 0.0)},
         "SPINE": {"rot": (4, 5 * sign, 0)},
         "HEAD": {"rot": (-3, -4 * sign, 0)},
-        f"IK_FOOT.{front}": {"loc": (0.0, -STRIDE, 0.0), "rot": (-12, 0, 0)},
-        f"IK_FOOT.{back}": {"loc": (0.0, STRIDE, 0.012), "rot": (18, 0, 0)},
+        f"IK_FOOT.{front}": {"loc": (0.0, STRIDE, 0.0), "rot": (12, 0, 0)},       # heel strike, toe up
+        f"IK_FOOT.{back}": {"loc": (0.0, -STRIDE, 0.012), "rot": (-18, 0, 0)},   # push-off, heel up
         f"UPPERARM.{front}": {"rot": (-ARM, 0, 4 if front == "L" else -4)},
         f"UPPERARM.{back}": {"rot": (ARM, 0, 4 if back == "L" else -4)},
         f"FOREARM.{front}": {"rot": (6, 0, 0)},
@@ -68,7 +68,7 @@ def _walk_passing(plant: str, swing: str, sign: int):
         "SPINE": {"rot": (4, 0, -4 * side)},
         "HEAD": {"rot": (-3, 0, 3 * side)},
         f"IK_FOOT.{plant}": {"loc": (0.0, 0.0, 0.0)},
-        f"IK_FOOT.{swing}": {"loc": (0.0, 0.0, LIFT), "rot": (6, 0, 0)},
+        f"IK_FOOT.{swing}": {"loc": (0.0, 0.0, LIFT), "rot": (-6, 0, 0)},
         f"UPPERARM.{plant}": {"rot": (0, 0, 3 if plant == "L" else -3)},
         f"UPPERARM.{swing}": {"rot": (0, 0, 3 if swing == "L" else -3)},
     })

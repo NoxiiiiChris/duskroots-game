@@ -4,7 +4,7 @@ Pose = {bone: {"rot": (x, y, z) degrees local XYZ, "loc": (x, y, z), "scale": (x
 Bone local axes (build_master aligns rolls): on spine and limb bones local Y
 runs along the bone and local Z points forward, so rot X bends forward/back and
 rot Z swings sideways. COG loc: local Y = up. IK_FOOT loc: local Z = up,
-local Y = backward (it points forward).
+local Y = forward (verified: walk played backwards with the opposite sign).
 """
 from __future__ import annotations
 

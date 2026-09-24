@@ -52,7 +52,8 @@ def export_animation(character: str, animation: str, out_root: Path) -> dict:
     manifest = json.loads((out_root / "renders" / "raw" / animation / "manifest.json").read_text())
     order = [d for d in prof["direction_order"] if d in manifest["frames"]]
     raw_paths = [Path(p) for d in order for p in manifest["frames"][d]]
-    logical, final, palette = pixelpost.process_frames(raw_paths, prof, char.get("palette"))
+    style = {**char["style"], "bands": char["bands"]}
+    logical, final, palette = pixelpost.process_frames(raw_paths, prof, char.get("palette"), style)
     n = len(manifest["frames"][order[0]])
     tok = prof["direction_file_tokens"]
     per_dir: dict[str, list[Image.Image]] = {}
@@ -72,8 +73,14 @@ def export_animation(character: str, animation: str, out_root: Path) -> dict:
     sheet_path = out_root / "exports" / "sheets" / f"{character}_{animation}_sheet.png"
     sheet_path.parent.mkdir(parents=True, exist_ok=True)
     sheets.build_sprite_sheet(per_dir, order, prof["sheet_layout"]).save(sheet_path)
+    energy = tuple(char["bands"][char["style"]["energy_band"]])
+    glow_path = out_root / "exports" / "sheets" / f"{character}_{animation}_glow_sheet.png"
+    sheets.build_sprite_sheet({d: [sheets.colour_mask(f, energy) for f in per_dir[d]] for d in order},
+                              order, prof["sheet_layout"]).save(glow_path)
     meta = sheets.sheet_metadata(character, animation, manifest["spec"], prof, order, n, palette, sheet_path,
                                  char["blend"])
+    meta["glow_sheet"] = glow_path.name
+    meta["glow_note"] = "white = energy-line pixels (same layout as sheet) for the Godot glow shader"
     sheets.write_json(out_root / "exports" / "metadata" / f"{character}_{animation}.json", meta)
     ref = Image.open(REPO / char["canonical_reference"]).convert("RGBA")
     contact.contact_sheet([(d, per_dir[d]) for d in order],

@@ -27,11 +27,11 @@ import importlib  # noqa: E402
 
 import actions  # noqa: E402
 import blender_render_rig  # noqa: E402
-import markings  # noqa: E402
+import reference_bake  # noqa: E402
 
 # live MCP sessions keep modules cached between runs
 importlib.reload(actions)
-importlib.reload(markings)
+importlib.reload(reference_bake)
 importlib.reload(blender_render_rig)
 build_render_rig = blender_render_rig.build_render_rig
 load_profile = blender_render_rig.load_profile
@@ -40,27 +40,9 @@ ASSET_DIR = REPO / "art" / "blender" / "characters" / "rifthollow"
 BLEND_PATH = ASSET_DIR / "rifthollow_master.blend"
 MARKS_PATH = ASSET_DIR / "textures" / "rifthollow_marks.png"
 
-# Palette bands (sRGB 0-255) sampled from the approved South reference.
-BANDS = {
-    "deep": (5, 3, 3),
-    "shadow": (12, 10, 10),
-    "base": (20, 18, 18),
-    "light": (38, 35, 36),
-    "sheen": (70, 67, 71),
-    "gloss": (150, 148, 150),
-    "mark": (246, 246, 246),
-}
-
-# Gloss highlight direction in Blender camera space (x right, y up, -z toward
-# the camera; verified by a dot-product debug render): upper-left, like the
-# reference's vinyl crescents.
-HIGHLIGHT_DIR = (-0.58, 0.60, -0.55)
-# Vinyl gloss lines (reference): 1-px light lines running parallel to the
-# silhouette on the highlight side. GLOSS_CONTOUR ramps the camera-facing
-# amount (0 = silhouette, 1 = facing the camera); GLOSS_SIDE_MIN masks it to
-# normals leaning toward HIGHLIGHT_DIR.
-GLOSS_CONTOUR = [(0.0, None), (0.30, "gloss"), (0.40, None)]
-GLOSS_SIDE_MIN = 0.35
+# Palette bands (sRGB 0-255, sampled from the approved South reference) live in
+# character.json "bands" (single source for material and post-processing).
+BANDS = {k: tuple(v) for k, v in json.loads((HERE / "character.json").read_text())["bands"].items()}
 
 # ---------------------------------------------------------------- skeleton
 # Joint positions in rest pose (metres, character faces -Y = South).
@@ -111,7 +93,13 @@ HEAD_CENTER = (0.0, -0.005, 0.834)
 HEAD_RADII = (0.298, 0.282, 0.300)  # rounder, slightly egg-shaped (user 2026-09-24)
 HEAD_EGG_TAPER = 0.07  # top narrows by this fraction
 
-CHAR_SCALE = markings.CHAR_SCALE  # single source: markings.py (UV atlas shares it)
+# Global design scale, calibrated so the South render matches the reference
+# height (118 of 256 px) at 0.01 m per output pixel.
+CHAR_SCALE = 1.13
+# Box UV atlas extent (scaled metres).
+UV_X_RANGE = (-0.48, 0.48)
+UV_Y_RANGE = (-0.48, 0.48)
+UV_Z_RANGE = (0.0, 1.40)
 J = {k: tuple(c * CHAR_SCALE for c in v) for k, v in J.items()}
 SKIN = {k: tuple(c * CHAR_SCALE for c in v) for k, v in SKIN.items()}
 HEAD_CENTER = tuple(c * CHAR_SCALE for c in HEAD_CENTER)
@@ -229,22 +217,37 @@ def build_head(col) -> bpy.types.Object:
     return obj
 
 
-def paper_doll_uv(obj) -> None:
-    """Planar front/back UV atlas matching markings.LAYOUT (stable under deformation)."""
+# Box UV atlas, one 0.5x0.5 quadrant per side; each side is baked from exactly one
+# reference view (reference_bake.QUADRANT_FOR_VIEW), so nothing is stretched.
+UV_QUADRANTS = {"front": (0.0, 0.5), "back": (0.5, 0.5), "pos_x": (0.0, 0.0), "neg_x": (0.5, 0.0)}
+
+
+def box_uv(obj) -> None:
+    """Planar box projection on the rest mesh (stable under deformation)."""
     mesh = obj.data
     uv = mesh.uv_layers.get("UVMap") or mesh.uv_layers.new(name="UVMap")
-    x0, x1 = markings.X_MIN, markings.X_MAX
-    z0, z1 = markings.Z_MIN, markings.Z_MAX
+    x0, x1 = UV_X_RANGE
+    y0, y1 = UV_Y_RANGE
+    z0, z1 = UV_Z_RANGE
     for poly in mesh.polygons:
-        back = poly.normal.y > 0.0
+        n = poly.normal
+        if abs(n.y) >= abs(n.x):
+            side = "front" if n.y < 0 else "back"
+        else:
+            side = "pos_x" if n.x > 0 else "neg_x"
+        ou, ov = UV_QUADRANTS[side]
         for li in poly.loop_indices:
             co = mesh.vertices[mesh.loops[li].vertex_index].co
-            u = (co.x - x0) / (x1 - x0)
-            if back:
-                u = 1.0 - u  # painted as seen from behind
-            u = u * 0.5 + (0.5 if back else 0.0)
+            if side == "front":
+                u = (co.x - x0) / (x1 - x0)
+            elif side == "back":
+                u = (x1 - co.x) / (x1 - x0)
+            elif side == "pos_x":
+                u = (co.y - y0) / (y1 - y0)
+            else:
+                u = (y1 - co.y) / (y1 - y0)
             v = (co.z - z0) / (z1 - z0)
-            uv.data[li].uv = (min(max(u, 0.0), 1.0), min(max(v, 0.0), 1.0))
+            uv.data[li].uv = (ou + 0.5 * min(max(u, 0.0), 1.0), ov + 0.5 * min(max(v, 0.0), 1.0))
 
 
 # ---------------------------------------------------------------- material
@@ -274,7 +277,7 @@ def _ramp(nt, stops, x, y):
 
 
 def build_material(marks_img) -> bpy.types.Material:
-    """Toon/NPR: diffuse + gloss -> Shader to RGB -> constant ramps -> flat emission."""
+    """Toon/NPR: diffuse -> Shader to RGB -> constant bands, lit-edge sheen, markings -> flat emission."""
     mat = bpy.data.materials.get("RH_MAT_skin") or bpy.data.materials.new("RH_MAT_skin")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -293,9 +296,8 @@ def build_material(marks_img) -> bpy.types.Material:
     body.name = "RH_body_bands"
     L(dbw.outputs[0], body.inputs[0])
 
-    # Gloss crescents: the reference's vinyl sheen sits on lit, grazing surfaces.
-    # facing(view) x lit -> constant ramp. No specular BSDF: sun speculars made
-    # stray dots that read as extra eyes.
+    # Lit-edge sheen (reference: grey rim pixels 59-74). facing x lit -> constant
+    # ramp. No specular BSDF: sun speculars made stray dots that read as eyes.
     lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.location = (-600, -150)
     lw.inputs["Blend"].default_value = 0.5
     fpow = nt.nodes.new("ShaderNodeMath"); fpow.location = (-400, -150)
@@ -310,60 +312,32 @@ def build_material(marks_img) -> bpy.types.Material:
     edge.name = "RH_edge_sheen"
     L(gmul.outputs[0], edge.inputs[0])
 
-    # Camera-space highlight: dot(view normal, HIGHLIGHT_DIR) -> arc + core.
-    # Fixed to the camera, so the vinyl gloss sits identically in every direction.
-    geo = nt.nodes.new("ShaderNodeNewGeometry"); geo.location = (-800, -420)
-    vt = nt.nodes.new("ShaderNodeVectorTransform"); vt.location = (-600, -420)
-    vt.vector_type = "NORMAL"; vt.convert_from = "WORLD"; vt.convert_to = "CAMERA"
-    L(geo.outputs["Normal"], vt.inputs[0])
-    dot = nt.nodes.new("ShaderNodeVectorMath"); dot.location = (-400, -420)
-    dot.operation = "DOT_PRODUCT"
-    hx, hy, hz = HIGHLIGHT_DIR
-    n = math.sqrt(hx * hx + hy * hy + hz * hz)
-    dot.inputs[1].default_value = (hx / n, hy / n, hz / n)
-    L(vt.outputs[0], dot.inputs[0])
-    # contour band: camera-facing amount (-z) within a narrow range = a line
-    # running parallel to the silhouette, a few pixels inside it
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ"); sep.location = (-400, -600)
-    L(vt.outputs[0], sep.inputs[0])
-    face = nt.nodes.new("ShaderNodeMath"); face.location = (-220, -600)
-    face.operation = "MULTIPLY"; face.inputs[1].default_value = -1.0
-    L(sep.outputs["Z"], face.inputs[0])
-    band = _ramp(nt, [(pos, _rgba(k) if k else black) for pos, k in GLOSS_CONTOUR], -40, -600)
-    band.name = "RH_gloss_contour"
-    L(face.outputs[0], band.inputs[0])
-    # only on the highlight side (upper-left in camera space)
-    side = nt.nodes.new("ShaderNodeMath"); side.location = (-220, -420)
-    side.operation = "GREATER_THAN"; side.inputs[1].default_value = GLOSS_SIDE_MIN
-    L(dot.outputs["Value"], side.inputs[0])
-    gloss = nt.nodes.new("ShaderNodeMix"); gloss.location = (-40, -420)
-    gloss.data_type = "RGBA"; gloss.name = "RH_gloss_bands"
-    L(side.outputs[0], gloss.inputs["Factor"])
-    gloss.inputs[6].default_value = black
-    L(band.outputs["Color"], gloss.inputs[7])
-    glmix = nt.nodes.new("ShaderNodeMix"); glmix.location = (100, -250)
-    glmix.data_type = "RGBA"; glmix.blend_type = "LIGHTEN"
-    glmix.inputs["Factor"].default_value = 1.0
-    L(edge.outputs["Color"], glmix.inputs[6])
-    L(gloss.outputs[2], glmix.inputs[7])
-
     lighten = nt.nodes.new("ShaderNodeMix"); lighten.location = (300, 50)
     lighten.data_type = "RGBA"; lighten.blend_type = "LIGHTEN"
     lighten.inputs["Factor"].default_value = 1.0
     L(body.outputs["Color"], lighten.inputs[6])
-    L(glmix.outputs[2], lighten.inputs[7])
+    L(edge.outputs["Color"], lighten.inputs[7])
 
+    # Markings (reference-projected, see reference_bake.py): R = energy lines, G = eyes/mouth.
     tex = nt.nodes.new("ShaderNodeTexImage"); tex.location = (-40, -450)
     tex.image = marks_img
     tex.interpolation = "Closest"
     tex.name = "RH_marks"
     uvn = nt.nodes.new("ShaderNodeUVMap"); uvn.location = (-240, -450); uvn.uv_map = "UVMap"
     L(uvn.outputs[0], tex.inputs["Vector"])
-    marks = nt.nodes.new("ShaderNodeMix"); marks.location = (600, 0)
-    marks.data_type = "RGBA"
-    L(tex.outputs["Alpha"], marks.inputs["Factor"])
-    L(lighten.outputs[2], marks.inputs[6])
-    marks.inputs[7].default_value = _rgba("mark")
+    sep = nt.nodes.new("ShaderNodeSeparateColor"); sep.location = (160, -450)
+    L(tex.outputs["Color"], sep.inputs[0])
+    energy = nt.nodes.new("ShaderNodeMix"); energy.location = (600, 0)
+    energy.data_type = "RGBA"; energy.name = "RH_energy"
+    L(sep.outputs["Red"], energy.inputs["Factor"])
+    L(lighten.outputs[2], energy.inputs[6])
+    energy.inputs[7].default_value = _rgba("energy")
+    face = nt.nodes.new("ShaderNodeMix"); face.location = (750, 0)
+    face.data_type = "RGBA"; face.name = "RH_face"
+    L(sep.outputs["Green"], face.inputs["Factor"])
+    L(energy.outputs[2], face.inputs[6])
+    face.inputs[7].default_value = _rgba("face")
+    marks = face
 
     emit = nt.nodes.new("ShaderNodeEmission"); emit.location = (900, 0)
     L(marks.outputs[2], emit.inputs["Color"])
@@ -372,14 +346,24 @@ def build_material(marks_img) -> bpy.types.Material:
     return mat
 
 
+def bake_marks(scene, root, objs) -> dict:
+    """Project energy lines and face from the reference views onto the master (reference_bake.py)."""
+    profile = load_profile()
+    char = blender_render_rig.load_character("rifthollow")
+    views = {d: REPO / p for d, p in char["marking_sources"]["views"].items()}
+    boxes = {d: tuple(b) for d, b in char["marking_sources"]["face_box"].items()}
+    stats = reference_bake.bake(scene, scene.camera, root, objs, profile, views, boxes, MARKS_PATH,
+                                blender_render_rig.set_direction, UV_QUADRANTS)
+    return stats
+
+
 def load_marks_image():
-    markings.build(MARKS_PATH)
     img = bpy.data.images.get(MARKS_PATH.name)
     if img:
         img.reload()
     else:
         img = bpy.data.images.load(str(MARKS_PATH))
-    img.colorspace_settings.name = "sRGB"
+    img.colorspace_settings.name = "Non-Color"
     img.alpha_mode = "STRAIGHT"
     img.filepath = bpy.path.relpath(str(MARKS_PATH)) if bpy.data.filepath else str(MARKS_PATH)
     return img
@@ -515,10 +499,7 @@ def build(save: bool = False) -> dict:
     head = build_head(geo_col)
     meshes = [body, head]
     for o in meshes:
-        paper_doll_uv(o)
-    mat = build_material(load_marks_image())
-    for o in meshes:
-        o.data.materials.append(mat)
+        box_uv(o)
 
     rig = build_rig(rig_col, root)
     bind(body, rig)
@@ -526,12 +507,16 @@ def build(save: bool = False) -> dict:
 
     profile = load_profile()
     build_render_rig(scene, profile, target=root)
+    bake_stats = bake_marks(scene, root, meshes)
+    mat = build_material(load_marks_image())
+    for o in meshes:
+        o.data.materials.append(mat)
     scene.render.fps = 24
     info_actions = actions.build_all(rig)
 
     info = {"objects": sorted(o.name for o in bpy.data.objects),
             "body_faces": len(body.data.polygons), "head_faces": len(head.data.polygons),
-            "actions": info_actions}
+            "actions": info_actions, "marks_bake": bake_stats}
     if save:
         ASSET_DIR.mkdir(parents=True, exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH), relative_remap=True, compress=True)

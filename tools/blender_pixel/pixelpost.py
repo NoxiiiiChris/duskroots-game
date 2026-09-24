@@ -61,15 +61,22 @@ def upscale(img: Image.Image, factor: int) -> Image.Image:
     return img.resize((img.width * factor, img.height * factor), Image.Resampling.NEAREST)
 
 
-def process_frames(raw_paths: list[Path], profile: dict, fixed_palette: list | None = None
-                   ) -> tuple[list[Image.Image], list[Image.Image], list]:
+def process_frames(raw_paths: list[Path], profile: dict, fixed_palette: list | None = None,
+                   style: dict | None = None) -> tuple[list[Image.Image], list[Image.Image], list]:
     """Returns (logical_frames, final_frames, palette).
 
     A character-level fixed palette (character.json "palette") keeps every
     animation on identical colours; without one, a shared median-cut palette is
-    derived from this frame set.
+    derived from this frame set. Supersampled renders are reduced with pixelize()
+    (style = character "style" + "bands").
     """
     cleaned = [clean_alpha(Image.open(p), profile["alpha_threshold"]) for p in raw_paths]
+    ss = profile.get("supersample", 1)
+    if ss > 1 or profile.get("line_mode") == "thin_1px":
+        bands = style["bands"]
+        line, face = tuple(bands[style["energy_band"]]), tuple(bands[style["face_band"]])
+        outline = tuple(bands[style["outline_band"]]) if profile.get("outline") == "inner_dark" else None
+        cleaned = [pixelize(c, ss, line, face, outline) for c in cleaned]
     if fixed_palette:
         palette = [tuple(c) for c in fixed_palette]
     else:
@@ -77,3 +84,206 @@ def process_frames(raw_paths: list[Path], profile: dict, fixed_palette: list | N
     logical = [apply_palette(c, palette) for c in cleaned]
     final = [upscale(l, profile["integer_scale"]) for l in logical]
     return logical, final, palette
+
+
+# ------------------------------------------------------------------ pixel-art finishing (profile options)
+def majority_downsample(img: Image.Image, factor: int, priority: list[tuple[int, int, int]] | None = None
+                        ) -> Image.Image:
+    """Supersampled render -> logical size: each block takes its most frequent colour (alpha by majority).
+
+    Colours listed in `priority` (energy lines, face) win if present in a block, so thin
+    markings survive the reduction.
+    """
+    img = img.convert("RGBA")
+    w, h = img.width // factor, img.height // factor
+    src = img.load()
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    dst = out.load()
+    prio = set(priority or [])
+    for y in range(h):
+        for x in range(w):
+            counts: dict = {}
+            opaque = 0
+            for j in range(factor):
+                for i in range(factor):
+                    p = src[x * factor + i, y * factor + j]
+                    if p[3] >= 128:
+                        opaque += 1
+                        counts[p[:3]] = counts.get(p[:3], 0) + 1
+            if opaque * 2 < factor * factor:
+                continue
+            hit = [c for c in counts if c in prio]
+            c = max(hit, key=lambda k: counts[k]) if hit else max(sorted(counts), key=lambda k: counts[k])
+            dst[x, y] = (*c, 255)
+    return out
+
+
+_N8 = [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
+_N4 = [(0, -1), (-1, 0), (1, 0), (0, 1)]
+
+
+def inner_outline(img: Image.Image, colour: tuple[int, int, int], keep: list[tuple[int, int, int]]) -> Image.Image:
+    """Silhouette pixels touching transparency (4-neighbourhood) become the outline colour."""
+    out = img.copy()
+    src, dst = img.load(), out.load()
+    w, h = img.size
+    keep = set(keep)
+    for y in range(h):
+        for x in range(w):
+            p = src[x, y]
+            if not p[3] or p[:3] in keep:
+                continue
+            if any(not (0 <= x + dx < w and 0 <= y + dy < h) or not src[x + dx, y + dy][3] for dx, dy in _N4):
+                dst[x, y] = (*colour, 255)
+    return out
+
+
+def cleanup(img: Image.Image, line_colours: list[tuple[int, int, int]]) -> Image.Image:
+    """Remove orphan pixels (no same-colour 8-neighbour) and close 1-px gaps in marking lines."""
+    out = img.copy()
+    src, dst = img.load(), out.load()
+    w, h = img.size
+    lines = set(line_colours)
+
+    def at(x, y):
+        return src[x, y] if 0 <= x < w and 0 <= y < h else (0, 0, 0, 0)
+
+    for y in range(h):
+        for x in range(w):
+            p = at(x, y)
+            if not p[3]:
+                continue
+            neigh = [at(x + dx, y + dy) for dx, dy in _N8]
+            opaque = [n for n in neigh if n[3]]
+            if p[:3] in lines:
+                if not any(n[:3] == p[:3] for n in neigh):  # orphan speck of a line
+                    others = [n[:3] for n in opaque if n[:3] not in lines]
+                    if others:
+                        dst[x, y] = (*max(set(others), key=others.count), 255)
+                continue
+            # gap closing: a non-line pixel between two opposite line pixels becomes line
+            for (ax, ay), (bx, by) in (((-1, 0), (1, 0)), ((0, -1), (0, 1))):
+                a, b = at(x + ax, y + ay), at(x + bx, y + by)
+                if a[3] and b[3] and a[:3] == b[:3] and a[:3] in lines:
+                    dst[x, y] = a
+                    break
+            else:
+                same = sum(1 for n in opaque if n[:3] == p[:3])
+                if same == 0 and len(opaque) >= 7:  # single-pixel shading noise
+                    others = [n[:3] for n in opaque if n[:3] not in lines]
+                    if others:
+                        dst[x, y] = (*max(set(others), key=others.count), 255)
+    return out
+
+
+def finish(img: Image.Image, profile: dict, style: dict) -> Image.Image:
+    """Apply the profile's pixel-art finishing steps to a logical, paletted frame."""
+    lines = [tuple(c) for c in style.get("line_colours", [])]
+    if profile.get("cleanup"):
+        img = cleanup(img, lines)
+    if profile.get("outline") == "inner_dark":
+        img = inner_outline(img, tuple(style["outline_colour"]), lines)
+    return img
+
+
+def _thin(mask: list[list[bool]]) -> list[list[bool]]:
+    """Zhang-Suen thinning -> 1-px skeleton (pixel-perfect line width)."""
+    h, w = len(mask), len(mask[0])
+    m = [row[:] for row in mask]
+
+    def nb(x, y):
+        g = lambda xx, yy: 1 if 0 <= xx < w and 0 <= yy < h and m[yy][xx] else 0  # noqa: E731
+        return [g(x, y - 1), g(x + 1, y - 1), g(x + 1, y), g(x + 1, y + 1),
+                g(x, y + 1), g(x - 1, y + 1), g(x - 1, y), g(x - 1, y - 1)]
+    changed = True
+    while changed:
+        changed = False
+        for step in (0, 1):
+            drop = []
+            for y in range(h):
+                for x in range(w):
+                    if not m[y][x]:
+                        continue
+                    p = nb(x, y)
+                    b = sum(p)
+                    a = sum(1 for i in range(8) if p[i] == 0 and p[(i + 1) % 8] == 1)
+                    if not (2 <= b <= 6 and a == 1):
+                        continue
+                    if step == 0 and p[0] * p[2] * p[4] == 0 and p[2] * p[4] * p[6] == 0:
+                        drop.append((x, y))
+                    if step == 1 and p[0] * p[2] * p[6] == 0 and p[0] * p[4] * p[6] == 0:
+                        drop.append((x, y))
+            for x, y in drop:
+                m[y][x] = False
+            changed = changed or bool(drop)
+    return m
+
+
+def pixelize(hi: Image.Image, factor: int, line: tuple[int, int, int], face: tuple[int, int, int],
+             outline: tuple[int, int, int] | None, min_line: int = 2) -> Image.Image:
+    """Supersampled render -> pixel-art logical frame.
+
+    Body colours: majority of non-marking pixels per block (stable clusters, no
+    point-sampling noise). Energy lines: any-coverage mask thinned to a 1-px
+    skeleton, specks shorter than `min_line` removed. Face: blocks with >= half
+    face pixels. Optional dark inner outline on the silhouette.
+    """
+    hi = hi.convert("RGBA")
+    w, h = hi.width // factor, hi.height // factor
+    src = hi.load()
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    dst = out.load()
+    lmask = [[False] * w for _ in range(h)]
+    fmask = [[False] * w for _ in range(h)]
+    half = factor * factor / 2
+    for y in range(h):
+        for x in range(w):
+            counts: dict = {}
+            opaque = nline = nface = 0
+            for j in range(factor):
+                for i in range(factor):
+                    p = src[x * factor + i, y * factor + j]
+                    if p[3] < 128:
+                        continue
+                    opaque += 1
+                    c = p[:3]
+                    if c == line:
+                        nline += 1
+                    elif c == face:
+                        nface += 1
+                    else:
+                        counts[c] = counts.get(c, 0) + 1
+            if opaque < half:
+                continue
+            body = max(sorted(counts), key=lambda k: counts[k]) if counts else (line if nline >= nface else face)
+            dst[x, y] = (*body, 255)
+            lmask[y][x] = nline > 0
+            fmask[y][x] = nface >= half
+    skel = _thin(lmask)
+    # drop tiny specks (connected components smaller than min_line)
+    seen = [[False] * w for _ in range(h)]
+    for y in range(h):
+        for x in range(w):
+            if not skel[y][x] or seen[y][x]:
+                continue
+            comp, stack = [], [(x, y)]
+            seen[y][x] = True
+            while stack:
+                cx, cy = stack.pop()
+                comp.append((cx, cy))
+                for dx, dy in _N8:
+                    nx, ny = cx + dx, cy + dy
+                    if 0 <= nx < w and 0 <= ny < h and skel[ny][nx] and not seen[ny][nx]:
+                        seen[ny][nx] = True
+                        stack.append((nx, ny))
+            if len(comp) >= min_line:
+                for cx, cy in comp:
+                    if dst[cx, cy][3]:
+                        dst[cx, cy] = (*line, 255)
+    for y in range(h):
+        for x in range(w):
+            if fmask[y][x] and dst[x, y][3]:
+                dst[x, y] = (*face, 255)
+    if outline:
+        out = inner_outline(out, outline, [line, face])
+    return out

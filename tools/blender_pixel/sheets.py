@@ -8,6 +8,18 @@ from pathlib import Path
 from PIL import Image
 
 
+def colour_mask(img: Image.Image, colour: tuple[int, int, int]) -> Image.Image:
+    """White where the frame has exactly `colour`, transparent elsewhere (e.g. energy-line glow mask)."""
+    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    src, dst = img.load(), out.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            p = src[x, y]
+            if p[3] and p[:3] == colour:
+                dst[x, y] = (255, 255, 255, 255)
+    return out
+
+
 def build_strip(frames: list[Image.Image]) -> Image.Image:
     w, h = frames[0].size
     strip = Image.new("RGBA", (w * len(frames), h), (0, 0, 0, 0))

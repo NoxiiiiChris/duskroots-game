@@ -26,7 +26,8 @@ def main(raw_dir: Path, out: Path, character: str = "rifthollow") -> None:
     tok = prof["direction_file_tokens"]
     order = prof["direction_order"]
     raws = [raw_dir / "static" / tok[d] / f"{character}_static_{tok[d]}_000.png" for d in order]
-    _, final, palette = pixelpost.process_frames(raws, prof, char.get("palette"))
+    _, final, palette = pixelpost.process_frames(raws, prof, char.get("palette"),
+                                                 {**char["style"], "bands": char["bands"]})
     ref = Image.open(REPO / char["canonical_reference"]).convert("RGBA")
     contact.turnaround(dict(zip(order, final)), order, out, reference=ref, anchor=tuple(prof["frame_anchor"]))
     s = final[order.index("S")]

@@ -4,8 +4,68 @@
   "blend": "art/blender/characters/rifthollow/rifthollow_master.blend",
   "direction_root": "RIFTHOLLOW_ROOT",
   "rig": "RIFTHOLLOW_RIG",
+  "bands": {
+    "deep": [
+      5,
+      3,
+      3
+    ],
+    "shadow": [
+      12,
+      10,
+      10
+    ],
+    "base": [
+      20,
+      18,
+      18
+    ],
+    "light": [
+      38,
+      35,
+      36
+    ],
+    "sheen": [
+      70,
+      67,
+      71
+    ],
+    "energy": [
+      246,
+      246,
+      246
+    ],
+    "face": [
+      238,
+      233,
+      238
+    ]
+  },
+  "style": {
+    "energy_band": "energy",
+    "face_band": "face",
+    "outline_band": "deep",
+    "note": "bands are the only colour source: material ramps (build_master) and post-processing read them"
+  },
   "canonical_reference": "game/assets/references/style/rifthollow_south_v1.png",
   "canonical_reference_sha256": "d78792b4b247913258ccaa47c0e84dd6f2271e7532b7225b9d072e41004b0cfc",
+  "marking_sources": {
+    "note": "Energy lines (R) and eyes/mouth (G) are projected from these reference views onto the 3D master by reference_bake.py (box UV: each view paints only its own side). South wins: face only from S; ear-like silhouette artefacts are ignored (only line pixels are used).",
+    "views": {
+      "S": "game/assets/references/style/rifthollow_south_v1.png",
+      "N": "game/assets/references/style/rifthollow_default_8view_v1/north.png",
+      "E": "game/assets/references/style/rifthollow_default_8view_v1/east.png",
+      "W": "game/assets/references/style/rifthollow_default_8view_v1/west.png"
+    },
+    "face_box": {
+      "S": [
+        108,
+        108,
+        148,
+        126
+      ]
+    }
+  },
   "animations": {
     "idle": {
       "action": "RIFTHOLLOW_IDLE",

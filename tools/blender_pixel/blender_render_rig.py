@@ -37,8 +37,9 @@ def _collection(scene, name):
 def apply_render_settings(scene, profile: dict) -> None:
     r = scene.render
     r.engine = profile["render_engine"]
-    r.resolution_x = profile["logical_width"]
-    r.resolution_y = profile["logical_height"]
+    ss = profile.get("supersample", 1)  # pixelpost reduces supersampled renders to logical size
+    r.resolution_x = profile["logical_width"] * ss
+    r.resolution_y = profile["logical_height"] * ss
     r.resolution_percentage = 100
     r.film_transparent = profile["film_transparent"]
     r.filter_size = profile["film_filter_size"]

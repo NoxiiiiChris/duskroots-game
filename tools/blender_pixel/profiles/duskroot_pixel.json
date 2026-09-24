@@ -32,10 +32,12 @@
   "motion_blur": false,
   "film_transparent": true,
 
+  "supersample": 2,
+  "line_mode": "thin_1px",
   "alpha_threshold": 128,
   "palette_limit": 24,
   "dither": false,
-  "outline": "none",
+  "outline": "inner_dark",
 
   "output_format": "PNG_RGBA",
   "sheet_layout": "directions_as_rows"
