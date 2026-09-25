@@ -11,9 +11,9 @@ Tools: `tools/blender_pixel/`. Reference implementation: `characters/rifthollow/
 
 ## 0. Session start (always)
 
-1. Work in the worktree `../Farming-BlenderPipeline` on branch `feature/blender-pixel-pipeline` (or the branch the README names). Another Claude session develops the game on `main` in `../Farming` at the same time.
-2. Run `git status`, `git log --oneline -5`, `git worktree list`, and `git log --oneline HEAD..main`. If main moved, merge main into the branch (never rebase, never reset, never touch the uncommitted files of `../Farming`).
-3. Blender: MCP (`mcp__Blender__*`) for authoring, CLI (`/Applications/Blender.app/Contents/MacOS/Blender --background`) for reproducible builds. Godot: `../Farming/.tools/Godot.app/Contents/MacOS/Godot --path game ...` run from the worktree (it has its own `.godot`; never run an import in `../Farming` while its editor is open).
+1. The pipeline is merged into `main` (2026-09-25). Work in `../Farming` (the main checkout). Another Claude session may develop the game there at the same time: for larger clip or creature work, create your own branch plus worktree (`git worktree add ../Farming-<topic> -b feature/<topic>`) and merge main into it before merging back. Never touch another session's uncommitted files.
+2. Run `git status`, `git log --oneline -5` and `git worktree list`. Never rebase, reset, stash or restore foreign changes; stage only your own paths.
+3. Blender: MCP (`mcp__Blender__*`) for authoring, CLI (`/Applications/Blender.app/Contents/MacOS/Blender --background`) for reproducible builds. Godot: `.tools/Godot.app/Contents/MacOS/Godot --path game ...` (in a worktree: `../Farming/.tools/...`). Never run a headless import in a checkout whose Godot editor is open; use the Godot MCP or a worktree instead.
 
 ## 1. The user decides, you ask
 
@@ -54,13 +54,13 @@ Profile `profiles/duskroot_pixel_192.json`: native 192×192 frame, anchor (96,14
 
 ## 5. Game integration
 
-- **Player** (registry path): `python3 tools/blender_pixel/godot_export.py <char> --version v1 [--activate]` writes `game/assets/runtime/characters/<char>/<version>/` plus provenance with sha256 and the registry entry (`clip_phases`, cycle metres). It keeps `.import` files and UIDs stable. Then run a Godot import in the worktree and commit the new `.png.import` files.
+- **Player** (registry path): `python3 tools/blender_pixel/godot_export.py <char> --version v1 [--activate]` writes `game/assets/runtime/characters/<char>/<version>/` plus provenance with sha256 and the registry entry (`clip_phases`, cycle metres). It keeps `.import` files and UIDs stable. Then run a Godot import (editor closed, or in a worktree) and commit the new `.png.import` files.
 - **Mobs and animals** use their own `library.json` loader (`game/assets/runtime/creatures/<id>/vN/`, see `moosling.gd` and `slime_motion.gd`: `frame_size`, `pivot`, `directions`, `timing_ms`). A library.json exporter does not exist yet: build it in `tools/blender_pixel/` when the first mob is due, after asking the user about directions and replacing versus adding assets.
 - Missing clips must fail closed in the game (see punch, sit and sleep in `player.gd`) until they are authored.
 
 ## 6. Verification
 
-- Pipeline QA runs on every build (`build.py`). Godot suites run individually from the worktree. `tools/check.py` currently also fails on main (shader naming of `space_backdrop.gdshader`, exit leak `ERROR:` lines, render-spike); compare against main before blaming the branch.
+- Pipeline QA runs on every build (`build.py`). Godot suites run individually (`--script res://tests/<suite>.gd`). `tools/check.py` has had pre-existing failures (shader naming of `space_backdrop.gdshader`, exit leak `ERROR:` lines); compare against the last main commit before blaming your change.
 - Launch the game for the user: `../Farming/.tools/Godot.app/Contents/MacOS/Godot --path game` (run in the background).
 
 ## 7. Gotchas

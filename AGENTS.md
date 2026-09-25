@@ -16,4 +16,4 @@ Direction rule (amended 2026-09-24): the player renders and faces all eight dire
 
 Before integration: fresh technical PASS, individually resolved visual REVIEWs, original-size/NN/playback evidence for every required direction, exact hashes, authorized scope, and a verified dated backup outside `game/`. Preserve physics, movement and input. The one-click alternating-hand attack, sit and sleep fail closed until the Rifthollow punch/sit/sleep clips are authored (user decision 2026-09-24). Do not introduce duplicate Godot resource imports/UIDs or bulk-delete directories. Any changed input invalidates its review. A new skill or passing headless tests does not authorize swapping active art.
 
-Parallel work: the Blender pipeline was developed on `feature/blender-pixel-pipeline` (worktree `../Farming-BlenderPipeline`); see docs/pipeline/README.md for merge notes.
+The Blender pipeline was developed on `feature/blender-pixel-pipeline` and merged into `main` on 2026-09-25; state and next steps: docs/pipeline/README.md.
