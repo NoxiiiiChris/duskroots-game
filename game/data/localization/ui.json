@@ -819,6 +819,86 @@
   "en": "Window size",
   "de": "Fenstergröße"
  },
+ "TOOL_AREA": {
+  "en": "Area too large",
+  "de": "Fläche zu groß"
+ },
+ "TOOL_BLOCKED_PROP": {
+  "en": "Something stands there",
+  "de": "Dort steht etwas"
+ },
+ "TOOL_BOUNDS": {
+  "en": "Height limit reached",
+  "de": "Höhengrenze erreicht"
+ },
+ "TOOL_FORM_AREA": {
+  "en": "Area",
+  "de": "Fläche"
+ },
+ "TOOL_FORM_BODY": {
+  "en": "Body",
+  "de": "Körper"
+ },
+ "TOOL_FORM_LINE": {
+  "en": "Line",
+  "de": "Linie"
+ },
+ "TOOL_HEIGHT": {
+  "en": "height",
+  "de": "Höhe"
+ },
+ "TOOL_LARGER": {
+  "en": "Larger",
+  "de": "Größer"
+ },
+ "TOOL_LOCKED": {
+  "en": "Unlocks later (%s)",
+  "de": "Kommt später (%s)"
+ },
+ "TOOL_MODE_BIND": {
+  "en": "Bind",
+  "de": "Binden"
+ },
+ "TOOL_MODE_DISSOLVE": {
+  "en": "Dissolve",
+  "de": "Auflösen"
+ },
+ "TOOL_MODE_ELEMENT": {
+  "en": "Element",
+  "de": "Element"
+ },
+ "TOOL_MODE_FIGHT": {
+  "en": "Fight",
+  "de": "Kampf"
+ },
+ "TOOL_MODE_SHAPE": {
+  "en": "Shape",
+  "de": "Formen"
+ },
+ "TOOL_NO_ENERGY": {
+  "en": "Not enough rift energy",
+  "de": "Zu wenig Rift-Energie"
+ },
+ "TOOL_OCCUPIED": {
+  "en": "Someone stands there",
+  "de": "Dort steht jemand"
+ },
+ "TOOL_RANGE": {
+  "en": "Out of reach",
+  "de": "Außer Reichweite"
+ },
+ "TOOL_SMALLER": {
+  "en": "Smaller",
+  "de": "Kleiner"
+ },
+ "TOOL_STYLE_HARD": {
+  "en": "hard",
+  "de": "hart"
+ },
+ "TOOL_STYLE_SOFT": {
+  "en": "soft",
+  "de": "weich"
+ },
  "WORLDS_EMPTY": {
   "en": "No worlds yet.\nCreate your first one.",
   "de": "Noch keine Welten.\nErschaffe deine erste."

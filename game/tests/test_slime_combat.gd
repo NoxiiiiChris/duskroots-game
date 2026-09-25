@@ -1,6 +1,6 @@
 extends SceneTree
 ## Hostile Slime loop in the real start scene: spawn, chase, telegraphed
-## attack damages the player, punches defeat it, cooldown blocks respawn.
+## attack damages the player, rift slashes defeat it, cooldown blocks respawn.
 
 var checks := 0
 var failures := 0
@@ -78,23 +78,20 @@ func run() -> void:
 	check(closest[0]>0.7,"Slime body never overlaps the player while attacking: "+str(closest[0]))
 	check(brain.motion.visual.billboard==BaseMaterial3D.BILLBOARD_FIXED_Y and brain.motion.visual.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and brain.motion.sun_shadow!=null and brain.motion.sun_shadow.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY,"Slime is an upright sprite casting the sun shadow")
 	check(app.hud.bars[0].value<1.0,"HUD health bar projects the damage")
+	# Fight is the rift tool's energy slash (A2; it replaces the punch).
+	var tool: RiftTool = app.tool
+	tool.set_mode(RiftTool.MODES.find("fight"))
+	var energy_before: float = vitals.rift_energy
 	var hits := 0
-	# The Rifthollow has no punch clips yet (user decision 2026-09-24): the click
-	# fails closed, and the same hit authority is exercised directly.
-	var can_punch: bool = app.player.visual.sprite_frames.has_animation("punch_left_south")
-	if not can_punch:
-		check(not app.player.start_punch(brain.motion.global_position-app.player.global_position) and not app.player.attack_active,"Punch fails closed without punch clips")
 	while brain.state!=SlimeBrain.State.DEAD and hits<20:
 		await physics_frame
-		if app.player.attack_active or not is_instance_valid(brain): continue
-		var toward: Vector3 = brain.motion.global_position-app.player.global_position
-		if can_punch:
-			if app.player.start_punch(toward): hits += 1
-		else:
-			mobs._on_player_attack("left",app.player.facing_for_world_direction(toward))
-			hits += 1
-		await create_timer(0.5).timeout
-	check(brain.state==SlimeBrain.State.DEAD and hits>=2,"Punches defeat the slime ("+str(hits)+" hits)")
+		if not is_instance_valid(brain): break
+		tool.target_point = brain.motion.global_position
+		tool._slash()
+		hits += 1
+		await create_timer(0.45).timeout
+	check(brain.state==SlimeBrain.State.DEAD and hits>=2,"Rift slashes defeat the slime ("+str(hits)+" slashes)")
+	check(vitals.rift_energy<energy_before,"Slashes cost rift energy")
 	check(await wait_until(func(): return not mobs.brains.has(spawn.spawn_id),4.0),"Defeated slime despawns after its death animation")
 	check(mobs.defeated_until.has(spawn.spawn_id) and mobs.spawn_generation.get(spawn.spawn_id)==1,"Defeat starts the respawn cooldown with a new entity generation")
 	var coord := ChunkRuntimeCoordinator.coord_for_position(Vector3(spawn.x,0,spawn.z))

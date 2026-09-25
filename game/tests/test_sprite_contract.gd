@@ -217,7 +217,7 @@ func run() -> void:
 	check(InputMap.has_action("jump") and has_key_binding("jump",KEY_SPACE),"Duskroot installs Space as the named jump action")
 	check(InputMap.has_action("sit") and has_key_binding("sit",KEY_C),"Duskroot installs C as the named sit action")
 	check(InputMap.has_action("animation_showcase") and has_key_binding("animation_showcase",KEY_F6),"Duskroot installs F6 as the local showcase action")
-	check(InputMap.has_action("punch") and has_mouse_binding("punch",MOUSE_BUTTON_LEFT),"Duskroot installs left click as the named punch action")
+	check(InputMap.has_action("tool_use") and has_mouse_binding("tool_use",MOUSE_BUTTON_LEFT),"Duskroot installs left click as the rift tool's use action")
 	check(is_equal_approx(app.player.JUMP_COOLDOWN,0.15),"Jump recovery contract is exactly 0.15 seconds")
 	check(app.session.world.state.players.has("local") and app.session.world.state.players.size()==1,"Local save/player ID remains local and isolated")
 	app.player.controls_enabled = true

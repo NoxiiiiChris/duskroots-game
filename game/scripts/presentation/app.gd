@@ -24,6 +24,8 @@ var post_process: CanvasLayer
 var flashlight: Node3D
 var environment_settings: Environment
 var hud: DuskrootHud
+var tool: RiftTool
+var tool_hud: RiftToolHud
 var menu: Control
 var menu_scrim: ColorRect
 var menu_items: Control
@@ -228,11 +230,12 @@ func _configure_edit_authority() -> void:
 			for body: Node in mobs.find_children("*","CharacterBody3D",true,false):
 				result.append({"position":(body as Node3D).global_position,"radius":0.35})
 		return result
-	if OS.is_debug_build():
-		var brush := TerrainDevBrush.new()
-		brush.name = "TerrainDevBrush"
-		world_root.add_child(brush)
-		brush.configure(self)
+	# The rift tool (A2) replaces the punch and the A1 developer brush.
+	tool = RiftTool.new()
+	tool.name = "RiftTool"
+	world_root.add_child(tool)
+	tool.configure(self)
+	tool_hud.configure(tool)
 
 func cancel_load() -> void:
 	if app_state!="loading": return
@@ -349,11 +352,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			player.toggle_sit()
 			get_viewport().set_input_as_handled()
 			return
-		if event is InputEventMouseButton and event.is_action_pressed("punch"):
-			var mouse_event := event as InputEventMouseButton
-			player.start_punch(cursor_ground_direction(mouse_event.position))
-			get_viewport().set_input_as_handled()
-			return
 		if event.is_action_pressed("zoom_in"):
 			set_zoom_target(-CAMERA_ZOOM_STEP)
 			get_viewport().set_input_as_handled()
@@ -464,6 +462,13 @@ func build_ui() -> void:
 	# Keep glyph coverage intact: world grain/sharpening must not erase text.
 	layer.layer = 120
 	add_child(layer)
+	var tool_layer := CanvasLayer.new()
+	tool_layer.name = "RiftToolLayer"
+	tool_layer.layer = 110
+	add_child(tool_layer)
+	tool_hud = RiftToolHud.new()
+	tool_hud.name = "RiftToolHud"
+	tool_layer.add_child(tool_hud)
 	hud = DuskrootHud.new()
 	hud.name = "DuskrootHud"
 	hud.configure(self,player)

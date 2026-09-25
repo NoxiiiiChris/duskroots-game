@@ -229,7 +229,7 @@ func adapter_checks() -> void:
 		if event is InputEventMouseButton: keys.append(-event.button_index)
 		if event is InputEventJoypadMotion or event is InputEventJoypadButton: pads += 1
 	check(keys==[KEY_I,-MOUSE_BUTTON_XBUTTON1],"InputMap uses exactly the new keyboard/mouse inputs: %s" % str(keys))
-	check(pads==2,"Controller events of the action are kept")
+	check(pads==1,"Controller events of the action are kept (left stick; the d-pad belongs to the rift tool)")
 	check(not Input.is_action_pressed("move_up"),"A held action is released on rebind")
 	check(is_equal_approx(InputMap.action_get_deadzone("move_left"),0.4),"The stick deadzone reaches the movement actions")
 	var physics := Engine.physics_ticks_per_second

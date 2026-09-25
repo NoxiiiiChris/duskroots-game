@@ -7,24 +7,31 @@ const BINDINGS := {
 	"interact": [KEY_E], "sprint": [KEY_SHIFT], "menu": [KEY_ESCAPE],
 	"jump": [KEY_SPACE], "sit": [KEY_C], "animation_showcase": [KEY_F6],
 	"save_session":[KEY_F5],
-	"zoom_in":[KEY_EQUAL], "zoom_out":[KEY_MINUS]
+	"zoom_in":[KEY_EQUAL], "zoom_out":[KEY_MINUS],
+	# Rift tool (A2): modes 1-5, brush size, soft/hard.
+	"tool_mode_1":[KEY_1], "tool_mode_2":[KEY_2], "tool_mode_3":[KEY_3], "tool_mode_4":[KEY_4], "tool_mode_5":[KEY_5],
+	"tool_size_up":[KEY_BRACKETRIGHT], "tool_size_down":[KEY_BRACKETLEFT], "tool_style":[KEY_H]
 }
 
 const MOUSE_BINDINGS := {
-	"punch": [MOUSE_BUTTON_LEFT],
+	"tool_use": [MOUSE_BUTTON_LEFT],
+	"tool_radial": [MOUSE_BUTTON_RIGHT],
 	"zoom_in": [MOUSE_BUTTON_WHEEL_UP],
 	"zoom_out": [MOUSE_BUTTON_WHEEL_DOWN]
 }
 
-## Controller defaults (not remappable yet): left stick and d-pad move,
-## face buttons act. The attack stays mouse-aimed.
+## Controller defaults (not remappable yet): the left stick moves, face
+## buttons act; the rift tool uses RT, holds its radial on LT, switches modes
+## on d-pad left/right and sizes on d-pad up/down (user decision 2026-09-25:
+## the d-pad no longer moves); the right stick aims (RiftTool).
 const JOY_AXES := {
 	"move_left": [JOY_AXIS_LEFT_X,-1.0], "move_right": [JOY_AXIS_LEFT_X,1.0],
-	"move_up": [JOY_AXIS_LEFT_Y,-1.0], "move_down": [JOY_AXIS_LEFT_Y,1.0]
+	"move_up": [JOY_AXIS_LEFT_Y,-1.0], "move_down": [JOY_AXIS_LEFT_Y,1.0],
+	"tool_use": [JOY_AXIS_TRIGGER_RIGHT,1.0], "tool_radial": [JOY_AXIS_TRIGGER_LEFT,1.0]
 }
 const JOY_BUTTONS := {
-	"move_left": [JOY_BUTTON_DPAD_LEFT], "move_right": [JOY_BUTTON_DPAD_RIGHT],
-	"move_up": [JOY_BUTTON_DPAD_UP], "move_down": [JOY_BUTTON_DPAD_DOWN],
+	"tool_mode_prev": [JOY_BUTTON_DPAD_LEFT], "tool_mode_next": [JOY_BUTTON_DPAD_RIGHT],
+	"tool_size_up": [JOY_BUTTON_DPAD_UP], "tool_size_down": [JOY_BUTTON_DPAD_DOWN],
 	"jump": [JOY_BUTTON_A], "interact": [JOY_BUTTON_X], "sit": [JOY_BUTTON_Y],
 	"sprint": [JOY_BUTTON_RIGHT_SHOULDER], "menu": [JOY_BUTTON_START]
 }
@@ -51,11 +58,13 @@ static func install() -> void:
 			event.button_index = button
 			InputMap.action_add_event(action, event)
 	for action: String in JOY_AXES:
+		if not InputMap.has_action(action): InputMap.add_action(action)
 		var motion := InputEventJoypadMotion.new()
 		motion.axis = JOY_AXES[action][0]
 		motion.axis_value = JOY_AXES[action][1]
 		if not InputMap.action_has_event(action,motion): InputMap.action_add_event(action,motion)
 	for action: String in JOY_BUTTONS:
+		if not InputMap.has_action(action): InputMap.add_action(action)
 		for button: int in JOY_BUTTONS[action]:
 			var event := InputEventJoypadButton.new()
 			event.button_index = button

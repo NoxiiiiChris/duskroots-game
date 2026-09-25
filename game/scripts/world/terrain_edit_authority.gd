@@ -6,6 +6,9 @@ extends RefCounted
 ##   {intent_id, actor, op: "raise"|"lower", center: [column x, column z],
 ##    size: 1..8 (brush diameter in 0.5 m columns), style: "soft"|"hard",
 ##    base_revision: the world edit revision the sender last saw}
+## plus optionally (rift tool, A2) shape: "disc"|"rect"|"ellipse", to: the
+## opposite corner column of a rect/ellipse area, steps: 1..MAX_STEPS
+## (0.25 m each; a "body" drawn in one go).
 ## and is validated for schema, duplicates, rate, actor range, staleness,
 ## bounds (-8 m .. +32 m), props (edits under a prop are blocked) and
 ## occupancy (never raise ground into a player or creature). A duplicate or
@@ -14,6 +17,11 @@ extends RefCounted
 ## Energy/material costs join in A2/A3 through `cost_check`.
 
 const KEYS := ["intent_id","actor","op","center","size","style","base_revision"]
+const OPTIONAL := ["shape","to","steps"]
+const SHAPES := ["disc","rect","ellipse"]
+const MAX_STEPS := 16
+## Largest area one intent may touch (columns).
+const MAX_AREA := 1024
 const STYLES := {"soft":TerrainEdits.SOFT,"hard":TerrainEdits.HARD}
 const MAX_SIZE := 8
 const REACH_METRES := 10.0
@@ -33,8 +41,10 @@ var blocked := func(_column: Vector2i) -> bool: return false
 var occupants := func() -> Array: return []
 ## (actor: String) -> Vector3 feet position, or null for an unknown actor.
 var actor_position := func(_actor: String) -> Variant: return null
-## (intent, columns: Array) -> String: "" to allow, else a rejection reason.
-var cost_check := func(_intent: Dictionary, _columns: Array) -> String: return ""
+## (intent, planned: {column: target height}) -> String: "" when the cost is
+## allowed AND charged (atomically), else a rejection reason. Called last,
+## right before the edit applies; `height()` still returns the old heights.
+var cost_check := func(_intent: Dictionary, _planned: Dictionary) -> String: return ""
 var clock := func() -> int: return Time.get_ticks_msec()
 var _seen := {}
 var _seen_order: Array[String] = []
@@ -68,6 +78,24 @@ static func brush(center: Vector2i, size: int) -> Array[Vector2i]:
 			if Vector2(dx+0.5-radius,dy+0.5-radius).length()<=radius+0.01: result.append(origin+Vector2i(dx,dy))
 	return result
 
+## Rectangle or inscribed ellipse between two corner columns (inclusive);
+## empty beyond MAX_AREA.
+static func area(a: Vector2i, b: Vector2i, ellipse: bool) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	var low := Vector2i(mini(a.x,b.x),mini(a.y,b.y))
+	var high := Vector2i(maxi(a.x,b.x),maxi(a.y,b.y))
+	var span := high-low+Vector2i.ONE
+	if span.x*span.y>MAX_AREA: return result
+	var centre := (Vector2(low)+Vector2(high)+Vector2.ONE)*0.5
+	var radius := Vector2(span)*0.5
+	for y in range(low.y,high.y+1):
+		for x in range(low.x,high.x+1):
+			if ellipse:
+				var d := (Vector2(x,y)+Vector2(0.5,0.5)-centre)/radius
+				if d.length_squared()>1.0+0.01: continue
+			result.append(Vector2i(x,y))
+	return result
+
 ## Validates and applies one intent. Returns {ok, reason, revision, changed
 ## (Array[Vector2i], flooded columns included), flooded (int)}.
 func submit(intent: Variant) -> Dictionary:
@@ -83,10 +111,17 @@ func submit(intent: Variant) -> Dictionary:
 	var center := Vector2i(int(intent.center[0]),int(intent.center[1]))
 	var middle := (Vector2(center)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
 	if Vector2((feet as Vector3).x,(feet as Vector3).z).distance_to(middle)>REACH_METRES: return _reject("range")
+	var shape: String = intent.get("shape","disc")
 	var footprint := brush(center,int(intent.size))
+	if shape!="disc":
+		var corner := Vector2i(int(intent.to[0]),int(intent.to[1]))
+		var far := (Vector2(corner)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+		if Vector2((feet as Vector3).x,(feet as Vector3).z).distance_to(far)>REACH_METRES: return _reject("range")
+		footprint = area(center,corner,shape=="ellipse")
+		if footprint.is_empty(): return _reject("area")
 	for column: Vector2i in footprint:
 		if edits.chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return _reject("stale")
-	var delta := 1 if intent.op=="raise" else -1
+	var delta: int = int(intent.get("steps",1))*(1 if intent.op=="raise" else -1)
 	var style: int = STYLES[intent.style]
 	var planned := {}
 	for column: Vector2i in footprint:
@@ -96,7 +131,7 @@ func submit(intent: Variant) -> Dictionary:
 	for column: Vector2i in planned:
 		if blocked.call(column): return _reject("blocked_prop")
 	if delta>0 and _buries(planned): return _reject("occupied")
-	reason = cost_check.call(intent,planned.keys())
+	reason = cost_check.call(intent,planned)
 	if not reason.is_empty(): return _reject(reason)
 	var next := edits.revision+1
 	var changed: Array[Vector2i] = []
@@ -112,9 +147,18 @@ func submit(intent: Variant) -> Dictionary:
 	return {"ok":true,"reason":"","revision":next,"changed":changed,"flooded":flooded.size()}
 
 func _schema(intent: Variant) -> String:
-	if typeof(intent)!=TYPE_DICTIONARY or intent.size()!=KEYS.size(): return "invalid"
+	if typeof(intent)!=TYPE_DICTIONARY: return "invalid"
 	for key: String in KEYS:
 		if not intent.has(key): return "invalid"
+	for key: String in intent:
+		if key not in KEYS and key not in OPTIONAL: return "invalid"
+	if intent.has("shape") and intent.shape not in SHAPES: return "invalid"
+	if intent.get("shape","disc")!="disc":
+		var to: Variant = intent.get("to")
+		if typeof(to)!=TYPE_ARRAY or (to as Array).size()!=2: return "invalid"
+		for value: Variant in to:
+			if typeof(value)!=TYPE_INT or absi(int(value))>1000000000: return "invalid"
+	if intent.has("steps") and (typeof(intent.steps)!=TYPE_INT or int(intent.steps)<1 or int(intent.steps)>MAX_STEPS): return "invalid"
 	if typeof(intent.intent_id)!=TYPE_STRING or (intent.intent_id as String).is_empty() or (intent.intent_id as String).length()>96: return "invalid"
 	if typeof(intent.actor)!=TYPE_STRING or (intent.actor as String).is_empty() or (intent.actor as String).length()>64: return "invalid"
 	if intent.op not in ["raise","lower"] or not STYLES.has(intent.style): return "invalid"

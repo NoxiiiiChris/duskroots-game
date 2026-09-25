@@ -13,6 +13,11 @@ const SPRINT_RESTART_MIN := 15.0
 const RECOVERY_DELAY := 1.2
 const RECOVERY_PER_SECOND := 22.0
 const MAX_REVISION := 2147483647
+## Rift energy (A2, alpha-plan §4.1): refills fully in RIFT_REFILL_SECONDS
+## after a short pause following the last spend. The pause is transient (not
+## saved).
+const RIFT_REFILL_SECONDS := 60.0
+const RIFT_RECOVERY_DELAY := 1.0
 
 var health := DEFAULT_MAX
 var health_max := DEFAULT_MAX
@@ -48,8 +53,11 @@ func as_data() -> Dictionary:
 
 ## Advances exertion by one authority step. Returns whether sprinting is
 ## authorized for this step; with no stamina the fallback is walking.
+var rift_delay := 0.0
+
 func exert(delta: float, wants_sprint: bool) -> bool:
 	if not is_finite(delta) or delta<=0.0 or delta>1.0: return sprinting
+	_recover_rift(delta)
 	var allowed := wants_sprint and stamina>0.0 and (sprinting or stamina>=SPRINT_RESTART_MIN)
 	var before := [stamina,recovery_delay]
 	if allowed:
@@ -62,6 +70,22 @@ func exert(delta: float, wants_sprint: bool) -> bool:
 	sprinting = allowed
 	if before!=[stamina,recovery_delay]: _bump()
 	return allowed
+
+func _recover_rift(delta: float) -> void:
+	if rift_delay>0.0:
+		rift_delay = maxf(0.0,rift_delay-delta)
+	elif rift_energy<rift_energy_max:
+		rift_energy = minf(rift_energy_max,rift_energy+rift_energy_max/RIFT_REFILL_SECONDS*delta)
+		_bump()
+
+## Rift energy for a tool action; all or nothing, never below zero.
+func try_spend_rift(cost: float) -> bool:
+	if not is_finite(cost) or cost<0.0 or rift_energy<cost: return false
+	if cost==0.0: return true
+	rift_energy -= cost
+	rift_delay = RIFT_RECOVERY_DELAY
+	_bump()
+	return true
 
 ## A designated strenuous action. Never spends below zero.
 func try_spend_stamina(cost: float) -> bool:
@@ -83,6 +107,7 @@ func alive() -> bool:
 
 func rest() -> void:
 	health = health_max
+	rift_energy = rift_energy_max
 	stamina = stamina_max
 	recovery_delay = 0.0
 	_bump()

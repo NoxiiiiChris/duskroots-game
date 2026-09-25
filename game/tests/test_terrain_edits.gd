@@ -152,6 +152,28 @@ func authority_checks() -> void:
 	authority.occupants = func() -> Array: return [{"position":feet,"radius":0.35}]
 	check(authority.submit(intent("raise",Vector2i(4,-8),1,"soft",-1,authority)).reason=="occupied","Ground is never raised into a creature or player")
 	check(authority.submit(intent("lower",Vector2i(4,-8),1,"soft",-1,authority)).ok,"Lowering under an occupant is allowed")
+	# Rift tool (A2): areas, bodies of several steps, the cost hook.
+	var tool_authority := _authority([0])
+	var charged := []
+	tool_authority.cost_check = func(intent: Dictionary, planned: Dictionary) -> String:
+		charged.append(planned.size())
+		return "energy" if intent.op=="lower" else ""
+	var rect := intent("raise",Vector2i(0,0),1,"hard",-1,tool_authority)
+	rect.merge({"shape":"rect","to":[3,2],"steps":4})
+	var before := tool_authority.height(Vector2i(3,2))
+	var applied := tool_authority.submit(rect)
+	check(applied.ok and applied.changed.size()==12 and tool_authority.height(Vector2i(3,2))==before+4,"A body raises a 4x3 rectangle by 1 m in one intent")
+	var ellipse := TerrainEditAuthority.area(Vector2i(0,0),Vector2i(5,5),true)
+	check(ellipse.size()<36 and ellipse.size()>20 and not ellipse.has(Vector2i(0,0)),"Soft areas are ellipses inside their rectangle")
+	var dig := intent("lower",Vector2i(0,0),1,"soft",-1,tool_authority)
+	dig.merge({"shape":"ellipse","to":[2,2]})
+	check(tool_authority.submit(dig).reason=="energy" and tool_authority.height(Vector2i(1,1))==before+4 and charged.size()==2,"A refused cost changes nothing")
+	var huge := intent("raise",Vector2i(0,0),1,"soft",-1,tool_authority)
+	huge.merge({"shape":"rect","to":[40,40]})
+	check(tool_authority.submit(huge).reason in ["area","range"],"Oversized areas are refused")
+	var bad := intent("raise",Vector2i(0,0),1,"soft",-1,tool_authority)
+	bad.merge({"steps":99})
+	check(tool_authority.submit(bad).reason=="invalid","Step counts are bounded")
 	flood_checks()
 
 ## Simple flooding next to a real lake of seed 1.
