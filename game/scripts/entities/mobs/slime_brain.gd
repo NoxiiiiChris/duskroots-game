@@ -37,7 +37,8 @@ func configure(slime: SlimeMotion, record: Entity, size: String, player: Node3D,
 	ground_probe = ground
 	home = slime.global_position
 	rng_state = seed_value
-	motion.tint = Entity.ELEMENT_TINTS.get(entity.primary_element,Color.WHITE)
+	motion.element_tint = Entity.ELEMENT_TINTS.get(entity.primary_element,Color.WHITE)
+	motion.play_spawn()
 	motion.visual.pixel_size = SlimeMotion.PIXEL_SIZE*float(SIZES[size_class].scale)
 	motion.contact_targets = [player] as Array[Node3D]
 	timer = 1.0+_roll()*2.0
@@ -55,6 +56,7 @@ func _roll() -> float:
 func take_hit(amount: float, from: Vector3) -> void:
 	if state==State.DEAD: return
 	flash = 0.12
+	motion.play_hurt()
 	var away := motion.global_position-from
 	away.y = 0.0
 	if away.length_squared()>0.0001:
@@ -71,9 +73,12 @@ func _physics_process(delta: float) -> void:
 	if motion==null: return
 	_snap_to_ground()
 	flash = maxf(0.0,flash-delta)
-	motion.tint = Color(2.2,2.2,2.2) if flash>0.0 else Entity.ELEMENT_TINTS.get(entity.primary_element,Color.WHITE)
+	motion.flash = 1.0 if flash>0.0 else 0.0
 	cooldown = maxf(0.0,cooldown-delta)
 	timer -= delta
+	if motion.busy() and state!=State.DEAD:
+		motion.request_walk(Vector3.ZERO)
+		return
 	match state:
 		State.DEAD:
 			if timer<=0.0:

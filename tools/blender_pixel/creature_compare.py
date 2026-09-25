@@ -7,8 +7,8 @@ Rows: the approved reference (character.json "reference_dir"), the active build
 build/sprites/<creature>/ and every variant build/sprites/<creature>_<name>/.
 Labels and notes come from build/variants/<creature>_variants.json
 ({name: {"label": ..., "note": ...}}). Element colouring previews the palette-ramp
-mapping (grey band -> element ramp, ELEMENT_TINTS of entity.gd); RAMP holds its
-constants and is the single source for the game shader.
+mapping (grey band -> element ramp, ELEMENT_TINTS of entity.gd) with character.json
+"palette_ramp" (RAMP is only the fallback for creatures without one).
 """
 from __future__ import annotations
 
@@ -83,7 +83,7 @@ def build_creature_compare(creature: str) -> Path:
                 animations.append(a)
     game_meta = {a: spec.get("game", {}) for a, spec in char.get("animations", {}).items()}
     data = {"creature": creature, "refs": refs, "variants": variants, "animations": animations,
-            "tints": tints, "ramp": RAMP, "game": game_meta}
+            "tints": tints, "ramp": char.get("palette_ramp", RAMP), "game": game_meta}
     out = SPRITES / f"compare_{creature}.html"
     out.write_text(PAGE.replace("__DATA__", json.dumps(data)).replace("__TITLE__", creature.capitalize()))
     return out

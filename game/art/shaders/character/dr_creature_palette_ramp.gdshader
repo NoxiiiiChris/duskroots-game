@@ -1,0 +1,49 @@
+// Duskroot creature palette ramp (Slime v3, user decision 2026-09-25).
+// Frames carry grey value bands; each band maps onto the element ramp:
+// grey g (sRGB) -> t = (g - lo) / (hi - lo); t < mid: tint * (dark .. 1);
+// t >= mid: tint towards white by up to `white`. The outline stays black, eyes
+// stay white and glow faintly. Ramp constants come from library.json
+// "palette_ramp" (single source: tools/blender_pixel/characters/<id>/character.json),
+// the tint from Entity.ELEMENT_TINTS. Upright Y billboard, lit by the scene.
+shader_type spatial;
+render_mode cull_disabled, depth_prepass_alpha, specular_disabled;
+
+uniform sampler2D frame_texture : filter_nearest;
+uniform vec4 element_tint = vec4(1.0);
+uniform float flash : hint_range(0.0, 1.0) = 0.0;
+uniform float eye_glow = 0.35;
+uniform float ramp_lo = 36.0;
+uniform float ramp_hi = 216.0;
+uniform float ramp_dark = 0.28;
+uniform float ramp_mid = 0.5;
+uniform float ramp_white = 0.75;
+uniform float outline_max = 8.0;
+uniform float eye_min = 240.0;
+
+vec3 srgb_to_linear(vec3 c) {
+	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+}
+
+void vertex() {
+	vec3 r = normalize(vec3(INV_VIEW_MATRIX[0].x, 0.0, INV_VIEW_MATRIX[0].z));
+	vec3 u = vec3(0.0, 1.0, 0.0);
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(r, 0.0), vec4(u, 0.0), vec4(cross(r, u), 0.0), MODEL_MATRIX[3]);
+	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+}
+
+void fragment() {
+	vec4 c = texture(frame_texture, UV);
+	float g = c.r * 255.0;
+	vec3 tint = element_tint.rgb;
+	float t = clamp((g - ramp_lo) / (ramp_hi - ramp_lo), 0.0, 1.0);
+	vec3 body = t < ramp_mid
+		? tint * (ramp_dark + (1.0 - ramp_dark) * t / ramp_mid)
+		: mix(tint, vec3(1.0), ramp_white * (t - ramp_mid) / (1.0 - ramp_mid));
+	float eye = step(eye_min, g);
+	vec3 col = mix(body, vec3(1.0), eye) * (1.0 - step(g, outline_max - 0.5));
+	col = mix(col, vec3(1.0), flash * 0.7);
+	ALBEDO = srgb_to_linear(col);
+	EMISSION = vec3(eye * eye_glow);
+	ALPHA = c.a;
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
+}

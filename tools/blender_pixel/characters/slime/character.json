@@ -565,5 +565,15 @@
       "pose_style_level": "deutlich (user 2026-09-25)"
     }
   },
-  "eye_source": "reference"
+  "eye_source": "reference",
+  "palette_ramp": {
+    "lo": 36,
+    "hi": 216,
+    "dark": 0.28,
+    "mid": 0.5,
+    "white": 0.75,
+    "outline_max": 8,
+    "eye_min": 240,
+    "note": "User 2026-09-25 (palette-ramp shader, proposal accepted): grey g -> t=(g-lo)/(hi-lo); t<mid: tint*(dark..1); t>=mid: tint towards white by up to `white`; g<outline_max stays black, g>=eye_min stays white and glows. Single source for the compare page and the game (library.json)."
+  }
 }

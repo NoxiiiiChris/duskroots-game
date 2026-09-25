@@ -5,7 +5,10 @@ signal marker_reached(name: String)
 signal contact_hit(target: Node3D)
 
 const AnimationSystem = preload("res://scripts/presentation/sprite_animation_system.gd")
-const DATA_ROOT := "res://assets/runtime/creatures/slime/v2/"
+const DATA_ROOT := "res://assets/runtime/creatures/slime/v3/"
+const RAMP_SHADER := preload("res://art/shaders/character/dr_creature_palette_ramp.gdshader")
+## Clips that play once and then hand back to idle/walk (death holds its last pose).
+const ONE_SHOT_INTERRUPTS := ["hurt","spawn"]
 const PIXEL_SIZE := 0.025
 var data: Dictionary
 var visual := AnimatedSprite3D.new()
@@ -25,7 +28,9 @@ var contact_targets: Array[Node3D] = []
 var paused := false
 var locomotion_enabled := true
 var preview_loop := false
-var tint := Color.WHITE
+## Element colour (Entity.ELEMENT_TINTS) mapped through the palette ramp; flash 0..1 = hit flash.
+var element_tint := Color.WHITE
+var flash := 0.0
 var eye_material := ShaderMaterial.new()
 var marker_log: Array[String] = []
 var sun_shadow: SpriteSunShadow
@@ -41,7 +46,7 @@ func _ready() -> void:
 	for clip: String in data.timing_ms:
 		for direction: String in data.directions:
 			var key := clip+"_"+direction
-			clips[key] = {"fps":10.0,"loop":clip in ["idle","walk"],"frame_durations_ms":data.timing_ms[clip]}
+			clips[key] = {"fps":10.0,"loop":bool(data.loop[clip]),"frame_durations_ms":data.timing_ms[clip]}
 			paths[key] = []
 			for i in data.timing_ms[clip].size():
 				paths[key].append(DATA_ROOT+clip+"/"+direction+"/frame_%02d.png" % i)
@@ -52,11 +57,15 @@ func _ready() -> void:
 	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	visual.no_depth_test = false
 	add_child(visual)
-	var shader := Shader.new()
 	# Upright (Y-axis) billboard like every other world sprite, lit by the
-	# scene so it darkens at night; only the eyes keep a faint glow.
-	shader.code = "shader_type spatial; render_mode cull_disabled,depth_prepass_alpha,specular_disabled; uniform sampler2D frame_texture: source_color,filter_nearest; uniform vec4 body_tint: source_color=vec4(1.0); void vertex(){vec3 r=normalize(vec3(INV_VIEW_MATRIX[0].x,0.0,INV_VIEW_MATRIX[0].z)); vec3 u=vec3(0.0,1.0,0.0); MODELVIEW_MATRIX=VIEW_MATRIX*mat4(vec4(r,0.0),vec4(u,0.0),vec4(cross(r,u),0.0),MODEL_MATRIX[3]); MODELVIEW_NORMAL_MATRIX=mat3(MODELVIEW_MATRIX);} void fragment(){vec4 c=texture(frame_texture,UV); float eye=step(0.90,c.r); ALBEDO=mix(c.rgb*body_tint.rgb,c.rgb,eye); EMISSION=c.rgb*eye*0.35; ALPHA=c.a; ALPHA_SCISSOR_THRESHOLD=0.5;}"
-	eye_material.shader = shader
+	# scene so it darkens at night; grey bands map onto the element ramp and
+	# only the eyes keep a faint glow.
+	eye_material.shader = RAMP_SHADER
+	var ramp: Dictionary = data.get("palette_ramp",{})
+	for key in ["lo","hi","dark","mid","white"]:
+		if ramp.has(key): eye_material.set_shader_parameter("ramp_"+key,float(ramp[key]))
+	for key in ["outline_max","eye_min"]:
+		if ramp.has(key): eye_material.set_shader_parameter(key,float(ramp[key]))
 	visual.material_override = eye_material
 	sun_shadow = SpriteSunShadow.attach(visual)
 	contact_shadow = ContactShadow.create(Vector2(0.8,0.4))
@@ -94,6 +103,21 @@ func begin(clip: String) -> void:
 		emit_marker("anticipation")
 	render_pose()
 
+## Hit reaction: interrupts idle and walk on the ground only (user decision 2026-09-25).
+func play_hurt() -> bool:
+	if dead or not state in ["idle","walk","hurt"] or height_px>0.001 or not data.timing_ms.has("hurt"): return false
+	begin("hurt")
+	return true
+
+## Emerges from the ground; locomotion and attacks wait until it has finished.
+func play_spawn() -> void:
+	if dead or not data.timing_ms.has("spawn"): return
+	height_px = 0.0
+	begin("spawn")
+
+func busy() -> bool:
+	return state in ONE_SHOT_INTERRUPTS
+
 func request_walk(direction: Vector3) -> void:
 	if dead or not direction.is_finite(): return
 	moving = direction.length_squared()>0.0001
@@ -106,13 +130,13 @@ func request_attack(direction: Vector3) -> bool:
 	desired_direction = Vector3(direction.x,0,direction.z).normalized()
 	if desired_direction.is_zero_approx(): return false
 	attack_pending = true
-	if height_px<=0.001:
+	if height_px<=0.001 and not busy():
 		update_facing(desired_direction)
 		begin("attack")
 	return true
 
 func update_facing(direction: Vector3) -> void:
-	facing = CardinalFacing.from_world(direction,facing)
+	facing = OctantFacing.from_world(direction,facing)
 
 func kill() -> void:
 	if dead: return
@@ -219,7 +243,8 @@ func render_pose() -> void:
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
 	eye_material.set_shader_parameter("frame_texture",visual.sprite_frames.get_frame_texture(animation,visual.frame))
-	eye_material.set_shader_parameter("body_tint",tint)
+	eye_material.set_shader_parameter("element_tint",element_tint)
+	eye_material.set_shader_parameter("flash",flash)
 
 func _physics_process(delta: float) -> void:
 	advance(delta)
