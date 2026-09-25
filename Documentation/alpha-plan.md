@@ -123,7 +123,10 @@ captures `artifacts/a1-spike/` (`sheet_relief.png`, `sheet_edits.png`).
 | Drawing | **Line** (hold and drag: paint along the path), **Area** (drag a rectangle/ellipse, applied on release), **Body** (area plus height: mouse wheel / shoulder buttons pick 0.25 m steps before release) |
 | Controller | Right stick moves a reticle within tool reach around the player; without input it rests in front |
 | Costs in A2 | Shaping is free until the matter memory (A3) hooks into the cost check; Dissolve and Fight cost rift energy: a full pool ≈ 150 dissolved column steps or ≈ 40 hits, full regeneration in ≈ 60 s; empty = the tool stops |
-| UI (§13.1) | Radial vs hotbar: mockups pending |
+| Focus form | **Crystal** (octahedron with three orbiting chips), **a little larger** than the spike (`artifacts/a2-mockups/focus_sheet.png`) |
+| Energy colour | Base teal; **follows the player's element** (core and edges) |
+| Fight slash look | Reference: `Documentation/domains/rift-energy/tool-designs/references/slash_reference_2026-09-25.jpg` (pixel-art crescent slashes: crimson, ice-blue, jagged lightning, fire with flame spikes). **Every element gets its own small slash variant** matching its attribute |
+| UI (§13.1) | **Hybrid (mockup C)**: compact mode strip always visible at the bottom (1–5 / LB RB); brush options (form, size, soft/hard) in a small radial at the cursor while RMB / RT is held. Mockups: `artifacts/a2-mockups/` |
 
 ## 5. Resources: matter memory (no inventory)
 
@@ -216,7 +219,7 @@ affect the phases above.
 
 ## 13. Open questions (ask the user; do not decide)
 
-1. Brush/shape/material UI: radial menu vs hotbar — produce mockups (A2).
+1. ~~Brush/shape/material UI~~ — answered 2026-09-25: hybrid, see §4.1.
 2. The concrete element abilities and terrain reactions per element (A6).
 3. First material list and first combination/shape set (A3).
 4. ~~Tool modes list and names~~ — answered 2026-09-25, see §4.1.
