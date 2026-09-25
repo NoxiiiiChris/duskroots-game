@@ -45,8 +45,10 @@ def export(character: str, version: str, activate: bool) -> dict:
     src = REPO / "build" / "sprites" / character / "exports"
     rel_root = f"assets/runtime/characters/{character}/{version}/animations"
     dst_root = GAME / rel_root
-    if dst_root.exists():
-        shutil.rmtree(dst_root)
+    # PNGs are overwritten in place and stale frames removed individually, so the
+    # Godot .import files (and their UIDs) of surviving frames stay stable.
+    existing = {p for p in dst_root.rglob("*.png")} if dst_root.exists() else set()
+    written: set[Path] = set()
     world_scale = GAME_FRAME_METRES / prof["ortho_scale"]
     clips, animations, phases, files = {}, {}, {}, {}
     frame_size = None
@@ -67,6 +69,7 @@ def export(character: str, version: str, activate: bool) -> dict:
                 t = dst_root / anim / dname / f"frame_{i:02d}.png"
                 t.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(s, t)
+                written.add(t)
                 res = f"res://{rel_root}/{anim}/{dname}/frame_{i:02d}.png"
                 paths.append(res)
                 files[res] = {"sha256": sha256(t), "source": str(s.relative_to(REPO))}
@@ -75,8 +78,15 @@ def export(character: str, version: str, activate: bool) -> dict:
                            "frame_durations_ms": durations}
             animations[name] = {"fps": meta["fps"], "loop": bool(meta["loop"]), "frameCount": n,
                                 "frame_durations_ms": durations}
-        if meta.get("phases"):
-            phases[anim] = meta["phases"]
+        # phases are single-sourced in character.json (they may change without a re-render)
+        spec_phases = char["animations"][anim].get("phases")
+        if spec_phases:
+            phases[anim] = spec_phases
+    for stale in sorted(existing - written):
+        stale.unlink()
+        imp = stale.with_name(stale.name + ".import")
+        if imp.exists():
+            imp.unlink()
     walk = char["animations"]["walk"]["ground_cycle_m"] * world_scale
     run = char["animations"]["run"]["ground_cycle_m"] * world_scale
     blend = REPO / char["blend"]

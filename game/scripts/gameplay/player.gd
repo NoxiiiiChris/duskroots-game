@@ -33,6 +33,8 @@ const LEGACY_JUMP_PHASES := {"takeoff":[0,3],"rise_hold":4,"fall_hold":5,"landin
 ## Terrain steps up to this height are climbed without a ramp (0.5 m steps by
 ## walking; 1.0 m ledges from a jump). Cliff rails stay out of reach.
 const STEP_UP := 0.55
+## A step is hopped, not teleported: the hop clears the step by this margin (m).
+const STEP_HOP_CLEARANCE := 0.12
 # The Rifthollow faces all eight directions (user decision 2026-09-24).
 const DIRECTIONS := OctantFacing.DIRECTIONS
 # Live-tunable presentation of the night glow. The animation lab writes these;
@@ -104,6 +106,13 @@ var fall_airborne := 0.0
 var fall_elapsed := 0.0
 var fall_land_elapsed := 0.0
 var fall_start_y := 0.0
+# Small hop onto a step (only for characters whose jump phases define "step").
+var step_hop_active := false
+var step_land_active := false
+var step_land_elapsed := 0.0
+var step_hop_elapsed := 0.0
+# Movement input this physics frame (landings brake only without input).
+var move_input := false
 var sitting := false
 var sleeping := false
 var showcase_active := false
@@ -630,12 +639,15 @@ func play_locomotion(clip: String) -> void:
 	if visual.animation==clip and visual.is_playing():
 		return
 	var previous := str(visual.animation)
-	var preserve_phase := (previous.begins_with("walk_") or previous.begins_with("run_")) and visual.sprite_frames.get_frame_count(previous)==visual.sprite_frames.get_frame_count(clip)
-	var frame := visual.frame
-	var progress := visual.frame_progress
+	var preserve_phase := (previous.begins_with("walk_") or previous.begins_with("run_")) and visual.sprite_frames.has_animation(previous)
+	# The step phase carries over proportionally, so walk and run clips may differ in length.
+	var old_count := visual.sprite_frames.get_frame_count(previous) if preserve_phase else 0
+	var phase := (float(visual.frame)+visual.frame_progress)/float(old_count) if old_count>0 else 0.0
 	visual.play(clip)
 	if preserve_phase:
-		visual.set_frame_and_progress(frame,progress)
+		var new_count := visual.sprite_frames.get_frame_count(clip)
+		var position_in_cycle := phase*float(new_count)
+		visual.set_frame_and_progress(int(position_in_cycle)%new_count,position_in_cycle-floorf(position_in_cycle))
 
 # Accepts a direction, never an externally supplied position/result.
 func movement_vector(direction: Vector2, running: bool) -> Vector3:
@@ -660,8 +672,19 @@ func step_up(motion: Vector3) -> bool:
 	var landing := KinematicCollision3D.new()
 	var moved := raised.translated(forward)
 	if not test_move(moved,Vector3.DOWN*(STEP_UP+0.05),landing) or landing.get_normal().y<0.7: return false
+	var step_height := (moved.origin+landing.get_travel()).y-global_position.y
+	if step_hop_available() and step_height>0.05:
+		# A short real hop instead of a teleport; the horizontal motion carries on.
+		velocity.y = sqrt(2.0*GRAVITY*(step_height+STEP_HOP_CLEARANCE))
+		step_hop_active = true
+		step_land_active = false
+		step_hop_elapsed = 0.0
+		return true
 	global_position = moved.origin+landing.get_travel()
 	return true
+
+func step_hop_available() -> bool:
+	return has_directional_clip("jump") and AssetCatalog.clip_phases("characters",CHARACTER_ID,"jump").has("step")
 
 func walk_speed() -> float:
 	return AssetCatalog.locomotion_speed("characters",CHARACTER_ID,"walkSpeed",WALK_SPEED)
@@ -702,6 +725,7 @@ func _physics_process(delta: float) -> void:
 			stop_sitting()
 		if sleeping:
 			stop_sleep()
+	move_input = controls_enabled and direction.length_squared()>0.0001
 	var movement_blocked := action_locked or sitting or sleeping or showcase_active
 	var motion := Vector3.ZERO if movement_blocked else movement_vector(direction, sprinting())*terrain_speed_scale
 	# The arc is committed at take-off: input during the jump steers neither the
@@ -720,6 +744,11 @@ func _physics_process(delta: float) -> void:
 		current = current.move_toward(target,rate*delta)
 		velocity.x = current.x
 		velocity.z = current.y
+	# A landing plants the feet: without input the body stops on touch-down
+	# instead of sliding under the landing pose.
+	if (jump_landing or fall_landing) and not move_input:
+		velocity.x = 0.0
+		velocity.z = 0.0
 	if jump_windup:
 		jump_windup_elapsed += delta
 		if jump_windup_elapsed>=jump_ground_seconds() or not is_on_floor():
@@ -728,13 +757,20 @@ func _physics_process(delta: float) -> void:
 			velocity.y = JUMP_VELOCITY
 	if showcase_active:
 		velocity.y = 0.0
-	elif is_on_floor() and (not jump_active or jump_windup):
+	elif is_on_floor() and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
 		velocity.y = 0.0
 	else:
 		velocity.y -= GRAVITY * delta
 	var horizontal := Vector3(velocity.x,0.0,velocity.z)
 	move_and_slide()
-	step_up(horizontal*delta)
+	if is_on_floor() and not jump_active and not step_hop_active:
+		step_up(horizontal*delta)
+	if step_hop_active:
+		step_hop_elapsed += delta
+		if is_on_floor() and velocity.y<=0.0 and step_hop_elapsed>0.05:
+			step_hop_active = false
+			step_land_active = true
+			step_land_elapsed = 0.0
 	position.x = clampf(position.x, bounds.x, bounds.y)
 	position.z = clampf(position.z, bounds.z, bounds.w)
 	if position.y < safe_spawn.y-8.0:
@@ -746,6 +782,9 @@ func _physics_process(delta: float) -> void:
 	if contact_shadow!=null: contact_shadow.visible = is_on_floor() and (not jump_active or jump_windup)
 	update_fall_state(delta)
 	if jump_active and not jump_windup and is_on_floor() and velocity.y<=0.0:
+		if not move_input:
+			velocity.x = 0.0
+			velocity.z = 0.0
 		jump_active = false
 		jump_motion = Vector3.ZERO
 		jump_cooldown = JUMP_COOLDOWN
@@ -761,6 +800,8 @@ func _physics_process(delta: float) -> void:
 		update_jump_pose(delta)
 	elif fall_active or fall_landing:
 		update_fall_pose(delta)
+	elif step_hop_active or step_land_active:
+		update_step_pose(delta)
 	elif sleeping:
 		play_directional_state("sleep",1.0)
 	elif sitting:
@@ -776,7 +817,7 @@ func _physics_process(delta: float) -> void:
 		if visual.animation!=idle_animation or not visual.is_playing():
 			visual.play(idle_animation)
 		visual.speed_scale = 1.0
-	apply_idle_breathing(delta,not action_locked and not moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not sitting and not sleeping and not showcase_active)
+	apply_idle_breathing(delta,not action_locked and not moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not step_hop_active and not step_land_active and not sitting and not sleeping and not showcase_active)
 	visual.rotation = Vector3.ZERO
 	sync_occlusion()
 	occluded_outline.flip_h = false
@@ -833,7 +874,8 @@ func update_jump_pose(delta: float) -> void:
 		jump_landing_elapsed += delta
 		var landing := timed_frame(clip,phases.landing,jump_landing_elapsed)
 		visual.set_frame_and_progress(int(landing[0]),0.0)
-		if landing[1]:
+		# Moving on: only the impact frame shows, then locomotion takes over.
+		if landing[1] or (move_input and jump_landing_elapsed>=clip_frame_seconds(clip,int(phases.landing[0]))):
 			jump_landing = false
 		return
 	jump_pose_elapsed += delta
@@ -848,6 +890,8 @@ func update_jump_pose(delta: float) -> void:
 	visual.set_frame_and_progress(index,0.0)
 
 func reset_fall_state() -> void:
+	step_hop_active = false
+	step_land_active = false
 	fall_active = false
 	fall_landing = false
 	fall_heavy = false
@@ -858,7 +902,7 @@ func reset_fall_state() -> void:
 # Walking off an edge: after a short airborne delay the fall clip takes over;
 # the landing strength follows the drop height. Jumps never enter this path.
 func update_fall_state(delta: float) -> void:
-	if showcase_active or jump_active or jump_landing or not has_directional_clip("fall"):
+	if showcase_active or jump_active or jump_landing or step_hop_active or not has_directional_clip("fall"):
 		if fall_active or fall_landing: reset_fall_state()
 		return
 	var phases := AssetCatalog.clip_phases("characters",CHARACTER_ID,"fall")
@@ -891,11 +935,29 @@ func update_fall_pose(delta: float) -> void:
 	var phases := AssetCatalog.clip_phases("characters",CHARACTER_ID,"fall")
 	if fall_landing:
 		fall_land_elapsed += delta
-		var landing := timed_frame(clip,phases.land_heavy if fall_heavy else phases.land_light,fall_land_elapsed)
+		var span: Array = phases.land_heavy if fall_heavy else phases.land_light
+		var landing := timed_frame(clip,span,fall_land_elapsed)
 		visual.set_frame_and_progress(int(landing[0]),0.0)
-		if landing[1]:
+		if landing[1] or (move_input and fall_land_elapsed>=clip_frame_seconds(clip,int(span[0]))):
 			fall_landing = false
 		return
 	fall_elapsed += delta
 	var enter := int(phases.enter)
 	visual.set_frame_and_progress(enter if fall_elapsed<clip_frame_seconds(clip,enter) else int(phases.hold),0.0)
+
+# Step hop: launch while rising fast, the air pose near the top, a short settle on landing.
+func update_step_pose(delta: float) -> void:
+	var clip := "jump_"+facing
+	if visual.animation!=clip:
+		visual.animation = clip
+	visual.speed_scale = 1.0
+	visual.pause()
+	var step: Dictionary = AssetCatalog.clip_phases("characters",CHARACTER_ID,"jump").get("step",{})
+	if step_land_active:
+		step_land_elapsed += delta
+		var land := int(step.get("land",0))
+		visual.set_frame_and_progress(land,0.0)
+		if step_land_elapsed>=clip_frame_seconds(clip,land):
+			step_land_active = false
+		return
+	visual.set_frame_and_progress(int(step.get("up",0)) if step_hop_elapsed<clip_frame_seconds(clip,int(step.get("up",0))) else int(step.get("air",0)),0.0)

@@ -375,7 +375,7 @@ func run() -> void:
 	check(absf(walk_rate*app.player.cycle_speed("walk")-app.player.walk_speed())<0.001 and walk_rate>1.5 and walk_rate<2.5,"Walk playback matches ground speed (feet stay planted, ~2x)")
 	app.player.visual.animation = "run_south"
 	var run_rate: float = app.player.locomotion_speed_scale(app.player.run_speed())
-	check(absf(run_rate*app.player.cycle_speed("run")-app.player.run_speed())<0.001 and run_rate>1.5 and run_rate<2.7,"Sprint playback matches its ground speed with its own cycle")
+	check(absf(run_rate*app.player.cycle_speed("run")-app.player.run_speed())<0.001 and run_rate>1.5 and run_rate<2.5,"Sprint playback matches its ground speed with its own cycle")
 	var breath_scale: Vector3 = app.player.idle_breath_scale(0.5)
 	check(app.player.idle_breath_scale(0.0)==Vector3.ONE and breath_scale.y>1.0 and is_equal_approx(breath_scale.x,breath_scale.y) and is_equal_approx(breath_scale.y,breath_scale.z),"Idle breath is subtle and uniformly scaled without sprite distortion")
 	check(app.player.visual.rotation==Vector3.ZERO and app.player.occluded_outline.rotation==Vector3.ZERO and app.player.glow_overlay.rotation==Vector3.ZERO,"Player sprite, glow overlay and occlusion silhouette remain locally upright")

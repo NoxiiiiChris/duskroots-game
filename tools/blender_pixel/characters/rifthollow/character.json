@@ -129,31 +129,27 @@
     "run": {
       "action": "RIFTHOLLOW_RUN",
       "frame_start": 1,
-      "frame_end": 16,
+      "frame_end": 12,
       "sample_frames": [
         1,
         3,
         5,
         7,
         9,
-        11,
-        13,
-        15
+        11
       ],
-      "fps": 14,
+      "fps": 10,
       "loop": true,
       "frame_durations_ms": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        70
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
       ],
-      "ground_cycle_m": 0.52,
-      "frame_count_rationale": "8 phases (contact, absorb, push/passing, flight per leg) x 70 ms = game run clip contract"
+      "ground_cycle_m": 0.68,
+      "frame_count_rationale": "Pixel-art sprint: 6 phases (contact, passing with high knee, flight per leg); longer stride so the game plays it at ~2x instead of ~2.6x (calmer cadence, feet stay planted). Walk<->run keep the step phase proportionally (player.gd play_locomotion)."
     },
     "jump": {
       "action": "RIFTHOLLOW_JUMP",
@@ -210,7 +206,12 @@
         "landing": [
           6,
           8
-        ]
+        ],
+        "step": {
+          "up": 2,
+          "air": 3,
+          "land": 7
+        }
       },
       "frame_count_rationale": "Pixel-art jump: 9 clearly different, held key poses (no soft in-betweens; user: previous version too fluid). 0-1 crouch on the ground before the impulse (180 ms), 2 launch stretch, 3 held while rising, 4 held while |vy| < apex_speed (hang), 5 held until touch-down, 6-8 landing. Held durations are nominal; the game drives them by physics."
     },

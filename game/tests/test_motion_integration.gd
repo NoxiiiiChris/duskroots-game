@@ -86,7 +86,8 @@ func run() -> void:
 	app.player.visual.play("walk_east")
 	app.player.visual.set_frame_and_progress(5,0.4)
 	app.player.play_locomotion("run_north")
-	check(app.player.visual.frame==5 and is_equal_approx(app.player.visual.frame_progress,0.4),"Walk/sprint direction transition preserves anatomical step phase")
+	# 8-frame walk -> 6-frame sprint: the step phase maps proportionally (5.4/8 -> 4.05/6).
+	check(app.player.visual.frame==4 and absf(app.player.visual.frame_progress-0.05)<0.001,"Walk/sprint direction transition preserves anatomical step phase")
 	app.player.play_locomotion("walk_west")
 	check(app.player.visual.frame==5 and is_equal_approx(app.player.visual.frame_progress,0.4),"Sprint/walk transition preserves anatomical step phase")
 	app.player.play_directional_state("idle",1.0)

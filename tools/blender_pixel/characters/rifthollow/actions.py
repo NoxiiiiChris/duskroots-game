@@ -81,11 +81,12 @@ WALK_KEYS = {
     13: _walk_passing("R", "L", -1),
 }
 
-# --- RUN (in place): lean, bent arms, flight phase; mirrored halves. Game contract:
-# 8 frames x 70 ms loop (player.gd plays run clips scaled to ground speed).
-R_STRIDE = 0.13
-R_LIFT = 0.13
-R_ARM = 42
+# --- RUN (in place): pixel-art 6-frame sprint (user 2026-09-24: 8 frames at
+# ground speed read as frantic). Longer stride, calmer upper body; per leg:
+# contact, passing (high knee), flight. Game contract: loop, scaled to speed.
+R_STRIDE = 0.17
+R_LIFT = 0.14
+R_ARM = 30
 
 
 def _arm(side: str, swing: float, bend: float, out: float = 4.0):
@@ -96,29 +97,28 @@ def _arm(side: str, swing: float, bend: float, out: float = 4.0):
 def _run_phase(a: str, b: str, phase: int):
     """a = leg that lands at phase 0; b = the other one. Arms swing opposite to the legs."""
     sign = 1 if a == "L" else -1
-    cog = {0: (0.0, -0.030, 0.0), 1: (0.0, -0.040, 0.0), 2: (0.0, 0.000, 0.0), 3: (0.0, 0.022, 0.0)}[phase]
+    cog = {0: (0.0, -0.022, 0.0), 1: (0.0, -0.006, 0.0), 2: (0.0, 0.016, 0.0)}[phase]
     feet = {
-        0: ({"loc": (0, R_STRIDE, 0.0), "rot": (10, 0, 0)}, {"loc": (0, -R_STRIDE, 0.035), "rot": (-30, 0, 0)}),
-        1: ({"loc": (0, 0.045, 0.0)}, {"loc": (0, -0.07, 0.085), "rot": (-20, 0, 0)}),
-        2: ({"loc": (0, -0.035, 0.0), "rot": (-8, 0, 0)}, {"loc": (0, 0.02, R_LIFT), "rot": (-10, 0, 0)}),
-        3: ({"loc": (0, -0.105, 0.03), "rot": (-32, 0, 0)}, {"loc": (0, 0.105, 0.05), "rot": (8, 0, 0)}),
+        0: ({"loc": (0, R_STRIDE, 0.0), "rot": (10, 0, 0)}, {"loc": (0, -R_STRIDE, 0.05), "rot": (-30, 0, 0)}),
+        1: ({"loc": (0, 0.0, 0.0)}, {"loc": (0, 0.0, R_LIFT), "rot": (-10, 0, 0)}),
+        2: ({"loc": (0, -0.9 * R_STRIDE, 0.04), "rot": (-32, 0, 0)}, {"loc": (0, 0.9 * R_STRIDE, 0.06), "rot": (8, 0, 0)}),
     }[phase]
-    swing = {0: 1.0, 1: 0.55, 2: 0.0, 3: -0.6}[phase]
+    swing = {0: 1.0, 1: 0.0, 2: -0.8}[phase]
     pose = {
         "COG": {"loc": cog},
-        "SPINE": {"rot": (12, 6 * sign * swing, 0)},
-        "CHEST": {"rot": (4, 0, 0)},
-        "HEAD": {"rot": (-9, -5 * sign * swing, 0)},
+        "SPINE": {"rot": (13, 4 * sign * swing, 0)},
+        "CHEST": {"rot": (3, 0, 0)},
+        "HEAD": {"rot": (-10, -3 * sign * swing, 0)},
         f"IK_FOOT.{a}": feet[0],
         f"IK_FOOT.{b}": feet[1],
     }
     pose.update(_arm(a, -R_ARM * swing, 70))  # arm on the landing-leg side swings back
-    pose.update(_arm(b, R_ARM * swing, 80))
+    pose.update(_arm(b, R_ARM * swing, 78))
     return pose
 
 
-RUN_KEYS = {1 + 2 * i: _run_phase("L", "R", i) for i in range(4)}
-RUN_KEYS.update({9 + 2 * i: _run_phase("R", "L", i) for i in range(4)})
+RUN_KEYS = {1 + 2 * i: _run_phase("L", "R", i) for i in range(3)}
+RUN_KEYS.update({7 + 2 * i: _run_phase("R", "L", i) for i in range(3)})
 
 # --- JUMP (in place; player.gd moves the body). 12 calm key poses with small
 # pose deltas; held phases (rise, apex, fall) are driven by the game's physics.
