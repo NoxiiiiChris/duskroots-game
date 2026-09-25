@@ -2,21 +2,37 @@ class_name GeneratedWorld
 extends WorldRoot
 ## Streamed generated terrain around a focus point. The inherited bootstrap
 ## surface stays as the real fallback floor until spawn ground is verified.
+##
+## Main-thread work (chunk admission in stages, prop placement, edit swaps)
+## runs through one job queue with a per-frame time budget, so streaming and
+## edits never stall a frame (alpha-plan §3.1: stable 60 fps). Player terrain
+## edits go through `submit_edit` (TerrainEditAuthority); affected cells are
+## re-meshed on workers and swapped in atomically.
 
 signal fallback_activated
 signal chunk_resident(key: String, coord: ChunkCoord)
 signal chunk_evicted(key: String)
+signal terrain_edited(result: Dictionary)
 const START_DEADLINE_USEC := 10000000
 const SPAWN_CLEARING_METRES := 5.0
 ## Wading speed factor on shallow water cells.
 const SHALLOW_SPEED := 0.55
 const POND_SPEED := 0.7
+## Main-thread job budget per frame while playing / while loading.
+const FRAME_BUDGET_USEC := 3000
+const LOADING_BUDGET_USEC := 12000
+## Edit rebuilds running on workers at once.
+const MAX_REBUILDS := 2
+## Props narrower than this still block edits under their foot.
+const MIN_PROP_RADIUS := 0.25
 ## Extra glades kept free of props (e.g. the starter Moosling): [position, radius].
 var prop_clearings: Array = []
 
 var runtime: ChunkRuntimeCoordinator
 ## Canonical decimal world seed (WorldDescriptor.seed); set before _ready.
 var seed_text := "1"
+## World folder's edit directory; empty: edits are not persisted (test worlds).
+var edits_folder := ""
 var terrain: Dictionary = {}
 var status := "LOADING"
 var failure := ""
@@ -29,6 +45,24 @@ var ready_spawn := Vector3.ZERO
 var spawn_anchor := SPAWN
 var props := WorldPropCatalog.load_default()
 var wind: WindParticles
+var edits := TerrainEdits.new()
+var authority: TerrainEditAuthority
+## Last edit rebuild: worker ms and submit-to-swap ms (diagnostics/tests).
+var last_rebuild_ms := 0.0
+var last_edit_latency_ms := 0.0
+## Split of the slowest frame so far: update/collect/jobs ms and slowest job.
+var peak_parts := {}
+var _job_names: Array[String] = []
+var _jobs: Array[Callable] = []
+var _dirty := {}
+var _rebuilds := {}
+var _edited_cells := {}
+var _prop_columns := {}
+var _chunk_props := {}
+var _edit_started := {}
+## Chunks whose rebuilt mesh waits in the job queue: their next rebuild must
+## start from the swapped-in pieces, so it waits too.
+var _swapping := {}
 
 func _ready() -> void:
 	configure_substrate(ChunkRuntimeCoordinator.STREAMING)
@@ -38,6 +72,15 @@ func _ready() -> void:
 	if not runtime.failed.is_empty():
 		fail(runtime.failed)
 		return
+	if not edits_folder.is_empty():
+		var loaded := edits.load_folder(edits_folder)
+		if not loaded.ok:
+			fail(loaded.message)
+			return
+	_index_edited_cells()
+	runtime.edits = edits
+	authority = TerrainEditAuthority.create(edits,TerrainNaturalField.create(runtime.generator))
+	authority.blocked = _prop_blocks
 	spawn_anchor = runtime.generator.open_point_near(SPAWN)
 	focus = spawn_anchor
 	wind = WindParticles.new()
@@ -83,21 +126,79 @@ func _process(_delta: float) -> void:
 	var before := Time.get_ticks_usec()
 	for key: String in runtime.update(ChunkRuntimeCoordinator.coord_for_position(focus)):
 		_detach(key)
+	var updated := Time.get_ticks_usec()
 	for row: Dictionary in runtime.collect():
-		var body := TerrainPresenter.build(row)
+		_admit(row)
+	if not runtime.failed.is_empty():
+		fail(runtime.failed)
+		return
+	_collect_rebuilds()
+	_launch_rebuilds()
+	var collected := Time.get_ticks_usec()
+	var slowest := _run_jobs(before)
+	var total := (Time.get_ticks_usec()-before)/1000.0
+	if total>step_peak_ms:
+		step_peak_ms = total
+		peak_parts = {"update":(updated-before)/1000.0,"collect":(collected-updated)/1000.0,"job":slowest}
+
+## Runs queued main-thread jobs until the frame budget is spent (at least
+## one). Returns the slowest job as [name, ms] for diagnostics.
+func _run_jobs(since: int) -> Array:
+	var budget := FRAME_BUDGET_USEC if status=="READY" else LOADING_BUDGET_USEC
+	var slowest := ["",0.0]
+	while not _jobs.is_empty():
+		var job: Callable = _jobs.pop_front()
+		var name: String = _job_names.pop_front()
+		var started := Time.get_ticks_usec()
+		job.call()
+		var ms := (Time.get_ticks_usec()-started)/1000.0
+		if ms>float(slowest[1]): slowest = [name,ms]
+		if status=="FAILED_FALLBACK" or Time.get_ticks_usec()-since>=budget: break
+	return slowest
+
+func _queue(name: String, job: Callable, first: bool = false) -> void:
+	if first:
+		_jobs.push_front(job)
+		_job_names.push_front(name)
+	else:
+		_jobs.append(job)
+		_job_names.append(name)
+
+## Chunk admission in stages over separate jobs: visual, floor collision
+## (one per quadrant), step/cliff collision. Only a fully staged body takes part in
+## the collision-ready check.
+func _admit(row: Dictionary) -> void:
+	var key: String = row.request.chunk_key
+	_queue("visual",func() -> void:
+		var body := TerrainPresenter.build_visual(row)
 		if body==null:
 			fail("Terrain border or geometry mismatch")
 			return
 		body.set_meta("token",row.token)
-		body.set_meta("attached_frame",Engine.get_physics_frames())
+		body.set_meta("staging",true)
+		body.set_meta("edits",row.get("edits",{}))
 		add_child(body)
-		terrain[row.request.chunk_key] = body
-	if not runtime.failed.is_empty():
-		fail(runtime.failed)
-		return
-	step_peak_ms = maxf(step_peak_ms,(Time.get_ticks_usec()-before)/1000.0)
+		terrain[key] = body
+		for part in range(TerrainPresenter.FLOOR_PARTS):
+			_queue("floor",func() -> void:
+				if terrain.get(key)==body: TerrainPresenter.attach_floor(body,part))
+		_queue("sides",func() -> void:
+			if terrain.get(key)!=body: return
+			TerrainPresenter.attach_sides(body)
+			body.set_meta("staging",false)
+			body.set_meta("attached_frame",Engine.get_physics_frames())
+			# Edits made while this chunk was generating: re-mesh it.
+			var coord := ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)
+			if edits.window(Vector2i(coord.x,coord.y),ChunkRuntimeCoordinator.EDIT_MARGIN)!=body.get_meta("edits"):
+				_mark_dirty(key,_all_cells(coord))))
 
 func _detach(key: String) -> void:
+	_dirty.erase(key)
+	for column: Vector2i in _chunk_props.get(key,[]):
+		var count: int = _prop_columns.get(column,0)-1
+		if count<=0: _prop_columns.erase(column)
+		else: _prop_columns[column] = count
+	_chunk_props.erase(key)
 	if not terrain.has(key): return
 	var body: StaticBody3D = terrain[key]
 	terrain.erase(key)
@@ -114,6 +215,7 @@ func _physics_process(_delta: float) -> void:
 	for key: String in runtime.pending.keys():
 		if not terrain.has(key): continue
 		var body: StaticBody3D = terrain[key]
+		if body.get_meta("staging",true): continue
 		if Engine.get_physics_frames()<=int(body.get_meta("attached_frame"))+1: continue
 		var coord: ChunkCoord = runtime.pending[key].coord
 		var hit := terrain_ray(coord.x*16.0+8.0,coord.y*16.0+8.0)
@@ -129,16 +231,44 @@ func _physics_process(_delta: float) -> void:
 		status = "COLLISION_READY"
 		ready_msec = (Time.get_ticks_usec()-started_usec)/1000.0
 
+## Props go through the job queue one by one (ray + node per prop).
 func _place_props(body: StaticBody3D, coord: ChunkCoord) -> void:
+	var key: String = body.get_meta("chunk_key")
+	_chunk_props[key] = []
 	for candidate: Dictionary in WorldPropScatter.candidates(runtime.seed,props,coord,spawn_anchor,SPAWN_CLEARING_METRES,_prop_biome,_spacing_biome):
-		if _in_clearing(candidate.x,candidate.z) or not is_open_ground(candidate.x,candidate.z): continue
-		var hit := terrain_ray(candidate.x,candidate.z)
-		if hit.is_empty() or hit.collider!=body: continue
-		# Children of the chunk body, so eviction frees them with their ground.
-		var prop := WorldPropScatter.build(candidate,hit.position.y)
-		var leaves := TreeLeafEmitter.create(candidate.prop,props,str(cell_at(candidate.x,candidate.z).get("biome","")),candidate.x,candidate.z)
-		if leaves!=null: prop.add_child(leaves)
-		body.add_child(prop)
+		_queue("prop",func() -> void:
+			if terrain.get(key)!=body: return
+			if _in_clearing(candidate.x,candidate.z) or not is_open_ground(candidate.x,candidate.z): return
+			var hit := terrain_ray(candidate.x,candidate.z)
+			if hit.is_empty() or hit.collider!=body: return
+			# Children of the chunk body, so eviction frees them with their ground.
+			var prop := WorldPropScatter.build(candidate,hit.position.y)
+			var leaves := TreeLeafEmitter.create(candidate.prop,props,str(cell_at(candidate.x,candidate.z).get("biome","")),candidate.x,candidate.z)
+			if leaves!=null: prop.add_child(leaves)
+			body.add_child(prop)
+			_claim_prop_columns(key,candidate))
+
+## Solid props block edits on the columns under their foot.
+func _claim_prop_columns(key: String, candidate: Dictionary) -> void:
+	var prop: Dictionary = candidate.prop
+	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
+	var radius := maxf(float(prop.get("collision_radius",0.0)),footprint.length()*0.5)
+	if radius<=0.0: return
+	radius = maxf(radius,MIN_PROP_RADIUS)
+	var centre := Vector2(candidate.x,candidate.z)
+	var low := TerrainEdits.column_at(centre.x-radius,centre.y-radius)
+	var high := TerrainEdits.column_at(centre.x+radius,centre.y+radius)
+	for y in range(low.y,high.y+1):
+		for x in range(low.x,high.x+1):
+			var corner := Vector2(x,y)*TerrainEdits.COLUMN_METRES
+			var nearest := Vector2(clampf(centre.x,corner.x,corner.x+TerrainEdits.COLUMN_METRES),clampf(centre.y,corner.y,corner.y+TerrainEdits.COLUMN_METRES))
+			if nearest.distance_to(centre)>=radius: continue
+			var column := Vector2i(x,y)
+			_prop_columns[column] = int(_prop_columns.get(column,0))+1
+			_chunk_props[key].append(column)
+
+func _prop_blocks(column: Vector2i) -> bool:
+	return _prop_columns.has(column)
 
 ## Biome for prop scatter; empty (skip) where props must not stand.
 func _prop_biome(x: float, z: float) -> String:
@@ -167,12 +297,13 @@ func _chunk_cells(x: float, z: float) -> Dictionary:
 	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0,z)))
 	return terrain[key].get_meta("cells",{}) if terrain.has(key) else {}
 
-## Dry, flat ground away from cliff edges and water (props, mob spawns).
+## Dry, flat, unedited ground away from cliff edges and water (props, mob spawns).
 func is_open_ground(x: float, z: float) -> bool:
 	var cells := _chunk_cells(x,z)
 	var at := Vector2i(floori(x/2.0),floori(z/2.0))
 	var cell: Dictionary = cells.get(at,{})
 	if cell.is_empty() or cell.kind!="ground" or cell.biome=="beach": return false
+	if _edited_cells.has(at): return false
 	if not _pool_at(x,z,0.4).is_empty(): return false
 	for step: Vector2i in [Vector2i(-1,0),Vector2i(1,0),Vector2i(0,-1),Vector2i(0,1)]:
 		var other: Dictionary = cells.get(at+step,{})
@@ -203,6 +334,11 @@ func _pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
 	return {}
 
 func speed_scale_at(position: Vector3) -> float:
+	var column := TerrainEdits.column_at(position.x,position.z)
+	if edits.has_column(column):
+		# Edited ground: flooded columns wade like a shallow shore.
+		var value := edits.column(column)
+		return SHALLOW_SPEED if value.z!=TerrainEdits.NO_WATER and value.z>value.x else 1.0
 	if cell_at(position.x,position.z).get("kind","")=="water_shallow": return SHALLOW_SPEED
 	# Wading through a pond slows a little less than a lake shore.
 	return POND_SPEED if _pool_at(position.x,position.z).get("kind","")=="pond" else 1.0
@@ -211,6 +347,112 @@ func speed_scale_at(position: Vector3) -> float:
 func has_ground(position: Vector3) -> bool:
 	if status!="READY": return true
 	return chunk_manager.can_traverse(ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(position)))
+
+# --- Terrain edits -----------------------------------------------------------
+
+## Validates and applies one edit intent (see TerrainEditAuthority) and
+## schedules the re-mesh of every cell it can reach.
+func submit_edit(intent: Dictionary) -> Dictionary:
+	if authority==null or status!="READY": return {"ok":false,"reason":"not_ready","revision":-1,"changed":[],"flooded":0}
+	var result := authority.submit(intent)
+	if result.ok:
+		_schedule(result.changed)
+		terrain_edited.emit(result)
+	return result
+
+func _schedule(changed: Array) -> void:
+	var now := Time.get_ticks_usec()
+	for at: Vector2i in TerrainContourMesher.reach_cells(changed):
+		var key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(floori(at.x/8.0),floori(at.y/8.0)))
+		# Chunks not resident yet get the edits when they generate.
+		if not terrain.has(key): continue
+		_mark_dirty(key,{at:true})
+		if not _edit_started.has(key): _edit_started[key] = now
+	for column: Vector2i in changed:
+		_edited_cells[Vector2i(floori(column.x/4.0),floori(column.y/4.0))] = true
+
+func _mark_dirty(key: String, cells: Dictionary) -> void:
+	if not _dirty.has(key): _dirty[key] = {}
+	_dirty[key].merge(cells)
+
+func _all_cells(coord: ChunkCoord) -> Dictionary:
+	var result := {}
+	for y in range(8):
+		for x in range(8): result[Vector2i(coord.x*8+x,coord.y*8+y)] = true
+	return result
+
+func _launch_rebuilds() -> void:
+	for key: String in _dirty.keys():
+		if _rebuilds.size()>=MAX_REBUILDS: return
+		if _rebuilds.has(key) or _swapping.has(key) or not terrain.has(key): continue
+		var body: StaticBody3D = terrain[key]
+		if body.get_meta("staging",true): continue
+		var coord := ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)
+		var window := edits.window(Vector2i(coord.x,coord.y),ChunkRuntimeCoordinator.EDIT_MARGIN)
+		var previous: Dictionary = (body.get_meta("mesh_data") as Dictionary).get("pieces",{})
+		var only: Array = _dirty[key].keys()
+		# Without cached pieces the whole chunk is rebuilt.
+		if previous.is_empty(): only = []
+		_dirty.erase(key)
+		var out := {}
+		var task := WorkerThreadPool.add_task(ChunkRuntimeCoordinator.rebuild.bind(runtime.generator,coord,window,only,previous,out))
+		_rebuilds[key] = {"task":task,"out":out,"body":body,"window":window,"only":only}
+
+func _collect_rebuilds() -> void:
+	for key: String in _rebuilds.keys():
+		var job: Dictionary = _rebuilds[key]
+		if not WorkerThreadPool.is_task_completed(job.task): continue
+		WorkerThreadPool.wait_for_task_completion(job.task)
+		_rebuilds.erase(key)
+		var body: StaticBody3D = job.body
+		if terrain.get(key)!=body: continue
+		last_rebuild_ms = float(job.out.ms)
+		_swapping[key] = true
+		_queue("swap",func() -> void:
+			_swapping.erase(key)
+			if terrain.get(key)!=body: return
+			TerrainPresenter.swap(body,job.out.mesh,job.window,job.only)
+			body.set_meta("edits",job.window)
+			_hide_cover_props(body)
+			if _edit_started.has(key):
+				last_edit_latency_ms = (Time.get_ticks_usec()-int(_edit_started[key]))/1000.0
+				_edit_started.erase(key),true)
+
+## Non-solid cover plants on edited columns disappear with the old ground.
+func _hide_cover_props(body: StaticBody3D) -> void:
+	for child: Node in body.get_children():
+		if not child.has_meta("prop_id") or not child is Node3D: continue
+		var node := child as Node3D
+		if edits.has_column(TerrainEdits.column_at(node.position.x,node.position.z)): node.hide()
+
+func _index_edited_cells() -> void:
+	_edited_cells.clear()
+	for owner: Vector2i in edits.chunks:
+		for local: Vector2i in edits.chunks[owner].columns:
+			var column: Vector2i = owner*TerrainEdits.CHUNK_COLUMNS+local
+			_edited_cells[Vector2i(floori(column.x/4.0),floori(column.y/4.0))] = true
+
+## True while an edit is still being re-meshed or swapped in.
+func edits_settled() -> bool:
+	return _dirty.is_empty() and _rebuilds.is_empty() and _swapping.is_empty() and _edit_started.is_empty()
+
+## Writes changed edit regions (with every save). {ok, message}
+func flush_edits() -> Dictionary:
+	if edits_folder.is_empty(): return {"ok":true,"message":""}
+	return edits.flush(edits_folder)
+
+## Drops unsaved edits and re-reads the saved ones ("load last save").
+func reload_edits() -> Dictionary:
+	if edits_folder.is_empty():
+		edits.chunks.clear()
+		edits.revision = 0
+	else:
+		var loaded := edits.load_folder(edits_folder)
+		if not loaded.ok: return loaded
+	_index_edited_cells()
+	for key: String in terrain:
+		_mark_dirty(key,_all_cells(ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)))
+	return {"ok":true,"message":""}
 
 func prepare_spawn(player: CharacterBody3D) -> bool:
 	if status!="COLLISION_READY": return false
@@ -247,6 +489,13 @@ func fail(reason: String) -> void:
 	failure = reason
 	status = "FAILED_FALLBACK"
 	if runtime!=null and runtime.failed.is_empty(): runtime.abort(reason)
+	for key: String in _rebuilds:
+		WorkerThreadPool.wait_for_task_completion(_rebuilds[key].task)
+	_rebuilds.clear()
+	_dirty.clear()
+	_swapping.clear()
+	_jobs.clear()
+	_job_names.clear()
 	for body: StaticBody3D in terrain.values():
 		body.collision_layer = 0
 		body.collision_mask = 0
@@ -260,4 +509,7 @@ func fail(reason: String) -> void:
 	fallback_activated.emit()
 
 func _exit_tree() -> void:
+	for key: String in _rebuilds:
+		WorkerThreadPool.wait_for_task_completion(_rebuilds[key].task)
+	_rebuilds.clear()
 	if runtime!=null and runtime.failed.is_empty(): runtime.abort("World closed")

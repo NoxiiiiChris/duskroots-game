@@ -1,6 +1,6 @@
 # Duskroots Alpha plan — first Steam Playtest
 
-Status: `Planned` (plan accepted by the user 2026-09-24; no phase started).
+Status: `In progress` (plan accepted by the user 2026-09-24; phase A1 started 2026-09-24).
 This plan **replaces the "Binding post-R4 execution order"** in
 [rebaseline-clean-world-plan.md](rebaseline-clean-world-plan.md) (user
 decision 2026-09-24). The M0–M8 milestone system stays as a status vocabulary;
@@ -73,6 +73,25 @@ Proposed technical solution (to be proven in phase A1):
   The authority is plain data/logic without scene dependencies so it runs in
   the client host now and in the dedicated server later. Duplicate or stale
   intents change nothing (co-op acceptance).
+
+### 3.1 A1 decisions (user, 2026-09-24, after the A1 spike)
+
+Spike (code removed after A1 landed; the approach lives in `TerrainContourMesher`):
+captures `artifacts/a1-spike/` (`sheet_relief.png`, `sheet_edits.png`).
+
+| Topic | Decision |
+|---|---|
+| §13.10 natural terrain | **Refined too (option B)**: the generator itself produces 0.25 m steps (terrain v5, 8 steps per 2 m band, gentler plateau). Old v4 worlds are deleted by the user; no v4 compatibility. The natural look is accepted against the B spike plus a new review round (not "looks like today") |
+| Seeds | Every seed must produce an individual world; today every spawn sits at noise origin (simplex = 0 at (0,0) for every seed). v5 offsets the noise domain per seed |
+| Cliffs/ramps | Unchanged in metres: 0.25/0.5 m walkable, 0.75/1.0 m jumpable, from 1.5 m a railed cliff; narrow intermediate steps inside a 1.5 m drop stay a cliff; ramps bridge up to 1.5 m |
+| Brush looks | **soft** (organic terrace edge with outline, rounding as in the spike, a single column stays a round dot) and **hard** (crisp 0.5 m columns with outline, biome wall texture). No slope look |
+| Edit rules | Same climb thresholds as nature (digging into a deep pit means building out). Edits under a prop are **blocked**. Limits **absolute −8 m / +32 m** |
+| Flooding | Only generator lakes are water sources (ponds/puddles are decals; digging removes the decal there). Connecting a dry pit to a lake fills the **whole connected region** at or below the water level (capped) |
+| Persistence | Edits live in memory and are written **atomically with every save** (manual, day change) plus a new **autosave every 5 minutes and on leaving/quitting**; "load last save" also rolls back terrain. Format: **binary region files** (8×8 chunks) under `worlds/<id>/edits/`, versioned |
+| Performance | **Stable 60 fps**: no frame over 16.7 ms from streaming or edits; meshing, collision and props spread over workers/frames; an edit is visible after ≤150 ms. The current chunk-load stutter is fixed in A1 |
+| v5 relief (2026-09-25) | Accepted as measured: nearly all relief is fine walkable 0.25–0.5 m steps; natural ≥1.5 m cliffs are rare and ramps are no longer generated. Cliff/ledge rules are tested on edited terrain |
+| Decoration props | Non-solid cover plants on edited columns are hidden (not blocking); trees, rocks and bushes block edits |
+| A1 input | **Dev brush** (dev mode only): B toggles, LMB raises / RMB lowers 0.25 m under the cursor (hold to paint), `[`/`]` size 1–8 columns, H soft/hard. Replaced by the rift tool in A2 |
 
 ## 4. The rift tool
 
@@ -195,5 +214,5 @@ affect the phases above.
 8. Minimum target hardware for Windows/macOS (A9).
 9. Licence of the Desktop tile pack used in the world (A9 blocker if not
    commercial).
-10. Whether the fine terrain (0.5/0.25) should also refine the *natural*
-    generator output or only edits (A1 spike result first).
+10. ~~Whether the fine terrain should also refine the natural generator
+    output~~ — answered 2026-09-24: yes (option B), see §3.1.

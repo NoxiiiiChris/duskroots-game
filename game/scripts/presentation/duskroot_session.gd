@@ -14,6 +14,9 @@ var day_seen := 1
 var time_frozen := false
 var save_status := "Local Duskroot session · no autosave"
 var save_failed := false
+## Autosave (alpha-plan §3.1): every AUTOSAVE_SECONDS of play, plus on leaving.
+const AUTOSAVE_SECONDS := 300.0
+var autosave_elapsed := 0.0
 var weather_particles: CPUParticles3D
 
 func configure(owner_app: Node3D) -> void:
@@ -92,6 +95,9 @@ func _process(delta: float) -> void:
 		if not time_frozen:
 			world.tick(delta)
 			day_transition()
+		if save_enabled and not app.menu_open:
+			autosave_elapsed += delta
+			if autosave_elapsed>=AUTOSAVE_SECONDS: save_session()
 	# The PlayerEntity owns the element; presentation follows it.
 	var record: Entity = world.player_entity("local")
 	if record!=null and app.player!=null: app.player.apply_element(record.primary_element)
@@ -140,6 +146,14 @@ func save_session() -> bool:
 		# instead of a transient line nobody would see.
 		save_status = DuskrootLocale.t("MSG_TEST_WORLD_UNSAVED")
 		return false
+	autosave_elapsed = 0.0
+	# Terrain edits first: a failed edit write keeps the previous save intact.
+	if app.world_root is GeneratedWorld:
+		var flushed: Dictionary = app.world_root.flush_edits()
+		if not flushed.ok:
+			save_failed = true
+			save_status = flushed.message
+			return false
 	var response: Dictionary = saver.save_game(world.state)
 	save_failed = not response.ok
 	save_status = response.message
@@ -157,6 +171,11 @@ func load_session() -> void:
 	if response.state.players.size()!=1 or not response.state.players.has("local"):
 		save_status = DuskrootLocale.t("MSG_COOP_SAVE")
 		return
+	if app.world_root is GeneratedWorld:
+		var reloaded: Dictionary = app.world_root.reload_edits()
+		if not reloaded.ok:
+			save_status = reloaded.message
+			return
 	world.state = response.state
 	world.reset_runtime()
 	if app.mobs!=null: app.mobs.reload_from_authority()

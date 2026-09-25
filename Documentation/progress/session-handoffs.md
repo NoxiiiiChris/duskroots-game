@@ -3775,3 +3775,43 @@ Next session starts **phase A1 (terrain foundation)**:
 Working rules: ask instead of deciding (many questions welcome), German chat, Godot editor may be open
 (no headless `--import`; run suites one by one; `tools/check.py` imports first), commit only own files
 (other agents' docs stay uncommitted; mixed files: stage only own hunks).
+
+## SESSION HANDOFF — Claude A1 terrain foundation (2026-09-24 → 25)
+
+State: UNCOMMITTED in worktree `.claude/worktrees/busy-germain-e45827` (branch
+`claude/busy-germain-e45827`) on top of 845497a4; ask the user before committing. The
+worktree has its own `.godot` import cache (user-approved import inside the worktree only).
+
+User decisions (question rounds + A1 spike): recorded in [alpha-plan §3.1](../alpha-plan.md).
+Spike code was removed after A1 landed (approach now in `TerrainContourMesher`); images in
+`artifacts/a1-spike/` (`sheet_relief.png`, `sheet_edits.png`).
+
+Built:
+- Terrain v5 (`TerracedWorldGenerator`): 0.25 m steps, plateau 3.5, ramps 1.0–1.5 m, per-seed
+  noise domain offset (v4 spawned every world on the same meadow: Simplex = 0 at the origin).
+  Golden fixture `tests/fixtures/generated_world_v5.json`; shader level bias 64 (`LEVEL_BIAS`).
+- `TerrainContourMesher`: CSG edit columns (soft Gaussian / hard box field with walls on column
+  edges), flooded water, per-2 m-cell pieces (`only` rebuilds + `merge`), lazy generator cells.
+- `TerrainEdits` (sparse deltas, binary region files `edits/r.<rx>.<ry>.dked`, SHA-256, atomic),
+  `TerrainNaturalField`, `TerrainEditAuthority` (headless; intents, revisions, duplicate/stale,
+  rate, range, bounds −8/+32 m, props block, occupancy, flooding with cap 1024).
+- `GeneratedWorld`: main-thread job queue with per-frame budget (3 ms playing / 12 ms loading),
+  staged admission (visual → 4 floor quadrants → sides), props one per job, dirty-cell rebuilds
+  on workers with atomic `TerrainPresenter.swap` (only touched floor quadrants), `submit_edit`,
+  `flush_edits`/`reload_edits`. Admission validation/hash moved to the worker
+  (`ChunkManager.accept_verified`). These fix the chunk-load stutter (collect 18 ms + 12 ms floor BVH).
+- Save: edits flush with every save; autosave every 5 min; load-last-save reloads edits;
+  `WorldCatalogue.delete` also removes `edits/`. Dev brush (`TerrainDevBrush`, debug builds):
+  B toggle, LMB/RMB raise/lower, `[`/`]` size, H soft/hard.
+- Tests: new `tests/test_terrain_edits.gd`; `test_terrain_v2` and `test_generated_world` ported
+  to v5. Review captures: `tests/capture_a1_review.gd` → `artifacts/a1-review/`.
+- Later (2026-09-25): user accepted v5 relief (natural cliffs rare, no generated ramps; cliff/ledge
+  tests on edited terrain in `test_terrain_v2`); non-solid cover props hide on edits. Fixes: soft
+  edits use true distance away from their edge (no dark diamond), starter Moosling never on the
+  spawn (`open_point_near` avoid radius), chunks admitted strictly nearest first, flood water follows
+  the dug contour, joins its lake and shows a lake bed without edge outlines (`bed` UV2 flag, UV2.x
+  now level+64+1). Slime test picks a clear line. Measured: streaming peak 6–8 ms, edit swap 73–135 ms
+  (single brush), ~250 ms for a 40-intent burst.
+- Open: flood mouth still shows the natural beach edge like a sand bar (user to judge); review
+  captures `artifacts/a1-review/a1e_*` await user sign-off; commit needs user approval; the user
+  deletes old v4 worlds (`~/Library/Application Support/Godot/app_userdata/Duskroot/duskroot/worlds/`).

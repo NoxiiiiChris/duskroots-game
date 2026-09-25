@@ -20,7 +20,7 @@ uniform sampler2D base_atlas : source_color, filter_nearest, repeat_disable;
 uniform sampler2D over_atlas : source_color, filter_nearest, repeat_disable;
 uniform float atlas_slots = 7.0;
 // This chunk's cells plus the border ring (10x10): R = biome index / 255,
-// G = terrace level + 128 (/ 255).
+// G = terrace level (0.25 m steps) + 64 (/ 255); TerrainPresenter.LEVEL_BIAS.
 uniform sampler2D biome_map : filter_nearest, repeat_disable;
 uniform vec2 chunk_origin = vec2(0.0);
 uniform float cell_metres = 2.0;
@@ -50,6 +50,8 @@ varying vec3 world_pos;
 // edges do not follow cells, so a pixel's own cell may lie on another level;
 // blending uses the surface's own level, never the cell's.
 varying float surface_level;
+// BIOME_INDEX of the lake bed ("water") in TerrainPresenter.
+uniform int bed_biome = 9;
 // Distance to this terrace's own drop edge, and to the next wall's foot.
 varying float edge_metres;
 varying float foot_metres_left;
@@ -99,7 +101,11 @@ void fragment() {
 	vec2 local_cell = cell - floor(chunk_origin / cell_metres) + 1.0;
 	vec4 own = texelFetch(biome_map, ivec2(clamp(local_cell, vec2(0.0), vec2(9.0))), 0);
 	int own_biome = int(round(own.r * 255.0));
-	float own_level = surface_level > 0.5 ? (surface_level - 1.0 + 128.0) / 255.0 : own.g;
+	// Negative UV2.x: flooded ground (player edits) draws the lake bed.
+	bool bed = surface_level < -0.5;
+	float surface = abs(surface_level);
+	// UV2.x = level + 64 + 1 (TerrainPresenter.LEVEL_BIAS), map G = level + 64.
+	float own_level = surface > 0.5 ? (surface - 1.0) / 255.0 : own.g;
 	// Score each biome of the same-level 3x3 neighbourhood.
 	int ids[9];
 	float scores[9];
@@ -134,6 +140,7 @@ void fragment() {
 		float score = scores[k] + organic * jitter + dither * 0.12;
 		if (score > best) { best = score; biome = ids[k]; }
 	}
+	if (bed) biome = bed_biome;
 	int set = set_of[biome];
 	vec3 color = base_color(set, p / tile_metres);
 	// Overlay: per-block orientation (4 rotations x mirror) or hidden.
@@ -155,7 +162,9 @@ void fragment() {
 	// Edges on whole texels: the outline and lip read as pixel lines.
 	float edge = floor(edge_metres * px_per_metre + 0.5) / px_per_metre;
 	float shade = 1.0;
-	if (edge < outline_metres) shade = outline_dark;
+	// Flooded ground keeps no outline/lip: it would shine through the water.
+	if (bed) shade = 1.0;
+	else if (edge < outline_metres) shade = outline_dark;
 	else if (edge < lip_metres) shade = lip_light;
 	// Two-step contact shade toward the foot of a higher wall.
 	float foot = foot_metres_left;

@@ -14,12 +14,17 @@ const WORLD := "overworld"
 const CHUNK_METRES := 16.0
 ## Main-thread admission (validation + mesh build) costs ~4 ms per chunk.
 const COLLECT_PER_FRAME := 1
+## Edit columns handed to a chunk's mesher: its own plus this margin (covers
+## the neighbour cell ring and the mesher's EDIT_REACH).
+const EDIT_MARGIN := 8
 
 var generation_config := WorldGenerationConfig.from_data(PROFILE)
 var config: WorldGenerationConfig
 var manager: ChunkManager
 var seed: WorldSeed
 var generator: TerracedWorldGenerator
+## Player terrain edits (owned by the world); null means none.
+var edits: TerrainEdits
 var center: ChunkCoord
 var residents: Dictionary = {}   # key -> ChunkCoord, collision verified
 var pending: Dictionary = {}     # key -> {coord, token}, attached, awaiting collision
@@ -79,15 +84,16 @@ func update(new_center: ChunkCoord) -> Array[String]:
 			abort("Manager capacity or token exhausted")
 			return evicted
 		var out := {}
-		var task := WorkerThreadPool.add_task(_generate.bind(generator,generation_config,coord,out))
-		jobs[key] = {"coord":coord,"token":token,"task":task,"out":out}
+		var window := edits.window(Vector2i(coord.x,coord.y),EDIT_MARGIN) if edits!=null else {}
+		var task := WorkerThreadPool.add_task(_generate.bind(generator,generation_config,coord,out,window,config))
+		jobs[key] = {"coord":coord,"token":token,"task":task,"out":out,"edits":window}
 	return evicted
 
 func _distance(key: String) -> int:
 	var coord := ChunkStreamingPlan._coord_from_key(key,WORLD)
 	return maxi(absi(coord.x-center.x),absi(coord.y-center.y))
 
-static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationConfig, coord: ChunkCoord, out: Dictionary) -> void:
+static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationConfig, coord: ChunkCoord, out: Dictionary, window: Dictionary = {}, accept: WorldGenerationConfig = null) -> void:
 	var started := Time.get_ticks_usec()
 	var chunk := source.generate(coord)
 	var borders := {}
@@ -99,33 +105,54 @@ static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationC
 	out["pools"] = source.pools(coord)
 	# Contoured terrace/shore geometry is pure data: build it off the main thread.
 	var size := 8
-	out["mesh"] = TerrainContourMesher.mesh(source.cells_around(coord,3),coord.x*size,coord.y*size,source.edge_seed())
+	out["mesh"] = TerrainContourMesher.mesh(source.cells_around(coord,3),coord.x*size,coord.y*size,source.edge_seed(),window)
 	# Snapshot and hash are pure and expensive; keep them off the main thread.
 	out["snapshot"] = WorldGenerationResultBatch.snapshot(chunk,settings) if chunk!=null else {}
 	out["hash"] = chunk.base_hash(settings) if chunk!=null else ""
+	# The manager's admission check, done here instead of on the main thread.
+	if accept!=null and chunk!=null:
+		out["accept_valid"] = chunk.valid(accept)
+		out["accept_hash"] = chunk.base_hash(accept)
 	out["ms"] = (Time.get_ticks_usec()-started)/1000.0
 
 ## Completed, admitted rows ready for presentation (at most jobs_per_frame).
 func collect() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	if not failed.is_empty(): return rows
-	for key: String in jobs.keys():
+	# Strictly nearest first: a farther chunk that finished early waits for the
+	# ground nearer the player (a few ms at most).
+	var order: Array = jobs.keys()
+	if center!=null: order.sort_custom(func(a: String, b: String) -> bool: return _distance(a)<_distance(b))
+	for key: String in order:
 		if rows.size()>=COLLECT_PER_FRAME: break
 		var job: Dictionary = jobs[key]
-		if not WorkerThreadPool.is_task_completed(job.task): continue
+		if not WorkerThreadPool.is_task_completed(job.task): break
 		WorkerThreadPool.wait_for_task_completion(job.task)
 		jobs.erase(key)
 		_backlog = true
 		var chunk: WorldChunkState = job.out.get("chunk")
-		if chunk==null or chunk.generation_identity!=generator.identity() or not manager.accept_data(chunk,job.token):
+		var accepted := manager.accept_verified(chunk,job.token,bool(job.out.get("accept_valid",false)),str(job.out.get("accept_hash",""))) if job.out.has("accept_hash") else manager.accept_data(chunk,job.token)
+		if chunk==null or chunk.generation_identity!=generator.identity() or not accepted:
 			abort("Generated chunk rejected: "+key)
 			return []
 		generated += 1
 		peak_ms = maxf(peak_ms,float(job.out.ms))
 		pending[key] = {"coord":job.coord,"token":job.token}
 		rows.append({"request":{"chunk_key":key},"token":job.token,
-			"chunk":job.out.snapshot,"borders":job.out.borders,"water":job.out.get("water",PackedFloat32Array()),"pools":job.out.get("pools",[]),"mesh":job.out.get("mesh",{}),"chunk_hash":job.out.hash})
+			"chunk":job.out.snapshot,"borders":job.out.borders,"water":job.out.get("water",PackedFloat32Array()),"pools":job.out.get("pools",[]),"mesh":job.out.get("mesh",{}),"chunk_hash":job.out.hash,"edits":job.edits})
 	return rows
+
+## Worker: re-meshes the `only` cells of a chunk with `window` edits and
+## merges them into the chunk's previous per-cell pieces.
+static func rebuild(source: TerracedWorldGenerator, coord: ChunkCoord, window: Dictionary, only: Array, previous: Dictionary, out: Dictionary) -> void:
+	var started := Time.get_ticks_usec()
+	var fresh := TerrainContourMesher.mesh(source.cells_around(coord,3),coord.x*8,coord.y*8,source.edge_seed(),window,only)
+	var pieces := previous.duplicate()
+	for at: Vector2i in fresh.pieces: pieces[at] = fresh.pieces[at]
+	var merged := TerrainContourMesher.merge(pieces)
+	merged["pieces"] = pieces
+	out["mesh"] = merged
+	out["ms"] = (Time.get_ticks_usec()-started)/1000.0
 
 func collision_ready(key: String, token: int) -> bool:
 	if not failed.is_empty() or not pending.has(key) or pending[key].token!=token: return false

@@ -153,6 +153,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	world_root = create_world()
 	if world_root is GeneratedWorld and target!=null:
 		world_root.seed_text = target.seed
+		world_root.edits_folder = catalogue.folder_for(target.world_id)+"/"+WorldCatalogue.EDITS_FOLDER
 	add_child(world_root)
 	if world_root.has_signal("fallback_activated"):
 		world_root.fallback_activated.connect(_on_world_fallback)
@@ -181,6 +182,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		mobs.name = "Mobs"
 		add_child(mobs)
 		mobs.configure(world_root,player,session.world)
+		_configure_edit_authority()
 	if target!=null:
 		menu_open = true
 		menu_scrim.show()
@@ -212,6 +214,25 @@ func close_world(save: bool) -> bool:
 	app_state = "title"
 	backdrop.show()
 	return true
+
+## The local host feeds the terrain edit authority its actor and occupants.
+func _configure_edit_authority() -> void:
+	var authority: TerrainEditAuthority = world_root.authority
+	if authority==null: return
+	authority.actor_position = func(actor: String) -> Variant:
+		return player.global_position if actor=="local" and player!=null and is_instance_valid(player) else null
+	authority.occupants = func() -> Array:
+		var result := []
+		if player!=null and is_instance_valid(player): result.append({"position":player.global_position,"radius":0.35})
+		if mobs!=null and is_instance_valid(mobs):
+			for body: Node in mobs.find_children("*","CharacterBody3D",true,false):
+				result.append({"position":(body as Node3D).global_position,"radius":0.35})
+		return result
+	if OS.is_debug_build():
+		var brush := TerrainDevBrush.new()
+		brush.name = "TerrainDevBrush"
+		world_root.add_child(brush)
+		brush.configure(self)
 
 func cancel_load() -> void:
 	if app_state!="loading": return

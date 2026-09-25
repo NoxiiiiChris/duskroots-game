@@ -12,6 +12,8 @@ extends RefCounted
 const DEFAULT_ROOT := "user://duskroot/worlds"
 const DESCRIPTOR_FILE := "world.json"
 const SAVE_FILE := "save.json"
+## Terrain edit region files (TerrainEdits), the only allowed subfolder.
+const EDITS_FOLDER := "edits"
 const MAX_DESCRIPTOR_BYTES := 16384
 const MAX_WORLDS := 200
 
@@ -108,8 +110,16 @@ func delete(world_id: String) -> Dictionary:
 	var parent := ProjectSettings.globalize_path(root).simplify_path()
 	if inside.get_base_dir()!=parent or not DirAccess.dir_exists_absolute(folder): return _failure(DuskrootLocale.t("MSG_WORLD_NOT_FOUND"))
 	if find(world_id)==null: return _failure(DuskrootLocale.t("MSG_WORLD_UNREADABLE"))
-	if not DirAccess.get_directories_at(folder).is_empty(): return _failure(DuskrootLocale.t("MSG_WORLD_CONTENT"))
-	var error := _remove_folder(folder)
+	for sub: String in DirAccess.get_directories_at(folder):
+		if sub!=EDITS_FOLDER or not DirAccess.get_directories_at(folder+"/"+sub).is_empty(): return _failure(DuskrootLocale.t("MSG_WORLD_CONTENT"))
+	var error := OK
+	if DirAccess.dir_exists_absolute(folder+"/"+EDITS_FOLDER):
+		# Only the world's own edit files (regions and interrupted temp files).
+		for file: String in DirAccess.get_files_at(folder+"/"+EDITS_FOLDER):
+			if not (file.ends_with(".dked") or file.ends_with(".dked.tmp")): return _failure(DuskrootLocale.t("MSG_WORLD_CONTENT"))
+		error = _remove_folder(folder+"/"+EDITS_FOLDER)
+		if error!=OK: return _failure(DuskrootLocale.t("MSG_WORLD_DELETE_PARTIAL") % error_string(error))
+	error = _remove_folder(folder)
 	if error!=OK: return _failure(DuskrootLocale.t("MSG_WORLD_DELETE_PARTIAL") % error_string(error))
 	return {"ok":true,"message":DuskrootLocale.t("MSG_WORLD_DELETED")}
 

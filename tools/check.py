@@ -180,7 +180,6 @@ commands = [
     ('terrain-contour-two-start-tests', ['--headless', '--script', 'res://tests/test_terrain_contour_two_start.gd']),
     ('terrain-contour-two-start-counts-tests', ['--headless', '--script', 'res://tests/test_terrain_contour_two_start_counts.gd']),
     ('world-interaction-tests', ['--headless', '--script', 'res://tests/test_world_interaction.gd']),
-    ('render-spike-tests', ['--headless', '--script', 'res://tests/test_render_spike.gd']),
     ('session-state-tests', ['--headless', '--script', 'res://tests/test_session_state.gd']),
     ('save-system-tests', ['--headless', '--script', 'res://tests/test_save_system.gd']),
     ('playable-duskroot-tests', ['--headless', '--script', 'res://tests/test_playable_duskroot.gd']),

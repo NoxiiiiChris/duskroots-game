@@ -1,0 +1,59 @@
+{
+  "cases": [
+    {
+      "chunk_hash": "a832a8ccde31384683deaa356b354175857453461699564866463ccad3498c9a",
+      "coord": [
+        0.0,
+        0.0
+      ],
+      "kinds": {
+        "ground": 64
+      }
+    },
+    {
+      "chunk_hash": "4cc661dc7b91090dbdc4348936012ff8bbe2fd23aac4a8b2e9c783ca01fe5dcc",
+      "coord": [
+        -1.0,
+        -1.0
+      ],
+      "kinds": {
+        "ground": 64
+      }
+    },
+    {
+      "chunk_hash": "f72f5eba62ae716425480dc2a740119035901fa22afb4c7c19dd93f495cf0e25",
+      "coord": [
+        3.0,
+        -2.0
+      ],
+      "kinds": {
+        "ground": 64
+      }
+    },
+    {
+      "chunk_hash": "777fbc4d65d1b586fc65ddbc013592aa88955a08634fa43600f3014d1cc1f49f",
+      "coord": [
+        -6.0,
+        4.0
+      ],
+      "kinds": {
+        "ground": 64
+      }
+    },
+    {
+      "chunk_hash": "3f557fdb0e6d46526e64c5f42a5cf6cf7df5ad541caec328e499fa65c8ea4daa",
+      "coord": [
+        10.0,
+        10.0
+      ],
+      "kinds": {
+        "ground": 41,
+        "ice": 23
+      }
+    }
+  ],
+  "contract": "r5-terrace-v5",
+  "identity": "9b4160b10d674befc75537422acb5d66ab6a96816f9613fee2ff1319ccd34a10",
+  "seed": "1",
+  "version": 5
+}

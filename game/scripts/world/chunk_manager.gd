@@ -28,6 +28,17 @@ func accept_data(chunk: WorldChunkState, token: int) -> bool:
 	_requests[key].stage = Stage.DATA_READY
 	return true
 
+## Same stage transition as accept_data for a chunk that its generation
+## worker already validated and hashed against this manager's config (keeps
+## ~15 ms of validation and hashing off the main thread per chunk).
+func accept_verified(chunk: WorldChunkState, token: int, valid: bool, hash: String) -> bool:
+	if chunk==null or not valid or hash.is_empty(): return false
+	var key := chunk.world_id+"/"+chunk.coord.key()
+	if not _requests.has(key) or _requests[key].token!=token or _requests[key].stage!=Stage.REQUESTED: return false
+	_requests[key].hash = hash
+	_requests[key].stage = Stage.DATA_READY
+	return true
+
 func mark_collision_ready(key: String, token: int) -> bool:
 	if config==null or not config.valid(): return false
 	if not _requests.has(key) or _requests[key].token!=token or _requests[key].stage!=Stage.DATA_READY: return false

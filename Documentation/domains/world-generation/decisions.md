@@ -90,3 +90,13 @@ No generator execution, workers, Manager or production effect.
 - World-object selection consumes approved semantic registry IDs. Visual
   variants and shader phase use independent presentation domains and cannot
   perturb deterministic terrain, resource or dungeon generation.
+
+## Amendment — terrain v5 (user, 2026-09-24)
+
+Binding source: [alpha-plan §3.1](../../alpha-plan.md). The natural generator uses 0.25 m
+steps (`TerracedWorldGenerator` v5, contract `r5-terrace-v5`, 8 steps per 2 m band, plateau
+3.5, ramps 1.0–1.5 m); v4 worlds are not supported (the user deletes them). Every seed
+samples its noise at its own domain offset: Simplex is 0 at the origin for every seed, so
+v4 spawned every world on the same flat meadow. Player edits compose into the contour
+fields as CSG, so untouched terrain is exactly the generator's. Golden fixture:
+`game/tests/fixtures/generated_world_v5.json`.
