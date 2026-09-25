@@ -173,6 +173,379 @@
   "canonical_reference": "game/assets/references/creatures/slime_v2_idle/south.png",
   "canonical_reference_sha256": "a073d56d8c2e85399340fe5da292864fe7fdec0832d0bf7129de374e1bc91321",
   "reference_dir": "game/assets/references/creatures/slime_v2_idle",
-  "animations": {},
+  "animations": {
+    "rig_stress": {
+      "action": "SLIME_RIG_STRESS",
+      "game": false,
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 2,
+      "loop": true,
+      "frame_durations_ms": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+      ],
+      "frame_semantics": [
+        "rest",
+        "squash",
+        "stretch",
+        "lean_forward",
+        "lean_side",
+        "front_bulge",
+        "melt",
+        "pinched_base"
+      ],
+      "note": "Rig gate only (never exported to the game)"
+    },
+    "idle": {
+      "action": "SLIME_IDLE",
+      "frame_start": 1,
+      "frame_end": 18,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "settle",
+        "rise",
+        "rise",
+        "tallest",
+        "fall",
+        "settle"
+      ],
+      "frame_count_rationale": "User 2026-09-25 (kompakt): 6 held breathing poses, 1200 ms loop (was 8 x 175 ms)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "walk": {
+      "action": "SLIME_WALK",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19,
+        22
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "rest",
+        "crouch",
+        "takeoff",
+        "rise",
+        "apex",
+        "fall",
+        "land",
+        "recover"
+      ],
+      "frame_count_rationale": "User 2026-09-25 (kompakt): one hop in 8 poses, 800 ms (was 12 frames / 750 ms); the game lifts the sprite (height_px)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          2,
+          8,
+          11,
+          7,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0.5,
+          1,
+          1,
+          1,
+          0.3,
+          0
+        ]
+      }
+    },
+    "attack": {
+      "action": "SLIME_ATTACK",
+      "frame_start": 1,
+      "frame_end": 33,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19,
+        22,
+        25,
+        28,
+        31
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "notice",
+        "wind_back",
+        "crouch",
+        "coiled",
+        "takeoff",
+        "flight",
+        "strike",
+        "impact",
+        "land",
+        "recoil",
+        "settle"
+      ],
+      "frame_count_rationale": "User 2026-09-25 (kompakt): leap strike in 11 poses, 1100 ms; events re-gridded to 100 ms (were 400/630/740/800/1100)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          6,
+          16,
+          22,
+          12,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0.5,
+          1,
+          1,
+          1,
+          0.3,
+          0,
+          0
+        ],
+        "events": {
+          "anticipation": 0,
+          "takeoff": 400,
+          "active_start": 600,
+          "impact": 700,
+          "active_end": 800,
+          "recovery_end": 1100
+        }
+      }
+    },
+    "death": {
+      "action": "SLIME_DEATH",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19,
+        22
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "recoil",
+        "wobble",
+        "sag",
+        "sag_deeper",
+        "melt",
+        "puddle",
+        "puddle_spread",
+        "puddle_hold"
+      ],
+      "frame_count_rationale": "User 2026-09-25 (kompakt): recoil, sag, melt into a puddle in 8 poses, 1400 ms (was 16 x 85 ms); last pose holds",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "hurt": {
+      "action": "SLIME_HURT",
+      "frame_start": 1,
+      "frame_end": 9,
+      "sample_frames": [
+        1,
+        4,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "squash_back",
+        "overshoot",
+        "settle"
+      ],
+      "frame_count_rationale": "User 2026-09-25: new clip, 3 poses / 300 ms; the white hit flash of slime_brain stays",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "spawn": {
+      "action": "SLIME_SPAWN",
+      "frame_start": 1,
+      "frame_end": 15,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "puddle",
+        "swell",
+        "stretch",
+        "squash",
+        "rest"
+      ],
+      "frame_count_rationale": "User 2026-09-25: new clip, 5 poses / 700 ms, the slime swells out of the ground",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
   "eye_source": "reference"
 }

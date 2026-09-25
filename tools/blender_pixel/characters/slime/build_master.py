@@ -26,8 +26,11 @@ sys.path.insert(0, str(HERE.parent.parent))
 
 import importlib  # noqa: E402
 
+import actions  # noqa: E402
 import blender_render_rig  # noqa: E402
 
+# live MCP sessions keep modules cached between runs
+importlib.reload(actions)
 importlib.reload(blender_render_rig)
 build_render_rig = blender_render_rig.build_render_rig
 load_profile = blender_render_rig.load_profile
@@ -188,6 +191,87 @@ def project_reference_eyes(scene, body) -> tuple[bpy.types.Image, int]:
     return mask, count
 
 
+
+# ---------------------------------------------------------------- rig
+# Blob rig (user decision 2026-09-25): COG at the ground centre (its scale squashes
+# the whole body about the ground), a spine of BASE -> BODY -> TOP and four
+# horizontal LOBE bones for bulges. Weights are procedural (height bands and
+# direction lobes), so they are deterministic and smooth on the dense source mesh.
+BAND = {"base_top": 0.50, "top_start": 0.55}   # height fractions (t = z / height)
+LOBES = {"F": (0.0, -1.0), "B": (0.0, 1.0), "L": (1.0, 0.0), "R": (-1.0, 0.0)}  # .L = +X (Blender convention)
+LOBE_T, LOBE_WIDTH, LOBE_MAX = 0.30, 0.50, 0.50  # broad and soft: a narrow lobe pinched a nose with a crease
+
+
+def _smooth(a: float, b: float, x: float) -> float:
+    t = min(max((x - a) / (b - a), 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def build_rig(col, root_obj, body) -> bpy.types.Object:
+    zs = [v.co.z for v in body.data.vertices]
+    xs = [v.co.x for v in body.data.vertices]
+    h, r = max(zs), (max(xs) - min(xs)) / 2
+    arm = bpy.data.armatures.new("SLIME_rig_data")
+    arm.display_type = "OCTAHEDRAL"
+    rig = bpy.data.objects.new("SLIME_RIG", arm)
+    col.objects.link(rig)
+    rig.parent = root_obj
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm.edit_bones
+
+    def bone(name, head, tail, parent=None, deform=True, connect=False):
+        b = eb.new(name)
+        b.head, b.tail = head, tail
+        if parent:
+            b.parent = eb[parent]
+            b.use_connect = connect
+        b.use_deform = deform
+        return b
+    bone("ROOT", (0, 0, 0), (0, 0.25 * r, 0), deform=False)
+    bone("COG", (0, 0, 0), (0, 0, 0.25 * h), "ROOT", deform=False)
+    bone("BASE", (0, 0, 0), (0, 0, 0.40 * h), "COG")
+    bone("BODY", (0, 0, 0.40 * h), (0, 0, 0.70 * h), "BASE", connect=True)
+    bone("TOP", (0, 0, 0.70 * h), (0, 0, 1.00 * h), "BODY", connect=True)
+    for key, (dx, dy) in LOBES.items():
+        bone(f"LOBE.{key}", (0, 0, LOBE_T * h), (dx * 0.9 * r, dy * 0.9 * r, LOBE_T * h), "BASE")
+    for b in eb:  # rolls: spine local Z forward (-Y), lobes local Z up
+        b.align_roll(Vector((0.0, 0.0, 1.0)) if b.name.startswith("LOBE") else Vector((0.0, -1.0, 0.0)))
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for pb in rig.pose.bones:
+        pb.rotation_mode = "XYZ"
+    ctrl = arm.collections.new("CONTROLS")
+    dfm = arm.collections.new("DEFORM")
+    for b in arm.bones:
+        (dfm if b.use_deform else ctrl).assign(b)
+
+    # procedural weights
+    groups = {n: body.vertex_groups.new(name=n) for n in ["BASE", "BODY", "TOP"] + [f"LOBE.{k}" for k in LOBES]}
+    for v in body.data.vertices:
+        t = v.co.z / h
+        rad = math.hypot(v.co.x, v.co.y)
+        w_top = _smooth(BAND["top_start"], 0.95, t)
+        w_base = 1.0 - _smooth(0.15, BAND["base_top"], t)
+        w_body = max(0.0, 1.0 - w_top - w_base)
+        lobes = {}
+        if rad > 1e-6:
+            for k, (dx, dy) in LOBES.items():
+                c = max(0.0, (v.co.x * dx + v.co.y * dy) / rad)
+                bell = max(0.0, 1.0 - abs(t - LOBE_T) / LOBE_WIDTH)
+                lobes[k] = LOBE_MAX * c ** 1.5 * (rad / r) ** 1.5 * bell
+        rest = 1.0 - min(0.9, sum(lobes.values()))
+        for name, w in (("BASE", w_base * rest), ("BODY", w_body * rest), ("TOP", w_top * rest)):
+            if w > 1e-4:
+                groups[name].add([v.index], w, "REPLACE")
+        for k, w in lobes.items():
+            if w > 1e-4:
+                groups[f"LOBE.{k}"].add([v.index], w, "REPLACE")
+    body.parent = rig
+    mod = body.modifiers.new("rig", "ARMATURE")
+    mod.object = rig
+    return rig
+
+
 # ---------------------------------------------------------------- material
 def _srgb_to_linear(c: float) -> float:
     c = c / 255.0
@@ -317,7 +401,7 @@ def build_material(profile: dict, eye_mask: bpy.types.Image | None = None) -> bp
 
 # ---------------------------------------------------------------- main
 def build(save: bool = False, save_copy: Path | None = None, eye_source: str | None = None,
-          shape: dict | None = None) -> dict:
+          shape: dict | None = None, pose_style: dict | None = None) -> dict:
     """eye_source: "model" (grooves of the source model) or "reference" (projected from the
     South reference); default character.json "eye_source"."""
     reset_scene()
@@ -349,8 +433,11 @@ def build(save: bool = False, save_copy: Path | None = None, eye_source: str | N
         body_info.pop("eye_faces")
     body_info["eye_source"] = eye_source
     body.data.materials.append(build_material(profile, eye_mask))
+    rig = build_rig(rig_col, root, body)
+    info_actions = actions.build_all(rig, pose_style)
+    body_info["bones"] = [b.name for b in rig.data.bones]
 
-    info = {"objects": sorted(o.name for o in bpy.data.objects), "body": body_info}
+    info = {"objects": sorted(o.name for o in bpy.data.objects), "body": body_info, "actions": info_actions}
     if save_copy is not None:
         Path(save_copy).parent.mkdir(parents=True, exist_ok=True)
         if eye_mask is not None:
@@ -371,5 +458,6 @@ if __name__ == "__main__":
     copy = next((a.split("=", 1)[1] for a in argv if a.startswith("--save-copy=")), None)
     eyes = next((a.split("=", 1)[1] for a in argv if a.startswith("--eyes=")), None)
     shape = next((json.loads(a.split("=", 1)[1]) for a in argv if a.startswith("--shape=")), None)
+    style = next((json.loads(a.split("=", 1)[1]) for a in argv if a.startswith("--style=")), None)
     print("SLIME_BUILD", json.dumps(build(save="--save" in argv, save_copy=Path(copy) if copy else None,
-                                          eye_source=eyes, shape=shape)))
+                                          eye_source=eyes, shape=shape, pose_style=style)))
