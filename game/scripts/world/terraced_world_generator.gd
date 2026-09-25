@@ -1,25 +1,31 @@
 class_name TerracedWorldGenerator
 extends RefCounted
-## Terrain v4: fractal Brownian motion (fBm) of Simplex noise, quantised to a
-## 0.5 m step grid. A low-frequency continent layer and a five-octave detail
+## Terrain v5 (2026-09-24, alpha-plan §3.1): fractal Brownian motion (fBm)
+## of Simplex noise, quantised to a 0.25 m step grid (v4 used 0.5 m). A low-frequency continent layer and a five-octave detail
 ## layer give coarse landmasses and fine relief at once; a plateau curve inside
 ## each 2 m band turns the steps into readable terraces and real cliffs.
+## Every seed samples the noise at its own far-away domain offset: Simplex is
+## 0 at the origin for any seed, so without it every world spawned on the
+## same flat 2 m meadow.
 ## Climate fields pick biomes; lakes keep the cell grid as their shore (frozen
 ## in snow); rounded ponds and puddles are placed per chunk.
 ## Pure data: no scene, asset or global RNG owner. Noise objects live per call.
 
-const VERSION := 4
-const CONTRACT := "r4-terrace-v4"
-const STEP_MM := 500
-const STEP_METRES := 0.5
-const BAND_STEPS := 4
+const VERSION := 5
+const CONTRACT := "r5-terrace-v5"
+const STEP_MM := 250
+const STEP_METRES := 0.25
+const BAND_STEPS := 8
 const BAND_METRES := 2.0
-## Plateau curve exponent inside a band: well above 1 keeps each band flat
-## for long and packs its rise into a short run, so edges mix 0.5 m steps,
-## 1.0 m ledges and 1.5-2 m cliffs.
-const PLATEAU := 7.0
-## Ramps bridge ledges and cliffs up to this many steps (1.5 m).
-const MAX_RAMP_RISE := 3
+## Plateau curve exponent inside a band: above 1 keeps the lower part of each
+## band flat and packs its rise into 0.25 m steps toward the band top, so
+## edges mix fine steps, 1.0 m ledges and 1.5-2 m cliffs (user choice B).
+const PLATEAU := 3.5
+## Ramps bridge ledges and cliffs from 1.0 m up to 1.5 m (in steps).
+const MIN_RAMP_RISE := 4
+const MAX_RAMP_RISE := 6
+## Noise domain offsets per seed lie within this many metres of the origin.
+const DOMAIN_SPAN := 50000
 ## Continuous height (m) below which lakes form; lake surfaces sit at step 0.
 const WATER_METRES := 0.0
 const DEEP_METRES := 1.4
@@ -36,6 +42,7 @@ var _world := ""
 var _config: WorldGenerationConfig
 var _metres := 2.0
 var _seeds := {}
+var _offset := Vector2.ZERO
 
 static func create(seed: WorldSeed, config: WorldGenerationConfig, world: String = "overworld") -> TerracedWorldGenerator:
 	if seed==null or WorldSeed.create(seed.value)==null or config==null or not config.valid() or not WorldContract.token(world): return null
@@ -47,6 +54,9 @@ static func create(seed: WorldSeed, config: WorldGenerationConfig, world: String
 	for layer: String in ["continent","detail","temperature","moisture","grove"]:
 		# Seven hex digits fit a positive int; one integer seed per noise layer.
 		generator._seeds[layer] = generator._seed.domain_hash("terrain-noise",CONTRACT+"|"+world+"|"+layer).substr(0,7).hex_to_int()
+	var domain := generator._seed.domain_hash("terrain-domain",CONTRACT+"|"+world)
+	generator._offset = Vector2(domain.substr(0,7).hex_to_int()%(DOMAIN_SPAN*2)-DOMAIN_SPAN,
+		domain.substr(7,7).hex_to_int()%(DOMAIN_SPAN*2)-DOMAIN_SPAN)
 	return generator
 
 func valid() -> bool:
@@ -93,6 +103,8 @@ class Field:
 
 	## Continuous terrain height in metres at a world position.
 	func height_at(x: float, z: float) -> float:
+		x += owner._offset.x
+		z += owner._offset.y
 		return continent.get_noise_2d(x,z)*6.0+detail.get_noise_2d(x,z)*4.5+2.2
 
 	## Height at the cell's north-west vertex (the cell's sample point).
@@ -114,7 +126,7 @@ class Field:
 	static func _despeckle(own: int, a: int, b: int) -> int:
 		return maxi(a,b) if own>maxi(a,b) else (mini(a,b) if own<mini(a,b) else own)
 
-	## Height in 0.5 m steps; one-cell spikes, pits, ridges and trenches removed.
+	## Height in 0.25 m steps; one-cell spikes, pits, ridges and trenches removed.
 	func level(x: int, y: int) -> int:
 		var key := Vector2i(x,y)
 		if levels.has(key): return levels[key]
@@ -142,8 +154,8 @@ class Field:
 	func climate(x: int, y: int) -> String:
 		var key := Vector2i(x,y)
 		if biomes.has(key): return biomes[key]
-		var wx := (x+0.5)*owner._metres
-		var wz := (y+0.5)*owner._metres
+		var wx := (x+0.5)*owner._metres+owner._offset.x
+		var wz := (y+0.5)*owner._metres+owner._offset.y
 		var h := height(x,y)
 		var t := temperature.get_noise_2d(wx,wz)-h*0.03
 		var m := moisture.get_noise_2d(wx,wz)
@@ -167,7 +179,7 @@ class Field:
 				var d: Vector2i = DIRS[dir]
 				var back: Vector2i = DIRS[OPPOSITE[dir]]
 				var rise := level(x+d.x,y+d.y)-own
-				if rise<2 or rise>MAX_RAMP_RISE or is_water(x+d.x,y+d.y): continue
+				if rise<MIN_RAMP_RISE or rise>MAX_RAMP_RISE or is_water(x+d.x,y+d.y): continue
 				if level(x+back.x,y+back.y)!=own or is_deep(x+back.x,y+back.y): continue
 				var sides_ok := true
 				for side: String in SIDES[dir]:
@@ -350,9 +362,10 @@ static func pool_distance(pool: Dictionary, x: float, z: float) -> float:
 	var shape := 1.0+0.16*sin(3.0*angle+phase.x)+0.09*sin(5.0*angle+phase.y)+0.06*sin(2.0*angle+phase.z)
 	return offset.length()/float(pool.radius)-shape
 
-## Nearest cell centre in a grass biome whose 5x5 neighbourhood is dry, flat
-## and level. Searches densely nearby, then on a coarser grid further out.
-func open_point_near(position: Vector3, max_ring: int = 160) -> Vector3:
+## Nearest cell centre in a grass biome whose (2*clear+1)^2 neighbourhood is
+## dry, flat and level, at least `avoid_radius` metres from `avoid`. Searches
+## densely nearby, then on a coarser grid further out.
+func open_point_near(position: Vector3, max_ring: int = 160, clear: int = 2, avoid: Vector3 = Vector3.ZERO, avoid_radius: float = 0.0) -> Vector3:
 	if not valid(): return position
 	var cx := floori(position.x/_metres)
 	var cy := floori(position.z/_metres)
@@ -362,8 +375,10 @@ func open_point_near(position: Vector3, max_ring: int = 160) -> Vector3:
 		for dy in range(-ring,ring+1):
 			for dx in range(-ring,ring+1):
 				if maxi(absi(dx),absi(dy))!=ring: continue
-				if field.climate(cx+dx,cy+dy)=="grass" and _open(field,cx+dx,cy+dy,2):
-					return Vector3((cx+dx+0.5)*_metres,float(field.level(cx+dx,cy+dy)*STEP_MM)/1000.0,(cy+dy+0.5)*_metres)
+				var centre := Vector2((cx+dx+0.5)*_metres,(cy+dy+0.5)*_metres)
+				if avoid_radius>0.0 and centre.distance_to(Vector2(avoid.x,avoid.z))<avoid_radius: continue
+				if field.climate(cx+dx,cy+dy)=="grass" and _open(field,cx+dx,cy+dy,clear):
+					return Vector3(centre.x,float(field.level(cx+dx,cy+dy)*STEP_MM)/1000.0,centre.y)
 		ring += 1 if ring<24 else 4
 	return position
 

@@ -49,3 +49,15 @@ travel edges or mutate any Surface, WorldChunkState or geometry.
   preserve this boundary. See [contract](../../rebaseline/R3-interaction-contract.md).
 - No legacy house/prop placement survives the clean-world transition. Future
   village structures enter through explicit settlement or player-building data.
+
+## Amendment — A1 terrain edits (user, 2026-09-24)
+
+Binding source: [alpha-plan §3/§3.1](../../alpha-plan.md). Terrain is player-editable on
+0.5 m columns in 0.25 m height steps (limits −8 m / +32 m). Edits are sparse per-chunk
+deltas (`TerrainEdits`, binary region files under `worlds/<id>/edits/`, written with every
+save and the 5-minute autosave). Every change is an intent validated by the headless
+`TerrainEditAuthority` (schema, duplicate, stale revision, rate, range, bounds, props block,
+never bury occupants); dug columns next to lake water flood their connected dry region once.
+Brush looks: soft (organic terrace edge) and hard (crisp column). Structures (A4) remain
+separate placements on top of this terrain layer. The line "Freeform arbitrary 3D building
+is not part of the first implementation" is superseded for terrain shaping only.

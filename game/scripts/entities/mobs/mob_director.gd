@@ -16,6 +16,7 @@ const PUNCH_HIT_DELAY := 0.18
 const MOOSLING_CHANCE := 0.12
 ## A calm Moosling always lives close to the start so the first loop has one.
 const STARTER_MOOSLING := Vector3(7.0,0.0,-3.0)
+const STARTER_SPACING := 4.0
 
 var world: GeneratedWorld
 var player: CharacterBody3D
@@ -94,7 +95,9 @@ static func spawn_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 ## Starter Moosling stands on open ground near the (terrain-aware) spawn.
 func starter_position() -> Vector3:
 	if world==null or world.runtime==null or world.runtime.generator==null: return STARTER_MOOSLING
-	return world.runtime.generator.open_point_near(world.spawn_anchor+STARTER_MOOSLING-WorldRoot.SPAWN,12)
+	# Never on the player's spawn (v5 has fewer wide flat meadows, so the
+	# nearest open point was often the spawn itself).
+	return world.runtime.generator.open_point_near(world.spawn_anchor+STARTER_MOOSLING-WorldRoot.SPAWN,12,1,world.spawn_anchor,STARTER_SPACING)
 
 static func moosling_for(seed: WorldSeed, coord: ChunkCoord, starter_at: Vector3 = STARTER_MOOSLING) -> Dictionary:
 	var starter_coord := ChunkRuntimeCoordinator.coord_for_position(starter_at)

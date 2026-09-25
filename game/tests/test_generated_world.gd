@@ -64,7 +64,7 @@ func data_checks() -> void:
 		batch._data.results[0].chunk.surfaces[0].elevation_mm += 1
 		check(not batch.valid(envelope) and batch.as_data(envelope).is_empty(),"Private fault injection fails closed")
 	# Terrace golden: generator identity and chunk hashes are locked.
-	var v2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/generated_world_v4.json"))
+	var v2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/generated_world_v5.json"))
 	var terraced := TerracedWorldGenerator.create(WorldSeed.create(v2.seed),config)
 	check(terraced.identity()==v2.identity and terraced.identity()!=HierarchicalWorldGenerator.create(WorldSeed.create(v2.seed),config).identity(),"Terrace terrain has its own locked identity")
 	for case: Dictionary in v2.cases:
@@ -134,7 +134,7 @@ func run() -> void:
 	for body: StaticBody3D in world.terrain.values():
 		var faces: PackedVector3Array = body.get_meta("faces")
 		# Contoured floor: whole triangles covering at least every cell once.
-		check(faces.size()>=384 and faces.size()%3==0 and body.get_node("TerrainCollision").shape.get_faces()==faces,"Collision floor follows the contoured terrain")
+		check(faces.size()>=384 and faces.size()%3==0 and _floor_faces(body)==faces.size(),"Collision floor follows the contoured terrain")
 		check(body.get_node("GroundMesh").mesh.get_surface_count()>=1,"Terrace chunk has visible geometry")
 	if visual: await capture("01-ready")
 	walk_started = Time.get_ticks_msec()
@@ -208,3 +208,10 @@ func finish() -> void:
 	await frames(3)
 	print("GENERATED WORLD TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
+
+## Face count over the quadrant floor shapes (TerrainPresenter.FLOOR_PARTS).
+static func _floor_faces(body: Node) -> int:
+	var total := 0
+	for part in range(TerrainPresenter.FLOOR_PARTS):
+		total += (body.get_node(TerrainPresenter.floor_part_name(part)).shape as ConcavePolygonShape3D).get_faces().size()
+	return total

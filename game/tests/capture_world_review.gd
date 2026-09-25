@@ -57,7 +57,7 @@ func run() -> void:
 			shore.y += 1
 		# Hop there so streaming keeps the ground resident (the app pulls a
 		# player on unloaded ground back to the last safe position).
-		var target := Vector3(shore.x*2.0+1.0,float(generator.cell(shore.x,shore.y).level)*0.5+1.0,shore.y*2.0+1.0)
+		var target := Vector3(shore.x*2.0+1.0,float(generator.cell(shore.x,shore.y).level)*TerracedWorldGenerator.STEP_METRES+1.0,shore.y*2.0+1.0)
 		while app.player.position.distance_to(target)>0.5:
 			var next: Vector3 = app.player.position.move_toward(target,10.0)
 			next.y = target.y+2.0

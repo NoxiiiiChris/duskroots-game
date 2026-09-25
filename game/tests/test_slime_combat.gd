@@ -52,9 +52,12 @@ func run() -> void:
 	var world: GeneratedWorld = app.world_root
 	var home: Vector3 = brain.motion.global_position
 	var home_level: int = world.cell_at(home.x,home.z).get("level",0)
-	for offset: Vector3 in [Vector3(2.5,0,0),Vector3(-2.5,0,0),Vector3(0,0,2.5),Vector3(0,0,-2.5)]:
+	# A clear line matters too: no rock or cliff rail between the two.
+	var space := world.get_world_3d().direct_space_state
+	for offset: Vector3 in [Vector3(2.5,0,0),Vector3(-2.5,0,0),Vector3(0,0,2.5),Vector3(0,0,-2.5),Vector3(1.8,0,1.8),Vector3(-1.8,0,1.8),Vector3(1.8,0,-1.8),Vector3(-1.8,0,-1.8)]:
 		var cell := world.cell_at(home.x+offset.x,home.z+offset.z)
-		if cell.get("kind","")=="ground" and cell.level==home_level:
+		var line := PhysicsRayQueryParameters3D.create(home+Vector3.UP*0.3,home+offset+Vector3.UP*0.3,PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS)
+		if cell.get("kind","")=="ground" and cell.level==home_level and space.intersect_ray(line).is_empty():
 			teleport(app,home+offset+Vector3.UP*0.1)
 			break
 	check(await wait_until(func(): return brain.state==SlimeBrain.State.CHASE,4.0),"Slime notices the player and chases")
@@ -65,7 +68,13 @@ func run() -> void:
 		var d: float = Vector2(brain.motion.global_position.x-app.player.global_position.x,brain.motion.global_position.z-app.player.global_position.z).length()
 		closest[0] = minf(closest[0],d)
 		return vitals.health<before
-	check(await wait_until(track,8.0),"Telegraphed slime attack damages the player through the authority")
+	var attacked: bool = await wait_until(track,8.0)
+	var blocker := "none"
+	if not attacked:
+		var ray := PhysicsRayQueryParameters3D.create(brain.motion.global_position+Vector3.UP*0.3,app.player.global_position+Vector3.UP*0.3,PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS)
+		var hit: Dictionary = app.world_root.get_world_3d().direct_space_state.intersect_ray(ray)
+		if not hit.is_empty(): blocker = "%s at %s" % [(hit.collider as Node).get_path(),hit.position]
+	check(attacked,"Telegraphed slime attack damages the player through the authority: closest %.2f, slime %s, player %s, blocker %s" % [closest[0],brain.motion.global_position,app.player.global_position,blocker])
 	check(closest[0]>0.7,"Slime body never overlaps the player while attacking: "+str(closest[0]))
 	check(brain.motion.visual.billboard==BaseMaterial3D.BILLBOARD_FIXED_Y and brain.motion.visual.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and brain.motion.sun_shadow!=null and brain.motion.sun_shadow.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY,"Slime is an upright sprite casting the sun shadow")
 	check(app.hud.bars[0].value<1.0,"HUD health bar projects the damage")

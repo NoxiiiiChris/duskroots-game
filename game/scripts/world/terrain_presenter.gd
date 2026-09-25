@@ -13,7 +13,7 @@ const PACK_DIR := "res://assets/runtime/world/pack/terrain/"
 const CELL_METRES := 2.0
 ## One seamless 256 px top tile covers 8 m (32 px per metre).
 const TOP_TILE_METRES := 8.0
-const STEP_METRES := 0.5
+const STEP_METRES := 0.25
 ## Edges at least this high are cliffs: CLIFFS layer plus an invisible rail
 ## higher than a jump, so they change only on ramps. Lower edges (0.5 m
 ## walk-up, 1.0 m jump-up) collide on the ground layer and stay climbable.
@@ -46,6 +46,9 @@ static var _materials: Dictionary = {}
 static var _shaders: Dictionary = {}
 
 const TOP_SHADER := "res://scripts/world/terrain_top.gdshader"
+## Biome map G channel = terrace level (0.25 m steps) + LEVEL_BIAS: covers
+## the edit limits -8 m (-32) to +32 m (128). Must match terrain_top.gdshader.
+const LEVEL_BIAS := 64
 
 ## Shared material for "side:<set>" pack textures (tops use blend_material).
 static func material(key: String) -> Material:
@@ -106,7 +109,7 @@ static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMateria
 		for x in range(10):
 			var cell: Dictionary = cells.get(Vector2i(cx-1+x,cy-1+y),cells.get(Vector2i(cx+clampi(x-1,0,7),cy+clampi(y-1,0,7)),{}))
 			var index := maxi(0,BIOME_INDEX.find(str(cell.get("biome","grass"))))
-			image.set_pixel(x,y,Color(index/255.0,clampi(int(cell.get("level",0))+128,0,255)/255.0,0))
+			image.set_pixel(x,y,Color(index/255.0,clampi(int(cell.get("level",0))+LEVEL_BIAS,0,255)/255.0,0))
 	result.set_shader_parameter("biome_map",ImageTexture.create_from_image(image))
 	result.set_shader_parameter("chunk_origin",Vector2(cx,cy)*CELL_METRES)
 	return result
@@ -170,7 +173,38 @@ static func _cells(row: Dictionary) -> Dictionary:
 			cells[Vector2i(int(cell.x),int(cell.y))] = cell
 	return cells
 
+## Whole chunk body in one call (tests, tools). The streaming world uses the
+## staged build_visual / attach_floor / attach_sides over several frames.
 static func build(row: Dictionary) -> StaticBody3D:
+	var body := build_visual(row)
+	if body==null: return null
+	for part in range(FLOOR_PARTS): attach_floor(body,part)
+	attach_sides(body)
+	return body
+
+## The floor collision is split into chunk quadrants (4x4 cells each): each
+## BVH build stays small enough for one frame, and an edit swap refreshes
+## only the quadrants it touched.
+const FLOOR_PARTS := 4
+
+static func floor_part_name(part: int) -> String:
+	return "TerrainCollision" if part==0 else "TerrainCollision%d" % part
+
+static func _part_of(cell: Vector2i) -> int:
+	return (1 if posmod(cell.x,8)>=4 else 0)+(2 if posmod(cell.y,8)>=4 else 0)
+
+## Floor faces of one quadrant, from the mesher's per-cell pieces.
+static func floor_part(data: Dictionary, part: int) -> PackedVector3Array:
+	var result := PackedVector3Array()
+	var pieces: Dictionary = data.get("pieces",{})
+	var keys := pieces.keys()
+	keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y<b.y or (a.y==b.y and a.x<b.x))
+	for at: Vector2i in keys:
+		if _part_of(at)==part: result.append_array(pieces[at].floor)
+	return result
+
+## Stage 1: body with the ground mesh, pools and metadata, no collision yet.
+static func build_visual(row: Dictionary) -> StaticBody3D:
 	var cells := _cells(row)
 	if cells.size()!=64+36: return null
 	var cx := int(row.chunk.coord.x)*8
@@ -179,60 +213,52 @@ static func build(row: Dictionary) -> StaticBody3D:
 	if data.is_empty():
 		# Rows built without the worker (tests, tools): contour from the ring we have.
 		data = TerrainContourMesher.mesh(cells,cx,cy,0)
-	var floor_faces: PackedVector3Array = data.floor
-	var step_faces: PackedVector3Array = data.steps
-	var wall_faces: PackedVector3Array = data.walls.duplicate()
-	# Deep water stays unwadeable: invisible lids along its cell edges.
-	for y in range(cy,cy+8):
-		for x in range(cx,cx+8):
-			var at := Vector2i(x,y)
-			var cell: Dictionary = cells[at]
-			if cell.kind!="water_deep": continue
-			var bed := float(cell.level)*STEP_METRES-WATER_BED_METRES
-			for side: String in STEP:
-				var other: Dictionary = cells.get(at+STEP[side],{})
-				if other.is_empty() or other.kind=="water_deep": continue
-				var edge := _edge(at,side)
-				var low := [Vector3(edge[0].x,bed,edge[0].y),Vector3(edge[1].x,bed,edge[1].y)]
-				var lid := [low[0]+Vector3.UP*DEEP_BLOCK_METRES,low[1]+Vector3.UP*DEEP_BLOCK_METRES]
-				wall_faces.append_array(PackedVector3Array([low[0],lid[0],lid[1],low[0],lid[1],low[1]]))
-	var mesh := ArrayMesh.new()
-	var surfaces: Dictionary = data.surfaces
-	var keys := surfaces.keys()
-	keys.sort()
 	var depths: PackedFloat32Array = row.get("water",PackedFloat32Array())
 	if depths.size()!=81:
 		# A chunk may carry only the shore of a neighbour's lake.
 		depths = PackedFloat32Array()
 		depths.resize(81)
-	for key: String in keys:
-		var surface: Dictionary = surfaces[key]
-		if surface.vertices.is_empty(): continue
-		var arrays := []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = surface.vertices
-		arrays[Mesh.ARRAY_NORMAL] = surface.normals
-		arrays[Mesh.ARRAY_COLOR] = surface.colors
-		arrays[Mesh.ARRAY_TEX_UV] = surface.uvs
-		arrays[Mesh.ARRAY_TEX_UV2] = surface.uv2s
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-		var index := mesh.get_surface_count()-1
-		if key=="top:blend":
-			mesh.surface_set_material(index,blend_material(cells,cx,cy))
-		elif key in ["water","ice"]:
-			mesh.surface_set_material(index,lake_material(key,depths,Vector2(cx,cy)*CELL_METRES))
-		else:
-			mesh.surface_set_material(index,material(key))
 	var body := StaticBody3D.new()
 	body.name = "Terrain_"+row.request.chunk_key.replace("/","_").replace(",","_").replace("-","n")
 	body.collision_layer = PhysicsLayers.GROUND
+	var visual := MeshInstance3D.new()
+	visual.name = "GroundMesh"
+	visual.mesh = array_mesh(data,cells,depths,cx,cy)
+	body.add_child(visual)
+	var pools: Array = row.get("pools",[])
+	for index in range(pools.size()):
+		body.add_child(_pool(pools[index],index))
+	body.set_meta("chunk_key",row.request.chunk_key)
+	body.set_meta("mesh_data",data)
+	body.set_meta("depths",depths)
+	body.set_meta("faces",data.floor)
+	# Owned cells plus the neighbour ring, so edge queries never need a neighbour chunk.
+	body.set_meta("cells",cells)
+	body.set_meta("pools",pools)
+	body.set_meta("chunk_hash",row.chunk_hash)
+	update_pools(body,row.get("edits",{}))
+	return body
+
+## Stage 2 (one job per quadrant): walkable ground collision.
+static func attach_floor(body: StaticBody3D, part: int) -> void:
+	var data: Dictionary = body.get_meta("mesh_data")
 	var shape := ConcavePolygonShape3D.new()
-	shape.set_faces(floor_faces)
+	shape.set_faces(floor_part(data,part))
 	shape.backface_collision = true
 	var collision := CollisionShape3D.new()
-	collision.name = "TerrainCollision"
+	collision.name = floor_part_name(part)
 	collision.shape = shape
 	body.add_child(collision)
+
+## Stage 3: climbable step faces and railed cliff walls (own body/layer).
+static func attach_sides(body: StaticBody3D) -> void:
+	var data: Dictionary = body.get_meta("mesh_data")
+	var cells: Dictionary = body.get_meta("cells")
+	var key: String = body.get_meta("chunk_key")
+	var origin := _origin(key)
+	var step_faces: PackedVector3Array = data.steps
+	var wall_faces: PackedVector3Array = data.walls.duplicate()
+	wall_faces.append_array(_deep_lids(cells,origin.x,origin.y))
 	if not step_faces.is_empty():
 		# Climbable step faces: the player steps/jumps up, mobs ray-snap over them.
 		var step_shape := ConcavePolygonShape3D.new()
@@ -256,20 +282,92 @@ static func build(row: Dictionary) -> StaticBody3D:
 		wall_collision.shape = wall_shape
 		walls.add_child(wall_collision)
 		body.add_child(walls)
-	var visual := MeshInstance3D.new()
-	visual.name = "GroundMesh"
-	visual.mesh = mesh
-	body.add_child(visual)
-	var pools: Array = row.get("pools",[])
+
+## Atomic rebuild swap (edits): new mesh and all collision faces replace the
+## old ones in the same frame, so there is never a hole or a flicker.
+static func swap(body: StaticBody3D, data: Dictionary, edits: Dictionary = {}, changed_cells: Array = []) -> void:
+	var cells: Dictionary = body.get_meta("cells")
+	var origin := _origin(str(body.get_meta("chunk_key")))
+	var mesh := array_mesh(data,cells,body.get_meta("depths"),origin.x,origin.y)
+	body.set_meta("mesh_data",data)
+	body.set_meta("faces",data.floor)
+	(body.get_node("GroundMesh") as MeshInstance3D).mesh = mesh
+	var parts := {}
+	for at: Vector2i in changed_cells: parts[_part_of(at)] = true
+	for part in range(FLOOR_PARTS):
+		if changed_cells.is_empty() or parts.has(part):
+			(body.get_node(floor_part_name(part)).shape as ConcavePolygonShape3D).set_faces(floor_part(data,part))
+	for name: String in ["StepCollision","Cliffs"]:
+		var old := body.get_node_or_null(name)
+		if old!=null:
+			body.remove_child(old)
+			old.queue_free()
+	attach_sides(body)
+	update_pools(body,edits)
+
+## Chunk origin in cells from its key "overworld/x,y".
+static func _origin(key: String) -> Vector2i:
+	var parts := key.get_slice("/",1).split(",")
+	return Vector2i(int(parts[0])*8,int(parts[1])*8)
+
+## Ponds and puddles vanish where an edit touches their outline.
+static func update_pools(body: StaticBody3D, edits: Dictionary) -> void:
+	var pools: Array = body.get_meta("pools",[])
 	for index in range(pools.size()):
-		body.add_child(_pool(pools[index],index))
-	body.set_meta("chunk_key",row.request.chunk_key)
-	body.set_meta("faces",floor_faces)
-	# Owned cells plus the neighbour ring, so edge queries never need a neighbour chunk.
-	body.set_meta("cells",cells)
-	body.set_meta("pools",pools)
-	body.set_meta("chunk_hash",row.chunk_hash)
-	return body
+		var pool: Dictionary = pools[index]
+		var node := body.get_node_or_null("Pool%d_%s" % [index,pool.kind])
+		if node==null: continue
+		var touched := false
+		for column: Vector2i in edits:
+			var centre := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+			if TerracedWorldGenerator.pool_distance(pool,centre.x,centre.y)<0.35:
+				touched = true
+				break
+		node.visible = not touched
+
+## Deep water stays unwadeable: invisible lids along its cell edges.
+static func _deep_lids(cells: Dictionary, cx: int, cy: int) -> PackedVector3Array:
+	var faces := PackedVector3Array()
+	for y in range(cy,cy+8):
+		for x in range(cx,cx+8):
+			var at := Vector2i(x,y)
+			var cell: Dictionary = cells.get(at,{})
+			if cell.get("kind","")!="water_deep": continue
+			var bed := float(cell.level)*STEP_METRES-WATER_BED_METRES
+			for side: String in STEP:
+				var other: Dictionary = cells.get(at+STEP[side],{})
+				if other.is_empty() or other.kind=="water_deep": continue
+				var edge := _edge(at,side)
+				var low := [Vector3(edge[0].x,bed,edge[0].y),Vector3(edge[1].x,bed,edge[1].y)]
+				var lid := [low[0]+Vector3.UP*DEEP_BLOCK_METRES,low[1]+Vector3.UP*DEEP_BLOCK_METRES]
+				faces.append_array(PackedVector3Array([low[0],lid[0],lid[1],low[0],lid[1],low[1]]))
+	return faces
+
+## Ground mesh with its materials from mesher output.
+static func array_mesh(data: Dictionary, cells: Dictionary, depths: PackedFloat32Array, cx: int, cy: int) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	var surfaces: Dictionary = data.surfaces
+	var keys := surfaces.keys()
+	keys.sort()
+	for key: String in keys:
+		var surface: Dictionary = surfaces[key]
+		if surface.vertices.is_empty(): continue
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = surface.vertices
+		arrays[Mesh.ARRAY_NORMAL] = surface.normals
+		arrays[Mesh.ARRAY_COLOR] = surface.colors
+		arrays[Mesh.ARRAY_TEX_UV] = surface.uvs
+		arrays[Mesh.ARRAY_TEX_UV2] = surface.uv2s
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		var index := mesh.get_surface_count()-1
+		if key=="top:blend":
+			mesh.surface_set_material(index,blend_material(cells,cx,cy))
+		elif key in ["water","ice"]:
+			mesh.surface_set_material(index,lake_material(key,depths,Vector2(cx,cy)*CELL_METRES))
+		else:
+			mesh.surface_set_material(index,material(key))
+	return mesh
 
 ## The two end points (x, z) of one cell edge.
 static func _edge(at: Vector2i, side: String) -> Array:
