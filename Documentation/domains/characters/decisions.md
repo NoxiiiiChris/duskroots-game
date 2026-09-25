@@ -53,3 +53,11 @@
   pipelines are archived outside the repository. Punch, sit and sleep fail
   closed until their Rifthollow clips exist. Mobs keep four directions.
   Canonical state: `docs/pipeline/README.md`.
+- `ACCEPTED` (2026-09-25): Slime and Moosling are rebuilt with the Blender
+  pixel pipeline. Binding references: their current runtime idle frames (South
+  canonical), hash-locked in `game/assets/references/creatures/`. The previous
+  approach is archived externally as reference
+  (`2026-09-25_slime_moosling_reference.zip`); the old runtime assets stay in
+  the game until each rebuild is integrated. Animation style for every
+  character: stepped key poses, 10 fps grid, per-clip pose exaggeration
+  (`docs/pipeline/README.md`, skill `.claude/skills/duskroot-blender-sprites`).

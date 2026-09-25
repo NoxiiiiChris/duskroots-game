@@ -1,0 +1,42 @@
+{
+ "id": "moosling_v3_idle",
+ "canonical_view": "south",
+ "approval": "User decision 2026-09-25: the current runtime frames (idle, South canonical) are the binding design reference for the Blender-pipeline rebuild",
+ "source_library": "game/assets/runtime/creatures/moosling/v3/library.json",
+ "frame_size": [
+  112,
+  112
+ ],
+ "pivot": [
+  56,
+  102
+ ],
+ "directions": [
+  "north",
+  "east",
+  "south",
+  "west"
+ ],
+ "views": {
+  "east": {
+   "file": "game/assets/references/creatures/moosling_v3_idle/east.png",
+   "source": "game/assets/runtime/creatures/moosling/v3/idle/east/frame_00.png",
+   "sha256": "f12a6845301b8c10899c3199d1646f934a4ca7d85de49a2320fb36d3167ff9e2"
+  },
+  "north": {
+   "file": "game/assets/references/creatures/moosling_v3_idle/north.png",
+   "source": "game/assets/runtime/creatures/moosling/v3/idle/north/frame_00.png",
+   "sha256": "221ef9be66d50a76c2e170a36dd6bff6e81849b9422bd00480778304d7f7ef55"
+  },
+  "south": {
+   "file": "game/assets/references/creatures/moosling_v3_idle/south.png",
+   "source": "game/assets/runtime/creatures/moosling/v3/idle/south/frame_00.png",
+   "sha256": "4168335b37f59eaa5a3f717a98d0180ae871dc96a1220d1a18695474aa04a4e8"
+  },
+  "west": {
+   "file": "game/assets/references/creatures/moosling_v3_idle/west.png",
+   "source": "game/assets/runtime/creatures/moosling/v3/idle/west/frame_00.png",
+   "sha256": "c5485d47a07adf36d876ce0b323af27134bcb03c02e8f7faff35621c90d2b688"
+  }
+ }
+}

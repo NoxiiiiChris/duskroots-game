@@ -1,0 +1,66 @@
+{
+ "id": "slime_v2_idle",
+ "canonical_view": "south",
+ "approval": "User decision 2026-09-25: the current runtime frames (idle, South canonical) are the binding design reference for the Blender-pipeline rebuild",
+ "source_library": "game/assets/runtime/creatures/slime/v2/library.json",
+ "frame_size": [
+  96,
+  96
+ ],
+ "pivot": [
+  48,
+  72
+ ],
+ "directions": [
+  "south",
+  "southwest",
+  "west",
+  "northwest",
+  "north",
+  "northeast",
+  "east",
+  "southeast"
+ ],
+ "views": {
+  "east": {
+   "file": "game/assets/references/creatures/slime_v2_idle/east.png",
+   "source": "game/assets/runtime/creatures/slime/v2/idle/east/frame_00.png",
+   "sha256": "fa3f614830314afc271f15f6226fa22078e6ca9fb159e6a5d39f37399e513310"
+  },
+  "north": {
+   "file": "game/assets/references/creatures/slime_v2_idle/north.png",
+   "source": "game/assets/runtime/creatures/slime/v2/idle/north/frame_00.png",
+   "sha256": "028aae1d355a8d5c6f352b7d9079316a690717f8f87f95dbc41b3018ab4b6732"
+  },
+  "northeast": {
+   "file": "game/assets/references/creatures/slime_v2_idle/northeast.png",
+   "source": "game/assets/runtime/creatures/slime/v2/idle/northeast/frame_00.png",
+   "sha256": "80a5a2ed7b267d8f9f97e3c3b99438c9857adbc9e2aeacb883bca31dff5e1d26"
+  },
+  "northwest": {
+   "file": "game/assets/references/creatures/slime_v2_idle/northwest.png",
+   "source": "game/assets/runtime/creatures/slime/v2/idle/northwest/frame_00.png",
+   "sha256": "32194064156bc1bb9b9bb5fbc48021684d4adfff73634699f964da0fe986d1b1"
+  },
+  "south": {
+   "file": "game/assets/references/creatures/slime_v2_idle/south.png",
+   "source": "game/assets/runtime/creatures/slime/v2/idle/south/frame_00.png",
+   "sha256": "a073d56d8c2e85399340fe5da292864fe7fdec0832d0bf7129de374e1bc91321"
+  },
+  "southeast": {
+   "file": "game/assets/references/creatures/slime_v2_idle/southeast.png",
+   "source": "game/assets/runtime/creatures/slime/v2/idle/southeast/frame_00.png",
+   "sha256": "b2d0044d75640e1093740017b3ad183cbeab11f2faf9993bc2125270e0538ccd"
+  },
+  "southwest": {
+   "file": "game/assets/references/creatures/slime_v2_idle/southwest.png",
+   "source": "game/assets/runtime/creatures/slime/v2/idle/southwest/frame_00.png",
+   "sha256": "3628320e9fa6719b6e63955cba9cc01ce38e9b19b072de0deae92614d35f0409"
+  },
+  "west": {
+   "file": "game/assets/references/creatures/slime_v2_idle/west.png",
+   "source": "game/assets/runtime/creatures/slime/v2/idle/west/frame_00.png",
+   "sha256": "a5df8cdcee9118845b4e601205c947886981b20d00f295df4c1832b2ac602486"
+  }
+ }
+}

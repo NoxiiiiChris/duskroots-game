@@ -1,0 +1,72 @@
+---
+name: duskroot-blender-sprites
+description: Build or change Duskroot character, mob and animal sprite animations with the Blender pixel pipeline (3D master -> rig -> stepped Blender Actions -> 8-direction pixel render -> frames/strips/sheets -> Godot). Use for any new animation (punch, sit, sleep, attack, ...), any new character/mob/animal (Phase 2), pose/style tweaks, and their game integration.
+---
+
+# Duskroot Blender pixel sprites
+
+Canonical specification: `docs/pipeline/DUSKROOT_BLENDER_PIXEL_PIPELINE.md` (never shorten or rewrite it).
+Implementation state, decisions, commands and merge notes: `docs/pipeline/README.md`. Read both first.
+Tools: `tools/blender_pixel/`. Reference implementation: `characters/rifthollow/` (the binding player).
+
+## 0. Session start (always)
+
+1. Work in the worktree `../Farming-BlenderPipeline` on branch `feature/blender-pixel-pipeline` (or the branch the README names). Another Claude session develops the game on `main` in `../Farming` at the same time.
+2. Run `git status`, `git log --oneline -5`, `git worktree list`, and `git log --oneline HEAD..main`. If main moved, merge main into the branch (never rebase, never reset, never touch the uncommitted files of `../Farming`).
+3. Blender: MCP (`mcp__Blender__*`) for authoring, CLI (`/Applications/Blender.app/Contents/MacOS/Blender --background`) for reproducible builds. Godot: `../Farming/.tools/Godot.app/Contents/MacOS/Godot --path game ...` run from the worktree (it has its own `.godot`; never run an import in `../Farming` while its editor is open).
+
+## 1. The user decides, you ask
+
+The user wants questions, not autonomous decisions, on anything visual or gameplay-relevant: pose style level, frame counts, directions, speeds, timing, which clips, integration scope, archiving. Use AskUserQuestion with concrete options (plus a recommendation). Show results in the comparison page and the running game before calling anything done.
+
+## 2. Binding animation style (user, 2026-09-25)
+
+- Every exported frame is its own key pose. Keys are CONSTANT (stepped), at least 2 timeline frames apart at 24 fps (`actions.build_action` enforces CONSTANT).
+- Durations on a 10 fps grid (multiples of 100 ms), so poses hold for 1–3 game frames. Clips play at 8–12 fps; no interpolated in-betweens.
+- Exaggerated, readable silhouettes with negative space. The exaggeration comes from a per-animation `pose_style` in `character.json`, applied by `actions.stylize` (`arms`, `arm_out`, `stride`, `body`, `squash`). The Rifthollow uses "deutlich" (`arms` 1.5, `arm_out` 8, `stride` 1.4, `body` 1.3, `squash` 1.3) for walk and idle; everything else is neutral. When in doubt, render neutral, deutlich and stark and let the user pick (`build/variants/styles.json`).
+- Few, clearly different, held poses beat smooth motion (jump: 9 poses; fall: 6; run: 6; walk: 8; idle: 6). Squash and stretch stay at 2–3 px.
+- Airborne or held states are driven by game physics through `phases` metadata (jump: `ground`, `takeoff`, `rise_hold`, `apex`, `fall_hold`, `landing`, `step`; fall: `enter`, `hold`, `land_light`, `land_heavy`, `min_height`, `heavy_height`). Animate in place; the game moves the body.
+- Game playback: walk is capped at 12 fps (`player.gd` `MAX_LOCOMOTION_FPS`, `FPS_CAPPED_LOCOMOTION`); run stays coupled to ground speed. Landings plant the feet (no slide); steps are hopped, not teleported.
+
+## 3. Look (fixed by the user)
+
+Profile `profiles/duskroot_pixel_192.json`: native 192×192 frame, anchor (96,144), camera elevation 25°, orthographic, 8 directions rendered from 3D (no mirroring), 2× supersample, majority downsample, 1-px thinned energy lines, 2-px dark inner outline, character palette `bands` in `character.json`. Energy lines are glow sources (the game shader `dr_character_white_glow.gdshader` with `rift_radius` 1 and `glow_radius` 3); they are not gloss. Markings are projected from the approved reference views (`reference_bake.py`, South wins).
+
+## 4. Workflows
+
+### A. New animation for an existing character
+1. Add key poses in `characters/<char>/actions.py` (one pose per exported frame, keys ≥2 frames apart) and register the action in `ACTION_KEYS`.
+2. Add the spec in `character.json` `animations`: `action`, `frame_start`/`frame_end`, `sample_frames` (= key frames), `fps` 10, `loop`, `frame_durations_ms` (10 fps grid), optional `pose_style`, `phases`, `frame_semantics`, `ground_cycle_m`, `frame_count_rationale`.
+3. Rebuild the master: `Blender --background --python-expr "import runpy; ns=runpy.run_path('tools/blender_pixel/characters/<char>/build_master.py', run_name='x'); ns['build'](save=True)"`.
+4. Render and QA: `python3 tools/blender_pixel/build.py <char> <anim> ...` (QA must pass). Review in `python3 tools/blender_pixel/compare.py` (launch config `sprite-compare`, port 8765).
+5. Ask the user for approval, then integrate (section 5).
+
+### B0. Queued rebuilds: Slime and Moosling (user decision 2026-09-25)
+- Both are rebuilt with this pipeline. Binding design reference: their current runtime idle frames, **South canonical**. Hash-locked copies with provenance: `game/assets/references/creatures/slime_v2_idle/` (8 views, 96×96, pivot 48,72) and `.../moosling_v3_idle/` (4 views, 112×112, pivot 56,102). The previous approach (runtime assets, mob scripts, slime lab, Moosling integration contract) is archived as reference in `~/Desktop/Duskroot_Archive/2026-09-25_slime_moosling_reference.zip` (sha256 `6a5f41bf…`).
+- The old runtime files **stay in the game until each rebuild is integrated**; only then remove them (external backup already exists).
+- Their gameplay contracts live in code and must be preserved or consciously changed with the user: Slime `slime_motion.gd`/`slime_brain.gd` (`library.json`: `timing_ms`, `height_px`, `movement_weights`, attack `events` timing), Moosling `moosling.gd` (companion, 4 directions). Read them before planning clips.
+- Ask first: directions (Slime 8 today, Moosling 4), frame size and pivot (keep the current values or move to the pipeline standard), clip list per mob (Slime: idle, walk, attack, death; Moosling: idle, walk), style level per clip, and whether the Slime keeps its tint shader (`body_tint`, eye glow).
+
+### B. New character, mob or animal (Phase 2)
+1. Ask first: reference images (South is canonical), size, directions (player 8; mobs so far 4, see Moosling), clip list, frame counts, style level, gameplay role.
+2. Copy the structure of `characters/rifthollow/`: `character.json`, `build_master.py` (geometry, UV, bake, material, rig, actions), `actions.py`. Keep the shared modules unchanged (`blender_render_rig`, `pixelpost`, `sheets`, `qa`, `build`, `compare`).
+3. Gates in this order, each shown to the user: clay and pixel turnaround next to the reference (model gate), rig stress poses, static 8-direction sheet, then each animation.
+
+## 5. Game integration
+
+- **Player** (registry path): `python3 tools/blender_pixel/godot_export.py <char> --version v1 [--activate]` writes `game/assets/runtime/characters/<char>/<version>/` plus provenance with sha256 and the registry entry (`clip_phases`, cycle metres). It keeps `.import` files and UIDs stable. Then run a Godot import in the worktree and commit the new `.png.import` files.
+- **Mobs and animals** use their own `library.json` loader (`game/assets/runtime/creatures/<id>/vN/`, see `moosling.gd` and `slime_motion.gd`: `frame_size`, `pivot`, `directions`, `timing_ms`). A library.json exporter does not exist yet: build it in `tools/blender_pixel/` when the first mob is due, after asking the user about directions and replacing versus adding assets.
+- Missing clips must fail closed in the game (see punch, sit and sleep in `player.gd`) until they are authored.
+
+## 6. Verification
+
+- Pipeline QA runs on every build (`build.py`). Godot suites run individually from the worktree. `tools/check.py` currently also fails on main (shader naming of `space_backdrop.gdshader`, exit leak `ERROR:` lines, render-spike); compare against main before blaming the branch.
+- Launch the game for the user: `../Farming/.tools/Godot.app/Contents/MacOS/Godot --path game` (run in the background).
+
+## 7. Gotchas
+
+- MCP forbids `read_factory_settings`; `build_master.reset_scene()` clears data instead. MCP saves fail while a transform is active in the UI; use the CLI build.
+- Build outputs live in `build/` (git-ignored). `build.py` clears the stale frames of each animation; `--post-only` reuses raw renders.
+- IK_FOOT local +Y points forward; bone rolls are aligned (local Z forward on limbs).
+- Never duplicate constants: colours in `character.json` `bands`, render values in the profile, phases in `character.json`.
+- Before every commit: `git status`, stage only your paths, and check that nothing from `../Farming` leaks in.
