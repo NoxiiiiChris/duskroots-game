@@ -112,6 +112,19 @@ captures `artifacts/a1-spike/` (`sheet_relief.png`, `sheet_edits.png`).
   ice, Nature grows roots/bridges, Flame clears vegetation/hardens materials,
   Light illuminates/reveals, Storm moves/lifts, Shadow … (§13).
 
+### 4.1 A2 decisions (user, 2026-09-25)
+
+| Topic | Decision |
+|---|---|
+| Modes (§13.4) | All five exist as a framework (Shape, Dissolve, Fight, Element, Bind); **Shape, Dissolve and Fight work in A2**, Element (A6) and Bind (A7) dock in later |
+| Names | DE **Formen / Auflösen** (EN Shape / Dissolve); Kampf / Fight |
+| Tool look | **Floating focus**: a small glowing crystal/core hovers beside the player's hand and draws an energy beam to the target; no change to the character sprite |
+| Fight | **Replaces the punch** (the punch animation is dead): an energy slash with effects in a **2D pixel-art look** — built as real geometry with a pixel-quantised shader (keeps the rift-energy "3D + shader" rule) |
+| Drawing | **Line** (hold and drag: paint along the path), **Area** (drag a rectangle/ellipse, applied on release), **Body** (area plus height: mouse wheel / shoulder buttons pick 0.25 m steps before release) |
+| Controller | Right stick moves a reticle within tool reach around the player; without input it rests in front |
+| Costs in A2 | Shaping is free until the matter memory (A3) hooks into the cost check; Dissolve and Fight cost rift energy: a full pool ≈ 150 dissolved column steps or ≈ 40 hits, full regeneration in ≈ 60 s; empty = the tool stops |
+| UI (§13.1) | Radial vs hotbar: mockups pending |
+
 ## 5. Resources: matter memory (no inventory)
 
 - **No items, no slots, no carried objects** (not even keys/story items).
@@ -206,7 +219,7 @@ affect the phases above.
 1. Brush/shape/material UI: radial menu vs hotbar — produce mockups (A2).
 2. The concrete element abilities and terrain reactions per element (A6).
 3. First material list and first combination/shape set (A3).
-4. Tool modes list and names; which modes exist from the start (A2).
+4. ~~Tool modes list and names~~ — answered 2026-09-25, see §4.1.
 5. Plot size, number of bases per player/group, protection rules in co-op (A4).
 6. Which creature species are catchable in the Alpha; field abilities per
    species (A7).
