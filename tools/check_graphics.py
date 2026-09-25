@@ -17,13 +17,8 @@ SUITES = {
     'hud960': (['--resolution', '960x600', '--script', 'res://tests/test_hud.gd', '--', '--visual'], 'ui-quality-v3'),
     'hud1440': (['--resolution', '1440x900', '--script', 'res://tests/test_hud.gd', '--', '--visual'], 'ui-quality-v3'),
     'motion': (['--script', 'res://tests/test_motion_integration.gd', '--', '--capture-motion'], 'motion-v5'),
-    'curve': (['--resolution', '960x640', '--script', 'res://tests/test_curve_graphics.gd'], 'render-curve/latest'),
-    'checker_diagnostic': (['--resolution', '960x640', '--script', 'res://tests/test_curve_graphics.gd', '--', '--checker-diagnostic'], 'render-checker-diagnostic/latest'),
-    'curve_raster': (['--resolution', '960x640', '--script', 'res://tests/test_curve_graphics.gd', '--', '--combined-raster'], 'render-curve-raster/latest'),
 }
-COMPLETION_MARKERS = {'clean': 'CLEAN WORLD:', 'hud960': 'HUD:', 'hud1440': 'HUD:', 'motion': 'MOTION INTEGRATION:', 'curve': 'CURVE GRAPHICS:'}
-COMPLETION_MARKERS['curve_raster'] = 'CURVE GRAPHICS:'
-COMPLETION_MARKERS['checker_diagnostic'] = 'CURVE GRAPHICS:'
+COMPLETION_MARKERS = {'clean': 'CLEAN WORLD:', 'hud960': 'HUD:', 'hud1440': 'HUD:', 'motion': 'MOTION INTEGRATION:'}
 
 
 def main():

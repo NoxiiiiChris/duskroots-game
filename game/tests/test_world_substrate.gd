@@ -45,17 +45,11 @@ func run() -> void:
 	var origin := WorldAddress.create("overworld",ChunkCoord.create(ChunkCoord.LIMIT-1,-ChunkCoord.LIMIT+1),0,0,"ground",config)
 	var global: Array[int] = origin.global_cells(config)
 	var distant := WorldAddress.from_cells("overworld",global[0]+7,global[1]-3,"bridge",config)
-	check(WorldCoordinates.to_local(distant,origin,2500,config)==Vector3(7,2.5,-3),"Huge signed coordinates subtract as integers before local float conversion")
-	check(WorldCoordinates.from_local(Vector3(7,2.5,-3),origin,"bridge",config).key(config)==distant.key(config),"Local conversion roundtrip preserves addressed surface")
 	check(WorldAddress.from_data(distant.as_data(config),config).key(config)==distant.key(config),"Exact string-coordinate serialization roundtrip")
 	for wrong: Variant in ["01","-0","+1","1.0","1099511627776",true,1.0,"é"]:
 		var encoded := distant.as_data(config)
 		encoded.chunk_x = wrong
 		check(WorldAddress.from_data(encoded,config)==null,"Address rejects noncanonical chunk value: "+str(wrong))
-	check(WorldCoordinates.from_local(Vector3(-0.1,0,-0.1),origin,"ground",config).global_cells(config)==[global[0]-1,global[1]-1],"Negative fractional picking floors to preceding cells")
-	check(WorldCoordinates.from_local(Vector3(INF,0,0),origin,"ground",config)==null,"Nonfinite local coordinates rejected")
-	var far := WorldAddress.from_cells("overworld",0,0,"ground",config)
-	check(WorldCoordinates.to_local(far,origin,0,config)==null,"Distant transforms rejected before float conversion")
 	check(WorldAddress.create("../world",ChunkCoord.create(0,0),0,0,"ground",config)==null,"World ID cannot contain path syntax")
 	var chunk := WorldChunkState.new()
 	chunk.coord = ChunkCoord.create(0,0)

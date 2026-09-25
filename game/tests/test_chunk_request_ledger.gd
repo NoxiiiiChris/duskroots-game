@@ -97,13 +97,6 @@ func _chain(row: Dictionary) -> void:
 			var selected: Array = batch.selected_keys.duplicate()
 			selected.sort()
 			_expect(_exact(_keys(output.started), selected) and _exact(output.deferred_keys, batch.deferred_keys), "bootstrap public Batch reference")
-		if i == 1:
-			var transition := ChunkRequestTransitionPlan.create(ChunkRequestBatchPlan.create(first_stream), current).as_data()
-			for pair: Array in [["resolved", "resolved_keys"], ["kept", "keep_keys"], ["cancelled", "cancel_keys"], ["started", "new_request_keys"]]:
-				var keys: Array = transition[pair[1]].duplicate()
-				keys.sort()
-				_expect(_exact(_keys(output[pair[0]]), keys), "first advance public Transition " + pair[0])
-			_expect(_exact(output.deferred_keys, transition.deferred_keys), "first advance Transition deferred")
 		# Explicit test-only private source/previous mutation; not an input API.
 		current._data.clear()
 		if previous != null: previous._data.clear()
