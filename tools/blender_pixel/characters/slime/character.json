@@ -261,7 +261,12 @@
           0,
           0
         ]
-      }
+      },
+      "pose_style": {
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-25)"
     },
     "walk": {
       "action": "SLIME_WALK",
@@ -321,7 +326,8 @@
           0.3,
           0
         ]
-      }
+      },
+      "pose_style_level": "neutral (user 2026-09-25)"
     },
     "attack": {
       "action": "SLIME_ATTACK",
@@ -404,7 +410,12 @@
           "active_end": 800,
           "recovery_end": 1100
         }
-      }
+      },
+      "pose_style": {
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-25)"
     },
     "death": {
       "action": "SLIME_DEATH",
@@ -464,7 +475,8 @@
           0,
           0
         ]
-      }
+      },
+      "pose_style_level": "neutral (user 2026-09-25)"
     },
     "hurt": {
       "action": "SLIME_HURT",
@@ -499,7 +511,8 @@
           0,
           0
         ]
-      }
+      },
+      "pose_style_level": "neutral (user 2026-09-25)"
     },
     "spawn": {
       "action": "SLIME_SPAWN",
@@ -544,7 +557,12 @@
           0,
           0
         ]
-      }
+      },
+      "pose_style": {
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-25)"
     }
   },
   "eye_source": "reference"
