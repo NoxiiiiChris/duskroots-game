@@ -81,8 +81,9 @@ def build_creature_compare(creature: str) -> Path:
         for a in v["anims"]:
             if a not in animations:
                 animations.append(a)
+    game_meta = {a: spec.get("game", {}) for a, spec in char.get("animations", {}).items()}
     data = {"creature": creature, "refs": refs, "variants": variants, "animations": animations,
-            "tints": tints, "ramp": RAMP, "anchor": None}
+            "tints": tints, "ramp": RAMP, "game": game_meta}
     out = SPRITES / f"compare_{creature}.html"
     out.write_text(PAGE.replace("__DATA__", json.dumps(data)).replace("__TITLE__", creature.capitalize()))
     return out
@@ -111,6 +112,7 @@ canvas{display:block;image-rendering:pixelated;border-radius:6px}
  <span class="grp"><label>Richtung</label><select id="dir"><option value="all">alle 8</option></select></span>
  <span class="grp"><button id="play" class="on">Pause</button><button id="step">Frame +1</button></span>
  <span class="grp"><label>Zoom</label><select id="zoom"><option>2</option><option selected>3</option><option>4</option><option>6</option></select>
+  <button id="lift" class="on" title="Hebt die Frames um height_px aus character.json (so bewegt das Spiel den Slime bei Hop und Sprung)">Spiel-Höhe</button>
   <label>Hintergrund</label><select id="bg"><option value="#586c58">Gras</option><option value="#1c2330">Nacht</option><option value="#c8c2b0">Hell</option><option value="checker">Karo</option></select></span>
  <span class="grp"><label>Element</label><select id="element"><option value="">grau (Rohdaten)</option></select><button id="allel">alle Elemente</button></span>
 </header>
@@ -124,7 +126,8 @@ function img(src){if(!imgs[src]){const i=new Image();i.src=src;i.onload=draw;img
 for(const a of D.animations){const o=document.createElement("option");o.textContent=a;$("anim").append(o)}
 for(const d of ORDER){const o=document.createElement("option");o.value=d;o.textContent=d;$("dir").append(o)}
 for(const e of Object.keys(D.tints)){const o=document.createElement("option");o.value=e;o.textContent=e;$("element").append(o)}
-let playing=true,frame=0,last=performance.now(),acc=0,allEl=false;
+let playing=true,frame=0,last=performance.now(),acc=0,allEl=false,lift=true;
+$("lift").onclick=()=>{lift=!lift;$("lift").classList.toggle("on",lift);draw()};
 $("play").onclick=()=>{playing=!playing;$("play").textContent=playing?"Pause":"Play";$("play").classList.toggle("on",playing)};
 $("step").onclick=()=>{frame++;draw()};
 $("allel").onclick=()=>{allEl=!allEl;$("allel").classList.toggle("on",allEl);build()};
@@ -158,15 +161,16 @@ function build(){
   const s=D.refs[d];if(!s)return;const i=img(s);blit(c,tinted(i,e),0,0,i.naturalWidth||96,i.naturalHeight||96)});
  for(const v of D.variants){const a=v.anims[anim]||v.anims.static;if(!a)continue;
   rowsFor(v.label,v.note,(c,d,e,f)=>{const i=img(a.sheet);const r=a.directions.indexOf(d);if(r<0)return;
-   const [w,h]=a.size;blit(c,tinted(i,e),(f%a.frames)*w,r*h,w,h)})}
+   const [w,h]=a.size,g=(D.game[anim]||{}).height_px;blit(c,tinted(i,e),(f%a.frames)*w,r*h,w,h,lift&&g?g[f%a.frames]:0)})}
  draw()}
-function blit(c,src,sx,sy,w,h){
- const z=+$("zoom").value,cw=60,ch=56,ox=18,oy=22; // crop around the body (96x96 frame)
+function blit(c,src,sx,sy,w,h,up=0){
+ const z=+$("zoom").value,cw=84,ch=80,ox=6,oy=0; // frame columns 6..90, rows 0..80; up = game lift in px
  c.width=cw*z;c.height=ch*z;const x=c.getContext("2d");x.imageSmoothingEnabled=false;
  const bg=$("bg").value;
  if(bg==="checker"){for(let yy=0;yy<ch;yy+=4)for(let xx=0;xx<cw;xx+=4){x.fillStyle=((xx+yy)/4)%2?"#777":"#999";x.fillRect(xx*z,yy*z,4*z,4*z)}}
  else{x.fillStyle=bg;x.fillRect(0,0,c.width,c.height)}
- x.drawImage(src,sx+ox,sy+oy,cw,ch,0,0,cw*z,ch*z)}
+ x.fillStyle="rgba(0,0,0,.25)";x.fillRect(0,73*z,cw*z,z); // ground row under the pivot
+ x.drawImage(src,sx+ox,sy+oy,cw,ch,0,-up*z,cw*z,ch*z)}
 function draw(){for(const k of cells)k.draw(k.c,frame)}
 function durations(){const anim=$("anim").value;for(const v of D.variants){const a=v.anims[anim];if(a&&a.durations)return a.durations}return null}
 function tick(t){const dt=t-last;last=t;
