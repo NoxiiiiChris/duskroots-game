@@ -32,6 +32,11 @@ const JUMP_COOLDOWN := 0.15
 const LEGACY_JUMP_PHASES := {"takeoff":[0,3],"rise_hold":4,"fall_hold":5,"landing":[6,7]}
 ## Terrain steps up to this height are climbed without a ramp (0.5 m steps by
 ## walking; 1.0 m ledges from a jump). Cliff rails stay out of reach.
+## Walking never plays faster than this (pixel-art cadence, 8-12 fps); the
+## feet may glide a little. Running stays coupled to its ground speed so the
+## feet stay planted (user decision 2026-09-25).
+const MAX_LOCOMOTION_FPS := 12.0
+const FPS_CAPPED_LOCOMOTION := ["walk"]
 const STEP_UP := 0.55
 ## A step is hopped, not teleported: the hop clears the step by this margin (m).
 const STEP_HOP_CLEARANCE := 0.12
@@ -621,7 +626,20 @@ func facing_for_world_direction(world_direction: Vector3) -> String:
 ## speed the current clip shows at 1x (its cycle distance over its duration).
 func locomotion_speed_scale(horizontal_speed: float) -> float:
 	var running := visual!=null and str(visual.animation).begins_with("run_")
-	return clampf(horizontal_speed/cycle_speed("run" if running else "walk"),0.3,3.0)
+	var state := "run" if running else "walk"
+	var cap := max_locomotion_rate(state) if state in FPS_CAPPED_LOCOMOTION else 3.0
+	return clampf(horizontal_speed/cycle_speed(state),0.3,cap)
+
+## Playback multiplier at which the clip reaches MAX_LOCOMOTION_FPS.
+func max_locomotion_rate(state: String) -> float:
+	var clip := directional_animation(state)
+	if visual==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(clip):
+		return 3.0
+	var frames := visual.sprite_frames.get_frame_count(clip)
+	var seconds := 0.0
+	for index in range(frames):
+		seconds += clip_frame_seconds(clip,index)
+	return MAX_LOCOMOTION_FPS*seconds/maxf(1.0,float(frames))
 
 ## Ground speed a locomotion clip shows at 1x playback (m/s).
 func cycle_speed(state: String) -> float:

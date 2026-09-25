@@ -372,7 +372,8 @@ func run() -> void:
 	check(not app.player.start_punch(east_world) and not app.player.attack_active and not app.player.action_locked and app.player.next_attack_hand=="left","Punch fails closed until its clips exist")
 	app.player.visual.animation = "walk_south"
 	var walk_rate: float = app.player.locomotion_speed_scale(app.player.walk_speed())
-	check(absf(walk_rate*app.player.cycle_speed("walk")-app.player.walk_speed())<0.001 and walk_rate>1.5 and walk_rate<2.5,"Walk playback matches ground speed (feet stay planted, ~2x)")
+	var walk_fps: float = walk_rate*float(app.player.visual.sprite_frames.get_frame_count("walk_south"))/(app.player.visual.sprite_frames.get_frame_count("walk_south")*app.player.clip_frame_seconds("walk_south",0))
+	check(is_equal_approx(walk_rate,app.player.max_locomotion_rate("walk")) and walk_fps<=app.player.MAX_LOCOMOTION_FPS+0.001,"Walk playback is capped at 12 fps (pixel-art cadence)")
 	app.player.visual.animation = "run_south"
 	var run_rate: float = app.player.locomotion_speed_scale(app.player.run_speed())
 	check(absf(run_rate*app.player.cycle_speed("run")-app.player.run_speed())<0.001 and run_rate>1.5 and run_rate<2.5,"Sprint playback matches its ground speed with its own cycle")

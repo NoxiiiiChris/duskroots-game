@@ -118,7 +118,11 @@ func run() -> void:
 		var speed: float = app.player.run_speed() if running else app.player.walk_speed()
 		check(absf(distance/elapsed-speed)<0.2,"Measured movement speed remains "+str(speed))
 		var state := "run" if running else "walk"
-		check(absf(app.player.visual.speed_scale*app.player.cycle_speed(state)-speed)<0.15,"Playback rate keeps the feet planted at the intended movement speed")
+		if running:
+			check(absf(app.player.visual.speed_scale*app.player.cycle_speed(state)-speed)<0.15,"Run playback keeps the feet planted at the intended movement speed")
+		else:
+			# Walk is capped at 12 fps (pixel-art cadence, user decision 2026-09-25).
+			check(is_equal_approx(app.player.visual.speed_scale,app.player.max_locomotion_rate("walk")) and app.player.visual.speed_scale*app.player.cycle_speed(state)<speed,"Walk playback is capped at the pixel-art 12 fps cadence")
 		await capture("sprint-east" if running else "walk-east")
 		check(app.player.start_jump(),"Jump starts from locomotion")
 		check(app.player.jump_state==("sprint_jump" if running else "jump"),"Correct normal/sprint jump state")

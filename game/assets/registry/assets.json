@@ -15014,12 +15014,12 @@
         "walkSpeed": 1.9,
         "runSpeed": 3.9,
         "walkAnimationRate": 1.0,
-        "walkCycleMetres": 0.623,
+        "walkCycleMetres": 0.873,
         "runCycleMetres": 1.116
       },
       "clips": {
         "idle_north": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frames": [
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/north/frame_00.png",
@@ -15030,16 +15030,16 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/north/frame_05.png"
           ],
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "idle_north-east": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frames": [
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-east/frame_00.png",
@@ -15050,16 +15050,16 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-east/frame_05.png"
           ],
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "idle_east": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frames": [
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/east/frame_00.png",
@@ -15070,16 +15070,16 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/east/frame_05.png"
           ],
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "idle_south-east": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frames": [
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-east/frame_00.png",
@@ -15090,16 +15090,16 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-east/frame_05.png"
           ],
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "idle_south": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frames": [
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/south/frame_00.png",
@@ -15110,16 +15110,16 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/south/frame_05.png"
           ],
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "idle_south-west": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frames": [
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-west/frame_00.png",
@@ -15130,16 +15130,16 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/south-west/frame_05.png"
           ],
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "idle_west": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frames": [
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/west/frame_00.png",
@@ -15150,16 +15150,16 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/west/frame_05.png"
           ],
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "idle_north-west": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frames": [
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-west/frame_00.png",
@@ -15170,12 +15170,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/idle/north-west/frame_05.png"
           ],
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "walk_north": {
@@ -15382,12 +15382,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/run/north/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "run_north-east": {
@@ -15402,12 +15402,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/run/north-east/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "run_east": {
@@ -15422,12 +15422,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/run/east/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "run_south-east": {
@@ -15442,12 +15442,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/run/south-east/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "run_south": {
@@ -15462,12 +15462,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/run/south/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "run_south-west": {
@@ -15482,12 +15482,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/run/south-west/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "run_west": {
@@ -15502,12 +15502,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/run/west/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "run_north-west": {
@@ -15522,12 +15522,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/run/north-west/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "jump_north": {
@@ -15545,15 +15545,15 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/jump/north/frame_08.png"
           ],
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "jump_north-east": {
@@ -15571,15 +15571,15 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-east/frame_08.png"
           ],
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "jump_east": {
@@ -15597,15 +15597,15 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/jump/east/frame_08.png"
           ],
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "jump_south-east": {
@@ -15623,15 +15623,15 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-east/frame_08.png"
           ],
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "jump_south": {
@@ -15649,15 +15649,15 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/jump/south/frame_08.png"
           ],
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "jump_south-west": {
@@ -15675,15 +15675,15 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/jump/south-west/frame_08.png"
           ],
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "jump_west": {
@@ -15701,15 +15701,15 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/jump/west/frame_08.png"
           ],
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "jump_north-west": {
@@ -15727,15 +15727,15 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/jump/north-west/frame_08.png"
           ],
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "sprint_jump_north": {
@@ -15751,13 +15751,13 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north/frame_06.png"
           ],
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "sprint_jump_north-east": {
@@ -15773,13 +15773,13 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-east/frame_06.png"
           ],
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "sprint_jump_east": {
@@ -15795,13 +15795,13 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/east/frame_06.png"
           ],
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "sprint_jump_south-east": {
@@ -15817,13 +15817,13 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-east/frame_06.png"
           ],
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "sprint_jump_south": {
@@ -15839,13 +15839,13 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south/frame_06.png"
           ],
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "sprint_jump_south-west": {
@@ -15861,13 +15861,13 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/south-west/frame_06.png"
           ],
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "sprint_jump_west": {
@@ -15883,13 +15883,13 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/west/frame_06.png"
           ],
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "sprint_jump_north-west": {
@@ -15905,13 +15905,13 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/sprint_jump/north-west/frame_06.png"
           ],
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "fall_north": {
@@ -15926,12 +15926,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/fall/north/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         },
         "fall_north-east": {
@@ -15946,12 +15946,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/fall/north-east/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         },
         "fall_east": {
@@ -15966,12 +15966,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/fall/east/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         },
         "fall_south-east": {
@@ -15986,12 +15986,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/fall/south-east/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         },
         "fall_south": {
@@ -16006,12 +16006,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/fall/south/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         },
         "fall_south-west": {
@@ -16026,12 +16026,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/fall/south-west/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         },
         "fall_west": {
@@ -16046,12 +16046,12 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/fall/west/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         },
         "fall_north-west": {
@@ -16066,118 +16066,118 @@
             "res://assets/runtime/characters/rifthollow/v1/animations/fall/north-west/frame_05.png"
           ],
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         }
       },
       "animations": {
         "idle_north": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "idle_north-east": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "idle_east": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "idle_south-east": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "idle_south": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "idle_south-west": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "idle_west": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "idle_north-west": {
-          "fps": 4,
+          "fps": 10,
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            250,
-            250,
-            250,
-            250,
-            250,
-            250
+            300,
+            200,
+            200,
+            300,
+            200,
+            200
           ]
         },
         "walk_north": {
@@ -16305,12 +16305,12 @@
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "run_north-east": {
@@ -16318,12 +16318,12 @@
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "run_east": {
@@ -16331,12 +16331,12 @@
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "run_south-east": {
@@ -16344,12 +16344,12 @@
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "run_south": {
@@ -16357,12 +16357,12 @@
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "run_south-west": {
@@ -16370,12 +16370,12 @@
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "run_west": {
@@ -16383,12 +16383,12 @@
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "run_north-west": {
@@ -16396,12 +16396,12 @@
           "loop": true,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            90,
-            90,
-            90,
-            90,
-            90
+            100,
+            100,
+            100,
+            100,
+            100,
+            100
           ]
         },
         "jump_north": {
@@ -16409,15 +16409,15 @@
           "loop": false,
           "frameCount": 9,
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "jump_north-east": {
@@ -16425,15 +16425,15 @@
           "loop": false,
           "frameCount": 9,
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "jump_east": {
@@ -16441,15 +16441,15 @@
           "loop": false,
           "frameCount": 9,
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "jump_south-east": {
@@ -16457,15 +16457,15 @@
           "loop": false,
           "frameCount": 9,
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "jump_south": {
@@ -16473,15 +16473,15 @@
           "loop": false,
           "frameCount": 9,
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "jump_south-west": {
@@ -16489,15 +16489,15 @@
           "loop": false,
           "frameCount": 9,
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "jump_west": {
@@ -16505,15 +16505,15 @@
           "loop": false,
           "frameCount": 9,
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "jump_north-west": {
@@ -16521,15 +16521,15 @@
           "loop": false,
           "frameCount": 9,
           "frame_durations_ms": [
-            70,
-            110,
-            80,
-            160,
-            140,
-            160,
-            110,
             100,
-            140
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100,
+            200
           ]
         },
         "sprint_jump_north": {
@@ -16537,13 +16537,13 @@
           "loop": false,
           "frameCount": 7,
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "sprint_jump_north-east": {
@@ -16551,13 +16551,13 @@
           "loop": false,
           "frameCount": 7,
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "sprint_jump_east": {
@@ -16565,13 +16565,13 @@
           "loop": false,
           "frameCount": 7,
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "sprint_jump_south-east": {
@@ -16579,13 +16579,13 @@
           "loop": false,
           "frameCount": 7,
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "sprint_jump_south": {
@@ -16593,13 +16593,13 @@
           "loop": false,
           "frameCount": 7,
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "sprint_jump_south-west": {
@@ -16607,13 +16607,13 @@
           "loop": false,
           "frameCount": 7,
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "sprint_jump_west": {
@@ -16621,13 +16621,13 @@
           "loop": false,
           "frameCount": 7,
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "sprint_jump_north-west": {
@@ -16635,13 +16635,13 @@
           "loop": false,
           "frameCount": 7,
           "frame_durations_ms": [
-            50,
-            60,
-            140,
-            120,
-            140,
-            70,
-            80
+            100,
+            100,
+            200,
+            200,
+            200,
+            100,
+            100
           ]
         },
         "fall_north": {
@@ -16649,12 +16649,12 @@
           "loop": false,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         },
         "fall_north-east": {
@@ -16662,12 +16662,12 @@
           "loop": false,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         },
         "fall_east": {
@@ -16675,12 +16675,12 @@
           "loop": false,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         },
         "fall_south-east": {
@@ -16688,12 +16688,12 @@
           "loop": false,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         },
         "fall_south": {
@@ -16701,12 +16701,12 @@
           "loop": false,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         },
         "fall_south-west": {
@@ -16714,12 +16714,12 @@
           "loop": false,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         },
         "fall_west": {
@@ -16727,12 +16727,12 @@
           "loop": false,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         },
         "fall_north-west": {
@@ -16740,12 +16740,12 @@
           "loop": false,
           "frameCount": 6,
           "frame_durations_ms": [
-            90,
-            160,
-            90,
-            120,
-            120,
-            170
+            100,
+            200,
+            100,
+            100,
+            100,
+            200
           ]
         }
       },
@@ -16808,7 +16808,7 @@
         "provider": "duskroot_blender_pixel_pipeline",
         "manifest": "res://assets/runtime/characters/rifthollow/v1/provenance.json",
         "source_blend": "art/blender/characters/rifthollow/rifthollow_master.blend",
-        "pipeline_commit": "57a3f057b845418a074dbb46e5347b468bd6131a"
+        "pipeline_commit": "c53cc638ba3aa82f4a88706ed8980e2ddeac4076"
       },
       "sheet": "res://assets/runtime/characters/rifthollow/v1/animations/idle/south/frame_00.png",
       "motion_revision": "rifthollow_v1"

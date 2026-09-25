@@ -140,7 +140,8 @@ const ORDER=["N","NE","E","SE","S","SW","W","NW"];
 const CROP=[48,44,160,168]; // in 256-frame units, scaled per variant
 let anim="walk",dir="S",frame=0,playing=true,zoom=2,bg="#586c58",crop=true,cycle=false,last=0;
 let glowOn=true,night=1,element="",pulseOn=true,face=DATA.faces[0];
-const shown=new Set(DATA.resolutions.includes("aktiv")?["aktiv"]:DATA.resolutions);
+const styleKeys=DATA.resolutions.filter(r=>String(r).startsWith("stil_"));
+const shown=new Set(styleKeys.length?styleKeys:(DATA.resolutions.includes("aktiv")?["aktiv"]:DATA.resolutions));
 const imgs={};function img(src){if(!imgs[src]){const i=new Image();i.src=src;imgs[src]=i}return imgs[src]}
 // ---- controls
 const $=id=>document.getElementById(id);
@@ -150,7 +151,7 @@ $("element").add(new Option("keins (Nacht-Standard)",""));for(const e in DATA.pa
 $("element").onchange=e=>{element=e.target.value};
 for(const d of ORDER){const b=document.createElement("button");b.textContent=d;b.onclick=()=>{dir=d;mark()};$("dirs").append(b)}
 function mark(){for(const b of $("dirs").children)b.classList.toggle("on",b.textContent===dir)}mark();
-for(const r of DATA.resolutions){const b=document.createElement("button");b.textContent=r;b.className=shown.has(r)?"on":"";
+for(const r of DATA.resolutions){const b=document.createElement("button");b.textContent=String(r).startsWith("stil_")?String(r).slice(5):r;b.className=shown.has(r)?"on":"";
  b.onclick=()=>{shown.has(r)?shown.delete(r):shown.add(r);b.classList.toggle("on",shown.has(r));layout()};$("resbtns").append(b)}
 const tog=(id,fn)=>{$(id).onclick=()=>fn($(id))};
 tog("play",b=>{playing=!playing;b.textContent=playing?"Pause":"Abspielen";b.classList.toggle("on",playing)});
@@ -170,8 +171,9 @@ let cols=[];
 function layout(){const m=$("cols");m.replaceChildren();cols=[];
  for(const r of [...DATA.resolutions.filter(r=>shown.has(r)),"ref"]){
   const f=document.createElement("figure"),cap=document.createElement("figcaption"),c=document.createElement("canvas");
-  cap.textContent=r==="ref"?"Referenz":(r==="aktiv"?DATA.active_label:`${r}×${r}`);const s=document.createElement("small");
-  s.textContent=r==="ref"?"PixelLab, 256 nativ":(r==="aktiv"?"Gesicht +4 px, Outline 2 px":(r===128?"×2 → 256":(r===256?"×1":"×1 nativ")));cap.append(s);
+  const sl=DATA.style_labels[r];
+  cap.textContent=r==="ref"?"Referenz":(sl?sl[0]:(r==="aktiv"?DATA.active_label:`${r}×${r}`));const s=document.createElement("small");
+  s.textContent=r==="ref"?"PixelLab, 256 nativ":(sl?sl[1]:(r==="aktiv"?"Gesicht +4 px, Outline 2 px":(r===128?"×2 → 256":(r===256?"×1":"×1 nativ"))));cap.append(s);
   f.append(cap,c);m.append(f);cols.push({r,c,ctx:c.getContext("2d")})}}
 layout();
 // ---- WebGL glow (game shader)
@@ -326,6 +328,28 @@ def build_compare() -> Path:
             resolutions.add(res)
             faces.add(face)
     order = sorted(resolutions)
+    # pose-style variants (build/sprites/rifthollow_style_<name>) with in-game glide estimate
+    style_file = REPO / "build" / "variants" / "styles.json"
+    styles = json.loads(style_file.read_text()) if style_file.exists() else {}
+    char = json.loads((TOOLS / "characters" / "rifthollow" / "character.json").read_text())
+    style_labels, style_order = {}, []
+    for name in styles:
+        vdir = SPRITES / f"rifthollow_style_{name}"
+        if not (vdir / "exports" / "metadata").exists():
+            continue
+        anims = read_anims(vdir)
+        for face in faces or {0}:
+            variants[f"stil_{name}_{face}"] = {"anims": anims}
+        info = []
+        for clip, speed in (("walk", 1.9), ("run", 3.9)):
+            spec = char["animations"][clip]
+            dur = sum(spec["frame_durations_ms"]) / 1000.0
+            cycle = spec["ground_cycle_m"] * styles[name]["stride"] * 4.2 / 2.56
+            rate = min(speed / (cycle / dur), 12.0 * dur / len(spec["frame_durations_ms"]))
+            info.append(f"{'Walk' if clip == 'walk' else 'Run'} gleitet {max(0.0, 1 - rate * cycle / dur / speed) * 100:.0f} %")
+        style_labels[f"stil_{name}"] = [f"Stil: {name}", " · ".join(info)]
+        style_order.append(f"stil_{name}")
+    order = style_order + order
     if active_anims:
         # the active build does not depend on the face selector: register it for every offset
         for face in faces or {0}:
@@ -337,6 +361,7 @@ def build_compare() -> Path:
     else:
         active_label = ""
     data = {"variants": variants, "resolutions": order, "faces": sorted(faces), "active_label": active_label,
+            "style_labels": style_labels,
             "animations": sorted(animations, key=lambda a: (a != "walk", a)), "refs": refs,
             "glsl": glsl, "uniform_defaults": uniform_defaults, "tuning": tuning, "palettes": palettes,
             "game_source": str(game)}

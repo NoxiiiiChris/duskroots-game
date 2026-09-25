@@ -76,26 +76,33 @@
     "idle": {
       "action": "RIFTHOLLOW_IDLE",
       "frame_start": 1,
-      "frame_end": 36,
+      "frame_end": 18,
       "sample_frames": [
         1,
+        4,
         7,
+        10,
         13,
-        19,
-        25,
-        31
+        16
       ],
-      "fps": 4,
+      "fps": 10,
       "loop": true,
-      "frame_count_rationale": "1.5 s breathing loop; 6 phases (exhaled, rise x2, inhaled peak, fall x2) at 4 fps; subtle 1-px motion reads better with few, held frames",
+      "frame_count_rationale": "6 stepped breathing poses on a 10 fps grid (holds 2-3 game frames): exhaled and inhaled held longer (1.4 s loop)",
       "frame_durations_ms": [
-        250,
-        250,
-        250,
-        250,
-        250,
-        250
-      ]
+        300,
+        200,
+        200,
+        300,
+        200,
+        200
+      ],
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      }
     },
     "walk": {
       "action": "RIFTHOLLOW_WALK",
@@ -113,7 +120,7 @@
       ],
       "fps": 10,
       "loop": true,
-      "frame_count_rationale": "stride cycle; 8 phases (contact, down, passing, up per leg); 100 ms per frame = game walk clip contract (player.gd scales playback to ground speed)",
+      "frame_count_rationale": "8 stepped poses (contact, down, passing, up per leg) at 10 fps; game playback capped at 12 fps",
       "frame_durations_ms": [
         100,
         100,
@@ -124,7 +131,14 @@
         100,
         100
       ],
-      "ground_cycle_m": 0.38
+      "ground_cycle_m": 0.38,
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      }
     },
     "run": {
       "action": "RIFTHOLLOW_RUN",
@@ -141,15 +155,15 @@
       "fps": 10,
       "loop": true,
       "frame_durations_ms": [
-        90,
-        90,
-        90,
-        90,
-        90,
-        90
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
       ],
       "ground_cycle_m": 0.68,
-      "frame_count_rationale": "Pixel-art sprint: 6 phases (contact, passing with high knee, flight per leg); longer stride so the game plays it at ~2x instead of ~2.6x (calmer cadence, feet stay planted). Walk<->run keep the step phase proportionally (player.gd play_locomotion)."
+      "frame_count_rationale": "6 stepped poses (contact, passing with high knee, flight per leg) at 10 fps; game playback capped at 12 fps"
     },
     "jump": {
       "action": "RIFTHOLLOW_JUMP",
@@ -169,15 +183,15 @@
       "fps": 10,
       "loop": false,
       "frame_durations_ms": [
-        70,
-        110,
-        80,
-        160,
-        140,
-        160,
-        110,
         100,
-        140
+        100,
+        100,
+        200,
+        200,
+        200,
+        100,
+        100,
+        200
       ],
       "frame_semantics": [
         "anticipation",
@@ -230,12 +244,12 @@
       "fps": 10,
       "loop": false,
       "frame_durations_ms": [
-        90,
-        160,
-        90,
-        120,
-        120,
-        170
+        100,
+        200,
+        100,
+        100,
+        100,
+        200
       ],
       "frame_semantics": [
         "enter",
@@ -278,13 +292,13 @@
       "fps": 10,
       "loop": false,
       "frame_durations_ms": [
-        50,
-        60,
-        140,
-        120,
-        140,
-        70,
-        80
+        100,
+        100,
+        200,
+        200,
+        200,
+        100,
+        100
       ],
       "frame_semantics": [
         "push_off",
@@ -311,5 +325,6 @@
       },
       "frame_count_rationale": "Running leap from a sprint: no ground crouch (momentum), 0-1 timed take-off, 2 held rising (stride split), 3 held at the apex, 4 held falling, 5-6 landing back into the run. Pixel-art timing: few clearly different held poses."
     }
-  }
+  },
+  "pose_styles_note": "Per-animation pose exaggeration (user decision 2026-09-25): walk and idle 'deutlich', everything else neutral (no pose_style = neutral)."
 }

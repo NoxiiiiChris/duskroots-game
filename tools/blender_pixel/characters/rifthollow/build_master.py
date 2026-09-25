@@ -485,7 +485,8 @@ def bind(obj, rig, head_rigid=False):
 
 
 # ---------------------------------------------------------------- main
-def build(save: bool = False, face_offset_px: float | None = None, save_copy: Path | None = None) -> dict:
+def build(save: bool = False, face_offset_px: float | None = None, save_copy: Path | None = None,
+          pose_style: dict | None = None) -> dict:
     """save: write the canonical master. save_copy: write a variant .blend (e.g. face-offset
     candidates) without touching the canonical file; its marks texture is packed into it."""
     reset_scene()
@@ -517,7 +518,7 @@ def build(save: bool = False, face_offset_px: float | None = None, save_copy: Pa
     for o in meshes:
         o.data.materials.append(mat)
     scene.render.fps = 24
-    info_actions = actions.build_all(rig)
+    info_actions = actions.build_all(rig, pose_style)
 
     info = {"objects": sorted(o.name for o in bpy.data.objects),
             "body_faces": len(body.data.polygons), "head_faces": len(head.data.polygons),

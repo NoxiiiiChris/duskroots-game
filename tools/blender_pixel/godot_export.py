@@ -87,8 +87,11 @@ def export(character: str, version: str, activate: bool) -> dict:
         imp = stale.with_name(stale.name + ".import")
         if imp.exists():
             imp.unlink()
-    walk = char["animations"]["walk"]["ground_cycle_m"] * world_scale
-    run = char["animations"]["run"]["ground_cycle_m"] * world_scale
+    # ground cycles scale with the stride of each clip's pose style
+    def cycle(anim: str) -> float:
+        spec = char["animations"][anim]
+        return spec["ground_cycle_m"] * float(spec.get("pose_style", {}).get("stride", 1.0)) * world_scale
+    walk, run = cycle("walk"), cycle("run")
     blend = REPO / char["blend"]
     provenance = {
         "provider": "duskroot_blender_pixel_pipeline",

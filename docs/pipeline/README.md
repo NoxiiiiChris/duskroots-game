@@ -22,6 +22,12 @@ from the brief. It does not replace the brief.
 - The branch touches files the parallel session also works on: `game/scripts/gameplay/player.gd`, `game/scripts/presentation/animation_showcase.gd`, `game/scripts/assets/asset_loader.gd`, `game/assets/registry/assets.json`, `game/art/2d/duskroot_asset_manifest.json`, `game/scenes/main.tscn` (2D rig experiment removed), tests (`test_sprite_contract`, `test_motion_integration`, `test_asset_pipeline`, `test_art_ui`, `test_clean_world`), `tools/check.py` (PixelLab unit step and asset-lab smoke removed), `AGENTS.md`, `Documentation/domains/characters/decisions.md`.
 - Pre-existing failures on main (not caused by this branch): `check.py` stops at the shader naming contract (`game/art/shaders/ui/space_backdrop.gdshader` lacks the `dr_` prefix, commit 84ce2464), and Godot tests such as `test_foundation` report viewport/RID leaks at exit, which `check.py` counts as `ERROR:`.
 
+### Animation style (binding, user 2026-09-25)
+- Every exported frame is its own key pose; keys are CONSTANT (stepped), at least 2 timeline frames apart at 24 fps. Clip durations sit on a 10 fps grid (multiples of 100 ms; poses held for 1–3 game frames).
+- Exaggeration per animation via `character.json` `pose_style` (`actions.stylize`: arms, arm_out, stride, body, squash). Walk and idle use "deutlich" (arms ×1.5, +8° spread, stride ×1.4, body ×1.3, squash ×1.3); run, jump, sprint jump and fall are neutral.
+- Game: walk playback is capped at 12 fps (`player.gd` `MAX_LOCOMOTION_FPS`; the feet glide ≈31 % at full walk speed); run stays coupled to ground speed (feet planted).
+- Style comparison: `build/variants/styles.json` (neutral, deutlich, stark), rendered with `--blend build/variants/rifthollow_style_<name>.blend`, shown in `compare.html`.
+
 ### Known visual issues
 - Energy lines on diagonals and sides come from the E/W/N reference views, which do not agree exactly with South. South wins where it sees the surface head-on (`reference_bake.FACING_PRIMARY`).
 - The body reads flatter and darker than the reference; the reference has more grey sheen along the edges.

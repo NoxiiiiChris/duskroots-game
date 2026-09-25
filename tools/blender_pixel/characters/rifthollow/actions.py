@@ -19,67 +19,61 @@ def _pose(**bones):
     return bones
 
 
-# --- IDLE: calm breathing with a slight weight shift, planted feet (IK), minimal head.
-# Visible amplitude at 128 px logical: 1 logical px = 0.02 m.
-_EXHALE = _pose(
-    COG={"loc": (0.0, -0.014, 0.0)},
-    CHEST={"rot": (3, 0, 0)},
-    HEAD={"rot": (-2, 0, 0)},
-    **{"UPPERARM.L": {"rot": (0, 0, 1)}, "UPPERARM.R": {"rot": (0, 0, -1)},
-       "FOREARM.L": {"rot": (4, 0, 0)}, "FOREARM.R": {"rot": (4, 0, 0)}},
-)
-_INHALE = _pose(
-    COG={"loc": (0.006, 0.008, 0.0)},
-    SPINE={"rot": (-1, 0, 1)},
-    CHEST={"rot": (-3, 0, 0)},
-    HEAD={"rot": (1, 0, -1)},
-    **{"UPPERARM.L": {"rot": (0, 0, 5)}, "UPPERARM.R": {"rot": (0, 0, -5)},
-       "FOREARM.L": {"rot": (-2, 0, 0)}, "FOREARM.R": {"rot": (-2, 0, 0)}},
-)
-_INHALE_HEAD_LAG = _pose(HEAD={"rot": (2, 0, -1)})
+# Pixel-art animation style (user 2026-09-25): every exported frame is its own
+# key pose, keys are CONSTANT (stepped) and at least 2 timeline frames apart at
+# 24 fps; exported clips play at 8-12 fps; limbs are pushed away from the body
+# so the silhouette keeps negative space. Exaggeration comes from STYLE
+# (character.json "pose_style"), applied to every pose by stylize().
 
-IDLE_KEYS = {1: _EXHALE, 19: _INHALE, 22: {**_INHALE, **_INHALE_HEAD_LAG}}
+# --- IDLE: 6 stepped breathing poses (exhaled, rise, rise, inhaled, fall, fall), keys 3 apart.
+def _idle(bob, chest, head, arm_out, fore):
+    return _pose(COG={"loc": (0.0, bob, 0.0)}, CHEST={"rot": (chest, 0, 0)}, HEAD={"rot": (head, 0, 0)},
+                 **{"UPPERARM.L": {"rot": (0, 0, arm_out)}, "UPPERARM.R": {"rot": (0, 0, -arm_out)},
+                    "FOREARM.L": {"rot": (fore, 0, 0)}, "FOREARM.R": {"rot": (fore, 0, 0)}})
 
-# --- WALK (in place, no root motion): contact / passing, mirrored halves.
+
+IDLE_POSES = [
+    _idle(-0.016, 3, -2, 2, 4),    # exhaled
+    _idle(-0.006, 1, -1, 4, 2),    # rising
+    _idle(0.004, -1, 1, 6, 0),     # rising
+    _idle(0.010, -3, 2, 7, -2),    # inhaled (head leads)
+    _idle(0.002, -1, 1, 5, 1),     # falling
+    _idle(-0.010, 2, -1, 3, 3),    # falling
+]
+IDLE_KEYS = {1 + 3 * i: pose for i, pose in enumerate(IDLE_POSES)}
+
+# --- WALK (in place): 8 stepped poses, per leg contact / down / passing / up.
 STRIDE = 0.095  # IK_FOOT local +Y = forward (the bone points toward -Y world = facing)
 LIFT = 0.075     # >= 3 logical px so the step reads from the front (S/N) views too
 ARM = 24
 SWAY = 0.014     # hip shift toward the planted foot (COG local X = world X)
 
 
-def _walk_contact(front: str, back: str, sign: int):
+def _walk_phase(plant: str, swing: str, i: int):
+    """Half cycle: `plant` travels +STRIDE -> -STRIDE on the ground, `swing` passes forward."""
+    side = 1.0 if plant == "L" else -1.0
+    y_plant = STRIDE * (1.0 - 0.5 * i)
+    y_swing = -STRIDE + 0.5 * STRIDE * i
+    z_swing = (0.0, 0.6, 1.0, 0.5)[i] * LIFT
+    bob = (-0.014, -0.020, 0.006, 0.012)[i]
+    arm_phase = (1.0, 0.5, 0.0, -0.5)[i]
+    out_plant = 4 if plant == "L" else -4
+    out_swing = 4 if swing == "L" else -4
     return _pose(**{
-        "COG": {"loc": (0.0, -0.016, 0.0)},
-        "SPINE": {"rot": (4, 5 * sign, 0)},
-        "HEAD": {"rot": (-3, -4 * sign, 0)},
-        f"IK_FOOT.{front}": {"loc": (0.0, STRIDE, 0.0), "rot": (12, 0, 0)},       # heel strike, toe up
-        f"IK_FOOT.{back}": {"loc": (0.0, -STRIDE, 0.012), "rot": (-18, 0, 0)},   # push-off, heel up
-        f"UPPERARM.{front}": {"rot": (-ARM, 0, 4 if front == "L" else -4)},
-        f"UPPERARM.{back}": {"rot": (ARM, 0, 4 if back == "L" else -4)},
-        f"FOREARM.{front}": {"rot": (6, 0, 0)},
-        f"FOREARM.{back}": {"rot": (-14, 0, 0)},
+        "COG": {"loc": (SWAY * side * (0.0, 0.6, 1.0, 0.6)[i], bob, 0.0)},
+        "SPINE": {"rot": (4, 5 * side * arm_phase, -3 * side * (0.0, 0.6, 1.0, 0.6)[i])},
+        "HEAD": {"rot": (-3, -4 * side * arm_phase, 2 * side * (0.0, 0.6, 1.0, 0.6)[i])},
+        f"IK_FOOT.{plant}": {"loc": (0.0, y_plant, 0.0), "rot": ((12, 0, -4, -10)[i], 0, 0)},
+        f"IK_FOOT.{swing}": {"loc": (0.0, y_swing, z_swing), "rot": ((-18, -10, -4, 8)[i], 0, 0)},
+        f"UPPERARM.{plant}": {"rot": (-ARM * arm_phase, 0, out_plant)},
+        f"UPPERARM.{swing}": {"rot": (ARM * arm_phase, 0, out_swing)},
+        f"FOREARM.{plant}": {"rot": (6 + 8 * max(0.0, -arm_phase), 0, 0)},
+        f"FOREARM.{swing}": {"rot": (6 + 14 * max(0.0, arm_phase), 0, 0)},
     })
 
 
-def _walk_passing(plant: str, swing: str, sign: int):
-    side = 1.0 if plant == "L" else -1.0  # .L = +X
-    return _pose(**{
-        "COG": {"loc": (SWAY * side, 0.012, 0.0), "rot": (0, 0, 0)},
-        "SPINE": {"rot": (4, 0, -4 * side)},
-        "HEAD": {"rot": (-3, 0, 3 * side)},
-        f"IK_FOOT.{plant}": {"loc": (0.0, 0.0, 0.0)},
-        f"IK_FOOT.{swing}": {"loc": (0.0, 0.0, LIFT), "rot": (-6, 0, 0)},
-        f"UPPERARM.{plant}": {"rot": (0, 0, 3 if plant == "L" else -3)},
-        f"UPPERARM.{swing}": {"rot": (0, 0, 3 if swing == "L" else -3)},
-    })
-
-
-WALK_KEYS = {
-    1: _walk_contact("L", "R", 1),
-    5: _walk_passing("L", "R", 1),
-    9: _walk_contact("R", "L", -1),
-    13: _walk_passing("R", "L", -1),
-}
+WALK_KEYS = {1 + 2 * i: _walk_phase("L", "R", i) for i in range(4)}
+WALK_KEYS.update({9 + 2 * i: _walk_phase("R", "L", i) for i in range(4)})
 
 # --- RUN (in place): pixel-art 6-frame sprint (user 2026-09-24: 8 frames at
 # ground speed read as frantic). Longer stride, calmer upper body; per leg:
@@ -220,6 +214,37 @@ ACTION_KEYS = {"RIFTHOLLOW_IDLE": IDLE_KEYS, "RIFTHOLLOW_WALK": WALK_KEYS,
 
 CHANNELS = ("location", "rotation_euler", "scale")
 
+DEFAULT_STYLE = {"arms": 1.0, "arm_out": 0.0, "stride": 1.0, "body": 1.0, "squash": 1.0}
+
+
+def stylize(pose: dict, style: dict) -> dict:
+    """Exaggerate a key pose: limb angles, arm spread (negative space), stride, body, squash."""
+    out = {}
+    for bone, ch in pose.items():
+        ch = dict(ch)
+        if bone.startswith("UPPERARM"):
+            x, y, z = ch.get("rot", (0, 0, 0))
+            spread = style["arm_out"] if bone.endswith(".L") else -style["arm_out"]
+            ch["rot"] = (x * style["arms"], y, z * style["arms"] + spread)
+        elif bone.startswith("FOREARM"):
+            x, y, z = ch.get("rot", (0, 0, 0))
+            ch["rot"] = (x * (1.0 + (style["arms"] - 1.0) * 0.5), y, z)
+        elif bone.startswith("IK_FOOT"):
+            lx, ly, lz = ch.get("loc", (0, 0, 0))
+            ch["loc"] = (lx, ly * style["stride"], lz * style["stride"])
+            if "rot" in ch:
+                rx, ry, rz = ch["rot"]
+                ch["rot"] = (rx * min(style["stride"], 1.5), ry, rz)
+        elif bone in ("SPINE", "CHEST", "HEAD", "NECK"):
+            ch["rot"] = tuple(a * style["body"] for a in ch.get("rot", (0, 0, 0)))
+        if bone == "COG":
+            lx, ly, lz = ch.get("loc", (0, 0, 0))
+            ch["loc"] = (lx * style["body"], ly * style["body"], lz)
+            if "scale" in ch:
+                ch["scale"] = tuple(1.0 + (v - 1.0) * style["squash"] for v in ch["scale"])
+        out[bone] = ch
+    return out
+
 
 def _set(pb, ch):
     pb.location = ch.get("loc", (0, 0, 0))
@@ -236,8 +261,9 @@ def _key_all(rig, frame: int, pose: dict, bones: set[str]) -> None:
             pb.keyframe_insert(c, frame=frame)
 
 
-def build_action(rig, name: str, spec: dict) -> bpy.types.Action:
-    keys = ACTION_KEYS[name]
+def build_action(rig, name: str, spec: dict, style: dict | None = None) -> bpy.types.Action:
+    style = {**DEFAULT_STYLE, **(style or {})}
+    keys = {f: stylize(p, style) for f, p in ACTION_KEYS[name].items()}
     old = bpy.data.actions.get(name)
     if old:
         bpy.data.actions.remove(old)
@@ -251,6 +277,10 @@ def build_action(rig, name: str, spec: dict) -> bpy.types.Action:
         _key_all(rig, spec["frame_end"] + 1, keys[frames[0]], bones)  # seamless loop
     action = rig.animation_data.action
     action.name = name
+    # Stepped: every key snaps to the next (no wobbling in-between pixels).
+    for fc in _fcurves(action):
+        for kp in fc.keyframe_points:
+            kp.interpolation = "CONSTANT"
     action.use_fake_user = True
     action.frame_range = (spec["frame_start"], spec["frame_end"])
     action.use_frame_range = True
@@ -260,15 +290,12 @@ def build_action(rig, name: str, spec: dict) -> bpy.types.Action:
     return action
 
 
-def build_all(rig) -> list[str]:
+def build_all(rig, style: dict | None = None) -> list[str]:
+    """style overrides every animation (comparison variants); otherwise each animation
+    uses its own character.json "pose_style" (absent = neutral)."""
     char = json.loads((HERE / "character.json").read_text())
-    names = []
-    for spec in char["animations"].values():
-        action = build_action(rig, spec["action"], spec)
-        if spec["action"] in ("RIFTHOLLOW_WALK", "RIFTHOLLOW_RUN"):
-            linearize(action, '"IK_FOOT.', index=1)  # planted foot: constant backward slide
-        names.append(action.name)
-    return names
+    return [build_action(rig, spec["action"], spec, style if style is not None else spec.get("pose_style")).name
+            for spec in char["animations"].values()]
 
 
 def _fcurves(action):
@@ -280,11 +307,3 @@ def _fcurves(action):
                     yield from bag.fcurves
     else:
         yield from action.fcurves
-
-
-def linearize(action, data_path_contains: str, index: int | None = None) -> None:
-    """Linear keys for constant-speed channels (e.g. planted feet sliding back in an in-place walk)."""
-    for fc in _fcurves(action):
-        if data_path_contains in fc.data_path and (index is None or fc.array_index == index):
-            for kp in fc.keyframe_points:
-                kp.interpolation = "LINEAR"
