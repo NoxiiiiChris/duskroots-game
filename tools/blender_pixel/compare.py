@@ -2,6 +2,8 @@
 
     python3 tools/blender_pixel/compare.py
     -> build/sprites/compare.html (serve build/sprites/ over http, e.g. launch config "sprite-compare")
+    python3 tools/blender_pixel/compare.py --creature slime
+    -> build/sprites/compare_slime.html (mobs/animals, see creature_compare.py)
 
 Variants are the build directories build/sprites/rifthollow_<res>_f<offset>/.
 The glow is the game's own shader (dr_character_white_glow.gdshader), translated
@@ -371,5 +373,9 @@ def build_compare() -> Path:
 
 
 if __name__ == "__main__":
-    print(build_compare())
+    if "--creature" in sys.argv:
+        import creature_compare
+        print(creature_compare.build_creature_compare(sys.argv[sys.argv.index("--creature") + 1]))
+    else:
+        print(build_compare())
     sys.exit(0)

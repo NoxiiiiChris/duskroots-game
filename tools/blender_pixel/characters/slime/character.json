@@ -1,0 +1,178 @@
+{
+  "character": "slime",
+  "profile": "duskroot_pixel_creature_96",
+  "blend": "art/blender/creatures/slime/slime_master.blend",
+  "direction_root": "SLIME_ROOT",
+  "rig": "SLIME_RIG",
+  "source_model": {
+    "file": "art/blender/creatures/slime/source/slime_source.glb",
+    "sha256": "e373c724aee1e53dedb3b098b8c274ccc651f63c524d2aff5b005ab16f0cb705",
+    "origin": "User attachment 2026-09-25 (Slime_Modell.glb; Slime_Texture.glb has the same faces and a plain white texture, so it adds nothing)",
+    "object": "Mesh_0",
+    "target_width_px": 54,
+    "note": "Model gate approved 2026-09-25 (user): variant C = the GLB with the lower body 7 % bulgier (shape, like the sitting blob of the reference), renormalised to the reference width of 54 px incl. outline; bottom on the ground plane. The GLB faces -Y (South).",
+    "shape": {
+      "flatten": 1.0,
+      "bulge": 0.07,
+      "bulge_at": 0.15
+    }
+  },
+  "eye_regions": {
+    "note": "eye_source 'model' (variant A, not chosen): eye grooves of the source model, measured once from a front depth map (source coordinates, metres), an arch per eye. Chosen 2026-09-25: eye_source 'reference' (variant B).",
+    "x_abs": [
+      0.265,
+      0.39
+    ],
+    "z": [
+      -0.475,
+      -0.235
+    ],
+    "reference_box": [
+      30,
+      50,
+      66,
+      70
+    ],
+    "reference_note": "eye_source 'reference': eye pixels (band eye) of the South reference inside reference_box [x0,y0,x1,y1) (excludes the 248 gloss spots); mask written to textures/slime_eyes_ref.png"
+  },
+  "bands": {
+    "outline": [
+      0,
+      0,
+      0
+    ],
+    "core_deep": [
+      36,
+      36,
+      36
+    ],
+    "core": [
+      44,
+      44,
+      44
+    ],
+    "shadow": [
+      52,
+      52,
+      52
+    ],
+    "base": [
+      64,
+      64,
+      64
+    ],
+    "mid": [
+      80,
+      80,
+      80
+    ],
+    "rim": [
+      100,
+      100,
+      100
+    ],
+    "rim_hi": [
+      124,
+      124,
+      124
+    ],
+    "gloss_dim": [
+      152,
+      152,
+      152
+    ],
+    "gloss": [
+      184,
+      184,
+      184
+    ],
+    "gloss_hi": [
+      216,
+      216,
+      216
+    ],
+    "eye": [
+      248,
+      248,
+      248
+    ],
+    "no_line": [
+      255,
+      0,
+      255
+    ]
+  },
+  "palette": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      36,
+      36,
+      36
+    ],
+    [
+      44,
+      44,
+      44
+    ],
+    [
+      52,
+      52,
+      52
+    ],
+    [
+      64,
+      64,
+      64
+    ],
+    [
+      80,
+      80,
+      80
+    ],
+    [
+      100,
+      100,
+      100
+    ],
+    [
+      124,
+      124,
+      124
+    ],
+    [
+      152,
+      152,
+      152
+    ],
+    [
+      184,
+      184,
+      184
+    ],
+    [
+      216,
+      216,
+      216
+    ],
+    [
+      248,
+      248,
+      248
+    ]
+  ],
+  "style": {
+    "energy_band": "no_line",
+    "face_band": "eye",
+    "outline_band": "outline",
+    "note": "Grey value bands sampled from the slime_v2 South reference. The game maps each grey band onto an element ramp (palette-ramp shader, user decision 2026-09-25); eye = 248 stays white and glows. The slime has no energy lines (no_line is never rendered)."
+  },
+  "canonical_reference": "game/assets/references/creatures/slime_v2_idle/south.png",
+  "canonical_reference_sha256": "a073d56d8c2e85399340fe5da292864fe7fdec0832d0bf7129de374e1bc91321",
+  "reference_dir": "game/assets/references/creatures/slime_v2_idle",
+  "animations": {},
+  "eye_source": "reference"
+}
