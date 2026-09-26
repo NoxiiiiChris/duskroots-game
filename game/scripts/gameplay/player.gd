@@ -64,9 +64,9 @@ const RIFT_LIGHT_ENERGY := 0.62
 ## too; the black body never changes.
 const ELEMENT_DAYLIGHT_TINT := 0.55
 ## Drift of the subtle element particles per element (gravity, m/s^2).
-const ELEMENT_DRIFT := {"flame":Vector3(0,0.45,0),"light":Vector3(0,0.3,0),"sun":Vector3(0,0.35,0),
-	"frost":Vector3(0,-0.25,0),"shadow":Vector3(0,-0.18,0),"moon":Vector3(0,-0.1,0),
-	"nature":Vector3(0.15,-0.12,0.1),"storm":Vector3(0.3,0.05,-0.2),"star":Vector3(0,0.12,0)}
+const ELEMENT_DRIFT := {"flame":Vector3(0,0.45,0),"sun":Vector3(0,0.35,0),
+	"frost":Vector3(0,-0.25,0),"earth":Vector3(0,-0.3,0),"moon":Vector3(0,-0.1,0),
+	"nature":Vector3(0.15,-0.12,0.1),"water":Vector3(0.25,-0.08,-0.15),"star":Vector3(0,0.12,0)}
 const RIFT_LIGHT_RANGE := 5.0
 # Two slow, incommensurable sines. A single one reads as a mechanical loop; this
 # pair only repeats visibly after roughly two minutes.

@@ -75,57 +75,49 @@
   "en": "It colours your rift and stays with you in this world.",
   "de": "Es färbt deinen Riss und bleibt dir in dieser Welt."
  },
+ "ELEMENT_EARTH": {
+  "en": "Earth",
+  "de": "Erde"
+ },
+ "ELEMENT_EARTH_LINE": {
+  "en": "Steady, deep and enduring.",
+  "de": "Beständig, tief und unerschütterlich."
+ },
  "ELEMENT_FLAME": {
   "en": "Flame",
   "de": "Flamme"
  },
  "ELEMENT_FLAME_LINE": {
-  "en": "Bright, quick and fierce.",
-  "de": "Hell, schnell und wild."
+  "en": "Fierce, bright and transforming.",
+  "de": "Wild, hell und verwandelnd."
  },
  "ELEMENT_FROST": {
   "en": "Frost",
   "de": "Frost"
  },
  "ELEMENT_FROST_LINE": {
-  "en": "Calm, sharp and enduring.",
-  "de": "Ruhig, scharf und ausdauernd."
+  "en": "Still, clear and preserving.",
+  "de": "Still, klar und bewahrend."
  },
  "ELEMENT_HEADING": {
   "en": "Choose your element",
   "de": "Wähle dein Element"
- },
- "ELEMENT_LIGHT": {
-  "en": "Light",
-  "de": "Licht"
- },
- "ELEMENT_LIGHT_LINE": {
-  "en": "Clear, warm and steady.",
-  "de": "Klar, warm und beständig."
  },
  "ELEMENT_NATURE": {
   "en": "Nature",
   "de": "Natur"
  },
  "ELEMENT_NATURE_LINE": {
-  "en": "Rooted, growing and kind.",
-  "de": "Verwurzelt, wachsend und gütig."
+  "en": "Growing, fading and returning.",
+  "de": "Wachsend, vergehend und wiederkehrend."
  },
- "ELEMENT_SHADOW": {
-  "en": "Shadow",
-  "de": "Schatten"
+ "ELEMENT_WATER": {
+  "en": "Water",
+  "de": "Wasser"
  },
- "ELEMENT_SHADOW_LINE": {
-  "en": "Quiet, deep and patient.",
-  "de": "Still, tief und geduldig."
- },
- "ELEMENT_STORM": {
-  "en": "Storm",
-  "de": "Sturm"
- },
- "ELEMENT_STORM_LINE": {
-  "en": "Restless, loud and swift.",
-  "de": "Rastlos, laut und flink."
+ "ELEMENT_WATER_LINE": {
+  "en": "Flowing, changing and adapting.",
+  "de": "Fließend, wandelbar und anpassungsfähig."
  },
  "HINT_BACK": {
   "en": "Enter / Esc  back",
@@ -831,25 +823,9 @@
   "en": "Height limit reached",
   "de": "Höhengrenze erreicht"
  },
- "TOOL_FORM_AREA": {
-  "en": "Area",
-  "de": "Fläche"
- },
- "TOOL_FORM_BODY": {
-  "en": "Body",
-  "de": "Körper"
- },
- "TOOL_FORM_LINE": {
-  "en": "Line",
-  "de": "Linie"
- },
  "TOOL_HEIGHT": {
   "en": "height",
   "de": "Höhe"
- },
- "TOOL_LARGER": {
-  "en": "Larger",
-  "de": "Größer"
  },
  "TOOL_LOCKED": {
   "en": "Unlocks later (%s)",
@@ -887,10 +863,6 @@
   "en": "Out of reach",
   "de": "Außer Reichweite"
  },
- "TOOL_SMALLER": {
-  "en": "Smaller",
-  "de": "Kleiner"
- },
  "TOOL_STYLE_HARD": {
   "en": "hard",
   "de": "hart"
@@ -898,6 +870,30 @@
  "TOOL_STYLE_SOFT": {
   "en": "soft",
   "de": "weich"
+ },
+ "TOOL_TPL_FREE": {
+  "en": "Free",
+  "de": "Frei"
+ },
+ "TOOL_TPL_LEVEL": {
+  "en": "Level",
+  "de": "Planieren"
+ },
+ "TOOL_TPL_PILLAR": {
+  "en": "Pillar",
+  "de": "Säule"
+ },
+ "TOOL_TPL_RAMP": {
+  "en": "Ramp",
+  "de": "Rampe"
+ },
+ "TOOL_TPL_STAIRS": {
+  "en": "Stairs",
+  "de": "Treppe"
+ },
+ "TOOL_TPL_WALL": {
+  "en": "Wall",
+  "de": "Mauer"
  },
  "WORLDS_EMPTY": {
   "en": "No worlds yet.\nCreate your first one.",

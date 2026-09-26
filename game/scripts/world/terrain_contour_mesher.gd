@@ -68,6 +68,16 @@ const LAKE_BRIDGE_METRES := 1.0
 const SOFT := 0
 const HARD := 1
 const NO_WATER := -32768
+## Packed 7x7 edit window (see _compose): side, "no edit", centre index,
+## per-threshold membership bits, lookup-table cap.
+const WINDOW := EDIT_REACH*2+1
+const NONE := -2147483648
+const CENTRE := EDIT_REACH*WINDOW+EDIT_REACH
+const RAISE_SOFT := 1
+const RAISE_HARD := 2
+const LOWER_SOFT := 4
+const LOWER_HARD := 8
+const TABLE_LIMIT := 4096
 
 var cells: Dictionary
 ## Optional generator field: cells outside `cells` are fetched lazily (the
@@ -77,6 +87,8 @@ var field: TerracedWorldGenerator.Field
 ## within reach of the cells being built.
 var columns: Dictionary = {}
 var _edit_cells := {}
+var _natural_tables := {}
+var _window_tables := {}
 var _piece: Dictionary = {}
 var pieces := {}
 var cx := 0
@@ -218,84 +230,184 @@ func natural_column(column: Vector2i) -> Vector2i:
 ## Natural fields only.
 func _natural(point: Vector2) -> Dictionary:
 	var home := Vector2i(floori(point.x/CELL),floori(point.y/CELL))
-	var weights := PackedFloat32Array()
-	var levels := PackedFloat32Array()
+	var hood := _hood(home)
+	var infos: Array = hood[0]
+	var levels: PackedFloat32Array = hood[1]
+	var flags: PackedByteArray = hood[2]
+	var weights := _natural_table(point-Vector2(home)*CELL)
 	var water := 0.0
 	var ice := 0.0
 	var total := 0.0
-	var water_level := -999
 	var ramp_height := NAN
-	for dy in range(-REACH,REACH+1):
-		for dx in range(-REACH,REACH+1):
-			var at := home+Vector2i(dx,dy)
-			var info := cell(at)
-			var centre := (Vector2(at)+Vector2(0.5,0.5))*CELL
-			var distance := (point-centre).length()/CELL
-			var weight := exp(-distance*distance/(2.0*SIGMA*SIGMA))
-			weights.append(weight)
-			levels.append(_effective(at,info,point))
-			total += weight
-			var kind := str(info.get("kind",""))
-			if kind in WATER_KINDS: water += weight
-			if kind=="ice": ice += weight
-			if (kind in WATER_KINDS or kind=="ice") and absi(dx)<=1 and absi(dy)<=1:
-				water_level = maxi(water_level,int(info.level))
+	if hood[4]:
+		levels = levels.duplicate()
+	for index in range(weights.size()):
+		var weight: float = weights[index]
+		total += weight
+		var flag := flags[index]
+		if flag==0: continue
+		if flag & 1: water += weight
+		elif flag & 2: ice += weight
+		elif flag & 4:
+			var at := home+Vector2i(index%(REACH*2+1)-REACH,index/(REACH*2+1)-REACH)
+			levels[index] = ramp_level(infos[index],at,point)
 			# Inside a ramp cell (edges inclusive) the ramp surface is exact.
-			if kind=="ramp" and is_nan(ramp_height):
+			if is_nan(ramp_height):
 				var local := (point-Vector2(at)*CELL)/CELL
 				if local.x>=-EPSILON and local.y>=-EPSILON and local.x<=1.0+EPSILON and local.y<=1.0+EPSILON:
-					ramp_height = ramp_level(info,at,point)
+					ramp_height = levels[index]
 	var shift := noise.get_noise_2dv(point)*NOISE_AMP
-	var wet := water_noise.get_noise_2dv(point)*NOISE_AMP
+	var wet := water_noise.get_noise_2dv(point)*NOISE_AMP if water>0.0 or ice>0.0 else 0.0
 	var sample := {"point":point,"weights":weights,"levels":levels,"total":total,"shift":shift,
 		"water":water/total+wet-0.5 if water>0.0 else -1.0,"ice":ice/total+wet-0.5 if ice>0.0 else -1.0,
-		"water_level":water_level,"ramp":ramp_height,"g":{},"edits":[],"flood":-1.0,"flood_level":-999}
-	var distinct := {}
-	for value: float in levels: distinct[floori(value+EPSILON)] = true
-	_levels(sample,distinct)
+		"water_level":hood[3],"ramp":ramp_height,"g":{},"edited":false,"flood":-1.0,"flood_level":-999}
+	if hood[4]:
+		var distinct := {}
+		for value: float in levels: distinct[floori(value+EPSILON)] = true
+		_levels(sample,distinct)
+	else:
+		_levels_sorted(sample,hood[5])
 	return sample
+
+## The 5x5 cells around a home cell, shared by all its samples: [infos,
+## levels (ramps filled per sample), flags (1 water, 2 ice, 4 ramp), lake
+## level within one cell or -999, has ramps, sorted distinct levels].
+var _hoods := {}
+
+func _hood(home: Vector2i) -> Array:
+	if _hoods.has(home): return _hoods[home]
+	var infos := []
+	var levels := PackedFloat32Array()
+	var flags := PackedByteArray()
+	var water_level := -999
+	var ramps := false
+	var distinct := {}
+	for dy in range(-REACH,REACH+1):
+		for dx in range(-REACH,REACH+1):
+			var info := cell(home+Vector2i(dx,dy))
+			infos.append(info)
+			levels.append(float(info.level))
+			var kind := str(info.get("kind",""))
+			var flag := 1 if kind in WATER_KINDS else (2 if kind=="ice" else (4 if kind=="ramp" else 0))
+			flags.append(flag)
+			if flag & 4: ramps = true
+			else: distinct[int(info.level)] = true
+			if flag & 3 and absi(dx)<=1 and absi(dy)<=1: water_level = maxi(water_level,int(info.level))
+	var sorted := distinct.keys()
+	sorted.sort()
+	var hood := [infos,levels,flags,water_level,ramps,sorted]
+	_hoods[home] = hood
+	return hood
 
 func _levels(sample: Dictionary, distinct: Dictionary) -> void:
 	var sorted := distinct.keys()
 	sorted.sort()
+	_levels_sorted(sample,sorted)
+
+func _levels_sorted(sample: Dictionary, sorted: Array) -> void:
 	sample.level = int(sorted[0])
 	for t: int in sorted:
 		if _g(sample,t)>=0.0: sample.level = t
 	sample.thresholds = sorted
 
-## Adds the edit columns within EDIT_REACH to a natural sample: their soft
-## weights, their heights as thresholds, and flooded water.
+## Gaussian weights of the 5x5 cells around a point, by the point's offset
+## inside its cell. Sample points lie on a 0.25 m grid, so a mesher sees only
+## a handful of offsets: the weights are computed once per offset.
+func _natural_table(phase: Vector2) -> PackedFloat32Array:
+	var key := Vector2i(roundi(phase.x*1024.0),roundi(phase.y*1024.0))
+	if _natural_tables.has(key): return _natural_tables[key]
+	var table := PackedFloat32Array()
+	for dy in range(-REACH,REACH+1):
+		for dx in range(-REACH,REACH+1):
+			var distance := (phase-(Vector2(dx,dy)+Vector2(0.5,0.5))*CELL).length()/CELL
+			table.append(exp(-distance*distance/(2.0*SIGMA*SIGMA)))
+	if _natural_tables.size()<TABLE_LIMIT: _natural_tables[key] = table
+	return table
+
+## Soft weights, box distances and the touching columns of the 7x7 edit
+## window around a point, by the point's offset inside its column:
+## [weights, distances, weight total, touching window indices].
+func _window_table(phase: Vector2) -> Array:
+	var key := Vector2i(roundi(phase.x*1024.0),roundi(phase.y*1024.0))
+	if _window_tables.has(key): return _window_tables[key]
+	var weights := PackedFloat32Array()
+	var distances := PackedFloat32Array()
+	var touching := PackedInt32Array()
+	var total := 0.0
+	for dy in range(-EDIT_REACH,EDIT_REACH+1):
+		for dx in range(-EDIT_REACH,EDIT_REACH+1):
+			var low := Vector2(dx,dy)*COLUMN
+			var weight := exp(-(phase-low-Vector2(COLUMN,COLUMN)*0.5).length_squared()/(2.0*SOFT_SIGMA*SOFT_SIGMA))
+			weights.append(weight)
+			total += weight
+			var q := Vector2(maxf(maxf(low.x-phase.x,0.0),phase.x-low.x-COLUMN),maxf(maxf(low.y-phase.y,0.0),phase.y-low.y-COLUMN))
+			distances.append(q.length())
+			var local := phase-low
+			if local.x>=-EPSILON and local.y>=-EPSILON and local.x<=COLUMN+EPSILON and local.y<=COLUMN+EPSILON:
+				touching.append(weights.size()-1)
+	var table := [weights,distances,total,touching]
+	if _window_tables.size()<TABLE_LIMIT: _window_tables[key] = table
+	return table
+
+## Adds the edit columns within EDIT_REACH to a natural sample: packed window
+## heights/styles for the threshold fields, their heights as thresholds, and
+## flooded water.
 func _compose(sample: Dictionary) -> void:
 	var point: Vector2 = sample.point
 	var home := Vector2i(floori(point.x/COLUMN),floori(point.y/COLUMN))
-	var found := []
-	var flooded := {}
-	var soft_total := 0.0
+	var window := _edit_window(home)
+	if window.is_empty(): return
+	var table := _window_table(point-Vector2(home)*COLUMN)
+	var flooded: PackedByteArray = window[3]
+	sample.table = table
+	sample.win_heights = window[0]
+	sample.win_styles = window[1]
+	sample.edited = window[2]
+	if not flooded.is_empty():
+		sample.flood = _set_field(table,flooded,1)
+		sample.flood_level = window[4]
+	sample.g = {}
+	var distinct := {}
+	for t: int in window[5]: distinct[t] = true
+	for t: int in sample.thresholds: distinct[t] = true
+	_levels(sample,distinct)
+
+## The packed 7x7 edit window around a column, shared by the samples of that
+## column: [heights, styles, any height edit, flooded (empty if none), flood
+## level, edit heights], or [] without edits.
+var _edit_windows := {}
+
+func _edit_window(home: Vector2i) -> Array:
+	if _edit_windows.has(home): return _edit_windows[home]
+	var heights := PackedInt32Array()
+	heights.resize(WINDOW*WINDOW)
+	heights.fill(NONE)
+	var styles := PackedByteArray()
+	styles.resize(WINDOW*WINDOW)
+	var flooded := PackedByteArray()
 	var flood_level := -999
+	var any := false
+	var distinct := {}
+	var index := 0
 	for dy in range(-EDIT_REACH,EDIT_REACH+1):
 		for dx in range(-EDIT_REACH,EDIT_REACH+1):
 			var column := home+Vector2i(dx,dy)
-			var centre := (Vector2(column)+Vector2(0.5,0.5))*COLUMN
-			var weight := exp(-(point-centre).length_squared()/(2.0*SOFT_SIGMA*SOFT_SIGMA))
-			soft_total += weight
-			if not columns.has(column): continue
-			var edit: Vector3i = columns[column]
-			# Style 2 (TerrainEdits.WATER_ONLY): flood water on natural ground.
-			if edit.y!=2: found.append({"column":column,"h":edit.x,"style":edit.y,"w":weight})
-			if edit.z!=NO_WATER and edit.z>edit.x:
-				flooded[column] = true
-				flood_level = maxi(flood_level,edit.z)
-	if found.is_empty() and flooded.is_empty(): return
-	sample.edits = found
-	sample.soft_total = soft_total
-	if not flooded.is_empty():
-		sample.flood = _box_field(point,flooded)
-		sample.flood_level = flood_level
-	sample.g = {}
-	var distinct := {}
-	for t: int in sample.thresholds: distinct[t] = true
-	for edit: Dictionary in found: distinct[int(edit.h)] = true
-	_levels(sample,distinct)
+			if columns.has(column):
+				var edit: Vector3i = columns[column]
+				# Style 2 (TerrainEdits.WATER_ONLY): flood water on natural ground.
+				if edit.y!=2:
+					heights[index] = edit.x
+					styles[index] = edit.y
+					distinct[edit.x] = true
+					any = true
+				if edit.z!=NO_WATER and edit.z>edit.x:
+					if flooded.is_empty(): flooded.resize(WINDOW*WINDOW)
+					flooded[index] = 1
+					flood_level = maxi(flood_level,edit.z)
+			index += 1
+	var window := [heights,styles,any,flooded,flood_level,distinct.keys()] if any or not flooded.is_empty() else []
+	_edit_windows[home] = window
+	return window
 
 ## Terrace field for threshold t: smoothed [level >= t] plus noise, minus 0.5.
 func _g(sample: Dictionary, t: int) -> float:
@@ -307,71 +419,66 @@ func _g(sample: Dictionary, t: int) -> float:
 	for i in range(levels.size()):
 		if levels[i]>=float(t)-EPSILON: above += weights[i]
 	var value: float = above/float(sample.total)+float(sample.shift)-0.5
-	var edits: Array = sample.edits
-	if not edits.is_empty(): value = _carve(sample,t,value)
+	if sample.edited: value = _carve(sample,t,value)
 	cache[t] = value
 	return value
 
-## CSG of the edit columns into threshold field t (see the class comment).
+## CSG of the edit columns into threshold field t (see the class comment),
+## one pass over the packed window.
 func _carve(sample: Dictionary, t: int, natural: float) -> float:
-	var point: Vector2 = sample.point
+	var heights: PackedInt32Array = sample.win_heights
+	var styles: PackedByteArray = sample.win_styles
+	var table: Array = sample.table
+	var weights: PackedFloat32Array = table[0]
+	var bits := PackedByteArray()
+	bits.resize(heights.size())
 	var raise_soft := 0.0
 	var lower_soft := 0.0
-	var raise_soft_set := {}
-	var lower_soft_set := {}
-	var raise_hard := {}
-	var lower_hard := {}
-	for edit: Dictionary in sample.edits:
-		var raised: bool = int(edit.h)>=t
-		if int(edit.style)==HARD:
-			if raised: raise_hard[edit.column] = true
-			else: lower_hard[edit.column] = true
-		elif raised:
-			raise_soft += float(edit.w)
-			raise_soft_set[edit.column] = true
+	var present := 0
+	for k in range(heights.size()):
+		var h := heights[k]
+		if h==NONE: continue
+		var bit := 0
+		if h>=t:
+			bit = RAISE_HARD if styles[k]==HARD else RAISE_SOFT
+			if bit==RAISE_SOFT: raise_soft += weights[k]
 		else:
-			lower_soft += float(edit.w)
-			lower_soft_set[edit.column] = true
+			bit = LOWER_HARD if styles[k]==HARD else LOWER_SOFT
+			if bit==LOWER_SOFT: lower_soft += weights[k]
+		bits[k] = bit
+		present |= bit
 	var value := natural
-	var wobble := noise.get_noise_2dv(point*2.3)*SOFT_NOISE
-	if not raise_soft_set.is_empty(): value = maxf(value,_soft_field(point,raise_soft_set,raise_soft/float(sample.soft_total)+wobble))
-	if not raise_hard.is_empty(): value = maxf(value,_box_field(point,raise_hard))
-	if not lower_soft_set.is_empty(): value = minf(value,-_soft_field(point,lower_soft_set,lower_soft/float(sample.soft_total)+wobble))
-	if not lower_hard.is_empty(): value = minf(value,-_box_field(point,lower_hard))
+	var total: float = table[2]
+	var wobble := noise.get_noise_2dv(sample.point*2.3)*SOFT_NOISE if present & (RAISE_SOFT|LOWER_SOFT) else 0.0
+	if present & RAISE_SOFT: value = maxf(value,_soft_field(table,bits,RAISE_SOFT,raise_soft/total+wobble))
+	if present & RAISE_HARD: value = maxf(value,_set_field(table,bits,RAISE_HARD))
+	if present & LOWER_SOFT: value = minf(value,-_soft_field(table,bits,LOWER_SOFT,lower_soft/total+wobble))
+	if present & LOWER_HARD: value = minf(value,-_set_field(table,bits,LOWER_HARD))
 	return value
 
 ## Soft column set: the rounded Gaussian share near its edge, the true box
 ## distance further away (so edge and foot shading measure real metres).
-func _soft_field(point: Vector2, set: Dictionary, share: float) -> float:
-	var box := _box_field(point,set)
+func _soft_field(table: Array, bits: PackedByteArray, mask: int, share: float) -> float:
+	var box := _set_field(table,bits,mask)
 	var rounded := (share-0.5)*SOFT_SCALE
 	var near := clampf(1.0-absf(box)*FIELD_METRES/SOFT_BLEND,0.0,1.0)
 	return lerpf(box,rounded,near)
 
-## Signed distance (field units) to the union of column squares in `set`:
-## positive inside, exactly 0 on its boundary (column edges lie on sample
-## lines, so hard walls fall on them), negative outside.
-func _box_field(point: Vector2, set: Dictionary) -> float:
-	var home := Vector2i(floori(point.x/COLUMN),floori(point.y/COLUMN))
-	var touching := 0
+## Signed distance (field units) to the union of window columns whose bit
+## matches `mask`: positive inside, exactly 0 on its boundary (column edges
+## lie on sample lines, so hard walls fall on them), negative outside.
+func _set_field(table: Array, bits: PackedByteArray, mask: int) -> float:
+	var touching: PackedInt32Array = table[3]
 	var inside := 0
-	for dy in range(-1,1):
-		for dx in range(-1,1):
-			var column := home+Vector2i(dx,dy)
-			var local := point-Vector2(column)*COLUMN
-			if local.x>=-EPSILON and local.y>=-EPSILON and local.x<=COLUMN+EPSILON and local.y<=COLUMN+EPSILON:
-				touching += 1
-				if set.has(column): inside += 1
-	var interior: bool = set.has(home) and inside==touching
+	for k: int in touching:
+		if bits[k] & mask: inside += 1
+	var interior: bool = (bits[CENTRE] & mask)!=0 and inside==touching.size()
 	if not interior and inside>0: return 0.0
+	var distances: PackedFloat32Array = table[1]
 	var best := COLUMN*EDIT_REACH
-	for dy in range(-EDIT_REACH,EDIT_REACH+1):
-		for dx in range(-EDIT_REACH,EDIT_REACH+1):
-			var column := home+Vector2i(dx,dy)
-			if set.has(column)==interior: continue
-			var low := Vector2(column)*COLUMN
-			var q := Vector2(maxf(maxf(low.x-point.x,0.0),point.x-low.x-COLUMN),maxf(maxf(low.y-point.y,0.0),point.y-low.y-COLUMN))
-			best = minf(best,q.length())
+	for k in range(bits.size()):
+		if ((bits[k] & mask)!=0)==interior: continue
+		best = minf(best,distances[k])
 	return (best if interior else -best)/FIELD_METRES
 
 func _build(only: Array = []) -> void:
@@ -383,7 +490,7 @@ func _build(only: Array = []) -> void:
 			pieces[at] = _piece
 			var info := cell(at)
 			if _edit_cells.has(at):
-				_contour_cell(at)
+				if not _flat_interior(at,info): _contour_cell(at)
 			elif info.get("kind","")=="ramp":
 				_ramp(at,info)
 			elif not _uniform(at,info):
@@ -412,6 +519,38 @@ func _uniform(at: Vector2i, info: Dictionary) -> bool:
 		var water := []
 		for corner: Vector2 in corners: water.append(Vector3(corner.x,y+WATER_SURFACE,corner.y))
 		_water_polygon("ice" if kind=="ice" else "water",water,[CELL,CELL,CELL,CELL])
+	return true
+
+## Cells deep inside an edit: every column any of its samples can see is set
+## to one height, dry, with no natural water nearby. The contour result there
+## is exactly flat at that height (the edit CSG wins every threshold), so one
+## fan is emitted without sampling. Its rim keeps the 0.25 m vertices of the
+## neighbouring contour cells (no T-junctions).
+func _flat_interior(at: Vector2i, info: Dictionary) -> bool:
+	var low := at*4-Vector2i(EDIT_REACH,EDIT_REACH)
+	var height := NONE
+	for y in range(low.y,low.y+4+EDIT_REACH*2+1):
+		for x in range(low.x,low.x+4+EDIT_REACH*2+1):
+			var edit: Variant = columns.get(Vector2i(x,y))
+			if edit==null: return false
+			var column: Vector3i = edit
+			if column.y==2 or (column.z!=NO_WATER and column.z>column.x): return false
+			if height==NONE: height = column.x
+			elif column.x!=height: return false
+	for dy in range(-REACH,REACH+1):
+		for dx in range(-REACH,REACH+1):
+			var kind := str(cell(at+Vector2i(dx,dy)).get("kind",""))
+			if kind in WATER_KINDS or kind=="ice": return false
+	var y := float(height)*STEP
+	var origin := Vector2(at)*CELL
+	var step := CELL/FINE
+	var rim := [Vector3(origin.x+CELL*0.5,y,origin.y+CELL*0.5)]
+	for side: Array in [[Vector2(0,0),Vector2(1,0)],[Vector2(CELL,0),Vector2(0,1)],[Vector2(CELL,CELL),Vector2(-1,0)],[Vector2(0,CELL),Vector2(0,-1)]]:
+		for i in range(FINE):
+			var point: Vector2 = origin+side[0]+side[1]*step*i
+			rim.append(Vector3(point.x,y,point.y))
+	rim.append(rim[1])
+	_top_polygon(rim,height)
 	return true
 
 func _ramp(at: Vector2i, info: Dictionary) -> void:
@@ -452,7 +591,7 @@ func _triangle(corners: Array) -> void:
 	var home := Vector2i(floori(centroid.x/CELL),floori(centroid.y/CELL))
 	var edited := false
 	for sample: Dictionary in corners:
-		if not (sample.edits as Array).is_empty(): edited = true
+		if sample.edited: edited = true
 	# The ramp cell itself is meshed by _ramp (or, near edits, by _skirt).
 	if not edited and cell(home).get("kind","")=="ramp" and not _edit_cells.has(home): return
 	var on_ramp := false

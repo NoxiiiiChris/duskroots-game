@@ -1,5 +1,8 @@
 # Source models (user attachments)
 
+The eight **Ancients** (received 2026-09-26) have their own register:
+[ancients/README.md](ancients/README.md) (Git LFS; built last in the queue).
+
 Original 3D files the user supplied for Blender-pipeline rebuilds (attached
 2026-09-25). They are the input of each asset's `build_master.py`; never edit
 them in place, record every derived change (scale, shape, cleanup) in the

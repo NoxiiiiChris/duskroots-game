@@ -8,15 +8,15 @@ extends RefCounted
 
 const FOCUS_SHADER := preload("res://art/shaders/fx/rift_focus.gdshader")
 const RIBBON_SHADER := preload("res://art/shaders/fx/rift_slash.gdshader")
-## core, mid, edge and the slash traits per element. Sun, Moon and Star use
-## their origin element's form in their own colours until A6 (user decision).
+## core, mid, edge and the slash traits per element. Sun, Moon and Star keep
+## provisional forms in their own colours until A6 (user decision); water
+## took over storm's slot and earth is new (element palette v2, 2026-09-26).
 const STYLES := {
 	"":{"core":Color("e6fff7"),"mid":Color("5ad8c8"),"edge":Color("1a5a70")},
 	"flame":{"core":Color("ffe6c0"),"mid":Color("f07a38"),"edge":Color("a02818"),"spikes":1.0},
 	"frost":{"core":Color("f0fbff"),"mid":Color("7cc8f0"),"edge":Color("1f5a9a"),"shards":1.0},
-	"storm":{"core":Color("fffbd0"),"mid":Color("f2d23a"),"edge":Color("8a6a10"),"sparks":1.0,"jagged":1.0},
-	"shadow":{"core":Color("d8c8ff"),"mid":Color("7a5ab8"),"edge":Color("2a1a4a"),"wisps":1.0},
-	"light":{"core":Color("ffffff"),"mid":Color("ffe89a"),"edge":Color("c8a040"),"glow":1.0},
+	"water":{"core":Color("e0f6ff"),"mid":Color("4a9ae0"),"edge":Color("163e7a"),"wisps":1.0},
+	"earth":{"core":Color("f4e2c0"),"mid":Color("b0844e"),"edge":Color("4a3018"),"segments":1.0,"jagged":1.0},
 	"nature":{"core":Color("e8ffd0"),"mid":Color("78c460"),"edge":Color("2a6a2a"),"segments":1.0},
 	"sun":{"core":Color("fff4d0"),"mid":Color("f5bc45"),"edge":Color("a86a10"),"spikes":1.0},
 	"moon":{"core":Color("f4f4ff"),"mid":Color("cfd0ea"),"edge":Color("5a5c8a"),"shards":1.0},
@@ -24,7 +24,9 @@ const STYLES := {
 }
 const TRAITS := ["spikes","shards","sparks","wisps","segments","glow"]
 const SLASH_SECONDS := 0.36
-const SLASH_RADIUS := 1.6
+## The slash plays as hard frames (constant interpolation, pixel-art timing).
+const SLASH_FRAMES := 5
+const SLASH_RADIUS := 2.2
 
 static func style(element: String) -> Dictionary:
 	return STYLES.get(element,STYLES[""])
@@ -144,8 +146,8 @@ static func make_slash(element: String, centre: Vector3, facing: Vector3) -> Nod
 		var u1 := float(i+1)/(points.size()-1)
 		var p0: Vector3 = points[i]
 		var p1: Vector3 = points[i+1]
-		var in0 := centre+(p0-centre)*0.55+Vector3.UP*0.08
-		var in1 := centre+(p1-centre)*0.55+Vector3.UP*0.08
+		var in0 := centre+(p0-centre)*0.6+Vector3.UP*0.08
+		var in1 := centre+(p1-centre)*0.6+Vector3.UP*0.08
 		var quad := [[in0,Vector2(u0,0)],[p0,Vector2(u0,1)],[p1,Vector2(u1,1)],[in1,Vector2(u1,0)]]
 		for k: int in [0,1,2,0,2,3]:
 			st.set_uv(quad[k][1])
@@ -160,6 +162,7 @@ static func make_slash(element: String, centre: Vector3, facing: Vector3) -> Nod
 	node.set_meta("material",material)
 	node.ready.connect(func() -> void:
 		var animation := node.create_tween()
-		animation.tween_method(func(value: float) -> void: material.set_shader_parameter("progress",value),0.0,1.0,SLASH_SECONDS)
+		animation.tween_method(func(value: float) -> void:
+			material.set_shader_parameter("progress",(floorf(value*SLASH_FRAMES)+0.5)/SLASH_FRAMES),0.0,0.999,SLASH_SECONDS)
 		animation.tween_callback(node.queue_free))
 	return node

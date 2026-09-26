@@ -8,7 +8,10 @@ extends RefCounted
 ##    base_revision: the world edit revision the sender last saw}
 ## plus optionally (rift tool, A2) shape: "disc"|"rect"|"ellipse", to: the
 ## opposite corner column of a rect/ellipse area, steps: 1..MAX_STEPS
-## (0.25 m each; a "body" drawn in one go).
+## (0.25 m each; a "body" drawn in one go). The rift tool's lasso and
+## templates send op "set" with targets: [[column x, column z, height], ...]
+## and fit: "fill" (only raise to the target), "cut" (only lower) or "level"
+## (both); every target column must lie within reach.
 ## and is validated for schema, duplicates, rate, actor range, staleness,
 ## bounds (-8 m .. +32 m), props (edits under a prop are blocked) and
 ## occupancy (never raise ground into a player or creature). A duplicate or
@@ -17,7 +20,8 @@ extends RefCounted
 ## Energy/material costs join in A2/A3 through `cost_check`.
 
 const KEYS := ["intent_id","actor","op","center","size","style","base_revision"]
-const OPTIONAL := ["shape","to","steps"]
+const OPTIONAL := ["shape","to","steps","targets","fit"]
+const FITS := ["fill","cut","level"]
 const SHAPES := ["disc","rect","ellipse"]
 const MAX_STEPS := 16
 ## Largest area one intent may touch (columns).
@@ -111,6 +115,7 @@ func submit(intent: Variant) -> Dictionary:
 	var center := Vector2i(int(intent.center[0]),int(intent.center[1]))
 	var middle := (Vector2(center)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
 	if Vector2((feet as Vector3).x,(feet as Vector3).z).distance_to(middle)>REACH_METRES: return _reject("range")
+	if intent.op=="set": return _submit_targets(intent,feet as Vector3)
 	var shape: String = intent.get("shape","disc")
 	var footprint := brush(center,int(intent.size))
 	if shape!="disc":
@@ -122,7 +127,6 @@ func submit(intent: Variant) -> Dictionary:
 	for column: Vector2i in footprint:
 		if edits.chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return _reject("stale")
 	var delta: int = int(intent.get("steps",1))*(1 if intent.op=="raise" else -1)
-	var style: int = STYLES[intent.style]
 	var planned := {}
 	for column: Vector2i in footprint:
 		var target := clampi(height(column)+delta,TerrainEdits.MIN_HEIGHT,TerrainEdits.MAX_HEIGHT)
@@ -131,7 +135,34 @@ func submit(intent: Variant) -> Dictionary:
 	for column: Vector2i in planned:
 		if blocked.call(column): return _reject("blocked_prop")
 	if delta>0 and _buries(planned): return _reject("occupied")
-	reason = cost_check.call(intent,planned)
+	return _apply(intent,planned,STYLES[intent.style])
+
+## Explicit per-column targets (lasso, templates).
+func _submit_targets(intent: Dictionary, feet: Vector3) -> Dictionary:
+	var fit: String = intent.fit
+	var planned := {}
+	var raised := {}
+	var skipped_prop := false
+	for entry: Array in intent.targets:
+		var column := Vector2i(int(entry[0]),int(entry[1]))
+		var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+		if Vector2(feet.x,feet.z).distance_to(middle)>REACH_METRES: return _reject("range")
+		if edits.chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return _reject("stale")
+		var now := height(column)
+		var target := clampi(int(entry[2]),TerrainEdits.MIN_HEIGHT,TerrainEdits.MAX_HEIGHT)
+		if (target>now and fit!="cut") or (target<now and fit!="fill"):
+			# Columns under a solid prop are skipped (user decision 2026-09-26).
+			if blocked.call(column):
+				skipped_prop = true
+				continue
+			planned[column] = target
+			if target>now: raised[column] = target
+	if planned.is_empty(): return _reject("blocked_prop" if skipped_prop else "bounds")
+	if _buries(raised): return _reject("occupied")
+	return _apply(intent,planned,STYLES[intent.style])
+
+func _apply(intent: Dictionary, planned: Dictionary, style: int) -> Dictionary:
+	var reason: String = cost_check.call(intent,planned)
 	if not reason.is_empty(): return _reject(reason)
 	var next := edits.revision+1
 	var changed: Array[Vector2i] = []
@@ -161,7 +192,15 @@ func _schema(intent: Variant) -> String:
 	if intent.has("steps") and (typeof(intent.steps)!=TYPE_INT or int(intent.steps)<1 or int(intent.steps)>MAX_STEPS): return "invalid"
 	if typeof(intent.intent_id)!=TYPE_STRING or (intent.intent_id as String).is_empty() or (intent.intent_id as String).length()>96: return "invalid"
 	if typeof(intent.actor)!=TYPE_STRING or (intent.actor as String).is_empty() or (intent.actor as String).length()>64: return "invalid"
-	if intent.op not in ["raise","lower"] or not STYLES.has(intent.style): return "invalid"
+	if intent.op not in ["raise","lower","set"] or not STYLES.has(intent.style): return "invalid"
+	if intent.op=="set":
+		if intent.get("fit","") not in FITS or typeof(intent.get("targets"))!=TYPE_ARRAY: return "invalid"
+		var targets: Array = intent.targets
+		if targets.is_empty() or targets.size()>MAX_AREA: return "invalid"
+		for entry: Variant in targets:
+			if typeof(entry)!=TYPE_ARRAY or (entry as Array).size()!=3: return "invalid"
+			for value: Variant in entry:
+				if typeof(value)!=TYPE_INT or absi(int(value))>1000000000: return "invalid"
 	if typeof(intent.size)!=TYPE_INT or int(intent.size)<1 or int(intent.size)>MAX_SIZE: return "invalid"
 	if typeof(intent.base_revision)!=TYPE_INT or int(intent.base_revision)<0: return "invalid"
 	var center: Variant = intent.center

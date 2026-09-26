@@ -10,7 +10,7 @@ const FACTION := "duskroot"
 const COMPONENTS := ["vitals","progression","element","faction","presentation","persistence"]
 const DEFAULT_ELEMENT := "nature"
 
-## New player record. `element` must be one of the six base elements.
+## New player record. `element` must be one of the five base elements.
 static func create(player_id: String, element: String, origin: String = "new") -> Entity:
 	if not Entity.valid_id(player_id) or not element in Entity.BASE_ELEMENTS or not origin in Entity.ORIGINS: return null
 	var entity := Entity.new()

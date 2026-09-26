@@ -36,8 +36,13 @@ companion/talent tree.
 
 ## Elements
 
-Base elements are `shadow`, `light`, `flame`, `frost`, `storm` and `nature`.
-Special elements are `sun`, `moon` and `star`. A versioned data matrix owns
+Elements are the eight forces of the Ancients (palette v2, user decision
+2026-09-26, [ancients.md](../narrative-and-cultures/ancients.md)). Base
+(terrestrial) elements are `nature`, `earth`, `water`, `flame` and `frost`.
+Special (celestial) elements are `sun`, `moon` and `star`; they are extremely
+rare and reached only through evolution. The retired ids `storm` (now
+`water`), `light` and `shadow` (removed, fall back to `nature`) are rewritten
+when a save loads (`Entity.LEGACY_ELEMENTS`, `SaveSchema.migrate_elements`). A versioned data matrix owns
 strengths, weaknesses, resistances, status effects, allowed combinations and a
 small allowlist of bounded persistent terrain reactions.
 

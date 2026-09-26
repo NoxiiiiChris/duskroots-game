@@ -105,7 +105,10 @@ static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationC
 	out["pools"] = source.pools(coord)
 	# Contoured terrace/shore geometry is pure data: build it off the main thread.
 	var size := 8
-	out["mesh"] = TerrainContourMesher.mesh(source.cells_around(coord,3),coord.x*size,coord.y*size,source.edge_seed(),window)
+	var ring := source.cells_around(coord,3)
+	out["mesh"] = TerrainContourMesher.mesh(ring,coord.x*size,coord.y*size,source.edge_seed(),window)
+	# Kept with the chunk: edit rebuilds re-mesh cells from it on many workers.
+	out["mesh"]["ring"] = ring
 	# Snapshot and hash are pure and expensive; keep them off the main thread.
 	out["snapshot"] = WorldGenerationResultBatch.snapshot(chunk,settings) if chunk!=null else {}
 	out["hash"] = chunk.base_hash(settings) if chunk!=null else ""
@@ -142,15 +145,26 @@ func collect() -> Array[Dictionary]:
 			"chunk":job.out.snapshot,"borders":job.out.borders,"water":job.out.get("water",PackedFloat32Array()),"pools":job.out.get("pools",[]),"mesh":job.out.get("mesh",{}),"chunk_hash":job.out.hash,"edits":job.edits})
 	return rows
 
+## Worker (one call per cell, run as a group task over all cores): meshes
+## one 2 m cell with the chunk's generator ring and `window` edits.
+## Group-task worker: `index` comes first because the pool passes it before
+## the bound arguments.
+static func rebuild_cell(index: int, ring: Dictionary, coord: ChunkCoord, seed: int, window: Dictionary, cells: Array, into: Array) -> void:
+	var fresh := TerrainContourMesher.mesh(ring,coord.x*8,coord.y*8,seed,window,[cells[index]])
+	# Each job fills only its own pre-made dictionary (thread safe).
+	(into[index] as Dictionary).merge(fresh.pieces.get(cells[index],{}))
+
 ## Worker: re-meshes the `only` cells of a chunk with `window` edits and
 ## merges them into the chunk's previous per-cell pieces.
 static func rebuild(source: TerracedWorldGenerator, coord: ChunkCoord, window: Dictionary, only: Array, previous: Dictionary, out: Dictionary) -> void:
 	var started := Time.get_ticks_usec()
-	var fresh := TerrainContourMesher.mesh(source.cells_around(coord,3),coord.x*8,coord.y*8,source.edge_seed(),window,only)
+	var ring := source.cells_around(coord,3)
+	var fresh := TerrainContourMesher.mesh(ring,coord.x*8,coord.y*8,source.edge_seed(),window,only)
 	var pieces := previous.duplicate()
 	for at: Vector2i in fresh.pieces: pieces[at] = fresh.pieces[at]
 	var merged := TerrainContourMesher.merge(pieces)
 	merged["pieces"] = pieces
+	merged["ring"] = ring
 	out["mesh"] = merged
 	out["ms"] = (Time.get_ticks_usec()-started)/1000.0
 
