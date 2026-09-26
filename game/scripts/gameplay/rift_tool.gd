@@ -664,7 +664,9 @@ func _update_preview() -> void:
 	var size := TerrainEdits.COLUMN_METRES
 	var step := TerrainEdits.STEP_METRES
 	var fills := current_mode()=="shape"
-	for column: Vector2i in goal:
+	if not fills:
+		_cut_body(mesh,heights,goal,Color(tint,0.36),wall_fill,gold,w)
+	for column: Vector2i in goal if fills else {}:
 		var now: int = heights[column]
 		var target: int = goal[column]
 		# Shape only fills up and Dissolve only cuts down: unchanged cells
@@ -690,6 +692,38 @@ func _update_preview() -> void:
 	preview.mesh = mesh
 	preview.material_override = _ghost_through if not fills else _ghost
 	preview.show()
+
+## Dissolve ghost (user 2026-09-26: "the whole area like building"): the
+## volume that will be removed, per column from the cut floor up to the
+## current ground. Floor and rim are drawn for every cut column; a side wall
+## only where the neighbour's removed span does not cover it, so the ghost
+## reads as one hollow body, seen through the terrain.
+func _cut_body(mesh: ImmediateMesh, heights: Dictionary, goal: Dictionary, floor_fill: Color, wall_fill: Color, gold: Color, w: float) -> void:
+	var size := TerrainEdits.COLUMN_METRES
+	var step := TerrainEdits.STEP_METRES
+	for column: Vector2i in goal:
+		var now: int = heights[column]
+		var result := mini(now,int(goal[column]))
+		var low := Vector2(column)*size
+		var floor_y := float(result)*step+0.03
+		var rim_y := float(now)*step+0.03
+		_quad(mesh,low,low+Vector2(size,size),floor_y,floor_fill if result<now else Color(floor_fill,0.14))
+		for side: Array in SIDES:
+			var next: Vector2i = column+side[0]
+			var other_low := now
+			var other_high := now
+			if goal.has(next):
+				other_high = heights[next]
+				other_low = mini(other_high,int(goal[next]))
+			else:
+				other_low = 2147483647
+				other_high = 2147483647
+			# Rim outline where the neighbour is not cut at all.
+			if not goal.has(next) or other_low>=other_high: _edge(mesh,low,side,size,w,rim_y+0.005,gold)
+			if result>=now: continue
+			# Uncovered parts of [result, now] against [other_low, other_high].
+			if other_low>result: _wall(mesh,low,side,size,floor_y,float(mini(now,other_low))*step+0.03,wall_fill)
+			if other_high<now and other_high>result: _wall(mesh,low,side,size,float(other_high)*step+0.03,rim_y,wall_fill)
 
 ## Cell sides: neighbour offset, and the side's two corners (unit cell).
 const SIDES := [[Vector2i(0,-1),Vector2(0,0),Vector2(1,0)],[Vector2i(1,0),Vector2(1,0),Vector2(1,1)],

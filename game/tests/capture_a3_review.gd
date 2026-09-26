@@ -74,6 +74,16 @@ func run() -> void:
 	tool._update_preview()
 	await _shot("ghost_preview",false)
 	tool._cancel()
+	# 1b') Dissolve ghost: the whole cut volume (stroke held).
+	tool.set_mode(1)
+	tool.steps = 4
+	tool.target_column = origin-row*2
+	tool._begin()
+	for cell: Vector2i in _rect(origin-row*2,Vector2i(6,4)): tool._extend(cell)
+	tool._preview_key = ""
+	tool._update_preview()
+	await _shot("dissolve_preview",false)
+	tool._cancel()
 	# 1c) Dissolve burst (particles mid-flight).
 	tool.set_mode(1)
 	tool.steps = 2

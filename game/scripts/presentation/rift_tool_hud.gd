@@ -15,6 +15,8 @@ const GEM := preload("res://art/2d/ui/hq_v3/cap_left.png")
 const ACCENT := Color("e1c682")
 const IDLE := Color("cec8b2")
 const DIM := Color("a09a86")
+## Bright gold of the active hotbar slot.
+const SELECT := Color("ffd76a")
 const PANEL := Color(0.07,0.08,0.12,0.86)
 const FRAME := Color("5a5040")
 const SLOT := 26
@@ -120,26 +122,37 @@ func _draw() -> void:
 		var mode: String = RiftTool.MODES[index]
 		var locked: bool = mode not in RiftTool.LIVE
 		var frame := "slot_selected" if selected else ("slot_locked" if locked else "slot_normal")
-		draw_style_box(RiftUiArt.box(frame),Rect2(at-Vector2(0,2 if selected else 0),Vector2(SLOT,SLOT+(2 if selected else 0))))
-		RiftUiArt.icon(self,"mode_"+mode+("_locked" if locked else ""),at+Vector2(SLOT,SLOT)*0.5,RiftUiArt.ICON,Color(1,1,1,1.0 if selected or locked else 0.85))
-		_text(at+Vector2(3,9),str(index+1),HORIZONTAL_ALIGNMENT_LEFT,0,7.5,DIM if not selected else ACCENT)
+		# The active slot (user 2026-09-26: "more visible"): lifted, larger,
+		# a warm glow behind it, a gold outline and a marker above; the
+		# others are dimmed.
+		var rect := Rect2(at-Vector2(2,6),Vector2(SLOT+4,SLOT+6)) if selected else Rect2(at,Vector2(SLOT,SLOT))
+		draw_style_box(RiftUiArt.box(frame),rect)
+		if not selected: draw_rect(rect.grow(-1),Color(0.02,0.03,0.06,0.45))
+		RiftUiArt.icon(self,"mode_"+mode+("_locked" if locked else ""),rect.get_center(),RiftUiArt.ICON+(2.0 if selected else 0.0),
+			Color.WHITE if selected else Color(0.62,0.62,0.66,0.8))
+		if selected:
+			draw_rect(rect.grow(1.0),SELECT,false,2.0)
+			draw_rect(Rect2(rect.position.x+3,rect.end.y+3,rect.size.x-6,2),SELECT)
+			var tip := Vector2(rect.get_center().x,rect.position.y-3)
+			draw_colored_polygon(PackedVector2Array([tip,tip+Vector2(-5,-5),tip+Vector2(5,-5)]),SELECT)
+		_text(rect.position+Vector2(3,9),str(index+1),HORIZONTAL_ALIGNMENT_LEFT,0,7.5,DIM if not selected else ACCENT)
 	var mode_name := DuskrootLocale.t(MODE_KEYS[tool.mode])
-	_text(Vector2(0,origin.y-24),mode_name,HORIZONTAL_ALIGNMENT_CENTER,screen.x,10,ACCENT,bold)
+	_text(Vector2(0,origin.y-31),mode_name,HORIZONTAL_ALIGNMENT_CENTER,screen.x,10,ACCENT,bold)
 	if tool.terrain_mode():
 		var sign := "+" if tool.current_mode()=="shape" else "−"
 		var status := "%s · %s %s%.2f m · %s" % [DuskrootLocale.t(OPTION_KEYS[tool.current_template()]),DuskrootLocale.t("TOOL_HEIGHT"),
 			sign,tool.steps*TerrainEdits.STEP_METRES,DuskrootLocale.t("TOOL_STYLE_"+tool.style.to_upper())]
 		if tool.current_mode()=="shape":
 			status = DuskrootLocale.t("MAT_"+tool.material.to_upper())+" · "+status
-		_text(Vector2(0,origin.y-12),status,HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,IDLE)
+		_text(Vector2(0,origin.y-18),status,HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,IDLE)
 		if tool.current_mode()=="shape" and tool.using and tool.need>0:
 			var short := tool.need>tool.have
-			_text(Vector2(0,origin.y-50),DuskrootLocale.t("TOOL_NEED") % [tool.need,tool.have],HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,
+			_text(Vector2(0,origin.y-57),DuskrootLocale.t("TOOL_NEED") % [tool.need,tool.have],HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,
 				WARN if short else ACCENT,bold)
 	_draw_memory(font,screen)
 	_draw_lore(font,screen)
 	if not tool.message.is_empty():
-		_text(Vector2(0,origin.y-38),tool.message,HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,WARN,bold)
+		_text(Vector2(0,origin.y-45),tool.message,HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,WARN,bold)
 	if tool.radial_open: _draw_radial(font)
 
 func _draw_radial(font: Font) -> void:
@@ -224,9 +237,17 @@ func _draw_memory(font: Font, screen: Vector2) -> void:
 	var y := screen.y-height-(16.0+100.0*_pixel)/_pixel-4.0
 	var hud: Control = tool.app.hud if tool.app!=null else null
 	if hud!=null and hud.get("output")!=null:
+		# The HUD layer cancels the window stretch (physical pixels); this
+		# layer works in stretched canvas units, so convert the frame first.
+		# Without it the list sat below the screen in large windows.
 		var frame: Rect2 = (hud.output as Control).get_global_rect()
+		var layer: CanvasLayer = hud.get("output_layer")
+		if layer!=null: frame = Rect2(frame.position*layer.scale,frame.size*layer.scale)
 		x = frame.position.x/_pixel
 		y = frame.position.y/_pixel-height-4.0 if frame.position.y>screen.y*_pixel*0.5 else frame.end.y/_pixel+4.0
+	# Never off screen, whatever the HUD corner or window size.
+	x = clampf(x,4.0,screen.x-70.0)
+	y = clampf(y,4.0,screen.y-height-4.0)
 	draw_style_box(RiftUiArt.box("panel"),Rect2(Vector2(x,y),Vector2(66,height)))
 	for index in range(ids.size()):
 		var id := ids[index]
