@@ -166,3 +166,78 @@ static func make_slash(element: String, centre: Vector3, facing: Vector3) -> Nod
 			material.set_shader_parameter("progress",(floorf(value*SLASH_FRAMES)+0.5)/SLASH_FRAMES),0.0,0.999,SLASH_SECONDS)
 		animation.tween_callback(node.queue_free))
 	return node
+
+## Rift remnant colours per find kind (A3 world finds).
+const REMNANT_STYLES := {
+	"shape":{"core":Color("fff4d0"),"mid":Color("e1c682"),"edge":Color("7a5a20")},
+	"recipe":{"core":Color("f2e6ff"),"mid":Color("b07ae8"),"edge":Color("4a2a78")},
+	"cache":{"core":Color("e6fff7"),"mid":Color("5ad8c8"),"edge":Color("1a5a70")},
+}
+const REMNANT_PX := 24
+const REMNANT_SCALE := 1.7
+
+## A rift remnant (A3, alpha-plan §5.1): 3D mixed with 2D pixel art. Three
+## banded crystal shards (real geometry, pixel-quantised shader) rise out of
+## a flat pixel-art rune shard lying on the ground (nearest-filtered texture).
+static func make_remnant(kind: String, seed_value: int) -> Node3D:
+	var look: Dictionary = REMNANT_STYLES.get(kind,REMNANT_STYLES.cache)
+	var root := Node3D.new()
+	root.name = "RiftRemnant"
+	var material := ShaderMaterial.new()
+	material.shader = FOCUS_SHADER
+	for key: String in ["core","mid","edge"]: material.set_shader_parameter(key,look[key])
+	material.set_shader_parameter("glow",0.6)
+	var shards := Node3D.new()
+	shards.name = "Shards"
+	root.add_child(shards)
+	var random := RandomNumberGenerator.new()
+	random.seed = seed_value
+	for i in range(3):
+		var shard := MeshInstance3D.new()
+		var height := 0.34 if i==0 else random.randf_range(0.14,0.22)
+		shard.mesh = octahedron(0.1 if i==0 else 0.06,height)
+		shard.material_override = material
+		shard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		var angle := TAU*i/3.0+random.randf()
+		shard.position = Vector3(0.0,0.3,0.0) if i==0 else Vector3(cos(angle)*0.22,height*0.6,sin(angle)*0.22)
+		shard.rotation = Vector3(random.randf_range(-0.3,0.3),random.randf()*TAU,random.randf_range(-0.3,0.3))
+		shards.add_child(shard)
+	var rune := MeshInstance3D.new()
+	rune.name = "RuneShard"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(0.9,0.9)
+	rune.mesh = plane
+	rune.position.y = 0.02
+	var flat := StandardMaterial3D.new()
+	flat.albedo_texture = _rune_texture(look,random)
+	flat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	flat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rune.material_override = flat
+	rune.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(rune)
+	# Readable from the default zoom without dwarfing props.
+	root.scale = Vector3.ONE*REMNANT_SCALE
+	root.set_meta("material",material)
+	return root
+
+## Pixel-art rune shard: a broken ring of dark stone with glowing glyph dots.
+static func _rune_texture(look: Dictionary, random: RandomNumberGenerator) -> ImageTexture:
+	var image := Image.create(REMNANT_PX,REMNANT_PX,false,Image.FORMAT_RGBA8)
+	var centre := Vector2(REMNANT_PX,REMNANT_PX)*0.5
+	var stone := Color("2a2634")
+	for y in range(REMNANT_PX):
+		for x in range(REMNANT_PX):
+			var d := (Vector2(x,y)+Vector2(0.5,0.5)).distance_to(centre)
+			var angle := fposmod((Vector2(x,y)-centre).angle(),TAU)
+			if d>7.5 and d<11.0 and fmod(angle,TAU/5.0)>0.35:
+				image.set_pixel(x,y,stone if d<10.0 else Color("16141c"))
+	for i in range(5):
+		var angle := TAU*i/5.0+0.6
+		var at := centre+Vector2(cos(angle),sin(angle))*9.0
+		image.set_pixel(int(at.x),int(at.y),look.core)
+		image.set_pixel(int(at.x)+1,int(at.y),look.mid)
+	for i in range(6):
+		var at := centre+Vector2(random.randf_range(-4,4),random.randf_range(-4,4))
+		image.set_pixel(int(at.x),int(at.y),look.edge)
+	return ImageTexture.create_from_image(image)

@@ -24,7 +24,8 @@
   clean rebaseline. Use a new path/schema or return an explicit incompatible
   result.
 - The target private record has no legacy inventory field. A later resource
-  model requires a separate versioned contract.
+  model requires a separate versioned contract — since 2026-09-26 the matter
+  memory ([ADR](adr-resource-ownership.md)): save schema 7, edit regions v2.
 - Untouched overworld base terrain is regenerated from seed and immutable
   generation contract. Persist mutations, player-created objects, stable
   surface/object identities and required caches, never a streaming reroll.

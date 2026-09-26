@@ -24,6 +24,7 @@ var environment_settings: Environment
 var hud: DuskrootHud
 var tool: RiftTool
 var tool_hud: RiftToolHud
+var fusion: FusionPanel
 var menu: Control
 var menu_scrim: ColorRect
 var menu_items: Control
@@ -466,6 +467,10 @@ func build_ui() -> void:
 	tool_hud = RiftToolHud.new()
 	tool_hud.name = "RiftToolHud"
 	tool_layer.add_child(tool_hud)
+	fusion = FusionPanel.new()
+	fusion.name = "FusionPanel"
+	tool_layer.add_child(fusion)
+	fusion.configure(self,tool_hud)
 	hud = DuskrootHud.new()
 	hud.name = "DuskrootHud"
 	hud.configure(self,player)

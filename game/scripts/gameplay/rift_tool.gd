@@ -10,10 +10,15 @@ extends Node3D
 ## makes: free, stairs, ramp, level (both directions), wall, pillar. Fight
 ## swings a stepped element slash that replaces the punch. Element (A6) and
 ## Bind (A7) are locked. Every change is a TerrainEditAuthority intent;
-## Dissolve and Fight cost rift energy (Shape is free until A3).
+## Dissolve and Fight cost rift energy; building costs material (A3).
+## Matter memory (A3, alpha-plan §5.1): dissolving credits the materials of
+## the removed steps, props and remnants (click or lasso) to the player's
+## MatterMemory; Shape builds the selected material (outer radial ring) and
+## builds as much as there is. Wall, Pillar, Stairs and Ramp are discovered
+## by drawing them freehand (or from a rift remnant).
 ## Mouse: LMB use, RMB radial, 1-5 mode, [ ] (and the wheel while drawing)
-## height, H soft/hard. Controller: RT use, LT radial, d-pad left/right mode,
-## up/down height, right stick aims.
+## height, H soft/hard, F fusion. Controller: RT use, LT radial, d-pad
+## left/right mode, up/down height, right stick aims, Back fusion.
 
 signal changed
 
@@ -30,7 +35,15 @@ const PAD_REACH := 7.0
 const PAD_DEADZONE := 0.2
 ## A full rift-energy pool dissolves about 150 column steps or lands about
 ## 80 slashes; it refills in 60 s (PlayerVitalsState).
-const DISSOLVE_STEPS_PER_POOL := 150.0
+const DISSOLVE_STEPS_PER_POOL := MaterialRegistry.DISSOLVE_STEPS_PER_POOL
+## A dissolved prop or remnant costs the energy of this many column steps.
+const PROP_ENERGY_STEPS := 4
+## Shape discovery rules (user decision 2026-09-26).
+const WALL_MIN_CELLS := 6
+const WALL_MIN_STEPS := 4
+const PILLAR_MIN_STEPS := 8
+const STAIRS_BUILDS := 3
+const RAMP_BUILDS := 4
 const SLASHES_PER_POOL := 80.0
 const FIGHT_COOLDOWN := 0.35
 const FIGHT_REACH := 2.4
@@ -45,6 +58,13 @@ var world: GeneratedWorld
 var mode := 0
 var template := 0
 var style := "hard"
+## Selected building material (outer radial ring).
+var material := "earth"
+## Preview: material steps the current stroke needs vs has (A3).
+var need := 0
+var have := 0
+## Recent free builds for stairs/ramp discovery: {cells, top, centre}.
+var _builds: Array[Dictionary] = []
 var steps := 2
 var using := false
 var radial_open := false
@@ -80,12 +100,12 @@ func configure(owner_app: Node) -> void:
 	preview = MeshInstance3D.new()
 	preview.name = "StrokePreview"
 	preview.top_level = true
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.vertex_color_use_as_albedo = true
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.no_depth_test = true
-	preview.material_override = material
+	var look := StandardMaterial3D.new()
+	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	look.vertex_color_use_as_albedo = true
+	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	look.no_depth_test = true
+	preview.material_override = look
 	preview.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(preview)
 
@@ -100,7 +120,7 @@ func terrain_mode() -> bool:
 
 func _active() -> bool:
 	return app!=null and app.started and not app.menu_open and app.player!=null and is_instance_valid(app.player) \
-		and world!=null and world.status=="READY"
+		and world!=null and world.status=="READY" and (app.fusion==null or not app.fusion.is_open())
 
 func _input(event: InputEvent) -> void:
 	if not _active(): return
@@ -144,8 +164,20 @@ func set_mode(index: int) -> void:
 	changed.emit()
 
 func set_template(index: int) -> void:
-	template = clampi(index,0,TEMPLATES.size()-1)
+	var memory := matter()
+	var next: String = TEMPLATES[clampi(index,0,TEMPLATES.size()-1)]
+	if memory!=null and not memory.has_shape(next): return
+	template = TEMPLATES.find(next)
 	changed.emit()
+
+func set_material(id: String) -> void:
+	var memory := matter()
+	if not MaterialRegistry.buildable(id) or (memory!=null and not memory.knows(id)): return
+	material = id
+	changed.emit()
+
+func matter() -> MatterMemory:
+	return app.session.world.player_matter("local") if app!=null and app.session!=null and app.session.world!=null else null
 
 func toggle_style() -> void:
 	style = "hard" if style=="soft" else "soft"
@@ -155,8 +187,11 @@ func adjust_steps(amount: int) -> void:
 	steps = clampi(steps+amount,MIN_STEPS,MAX_STEPS)
 	changed.emit()
 
-## Radial choice: a template name (RiftToolHud.OPTIONS).
+## Radial choice: a template name (inner ring) or "mat:<id>" (outer ring).
 func apply_radial(choice: String) -> void:
+	if choice.begins_with("mat:"):
+		set_material(choice.trim_prefix("mat:"))
+		return
 	var index := TEMPLATES.find(choice)
 	if index>=0: set_template(index)
 
@@ -185,7 +220,11 @@ func _end() -> void:
 			var look := style
 			if current_template()=="ramp": look = "soft"
 			elif current_template() in ["stairs","wall","pillar"]: look = "hard"
-			_submit(targets,fit,look)
+			var cells := stroke_cells()
+			var keys: Array[String] = []
+			if current_mode()=="dissolve": keys = world.props_on(cells)
+			_submit(targets,fit,look,keys)
+			if last_result.get("ok",false) and current_mode()=="shape" and current_template()=="free": _discover(cells)
 	_cancel()
 
 ## Extends the stroke to `column` along a grid line (no gaps between cells).
@@ -264,31 +303,135 @@ func plan() -> Array:
 	for cell: Vector2i in cells: targets.append([cell.x,cell.y,top])
 	return targets
 
-func _submit(targets: Array, fit: String, look: String) -> void:
+func _submit(targets: Array, fit: String, look: String, keys: Array[String] = []) -> void:
 	_serial += 1
 	var first: Array = targets[0]
 	var intent := {"intent_id":"local:tool:%d:%d" % [Time.get_ticks_msec(),_serial],"actor":"local","op":"set",
 		"center":[int(first[0]),int(first[1])],"size":1,"style":look,"base_revision":world.authority.revision(),
 		"targets":targets,"fit":fit}
+	if fit!="cut": intent["material"] = material
+	if not keys.is_empty(): intent["props"] = keys.slice(0,TerrainEditAuthority.MAX_PROPS)
 	last_result = world.submit_edit(intent)
 	if not last_result.ok: _say(reason_text(str(last_result.reason)))
 
 static func reason_text(reason: String) -> String:
 	var key: String = {"energy":"TOOL_NO_ENERGY","blocked_prop":"TOOL_BLOCKED_PROP","occupied":"TOOL_OCCUPIED","range":"TOOL_RANGE",
-		"bounds":"TOOL_BOUNDS","area":"TOOL_AREA"}.get(reason,"")
+		"bounds":"TOOL_BOUNDS","area":"TOOL_AREA","material":"TOOL_NO_MATERIAL"}.get(reason,"")
 	return DuskrootLocale.t(key) if not key.is_empty() else ""
 
-## TerrainEditAuthority cost hook: every removed column step costs rift
-## energy; raising is free until the matter memory (A3).
-func _charge(_intent: Dictionary, planned: Dictionary) -> String:
-	var removed := 0
-	for column: Vector2i in planned:
-		removed += maxi(0,world.authority.height(column)-int(planned[column]))
-	if removed==0: return ""
-	var vitals: PlayerVitalsState = app.session.world.player_vitals("local")
-	if vitals==null: return "energy"
-	var cost := float(removed)*vitals.rift_energy_max/DISSOLVE_STEPS_PER_POOL
-	return "" if app.session.world.spend_rift_energy("local",cost) else "energy"
+## TerrainEditAuthority cost hook (atomic: checks everything, then charges).
+## Removed steps, scooped water and dissolved props cost rift energy; built
+## steps cost the intent's material 1:1 and are trimmed in stroke order to
+## what the memory holds (partial build). Dissolved matter and remnant finds
+## are credited to the actor's matter memory.
+func _charge(intent: Dictionary, planned: Dictionary, summary: Dictionary) -> String:
+	var authority: DuskrootWorld = app.session.world
+	var actor: String = intent.actor
+	var memory: MatterMemory = authority.player_matter(actor)
+	var vitals: PlayerVitalsState = authority.player_vitals(actor)
+	if memory==null or vitals==null: return "energy"
+	var id: String = str(intent.get("material",""))
+	if not id.is_empty() and int(summary.raised_steps)>0:
+		var left := memory.amount(id)
+		for column: Vector2i in planned.keys():
+			var now := world.authority.height(column)
+			var target: int = planned[column]
+			if target<=now: continue
+			var take := mini(target-now,left)
+			left -= take
+			if take==0: planned.erase(column)
+			else: planned[column] = now+take
+		summary = world.authority.matter_of(intent,planned,summary.props,int(summary.water))
+		if planned.is_empty() and summary.props.is_empty() and int(summary.water)==0: return "material"
+	var steps := int(summary.removed_steps)+int(summary.water)+PROP_ENERGY_STEPS*(summary.props as Array).size()
+	var cost := float(steps)*vitals.rift_energy_max/DISSOLVE_STEPS_PER_POOL
+	if cost>0.0 and vitals.rift_energy<cost: return "energy"
+	if not authority.spend_matter(actor,summary.built): return "material"
+	if cost>0.0: authority.spend_rift_energy(actor,cost)
+	var gains: Dictionary = summary.dissolved.duplicate()
+	var notes: Array[String] = []
+	for info: Dictionary in summary.props:
+		if not (info.find as Dictionary).is_empty(): notes.append(_take_find(actor,info.find,gains))
+	var learned: Array = authority.credit_matter(actor,gains).learned
+	for learned_id: String in learned:
+		notes.append(DuskrootLocale.t("TOOL_LEARNED_MATERIAL") % DuskrootLocale.t("MAT_"+learned_id.to_upper()))
+	if int(summary.raised_steps)>0 and planned.size()>0 and _short(intent,planned):
+		notes.append(DuskrootLocale.t("TOOL_NO_MATERIAL"))
+	if not notes.is_empty(): _say(" · ".join(notes.filter(func(n: String) -> bool: return not n.is_empty())))
+	return ""
+
+## True when the intent wanted more steps than were built (partial build).
+func _short(intent: Dictionary, planned: Dictionary) -> bool:
+	if intent.op!="set": return false
+	for entry: Array in intent.targets:
+		var column := Vector2i(int(entry[0]),int(entry[1]))
+		if int(entry[2])>world.authority.height(column) and int(planned.get(column,world.authority.height(column)))<int(entry[2]): return true
+	return false
+
+## A rift remnant's content (A3 world find): an unknown shape, an unknown
+## recipe, else (or for a cache) matter added to `gains`. Returns the note.
+func _take_find(actor: String, find: Dictionary, gains: Dictionary) -> String:
+	var authority: DuskrootWorld = app.session.world
+	var memory: MatterMemory = authority.player_matter(actor)
+	authority.found_remnant(actor)
+	if find.kind=="shape":
+		for shape: String in MaterialRegistry.DISCOVERABLE_SHAPES:
+			if not memory.has_shape(shape) and authority.learn_shape(actor,shape):
+				return DuskrootLocale.t("TOOL_LEARNED_SHAPE") % DuskrootLocale.t(RiftToolHud.OPTION_KEYS[shape])
+	elif find.kind=="recipe":
+		for recipe: String in MaterialRegistry.RECIPES:
+			if not memory.has_recipe(recipe) and authority.learn_recipe(actor,recipe):
+				return DuskrootLocale.t("TOOL_LEARNED_RECIPE") % DuskrootLocale.t("MAT_"+recipe.to_upper())
+	gains[find.material] = int(gains.get(find.material,0))+int(find.amount)
+	return DuskrootLocale.t("TOOL_FOUND_CACHE") % [int(find.amount),DuskrootLocale.t("MAT_"+str(find.material).to_upper())]
+
+## Shape discovery from a free Shape stroke (user rules 2026-09-26).
+func _discover(cells: Array[Vector2i]) -> void:
+	var top := base_level+steps
+	var found: Array[String] = []
+	var low := cells[0]
+	var high := cells[0]
+	var centre := Vector2.ZERO
+	for cell: Vector2i in cells:
+		low = Vector2i(mini(low.x,cell.x),mini(low.y,cell.y))
+		high = Vector2i(maxi(high.x,cell.x),maxi(high.y,cell.y))
+		centre += Vector2(cell)
+	centre /= cells.size()
+	if not closed() and cells.size()>=WALL_MIN_CELLS and cells.size()==path.size() and steps>=WALL_MIN_STEPS: found.append("wall")
+	var span := high-low+Vector2i.ONE
+	if span.x<=2 and span.y<=2 and steps>=PILLAR_MIN_STEPS: found.append("pillar")
+	var own := {}
+	for cell: Vector2i in cells: own[cell] = true
+	var build := {"cells":own,"top":top,"centre":centre,"rises":[],"dir":Vector2i.ZERO}
+	if not _builds.is_empty():
+		var last: Dictionary = _builds[-1]
+		var rise := top-int(last.top)
+		var delta: Vector2 = centre-(last.centre as Vector2)
+		var dir := Vector2i(signi(roundi(delta.x)),0) if absf(delta.x)>=absf(delta.y) else Vector2i(0,signi(roundi(delta.y)))
+		if rise>=1 and rise<=2 and _touches(own,last.cells) and (last.dir==Vector2i.ZERO or last.dir==dir):
+			build.rises = (last.rises as Array)+[rise]
+			build.dir = dir
+	_builds.append(build)
+	if _builds.size()>8: _builds.pop_front()
+	var rises: Array = build.rises
+	if rises.size()+1>=STAIRS_BUILDS: found.append("stairs")
+	if rises.size()+1>=RAMP_BUILDS and rises.all(func(r: int) -> bool: return r==1): found.append("ramp")
+	var notes: Array[String] = []
+	for shape: String in found:
+		if app.session.world.learn_shape("local",shape):
+			notes.append(DuskrootLocale.t("TOOL_LEARNED_SHAPE") % DuskrootLocale.t(RiftToolHud.OPTION_KEYS[shape]))
+	if not notes.is_empty():
+		_say(" · ".join(notes))
+		changed.emit()
+
+## True when two cell sets touch side by side without overlapping.
+static func _touches(a: Dictionary, b: Dictionary) -> bool:
+	var touching := false
+	for cell: Vector2i in a:
+		if b.has(cell): return false
+		for step: Vector2i in TerrainEditAuthority.NEIGHBOURS:
+			if b.has(cell+step): touching = true
+	return touching
 
 func _slash() -> void:
 	if _cooldown>0.0: return
@@ -328,6 +471,7 @@ func _process(delta: float) -> void:
 		beam.material_override = fresh.material_override
 		fresh.free()
 	_aim()
+	_follow_memory()
 	if using and target_column!=null: _extend(target_column)
 	var feet: Vector3 = app.player.global_position
 	var right: Vector3 = app.camera.global_transform.basis.x
@@ -347,6 +491,21 @@ func _process(delta: float) -> void:
 	beam.visible = using and terrain_mode()
 	if beam.visible: RiftFx.update_beam(beam,hand,focus.global_position)
 	_update_preview()
+
+## Keeps the selections valid: a known building material (the first one
+## learned is picked automatically) and a known template.
+func _follow_memory() -> void:
+	var memory := matter()
+	if memory==null: return
+	if not memory.knows(material):
+		for id: String in MaterialRegistry.BUILDABLE:
+			if memory.knows(id):
+				material = id
+				changed.emit()
+				break
+	if not memory.has_shape(current_template()):
+		template = 0
+		changed.emit()
 
 ## Target under the mouse, or the controller reticle around the player.
 func _aim() -> void:
@@ -391,10 +550,19 @@ func _update_preview() -> void:
 		targets = [[column.x,column.y,world.authority.height(column)]]
 	var inside := {}
 	for entry: Array in targets: inside[Vector2i(entry[0],entry[1])] = true
+	need = 0
+	if current_mode()=="shape" and using:
+		for entry: Array in targets: need += maxi(0,int(entry[2])-world.authority.height(Vector2i(entry[0],entry[1])))
+	var memory := matter()
+	have = memory.amount(material) if memory!=null else 0
 	var mesh := ImmediateMesh.new()
 	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	var fill := Color(0.88,0.78,0.51,0.28)
 	var edge := Color(0.88,0.78,0.51,0.95)
+	if need>have:
+		# Not enough material: the preview warns (red), release builds what it can.
+		fill = Color(0.94,0.42,0.36,0.28)
+		edge = Color(0.94,0.42,0.36,0.95)
 	var w := 0.05
 	var size := TerrainEdits.COLUMN_METRES
 	for entry: Array in targets:

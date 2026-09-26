@@ -934,5 +934,97 @@
  "WORLD_UNREADABLE": {
   "en": "Unreadable world (%s)",
   "de": "Unlesbare Welt (%s)"
+ },
+ "TOOL_NO_MATERIAL": {
+  "en": "Not enough material",
+  "de": "Zu wenig Material"
+ },
+ "TOOL_LEARNED_MATERIAL": {
+  "en": "New material: %s",
+  "de": "Neues Material: %s"
+ },
+ "TOOL_LEARNED_SHAPE": {
+  "en": "New shape: %s",
+  "de": "Neue Form: %s"
+ },
+ "TOOL_LEARNED_RECIPE": {
+  "en": "New recipe: %s",
+  "de": "Neues Rezept: %s"
+ },
+ "TOOL_FOUND_CACHE": {
+  "en": "Rift remnant: +%d %s",
+  "de": "Rift-Rest: +%d %s"
+ },
+ "TOOL_NEED": {
+  "en": "%d / %d",
+  "de": "%d / %d"
+ },
+ "MAT_EARTH": {
+  "en": "Earth",
+  "de": "Erde"
+ },
+ "MAT_STONE": {
+  "en": "Stone",
+  "de": "Stein"
+ },
+ "MAT_SAND": {
+  "en": "Sand",
+  "de": "Sand"
+ },
+ "MAT_SNOW": {
+  "en": "Snow",
+  "de": "Schnee"
+ },
+ "MAT_WOOD": {
+  "en": "Wood",
+  "de": "Holz"
+ },
+ "MAT_WATER": {
+  "en": "Water",
+  "de": "Wasser"
+ },
+ "MAT_GLASS": {
+  "en": "Glass",
+  "de": "Glas"
+ },
+ "MAT_CLAY": {
+  "en": "Clay",
+  "de": "Lehm"
+ },
+ "MAT_ICE": {
+  "en": "Ice",
+  "de": "Eis"
+ },
+ "MAT_BRICK": {
+  "en": "Brick",
+  "de": "Ziegel"
+ },
+ "FUSION_TITLE": {
+  "en": "Fusion",
+  "de": "Verschmelzen"
+ },
+ "FUSION_HINT": {
+  "en": "Pick two ingredients · hold LMB / A to fuse · F / B closes",
+  "de": "Zwei Zutaten wählen · LMB / A halten zum Verschmelzen · F / B schließt"
+ },
+ "FUSION_NOTHING": {
+  "en": "Nothing happens",
+  "de": "Nichts passiert"
+ },
+ "FUSION_NEW": {
+  "en": "Discovered: %s",
+  "de": "Entdeckt: %s"
+ },
+ "FUSION_MATTER": {
+  "en": "Not enough ingredients",
+  "de": "Zu wenig Zutaten"
+ },
+ "FUSION_KNOWN": {
+  "en": "Known recipes",
+  "de": "Bekannte Rezepte"
+ },
+ "FUSION_EMPTY": {
+  "en": "Dissolve matter to learn materials",
+  "de": "Löse Materie auf, um Materialien zu lernen"
  }
 }

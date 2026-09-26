@@ -18,9 +18,21 @@ extends RefCounted
 ## stale intent changes nothing. Accepted edits bump the world revision; dug
 ## columns next to lake water flood their connected dry region once.
 ## Energy/material costs join in A2/A3 through `cost_check`.
+## A3 (matter memory, alpha-plan §5.1): a "set" intent may carry
+## material: the buildable material raised steps are built from (stored as
+## column layers; dissolving gives back exactly what was built, natural
+## ground yields its biome material down to 1 m and stone below), and
+## props: keys of props/rift remnants to dissolve in the same stroke (their
+## columns are then no longer blocked). Cut strokes over lake water scoop
+## water instead of digging the bed (the lake stays). `cost_check` sees the
+## matter summary and may trim `planned` (partial builds, stroke order).
 
 const KEYS := ["intent_id","actor","op","center","size","style","base_revision"]
-const OPTIONAL := ["shape","to","steps","targets","fit"]
+const OPTIONAL := ["shape","to","steps","targets","fit","material","props"]
+const MAX_PROPS := 64
+## Water scooped per submerged column and stroke (0.25 m steps).
+const SCOOP_LIMIT := 4
+const SCOOP_MIN := 2
 const FITS := ["fill","cut","level"]
 const SHAPES := ["disc","rect","ellipse"]
 const MAX_STEPS := 16
@@ -45,10 +57,20 @@ var blocked := func(_column: Vector2i) -> bool: return false
 var occupants := func() -> Array: return []
 ## (actor: String) -> Vector3 feet position, or null for an unknown actor.
 var actor_position := func(_actor: String) -> Variant: return null
-## (intent, planned: {column: target height}) -> String: "" when the cost is
-## allowed AND charged (atomically), else a rejection reason. Called last,
-## right before the edit applies; `height()` still returns the old heights.
-var cost_check := func(_intent: Dictionary, _planned: Dictionary) -> String: return ""
+## (intent, planned: {column: target height}, matter) -> String: "" when the
+## cost is allowed AND charged (atomically), else a rejection reason. Called
+## last, right before the edit applies; `height()` still returns the old
+## heights. It may lower or erase raised entries of `planned` (partial build);
+## it then calls `matter_of(intent, planned, props)` again for the final sums.
+## matter: {built: {material: steps}, dissolved: {material: steps},
+##   water: int, props: [prop_info...], removed_steps: int, raised_steps: int}
+var cost_check := func(_intent: Dictionary, _planned: Dictionary, _matter: Dictionary) -> String: return ""
+## (column) -> Array of prop keys standing on it (A3); when set, a prop that
+## the intent dissolves no longer blocks its columns.
+var prop_keys := func(_column: Vector2i) -> Array: return []
+## (key) -> {key, chunk: Vector2i, position: Vector3, columns: Array,
+##   yield: {material: amount}, find: Dictionary} or {} when unknown/gone.
+var prop_info := func(_key: String) -> Dictionary: return {}
 var clock := func() -> int: return Time.get_ticks_msec()
 var _seen := {}
 var _seen_order: Array[String] = []
@@ -143,6 +165,17 @@ func _submit_targets(intent: Dictionary, feet: Vector3) -> Dictionary:
 	var planned := {}
 	var raised := {}
 	var skipped_prop := false
+	var props := []
+	var freeing := {}
+	for key: Variant in intent.get("props",[]):
+		var info: Dictionary = prop_info.call(str(key))
+		if info.is_empty() or freeing.has(info.key): continue
+		var at: Vector3 = info.position
+		if Vector2(feet.x,feet.z).distance_to(Vector2(at.x,at.z))>REACH_METRES: return _reject("range")
+		if edits.chunk_revision(info.chunk)>int(intent.base_revision): return _reject("stale")
+		freeing[info.key] = true
+		props.append(info)
+	var water_scooped := 0
 	for entry: Array in intent.targets:
 		var column := Vector2i(int(entry[0]),int(entry[1]))
 		var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
@@ -150,32 +183,129 @@ func _submit_targets(intent: Dictionary, feet: Vector3) -> Dictionary:
 		if edits.chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return _reject("stale")
 		var now := height(column)
 		var target := clampi(int(entry[2]),TerrainEdits.MIN_HEIGHT,TerrainEdits.MAX_HEIGHT)
+		if fit=="cut" and water(column)!=TerrainEdits.NO_WATER and water(column)>=now:
+			# Dissolving lake water scoops it; the bed stays (A3). Natural lake
+			# columns sit at their surface level (the bed shelves visually).
+			water_scooped += clampi(water(column)-now,SCOOP_MIN,SCOOP_LIMIT)
+			continue
 		if (target>now and fit!="cut") or (target<now and fit!="fill"):
 			# Columns under a solid prop are skipped (user decision 2026-09-26).
-			if blocked.call(column):
+			if _blocked(column,freeing):
 				skipped_prop = true
 				continue
 			planned[column] = target
 			if target>now: raised[column] = target
-	if planned.is_empty(): return _reject("blocked_prop" if skipped_prop else "bounds")
+	if planned.is_empty() and props.is_empty() and water_scooped==0: return _reject("blocked_prop" if skipped_prop else "bounds")
 	if _buries(raised): return _reject("occupied")
-	return _apply(intent,planned,STYLES[intent.style])
+	return _apply(intent,planned,STYLES[intent.style],props,water_scooped)
 
-func _apply(intent: Dictionary, planned: Dictionary, style: int) -> Dictionary:
-	var reason: String = cost_check.call(intent,planned)
+func _blocked(column: Vector2i, freeing: Dictionary) -> bool:
+	if not blocked.call(column): return false
+	if freeing.is_empty(): return true
+	var keys: Array = prop_keys.call(column)
+	if keys.is_empty(): return true
+	for key: Variant in keys:
+		if not freeing.has(key): return true
+	return false
+
+## Matter summary of an intent over `planned` (see cost_check).
+func matter_of(intent: Dictionary, planned: Dictionary, props: Array = [], water_scooped: int = 0) -> Dictionary:
+	var material: String = str(intent.get("material",""))
+	var built := {}
+	var dissolved := {}
+	var removed := 0
+	var raised := 0
+	for column: Vector2i in planned:
+		var now := height(column)
+		var target: int = planned[column]
+		if target>now:
+			raised += target-now
+			if not material.is_empty(): built[material] = int(built.get(material,0))+target-now
+		elif target<now:
+			removed += now-target
+			for id: String in _cut_materials(column,now,target):
+				dissolved[id] = int(dissolved.get(id,0))+1
+	for info: Dictionary in props:
+		for id: String in info.get("yield",{}):
+			dissolved[id] = int(dissolved.get(id,0))+int(info.yield[id])
+	if water_scooped>0: dissolved["water"] = int(dissolved.get("water",0))+water_scooped
+	return {"built":built,"dissolved":dissolved,"water":water_scooped,"props":props,"removed_steps":removed,"raised_steps":raised}
+
+## Materials of the steps a cut from `now` down to `target` removes (top first).
+func _cut_materials(column: Vector2i, now: int, target: int) -> Array[String]:
+	var result: Array[String] = []
+	var runs := edits.layers(column)
+	var index := runs.size()-2
+	var left := int(runs[index+1]) if index>=0 else 0
+	var step := now
+	while step>target:
+		if index>=0:
+			result.append(MaterialRegistry.id_of(runs[index]))
+			left -= 1
+			if left<=0:
+				index -= 2
+				if index>=0: left = int(runs[index+1])
+		else:
+			result.append(MaterialRegistry.natural(natural.biome(column),natural.column(column).x,step))
+		step -= 1
+	return result
+
+## Layers after bringing a column from `now` to `target` (raise: `material`).
+func _next_layers(column: Vector2i, now: int, target: int, material: String) -> PackedByteArray:
+	var runs := edits.layers(column).duplicate()
+	if target<now:
+		var cut := now-target
+		while cut>0 and runs.size()>=2:
+			var count := int(runs[runs.size()-1])
+			if count>cut:
+				runs[runs.size()-1] = count-cut
+				cut = 0
+			else:
+				cut -= count
+				runs.resize(runs.size()-2)
+	elif target>now and MaterialRegistry.buildable(material):
+		var id := MaterialRegistry.index_of(material)
+		var add := target-now
+		while add>0:
+			if runs.size()>=2 and runs[runs.size()-2]==id and runs[runs.size()-1]<255:
+				var room := mini(add,255-int(runs[runs.size()-1]))
+				runs[runs.size()-1] = int(runs[runs.size()-1])+room
+				add -= room
+			else:
+				var take := mini(add,255)
+				runs.append(id)
+				runs.append(take)
+				add -= take
+	return runs
+
+func _apply(intent: Dictionary, planned: Dictionary, style: int, props: Array = [], water_scooped: int = 0) -> Dictionary:
+	var matter := matter_of(intent,planned,props,water_scooped)
+	var reason: String = cost_check.call(intent,planned,matter)
 	if not reason.is_empty(): return _reject(reason)
+	for column: Vector2i in planned.keys():
+		if int(planned[column])==height(column): planned.erase(column)
+	if planned.is_empty() and props.is_empty() and water_scooped==0: return _reject("material")
+	matter = matter_of(intent,planned,props,water_scooped)
 	var next := edits.revision+1
 	var changed: Array[Vector2i] = []
+	var material: String = str(intent.get("material",""))
 	for column: Vector2i in planned:
 		var top: int = planned[column]
 		var surface := water(column)
 		# Ground raised to or above the water line is dry.
 		if surface!=TerrainEdits.NO_WATER and top>=surface: surface = TerrainEdits.NO_WATER
+		var runs := _next_layers(column,height(column),top,material)
 		edits.set_column(column,Vector3i(top,style,surface),next)
+		edits.set_layers(column,runs,next)
 		changed.append(column)
+	var removed_props: Array[String] = []
+	for info: Dictionary in props:
+		edits.remove(info.chunk,info.key,next)
+		removed_props.append(info.key)
 	var flooded := _flood(changed,next)
 	changed.append_array(flooded)
-	return {"ok":true,"reason":"","revision":next,"changed":changed,"flooded":flooded.size()}
+	if changed.is_empty() and removed_props.is_empty(): edits.revision = maxi(edits.revision,next)
+	return {"ok":true,"reason":"","revision":next,"changed":changed,"flooded":flooded.size(),"matter":matter,"removed_props":removed_props}
 
 func _schema(intent: Variant) -> String:
 	if typeof(intent)!=TYPE_DICTIONARY: return "invalid"
@@ -189,6 +319,11 @@ func _schema(intent: Variant) -> String:
 		if typeof(to)!=TYPE_ARRAY or (to as Array).size()!=2: return "invalid"
 		for value: Variant in to:
 			if typeof(value)!=TYPE_INT or absi(int(value))>1000000000: return "invalid"
+	if intent.has("material") and (typeof(intent.material)!=TYPE_STRING or not MaterialRegistry.buildable(intent.material)): return "invalid"
+	if intent.has("props"):
+		if typeof(intent.props)!=TYPE_ARRAY or (intent.props as Array).size()>MAX_PROPS or intent.op!="set": return "invalid"
+		for key: Variant in intent.props:
+			if typeof(key)!=TYPE_STRING or (key as String).is_empty() or (key as String).length()>TerrainEdits.MAX_KEY: return "invalid"
 	if intent.has("steps") and (typeof(intent.steps)!=TYPE_INT or int(intent.steps)<1 or int(intent.steps)>MAX_STEPS): return "invalid"
 	if typeof(intent.intent_id)!=TYPE_STRING or (intent.intent_id as String).is_empty() or (intent.intent_id as String).length()>96: return "invalid"
 	if typeof(intent.actor)!=TYPE_STRING or (intent.actor as String).is_empty() or (intent.actor as String).length()>64: return "invalid"

@@ -155,7 +155,7 @@ func authority_checks() -> void:
 	# Rift tool (A2): areas, bodies of several steps, the cost hook.
 	var tool_authority := _authority([0])
 	var charged := []
-	tool_authority.cost_check = func(intent: Dictionary, planned: Dictionary) -> String:
+	tool_authority.cost_check = func(intent: Dictionary, planned: Dictionary, _matter: Dictionary) -> String:
 		charged.append(planned.size())
 		return "energy" if intent.op=="lower" else ""
 	var rect := intent("raise",Vector2i(0,0),1,"hard",-1,tool_authority)
