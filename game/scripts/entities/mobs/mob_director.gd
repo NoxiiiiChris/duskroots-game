@@ -214,6 +214,22 @@ func _on_player_attack(_hand: String, direction: String) -> void:
 		if distance<=PUNCH_REACH*brain.reach() and (distance<0.3 or offset.normalized().dot(forward)>0.3):
 			brain.take_hit(PUNCH_DAMAGE,player.global_position)
 
+## Rift-tool slash (A2): hits every live slime within `reach` metres of
+## `origin` (scaled by its size) inside the arc around `forward` (cosine of
+## the half angle). Returns how many were hit.
+func hit_arc(origin: Vector3, forward: Vector3, reach: float, half_angle_cos: float, damage: float) -> int:
+	var hits := 0
+	var flat := Vector3(forward.x,0.0,forward.z).normalized()
+	for brain: SlimeBrain in brains.values():
+		if not is_instance_valid(brain) or brain.state==SlimeBrain.State.DEAD: continue
+		var offset := brain.motion.global_position-origin
+		offset.y = 0.0
+		var distance := offset.length()
+		if distance<=reach*brain.reach() and (distance<0.4 or offset.normalized().dot(flat)>=half_angle_cos):
+			brain.take_hit(damage,origin)
+			hits += 1
+	return hits
+
 func clear() -> void:
 	for brain: SlimeBrain in brains.values():
 		if is_instance_valid(brain): brain.motion.queue_free()

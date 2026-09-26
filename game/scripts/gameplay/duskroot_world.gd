@@ -133,6 +133,13 @@ func spend_stamina(player_id: String, cost: float) -> bool:
 	state.players[player_id].vitals = owner.as_data()
 	return true
 
+## Rift energy for a tool action (authority side, all or nothing).
+func spend_rift_energy(player_id: String, cost: float) -> bool:
+	var owner: PlayerVitalsState = vitals.get(player_id)
+	if owner==null or not owner.try_spend_rift(cost): return false
+	state.players[player_id].vitals = owner.as_data()
+	return true
+
 ## Authority-side damage; clients never submit health results.
 func damage_player(player_id: String, amount: float) -> bool:
 	var owner: PlayerVitalsState = vitals.get(player_id)
