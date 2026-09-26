@@ -7,6 +7,10 @@ Icosphere, scaled to the reference size and centred on its ground contact.
 The material keeps the baked base colour and adds flat toon light steps; the
 cracks are painted in the exact crack band from a mask derived from the base
 colour (the game glow source). pixelpost snaps everything else to the palette.
+The rig is the Moosling's own (user decision 2026-09-26): named bones placed from
+character.json "rig_setup", procedural spatial weights (the GLB is a patchwork of
+thousands of loose shells, so weights must be a smooth function of position,
+never per shell).
 
     Blender --background --factory-startup --python build_master.py -- --save
     Blender ... --python build_master.py -- --target=breite --save-copy=build/variants/moosling_breite.blend
@@ -29,9 +33,11 @@ sys.path.insert(0, str(HERE.parent.parent))
 
 import importlib  # noqa: E402
 
+import actions  # noqa: E402
 import blender_render_rig  # noqa: E402
 
 # live MCP sessions keep modules cached between runs
+importlib.reload(actions)
 importlib.reload(blender_render_rig)
 build_render_rig = blender_render_rig.build_render_rig
 load_profile = blender_render_rig.load_profile
@@ -369,9 +375,170 @@ def build_material(base: bpy.types.Image, cracks: bpy.types.Image) -> bpy.types.
     return mat
 
 
+# ---------------------------------------------------------------- rig
+def _smooth(a: float, b: float, x: np.ndarray) -> np.ndarray:
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def _calibrate_pole(rig, con, side: str) -> float:
+    """Pole angle that keeps the rest pose unchanged (searched, so it holds for any proportions)."""
+    best = (0.0, 1e9)
+    for tenth in range(-1800, 1800, 5):
+        con.pole_angle = math.radians(tenth / 10)
+        bpy.context.view_layer.update()
+        err = 0.0
+        for n in (f"THIGH.{side}", f"SHIN.{side}"):
+            q = rig.pose.bones[n].matrix.to_quaternion()
+            err += q.rotation_difference(rig.data.bones[n].matrix_local.to_quaternion()).angle
+        if err < best[1]:
+            best = (con.pole_angle, err)
+    return best[0]
+
+
+def _joints() -> dict[str, Vector]:
+    """character.json "rig_setup" joints (master metres, .L = +X); .R joints mirror .L."""
+    j = {k: Vector(v) for k, v in CHAR["rig_setup"]["joints"].items()}
+    for k in list(j):
+        if k.endswith(".L"):
+            v = j[k]
+            j[k[:-2] + ".R"] = Vector((-v.x, v.y, v.z))
+    return j
+
+
+# (name, head joint, tail joint, parent, deform)
+BONES = [
+    ("COG", "ground", "cog_top", "ROOT", False),
+    ("BODY", "body", "neck", "COG", True),
+    ("HEAD", "neck", "head_top", "BODY", True),
+]
+for _s in "LR":
+    BONES += [
+        (f"ANTLER.{_s}", f"antler.{_s}", f"antler_tip.{_s}", "HEAD", True),
+        (f"THIGH.{_s}", f"hip.{_s}", f"knee.{_s}", "BODY", True),
+        (f"SHIN.{_s}", f"knee.{_s}", f"ankle.{_s}", f"THIGH.{_s}", True),
+        (f"FOOT.{_s}", f"ankle.{_s}", f"toe.{_s}", f"SHIN.{_s}", True),
+        (f"MOSS.{_s}", f"moss.{_s}", f"moss_tip.{_s}", "BODY", True),
+    ]
+BONES.append(("MOSS.B", "moss.B", "moss_tip.B", "BODY", True))
+
+
+def build_rig(col, root_obj) -> bpy.types.Object:
+    J = _joints()
+    arm = bpy.data.armatures.new("MOOSLING_rig_data")
+    arm.display_type = "OCTAHEDRAL"
+    rig = bpy.data.objects.new("MOOSLING_RIG", arm)
+    col.objects.link(rig)
+    rig.parent = root_obj
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm.edit_bones
+    root = eb.new("ROOT"); root.head = (0, 0, 0); root.tail = (0, 0.2, 0); root.use_deform = False
+    for name, h, t, parent, deform in BONES:
+        b = eb.new(name)
+        b.head, b.tail = J[h], J[t]
+        b.parent = eb[parent]
+        b.use_connect = name.startswith(("SHIN", "FOOT"))
+        b.use_deform = deform
+    for s in "LR":
+        # leg IK: IK_FOOT sits at the ankle and owns the foot (planted feet)
+        ank = eb[f"FOOT.{s}"].head.copy()
+        knee = eb[f"SHIN.{s}"].head.copy()
+        ik = eb.new(f"IK_FOOT.{s}")
+        ik.head = ank; ik.tail = (ank.x, ank.y - 0.1, ank.z); ik.parent = eb["ROOT"]; ik.use_deform = False
+        eb[f"FOOT.{s}"].use_connect = False
+        eb[f"FOOT.{s}"].parent = ik
+        pole = eb.new(f"POLE_KNEE.{s}")
+        pole.head = (knee.x, knee.y - 0.4, knee.z); pole.tail = (knee.x, knee.y - 0.5, knee.z)
+        pole.parent = eb["ROOT"]; pole.use_deform = False
+    # rolls: local Z forward (-Y) on the spine, legs, antlers and moss (rot X = bend forward/back,
+    # rot Z = swing sideways); feet and foot controls: local Z up
+    for b in eb:
+        up = b.name.startswith(("FOOT", "IK_FOOT", "POLE"))
+        b.align_roll(Vector((0.0, 0.0, 1.0)) if up else Vector((0.0, -1.0, 0.0)))
+    bpy.ops.object.mode_set(mode="OBJECT")
+    pb = rig.pose.bones
+    for s in "LR":
+        c = pb[f"SHIN.{s}"].constraints.new("IK")
+        c.target = rig; c.subtarget = f"IK_FOOT.{s}"
+        c.pole_target = rig; c.pole_subtarget = f"POLE_KNEE.{s}"
+        c.chain_count = 2
+        c.pole_angle = _calibrate_pole(rig, c, s)
+    for p in pb:
+        p.rotation_mode = "XYZ"
+    ctrl = arm.collections.new("CONTROLS")
+    dfm = arm.collections.new("DEFORM")
+    for b in arm.bones:
+        (dfm if b.use_deform else ctrl).assign(b)
+    return rig
+
+
+def rig_weights(co: np.ndarray) -> dict[str, np.ndarray]:
+    """Procedural spatial weights (character.json "rig_setup" "weights"): smooth functions of the rest
+    position, so neighbouring shells of the patchwork mesh always move together."""
+    W = CHAR["rig_setup"]["weights"]
+    J = _joints()
+    x, y, z = co[:, 0], co[:, 1], co[:, 2]
+    out: dict[str, np.ndarray] = {}
+    # antlers + hanging leaves: above antler_z, outside the head sphere
+    hc, hr = np.array(W["head_centre"]), W["head_radius"]
+    d_head = np.linalg.norm(co - hc, axis=1)
+    antler = _smooth(*W["antler_z"], z) * _smooth(hr + W["antler_out"][0], hr + W["antler_out"][1], d_head)
+    antler = np.maximum(antler, _smooth(*W["leaf_x"], np.abs(x)) * _smooth(*W["leaf_z"], z))
+    # legs: a cylinder around each foot centre, below the belly
+    leg_low = 1.0 - _smooth(*W["leg_top_z"], z)
+    legs = {}
+    for s in "LR":
+        fx = J[f"ankle.{s}"].x
+        rad = np.hypot(x - fx, y - J[f"ankle.{s}"].y)
+        legs[s] = leg_low * (1.0 - _smooth(*W["leg_radius"], rad))
+    # moss skirt: outside the belly cylinder, hanging below moss_attach_z
+    bc = np.array(W["belly_centre"])
+    rxy = np.hypot(x - bc[0], y - bc[1])
+    moss = (_smooth(W["belly_radius"] + W["moss_out"][0], W["belly_radius"] + W["moss_out"][1], rxy)
+            * _smooth(W["moss_attach_z"][0], W["moss_attach_z"][1], z) * W["moss_max"])
+    moss = moss * (1.0 - antler)
+    safe = np.maximum(rxy, 1e-6)
+    dirs = {"L": np.maximum(0, (x - bc[0]) / safe), "R": np.maximum(0, -(x - bc[0]) / safe),
+            "B": np.maximum(0, (y - bc[1]) / safe)}
+    dirs = {k: v ** 1.5 for k, v in dirs.items()}
+    dsum = np.maximum(sum(dirs.values()), 1e-6)
+    for s in "LR":
+        out[f"ANTLER.{s}"] = antler * _smooth(-0.02, 0.02, x if s == "L" else -x)
+        leg = legs[s] * (1.0 - antler) * (1.0 - moss)
+        foot = leg * (1.0 - _smooth(*W["foot_top_z"], z))
+        shin = leg * _smooth(*W["foot_top_z"], z) * (1.0 - _smooth(*W["shin_top_z"], z))
+        out[f"FOOT.{s}"], out[f"SHIN.{s}"], out[f"THIGH.{s}"] = foot, shin, leg - foot - shin
+    for k in "LRB":
+        out[f"MOSS.{k}"] = moss * dirs[k] / dsum
+    rest = np.clip(1.0 - sum(out.values()), 0.0, 1.0)
+    head = _smooth(*W["neck_z"], z)
+    out["HEAD"] = rest * head
+    out["BODY"] = rest * (1.0 - head)
+    return out
+
+
+def bind(body, rig) -> dict:
+    n = len(body.data.vertices)
+    co = np.empty(n * 3)
+    body.data.vertices.foreach_get("co", co)
+    weights = rig_weights(co.reshape(-1, 3))
+    stats = {}
+    for name, w in weights.items():
+        vg = body.vertex_groups.new(name=name)
+        idx = np.nonzero(w > 1e-4)[0]
+        for i in idx:
+            vg.add([int(i)], float(w[i]), "REPLACE")
+        stats[name] = int(len(idx))
+    body.parent = rig
+    mod = body.modifiers.new("rig", "ARMATURE")
+    mod.object = rig
+    return stats
+
+
 # ---------------------------------------------------------------- main
 def build(save: bool = False, save_copy: Path | None = None, target: str | dict | None = None,
-          flowers: str | None = None) -> dict:
+          flowers: str | None = None, pose_style: dict | None = None) -> dict:
     """target: a name of source_model "targets" or a dict ({"height_px": ..} / {"width_px": ..});
     default source_model "target"."""
     reset_scene()
@@ -406,7 +573,12 @@ def build(save: bool = False, save_copy: Path | None = None, target: str | dict 
             bpy.data.images.remove(img)
     body_info.update(tex_info)
 
-    info = {"objects": sorted(o.name for o in bpy.data.objects), "body": body_info}
+    rig = build_rig(rig_col, root)
+    body_info["weights"] = bind(body, rig)
+    body_info["bones"] = [b.name for b in rig.data.bones]
+    info_actions = actions.build_all(rig, pose_style)
+
+    info = {"objects": sorted(o.name for o in bpy.data.objects), "body": body_info, "actions": info_actions}
     if save_copy is not None:
         Path(save_copy).parent.mkdir(parents=True, exist_ok=True)
         for img in (base, cracks):
@@ -427,7 +599,8 @@ if __name__ == "__main__":
     copy = next((a.split("=", 1)[1] for a in argv if a.startswith("--save-copy=")), None)
     tgt = next((a.split("=", 1)[1] for a in argv if a.startswith("--target=")), None)
     flw = next((a.split("=", 1)[1] for a in argv if a.startswith("--flowers=")), None)
+    style = next((json.loads(a.split("=", 1)[1]) for a in argv if a.startswith("--style=")), None)
     if tgt and tgt.startswith("{"):
         tgt = json.loads(tgt)
     print("MOOSLING_BUILD", json.dumps(build(save="--save" in argv, save_copy=Path(copy) if copy else None,
-                                             target=tgt, flowers=flw)))
+                                             target=tgt, flowers=flw, pose_style=style)))

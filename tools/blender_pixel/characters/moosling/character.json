@@ -13,7 +13,8 @@
   "clips": "idle, walk, tame (one-shot on tamed), flee (own run in WARY), curious (near the player in CURIOUS)",
   "size": "model gate shows both normalisations (height 81 px, width 67 px) next to the reference",
   "interpolation": "all keys CONSTANT (stepped), checked per fcurve after building the actions",
-  "model_gate_2026_09_26": "size = height 81 px (source_model target hoehe); feet: game pivot per direction (library.json, moosling.gd sets the offset on a direction change); flowers reduced (large patches become moss, small groups stay); cracks = GLB cracks + the South reference Y crack projected onto the chest (South wins)"
+  "model_gate_2026_09_26": "size = height 81 px (source_model target hoehe); feet: game pivot per direction (library.json, moosling.gd sets the offset on a direction change); flowers reduced (large patches become moss, small groups stay); cracks = GLB cracks + the South reference Y crack projected onto the chest (South wins)",
+  "rig_gate_2026_09_26": "rig approved; jump height is game-driven (clips animate in place, the game lifts the sprite per frame like the Slime height_px); frame stays 112x112, stretch limited to ~+8 % (side-view antlers reach row 11)"
  },
  "source_model": {
   "file": "art/blender/creatures/moosling/source/moosling_source.glb",
@@ -144,7 +145,50 @@
  "canonical_reference": "game/assets/references/creatures/moosling_v3_idle/south.png",
  "canonical_reference_sha256": "4168335b37f59eaa5a3f717a98d0180ae871dc96a1220d1a18695474aa04a4e8",
  "reference_dir": "game/assets/references/creatures/moosling_v3_idle",
- "animations": {},
+ "animations": {
+  "rig_stress": {
+   "action": "MOOSLING_RIG_STRESS",
+   "game": false,
+   "frame_start": 1,
+   "frame_end": 18,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17
+   ],
+   "fps": 2,
+   "loop": true,
+   "frame_durations_ms": [
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "frame_semantics": [
+    "rest",
+    "squash",
+    "stretch",
+    "head_tilt_nod",
+    "antler_shake",
+    "crouch_lean",
+    "one_leg_lift",
+    "moss_swing",
+    "airborne_tucked"
+   ],
+   "note": "Rig gate only (never exported to the game)"
+  }
+ },
  "palette": [
   [
    5,
@@ -376,5 +420,144 @@
   ],
   "min_red": 140,
   "min_warmth": 50
+ },
+ "rig_setup": {
+  "note": "Own rig (user decision 2026-09-26), master metres after scaling (height 81 px), .L = +X, .R mirrored. Joints from the measured mesh (feet z 0-0.05 at x +-0.15, belly sphere z 0.05-0.40, neck z ~0.42, head z 0.40-0.87 with the face at y -0.38 / z 0.43-0.66, antlers from z ~0.78 to 1.13, leaves at x +-0.47, moss skirt z 0.10-0.45 out to x +-0.43) and the UniRig guide.",
+  "joints": {
+   "ground": [
+    0,
+    0,
+    0
+   ],
+   "cog_top": [
+    0,
+    0,
+    0.2
+   ],
+   "body": [
+    0,
+    0.0,
+    0.1
+   ],
+   "neck": [
+    0,
+    -0.03,
+    0.42
+   ],
+   "head_top": [
+    0,
+    -0.05,
+    0.86
+   ],
+   "antler.L": [
+    0.19,
+    -0.06,
+    0.78
+   ],
+   "antler_tip.L": [
+    0.4,
+    -0.04,
+    1.0
+   ],
+   "hip.L": [
+    0.15,
+    0.0,
+    0.17
+   ],
+   "knee.L": [
+    0.16,
+    -0.03,
+    0.1
+   ],
+   "ankle.L": [
+    0.15,
+    -0.01,
+    0.04
+   ],
+   "toe.L": [
+    0.15,
+    -0.13,
+    0.02
+   ],
+   "moss.L": [
+    0.3,
+    0.0,
+    0.44
+   ],
+   "moss_tip.L": [
+    0.38,
+    0.02,
+    0.14
+   ],
+   "moss.B": [
+    0,
+    0.22,
+    0.44
+   ],
+   "moss_tip.B": [
+    0,
+    0.3,
+    0.14
+   ]
+  },
+  "weights": {
+   "note": "Spatial smooth weights (build_master.rig_weights). Pairs are smoothstep edges [from, to].",
+   "head_centre": [
+    0,
+    -0.08,
+    0.62
+   ],
+   "head_radius": 0.31,
+   "antler_z": [
+    0.74,
+    0.8
+   ],
+   "antler_out": [
+    0.01,
+    0.06
+   ],
+   "leaf_x": [
+    0.32,
+    0.38
+   ],
+   "leaf_z": [
+    0.55,
+    0.65
+   ],
+   "leg_top_z": [
+    0.1,
+    0.16
+   ],
+   "leg_radius": [
+    0.09,
+    0.13
+   ],
+   "foot_top_z": [
+    0.035,
+    0.055
+   ],
+   "shin_top_z": [
+    0.08,
+    0.11
+   ],
+   "belly_centre": [
+    0,
+    0.02
+   ],
+   "belly_radius": 0.27,
+   "moss_out": [
+    0.0,
+    0.06
+   ],
+   "moss_attach_z": [
+    0.46,
+    0.3
+   ],
+   "moss_max": 0.8,
+   "neck_z": [
+    0.38,
+    0.48
+   ]
+  }
  }
 }
