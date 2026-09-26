@@ -34,9 +34,13 @@ def _squash(k: float) -> tuple[float, float, float]:
     return (w, k, w)
 
 
-def _tail(*rx: float, side: float = 0.0) -> dict:
-    """TAIL.1..5 bends (deg, + = toward the head) plus the same sideways swing on every bone."""
-    return {f"TAIL.{i + 1}": {"rot": (rx[i] if i < len(rx) else 0.0, 0, side)} for i in range(5)}
+def _tail(*rx: float, side: float | tuple = 0.0) -> dict:
+    """TAIL.1..5 bends (deg, + = toward the head) plus a sideways swing: one value for every bone,
+    or a tuple per bone (a large TAIL.1 swing lays the tail on its side; the following bends then
+    curl it forward along the ground)."""
+    sides = side if isinstance(side, tuple) else (side,) * 5
+    return {f"TAIL.{i + 1}": {"rot": (rx[i] if i < len(rx) else 0.0, 0, sides[i] if i < len(sides) else 0.0)}
+            for i in range(5)}
 
 
 # --- RIG STRESS (rig gate only, never exported to the game)
@@ -64,13 +68,13 @@ PAWS = {"FL": "IK_FRONT.L", "FR": "IK_FRONT.R", "HL": "IK_HIND.L", "HR": "IK_HIN
 
 def _p(k: float = 1.0, drop: float = 0.0, lean: float = 0.0, spine: float = 0.0, hips: float = 0.0,
        head: tuple = (0, 0, 0), ears: tuple = (0.0, 0.0), ear_side: tuple = (0.0, 0.0),
-       tail: tuple = (), tail_side: float = 0.0, paws: dict | None = None) -> dict:
+       tail: tuple = (), tail_side: float | tuple = 0.0, paws: dict | None = None) -> dict:
     """Compact Fadenfuchs pose: k = height squash/stretch about the ground (volume kept),
     drop = COG down (m, + = lower), lean = COG forward lean (deg), spine = SPINE pitch (deg, + = chest
     up), hips = HIPS pitch (deg, + = rump up), head = HEAD rot (deg: x + = nose up, z = turn),
     ears = (L, R) forward tip (deg, - = laid back), ear_side = (L, R) sideways (deg),
     tail = TAIL.1.. bends (deg, + = toward the head), tail_side = sideways swing on every tail bone
-    (deg), paws = {"FL"|"FR"|"HL"|"HR": (forward m, up m)} on the paw IK controls."""
+    or a tuple per bone (deg), paws = {"FL"|"FR"|"HL"|"HR": (forward m, up m)} on the paw IK controls."""
     pose = {"COG": {"scale": _squash(k), "loc": (0, -drop, 0), "rot": (lean, 0, 0)}}
     if spine:
         pose["SPINE"] = {"rot": (spine, 0, 0)}
@@ -147,11 +151,74 @@ FLEE_POSES = [
 ]
 FLEE_KEYS = {1 + 2 * i: pose for i, pose in enumerate(FLEE_POSES)}
 
+# --- CURIOUS: 8 held poses x 200 ms = 1.6 s loop near the player (standing): sniff twice, back
+# up, tilt the head (HEAD rot y = tilt), ears turn, the tail wags lightly. Nose-down pitch stays
+# small so the face keeps reading at the 25 deg camera.
+CURIOUS_POSES = [
+    _p(head=(2, 0, 0), ears=(8, 8)),                                           # alert
+    _p(lean=4, head=(-5, 0, 0), ears=(6, 6)),                                  # lean in
+    _p(lean=5, spine=-3, head=(-8, 0, 0), ears=(4, 4)),                        # sniff
+    _p(lean=4, spine=-2, head=(-5, 0, 4), ears=(4, 4)),                        # sniff, nose aside
+    _p(head=(4, 0, 0), ears=(8, 8)),                                           # back up
+    _p(head=(2, 18, 10), ears=(12, -6), tail_side=4),                          # head tilt, ears turn
+    _p(head=(2, 22, 12), ears=(14, -8), ear_side=(0, -6), tail_side=-4),       # tilt hold, tail wag
+    _p(head=(1, 8, 4), ears=(10, 4), tail_side=3),                             # return
+]
+CURIOUS_KEYS = {1 + 2 * i: pose for i, pose in enumerate(CURIOUS_POSES)}
+
+
+# --- SIT: enter (4 x 100 ms) then a breathing loop (4 x 300 ms, phases in character.json). The
+# rump drops (HIPS pitch -), the chest rises (SPINE +), the head counters so the face stays level;
+# all four paws stay planted. TAIL.1 counters most of the hip pitch, so the upright tail stays up
+# instead of tipping back out of the frame (E/W edge, N bottom).
+def _sit(k: float = 1.0, **kw) -> dict:
+    return _p(k, drop=0.06, hips=-30, spine=25, head=kw.pop("head", (-14, 0, 0)), tail=(22,), **kw)
+
+
+SIT_POSES = [
+    _p(drop=0.01, hips=-8, spine=4, head=(-2, 0, 0)),                          # weight back
+    _p(drop=0.03, hips=-18, spine=12, head=(-6, 0, 0), tail=(12,)),            # rump lowering
+    _p(drop=0.05, hips=-27, spine=21, head=(-11, 0, 0), tail=(19,)),           # rump down
+    _sit(),                                                                    # sitting
+    _sit(0.992, tail_side=2),                                                  # loop: exhale
+    _sit(1.004, tail_side=3),                                                  # breathe in
+    _sit(1.01, ears=(-10, 0), tail_side=2),                                    # full breath, ear flick
+    _sit(1.0, tail_side=0),                                                    # settle
+]
+SIT_KEYS = {1 + 2 * i: pose for i, pose in enumerate(SIT_POSES)}
+
+
+# --- SLEEP: lie down and curl up (6 x 200 ms), then slow breathing (4 x 400 ms). The body drops
+# onto the belly (paws fold under via the IK), the head goes down and turns toward the tail. The
+# tail is laid on its side (TAIL.1 swing) and its following bones bend forward, so it wraps around
+# the body along the ground.
+_CURL = dict(drop=0.14, head=(-16, 0, 15), ears=(-20, -20), tail=(-10, 30, 35, 30, 25), tail_side=(70, 0, 0, 0, 0),
+             paws={"FL": (0.05, 0.0), "FR": (0.04, 0.0), "HL": (0.05, 0.0), "HR": (0.05, 0.0)})
+SLEEP_POSES = [
+    _p(drop=0.03, head=(-5, 0, 0)),                                            # lower
+    _p(drop=0.07, spine=-6, head=(-8, 0, 0), tail=(-5,), tail_side=(15, 0, 0, 0, 0),
+       paws={"FL": (0.03, 0.0), "FR": (0.03, 0.0)}),                           # front folds
+    _p(drop=0.11, hips=-10, head=(-10, 0, 5), tail=(-8, 10, 10), tail_side=(35, 0, 0, 0, 0),
+       paws={"FL": (0.04, 0.0), "FR": (0.035, 0.0), "HL": (0.03, 0.0), "HR": (0.03, 0.0)}),  # hind down
+    _p(drop=0.14, head=(-12, 0, 10), tail=(-10, 20, 22, 18, 12), tail_side=(55, 0, 0, 0, 0),
+       paws={"FL": (0.05, 0.0), "FR": (0.04, 0.0), "HL": (0.05, 0.0), "HR": (0.05, 0.0)}),   # lying
+    _p(**{**_CURL, "ears": (-10, -10)}),                                       # curl
+    _p(**_CURL),                                                               # settled, ears laid back
+    _p(**{**_CURL, "k": 0.99}),                                                # loop: exhale
+    _p(**{**_CURL, "k": 1.0}),                                                 # in
+    _p(**{**_CURL, "k": 1.012}),                                               # full breath
+    _p(**{**_CURL, "k": 1.004}),                                               # out
+]
+SLEEP_KEYS = {1 + 2 * i: pose for i, pose in enumerate(SLEEP_POSES)}
+
 ACTION_KEYS = {
     "FADENFUCHS_RIG_STRESS": STRESS_KEYS,
     "FADENFUCHS_IDLE": IDLE_KEYS,
     "FADENFUCHS_WALK": WALK_KEYS,
     "FADENFUCHS_FLEE": FLEE_KEYS,
+    "FADENFUCHS_CURIOUS": CURIOUS_KEYS,
+    "FADENFUCHS_SIT": SIT_KEYS,
+    "FADENFUCHS_SLEEP": SLEEP_KEYS,
 }
 
 CHANNELS = ("location", "rotation_euler", "scale")

@@ -18,7 +18,7 @@
   "model_gate_2026_09_26": "proportion A: GLB unchanged (upright tail); adult size ears-to-paws 83 px; juvenile 70 %; threads transferred part-wise from the reference",
   "rig_gate_2026_09_26": "hybrid rig approved (9 stress poses, clay + pixel); the upright tail must not fold far back in clips (E/W frame edge)",
   "clips_2026_09_26": "idle, walk, flee, curious, tame (Moosling base) + sit and sleep (each with a transition in), pounce (mouse jump), jump (physics phases like the player), attack (companion leap-bite with active/impact events), fall (off ledges); start counts/timings from the proposal table, each clip rendered neutral/deutlich/stark, the user picks per clip; order: idle, walk, flee first",
-  "style_levels": "idle neutral, walk deutlich, flee stark (user 2026-09-26, after comparing all three); walk: the short thick legs read only from deutlich on"
+  "style_levels": "idle neutral, walk deutlich, flee stark (user 2026-09-26, after comparing all three); walk: the short thick legs read only from deutlich on; curious neutral, sit deutlich, sleep deutlich"
  },
  "source_model": {
   "file": "art/blender/creatures/fadenfuchs/source/fox_source.glb",
@@ -1007,6 +1007,239 @@
     "body": 1.6,
     "squash": 1.6,
     "stride": 2.0
+   }
+  },
+  "curious": {
+   "action": "FADENFUCHS_CURIOUS",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "frame_semantics": [
+    "alert",
+    "lean_in",
+    "sniff",
+    "sniff_aside",
+    "back_up",
+    "tilt",
+    "tilt_hold",
+    "return"
+   ],
+   "frame_count_rationale": "Proposal accepted 2026-09-26: 8 poses x 200 ms = 1.6 s loop near the player",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "neutral (user 2026-09-26)"
+  },
+  "sit": {
+   "action": "FADENFUCHS_SIT",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    300,
+    300,
+    300,
+    300
+   ],
+   "frame_semantics": [
+    "weight_back",
+    "rump_lowering",
+    "rump_down",
+    "sitting",
+    "exhale",
+    "inhale",
+    "full_breath_ear_flick",
+    "settle"
+   ],
+   "phases": {
+    "enter": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "loop": [
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "frame_count_rationale": "User 2026-09-26: sit with a transition in; proposal 4 x 100 ms enter + 4 x 300 ms breathing loop (the game loops the loop phase)",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   }
+  },
+  "sleep": {
+   "action": "FADENFUCHS_SLEEP",
+   "frame_start": 1,
+   "frame_end": 20,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    400,
+    400,
+    400,
+    400
+   ],
+   "frame_semantics": [
+    "lower",
+    "front_folds",
+    "hind_down",
+    "lying",
+    "curl",
+    "settled",
+    "exhale",
+    "inhale",
+    "full_breath",
+    "out"
+   ],
+   "phases": {
+    "enter": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "loop": [
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   "frame_count_rationale": "User 2026-09-26: curl up with a transition in; proposal 6 x 200 ms enter + 4 x 400 ms slow breathing loop",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
    }
   }
  }
