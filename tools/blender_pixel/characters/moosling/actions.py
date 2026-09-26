@@ -7,7 +7,8 @@ apart at 24 fps; durations on the 10 fps grid. Exaggeration comes from the
 per-animation "pose_style" (body, squash, stride), applied by stylize().
 
 Pose = {bone: {"rot": (x, y, z) degrees local XYZ, "loc": (x, y, z), "scale": (x, y, z)}}.
-Bone axes (build_master aligns rolls): COG/BODY/HEAD point up (local Y = up, local
+Keep head + body forward pitch below ~8 deg: more hides the face mask under the moss cap
+(25 deg sprite camera). Bone axes (build_master aligns rolls): COG/BODY/HEAD point up (local Y = up, local
 Z = forward, local X = +X world); rot X + leans forward, rot Z swings sideways.
 ANTLER.* point outward-up, MOSS.* hang down (local Z = forward). IK_FOOT.* point
 forward with local Z = up: loc Z lifts the foot, loc Y moves it forward.
@@ -50,22 +51,31 @@ STRESS_KEYS = {1 + 2 * i: pose for i, pose in enumerate(STRESS_POSES)}
 
 
 def _p(k: float = 1.0, head: tuple = (0, 0, 0), moss: float = 0.0, moss_b: float | None = None,
-       roll: float = 0.0, shift: float = 0.0, feet: dict | None = None) -> dict:
+       roll: float = 0.0, shift: float = 0.0, feet: dict | None = None, lean: float = 0.0,
+       drop: float = 0.0, moss_back: float = 0.0, antler: float = 0.0, head_loc: tuple = (0, 0, 0)) -> dict:
     """Compact Moosling pose: k = height squash/stretch about the ground (volume kept),
     head = HEAD rot (deg), moss = sideways moss swing (deg, + = L out / R in),
-    moss_b = back moss swing (deg, - = out), roll = COG side roll (deg), shift = COG side
-    shift (m, local X), feet = {"L": (forward m, up m), "R": ...} on IK_FOOT."""
+    moss_b = back moss swing (deg, - = out), moss_back = every moss bone swings back (deg, - = back),
+    roll = COG side roll (deg), shift = COG side shift (m), drop = COG down (m, + = lower),
+    lean = BODY forward lean (deg), antler = antlers tip inward (deg, + = in),
+    head_loc = HEAD offset (m, local: Y up, Z forward),
+    feet = {"L": (forward m, up m), "R": ...} on IK_FOOT."""
     pose = {"COG": {"scale": _squash(k)}}
-    if roll or shift:
+    if roll or shift or drop:
         pose["COG"]["rot"] = (0, 0, roll)
-        pose["COG"]["loc"] = (shift, 0, 0)
-    if any(head):
-        pose["HEAD"] = {"rot": head}
-    if moss:
-        pose["MOSS.L"] = {"rot": (0, 0, moss)}
-        pose["MOSS.R"] = {"rot": (0, 0, moss)}
-    if moss_b:
-        pose["MOSS.B"] = {"rot": (moss_b, 0, 0)}
+        pose["COG"]["loc"] = (shift, -drop, 0)
+    if lean:
+        pose["BODY"] = {"rot": (lean, 0, 0)}
+    if any(head) or any(head_loc):
+        pose["HEAD"] = {"rot": head, "loc": head_loc}
+    if moss or moss_back:
+        pose["MOSS.L"] = {"rot": (moss_back, 0, moss)}
+        pose["MOSS.R"] = {"rot": (moss_back, 0, moss)}
+    if moss_b or moss_back:
+        pose["MOSS.B"] = {"rot": ((moss_b or 0.0) + moss_back, 0, 0)}
+    if antler:
+        pose["ANTLER.L"] = {"rot": (0, 0, antler)}
+        pose["ANTLER.R"] = {"rot": (0, 0, -antler)}
     for side, (fwd, up) in (feet or {}).items():
         pose[f"IK_FOOT.{side}"] = {"loc": (0, fwd, up)}
     return pose
@@ -105,10 +115,61 @@ WALK_POSES = [
 ]
 WALK_KEYS = {1 + 2 * i: pose for i, pose in enumerate(WALK_POSES)}
 
+
+# --- TAME (user 2026-09-26): Freudensprung, one-shot, 7 poses ~1.0 s, in place; the game lifts
+# the sprite (character.json game.height_px). Crouch, takeoff, rise (feet tucked, moss lags
+# down), apex (moss floats out), landing squash, antler wiggle, settle.
+_TUCK = {"L": (0.0, 0.045), "R": (0.0, 0.045)}
+TAME_POSES = [
+    _p(0.93, head=(2, 0, 0), moss=2, moss_b=-2, drop=0.025),                       # crouch
+    _p(1.06, head=(-4, 0, 0), moss=-4, moss_b=4, feet={"L": (0, 0.01), "R": (0, 0.01)}),  # takeoff
+    _p(1.04, head=(-6, 0, 0), moss=-6, moss_b=6, feet=_TUCK),                      # rise
+    _p(1.0, head=(-8, 0, 0), moss=6, moss_b=-6, feet=_TUCK, antler=-6),           # apex, joy
+    _p(0.92, head=(2, 0, 0), moss=8, moss_b=-8, drop=0.02),                        # landing squash
+    _p(1.02, head=(0, 0, 10), moss=-3, moss_b=3, antler=8),                        # antler wiggle
+    _p(0.99, head=(0, 0, -5), moss=2, moss_b=-2, antler=-3),                       # settle
+]
+TAME_KEYS = {1 + 2 * i: pose for i, pose in enumerate(TAME_POSES)}
+
+
+# --- FLEE (user 2026-09-26): crouched hasty run, 6 poses x 100 ms, in place. Low stance (COG
+# drop), body leans forward, head tucked, the moss skirt blows back. Stance foot slides back
+# 2*AF per half cycle; lighter roll than the walk, small lift.
+AF = 0.06
+_F_STANCE = [AF, AF / 3, -AF / 3]
+_F_L = [(y, 0.0) for y in _F_STANCE] + [(-AF, 0.012), (-AF / 3, 0.03), (AF / 3, 0.02)]
+_F_R = _F_L[3:] + _F_L[:3]
+_F_ROLL = [0.0, -3.0, -2.0, 0.0, 3.0, 2.0]
+_F_BOB = [0.97, 0.955, 0.975, 0.97, 0.955, 0.975]
+FLEE_POSES = [
+    _p(_F_BOB[i], head=(3, 0, -0.5 * _F_ROLL[i]), moss=-_F_ROLL[i - 1], moss_back=-10 - 3 * (i % 3 == 1),
+       roll=_F_ROLL[i], drop=0.02, lean=5, feet={"L": _F_L[i], "R": _F_R[i]})
+    for i in range(6)
+]
+FLEE_KEYS = {1 + 2 * i: pose for i, pose in enumerate(FLEE_POSES)}
+
+
+# --- CURIOUS (user 2026-09-26): head-tilt loop, 8 poses x 200 ms = 1.6 s: look, tilt one way,
+# hold, back, tilt the other way, hold, lean in and sniff twice. Moss follows the tilt lightly.
+CURIOUS_POSES = [
+    _p(1.0),                                                        # look
+    _p(1.0, head=(2, 0, 12), moss=-2),                              # tilt
+    _p(1.01, head=(4, 0, 15), moss=-3, antler=2),                   # hold
+    _p(1.0, head=(0, 0, 2), moss=0),                                # back
+    _p(1.0, head=(2, 0, -12), moss=2),                              # tilt other way
+    _p(1.01, head=(4, 0, -15), moss=3, antler=2),                   # hold
+    _p(0.99, head_loc=(0, -0.005, 0.03), moss_b=3),                 # lean in, sniff
+    _p(1.0, head_loc=(0, 0.0, 0.02), moss_b=2),                     # sniff
+]
+CURIOUS_KEYS = {1 + 2 * i: pose for i, pose in enumerate(CURIOUS_POSES)}
+
 ACTION_KEYS = {
     "MOOSLING_RIG_STRESS": STRESS_KEYS,
     "MOOSLING_IDLE": IDLE_KEYS,
     "MOOSLING_WALK": WALK_KEYS,
+    "MOOSLING_TAME": TAME_KEYS,
+    "MOOSLING_FLEE": FLEE_KEYS,
+    "MOOSLING_CURIOUS": CURIOUS_KEYS,
 }
 
 CHANNELS = ("location", "rotation_euler", "scale")

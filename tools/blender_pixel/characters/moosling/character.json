@@ -306,6 +306,181 @@
     "squash": 1.3,
     "stride": 1.4
    }
+  },
+  "tame": {
+   "action": "MOOSLING_TAME",
+   "frame_start": 1,
+   "frame_end": 14,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    200,
+    100,
+    100,
+    200,
+    100,
+    200,
+    100
+   ],
+   "frame_semantics": [
+    "crouch",
+    "takeoff",
+    "rise",
+    "apex",
+    "landing",
+    "antler_wiggle",
+    "settle"
+   ],
+   "frame_count_rationale": "User 2026-09-26: Freudensprung, one-shot on tamed, 7 poses = 1.0 s; the game lifts the sprite (height_px, game pixels at PIXEL_SIZE 0.02)",
+   "game": {
+    "height_px": [
+     0,
+     3,
+     10,
+     12,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "neutral (user 2026-09-26)"
+  },
+  "flee": {
+   "action": "MOOSLING_FLEE",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "contact_L",
+    "push_L",
+    "passing_L",
+    "contact_R",
+    "push_R",
+    "passing_R"
+   ],
+   "frame_count_rationale": "User 2026-09-26: crouched hasty run in WARY, 6 poses x 100 ms = 0.6 s",
+   "ground_cycle_m": 0.504,
+   "ground_cycle_note": "game metres per loop (4 * actions.AF, master m -> game m); at WARY speed 1.65 m/s the feet cannot stay planted within moosling.gd MAX_ANIMATION_RATE (decide at integration)",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   }
+  },
+  "curious": {
+   "action": "MOOSLING_CURIOUS",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "frame_semantics": [
+    "look",
+    "tilt",
+    "hold",
+    "back",
+    "tilt_other",
+    "hold",
+    "lean_sniff",
+    "sniff"
+   ],
+   "frame_count_rationale": "User 2026-09-26: head-tilt loop in CURIOUS, 8 poses x 200 ms = 1.6 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "neutral (user 2026-09-26)"
   }
  },
  "palette": [
