@@ -76,7 +76,6 @@ func run() -> void:
 	check(app.hud.name_label.get_theme_font("font")==typography.SCREEN_BOLD,"HUD name uses Rubik screen bold")
 	check(app.menu.get_theme_font("font","Label")==typography.SCREEN_REGULAR,"Menu inherits Rubik screen typography")
 	check(app.diagnostics.get_theme_font("font")==typography.SCREEN_REGULAR,"Developer diagnostics use Rubik screen typography")
-	check(app.ui_layer.layer > app.post_process.layer,"Text renders after world post processing")
 	var ui_scale = app.UiScale
 	var render_size: Vector2i = ui_scale.render_size(root)
 	var canvas: Vector2i = ui_scale.gui_canvas(render_size)

@@ -45,16 +45,8 @@ func run() -> void:
 	# so the daylight/night checks below control the light themselves.
 	app.session.time_frozen = true
 	app.session.world.state.minute = 720
-	check(app.post_process is CanvasLayer,"Global post-process is attached to the presentation scene")
-	check(app.post_process.layer==100 and app.hud.output_layer.layer>100,"World post-process remains below the crisp HUD output")
-	var overlay: ColorRect = app.post_process.overlay
-	check(overlay!=null and overlay.mouse_filter==Control.MOUSE_FILTER_IGNORE,"Full-frame filter does not intercept UI input")
-	check(overlay!=null and is_equal_approx(overlay.anchor_left,0.0) and is_equal_approx(overlay.anchor_top,0.0) and is_equal_approx(overlay.anchor_right,1.0) and is_equal_approx(overlay.anchor_bottom,1.0),"Full-frame filter covers the complete viewport")
-	check(overlay!=null and overlay.material is ShaderMaterial,"Full-frame filter uses a shader material")
-	var filter_material := overlay.material as ShaderMaterial
-	check(filter_material!=null and filter_material.shader.resource_path.ends_with("dr_post_duskroot.gdshader"),"Full-frame filter uses the Duskroot screen shader")
-	check(is_equal_approx(float(filter_material.get_shader_parameter("sharpness")),0.20) and is_equal_approx(float(filter_material.get_shader_parameter("grain_amount")),0.035),"Full-frame filter keeps the restrained sharpness and grain defaults")
-	check(is_equal_approx(float(filter_material.get_shader_parameter("ambience_darkness")),0.30) and is_equal_approx(float(filter_material.get_shader_parameter("light_anchor_lift")),0.12),"Full-frame filter keeps the dark ambience and light-anchor defaults")
+	# The Duskroot full-frame filter is removed until post-processing is rebuilt (user decision 2026-09-26).
+	check(app.get_node_or_null("GlobalPostProcess")==null,"No full-frame filter over the world")
 	var player_light: Node = app.player.get_node_or_null("PlayerLight")
 	check(player_light!=null and player_light.get_node_or_null("WarmCharacterLight") is OmniLight3D and is_zero_approx((player_light.get_node("WarmCharacterLight") as OmniLight3D).light_energy),"Player has no radial world-light halo")
 	var player_glow := app.player.glow_overlay.material_override as ShaderMaterial
@@ -65,7 +57,6 @@ func run() -> void:
 	check(app.flashlight.cone is MeshInstance3D and app.flashlight.cone.material_override is ShaderMaterial and (app.flashlight.cone.mesh as QuadMesh).size.x<2.0,"Flashlight renders one compact cone mesh")
 	check(app.flashlight.cone_material.shader.resource_path.ends_with("dr_lighting_flashlight_cone.gdshader"),"Flashlight uses the Duskroot cone shader without a radial spot")
 	check(FileAccess.file_exists("res://art/references/game_style/main_logo.png"),"Duskroot title logo reference is available")
-	check(FileAccess.file_exists("res://art/shaders/post/dr_post_duskroot.gdshader"),"Duskroot post-process shader path exists")
 	var world_shader_source := FileAccess.get_file_as_string("res://art/shaders/world/dr_world_duskroot_surface.gdshader")
 	check(world_shader_source.contains("filter_nearest") and world_shader_source.contains("dr_triplanar") and world_shader_source.contains("colour_bands") and world_shader_source.contains("indigo_tint") and world_shader_source.contains("amber_tint"),"World shader keeps nearest triplanar sampling, colour bands and Duskroot night response")
 	for surface_name: String in ["wood","plank","plaster","stone","shingle","thatch","metal","cloth","foliage","ground"]:

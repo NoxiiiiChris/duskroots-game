@@ -6,7 +6,6 @@ const DuskrootSession = preload("res://scripts/presentation/duskroot_session.gd"
 const DuskrootHud = preload("res://scripts/presentation/duskroot_hud.gd")
 const UiScale = preload("res://scripts/presentation/duskroot_ui_scale.gd")
 const AnimationShowcase = preload("res://scripts/presentation/animation_showcase.gd")
-const PostProcess = preload("res://scripts/presentation/post_process.gd")
 const Flashlight = preload("res://scripts/presentation/flashlight.gd")
 const Typography = preload("res://scripts/presentation/duskroot_typography.gd")
 const DUSKROOT_LOGO := preload("res://art/references/game_style/main_logo.png")
@@ -20,7 +19,6 @@ const CAMERA_ZOOM_SMOOTHING := 10.0
 var world_root: WorldRoot
 var player: CharacterBody3D
 var camera: Camera3D
-var post_process: CanvasLayer
 var flashlight: Node3D
 var environment_settings: Environment
 var hud: DuskrootHud
@@ -121,9 +119,8 @@ func _ready() -> void:
 	world_menu = WorldMenu.new()
 	add_child(world_menu)
 	world_menu.configure(self)
-	post_process = PostProcess.new()
-	post_process.name = "GlobalPostProcess"
-	add_child(post_process)
+	# The Duskroot full-frame filter was removed (user decision 2026-09-26); proper
+	# post-processing comes later, see Documentation/domains/art-and-presentation/post-processing.md.
 	session = DuskrootSession.new()
 	add_child(session)
 	session.configure(self)
