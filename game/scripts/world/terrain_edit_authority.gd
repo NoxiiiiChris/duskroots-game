@@ -142,6 +142,7 @@ func _submit_targets(intent: Dictionary, feet: Vector3) -> Dictionary:
 	var fit: String = intent.fit
 	var planned := {}
 	var raised := {}
+	var skipped_prop := false
 	for entry: Array in intent.targets:
 		var column := Vector2i(int(entry[0]),int(entry[1]))
 		var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
@@ -150,11 +151,13 @@ func _submit_targets(intent: Dictionary, feet: Vector3) -> Dictionary:
 		var now := height(column)
 		var target := clampi(int(entry[2]),TerrainEdits.MIN_HEIGHT,TerrainEdits.MAX_HEIGHT)
 		if (target>now and fit!="cut") or (target<now and fit!="fill"):
+			# Columns under a solid prop are skipped (user decision 2026-09-26).
+			if blocked.call(column):
+				skipped_prop = true
+				continue
 			planned[column] = target
 			if target>now: raised[column] = target
-	if planned.is_empty(): return _reject("bounds")
-	for column: Vector2i in planned:
-		if blocked.call(column): return _reject("blocked_prop")
+	if planned.is_empty(): return _reject("blocked_prop" if skipped_prop else "bounds")
 	if _buries(raised): return _reject("occupied")
 	return _apply(intent,planned,STYLES[intent.style])
 
