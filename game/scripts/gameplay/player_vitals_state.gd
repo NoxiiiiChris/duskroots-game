@@ -6,8 +6,10 @@ extends RefCounted
 const FIELDS := ["health","health_max","rift_energy","rift_energy_max","stamina","stamina_max","recovery_delay","revision"]
 const DEFAULT_MAX := 100.0
 const MAX_LIMIT := 10000.0
-const SPRINT_COST_PER_SECOND := 18.0
-const SPRINT_JUMP_COST := 12.0
+## Sprinting and sprint jumps are free (user decision 2026-09-25); stamina
+## stays for later actions.
+const SPRINT_COST_PER_SECOND := 0.0
+const SPRINT_JUMP_COST := 0.0
 ## Sprinting may only restart above this, so an empty bar cannot flicker.
 const SPRINT_RESTART_MIN := 15.0
 const RECOVERY_DELAY := 1.2
@@ -58,9 +60,9 @@ var rift_delay := 0.0
 func exert(delta: float, wants_sprint: bool) -> bool:
 	if not is_finite(delta) or delta<=0.0 or delta>1.0: return sprinting
 	_recover_rift(delta)
-	var allowed := wants_sprint and stamina>0.0 and (sprinting or stamina>=SPRINT_RESTART_MIN)
+	var allowed := wants_sprint and (SPRINT_COST_PER_SECOND<=0.0 or (stamina>0.0 and (sprinting or stamina>=SPRINT_RESTART_MIN)))
 	var before := [stamina,recovery_delay]
-	if allowed:
+	if allowed and SPRINT_COST_PER_SECOND>0.0:
 		stamina = maxf(0.0,stamina-SPRINT_COST_PER_SECOND*delta)
 		recovery_delay = RECOVERY_DELAY
 	elif recovery_delay>0.0:
@@ -89,7 +91,9 @@ func try_spend_rift(cost: float) -> bool:
 
 ## A designated strenuous action. Never spends below zero.
 func try_spend_stamina(cost: float) -> bool:
-	if not is_finite(cost) or cost<=0.0 or stamina<cost: return false
+	# A free action (sprint jump since 2026-09-26) always succeeds.
+	if is_finite(cost) and cost==0.0: return true
+	if not is_finite(cost) or cost<0.0 or stamina<cost: return false
 	stamina -= cost
 	recovery_delay = RECOVERY_DELAY
 	_bump()

@@ -22,7 +22,7 @@ const POND_SPEED := 0.7
 const FRAME_BUDGET_USEC := 3000
 const LOADING_BUDGET_USEC := 12000
 ## Edit rebuilds running on workers at once.
-const MAX_REBUILDS := 2
+const MAX_REBUILDS := 4
 ## Props narrower than this still block edits under their foot.
 const MIN_PROP_RADIUS := 0.25
 ## Extra glades kept free of props (e.g. the starter Moosling): [position, radius].
@@ -391,22 +391,40 @@ func _launch_rebuilds() -> void:
 		var window := edits.window(Vector2i(coord.x,coord.y),ChunkRuntimeCoordinator.EDIT_MARGIN)
 		var previous: Dictionary = (body.get_meta("mesh_data") as Dictionary).get("pieces",{})
 		var only: Array = _dirty[key].keys()
-		# Without cached pieces the whole chunk is rebuilt.
-		if previous.is_empty(): only = []
+		var ring: Dictionary = (body.get_meta("mesh_data") as Dictionary).get("ring",{})
 		_dirty.erase(key)
-		var out := {}
-		var task := WorkerThreadPool.add_task(ChunkRuntimeCoordinator.rebuild.bind(runtime.generator,coord,window,only,previous,out))
-		_rebuilds[key] = {"task":task,"out":out,"body":body,"window":window,"only":only}
+		if previous.is_empty() or ring.is_empty():
+			# Without cached pieces or ring the whole chunk is rebuilt at once.
+			var out := {}
+			var task := WorkerThreadPool.add_task(ChunkRuntimeCoordinator.rebuild.bind(runtime.generator,coord,window,[],previous,out))
+			_rebuilds[key] = {"task":task,"group":false,"out":out,"body":body,"window":window,"only":[],"started":Time.get_ticks_usec()}
+			continue
+		# One worker job per dirty cell, spread over every core.
+		var into := []
+		for i in range(only.size()): into.append({})
+		var group := WorkerThreadPool.add_group_task(ChunkRuntimeCoordinator.rebuild_cell.bind(ring,coord,runtime.generator.edge_seed(),window,only,into),only.size())
+		_rebuilds[key] = {"task":group,"group":true,"into":into,"previous":previous,"ring":ring,"body":body,"window":window,"only":only,"started":Time.get_ticks_usec()}
 
 func _collect_rebuilds() -> void:
 	for key: String in _rebuilds.keys():
 		var job: Dictionary = _rebuilds[key]
-		if not WorkerThreadPool.is_task_completed(job.task): continue
-		WorkerThreadPool.wait_for_task_completion(job.task)
+		if job.group:
+			if not WorkerThreadPool.is_group_task_completed(job.task): continue
+			WorkerThreadPool.wait_for_group_task_completion(job.task)
+		else:
+			if not WorkerThreadPool.is_task_completed(job.task): continue
+			WorkerThreadPool.wait_for_task_completion(job.task)
 		_rebuilds.erase(key)
 		var body: StaticBody3D = job.body
 		if terrain.get(key)!=body: continue
-		last_rebuild_ms = float(job.out.ms)
+		last_rebuild_ms = (Time.get_ticks_usec()-int(job.started))/1000.0
+		if job.group:
+			var pieces: Dictionary = (job.previous as Dictionary).duplicate()
+			for index in range((job.only as Array).size()): pieces[job.only[index]] = job.into[index]
+			var merged := TerrainContourMesher.merge(pieces)
+			merged["pieces"] = pieces
+			merged["ring"] = job.ring
+			job["out"] = {"mesh":merged}
 		_swapping[key] = true
 		_queue("swap",func() -> void:
 			_swapping.erase(key)

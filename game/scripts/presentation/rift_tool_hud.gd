@@ -14,10 +14,11 @@ const FRAME := Color("5a5040")
 const SLOT := 22
 const GAP := 3
 const RADIUS := 40.0
-## Radial options clockwise from the top.
-const OPTIONS := ["line","area","body","style","smaller","larger"]
+## Radial options clockwise from the top: the stroke templates.
+const OPTIONS := RiftTool.TEMPLATES
 const MODE_KEYS := ["TOOL_MODE_SHAPE","TOOL_MODE_DISSOLVE","TOOL_MODE_FIGHT","TOOL_MODE_ELEMENT","TOOL_MODE_BIND"]
-const OPTION_KEYS := {"line":"TOOL_FORM_LINE","area":"TOOL_FORM_AREA","body":"TOOL_FORM_BODY","smaller":"TOOL_SMALLER","larger":"TOOL_LARGER"}
+const OPTION_KEYS := {"free":"TOOL_TPL_FREE","stairs":"TOOL_TPL_STAIRS","ramp":"TOOL_TPL_RAMP","level":"TOOL_TPL_LEVEL",
+	"wall":"TOOL_TPL_WALL","pillar":"TOOL_TPL_PILLAR"}
 
 var tool: RiftTool
 var _pixel := 2
@@ -75,9 +76,10 @@ func _draw() -> void:
 		if selected: draw_texture(GEM,at+Vector2(SLOT*0.5-6,-15))
 	var mode_name := DuskrootLocale.t(MODE_KEYS[tool.mode])
 	draw_string(font,Vector2(0,origin.y-22),mode_name,HORIZONTAL_ALIGNMENT_CENTER,screen.x,11,ACCENT)
-	if tool.current_mode() in ["shape","dissolve"]:
-		var status := "%s · %d · %s" % [DuskrootLocale.t(OPTION_KEYS[tool.current_form()]),tool.size,DuskrootLocale.t("TOOL_STYLE_"+tool.style.to_upper())]
-		if tool.current_form()=="body": status += " · %s %.2f m" % [DuskrootLocale.t("TOOL_HEIGHT"),tool.body_steps*TerrainEdits.STEP_METRES]
+	if tool.terrain_mode():
+		var sign := "+" if tool.current_mode()=="shape" else "−"
+		var status := "%s · %s %s%.2f m · %s" % [DuskrootLocale.t(OPTION_KEYS[tool.current_template()]),DuskrootLocale.t("TOOL_HEIGHT"),
+			sign,tool.steps*TerrainEdits.STEP_METRES,DuskrootLocale.t("TOOL_STYLE_"+tool.style.to_upper())]
 		draw_string(font,Vector2(0,origin.y-10),status,HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,IDLE)
 	if not tool.message.is_empty():
 		draw_string(font,Vector2(0,origin.y-36),tool.message,HORIZONTAL_ALIGNMENT_CENTER,screen.x,10,Color("ffb49a"))
@@ -92,12 +94,12 @@ func _draw_radial(font: Font) -> void:
 		var option: String = OPTIONS[index]
 		var angle := -PI*0.5+TAU*index/OPTIONS.size()
 		var at := centre+Vector2(cos(angle),sin(angle))*RADIUS
-		var active := (option=="line" and tool.form==0) or (option=="area" and tool.form==1) or (option=="body" and tool.form==2)
-		var text := DuskrootLocale.t("TOOL_STYLE_"+tool.style.to_upper()) if option=="style" else DuskrootLocale.t(OPTION_KEYS[option])
+		var active := option==tool.current_template()
+		var text := DuskrootLocale.t(OPTION_KEYS[option])
 		var colour := ACCENT if option==choice else (IDLE if active else DIM)
 		draw_string(font,at+Vector2(-30,4),text,HORIZONTAL_ALIGNMENT_CENTER,60,10,colour)
 		if option==choice: draw_texture(GEM,at+Vector2(-38,-8))
-	draw_string(font,centre+Vector2(-12,4),str(tool.size),HORIZONTAL_ALIGNMENT_CENTER,24,12,ACCENT)
+	draw_string(font,centre+Vector2(-20,4),"%.2f" % (tool.steps*TerrainEdits.STEP_METRES),HORIZONTAL_ALIGNMENT_CENTER,40,10,ACCENT)
 
 ## Tiny pixel glyphs per mode.
 func _icon(mode: String, c: Vector2, colour: Color) -> void:
