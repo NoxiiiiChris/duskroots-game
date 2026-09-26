@@ -44,6 +44,13 @@ SHEET2 = [
     'mat_glass', 'mat_clay', 'mat_ice', 'mat_brick', None, None,
     'element_nature', 'element_earth', 'element_water', 'element_flame', 'element_frost', None,
 ]
+# Sheet 4 (user 2026-09-26): the materials and elements again, on a real
+# transparent background; replaces the sheet-2 icons (no background keying,
+# so nothing can be cut off). Pieces are found as opaque groups, read row by
+# row, left to right.
+SHEET4 = ['mat_earth', 'mat_stone', 'mat_sand', 'mat_snow', 'mat_wood', 'mat_water',
+          'mat_glass', 'mat_clay', 'mat_ice', 'mat_brick',
+          'element_nature', 'element_earth', 'element_water', 'element_flame', 'element_frost']
 # Sheet 3: free layout; crop boxes (x0, y0, x1, y1) in source pixels.
 SHEET3 = {
     'slot_normal': (120, 88, 300, 262),
@@ -172,6 +179,72 @@ def detail(crop, size, fill):
     return canvas
 
 
+def alpha_pieces(sheet, gap=24):
+    """Bounding boxes of the opaque groups of an RGBA sheet; boxes closer than
+    `gap` px merge (an element gem and its leaf/flame belong together)."""
+    alpha = sheet.getchannel('A').point(lambda v: 255 if v >= 128 else 0)
+    small = alpha.resize((alpha.width // 4, alpha.height // 4), Image.BOX).point(lambda v: 255 if v > 0 else 0)
+    w, h = small.size
+    px = small.load()
+    seen = bytearray(w * h)
+    boxes = []
+    for start in range(w * h):
+        x0, y0 = start % w, start // w
+        if seen[start] or px[x0, y0] == 0:
+            continue
+        queue = deque([(x0, y0)])
+        seen[start] = 1
+        box = [x0, y0, x0, y0]
+        count = 0
+        while queue:
+            x, y = queue.popleft()
+            count += 1
+            box = [min(box[0], x), min(box[1], y), max(box[2], x), max(box[3], y)]
+            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 0 <= nx < w and 0 <= ny < h and not seen[ny * w + nx] and px[nx, ny]:
+                    seen[ny * w + nx] = 1
+                    queue.append((nx, ny))
+        if count >= 12:
+            boxes.append([box[0] * 4, box[1] * 4, box[2] * 4 + 4, box[3] * 4 + 4])
+    merged = True
+    while merged:
+        merged = False
+        for i in range(len(boxes)):
+            for j in range(i + 1, len(boxes)):
+                a, b = boxes[i], boxes[j]
+                if a[0] - gap <= b[2] and b[0] - gap <= a[2] and a[1] - gap <= b[3] and b[1] - gap <= a[3]:
+                    boxes[i] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
+                    boxes.pop(j)
+                    merged = True
+                    break
+            if merged:
+                break
+    # Rows: sort by centre y, cluster, then x.
+    boxes.sort(key=lambda b: (b[1] + b[3]) / 2)
+    rows, current = [], []
+    for box in boxes:
+        if current and (box[1] + box[3]) / 2 - (current[-1][1] + current[-1][3]) / 2 > 80:
+            rows.append(current)
+            current = []
+        current.append(box)
+    rows.append(current)
+    return [box for row in rows for box in sorted(row, key=lambda b: b[0])]
+
+
+def icon_versions(pieces, name, freed, box):
+    """Pixel icon (ICON x ICON) plus the detail sizes from a freed RGBA crop."""
+    span = round(max(box[2] - box[0], box[3] - box[1]) * 1.08 + 2 * ART_PX)
+    side = min(ICON, max(8, round(span / ART_PX)))
+    square = (box[0] + box[2]) // 2 - span // 2, (box[1] + box[3]) // 2 - span // 2
+    crop = freed.crop((square[0], square[1], square[0] + span, square[1] + span))
+    icon = limit_palette(downsample(crop, (side, side)))
+    canvas = Image.new('RGBA', (ICON, ICON), (0, 0, 0, 0))
+    canvas.alpha_composite(icon, ((ICON - side) // 2, (ICON - side) // 2))
+    pieces[name] = canvas
+    for suffix, size in DETAIL.items():
+        pieces[f'{name}_{suffix}'] = detail(crop, size, side / ICON)
+
+
 def limit_palette(image):
     alpha = image.getchannel('A')
     rgb = image.convert('RGB').quantize(colors=COLOURS, method=Image.MEDIANCUT).convert('RGB')
@@ -207,22 +280,23 @@ def main():
                 piece = sheet.crop((x, y, x + CELL, y + CELL))
                 # Icons keep their proportions inside ICON x ICON.
                 freed = drop_border_fragments(free_background(piece))
-                box = freed.getbbox()
                 # A little transparent margin: outline/shadow pixels at the
                 # very edge must not be lost when the blocks are resampled.
-                span = round(max(box[2] - box[0], box[3] - box[1]) * 1.08 + 2 * ART_PX)
-                side = min(ICON, max(8, round(span / ART_PX)))
-                square = (box[0] + box[2]) // 2 - span // 2, (box[1] + box[3]) // 2 - span // 2
-                crop = freed.crop((square[0], square[1], square[0] + span, square[1] + span))
-                icon = limit_palette(downsample(crop, (side, side)))
-                canvas = Image.new('RGBA', (ICON, ICON), (0, 0, 0, 0))
-                canvas.alpha_composite(icon, ((ICON - side) // 2, (ICON - side) // 2))
-                pieces[name] = canvas
-                for suffix, size in DETAIL.items():
-                    pieces[f'{name}_{suffix}'] = detail(crop, size, side / ICON)
+                icon_versions(pieces, name, freed, freed.getbbox())
         else:
             for name, box in SHEET3.items():
                 pieces[name] = slice_piece(sheet.crop(box))
+    transparent = SOURCE / 'source_materials_transparent.png'
+    if transparent.exists():
+        manifest['sources']['materials_transparent'] = hashlib.sha256(transparent.read_bytes()).hexdigest()
+        sheet = Image.open(transparent).convert('RGBA')
+        # Clean alpha: the soft glow around the pieces is dropped.
+        sheet.putalpha(sheet.getchannel('A').point(lambda v: 255 if v >= 128 else 0))
+        boxes = alpha_pieces(sheet)
+        if len(boxes) != len(SHEET4):
+            raise SystemExit(f'materials sheet: {len(boxes)} pieces, expected {len(SHEET4)}')
+        for name, box in zip(SHEET4, boxes):
+            icon_versions(pieces, name, sheet, box)
     for name, image in pieces.items():
         path = OUT / f'{name}.png'
         image.save(path)
