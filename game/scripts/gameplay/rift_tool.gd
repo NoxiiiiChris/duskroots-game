@@ -67,6 +67,9 @@ var need := 0
 var have := 0
 ## Recent free builds for stairs/ramp discovery: {cells, top, centre}.
 var _builds: Array[Dictionary] = []
+## Ancient lore card (A3 teaser): {ancient, line, time}; empty = hidden.
+var lore_card := {}
+const LORE_SECONDS := 7.0
 ## Props/remnants the last accepted intent dissolved (for their effects).
 var _fx_props: Array = []
 var steps := 2
@@ -429,6 +432,11 @@ func _take_find(actor: String, find: Dictionary, gains: Dictionary) -> String:
 	var authority: DuskrootWorld = app.session.world
 	var memory: MatterMemory = authority.player_matter(actor)
 	authority.found_remnant(actor)
+	var ancient := str(find.get("ancient",""))
+	if not ancient.is_empty():
+		# The newest unseen line, else the last one again (all three known).
+		var line := authority.learn_lore(actor,ancient)
+		lore_card = {"ancient":ancient,"line":line if line>0 else MatterMemory.LORE_LINES,"time":LORE_SECONDS}
 	if find.kind=="shape":
 		for shape: String in MaterialRegistry.DISCOVERABLE_SHAPES:
 			if not memory.has_shape(shape) and authority.learn_shape(actor,shape):
@@ -517,6 +525,9 @@ func _process(delta: float) -> void:
 		_cancel()
 		return
 	_cooldown = maxf(0.0,_cooldown-delta)
+	if not lore_card.is_empty():
+		lore_card.time = float(lore_card.time)-delta
+		if float(lore_card.time)<=0.0: lore_card = {}
 	_message_time = maxf(0.0,_message_time-delta)
 	if _message_time<=0.0: message = ""
 	if str(app.player.element)!=element:

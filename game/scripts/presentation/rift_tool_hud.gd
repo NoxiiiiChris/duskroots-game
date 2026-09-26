@@ -127,6 +127,7 @@ func _draw() -> void:
 			draw_string(font,Vector2(0,origin.y-46),DuskrootLocale.t("TOOL_NEED") % [tool.need,tool.have],HORIZONTAL_ALIGNMENT_CENTER,screen.x,10,
 				Color("ffb49a") if short else ACCENT)
 	_draw_memory(font,screen)
+	_draw_lore(font,screen)
 	if not tool.message.is_empty():
 		draw_string(font,Vector2(0,origin.y-36),tool.message,HORIZONTAL_ALIGNMENT_CENTER,screen.x,10,Color("ffb49a"))
 	if tool.radial_open: _draw_radial(font)
@@ -160,6 +161,44 @@ func _draw_radial(font: Font) -> void:
 		draw_string(font,at+Vector2(-30,4),text,HORIZONTAL_ALIGNMENT_CENTER,60,10,colour)
 		if option==choice: draw_texture(GEM,at+Vector2(-38,-8))
 	draw_string(font,centre+Vector2(-20,4),"%.2f" % (tool.steps*TerrainEdits.STEP_METRES),HORIZONTAL_ALIGNMENT_CENTER,40,10,ACCENT)
+
+## Ancient lore card (A3 teaser): glyph, title and one tier-1 line, top
+## centre, fading out over its last second.
+const LORE_WIDTH := 236
+func _draw_lore(font: Font, screen: Vector2) -> void:
+	if tool.lore_card.is_empty(): return
+	var ancient: String = tool.lore_card.ancient
+	var force := str(AncientRegistry.data(ancient).get("force",""))
+	var look := RiftFx.style(force)
+	var alpha := clampf(float(tool.lore_card.time),0.0,1.0)
+	var key := "ANCIENT_"+ancient.to_upper()
+	var line := DuskrootLocale.t(key+"_LINE_%d" % int(tool.lore_card.line))
+	var lines := _wrap(font,line,LORE_WIDTH-36,8)
+	var height := 22+lines.size()*10+6
+	var at := Vector2(floorf((screen.x-LORE_WIDTH)*0.5),28)
+	draw_rect(Rect2(at,Vector2(LORE_WIDTH,height)),Color(PANEL,PANEL.a*alpha))
+	draw_rect(Rect2(at,Vector2(LORE_WIDTH,height)),Color(look.mid,alpha),false,1.0)
+	var glyph: Array = RiftFx.FORCE_GLYPHS.get(force,[])
+	for row in range(glyph.size()):
+		for column in range(5):
+			if str(glyph[row])[column]=="#": draw_rect(Rect2(at+Vector2(8+column*3,9+row*3),Vector2(3,3)),Color(look.core,alpha))
+	draw_string(font,at+Vector2(30,14),DuskrootLocale.t(key+"_TITLE"),HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color(ACCENT,alpha))
+	for index in range(lines.size()):
+		draw_string(font,at+Vector2(30,28+index*10),lines[index],HORIZONTAL_ALIGNMENT_LEFT,-1,8,Color(IDLE,alpha))
+
+## Greedy word wrap for draw_string.
+static func _wrap(font: Font, text: String, width: float, size: int) -> PackedStringArray:
+	var result := PackedStringArray()
+	var current := ""
+	for word: String in text.split(" "):
+		var next := word if current.is_empty() else current+" "+word
+		if font.get_string_size(next,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>width and not current.is_empty():
+			result.append(current)
+			current = word
+		else:
+			current = next
+	if not current.is_empty(): result.append(current)
+	return result
 
 ## Matter memory list: one row per known material (icon, amount, flash),
 ## right above (or below) the HUD panel; the building material is marked.

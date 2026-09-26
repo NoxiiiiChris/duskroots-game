@@ -179,7 +179,7 @@ const REMNANT_SCALE := 1.7
 ## A rift remnant (A3, alpha-plan §5.1): 3D mixed with 2D pixel art. Three
 ## banded crystal shards (real geometry, pixel-quantised shader) rise out of
 ## a flat pixel-art rune shard lying on the ground (nearest-filtered texture).
-static func make_remnant(kind: String, seed_value: int) -> Node3D:
+static func make_remnant(kind: String, seed_value: int, force: String = "") -> Node3D:
 	var look: Dictionary = REMNANT_STYLES.get(kind,REMNANT_STYLES.cache)
 	var root := Node3D.new()
 	root.name = "RiftRemnant"
@@ -209,7 +209,8 @@ static func make_remnant(kind: String, seed_value: int) -> Node3D:
 	rune.mesh = plane
 	rune.position.y = 0.02
 	var flat := StandardMaterial3D.new()
-	flat.albedo_texture = _rune_texture(look,random)
+	# The rune ring carries the signature (colour + glyph) of an Ancient's force.
+	flat.albedo_texture = _rune_texture(style(force) if not force.is_empty() else look,random,force)
 	flat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	flat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -222,7 +223,16 @@ static func make_remnant(kind: String, seed_value: int) -> Node3D:
 	return root
 
 ## Pixel-art rune shard: a broken ring of dark stone with glowing glyph dots.
-static func _rune_texture(look: Dictionary, random: RandomNumberGenerator) -> ImageTexture:
+## 5x5 force glyphs (rows top to bottom, "#" = lit) drawn in the rune centre.
+const FORCE_GLYPHS := {
+	"nature":["..#..",".###.","#.#.#","..#..","..#.."],
+	"earth":["#####","#...#","#.#.#","#...#","#####"],
+	"water":[".#...","#.#.#","...#.",".#...","#.#.#"],
+	"flame":["..#..",".##..",".###.","#####",".###."],
+	"frost":["#.#.#",".###.","#####",".###.","#.#.#"],
+}
+
+static func _rune_texture(look: Dictionary, random: RandomNumberGenerator, force: String = "") -> ImageTexture:
 	var image := Image.create(REMNANT_PX,REMNANT_PX,false,Image.FORMAT_RGBA8)
 	var centre := Vector2(REMNANT_PX,REMNANT_PX)*0.5
 	var stone := Color("2a2634")
@@ -237,7 +247,12 @@ static func _rune_texture(look: Dictionary, random: RandomNumberGenerator) -> Im
 		var at := centre+Vector2(cos(angle),sin(angle))*9.0
 		image.set_pixel(int(at.x),int(at.y),look.core)
 		image.set_pixel(int(at.x)+1,int(at.y),look.mid)
-	for i in range(6):
-		var at := centre+Vector2(random.randf_range(-4,4),random.randf_range(-4,4))
-		image.set_pixel(int(at.x),int(at.y),look.edge)
+	var glyph: Array = FORCE_GLYPHS.get(force,[])
+	if glyph.is_empty():
+		for i in range(6):
+			var at := centre+Vector2(random.randf_range(-4,4),random.randf_range(-4,4))
+			image.set_pixel(int(at.x),int(at.y),look.edge)
+	for row in range(glyph.size()):
+		for column in range(5):
+			if str(glyph[row])[column]=="#": image.set_pixel(int(centre.x)-2+column,int(centre.y)-2+row,look.mid)
 	return ImageTexture.create_from_image(image)

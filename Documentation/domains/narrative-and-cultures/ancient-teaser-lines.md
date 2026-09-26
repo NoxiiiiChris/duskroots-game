@@ -1,7 +1,7 @@
 # Ancient teaser lines — tier 1 "what the world believes" (PROPOSAL)
 
-Status: `Proposal` (2026-09-26) — awaiting the user's approval before any
-line enters `ui.json`. Scope: A3 teaser (alpha-plan §13.12, §14.3). Canon:
+Status: `Approved` (user, 2026-09-26) — in `ui.json` as
+`ANCIENT_<ID>_TITLE` / `ANCIENT_<ID>_LINE_1..3`. Scope: A3 teaser (alpha-plan §13.12, §14.3). Canon:
 [ancients.md](ancients.md) §6 (three-tier lore). Tier-1 lines are folk
 belief: partial, contradictory, often wrong. They never state the truth
 (tier 3) and never name mechanics.
@@ -57,11 +57,7 @@ collection. Each Ancient has three lines; a player sees them in order.
 3. DE: „Die Hirten glauben, der Winter sei ein Tier, das nur stillhält.“
    EN: "The herders believe winter is a beast that only holds still."
 
-## Open for the user
+## Notes
 
-- Approve, edit or replace lines (tone, length, names in DE: "Hüter der
-  Wurzeln", "Begrabener Koloss", "Immerfließende", "Glutherrscher", "Stiller
-  Frost" are proposals too).
-- The collection's home (journal/bestiary UI) comes with A7; until then the
-  lines are stored per player and listed in the fusion panel's side column?
-  — to be decided.
+- Collection: stored per player (`MatterMemory.lore`), readable from A7 on
+  (user decision 2026-09-26).
