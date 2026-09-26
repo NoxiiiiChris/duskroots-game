@@ -8,7 +8,10 @@
 shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha, specular_disabled;
 
-uniform sampler2D frame_texture : filter_nearest;
+// source_color: the sampler returns linear values in every renderer; the grey
+// band is recovered exactly with linear_to_srgb (without the hint the
+// Compatibility renderer still delivered linearised values).
+uniform sampler2D frame_texture : source_color, filter_nearest;
 uniform vec4 element_tint = vec4(1.0);
 uniform float flash : hint_range(0.0, 1.0) = 0.0;
 uniform float eye_glow = 0.35;
@@ -19,6 +22,10 @@ uniform float ramp_mid = 0.5;
 uniform float ramp_white = 0.75;
 uniform float outline_max = 8.0;
 uniform float eye_min = 240.0;
+
+float linear_to_srgb(float c) {
+	return c <= 0.0031308 ? c * 12.92 : 1.055 * pow(c, 1.0 / 2.4) - 0.055;
+}
 
 vec3 srgb_to_linear(vec3 c) {
 	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
@@ -33,7 +40,7 @@ void vertex() {
 
 void fragment() {
 	vec4 c = texture(frame_texture, UV);
-	float g = c.r * 255.0;
+	float g = floor(linear_to_srgb(c.r) * 255.0 + 0.5);
 	vec3 tint = element_tint.rgb;
 	float t = clamp((g - ramp_lo) / (ramp_hi - ramp_lo), 0.0, 1.0);
 	vec3 body = t < ramp_mid
