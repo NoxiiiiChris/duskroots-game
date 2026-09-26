@@ -62,5 +62,10 @@
    "source": "game/assets/runtime/creatures/slime/v2/idle/west/frame_00.png",
    "sha256": "a5df8cdcee9118845b4e601205c947886981b20d00f295df4c1832b2ac602486"
   }
+ },
+ "source_archive": {
+  "note": "The runtime source (slime v1/v2) was removed from game/ on 2026-09-26 after the user approved the Blender-pipeline Slime v3 in game; the source paths above live on in the archive and in Git history.",
+  "file": "~/Desktop/Duskroot_Archive/2026-09-25_slime_moosling_reference.zip",
+  "sha256": "6a5f41bf2e844d3457ae5c2ab2d60850d5f666ce615a11149be628c553d79765"
  }
 }

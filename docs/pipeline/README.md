@@ -9,14 +9,14 @@ from the brief. It does not replace the brief.
 
 | Item | Value |
 |---|---|
-| Phase | 1 complete for locomotion: the Rifthollow is **integrated as the binding player** (merged into `main` 2026-09-25). Punch, sit and sleep clips are next; Phase 2 (mobs, props) not started |
+| Phase | 1 complete for locomotion: the Rifthollow is **integrated as the binding player** (merged into `main` 2026-09-25). Phase 2 started: **Slime v3 integrated** (2026-09-26, see "Slime v3" below). Rifthollow punch/sit/sleep are off the queue for now (user 2026-09-25) |
 | Branch / worktree | Developed on `feature/blender-pixel-pipeline` (worktree `../Farming-BlenderPipeline`); **merged into `main` on 2026-09-25** (fast-forward to 75211879). The main checkout's uncommitted Sprite-Fusion/PixelLab edits from 2026-09-23 were saved before the merge as `~/Desktop/Duskroot_Archive/2026-09-25_main_uncommitted_before_blender_merge.patch` |
 | Last milestone | Game integration 2026-09-24: `game/assets/runtime/characters/rifthollow/v1/` (352 frames, 6 clips × 8 directions, provenance with sha256), registry `characters:rifthollow` active, `player.gd` `CHARACTER_ID = "rifthollow"`, eight-direction `OctantFacing`, jump ground crouch, ledge fall, glow radii rift 1 / outline 3; the old player and old pipelines are archived |
 | Master file | `art/blender/characters/rifthollow/rifthollow_master.blend` (rebuilt by `tools/blender_pixel/characters/rifthollow/build_master.py`) |
 | Render profile | **Active: `tools/blender_pixel/profiles/duskroot_pixel_192.json`** (192×192, anchor (96,144), 2-px outline). Alternatives kept: `duskroot_pixel.json` (128×2), `_160`, `_256` |
 | Rebuild + export | `python3 tools/blender_pixel/build.py rifthollow static idle walk run jump fall sprint_jump`, then `python3 tools/blender_pixel/godot_export.py rifthollow --version v1 --activate`, then a Godot import (the new PNG `.import` files are committed) |
 | Archive | `~/Desktop/Duskroot_Archive/2026-09-24_old_player_character_and_pipelines.zip` (11,910 files, sha256 `f335bb89f6dbbd3191e96199e6f43af919f3024484b32cfc822bddf3868ea2ac`, contains `ARCHIVE_MANIFEST.json` with a per-file sha256 and the old registry entry). Git history keeps everything |
-| Next step | Fresh session: use the project skill `.claude/skills/duskroot-blender-sprites` (start the session in `../Farming`). Queue: Rifthollow punch left/right, sit, sleep; Slime and Moosling rebuilds (references `game/assets/references/creatures/`, archive of the previous approach `~/Desktop/Duskroot_Archive/2026-09-25_slime_moosling_reference.zip`, sha256 `6a5f41bf2e844d3457ae5c2ab2d60850d5f666ce615a11149be628c553d79765`); a library.json exporter for mobs |
+| Next step | Fresh session: use the project skill `.claude/skills/duskroot-blender-sprites` (start the session in `../Farming`). Queue (user 2026-09-25, scope asked per item): 2. Moosling rebuild (attached GLB with rig and texture, reference `game/assets/references/creatures/moosling_v3_idle`); 3. fox (name open, attached GLB with rig); 4. trees, bushes, rocks and crystal rocks from attached GLBs, static, crystals tinted by biome/element shaders. Source GLBs: `~/Downloads/{Moosling-With-Rig,Fox,Trees,Rocks+Bushes}.glb` |
 
 ### Merge notes (historical, merge done 2026-09-25)
 - The branch touches files the parallel session also works on: `game/scripts/gameplay/player.gd`, `game/scripts/presentation/animation_showcase.gd`, `game/scripts/assets/asset_loader.gd`, `game/assets/registry/assets.json`, `game/art/2d/duskroot_asset_manifest.json`, `game/scenes/main.tscn` (2D rig experiment removed), tests (`test_sprite_contract`, `test_motion_integration`, `test_asset_pipeline`, `test_art_ui`, `test_clean_world`), `tools/check.py` (PixelLab unit step and asset-lab smoke removed), `AGENTS.md`, `Documentation/domains/characters/decisions.md`.
@@ -110,3 +110,33 @@ Community techniques adopted: native low-res render with AA off (KitagawaGameDev
 | `preview.html` | Player: animation and direction selection, play/pause, 1×/2×/4×, cycle directions |
 
 Frame counts: Idle has 6 frames at 4 fps (1.5 s breathing loop). Walk has 8 frames at 12 fps (contact, down, passing and up for each leg). The rationale is recorded in `character.json`.
+
+## Slime v3 (Phase 2, integrated 2026-09-26)
+
+User decisions 2026-09-25/26, each asked with options:
+
+| Topic | Decision |
+|---|---|
+| Model | User GLB (`art/blender/creatures/slime/source/slime_source.glb`, no rig in the file), model gate variant C: lower body 7 % bulgier, width 54 px like the reference |
+| Eyes | Projected from the South reference (`eye_source: reference`, South-camera UV + `textures/slime_eyes_ref.png`), South pixel-exact |
+| Material | Grey gel toon shader (bands = the reference greys); gloss = camera-fixed spots |
+| Rig | Blob rig with procedural weights: COG (squash about the ground), BASE/BODY/TOP, LOBE.F/B/L/R |
+| Frame | 96x96, 8 directions, profile `duskroot_pixel_creature_96` (same Blender px density as the player), render anchor (48,64), game pivot (48,72) |
+| Clips | idle 6/1200 ms (deutlich), walk 8/800 (neutral), attack 11/1100 (deutlich), death 8/1400 (neutral), hurt 3/300 (neutral), spawn 5/700 (deutlich); CONSTANT keys, 10 fps grid |
+| Gameplay | Height stays game-driven (`height_px`), attack events re-gridded (takeoff 400, active 600-800, impact 700, recovery 1100); hurt interrupts idle/walk on the ground only; spawn on creation; `OctantFacing` |
+| Colour | Palette-ramp shader `game/art/shaders/character/dr_creature_palette_ramp.gdshader`, constants single-sourced in `character.json` `palette_ramp`, tint from `Entity.ELEMENT_TINTS` |
+| Old assets | v1/v2 removed 2026-09-26 after in-game approval (archive `~/Desktop/Duskroot_Archive/2026-09-25_slime_moosling_reference.zip`, sha256 `6a5f41bf…`); slime lab removed |
+
+Commands:
+
+```text
+Blender --background --factory-startup --python tools/blender_pixel/characters/slime/build_master.py -- --save
+python3 tools/blender_pixel/build.py slime static idle walk attack death hurt spawn
+python3 tools/blender_pixel/compare.py --creature slime        # build/sprites/compare_slime.html
+python3 tools/blender_pixel/creature_export.py slime --version v3
+```
+
+Lessons: keep BODY+TOP lean below ~30 deg (more folds the cap into a knob); lobe
+weights must be broad; creature frames must be sampled as `source_color` and
+converted back to sRGB in the shader (the Compatibility renderer linearises them).
+The Duskroot post filter was removed (see `Documentation/domains/art-and-presentation/post-processing.md`).

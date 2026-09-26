@@ -41,7 +41,8 @@ Profile `profiles/duskroot_pixel_192.json`: native 192×192 frame, anchor (96,14
 4. Render and QA: `python3 tools/blender_pixel/build.py <char> <anim> ...` (QA must pass). Review in `python3 tools/blender_pixel/compare.py` (launch config `sprite-compare`, port 8765).
 5. Ask the user for approval, then integrate (section 5).
 
-### B0. Queued rebuilds: Slime and Moosling (user decision 2026-09-25)
+### B0. Queued rebuilds: Slime (done 2026-09-26) and Moosling (user decision 2026-09-25)
+- **Slime v3 is the worked example for mobs**: `characters/slime/` (GLB import, blob rig, `actions.py` with `_p()` poses, `character.json` `game` blocks and `palette_ramp`), `creature_compare.py` (`compare.py --creature <id>`, launch config `sprite-compare-slime` on port 8766 serves the worktree), `creature_export.py` (library.json schema 2), `dr_creature_palette_ramp.gdshader`. Details in docs/pipeline/README.md "Slime v3".
 - Both are rebuilt with this pipeline. Binding design reference: their current runtime idle frames, **South canonical**. Hash-locked copies with provenance: `game/assets/references/creatures/slime_v2_idle/` (8 views, 96×96, pivot 48,72) and `.../moosling_v3_idle/` (4 views, 112×112, pivot 56,102). The previous approach (runtime assets, mob scripts, slime lab, Moosling integration contract) is archived as reference in `~/Desktop/Duskroot_Archive/2026-09-25_slime_moosling_reference.zip` (sha256 `6a5f41bf…`).
 - The old runtime files **stay in the game until each rebuild is integrated**; only then remove them (external backup already exists).
 - Their gameplay contracts live in code and must be preserved or consciously changed with the user: Slime `slime_motion.gd`/`slime_brain.gd` (`library.json`: `timing_ms`, `height_px`, `movement_weights`, attack `events` timing), Moosling `moosling.gd` (companion, 4 directions). Read them before planning clips.
@@ -55,7 +56,7 @@ Profile `profiles/duskroot_pixel_192.json`: native 192×192 frame, anchor (96,14
 ## 5. Game integration
 
 - **Player** (registry path): `python3 tools/blender_pixel/godot_export.py <char> --version v1 [--activate]` writes `game/assets/runtime/characters/<char>/<version>/` plus provenance with sha256 and the registry entry (`clip_phases`, cycle metres). It keeps `.import` files and UIDs stable. Then run a Godot import (editor closed, or in a worktree) and commit the new `.png.import` files.
-- **Mobs and animals** use their own `library.json` loader (`game/assets/runtime/creatures/<id>/vN/`, see `moosling.gd` and `slime_motion.gd`: `frame_size`, `pivot`, `directions`, `timing_ms`). A library.json exporter does not exist yet: build it in `tools/blender_pixel/` when the first mob is due, after asking the user about directions and replacing versus adding assets.
+- **Mobs and animals** use their own `library.json` loader (`game/assets/runtime/creatures/<id>/vN/`, see `moosling.gd` and `slime_motion.gd`: `frame_size`, `pivot`, `directions`, `timing_ms`). Export with `python3 tools/blender_pixel/creature_export.py <id> --version vN` (clips = animations with a `game` block; frames, library.json, provenance). Ask about directions and replacing versus adding assets first.
 - Missing clips must fail closed in the game (see punch, sit and sleep in `player.gd`) until they are authored.
 
 ## 6. Verification

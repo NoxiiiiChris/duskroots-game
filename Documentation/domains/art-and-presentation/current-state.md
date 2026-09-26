@@ -1,7 +1,10 @@
 # Current state
 
-Creature baseline update: the user accepts Slime-v2 under
-`game/assets/runtime/creatures/slime/v2/` and Moosling-v3 under
+Slime (2026-09-26): the Blender-pipeline Slime v3 under
+`game/assets/runtime/creatures/slime/v3/` is integrated and user-approved in game
+(docs/pipeline/README.md "Slime v3"); v1/v2 were removed and archived.
+
+Earlier creature baseline update: the user accepted Slime-v2 (now archived) and Moosling-v3 under
 `artifacts/slime/2026-09-12-refinement/moosling-v3/` as visual production
 baselines. This prevents regeneration/general art re-review but is not active
 world integration. Candidate-specific hash, import, external backup and runtime
