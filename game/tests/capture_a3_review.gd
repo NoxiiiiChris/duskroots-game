@@ -92,19 +92,21 @@ func run() -> void:
 	tool.radial_open = false
 	# 3) Fusion panel.
 	app.fusion.open()
+	world.learn_recipe("local","ice_frozen")
 	app.fusion.slots.assign(["sand","element:flame"])
 	await _shot("fusion")
 	app.fusion.close()
 	# 4) The three remnant kinds next to the player (look review).
 	for k in range(3):
 		var kind: String = WorldRemnants.KINDS[k]
-		var node := RiftFx.make_remnant(kind,17+k)
+		var node := RiftFx.make_remnant(kind,17+k,["nature","earth","frost"][k])
 		var spot := feet+toward*1.8+right*(k-1)*1.4
 		var hit: Dictionary = app.world_root.terrain_ray(spot.x,spot.z,app.player.get_rid())
 		node.position = hit.position if not hit.is_empty() else spot
 		app.world_root.add_child(node)
 	app.zoom_target = 8.0
 	app.camera.size = 8.0
+	tool.lore_card = {"ancient":"sylvaroth","line":3,"time":7.0}
 	await _shot("remnants")
 	print("A3 review done")
 	quit(0)

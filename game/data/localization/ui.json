@@ -1018,5 +1018,85 @@
  "FUSION_EMPTY": {
   "en": "Dissolve matter to learn materials",
   "de": "Löse Materie auf, um Materialien zu lernen"
+ },
+ "ANCIENT_SYLVAROTH_TITLE": {
+  "en": "The Warden of Roots",
+  "de": "Der Hüter der Wurzeln"
+ },
+ "ANCIENT_SYLVAROTH_LINE_1": {
+  "en": "“The old ones say every tree in the forest is but a finger of the same hand.”",
+  "de": "„Die Alten sagen, jeder Baum im Wald ist nur ein Finger derselben Hand.“"
+ },
+ "ANCIENT_SYLVAROTH_LINE_2": {
+  "en": "“Dig a grave in the forest and by morning you will find roots in it – never bones.”",
+  "de": "„Wer im Wald ein Grab gräbt, findet am nächsten Morgen Wurzeln darin – nie Knochen.“"
+ },
+ "ANCIENT_SYLVAROTH_LINE_3": {
+  "en": "“They say the Warden died. Then why does the moss always grow north, toward the roots?”",
+  "de": "„Man erzählt, der Hüter sei gestorben. Aber warum wächst das Moos dann immer nach Norden, zu den Wurzeln hin?“"
+ },
+ "ANCIENT_GAIATHYR_TITLE": {
+  "en": "The Buried Colossus",
+  "de": "Der Begrabene Koloss"
+ },
+ "ANCIENT_GAIATHYR_LINE_1": {
+  "en": "“The mountains did not grow. They lay down.”",
+  "de": "„Die Berge sind nicht gewachsen. Sie haben sich hingelegt.“"
+ },
+ "ANCIENT_GAIATHYR_LINE_2": {
+  "en": "“Miners knock three times on the rock before they dig – so it keeps sleeping.”",
+  "de": "„Bergleute klopfen dreimal an den Fels, bevor sie graben – damit er weiterschläft.“"
+ },
+ "ANCIENT_GAIATHYR_LINE_3": {
+  "en": "“Some swear the quake a hundred winters ago was only a breath.”",
+  "de": "„Manche schwören, das Erdbeben vor hundert Wintern war nur ein Atemzug.“"
+ },
+ "ANCIENT_NEREVYTH_TITLE": {
+  "en": "The Everflowing One",
+  "de": "Die Immerfließende"
+ },
+ "ANCIENT_NEREVYTH_LINE_1": {
+  "en": "“No lake remembers yesterday. That is why it reflects so honestly.”",
+  "de": "„Kein See erinnert sich an gestern. Deshalb spiegelt er so ehrlich.“"
+ },
+ "ANCIENT_NEREVYTH_LINE_2": {
+  "en": "“Fishers throw the first catch back – for the one who counts beneath the water.”",
+  "de": "„Fischer werfen den ersten Fang zurück – für die, die unter dem Wasser zählt.“"
+ },
+ "ANCIENT_NEREVYTH_LINE_3": {
+  "en": "“The Everflowing drowned, they say. As if water could drown.”",
+  "de": "„Die Immerfließende sei ertrunken, heißt es. Als ob Wasser ertrinken könnte.“"
+ },
+ "ANCIENT_PYRATHOS_TITLE": {
+  "en": "The Ember Sovereign",
+  "de": "Der Glutherrscher"
+ },
+ "ANCIENT_PYRATHOS_LINE_1": {
+  "en": "“The desert was a forest once. The Ember only looked at it a moment too long.”",
+  "de": "„Die Wüste war einst ein Wald. Die Glut hat nur einmal zu lange hingesehen.“"
+ },
+ "ANCIENT_PYRATHOS_LINE_2": {
+  "en": "“Smiths never let the last ember die. No one remembers why.”",
+  "de": "„Schmiede lassen die letzte Glut nie ausgehen. Niemand weiß mehr, warum.“"
+ },
+ "ANCIENT_PYRATHOS_LINE_3": {
+  "en": "“They say the Sovereign burned itself to warm the world. Others say: to change it.”",
+  "de": "„Man sagt, der Glutherrscher habe sich selbst verbrannt, um die Welt zu wärmen. Andere sagen: um sie zu ändern.“"
+ },
+ "ANCIENT_ISKARIEL_TITLE": {
+  "en": "The Silent Frost",
+  "de": "Der Stille Frost"
+ },
+ "ANCIENT_ISKARIEL_LINE_1": {
+  "en": "“In the northern ice lie flowers that have bloomed for a thousand years.”",
+  "de": "„Im Eis des Nordens liegen Blumen, die seit tausend Jahren blühen.“"
+ },
+ "ANCIENT_ISKARIEL_LINE_2": {
+  "en": "“Do not speak loudly in the snow. It listens – and forgets nothing.”",
+  "de": "„Sprich im Schnee nicht laut. Er hört zu – und er vergisst nichts.“"
+ },
+ "ANCIENT_ISKARIEL_LINE_3": {
+  "en": "“The herders believe winter is a beast that only holds still.”",
+  "de": "„Die Hirten glauben, der Winter sei ein Tier, das nur stillhält.“"
  }
 }

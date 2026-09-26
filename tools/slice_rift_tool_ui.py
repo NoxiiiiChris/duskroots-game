@@ -1,0 +1,249 @@
+"""Slice the user's generated rift-tool UI sheets (A3, 2026-09-26).
+
+Sources: the three GPT-image sheets the user dropped into
+~/Desktop/Duskroot_GPT_UI_Assets/generiert/ (copied to
+artifacts/ui-rift-tool-v1/source_sheet{1,2,3}.png). They are RGB on a flat
+navy background and drawn at ~7.5 image px per art pixel, so every piece is
+  1. freed from the background (flood fill from its crop border, colour
+     distance to the sampled background),
+  2. cropped to its opaque bounding box,
+  3. downsampled block-by-block to native art pixels (majority colour of the
+     opaque pixels per block, binary alpha), and
+  4. palette-limited (median cut) to keep flat pixel-art colours.
+Never paints new art. Writes candidates plus a contact sheet; runtime
+promotion (game/art/2d/ui/rift_tool/) is a separate copy after review.
+"""
+from pathlib import Path
+import hashlib
+import json
+from collections import Counter, deque
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / 'artifacts/ui-rift-tool-v1'
+OUT = SOURCE / 'candidate'
+RUNTIME = ROOT / 'game/art/2d/ui/rift_tool'
+ART_PX = 7.5          # image pixels per art pixel in the sources
+ICON = 24             # native icon size (sheets 1 and 2)
+# Detail icons (user 2026-09-26: "raise the quality of the small icons"):
+# drawn 1:1 on screen (one texel per screen pixel at HUD scale 2), area-
+# averaged from the source instead of snapped to the coarse art grid.
+DETAIL = {'hd': 40, 'sm': 24}
+BG_DISTANCE = 14      # colour distance that still counts as background (flat navy)
+COLOURS = 24          # palette per piece
+
+CELL = 256
+SHEET1 = [  # row-major, 6 x 4 cells
+    'mode_shape', 'mode_dissolve', 'mode_fight', 'mode_element', 'mode_bind', 'shape_unknown',
+    'mode_shape_locked', 'mode_dissolve_locked', 'mode_fight_locked', 'mode_element_locked', 'mode_bind_locked', 'padlock',
+    'tpl_free', 'tpl_stairs', 'tpl_ramp', 'tpl_level', 'tpl_wall', 'tpl_pillar',
+    'style_soft', 'style_hard', 'height_up', 'height_down', 'fusion', 'radial_centre',
+]
+SHEET2 = [
+    'mat_earth', 'mat_stone', 'mat_sand', 'mat_snow', 'mat_wood', 'mat_water',
+    'mat_glass', 'mat_clay', 'mat_ice', 'mat_brick', None, None,
+    'element_nature', 'element_earth', 'element_water', 'element_flame', 'element_frost', None,
+]
+# Sheet 3: free layout; crop boxes (x0, y0, x1, y1) in source pixels.
+SHEET3 = {
+    'slot_normal': (120, 88, 300, 262),
+    'slot_selected': (360, 66, 540, 262),
+    'slot_locked': (604, 88, 790, 262),
+    'ingredient_slot': (110, 318, 266, 470),
+    'button_normal': (306, 330, 590, 446),
+    'button_active': (626, 330, 894, 446),
+    'panel': (952, 48, 1416, 478),
+    'row_highlight': (56, 496, 892, 582),
+    'separator': (944, 510, 1484, 566),
+}
+
+
+def colour_distance(a, b):
+    return sum(abs(int(x) - int(y)) for x, y in zip(a[:3], b[:3]))
+
+
+def free_background(piece):
+    """Transparent background connected to the crop border."""
+    rgba = piece.convert('RGBA')
+    w, h = rgba.size
+    px = rgba.load()
+    corners = [px[0, 0], px[w - 1, 0], px[0, h - 1], px[w - 1, h - 1]]
+    bg = tuple(sorted(c[i] for c in corners)[1] for i in range(3))
+    seen = bytearray(w * h)
+    queue = deque()
+    for x in range(w):
+        queue.extend([(x, 0), (x, h - 1)])
+    for y in range(h):
+        queue.extend([(0, y), (w - 1, y)])
+    while queue:
+        x, y = queue.popleft()
+        if x < 0 or y < 0 or x >= w or y >= h or seen[y * w + x]:
+            continue
+        seen[y * w + x] = 1
+        if colour_distance(px[x, y], bg) > BG_DISTANCE:
+            continue
+        px[x, y] = (0, 0, 0, 0)
+        queue.extend([(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+    return rgba
+
+
+def drop_border_fragments(rgba):
+    """Small opaque pixel groups touching the cell border are overflow from a
+    neighbouring cell; the icon itself (large, or not at the border) stays."""
+    w, h = rgba.size
+    px = rgba.load()
+    label = [0] * (w * h)
+    groups = []
+    for start in range(w * h):
+        if label[start] or px[start % w, start // w][3] == 0:
+            continue
+        members, border = [], False
+        queue = deque([start])
+        label[start] = len(groups) + 1
+        while queue:
+            i = queue.popleft()
+            x, y = i % w, i // w
+            members.append(i)
+            if x in (0, w - 1) or y in (0, h - 1):
+                border = True
+            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 0 <= nx < w and 0 <= ny < h:
+                    j = ny * w + nx
+                    if not label[j] and px[nx, ny][3] > 0:
+                        label[j] = len(groups) + 1
+                        queue.append(j)
+        groups.append((members, border))
+    largest = max((len(m) for m, _ in groups), default=0)
+    for members, border in groups:
+        if border and len(members) < largest * 0.25:
+            for i in members:
+                px[i % w, i // w] = (0, 0, 0, 0)
+    return rgba
+
+
+def downsample(rgba, size):
+    """Majority colour per block, binary alpha."""
+    w, h = rgba.size
+    out = Image.new('RGBA', size, (0, 0, 0, 0))
+    src = rgba.load()
+    dst = out.load()
+    for ty in range(size[1]):
+        for tx in range(size[0]):
+            x0, x1 = int(tx * w / size[0]), max(int(tx * w / size[0]) + 1, int((tx + 1) * w / size[0]))
+            y0, y1 = int(ty * h / size[1]), max(int(ty * h / size[1]) + 1, int((ty + 1) * h / size[1]))
+            # Sample the block's centre two thirds: edges bleed between art pixels.
+            mx, my = max(0, (x1 - x0) // 6), max(0, (y1 - y0) // 6)
+            votes = Counter()
+            total = 0
+            for y in range(y0 + my, y1 - my):
+                for x in range(x0 + mx, x1 - mx):
+                    total += 1
+                    r, g, b, a = src[x, y]
+                    if a >= 128:
+                        votes[(r // 8 * 8, g // 8 * 8, b // 8 * 8)] += 1
+            if total and sum(votes.values()) * 2 >= total:
+                colour = votes.most_common(1)[0][0]
+                dst[tx, ty] = colour + (255,)
+    return out
+
+
+def detail(crop, size, fill):
+    """Area-averaged icon of `size` px; `fill` = share of the square used."""
+    inner = max(1, round(size * fill))
+    # Premultiply so transparent pixels do not darken the edges.
+    rgba = crop.convert('RGBA')
+    premultiplied = Image.new('RGBA', rgba.size)
+    src, dst = rgba.load(), premultiplied.load()
+    for y in range(rgba.height):
+        for x in range(rgba.width):
+            r, g, b, a = src[x, y]
+            dst[x, y] = (r * a // 255, g * a // 255, b * a // 255, a)
+    small = premultiplied.resize((inner, inner), Image.BOX)
+    px = small.load()
+    for y in range(inner):
+        for x in range(inner):
+            r, g, b, a = px[x, y]
+            if a < 110:
+                px[x, y] = (0, 0, 0, 0)
+            else:
+                px[x, y] = (min(255, r * 255 // a), min(255, g * 255 // a), min(255, b * 255 // a), 255)
+    canvas = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    canvas.alpha_composite(small, ((size - inner) // 2, (size - inner) // 2))
+    return canvas
+
+
+def limit_palette(image):
+    alpha = image.getchannel('A')
+    rgb = image.convert('RGB').quantize(colors=COLOURS, method=Image.MEDIANCUT).convert('RGB')
+    rgb.putalpha(alpha.point(lambda v: 255 if v >= 128 else 0))
+    return rgb
+
+
+def slice_piece(piece, target=None):
+    rgba = free_background(piece)
+    box = rgba.getbbox()
+    if box is None:
+        return None
+    rgba = rgba.crop(box)
+    if target is None:
+        target = (max(1, round(rgba.width / ART_PX)), max(1, round(rgba.height / ART_PX)))
+    return limit_palette(downsample(rgba, target))
+
+
+def main():
+    sources = {n: SOURCE / f'source_sheet{n}.png' for n in (1, 2, 3)}
+    OUT.mkdir(parents=True, exist_ok=True)
+    manifest = {'art_px': ART_PX, 'sources': {}, 'assets': {}}
+    pieces = {}
+    for n, path in sources.items():
+        manifest['sources'][f'sheet{n}'] = hashlib.sha256(path.read_bytes()).hexdigest()
+        sheet = Image.open(path).convert('RGB')
+        if n in (1, 2):
+            names = SHEET1 if n == 1 else SHEET2
+            for index, name in enumerate(names):
+                if name is None:
+                    continue
+                x, y = (index % 6) * CELL, (index // 6) * CELL
+                piece = sheet.crop((x, y, x + CELL, y + CELL))
+                # Icons keep their proportions inside ICON x ICON.
+                freed = drop_border_fragments(free_background(piece))
+                box = freed.getbbox()
+                # A little transparent margin: outline/shadow pixels at the
+                # very edge must not be lost when the blocks are resampled.
+                span = round(max(box[2] - box[0], box[3] - box[1]) * 1.08 + 2 * ART_PX)
+                side = min(ICON, max(8, round(span / ART_PX)))
+                square = (box[0] + box[2]) // 2 - span // 2, (box[1] + box[3]) // 2 - span // 2
+                crop = freed.crop((square[0], square[1], square[0] + span, square[1] + span))
+                icon = limit_palette(downsample(crop, (side, side)))
+                canvas = Image.new('RGBA', (ICON, ICON), (0, 0, 0, 0))
+                canvas.alpha_composite(icon, ((ICON - side) // 2, (ICON - side) // 2))
+                pieces[name] = canvas
+                for suffix, size in DETAIL.items():
+                    pieces[f'{name}_{suffix}'] = detail(crop, size, side / ICON)
+        else:
+            for name, box in SHEET3.items():
+                pieces[name] = slice_piece(sheet.crop(box))
+    for name, image in pieces.items():
+        path = OUT / f'{name}.png'
+        image.save(path)
+        manifest['assets'][name] = {'size': list(image.size), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+    (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+    # Contact sheet at 4x on the HUD panel colour.
+    columns = 8
+    tile = 30 * 4
+    rows = (len(pieces) + columns - 1) // columns
+    sheet = Image.new('RGBA', (columns * (tile + 90), rows * (tile + 24)), '#10182A')
+    pen = ImageDraw.Draw(sheet)
+    for index, (name, image) in enumerate(pieces.items()):
+        x, y = (index % columns) * (tile + 90), (index // columns) * (tile + 24)
+        big = image.resize((image.width * 4, image.height * 4), Image.NEAREST)
+        if big.width > tile + 80:
+            big = image.resize((image.width * 2, image.height * 2), Image.NEAREST)
+        sheet.alpha_composite(big, (x + 4, y + 4))
+        pen.text((x + 4, y + tile + 6), name, fill='#E1C682')
+    sheet.save(SOURCE / 'contact_sheet.png')
+    print('pieces', len(pieces))
+
+
+if __name__ == '__main__':
+    main()

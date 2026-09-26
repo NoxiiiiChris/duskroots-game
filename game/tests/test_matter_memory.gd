@@ -227,6 +227,25 @@ func memory_checks() -> void:
 	var migrated := Schema.migrate(old)
 	check(migrated.ok and migrated.migrated and Schema.validate(migrated.state) and migrated.state.players.local.matter.shapes==["free","level"],"Schema 6 saves gain an empty matter memory")
 	check(world.state.players.local.size()==4 and not world.state.players.local.has("inventory"),"The player record holds no inventory")
+	# Ancient teaser: signatures by biome, three tier-1 lines per Ancient.
+	check(WorldRemnants.ancient_for("forest")=="sylvaroth" and WorldRemnants.ancient_for("stone")=="gaiathyr" and WorldRemnants.ancient_for("beach")=="nerevyth"
+		and WorldRemnants.ancient_for("desert")=="pyrathos" and WorldRemnants.ancient_for("snow")=="iskariel","Remnants carry the terrestrial Ancient of their biome")
+	check(world.learn_lore("local","gaiathyr")==1 and world.learn_lore("local","gaiathyr")==2 and world.learn_lore("local","gaiathyr")==3 and world.learn_lore("local","gaiathyr")==0,"Each Ancient reveals its three lines in order")
+	check(world.learn_lore("local","nobody")==0 and Schema.validate(world.state),"Unknown Ancients teach nothing; lore saves validate")
+	for id: String in ["sylvaroth","gaiathyr","nerevyth","pyrathos","iskariel"]:
+		for line in range(1,4): check(DuskrootLocale.t("ANCIENT_%s_LINE_%d" % [id.to_upper(),line])!="ANCIENT_%s_LINE_%d" % [id.to_upper(),line],"Line text exists: %s %d" % [id,line])
+	var older: Dictionary = world.state.players.local.matter.duplicate(true)
+	older.erase("lore")
+	check(MatterMemory.valid_data(older) and MatterMemory.from_data(older).lore.is_empty(),"Records written before the teaser load with no lines seen")
+	var traces := 0
+	var seed := WorldSeed.create("7")
+	for cy in range(-12,12):
+		for cx in range(-12,12):
+			var trace := WorldRemnants.trace_candidate(seed,ChunkCoord.create(cx,cy),func(_x: float, _z: float) -> String: return "snow")
+			if not trace.is_empty():
+				traces += 1
+				check(trace.kind in ["frozen","meteor"] and trace.prop_id=="trace_"+trace.kind,"Trace sites follow the biome's Ancient")
+	check(traces>0 and traces<30,"Trace sites are rare: %d in 576 chunks" % traces)
 
 func mesher_checks() -> void:
 	var gen := generator()

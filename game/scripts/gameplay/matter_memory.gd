@@ -4,16 +4,22 @@ extends RefCounted
 ## items, no slots. Materials are learned by dissolving them once; afterwards
 ## their amounts live in the tool without a cap. Known fusion recipes and
 ## tool shapes are remembered too. Personal in co-op; persisted in the
-## player's save record as {amounts, known, recipes, shapes}. Only the world
-## authority (DuskrootWorld) mutates it.
+## player's save record as {amounts, known, recipes, shapes, lore}. `lore`
+## (A3 Ancient teaser) counts the tier-1 lines seen per Ancient; records
+## written before it load with none seen. Only the world authority
+## (DuskrootWorld) mutates it.
 
 const FIELDS := ["amounts","known","recipes","shapes"]
+const OPTIONAL := ["lore"]
+## Tier-1 lines per Ancient (ancient-teaser-lines.md).
+const LORE_LINES := 3
 const MAX_AMOUNT := 2147483647
 
 var amounts := {}
 var known: Array[String] = []
 var recipes: Array[String] = []
 var shapes: Array[String] = []
+var lore := {}
 var revision := 0
 
 static func create() -> MatterMemory:
@@ -22,7 +28,14 @@ static func create() -> MatterMemory:
 	return memory
 
 static func valid_data(value: Variant) -> bool:
-	if not value is Dictionary or value.size()!=FIELDS.size() or not value.has_all(FIELDS): return false
+	if not value is Dictionary or not value.has_all(FIELDS): return false
+	for key: Variant in value:
+		if not key in FIELDS and not key in OPTIONAL: return false
+	var seen: Variant = value.get("lore",{})
+	if not seen is Dictionary: return false
+	for id: Variant in seen:
+		var count: Variant = seen[id]
+		if not id is String or AncientRegistry.data(id).is_empty() or not (count is int or count is float) or float(count)!=floor(float(count)) or count<0 or count>LORE_LINES: return false
 	if not value.amounts is Dictionary or not value.known is Array or not value.recipes is Array or not value.shapes is Array: return false
 	for id: Variant in value.amounts:
 		if not id is String or not MaterialRegistry.valid(id): return false
@@ -43,10 +56,12 @@ static func from_data(value: Variant) -> MatterMemory:
 	for id: String in value.known: if not id in memory.known: memory.known.append(id)
 	for id: String in value.recipes: if not id in memory.recipes: memory.recipes.append(id)
 	for id: String in MaterialRegistry.OPEN_SHAPES+Array(value.shapes): if not id in memory.shapes: memory.shapes.append(id)
+	var seen: Dictionary = value.get("lore",{})
+	for id: String in seen: memory.lore[id] = int(seen[id])
 	return memory
 
 func as_data() -> Dictionary:
-	return {"amounts":amounts.duplicate(),"known":known.duplicate(),"recipes":recipes.duplicate(),"shapes":shapes.duplicate()}
+	return {"amounts":amounts.duplicate(),"known":known.duplicate(),"recipes":recipes.duplicate(),"shapes":shapes.duplicate(),"lore":lore.duplicate()}
 
 func amount(id: String) -> int:
 	return int(amounts.get(id,0))
@@ -88,6 +103,16 @@ func learn_shape(id: String) -> bool:
 	shapes.append(id)
 	revision += 1
 	return true
+
+## Next unseen tier-1 line of an Ancient (1..LORE_LINES), or 0 when all
+## are known (or the id is unknown).
+func learn_lore(ancient: String) -> int:
+	if AncientRegistry.data(ancient).is_empty(): return 0
+	var count := int(lore.get(ancient,0))
+	if count>=LORE_LINES: return 0
+	lore[ancient] = count+1
+	revision += 1
+	return count+1
 
 func learn_recipe(id: String) -> bool:
 	if id in recipes or not MaterialRegistry.RECIPES.has(id): return false

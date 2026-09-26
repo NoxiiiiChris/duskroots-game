@@ -6,7 +6,8 @@ extends Control
 ## second) through DuskrootWorld.fuse until released or out of ingredients
 ## or energy. A matching pair is discovered on the first try (+XP) and then
 ## listed under known recipes (click a row to fill both slots); a wrong pair
-## costs nothing. Drawn in native pixels like the rift-tool HUD.
+## costs nothing. Drawn in native pixels like the rift-tool HUD, with the
+## generated frames/icons (RiftUiArt) and crisp outlined text.
 
 signal closed
 
@@ -15,9 +16,9 @@ const IDLE := RiftToolHud.IDLE
 const DIM := RiftToolHud.DIM
 const PANEL := Color(0.07,0.08,0.12,0.94)
 const FRAME := RiftToolHud.FRAME
-const WIDTH := 176
-const CELL := 14
-const COLUMNS := 10
+const WIDTH := 236
+const CELL := 26
+const COLUMNS := 8
 const FUSE_RATE := 5.0
 const MESSAGE_SECONDS := 1.8
 
@@ -149,78 +150,72 @@ func _process(delta: float) -> void:
 			if not fuse_once().ok: fusing = false
 	queue_redraw()
 
+func _text(at: Vector2, value: String, align: int, width: float, size: float, colour: Color, bold: bool = false) -> void:
+	RiftUiArt.text(self,DuskrootTypography.SCREEN_BOLD if bold else DuskrootTypography.SCREEN_REGULAR,at,value,align,width,size,colour,float(_pixel))
+
 func _draw() -> void:
 	var p := float(_pixel)
 	var screen := get_viewport_rect().size/p
 	draw_set_transform(Vector2.ZERO,0.0,Vector2(p,p))
-	var font := DuskrootTypography.SCREEN_REGULAR
 	var known := memory()
 	var items := ingredients()
 	var recipes: Array[String] = known.recipes.duplicate() if known!=null else []
 	var rows := ceili(items.size()/float(COLUMNS))
-	var height := 58+rows*CELL+recipes.size()*11+24
+	var height := 30+rows*(CELL+9)+40+(16+recipes.size()*15 if not recipes.is_empty() else 0)+24
 	var origin := Vector2(floorf((screen.x-WIDTH)*0.5),floorf((screen.y-height)*0.5))
 	_targets.clear()
-	draw_rect(Rect2(origin,Vector2(WIDTH,height)),PANEL)
-	draw_rect(Rect2(origin,Vector2(WIDTH,height)),FRAME,false,1.0)
-	draw_string(font,origin+Vector2(0,12),DuskrootLocale.t("FUSION_TITLE"),HORIZONTAL_ALIGNMENT_CENTER,WIDTH,11,ACCENT)
-	var y := origin.y+18
+	draw_style_box(RiftUiArt.box("panel"),Rect2(origin,Vector2(WIDTH,height)))
+	_text(origin+Vector2(0,18),DuskrootLocale.t("FUSION_TITLE"),HORIZONTAL_ALIGNMENT_CENTER,WIDTH,11,ACCENT,true)
+	var y := origin.y+26
 	if items.is_empty():
-		draw_string(font,Vector2(origin.x,y+12),DuskrootLocale.t("FUSION_EMPTY"),HORIZONTAL_ALIGNMENT_CENTER,WIDTH,9,IDLE)
+		_text(Vector2(origin.x,y+14),DuskrootLocale.t("FUSION_EMPTY"),HORIZONTAL_ALIGNMENT_CENTER,WIDTH,8,IDLE)
+	var left := origin.x+(WIDTH-COLUMNS*CELL)*0.5
 	for index in range(items.size()):
 		var id := items[index]
-		var at := Vector2(origin.x+8+(index%COLUMNS)*(CELL+2),y+(index/COLUMNS)*CELL)
-		var rect := Rect2(at,Vector2(CELL-2,CELL-2))
+		var at := Vector2(left+(index%COLUMNS)*CELL,y+(index/COLUMNS)*(CELL+9))
+		var rect := Rect2(at+Vector2(1,1),Vector2(CELL-2,CELL-2))
 		_targets.append({"kind":"ingredient","id":id,"rect":rect})
-		draw_rect(rect,Color(0,0,0,0.35))
-		_icon(id,at+Vector2(2.5,2.5))
-		if focus==_targets.size()-1: draw_rect(rect,ACCENT,false,1.0)
+		draw_style_box(RiftUiArt.box("ingredient_slot"),rect)
+		RiftUiArt.icon(self,RiftUiArt.ingredient(id),rect.get_center())
+		if focus==_targets.size()-1 or id in slots: draw_rect(rect,ACCENT,false,1.0)
 		if not MaterialRegistry.is_element(id) and known!=null:
-			draw_string(font,at+Vector2(0,CELL+1),_short(known.amount(id)),HORIZONTAL_ALIGNMENT_LEFT,-1,6,DIM)
-	y += rows*CELL+8
+			_text(at+Vector2(0,CELL+6),_short(known.amount(id)),HORIZONTAL_ALIGNMENT_CENTER,CELL,7.5,DIM)
+	y += rows*(CELL+9)+6
+	draw_style_box(RiftUiArt.box("separator"),Rect2(Vector2(origin.x+12,y-5),Vector2(WIDTH-24,6)))
 	# Slots: A + B -> result.
 	var result := MaterialRegistry.recipe_for(slots[0],slots[1]) if not slots[0].is_empty() and not slots[1].is_empty() else ""
 	var shown := MaterialRegistry.result_of(result) if known!=null and known.has_recipe(result) else ""
+	var row_x := origin.x+16
 	for index in range(2):
-		var rect := Rect2(Vector2(origin.x+30+index*44,y),Vector2(18,18))
+		var rect := Rect2(Vector2(row_x+index*46,y+4),Vector2(28,28))
 		_targets.append({"kind":"slot","index":index,"rect":rect})
-		draw_rect(rect,Color(0,0,0,0.45))
-		draw_rect(rect,ACCENT if focus==_targets.size()-1 else FRAME,false,1.0)
-		if not slots[index].is_empty(): _icon(slots[index],rect.position+Vector2(5.5,5.5))
-	draw_string(font,Vector2(origin.x+52,y+13),"+",HORIZONTAL_ALIGNMENT_CENTER,18,11,IDLE)
-	draw_string(font,Vector2(origin.x+96,y+13),">",HORIZONTAL_ALIGNMENT_CENTER,18,11,IDLE)
-	var fuse := Rect2(Vector2(origin.x+116,y),Vector2(44,18))
+		draw_style_box(RiftUiArt.box("ingredient_slot"),rect)
+		if focus==_targets.size()-1: draw_rect(rect,ACCENT,false,1.0)
+		if not slots[index].is_empty(): RiftUiArt.icon(self,RiftUiArt.ingredient(slots[index]),rect.get_center())
+	_text(Vector2(row_x+28,y+23),"+",HORIZONTAL_ALIGNMENT_CENTER,18,11,IDLE,true)
+	_text(Vector2(row_x+74,y+23),">",HORIZONTAL_ALIGNMENT_CENTER,18,11,IDLE,true)
+	var fuse := Rect2(Vector2(row_x+94,y+4),Vector2(WIDTH-row_x+origin.x-94-16,28))
 	_targets.append({"kind":"fuse","rect":fuse})
-	draw_rect(fuse,Color(ACCENT,0.25 if fusing else 0.12))
-	draw_rect(fuse,ACCENT if focus==_targets.size()-1 or fusing else FRAME,false,1.0)
-	if not shown.is_empty(): _icon(shown,fuse.position+Vector2(4,5.5))
-	draw_string(font,fuse.position+Vector2(12 if not shown.is_empty() else 0,12),"?" if shown.is_empty() else _name(shown),
-		HORIZONTAL_ALIGNMENT_CENTER,32 if not shown.is_empty() else 44,8,ACCENT)
-	y += 26
+	draw_style_box(RiftUiArt.box("button_active" if fusing or focus==_targets.size()-1 else "button_normal"),fuse)
+	if not shown.is_empty(): RiftUiArt.icon(self,"mat_"+shown,fuse.position+Vector2(18,14))
+	_text(fuse.position+Vector2(30 if not shown.is_empty() else 0,18),"?" if shown.is_empty() else _name(shown),
+		HORIZONTAL_ALIGNMENT_CENTER,fuse.size.x-(30 if not shown.is_empty() else 0),9,ACCENT,true)
+	y += 40
 	if not recipes.is_empty():
-		draw_string(font,Vector2(origin.x+8,y+7),DuskrootLocale.t("FUSION_KNOWN"),HORIZONTAL_ALIGNMENT_LEFT,-1,8,DIM)
-		y += 10
+		_text(Vector2(origin.x+14,y+8),DuskrootLocale.t("FUSION_KNOWN"),HORIZONTAL_ALIGNMENT_LEFT,0,8.5,DIM)
+		y += 16
 		for id: String in recipes:
-			var rect := Rect2(Vector2(origin.x+6,y),Vector2(WIDTH-12,10))
+			var rect := Rect2(Vector2(origin.x+10,y),Vector2(WIDTH-20,14))
 			_targets.append({"kind":"recipe","id":id,"rect":rect})
-			if focus==_targets.size()-1: draw_rect(rect,Color(ACCENT,0.18))
+			if focus==_targets.size()-1: draw_style_box(RiftUiArt.box("row_highlight"),rect)
 			var pair: Array = MaterialRegistry.RECIPES[id].pair
 			var amounts: Dictionary = MaterialRegistry.RECIPES[id].amounts
 			var text := "%s %s + %s = %s" % [str(amounts.get(pair[0],1)) if not MaterialRegistry.is_element(pair[0]) else "",_name(pair[0]),_name(pair[1]),_name(MaterialRegistry.result_of(id))]
-			draw_string(font,rect.position+Vector2(3,8),text.strip_edges(),HORIZONTAL_ALIGNMENT_LEFT,-1,8,IDLE)
-			y += 11
-	draw_string(font,Vector2(origin.x,origin.y+height-6),DuskrootLocale.t("FUSION_HINT"),HORIZONTAL_ALIGNMENT_CENTER,WIDTH,6,DIM)
+			_text(rect.position+Vector2(6,10.5),text.strip_edges(),HORIZONTAL_ALIGNMENT_LEFT,0,8.5,IDLE)
+			y += 15
+	_text(Vector2(origin.x,origin.y+height-10),DuskrootLocale.t("FUSION_HINT"),HORIZONTAL_ALIGNMENT_CENTER,WIDTH,7.5,DIM)
 	if not message.is_empty():
-		draw_string(font,Vector2(0,origin.y-6),message,HORIZONTAL_ALIGNMENT_CENTER,screen.x,10,Color("ffb49a") if message==DuskrootLocale.t("FUSION_NOTHING") else ACCENT)
-
-func _icon(id: String, at: Vector2) -> void:
-	if MaterialRegistry.is_element(id):
-		var look := RiftFx.style(MaterialRegistry.element_of(id))
-		var c := at+Vector2(3.5,3.5)
-		draw_colored_polygon(PackedVector2Array([c+Vector2(0,-4),c+Vector2(4,0),c+Vector2(0,4),c+Vector2(-4,0)]),look.edge)
-		draw_colored_polygon(PackedVector2Array([c+Vector2(0,-2.5),c+Vector2(2.5,0),c+Vector2(0,2.5),c+Vector2(-2.5,0)]),look.mid)
-		return
-	RiftToolHud.material_icon(self,id,at)
+		_text(Vector2(0,origin.y-8),message,HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,Color("ffb49a") if message==DuskrootLocale.t("FUSION_NOTHING") else ACCENT,true)
 
 static func _short(amount: int) -> String:
 	return str(amount) if amount<1000 else ("%dk" % (amount/1000))

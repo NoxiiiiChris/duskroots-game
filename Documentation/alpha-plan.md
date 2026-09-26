@@ -301,6 +301,15 @@ Moosling spawn elements, save migration (`SaveSchema.migrate_elements`),
 
 ### 14.3 Alpha teasers (confirmed by the user 2026-09-26, §13.12)
 
+A3 teaser state (2026-09-26): **built** — rift remnants carry the signature
+(colour + glyph) of the terrestrial Ancient of their biome; taking one shows
+a lore card with the next of three approved tier-1 lines
+([ancient-teaser-lines.md](domains/narrative-and-cultures/ancient-teaser-lines.md)),
+stored per player (readable collection with A7). Trace props: placement
+built, art requested from the Blender pipeline
+([ancient-traces-brief.md](domains/narrative-and-cultures/ancient-traces-brief.md));
+they stay invisible until the art exists.
+
 | Phase | Teaser |
 |---|---|
 | A3 | Rift remnants carry the **force signature** of one Ancient (colour/glyph) and, when taken, show a **tier-1 line** (folk belief) about it; rare **trace props** as world finds (giant root, footprint in stone, frozen ruin shard, meteorite shard) |

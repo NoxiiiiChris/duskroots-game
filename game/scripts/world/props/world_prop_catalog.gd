@@ -168,6 +168,12 @@ func layer_density(layer: String, biome: String = ANY) -> float:
 func _weights_key(layer: String, biome: String) -> String:
 	return layer+"/"+(biome if _total_weight.has(layer+"/"+biome) else ANY)
 
+## A catalogue prop by id (e.g. Ancient trace art, placed outside the scatter).
+func by_id(id: String) -> Dictionary:
+	for prop: Dictionary in props:
+		if prop.id==id: return prop
+	return {}
+
 func is_empty() -> bool:
 	return props.is_empty()
 
