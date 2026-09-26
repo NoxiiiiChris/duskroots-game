@@ -63,6 +63,29 @@ func run() -> void:
 	tool.set_material("stone")
 	_point_at(feet+right*2.0)
 	await _shot("materials")
+	# 1b) Ghost preview of a raised area (stroke held, not released).
+	tool.set_material("brick")
+	tool.steps = 6
+	var ghost := origin+row*3
+	tool.target_column = ghost
+	tool._begin()
+	for cell: Vector2i in _rect(ghost,Vector2i(6,4)): tool._extend(cell)
+	tool._preview_key = ""
+	tool._update_preview()
+	await _shot("ghost_preview",false)
+	tool._cancel()
+	# 1c) Dissolve burst (particles mid-flight).
+	tool.set_mode(1)
+	tool.steps = 2
+	var pit := origin-row*2
+	tool.target_column = pit
+	tool._begin()
+	for cell: Vector2i in _rect(pit,Vector2i(6,4)): tool._extend(cell)
+	tool._end()
+	for i in range(6): await process_frame
+	print("Dissolve result ",tool.last_result.get("ok",false)," ",tool.last_result.get("reason","")," particles ",app.particles.active)
+	await _shot("dissolve_particles",false)
+	tool.set_mode(0)
 	# 2) Radial with the material ring.
 	tool.radial_open = true
 	await _shot("radial")
@@ -102,6 +125,13 @@ func _block(at: Vector2i, id: String, steps: int) -> void:
 		await process_frame
 		if app.world_root.edits_settled(): break
 
+## Serpentine rows covering a `size` rectangle from `start` (a filled stroke).
+func _rect(start: Vector2i, size: Vector2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for y in range(size.y):
+		for x in range(size.x): cells.append(start+Vector2i(x if y%2==0 else size.x-1-x,y))
+	return cells
+
 func _point_at(point: Vector3) -> void:
 	var screen: Vector2 = app.camera.unproject_position(point)
 	Input.warp_mouse(screen)
@@ -109,8 +139,9 @@ func _point_at(point: Vector3) -> void:
 	motion.position = screen
 	Input.parse_input_event(motion)
 
-func _shot(name: String) -> void:
-	for i in range(45): await process_frame
+func _shot(name: String, settle: bool = true) -> void:
+	if settle:
+		for i in range(45): await process_frame
 	await RenderingServer.frame_post_draw
 	var path := directory+"/"+tag+"_"+name+".png"
 	root.get_texture().get_image().save_png(path)
