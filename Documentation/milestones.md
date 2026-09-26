@@ -112,7 +112,7 @@ testable interaction area.
 
 The player becomes a `PlayerEntity` with stable identity, level 1–100, XP,
 faction and primary element. Its black body stays fixed; element determines the
-rift/accent palette. New characters choose one of six base elements after world
+rift/accent palette. New characters choose one of five base elements (palette v2, 2026-09-26) after world
 selection; Sun, Moon and Star remain later data-driven evolutions.
 
 ## M2 – clean world and world basis

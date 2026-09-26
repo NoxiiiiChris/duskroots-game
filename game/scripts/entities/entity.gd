@@ -6,11 +6,19 @@ extends RefCounted
 ## on by `enabled_components`. IDs and revisions are stable domain values,
 ## never Node instance IDs or transforms.
 
-const BASE_ELEMENTS := ["shadow","light","flame","frost","storm","nature"]
+## The eight forces of the Ancients (user decision 2026-09-26,
+## Documentation/domains/narrative-and-cultures/ancients.md): five
+## terrestrial base elements a character can start with, three celestial
+## ones reached only through evolution and extremely rare.
+const BASE_ELEMENTS := ["nature","earth","water","flame","frost"]
 const SPECIAL_ELEMENTS := ["sun","moon","star"]
+## Retired element ids -> their replacement, applied when older saves load
+## (storm became water; light and shadow were removed and fall back to the
+## default element).
+const LEGACY_ELEMENTS := {"storm":"water","light":"nature","shadow":"nature"}
 const ELEMENT_TINTS := {
-	"shadow":Color("6a5a8e"),"light":Color("f2e8b8"),"flame":Color("e8704a"),
-	"frost":Color("9ad6ec"),"storm":Color("8494f2"),"nature":Color("78c460"),
+	"nature":Color("78c460"),"earth":Color("b08a5a"),"water":Color("4a9ad6"),
+	"flame":Color("e8704a"),"frost":Color("9ad6ec"),
 	"sun":Color("f5bc45"),"moon":Color("cfd0ea"),"star":Color("e6d2ff")}
 const MIN_LEVEL := 1
 const MAX_LEVEL := 100
@@ -59,6 +67,10 @@ static func create(id: String, archetype: String, entity_level: int, element: St
 
 static func all_elements() -> Array:
 	return BASE_ELEMENTS+SPECIAL_ELEMENTS
+
+## Current id for a stored element id (retired ids map to their replacement).
+static func current_element(element: Variant) -> Variant:
+	return LEGACY_ELEMENTS.get(element,element) if element is String else element
 
 static func valid_id(value: Variant) -> bool:
 	if not value is String or value.is_empty() or value.length()>64: return false

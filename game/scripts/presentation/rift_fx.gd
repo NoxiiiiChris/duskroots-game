@@ -8,15 +8,15 @@ extends RefCounted
 
 const FOCUS_SHADER := preload("res://art/shaders/fx/rift_focus.gdshader")
 const RIBBON_SHADER := preload("res://art/shaders/fx/rift_slash.gdshader")
-## core, mid, edge and the slash traits per element. Sun, Moon and Star use
-## their origin element's form in their own colours until A6 (user decision).
+## core, mid, edge and the slash traits per element. Sun, Moon and Star keep
+## provisional forms in their own colours until A6 (user decision); water
+## took over storm's slot and earth is new (element palette v2, 2026-09-26).
 const STYLES := {
 	"":{"core":Color("e6fff7"),"mid":Color("5ad8c8"),"edge":Color("1a5a70")},
 	"flame":{"core":Color("ffe6c0"),"mid":Color("f07a38"),"edge":Color("a02818"),"spikes":1.0},
 	"frost":{"core":Color("f0fbff"),"mid":Color("7cc8f0"),"edge":Color("1f5a9a"),"shards":1.0},
-	"storm":{"core":Color("fffbd0"),"mid":Color("f2d23a"),"edge":Color("8a6a10"),"sparks":1.0,"jagged":1.0},
-	"shadow":{"core":Color("d8c8ff"),"mid":Color("7a5ab8"),"edge":Color("2a1a4a"),"wisps":1.0},
-	"light":{"core":Color("ffffff"),"mid":Color("ffe89a"),"edge":Color("c8a040"),"glow":1.0},
+	"water":{"core":Color("e0f6ff"),"mid":Color("4a9ae0"),"edge":Color("163e7a"),"wisps":1.0},
+	"earth":{"core":Color("f4e2c0"),"mid":Color("b0844e"),"edge":Color("4a3018"),"segments":1.0,"jagged":1.0},
 	"nature":{"core":Color("e8ffd0"),"mid":Color("78c460"),"edge":Color("2a6a2a"),"segments":1.0},
 	"sun":{"core":Color("fff4d0"),"mid":Color("f5bc45"),"edge":Color("a86a10"),"spikes":1.0},
 	"moon":{"core":Color("f4f4ff"),"mid":Color("cfd0ea"),"edge":Color("5a5c8a"),"shards":1.0},

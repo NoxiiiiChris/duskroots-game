@@ -66,7 +66,7 @@ func run() -> void:
 	await _shot("strokes")
 	# 4) The element slashes (Fight).
 	tool.set_mode(2)
-	for element: String in ["flame","frost","storm","shadow","light","nature"]:
+	for element: String in Entity.all_elements():
 		# The session re-applies the authority's element every frame.
 		app.session.world.player_entity("local").primary_element = element
 		for i in range(4): await process_frame

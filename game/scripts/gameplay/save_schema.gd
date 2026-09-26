@@ -6,17 +6,51 @@ const FIELDS := ["schema","seed","revision","day","minute","weather","season","p
 
 ## Only the current schema is read; older formats were retired together
 ## with the single save slot (user decision 2026-09-24). Schema 6 (before the
-## matter memory, A3) gains an empty memory per player.
+## matter memory, A3) gains an empty memory per player; retired element ids
+## are rewritten in place (element palette v2). `migrated` is true when
+## either step changed something.
 static func migrate(value: Variant) -> Dictionary:
-	if value is Dictionary and value.get("schema")==6 and value.get("players") is Dictionary:
-		var upgraded: Dictionary = value.duplicate(true)
-		upgraded.schema = World.STATE_SCHEMA
-		for actor: Variant in upgraded.players.values():
-			if actor is Dictionary and not actor.has("matter"): actor["matter"] = MatterMemory.create().as_data()
-		return {"ok":true,"state":upgraded,"migrated":true}
-	if not value is Dictionary or value.get("schema")!=World.STATE_SCHEMA:
+	if not value is Dictionary:
 		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":DuskrootLocale.t("MSG_SAVE_SCHEMA") % World.STATE_SCHEMA}
-	return {"ok":true,"state":value.duplicate(true),"migrated":false}
+	var state: Dictionary = value.duplicate(true)
+	var migrated := false
+	if state.get("schema")==6 and state.get("players") is Dictionary:
+		state.schema = World.STATE_SCHEMA
+		for actor: Variant in state.players.values():
+			if actor is Dictionary and not actor.has("matter"): actor["matter"] = MatterMemory.create().as_data()
+		migrated = true
+	if state.get("schema")!=World.STATE_SCHEMA:
+		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":DuskrootLocale.t("MSG_SAVE_SCHEMA") % World.STATE_SCHEMA}
+	if migrate_elements(state): migrated = true
+	return {"ok":true,"state":state,"migrated":migrated}
+
+## Element palette v2 (2026-09-26): retired element ids in player records and
+## the companion become their replacement (Entity.LEGACY_ELEMENTS). Returns
+## whether anything changed; malformed values are left for `validate`.
+static func migrate_elements(state: Dictionary) -> bool:
+	var changed := false
+	var players: Variant = state.get("players")
+	if players is Dictionary:
+		for actor: Variant in players.values():
+			var record: Variant = actor.get("entity") if actor is Dictionary else null
+			if not record is Dictionary: continue
+			if Entity.LEGACY_ELEMENTS.has(record.get("primary_element")):
+				record.primary_element = Entity.current_element(record.primary_element)
+				changed = true
+			var affinities: Variant = record.get("secondary_affinities")
+			if affinities is Array and affinities.any(func(element: Variant) -> bool: return Entity.LEGACY_ELEMENTS.has(element)):
+				var kept: Array = []
+				for element: Variant in affinities:
+					var current: Variant = Entity.current_element(element)
+					if current!=record.get("primary_element") and not current in kept: kept.append(current)
+				record.secondary_affinities = kept
+				changed = true
+	var mobs: Variant = state.get("mobs")
+	var companion: Variant = mobs.get("companion") if mobs is Dictionary else null
+	if companion is Dictionary and Entity.LEGACY_ELEMENTS.has(companion.get("element")):
+		companion.element = Entity.current_element(companion.element)
+		changed = true
+	return changed
 
 static func validate(value: Variant) -> bool:
 	if not value is Dictionary or value.size()!=FIELDS.size() or not value.has_all(FIELDS):

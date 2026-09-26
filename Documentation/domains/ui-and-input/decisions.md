@@ -80,8 +80,8 @@ remappable), Escape and left mouse fixed, audio Master volume/mute only (no
 sounds exist yet), graphics mode/size/monitor/VSync/FPS cap with 15 s
 display confirmation. Unresolved questions are asked, not decided by agents.
 
-- Post-R4 character setup persists the new PlayerEntity and one of six base
-  elements. Accent-colour choices are restricted to the selected element's
+- Post-R4 character setup persists the new PlayerEntity and one of five base
+  elements (palette v2, 2026-09-26). Accent-colour choices are restricted to the selected element's
   palette; UI cannot assign Sun, Moon or Star directly.
 - HUD projects authoritative health, energy, stamina, level and element. It
   never derives gameplay element from shader colour.

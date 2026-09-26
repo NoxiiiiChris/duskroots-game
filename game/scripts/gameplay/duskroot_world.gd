@@ -107,7 +107,7 @@ func _store_entity(player_id: String) -> void:
 	state.players[player_id].entity = entities[player_id].as_data()
 	_touch()
 
-## New-game element choice (six base elements, fresh level-1 record only).
+## New-game element choice (five base elements, fresh level-1 record only).
 func choose_player_element(player_id: String, element: String) -> bool:
 	var record: Entity = entities.get(player_id)
 	if record==null or not PlayerEntity.choose_element(record,element): return false

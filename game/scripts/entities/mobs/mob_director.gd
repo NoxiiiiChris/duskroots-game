@@ -82,9 +82,10 @@ static func spawn_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 	if digest.substr(0,7).hex_to_int()/float(0x10000000)>=SLIME_CHANCE: return {}
 	var x := coord.x*16.0+2.0+digest.substr(7,7).hex_to_int()/float(0x10000000)*12.0
 	var z := coord.y*16.0+2.0+digest.substr(14,7).hex_to_int()/float(0x10000000)*12.0
-	var element_roll := digest.substr(21,4).hex_to_int()%100
-	# Special elements are rare (6 %); the six base elements share the rest.
-	var element: String = Entity.SPECIAL_ELEMENTS[element_roll%3] if element_roll<6 else Entity.BASE_ELEMENTS[element_roll%6]
+	var element_roll := digest.substr(21,4).hex_to_int()%1000
+	# The celestial elements are extremely rare (0.9 %, user decision
+	# 2026-09-26); the five terrestrial base elements share the rest.
+	var element: String = Entity.SPECIAL_ELEMENTS[element_roll%3] if element_roll<9 else Entity.BASE_ELEMENTS[element_roll%Entity.BASE_ELEMENTS.size()]
 	var size_roll := digest.substr(25,2).hex_to_int()%10
 	var size := "small" if size_roll<3 else ("large" if size_roll>=8 else "normal")
 	var distance_band := int(Vector2(x,z).length()/64.0)
@@ -106,9 +107,9 @@ static func moosling_for(seed: WorldSeed, coord: ChunkCoord, starter_at: Vector3
 	if not starter and digest.substr(0,7).hex_to_int()/float(0x10000000)>=MOOSLING_CHANCE: return {}
 	var x := starter_at.x if starter else coord.x*16.0+2.0+digest.substr(7,7).hex_to_int()/float(0x10000000)*12.0
 	var z := starter_at.z if starter else coord.y*16.0+2.0+digest.substr(14,7).hex_to_int()/float(0x10000000)*12.0
-	var roll := digest.substr(21,4).hex_to_int()%100
-	# Usually nature; rare moon/star variants carry only a subtle aura later.
-	var element := "moon" if roll<3 else ("star" if roll<5 else "nature")
+	# Mooslings are fragments of Sylvaroth's essence (AncientRegistry), so
+	# they always carry nature.
+	var element: String = AncientRegistry.fragment_element("moosling")
 	return {"spawn_id":"moosling@"+coord.key(),"x":x,"z":z,"element":element,"rng":digest.substr(28,8).hex_to_int()|1}
 
 func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
