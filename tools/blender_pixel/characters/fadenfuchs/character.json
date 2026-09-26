@@ -1,0 +1,468 @@
+{
+ "character": "fadenfuchs",
+ "profile": "duskroot_pixel_creature_128",
+ "blend": "art/blender/creatures/fadenfuchs/fadenfuchs_master.blend",
+ "direction_root": "FADENFUCHS_ROOT",
+ "rig": "FADENFUCHS_RIG",
+ "decisions": {
+  "note": "User decisions 2026-09-26, each asked with options",
+  "name": "Fadenfuchs, id fadenfuchs (named in the pipeline brief Phase 2 and the old migration plan)",
+  "role": "catchable wild animal like the Moosling (wanders, shy/curious, catchable in A7, then companion)",
+  "element": "no fixed element: per individual; the thread lines glow in the element tint (Entity.ELEMENT_TINTS)",
+  "model": "the GLB is the body template; proportions against the reference are settled at the model gate",
+  "rig": "hybrid: own named rig (COG, spine/chest, neck, head, ears, 4 legs with foot IK, tail chain); leg weights taken from the UniRig weights (they swing cleanly), head and ears rigid, back and tail smooth procedural weights",
+  "directions": "8 directions, OctantFacing",
+  "frame": "128x128, new profile duskroot_pixel_creature_128 at the pipeline pixel density",
+  "size_variants": "juvenile and adult; the juvenile is the same model rendered uniformly smaller (scale chosen at the model gate)",
+  "threads": "the cream thread lines are missing from the GLB texture: projected from the user's 8-view reference onto the mesh, rendered as 1-px lines, glowing in the element tint in the game",
+  "model_gate_2026_09_26": "proportion A: GLB unchanged (upright tail); adult size ears-to-paws 83 px; juvenile 70 %; threads transferred part-wise from the reference"
+ },
+ "source_model": {
+  "file": "art/blender/creatures/fadenfuchs/source/fox_source.glb",
+  "sha256": "ee7634889089ffb2f5b97f1c28378496224651fb6cae64f483e489d661f829a2",
+  "origin": "User attachment 2026-09-25 (Fox.glb), see art/blender/SOURCE_MODELS.md",
+  "object": "Mesh0",
+  "drop_objects": [
+   "Icosphere",
+   "UniRigArmature"
+  ],
+  "facing": "the GLB faces -Y (South), verified on the textured turnaround 2026-09-26",
+  "inspection_2026_09_26": "Mesh0 13,215 verts / 17,462 faces / 497 loose shells / 8,070 non-manifold edges; 1.70 m tall incl. the upright tail (ears 1.39 m, back 0.45 m), 1.44 m long; UniRig 40 bones: legs swing cleanly, head turn deforms the ears, tail bend smears into the back, spine bend lifts the pelvis",
+  "target": {
+   "height_px": 104
+  },
+  "ground_band": 0.03,
+  "texture_size": 1024,
+  "reshapes_note": "Model gate candidates (pose of the GLB UniRig baked into the rest mesh, build_master.apply_reshape). Bone space rot_x < 0 bends a tail bone backwards. Tail chain from the rump: Bone_020, 019, 018, 017, 016, 015 (tip). Model gate 2026-09-26: the user chose A (GLB unchanged); the candidates stay documented.",
+  "reshapes": {
+   "j_tail": {
+    "label": "Schwanz nach hinten (J-Bogen wie Referenz)",
+    "bones": {
+     "Bone_020": {
+      "rot": [
+       -10,
+       0,
+       0
+      ]
+     },
+     "Bone_019": {
+      "rot": [
+       -28,
+       0,
+       0
+      ]
+     },
+     "Bone_018": {
+      "rot": [
+       -18,
+       0,
+       0
+      ]
+     },
+     "Bone_017": {
+      "rot": [
+       15,
+       0,
+       0
+      ]
+     },
+     "Bone_016": {
+      "rot": [
+       35,
+       0,
+       0
+      ]
+     },
+     "Bone_015": {
+      "rot": [
+       25,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "j_tail_slim": {
+    "label": "J-Bogen + schlanker Schwanz (70 %)",
+    "bones": {
+     "Bone_020": {
+      "rot": [
+       -10,
+       0,
+       0
+      ]
+     },
+     "Bone_019": {
+      "rot": [
+       -28,
+       0,
+       0
+      ],
+      "scale": [
+       0.7,
+       1,
+       0.7
+      ]
+     },
+     "Bone_018": {
+      "rot": [
+       -18,
+       0,
+       0
+      ],
+      "scale": [
+       0.7,
+       1,
+       0.7
+      ]
+     },
+     "Bone_017": {
+      "rot": [
+       15,
+       0,
+       0
+      ],
+      "scale": [
+       0.7,
+       1,
+       0.7
+      ]
+     },
+     "Bone_016": {
+      "rot": [
+       35,
+       0,
+       0
+      ],
+      "scale": [
+       0.7,
+       1,
+       0.7
+      ]
+     },
+     "Bone_015": {
+      "rot": [
+       25,
+       0,
+       0
+      ],
+      "scale": [
+       0.7,
+       1,
+       0.7
+      ]
+     }
+    }
+   }
+  },
+  "target_note": "Adult (model gate 2026-09-26): GLB unchanged, South height 104 px incl. the upright tail = ears to paws 83 px (Moosling 81 px). Juvenile = the same model uniformly scaled to 70 % (user decision), rendered as its own sprite set.",
+  "targets": {
+   "juvenile": {
+    "height_px": 72.8
+   }
+  },
+  "reshape": null
+ },
+ "reference": {
+  "sheet": "art/blender/creatures/fadenfuchs/reference/fadenfuchs_reference_8dir.png",
+  "sheet_sha256": "33092817a1eb0cdcece1a5b54e1e2a33d9c634659b2356a79ed5e35d340e5bbe",
+  "origin": "User attachment 2026-09-26 (~/Downloads/fadenfuchs_referenz.png, supplied in chat)",
+  "layout": "two rows: S SW W NW (top), N NE E SE (bottom); South canonical",
+  "dir": "art/blender/creatures/fadenfuchs/reference",
+  "alpha_min": 128,
+  "margin": 4,
+  "search_boxes": {
+   "S": [
+    60,
+    130,
+    300,
+    540
+   ],
+   "SW": [
+    330,
+    130,
+    700,
+    540
+   ],
+   "W": [
+    700,
+    130,
+    1110,
+    540
+   ],
+   "NW": [
+    1110,
+    130,
+    1448,
+    540
+   ],
+   "N": [
+    60,
+    560,
+    320,
+    980
+   ],
+   "NE": [
+    330,
+    560,
+    680,
+    980
+   ],
+   "E": [
+    680,
+    560,
+    1080,
+    980
+   ],
+   "SE": [
+    1080,
+    560,
+    1448,
+    980
+   ]
+  },
+  "frame_fit": {
+   "frame": 128,
+   "ground_row": 112,
+   "south_height_px": 104
+  }
+ },
+ "canonical_reference": "art/blender/creatures/fadenfuchs/reference/frame128/south.png",
+ "reference_dir": "art/blender/creatures/fadenfuchs/reference/frame128",
+ "light": {
+  "note": "Toon light: diffuse (key + rim of the render rig) -> Shader to RGB -> constant ramp of multipliers on the texture colour; pixelpost then snaps every colour to the palette (Moosling values as the start)",
+  "steps": [
+   [
+    0.0,
+    0.62
+   ],
+   [
+    0.18,
+    0.82
+   ],
+   [
+    0.5,
+    1.0
+   ],
+   [
+    0.85,
+    1.12
+   ]
+  ]
+ },
+ "bands": {
+  "outline": [
+   10,
+   7,
+   10
+  ],
+  "thread": [
+   250,
+   242,
+   214
+  ],
+  "no_face": [
+   255,
+   0,
+   255
+  ]
+ },
+ "style": {
+  "energy_band": "thread",
+  "face_band": "no_face",
+  "outline_band": "outline",
+  "prequantize": true,
+  "note": "thread = the cream of the reference lines, rendered exactly from the thread mask and thinned to 1-px lines; it is the glow source in the game (unique: never in the derived palette). no_face is never rendered (the face comes from the texture). prequantize: the supersampled render is snapped to the palette before the majority reduction."
+ },
+ "threads": {
+  "note": "Thread lines transferred part-wise from the user's reference (build_master.project_reference_threads), because the GLB (upright tail, shorter body) differs from the reference in proportion and a whole-silhouette warp folded the lines. Flank line: measured on the reference E view (torso box x 120..265, y back 140..belly 215 in reference/views px; line (135,185) (175,168) (218,150)) as torso-relative flank_uv (u 0 rump..1 chest, v 0 belly..1 back); W agrees mirrored. It is placed into each model view's torso_box [rump_x, chest_x, back_y, belly_y] (output px, measured on the static rest frame). Tail line: the reference runs it along the inner side of the tail from near the base to just below the cream tip (t 0.1..0.75); on the upright GLB tail the inner side is the edge facing the head, so tail_lines are given in model px 3 px inside that edge, ending below the cream tip. Every polyline is sampled every step_px and ray-cast from the sprite camera; texels within radius_px (3D, output px) of a hit are painted (continuous across the overlapping fur shells), only on dark fur (texture luma <= max_body_luma). The reference N view shows no separate back line (the tail covers the back); not transferred.",
+  "flank_uv": [
+   [
+    0.1,
+    0.4
+   ],
+   [
+    0.38,
+    0.63
+   ],
+   [
+    0.68,
+    0.87
+   ]
+  ],
+  "views": {
+   "E": {
+    "torso_box": [
+     40,
+     88,
+     78,
+     100
+    ],
+    "tail_lines": [
+     [
+      [
+       42,
+       84
+      ],
+      [
+       46,
+       72
+      ],
+      [
+       51,
+       62
+      ],
+      [
+       52,
+       54
+      ]
+     ]
+    ]
+   },
+   "W": {
+    "torso_box": [
+     88,
+     40,
+     78,
+     100
+    ],
+    "tail_lines": [
+     [
+      [
+       86,
+       84
+      ],
+      [
+       82,
+       72
+      ],
+      [
+       78,
+       62
+      ],
+      [
+       77,
+       54
+      ]
+     ]
+    ]
+   }
+  },
+  "step_px": 0.2,
+  "radius_px": 0.8,
+  "max_body_luma": 0.35,
+  "measured_at_height_px": 104
+ },
+ "compare": {
+  "crop": [
+   0,
+   0,
+   128,
+   128
+  ],
+  "ground_row": 112,
+  "colour_mode": "glow",
+  "reference_title": "Referenz (Nutzerbild 8 Ansichten, auf Render-H\u00f6he skaliert)",
+  "reference_note": "Konzeptbild ohne sauberes Pixelraster (~7 px pro Kunstpixel), hier auf die South-H\u00f6he des Renders skaliert und auf die Bodenlinie gestellt: Proportionen und Linienf\u00fchrung vergleichen, nicht Pixel.",
+  "note": "creature_compare.py view: crop [x,y,w,h], ground row = frame anchor row; element tints only the thread glow (approximation of the game glow)"
+ },
+ "animations": {},
+ "palette": [
+  [
+   1,
+   0,
+   1
+  ],
+  [
+   2,
+   1,
+   2
+  ],
+  [
+   6,
+   2,
+   4
+  ],
+  [
+   15,
+   11,
+   14
+  ],
+  [
+   28,
+   21,
+   27
+  ],
+  [
+   33,
+   27,
+   32
+  ],
+  [
+   40,
+   32,
+   39
+  ],
+  [
+   43,
+   36,
+   43
+  ],
+  [
+   44,
+   37,
+   43
+  ],
+  [
+   45,
+   38,
+   44
+  ],
+  [
+   46,
+   38,
+   45
+  ],
+  [
+   48,
+   40,
+   47
+  ],
+  [
+   54,
+   45,
+   52
+  ],
+  [
+   72,
+   59,
+   67
+  ],
+  [
+   168,
+   154,
+   138
+  ],
+  [
+   252,
+   245,
+   223
+  ],
+  [
+   10,
+   7,
+   10
+  ],
+  [
+   250,
+   242,
+   214
+  ],
+  [
+   255,
+   0,
+   255
+  ]
+ ],
+ "palette_note": "derive_palette.py --colours 16: frequency-weighted median cut of the 8 cut reference views + the reserved bands (outline, thread, no_face)"
+}
