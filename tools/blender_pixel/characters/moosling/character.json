@@ -1,0 +1,380 @@
+{
+ "character": "moosling",
+ "profile": "duskroot_pixel_creature_112",
+ "blend": "art/blender/creatures/moosling/moosling_master.blend",
+ "direction_root": "MOOSLING_ROOT",
+ "rig": "MOOSLING_RIG",
+ "decisions": {
+  "note": "User decisions 2026-09-26, each asked with options",
+  "rig": "own named rig with procedural symmetric weights; the GLB UniRig only as a joint-position guide (source_model.unirig_guide)",
+  "directions": "8 directions, OctantFacing",
+  "frame": "112x112, game pivot (56,102), game PIXEL_SIZE 0.02 (unchanged moosling.gd contract)",
+  "colour": "full colour from the baked texture, toon light steps quantised to a palette derived from the reference; the cracks are energy lines that glow in the game, tinted by element (nature/moon/star)",
+  "clips": "idle, walk, tame (one-shot on tamed), flee (own run in WARY), curious (near the player in CURIOUS)",
+  "size": "model gate shows both normalisations (height 81 px, width 67 px) next to the reference",
+  "interpolation": "all keys CONSTANT (stepped), checked per fcurve after building the actions",
+  "model_gate_2026_09_26": "size = height 81 px (source_model target hoehe); feet: game pivot per direction (library.json, moosling.gd sets the offset on a direction change); flowers reduced (large patches become moss, small groups stay); cracks = GLB cracks + the South reference Y crack projected onto the chest (South wins)"
+ },
+ "source_model": {
+  "file": "art/blender/creatures/moosling/source/moosling_source.glb",
+  "sha256": "01e4da1ee425f3e5a4043f9b84911d0431cc58268748e21ffd5dfd5c6a9d1e3d",
+  "origin": "User attachment 2026-09-25 (Moosling-With-Rig.glb), see art/blender/SOURCE_MODELS.md",
+  "object": "Mesh0",
+  "drop_objects": [
+   "Icosphere",
+   "UniRigArmature"
+  ],
+  "facing": "the GLB faces -Y (South), verified on the textured turnaround 2026-09-26",
+  "target": {
+   "height_px": 81
+  },
+  "targets": {
+   "hoehe": {
+    "height_px": 81
+   },
+   "breite": {
+    "width_px": 67
+   }
+  },
+  "target_note": "moosling_v3 South reference: silhouette 67 x 81 px (bbox x 23..90, y 21..102). Projected size at the 25 deg sprite camera (height = extent of y*sin(el) + z*cos(el)). Choice pending at the model gate.",
+  "ground_band": 0.03,
+  "ground_note": "the model is centred on its ground contact: x/y centre of the vertices within ground_band * height above the lowest point (the feet), bottom on z = 0",
+  "texture_size": 1024,
+  "texture_note": "base colour and the derived crack mask are written at texture_size (the 2048 bake is far above the 224 px supersampled render); metallic/roughness and normal maps are not used (flat toon light)",
+  "unirig_guide": {
+   "note": "UniRig joints of the GLB (source metres, before scaling), only a position guide for the own rig",
+   "hip": [
+    0.007,
+    0.005,
+    0.395
+   ],
+   "leg_top.L": [
+    0.306,
+    0.005,
+    0.342
+   ],
+   "knee.L": [
+    0.292,
+    0.005,
+    0.136
+   ],
+   "ankle.L": [
+    0.252,
+    0.005,
+    0.05
+   ],
+   "neck": [
+    0.007,
+    0.005,
+    0.647
+   ],
+   "head": [
+    0.007,
+    -0.188,
+    0.946
+   ],
+   "head_top": [
+    0.007,
+    0.051,
+    1.265
+   ],
+   "back": [
+    0.007,
+    0.297,
+    0.694
+   ]
+  }
+ },
+ "cracks": {
+  "note": "Crack mask from the baked base colour at source resolution (2048): texels at least ridge_delta brighter than the mean luma within ridge_radius (a bright line, also inside the brown glow halo) with luma >= min_luma, not within area_radius of a large bright area (share of luma >= area_luma above max_area_share: the face mask and its edge), and with at most max_moss_share moss around (excludes the flowers). Reduced to texture_size by max-pooling and widened by `dilate` texels.",
+  "min_luma": 0.4,
+  "ridge_radius": 5,
+  "ridge_delta": 0.12,
+  "area_luma": 0.6,
+  "area_radius": 14,
+  "max_area_share": 0.3,
+  "max_moss_share": 0.08,
+  "dilate": 1
+ },
+ "light": {
+  "note": "Toon light: diffuse (key + rim of the render rig) -> Shader to RGB -> constant ramp of multipliers on the texture colour; pixelpost then snaps every colour to the palette",
+  "steps": [
+   [
+    0.0,
+    0.62
+   ],
+   [
+    0.18,
+    0.82
+   ],
+   [
+    0.5,
+    1.0
+   ],
+   [
+    0.85,
+    1.12
+   ]
+  ]
+ },
+ "bands": {
+  "outline": [
+   13,
+   9,
+   9
+  ],
+  "crack": [
+   238,
+   182,
+   116
+  ],
+  "no_face": [
+   255,
+   0,
+   255
+  ]
+ },
+ "style": {
+  "energy_band": "crack",
+  "face_band": "no_face",
+  "outline_band": "outline",
+  "prequantize": true,
+  "note": "crack = the orange crack colour of the reference (#eeb674), rendered exactly from the crack mask and thinned to 1-px lines; it is the glow source in the game. no_face is never rendered (the face comes from the texture). prequantize: the supersampled render is snapped to the palette before the majority reduction."
+ },
+ "canonical_reference": "game/assets/references/creatures/moosling_v3_idle/south.png",
+ "canonical_reference_sha256": "4168335b37f59eaa5a3f717a98d0180ae871dc96a1220d1a18695474aa04a4e8",
+ "reference_dir": "game/assets/references/creatures/moosling_v3_idle",
+ "animations": {},
+ "palette": [
+  [
+   5,
+   4,
+   4
+  ],
+  [
+   15,
+   11,
+   11
+  ],
+  [
+   21,
+   15,
+   15
+  ],
+  [
+   24,
+   18,
+   17
+  ],
+  [
+   24,
+   21,
+   19
+  ],
+  [
+   26,
+   23,
+   20
+  ],
+  [
+   30,
+   25,
+   23
+  ],
+  [
+   31,
+   29,
+   25
+  ],
+  [
+   36,
+   29,
+   27
+  ],
+  [
+   37,
+   33,
+   28
+  ],
+  [
+   40,
+   35,
+   30
+  ],
+  [
+   42,
+   38,
+   34
+  ],
+  [
+   44,
+   41,
+   38
+  ],
+  [
+   44,
+   42,
+   27
+  ],
+  [
+   45,
+   40,
+   37
+  ],
+  [
+   48,
+   41,
+   37
+  ],
+  [
+   49,
+   44,
+   40
+  ],
+  [
+   53,
+   49,
+   30
+  ],
+  [
+   61,
+   40,
+   34
+  ],
+  [
+   62,
+   57,
+   34
+  ],
+  [
+   70,
+   54,
+   41
+  ],
+  [
+   70,
+   67,
+   33
+  ],
+  [
+   78,
+   74,
+   35
+  ],
+  [
+   84,
+   51,
+   42
+  ],
+  [
+   87,
+   82,
+   37
+  ],
+  [
+   99,
+   92,
+   40
+  ],
+  [
+   111,
+   67,
+   49
+  ],
+  [
+   122,
+   114,
+   46
+  ],
+  [
+   135,
+   96,
+   51
+  ],
+  [
+   190,
+   142,
+   80
+  ],
+  [
+   245,
+   205,
+   155
+  ],
+  [
+   252,
+   226,
+   193
+  ],
+  [
+   13,
+   9,
+   9
+  ],
+  [
+   238,
+   182,
+   116
+  ],
+  [
+   255,
+   0,
+   255
+  ]
+ ],
+ "palette_note": "derive_palette.py --colours 32: frequency-weighted median cut of the moosling_v3 reference views + the reserved bands (outline, crack, no_face)",
+ "compare": {
+  "crop": [
+   8,
+   0,
+   96,
+   112
+  ],
+  "ground_row": 102,
+  "colour_mode": "glow",
+  "elements": [
+   "nature",
+   "moon",
+   "star"
+  ],
+  "reference_title": "Referenz (moosling_v3 idle, 4 Views, South kanonisch)",
+  "reference_note": "Verbindliche Designreferenz (112\u00d7112, Pivot 56,102). Heute keine Element-Einf\u00e4rbung im Spiel.",
+  "note": "creature_compare.py view: crop [x,y,w,h], ground row = game pivot row; element tints only the crack glow (approximation of the game glow)"
+ },
+ "flowers": {
+  "mode": "reduce",
+  "note": "User 2026-09-26: large white flower patches become moss, small groups stay. Flower = bright texel (luma >= min_luma) with >= min_moss_share moss texels within radius (moss = hue moss_hue deg, saturation >= moss_min_sat). Kept: flowers whose local flower density (group_radius) <= max_group_density, plus a sparse dot grid (dot_cell, dot_radius). Dropped texels take the mean moss colour within moss_radius. At texture_size texels.",
+  "min_luma": 0.55,
+  "moss_hue": [
+   35,
+   100
+  ],
+  "moss_min_sat": 0.35,
+  "radius": 8,
+  "min_moss_share": 0.2,
+  "group_radius": 10,
+  "max_group_density": 0.18,
+  "dot_cell": 40,
+  "dot_radius": 4,
+  "moss_radius": 10
+ },
+ "reference_cracks": {
+  "note": "User 2026-09-26: the Y crack of the South reference is projected onto the chest in addition to the GLB cracks (South wins). box [x0,y0,x1,y1) in the reference frame excludes the shoulder flowers; target_box = where it lands in the render (the GLB face ends at row 82, the visible belly is rows 83-95), mapped linearly. Crack pixels = warm reference pixels (r >= min_red, r - b >= min_warmth) inside box.",
+  "box": [
+   40,
+   78,
+   70,
+   95
+  ],
+  "subsamples": 4,
+  "paint_radius": 2,
+  "target_box": [
+   41,
+   83,
+   69,
+   96
+  ],
+  "min_red": 140,
+  "min_warmth": 50
+ }
+}

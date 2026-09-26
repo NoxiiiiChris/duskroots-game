@@ -40,7 +40,9 @@ def build_palette(images: list[Image.Image], limit: int) -> list[tuple[int, int,
     return sorted({tuple(pal[i:i + 3]) for i in range(0, len(pal), 3)})
 
 
-def apply_palette(img: Image.Image, palette: list[tuple[int, int, int]]) -> Image.Image:
+def apply_palette(img: Image.Image, palette: list[tuple[int, int, int]],
+                  keep: set[tuple[int, int, int]] | None = None) -> Image.Image:
+    """Nearest palette colour per opaque pixel; colours in `keep` stay unchanged."""
     out = img.copy()
     px = out.load()
     cache: dict[tuple[int, int, int], tuple[int, int, int]] = {}
@@ -51,6 +53,8 @@ def apply_palette(img: Image.Image, palette: list[tuple[int, int, int]]) -> Imag
             if not a:
                 continue
             key = (r, g, b)
+            if keep and key in keep:
+                continue
             if key not in cache:
                 cache[key] = min(palette, key=lambda p: (p[0] - r) ** 2 + (p[1] - g) ** 2 + (p[2] - b) ** 2)
             px[x, y] = (*cache[key], 255)
@@ -71,6 +75,13 @@ def process_frames(raw_paths: list[Path], profile: dict, fixed_palette: list | N
     (style = character "style" + "bands").
     """
     cleaned = [clean_alpha(Image.open(p), profile["alpha_threshold"]) for p in raw_paths]
+    if style and style.get("prequantize") and fixed_palette:
+        # texture-coloured creatures: snap the supersampled render to the palette first, so the
+        # majority reduction counts palette colours; the reserved bands are exact and stay out
+        bands = style["bands"]
+        keep = {tuple(bands[style[k]]) for k in ("energy_band", "face_band", "outline_band")}
+        cleaned = [apply_palette(c, [tuple(p) for p in fixed_palette if tuple(p) not in keep], keep)
+                   for c in cleaned]
     ss = profile.get("supersample", 1)
     if ss > 1 or profile.get("line_mode") == "thin_1px":
         bands = style["bands"]
