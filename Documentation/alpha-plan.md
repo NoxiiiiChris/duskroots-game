@@ -264,13 +264,15 @@ affect the phases above.
 10. ~~Whether the fine terrain should also refine the natural generator
     output~~ — answered 2026-09-24: yes (option B), see §3.1.
 11. ~~The Ancients / eight forces~~ — answered 2026-09-26, see §14.
-12. Which Ancient teasers exactly go into the Playtest and in which phase
-    (proposal in §14.3; confirm before building).
+12. ~~Which Ancient teasers go into the Playtest~~ — answered 2026-09-26:
+    **all of §14.3** (A3 remnant signature + tier-1 line + trace props, A6
+    element-core name, A7 Moosling hint, A8 ambience cue, A9 store text).
+    The A3 teaser is built as its own step after A3 is merged.
 13. ~~A3 fusion: recipes for the new element ingredients earth and water~~ —
     answered 2026-09-26: sand + earth → stone, clay + earth → brick, earth +
     water → clay, snow + water → ice (all 2 → 1, see §5.1).
-14. Display names of flame/frost: keep "Flamme"/"Frost" or rename to the lore
-    names "Feuer"/"Eis" (ids stay).
+14. ~~Display names of flame/frost~~ — answered 2026-09-26: keep
+    **"Flamme"/"Frost"** (ids stay).
 
 ## 14. The Ancients (user decisions 2026-09-26)
 
@@ -297,7 +299,7 @@ element choice with new texts, `ui.json`, player particle drift, Slime and
 Moosling spawn elements, save migration (`SaveSchema.migrate_elements`),
 `AncientRegistry` (static canon, no Entities), tests and domain docs.
 
-### 14.3 Alpha teasers (proposal, confirm per §13.12 before building)
+### 14.3 Alpha teasers (confirmed by the user 2026-09-26, §13.12)
 
 | Phase | Teaser |
 |---|---|
