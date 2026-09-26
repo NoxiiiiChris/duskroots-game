@@ -5,6 +5,8 @@
 shader_type spatial;
 render_mode blend_add, unshaded, cull_disabled, depth_draw_never, specular_disabled, fog_disabled;
 
+#include "res://art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc"
+
 uniform sampler2D frame_texture : source_color, filter_nearest;
 uniform vec4 element_tint = vec4(1.0);
 uniform vec3 crack_colour = vec3(238.0, 182.0, 116.0);   // sRGB 0..255
@@ -29,10 +31,7 @@ float is_crack(vec2 uv) {
 }
 
 void vertex() {
-	vec3 r = normalize(vec3(INV_VIEW_MATRIX[0].x, 0.0, INV_VIEW_MATRIX[0].z));
-	vec3 u = vec3(0.0, 1.0, 0.0);
-	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(r, 0.0), vec4(u, 0.0), vec4(cross(r, u), 0.0), MODEL_MATRIX[3]);
-	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+	DR_SPRITE_WORLD_VERTEX
 }
 
 void fragment() {

@@ -4,9 +4,12 @@
 // t >= mid: tint towards white by up to `white`. The outline stays black, eyes
 // stay white and glow faintly. Ramp constants come from library.json
 // "palette_ramp" (single source: tools/blender_pixel/characters/<id>/character.json),
-// the tint from Entity.ELEMENT_TINTS. Upright Y billboard, lit by the scene.
+// the tint from Entity.ELEMENT_TINTS. Upright Y billboard, lit like the ground it
+// stands on (dr_lighting_sprite_world.gdshaderinc).
 shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha, specular_disabled;
+
+#include "res://art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc"
 
 // source_color: the sampler returns linear values in every renderer; the grey
 // band is recovered exactly with linear_to_srgb (without the hint the
@@ -32,10 +35,7 @@ vec3 srgb_to_linear(vec3 c) {
 }
 
 void vertex() {
-	vec3 r = normalize(vec3(INV_VIEW_MATRIX[0].x, 0.0, INV_VIEW_MATRIX[0].z));
-	vec3 u = vec3(0.0, 1.0, 0.0);
-	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(r, 0.0), vec4(u, 0.0), vec4(cross(r, u), 0.0), MODEL_MATRIX[3]);
-	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+	DR_SPRITE_WORLD_VERTEX
 }
 
 void fragment() {
@@ -51,6 +51,7 @@ void fragment() {
 	col = mix(col, vec3(1.0), flash * 0.7);
 	ALBEDO = srgb_to_linear(col);
 	EMISSION = vec3(eye * eye_glow);
+	DR_SPRITE_WORLD_NORMAL
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 }

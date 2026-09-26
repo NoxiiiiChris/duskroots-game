@@ -165,6 +165,11 @@ python3 tools/blender_pixel/creature_export.py moosling --version v3
 Godot --path game --script res://tests/capture_moosling_review.gd -- <tag>   # in-game review shots
 ```
 
+World lighting (user request 2026-09-26): lit world sprites take the ground normal
+(`game/art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc`); new creatures use
+`WorldSpriteLight.attach(sprite)` or include the file in their own shader (see
+`game/art/shaders/README.md`). The Slime palette-ramp shader uses it too.
+
 Lessons: keep head + body forward pitch below ~8 deg (the moss cap hides the face
 mask at the 25 deg camera); in the Compatibility renderer the frame sampler returned
 the stored sRGB values here, so exact-colour matches in shaders test both the sampled

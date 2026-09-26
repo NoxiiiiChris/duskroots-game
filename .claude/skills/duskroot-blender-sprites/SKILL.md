@@ -57,6 +57,7 @@ Profile `profiles/duskroot_pixel_192.json`: native 192×192 frame, anchor (96,14
 
 - **Player** (registry path): `python3 tools/blender_pixel/godot_export.py <char> --version v1 [--activate]` writes `game/assets/runtime/characters/<char>/<version>/` plus provenance with sha256 and the registry entry (`clip_phases`, cycle metres). It keeps `.import` files and UIDs stable. Then run a Godot import (editor closed, or in a worktree) and commit the new `.png.import` files.
 - **Mobs and animals** use their own `library.json` loader (`game/assets/runtime/creatures/<id>/vN/`, see `moosling.gd` and `slime_motion.gd`: `frame_size`, `pivot`, `directions`, `timing_ms`). Export with `python3 tools/blender_pixel/creature_export.py <id> --version vN` (clips = animations with a `game` block; frames, library.json, provenance). Ask about directions and replacing versus adding assets first.
+- World lighting (user 2026-09-26): lit mob/animal/prop sprites are lit like the ground (include `game/art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc` in the creature shader, or `WorldSpriteLight.attach(sprite)` for plain full-colour sprites). Never `SpriteBase3D.shaded = true` (camera-facing normal = dark, grey sprites); `test_art_ui` guards it. Verify in game at noon and night with `tests/capture_moosling_review.gd` as the pattern.
 - Missing clips must fail closed in the game (see punch, sit and sleep in `player.gd`) until they are authored.
 
 ## 6. Verification

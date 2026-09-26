@@ -1,10 +1,13 @@
 // Duskroot creature crack glow, lit pass (Moosling rebuild, user decision 2026-09-26).
-// Full-colour frames: the body keeps its pixel colours and is lit by the scene (dark at
+// Full-colour frames: the body keeps its pixel colours and is lit like the ground it
+// stands on (dr_lighting_sprite_world.gdshaderinc; dark at
 // night); pixels in the exact crack colour (character.json bands "crack") are unlit and
 // glow in the element tint (Entity.ELEMENT_TINTS). The soft halo is the additive next
 // pass dr_creature_crack_halo.gdshader. Upright Y billboard like every world sprite.
 shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha, specular_disabled;
+
+#include "res://art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc"
 
 // The exact crack colour is matched both on the sampled values and after
 // linear_to_srgb: depending on the renderer the source_color sampler returns the
@@ -24,10 +27,7 @@ vec3 srgb_to_linear(vec3 c) {
 }
 
 void vertex() {
-	vec3 r = normalize(vec3(INV_VIEW_MATRIX[0].x, 0.0, INV_VIEW_MATRIX[0].z));
-	vec3 u = vec3(0.0, 1.0, 0.0);
-	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(r, 0.0), vec4(u, 0.0), vec4(cross(r, u), 0.0), MODEL_MATRIX[3]);
-	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+	DR_SPRITE_WORLD_VERTEX
 }
 
 void fragment() {
@@ -37,6 +37,7 @@ void fragment() {
 	vec3 core = mix(element_tint.rgb, vec3(1.0), crack_white);
 	ALBEDO = mix(c.rgb, srgb_to_linear(core) * 0.25, crack);
 	EMISSION = srgb_to_linear(core) * crack_glow * crack;
+	DR_SPRITE_WORLD_NORMAL
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 }

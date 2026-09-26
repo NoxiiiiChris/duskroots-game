@@ -84,9 +84,9 @@ func _ready() -> void:
 	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	# Lit like the world: at night the body darkens; only the cracks glow in the
-	# element tint (lit pass + additive pixel halo as next pass).
-	visual.shaded = true
+	# Lit like the ground it stands on (WorldSpriteLight rule): at night the body
+	# darkens; only the cracks glow in the element tint (lit pass + additive pixel
+	# halo as next pass).
 	crack_material.shader = CRACK_SHADER
 	halo_material.shader = HALO_SHADER
 	halo_material.set_shader_parameter("texel_size",Vector2(1.0/float(data.frame_size[0]),1.0/float(data.frame_size[1])))

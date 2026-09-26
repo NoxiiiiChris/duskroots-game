@@ -63,7 +63,8 @@ func run() -> void:
 		app.session.world.state.minute = shot.minute
 		var ab: bool = shot.get("ab",false)
 		var glow_ab: bool = shot.get("glow_ab",false)
-		# A/B: 0 = crack shader, 1 = the same frame as a plain lit sprite, 2 = old v3 reference image
+		# A/B: 0 = crack shader, 1 = the same frame unlit (as authored), 2 = old v3 reference image
+		# through WorldSpriteLight (generic ground-lit shader)
 		var count: int = 3 if ab or glow_ab else maxi(shot.dirs.size(),shot.frames.size())
 		var centre: Vector3 = app.player.global_position+toward*2.2
 		for i in range(8):
@@ -74,6 +75,7 @@ func run() -> void:
 			var hit: Dictionary = world.terrain_ray(at.x,at.z)
 			moosling.global_position = hit.position if not hit.is_empty() else at
 			moosling.visual.sprite_frames = own_frames  # the A/B shot swaps in the old reference image
+			if moosling.visual.has_node("WorldSpriteLight"): moosling.visual.get_node("WorldSpriteLight").free()
 			moosling.facing = shot.dirs[mini(i,shot.dirs.size()-1)]
 			moosling._apply_pivot()
 			moosling.visual.play(shot.clip+"_"+moosling.facing)
@@ -90,6 +92,7 @@ func run() -> void:
 				moosling.visual.sprite_frames = old
 				moosling.visual.play("default")
 				moosling.visual.offset = Vector2(-56,-10)
+				WorldSpriteLight.attach(moosling.visual)  # generic lit world sprite
 		for i in range(60): await process_frame
 		await RenderingServer.frame_post_draw
 		var image: Image = root.get_texture().get_image()

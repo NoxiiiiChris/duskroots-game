@@ -48,7 +48,7 @@ func run() -> void:
 	if moosling==null:
 		finish(app)
 		return
-	check(moosling.visual.shaded and moosling.visual.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and moosling.get_node("SunShadow").cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and not moosling.has_node("BlobShadow"),"Moosling is lit by the scene (dark at night) and casts the sun shadow, no blob")
+	check(WorldSpriteLight.lit_like_ground(moosling.visual.material_override) and not moosling.visual.shaded and moosling.visual.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and moosling.get_node("SunShadow").cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and not moosling.has_node("BlobShadow"),"Moosling is lit like the ground (dark at night) and casts the sun shadow, no blob")
 	var frames := moosling.visual.sprite_frames
 	var all_clips := true
 	for clip in ["idle","walk","flee","curious","tame"]:
