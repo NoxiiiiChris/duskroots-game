@@ -83,7 +83,7 @@ func pick(id: String) -> void:
 func fuse_once() -> Dictionary:
 	if slots[0].is_empty() or slots[1].is_empty(): return {"ok":false,"reason":"nothing"}
 	var result: Dictionary = app.session.world.fuse("local",slots[0],slots[1])
-	if result.ok and result.discovered: _say(DuskrootLocale.t("FUSION_NEW") % _name(result.recipe))
+	if result.ok and result.discovered: _say(DuskrootLocale.t("FUSION_NEW") % _name(MaterialRegistry.result_of(result.recipe)))
 	elif not result.ok: _say(DuskrootLocale.t({"nothing":"FUSION_NOTHING","energy":"TOOL_NO_ENERGY"}.get(result.reason,"FUSION_MATTER")))
 	return result
 
@@ -180,7 +180,7 @@ func _draw() -> void:
 	y += rows*CELL+8
 	# Slots: A + B -> result.
 	var result := MaterialRegistry.recipe_for(slots[0],slots[1]) if not slots[0].is_empty() and not slots[1].is_empty() else ""
-	var shown := result if known!=null and known.has_recipe(result) else ""
+	var shown := MaterialRegistry.result_of(result) if known!=null and known.has_recipe(result) else ""
 	for index in range(2):
 		var rect := Rect2(Vector2(origin.x+30+index*44,y),Vector2(18,18))
 		_targets.append({"kind":"slot","index":index,"rect":rect})
@@ -206,7 +206,7 @@ func _draw() -> void:
 			if focus==_targets.size()-1: draw_rect(rect,Color(ACCENT,0.18))
 			var pair: Array = MaterialRegistry.RECIPES[id].pair
 			var amounts: Dictionary = MaterialRegistry.RECIPES[id].amounts
-			var text := "%s %s + %s = %s" % [str(amounts.get(pair[0],1)) if not MaterialRegistry.is_element(pair[0]) else "",_name(pair[0]),_name(pair[1]),_name(id)]
+			var text := "%s %s + %s = %s" % [str(amounts.get(pair[0],1)) if not MaterialRegistry.is_element(pair[0]) else "",_name(pair[0]),_name(pair[1]),_name(MaterialRegistry.result_of(id))]
 			draw_string(font,rect.position+Vector2(3,8),text.strip_edges(),HORIZONTAL_ALIGNMENT_LEFT,-1,8,IDLE)
 			y += 11
 	draw_string(font,Vector2(origin.x,origin.y+height-6),DuskrootLocale.t("FUSION_HINT"),HORIZONTAL_ALIGNMENT_CENTER,WIDTH,6,DIM)

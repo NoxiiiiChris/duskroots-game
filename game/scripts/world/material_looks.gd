@@ -19,6 +19,8 @@ const PALETTES := {
 	"glass":[Color8(120,190,200),Color8(170,225,230),Color8(235,255,255)],
 	"ice":[Color8(110,160,210),Color8(150,200,235),Color8(210,240,255)],
 }
+## Glass lets a little of the world through (user: "not overdone").
+const OPACITY := {"glass":0.8}
 const PATTERN_PX := 16
 const PATTERN_METRES := 0.5
 static var _cache := {}
@@ -33,7 +35,7 @@ static func material(key: String) -> Material:
 
 static func _top(id: String) -> ShaderMaterial:
 	var result := ShaderMaterial.new()
-	result.shader = load(TOP_SHADER)
+	result.shader = load(TOP_SHADER) if not OPACITY.has(id) else _translucent_top(float(OPACITY[id]))
 	if PACK_TOPS.has(id):
 		result.set_shader_parameter("tile",load(TerrainPresenter.PACK_DIR+PACK_TOPS[id]+"_top.png"))
 		result.set_shader_parameter("tile_metres",TerrainPresenter.TOP_TILE_METRES)
@@ -45,8 +47,21 @@ static func _top(id: String) -> ShaderMaterial:
 		result.set_shader_parameter("tile_metres",PATTERN_METRES)
 	return result
 
+## Translucent variant of the top shader (only translucent materials pay for
+## the alpha pass; every other top stays opaque).
+static func _translucent_top(opacity: float) -> Shader:
+	var key := "shader:%.2f" % opacity
+	if _cache.has(key): return _cache[key]
+	var shader := Shader.new()
+	shader.code = (load(TOP_SHADER) as Shader).code.replace("SPECULAR = 0.0;","SPECULAR = 0.0;\n\tALPHA = %.2f;" % opacity)
+	_cache[key] = shader
+	return shader
+
 static func _side(id: String) -> StandardMaterial3D:
 	var result := StandardMaterial3D.new()
+	if OPACITY.has(id):
+		result.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		result.albedo_color = Color(1,1,1,float(OPACITY[id]))
 	if PACK_SIDES.has(id):
 		result.albedo_texture = load(TerrainPresenter.PACK_DIR+PACK_SIDES[id]+"_side.png")
 	else:

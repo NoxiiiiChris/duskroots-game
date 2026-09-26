@@ -25,6 +25,8 @@ var hud: DuskrootHud
 var tool: RiftTool
 var tool_hud: RiftToolHud
 var fusion: FusionPanel
+## Pixel particle engine of the open world (A3 feedback) and footstep puffs.
+var particles: PixelParticles
 var menu: Control
 var menu_scrim: ColorRect
 var menu_items: Control
@@ -232,6 +234,11 @@ func _configure_edit_authority() -> void:
 	tool = RiftTool.new()
 	tool.name = "RiftTool"
 	world_root.add_child(tool)
+	particles = PixelParticles.new()
+	world_root.add_child(particles)
+	var footsteps := FootstepDust.new()
+	footsteps.configure(self,particles)
+	world_root.add_child(footsteps)
 	tool.configure(self)
 	tool_hud.configure(tool)
 

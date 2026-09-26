@@ -184,13 +184,12 @@ func fuse(player_id: String, a: String, b: String) -> Dictionary:
 	var costs: Dictionary = entry.amounts
 	for id: String in costs:
 		if memory.amount(id)<int(costs[id]): return fail.call("matter")
-	var energy := float(entry.energy_steps)
-	if energy>0.0:
+	if entry.element:
 		var owner: PlayerVitalsState = vitals.get(player_id)
-		if owner==null or not spend_rift_energy(player_id,energy*owner.rift_energy_max/MaterialRegistry.DISSOLVE_STEPS_PER_POOL):
+		if owner==null or not spend_rift_energy(player_id,owner.rift_energy_max/MaterialRegistry.FUSION_RESULTS_PER_POOL):
 			return fail.call("energy")
 	memory.try_debit(costs)
-	var learned := memory.credit({recipe:1})
+	var learned := memory.credit({MaterialRegistry.result_of(recipe):1})
 	var discovered := memory.learn_recipe(recipe)
 	_store_matter(player_id)
 	_discovered(player_id,"material",learned.size())

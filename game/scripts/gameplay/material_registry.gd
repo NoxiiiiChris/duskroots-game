@@ -11,8 +11,12 @@ extends RefCounted
 ## bush 3 wood, stump/log 4 wood, rock 4..16 stone by footprint.
 
 const NONE := 0
-## A full rift-energy pool dissolves about this many column steps (A2).
-const DISSOLVE_STEPS_PER_POOL := 150.0
+## A full rift-energy pool dissolves about this many column steps (A2: 150;
+## 4x cheaper after the user's A3 test, 2026-09-26).
+const DISSOLVE_STEPS_PER_POOL := 600.0
+## Fusion with an element ingredient: results per full pool (A3 decision:
+## the price of two A2 dissolve steps, ≈ 75 per pool; unchanged by the cut).
+const FUSION_RESULTS_PER_POOL := 75.0
 ## Index -> id; index 0 is "no material".
 const IDS := ["","earth","stone","sand","snow","wood","water","glass","clay","ice","brick"]
 ## Materials that can be built into terrain columns (water is an ingredient).
@@ -31,13 +35,19 @@ const NATURAL_DEPTH := 4
 ## id>" (the material "water" and the element "water" must never mix); every
 ## base element is offered and any player may use any (user decision).
 const ELEMENT_PREFIX := "element:"
-## Fusion recipes (order-independent pairs). `amounts` per ingredient; an
-## element ingredient costs `energy_steps` dissolve steps of rift energy.
+## Fusion recipes (order-independent pairs), keyed by recipe id; several
+## recipes may make the same `result`. `amounts` per material ingredient; an
+## element ingredient costs one fusion energy unit per result (2 -> 1).
 const RECIPES := {
-	"glass":{"pair":["sand","element:flame"],"amounts":{"sand":2},"energy_steps":2},
-	"clay":{"pair":["earth","water"],"amounts":{"earth":1,"water":1},"energy_steps":0},
-	"ice":{"pair":["snow","element:frost"],"amounts":{"snow":2},"energy_steps":2},
-	"brick":{"pair":["stone","wood"],"amounts":{"stone":1,"wood":1},"energy_steps":0},
+	"glass":{"result":"glass","pair":["sand","element:flame"],"amounts":{"sand":2},"element":true},
+	"clay":{"result":"clay","pair":["earth","water"],"amounts":{"earth":1,"water":1},"element":false},
+	"ice":{"result":"ice","pair":["snow","element:frost"],"amounts":{"snow":2},"element":true},
+	"brick":{"result":"brick","pair":["stone","wood"],"amounts":{"stone":1,"wood":1},"element":false},
+	# Earth and water elements (user decision 2026-09-26, after the element set changed).
+	"stone_pressed":{"result":"stone","pair":["sand","element:earth"],"amounts":{"sand":2},"element":true},
+	"brick_fired":{"result":"brick","pair":["clay","element:earth"],"amounts":{"clay":2},"element":true},
+	"clay_wet":{"result":"clay","pair":["earth","element:water"],"amounts":{"earth":2},"element":true},
+	"ice_frozen":{"result":"ice","pair":["snow","element:water"],"amounts":{"snow":2},"element":true},
 }
 ## Tool shapes (rift tool templates): open from the start / discoverable.
 const OPEN_SHAPES := ["free","level"]
@@ -73,6 +83,10 @@ static func prop_yield(prop: Dictionary) -> Dictionary:
 			var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
 			return {"stone":clampi(roundi(4.0+footprint.x*footprint.y*4.0),4,16)}
 	return {}
+
+## Material a recipe makes.
+static func result_of(recipe: String) -> String:
+	return str(RECIPES.get(recipe,{}).get("result",""))
 
 ## Recipe id for an ingredient pair (any order), or "".
 static func recipe_for(a: String, b: String) -> String:
