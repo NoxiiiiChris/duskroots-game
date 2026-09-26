@@ -30,8 +30,10 @@ sys.path.insert(0, str(HERE.parent.parent))
 
 import importlib  # noqa: E402
 
+import actions  # noqa: E402
 import blender_render_rig  # noqa: E402
 
+importlib.reload(actions)
 importlib.reload(blender_render_rig)  # live MCP sessions keep modules cached between runs
 build_render_rig = blender_render_rig.build_render_rig
 load_profile = blender_render_rig.load_profile
@@ -271,6 +273,9 @@ def apply_reshape(body, arm, shape: dict) -> None:
     body.data.update()
 
 
+JOINTS: dict[str, Vector] = {}  # UniRig bone heads/tails in master metres (set by import_body)
+
+
 def import_body(col, profile: dict, target: dict, reshape: dict | None = None
                 ) -> tuple[bpy.types.Object, bpy.types.Image, dict]:
     src = CHAR["source_model"]
@@ -287,6 +292,12 @@ def import_body(col, profile: dict, target: dict, reshape: dict | None = None
     shape = reshape or {}
     if shape.get("bones"):
         apply_reshape(body, next(o for o in new if o.type == "ARMATURE"), shape)
+    arm = next((o for o in new if o.type == "ARMATURE"), None)
+    joints_src = {}
+    if arm is not None:  # joint guide for our own rig (the UniRig armature itself is dropped)
+        for b in arm.data.bones:
+            joints_src[b.name + ".head"] = arm.matrix_world @ b.head_local
+            joints_src[b.name + ".tail"] = arm.matrix_world @ b.tail_local
     mw = body.matrix_world.copy()
     body.parent = None
     for o in new:
@@ -320,7 +331,10 @@ def import_body(col, profile: dict, target: dict, reshape: dict | None = None
     z0 = co[:, 2].min()
     ground = co[co[:, 2] <= z0 + src["ground_band"] * (co[:, 2].max() - z0)]
     off = Vector(((ground[:, 0].max() + ground[:, 0].min()) / 2, (ground[:, 1].max() + ground[:, 1].min()) / 2, z0))
-    mesh.transform(Matrix.Diagonal((s, s, s, 1.0)) @ Matrix.Translation(-off))
+    to_master = Matrix.Diagonal((s, s, s, 1.0)) @ Matrix.Translation(-off)
+    mesh.transform(to_master)
+    JOINTS.clear()
+    JOINTS.update({k: to_master @ v for k, v in joints_src.items()})
     for p in mesh.polygons:
         p.use_smooth = True
     mesh.update()
@@ -404,9 +418,146 @@ def build_material(base: bpy.types.Image, threads: bpy.types.Image) -> bpy.types
     return mat
 
 
+# ---------------------------------------------------------------- rig
+def _joint(ref) -> Vector:
+    """A rig_setup joint: "Bone_NNN.head" / ".tail" of the UniRig guide, [x, y, z] master metres,
+    or {"ground": ref} (the point on z = 0 below ref)."""
+    if isinstance(ref, dict):
+        v = _joint(ref["ground"])
+        return Vector((v.x, v.y, 0.0))
+    if isinstance(ref, list):
+        return Vector(ref)
+    return JOINTS[ref].copy()
+
+
+def _calibrate_pole(rig, con, chain: list[str]) -> float:
+    """Pole angle that keeps the rest pose unchanged (searched, so it holds for any proportions)."""
+    best = (0.0, 1e9)
+    for tenth in range(-1800, 1800, 5):
+        con.pole_angle = math.radians(tenth / 10)
+        bpy.context.view_layer.update()
+        err = 0.0
+        for n in chain:
+            q = rig.pose.bones[n].matrix.to_quaternion()
+            err += q.rotation_difference(rig.data.bones[n].matrix_local.to_quaternion()).angle
+        if err < best[1]:
+            best = (con.pole_angle, err)
+    return best[0]
+
+
+def build_rig(col, root_obj) -> bpy.types.Object:
+    """Own named rig (user decision 2026-09-26, hybrid): joints from the UniRig guide
+    (character.json "rig_setup" "bones"), paw IK with pole per leg."""
+    cfg = CHAR["rig_setup"]
+    arm = bpy.data.armatures.new("FADENFUCHS_rig_data")
+    arm.display_type = "OCTAHEDRAL"
+    rig = bpy.data.objects.new("FADENFUCHS_RIG", arm)
+    col.objects.link(rig)
+    rig.parent = root_obj
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm.edit_bones
+    root = eb.new("ROOT"); root.head = (0, 0, 0); root.tail = (0, 0.2, 0); root.use_deform = False
+    for name, head, tail, parent, deform in cfg["bones"]:
+        b = eb.new(name)
+        b.head, b.tail = _joint(head), _joint(tail)
+        b.parent = eb[parent]
+        b.use_deform = deform
+        b.use_connect = False
+    for leg in cfg["legs"]:
+        paw = eb[leg["paw"]]
+        ik = eb.new(leg["ik"])
+        ik.head = paw.head.copy(); ik.tail = paw.head + Vector((0.0, -0.08, 0.0))
+        ik.parent = eb["ROOT"]; ik.use_deform = False
+        paw.parent = ik
+        mid = eb[leg["chain"][1]].head
+        pole = eb.new(leg["pole"])
+        off = Vector((0.0, leg["pole_y"], 0.0))
+        pole.head = mid + off; pole.tail = mid + off + Vector((0.0, 0.0, 0.08))
+        pole.parent = eb["ROOT"]; pole.use_deform = False
+    # rolls: steep bones (legs, ears, tail) local Z forward (-Y): rot X = pitch, rot Z = side swing;
+    # flat bones (hips, spine, neck, head) local Z up: rot X = pitch, rot Z = turn; controls Z up
+    for b in eb:
+        d = (b.tail - b.head).normalized()
+        steep = abs(d.z) > 0.7 and not b.name.startswith(("IK_", "POLE_"))
+        b.align_roll(Vector((0.0, -1.0, 0.0)) if steep else Vector((0.0, 0.0, 1.0)))
+    bpy.ops.object.mode_set(mode="OBJECT")
+    pb = rig.pose.bones
+    for leg in cfg["legs"]:
+        c = pb[leg["chain"][-1]].constraints.new("IK")
+        c.target = rig; c.subtarget = leg["ik"]
+        c.pole_target = rig; c.pole_subtarget = leg["pole"]
+        c.chain_count = len(leg["chain"])
+        c.pole_angle = _calibrate_pole(rig, c, leg["chain"])
+    for p in pb:
+        p.rotation_mode = "XYZ"
+    ctrl = arm.collections.new("CONTROLS")
+    dfm = arm.collections.new("DEFORM")
+    for b in arm.bones:
+        (dfm if b.use_deform else ctrl).assign(b)
+    return rig
+
+
+def _seg_dist(co: np.ndarray, a: Vector, b: Vector) -> np.ndarray:
+    a, b = np.array(a), np.array(b)
+    ab = b - a
+    t = np.clip(((co - a) @ ab) / max(ab @ ab, 1e-12), 0.0, 1.0)
+    return np.linalg.norm(co - (a + t[:, None] * ab), axis=1)
+
+
+def rig_weights(body, rig) -> dict[str, np.ndarray]:
+    """Hybrid weights (user decision 2026-09-26, character.json "rig_setup" "weights"):
+    legs take the GLB's UniRig leg weights (they swing cleanly), summed per own leg bone;
+    the rest of each vertex (1 - legs) goes to the body, head, ear and tail bones by inverse
+    distance to the bone segments (power `idw_power`): a smooth function of position, so the
+    overlapping fur shells move together and head and ears stay nearly rigid."""
+    W = CHAR["rig_setup"]["weights"]
+    mesh = body.data
+    n = len(mesh.vertices)
+    co = np.empty(n * 3)
+    mesh.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    groups = {g.index: g.name for g in body.vertex_groups}
+    uni: dict[str, np.ndarray] = {}
+    for v in mesh.vertices:
+        for g in v.groups:
+            uni.setdefault(groups[g.group], np.zeros(n))[v.index] = g.weight
+    total = np.maximum(sum(uni.values()), 1e-9)
+    out: dict[str, np.ndarray] = {}
+    for bone, sources in W["legs"].items():
+        out[bone] = sum(uni.get(src, np.zeros(n)) for src in sources) / total
+    legs = np.clip(sum(out.values()), 0.0, 1.0)
+    bones = {b.name: b for b in rig.data.bones}
+    inv = {}
+    for name in W["idw_bones"]:
+        b = bones[name]
+        d = _seg_dist(co, b.head_local, b.tail_local)
+        inv[name] = 1.0 / np.maximum(d, 1e-4) ** W["idw_power"]
+    isum = sum(inv.values())
+    for name, v in inv.items():
+        out[name] = (1.0 - legs) * v / isum
+    return out
+
+
+def bind(body, rig) -> dict:
+    weights = rig_weights(body, rig)
+    body.vertex_groups.clear()  # the UniRig groups were only the leg-weight source
+    stats = {}
+    for name, w in weights.items():
+        vg = body.vertex_groups.new(name=name)
+        idx = np.nonzero(w > 1e-4)[0]
+        for i in idx:
+            vg.add([int(i)], float(w[i]), "REPLACE")
+        stats[name] = int(len(idx))
+    body.parent = rig
+    mod = body.modifiers.new("rig", "ARMATURE")
+    mod.object = rig
+    return stats
+
+
 # ---------------------------------------------------------------- main
 def build(save: bool = False, save_copy: Path | None = None, target: str | dict | None = None,
-          threads: bool = True, reshape: str | None = None) -> dict:
+          threads: bool = True, reshape: str | None = None, pose_style: dict | None = None) -> dict:
     """target: a name of source_model "targets" (e.g. "juvenile") or a dict ({"height_px": ..}); default
     source_model "target" (the adult).
     reshape: a name of source_model "reshapes"; default source_model "reshape" (none when absent)."""
@@ -451,7 +602,12 @@ def build(save: bool = False, save_copy: Path | None = None, target: str | dict 
         if img.users == 0:
             bpy.data.images.remove(img)
 
-    info = {"objects": sorted(o.name for o in bpy.data.objects), "body": body_info}
+    rig = build_rig(rig_col, root)
+    body_info["weights"] = bind(body, rig)
+    body_info["bones"] = [b.name for b in rig.data.bones]
+    info_actions = actions.build_all(rig, pose_style)
+
+    info = {"objects": sorted(o.name for o in bpy.data.objects), "body": body_info, "actions": info_actions}
     if save_copy is not None:
         Path(save_copy).parent.mkdir(parents=True, exist_ok=True)
         for img in (base, thread_img):
@@ -472,8 +628,9 @@ if __name__ == "__main__":
     copy = next((a.split("=", 1)[1] for a in argv if a.startswith("--save-copy=")), None)
     tgt = next((a.split("=", 1)[1] for a in argv if a.startswith("--target=")), None)
     shp = next((a.split("=", 1)[1] for a in argv if a.startswith("--reshape=")), None)
+    style = next((json.loads(a.split("=", 1)[1]) for a in argv if a.startswith("--style=")), None)
     if tgt and tgt.startswith("{"):
         tgt = json.loads(tgt)
     print("FADENFUCHS_BUILD", json.dumps(build(save="--save" in argv, save_copy=Path(copy) if copy else None,
                                                target=tgt, threads="--no-threads" not in argv,
-                                               reshape=shp)))
+                                               reshape=shp, pose_style=style)))

@@ -15,7 +15,9 @@
   "frame": "128x128, new profile duskroot_pixel_creature_128 at the pipeline pixel density",
   "size_variants": "juvenile and adult; the juvenile is the same model rendered uniformly smaller (scale chosen at the model gate)",
   "threads": "the cream thread lines are missing from the GLB texture: projected from the user's 8-view reference onto the mesh, rendered as 1-px lines, glowing in the element tint in the game",
-  "model_gate_2026_09_26": "proportion A: GLB unchanged (upright tail); adult size ears-to-paws 83 px; juvenile 70 %; threads transferred part-wise from the reference"
+  "model_gate_2026_09_26": "proportion A: GLB unchanged (upright tail); adult size ears-to-paws 83 px; juvenile 70 %; threads transferred part-wise from the reference",
+  "rig_gate_2026_09_26": "hybrid rig approved (9 stress poses, clay + pixel); the upright tail must not fold far back in clips (E/W frame edge)",
+  "clips_2026_09_26": "idle, walk, flee, curious, tame (Moosling base) + sit/lie, pounce, normal jump, attack, fall (off ledges); details pending"
  },
  "source_model": {
   "file": "art/blender/creatures/fadenfuchs/source/fox_source.glb",
@@ -366,7 +368,6 @@
   "reference_note": "Konzeptbild ohne sauberes Pixelraster (~7 px pro Kunstpixel), hier auf die South-H\u00f6he des Renders skaliert und auf die Bodenlinie gestellt: Proportionen und Linienf\u00fchrung vergleichen, nicht Pixel.",
   "note": "creature_compare.py view: crop [x,y,w,h], ground row = frame anchor row; element tints only the thread glow (approximation of the game glow)"
  },
- "animations": {},
  "palette": [
   [
    1,
@@ -464,5 +465,369 @@
    255
   ]
  ],
- "palette_note": "derive_palette.py --colours 16: frequency-weighted median cut of the 8 cut reference views + the reserved bands (outline, thread, no_face)"
+ "palette_note": "derive_palette.py --colours 16: frequency-weighted median cut of the 8 cut reference views + the reserved bands (outline, thread, no_face)",
+ "rig_setup": {
+  "note": "Hybrid rig (user decision 2026-09-26). Joints from the GLB's UniRig guide (\"Bone_NNN.head/.tail\" in master metres after scaling; {\"ground\": ref} = the point on z 0 below). .L = +X (UniRig chains 011-007 hind, 033-029 front), .R = -X (006-002, 028-024). COG stands on the ground below the body centre (scale = squash about the ground). Each leg: 3-bone IK chain (chain) ending at the paw, which the IK control owns (planted paws); pole in front (hind knee) or behind (front elbow), pole angle auto-calibrated. Tail Bone_016+015 merge into TAIL.5.",
+  "bones": [
+   [
+    "COG",
+    {
+     "ground": "Bone_000.head"
+    },
+    "Bone_000.head",
+    "ROOT",
+    false
+   ],
+   [
+    "HIPS",
+    "Bone_000.head",
+    "Bone_000.tail",
+    "COG",
+    true
+   ],
+   [
+    "SPINE",
+    "Bone_014.head",
+    "Bone_013.tail",
+    "COG",
+    true
+   ],
+   [
+    "NECK",
+    "Bone_013.tail",
+    "Bone_023.tail",
+    "SPINE",
+    true
+   ],
+   [
+    "HEAD",
+    "Bone_023.tail",
+    "Bone_022.tail",
+    "NECK",
+    true
+   ],
+   [
+    "EAR.L",
+    "Bone_036.head",
+    "Bone_034.tail",
+    "HEAD",
+    true
+   ],
+   [
+    "EAR.R",
+    "Bone_039.head",
+    "Bone_037.tail",
+    "HEAD",
+    true
+   ],
+   [
+    "TAIL.1",
+    "Bone_020.head",
+    "Bone_020.tail",
+    "HIPS",
+    true
+   ],
+   [
+    "TAIL.2",
+    "Bone_019.head",
+    "Bone_019.tail",
+    "TAIL.1",
+    true
+   ],
+   [
+    "TAIL.3",
+    "Bone_018.head",
+    "Bone_018.tail",
+    "TAIL.2",
+    true
+   ],
+   [
+    "TAIL.4",
+    "Bone_017.head",
+    "Bone_017.tail",
+    "TAIL.3",
+    true
+   ],
+   [
+    "TAIL.5",
+    "Bone_016.head",
+    "Bone_015.tail",
+    "TAIL.4",
+    true
+   ],
+   [
+    "HIND_THIGH.L",
+    "Bone_011.head",
+    "Bone_011.tail",
+    "HIPS",
+    true
+   ],
+   [
+    "HIND_SHIN.L",
+    "Bone_010.head",
+    "Bone_010.tail",
+    "HIND_THIGH.L",
+    true
+   ],
+   [
+    "HIND_HOCK.L",
+    "Bone_009.head",
+    "Bone_009.tail",
+    "HIND_SHIN.L",
+    true
+   ],
+   [
+    "HIND_PAW.L",
+    "Bone_008.head",
+    "Bone_007.tail",
+    "HIND_HOCK.L",
+    true
+   ],
+   [
+    "FRONT_ARM.L",
+    "Bone_033.head",
+    "Bone_033.tail",
+    "SPINE",
+    true
+   ],
+   [
+    "FRONT_FOREARM.L",
+    "Bone_032.head",
+    "Bone_032.tail",
+    "FRONT_ARM.L",
+    true
+   ],
+   [
+    "FRONT_WRIST.L",
+    "Bone_031.head",
+    "Bone_031.tail",
+    "FRONT_FOREARM.L",
+    true
+   ],
+   [
+    "FRONT_PAW.L",
+    "Bone_030.head",
+    "Bone_029.tail",
+    "FRONT_WRIST.L",
+    true
+   ],
+   [
+    "HIND_THIGH.R",
+    "Bone_006.head",
+    "Bone_006.tail",
+    "HIPS",
+    true
+   ],
+   [
+    "HIND_SHIN.R",
+    "Bone_005.head",
+    "Bone_005.tail",
+    "HIND_THIGH.R",
+    true
+   ],
+   [
+    "HIND_HOCK.R",
+    "Bone_004.head",
+    "Bone_004.tail",
+    "HIND_SHIN.R",
+    true
+   ],
+   [
+    "HIND_PAW.R",
+    "Bone_003.head",
+    "Bone_002.tail",
+    "HIND_HOCK.R",
+    true
+   ],
+   [
+    "FRONT_ARM.R",
+    "Bone_028.head",
+    "Bone_028.tail",
+    "SPINE",
+    true
+   ],
+   [
+    "FRONT_FOREARM.R",
+    "Bone_027.head",
+    "Bone_027.tail",
+    "FRONT_ARM.R",
+    true
+   ],
+   [
+    "FRONT_WRIST.R",
+    "Bone_026.head",
+    "Bone_026.tail",
+    "FRONT_FOREARM.R",
+    true
+   ],
+   [
+    "FRONT_PAW.R",
+    "Bone_025.head",
+    "Bone_024.tail",
+    "FRONT_WRIST.R",
+    true
+   ]
+  ],
+  "legs": [
+   {
+    "chain": [
+     "HIND_THIGH.L",
+     "HIND_SHIN.L",
+     "HIND_HOCK.L"
+    ],
+    "paw": "HIND_PAW.L",
+    "ik": "IK_HIND.L",
+    "pole": "POLE_HIND.L",
+    "pole_y": -0.3
+   },
+   {
+    "chain": [
+     "FRONT_ARM.L",
+     "FRONT_FOREARM.L",
+     "FRONT_WRIST.L"
+    ],
+    "paw": "FRONT_PAW.L",
+    "ik": "IK_FRONT.L",
+    "pole": "POLE_FRONT.L",
+    "pole_y": 0.3
+   },
+   {
+    "chain": [
+     "HIND_THIGH.R",
+     "HIND_SHIN.R",
+     "HIND_HOCK.R"
+    ],
+    "paw": "HIND_PAW.R",
+    "ik": "IK_HIND.R",
+    "pole": "POLE_HIND.R",
+    "pole_y": -0.3
+   },
+   {
+    "chain": [
+     "FRONT_ARM.R",
+     "FRONT_FOREARM.R",
+     "FRONT_WRIST.R"
+    ],
+    "paw": "FRONT_PAW.R",
+    "ik": "IK_FRONT.R",
+    "pole": "POLE_FRONT.R",
+    "pole_y": 0.3
+   }
+  ],
+  "weights": {
+   "note": "build_master.rig_weights: legs = the UniRig leg weights summed per own bone (normalised by the vertex's UniRig total); the rest (1 - legs) goes to idw_bones by inverse distance to the bone segments ^ idw_power (smooth in position: overlapping fur shells move together, head and ears nearly rigid).",
+   "legs": {
+    "HIND_THIGH.L": [
+     "Bone_011"
+    ],
+    "HIND_SHIN.L": [
+     "Bone_010"
+    ],
+    "HIND_HOCK.L": [
+     "Bone_009"
+    ],
+    "HIND_PAW.L": [
+     "Bone_008",
+     "Bone_007"
+    ],
+    "FRONT_ARM.L": [
+     "Bone_033"
+    ],
+    "FRONT_FOREARM.L": [
+     "Bone_032"
+    ],
+    "FRONT_WRIST.L": [
+     "Bone_031"
+    ],
+    "FRONT_PAW.L": [
+     "Bone_030",
+     "Bone_029"
+    ],
+    "HIND_THIGH.R": [
+     "Bone_006"
+    ],
+    "HIND_SHIN.R": [
+     "Bone_005"
+    ],
+    "HIND_HOCK.R": [
+     "Bone_004"
+    ],
+    "HIND_PAW.R": [
+     "Bone_003",
+     "Bone_002"
+    ],
+    "FRONT_ARM.R": [
+     "Bone_028"
+    ],
+    "FRONT_FOREARM.R": [
+     "Bone_027"
+    ],
+    "FRONT_WRIST.R": [
+     "Bone_026"
+    ],
+    "FRONT_PAW.R": [
+     "Bone_025",
+     "Bone_024"
+    ]
+   },
+   "idw_bones": [
+    "HIPS",
+    "SPINE",
+    "NECK",
+    "HEAD",
+    "EAR.L",
+    "EAR.R",
+    "TAIL.1",
+    "TAIL.2",
+    "TAIL.3",
+    "TAIL.4",
+    "TAIL.5"
+   ],
+   "idw_power": 8
+  }
+ },
+ "animations": {
+  "rig_stress": {
+   "action": "FADENFUCHS_RIG_STRESS",
+   "game": false,
+   "frame_start": 1,
+   "frame_end": 18,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17
+   ],
+   "fps": 2,
+   "loop": true,
+   "frame_durations_ms": [
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "frame_semantics": [
+    "rest",
+    "stride",
+    "crouch_pounce",
+    "airborne_leap",
+    "head_turn_ears",
+    "tail_wag",
+    "tail_curl",
+    "sit",
+    "front_paw_raise"
+   ],
+   "note": "Rig gate only (never exported to the game)"
+  }
+ }
 }
