@@ -18,7 +18,7 @@
   "model_gate_2026_09_26": "proportion A: GLB unchanged (upright tail); adult size ears-to-paws 83 px; juvenile 70 %; threads transferred part-wise from the reference",
   "rig_gate_2026_09_26": "hybrid rig approved (9 stress poses, clay + pixel); the upright tail must not fold far back in clips (E/W frame edge)",
   "clips_2026_09_26": "idle, walk, flee, curious, tame (Moosling base) + sit and sleep (each with a transition in), pounce (mouse jump), jump (physics phases like the player), attack (companion leap-bite with active/impact events), fall (off ledges); start counts/timings from the proposal table, each clip rendered neutral/deutlich/stark, the user picks per clip; order: idle, walk, flee first",
-  "style_levels": "idle neutral, walk deutlich, flee stark (user 2026-09-26, after comparing all three); walk: the short thick legs read only from deutlich on; curious neutral, sit deutlich, sleep deutlich"
+  "style_levels": "idle neutral, walk deutlich, flee stark (user 2026-09-26, after comparing all three); walk: the short thick legs read only from deutlich on; curious neutral, sit deutlich, sleep deutlich; jump, fall, pounce, attack, tame deutlich (pounce stark leaves the 128 px frame)"
  },
  "source_model": {
   "file": "art/blender/creatures/fadenfuchs/source/fox_source.glb",
@@ -1226,6 +1226,354 @@
      0,
      0,
      0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   }
+  },
+  "jump": {
+   "action": "FADENFUCHS_JUMP",
+   "frame_start": 1,
+   "frame_end": 14,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    200,
+    200,
+    200,
+    100,
+    200
+   ],
+   "frame_semantics": [
+    "crouch",
+    "launch",
+    "rise_hold",
+    "apex_hold",
+    "fall_hold",
+    "impact",
+    "recovery"
+   ],
+   "phases": {
+    "ground": [
+     0,
+     0
+    ],
+    "takeoff": [
+     1,
+     1
+    ],
+    "rise_hold": 2,
+    "apex": 3,
+    "apex_speed": 1.4,
+    "fall_hold": 4,
+    "landing": [
+     5,
+     6
+    ]
+   },
+   "frame_count_rationale": "Proposal accepted 2026-09-26: 7 held poses, physics drives the held phases like the player's jump (no step phases)",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    "note": "height comes from the game physics (phases), not from height_px"
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   }
+  },
+  "fall": {
+   "action": "FADENFUCHS_FALL",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    200,
+    100,
+    100,
+    100,
+    200
+   ],
+   "frame_semantics": [
+    "enter",
+    "fall_hold",
+    "land_light",
+    "settle_light",
+    "land_heavy",
+    "recover_heavy"
+   ],
+   "phases": {
+    "start_delay": 0.12,
+    "enter": 0,
+    "hold": 1,
+    "land_light": [
+     2,
+     3
+    ],
+    "land_heavy": [
+     4,
+     5
+    ],
+    "min_height": 0.7,
+    "heavy_height": 2.0
+   },
+   "frame_count_rationale": "Proposal accepted 2026-09-26: ledge fall like the player's (6 poses, heights as the player's until tuned in game)",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   }
+  },
+  "pounce": {
+   "action": "FADENFUCHS_POUNCE",
+   "frame_start": 1,
+   "frame_end": 18,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    200,
+    100,
+    100,
+    100,
+    200,
+    100,
+    100,
+    200,
+    100
+   ],
+   "frame_semantics": [
+    "stalk_crouch",
+    "wiggle_L",
+    "wiggle_R",
+    "launch",
+    "arc",
+    "dive",
+    "land_rump_high",
+    "pin",
+    "recover"
+   ],
+   "frame_count_rationale": "Proposal accepted 2026-09-26: mouse jump, 9 poses 1.2 s, one-shot; the game lifts the sprite",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     6,
+     16,
+     10,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   }
+  },
+  "attack": {
+   "action": "FADENFUCHS_ATTACK",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "crouch",
+    "coil",
+    "lunge",
+    "bite",
+    "shake",
+    "recover"
+   ],
+   "frame_count_rationale": "Proposal accepted 2026-09-26: companion leap-bite, 6 x 100 ms",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     4,
+     1,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    "events": {
+     "active_ms": [
+      200,
+      400
+     ],
+     "impact_ms": 300,
+     "recovery_ms": 600
+    },
+    "note": "events on the 10 fps grid: lunge+bite are active, the bite frame hits"
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   }
+  },
+  "tame": {
+   "action": "FADENFUCHS_TAME",
+   "frame_start": 1,
+   "frame_end": 14,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    200,
+    200,
+    100,
+    200,
+    100
+   ],
+   "frame_semantics": [
+    "crouch",
+    "takeoff",
+    "air_wag_L",
+    "air_wag_R",
+    "land",
+    "wag_L",
+    "wag_R"
+   ],
+   "frame_count_rationale": "Proposal accepted 2026-09-26: joy hop + tail wag, 7 poses 1.0 s, one-shot on tamed; the game lifts the sprite",
+   "game": {
+    "height_px": [
+     0,
+     3,
+     12,
+     10,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
      0,
      0,
      0,

@@ -211,6 +211,88 @@ SLEEP_POSES = [
 ]
 SLEEP_KEYS = {1 + 2 * i: pose for i, pose in enumerate(SLEEP_POSES)}
 
+# Airborne clips animate in place: the game lifts the sprite per frame (character.json
+# game.height_px, like the Slime and the Moosling). Tucked paws are lifted relative to the ground.
+_TUCK = {"FL": (0.02, 0.07), "FR": (0.02, 0.07), "HL": (-0.02, 0.06), "HR": (-0.02, 0.06)}
+
+# --- JUMP: 7 poses; physics drives the held phases (character.json "phases" like the player's jump).
+JUMP_POSES = [
+    _p(0.95, drop=0.05, head=(-3, 0, 0), ears=(-12, -12), tail=(-5,)),                     # crouch (ground)
+    _p(1.06, spine=8, head=(4, 0, 0), ears=(-8, -8), tail=(-8,),
+       paws={"FL": (0.05, 0.06), "FR": (0.05, 0.06), "HL": (-0.04, 0.02), "HR": (-0.04, 0.02)}),  # launch
+    _p(1.03, spine=5, head=(3, 0, 0), ears=(-4, -4), tail=(-10,), paws=_TUCK),             # rise hold
+    _p(1.0, ears=(6, 6), tail=(-4,), paws=_TUCK),                                          # apex hang
+    _p(1.02, spine=-6, head=(-3, 0, 0), ears=(8, 8), tail=(6,),
+       paws={"FL": (0.05, 0.02), "FR": (0.05, 0.02), "HL": (-0.03, 0.05), "HR": (-0.03, 0.05)}),  # fall hold
+    _p(0.92, drop=0.05, head=(-4, 0, 0), ears=(-10, -10), tail=(4,),
+       paws={"FL": (0.03, 0.0), "FR": (0.03, 0.0)}),                                        # impact
+    _p(0.98, drop=0.01, tail=(2,)),                                                         # recovery
+]
+JUMP_KEYS = {1 + 2 * i: pose for i, pose in enumerate(JUMP_POSES)}
+
+# --- FALL off a ledge: 6 poses like the player's fall (enter, hold, light and heavy landings).
+FALL_POSES = [
+    _p(1.02, spine=-5, ears=(8, 8), tail=(8,),
+       paws={"FL": (0.04, 0.04), "FR": (0.04, 0.04), "HL": (0.0, 0.04), "HR": (0.0, 0.04)}),  # enter
+    _p(1.03, ears=(12, 12), tail=(12,),
+       paws={"FL": (0.06, 0.05), "FR": (0.06, 0.05), "HL": (-0.05, 0.05), "HR": (-0.05, 0.05)}),  # hold
+    _p(0.95, drop=0.03, ears=(-6, -6), tail=(4,)),                                          # land light
+    _p(0.99, drop=0.01, tail=(2,)),                                                         # settle light
+    _p(0.88, drop=0.08, head=(-6, 0, 0), ears=(-18, -18), tail=(-6,),
+       paws={"FL": (0.03, 0.0), "FR": (0.03, 0.0)}),                                        # land heavy
+    _p(0.96, drop=0.03, head=(-2, 0, 0), ears=(-6, -6)),                                    # recover heavy
+]
+FALL_KEYS = {1 + 2 * i: pose for i, pose in enumerate(FALL_POSES)}
+
+# --- POUNCE (mouse jump): 9 poses ~1.2 s, one-shot. Crouch, rump wiggle, launch up, arc over,
+# dive nose first, land on the front paws with the rump high, pin, recover. The game lifts the
+# sprite (height_px); nose-down pitch is limited so the face stays readable. While the body leans
+# forward (COG lean, HIPS up) TAIL.1 bends back by about the same angle, so the upright tail stays
+# up instead of flopping over the head.
+POUNCE_POSES = [
+    _p(0.96, drop=0.05, spine=-4, head=(2, 0, 0), ears=(10, 10), tail=(-4,)),              # stalk crouch
+    _p(0.96, drop=0.05, spine=-4, hips=6, head=(2, 0, 0), ears=(10, 10), tail=(-4,), tail_side=10),   # wiggle
+    _p(0.96, drop=0.05, spine=-4, hips=6, head=(2, 0, 0), ears=(10, 10), tail=(-4,), tail_side=-10),  # wiggle
+    _p(1.07, lean=-8, spine=14, head=(6, 0, 0), ears=(4, 4), tail=(-10,),
+       paws={"FL": (0.03, 0.08), "FR": (0.03, 0.08), "HL": (-0.05, 0.02), "HR": (-0.05, 0.02)}),  # launch up
+    _p(1.03, lean=4, spine=6, head=(-4, 0, 0), ears=(8, 8), tail=(-6,), paws=_TUCK),        # arc over
+    _p(1.04, lean=16, spine=-8, head=(-10, 0, 0), ears=(12, 12), tail=(-10,),
+       paws={"FL": (0.08, 0.02), "FR": (0.08, 0.02), "HL": (-0.04, 0.07), "HR": (-0.04, 0.07)}),  # dive
+    _p(0.95, lean=12, hips=12, head=(-10, 0, 0), ears=(10, 10), tail=(-18,),
+       paws={"FL": (0.08, 0.0), "FR": (0.08, 0.0), "HL": (-0.02, 0.03), "HR": (-0.02, 0.03)}),   # land, rump high
+    _p(0.94, lean=10, hips=14, head=(-12, 0, 0), ears=(6, 6), tail=(-18,), tail_side=6,
+       paws={"FL": (0.07, 0.0), "FR": (0.07, 0.0)}),                                          # pin
+    _p(0.99, drop=0.01, head=(2, 0, 0), ears=(8, 8), tail=(4,)),                              # recover
+]
+POUNCE_KEYS = {1 + 2 * i: pose for i, pose in enumerate(POUNCE_POSES)}
+
+# --- ATTACK (companion leap-bite): 6 x 100 ms. Crouch, coil, lunge (paws forward), bite (head
+# snaps down), shake, recover. Events in character.json (active/impact/recovery).
+ATTACK_POSES = [
+    _p(0.96, drop=0.04, head=(-2, 0, 0), ears=(-14, -14), tail=(-4,)),                     # crouch
+    _p(0.94, drop=0.06, spine=-4, hips=6, head=(2, 0, 0), ears=(-18, -18), tail=(-8,)),    # coil
+    _p(1.06, lean=10, spine=6, head=(4, 0, 0), ears=(-20, -20), tail=(-10,),
+       paws={"FL": (0.09, 0.05), "FR": (0.09, 0.05), "HL": (-0.05, 0.0), "HR": (-0.05, 0.0)}),  # lunge
+    _p(1.0, lean=14, head=(-10, 0, 0), ears=(-16, -16), tail=(-6,),
+       paws={"FL": (0.1, 0.0), "FR": (0.1, 0.0), "HL": (-0.03, 0.0), "HR": (-0.03, 0.0)}),      # bite
+    _p(1.0, lean=12, head=(-8, 0, 12), ears=(-12, -12), tail=(-4,), tail_side=6,
+       paws={"FL": (0.08, 0.0), "FR": (0.08, 0.0)}),                                            # shake
+    _p(0.98, drop=0.01, head=(0, 0, 0), ears=(-4, -4)),                                         # recover
+]
+ATTACK_KEYS = {1 + 2 * i: pose for i, pose in enumerate(ATTACK_POSES)}
+
+# --- TAME: joy hop and tail wag, 7 poses 1.0 s, one-shot; the game lifts the sprite.
+TAME_POSES = [
+    _p(0.94, drop=0.04, head=(2, 0, 0), ears=(-10, -10)),                                  # crouch
+    _p(1.06, head=(6, 0, 0), ears=(6, 6), tail=(-6,), paws=_TUCK),                         # takeoff
+    _p(1.03, head=(8, 0, 0), ears=(10, 10), tail_side=15, paws=_TUCK),                     # air, wag
+    _p(1.02, head=(8, 0, 0), ears=(10, 10), tail_side=-15, paws=_TUCK),                    # air, wag
+    _p(0.93, drop=0.04, head=(2, 0, 0), ears=(4, 4)),                                      # land
+    _p(1.0, head=(6, 0, 6), ears=(10, 10), tail_side=18),                                  # wag
+    _p(1.0, head=(6, 0, -6), ears=(10, 10), tail_side=-18),                                # wag
+]
+TAME_KEYS = {1 + 2 * i: pose for i, pose in enumerate(TAME_POSES)}
+
 ACTION_KEYS = {
     "FADENFUCHS_RIG_STRESS": STRESS_KEYS,
     "FADENFUCHS_IDLE": IDLE_KEYS,
@@ -219,6 +301,11 @@ ACTION_KEYS = {
     "FADENFUCHS_CURIOUS": CURIOUS_KEYS,
     "FADENFUCHS_SIT": SIT_KEYS,
     "FADENFUCHS_SLEEP": SLEEP_KEYS,
+    "FADENFUCHS_JUMP": JUMP_KEYS,
+    "FADENFUCHS_FALL": FALL_KEYS,
+    "FADENFUCHS_POUNCE": POUNCE_KEYS,
+    "FADENFUCHS_ATTACK": ATTACK_KEYS,
+    "FADENFUCHS_TAME": TAME_KEYS,
 }
 
 CHANNELS = ("location", "rotation_euler", "scale")
