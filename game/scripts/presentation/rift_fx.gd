@@ -24,7 +24,9 @@ const STYLES := {
 }
 const TRAITS := ["spikes","shards","sparks","wisps","segments","glow"]
 const SLASH_SECONDS := 0.36
-const SLASH_RADIUS := 1.6
+## The slash plays as hard frames (constant interpolation, pixel-art timing).
+const SLASH_FRAMES := 5
+const SLASH_RADIUS := 2.2
 
 static func style(element: String) -> Dictionary:
 	return STYLES.get(element,STYLES[""])
@@ -144,8 +146,8 @@ static func make_slash(element: String, centre: Vector3, facing: Vector3) -> Nod
 		var u1 := float(i+1)/(points.size()-1)
 		var p0: Vector3 = points[i]
 		var p1: Vector3 = points[i+1]
-		var in0 := centre+(p0-centre)*0.55+Vector3.UP*0.08
-		var in1 := centre+(p1-centre)*0.55+Vector3.UP*0.08
+		var in0 := centre+(p0-centre)*0.6+Vector3.UP*0.08
+		var in1 := centre+(p1-centre)*0.6+Vector3.UP*0.08
 		var quad := [[in0,Vector2(u0,0)],[p0,Vector2(u0,1)],[p1,Vector2(u1,1)],[in1,Vector2(u1,0)]]
 		for k: int in [0,1,2,0,2,3]:
 			st.set_uv(quad[k][1])
@@ -160,6 +162,7 @@ static func make_slash(element: String, centre: Vector3, facing: Vector3) -> Nod
 	node.set_meta("material",material)
 	node.ready.connect(func() -> void:
 		var animation := node.create_tween()
-		animation.tween_method(func(value: float) -> void: material.set_shader_parameter("progress",value),0.0,1.0,SLASH_SECONDS)
+		animation.tween_method(func(value: float) -> void:
+			material.set_shader_parameter("progress",(floorf(value*SLASH_FRAMES)+0.5)/SLASH_FRAMES),0.0,0.999,SLASH_SECONDS)
 		animation.tween_callback(node.queue_free))
 	return node

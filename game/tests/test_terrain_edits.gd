@@ -174,6 +174,15 @@ func authority_checks() -> void:
 	var bad := intent("raise",Vector2i(0,0),1,"soft",-1,tool_authority)
 	bad.merge({"steps":99})
 	check(tool_authority.submit(bad).reason=="invalid","Step counts are bounded")
+	# Lasso strokes: flat target levels, one direction per fit.
+	var low := tool_authority.height(Vector2i(6,0))
+	var fill := intent("raise",Vector2i(3,2),1,"hard",-1,tool_authority)
+	fill.merge({"op":"set","fit":"fill","targets":[[3,2,before+2],[6,0,low+2]]},true)
+	var filled := tool_authority.submit(fill)
+	check(filled.ok and tool_authority.height(Vector2i(3,2))==before+4 and tool_authority.height(Vector2i(6,0))==low+2,"Shape fills up to the target and never cuts")
+	var level := intent("raise",Vector2i(3,2),1,"hard",-1,tool_authority)
+	level.merge({"op":"set","fit":"level","targets":[[3,2,low+1],[6,0,low+1]]},true)
+	check(tool_authority.submit(level).ok and tool_authority.height(Vector2i(3,2))==low+1 and tool_authority.height(Vector2i(6,0))==low+1,"Level brings every column to the target both ways")
 	flood_checks()
 
 ## Simple flooding next to a real lake of seed 1.
