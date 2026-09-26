@@ -1,6 +1,6 @@
 # Duskroots Alpha plan — first Steam Playtest
 
-Status: `In progress` (plan accepted by the user 2026-09-24; phase A1 started 2026-09-24).
+Status: `In progress` (plan accepted by the user 2026-09-24). A1 done (2026-09-25); A2 done and revised after the user's test (2026-09-26, merged into `main` at `59c92ef2`); **next: A3** (matter memory + discovery), started in a fresh session.
 This plan **replaces the "Binding post-R4 execution order"** in
 [rebaseline-clean-world-plan.md](rebaseline-clean-world-plan.md) (user
 decision 2026-09-24). The M0–M8 milestone system stays as a status vocabulary;
