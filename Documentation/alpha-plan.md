@@ -108,9 +108,11 @@ captures `artifacts/a1-spike/` (`sheet_relief.png`, `sheet_edits.png`).
   first** (open, §13).
 - **Element changes the tool noticeably**: each element gets its own
   abilities and bounded persistent terrain reactions (the element matrix's
-  allowlist). Proposed examples to confirm: Frost freezes water into walkable
-  ice, Nature grows roots/bridges, Flame clears vegetation/hardens materials,
-  Light illuminates/reveals, Storm moves/lifts, Shadow … (§13).
+  allowlist). Elements follow palette v2 (§14): nature, earth, water, flame,
+  frost (sun, moon, star as extremely rare evolutions). Proposed examples to
+  confirm: Frost freezes water into walkable ice, Nature grows roots/bridges,
+  Flame clears vegetation/hardens materials, Earth raises/compacts ground,
+  Water moves/scoops water and softens ground (§13).
 
 ### 4.1 A2 decisions (user, 2026-09-25)
 
@@ -154,7 +156,8 @@ captures `artifacts/a1-spike/` (`sheet_relief.png`, `sheet_edits.png`).
 - **Energy tree = verb branches + element core** (mix): branches such as
   Shape, Dissolve, Resonance/Discover, Defend/Fight, Body/Movement,
   Bind/Catch; an element core in the middle amplifies all branches. Sun,
-  Moon, Star stay late evolutions (existing recipe contract).
+  Moon, Star stay late evolutions (existing recipe contract), extremely rare
+  and bound to lore (§14).
 - Personal in co-op (existing decision).
 
 ## 7. Base and housing
@@ -174,6 +177,9 @@ captures `artifacts/a1-spike/` (`sheet_relief.png`, `sheet_edits.png`).
 - Caught creatures: **companion** (one active), **field abilities** (help
   building/exploring), **base residents** (later production), **collection**
   (bestiary, discovery XP).
+- The Moosling is canonically a **fragment of Sylvaroth** (`AncientRegistry`,
+  always nature); further fragment creatures (fire, ice, moon, …) come after
+  the Playtest (§14).
 - Slime is the **combat test** for the tool's fight mode (no priority on
   broad mob content). Moosling is the natural first catchable companion.
 
@@ -203,11 +209,11 @@ docs; ask the user where §13 lists open points before building them.
 |---|---|---|
 | **A1 Terrain foundation** | Fine field (0.5/0.25), deterministic derivation, edit deltas, fine mesher (soft/hard), dirty rebuild with atomic swap, simple flooding, delta persistence, headless-capable edit authority with intents/revisions | Untouched land looks like today; edits persist, survive reload, never tear seams; stale/duplicate intents rejected; performance budget per edit |
 | **A2 Rift tool core** | 3D-shader tool with mode skeleton, dissolve/build on terrain, drawing brushes (line/area/body, sizes, soft/hard), brush UI after mockups | Drawing feels good with mouse and controller; costs validated; tool-design records |
-| **A3 Matter memory + discovery** | Material registry, amounts in the tool, HUD meters, combination, shape discovery, world finds, resource ADR | No inventory revival; discovery persists per player |
+| **A3 Matter memory + discovery** | Material registry, amounts in the tool, HUD meters, combination, shape discovery, world finds, resource ADR; element ingredients from palette v2, Ancient teaser hooks in world finds (§14.3) | No inventory revival; discovery persists per player |
 | **A4 Structures + base** | Structure layer (blocks, pieces, special objects), rift core, plot, protection, respawn, housing | Protection holds in co-op; save/load exact |
 | **A5 Co-op** | Host authority over the network, Steam invites, replication of edits/memory/base, join-in-progress, reconnect | 2–4 players, adversarial/stale/duplicate tests |
-| **A6 Progression** | XP sources, energy tree, element abilities + terrain reactions | Personal, persistent, balanced first pass |
-| **A7 Creatures** | Ranger-style catching (+element), companion, field abilities, collection, Slime combat test | Catch works with mouse/controller; Slime tests fight mode |
+| **A6 Progression** | XP sources, energy tree, element abilities + terrain reactions for palette v2, matrix v2 balance | Personal, persistent, balanced first pass |
+| **A7 Creatures** | Ranger-style catching (+element), companion, field abilities, collection (Moosling as Sylvaroth fragment), Slime combat test | Catch works with mouse/controller; Slime tests fight mode |
 | **A8 Audio** (parallel from A2) | Music, ambience, UI, effects; license register | Settings buses drive real audio |
 | **A9 Playtest release** | Windows/macOS exports, signing/notarization, Steamworks/Playtest app, store assets, AI disclosure, licenses (tile-pack commercial licence check!), crash logs, tutorial | Valve review passed; smoke tests on exported builds |
 
@@ -222,7 +228,8 @@ affect the phases above.
 ## 13. Open questions (ask the user; do not decide)
 
 1. ~~Brush/shape/material UI~~ — answered 2026-09-25: hybrid, see §4.1.
-2. The concrete element abilities and terrain reactions per element (A6).
+2. The concrete element abilities and terrain reactions per element (A6;
+   five base elements since palette v2, §14).
 3. First material list and first combination/shape set (A3).
 4. ~~Tool modes list and names~~ — answered 2026-09-25, see §4.1.
 5. Plot size, number of bases per player/group, protection rules in co-op (A4).
@@ -234,3 +241,68 @@ affect the phases above.
    commercial).
 10. ~~Whether the fine terrain should also refine the natural generator
     output~~ — answered 2026-09-24: yes (option B), see §3.1.
+11. ~~The Ancients / eight forces~~ — answered 2026-09-26, see §14.
+12. Which Ancient teasers exactly go into the Playtest and in which phase
+    (proposal in §14.3; confirm before building).
+13. A3 fusion: recipes for the new element ingredients earth and water, if
+    any (offered but unused so far).
+14. Display names of flame/frost: keep "Flamme"/"Frost" or rename to the lore
+    names "Feuer"/"Eis" (ids stay).
+
+## 14. The Ancients (user decisions 2026-09-26)
+
+Canon: [domains/narrative-and-cultures/ancients.md](domains/narrative-and-cultures/ancients.md)
+(eight Ancients, eight forces, resonance loop, three-tier lore, deliberately
+open questions). Models: `art/blender/ancients/` (Git LFS).
+
+### 14.1 Decisions
+
+| Topic | Decision |
+|---|---|
+| Element palette v2 | **Light and Shadow removed**, **Storm becomes Water**, **Earth and Water added**. Base (terrestrial, selectable): nature, earth, water, flame, frost. Special (celestial, evolution only): sun, moon, star |
+| Rarity | Sun, Moon and Star are **all extremely rare**, bound to lore (Slime spawns: 0.9 % celestial instead of 6 %) |
+| Matrix | **Rebuilt** (ElementMatrix v2): each terrestrial element beats two and yields to two; sun > moon > star > sun; first pass, balanced in A6 |
+| Ancients in the Alpha | **Teaser only**; the full resonance system is documented here and built after the Playtest |
+| Moosling | Fragment of Sylvaroth; always nature (the former rare moon/star Moosling variants are gone) |
+| Models | **Git LFS**; built **last** in the Blender queue, after the animals and props |
+
+### 14.2 Done in the palette-v2 pass (branch `feature/ancients-elements`)
+
+`Entity.BASE_ELEMENTS`/`SPECIAL_ELEMENTS`/`ELEMENT_TINTS`/`LEGACY_ELEMENTS`,
+`ElementMatrix` v2, `RiftFx.STYLES` (water and earth slashes), world-menu
+element choice with new texts, `ui.json`, player particle drift, Slime and
+Moosling spawn elements, save migration (`SaveSchema.migrate_elements`),
+`AncientRegistry` (static canon, no Entities), tests and domain docs.
+
+### 14.3 Alpha teasers (proposal, confirm per §13.12 before building)
+
+| Phase | Teaser |
+|---|---|
+| A3 | Rift remnants carry the **force signature** of one Ancient (colour/glyph) and, when taken, show a **tier-1 line** (folk belief) about it; rare **trace props** as world finds (giant root, footprint in stone, frozen ruin shard, meteorite shard) |
+| A6 | The element core in the energy tree names the player's force and its Ancient (tier-1 wording only) |
+| A7 | Bestiary entry of the Moosling hints at "something very old" in it; the Moosling reacts to Sylvaroth traces (looks up, stops) |
+| A8 | A short silence/ambience cue near traces |
+| A9 | Store/playtest text mentions the Ancients as a mystery only |
+
+No Ancient appears in full in the Playtest; no manifestation, no resonance
+values, no dungeons.
+
+### 14.4 After the Playtest (documented, not scheduled)
+
+1. **Resonance manager**: per region a resonance value 0.0–1.0 per force,
+   changed by player actions (restore a grove, clean a river, seal a moon
+   rift), persisted in the world; authority-validated like terrain edits.
+2. **Traces → observation → resonance → world reaction → manifestation →
+   insight** as the loop; manifestations subtle (antler glimpse, silence).
+3. **World generation** biased by resonance signatures and cross-force
+   combinations (nature+water lush forest, nature+moon bioluminescence,
+   earth+star crystal monoliths, flame+earth volcanic rifts, frost+water
+   frozen cascades, sun+nature growth, moon+water dream waters).
+4. **Dungeons** as resonance remnants (caves layer): growing root network,
+   living mountain, shifting waterways, heating/cooling chambers, preserved
+   ruin, night-changing rooms, non-euclidean star rooms.
+5. **Fragment creatures** for further forces (never mini-bosses).
+6. **Consequences**: supporting one force can harm another (floods, blocked
+   paths); no morality system.
+7. **Three-tier lore** content; tier 3 stays open.
+8. The **eight Ancient models** through the Blender pipeline (last in the queue).

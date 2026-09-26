@@ -58,23 +58,36 @@ func record_checks() -> void:
 	check(capped.level==Entity.MAX_LEVEL and capped.xp==0 and Entity.valid_data(capped.as_data()),"Level 100 is the cap and stays valid")
 
 func matrix_checks() -> void:
-	check(ElementMatrix.multiplier("flame","nature")==ElementMatrix.STRONG and ElementMatrix.multiplier("nature","flame")==ElementMatrix.WEAK and ElementMatrix.multiplier("flame","storm")==1.0,"Element matrix: strong, weak and neutral")
-	check(ElementMatrix.multiplier("light","shadow")==ElementMatrix.STRONG and ElementMatrix.multiplier("shadow","light")==ElementMatrix.STRONG,"Light and shadow counter each other")
+	check(ElementMatrix.multiplier("flame","nature")==ElementMatrix.STRONG and ElementMatrix.multiplier("nature","flame")==ElementMatrix.WEAK and ElementMatrix.multiplier("flame","flame")==1.0,"Element matrix: strong, weak and neutral")
+	check(Entity.BASE_ELEMENTS==["nature","earth","water","flame","frost"] and Entity.SPECIAL_ELEMENTS==["sun","moon","star"],"The eight forces: five terrestrial base elements, three celestial ones")
+	for element: String in Entity.BASE_ELEMENTS:
+		var beats: Array = ElementMatrix.STRONG_AGAINST[element]
+		var beaten_by := Entity.BASE_ELEMENTS.filter(func(other: String) -> bool: return element in ElementMatrix.STRONG_AGAINST[other])
+		check(beats.size()==2 and beaten_by.size()==2 and not element in beats,"Each terrestrial element beats two and yields to two: "+element)
+	check(ElementMatrix.multiplier("sun","moon")==ElementMatrix.STRONG and ElementMatrix.multiplier("moon","star")==ElementMatrix.STRONG and ElementMatrix.multiplier("star","sun")==ElementMatrix.STRONG,"Sun, moon and star form their own cycle")
+	for retired: String in ["shadow","light","storm"]:
+		check(not retired in Entity.all_elements() and ElementMatrix.palette(retired).is_empty() and not RiftFx.STYLES.has(retired),"Retired element is gone: "+retired)
+	check(Entity.current_element("storm")=="water" and Entity.current_element("light")=="nature" and Entity.current_element("frost")=="frost","Retired ids map to their replacement")
+	for element: String in Entity.all_elements():
+		check(AncientRegistry.for_element(element)!="" and RiftFx.STYLES.has(element) and Entity.ELEMENT_TINTS.has(element),"Every element has its Ancient, rift style and tint: "+element)
+	check(AncientRegistry.ids().size()==8 and AncientRegistry.fragment_of("moosling")=="sylvaroth" and AncientRegistry.fragment_element("moosling")=="nature" and AncientRegistry.fragment_of("slime")=="","The Moosling is a fragment of Sylvaroth")
+	var legacy := {"players":{"local":{"entity":{"primary_element":"storm","secondary_affinities":["shadow","water","light"]}}},"mobs":{"companion":{"spawn_id":"moosling@0_0","element":"storm"},"defeated":{}}}
+	check(Schema.migrate_elements(legacy) and legacy.players.local.entity.primary_element=="water" and legacy.players.local.entity.secondary_affinities==["nature"] and legacy.mobs.companion.element=="water" and not Schema.migrate_elements(legacy),"Older saves: storm becomes water, light/shadow fall back, once")
 	for element: String in Entity.all_elements():
 		check(ElementMatrix.palette(element).has("glow") and ElementMatrix.palette(element).has("hud"),"Every element has an accent palette: "+element)
 	check(ElementMatrix.palette("plasma").is_empty(),"Unknown elements get no palette (never guessed)")
 	check(FactionMatrix.hostile("duskroot","hostile") and FactionMatrix.relation("duskroot","player_companion")=="ally" and FactionMatrix.relation("wild","duskroot")=="neutral","Faction matrix is symmetric")
 
 func player_checks() -> void:
-	var a := PlayerEntity.create("local","storm")
-	var b := PlayerEntity.create("local","storm")
+	var a := PlayerEntity.create("local","water")
+	var b := PlayerEntity.create("local","water")
 	check(a.as_data()==b.as_data() and a.entity_id=="player:local","Player identity is deterministic, never a node id")
 	check(PlayerEntity.create("local","sun")==null,"Special elements are not selectable at creation")
-	check(PlayerEntity.choose_element(a,"shadow") and a.primary_element=="shadow","A fresh player may choose a base element")
+	check(PlayerEntity.choose_element(a,"earth") and a.primary_element=="earth","A fresh player may choose a base element")
 	check(not PlayerEntity.choose_element(a,"moon") and not PlayerEntity.choose_element(a,"plasma"),"Invalid or special element choice is refused")
 	a.add_xp(Entity.xp_to_next(1))
-	check(not PlayerEntity.choose_element(a,"flame") and a.primary_element=="shadow","The element is fixed once the character has progressed")
-	check(not PlayerEntity.evolve(a,"moon") and a.primary_element=="shadow","Evolution without an unlocked recipe is refused")
+	check(not PlayerEntity.choose_element(a,"flame") and a.primary_element=="earth","The element is fixed once the character has progressed")
+	check(not PlayerEntity.evolve(a,"moon") and a.primary_element=="earth","Evolution without an unlocked recipe is refused")
 	check(not PlayerEntity.valid_data(Entity.create("x","slime",1,"flame","hostile",1.0).as_data(),"local"),"A mob record is not accepted as the player")
 	# Authority + save boundary.
 	var world := World.new(9001)

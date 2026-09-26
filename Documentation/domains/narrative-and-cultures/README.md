@@ -5,6 +5,8 @@
 Own species history, moon/stars mythology, mystical cultures, discoveries,
 rituals, dialogue and story state.
 
+Canonical mythology: [ancients.md](ancients.md) (the eight Ancients, 2026-09-26).
+
 ## Boundaries
 
 Narrative is discovered through the world and dungeons. It does not own a

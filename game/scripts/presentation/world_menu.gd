@@ -8,8 +8,8 @@ extends Node
 ## the floating planet; nothing is created, loaded or deleted without an
 ## explicit entry (Enter / click / the Delete key opens the confirmation).
 
-const ELEMENT_KEYS := {"shadow":"ELEMENT_SHADOW","light":"ELEMENT_LIGHT","flame":"ELEMENT_FLAME",
-	"frost":"ELEMENT_FROST","storm":"ELEMENT_STORM","nature":"ELEMENT_NATURE"}
+const ELEMENT_KEYS := {"nature":"ELEMENT_NATURE","earth":"ELEMENT_EARTH","water":"ELEMENT_WATER",
+	"flame":"ELEMENT_FLAME","frost":"ELEMENT_FROST"}
 
 var app: Node
 var view := ""

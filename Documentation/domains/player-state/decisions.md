@@ -1,8 +1,10 @@
 # Decisions
 
 - The player is a `PlayerEntity` specialization of the common Entity domain.
-- New characters choose one of six base elements. Sun, Moon and Star unlock
-  later through versioned evolution recipes.
+- New characters choose one of five base elements (nature, earth, water,
+  flame, frost; palette v2, user decision 2026-09-26: light and shadow
+  removed, storm became water, earth added). Sun, Moon and Star unlock later
+  through versioned evolution recipes and are extremely rare.
 - The black Rifthollow body remains fixed. Primary element owns the rift/accent
   palette; cosmetic nuance is constrained within that palette.
 - Gameplay/save state drives shader parameters, never the inverse.
