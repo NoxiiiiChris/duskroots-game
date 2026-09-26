@@ -147,7 +147,12 @@ func run() -> void:
 	click.button_index = MOUSE_BUTTON_RIGHT
 	click.pressed = true
 	click.position = root.get_stretch_transform().affine_inverse()*app.hud.hover_rect.get_center()
+	# The rift tool claims RMB itself (radial, A2); the check is about the
+	# passive HUD not swallowing clicks, so the tool steps aside for it.
+	var tool_mode: Node.ProcessMode = app.tool.process_mode if app.tool!=null else Node.PROCESS_MODE_INHERIT
+	if app.tool!=null: app.tool.process_mode = Node.PROCESS_MODE_DISABLED
 	root.push_input(click,true)
+	if app.tool!=null: app.tool.process_mode = tool_mode
 	check(probe.received,"Gameplay receives mouse clicks over passive HUD")
 	probe.queue_free()
 	if "--visual" in OS.get_cmdline_user_args():
