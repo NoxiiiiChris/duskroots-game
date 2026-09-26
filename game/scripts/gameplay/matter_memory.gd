@@ -1,0 +1,96 @@
+class_name MatterMemory
+extends RefCounted
+## The rift tool's matter memory of one player (A3, alpha-plan §5/§5.1): no
+## items, no slots. Materials are learned by dissolving them once; afterwards
+## their amounts live in the tool without a cap. Known fusion recipes and
+## tool shapes are remembered too. Personal in co-op; persisted in the
+## player's save record as {amounts, known, recipes, shapes}. Only the world
+## authority (DuskrootWorld) mutates it.
+
+const FIELDS := ["amounts","known","recipes","shapes"]
+const MAX_AMOUNT := 2147483647
+
+var amounts := {}
+var known: Array[String] = []
+var recipes: Array[String] = []
+var shapes: Array[String] = []
+var revision := 0
+
+static func create() -> MatterMemory:
+	var memory := MatterMemory.new()
+	memory.shapes.assign(MaterialRegistry.OPEN_SHAPES)
+	return memory
+
+static func valid_data(value: Variant) -> bool:
+	if not value is Dictionary or value.size()!=FIELDS.size() or not value.has_all(FIELDS): return false
+	if not value.amounts is Dictionary or not value.known is Array or not value.recipes is Array or not value.shapes is Array: return false
+	for id: Variant in value.amounts:
+		if not id is String or not MaterialRegistry.valid(id): return false
+		var amount: Variant = value.amounts[id]
+		if not (amount is int or amount is float) or float(amount)!=floor(float(amount)) or amount<0 or amount>MAX_AMOUNT: return false
+	for id: Variant in value.known:
+		if not id is String or not MaterialRegistry.valid(id): return false
+	for id: Variant in value.recipes:
+		if not id is String or not MaterialRegistry.RECIPES.has(id): return false
+	for id: Variant in value.shapes:
+		if not id is String or not (id in MaterialRegistry.OPEN_SHAPES or id in MaterialRegistry.DISCOVERABLE_SHAPES): return false
+	return true
+
+static func from_data(value: Variant) -> MatterMemory:
+	if not valid_data(value): return null
+	var memory := MatterMemory.new()
+	for id: String in value.amounts: memory.amounts[id] = int(value.amounts[id])
+	for id: String in value.known: if not id in memory.known: memory.known.append(id)
+	for id: String in value.recipes: if not id in memory.recipes: memory.recipes.append(id)
+	for id: String in MaterialRegistry.OPEN_SHAPES+Array(value.shapes): if not id in memory.shapes: memory.shapes.append(id)
+	return memory
+
+func as_data() -> Dictionary:
+	return {"amounts":amounts.duplicate(),"known":known.duplicate(),"recipes":recipes.duplicate(),"shapes":shapes.duplicate()}
+
+func amount(id: String) -> int:
+	return int(amounts.get(id,0))
+
+func knows(id: String) -> bool:
+	return id in known
+
+func has_shape(id: String) -> bool:
+	return id in shapes
+
+func has_recipe(id: String) -> bool:
+	return id in recipes
+
+## Adds amounts; returns the materials learned by it (first time seen).
+func credit(gains: Dictionary) -> Array[String]:
+	var learned: Array[String] = []
+	for id: String in gains:
+		var gain := int(gains[id])
+		if gain<=0 or not MaterialRegistry.valid(id): continue
+		amounts[id] = mini(amount(id)+gain,MAX_AMOUNT)
+		if not id in known:
+			known.append(id)
+			learned.append(id)
+	if not gains.is_empty(): revision += 1
+	return learned
+
+## Takes amounts only when all of them are there (all or nothing).
+func try_debit(costs: Dictionary) -> bool:
+	for id: String in costs:
+		if int(costs[id])<0 or amount(id)<int(costs[id]): return false
+	for id: String in costs:
+		amounts[id] = amount(id)-int(costs[id])
+	if not costs.is_empty(): revision += 1
+	return true
+
+## Learns a shape or recipe; false when already known or unknown id.
+func learn_shape(id: String) -> bool:
+	if id in shapes or not id in MaterialRegistry.DISCOVERABLE_SHAPES: return false
+	shapes.append(id)
+	revision += 1
+	return true
+
+func learn_recipe(id: String) -> bool:
+	if id in recipes or not MaterialRegistry.RECIPES.has(id): return false
+	recipes.append(id)
+	revision += 1
+	return true

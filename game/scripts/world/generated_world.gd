@@ -59,6 +59,11 @@ var _rebuilds := {}
 var _edited_cells := {}
 var _prop_columns := {}
 var _chunk_props := {}
+## Dissolvable props and rift remnants (A3): key -> {key, node, prop, chunk,
+## columns, remnant}; column -> keys standing on it; chunk key -> keys.
+var _props_by_key := {}
+var _column_keys := {}
+var _chunk_keys := {}
 var _edit_started := {}
 ## Chunks whose rebuilt mesh waits in the job queue: their next rebuild must
 ## start from the swapped-in pieces, so it waits too.
@@ -81,6 +86,8 @@ func _ready() -> void:
 	runtime.edits = edits
 	authority = TerrainEditAuthority.create(edits,TerrainNaturalField.create(runtime.generator))
 	authority.blocked = _prop_blocks
+	authority.prop_keys = func(column: Vector2i) -> Array: return _column_keys.get(column,[])
+	authority.prop_info = prop_info
 	spawn_anchor = runtime.generator.open_point_near(SPAWN)
 	focus = spawn_anchor
 	wind = WindParticles.new()
@@ -199,6 +206,8 @@ func _detach(key: String) -> void:
 		if count<=0: _prop_columns.erase(column)
 		else: _prop_columns[column] = count
 	_chunk_props.erase(key)
+	for prop_key: String in _chunk_keys.get(key,[]): _forget_prop(prop_key)
+	_chunk_keys.erase(key)
 	if not terrain.has(key): return
 	var body: StaticBody3D = terrain[key]
 	terrain.erase(key)
@@ -235,9 +244,13 @@ func _physics_process(_delta: float) -> void:
 func _place_props(body: StaticBody3D, coord: ChunkCoord) -> void:
 	var key: String = body.get_meta("chunk_key")
 	_chunk_props[key] = []
+	_chunk_keys[key] = []
+	var chunk := Vector2i(coord.x,coord.y)
 	for candidate: Dictionary in WorldPropScatter.candidates(runtime.seed,props,coord,spawn_anchor,SPAWN_CLEARING_METRES,_prop_biome,_spacing_biome):
 		_queue("prop",func() -> void:
 			if terrain.get(key)!=body: return
+			# Dissolved props never regrow (A3).
+			if edits.is_removed(chunk,str(candidate.key)): return
 			if _in_clearing(candidate.x,candidate.z) or not is_open_ground(candidate.x,candidate.z): return
 			var hit := terrain_ray(candidate.x,candidate.z)
 			if hit.is_empty() or hit.collider!=body: return
@@ -246,14 +259,31 @@ func _place_props(body: StaticBody3D, coord: ChunkCoord) -> void:
 			var leaves := TreeLeafEmitter.create(candidate.prop,props,str(cell_at(candidate.x,candidate.z).get("biome","")),candidate.x,candidate.z)
 			if leaves!=null: prop.add_child(leaves)
 			body.add_child(prop)
-			_claim_prop_columns(key,candidate))
+			var claimed := _claim_prop_columns(key,candidate)
+			if not MaterialRegistry.prop_yield(candidate.prop).is_empty():
+				if claimed.is_empty(): claimed.append(TerrainEdits.column_at(candidate.x,candidate.z))
+				_register_prop(key,{"key":str(candidate.key),"node":prop,"prop":candidate.prop,"chunk":chunk,"columns":claimed,"remnant":{}}))
+	var remnant := WorldRemnants.candidate(runtime.seed,coord)
+	if not remnant.is_empty() and not edits.is_removed(chunk,remnant.key):
+		_queue("remnant",func() -> void:
+			if terrain.get(key)!=body: return
+			if _in_clearing(remnant.x,remnant.z) or not is_open_ground(remnant.x,remnant.z): return
+			var hit := terrain_ray(remnant.x,remnant.z)
+			if hit.is_empty() or hit.collider!=body: return
+			var node := RiftFx.make_remnant(remnant.kind,int(remnant.seed))
+			node.position = hit.position-body.global_position
+			node.set_meta("remnant_key",remnant.key)
+			body.add_child(node)
+			_register_prop(key,{"key":remnant.key,"node":node,"prop":{},"chunk":chunk,
+				"columns":[TerrainEdits.column_at(remnant.x,remnant.z)],"remnant":remnant}))
 
-## Solid props block edits on the columns under their foot.
-func _claim_prop_columns(key: String, candidate: Dictionary) -> void:
+## Solid props block edits on the columns under their foot (returned).
+func _claim_prop_columns(key: String, candidate: Dictionary) -> Array:
+	var claimed := []
 	var prop: Dictionary = candidate.prop
 	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
 	var radius := maxf(float(prop.get("collision_radius",0.0)),footprint.length()*0.5)
-	if radius<=0.0: return
+	if radius<=0.0: return claimed
 	radius = maxf(radius,MIN_PROP_RADIUS)
 	var centre := Vector2(candidate.x,candidate.z)
 	var low := TerrainEdits.column_at(centre.x-radius,centre.y-radius)
@@ -266,6 +296,60 @@ func _claim_prop_columns(key: String, candidate: Dictionary) -> void:
 			var column := Vector2i(x,y)
 			_prop_columns[column] = int(_prop_columns.get(column,0))+1
 			_chunk_props[key].append(column)
+			claimed.append(column)
+	return claimed
+
+func _register_prop(chunk_key: String, entry: Dictionary) -> void:
+	_props_by_key[entry.key] = entry
+	_chunk_keys[chunk_key].append(entry.key)
+	for column: Vector2i in entry.columns:
+		if not _column_keys.has(column): _column_keys[column] = []
+		_column_keys[column].append(entry.key)
+
+func _forget_prop(key: String) -> void:
+	var entry: Dictionary = _props_by_key.get(key,{})
+	if entry.is_empty(): return
+	_props_by_key.erase(key)
+	for column: Vector2i in entry.columns:
+		var keys: Array = _column_keys.get(column,[])
+		keys.erase(key)
+		if keys.is_empty(): _column_keys.erase(column)
+
+## A dissolved prop/remnant leaves the world: node, blocked columns, index.
+func _drop_prop(key: String) -> void:
+	var entry: Dictionary = _props_by_key.get(key,{})
+	if entry.is_empty(): return
+	_forget_prop(key)
+	var node: Node = entry.node
+	if is_instance_valid(node):
+		var owner_key: String = node.get_parent().get_meta("chunk_key","") if node.get_parent()!=null else ""
+		var claimed: Array = _chunk_props.get(owner_key,[])
+		if not entry.prop.is_empty():
+			for column: Vector2i in entry.columns:
+				if not claimed.has(column): continue
+				claimed.erase(column)
+				var count: int = _prop_columns.get(column,0)-1
+				if count<=0: _prop_columns.erase(column)
+				else: _prop_columns[column] = count
+		node.queue_free()
+	var chunk_key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(entry.chunk.x,entry.chunk.y))
+	(_chunk_keys.get(chunk_key,[]) as Array).erase(key)
+
+## Keys of dissolvable props/remnants standing on any of `columns` (A3).
+func props_on(columns: Array) -> Array[String]:
+	var result: Array[String] = []
+	for column: Variant in columns:
+		for key: String in _column_keys.get(column,[]):
+			if not key in result: result.append(key)
+	return result
+
+## Authority view of a dissolvable prop or remnant (TerrainEditAuthority.prop_info).
+func prop_info(key: String) -> Dictionary:
+	var entry: Dictionary = _props_by_key.get(key,{})
+	if entry.is_empty() or not is_instance_valid(entry.node) or edits.is_removed(entry.chunk,key): return {}
+	var node: Node3D = entry.node
+	return {"key":key,"chunk":entry.chunk,"position":node.global_position,"columns":entry.columns,
+		"yield":MaterialRegistry.prop_yield(entry.prop),"find":entry.remnant}
 
 func _prop_blocks(column: Vector2i) -> bool:
 	return _prop_columns.has(column)
@@ -356,6 +440,7 @@ func submit_edit(intent: Dictionary) -> Dictionary:
 	if authority==null or status!="READY": return {"ok":false,"reason":"not_ready","revision":-1,"changed":[],"flooded":0}
 	var result := authority.submit(intent)
 	if result.ok:
+		for key: String in result.get("removed_props",[]): _drop_prop(key)
 		_schedule(result.changed)
 		terrain_edited.emit(result)
 	return result
@@ -508,7 +593,7 @@ func fail(reason: String) -> void:
 	status = "FAILED_FALLBACK"
 	if runtime!=null and runtime.failed.is_empty(): runtime.abort(reason)
 	for key: String in _rebuilds:
-		WorkerThreadPool.wait_for_task_completion(_rebuilds[key].task)
+		_wait(_rebuilds[key])
 	_rebuilds.clear()
 	_dirty.clear()
 	_swapping.clear()
@@ -526,8 +611,13 @@ func fail(reason: String) -> void:
 	floor_body.show()
 	fallback_activated.emit()
 
+## Waits for a rebuild job: per-cell jobs are group tasks.
+static func _wait(job: Dictionary) -> void:
+	if job.group: WorkerThreadPool.wait_for_group_task_completion(job.task)
+	else: WorkerThreadPool.wait_for_task_completion(job.task)
+
 func _exit_tree() -> void:
 	for key: String in _rebuilds:
-		WorkerThreadPool.wait_for_task_completion(_rebuilds[key].task)
+		_wait(_rebuilds[key])
 	_rebuilds.clear()
 	if runtime!=null and runtime.failed.is_empty(): runtime.abort("World closed")

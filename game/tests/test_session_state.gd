@@ -21,8 +21,8 @@ func intent(world: RefCounted, id: int) -> Dictionary:
 
 func run() -> void:
 	var world := World.new()
-	check(Schema.validate(world.state),"Minimal schema-6 world is valid")
-	check(world.state.keys().size()==9 and world.state.mobs==World.empty_mobs() and world.state.players.local.keys()==["revision","vitals","entity"] and world.state.players.local.revision==0,"Only minimal clock and private record fields exist")
+	check(Schema.validate(world.state),"Minimal schema-7 world is valid")
+	check(world.state.keys().size()==9 and world.state.mobs==World.empty_mobs() and world.state.players.local.keys()==["revision","vitals","entity","matter"] and world.state.players.local.revision==0,"Only minimal clock and private record fields exist")
 	for seed_value: int in [-1,1000001]:
 		var invalid := World.new(seed_value)
 		check(invalid.state.is_empty() and not invalid.request("local",{}).ok,"Invalid seed fails closed: "+str(seed_value))

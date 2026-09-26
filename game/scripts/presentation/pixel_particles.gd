@@ -1,0 +1,127 @@
+class_name PixelParticles
+extends Node3D
+## Reusable pixel-art particle engine (A3 feedback 2026-09-26, look "pixel
+## chunks + dust"): one pooled MultiMesh of camera-facing square quads,
+## simulated on the CPU (a few hundred live particles cost well under 1 ms).
+## Sizes are whole texels (1/32 m) and shrink in steps; positions snap to the
+## texel grid, so particles read as pixel art. Opaque, unshaded, no shadows:
+## no sorting, cheap in the Compatibility renderer.
+## Use: emit(preset, position, colours[, amount scale, direction]). Presets
+## live in PRESETS (chunks, dust, place, sparkle, footstep, splash); new
+## effects add a preset, not a new system.
+
+const MAX_PARTICLES := 1536
+const TEXEL := 1.0/32.0
+## count, speed [min, max], up [min, max], spread (0 = straight up, 1 = any
+## horizontal), gravity (m/s², negative floats up), drag (1/s), life [min,
+## max] s, size [min, max] texels, shade: brighten (+) or darken (-).
+const PRESETS := {
+	"chunks":{"count":10,"speed":[0.6,1.6],"up":[1.8,3.0],"gravity":9.0,"drag":0.6,"life":[0.45,0.8],"size":[2,3],"shade":0.0},
+	"dust":{"count":6,"speed":[0.3,0.8],"up":[0.2,0.5],"gravity":-0.4,"drag":3.0,"life":[0.35,0.6],"size":[3,5],"shade":0.35},
+	"place":{"count":8,"speed":[0.8,1.3],"up":[0.1,0.3],"gravity":1.0,"drag":4.0,"life":[0.25,0.45],"size":[2,4],"shade":0.25},
+	"sparkle":{"count":14,"speed":[0.2,0.7],"up":[0.8,1.8],"gravity":-0.6,"drag":1.5,"life":[0.6,1.1],"size":[1,2],"shade":0.4},
+	"footstep":{"count":3,"speed":[0.25,0.5],"up":[0.15,0.35],"gravity":0.6,"drag":4.0,"life":[0.22,0.38],"size":[2,3],"shade":0.2},
+	"splash":{"count":6,"speed":[0.3,0.7],"up":[0.8,1.4],"gravity":7.0,"drag":1.0,"life":[0.3,0.5],"size":[1,2],"shade":0.3},
+}
+
+var multimesh: MultiMesh
+var active := 0
+var _position := PackedVector3Array()
+var _velocity := PackedVector3Array()
+var _life := PackedFloat32Array()
+var _span := PackedFloat32Array()
+var _size := PackedFloat32Array()
+var _gravity := PackedFloat32Array()
+var _drag := PackedFloat32Array()
+var _colour := PackedColorArray()
+var _random := RandomNumberGenerator.new()
+
+func _ready() -> void:
+	name = "PixelParticles"
+	top_level = true
+	for array: Variant in [_position,_velocity]: (array as Variant).resize(MAX_PARTICLES)
+	for array: Variant in [_life,_span,_size,_gravity,_drag]: (array as Variant).resize(MAX_PARTICLES)
+	_colour.resize(MAX_PARTICLES)
+	multimesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = true
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	multimesh.mesh = quad
+	multimesh.instance_count = MAX_PARTICLES
+	multimesh.visible_instance_count = 0
+	var look := StandardMaterial3D.new()
+	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	look.vertex_color_use_as_albedo = true
+	look.cull_mode = BaseMaterial3D.CULL_DISABLED
+	quad.material = look
+	var node := MultiMeshInstance3D.new()
+	node.name = "Pool"
+	node.multimesh = multimesh
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Particles fly around the whole world: never cull the pool by its AABB.
+	node.custom_aabb = AABB(Vector3(-1e5,-1e3,-1e5),Vector3(2e5,2e3,2e5))
+	add_child(node)
+
+## Spawns one preset burst at `at`. `colours` are picked at random per
+## particle; `scale` multiplies the count; `direction` biases the spread.
+func emit(preset: String, at: Vector3, colours: Array, scale: float = 1.0, direction: Vector3 = Vector3.ZERO) -> void:
+	var spec: Dictionary = PRESETS.get(preset,{})
+	if spec.is_empty() or colours.is_empty(): return
+	var count := maxi(1,roundi(float(spec.count)*scale))
+	for i in range(count):
+		if active>=MAX_PARTICLES: return
+		var k := active
+		active += 1
+		var angle := _random.randf()*TAU
+		var speed := _random.randf_range(spec.speed[0],spec.speed[1])
+		var flat := Vector3(cos(angle),0.0,sin(angle))*speed+direction*speed
+		_position[k] = at+Vector3(_random.randf_range(-0.12,0.12),_random.randf_range(0.0,0.08),_random.randf_range(-0.12,0.12))
+		_velocity[k] = flat+Vector3.UP*_random.randf_range(spec.up[0],spec.up[1])
+		_span[k] = _random.randf_range(spec.life[0],spec.life[1])
+		_life[k] = _span[k]
+		_size[k] = float(_random.randi_range(spec.size[0],spec.size[1]))
+		_gravity[k] = float(spec.gravity)
+		_drag[k] = float(spec.drag)
+		var colour: Color = colours[_random.randi()%colours.size()]
+		var shade := float(spec.shade)
+		_colour[k] = colour.lightened(shade) if shade>=0.0 else colour.darkened(-shade)
+
+func _process(delta: float) -> void:
+	if active==0:
+		multimesh.visible_instance_count = 0
+		return
+	var camera := get_viewport().get_camera_3d()
+	var basis := camera.global_transform.basis if camera!=null else Basis.IDENTITY
+	var k := 0
+	while k<active:
+		_life[k] -= delta
+		if _life[k]<=0.0:
+			_kill(k)
+			continue
+		var velocity := _velocity[k]
+		velocity.y -= _gravity[k]*delta
+		velocity *= maxf(0.0,1.0-_drag[k]*delta)
+		_velocity[k] = velocity
+		_position[k] += velocity*delta
+		# Shrink in whole texels over the last half of the life.
+		var left := _life[k]/_span[k]
+		var texels := maxf(1.0,ceilf(_size[k]*minf(1.0,left*2.0)))
+		var at := (_position[k]/TEXEL).floor()*TEXEL
+		multimesh.set_instance_transform(k,Transform3D(basis.scaled(Vector3.ONE*texels*TEXEL),at))
+		multimesh.set_instance_color(k,_colour[k])
+		k += 1
+	multimesh.visible_instance_count = active
+
+## Swap-remove: the last live particle takes slot `k`.
+func _kill(k: int) -> void:
+	active -= 1
+	if k==active: return
+	_position[k] = _position[active]
+	_velocity[k] = _velocity[active]
+	_life[k] = _life[active]
+	_span[k] = _span[active]
+	_size[k] = _size[active]
+	_gravity[k] = _gravity[active]
+	_drag[k] = _drag[active]
+	_colour[k] = _colour[active]

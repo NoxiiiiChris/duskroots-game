@@ -5,7 +5,8 @@ extends RefCounted
 const Weather = preload("res://scripts/gameplay/weather_system.gd")
 const Clock = preload("res://scripts/gameplay/time_system.gd")
 ## Schema 6 (2026-09-23): every player carries a PlayerEntity record.
-const STATE_SCHEMA := 6
+## Schema 7 (2026-09-26, A3): every player carries its MatterMemory.
+const STATE_SCHEMA := 7
 ## Persistent mob memory: tamed companion and defeated-spawn cooldowns.
 const MAX_DEFEATED := 256
 const MAX_COUNTER := 2147483647
@@ -14,6 +15,7 @@ var state: Dictionary
 var positions: Dictionary = {}
 var vitals: Dictionary = {}
 var entities: Dictionary = {}
+var matters: Dictionary = {}
 var epoch := ""
 var high_water: Dictionary = {}
 var recent: Dictionary = {}
@@ -39,12 +41,15 @@ func reset_runtime() -> void:
 	minute_fraction = 0
 	vitals.clear()
 	entities.clear()
+	matters.clear()
 	if state.is_empty(): return
 	for player_id: String in state.players:
 		var restored := PlayerVitalsState.from_data(state.players[player_id].get("vitals"))
 		vitals[player_id] = restored if restored!=null else PlayerVitalsState.new()
 		var record := Entity.from_data(state.players[player_id].get("entity"))
 		entities[player_id] = record if record!=null else PlayerEntity.create(player_id,PlayerEntity.DEFAULT_ELEMENT)
+		var memory := MatterMemory.from_data(state.players[player_id].get("matter"))
+		matters[player_id] = memory if memory!=null else MatterMemory.create()
 
 static func empty_mobs() -> Dictionary:
 	return {"companion":{},"defeated":{}}
@@ -88,9 +93,11 @@ func add_player(player_id: String) -> bool:
 	if state.players.size()>=4:
 		return false
 	var record := PlayerEntity.create(player_id,PlayerEntity.DEFAULT_ELEMENT)
-	state.players[player_id] = {"revision":0,"vitals":PlayerVitalsState.new().as_data(),"entity":record.as_data()}
+	var memory := MatterMemory.create()
+	state.players[player_id] = {"revision":0,"vitals":PlayerVitalsState.new().as_data(),"entity":record.as_data(),"matter":memory.as_data()}
 	vitals[player_id] = PlayerVitalsState.new()
 	entities[player_id] = record
+	matters[player_id] = memory
 	return true
 
 func player_entity(player_id: String) -> Entity:
@@ -114,6 +121,80 @@ func grant_xp(player_id: String, amount: int) -> int:
 	var gained := record.add_xp(amount)
 	_store_entity(player_id)
 	return gained
+
+# --- Matter memory (A3) ------------------------------------------------------
+
+func player_matter(player_id: String) -> MatterMemory:
+	return matters.get(player_id)
+
+func _store_matter(player_id: String) -> void:
+	state.players[player_id].matter = matters[player_id].as_data()
+	_touch()
+
+## Discovery XP (alpha-plan §6: discovery is an XP source).
+func _discovered(player_id: String, kind: String, count: int = 1) -> void:
+	if count>0: grant_xp(player_id,int(MaterialRegistry.XP[kind])*count)
+
+## Authority-side: adds dissolved matter. {learned: [material ids]}
+func credit_matter(player_id: String, gains: Dictionary) -> Dictionary:
+	var memory: MatterMemory = matters.get(player_id)
+	if memory==null or gains.is_empty(): return {"learned":[]}
+	var learned := memory.credit(gains)
+	_store_matter(player_id)
+	_discovered(player_id,"material",learned.size())
+	return {"learned":learned}
+
+## Authority-side: takes building material (all or nothing).
+func spend_matter(player_id: String, costs: Dictionary) -> bool:
+	var memory: MatterMemory = matters.get(player_id)
+	if memory==null or not memory.try_debit(costs): return false
+	_store_matter(player_id)
+	return true
+
+func learn_shape(player_id: String, shape: String) -> bool:
+	var memory: MatterMemory = matters.get(player_id)
+	if memory==null or not memory.learn_shape(shape): return false
+	_store_matter(player_id)
+	_discovered(player_id,"shape")
+	return true
+
+func learn_recipe(player_id: String, recipe: String) -> bool:
+	var memory: MatterMemory = matters.get(player_id)
+	if memory==null or not memory.learn_recipe(recipe): return false
+	_store_matter(player_id)
+	_discovered(player_id,"recipe")
+	return true
+
+## A world find (rift remnant) grants its bonus XP.
+func found_remnant(player_id: String) -> void:
+	if matters.has(player_id): _discovered(player_id,"find")
+
+## One fusion step: two ingredients (known materials or elements) into one
+## result (alpha-plan §5.1). {ok, reason: ""|"nothing"|"unknown"|"matter"|
+## "energy", recipe, discovered: bool, learned: [ids]}
+func fuse(player_id: String, a: String, b: String) -> Dictionary:
+	var memory: MatterMemory = matters.get(player_id)
+	var fail := func(reason: String) -> Dictionary: return {"ok":false,"reason":reason,"recipe":"","discovered":false,"learned":[]}
+	if memory==null: return fail.call("unknown")
+	for id: String in [a,b]:
+		if not MaterialRegistry.is_element(id) and not memory.knows(id): return fail.call("unknown")
+	var recipe := MaterialRegistry.recipe_for(a,b)
+	if recipe.is_empty(): return fail.call("nothing")
+	var entry: Dictionary = MaterialRegistry.RECIPES[recipe]
+	var costs: Dictionary = entry.amounts
+	for id: String in costs:
+		if memory.amount(id)<int(costs[id]): return fail.call("matter")
+	if entry.element:
+		var owner: PlayerVitalsState = vitals.get(player_id)
+		if owner==null or not spend_rift_energy(player_id,owner.rift_energy_max/MaterialRegistry.FUSION_RESULTS_PER_POOL):
+			return fail.call("energy")
+	memory.try_debit(costs)
+	var learned := memory.credit({MaterialRegistry.result_of(recipe):1})
+	var discovered := memory.learn_recipe(recipe)
+	_store_matter(player_id)
+	_discovered(player_id,"material",learned.size())
+	if discovered: _discovered(player_id,"recipe")
+	return {"ok":true,"reason":"","recipe":recipe,"discovered":discovered,"learned":learned}
 
 func player_vitals(player_id: String) -> PlayerVitalsState:
 	return vitals.get(player_id)

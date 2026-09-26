@@ -52,6 +52,7 @@ const LEVEL_BIAS := 64
 
 ## Shared material for "side:<set>" pack textures (tops use blend_material).
 static func material(key: String) -> Material:
+	if key.begins_with("mtop:") or key.begins_with("mside:"): return MaterialLooks.material(key)
 	if _materials.has(key): return _materials[key]
 	var parts := key.split(":")
 	var path := PACK_DIR+parts[1]+"_"+parts[0]+".png"
