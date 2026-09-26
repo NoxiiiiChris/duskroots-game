@@ -497,6 +497,11 @@ def build_rig(col, root_obj) -> bpy.types.Object:
     return rig
 
 
+def _smooth(a: float, b: float, x: np.ndarray) -> np.ndarray:
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
 def _seg_dist(co: np.ndarray, a: Vector, b: Vector) -> np.ndarray:
     a, b = np.array(a), np.array(b)
     ab = b - a
@@ -523,9 +528,17 @@ def rig_weights(body, rig) -> dict[str, np.ndarray]:
             uni.setdefault(groups[g.group], np.zeros(n))[v.index] = g.weight
     total = np.maximum(sum(uni.values()), 1e-9)
     out: dict[str, np.ndarray] = {}
-    for bone, sources in W["legs"].items():
-        out[bone] = sum(uni.get(src, np.zeros(n)) for src in sources) / total
+    raw = {bone: sum(uni.get(src, np.zeros(n)) for src in sources) / total for bone, sources in W["legs"].items()}
+    # the UniRig weights are diffuse (a paw vertex often holds only ~50 % on its leg): the leg share
+    # of each leg is sharpened (smoothstep over leg_share), the split inside the leg stays UniRig's
+    for leg in CHAR["rig_setup"]["legs"]:
+        bones = leg["chain"] + [leg["paw"]]
+        share = sum(raw[b] for b in bones)
+        sharp = _smooth(*W["leg_share"], share)
+        for b in bones:
+            out[b] = sharp * raw[b] / np.maximum(share, 1e-9)
     legs = np.clip(sum(out.values()), 0.0, 1.0)
+    out = {b: w / np.maximum(sum(out.values()), 1.0) for b, w in out.items()}
     bones = {b.name: b for b in rig.data.bones}
     inv = {}
     for name in W["idw_bones"]:

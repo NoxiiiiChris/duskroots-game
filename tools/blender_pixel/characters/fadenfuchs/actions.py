@@ -59,8 +59,99 @@ STRESS_POSES = [
 ]
 STRESS_KEYS = {1 + 2 * i: pose for i, pose in enumerate(STRESS_POSES)}
 
+PAWS = {"FL": "IK_FRONT.L", "FR": "IK_FRONT.R", "HL": "IK_HIND.L", "HR": "IK_HIND.R"}
+
+
+def _p(k: float = 1.0, drop: float = 0.0, lean: float = 0.0, spine: float = 0.0, hips: float = 0.0,
+       head: tuple = (0, 0, 0), ears: tuple = (0.0, 0.0), ear_side: tuple = (0.0, 0.0),
+       tail: tuple = (), tail_side: float = 0.0, paws: dict | None = None) -> dict:
+    """Compact Fadenfuchs pose: k = height squash/stretch about the ground (volume kept),
+    drop = COG down (m, + = lower), lean = COG forward lean (deg), spine = SPINE pitch (deg, + = chest
+    up), hips = HIPS pitch (deg, + = rump up), head = HEAD rot (deg: x + = nose up, z = turn),
+    ears = (L, R) forward tip (deg, - = laid back), ear_side = (L, R) sideways (deg),
+    tail = TAIL.1.. bends (deg, + = toward the head), tail_side = sideways swing on every tail bone
+    (deg), paws = {"FL"|"FR"|"HL"|"HR": (forward m, up m)} on the paw IK controls."""
+    pose = {"COG": {"scale": _squash(k), "loc": (0, -drop, 0), "rot": (lean, 0, 0)}}
+    if spine:
+        pose["SPINE"] = {"rot": (spine, 0, 0)}
+    if hips:
+        pose["HIPS"] = {"rot": (hips, 0, 0)}
+    if any(head):
+        pose["HEAD"] = {"rot": head}
+    for i, side in enumerate("LR"):
+        if ears[i] or ear_side[i]:
+            pose[f"EAR.{side}"] = {"rot": (ears[i], 0, ear_side[i])}
+    if tail or tail_side:
+        pose.update(_tail(*tail, side=tail_side))
+    for paw, (fwd, up) in (paws or {}).items():
+        pose[PAWS[paw]] = {"loc": (0, fwd, up)}
+    return pose
+
+
+# --- IDLE: 6 held poses x 300 ms = 1.8 s. Breathing (COG squash about the ground), the head nods
+# after, one ear flicks back on the full breath, the tail sways slowly.
+IDLE_POSES = [
+    _p(0.988, head=(1.0, 0, 0), tail_side=0),                       # settle (exhaled)
+    _p(1.0, head=(0.5, 0, 0), tail_side=2),                         # rise
+    _p(1.012, head=(-0.5, 0, 0), tail_side=3),                      # full breath
+    _p(1.006, head=(-1.0, 0, 0), ears=(-12, 0), tail_side=2),       # hold, left ear flicks back
+    _p(0.996, head=(0, 0, 0), tail_side=0),                         # fall
+    _p(0.99, head=(1.0, 0, 0), tail_side=-2),                       # settle, tail past rest
+]
+IDLE_KEYS = {1 + 3 * i: pose for i, pose in enumerate(IDLE_POSES)}
+
+
+# --- WALK: lateral-sequence walk (LH, LF, RH, RF a quarter cycle apart), 8 poses x 100 ms,
+# in place (the game moves the body). A stance paw slides from +A to -A over five poses (planted
+# when the playback matches ground_cycle_m), then swings forward over three lifted poses.
+A = 0.045                                   # paw travel amplitude (m, master scale)
+LIFT = {"F": (0.025, 0.04, 0.025), "H": (0.02, 0.035, 0.02)}
+_STANCE = [A, A / 2, 0.0, -A / 2, -A]
+_PHASE = {"HL": 0, "FL": 2, "HR": 4, "FR": 6}
+
+
+def _walk_paw(paw: str, i: int) -> tuple[float, float]:
+    j = (i - _PHASE[paw]) % 8
+    if j < 5:
+        return (_STANCE[j], 0.0)
+    lift = LIFT[paw[0]][j - 5]
+    return ((-A / 2, 0.0, A / 2)[j - 5], lift)
+
+
+_BOB = [0.0, 0.006, 0.0, -0.004, 0.0, 0.006, 0.0, -0.004]     # COG drop per pose (m)
+_SWAY = [0, 3, 5, 3, 0, -3, -5, -3]                             # tail sideways (deg)
+WALK_POSES = [
+    _p(drop=_BOB[i], head=(1.2 if _BOB[i] > 0 else -0.6, 0, 0), tail_side=_SWAY[i],
+       paws={paw: _walk_paw(paw, i) for paw in PAWS})
+    for i in range(8)
+]
+WALK_KEYS = {1 + 2 * i: pose for i, pose in enumerate(WALK_POSES)}
+
+
+# --- FLEE: gallop with a flight phase, 6 poses x 100 ms, in place. The leading (L) paws land a
+# little ahead of the trailing (R) ones. Ears laid back, head low, tail streaming back (limited:
+# the upright tail must stay inside the 128 px frame in E/W).
+_LEAD = 0.015
+_GALLOP = [  # (front (fwd, up), hind (fwd, up), COG drop, SPINE pitch)
+    ((-0.02, 0.05), (0.04, 0.05), -0.03, -4),    # gathered flight
+    ((0.03, 0.06), (0.05, 0.0), 0.0, -2),        # hind strike
+    ((0.08, 0.03), (-0.06, 0.0), -0.01, 4),      # hind push, front reaching
+    ((0.09, 0.04), (-0.08, 0.04), -0.04, 5),     # extended flight
+    ((0.06, 0.0), (-0.04, 0.05), 0.0, -3),       # front strike
+    ((-0.05, 0.0), (0.03, 0.05), 0.01, -5),      # front push, hind swinging under
+]
+FLEE_POSES = [
+    _p(drop=0.02 + d, spine=sp, head=(-4, 0, 0), ears=(-22, -22), tail=(-12, -8),
+       paws={"FL": (f[0] + _LEAD, f[1]), "FR": f, "HL": (h[0] + _LEAD, h[1]), "HR": h})
+    for f, h, d, sp in _GALLOP
+]
+FLEE_KEYS = {1 + 2 * i: pose for i, pose in enumerate(FLEE_POSES)}
+
 ACTION_KEYS = {
     "FADENFUCHS_RIG_STRESS": STRESS_KEYS,
+    "FADENFUCHS_IDLE": IDLE_KEYS,
+    "FADENFUCHS_WALK": WALK_KEYS,
+    "FADENFUCHS_FLEE": FLEE_KEYS,
 }
 
 CHANNELS = ("location", "rotation_euler", "scale")
