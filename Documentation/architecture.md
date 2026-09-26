@@ -342,7 +342,7 @@ authority-owned `PlayerVitalsState`. Vitals contain bounded health, rift energy
 and stamina plus a stamina recovery gate and revision. Reconnect requires a
 credential design before persistent ownership is implemented. Public
 replication excludes private records. Do not log credentials or whole payloads.
-A later resource model requires a separate record and ADR — accepted 2026-09-26 as the matter memory: [adr-resource-ownership.md](domains/persistence/adr-resource-ownership.md).
+A later resource model requires a separate record and ADR.
 
 ## Risk register
 | Risk | Mitigation / release gate |
