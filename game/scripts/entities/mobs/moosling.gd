@@ -8,13 +8,19 @@ signal tamed(moosling: Moosling)
 
 enum State { IDLE, WANDER, CURIOUS, WARY, FOLLOW }
 const Typography = preload("res://scripts/presentation/duskroot_typography.gd")
+## Blender-pipeline rebuild (user decisions 2026-09-26): eight directions
+## (OctantFacing), clips idle/walk/flee/curious/tame, library.json schema 2
+## (tools/blender_pixel/characters/moosling/character.json is the source).
 const DATA_ROOT := "res://assets/runtime/creatures/moosling/v3/"
+const CRACK_SHADER := preload("res://art/shaders/character/dr_creature_crack_glow.gdshader")
+const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
 const PIXEL_SIZE := 0.02
-## Waddle speed (m/s). The walk loop shows WALK_CYCLE_METRES per loop
-## (two ~8 px steps at 0.02 m/px), so it plays at ~3x at this speed and
-## the feet stay planted; faster catch-up is capped at MAX_ANIMATION_RATE.
+## Waddle speed (m/s). Walk and flee play at the speed that keeps the feet
+## planted (library.json ground_cycle_m per loop, user decision 2026-09-26);
+## faster catch-up is capped at MAX_ANIMATION_RATE.
 const WALK_SPEED := 1.1
-const WALK_CYCLE_METRES := 0.32
+## Fallback when library.json has no ground_cycle_m for a clip.
+const WALK_CYCLE_METRES := 0.42
 const MAX_ANIMATION_RATE := 3.5
 const CATCH_UP_SPEED := 4.4
 const ACCELERATION := 9.0
@@ -45,6 +51,12 @@ var wander_to := Vector3.ZERO
 var ground_probe: Callable
 var rng_state := 1
 var stuck_time := 0.0
+var crack_material := ShaderMaterial.new()
+var halo_material := ShaderMaterial.new()
+var contact_shadow: ContactShadow
+var sun_shadow: SpriteSunShadow
+## One-shot joy jump after taming (clip "tame"); the body stays put meanwhile.
+var tame_playing := false
 
 func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int) -> void:
 	entity = record
@@ -62,24 +74,31 @@ func _ready() -> void:
 	for clip: String in data.timing_ms:
 		for direction: String in data.directions:
 			var key := clip+"_"+direction
-			clips[key] = {"fps":10.0,"loop":true,"frame_durations_ms":data.timing_ms[clip]}
+			clips[key] = {"fps":10.0,"loop":bool(data.get("loop",{}).get(clip,true)),"frame_durations_ms":data.timing_ms[clip]}
 			paths[key] = []
 			for i in data.timing_ms[clip].size():
 				paths[key].append(DATA_ROOT+clip+"/"+direction+"/frame_%02d.png" % i)
 	visual.sprite_frames = SpriteAnimationSystem.build_image_sequences(clips,paths,Vector2(data.frame_size[0],data.frame_size[1]))
 	visual.pixel_size = PIXEL_SIZE
 	visual.centered = false
-	# Sprite3D offsets use +y up: the pivot pixel sits on the ground.
-	visual.offset = Vector2(-float(data.pivot[0]),-(float(data.frame_size[1])-float(data.pivot[1])))
 	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	# Lit like the world: at night the Moosling darkens instead of glowing.
-	visual.shaded = true
+	# Lit like the ground it stands on (WorldSpriteLight rule): at night the body
+	# darkens; only the cracks glow in the element tint (lit pass + additive pixel
+	# halo as next pass).
+	crack_material.shader = CRACK_SHADER
+	halo_material.shader = HALO_SHADER
+	halo_material.set_shader_parameter("texel_size",Vector2(1.0/float(data.frame_size[0]),1.0/float(data.frame_size[1])))
+	crack_material.next_pass = halo_material
+	visual.material_override = crack_material
 	add_child(visual)
-	SpriteSunShadow.attach(visual)
-	add_child(ContactShadow.create(Vector2(0.55,0.28)))
+	sun_shadow = SpriteSunShadow.attach(visual)
+	contact_shadow = ContactShadow.create(Vector2(0.55,0.28))
+	add_child(contact_shadow)
+	visual.animation_finished.connect(_on_animation_finished)
 	visual.play("idle_south")
+	_apply_pivot()
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.3
@@ -109,6 +128,7 @@ func tame() -> bool:
 	state = State.FOLLOW
 	entity.faction_id = "player_companion"
 	entity.entity_revision += 1
+	tame_playing = visual.sprite_frames.has_animation("tame_"+facing)
 	tamed.emit(self)
 	return true
 
@@ -192,6 +212,7 @@ func _physics_process(delta: float) -> void:
 				speed = WALK_SPEED
 			else:
 				_face(to_player)
+	if tame_playing: move = Vector3.ZERO
 	# Ease into and out of motion instead of snapping to full speed.
 	var target := Vector2(move.x,move.z)*speed
 	var eased := Vector2(velocity.x,velocity.z).move_toward(target,ACCELERATION*delta)
@@ -210,18 +231,60 @@ func _physics_process(delta: float) -> void:
 	prompt.modulate = Color("f6e7b8")
 
 func _face(direction: Vector3) -> void:
-	facing = CardinalFacing.from_world(direction,facing)
+	var before := facing
+	facing = OctantFacing.from_world(direction,facing)
+	if facing!=before: _apply_pivot()
+
+## The feet stand on the ground in every direction: the pivot row differs per
+## direction (library.json pivot_by_direction, from the rest frame).
+func _apply_pivot() -> void:
+	var pivot: Array = data.get("pivot_by_direction",{}).get(facing,data.pivot)
+	# Sprite3D offsets use +y up: the pivot pixel sits on the ground.
+	visual.offset = Vector2(-float(pivot[0]),-(float(data.frame_size[1])-float(pivot[1])))
+
+func _clip_base(moving: bool) -> String:
+	if tame_playing: return "tame"
+	if moving: return "flee" if state==State.WARY and data.timing_ms.has("flee") else "walk"
+	if state==State.CURIOUS and data.timing_ms.has("curious"): return "curious"
+	return "idle"
 
 func _animate(moving: bool, speed: float) -> void:
-	var clip := ("walk_" if moving else "idle_")+facing
+	var base := _clip_base(moving)
+	var clip := base+"_"+facing
 	if visual.animation!=clip:
+		var keep := visual.frame if base=="tame" and visual.animation.begins_with("tame_") else 0
 		visual.play(clip)
-	# Playback follows the real ground speed so the waddle matches the travel.
-	var cycle_seconds := 0.0
-	var fps := maxf(1.0,visual.sprite_frames.get_animation_speed(clip))
-	for index in range(visual.sprite_frames.get_frame_count(clip)):
-		cycle_seconds += visual.sprite_frames.get_frame_duration(clip,index)/fps
-	visual.speed_scale = clampf(speed/(WALK_CYCLE_METRES/maxf(0.05,cycle_seconds)),0.5,MAX_ANIMATION_RATE) if moving else 1.0
+		visual.frame = keep
+	# Walk and flee follow the real ground speed so the feet stay planted.
+	var locomotion := base=="walk" or base=="flee"
+	if locomotion:
+		var cycle_seconds := 0.0
+		var fps := maxf(1.0,visual.sprite_frames.get_animation_speed(clip))
+		for index in range(visual.sprite_frames.get_frame_count(clip)):
+			cycle_seconds += visual.sprite_frames.get_frame_duration(clip,index)/fps
+		var metres := float(data.get("ground_cycle_m",{}).get(base,WALK_CYCLE_METRES))
+		visual.speed_scale = clampf(speed/(metres/maxf(0.05,cycle_seconds)),0.5,MAX_ANIMATION_RATE)
+	else:
+		visual.speed_scale = 1.0
+
+func _process(_delta: float) -> void:
+	if data.is_empty() or visual.sprite_frames==null: return
+	var clip := visual.animation
+	# The game lifts the sprite for jumps (library.json height_px, game pixels).
+	var heights: Array = data.get("height_px",{}).get(clip.get_slice("_",0),[])
+	visual.position.y = float(heights[visual.frame])*PIXEL_SIZE if visual.frame<heights.size() else 0.0
+	if sun_shadow!=null: sun_shadow.sync()
+	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
+	var texture := visual.sprite_frames.get_frame_texture(clip,visual.frame)
+	var element := entity.primary_element if entity!=null else "nature"
+	var tint: Color = Entity.ELEMENT_TINTS.get(element,Color.WHITE)
+	for material in [crack_material,halo_material]:
+		material.set_shader_parameter("frame_texture",texture)
+		material.set_shader_parameter("element_tint",tint)
+
+func _on_animation_finished() -> void:
+	if visual.animation.begins_with("tame_"):
+		tame_playing = false
 
 func _snap_to_ground() -> void:
 	if not ground_probe.is_valid(): return

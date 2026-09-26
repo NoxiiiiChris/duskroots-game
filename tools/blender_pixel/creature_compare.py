@@ -27,6 +27,12 @@ REF_FILES = {"N": "north", "NE": "northeast", "E": "east", "SE": "southeast",
 # band -> t in [0,1] between `lo` and `hi`; t=0 -> tint*dark, t=mid -> tint,
 # t=1 -> tint mixed towards white by `white`. Outline (g < outline_max) stays black,
 # eyes (g >= eye_min) stay white and glow.
+# Page view per creature (character.json "compare" overrides): crop [x, y, w, h] of the frame,
+# the ground row drawn under the pivot, the reference title, colour mode ("ramp" = grey bands
+# through the palette ramp, "glow" = full colour, element tints the energy lines only).
+SLIME_VIEW = {"crop": [6, 0, 84, 80], "ground_row": 73, "colour_mode": "ramp",
+              "reference_title": "Referenz (slime_v2 idle, South kanonisch)",
+              "reference_note": "Verbindliche Designreferenz; Laufzeit-Einfärbung heute: Multiply mit body_tint."}
 RAMP = {"lo": 36, "hi": 216, "dark": 0.28, "mid": 0.5, "white": 0.75, "outline_max": 8, "eye_min": 240}
 
 
@@ -82,8 +88,15 @@ def build_creature_compare(creature: str) -> Path:
             if a not in animations:
                 animations.append(a)
     game_meta = {a: spec.get("game", {}) for a, spec in char.get("animations", {}).items()}
+    view = {**SLIME_VIEW, **char.get("compare", {})}
+    if view.get("elements"):
+        tints = {e: t for e, t in tints.items() if e in view["elements"]}
+    glow = None
+    if view.get("colour_mode") == "glow":  # full-colour creature: the element tints only the energy lines
+        glow = char["bands"][char["style"]["energy_band"]]
     data = {"creature": creature, "refs": refs, "variants": variants, "animations": animations,
-            "tints": tints, "ramp": char.get("palette_ramp", RAMP), "game": game_meta}
+            "tints": tints, "ramp": char.get("palette_ramp", RAMP), "game": game_meta, "view": view,
+            "glow": glow}
     out = SPRITES / f"compare_{creature}.html"
     out.write_text(PAGE.replace("__DATA__", json.dumps(data)).replace("__TITLE__", creature.capitalize()))
     return out
@@ -114,7 +127,7 @@ canvas{display:block;image-rendering:pixelated;border-radius:6px}
  <span class="grp"><label>Zoom</label><select id="zoom"><option>2</option><option selected>3</option><option>4</option><option>6</option></select>
   <button id="lift" class="on" title="Hebt die Frames um height_px aus character.json (so bewegt das Spiel den Slime bei Hop und Sprung)">Spiel-Höhe</button>
   <label>Hintergrund</label><select id="bg"><option value="#586c58">Gras</option><option value="#1c2330">Nacht</option><option value="#c8c2b0">Hell</option><option value="checker">Karo</option></select></span>
- <span class="grp"><label>Element</label><select id="element"><option value="">grau (Rohdaten)</option></select><button id="allel">alle Elemente</button></span>
+ <span class="grp"><label>Element</label><select id="element"><option value="">Rohdaten</option></select><button id="allel">alle Elemente</button></span>
 </header>
 <div id="rows"></div>
 <script>
@@ -139,13 +152,27 @@ function ramp(g,tint){const R=D.ramp;
  if(t<R.mid){const k=R.dark+(1-R.dark)*t/R.mid;return tint.map(c=>c*k)}
  const k=R.white*(t-R.mid)/(1-R.mid);return tint.map(c=>c+(255-c)*k)}
 function tinted(src,element){
- if(!element)return src;const key=src.src+"|"+element;if(tinted.c[key])return tinted.c[key];
+ if(!element)return src;if(D.glow)return glowed(src,element);const key=src.src+"|"+element;if(tinted.c[key])return tinted.c[key];
  if(!src.complete||!src.naturalWidth)return src;
  const c=document.createElement("canvas");c.width=src.naturalWidth;c.height=src.naturalHeight;const x=c.getContext("2d");x.drawImage(src,0,0);
  const d=x.getImageData(0,0,c.width,c.height),p=d.data,tint=hex(D.tints[element]);
  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const o=ramp(p[i],tint);p[i]=o[0];p[i+1]=o[1];p[i+2]=o[2]}
  x.putImageData(d,0,0);return tinted.c[key]=c}
 tinted.c={};
+// full-colour creatures: energy-line pixels (exact band colour) take the element tint and a soft halo;
+// an approximation of the game glow shader, only for judging the colour per element
+function glowed(src,element){const key=src.src+"|g|"+element;if(tinted.c[key])return tinted.c[key];
+ if(!src.complete||!src.naturalWidth)return src;
+ const w=src.naturalWidth,h=src.naturalHeight,tint=hex(D.tints[element]);
+ const m=document.createElement("canvas");m.width=w;m.height=h;const mx=m.getContext("2d");mx.drawImage(src,0,0);
+ const d=mx.getImageData(0,0,w,h),p=d.data;
+ for(let i=0;i<p.length;i+=4){const on=p[i+3]&&p[i]===D.glow[0]&&p[i+1]===D.glow[1]&&p[i+2]===D.glow[2];
+  if(on){p[i]=tint[0]+(255-tint[0])*.45;p[i+1]=tint[1]+(255-tint[1])*.45;p[i+2]=tint[2]+(255-tint[2])*.45}else p[i+3]=0}
+ mx.putImageData(d,0,0);
+ const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(src,0,0);
+ x.globalCompositeOperation="lighter";x.globalAlpha=.55;x.filter="blur(1.5px)";x.drawImage(m,0,0);
+ x.filter="none";x.globalAlpha=1;x.globalCompositeOperation="source-over";x.drawImage(m,0,0);
+ return tinted.c[key]=c}
 let cells=[];
 function section(title,note){const s=document.createElement("section");s.innerHTML=`<h2>${title}</h2>${note?`<p>${note}</p>`:""}<div class="row"></div>`;$("rows").append(s);return s.lastChild}
 function cell(row,cap,draw){const f=document.createElement("figure");const c=document.createElement("canvas");f.append(c);
@@ -155,21 +182,21 @@ function build(){
  const anim=$("anim").value,dsel=$("dir").value,dirs=dsel==="all"?ORDER:[dsel];
  const els=allEl?[""].concat(Object.keys(D.tints)):[$("element").value];
  const rowsFor=(title,note,fn)=>{
-  if(allEl){for(const d of dirs){const r=section(`${title} · ${d}`,note);for(const e of els)cell(r,e||"grau",(c,f)=>fn(c,d,e,f))}}
+  if(allEl){for(const d of dirs){const r=section(`${title} · ${d}`,note);for(const e of els)cell(r,e||"Rohdaten",(c,f)=>fn(c,d,e,f))}}
   else{const r=section(title,note);for(const d of dirs)cell(r,d,(c,f)=>fn(c,d,els[0],f))}};
- rowsFor("Referenz (slime_v2 idle, South kanonisch)","Verbindliche Designreferenz; Laufzeit-Einfärbung heute: Multiply mit body_tint.",(c,d,e)=>{
-  const s=D.refs[d];if(!s)return;const i=img(s);blit(c,tinted(i,e),0,0,i.naturalWidth||96,i.naturalHeight||96)});
+ rowsFor(D.view.reference_title,D.view.reference_note,(c,d,e)=>{
+  const s=D.refs[d];if(!s)return;const i=img(s);blit(c,D.glow?i:tinted(i,e),0,0,i.naturalWidth||96,i.naturalHeight||96)});
  for(const v of D.variants){const a=v.anims[anim]||v.anims.static;if(!a)continue;
   rowsFor(v.label,v.note,(c,d,e,f)=>{const i=img(a.sheet);const r=a.directions.indexOf(d);if(r<0)return;
    const [w,h]=a.size,g=(D.game[anim]||{}).height_px;blit(c,tinted(i,e),(f%a.frames)*w,r*h,w,h,lift&&g?g[f%a.frames]:0)})}
  draw()}
 function blit(c,src,sx,sy,w,h,up=0){
- const z=+$("zoom").value,cw=84,ch=80,ox=6,oy=0; // frame columns 6..90, rows 0..80; up = game lift in px
+ const z=+$("zoom").value,[ox,oy,cw,ch]=D.view.crop; // up = game lift in px
  c.width=cw*z;c.height=ch*z;const x=c.getContext("2d");x.imageSmoothingEnabled=false;
  const bg=$("bg").value;
  if(bg==="checker"){for(let yy=0;yy<ch;yy+=4)for(let xx=0;xx<cw;xx+=4){x.fillStyle=((xx+yy)/4)%2?"#777":"#999";x.fillRect(xx*z,yy*z,4*z,4*z)}}
  else{x.fillStyle=bg;x.fillRect(0,0,c.width,c.height)}
- x.fillStyle="rgba(0,0,0,.25)";x.fillRect(0,73*z,cw*z,z); // ground row under the pivot
+ x.fillStyle="rgba(0,0,0,.25)";x.fillRect(0,(D.view.ground_row-oy)*z,cw*z,z); // ground row under the pivot
  x.drawImage(src,sx+ox,sy+oy,cw,ch,0,-up*z,cw*z,ch*z)}
 function draw(){for(const k of cells)k.draw(k.c,frame)}
 function durations(){const anim=$("anim").value;for(const v of D.variants){const a=v.anims[anim];if(a&&a.durations)return a.durations}return null}

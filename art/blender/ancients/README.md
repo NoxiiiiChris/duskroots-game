@@ -43,3 +43,11 @@ normal). Not yet opened in Blender (orientation, scale, stray objects unknown).
 - Nerevyth has only 15 joints for a serpent body; likely too few for a
   flowing spine — check in Blender.
 - Sylvaroth, Nerevyth and Astravae have no reference PNG.
+
+## Runtime rule for the later sprites
+
+Ancient sprites must follow the binding world-sprite lighting rule (merge
+`ba99f42b`, 2026-09-26): lit like the ground they stand on, via
+`game/art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc`
+(`DR_SPRITE_WORLD_VERTEX` + `DR_SPRITE_WORLD_NORMAL`) or
+`WorldSpriteLight.attach(sprite)`; never `SpriteBase3D.shaded = true`.

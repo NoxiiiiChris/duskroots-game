@@ -9,7 +9,11 @@ and writes game/assets/runtime/creatures/<creature>/<version>/:
   provenance.json                   sha256 per frame, source blend, pipeline commit
 Clips are every character.json animation with a "game" block (rig tests and
 static renders are skipped). Gameplay data (height_px, movement_weights, events)
-is single-sourced in that "game" block. Nothing outside the version folder is touched.
+is single-sourced in that "game" block. Optional (additive, schema 2): "ground_cycle_m"
+per clip (character.json animation "ground_cycle_m") and "pivot_by_direction" when
+character.json "game_pivot_by_direction" is "static" (x = game pivot x, y = the row
+below the lowest opaque pixel of the static rest frame per direction, so the feet stand
+on the ground in every direction). Nothing outside the version folder is touched.
 """
 from __future__ import annotations
 
@@ -57,6 +61,19 @@ def export(creature: str, version: str) -> dict:
                "frame_semantics": {}, "pose_style": {}}
     if "palette_ramp" in char:
         library["palette_ramp"] = char["palette_ramp"]
+    if char.get("game_pivot_by_direction") == "static":
+        from PIL import Image
+        px = library["pivot"][0]
+        library["pivot_by_direction"] = {}
+        for d in GAME_DIRECTION_ORDER:
+            tok = prof["direction_file_tokens"][d]
+            frame = src / "frames" / "static" / tok / f"{creature}_static_{tok}_000.png"
+            bbox = Image.open(frame).getchannel("A").getbbox()
+            library["pivot_by_direction"][DIR_NAMES[d]] = [px, bbox[3]]
+    cycles = {a: spec["ground_cycle_m"] for a, spec in char["animations"].items()
+              if isinstance(spec.get("game"), dict) and "ground_cycle_m" in spec}
+    if cycles:
+        library["ground_cycle_m"] = cycles
     files = {}
     for clip in clips:
         spec = char["animations"][clip]

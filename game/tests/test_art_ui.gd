@@ -57,6 +57,24 @@ func run() -> void:
 	check(app.flashlight.cone is MeshInstance3D and app.flashlight.cone.material_override is ShaderMaterial and (app.flashlight.cone.mesh as QuadMesh).size.x<2.0,"Flashlight renders one compact cone mesh")
 	check(app.flashlight.cone_material.shader.resource_path.ends_with("dr_lighting_flashlight_cone.gdshader"),"Flashlight uses the Duskroot cone shader without a radial spot")
 	check(FileAccess.file_exists("res://art/references/game_style/main_logo.png"),"Duskroot title logo reference is available")
+	# World-sprite lighting rule (user request 2026-09-26): every lit sprite shader is lit
+	# like the ground, and no script lights a world sprite with the camera-facing normal.
+	var sprite_shaders_ok := true
+	for file in DirAccess.get_files_at("res://art/shaders/character"):
+		if not file.ends_with(".gdshader"): continue
+		var code := FileAccess.get_file_as_string("res://art/shaders/character/"+file)
+		if code.contains("frame_texture") and code.contains("shader_type spatial") and not code.contains("unshaded"):
+			sprite_shaders_ok = sprite_shaders_ok and code.contains("dr_lighting_sprite_world.gdshaderinc") and code.contains("DR_SPRITE_WORLD_NORMAL")
+	check(sprite_shaders_ok,"Lit world-sprite shaders use the ground-normal lighting include")
+	var shaded_scripts: Array[String] = []
+	var folders := ["res://scripts"]
+	while not folders.is_empty():
+		var folder: String = folders.pop_back()
+		for sub in DirAccess.get_directories_at(folder): folders.append(folder+"/"+sub)
+		for file in DirAccess.get_files_at(folder):
+			if file.ends_with(".gd") and FileAccess.get_file_as_string(folder+"/"+file).replace(" ","").contains(".shaded=true"):
+				shaded_scripts.append(file)
+	check(shaded_scripts.is_empty(),"No world sprite uses SpriteBase3D.shaded (use WorldSpriteLight): "+", ".join(shaded_scripts))
 	var world_shader_source := FileAccess.get_file_as_string("res://art/shaders/world/dr_world_duskroot_surface.gdshader")
 	check(world_shader_source.contains("filter_nearest") and world_shader_source.contains("dr_triplanar") and world_shader_source.contains("colour_bands") and world_shader_source.contains("indigo_tint") and world_shader_source.contains("amber_tint"),"World shader keeps nearest triplanar sampling, colour bands and Duskroot night response")
 	for surface_name: String in ["wood","plank","plaster","stone","shingle","thatch","metal","cloth","foliage","ground"]:
