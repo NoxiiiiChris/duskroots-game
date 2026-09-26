@@ -11,6 +11,12 @@ extends RefCounted
 ## MAGIC, format VERSION (u16), rx, ry (s32), chunk count (u16), per chunk
 ## cx, cy (s32), revision (u32), column count (u16), per column local index
 ## (u16), height (s16), style (u8), water (s16); then the SHA-256 of all of it.
+## Version 2 (A3, matter memory) adds per column its built material layers
+## (u8 run count, then per run material index (u8) and step count (u8),
+## bottom to top) and per chunk the removed props/rift remnants (u16 count,
+## per key u8 length + ASCII). Version 1 files still load (no layers).
+## Layers cover the top of a column: the `sum(counts)` steps below its
+## height were built; everything below them is natural ground.
 ## Pure data: no scene or global dependencies (runs headless on a server).
 
 const CHUNK_COLUMNS := 32
@@ -26,11 +32,15 @@ const HARD := TerrainContourMesher.HARD
 const WATER_ONLY := 2
 const REGION_CHUNKS := 8
 const MAGIC := "DKED"
-const VERSION := 1
+const VERSION := 2
+const MAX_KEY := 96
+const MAX_RUNS := 64
 const MAX_FILE_BYTES := 16777216
 
 var revision := 0
-## Vector2i chunk -> {"revision": int, "columns": {Vector2i local -> Vector3i}}
+## Vector2i chunk -> {"revision": int, "columns": {Vector2i local -> Vector3i},
+##   optional "layers": {Vector2i local -> PackedByteArray runs [material, count, ...]},
+##   optional "removed": {String prop/remnant key -> true}}
 var chunks := {}
 var _dirty_regions := {}
 
@@ -52,6 +62,45 @@ func column(column: Vector2i) -> Vector3i:
 	var owner := chunk_of(column)
 	return chunks[owner].columns[column-owner*CHUNK_COLUMNS]
 
+## Built material runs of a column, bottom to top: [material, count, ...].
+func layers(column: Vector2i) -> PackedByteArray:
+	var owner := chunk_of(column)
+	var chunk: Dictionary = chunks.get(owner,{})
+	if chunk.is_empty() or not chunk.has("layers"): return PackedByteArray()
+	return (chunk.layers as Dictionary).get(column-owner*CHUNK_COLUMNS,PackedByteArray())
+
+## Stores the layers of a column (call together with set_column).
+func set_layers(column: Vector2i, runs: PackedByteArray, at_revision: int) -> void:
+	var owner := chunk_of(column)
+	if not chunks.has(owner): chunks[owner] = {"revision":0,"columns":{}}
+	var chunk: Dictionary = chunks[owner]
+	if not chunk.has("layers"): chunk["layers"] = {}
+	if runs.is_empty(): (chunk.layers as Dictionary).erase(column-owner*CHUNK_COLUMNS)
+	else: chunk.layers[column-owner*CHUNK_COLUMNS] = runs
+	chunk.revision = at_revision
+	revision = maxi(revision,at_revision)
+	_dirty_regions[region_of(owner)] = true
+
+## Top built material index of a column (0: natural ground on top).
+func top_material(column: Vector2i) -> int:
+	var runs := layers(column)
+	return runs[runs.size()-2] if runs.size()>=2 else 0
+
+## Props and rift remnants dissolved for good in a 16 m chunk.
+func removed(chunk: Vector2i) -> Dictionary:
+	return chunks.get(chunk,{}).get("removed",{})
+
+func is_removed(chunk: Vector2i, key: String) -> bool:
+	return removed(chunk).has(key)
+
+func remove(chunk: Vector2i, key: String, at_revision: int) -> void:
+	if not chunks.has(chunk): chunks[chunk] = {"revision":0,"columns":{}}
+	if not chunks[chunk].has("removed"): chunks[chunk]["removed"] = {}
+	chunks[chunk].removed[key] = true
+	chunks[chunk].revision = at_revision
+	revision = maxi(revision,at_revision)
+	_dirty_regions[region_of(chunk)] = true
+
 func chunk_revision(chunk: Vector2i) -> int:
 	return int(chunks.get(chunk,{}).get("revision",0))
 
@@ -68,7 +117,8 @@ func set_column(column: Vector2i, value: Vector3i, at_revision: int) -> void:
 	_dirty_regions[region_of(owner)] = true
 
 ## Edits of the chunk's columns plus `margin` columns around it, keyed by
-## global column: a fresh dictionary, safe to hand to a worker thread.
+## global column: a fresh dictionary, safe to hand to a worker thread. The
+## style field carries the top built layers (see _with_layers).
 func window(chunk: Vector2i, margin: int) -> Dictionary:
 	var result := {}
 	if chunks.is_empty(): return result
@@ -81,8 +131,19 @@ func window(chunk: Vector2i, margin: int) -> Dictionary:
 			for local: Vector2i in chunks[owner].columns:
 				var global: Vector2i = owner*CHUNK_COLUMNS+local
 				if global.x>=low.x and global.y>=low.y and global.x<=high.x and global.y<=high.y:
-					result[global] = chunks[owner].columns[local]
+					result[global] = _with_layers(chunks[owner],local)
 	return result
+
+## Window value: the style field also carries the top two built layers
+## (TerrainContourMesher.LAYER_SHIFT): material, count, material, count.
+static func _with_layers(chunk: Dictionary, local: Vector2i) -> Vector3i:
+	var value: Vector3i = chunk.columns[local]
+	var runs: PackedByteArray = chunk.get("layers",{}).get(local,PackedByteArray())
+	if runs.is_empty(): return value
+	var n := runs.size()
+	var packed := int(runs[n-2])|(int(runs[n-1])<<4)
+	if n>=4: packed |= (int(runs[n-4])<<12)|(int(runs[n-3])<<16)
+	return Vector3i(value.x,value.y|(packed<<TerrainContourMesher.LAYER_SHIFT),value.z)
 
 func has_unsaved() -> bool:
 	return not _dirty_regions.is_empty()
@@ -115,7 +176,7 @@ func flush(folder: String) -> Dictionary:
 		var path := folder+"/"+region_name(region)
 		var owned := {}
 		for owner: Vector2i in chunks:
-			if region_of(owner)==region and not chunks[owner].columns.is_empty(): owned[owner] = chunks[owner]
+			if region_of(owner)==region and not (chunks[owner].columns.is_empty() and removed(owner).is_empty()): owned[owner] = chunks[owner]
 		if owned.is_empty():
 			if FileAccess.file_exists(path) and DirAccess.remove_absolute(path)!=OK: return {"ok":false,"message":"Cannot remove "+path}
 			_dirty_regions.erase(region)
@@ -167,6 +228,16 @@ static func encode(region: Vector2i, owned: Dictionary) -> PackedByteArray:
 			buffer.put_16(value.x)
 			buffer.put_u8(value.y)
 			buffer.put_16(value.z)
+			var runs: PackedByteArray = chunk.get("layers",{}).get(local,PackedByteArray())
+			buffer.put_u8(runs.size()/2)
+			buffer.put_data(runs)
+		var keys_removed: Array = chunk.get("removed",{}).keys()
+		keys_removed.sort()
+		buffer.put_u16(keys_removed.size())
+		for key: String in keys_removed:
+			var ascii := key.to_ascii_buffer()
+			buffer.put_u8(ascii.size())
+			buffer.put_data(ascii)
 	var payload := buffer.data_array
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
@@ -185,7 +256,9 @@ static func decode(bytes: PackedByteArray) -> Dictionary:
 	var buffer := StreamPeerBuffer.new()
 	buffer.big_endian = false
 	buffer.data_array = payload
-	if buffer.get_data(4)[1].get_string_from_ascii()!=MAGIC or buffer.get_u16()!=VERSION: return {}
+	if buffer.get_data(4)[1].get_string_from_ascii()!=MAGIC: return {}
+	var version := buffer.get_u16()
+	if version<1 or version>VERSION: return {}
 	var region := Vector2i(buffer.get_32(),buffer.get_32())
 	var result := {}
 	for i in range(buffer.get_u16()):
@@ -194,12 +267,36 @@ static func decode(bytes: PackedByteArray) -> Dictionary:
 		if region_of(owner)!=region or result.has(owner): return {}
 		var chunk := {"revision":buffer.get_u32(),"columns":{}}
 		var count := buffer.get_u16()
-		if buffer.get_available_bytes()<count*7: return {}
+		if buffer.get_available_bytes()<count*(7 if version==1 else 8): return {}
 		for k in range(count):
 			var index := buffer.get_u16()
 			var value := Vector3i(buffer.get_16(),buffer.get_u8(),buffer.get_16())
 			if index>=CHUNK_COLUMNS*CHUNK_COLUMNS or value.x<MIN_HEIGHT or value.x>MAX_HEIGHT or value.y>WATER_ONLY: return {}
-			chunk.columns[Vector2i(index%CHUNK_COLUMNS,index/CHUNK_COLUMNS)] = value
+			var local := Vector2i(index%CHUNK_COLUMNS,index/CHUNK_COLUMNS)
+			if chunk.columns.has(local): return {}
+			chunk.columns[local] = value
+			if version==1: continue
+			if buffer.get_available_bytes()<1: return {}
+			var run_count := buffer.get_u8()
+			if run_count>MAX_RUNS or buffer.get_available_bytes()<run_count*2: return {}
+			if run_count==0: continue
+			var runs: PackedByteArray = buffer.get_data(run_count*2)[1]
+			var total := 0
+			for r in range(run_count):
+				if runs[r*2]<1 or runs[r*2]>=MaterialRegistry.IDS.size() or runs[r*2+1]<1: return {}
+				total += runs[r*2+1]
+			if total>MAX_HEIGHT-MIN_HEIGHT: return {}
+			if not chunk.has("layers"): chunk["layers"] = {}
+			chunk.layers[local] = runs
+		if version>=2:
+			if buffer.get_available_bytes()<2: return {}
+			var removed_count := buffer.get_u16()
+			for r in range(removed_count):
+				if buffer.get_available_bytes()<1: return {}
+				var length := buffer.get_u8()
+				if length<1 or length>MAX_KEY or buffer.get_available_bytes()<length: return {}
+				if not chunk.has("removed"): chunk["removed"] = {}
+				chunk.removed[(buffer.get_data(length)[1] as PackedByteArray).get_string_from_ascii()] = true
 		result[owner] = chunk
 	if buffer.get_available_bytes()!=0: return {}
 	return {"region":region,"chunks":result}

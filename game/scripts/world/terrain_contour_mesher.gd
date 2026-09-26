@@ -27,6 +27,12 @@ extends RefCounted
 ## columns a box distance field with walls on the column edges. Flooded
 ## columns add water at their stored level. Output is also kept per 2 m cell
 ## ("pieces") so an edit rebuilds only the cells it can reach.
+##
+## Materials (A3, alpha-plan §5.1, look variant C): the edit window packs a
+## column's top two built layers into its style field (TerrainEdits.window).
+## Tops whose column is built up to exactly that level take the material
+## look ("mtop:<id>"); walls are split per layer ("mside:<id>"), natural
+## ground below keeps the biome look (MaterialLooks).
 
 const CELL := 2.0
 const STEP := 0.25
@@ -78,6 +84,9 @@ const RAISE_HARD := 2
 const LOWER_SOFT := 4
 const LOWER_HARD := 8
 const TABLE_LIMIT := 4096
+## Window style field: bits 0-1 style, above them the packed layers.
+const STYLE_MASK := 3
+const LAYER_SHIFT := 2
 
 var cells: Dictionary
 ## Optional generator field: cells outside `cells` are fetched lazily (the
@@ -395,9 +404,9 @@ func _edit_window(home: Vector2i) -> Array:
 			if columns.has(column):
 				var edit: Vector3i = columns[column]
 				# Style 2 (TerrainEdits.WATER_ONLY): flood water on natural ground.
-				if edit.y!=2:
+				if edit.y&STYLE_MASK!=2:
 					heights[index] = edit.x
-					styles[index] = edit.y
+					styles[index] = edit.y&STYLE_MASK
 					distinct[edit.x] = true
 					any = true
 				if edit.z!=NO_WATER and edit.z>edit.x:
@@ -534,9 +543,16 @@ func _flat_interior(at: Vector2i, info: Dictionary) -> bool:
 			var edit: Variant = columns.get(Vector2i(x,y))
 			if edit==null: return false
 			var column: Vector3i = edit
-			if column.y==2 or (column.z!=NO_WATER and column.z>column.x): return false
+			if column.y&STYLE_MASK==2 or (column.z!=NO_WATER and column.z>column.x): return false
 			if height==NONE: height = column.x
 			elif column.x!=height: return false
+	# One fan needs one top material over the cell's own columns.
+	var top := -1
+	for y in range(at.y*4,at.y*4+4):
+		for x in range(at.x*4,at.x*4+4):
+			var packed: int = (columns[Vector2i(x,y)] as Vector3i).y>>LAYER_SHIFT
+			if top<0: top = packed&15
+			elif packed&15!=top: return false
 	for dy in range(-REACH,REACH+1):
 		for dx in range(-REACH,REACH+1):
 			var kind := str(cell(at+Vector2i(dx,dy)).get("kind",""))
@@ -772,19 +788,68 @@ func _wall(polygon: Array, index: int, bottom: float, top: float, ground: float 
 	var by_x := absf(along.x)>=absf(along.y)
 	# Walls darken toward their foot so wall and ground faces separate.
 	var foot_tone := tone.darkened(WALL_FOOT_SHADE)
-	for tri: Array in [[quad[0],quad[1],quad[2]],[quad[0],quad[2],quad[3]]]:
-		var uvs := []
-		var colors := []
-		for point: Vector3 in tri:
-			uvs.append(Vector2((point.x if by_x else point.z)/CELL,(y1-point.y)/CELL))
-			colors.append(tone if absf(point.y-y1)<0.001 else foot_tone)
-		_emit_full(key,tri,facing,tone,uvs,[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO],TerrainPresenter.TOP_TILE_METRES,false,colors)
+	var height := y1-y0
+	var built_tone := Color.WHITE.darkened(0.08)
+	var built_foot := built_tone.darkened(WALL_FOOT_SHADE)
+	# Built layers of the column above split the wall per material (A3).
+	for segment: Array in _wall_segments(mid,normal,int(bottom),int(top),key):
+		var s0 := float(segment[0])*STEP
+		var s1 := float(segment[1])*STEP
+		var part := [Vector3(p0.x,s1,p0.y),Vector3(p1.x,s1,p1.y),Vector3(p1.x,s0,p1.y),Vector3(p0.x,s0,p0.y)]
+		var built: bool = str(segment[2]).begins_with("mside:")
+		for tri: Array in [[part[0],part[1],part[2]],[part[0],part[2],part[3]]]:
+			var uvs := []
+			var colors := []
+			for point: Vector3 in tri:
+				uvs.append(Vector2((point.x if by_x else point.z)/CELL,(y1-point.y)/CELL))
+				# Same foot-to-top gradient as one whole quad would get.
+				var t := clampf((point.y-y0)/maxf(height,0.001),0.0,1.0)
+				colors.append(built_foot.lerp(built_tone,t) if built else foot_tone.lerp(tone,t))
+			_emit_full(segment[2],tri,facing,tone,uvs,[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO],TerrainPresenter.TOP_TILE_METRES,false,colors)
 	var faces := PackedVector3Array([quad[3],quad[0],quad[1],quad[3],quad[1],quad[2]])
 	if top-minf(bottom,ground)>=CLIFF_LEVELS or _cliff_across(mid,normal):
 		var rail := [quad[0]+Vector3.UP*RAIL,quad[1]+Vector3.UP*RAIL]
 		_piece.walls.append_array(PackedVector3Array([quad[3],rail[0],rail[1],quad[3],rail[1],quad[2]]))
 	else:
 		_piece.steps.append_array(faces)
+
+## [[from step, to step, surface key], ...] of a wall from `bottom` to `top`
+## at `mid`: the built column on either side that reaches the wall's top
+## gives its layers ("mside:<id>"); otherwise the whole wall is `natural`.
+func _wall_segments(mid: Vector2, normal: Vector2, bottom: int, top: int, natural: String) -> Array:
+	var edit: Variant = null
+	for side: float in [-0.25,0.25]:
+		var probe := mid+normal*side
+		var candidate: Variant = columns.get(Vector2i(floori(probe.x/COLUMN),floori(probe.y/COLUMN)))
+		if candidate!=null and (candidate as Vector3i).x>=top and ((candidate as Vector3i).y>>LAYER_SHIFT)!=0: edit = candidate
+	if edit==null: return [[bottom,top,natural]]
+	var result := []
+	for step in range(bottom+1,top+1):
+		var key := _step_key(edit,step,natural)
+		if not result.is_empty() and result[-1][2]==key: result[-1][1] = step
+		else: result.append([step-1,step,key])
+	return result
+
+## Surface key of the step (step-1..step) of an edited column.
+static func _step_key(edit: Vector3i, step: int, natural: String) -> String:
+	var packed := edit.y>>LAYER_SHIFT
+	var first := packed&15
+	var first_count := (packed>>4)&255
+	var second := (packed>>12)&15
+	var second_count := (packed>>16)&255
+	if step>edit.x: return natural
+	if first>0 and step>edit.x-first_count: return "mside:"+MaterialRegistry.id_of(first)
+	if second>0 and step>edit.x-first_count-second_count: return "mside:"+MaterialRegistry.id_of(second)
+	return natural
+
+## Top material key of a band at `level` around `point`, or "" (biome look).
+func _top_key(point: Vector2, level: int) -> String:
+	var edit: Variant = columns.get(Vector2i(floori(point.x/COLUMN),floori(point.y/COLUMN)))
+	if edit==null: return ""
+	var column: Vector3i = edit
+	var first := (column.y>>LAYER_SHIFT)&15
+	if first==0 or column.x!=level: return ""
+	return "mtop:"+MaterialRegistry.id_of(first)
 
 ## Contour smoothing can leave a thin intermediate ledge at the foot (or lip)
 ## of a cliff; each of its walls alone is a climbable step. Probe the real
@@ -806,6 +871,12 @@ static func _shade(level: int) -> float:
 ## lake bed instead of the cell's biome.
 func _top_polygon(points: Array, level: int, rims: Array = [], feet: Array = [], bed: bool = false) -> void:
 	var tone := Color.WHITE.darkened(_shade(level))
+	var key := "top:blend"
+	if not bed and not columns.is_empty():
+		var centre := Vector2.ZERO
+		for point: Vector3 in points: centre += Vector2(point.x,point.z)
+		var built := _top_key(centre/points.size(),level)
+		if not built.is_empty(): key = built
 	for i in range(1,points.size()-1):
 		var tri := [points[0],points[i],points[i+1]]
 		var uv2s := []
@@ -815,7 +886,7 @@ func _top_polygon(points: Array, level: int, rims: Array = [], feet: Array = [],
 			var shaded := tone
 			shaded.a = float(feet[k]) if not feet.is_empty() else 1.0
 			colors.append(shaded)
-		_emit_full("top:blend",tri,Vector3.UP,tone,[],uv2s,TerrainPresenter.TOP_TILE_METRES,true,colors)
+		_emit_full(key,tri,Vector3.UP,tone,[],uv2s,TerrainPresenter.TOP_TILE_METRES,true,colors)
 		_piece.floor.append_array(PackedVector3Array(tri))
 
 func _water_polygon(kind: String, points: Array, distances: Array) -> void:

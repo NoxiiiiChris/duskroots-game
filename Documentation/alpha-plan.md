@@ -1,6 +1,6 @@
 # Duskroots Alpha plan — first Steam Playtest
 
-Status: `In progress` (plan accepted by the user 2026-09-24). A1 done (2026-09-25); A2 done and revised after the user's test (2026-09-26, merged into `main` at `59c92ef2`); **next: A3** (matter memory + discovery), started in a fresh session.
+Status: `In progress` (plan accepted by the user 2026-09-24). A1 done (2026-09-25); A2 done and revised after the user's test (2026-09-26, merged into `main` at `59c92ef2`); **A3 implemented on branch `claude/keen-mclean-95618b`, awaiting the user's review** (matter memory + discovery; decisions in §5.1, 2026-09-26; ADR [adr-resource-ownership.md](domains/persistence/adr-resource-ownership.md)).
 This plan **replaces the "Binding post-R4 execution order"** in
 [rebaseline-clean-world-plan.md](rebaseline-clean-world-plan.md) (user
 decision 2026-09-24). The M0–M8 milestone system stays as a status vocabulary;
@@ -149,6 +149,28 @@ captures `artifacts/a1-spike/` (`sheet_relief.png`, `sheet_edits.png`).
 - A new resource-ownership ADR (required by M3 docs) records this model; the
   removed legacy inventory stays removed.
 
+### 5.1 A3 decisions (user, 2026-09-26)
+
+| Topic | Decision |
+|---|---|
+| §13.3 first materials | **Core five**: earth, stone, sand, snow, wood. **Water** is a sixth, ingredient-only amount (scooped from lakes with Dissolve; the lake stays unchanged; not buildable). Fusion adds glass, clay, ice, brick |
+| Sources | Terrain by biome (grass/grove/forest/swamp/magic → earth, stone → stone, desert/beach → sand, snow → snow); from **1 m below the natural ground** every biome yields stone; **props are dissolvable**: tree → 12 wood, bush → 3 wood, rock → 4–16 stone by size; ground-cover plants yield nothing |
+| Rates | **1:1**: dissolving one column step (0.5 m × 0.25 m) yields 1 unit, building one costs 1 unit. Energy costs of A2 stay (Dissolve/Level cuts); building costs **material only** |
+| Built look | Built columns **show their material** (per column, **layers**: e.g. 4 steps earth under 2 steps stone; dissolving returns exactly what was built). **Mockup first** before the look is implemented |
+| Fusion | **Own panel** (key **F**, controller **Back**), not a mode. Two ingredient slots from known materials plus element ingredients (flame, frost, …). Element ingredients cost rift energy (≈ 2 dissolve steps per result), **every player can use every element** (element binding may follow in A6). Ratio **2 → 1** (2 sand + flame → 1 glass; 1 earth + 1 water → 1 clay; 2 snow + frost → 1 ice; 1 stone + 1 wood → 1 brick). **Free trying**: a matching pair is discovered (+XP) and listed afterwards; a wrong pair costs nothing ("nothing happens"). **Hold** use to convert continuously (≈ 5 results/s) until released or out of ingredients/energy |
+| First recipes | Sand + Flame → Glass, Earth + Water → Clay, Snow + Frost → Ice, Stone + Wood → Brick |
+| Shape discovery | Free and Level are open from the start; **Wall, Pillar, Stairs, Ramp are discovered** by drawing them freehand or from a rift splinter. Rules: Wall = open free line ≥ 6 cells, 1 cell wide, ≥ 4 steps high; Pillar = ≤ 2 × 2 cells with ≥ 8 steps; Stairs = 3+ adjacent builds each +1..2 steps higher in one direction; Ramp = the same with single steps over ≥ 4 builds |
+| Props | Dissolve removes a prop by **click** on it or when a **lasso** covers it; the removal persists (never regrows), costs energy like ≈ 4 steps, and the terrain under it is edited in the same stroke |
+| Not enough material | The **preview warns** (need/have) and the release builds **as much as possible** in stroke order |
+| World finds | **Rift remnants, very very rare**, look: **3D mixed with 2D pixel art** (geometry with a pixel-quantised shader). Kinds: shape splinter (teaches an unknown shape), recipe splinter (teaches an unknown recipe), matter cache (10–30 units of one material, refined ones included; teaches it when unknown). Dissolved like props, gone for good once taken |
+| HUD | **Compact list**: small pixel icon + number per known material, the selected building material highlighted, gains/losses flash (+12) |
+| Material choice | **Outer ring of the radial** (templates stay the inner ring) |
+| XP | New material 25, new shape 40, new recipe 60, a world find +20 on top |
+| Persistence | Per player: amounts, known materials, recipes and shapes in the player's save record; column layers and removed props/remnants in the terrain edit regions (shared world) |
+| Look (mockup) | **Variant C hybrid** chosen from `artifacts/a3-mockups/material_looks.png`: pack textures for stone/sand/snow (earth = recoloured sand top + grass-bank wall), 16 px patterns for wood/clay/brick/glass/ice, walls split per layer |
+| After the user's test (2026-09-26) | Dissolving **4× cheaper** (a full pool ≈ 600 column steps; fusion keeps ≈ 75 element results per pool). Element recipes added: **sand + earth → stone, clay + earth → brick, earth + water → clay, snow + water → ice** (2 → 1). Glass **slightly translucent** (80 %). **Ghost body preview** of the whole stroke at its target height (translucent material colour, walls to the ground, gold top outline). **No flicker**: wall hits belong to their column, drawing projects onto the start level's plane. **Pixel particle engine** (`PixelParticles`: pooled MultiMesh, texel-snapped quads, presets chunks/dust/place/sparkle/footstep/splash) with dissolve, place, prop and remnant bursts and **footstep puffs** coloured by the ground |
+| Implementation notes (2026-09-26) | Element ingredients are namespaced `element:<id>` and read from `Entity.BASE_ELEMENTS` (palette v2: nature, earth, water, flame, frost). Lake water is scooped at 2–4 units per column and stroke. Remnant rarity: ≈ 1 per 48 chunks (≈ 110 m × 110 m), tunable. Glass is drawn opaque (no transparency sorting) |
+
 ## 6. Progression
 
 - Level 1–100 and XP stay (Entity contract). **XP sources: discovery, combat,
@@ -230,7 +252,7 @@ affect the phases above.
 1. ~~Brush/shape/material UI~~ — answered 2026-09-25: hybrid, see §4.1.
 2. The concrete element abilities and terrain reactions per element (A6;
    five base elements since palette v2, §14).
-3. First material list and first combination/shape set (A3).
+3. ~~First material list and first combination/shape set (A3)~~ — answered 2026-09-26, see §5.1.
 4. ~~Tool modes list and names~~ — answered 2026-09-25, see §4.1.
 5. Plot size, number of bases per player/group, protection rules in co-op (A4).
 6. Which creature species are catchable in the Alpha; field abilities per
@@ -242,12 +264,15 @@ affect the phases above.
 10. ~~Whether the fine terrain should also refine the natural generator
     output~~ — answered 2026-09-24: yes (option B), see §3.1.
 11. ~~The Ancients / eight forces~~ — answered 2026-09-26, see §14.
-12. Which Ancient teasers exactly go into the Playtest and in which phase
-    (proposal in §14.3; confirm before building).
-13. A3 fusion: recipes for the new element ingredients earth and water, if
-    any (offered but unused so far).
-14. Display names of flame/frost: keep "Flamme"/"Frost" or rename to the lore
-    names "Feuer"/"Eis" (ids stay).
+12. ~~Which Ancient teasers go into the Playtest~~ — answered 2026-09-26:
+    **all of §14.3** (A3 remnant signature + tier-1 line + trace props, A6
+    element-core name, A7 Moosling hint, A8 ambience cue, A9 store text).
+    The A3 teaser is built as its own step after A3 is merged.
+13. ~~A3 fusion: recipes for the new element ingredients earth and water~~ —
+    answered 2026-09-26: sand + earth → stone, clay + earth → brick, earth +
+    water → clay, snow + water → ice (all 2 → 1, see §5.1).
+14. ~~Display names of flame/frost~~ — answered 2026-09-26: keep
+    **"Flamme"/"Frost"** (ids stay).
 
 ## 14. The Ancients (user decisions 2026-09-26)
 
@@ -274,7 +299,7 @@ element choice with new texts, `ui.json`, player particle drift, Slime and
 Moosling spawn elements, save migration (`SaveSchema.migrate_elements`),
 `AncientRegistry` (static canon, no Entities), tests and domain docs.
 
-### 14.3 Alpha teasers (proposal, confirm per §13.12 before building)
+### 14.3 Alpha teasers (confirmed by the user 2026-09-26, §13.12)
 
 | Phase | Teaser |
 |---|---|

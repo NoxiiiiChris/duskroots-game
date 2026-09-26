@@ -10,7 +10,9 @@ const BINDINGS := {
 	"zoom_in":[KEY_EQUAL], "zoom_out":[KEY_MINUS],
 	# Rift tool (A2): modes 1-5, brush size, soft/hard.
 	"tool_mode_1":[KEY_1], "tool_mode_2":[KEY_2], "tool_mode_3":[KEY_3], "tool_mode_4":[KEY_4], "tool_mode_5":[KEY_5],
-	"tool_size_up":[KEY_BRACKETRIGHT], "tool_size_down":[KEY_BRACKETLEFT], "tool_style":[KEY_H]
+	"tool_size_up":[KEY_BRACKETRIGHT], "tool_size_down":[KEY_BRACKETLEFT], "tool_style":[KEY_H],
+	# Matter memory (A3): the fusion panel.
+	"tool_fusion":[KEY_F]
 }
 
 const MOUSE_BINDINGS := {
@@ -33,7 +35,8 @@ const JOY_BUTTONS := {
 	"tool_mode_prev": [JOY_BUTTON_DPAD_LEFT], "tool_mode_next": [JOY_BUTTON_DPAD_RIGHT],
 	"tool_size_up": [JOY_BUTTON_DPAD_UP], "tool_size_down": [JOY_BUTTON_DPAD_DOWN],
 	"jump": [JOY_BUTTON_A], "interact": [JOY_BUTTON_X], "sit": [JOY_BUTTON_Y],
-	"sprint": [JOY_BUTTON_RIGHT_SHOULDER], "menu": [JOY_BUTTON_START]
+	"sprint": [JOY_BUTTON_RIGHT_SHOULDER], "menu": [JOY_BUTTON_START],
+	"tool_fusion": [JOY_BUTTON_BACK]
 }
 
 static func install() -> void:

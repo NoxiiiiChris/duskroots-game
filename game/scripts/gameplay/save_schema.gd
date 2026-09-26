@@ -5,13 +5,24 @@ const Clock = preload("res://scripts/gameplay/time_system.gd")
 const FIELDS := ["schema","seed","revision","day","minute","weather","season","players","mobs"]
 
 ## Only the current schema is read; older formats were retired together
-## with the single save slot (user decision 2026-09-24). Retired element ids
-## are rewritten in place (element palette v2).
+## with the single save slot (user decision 2026-09-24). Schema 6 (before the
+## matter memory, A3) gains an empty memory per player; retired element ids
+## are rewritten in place (element palette v2). `migrated` is true when
+## either step changed something.
 static func migrate(value: Variant) -> Dictionary:
-	if not value is Dictionary or value.get("schema")!=World.STATE_SCHEMA:
+	if not value is Dictionary:
 		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":DuskrootLocale.t("MSG_SAVE_SCHEMA") % World.STATE_SCHEMA}
 	var state: Dictionary = value.duplicate(true)
-	return {"ok":true,"state":state,"migrated":migrate_elements(state)}
+	var migrated := false
+	if state.get("schema")==6 and state.get("players") is Dictionary:
+		state.schema = World.STATE_SCHEMA
+		for actor: Variant in state.players.values():
+			if actor is Dictionary and not actor.has("matter"): actor["matter"] = MatterMemory.create().as_data()
+		migrated = true
+	if state.get("schema")!=World.STATE_SCHEMA:
+		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":DuskrootLocale.t("MSG_SAVE_SCHEMA") % World.STATE_SCHEMA}
+	if migrate_elements(state): migrated = true
+	return {"ok":true,"state":state,"migrated":migrated}
 
 ## Element palette v2 (2026-09-26): retired element ids in player records and
 ## the companion become their replacement (Entity.LEGACY_ELEMENTS). Returns
@@ -56,9 +67,9 @@ static func validate(value: Variant) -> bool:
 		if not player_id is String or player_id.is_empty() or player_id.length()>64:
 			return false
 		var actor = value.players[player_id]
-		if not actor is Dictionary or actor.size()!=3 or not World.whole(actor.get("revision"),0,World.MAX_COUNTER):
+		if not actor is Dictionary or actor.size()!=4 or not World.whole(actor.get("revision"),0,World.MAX_COUNTER):
 			return false
-		if not PlayerVitalsState.valid_data(actor.get("vitals")) or not PlayerEntity.valid_data(actor.get("entity"),player_id):
+		if not PlayerVitalsState.valid_data(actor.get("vitals")) or not PlayerEntity.valid_data(actor.get("entity"),player_id) or not MatterMemory.valid_data(actor.get("matter")):
 			return false
 	return valid_mobs(value.mobs)
 
@@ -87,6 +98,7 @@ static func normalize(state: Dictionary) -> void:
 		actor.revision = int(actor.revision)
 		actor.vitals = PlayerVitalsState.from_data(actor.vitals).as_data()
 		actor.entity = Entity.from_data(actor.entity).as_data()
+		actor.matter = MatterMemory.from_data(actor.matter).as_data()
 	for entry: Dictionary in state.mobs.defeated.values():
 		entry.respawn_at = int(entry.respawn_at)
 		entry.generation = int(entry.generation)

@@ -10,10 +10,15 @@ extends Node3D
 ## makes: free, stairs, ramp, level (both directions), wall, pillar. Fight
 ## swings a stepped element slash that replaces the punch. Element (A6) and
 ## Bind (A7) are locked. Every change is a TerrainEditAuthority intent;
-## Dissolve and Fight cost rift energy (Shape is free until A3).
+## Dissolve and Fight cost rift energy; building costs material (A3).
+## Matter memory (A3, alpha-plan §5.1): dissolving credits the materials of
+## the removed steps, props and remnants (click or lasso) to the player's
+## MatterMemory; Shape builds the selected material (outer radial ring) and
+## builds as much as there is. Wall, Pillar, Stairs and Ramp are discovered
+## by drawing them freehand (or from a rift remnant).
 ## Mouse: LMB use, RMB radial, 1-5 mode, [ ] (and the wheel while drawing)
-## height, H soft/hard. Controller: RT use, LT radial, d-pad left/right mode,
-## up/down height, right stick aims.
+## height, H soft/hard, F fusion. Controller: RT use, LT radial, d-pad
+## left/right mode, up/down height, right stick aims, Back fusion.
 
 signal changed
 
@@ -30,7 +35,15 @@ const PAD_REACH := 7.0
 const PAD_DEADZONE := 0.2
 ## A full rift-energy pool dissolves about 150 column steps or lands about
 ## 80 slashes; it refills in 60 s (PlayerVitalsState).
-const DISSOLVE_STEPS_PER_POOL := 150.0
+const DISSOLVE_STEPS_PER_POOL := MaterialRegistry.DISSOLVE_STEPS_PER_POOL
+## A dissolved prop or remnant costs the energy of this many column steps.
+const PROP_ENERGY_STEPS := 4
+## Shape discovery rules (user decision 2026-09-26).
+const WALL_MIN_CELLS := 6
+const WALL_MIN_STEPS := 4
+const PILLAR_MIN_STEPS := 8
+const STAIRS_BUILDS := 3
+const RAMP_BUILDS := 4
 const SLASHES_PER_POOL := 80.0
 const FIGHT_COOLDOWN := 0.35
 const FIGHT_REACH := 2.4
@@ -39,12 +52,23 @@ const FIGHT_DAMAGE := 22.0
 const MESSAGE_SECONDS := 1.6
 ## Height (m) the crystal floats above the ground point under the cursor.
 const FOCUS_HOVER := 0.9
+## Metres a terrain hit is pushed into the ground to pick its column.
+const AIM_INSET := 0.06
 
 var app: Node
 var world: GeneratedWorld
 var mode := 0
 var template := 0
 var style := "hard"
+## Selected building material (outer radial ring).
+var material := "earth"
+## Preview: material steps the current stroke needs vs has (A3).
+var need := 0
+var have := 0
+## Recent free builds for stairs/ramp discovery: {cells, top, centre}.
+var _builds: Array[Dictionary] = []
+## Props/remnants the last accepted intent dissolved (for their effects).
+var _fx_props: Array = []
 var steps := 2
 var using := false
 var radial_open := false
@@ -63,6 +87,9 @@ var _pad := false
 var focus: Node3D
 var beam: MeshInstance3D
 var preview: MeshInstance3D
+var _ghost: StandardMaterial3D
+var _ghost_through: StandardMaterial3D
+var _preview_key := ""
 
 func configure(owner_app: Node) -> void:
 	app = owner_app
@@ -80,12 +107,16 @@ func configure(owner_app: Node) -> void:
 	preview = MeshInstance3D.new()
 	preview.name = "StrokePreview"
 	preview.top_level = true
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.vertex_color_use_as_albedo = true
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.no_depth_test = true
-	preview.material_override = material
+	# The ghost body is depth-tested (terrain in front hides it); cut previews
+	# lie inside the ground and draw through it.
+	_ghost = StandardMaterial3D.new()
+	_ghost.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_ghost.vertex_color_use_as_albedo = true
+	_ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_ghost.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_ghost_through = _ghost.duplicate()
+	_ghost_through.no_depth_test = true
+	preview.material_override = _ghost
 	preview.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(preview)
 
@@ -100,7 +131,7 @@ func terrain_mode() -> bool:
 
 func _active() -> bool:
 	return app!=null and app.started and not app.menu_open and app.player!=null and is_instance_valid(app.player) \
-		and world!=null and world.status=="READY"
+		and world!=null and world.status=="READY" and (app.fusion==null or not app.fusion.is_open())
 
 func _input(event: InputEvent) -> void:
 	if not _active(): return
@@ -144,8 +175,20 @@ func set_mode(index: int) -> void:
 	changed.emit()
 
 func set_template(index: int) -> void:
-	template = clampi(index,0,TEMPLATES.size()-1)
+	var memory := matter()
+	var next: String = TEMPLATES[clampi(index,0,TEMPLATES.size()-1)]
+	if memory!=null and not memory.has_shape(next): return
+	template = TEMPLATES.find(next)
 	changed.emit()
+
+func set_material(id: String) -> void:
+	var memory := matter()
+	if not MaterialRegistry.buildable(id) or (memory!=null and not memory.knows(id)): return
+	material = id
+	changed.emit()
+
+func matter() -> MatterMemory:
+	return app.session.world.player_matter("local") if app!=null and app.session!=null and app.session.world!=null else null
 
 func toggle_style() -> void:
 	style = "hard" if style=="soft" else "soft"
@@ -155,8 +198,11 @@ func adjust_steps(amount: int) -> void:
 	steps = clampi(steps+amount,MIN_STEPS,MAX_STEPS)
 	changed.emit()
 
-## Radial choice: a template name (RiftToolHud.OPTIONS).
+## Radial choice: a template name (inner ring) or "mat:<id>" (outer ring).
 func apply_radial(choice: String) -> void:
+	if choice.begins_with("mat:"):
+		set_material(choice.trim_prefix("mat:"))
+		return
 	var index := TEMPLATES.find(choice)
 	if index>=0: set_template(index)
 
@@ -185,7 +231,11 @@ func _end() -> void:
 			var look := style
 			if current_template()=="ramp": look = "soft"
 			elif current_template() in ["stairs","wall","pillar"]: look = "hard"
-			_submit(targets,fit,look)
+			var cells := stroke_cells()
+			var keys: Array[String] = []
+			if current_mode()=="dissolve": keys = world.props_on(cells)
+			_submit(targets,fit,look,keys)
+			if last_result.get("ok",false) and current_mode()=="shape" and current_template()=="free": _discover(cells)
 	_cancel()
 
 ## Extends the stroke to `column` along a grid line (no gaps between cells).
@@ -264,31 +314,179 @@ func plan() -> Array:
 	for cell: Vector2i in cells: targets.append([cell.x,cell.y,top])
 	return targets
 
-func _submit(targets: Array, fit: String, look: String) -> void:
+func _submit(targets: Array, fit: String, look: String, keys: Array[String] = []) -> void:
 	_serial += 1
 	var first: Array = targets[0]
 	var intent := {"intent_id":"local:tool:%d:%d" % [Time.get_ticks_msec(),_serial],"actor":"local","op":"set",
 		"center":[int(first[0]),int(first[1])],"size":1,"style":look,"base_revision":world.authority.revision(),
 		"targets":targets,"fit":fit}
+	if fit!="cut": intent["material"] = material
+	if not keys.is_empty(): intent["props"] = keys.slice(0,TerrainEditAuthority.MAX_PROPS)
+	_fx_props = []
 	last_result = world.submit_edit(intent)
 	if not last_result.ok: _say(reason_text(str(last_result.reason)))
+	else: _effects(last_result,fit)
 
 static func reason_text(reason: String) -> String:
 	var key: String = {"energy":"TOOL_NO_ENERGY","blocked_prop":"TOOL_BLOCKED_PROP","occupied":"TOOL_OCCUPIED","range":"TOOL_RANGE",
-		"bounds":"TOOL_BOUNDS","area":"TOOL_AREA"}.get(reason,"")
+		"bounds":"TOOL_BOUNDS","area":"TOOL_AREA","material":"TOOL_NO_MATERIAL"}.get(reason,"")
 	return DuskrootLocale.t(key) if not key.is_empty() else ""
 
-## TerrainEditAuthority cost hook: every removed column step costs rift
-## energy; raising is free until the matter memory (A3).
-func _charge(_intent: Dictionary, planned: Dictionary) -> String:
-	var removed := 0
-	for column: Vector2i in planned:
-		removed += maxi(0,world.authority.height(column)-int(planned[column]))
-	if removed==0: return ""
-	var vitals: PlayerVitalsState = app.session.world.player_vitals("local")
-	if vitals==null: return "energy"
-	var cost := float(removed)*vitals.rift_energy_max/DISSOLVE_STEPS_PER_POOL
-	return "" if app.session.world.spend_rift_energy("local",cost) else "energy"
+## TerrainEditAuthority cost hook (atomic: checks everything, then charges).
+## Removed steps, scooped water and dissolved props cost rift energy; built
+## steps cost the intent's material 1:1 and are trimmed in stroke order to
+## what the memory holds (partial build). Dissolved matter and remnant finds
+## are credited to the actor's matter memory.
+func _charge(intent: Dictionary, planned: Dictionary, summary: Dictionary) -> String:
+	var authority: DuskrootWorld = app.session.world
+	var actor: String = intent.actor
+	var memory: MatterMemory = authority.player_matter(actor)
+	var vitals: PlayerVitalsState = authority.player_vitals(actor)
+	if memory==null or vitals==null: return "energy"
+	var id: String = str(intent.get("material",""))
+	if not id.is_empty() and int(summary.raised_steps)>0:
+		var left := memory.amount(id)
+		for column: Vector2i in planned.keys():
+			var now := world.authority.height(column)
+			var target: int = planned[column]
+			if target<=now: continue
+			var take := mini(target-now,left)
+			left -= take
+			if take==0: planned.erase(column)
+			else: planned[column] = now+take
+		summary = world.authority.matter_of(intent,planned,summary.props,int(summary.water))
+		if planned.is_empty() and summary.props.is_empty() and int(summary.water)==0: return "material"
+	var steps := int(summary.removed_steps)+int(summary.water)+PROP_ENERGY_STEPS*(summary.props as Array).size()
+	var cost := float(steps)*vitals.rift_energy_max/DISSOLVE_STEPS_PER_POOL
+	if cost>0.0 and vitals.rift_energy<cost: return "energy"
+	if not authority.spend_matter(actor,summary.built): return "material"
+	if cost>0.0: authority.spend_rift_energy(actor,cost)
+	var gains: Dictionary = summary.dissolved.duplicate()
+	var notes: Array[String] = []
+	for info: Dictionary in summary.props:
+		if not (info.find as Dictionary).is_empty(): notes.append(_take_find(actor,info.find,gains))
+	var learned: Array = authority.credit_matter(actor,gains).learned
+	for learned_id: String in learned:
+		notes.append(DuskrootLocale.t("TOOL_LEARNED_MATERIAL") % DuskrootLocale.t("MAT_"+learned_id.to_upper()))
+	if int(summary.raised_steps)>0 and planned.size()>0 and _short(intent,planned):
+		notes.append(DuskrootLocale.t("TOOL_NO_MATERIAL"))
+	if not notes.is_empty(): _say(" · ".join(notes.filter(func(n: String) -> bool: return not n.is_empty())))
+	_fx_props = (summary.props as Array).duplicate()
+	return ""
+
+## Particle bursts for an accepted stroke (A3 feedback): dissolved columns
+## throw pixel chunks and dust in the colours of what was removed, built
+## columns puff in their material colour, props burst, remnants sparkle.
+## At most FX_COLUMNS evenly spread columns per stroke.
+const FX_COLUMNS := 28
+func _effects(result: Dictionary, fit: String) -> void:
+	var pool: PixelParticles = app.particles if app!=null else null
+	if pool==null: return
+	var matter: Dictionary = result.get("matter",{})
+	var changed: Array = result.changed
+	var own := changed.size()-int(result.get("flooded",0))
+	var removed: Array = []
+	for id: String in matter.get("dissolved",{}):
+		if id!="water": removed.append(MaterialRegistry.COLOURS.get(id,Color.GRAY))
+	var built: Array = []
+	for id: String in matter.get("built",{}): built.append(MaterialRegistry.COLOURS.get(id,Color.GRAY))
+	if own>0:
+		var every := maxi(1,ceili(float(own)/FX_COLUMNS))
+		var scale := clampf(6.0/sqrt(float(own)),0.35,1.0)
+		for index in range(0,own,every):
+			var column: Vector2i = changed[index]
+			var top := Vector3((column.x+0.5)*TerrainEdits.COLUMN_METRES,float(world.authority.height(column))*TerrainEdits.STEP_METRES+0.05,
+				(column.y+0.5)*TerrainEdits.COLUMN_METRES)
+			if fit=="fill" or (fit=="level" and not built.is_empty() and removed.is_empty()):
+				pool.emit("place",top,built if not built.is_empty() else [Color("c8b890")],scale)
+			else:
+				pool.emit("chunks",top,removed if not removed.is_empty() else [Color("8a7a5a")],scale)
+				pool.emit("dust",top,removed if not removed.is_empty() else [Color("8a7a5a")],scale)
+	if int(matter.get("water",0))>0 and target_column!=null:
+		pool.emit("splash",target_point,[Color("4f8fd0"),Color("a8d4f0")],1.5)
+	for info: Dictionary in _fx_props:
+		var at: Vector3 = info.position
+		if not (info.find as Dictionary).is_empty():
+			var look: Dictionary = RiftFx.REMNANT_STYLES.get(info.find.kind,RiftFx.REMNANT_STYLES.cache)
+			pool.emit("sparkle",at+Vector3.UP*0.3,[look.core,look.mid,look.edge],1.5)
+			continue
+		var colours: Array = []
+		for id: String in info.yield: colours.append(MaterialRegistry.COLOURS.get(id,Color.GRAY))
+		pool.emit("chunks",at+Vector3.UP*0.4,colours,1.6)
+		pool.emit("dust",at+Vector3.UP*0.1,colours,1.2)
+
+## True when the intent wanted more steps than were built (partial build).
+func _short(intent: Dictionary, planned: Dictionary) -> bool:
+	if intent.op!="set": return false
+	for entry: Array in intent.targets:
+		var column := Vector2i(int(entry[0]),int(entry[1]))
+		if int(entry[2])>world.authority.height(column) and int(planned.get(column,world.authority.height(column)))<int(entry[2]): return true
+	return false
+
+## A rift remnant's content (A3 world find): an unknown shape, an unknown
+## recipe, else (or for a cache) matter added to `gains`. Returns the note.
+func _take_find(actor: String, find: Dictionary, gains: Dictionary) -> String:
+	var authority: DuskrootWorld = app.session.world
+	var memory: MatterMemory = authority.player_matter(actor)
+	authority.found_remnant(actor)
+	if find.kind=="shape":
+		for shape: String in MaterialRegistry.DISCOVERABLE_SHAPES:
+			if not memory.has_shape(shape) and authority.learn_shape(actor,shape):
+				return DuskrootLocale.t("TOOL_LEARNED_SHAPE") % DuskrootLocale.t(RiftToolHud.OPTION_KEYS[shape])
+	elif find.kind=="recipe":
+		for recipe: String in MaterialRegistry.RECIPES:
+			if not memory.has_recipe(recipe) and authority.learn_recipe(actor,recipe):
+				return DuskrootLocale.t("TOOL_LEARNED_RECIPE") % DuskrootLocale.t("MAT_"+MaterialRegistry.result_of(recipe).to_upper())
+	gains[find.material] = int(gains.get(find.material,0))+int(find.amount)
+	return DuskrootLocale.t("TOOL_FOUND_CACHE") % [int(find.amount),DuskrootLocale.t("MAT_"+str(find.material).to_upper())]
+
+## Shape discovery from a free Shape stroke (user rules 2026-09-26).
+func _discover(cells: Array[Vector2i]) -> void:
+	var top := base_level+steps
+	var found: Array[String] = []
+	var low := cells[0]
+	var high := cells[0]
+	var centre := Vector2.ZERO
+	for cell: Vector2i in cells:
+		low = Vector2i(mini(low.x,cell.x),mini(low.y,cell.y))
+		high = Vector2i(maxi(high.x,cell.x),maxi(high.y,cell.y))
+		centre += Vector2(cell)
+	centre /= cells.size()
+	if not closed() and cells.size()>=WALL_MIN_CELLS and cells.size()==path.size() and steps>=WALL_MIN_STEPS: found.append("wall")
+	var span := high-low+Vector2i.ONE
+	if span.x<=2 and span.y<=2 and steps>=PILLAR_MIN_STEPS: found.append("pillar")
+	var own := {}
+	for cell: Vector2i in cells: own[cell] = true
+	var build := {"cells":own,"top":top,"centre":centre,"rises":[],"dir":Vector2i.ZERO}
+	if not _builds.is_empty():
+		var last: Dictionary = _builds[-1]
+		var rise := top-int(last.top)
+		var delta: Vector2 = centre-(last.centre as Vector2)
+		var dir := Vector2i(signi(roundi(delta.x)),0) if absf(delta.x)>=absf(delta.y) else Vector2i(0,signi(roundi(delta.y)))
+		if rise>=1 and rise<=2 and _touches(own,last.cells) and (last.dir==Vector2i.ZERO or last.dir==dir):
+			build.rises = (last.rises as Array)+[rise]
+			build.dir = dir
+	_builds.append(build)
+	if _builds.size()>8: _builds.pop_front()
+	var rises: Array = build.rises
+	if rises.size()+1>=STAIRS_BUILDS: found.append("stairs")
+	if rises.size()+1>=RAMP_BUILDS and rises.all(func(r: int) -> bool: return r==1): found.append("ramp")
+	var notes: Array[String] = []
+	for shape: String in found:
+		if app.session.world.learn_shape("local",shape):
+			notes.append(DuskrootLocale.t("TOOL_LEARNED_SHAPE") % DuskrootLocale.t(RiftToolHud.OPTION_KEYS[shape]))
+	if not notes.is_empty():
+		_say(" · ".join(notes))
+		changed.emit()
+
+## True when two cell sets touch side by side without overlapping.
+static func _touches(a: Dictionary, b: Dictionary) -> bool:
+	var touching := false
+	for cell: Vector2i in a:
+		if b.has(cell): return false
+		for step: Vector2i in TerrainEditAuthority.NEIGHBOURS:
+			if b.has(cell+step): touching = true
+	return touching
 
 func _slash() -> void:
 	if _cooldown>0.0: return
@@ -328,6 +526,7 @@ func _process(delta: float) -> void:
 		beam.material_override = fresh.material_override
 		fresh.free()
 	_aim()
+	_follow_memory()
 	if using and target_column!=null: _extend(target_column)
 	var feet: Vector3 = app.player.global_position
 	var right: Vector3 = app.camera.global_transform.basis.x
@@ -348,10 +547,31 @@ func _process(delta: float) -> void:
 	if beam.visible: RiftFx.update_beam(beam,hand,focus.global_position)
 	_update_preview()
 
+## Keeps the selections valid: a known building material (the first one
+## learned is picked automatically) and a known template.
+func _follow_memory() -> void:
+	var memory := matter()
+	if memory==null: return
+	if not memory.knows(material):
+		for id: String in MaterialRegistry.BUILDABLE:
+			if memory.knows(id):
+				material = id
+				changed.emit()
+				break
+	if not memory.has_shape(current_template()):
+		template = 0
+		changed.emit()
+
 ## Target under the mouse, or the controller reticle around the player.
+## Stable across levels (user feedback 2026-09-26: the selection flickered
+## between two levels): a hit on a wall or edge is pushed a little into the
+## ground, so it belongs to the column that owns that face; while a stroke is
+## drawn the pointer is projected onto the horizontal plane of the stroke's
+## start level instead of the terrain, so the drawn cells never jump.
 func _aim() -> void:
 	var feet: Vector3 = app.player.global_position
 	var point := feet
+	var inside := feet
 	if _pad:
 		var stick := Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y))
 		var right: Vector3 = app.camera.global_transform.basis.x
@@ -365,23 +585,38 @@ func _aim() -> void:
 			point = feet+(right*stick.x-down*stick.y)*PAD_REACH*minf(1.0,stick.length())
 		var hit := world.terrain_ray(point.x,point.z,app.player.get_rid())
 		if not hit.is_empty(): point = hit.position
+		inside = point
 	else:
 		var mouse := get_viewport().get_mouse_position()
 		var from: Vector3 = app.camera.project_ray_origin(mouse)
-		var query := PhysicsRayQueryParameters3D.create(from,from+app.camera.project_ray_normal(mouse)*200.0,PhysicsLayers.GROUND)
+		var along: Vector3 = app.camera.project_ray_normal(mouse)
+		if using and terrain_mode() and absf(along.y)>0.01:
+			var level := float(base_level)*TerrainEdits.STEP_METRES
+			var on_plane: Variant = Plane(Vector3.UP,level).intersects_ray(from,along)
+			if on_plane!=null:
+				target_point = on_plane
+				target_column = TerrainEdits.column_at(target_point.x,target_point.z)
+				return
+		var query := PhysicsRayQueryParameters3D.create(from,from+along*200.0,PhysicsLayers.GROUND)
 		var hit := get_world_3d().direct_space_state.intersect_ray(query)
 		if hit.is_empty() or not (hit.collider as Node).has_meta("chunk_key"):
 			target_column = null
 			return
 		point = hit.position
+		inside = point-(hit.normal as Vector3)*AIM_INSET
 	target_point = point
-	target_column = TerrainEdits.column_at(point.x,point.z)
+	target_column = TerrainEdits.column_at(inside.x,inside.z)
 
-## Pixel-grid preview: the cursor cell, or the stroke's cells drawn as flat
-## squares at their target level (gold border, light fill).
+## Preview (user feedback 2026-09-26): while a stroke is drawn, a ghost body
+## shows the result for the whole area at its target height: a translucent
+## top in the material colour at the target level, outer walls down to the
+## ground (Shape) or down into the cut (Dissolve), gold outline on top. One
+## ImmediateMesh, rebuilt only when the plan changes. Without a stroke, the
+## cursor cell is outlined at its own height.
 func _update_preview() -> void:
 	if not terrain_mode() or target_column==null:
 		preview.hide()
+		_preview_key = ""
 		return
 	var targets := []
 	if using and not path.is_empty():
@@ -389,26 +624,84 @@ func _update_preview() -> void:
 	else:
 		var column: Vector2i = target_column
 		targets = [[column.x,column.y,world.authority.height(column)]]
-	var inside := {}
-	for entry: Array in targets: inside[Vector2i(entry[0],entry[1])] = true
-	var mesh := ImmediateMesh.new()
-	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	var fill := Color(0.88,0.78,0.51,0.28)
-	var edge := Color(0.88,0.78,0.51,0.95)
-	var w := 0.05
-	var size := TerrainEdits.COLUMN_METRES
+	var memory := matter()
+	have = memory.amount(material) if memory!=null else 0
+	var key := "%s|%d|%d|%d|%s|%s|%d|%s|%d" % [current_mode(),targets.size(),steps,base_level,str(targets[0]),str(targets[-1]),
+		template,material,world.authority.revision()]
+	if key==_preview_key and preview.visible: return
+	_preview_key = key
+	var heights := {}
+	var goal := {}
 	for entry: Array in targets:
 		var column := Vector2i(entry[0],entry[1])
-		var y := float(maxi(int(entry[2]),world.authority.height(column)))*TerrainEdits.STEP_METRES+0.03
+		heights[column] = world.authority.height(column)
+		goal[column] = int(entry[2])
+	need = 0
+	if current_mode()=="shape" and using:
+		for column: Vector2i in goal: need += maxi(0,int(goal[column])-int(heights[column]))
+	var gold := Color(0.88,0.78,0.51,0.95)
+	var tint: Color = MaterialRegistry.COLOURS.get(material,Color(0.88,0.78,0.51)) if current_mode()=="shape" else Color(0.55,0.85,0.95)
+	if need>have:
+		# Not enough material: the preview warns (red), release builds what it can.
+		tint = Color(0.94,0.42,0.36)
+		gold = Color(0.94,0.42,0.36,0.95)
+	var top_fill := Color(tint,0.42)
+	var wall_fill := Color(tint.darkened(0.25),0.3)
+	var mesh := ImmediateMesh.new()
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var w := 0.05
+	var size := TerrainEdits.COLUMN_METRES
+	var step := TerrainEdits.STEP_METRES
+	var fills := current_mode()=="shape"
+	for column: Vector2i in goal:
+		var now: int = heights[column]
+		var target: int = goal[column]
+		# Shape only fills up and Dissolve only cuts down: unchanged cells
+		# show at their own height.
+		var result := maxi(now,target) if fills and current_template()!="level" else (mini(now,target) if not fills else target)
+		var y := float(result)*step+0.03
 		var low := Vector2(column)*size
-		_quad(mesh,low,low+Vector2(size,size),y,fill)
-		# One-texel gold border along the outline of the stroke.
-		for side: Array in [[Vector2i(0,-1),Vector2(0,0),Vector2(size,w)],[Vector2i(0,1),Vector2(0,size-w),Vector2(size,size)],
-				[Vector2i(-1,0),Vector2(0,0),Vector2(w,size)],[Vector2i(1,0),Vector2(size-w,0),Vector2(size,size)]]:
-			if not inside.has(column+side[0]): _quad(mesh,low+side[1],low+side[2],y+0.005,edge)
+		_quad(mesh,low,low+Vector2(size,size),y,top_fill if result!=now else Color(tint,0.18))
+		for side: Array in SIDES:
+			var next: Vector2i = column+side[0]
+			var other := -2147483648
+			if goal.has(next):
+				var other_now: int = heights[next]
+				var other_target: int = goal[next]
+				other = maxi(other_now,other_target) if fills and current_template()!="level" else (mini(other_now,other_target) if not fills else other_target)
+			if other<result:
+				# Outline on the top edge, wall down to the lower neighbour
+				# result or the current ground.
+				_edge(mesh,low,side,size,w,y+0.005,gold)
+				var bottom := float(maxi(other,mini(now,result)) if other!=-2147483648 else mini(now,result))*step
+				if result!=now or other!=-2147483648: _wall(mesh,low,side,size,bottom+0.02,y,wall_fill)
 	mesh.surface_end()
 	preview.mesh = mesh
+	preview.material_override = _ghost_through if not fills else _ghost
 	preview.show()
+
+## Cell sides: neighbour offset, and the side's two corners (unit cell).
+const SIDES := [[Vector2i(0,-1),Vector2(0,0),Vector2(1,0)],[Vector2i(1,0),Vector2(1,0),Vector2(1,1)],
+	[Vector2i(0,1),Vector2(1,1),Vector2(0,1)],[Vector2i(-1,0),Vector2(0,1),Vector2(0,0)]]
+
+## A thin gold strip along one top edge of a cell.
+static func _edge(mesh: ImmediateMesh, low: Vector2, side: Array, size: float, w: float, y: float, colour: Color) -> void:
+	var a: Vector2 = low+(side[1] as Vector2)*size
+	var b: Vector2 = low+(side[2] as Vector2)*size
+	var inward := Vector2(-(side[0] as Vector2i).x,-(side[0] as Vector2i).y)*w
+	var points := [a,b,b+inward,a,b+inward,a+inward]
+	for point: Vector2 in points:
+		mesh.surface_set_color(colour)
+		mesh.surface_add_vertex(Vector3(point.x,y,point.y))
+
+## A vertical translucent wall on one cell side from `bottom` to `top` (m).
+static func _wall(mesh: ImmediateMesh, low: Vector2, side: Array, size: float, bottom: float, top: float, colour: Color) -> void:
+	if top-bottom<0.01: return
+	var a: Vector2 = low+(side[1] as Vector2)*size
+	var b: Vector2 = low+(side[2] as Vector2)*size
+	for point: Vector3 in [Vector3(a.x,top,a.y),Vector3(b.x,top,b.y),Vector3(b.x,bottom,b.y),Vector3(a.x,top,a.y),Vector3(b.x,bottom,b.y),Vector3(a.x,bottom,a.y)]:
+		mesh.surface_set_color(colour)
+		mesh.surface_add_vertex(point)
 
 static func _quad(mesh: ImmediateMesh, a: Vector2, b: Vector2, y: float, colour: Color) -> void:
 	for point: Vector2 in [a,Vector2(b.x,a.y),b,a,b,Vector2(a.x,b.y)]:

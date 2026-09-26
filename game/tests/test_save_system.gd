@@ -59,8 +59,9 @@ func run() -> void:
 	invalid = world.state.duplicate(true)
 	invalid.extra = 1
 	check(not save.save_game(invalid).ok,"Unknown world fields fail closed")
-	# Older schemas (3-5) were retired with the single save slot (2026-09-24).
-	for schema: int in [1,2,3,4,5,7]:
+	# Older schemas (3-5) were retired with the single save slot (2026-09-24);
+	# schema 6 upgrades to 7 (A3 matter memory, test_matter_memory).
+	for schema: int in [1,2,3,4,5,8]:
 		var legacy_path := folder+"/legacy%d.json" % schema
 		var legacy := world.state.duplicate(true)
 		legacy.schema = schema
