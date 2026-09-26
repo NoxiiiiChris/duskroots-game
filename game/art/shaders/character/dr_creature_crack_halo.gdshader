@@ -8,7 +8,7 @@ render_mode blend_add, unshaded, cull_disabled, depth_draw_never, specular_disab
 uniform sampler2D frame_texture : source_color, filter_nearest;
 uniform vec4 element_tint = vec4(1.0);
 uniform vec3 crack_colour = vec3(238.0, 182.0, 116.0);   // sRGB 0..255
-uniform vec2 texel_size = vec2(1.0 / 112.0);
+uniform vec2 texel_size = vec2(0.008928571);   // 1 / 112, set from library.json frame_size
 uniform float halo_radius : hint_range(1.0, 4.0, 1.0) = 2.0;
 uniform float halo_strength : hint_range(0.0, 2.0) = 0.45;
 uniform float halo_steps : hint_range(1.0, 6.0, 1.0) = 3.0;
