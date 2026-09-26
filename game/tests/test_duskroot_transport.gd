@@ -47,7 +47,7 @@ func run() -> void:
 		return
 	check(server.actors.size()==3 and world.state.players.size()==4,"Host plus three connected clients own distinct player slots")
 	for client in clients:
-		check(client.latest.state.players.size()==1 and client.latest.state.players.has(client.actor_id) and client.actor_id!="local" and client.latest.state.players[client.actor_id].revision==0 and client.latest.state.players[client.actor_id].size()==3,"Snapshot contains only recipient's minimal private record (revision, vitals, entity)")
+		check(client.latest.state.players.size()==1 and client.latest.state.players.has(client.actor_id) and client.actor_id!="local" and client.latest.state.players[client.actor_id].revision==0 and client.latest.state.players[client.actor_id].keys().size()==4 and client.latest.state.players[client.actor_id].has("matter"),"Snapshot contains only recipient's minimal private record (revision, vitals, entity, matter memory since A3)")
 		check(not client.latest.state.has("storage") and not client.latest.state.has("plots"),"Wire snapshot contains no removed state")
 	var client: Node = clients[0]
 	var request := intent(client,1)
