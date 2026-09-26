@@ -5,11 +5,41 @@ const Clock = preload("res://scripts/gameplay/time_system.gd")
 const FIELDS := ["schema","seed","revision","day","minute","weather","season","players","mobs"]
 
 ## Only the current schema is read; older formats were retired together
-## with the single save slot (user decision 2026-09-24).
+## with the single save slot (user decision 2026-09-24). Retired element ids
+## are rewritten in place (element palette v2).
 static func migrate(value: Variant) -> Dictionary:
 	if not value is Dictionary or value.get("schema")!=World.STATE_SCHEMA:
 		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":DuskrootLocale.t("MSG_SAVE_SCHEMA") % World.STATE_SCHEMA}
-	return {"ok":true,"state":value.duplicate(true),"migrated":false}
+	var state: Dictionary = value.duplicate(true)
+	return {"ok":true,"state":state,"migrated":migrate_elements(state)}
+
+## Element palette v2 (2026-09-26): retired element ids in player records and
+## the companion become their replacement (Entity.LEGACY_ELEMENTS). Returns
+## whether anything changed; malformed values are left for `validate`.
+static func migrate_elements(state: Dictionary) -> bool:
+	var changed := false
+	var players: Variant = state.get("players")
+	if players is Dictionary:
+		for actor: Variant in players.values():
+			var record: Variant = actor.get("entity") if actor is Dictionary else null
+			if not record is Dictionary: continue
+			if Entity.LEGACY_ELEMENTS.has(record.get("primary_element")):
+				record.primary_element = Entity.current_element(record.primary_element)
+				changed = true
+			var affinities: Variant = record.get("secondary_affinities")
+			if affinities is Array and affinities.any(func(element: Variant) -> bool: return Entity.LEGACY_ELEMENTS.has(element)):
+				var kept: Array = []
+				for element: Variant in affinities:
+					var current: Variant = Entity.current_element(element)
+					if current!=record.get("primary_element") and not current in kept: kept.append(current)
+				record.secondary_affinities = kept
+				changed = true
+	var mobs: Variant = state.get("mobs")
+	var companion: Variant = mobs.get("companion") if mobs is Dictionary else null
+	if companion is Dictionary and Entity.LEGACY_ELEMENTS.has(companion.get("element")):
+		companion.element = Entity.current_element(companion.element)
+		changed = true
+	return changed
 
 static func validate(value: Variant) -> bool:
 	if not value is Dictionary or value.size()!=FIELDS.size() or not value.has_all(FIELDS):

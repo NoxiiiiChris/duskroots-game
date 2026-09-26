@@ -1,7 +1,12 @@
 # Decisions
 
 - Rifts are natural life channels, not inherently a curse.
-- Moon energy is common; stellar energy is rare and exceptional.
+- Sun, Moon and Star energy are all extremely rare and bound to lore
+  (user decision 2026-09-26; supersedes "moon energy is common"). Everyday
+  rift energy is the teal base energy.
+- Rifts are natural life channels. Per force they may show that force's
+  Ancient (e.g. green Sylvaroth rifts, moon-energy rifts where Selunara's
+  boundary is unstable); see [ancients.md](../narrative-and-cultures/ancients.md).
 - Progression is personal in co-op.
 - Rift energy and stamina are separate player resources. Dual-cost actions must
   declare and validate both costs atomically.

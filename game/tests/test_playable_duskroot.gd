@@ -52,13 +52,13 @@ func run() -> void:
 	button_named(app.menu,"Choose element").pressed.emit()
 	await frames(2)
 	# A new world first asks for the element (ENTITY-002), then loads.
-	check(not app.started and app.menu_items.find_child("Element_storm",true,false)!=null,"A new world asks for the player's element first")
-	(app.menu_items.find_child("Element_storm",true,false) as Button).pressed.emit()
+	check(not app.started and app.menu_items.find_child("Element_water",true,false)!=null,"A new world asks for the player's element first")
+	(app.menu_items.find_child("Element_water",true,false) as Button).pressed.emit()
 	var deadline := Time.get_ticks_msec()+20000
 	while app.app_state=="loading" and Time.get_ticks_msec()<deadline: await physics_frame
 	await frames(4)
 	check(app.started and app.session.save_enabled,"The new world starts save-enabled")
-	check(app.session.world.player_entity("local").primary_element=="storm","The chosen element is stored with the new character")
+	check(app.session.world.player_entity("local").primary_element=="water","The chosen element is stored with the new character")
 	var path: String = app.catalogue.save_path(app.descriptor)
 	app.session.time_frozen = true
 	app.session.world.state.minute = 1140
