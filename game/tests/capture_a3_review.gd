@@ -92,6 +92,7 @@ func run() -> void:
 	tool.radial_open = false
 	# 3) Fusion panel.
 	app.fusion.open()
+	world.learn_recipe("local","ice_frozen")
 	app.fusion.slots.assign(["sand","element:flame"])
 	await _shot("fusion")
 	app.fusion.close()
