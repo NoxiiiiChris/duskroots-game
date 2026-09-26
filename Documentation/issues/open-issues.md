@@ -1,34 +1,5 @@
 # Open issues and blockers
 
-## Alpha A1–A3 reconciliation — 2026-09-26
-
-The binding plan is `Documentation/alpha-plan.md` (A1–A3 merged into
-`main`). Several register rows below predate it; their current state (no
-ID is closed here, the user owns acceptance):
-
-- `PLAYER-001` / `UI-004`: `PlayerVitalsState` exists and persists per
-  player; the HUD binds health, rift energy and stamina from it
-  (`duskroot_hud.gd` refresh). Status in practice: **Implemented**
-  (test_hud, test_session_state); balance stays open.
-- `RPG-001`: the rift tool (A2) with Shape/Dissolve/Fight, energy costs
-  and the matter memory (A3) exist; energy tree and element abilities
-  are A6. **Partially Implemented**.
-- `ENTITY-001` / `ENTITY-002`: `Entity`, `PlayerEntity` (level, XP,
-  element) exist (test_entity_foundation). **Implemented** for the Alpha
-  scope.
-- `MOB-001` / `MOB-002`: Moosling (Blender rebuild, `ba99f42b`) and
-  Slime v3 run in the world (test_moosling_companion, test_slime_combat).
-  Catching is A7.
-- `INVENTORY-001`: the resource-ownership ADR asked for is
-  `domains/persistence/adr-resource-ownership.md` (A3); test_no_inventory
-  still passes.
-- Open from A1–A3: A1 flood mouth still shows the natural beach edge
-  ("sand bar", user to judge); A2 Element/Bind modes are locked
-  placeholders (A6/A7); A3 Ancient trace props wait for their art (Meshy
-  prompt `Documentation/prompts/meshy-ancient-trace-props.md`) and the
-  trace interaction question (dissolvable / E line / scenery).
-- Suite baseline: see the validation log entry of 2026-09-26 (30/30).
-
 ## R4 technical-slice reconciliation — 2026-09-20
 
 No new issue ID is needed: this is current evidence for `WORLD-001`,

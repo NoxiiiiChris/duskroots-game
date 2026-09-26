@@ -239,6 +239,9 @@ docs; ask the user where §13 lists open points before building them.
 | **A8 Audio** (parallel from A2) | Music, ambience, UI, effects; license register | Settings buses drive real audio |
 | **A9 Playtest release** | Windows/macOS exports, signing/notarization, Steamworks/Playtest app, store assets, AI disclosure, licenses (tile-pack commercial licence check!), crash logs, tutorial | Valve review passed; smoke tests on exported builds |
 
+A1–A3 follow-up (2026-09-26): suite baseline, register reconciliation and
+the remaining open points in [progress/alpha-a1-a3-followup.md](progress/alpha-a1-a3-followup.md).
+
 ## 12. Mapping to M0–M8
 
 A1/A4 → M2/M3 (world basis, world building); A2/A6 → M1/M6 (rift tool,
