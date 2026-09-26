@@ -124,8 +124,12 @@ def crack_mask(px: np.ndarray, cfg: dict) -> np.ndarray:
         return _box_sum(a, r) / _box_sum(np.ones(a.shape), r)
     ridge = luma - mean(luma, cfg["ridge_radius"]) >= cfg["ridge_delta"]
     area = mean((luma >= cfg["area_luma"]).astype(np.float64), cfg["area_radius"]) > cfg["max_area_share"]
+    # cracks run through the dark, unsaturated body: highlights on saturated moss or antler
+    # brown (sat >= colour_sat, luma above the body) are not cracks
+    coloured = ((sat >= cfg["colour_sat"]) & (luma >= 0.12)).astype(np.float64)
     return (ridge & (luma >= cfg["min_luma"]) & ~area
-            & (mean(moss, cfg["ridge_radius"]) <= cfg["max_moss_share"]))
+            & (mean(moss, cfg["ridge_radius"]) <= cfg["max_moss_share"])
+            & (mean(coloured, cfg["colour_radius"]) <= cfg["max_colour_share"]))
 
 
 def _hsv(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:

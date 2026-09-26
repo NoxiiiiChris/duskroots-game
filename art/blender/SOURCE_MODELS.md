@@ -15,7 +15,7 @@ asset's `character.json`.
 |---|---|---|---|---|
 | `Slime_Modell.glb` | `e373c724aee1e53dedb3b098b8c274ccc651f63c524d2aff5b005ab16f0cb705` | 0.8 MB | `art/blender/creatures/slime/source/slime_source.glb` | Slime v3 (done 2026-09-26) |
 | `Slime_Texture.glb` | `d6769b2c523197f92122614ac30ef0b64912e939da71e09688a27f026f40c871` | 3.9 MB | archive only | same faces as `Slime_Modell.glb`, plain white texture; not needed |
-| `Moosling-With-Rig.glb` | `01e4da1ee425f3e5a4043f9b84911d0431cc58268748e21ffd5dfd5c6a9d1e3d` | 19.5 MB | `art/blender/creatures/moosling/source/moosling_source.glb` | Moosling rebuild (queue 2) |
+| `Moosling-With-Rig.glb` | `01e4da1ee425f3e5a4043f9b84911d0431cc58268748e21ffd5dfd5c6a9d1e3d` | 19.5 MB | `art/blender/creatures/moosling/source/moosling_source.glb` | Moosling rebuild (queue 2, done 2026-09-26) |
 | `Fox.glb` | `ee7634889089ffb2f5b97f1c28378496224651fb6cae64f483e489d661f829a2` | 11.4 MB | `art/blender/creatures/fox/source/fox_source.glb` | Fox, name open (queue 3) |
 | `Rocks+Bushes.glb` | `513d56dfabd2ed8c3d097374bd2a9d3f9a02c1bc1e37192f21a11b5cb23671c6` | 52 MB | archive only | bushes, rocks, crystal rocks (queue 4, static) |
 | `Trees.glb` | `d452303e8ef5a6e0898d8cda525620ec8433cc856fbf69f613575e341877dfc8` | 241 MB | archive only | trees (queue 4, static) |

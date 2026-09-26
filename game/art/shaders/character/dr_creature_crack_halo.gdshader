@@ -24,7 +24,8 @@ vec3 srgb_to_linear(vec3 c) {
 float is_crack(vec2 uv) {
 	vec4 c = texture(frame_texture, uv);
 	vec3 s = vec3(linear_to_srgb(c.r), linear_to_srgb(c.g), linear_to_srgb(c.b)) * 255.0;
-	return step(distance(s, crack_colour), 2.5) * step(0.5, c.a);
+	// matched on the sampled and on the sRGB-converted values (renderer dependent)
+	return max(step(distance(s, crack_colour), 2.5), step(distance(c.rgb * 255.0, crack_colour), 2.5)) * step(0.5, c.a);
 }
 
 void vertex() {

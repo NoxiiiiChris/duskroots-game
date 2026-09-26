@@ -89,7 +89,7 @@
   }
  },
  "cracks": {
-  "note": "Crack mask from the baked base colour at source resolution (2048): texels at least ridge_delta brighter than the mean luma within ridge_radius (a bright line, also inside the brown glow halo) with luma >= min_luma, not within area_radius of a large bright area (share of luma >= area_luma above max_area_share: the face mask and its edge), and with at most max_moss_share moss around (excludes the flowers). Reduced to texture_size by max-pooling and widened by `dilate` texels.",
+  "note": "Crack mask from the baked base colour at source resolution (2048): texels at least ridge_delta brighter than the mean luma within ridge_radius (a bright line, also inside the brown glow halo) with luma >= min_luma, not within area_radius of a large bright area (share of luma >= area_luma above max_area_share: the face mask and its edge), and with at most max_moss_share moss around (excludes the flowers). Reduced to texture_size by max-pooling and widened by `dilate` texels. Not where more than max_colour_share of the texels within colour_radius are saturated (sat >= colour_sat, luma >= 0.12): highlights on moss and antler brown (in-game review 2026-09-26: they glowed as specks at night).",
   "min_luma": 0.4,
   "ridge_radius": 5,
   "ridge_delta": 0.12,
@@ -97,7 +97,10 @@
   "area_radius": 14,
   "max_area_share": 0.3,
   "max_moss_share": 0.08,
-  "dilate": 1
+  "dilate": 1,
+  "colour_sat": 0.5,
+  "colour_radius": 8,
+  "max_colour_share": 0.2
  },
  "light": {
   "note": "Toon light: diffuse (key + rim of the render rig) -> Shader to RGB -> constant ramp of multipliers on the texture colour; pixelpost then snaps every colour to the palette",

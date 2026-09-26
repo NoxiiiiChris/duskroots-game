@@ -6,8 +6,9 @@
 shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha, specular_disabled;
 
-// source_color: the sampler returns linear values in every renderer; the exact crack
-// colour is recovered with linear_to_srgb.
+// The exact crack colour is matched both on the sampled values and after
+// linear_to_srgb: depending on the renderer the source_color sampler returns the
+// stored sRGB values or linearised ones (verified in game 2026-09-26: stored values).
 uniform sampler2D frame_texture : source_color, filter_nearest;
 uniform vec4 element_tint = vec4(1.0);
 uniform vec3 crack_colour = vec3(238.0, 182.0, 116.0);   // sRGB 0..255
@@ -32,7 +33,7 @@ void vertex() {
 void fragment() {
 	vec4 c = texture(frame_texture, UV);
 	vec3 s = vec3(linear_to_srgb(c.r), linear_to_srgb(c.g), linear_to_srgb(c.b)) * 255.0;
-	float crack = step(distance(s, crack_colour), 2.5) * step(0.5, c.a);
+	float crack = max(step(distance(s, crack_colour), 2.5), step(distance(c.rgb * 255.0, crack_colour), 2.5)) * step(0.5, c.a);
 	vec3 core = mix(element_tint.rgb, vec3(1.0), crack_white);
 	ALBEDO = mix(c.rgb, srgb_to_linear(core) * 0.25, crack);
 	EMISSION = srgb_to_linear(core) * crack_glow * crack;

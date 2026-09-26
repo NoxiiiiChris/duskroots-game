@@ -9,14 +9,14 @@ from the brief. It does not replace the brief.
 
 | Item | Value |
 |---|---|
-| Phase | 1 complete for locomotion: the Rifthollow is **integrated as the binding player** (merged into `main` 2026-09-25). Phase 2 started: **Slime v3 integrated** (2026-09-26, see "Slime v3" below). Rifthollow punch/sit/sleep are off the queue for now (user 2026-09-25) |
+| Phase | 1 complete for locomotion: the Rifthollow is **integrated as the binding player** (merged into `main` 2026-09-25). Phase 2 started: **Slime v3 integrated** (2026-09-26, see "Slime v3" below); **Moosling rebuilt and integrated** into runtime v3 (2026-09-26, branch `feature/moosling-rebuild`, see "Moosling" below). Rifthollow punch/sit/sleep are off the queue for now (user 2026-09-25) |
 | Branch / worktree | Developed on `feature/blender-pixel-pipeline` (worktree `../Farming-BlenderPipeline`); **merged into `main` on 2026-09-25** (fast-forward to 75211879). The main checkout's uncommitted Sprite-Fusion/PixelLab edits from 2026-09-23 were saved before the merge as `~/Desktop/Duskroot_Archive/2026-09-25_main_uncommitted_before_blender_merge.patch` |
 | Last milestone | Game integration 2026-09-24: `game/assets/runtime/characters/rifthollow/v1/` (352 frames, 6 clips × 8 directions, provenance with sha256), registry `characters:rifthollow` active, `player.gd` `CHARACTER_ID = "rifthollow"`, eight-direction `OctantFacing`, jump ground crouch, ledge fall, glow radii rift 1 / outline 3; the old player and old pipelines are archived |
 | Master file | `art/blender/characters/rifthollow/rifthollow_master.blend` (rebuilt by `tools/blender_pixel/characters/rifthollow/build_master.py`) |
 | Render profile | **Active: `tools/blender_pixel/profiles/duskroot_pixel_192.json`** (192×192, anchor (96,144), 2-px outline). Alternatives kept: `duskroot_pixel.json` (128×2), `_160`, `_256` |
 | Rebuild + export | `python3 tools/blender_pixel/build.py rifthollow static idle walk run jump fall sprint_jump`, then `python3 tools/blender_pixel/godot_export.py rifthollow --version v1 --activate`, then a Godot import (the new PNG `.import` files are committed) |
 | Archive | `~/Desktop/Duskroot_Archive/2026-09-24_old_player_character_and_pipelines.zip` (11,910 files, sha256 `f335bb89f6dbbd3191e96199e6f43af919f3024484b32cfc822bddf3868ea2ac`, contains `ARCHIVE_MANIFEST.json` with a per-file sha256 and the old registry entry). Git history keeps everything |
-| Next step | Fresh session: use the project skill `.claude/skills/duskroot-blender-sprites` (start the session in `../Farming`). Queue (user 2026-09-25, scope asked per item): 2. Moosling rebuild (attached GLB with rig and texture, reference `game/assets/references/creatures/moosling_v3_idle`); 3. fox (name open, attached GLB with rig); 4. trees, bushes, rocks and crystal rocks from attached GLBs, static, crystals tinted by biome/element shaders; 5. **the eight Ancients last** (user 2026-09-26: only after the animals/props stand), sources `art/blender/ancients/` (Nerevyth's back must be reshaped first). Source models (hashes, repo and archive paths, inspection): `art/blender/SOURCE_MODELS.md` |
+| Next step | Fresh session: use the project skill `.claude/skills/duskroot-blender-sprites` (start the session in `../Farming`). Queue (user 2026-09-25, scope asked per item): 2. Moosling rebuild (done 2026-09-26, pending in-game approval and merge); 3. fox (name open, attached GLB with rig); 4. trees, bushes, rocks and crystal rocks from attached GLBs, static, crystals tinted by biome/element shaders; 5. **the eight Ancients last** (user 2026-09-26: only after the animals/props stand), sources `art/blender/ancients/` (Nerevyth's back must be reshaped first). Source models (hashes, repo and archive paths, inspection): `art/blender/SOURCE_MODELS.md` |
 
 ### Merge notes (historical, merge done 2026-09-25)
 - The branch touches files the parallel session also works on: `game/scripts/gameplay/player.gd`, `game/scripts/presentation/animation_showcase.gd`, `game/scripts/assets/asset_loader.gd`, `game/assets/registry/assets.json`, `game/art/2d/duskroot_asset_manifest.json`, `game/scenes/main.tscn` (2D rig experiment removed), tests (`test_sprite_contract`, `test_motion_integration`, `test_asset_pipeline`, `test_art_ui`, `test_clean_world`), `tools/check.py` (PixelLab unit step and asset-lab smoke removed), `AGENTS.md`, `Documentation/domains/characters/decisions.md`.
@@ -140,3 +140,33 @@ Lessons: keep BODY+TOP lean below ~30 deg (more folds the cap into a knob); lobe
 weights must be broad; creature frames must be sampled as `source_color` and
 converted back to sRGB in the shader (the Compatibility renderer linearises them).
 The Duskroot post filter was removed (see `Documentation/domains/art-and-presentation/post-processing.md`).
+
+## Moosling (Phase 2, integrated 2026-09-26)
+
+User decisions 2026-09-26, each asked with options (full list in
+`tools/blender_pixel/characters/moosling/character.json` "decisions"):
+
+| Topic | Decision |
+|---|---|
+| Model | User GLB (`art/blender/creatures/moosling/source/moosling_source.glb`), UniRig armature and stray Icosphere dropped, height 81 px (reference South), centred on the ground contact |
+| Look | Full colour: baked base colour x toon light steps, snapped to a 32-colour palette derived from the reference (`derive_palette.py`, `style.prequantize` in pixelpost); large white flower patches reduced to small groups; cracks = GLB cracks (local-contrast mask, not on saturated moss/antler highlights) + the South reference Y crack projected onto the belly |
+| Rig | Own rig: COG, BODY, HEAD, ANTLER.L/R, THIGH/SHIN/FOOT.L/R with foot IK, MOSS.L/R/B; procedural spatial weights (the GLB is a patchwork of ~3200 loose shells, so weights must be smooth functions of position) |
+| Frame | 112x112, profile `duskroot_pixel_creature_112` (pipeline pixel density), game PIXEL_SIZE 0.02, pivot per direction from the rest frame (`library.json` `pivot_by_direction`, 102 S .. 107 E/W) |
+| Clips | idle 6x300 ms (neutral), walk waddle 8x100 ms (deutlich, 0.42 m/loop), tame one-shot joy jump 7 poses 1.0 s (neutral, game lifts 0/3/10/12 px), flee crouched run 6x100 ms (deutlich, 0.50 m/loop), curious head-tilt loop 8x200 ms (neutral); 8 directions, OctantFacing; CONSTANT keys checked per fcurve |
+| Game | Runtime v3 overwritten in place; `moosling.gd` picks idle/walk/flee (WARY)/curious (CURIOUS, standing)/tame; walk and flee playback coupled to ground speed; cracks glow in the element tint (`dr_creature_crack_glow` lit pass + additive pixel halo `dr_creature_crack_halo`); Mooslings are always nature (element palette v2 on main) |
+
+Commands:
+
+```text
+Blender --background --factory-startup --python tools/blender_pixel/characters/moosling/build_master.py -- --save
+python3 tools/blender_pixel/build.py moosling static idle walk tame flee curious
+python3 tools/blender_pixel/compare.py --creature moosling        # launch config sprite-compare-moosling (8767)
+python3 tools/blender_pixel/creature_export.py moosling --version v3
+Godot --path game --script res://tests/capture_moosling_review.gd -- <tag>   # in-game review shots
+```
+
+Lessons: keep head + body forward pitch below ~8 deg (the moss cap hides the face
+mask at the 25 deg camera); in the Compatibility renderer the frame sampler returned
+the stored sRGB values here, so exact-colour matches in shaders test both the sampled
+and the linear_to_srgb values; the side-view antlers reach row 11, so jumps are
+game-driven and stretch stays below ~8 %.
