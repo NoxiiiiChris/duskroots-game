@@ -187,6 +187,125 @@
     "airborne_tucked"
    ],
    "note": "Rig gate only (never exported to the game)"
+  },
+  "idle": {
+   "action": "MOOSLING_IDLE",
+   "frame_start": 1,
+   "frame_end": 18,
+   "sample_frames": [
+    1,
+    4,
+    7,
+    10,
+    13,
+    16
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    300,
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "frame_semantics": [
+    "settle",
+    "rise",
+    "rise",
+    "full_breath",
+    "fall",
+    "settle"
+   ],
+   "frame_count_rationale": "User 2026-09-26: 6 held poses x 300 ms = 1.8 s (today 8 x 300 ms); breathing + moss follows",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "neutral (user 2026-09-26)"
+  },
+  "walk": {
+   "action": "MOOSLING_WALK",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "contact_L",
+    "down_L",
+    "passing_L",
+    "up_L",
+    "contact_R",
+    "down_R",
+    "passing_R",
+    "up_R"
+   ],
+   "frame_count_rationale": "User 2026-09-26: waddle, 8 poses x 100 ms = 0.8 s per double step (today 8 x 120 ms, off the 10 fps grid)",
+   "ground_cycle_m": 0.42,
+   "ground_cycle_note": "game metres per loop: the stance foot slides 2*A (actions.A, master m) per half cycle; x 0.02/(1.28/96) converts master metres to game metres (game PIXEL_SIZE 0.02 vs render px). moosling.gd WALK_CYCLE_METRES; scales with pose_style stride",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   }
   }
  },
  "palette": [

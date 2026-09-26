@@ -48,8 +48,67 @@ STRESS_POSES = [
 ]
 STRESS_KEYS = {1 + 2 * i: pose for i, pose in enumerate(STRESS_POSES)}
 
+
+def _p(k: float = 1.0, head: tuple = (0, 0, 0), moss: float = 0.0, moss_b: float | None = None,
+       roll: float = 0.0, shift: float = 0.0, feet: dict | None = None) -> dict:
+    """Compact Moosling pose: k = height squash/stretch about the ground (volume kept),
+    head = HEAD rot (deg), moss = sideways moss swing (deg, + = L out / R in),
+    moss_b = back moss swing (deg, - = out), roll = COG side roll (deg), shift = COG side
+    shift (m, local X), feet = {"L": (forward m, up m), "R": ...} on IK_FOOT."""
+    pose = {"COG": {"scale": _squash(k)}}
+    if roll or shift:
+        pose["COG"]["rot"] = (0, 0, roll)
+        pose["COG"]["loc"] = (shift, 0, 0)
+    if any(head):
+        pose["HEAD"] = {"rot": head}
+    if moss:
+        pose["MOSS.L"] = {"rot": (0, 0, moss)}
+        pose["MOSS.R"] = {"rot": (0, 0, moss)}
+    if moss_b:
+        pose["MOSS.B"] = {"rot": (moss_b, 0, 0)}
+    for side, (fwd, up) in (feet or {}).items():
+        pose[f"IK_FOOT.{side}"] = {"loc": (0, fwd, up)}
+    return pose
+
+
+# --- IDLE (user 2026-09-26): 6 held poses x 300 ms = 1.8 s; breathing (COG squash about the
+# ground, the head nods after) and the moss skirt swinging out/in one pose behind the breath.
+# Moss "out" = L +, R - (rot Z), back moss - (rot X); breathing in pulls the moss in.
+IDLE_POSES = [
+    _p(0.975, head=(1.5, 0, 0), moss=0, moss_b=0),        # settle (exhaled)
+    _p(0.99, head=(1.0, 0, 0), moss=0, moss_b=0),         # rise
+    _p(1.01, head=(0, 0, 0), moss=-2, moss_b=2),          # rise, moss starts in
+    _p(1.025, head=(-1.0, 0, 0), moss=-4, moss_b=4),      # full breath
+    _p(1.01, head=(-0.5, 0, 0), moss=-2, moss_b=2),       # fall, moss follows
+    _p(0.99, head=(1.0, 0, 0), moss=2, moss_b=-2),        # settle, moss swings out past rest
+]
+IDLE_KEYS = {1 + 3 * i: pose for i, pose in enumerate(IDLE_POSES)}
+
+
+# --- WALK (user 2026-09-26): waddle, 8 poses x 100 ms, in place (the game moves the body).
+# Stance foot slides back A/2 per pose (planted in the game when the playback speed matches
+# ground_cycle_m); swing foot lifts. The body rolls over the stance foot, the head counters
+# half, the moss lags one pose behind the roll. Little vertical bob (no bounce).
+A = 0.05                        # foot travel amplitude (m, master scale): +A forward .. -A back
+LIFT = (0.02, 0.035, 0.02)      # swing foot height over the three swing poses (m)
+ROLL = 5.0                      # body roll (deg) at mid-stance
+_L_STANCE = [A, A / 2, 0.0, -A / 2, -A]
+_SWING = [(-A / 2, LIFT[0]), (0.0, LIFT[1]), (A / 2, LIFT[2])]
+_L_FEET = [(y, 0.0) for y in _L_STANCE] + _SWING          # 8 poses, L contact at pose 0
+_R_FEET = _L_FEET[4:] + _L_FEET[:4]                       # R contact at pose 4
+_ROLL = [0.0, -ROLL, -1.2 * ROLL, -0.6 * ROLL, 0.0, ROLL, 1.2 * ROLL, 0.6 * ROLL]  # - = over L (+X)
+_BOB = [0.99, 0.975, 1.0, 1.012, 0.99, 0.975, 1.0, 1.012]  # contact, down, passing, up (per foot)
+WALK_POSES = [
+    _p(_BOB[i], head=(0, 0, -0.5 * _ROLL[i]), moss=-1.2 * _ROLL[i - 1], moss_b=0,
+       roll=_ROLL[i], shift=0.0, feet={"L": _L_FEET[i], "R": _R_FEET[i]})
+    for i in range(8)
+]
+WALK_KEYS = {1 + 2 * i: pose for i, pose in enumerate(WALK_POSES)}
+
 ACTION_KEYS = {
     "MOOSLING_RIG_STRESS": STRESS_KEYS,
+    "MOOSLING_IDLE": IDLE_KEYS,
+    "MOOSLING_WALK": WALK_KEYS,
 }
 
 CHANNELS = ("location", "rotation_euler", "scale")

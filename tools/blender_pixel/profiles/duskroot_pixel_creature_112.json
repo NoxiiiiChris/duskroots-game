@@ -1,5 +1,5 @@
 {
-  "profile": "duskroot_pixel_creature_96",
+  "profile": "duskroot_pixel_creature_112",
   "schema_version": 1,
   "notes": "Moosling rebuild (user decision 2026-09-26): 112x112 frame and game pivot (56,102) = the existing moosling.gd contract (PIXEL_SIZE 0.02). Same camera and the same Blender pixel density as duskroot_pixel_creature_96 / duskroot_pixel_192 (1.28 / 96 m per px -> ortho_scale 112 * 0.013333). frame_anchor = ground centre between the feet (world origin); game_pivot = the row below the lowest silhouette pixel like the moosling_v3 reference, so the billboard never sinks into the terrain. 1-px dark outline.",
   "logical_width": 112,
