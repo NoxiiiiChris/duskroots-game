@@ -4,6 +4,7 @@
  "blend": "art/blender/creatures/moosling/moosling_master.blend",
  "direction_root": "MOOSLING_ROOT",
  "rig": "MOOSLING_RIG",
+ "game_pivot_by_direction": "static",
  "decisions": {
   "note": "User decisions 2026-09-26, each asked with options",
   "rig": "own named rig with procedural symmetric weights; the GLB UniRig only as a joint-position guide (source_model.unirig_guide)",
@@ -14,7 +15,8 @@
   "size": "model gate shows both normalisations (height 81 px, width 67 px) next to the reference",
   "interpolation": "all keys CONSTANT (stepped), checked per fcurve after building the actions",
   "model_gate_2026_09_26": "size = height 81 px (source_model target hoehe); feet: game pivot per direction (library.json, moosling.gd sets the offset on a direction change); flowers reduced (large patches become moss, small groups stay); cracks = GLB cracks + the South reference Y crack projected onto the chest (South wins)",
-  "rig_gate_2026_09_26": "rig approved; jump height is game-driven (clips animate in place, the game lifts the sprite per frame like the Slime height_px); frame stays 112x112, stretch limited to ~+8 % (side-view antlers reach row 11)"
+  "rig_gate_2026_09_26": "rig approved; jump height is game-driven (clips animate in place, the game lifts the sprite per frame like the Slime height_px); frame stays 112x112, stretch limited to ~+8 % (side-view antlers reach row 11)",
+  "integration_2026_09_26": "overwrite runtime v3 in place (no parallel v4); crack glow = element tint with a soft 2-px halo (lit body, unlit cracks); walk/flee playback coupled to ground speed (feet planted); pivot per direction from the static rest frame"
  },
  "source_model": {
   "file": "art/blender/creatures/moosling/source/moosling_source.glb",

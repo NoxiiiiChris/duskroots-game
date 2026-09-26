@@ -1,0 +1,53 @@
+// Duskroot creature crack glow, halo pass (next_pass of dr_creature_crack_glow).
+// Additive, unlit: every frame texel within halo_radius texels of a crack pixel adds the
+// element tint with a stepped falloff. The UV is snapped to the texel grid so the halo
+// stays pixel art (one value per sprite pixel, halo_steps levels).
+shader_type spatial;
+render_mode blend_add, unshaded, cull_disabled, depth_draw_never, specular_disabled, fog_disabled;
+
+uniform sampler2D frame_texture : source_color, filter_nearest;
+uniform vec4 element_tint = vec4(1.0);
+uniform vec3 crack_colour = vec3(238.0, 182.0, 116.0);   // sRGB 0..255
+uniform vec2 texel_size = vec2(1.0 / 112.0);
+uniform float halo_radius : hint_range(1.0, 4.0, 1.0) = 2.0;
+uniform float halo_strength : hint_range(0.0, 2.0) = 0.45;
+uniform float halo_steps : hint_range(1.0, 6.0, 1.0) = 3.0;
+
+float linear_to_srgb(float c) {
+	return c <= 0.0031308 ? c * 12.92 : 1.055 * pow(c, 1.0 / 2.4) - 0.055;
+}
+
+vec3 srgb_to_linear(vec3 c) {
+	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+}
+
+float is_crack(vec2 uv) {
+	vec4 c = texture(frame_texture, uv);
+	vec3 s = vec3(linear_to_srgb(c.r), linear_to_srgb(c.g), linear_to_srgb(c.b)) * 255.0;
+	return step(distance(s, crack_colour), 2.5) * step(0.5, c.a);
+}
+
+void vertex() {
+	vec3 r = normalize(vec3(INV_VIEW_MATRIX[0].x, 0.0, INV_VIEW_MATRIX[0].z));
+	vec3 u = vec3(0.0, 1.0, 0.0);
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(r, 0.0), vec4(u, 0.0), vec4(cross(r, u), 0.0), MODEL_MATRIX[3]);
+	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+}
+
+void fragment() {
+	vec2 uv = (floor(UV / texel_size) + 0.5) * texel_size;
+	float nearest = halo_radius + 1.0;
+	int r = int(halo_radius);
+	for (int y = -r; y <= r; y++) {
+		for (int x = -r; x <= r; x++) {
+			float d = length(vec2(float(x), float(y)));
+			if (d <= halo_radius && is_crack(uv + vec2(float(x), float(y)) * texel_size) > 0.5) {
+				nearest = min(nearest, d);
+			}
+		}
+	}
+	float falloff = clamp(1.0 - nearest / (halo_radius + 1.0), 0.0, 1.0);
+	falloff = ceil(falloff * halo_steps) / halo_steps;
+	ALBEDO = srgb_to_linear(element_tint.rgb) * halo_strength * falloff;
+	ALPHA = 1.0;
+}

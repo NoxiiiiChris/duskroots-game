@@ -49,7 +49,13 @@ func run() -> void:
 		finish(app)
 		return
 	check(moosling.visual.shaded and moosling.visual.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and moosling.get_node("SunShadow").cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and not moosling.has_node("BlobShadow"),"Moosling is lit by the scene (dark at night) and casts the sun shadow, no blob")
-	check(moosling.visual.sprite_frames.has_animation("walk_east") and not moosling.visual.sprite_frames.has_animation("walk_northeast"),"Moosling uses only the four cardinal clips")
+	var frames := moosling.visual.sprite_frames
+	var all_clips := true
+	for clip in ["idle","walk","flee","curious","tame"]:
+		for direction in OctantFacing.DIRECTIONS:
+			all_clips = all_clips and frames.has_animation(clip+"_"+direction)
+	check(all_clips and not frames.get_animation_loop("tame_south") and frames.get_animation_loop("walk_south"),"Moosling renders eight directions and the rebuild clips (tame is one-shot)")
+	check(moosling.visual.material_override!=null and moosling.visual.material_override.next_pass!=null,"Moosling cracks glow through the lit crack pass plus the halo pass")
 	# Same terrace: the starter stands in an open 5x5-cell patch.
 	app.player.position = Vector3(moosling.global_position.x-3.5,moosling.global_position.y+0.1,moosling.global_position.z)
 	app.last_safe_position = app.player.position
@@ -60,6 +66,8 @@ func run() -> void:
 	check(moosling.prompt.visible,"Interact prompt shows when taming is possible")
 	await press("interact")
 	check(moosling.is_tamed() and app.mobs.companion==moosling and moosling.entity.faction_id=="player_companion","Interact tames the Moosling as the active companion")
+	check(await wait_until(func(): return moosling.visual.animation.begins_with("tame_"),1.0),"Taming plays the one-shot joy jump")
+	check(await wait_until(func(): return not moosling.tame_playing,3.0),"The joy jump ends and the companion carries on")
 	var start: Vector3 = app.player.position
 	app.player.position = start+Vector3(10,0,0)
 	app.last_safe_position = app.player.position
