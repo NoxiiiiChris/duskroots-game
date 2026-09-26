@@ -42,8 +42,6 @@ set_direction = blender_render_rig.set_direction
 CHAR = json.loads((HERE / "character.json").read_text())
 BLEND_PATH = REPO / CHAR["blend"]
 TEX_DIR = BLEND_PATH.parent / "textures"
-BASE_PATH = TEX_DIR / "fadenfuchs_base.png"
-THREAD_PATH = TEX_DIR / "fadenfuchs_threads.png"
 BANDS = {k: tuple(v) for k, v in CHAR["bands"].items()}
 NAMES = {"N": "north", "NE": "northeast", "E": "east", "SE": "southeast",
          "S": "south", "SW": "southwest", "W": "west", "NW": "northwest"}
@@ -239,12 +237,13 @@ def paint_near_points(mesh, uv, points: list[Vector], radius: float, mask: np.nd
     return painted
 
 
-def save_textures(px: np.ndarray, threads: np.ndarray) -> tuple[bpy.types.Image, bpy.types.Image]:
-    base = _save_png(px, BASE_PATH, non_color=False)
+def save_textures(px: np.ndarray, threads: np.ndarray, tex_dir: Path) -> tuple[bpy.types.Image, bpy.types.Image]:
+    """tex_dir: the master's textures/, or a variant's own folder (variants never touch the master's)."""
+    base = _save_png(px, tex_dir / "fadenfuchs_base.png", non_color=False)
     mask = np.zeros(px.shape, dtype=np.float32)
     mask[..., 0] = threads
     mask[..., 3] = 1.0
-    return base, _save_png(mask, THREAD_PATH, non_color=True)
+    return base, _save_png(mask, tex_dir / "fadenfuchs_threads.png", non_color=True)
 
 
 # ---------------------------------------------------------------- geometry
@@ -595,7 +594,8 @@ def build(save: bool = False, save_copy: Path | None = None, target: str | dict 
     else:
         mask = np.zeros(px.shape[:2], dtype=bool)
     body_info["thread_texels"] = int(mask.sum())
-    base, thread_img = save_textures(px, mask)
+    tex_dir = TEX_DIR if save_copy is None else Path(save_copy).with_suffix("") / "textures"
+    base, thread_img = save_textures(px, mask, tex_dir)
     body.data.materials.append(build_material(base, thread_img))
     bpy.data.images.remove(source_tex)
     for img in list(bpy.data.images):  # the GLB's metallic/roughness and normal maps
