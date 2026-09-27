@@ -30,7 +30,9 @@ OUT = ROOT / "game/assets/runtime/world/pack/terrain"
 SIZE = 256
 
 PALETTES = {
-    "grass": {"outline": "2f4a1f", "shade": "4c7327", "base": "66922f", "light": "80ad39", "high": "a4cc4e",
+    # Grass: cooler and less glaring than the pack's lime (user 2026-09-27,
+    # to sit with the C+ props' teal greens); was 2f4a1f/4c7327/66922f/80ad39/a4cc4e.
+    "grass": {"outline": "263f22", "shade": "3f6530", "base": "55803a", "light": "6c9745", "high": "8cb45a",
               "flower": ["f1efd6", "f3c64a", "c77ad6"], "stone": ["5d594b", "8a8470", "b3ad96"]},
     "desert": {"outline": "8a5a2c", "shade": "b77e40", "base": "d49b55", "light": "e6b46e", "high": "f2cf93",
                "flower": ["f7e7c2"], "stone": ["6e5a44", "9b8266", "c4ad8a"]},
@@ -147,6 +149,10 @@ def scatter(canvas: Canvas, count: int, salt: int, draw) -> None:
 
 
 LEAVES = [["LL", ".S"], [".L", "LS"], ["L.", "LS"], ["LLS"]]
+# A little more ground detail next to the detailed props (user 2026-09-27;
+# was 26 clusters, 80 leaves).
+GRASS_CLUSTERS = 38
+GRASS_LEAVES = 120
 
 
 def grass(palette: dict, salt: int) -> Canvas:
@@ -161,7 +167,7 @@ def grass(palette: dict, salt: int) -> Canvas:
         on_light = level[y % SIZE][x % SIZE] == 2
         stamp(canvas, x, y, TUFTS[int(r * len(TUFTS))], lit if on_light else soft)
 
-    for cluster in range(26):
+    for cluster in range(GRASS_CLUSTERS):
         cx = int(hashed(cluster, 1, salt + 1) * SIZE)
         cy = int(hashed(cluster, 2, salt + 1) * SIZE)
         for k in range(4 + int(hashed(cluster, 3, salt + 1) * 4)):
@@ -170,7 +176,7 @@ def grass(palette: dict, salt: int) -> Canvas:
     # A few loose leaves keep large flat areas from looking empty.
     def leaf(x: int, y: int, r: float) -> None:
         stamp(canvas, x, y, LEAVES[int(r * len(LEAVES))], soft)
-    scatter(canvas, 80, salt + 4, leaf)
+    scatter(canvas, GRASS_LEAVES, salt + 4, leaf)
     flowers = palette["flower"]
     scatter(canvas, 14, salt + 2, lambda x, y, r: stamp(canvas, x, y, FLOWER,
             {"O": rgb(palette["outline"]), "F": rgb(flowers[int(r * len(flowers))])}))

@@ -8,55 +8,55 @@
     "trace_root": {
       "object": "ancient_traces_00",
       "size": [
-        63,
-        67
+        61,
+        66
       ],
-      "sha256": "5cce2683eeeeb1990616a55fdb3d84996cac3b20c1f6f83ec1f84a3cac185afe",
+      "sha256": "a1f330ee047f2085cb48004d99cf64434a4df307d2a11011a99b5ef6d7ee12c1",
       "height_m": 2.4
     },
     "trace_footprint": {
       "object": "ancient_traces_01",
       "size": [
-        30,
-        46
+        29,
+        45
       ],
-      "sha256": "2cc9c45b0b5708d416d6c1fcfbaba45c9532dbd3945ad7d4fb63fa961e378dec",
+      "sha256": "4c6ca2b81e02173c5e1a7755ca5e3421b245ab3bb2bed73222ad8f7c35d6d238",
       "height_m": 1.8
     },
     "trace_spiral": {
       "object": "ancient_traces_02",
       "size": [
-        23,
-        45
+        21,
+        44
       ],
-      "sha256": "c332b551d2e360138766cff042ac0f78ff37353ca106a8b9bbfadfe4a3b384a4",
+      "sha256": "9926aa905b166d8b36eb21ded4d2e9a8003355278b03800b272ae2246103ad08",
       "height_m": 1.8
     },
     "trace_vent": {
       "object": "ancient_traces_03",
       "size": [
-        45,
-        39
+        43,
+        38
       ],
-      "sha256": "cd138ae85d8edf16a44336f8a7df00c410e201ac7779281afa046c60d54ee3e2",
+      "sha256": "df9586a1b5d160420bc94eb48ed2d6d3c10c5e6770de7a882270b489988e04cc",
       "height_m": 0.9
     },
     "trace_frozen": {
       "object": "ancient_traces_04",
       "size": [
         33,
-        73
+        72
       ],
-      "sha256": "2777f5a4b29aeb92b1fba72e34acfd13ea61835cf7d7a1d9ef854c0d6f0b4e83",
+      "sha256": "5854ac9a0d812fd0a4a79f755fbb0f129b726172ceae9545ff4e30291a6a56c3",
       "height_m": 2.2
     },
     "trace_meteor": {
       "object": "ancient_traces_05",
       "size": [
-        49,
-        45
+        47,
+        44
       ],
-      "sha256": "f0689e406b6d4512cc893063070022854bf61b697ff96f7b2bb509007ec2fe5a",
+      "sha256": "5ddda82cea63026caf05e61b91f556f69a72e82f51b5e348034b9081afb19f3f",
       "height_m": 1.0
     }
   }

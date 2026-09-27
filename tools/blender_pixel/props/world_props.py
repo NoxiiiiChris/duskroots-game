@@ -92,6 +92,14 @@ CRYSTAL_PART_SHARE = 0.3  # facet share of a loose part that makes it crystal
 # so pine skirts and willow curtains stay walk-past.
 TRUNK_BAND = 0.05
 TRUNK_MAX_SHARE = 0.45
+# Ground contact (user 2026-09-27: props looked pasted on): pixels whose
+# surface lies below FOOT_M get no outline towards the ground and one tone
+# darker (contact occlusion); rock pixels below BOUNCE_M pick up the colour
+# of the biome ground they stand on (terrain_art.py base tones).
+FOOT_M = 0.1
+BOUNCE_M = 0.3
+GROUND = {"moss": (84, 128, 58), "swamp": (91, 93, 34), "snow": (203, 216, 238),
+          "sand": (212, 155, 85), "bare": (123, 121, 133)}
 
 # Biome caps on rocks: colour, share of up-facing pixels and the biomes.
 CAP_UP = 0.62             # world normal z above which a face counts as "up"
@@ -562,7 +570,7 @@ def crystal_cleanup(px: dict) -> set:
 
 
 def stylise(px: dict, size: int, depth_m: float, cap: str | None, salt: str, category: str = "rock",
-             glow: str | None = None):
+             glow: str | None = None, height_m: float = 1.0):
     """Look C+ plus the optional biome cap. Returns (art, crystal pixels)."""
     from PIL import Image
     pixels = list(px)
@@ -643,6 +651,22 @@ def stylise(px: dict, size: int, depth_m: float, cap: str | None, salt: str, cat
                     out[lit] = CRYSTAL_GREYS[4] + (255,)
                 elif dark not in crystal and dark not in glowing:
                     out[dark] = tone_ramp[dark][1] + (255,)
+    # Ground contact: rock bases take the biome ground colour, every base gets
+    # one tone darker at the very bottom.
+    for p in pixels:
+        if p in crystal or p in glowing:
+            continue
+        h = px[p]["height"] * height_m
+        if stone and cap in GROUND and h < BOUNCE_M:
+            share = 0.35 if h < BOUNCE_M * 0.4 else 0.18
+            c, g = out[p][:3], GROUND[cap]
+            out[p] = tuple(int(round(a + (b - a) * share)) for a, b in zip(c, g)) + (255,)
+        if h < FOOT_M:
+            ramp_now = tone_ramp[p]
+            if out[p][:3] in ramp_now:
+                out[p] = ramp_now[max(1, ramp_now.index(out[p][:3]) - 1)] + (255,)
+            else:
+                out[p] = tuple(int(c * 0.78) for c in out[p][:3]) + (255,)
     return art, crystal
 
 
@@ -661,7 +685,7 @@ def grey(colour) -> bool:
     return s < 0.25
 
 
-def outline_and_crop(art, px, crystal):
+def outline_and_crop(art, px, crystal, foot=frozenset()):
     """Navy outline, crop to the opaque box + 1 px; the normal map (height in
     alpha) and the crystal mask share the crop."""
     from PIL import Image
@@ -681,11 +705,12 @@ def outline_and_crop(art, px, crystal):
         for x in range(w):
             if src[x, y][3]:
                 continue
-            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if 0 <= nx < w and 0 <= ny < h and src[nx, ny][3]:
-                    out[x, y] = OUTLINE
-                    nrm[x, y] = nrm[nx, ny]
-                    break
+            touching = [(nx, ny) for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
+                        if 0 <= nx < w and 0 <= ny < h and src[nx, ny][3]]
+            # Open foot: no outline where the prop meets the ground.
+            if touching and not all(q in foot for q in touching):
+                out[x, y] = OUTLINE
+                nrm[x, y] = nrm[touching[0]]
     box = result.getbbox()
     box = (max(0, box[0] - 1), max(0, box[1] - 1), min(w, box[2] + 1), min(h, box[3] + 1))
     mask = None
@@ -728,8 +753,10 @@ def post(jobs: list[dict]) -> None:
         else:
             caps = [None]
         for cap in caps:
-            art, crystal = stylise(px, info["size"], info["depth_m"], cap, name, category, GLOW.get(job.get("id")))
-            final, normal, mask, box = outline_and_crop(art, px, crystal)
+            art, crystal = stylise(px, info["size"], info["depth_m"], cap, name, category, GLOW.get(job.get("id")),
+                                   job["height"])
+            foot = {p for p, v in px.items() if v["height"] * job["height"] < FOOT_M}
+            final, normal, mask, box = outline_and_crop(art, px, crystal, foot)
             if category == "trace":
                 stem, folder = job["id"], TRACE_RUNTIME
             else:

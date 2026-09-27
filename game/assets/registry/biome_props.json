@@ -429,7 +429,7 @@
         32.0,
         36.3
       ],
-      "world_height_m": 2.333,
+      "world_height_m": 2.292,
       "collision_radius_m": 1.008,
       "layer": "main",
       "wind": 0.6,
@@ -489,7 +489,7 @@
         19.5,
         25.0
       ],
-      "world_height_m": 1.292,
+      "world_height_m": 1.25,
       "collision_radius_m": 0.593,
       "layer": "main",
       "wind": 0.6,
@@ -574,10 +574,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_crystal_00_bare.png",
       "anchor_px": [
-        24.0,
+        23.0,
         34.7
       ],
-      "world_height_m": 2.0,
+      "world_height_m": 1.958,
       "collision_radius_m": 0.645,
       "layer": "main",
       "wind": 0.0,
@@ -608,10 +608,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_crystal_00_snow.png",
       "anchor_px": [
-        24.0,
+        23.0,
         34.7
       ],
-      "world_height_m": 2.0,
+      "world_height_m": 1.958,
       "collision_radius_m": 0.645,
       "layer": "main",
       "wind": 0.0,
@@ -643,7 +643,7 @@
         14.5,
         23.8
       ],
-      "world_height_m": 1.458,
+      "world_height_m": 1.417,
       "collision_radius_m": 0.428,
       "layer": "main",
       "wind": 0.0,
@@ -677,7 +677,7 @@
         14.5,
         23.8
       ],
-      "world_height_m": 1.458,
+      "world_height_m": 1.417,
       "collision_radius_m": 0.428,
       "layer": "main",
       "wind": 0.0,
@@ -775,7 +775,7 @@
         10.5,
         27.3
       ],
-      "world_height_m": 1.375,
+      "world_height_m": 1.333,
       "collision_radius_m": 0.239,
       "layer": "main",
       "wind": 0.0,
@@ -809,7 +809,7 @@
         10.5,
         27.3
       ],
-      "world_height_m": 1.375,
+      "world_height_m": 1.333,
       "collision_radius_m": 0.239,
       "layer": "main",
       "wind": 0.0,
@@ -838,10 +838,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_crystal_31_bare.png",
       "anchor_px": [
-        19.5,
+        18.5,
         38.3
       ],
-      "world_height_m": 2.042,
+      "world_height_m": 2.0,
       "collision_radius_m": 0.519,
       "layer": "main",
       "wind": 0.0,
@@ -872,10 +872,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_crystal_31_snow.png",
       "anchor_px": [
-        19.5,
+        18.5,
         38.3
       ],
-      "world_height_m": 2.042,
+      "world_height_m": 2.0,
       "collision_radius_m": 0.519,
       "layer": "main",
       "wind": 0.0,
@@ -907,7 +907,7 @@
         20.5,
         38.9
       ],
-      "world_height_m": 2.125,
+      "world_height_m": 2.083,
       "collision_radius_m": 0.602,
       "layer": "main",
       "wind": 0.0,
@@ -941,7 +941,7 @@
         20.5,
         38.9
       ],
-      "world_height_m": 2.125,
+      "world_height_m": 2.083,
       "collision_radius_m": 0.602,
       "layer": "main",
       "wind": 0.0,
@@ -973,7 +973,7 @@
         23.5,
         45.7
       ],
-      "world_height_m": 2.542,
+      "world_height_m": 2.5,
       "collision_radius_m": 0.723,
       "layer": "main",
       "wind": 0.0,
@@ -1007,7 +1007,7 @@
         23.5,
         45.7
       ],
-      "world_height_m": 2.542,
+      "world_height_m": 2.5,
       "collision_radius_m": 0.723,
       "layer": "main",
       "wind": 0.0,
@@ -1039,7 +1039,7 @@
         11.0,
         22.0
       ],
-      "world_height_m": 1.25,
+      "world_height_m": 1.208,
       "collision_radius_m": 0.306,
       "layer": "main",
       "wind": 0.0,
@@ -1073,7 +1073,7 @@
         11.0,
         22.0
       ],
-      "world_height_m": 1.25,
+      "world_height_m": 1.208,
       "collision_radius_m": 0.306,
       "layer": "main",
       "wind": 0.0,
@@ -1105,7 +1105,7 @@
         22.5,
         34.6
       ],
-      "world_height_m": 2.125,
+      "world_height_m": 2.083,
       "collision_radius_m": 0.667,
       "layer": "main",
       "wind": 0.0,
@@ -1139,7 +1139,7 @@
         22.5,
         34.6
       ],
-      "world_height_m": 2.125,
+      "world_height_m": 2.083,
       "collision_radius_m": 0.667,
       "layer": "main",
       "wind": 0.0,
@@ -1228,7 +1228,7 @@
         9.0,
         16.9
       ],
-      "world_height_m": 1.0,
+      "world_height_m": 0.958,
       "collision_radius_m": 0.229,
       "layer": "main",
       "wind": 0.0,
@@ -1256,7 +1256,7 @@
         9.0,
         16.9
       ],
-      "world_height_m": 1.0,
+      "world_height_m": 0.958,
       "collision_radius_m": 0.229,
       "layer": "main",
       "wind": 0.0,
@@ -1285,7 +1285,7 @@
         9.0,
         16.9
       ],
-      "world_height_m": 1.0,
+      "world_height_m": 0.958,
       "collision_radius_m": 0.229,
       "layer": "main",
       "wind": 0.0,
@@ -1313,7 +1313,7 @@
         9.0,
         16.9
       ],
-      "world_height_m": 1.0,
+      "world_height_m": 0.958,
       "collision_radius_m": 0.229,
       "layer": "main",
       "wind": 0.0,
@@ -1341,7 +1341,7 @@
         9.0,
         16.9
       ],
-      "world_height_m": 1.0,
+      "world_height_m": 0.958,
       "collision_radius_m": 0.229,
       "layer": "main",
       "wind": 0.0,
@@ -1366,10 +1366,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_02_bare.png",
       "anchor_px": [
-        42.0,
+        41.0,
         30.4
       ],
-      "world_height_m": 2.0,
+      "world_height_m": 1.958,
       "collision_radius_m": 0.881,
       "layer": "main",
       "wind": 0.0,
@@ -1395,10 +1395,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_02_moss.png",
       "anchor_px": [
-        42.0,
+        41.0,
         30.4
       ],
-      "world_height_m": 2.0,
+      "world_height_m": 1.958,
       "collision_radius_m": 0.881,
       "layer": "main",
       "wind": 0.0,
@@ -1424,10 +1424,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_02_sand.png",
       "anchor_px": [
-        42.0,
+        41.0,
         30.4
       ],
-      "world_height_m": 2.0,
+      "world_height_m": 1.958,
       "collision_radius_m": 0.881,
       "layer": "main",
       "wind": 0.0,
@@ -1452,10 +1452,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_02_snow.png",
       "anchor_px": [
-        42.0,
+        41.0,
         30.4
       ],
-      "world_height_m": 2.0,
+      "world_height_m": 1.958,
       "collision_radius_m": 0.881,
       "layer": "main",
       "wind": 0.0,
@@ -1478,10 +1478,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_02_swamp.png",
       "anchor_px": [
-        42.0,
+        41.0,
         30.4
       ],
-      "world_height_m": 2.0,
+      "world_height_m": 1.958,
       "collision_radius_m": 0.881,
       "layer": "main",
       "wind": 0.0,
@@ -1507,7 +1507,7 @@
         63.0,
         45.3
       ],
-      "world_height_m": 2.708,
+      "world_height_m": 2.667,
       "collision_radius_m": 1.081,
       "layer": "main",
       "wind": 0.0,
@@ -1536,7 +1536,7 @@
         63.0,
         45.3
       ],
-      "world_height_m": 2.708,
+      "world_height_m": 2.667,
       "collision_radius_m": 1.081,
       "layer": "main",
       "wind": 0.0,
@@ -1559,10 +1559,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_04_bare.png",
       "anchor_px": [
-        13.5,
+        12.5,
         16.7
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.374,
       "layer": "main",
       "wind": 0.0,
@@ -1587,10 +1587,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_04_moss.png",
       "anchor_px": [
-        13.5,
+        12.5,
         16.7
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.374,
       "layer": "main",
       "wind": 0.0,
@@ -1616,10 +1616,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_04_sand.png",
       "anchor_px": [
-        13.5,
+        12.5,
         16.7
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.374,
       "layer": "main",
       "wind": 0.0,
@@ -1642,10 +1642,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_04_snow.png",
       "anchor_px": [
-        13.5,
+        12.5,
         16.7
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.374,
       "layer": "main",
       "wind": 0.0,
@@ -1668,10 +1668,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_04_swamp.png",
       "anchor_px": [
-        13.5,
+        12.5,
         16.7
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.374,
       "layer": "main",
       "wind": 0.0,
@@ -1697,7 +1697,7 @@
         26.5,
         33.3
       ],
-      "world_height_m": 1.958,
+      "world_height_m": 1.917,
       "collision_radius_m": 0.66,
       "layer": "main",
       "wind": 0.0,
@@ -1725,7 +1725,7 @@
         26.5,
         33.3
       ],
-      "world_height_m": 1.958,
+      "world_height_m": 1.917,
       "collision_radius_m": 0.66,
       "layer": "main",
       "wind": 0.0,
@@ -1754,7 +1754,7 @@
         26.5,
         33.3
       ],
-      "world_height_m": 1.958,
+      "world_height_m": 1.917,
       "collision_radius_m": 0.66,
       "layer": "main",
       "wind": 0.0,
@@ -1782,7 +1782,7 @@
         26.5,
         33.3
       ],
-      "world_height_m": 1.958,
+      "world_height_m": 1.917,
       "collision_radius_m": 0.66,
       "layer": "main",
       "wind": 0.0,
@@ -1808,7 +1808,7 @@
         26.5,
         33.3
       ],
-      "world_height_m": 1.958,
+      "world_height_m": 1.917,
       "collision_radius_m": 0.66,
       "layer": "main",
       "wind": 0.0,
@@ -1834,7 +1834,7 @@
         22.5,
         19.5
       ],
-      "world_height_m": 1.208,
+      "world_height_m": 1.167,
       "collision_radius_m": 0.45,
       "layer": "main",
       "wind": 0.0,
@@ -1862,7 +1862,7 @@
         22.5,
         19.5
       ],
-      "world_height_m": 1.208,
+      "world_height_m": 1.167,
       "collision_radius_m": 0.45,
       "layer": "main",
       "wind": 0.0,
@@ -1891,7 +1891,7 @@
         22.5,
         19.5
       ],
-      "world_height_m": 1.208,
+      "world_height_m": 1.167,
       "collision_radius_m": 0.45,
       "layer": "main",
       "wind": 0.0,
@@ -1919,7 +1919,7 @@
         22.5,
         19.5
       ],
-      "world_height_m": 1.208,
+      "world_height_m": 1.167,
       "collision_radius_m": 0.45,
       "layer": "main",
       "wind": 0.0,
@@ -1947,7 +1947,7 @@
         22.5,
         19.5
       ],
-      "world_height_m": 1.208,
+      "world_height_m": 1.167,
       "collision_radius_m": 0.45,
       "layer": "main",
       "wind": 0.0,
@@ -1975,7 +1975,7 @@
         26.0,
         30.3
       ],
-      "world_height_m": 1.833,
+      "world_height_m": 1.792,
       "collision_radius_m": 0.683,
       "layer": "main",
       "wind": 0.0,
@@ -2003,7 +2003,7 @@
         26.0,
         30.3
       ],
-      "world_height_m": 1.833,
+      "world_height_m": 1.792,
       "collision_radius_m": 0.683,
       "layer": "main",
       "wind": 0.0,
@@ -2031,7 +2031,7 @@
         26.0,
         30.3
       ],
-      "world_height_m": 1.833,
+      "world_height_m": 1.792,
       "collision_radius_m": 0.683,
       "layer": "main",
       "wind": 0.0,
@@ -2057,7 +2057,7 @@
         26.0,
         30.3
       ],
-      "world_height_m": 1.833,
+      "world_height_m": 1.792,
       "collision_radius_m": 0.683,
       "layer": "main",
       "wind": 0.0,
@@ -2085,7 +2085,7 @@
         26.0,
         30.3
       ],
-      "world_height_m": 1.833,
+      "world_height_m": 1.792,
       "collision_radius_m": 0.683,
       "layer": "main",
       "wind": 0.0,
@@ -2111,7 +2111,7 @@
         30.5,
         27.8
       ],
-      "world_height_m": 1.708,
+      "world_height_m": 1.667,
       "collision_radius_m": 0.643,
       "layer": "main",
       "wind": 0.0,
@@ -2139,7 +2139,7 @@
         30.5,
         27.8
       ],
-      "world_height_m": 1.708,
+      "world_height_m": 1.667,
       "collision_radius_m": 0.643,
       "layer": "main",
       "wind": 0.0,
@@ -2167,7 +2167,7 @@
         30.5,
         27.8
       ],
-      "world_height_m": 1.708,
+      "world_height_m": 1.667,
       "collision_radius_m": 0.643,
       "layer": "main",
       "wind": 0.0,
@@ -2195,7 +2195,7 @@
         30.5,
         27.8
       ],
-      "world_height_m": 1.708,
+      "world_height_m": 1.667,
       "collision_radius_m": 0.643,
       "layer": "main",
       "wind": 0.0,
@@ -2223,7 +2223,7 @@
         30.5,
         27.8
       ],
-      "world_height_m": 1.708,
+      "world_height_m": 1.667,
       "collision_radius_m": 0.643,
       "layer": "main",
       "wind": 0.0,
@@ -2249,7 +2249,7 @@
         12.5,
         18.1
       ],
-      "world_height_m": 1.125,
+      "world_height_m": 1.083,
       "collision_radius_m": 0.363,
       "layer": "main",
       "wind": 0.0,
@@ -2277,7 +2277,7 @@
         12.5,
         18.1
       ],
-      "world_height_m": 1.125,
+      "world_height_m": 1.083,
       "collision_radius_m": 0.363,
       "layer": "main",
       "wind": 0.0,
@@ -2306,7 +2306,7 @@
         12.5,
         18.1
       ],
-      "world_height_m": 1.125,
+      "world_height_m": 1.083,
       "collision_radius_m": 0.363,
       "layer": "main",
       "wind": 0.0,
@@ -2334,7 +2334,7 @@
         12.5,
         18.1
       ],
-      "world_height_m": 1.125,
+      "world_height_m": 1.083,
       "collision_radius_m": 0.363,
       "layer": "main",
       "wind": 0.0,
@@ -2360,7 +2360,7 @@
         12.5,
         18.1
       ],
-      "world_height_m": 1.125,
+      "world_height_m": 1.083,
       "collision_radius_m": 0.363,
       "layer": "main",
       "wind": 0.0,
@@ -2385,10 +2385,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_10_bare.png",
       "anchor_px": [
-        27.5,
+        26.5,
         38.8
       ],
-      "world_height_m": 2.375,
+      "world_height_m": 2.333,
       "collision_radius_m": 0.857,
       "layer": "main",
       "wind": 0.0,
@@ -2413,10 +2413,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_10_moss.png",
       "anchor_px": [
-        27.5,
+        26.5,
         38.8
       ],
-      "world_height_m": 2.375,
+      "world_height_m": 2.333,
       "collision_radius_m": 0.857,
       "layer": "main",
       "wind": 0.0,
@@ -2442,10 +2442,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_10_sand.png",
       "anchor_px": [
-        27.5,
+        26.5,
         38.8
       ],
-      "world_height_m": 2.375,
+      "world_height_m": 2.333,
       "collision_radius_m": 0.857,
       "layer": "main",
       "wind": 0.0,
@@ -2470,10 +2470,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_10_snow.png",
       "anchor_px": [
-        27.5,
+        26.5,
         38.8
       ],
-      "world_height_m": 2.375,
+      "world_height_m": 2.333,
       "collision_radius_m": 0.857,
       "layer": "main",
       "wind": 0.0,
@@ -2498,10 +2498,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_10_swamp.png",
       "anchor_px": [
-        27.5,
+        26.5,
         38.8
       ],
-      "world_height_m": 2.375,
+      "world_height_m": 2.333,
       "collision_radius_m": 0.857,
       "layer": "main",
       "wind": 0.0,
@@ -2527,7 +2527,7 @@
         52.5,
         31.5
       ],
-      "world_height_m": 2.125,
+      "world_height_m": 2.083,
       "collision_radius_m": 1.058,
       "layer": "main",
       "wind": 0.0,
@@ -2555,7 +2555,7 @@
         52.5,
         31.5
       ],
-      "world_height_m": 2.125,
+      "world_height_m": 2.083,
       "collision_radius_m": 1.058,
       "layer": "main",
       "wind": 0.0,
@@ -2584,7 +2584,7 @@
         52.5,
         31.5
       ],
-      "world_height_m": 2.125,
+      "world_height_m": 2.083,
       "collision_radius_m": 1.058,
       "layer": "main",
       "wind": 0.0,
@@ -2612,7 +2612,7 @@
         52.5,
         31.5
       ],
-      "world_height_m": 2.125,
+      "world_height_m": 2.083,
       "collision_radius_m": 1.058,
       "layer": "main",
       "wind": 0.0,
@@ -2640,7 +2640,7 @@
         52.5,
         31.5
       ],
-      "world_height_m": 2.125,
+      "world_height_m": 2.083,
       "collision_radius_m": 1.058,
       "layer": "main",
       "wind": 0.0,
@@ -2668,7 +2668,7 @@
         14.5,
         16.9
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.394,
       "layer": "main",
       "wind": 0.0,
@@ -2696,7 +2696,7 @@
         14.5,
         16.9
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.394,
       "layer": "main",
       "wind": 0.0,
@@ -2725,7 +2725,7 @@
         14.5,
         16.9
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.394,
       "layer": "main",
       "wind": 0.0,
@@ -2753,7 +2753,7 @@
         14.5,
         16.9
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.394,
       "layer": "main",
       "wind": 0.0,
@@ -2781,7 +2781,7 @@
         14.5,
         16.9
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.394,
       "layer": "main",
       "wind": 0.0,
@@ -2809,7 +2809,7 @@
         18.0,
         23.1
       ],
-      "world_height_m": 1.5,
+      "world_height_m": 1.458,
       "collision_radius_m": 0.541,
       "layer": "main",
       "wind": 0.0,
@@ -2837,7 +2837,7 @@
         18.0,
         23.1
       ],
-      "world_height_m": 1.5,
+      "world_height_m": 1.458,
       "collision_radius_m": 0.541,
       "layer": "main",
       "wind": 0.0,
@@ -2866,7 +2866,7 @@
         18.0,
         23.1
       ],
-      "world_height_m": 1.5,
+      "world_height_m": 1.458,
       "collision_radius_m": 0.541,
       "layer": "main",
       "wind": 0.0,
@@ -2892,7 +2892,7 @@
         18.0,
         23.1
       ],
-      "world_height_m": 1.5,
+      "world_height_m": 1.458,
       "collision_radius_m": 0.541,
       "layer": "main",
       "wind": 0.0,
@@ -2918,7 +2918,7 @@
         18.0,
         23.1
       ],
-      "world_height_m": 1.5,
+      "world_height_m": 1.458,
       "collision_radius_m": 0.541,
       "layer": "main",
       "wind": 0.0,
@@ -2944,7 +2944,7 @@
         37.0,
         36.3
       ],
-      "world_height_m": 2.417,
+      "world_height_m": 2.375,
       "collision_radius_m": 1.121,
       "layer": "main",
       "wind": 0.0,
@@ -2972,7 +2972,7 @@
         37.0,
         36.3
       ],
-      "world_height_m": 2.417,
+      "world_height_m": 2.375,
       "collision_radius_m": 1.121,
       "layer": "main",
       "wind": 0.0,
@@ -3000,7 +3000,7 @@
         37.0,
         36.3
       ],
-      "world_height_m": 2.417,
+      "world_height_m": 2.375,
       "collision_radius_m": 1.121,
       "layer": "main",
       "wind": 0.0,
@@ -3028,7 +3028,7 @@
         37.0,
         36.3
       ],
-      "world_height_m": 2.417,
+      "world_height_m": 2.375,
       "collision_radius_m": 1.121,
       "layer": "main",
       "wind": 0.0,
@@ -3056,7 +3056,7 @@
         37.0,
         36.3
       ],
-      "world_height_m": 2.417,
+      "world_height_m": 2.375,
       "collision_radius_m": 1.121,
       "layer": "main",
       "wind": 0.0,
@@ -3082,7 +3082,7 @@
         11.5,
         15.1
       ],
-      "world_height_m": 0.958,
+      "world_height_m": 0.917,
       "collision_radius_m": 0.323,
       "layer": "main",
       "wind": 0.0,
@@ -3110,7 +3110,7 @@
         11.5,
         15.1
       ],
-      "world_height_m": 0.958,
+      "world_height_m": 0.917,
       "collision_radius_m": 0.323,
       "layer": "main",
       "wind": 0.0,
@@ -3139,7 +3139,7 @@
         11.5,
         15.1
       ],
-      "world_height_m": 0.958,
+      "world_height_m": 0.917,
       "collision_radius_m": 0.323,
       "layer": "main",
       "wind": 0.0,
@@ -3167,7 +3167,7 @@
         11.5,
         15.1
       ],
-      "world_height_m": 0.958,
+      "world_height_m": 0.917,
       "collision_radius_m": 0.323,
       "layer": "main",
       "wind": 0.0,
@@ -3195,7 +3195,7 @@
         11.5,
         15.1
       ],
-      "world_height_m": 0.958,
+      "world_height_m": 0.917,
       "collision_radius_m": 0.323,
       "layer": "main",
       "wind": 0.0,
@@ -3221,7 +3221,7 @@
         24.0,
         26.5
       ],
-      "world_height_m": 1.75,
+      "world_height_m": 1.708,
       "collision_radius_m": 0.738,
       "layer": "main",
       "wind": 0.0,
@@ -3249,7 +3249,7 @@
         24.0,
         26.5
       ],
-      "world_height_m": 1.75,
+      "world_height_m": 1.708,
       "collision_radius_m": 0.738,
       "layer": "main",
       "wind": 0.0,
@@ -3277,7 +3277,7 @@
         24.0,
         26.5
       ],
-      "world_height_m": 1.75,
+      "world_height_m": 1.708,
       "collision_radius_m": 0.738,
       "layer": "main",
       "wind": 0.0,
@@ -3305,7 +3305,7 @@
         24.0,
         26.5
       ],
-      "world_height_m": 1.75,
+      "world_height_m": 1.708,
       "collision_radius_m": 0.738,
       "layer": "main",
       "wind": 0.0,
@@ -3333,7 +3333,7 @@
         24.0,
         26.5
       ],
-      "world_height_m": 1.75,
+      "world_height_m": 1.708,
       "collision_radius_m": 0.738,
       "layer": "main",
       "wind": 0.0,
@@ -3359,7 +3359,7 @@
         13.5,
         16.0
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.389,
       "layer": "main",
       "wind": 0.0,
@@ -3387,7 +3387,7 @@
         13.5,
         16.0
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.389,
       "layer": "main",
       "wind": 0.0,
@@ -3415,7 +3415,7 @@
         13.5,
         16.0
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.389,
       "layer": "main",
       "wind": 0.0,
@@ -3443,7 +3443,7 @@
         13.5,
         16.0
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.389,
       "layer": "main",
       "wind": 0.0,
@@ -3471,7 +3471,7 @@
         13.5,
         16.0
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.389,
       "layer": "main",
       "wind": 0.0,
@@ -3497,7 +3497,7 @@
         13.5,
         24.2
       ],
-      "world_height_m": 1.292,
+      "world_height_m": 1.25,
       "collision_radius_m": 0.368,
       "layer": "main",
       "wind": 0.0,
@@ -3526,7 +3526,7 @@
         13.5,
         24.2
       ],
-      "world_height_m": 1.292,
+      "world_height_m": 1.25,
       "collision_radius_m": 0.368,
       "layer": "main",
       "wind": 0.0,
@@ -3555,7 +3555,7 @@
         13.5,
         24.2
       ],
-      "world_height_m": 1.292,
+      "world_height_m": 1.25,
       "collision_radius_m": 0.368,
       "layer": "main",
       "wind": 0.0,
@@ -3583,7 +3583,7 @@
         13.5,
         24.2
       ],
-      "world_height_m": 1.292,
+      "world_height_m": 1.25,
       "collision_radius_m": 0.368,
       "layer": "main",
       "wind": 0.0,
@@ -3609,7 +3609,7 @@
         13.5,
         24.2
       ],
-      "world_height_m": 1.292,
+      "world_height_m": 1.25,
       "collision_radius_m": 0.368,
       "layer": "main",
       "wind": 0.0,
@@ -3635,7 +3635,7 @@
         15.0,
         14.8
       ],
-      "world_height_m": 1.0,
+      "world_height_m": 0.958,
       "collision_radius_m": 0.424,
       "layer": "main",
       "wind": 0.0,
@@ -3663,7 +3663,7 @@
         15.0,
         14.8
       ],
-      "world_height_m": 1.0,
+      "world_height_m": 0.958,
       "collision_radius_m": 0.424,
       "layer": "main",
       "wind": 0.0,
@@ -3692,7 +3692,7 @@
         15.0,
         14.8
       ],
-      "world_height_m": 1.0,
+      "world_height_m": 0.958,
       "collision_radius_m": 0.424,
       "layer": "main",
       "wind": 0.0,
@@ -3720,7 +3720,7 @@
         15.0,
         14.8
       ],
-      "world_height_m": 1.0,
+      "world_height_m": 0.958,
       "collision_radius_m": 0.424,
       "layer": "main",
       "wind": 0.0,
@@ -3748,7 +3748,7 @@
         15.0,
         14.8
       ],
-      "world_height_m": 1.0,
+      "world_height_m": 0.958,
       "collision_radius_m": 0.424,
       "layer": "main",
       "wind": 0.0,
@@ -3774,7 +3774,7 @@
         24.0,
         27.6
       ],
-      "world_height_m": 1.75,
+      "world_height_m": 1.708,
       "collision_radius_m": 0.713,
       "layer": "main",
       "wind": 0.0,
@@ -3802,7 +3802,7 @@
         24.0,
         27.6
       ],
-      "world_height_m": 1.75,
+      "world_height_m": 1.708,
       "collision_radius_m": 0.713,
       "layer": "main",
       "wind": 0.0,
@@ -3831,7 +3831,7 @@
         24.0,
         27.6
       ],
-      "world_height_m": 1.75,
+      "world_height_m": 1.708,
       "collision_radius_m": 0.713,
       "layer": "main",
       "wind": 0.0,
@@ -3859,7 +3859,7 @@
         24.0,
         27.6
       ],
-      "world_height_m": 1.75,
+      "world_height_m": 1.708,
       "collision_radius_m": 0.713,
       "layer": "main",
       "wind": 0.0,
@@ -3885,7 +3885,7 @@
         24.0,
         27.6
       ],
-      "world_height_m": 1.75,
+      "world_height_m": 1.708,
       "collision_radius_m": 0.713,
       "layer": "main",
       "wind": 0.0,
@@ -3910,10 +3910,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_23_bare.png",
       "anchor_px": [
-        12.0,
+        11.0,
         18.8
       ],
-      "world_height_m": 1.167,
+      "world_height_m": 1.125,
       "collision_radius_m": 0.322,
       "layer": "main",
       "wind": 0.0,
@@ -3938,10 +3938,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_23_moss.png",
       "anchor_px": [
-        12.0,
+        11.0,
         18.8
       ],
-      "world_height_m": 1.167,
+      "world_height_m": 1.125,
       "collision_radius_m": 0.322,
       "layer": "main",
       "wind": 0.0,
@@ -3967,10 +3967,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_23_sand.png",
       "anchor_px": [
-        12.0,
+        11.0,
         18.8
       ],
-      "world_height_m": 1.167,
+      "world_height_m": 1.125,
       "collision_radius_m": 0.322,
       "layer": "main",
       "wind": 0.0,
@@ -3993,10 +3993,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_23_snow.png",
       "anchor_px": [
-        12.0,
+        11.0,
         18.8
       ],
-      "world_height_m": 1.167,
+      "world_height_m": 1.125,
       "collision_radius_m": 0.322,
       "layer": "main",
       "wind": 0.0,
@@ -4021,10 +4021,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/blender/bp_rock_23_swamp.png",
       "anchor_px": [
-        12.0,
+        11.0,
         18.8
       ],
-      "world_height_m": 1.167,
+      "world_height_m": 1.125,
       "collision_radius_m": 0.322,
       "layer": "main",
       "wind": 0.0,
@@ -4050,7 +4050,7 @@
         13.5,
         17.1
       ],
-      "world_height_m": 0.958,
+      "world_height_m": 0.917,
       "collision_radius_m": 0.236,
       "layer": "main",
       "wind": 0.0,
@@ -4078,7 +4078,7 @@
         13.5,
         17.1
       ],
-      "world_height_m": 0.958,
+      "world_height_m": 0.917,
       "collision_radius_m": 0.236,
       "layer": "main",
       "wind": 0.0,
@@ -4107,7 +4107,7 @@
         13.5,
         17.1
       ],
-      "world_height_m": 0.958,
+      "world_height_m": 0.917,
       "collision_radius_m": 0.236,
       "layer": "main",
       "wind": 0.0,
@@ -4135,7 +4135,7 @@
         13.5,
         17.1
       ],
-      "world_height_m": 0.958,
+      "world_height_m": 0.917,
       "collision_radius_m": 0.236,
       "layer": "main",
       "wind": 0.0,
@@ -4161,7 +4161,7 @@
         13.5,
         17.1
       ],
-      "world_height_m": 0.958,
+      "world_height_m": 0.917,
       "collision_radius_m": 0.236,
       "layer": "main",
       "wind": 0.0,
@@ -4187,7 +4187,7 @@
         27.0,
         27.3
       ],
-      "world_height_m": 1.667,
+      "world_height_m": 1.625,
       "collision_radius_m": 0.619,
       "layer": "main",
       "wind": 0.0,
@@ -4216,7 +4216,7 @@
         27.0,
         27.3
       ],
-      "world_height_m": 1.667,
+      "world_height_m": 1.625,
       "collision_radius_m": 0.619,
       "layer": "main",
       "wind": 0.0,
@@ -4245,7 +4245,7 @@
         27.0,
         27.3
       ],
-      "world_height_m": 1.667,
+      "world_height_m": 1.625,
       "collision_radius_m": 0.619,
       "layer": "main",
       "wind": 0.0,
@@ -4271,7 +4271,7 @@
         27.0,
         27.3
       ],
-      "world_height_m": 1.667,
+      "world_height_m": 1.625,
       "collision_radius_m": 0.619,
       "layer": "main",
       "wind": 0.0,
@@ -4299,7 +4299,7 @@
         27.0,
         27.3
       ],
-      "world_height_m": 1.667,
+      "world_height_m": 1.625,
       "collision_radius_m": 0.619,
       "layer": "main",
       "wind": 0.0,
@@ -4325,7 +4325,7 @@
         12.0,
         14.2
       ],
-      "world_height_m": 0.917,
+      "world_height_m": 0.875,
       "collision_radius_m": 0.337,
       "layer": "main",
       "wind": 0.0,
@@ -4353,7 +4353,7 @@
         12.0,
         14.2
       ],
-      "world_height_m": 0.917,
+      "world_height_m": 0.875,
       "collision_radius_m": 0.337,
       "layer": "main",
       "wind": 0.0,
@@ -4382,7 +4382,7 @@
         12.0,
         14.2
       ],
-      "world_height_m": 0.917,
+      "world_height_m": 0.875,
       "collision_radius_m": 0.337,
       "layer": "main",
       "wind": 0.0,
@@ -4410,7 +4410,7 @@
         12.0,
         14.2
       ],
-      "world_height_m": 0.917,
+      "world_height_m": 0.875,
       "collision_radius_m": 0.337,
       "layer": "main",
       "wind": 0.0,
@@ -4436,7 +4436,7 @@
         12.0,
         14.2
       ],
-      "world_height_m": 0.917,
+      "world_height_m": 0.875,
       "collision_radius_m": 0.337,
       "layer": "main",
       "wind": 0.0,
@@ -4462,7 +4462,7 @@
         31.0,
         47.6
       ],
-      "world_height_m": 2.75,
+      "world_height_m": 2.708,
       "collision_radius_m": 0.982,
       "layer": "main",
       "wind": 0.0,
@@ -4490,7 +4490,7 @@
         31.0,
         47.6
       ],
-      "world_height_m": 2.75,
+      "world_height_m": 2.708,
       "collision_radius_m": 0.982,
       "layer": "main",
       "wind": 0.0,
@@ -4519,7 +4519,7 @@
         31.0,
         47.6
       ],
-      "world_height_m": 2.75,
+      "world_height_m": 2.708,
       "collision_radius_m": 0.982,
       "layer": "main",
       "wind": 0.0,
@@ -4547,7 +4547,7 @@
         31.0,
         47.6
       ],
-      "world_height_m": 2.75,
+      "world_height_m": 2.708,
       "collision_radius_m": 0.982,
       "layer": "main",
       "wind": 0.0,
@@ -4575,7 +4575,7 @@
         31.0,
         47.6
       ],
-      "world_height_m": 2.75,
+      "world_height_m": 2.708,
       "collision_radius_m": 0.982,
       "layer": "main",
       "wind": 0.0,
@@ -4601,7 +4601,7 @@
         46.0,
         39.0
       ],
-      "world_height_m": 2.333,
+      "world_height_m": 2.292,
       "collision_radius_m": 0.87,
       "layer": "main",
       "wind": 0.0,
@@ -4629,7 +4629,7 @@
         46.0,
         39.0
       ],
-      "world_height_m": 2.333,
+      "world_height_m": 2.292,
       "collision_radius_m": 0.87,
       "layer": "main",
       "wind": 0.0,
@@ -4658,7 +4658,7 @@
         46.0,
         39.0
       ],
-      "world_height_m": 2.333,
+      "world_height_m": 2.292,
       "collision_radius_m": 0.87,
       "layer": "main",
       "wind": 0.0,
@@ -4686,7 +4686,7 @@
         46.0,
         39.0
       ],
-      "world_height_m": 2.333,
+      "world_height_m": 2.292,
       "collision_radius_m": 0.87,
       "layer": "main",
       "wind": 0.0,
@@ -4714,7 +4714,7 @@
         46.0,
         39.0
       ],
-      "world_height_m": 2.333,
+      "world_height_m": 2.292,
       "collision_radius_m": 0.87,
       "layer": "main",
       "wind": 0.0,
@@ -4740,7 +4740,7 @@
         25.0,
         28.1
       ],
-      "world_height_m": 1.917,
+      "world_height_m": 1.875,
       "collision_radius_m": 0.773,
       "layer": "main",
       "wind": 0.0,
@@ -4768,7 +4768,7 @@
         25.0,
         28.1
       ],
-      "world_height_m": 1.917,
+      "world_height_m": 1.875,
       "collision_radius_m": 0.773,
       "layer": "main",
       "wind": 0.0,
@@ -4797,7 +4797,7 @@
         25.0,
         28.1
       ],
-      "world_height_m": 1.917,
+      "world_height_m": 1.875,
       "collision_radius_m": 0.773,
       "layer": "main",
       "wind": 0.0,
@@ -4825,7 +4825,7 @@
         25.0,
         28.1
       ],
-      "world_height_m": 1.917,
+      "world_height_m": 1.875,
       "collision_radius_m": 0.773,
       "layer": "main",
       "wind": 0.0,
@@ -4853,7 +4853,7 @@
         25.0,
         28.1
       ],
-      "world_height_m": 1.917,
+      "world_height_m": 1.875,
       "collision_radius_m": 0.773,
       "layer": "main",
       "wind": 0.0,
@@ -4881,7 +4881,7 @@
         21.0,
         40.4
       ],
-      "world_height_m": 2.5,
+      "world_height_m": 2.458,
       "collision_radius_m": 0.635,
       "layer": "main",
       "wind": 0.0,
@@ -4909,7 +4909,7 @@
         21.0,
         40.4
       ],
-      "world_height_m": 2.5,
+      "world_height_m": 2.458,
       "collision_radius_m": 0.635,
       "layer": "main",
       "wind": 0.0,
@@ -4938,7 +4938,7 @@
         21.0,
         40.4
       ],
-      "world_height_m": 2.5,
+      "world_height_m": 2.458,
       "collision_radius_m": 0.635,
       "layer": "main",
       "wind": 0.0,
@@ -4966,7 +4966,7 @@
         21.0,
         40.4
       ],
-      "world_height_m": 2.5,
+      "world_height_m": 2.458,
       "collision_radius_m": 0.635,
       "layer": "main",
       "wind": 0.0,
@@ -4992,7 +4992,7 @@
         21.0,
         40.4
       ],
-      "world_height_m": 2.5,
+      "world_height_m": 2.458,
       "collision_radius_m": 0.635,
       "layer": "main",
       "wind": 0.0,
@@ -5018,7 +5018,7 @@
         28.0,
         42.7
       ],
-      "world_height_m": 2.417,
+      "world_height_m": 2.375,
       "collision_radius_m": 0.787,
       "layer": "main",
       "wind": 0.0,
@@ -5046,7 +5046,7 @@
         28.0,
         42.7
       ],
-      "world_height_m": 2.417,
+      "world_height_m": 2.375,
       "collision_radius_m": 0.787,
       "layer": "main",
       "wind": 0.0,
@@ -5075,7 +5075,7 @@
         28.0,
         42.7
       ],
-      "world_height_m": 2.417,
+      "world_height_m": 2.375,
       "collision_radius_m": 0.787,
       "layer": "main",
       "wind": 0.0,
@@ -5103,7 +5103,7 @@
         28.0,
         42.7
       ],
-      "world_height_m": 2.417,
+      "world_height_m": 2.375,
       "collision_radius_m": 0.787,
       "layer": "main",
       "wind": 0.0,
@@ -5129,7 +5129,7 @@
         28.0,
         42.7
       ],
-      "world_height_m": 2.417,
+      "world_height_m": 2.375,
       "collision_radius_m": 0.787,
       "layer": "main",
       "wind": 0.0,
@@ -5155,7 +5155,7 @@
         53.5,
         45.1
       ],
-      "world_height_m": 2.708,
+      "world_height_m": 2.667,
       "collision_radius_m": 1.03,
       "layer": "main",
       "wind": 0.0,
@@ -5183,7 +5183,7 @@
         53.5,
         45.1
       ],
-      "world_height_m": 2.708,
+      "world_height_m": 2.667,
       "collision_radius_m": 1.03,
       "layer": "main",
       "wind": 0.0,
@@ -5211,7 +5211,7 @@
         53.5,
         45.1
       ],
-      "world_height_m": 2.708,
+      "world_height_m": 2.667,
       "collision_radius_m": 1.03,
       "layer": "main",
       "wind": 0.0,
@@ -5237,7 +5237,7 @@
         53.5,
         45.1
       ],
-      "world_height_m": 2.708,
+      "world_height_m": 2.667,
       "collision_radius_m": 1.03,
       "layer": "main",
       "wind": 0.0,
@@ -5263,7 +5263,7 @@
         53.5,
         45.1
       ],
-      "world_height_m": 2.708,
+      "world_height_m": 2.667,
       "collision_radius_m": 1.03,
       "layer": "main",
       "wind": 0.0,
@@ -5289,7 +5289,7 @@
         31.0,
         37.2
       ],
-      "world_height_m": 2.5,
+      "world_height_m": 2.458,
       "collision_radius_m": 0.971,
       "layer": "main",
       "wind": 0.0,
@@ -5317,7 +5317,7 @@
         31.0,
         37.2
       ],
-      "world_height_m": 2.5,
+      "world_height_m": 2.458,
       "collision_radius_m": 0.971,
       "layer": "main",
       "wind": 0.0,
@@ -5343,7 +5343,7 @@
         29.5,
         35.5
       ],
-      "world_height_m": 2.542,
+      "world_height_m": 2.5,
       "collision_radius_m": 0.916,
       "layer": "main",
       "wind": 0.0,
@@ -5371,7 +5371,7 @@
         29.5,
         35.5
       ],
-      "world_height_m": 2.542,
+      "world_height_m": 2.5,
       "collision_radius_m": 0.916,
       "layer": "main",
       "wind": 0.0,
@@ -5400,7 +5400,7 @@
         29.5,
         35.5
       ],
-      "world_height_m": 2.542,
+      "world_height_m": 2.5,
       "collision_radius_m": 0.916,
       "layer": "main",
       "wind": 0.0,
@@ -5428,7 +5428,7 @@
         29.5,
         35.5
       ],
-      "world_height_m": 2.542,
+      "world_height_m": 2.5,
       "collision_radius_m": 0.916,
       "layer": "main",
       "wind": 0.0,
@@ -5454,7 +5454,7 @@
         29.5,
         35.5
       ],
-      "world_height_m": 2.542,
+      "world_height_m": 2.5,
       "collision_radius_m": 0.916,
       "layer": "main",
       "wind": 0.0,
@@ -5480,7 +5480,7 @@
         24.0,
         26.3
       ],
-      "world_height_m": 1.75,
+      "world_height_m": 1.708,
       "collision_radius_m": 0.731,
       "layer": "main",
       "wind": 0.0,
@@ -5508,7 +5508,7 @@
         24.0,
         26.3
       ],
-      "world_height_m": 1.75,
+      "world_height_m": 1.708,
       "collision_radius_m": 0.731,
       "layer": "main",
       "wind": 0.0,
@@ -5537,7 +5537,7 @@
         24.0,
         26.3
       ],
-      "world_height_m": 1.75,
+      "world_height_m": 1.708,
       "collision_radius_m": 0.731,
       "layer": "main",
       "wind": 0.0,
@@ -5565,7 +5565,7 @@
         24.0,
         26.3
       ],
-      "world_height_m": 1.75,
+      "world_height_m": 1.708,
       "collision_radius_m": 0.731,
       "layer": "main",
       "wind": 0.0,
@@ -5593,7 +5593,7 @@
         24.0,
         26.3
       ],
-      "world_height_m": 1.75,
+      "world_height_m": 1.708,
       "collision_radius_m": 0.731,
       "layer": "main",
       "wind": 0.0,
@@ -5621,7 +5621,7 @@
         18.0,
         15.8
       ],
-      "world_height_m": 1.125,
+      "world_height_m": 1.083,
       "collision_radius_m": 0.53,
       "layer": "main",
       "wind": 0.0,
@@ -5649,7 +5649,7 @@
         18.0,
         15.8
       ],
-      "world_height_m": 1.125,
+      "world_height_m": 1.083,
       "collision_radius_m": 0.53,
       "layer": "main",
       "wind": 0.0,
@@ -5678,7 +5678,7 @@
         18.0,
         15.8
       ],
-      "world_height_m": 1.125,
+      "world_height_m": 1.083,
       "collision_radius_m": 0.53,
       "layer": "main",
       "wind": 0.0,
@@ -5704,7 +5704,7 @@
         18.0,
         15.8
       ],
-      "world_height_m": 1.125,
+      "world_height_m": 1.083,
       "collision_radius_m": 0.53,
       "layer": "main",
       "wind": 0.0,
@@ -5730,7 +5730,7 @@
         18.0,
         15.8
       ],
-      "world_height_m": 1.125,
+      "world_height_m": 1.083,
       "collision_radius_m": 0.53,
       "layer": "main",
       "wind": 0.0,
@@ -5813,7 +5813,7 @@
         24.5,
         42.4
       ],
-      "world_height_m": 2.375,
+      "world_height_m": 2.333,
       "collision_radius_m": 0.754,
       "layer": "main",
       "wind": 0.0,
@@ -5841,7 +5841,7 @@
         24.5,
         42.4
       ],
-      "world_height_m": 2.375,
+      "world_height_m": 2.333,
       "collision_radius_m": 0.754,
       "layer": "main",
       "wind": 0.0,
@@ -5870,7 +5870,7 @@
         24.5,
         42.4
       ],
-      "world_height_m": 2.375,
+      "world_height_m": 2.333,
       "collision_radius_m": 0.754,
       "layer": "main",
       "wind": 0.0,
@@ -5898,7 +5898,7 @@
         24.5,
         42.4
       ],
-      "world_height_m": 2.375,
+      "world_height_m": 2.333,
       "collision_radius_m": 0.754,
       "layer": "main",
       "wind": 0.0,
@@ -5926,7 +5926,7 @@
         24.5,
         42.4
       ],
-      "world_height_m": 2.375,
+      "world_height_m": 2.333,
       "collision_radius_m": 0.754,
       "layer": "main",
       "wind": 0.0,
@@ -5952,7 +5952,7 @@
         15.0,
         18.4
       ],
-      "world_height_m": 1.25,
+      "world_height_m": 1.208,
       "collision_radius_m": 0.437,
       "layer": "main",
       "wind": 0.0,
@@ -5980,7 +5980,7 @@
         15.0,
         18.4
       ],
-      "world_height_m": 1.25,
+      "world_height_m": 1.208,
       "collision_radius_m": 0.437,
       "layer": "main",
       "wind": 0.0,
@@ -6008,7 +6008,7 @@
         15.0,
         18.4
       ],
-      "world_height_m": 1.25,
+      "world_height_m": 1.208,
       "collision_radius_m": 0.437,
       "layer": "main",
       "wind": 0.0,
@@ -6036,7 +6036,7 @@
         15.0,
         18.4
       ],
-      "world_height_m": 1.25,
+      "world_height_m": 1.208,
       "collision_radius_m": 0.437,
       "layer": "main",
       "wind": 0.0,
@@ -6062,7 +6062,7 @@
         15.0,
         18.4
       ],
-      "world_height_m": 1.25,
+      "world_height_m": 1.208,
       "collision_radius_m": 0.437,
       "layer": "main",
       "wind": 0.0,
@@ -6088,7 +6088,7 @@
         20.0,
         24.8
       ],
-      "world_height_m": 1.583,
+      "world_height_m": 1.542,
       "collision_radius_m": 0.601,
       "layer": "main",
       "wind": 0.0,
@@ -6116,7 +6116,7 @@
         20.0,
         24.8
       ],
-      "world_height_m": 1.583,
+      "world_height_m": 1.542,
       "collision_radius_m": 0.601,
       "layer": "main",
       "wind": 0.0,
@@ -6145,7 +6145,7 @@
         20.0,
         24.8
       ],
-      "world_height_m": 1.583,
+      "world_height_m": 1.542,
       "collision_radius_m": 0.601,
       "layer": "main",
       "wind": 0.0,
@@ -6173,7 +6173,7 @@
         20.0,
         24.8
       ],
-      "world_height_m": 1.583,
+      "world_height_m": 1.542,
       "collision_radius_m": 0.601,
       "layer": "main",
       "wind": 0.0,
@@ -6201,7 +6201,7 @@
         20.0,
         24.8
       ],
-      "world_height_m": 1.583,
+      "world_height_m": 1.542,
       "collision_radius_m": 0.601,
       "layer": "main",
       "wind": 0.0,
@@ -6282,7 +6282,7 @@
         63.5,
         39.1
       ],
-      "world_height_m": 2.542,
+      "world_height_m": 2.5,
       "collision_radius_m": 1.21,
       "layer": "main",
       "wind": 0.0,
@@ -6311,7 +6311,7 @@
         63.5,
         39.1
       ],
-      "world_height_m": 2.542,
+      "world_height_m": 2.5,
       "collision_radius_m": 1.21,
       "layer": "main",
       "wind": 0.0,
@@ -6337,7 +6337,7 @@
         37.5,
         32.7
       ],
-      "world_height_m": 2.292,
+      "world_height_m": 2.25,
       "collision_radius_m": 1.183,
       "layer": "main",
       "wind": 0.0,
@@ -6365,7 +6365,7 @@
         37.5,
         32.7
       ],
-      "world_height_m": 2.292,
+      "world_height_m": 2.25,
       "collision_radius_m": 1.183,
       "layer": "main",
       "wind": 0.0,
@@ -6394,7 +6394,7 @@
         37.5,
         32.7
       ],
-      "world_height_m": 2.292,
+      "world_height_m": 2.25,
       "collision_radius_m": 1.183,
       "layer": "main",
       "wind": 0.0,
@@ -6422,7 +6422,7 @@
         37.5,
         32.7
       ],
-      "world_height_m": 2.292,
+      "world_height_m": 2.25,
       "collision_radius_m": 1.183,
       "layer": "main",
       "wind": 0.0,
@@ -6450,7 +6450,7 @@
         37.5,
         32.7
       ],
-      "world_height_m": 2.292,
+      "world_height_m": 2.25,
       "collision_radius_m": 1.183,
       "layer": "main",
       "wind": 0.0,
@@ -6468,168 +6468,6 @@
       "depth_strength": 1.0
     },
     {
-      "id": "trace_footprint",
-      "category": "prop",
-      "status": "review",
-      "texture": "res://assets/runtime/world/props/ancient_traces/trace_footprint.png",
-      "anchor_px": [
-        15.0,
-        38.4
-      ],
-      "world_height_m": 1.917,
-      "collision_radius_m": 0.323,
-      "layer": "main",
-      "wind": 0.0,
-      "biomes": {},
-      "source": "tools/blender_pixel/props/world_props.py",
-      "collision_footprint_m": [
-        0.858,
-        0.645
-      ],
-      "collision_offset_m": [
-        0.0,
-        0.0
-      ],
-      "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_footprint_n.png",
-      "depth_strength": 1.0,
-      "ancient": "gaiathyr"
-    },
-    {
-      "id": "trace_frozen",
-      "category": "prop",
-      "status": "review",
-      "texture": "res://assets/runtime/world/props/ancient_traces/trace_frozen.png",
-      "anchor_px": [
-        16.5,
-        56.7
-      ],
-      "world_height_m": 3.042,
-      "collision_radius_m": 0.498,
-      "layer": "main",
-      "wind": 0.0,
-      "biomes": {},
-      "source": "tools/blender_pixel/props/world_props.py",
-      "collision_footprint_m": [
-        0.996,
-        1.706
-      ],
-      "collision_offset_m": [
-        0.0,
-        0.0
-      ],
-      "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_frozen_n.png",
-      "depth_strength": 1.0,
-      "ancient": "iskariel"
-    },
-    {
-      "id": "trace_meteor",
-      "category": "prop",
-      "status": "review",
-      "texture": "res://assets/runtime/world/props/ancient_traces/trace_meteor.png",
-      "anchor_px": [
-        24.5,
-        26.7
-      ],
-      "world_height_m": 1.875,
-      "collision_radius_m": 0.759,
-      "layer": "main",
-      "wind": 0.0,
-      "biomes": {},
-      "source": "tools/blender_pixel/props/world_props.py",
-      "collision_footprint_m": [
-        1.519,
-        1.947
-      ],
-      "collision_offset_m": [
-        0.0,
-        0.0
-      ],
-      "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_meteor_n.png",
-      "depth_strength": 1.0,
-      "ancient": ""
-    },
-    {
-      "id": "trace_root",
-      "category": "prop",
-      "status": "review",
-      "texture": "res://assets/runtime/world/props/ancient_traces/trace_root.png",
-      "anchor_px": [
-        31.5,
-        48.2
-      ],
-      "world_height_m": 2.792,
-      "collision_radius_m": 1.0,
-      "layer": "main",
-      "wind": 0.0,
-      "biomes": {},
-      "source": "tools/blender_pixel/props/world_props.py",
-      "collision_footprint_m": [
-        2.002,
-        2.0
-      ],
-      "collision_offset_m": [
-        0.0,
-        0.0
-      ],
-      "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_root_n.png",
-      "depth_strength": 1.0,
-      "ancient": "sylvaroth"
-    },
-    {
-      "id": "trace_spiral",
-      "category": "prop",
-      "status": "review",
-      "texture": "res://assets/runtime/world/props/ancient_traces/trace_spiral.png",
-      "anchor_px": [
-        11.5,
-        38.4
-      ],
-      "world_height_m": 1.875,
-      "collision_radius_m": 0.283,
-      "layer": "main",
-      "wind": 0.0,
-      "biomes": {},
-      "source": "tools/blender_pixel/props/world_props.py",
-      "collision_footprint_m": [
-        0.649,
-        0.567
-      ],
-      "collision_offset_m": [
-        0.0,
-        0.0
-      ],
-      "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_spiral_n.png",
-      "depth_strength": 1.0,
-      "ancient": "nerevyth"
-    },
-    {
-      "id": "trace_vent",
-      "category": "prop",
-      "status": "review",
-      "texture": "res://assets/runtime/world/props/ancient_traces/trace_vent.png",
-      "anchor_px": [
-        22.5,
-        24.6
-      ],
-      "world_height_m": 1.625,
-      "collision_radius_m": 0.683,
-      "layer": "main",
-      "wind": 0.0,
-      "biomes": {},
-      "source": "tools/blender_pixel/props/world_props.py",
-      "collision_footprint_m": [
-        1.366,
-        1.428
-      ],
-      "collision_offset_m": [
-        0.0,
-        0.0
-      ],
-      "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_vent_n.png",
-      "depth_strength": 1.0,
-      "ancient": "pyrathos"
-    },
-    {
       "id": "bp_tree_00",
       "category": "tree",
       "status": "review",
@@ -6638,7 +6476,7 @@
         67.0,
         170.2
       ],
-      "world_height_m": 7.333,
+      "world_height_m": 7.292,
       "collision_radius_m": 0.551,
       "layer": "main",
       "wind": 1.0,
@@ -6667,7 +6505,7 @@
         57.0,
         138.1
       ],
-      "world_height_m": 6.0,
+      "world_height_m": 5.958,
       "collision_radius_m": 0.498,
       "layer": "main",
       "wind": 1.0,
@@ -6725,7 +6563,7 @@
         78.0,
         126.4
       ],
-      "world_height_m": 5.833,
+      "world_height_m": 5.792,
       "collision_radius_m": 0.688,
       "layer": "main",
       "wind": 1.0,
@@ -6754,7 +6592,7 @@
         72.0,
         124.2
       ],
-      "world_height_m": 5.333,
+      "world_height_m": 5.292,
       "collision_radius_m": 0.368,
       "layer": "main",
       "wind": 1.0,
@@ -6812,7 +6650,7 @@
         66.5,
         129.9
       ],
-      "world_height_m": 5.542,
+      "world_height_m": 5.5,
       "collision_radius_m": 0.751,
       "layer": "main",
       "wind": 1.0,
@@ -6840,7 +6678,7 @@
         58.0,
         114.8
       ],
-      "world_height_m": 4.833,
+      "world_height_m": 4.792,
       "collision_radius_m": 0.337,
       "layer": "main",
       "wind": 1.0,
@@ -6924,7 +6762,7 @@
         61.5,
         119.9
       ],
-      "world_height_m": 5.042,
+      "world_height_m": 5.0,
       "collision_radius_m": 0.386,
       "layer": "main",
       "wind": 1.0,
@@ -6952,7 +6790,7 @@
         64.5,
         116.6
       ],
-      "world_height_m": 5.042,
+      "world_height_m": 5.0,
       "collision_radius_m": 0.478,
       "layer": "main",
       "wind": 1.0,
@@ -6980,7 +6818,7 @@
         58.0,
         115.5
       ],
-      "world_height_m": 5.0,
+      "world_height_m": 4.958,
       "collision_radius_m": 0.401,
       "layer": "main",
       "wind": 1.0,
@@ -7008,7 +6846,7 @@
         64.0,
         115.6
       ],
-      "world_height_m": 5.083,
+      "world_height_m": 5.042,
       "collision_radius_m": 0.474,
       "layer": "main",
       "wind": 1.0,
@@ -7064,7 +6902,7 @@
         54.5,
         113.2
       ],
-      "world_height_m": 5.375,
+      "world_height_m": 5.333,
       "collision_radius_m": 0.818,
       "layer": "main",
       "wind": 1.0,
@@ -7094,7 +6932,7 @@
         52.0,
         110.1
       ],
-      "world_height_m": 5.25,
+      "world_height_m": 5.208,
       "collision_radius_m": 0.78,
       "layer": "main",
       "wind": 1.0,
@@ -7122,8 +6960,8 @@
         69.5,
         141.6
       ],
-      "world_height_m": 6.958,
-      "collision_radius_m": 1.042,
+      "world_height_m": 6.917,
+      "collision_radius_m": 1.035,
       "layer": "main",
       "wind": 1.0,
       "biomes": {
@@ -7131,8 +6969,8 @@
       },
       "source": "tools/blender_pixel/props/world_props.py",
       "collision_footprint_m": [
-        2.085,
-        2.085
+        2.07,
+        2.07
       ],
       "collision_offset_m": [
         0.0,
@@ -7150,7 +6988,7 @@
         76.0,
         136.8
       ],
-      "world_height_m": 6.5,
+      "world_height_m": 6.458,
       "collision_radius_m": 0.945,
       "layer": "main",
       "wind": 1.0,
@@ -7178,7 +7016,7 @@
         69.0,
         124.9
       ],
-      "world_height_m": 6.0,
+      "world_height_m": 5.958,
       "collision_radius_m": 0.962,
       "layer": "main",
       "wind": 1.0,
@@ -7196,6 +7034,168 @@
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_19_n.png",
       "depth_strength": 0.7
+    },
+    {
+      "id": "trace_footprint",
+      "category": "prop",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/ancient_traces/trace_footprint.png",
+      "anchor_px": [
+        14.0,
+        38.4
+      ],
+      "world_height_m": 1.875,
+      "collision_radius_m": 0.323,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {},
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        0.858,
+        0.645
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_footprint_n.png",
+      "depth_strength": 1.0,
+      "ancient": "gaiathyr"
+    },
+    {
+      "id": "trace_frozen",
+      "category": "prop",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/ancient_traces/trace_frozen.png",
+      "anchor_px": [
+        16.5,
+        56.7
+      ],
+      "world_height_m": 3.0,
+      "collision_radius_m": 0.498,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {},
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        0.996,
+        1.706
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_frozen_n.png",
+      "depth_strength": 1.0,
+      "ancient": "iskariel"
+    },
+    {
+      "id": "trace_meteor",
+      "category": "prop",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/ancient_traces/trace_meteor.png",
+      "anchor_px": [
+        23.5,
+        26.7
+      ],
+      "world_height_m": 1.833,
+      "collision_radius_m": 0.759,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {},
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        1.519,
+        1.947
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_meteor_n.png",
+      "depth_strength": 1.0,
+      "ancient": ""
+    },
+    {
+      "id": "trace_root",
+      "category": "prop",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/ancient_traces/trace_root.png",
+      "anchor_px": [
+        30.5,
+        48.2
+      ],
+      "world_height_m": 2.75,
+      "collision_radius_m": 1.0,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {},
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        2.002,
+        2.0
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_root_n.png",
+      "depth_strength": 1.0,
+      "ancient": "sylvaroth"
+    },
+    {
+      "id": "trace_spiral",
+      "category": "prop",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/ancient_traces/trace_spiral.png",
+      "anchor_px": [
+        10.5,
+        38.4
+      ],
+      "world_height_m": 1.833,
+      "collision_radius_m": 0.283,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {},
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        0.649,
+        0.567
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_spiral_n.png",
+      "depth_strength": 1.0,
+      "ancient": "nerevyth"
+    },
+    {
+      "id": "trace_vent",
+      "category": "prop",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/ancient_traces/trace_vent.png",
+      "anchor_px": [
+        21.5,
+        24.6
+      ],
+      "world_height_m": 1.583,
+      "collision_radius_m": 0.683,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {},
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        1.366,
+        1.428
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_vent_n.png",
+      "depth_strength": 1.0,
+      "ancient": "pyrathos"
     }
   ]
 }

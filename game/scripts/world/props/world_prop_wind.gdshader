@@ -7,7 +7,7 @@ render_mode cull_disabled, depth_draw_opaque;
 // sides for the shifted rows. The phase comes from the world position (no
 // per-instance uniforms: thousands of props share few materials).
 //
-// Volume (tools/tile_pack/depth_maps.py): an optional normal/height map
+// Volume (tools/blender_pixel/props/world_props.py): an optional normal/height map
 // (RGB normal, A height, 0 outside the sprite) bends the lighting normal and
 // offsets the written depth. The silhouette sits on the footprint's centre
 // plane and the bulge reaches its front edge, so actors in front of or behind
@@ -23,8 +23,13 @@ uniform bool has_crystal = false;
 uniform vec3 crystal_tint : source_color = vec3(1.0);
 uniform float crystal_glow = 0.55;
 uniform bool has_normal = false;
-// 0 = flat sprite; 1 = full normal-map lighting and depth.
+// 0 = flat sprite; 1 = full normal-map depth.
 uniform float depth_strength = 0.0;
+// Share of the normal map in the lighting. The Blender props (look C+) carry
+// their light and shadow in the sprite, so they are lit like the ground they
+// stand on (0); a second shading made them darker than the ground and read
+// pasted on (user 2026-09-27). The normal map still sorts depth per pixel.
+uniform float normal_lighting = 0.0;
 // Footprint depth in metres and the centre plane's distance behind the anchor.
 uniform float footprint_depth = 0.0;
 uniform float plane_behind = 0.0;
@@ -111,7 +116,7 @@ void fragment() {
 		// Tangent space: x = sprite right, y = up, z = toward the viewer.
 		vec3 bent = normalize(right_axis * n.x + vec3(0.0, 1.0, 0.0) * n.y + facing_axis * n.z);
 		// Keep the ground-like base so volume never flips a sprite into shade.
-		world_normal = normalize(mix(lit_normal, normalize(bent + lit_normal * 0.6), clamp(depth_strength, 0.0, 1.0)));
+		world_normal = normalize(mix(lit_normal, normalize(bent + lit_normal * 0.6), clamp(depth_strength * normal_lighting, 0.0, 1.0)));
 		// Silhouette on the footprint centre plane, bulge toward the front edge.
 		float toward = (packed.a * 0.5 * footprint_depth - plane_behind) * clamp(depth_strength, 0.0, 1.0);
 		toward *= smoothstep(0.0, ground_blend_metres, local_height);
@@ -123,6 +128,8 @@ void fragment() {
 	} else {
 		DEPTH = FRAGCOORD.z;
 	}
+	// Baked props take exactly the ground's light (up normal, smooth Lambert).
+	world_normal = normalize(mix(vec3(0.0, 1.0, 0.0), world_normal, clamp(normal_lighting, 0.0, 1.0)));
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_normal, 0.0)).xyz);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
@@ -131,6 +138,6 @@ void fragment() {
 void light() {
 	// Quantised Lambert: a few hard tone steps, like hand-shaded pixel art.
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
-	ndl = floor(ndl * light_steps + 0.5) / light_steps;
+	ndl = mix(ndl, floor(ndl * light_steps + 0.5) / light_steps, step(0.001, normal_lighting));
 	DIFFUSE_LIGHT += ndl * ATTENUATION * LIGHT_COLOR / PI;
 }

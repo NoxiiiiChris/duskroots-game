@@ -16,6 +16,10 @@ const CHUNK_METRES := 16.0
 const MARGIN := 0.6
 const MAIN_SPACING := 3.2
 const COVER_CLEARANCE := 1.5
+## Contact shadow: share of the sprite width (non-trees) and forward shift
+## as a share of its depth.
+const CONTACT_WIDTH := 0.85
+const CONTACT_FORWARD := 0.3
 const WIND_SHADER := "res://scripts/world/props/world_prop_wind.gdshader"
 ## Spare texels left and right of each sprite for swayed rows.
 const WIND_PAD := 4
@@ -145,19 +149,21 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 		# The sun shadow grows out of a small contact shadow at the base.
 		var contact := ContactShadow.create(contact_size(prop))
 		var at := footprint_offset(prop,candidate.flip) if footprint!=Vector2.ZERO else Vector2.ZERO
+		# Shifted toward the camera so it shows below the sprite's base
+		# instead of hiding behind it (user 2026-09-27: props looked pasted on).
+		at.y += contact_size(prop).y*CONTACT_FORWARD
 		contact.position = Vector3(at.x,0.03,at.y).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
 		body.add_child(contact)
 	if solid:
 		body.add_child(collision_shape(prop,candidate.flip))
 	return body
 
-## Contact shadow ellipse: trees at the trunk, rocks/wood at the footprint,
-## bushes and shrubs across half their width.
+## Contact shadow ellipse: trees around the trunk and roots, everything else
+## across most of its visible width (it must reach past the silhouette).
 static func contact_size(prop: Dictionary) -> Vector2:
 	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
-	var width: float = prop.texture.get_width()*float(prop.pixel_size)*0.5
-	if prop.category=="tree" and footprint!=Vector2.ZERO: width = footprint.x*1.8
-	elif footprint!=Vector2.ZERO: width = footprint.x*0.95
+	var width: float = prop.texture.get_width()*float(prop.pixel_size)*CONTACT_WIDTH
+	if prop.category=="tree" and footprint!=Vector2.ZERO: width = maxf(1.2,footprint.x*2.4)
 	return Vector2(width,width*0.5)
 
 ## Footprint centre relative to the anchor; mirrored sprites mirror it.
