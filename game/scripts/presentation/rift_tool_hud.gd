@@ -50,7 +50,7 @@ func configure(owner_tool: RiftTool) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 func _process(delta: float) -> void:
-	visible = tool!=null and is_instance_valid(tool) and tool.visible
+	visible = tool!=null and is_instance_valid(tool) and (tool.visible or not tool.lore_card.is_empty())
 	if not visible: return
 	var screen := get_viewport_rect().size
 	_pixel = DuskrootUiScale.hud_scale(Vector2i(screen))
@@ -113,6 +113,10 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO,0.0,Vector2(p,p))
 	var font := DuskrootTypography.SCREEN_REGULAR
 	var bold := DuskrootTypography.SCREEN_BOLD
+	if not tool.visible:
+		# Tool put away: only a lore card (read at an Ancient trace).
+		_draw_lore(font,screen)
+		return
 	# Mode strip.
 	var width := RiftTool.MODES.size()*SLOT+(RiftTool.MODES.size()-1)*GAP
 	var origin := Vector2(floorf((screen.x-width)*0.5),screen.y-SLOT-8)
