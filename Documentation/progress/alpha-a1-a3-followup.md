@@ -21,7 +21,7 @@ ID is closed here, the user owns acceptance):
   element) exist (test_entity_foundation). **Implemented** for the Alpha
   scope.
 - `MOB-001` / `MOB-002`: Moosling (Blender rebuild, `ba99f42b`) and
-  Slime v3 run in the world (test_moosling_companion, test_slime_combat).
+  Slime v3 run in the world (test_moosling_companion; `test_slime_combat` was removed completely on 2026-09-27 at the user's request, it kept failing).
   Catching is A7.
 - `INVENTORY-001`: the resource-ownership ADR asked for is
   `domains/persistence/adr-resource-ownership.md` (A3); test_no_inventory
@@ -47,8 +47,8 @@ ID is closed here, the user owns acceptance):
 - Timing flakes under a busy machine (pass on rerun, 202/0 and 18/0):
   `test_generated_world` start deadline, `test_moosling_companion`
   starter-Moosling readiness.
-- The former legacy failures `test_slime_combat` (16/0) and
-  `test_playable_duskroot` (19/0) pass now. Soak: 60 s, 138.7 fps
+- The former legacy failure `test_playable_duskroot` (19/0) passes now;
+  `test_slime_combat` was removed completely (user 2026-09-27). Soak: 60 s, 138.7 fps
   average, 0 failures.
 - Rift tool evidence: `artifacts/a3-review/a3_*.png` (incl. the new
   dissolve ghost `a3_dissolve_preview.png`).
