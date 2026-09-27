@@ -20,7 +20,8 @@
   "rig_gate_2026_09_26": "hybrid rig approved (9 stress poses, clay + pixel); the upright tail must not fold far back in clips (E/W frame edge)",
   "clips_2026_09_26": "idle, walk, flee, curious, tame (Moosling base) + sit and sleep (each with a transition in), pounce (mouse jump), jump (physics phases like the player), attack (companion leap-bite with active/impact events), fall (off ledges); start counts/timings from the proposal table, each clip rendered neutral/deutlich/stark, the user picks per clip; order: idle, walk, flee first",
   "style_levels": "idle neutral, walk deutlich, flee stark (user 2026-09-26, after comparing all three); walk: the short thick legs read only from deutlich on; curious neutral, sit deutlich, sleep deutlich; jump, fall, pounce, attack, tame deutlich (pounce stark leaves the 128 px frame)",
-  "integration_2026_09_26": "Game integration (user 2026-09-26): everything except taming goes in now - wild behaviour (idle, wander, curious, flee, sit/sleep at rest, pounce, jump/fall at ledges), rare spawns (~8 % of chunks, element per individual like the Slime, 30 % juveniles). Taming comes later as its own mechanic, and with it the companion behaviour (follow, attack against slimes, tame clip); the clips are exported but unused until then. Companion slot for later: taming a second animal swaps the companion, the previous one is not released but stored (later parked in the base). Juveniles are catchable and grow up later (A7); in the alpha they stay small."
+  "integration_2026_09_26": "Game integration (user 2026-09-26): everything except taming goes in now - wild behaviour (idle, wander, curious, flee, sit/sleep at rest, pounce, jump/fall at ledges), rare spawns (~8 % of chunks, element per individual like the Slime, 30 % juveniles). Taming comes later as its own mechanic, and with it the companion behaviour (follow, attack against slimes, tame clip); the clips are exported but unused until then. Companion slot for later: taming a second animal swaps the companion, the previous one is not released but stored (later parked in the base). Juveniles are catchable and grow up later (A7); in the alpha they stay small.",
+  "pixel_look_2026_09_27": "'pixeliger' (user 2026-09-27): variant B = three hard fur tones + noise cleanup + 1-px top rim light (style.cel), chosen over A (tones only), C (coarser areas) and a stronger variant"
  },
  "source_model": {
   "file": "art/blender/creatures/fadenfuchs/source/fox_source.glb",
@@ -278,7 +279,56 @@
   "face_band": "no_face",
   "outline_band": "outline",
   "prequantize": true,
-  "note": "thread = the cream of the reference lines, rendered exactly from the thread mask and thinned to 1-px lines; it is the glow source in the game (unique: never in the derived palette). no_face is never rendered (the face comes from the texture). prequantize: the supersampled render is snapped to the palette before the majority reduction."
+  "note": "thread = the cream of the reference lines, rendered exactly from the thread mask and thinned to 1-px lines; it is the glow source in the game (unique: never in the derived palette). no_face is never rendered (the face comes from the texture). prequantize: the supersampled render is snapped to the palette before the majority reduction.",
+  "cel": {
+   "tones": [
+    [
+     20,
+     15,
+     21
+    ],
+    [
+     44,
+     35,
+     43
+    ],
+    [
+     80,
+     66,
+     76
+    ]
+   ],
+   "rim": [
+    118,
+    100,
+    108
+   ],
+   "thresholds": [
+    29.0,
+    48.0
+   ],
+   "max_luma": 90,
+   "outline": [
+    10,
+    7,
+    10
+   ],
+   "keep": [
+    [
+     252,
+     245,
+     223
+    ],
+    [
+     168,
+     154,
+     138
+    ]
+   ],
+   "iterations": 2,
+   "min_same": 2,
+   "note": "User decision 2026-09-27 (variant B of A/B/C/stronger, previews on the idle/walk/sit frames): 'pixeliger', the smooth six-step dark fur read as a 3D render. Three hard tones (thresholds between the palette colours: shadow <= (28,21,27), base (33,27,32)..(48,40,47), light (54,45,52)/(72,59,67)), lone-pixel cleanup, 1-px rim light on the silhouette top. pixelpost.cel_tones"
+  }
  },
  "threads": {
   "note": "Thread lines transferred part-wise from the user's reference (build_master.project_reference_threads), because the GLB (upright tail, shorter body) differs from the reference in proportion and a whole-silhouette warp folded the lines. Flank line: measured on the reference E view (torso box x 120..265, y back 140..belly 215 in reference/views px; line (135,185) (175,168) (218,150)) as torso-relative flank_uv (u 0 rump..1 chest, v 0 belly..1 back); W agrees mirrored. It is placed into each model view's torso_box [rump_x, chest_x, back_y, belly_y] (output px, measured on the static rest frame). Tail line: the reference runs it along the inner side of the tail from near the base to just below the cream tip (t 0.1..0.75); on the upright GLB tail the inner side is the edge facing the head, so tail_lines are given in model px 3 px inside that edge, ending below the cream tip. Every polyline is sampled every step_px and ray-cast from the sprite camera; texels within radius_px (3D, output px) of a hit are painted (continuous across the overlapping fur shells), only on dark fur (texture luma <= max_body_luma). The reference N view shows no separate back line (the tail covers the back); not transferred.",
