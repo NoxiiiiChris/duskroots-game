@@ -18,7 +18,8 @@ extends Node3D
 ## by drawing them freehand (or from a rift remnant).
 ## Mouse: LMB use, RMB radial, 1-5 mode, [ ] (and the wheel while drawing)
 ## height, H soft/hard, F fusion. Controller: RT use, LT radial, d-pad
-## left/right mode, up/down height, right stick aims, Back fusion.
+## left/right mode, up/down height, right stick aims, Back fusion. A started
+## stroke is cancelled with RMB, Esc or pad B (A4).
 
 signal changed
 
@@ -141,7 +142,12 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion: _pad = false
 	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value)>0.3: _pad = true
 	var handled := true
-	if event.is_action_pressed("tool_radial"):
+	if using and (event.is_action_pressed("tool_radial") or event.is_action_pressed("menu") or event.is_action_pressed("tool_cancel")):
+		# A started stroke is dropped (user 2026-09-27): RMB, Esc or pad B;
+		# nothing is built, the radial and the pause menu stay closed.
+		_cancel()
+		_say(DuskrootLocale.t("TOOL_CANCELLED"))
+	elif event.is_action_pressed("tool_radial"):
 		radial_open = true
 	elif event.is_action_released("tool_radial"):
 		radial_open = false

@@ -443,8 +443,12 @@ func _carve(sample: Dictionary, t: int, natural: float) -> float:
 	var weights: PackedFloat32Array = table[0]
 	var bits := PackedByteArray()
 	bits.resize(heights.size())
-	var raise_soft := 0.0
-	var lower_soft := 0.0
+	# Soft rounding counts every raised (or lowered) column, whatever its
+	# style: a soft column keeps its shape when a neighbour turns hard, and a
+	# soft and a hard column of one height join without a zero-width seam
+	# (user bug 2026-09-27: neighbours changed shape, the boundary flickered).
+	var raised := 0.0
+	var lowered := 0.0
 	var present := 0
 	for k in range(heights.size()):
 		var h := heights[k]
@@ -452,18 +456,26 @@ func _carve(sample: Dictionary, t: int, natural: float) -> float:
 		var bit := 0
 		if h>=t:
 			bit = RAISE_HARD if styles[k]==HARD else RAISE_SOFT
-			if bit==RAISE_SOFT: raise_soft += weights[k]
+			raised += weights[k]
 		else:
 			bit = LOWER_HARD if styles[k]==HARD else LOWER_SOFT
-			if bit==LOWER_SOFT: lower_soft += weights[k]
+			lowered += weights[k]
 		bits[k] = bit
 		present |= bit
 	var value := natural
 	var total: float = table[2]
 	var wobble := noise.get_noise_2dv(sample.point*2.3)*SOFT_NOISE if present & (RAISE_SOFT|LOWER_SOFT) else 0.0
-	if present & RAISE_SOFT: value = maxf(value,_soft_field(table,bits,RAISE_SOFT,raise_soft/total+wobble))
+	if present & RAISE_SOFT:
+		var soft := _soft_field(table,bits,RAISE_SOFT,raised/total+wobble)
+		# A rounded edge never reaches into an edited column that is lower
+		# (no leftover bits after a cut in the other style).
+		if present & (LOWER_SOFT|LOWER_HARD): soft = minf(soft,-_set_field(table,bits,LOWER_SOFT|LOWER_HARD))
+		value = maxf(value,soft)
 	if present & RAISE_HARD: value = maxf(value,_set_field(table,bits,RAISE_HARD))
-	if present & LOWER_SOFT: value = minf(value,-_soft_field(table,bits,LOWER_SOFT,lower_soft/total+wobble))
+	if present & LOWER_SOFT:
+		var soft := _soft_field(table,bits,LOWER_SOFT,lowered/total+wobble)
+		if present & (RAISE_SOFT|RAISE_HARD): soft = minf(soft,-_set_field(table,bits,RAISE_SOFT|RAISE_HARD))
+		value = minf(value,-soft)
 	if present & LOWER_HARD: value = minf(value,-_set_field(table,bits,LOWER_HARD))
 	return value
 

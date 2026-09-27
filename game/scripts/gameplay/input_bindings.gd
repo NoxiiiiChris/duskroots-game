@@ -36,7 +36,9 @@ const JOY_BUTTONS := {
 	"tool_size_up": [JOY_BUTTON_DPAD_UP], "tool_size_down": [JOY_BUTTON_DPAD_DOWN],
 	"jump": [JOY_BUTTON_A], "interact": [JOY_BUTTON_X], "sit": [JOY_BUTTON_Y],
 	"sprint": [JOY_BUTTON_RIGHT_SHOULDER], "menu": [JOY_BUTTON_START],
-	"tool_fusion": [JOY_BUTTON_BACK]
+	"tool_fusion": [JOY_BUTTON_BACK],
+	# A4: drop a started stroke (keyboard: Esc through "menu", mouse: RMB).
+	"tool_cancel": [JOY_BUTTON_B]
 }
 
 static func install() -> void:

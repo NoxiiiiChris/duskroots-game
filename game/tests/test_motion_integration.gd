@@ -48,6 +48,43 @@ func mouse(pressed: bool, point: Vector2) -> void:
 	await process_frame
 	await process_frame
 
+## A4 (user 2026-09-27): never wedge in a hole narrower than the capsule.
+## Two blocks leave a 0.5 m slot (one terrain column), 1 m deep, across
+## the walking direction (screen right is world -z).
+func wedge_checks() -> void:
+	var blocks: Array[StaticBody3D] = []
+	for side: float in [-1.0,1.0]:
+		var body := StaticBody3D.new()
+		body.collision_layer = PhysicsLayers.GROUND
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(20.0,1.0,2.0)
+		shape.shape = box
+		body.add_child(shape)
+		body.position = Vector3(20.0,0.5,5.0+side*1.25)
+		app.add_child(body)
+		blocks.append(body)
+	await physics_frame
+	app.player.position = Vector3(20.0,1.6,5.0)
+	app.player.velocity = Vector3.ZERO
+	await frames(60)
+	check(app.player.position.y>0.8 and app.player.grounded(),"A capsule on the two rims of a narrow slot counts as standing (y %.2f)" % app.player.position.y)
+	await frames(20)
+	var before: float = app.player.position.y
+	check(app.player.start_jump(),"Jumping works from the rims of a narrow slot")
+	await frames(20)
+	check(app.player.position.y>before+0.2,"The jump lifts the player off the rims")
+	await frames(60)
+	app.player.position = Vector3(20.0,1.6,5.0)
+	app.player.velocity = Vector3.ZERO
+	await frames(60)
+	Input.action_press("move_right")
+	await frames(60)
+	Input.action_release("move_right")
+	check(absf(app.player.position.z-5.0)>0.6 and app.player.position.y>0.9,"Walking across frees the player from a narrow slot (z %.2f, y %.2f)" % [app.player.position.z,app.player.position.y])
+	for body: StaticBody3D in blocks: body.queue_free()
+	await frames(4)
+
 func run() -> void:
 	root.close_requested.connect(func(): push_error("MOTION INTERRUPTED: window close requested before completion"))
 	# Flat bootstrap floor keeps speed/jump-height measurements terrain-independent.
@@ -218,6 +255,7 @@ func run() -> void:
 		app.player.close_animation_showcase()
 		app.zoom_target = previous_zoom
 		app.camera.size = previous_zoom
+	await wedge_checks()
 	var report := {"checks":checks,"failures":failures,"attacks_started":starts,"attacks_ended":ends,"character":"rifthollow","graphical":captures,"physics":{"walk_speed":app.player.walk_speed(),"run_speed":app.player.run_speed(),"gravity":app.player.GRAVITY,"jump_velocity":app.player.JUMP_VELOCITY}}
 	var file := FileAccess.open(output+("/graphical.json" if captures else "/headless.json"),FileAccess.WRITE)
 	file.store_string(JSON.stringify(report,"\t"))

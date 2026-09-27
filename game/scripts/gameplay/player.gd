@@ -500,8 +500,31 @@ func show_hurt(_from: Vector3) -> void:
 func has_directional_clip(state: String) -> bool:
 	return visual!=null and visual.sprite_frames!=null and visual.sprite_frames.has_animation(state+"_"+facing)
 
+## Standing on the ground, or wedged on two rims of a hole narrower than the
+## capsule (A4, user 2026-09-27: never get stuck in a hole). Each rim alone is
+## steeper than the floor angle, but their contacts together carry the body.
+var wedged := false
+
+func grounded() -> bool:
+	return is_on_floor() or wedged
+
+## After move_and_slide: wedged when two or more ground contacts, none of
+## them floor, add up to a floor normal and the body is not rising.
+func _update_wedged() -> void:
+	wedged = false
+	if is_on_floor() or velocity.y>0.0: return
+	var sum := Vector3.ZERO
+	var contacts := 0
+	for index in range(get_slide_collision_count()):
+		var hit := get_slide_collision(index)
+		var body := hit.get_collider() as CollisionObject3D
+		if body==null or not body.collision_layer&PhysicsLayers.GROUND: continue
+		sum += hit.get_normal()
+		contacts += 1
+	wedged = contacts>=2 and sum.length()>0.01 and sum.normalized().y>=cos(floor_max_angle)
+
 func start_jump() -> bool:
-	if not controls_enabled or action_locked or sitting or sleeping or showcase_active or jump_active or jump_landing or jump_cooldown>0.0 or not is_on_floor() or not has_directional_clip("jump"):
+	if not controls_enabled or action_locked or sitting or sleeping or showcase_active or jump_active or jump_landing or jump_cooldown>0.0 or not grounded() or not has_directional_clip("jump"):
 		return false
 	jump_active = true
 	jump_landing = false
@@ -675,12 +698,17 @@ func movement_vector(direction: Vector2, running: bool) -> Vector3:
 ## Lifts the body onto a terrain step it walked into, if the raised body
 ## fits and lands on a floor. Only ground-layer walls count (not props/mobs).
 func step_up(motion: Vector3) -> bool:
-	if motion.length_squared()<0.000001 or not is_on_wall(): return false
-	var blocked := false
+	if motion.length_squared()<0.000001 or not (is_on_wall() or wedged): return false
+	# Wedged on rims: stepping out over the lower rim is always worth a try.
+	var blocked := wedged
 	for index in range(get_slide_collision_count()):
 		var hit := get_slide_collision(index)
 		var body := hit.get_collider() as CollisionObject3D
-		if body!=null and body.collision_layer&PhysicsLayers.GROUND and absf(hit.get_normal().y)<0.3:
+		if body==null or not body.collision_layer&PhysicsLayers.GROUND: continue
+		# A wall, or a rim edge above the feet too steep to stand on (the
+		# capsule rounds against the lip of a narrow hole, A4).
+		var normal := hit.get_normal()
+		if absf(normal.y)<0.3 or (normal.y<cos(floor_max_angle) and hit.get_position().y>global_position.y+0.02):
 			blocked = true
 	if not blocked: return false
 	# Far enough that the capsule base clears the step edge, not its rim.
@@ -769,7 +797,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = 0.0
 	if jump_windup:
 		jump_windup_elapsed += delta
-		if jump_windup_elapsed>=jump_ground_seconds() or not is_on_floor():
+		if jump_windup_elapsed>=jump_ground_seconds() or not grounded():
 			jump_windup = false
 			jump_pose_elapsed = 0.0
 			velocity.y = JUMP_VELOCITY
@@ -777,15 +805,19 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	elif is_on_floor() and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
 		velocity.y = 0.0
+	elif wedged and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
+		# Keep pressing onto the rims (contacts stay) without building up speed.
+		velocity.y = -1.0
 	else:
 		velocity.y -= GRAVITY * delta
 	var horizontal := Vector3(velocity.x,0.0,velocity.z)
 	move_and_slide()
-	if is_on_floor() and not jump_active and not step_hop_active:
+	_update_wedged()
+	if grounded() and not jump_active and not step_hop_active:
 		step_up(horizontal*delta)
 	if step_hop_active:
 		step_hop_elapsed += delta
-		if is_on_floor() and velocity.y<=0.0 and step_hop_elapsed>0.05:
+		if grounded() and velocity.y<=0.0 and step_hop_elapsed>0.05:
 			step_hop_active = false
 			step_land_active = true
 			step_land_elapsed = 0.0
@@ -797,9 +829,9 @@ func _physics_process(delta: float) -> void:
 	var actual := get_real_velocity()
 	var moving := Vector2(actual.x,actual.z).length_squared()>0.01
 	# Contact shadow only touches the ground while the player does.
-	if contact_shadow!=null: contact_shadow.visible = is_on_floor() and (not jump_active or jump_windup)
+	if contact_shadow!=null: contact_shadow.visible = grounded() and (not jump_active or jump_windup)
 	update_fall_state(delta)
-	if jump_active and not jump_windup and is_on_floor() and velocity.y<=0.0:
+	if jump_active and not jump_windup and grounded() and velocity.y<=0.0:
 		if not move_input:
 			velocity.x = 0.0
 			velocity.z = 0.0
@@ -926,7 +958,7 @@ func update_fall_state(delta: float) -> void:
 	var phases := AssetCatalog.clip_phases("characters",CHARACTER_ID,"fall")
 	if phases.is_empty():
 		return
-	if not is_on_floor():
+	if not grounded():
 		if fall_airborne==0.0:
 			fall_start_y = position.y
 		fall_airborne += delta

@@ -16,6 +16,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func check(ok: bool, message: String) -> void:
+	if OS.has_environment("DK_VERBOSE"): print("CHECK ",ok," ",message)
 	checks += 1
 	if not ok:
 		failures += 1
@@ -31,6 +32,7 @@ func run() -> void:
 	store_checks()
 	authority_checks()
 	mesher_checks()
+	style_mix_checks()
 	await app_checks()
 	_wipe(ROOT)
 	_wipe_catalogue()
@@ -282,6 +284,74 @@ func mesher_checks() -> void:
 	var east := TerrainContourMesher.mesh(gen.cells_around(ChunkCoord.create(1,0),3),8,0,gen.edge_seed(),seam)
 	var cracks := _seam_cracks(west,east,16.0)+_seam_cracks(east,west,16.0)
 	check(cracks.is_empty() and not _seam_points(west,16.0).is_empty(),"Edited seams close without cracks between neighbouring chunks: %s" % [cracks.slice(0,6)])
+
+## Soft and hard columns side by side (user bug 2026-09-27: switching the
+## style while building left bits behind, neighbours changed shape, and the
+## soft/hard boundary flickered with holes).
+func style_mix_checks() -> void:
+	var gen := generator("1")
+	var cells := gen.cells_around(ChunkCoord.create(0,0),3)
+	var natural := TerrainNaturalField.create(gen)
+	var area := []
+	var high := -999
+	for y in range(8,16):
+		for x in range(8,16):
+			area.append(Vector2i(x,y))
+			high = maxi(high,natural.column(Vector2i(x,y)).x)
+	var top := high+6
+	# 1. A raised block in one style, a notch cut down in the other style:
+	# nothing of the block may stay inside the cut columns.
+	for build: int in [TerrainEdits.SOFT,TerrainEdits.HARD]:
+		var cut_style := TerrainEdits.HARD if build==TerrainEdits.SOFT else TerrainEdits.SOFT
+		var edits := {}
+		for column: Vector2i in area: edits[column] = Vector3i(top,build,TerrainEdits.NO_WATER)
+		var notch := [Vector2i(11,11),Vector2i(12,11),Vector2i(11,12),Vector2i(12,12)]
+		for column: Vector2i in notch: edits[column] = Vector3i(natural.column(column).x,cut_style,TerrainEdits.NO_WATER)
+		var data := TerrainContourMesher.mesh(cells,0,0,gen.edge_seed(),edits)
+		var left := _area_at(data.floor,Rect2(5.5,5.5,1.0,1.0),float(top)*0.25)
+		check(left<0.001,"A %s cut through a %s build leaves nothing of it inside the cut (%.3f m² left)" % [["soft","hard"][cut_style],["soft","hard"][build],left])
+	# 2. A soft column keeps its shape whether its raised neighbour is soft or hard.
+	var shapes := []
+	for neighbour: int in [TerrainEdits.SOFT,TerrainEdits.HARD]:
+		var edits := {Vector2i(11,11):Vector3i(top,TerrainEdits.SOFT,TerrainEdits.NO_WATER),Vector2i(12,11):Vector3i(top,neighbour,TerrainEdits.NO_WATER)}
+		var data := TerrainContourMesher.mesh(cells,0,0,gen.edge_seed(),edits)
+		shapes.append(_area_at(data.floor,Rect2(5.5,5.5,0.5,0.5),float(top)*0.25))
+	check(absf(float(shapes[0])-float(shapes[1]))<0.005,"A soft column keeps its shape when its neighbour turns hard (%.3f vs %.3f m²)" % shapes)
+	# 3. No wall or gap on the shared edge of a soft and a hard column of one height.
+	var mixed := {Vector2i(11,11):Vector3i(top,TerrainEdits.SOFT,TerrainEdits.NO_WATER),Vector2i(12,11):Vector3i(top,TerrainEdits.HARD,TerrainEdits.NO_WATER)}
+	var data := TerrainContourMesher.mesh(cells,0,0,gen.edge_seed(),mixed)
+	var seam_walls := 0
+	for index in range(0,data.walls.size(),3):
+		var a: Vector3 = data.walls[index]
+		var b: Vector3 = data.walls[index+1]
+		var c: Vector3 = data.walls[index+2]
+		if absf(a.x-6.0)<0.01 and absf(b.x-6.0)<0.01 and absf(c.x-6.0)<0.01 and a.z>5.55 and a.z<5.95 and maxf(a.y,maxf(b.y,c.y))>float(high)*0.25+0.3: seam_walls += 1
+	var bridge := _area_at(data.floor,Rect2(5.9,5.6,0.2,0.3),float(top)*0.25)
+	check(seam_walls==0 and bridge>0.05,"A soft and a hard column of one height join without a wall or gap (%d walls, %.3f m² across)" % [seam_walls,bridge])
+	# 4. Soft at +1 m next to hard at +1.5 m: the hard wall only rises above the soft top.
+	var stepped := {Vector2i(11,11):Vector3i(high+4,TerrainEdits.SOFT,TerrainEdits.NO_WATER),Vector2i(12,11):Vector3i(high+6,TerrainEdits.HARD,TerrainEdits.NO_WATER)}
+	data = TerrainContourMesher.mesh(cells,0,0,gen.edge_seed(),stepped)
+	var low_walls := 0
+	for index in range(0,data.walls.size(),3):
+		var a: Vector3 = data.walls[index]
+		var b: Vector3 = data.walls[index+1]
+		var c: Vector3 = data.walls[index+2]
+		var middle := (a+b+c)/3.0
+		if absf(middle.x-6.0)<0.01 and middle.z>5.55 and middle.z<5.95 and middle.y<float(high+4)*0.25-0.02 and middle.y>float(high)*0.25+0.3: low_walls += 1
+	check(low_walls==0,"A soft column beside a taller hard one leaves no sliver walls on their shared edge (%d)" % low_walls)
+
+## Floor area (m²) at height `y` whose triangle centres lie inside `rect` (x, z).
+static func _area_at(floor: PackedVector3Array, rect: Rect2, y: float) -> float:
+	var total := 0.0
+	for index in range(0,floor.size(),3):
+		var a: Vector3 = floor[index]
+		var b: Vector3 = floor[index+1]
+		var c: Vector3 = floor[index+2]
+		if absf(a.y-y)>0.01 or absf(b.y-y)>0.01 or absf(c.y-y)>0.01: continue
+		var centre := (a+b+c)/3.0
+		if not rect.has_point(Vector2(centre.x,centre.z)): continue
+		total += absf((b-a).cross(c-a).y)*0.5
+	return total
 
 ## Seam edges of `a` (floor triangle edges lying on x) whose end and middle
 ## points do not lie on a seam edge of `b` at the same height. Point contacts

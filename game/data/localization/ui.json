@@ -1098,5 +1098,9 @@
  "ANCIENT_ISKARIEL_LINE_3": {
   "en": "“The herders believe winter is a beast that only holds still.”",
   "de": "„Die Hirten glauben, der Winter sei ein Tier, das nur stillhält.“"
+ },
+ "TOOL_CANCELLED": {
+  "en": "Cancelled",
+  "de": "Abgebrochen"
  }
 }
