@@ -60,6 +60,10 @@ CUTS = (0.2, 0.5, 0.82)   # light quantiles between the four tones
 CREVICE_SHARE = 0.12  # darkest texture share that steps one tone down
 # Variant C (Duskroot grade): base colours lean teal, shadows deep navy.
 DUSK_HUE = 0.47
+# Variant C+ (detailed).
+DETAIL_CLUSTERS = 6
+DETAIL_HIGHPASS = 14      # luma difference to the 3x3 neighbours for one step
+DETAIL_LINE_M = 0.12      # depth jump (metres) that draws an inner line
 DUSK_SHADOW_HUE = 0.64
 
 
@@ -91,6 +95,20 @@ def blender_main(jobs: list[dict], out: Path) -> None:
     clay_bsdf = [n for n in clay.node_tree.nodes if n.type == "BSDF_PRINCIPLED"][0]
     clay_bsdf.inputs["Base Color"].default_value = (0.8, 0.8, 0.8, 1.0)
     clay_bsdf.inputs["Roughness"].default_value = 1.0
+    depth = bpy.data.materials.new("depth")
+    depth.use_nodes = True
+    dn, dl = depth.node_tree.nodes, depth.node_tree.links
+    dn.clear()
+    camera_data = dn.new("ShaderNodeCameraData")
+    depth_range = dn.new("ShaderNodeMapRange")
+    depth_range.name = "range"
+    depth_range.inputs["To Min"].default_value = 1.0
+    depth_range.inputs["To Max"].default_value = 0.0
+    depth_emission = dn.new("ShaderNodeEmission")
+    depth_out = dn.new("ShaderNodeOutputMaterial")
+    dl.new(camera_data.outputs["View Z Depth"], depth_range.inputs["Value"])
+    dl.new(depth_range.outputs["Result"], depth_emission.inputs["Color"])
+    dl.new(depth_emission.outputs["Emission"], depth_out.inputs["Surface"])
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
     sun.data.energy = 1.6
     sun.rotation_euler = (math.radians(40), 0, math.radians(-35))
@@ -162,10 +180,22 @@ def blender_main(jobs: list[dict], out: Path) -> None:
         bpy.context.view_layer.material_override = clay
         scene.render.filepath = str(out / f"{job['object']}_light.png")
         bpy.ops.render.render(write_still=True)
+        # Pass "depth": camera distance, near = white, over the prop's depth range.
+        near = min(-p.z for p in local)
+        far = max(-p.z for p in local)
+        depth_nodes = depth.node_tree.nodes
+        depth_nodes["range"].inputs["From Min"].default_value = near
+        depth_nodes["range"].inputs["From Max"].default_value = far
+        bpy.context.view_layer.material_override = depth
+        scene.view_settings.view_transform = "Raw"
+        scene.render.filepath = str(out / f"{job['object']}_depth.png")
+        bpy.ops.render.render(write_still=True)
+        scene.view_settings.view_transform = "Standard"
         bpy.context.view_layer.material_override = None
         xs_w = [p.x for p in points]
         ys_w = [p.y for p in points]
         meta[job["object"]] = {"size": [side, side], "anchor": [ground.x * side, (1 - ground.y) * side],
+                               "depth_m": far - near,
                                "footprint": [max(xs_w) - min(xs_w), max(ys_w) - min(ys_w)]}
         target.hide_render = True
     (out / "render.json").write_text(json.dumps(meta, indent=2))
@@ -184,6 +214,9 @@ def downsample(out: Path, name: str, size: list[int]):
     from PIL import Image
     albedo_raw = Image.open(out / f"{name}_albedo.png").convert("RGBA").load()
     light_raw = Image.open(out / f"{name}_light.png").convert("RGBA").load()
+    depth_path = out / f"{name}_depth.png"
+    depth_raw = Image.open(depth_path).convert("RGBA").load() if depth_path.exists() else None
+    depth = {}
     w, h = size
     n = SUPERSAMPLE
     albedo = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -191,18 +224,21 @@ def downsample(out: Path, name: str, size: list[int]):
     light = {}
     for y in range(h):
         for x in range(w):
-            samples, lum = [], 0.0
+            samples, lum, near = [], 0.0, 0.0
             for yy in range(y * n, y * n + n):
                 for xx in range(x * n, x * n + n):
                     if albedo_raw[xx, yy][3] >= 128:
                         samples.append(albedo_raw[xx, yy][:3])
                         lum += luma(light_raw[xx, yy]) / 255.0
+                        if depth_raw:
+                            near = max(near, depth_raw[xx, yy][0] / 255.0)
             if len(samples) * 2 >= n * n:
                 mean = [sum(c[i] for c in samples) / len(samples) for i in range(3)]
                 best = min(samples, key=lambda c: sum((c[i] - mean[i]) ** 2 for i in range(3)))
                 dst[x, y] = best + (255,)
                 light[(x, y)] = lum / len(samples)
-    return albedo, light
+                depth[(x, y)] = near
+    return albedo, light, depth
 
 
 def outline(art):
@@ -254,8 +290,10 @@ def fold_lone(art, pixels, passes=2, min_same=2):
 
 
 def normalised(colour) -> tuple:
-    h, s, _ = colorsys.rgb_to_hsv(*(c / 255.0 for c in colour))
-    return tuple(int(round(c * 255)) for c in colorsys.hsv_to_rgb(h, s, 0.6))
+    """Brightness compressed, not dropped: brown (dark orange) and orange
+    stay apart, light levels of one material mostly fall together."""
+    h, s, v = colorsys.rgb_to_hsv(*(c / 255.0 for c in colour))
+    return tuple(int(round(c * 255)) for c in colorsys.hsv_to_rgb(h, s, 0.3 + 0.5 * v))
 
 
 def dusk_grade(colour) -> tuple:
@@ -308,6 +346,63 @@ def hand_pixelled(albedo, light, dusk: bool = False):
     return fold_lone(art, pixels, passes=3, min_same=3)
 
 
+def detailed(albedo, light, depth, depth_m: float):
+    """Variant C+ (user 2026-09-27: C, but more detailed, C looked washed
+    out): C's Duskroot grade with more contrast and less muting, the light
+    step without blur, texture detail as a high-pass (a pixel clearly
+    brighter/darker than its 3x3 neighbourhood steps one tone), lighter
+    clean-up, and dark inner lines where a clump or rock face overlaps the
+    part behind it (depth jump to a nearer neighbour above or beside)."""
+    from PIL import Image
+    src = albedo.load()
+    pixels = list(light)
+    strip = Image.new("RGB", (len(pixels), 1))
+    strip.putdata([normalised(src[p][:3]) for p in pixels])
+    quant = strip.quantize(colors=DETAIL_CLUSTERS, method=Image.MEDIANCUT)
+    index = list(quant.get_flattened_data() if hasattr(quant, "get_flattened_data") else quant.getdata())
+    bases = {}
+    for i in set(index):
+        members = sorted((src[p][:3] for p, k in zip(pixels, index) if k == i), key=luma)
+        h, _, _ = colorsys.rgb_to_hsv(*(c / 255.0 for c in members[len(members) // 2]))
+        lean = 0.3 if 0.17 <= h <= 0.5 else 0.0
+        bases[i] = shift(members[len(members) // 2], DUSK_HUE, lean, 0.96, -0.02)
+    values = sorted(light.values())
+    cut = [values[int(len(values) * q)] for q in CUTS]
+    lum = {p: luma(src[p]) for p in pixels}
+    art = Image.new("RGBA", albedo.size, (0, 0, 0, 0))
+    out = art.load()
+    ramps = {}
+    for p, k in zip(pixels, index):
+        x, y = p
+        step = sum(1 for c in cut if light[p] > c)
+        near = [lum[q] for q in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)) if q in lum]
+        local = sum(near) / len(near) if near else lum[p]
+        if lum[p] > local + DETAIL_HIGHPASS:
+            step += 1
+        elif lum[p] < local - DETAIL_HIGHPASS:
+            step -= 1
+        ramps[p] = ramps_for(bases[k])
+        out[p] = ramps[p][max(1, min(4, step + 1))] + (255,)  # tone 0 is the line
+    art = fold_lone(art, pixels, passes=1, min_same=1)
+    out = art.load()
+    # Inner lines: the pixel sits behind a nearer neighbour (up, left, right).
+    jump = DETAIL_LINE_M / max(depth_m, 0.01)
+    for p in pixels:
+        x, y = p
+        for q in ((x, y - 1), (x - 1, y), (x + 1, y)):
+            if q in depth and depth[q] - depth[p] > jump:
+                out[p] = ramps[p][0] + (255,)
+                break
+    return art
+
+
+def ramps_for(colour) -> list[tuple]:
+    """Five tones, dark to light: line, deep shadow, shadow, base, light."""
+    return [shift(colour, DUSK_SHADOW_HUE, 0.22, 0.3, 0.12), shift(colour, DUSK_SHADOW_HUE, 0.16, 0.5, 0.1),
+            shift(colour, DUSK_SHADOW_HUE, 0.07, 0.74, 0.05), tuple(colour),
+            shift(colour, LIGHT_HUE, 0.14, 1.25, -0.06)]
+
+
 def post_compare(out: Path) -> None:
     from PIL import Image, ImageDraw
     sys.path.insert(0, str(Path(__file__).parent))
@@ -315,21 +410,19 @@ def post_compare(out: Path) -> None:
 
     meta = json.loads((out / "render.json").read_text())
     ramps = traces.pack_ramps()
-    rows = {"Pack (heute)": [], "A Pack-Rampen": [], "B Handgepixelt": [], "C Duskroot-Ton": []}
+    rows = {"Pack (heute)": [], "C Duskroot-Ton": [], "C+ detaillierter": []}
     pack_root = REPO / "game/assets/runtime/world/pack"
     for category, names in PACK_REFERENCE.items():
         for name in names:
             rows["Pack (heute)"].append((name, Image.open(pack_root / category / f"{name}.png").convert("RGBA")))
     for set_name, obj, category, height, zones in COMPARE:
-        albedo, light = downsample(out, obj, meta[obj]["size"])
-        a = outline(traces.stylise(albedo, light, ramps, zones))
-        b = outline(hand_pixelled(albedo, light))
+        albedo, light, depth = downsample(out, obj, meta[obj]["size"])
         c = outline(hand_pixelled(albedo, light, dusk=True))
-        for tag, im in (("A", a), ("B", b), ("C", c)):
+        d = outline(detailed(albedo, light, depth, meta[obj]["depth_m"]))
+        for tag, im in (("C", c), ("Cplus", d)):
             im.save(out / f"{obj}_{tag}.png")
-        rows["A Pack-Rampen"].append((obj, a))
-        rows["B Handgepixelt"].append((obj, b))
         rows["C Duskroot-Ton"].append((obj, c))
+        rows["C+ detaillierter"].append((obj, d))
     scale, pad = 3, 16
     heights = {k: max(im.height for _, im in v) * scale + 40 for k, v in rows.items()}
     width = max(sum(im.width * scale + pad for _, im in v) for v in rows.values()) + 180
