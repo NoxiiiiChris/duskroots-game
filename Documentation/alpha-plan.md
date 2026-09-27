@@ -191,6 +191,34 @@ captures `artifacts/a1-spike/` (`sheet_relief.png`, `sheet_edits.png`).
   shared base.
 - Energy networks/"electricity": later.
 
+### 7.1 A4 decisions (user, 2026-09-27)
+
+Eight question rounds plus mockups `artifacts/a4-mockups/` (`a4_core_variants.png`,
+`a4_house_pieces.png`, `a4_roofs.png`, `a4_plot_echo.png`). Answers §13.5.
+
+| Topic | Decision |
+|---|---|
+| Structure layer | **Hybrid**: blocks stay material columns in the terrain (A3 layers, more materials); **pieces** (door, window, floor/roof plate, fence) and **special objects** (rift core, chest) are their own placements on the 0.5 m grid in a structure layer |
+| Rift core | **Built from material**, **one per player**; claims the plot, respawn point, keeps mobs away; can be dissolved (claim ends, material back, builds stay). **Villages with a core as their centre are planned**: A4 only **prepares** the data model (cores whose owner is not a player, e.g. `village:<id>`, same protection rules); no villages in the world yet |
+| Core look | **A Crystal obelisk**: octagonal slate plinth, floating teal crystal with three chips (matches the tool focus); every stage adds a plinth ring |
+| Plot size | **Grows in stages**: 16 × 16 m → 24 × 24 m → 32 × 32 m, centred on the core. A plot is a 2D column area over **all heights** (it runs over different terrain levels, the boundary follows the ground) |
+| Stage rule | **All three needed**: stage 2 = level 5 + 40 stone + 20 brick + 10 rift essence; stage 3 = level 15 + 80 cobblestone + 30 glass + 25 rift essence + an energy-tree node (the node condition is void until A6). Start values for balancing |
+| Rare magic material | New material **Rift essence** (Rift-Essenz; ingredient only, not buildable). Sources: dissolving natural ground in the **magic biome** (rare, ≈ 1 per 20 steps), every **rift remnant** (+3–5), **defeated Slimes** (+1) |
+| Costs | Rift core 30 stone + 10 glass + 5 essence · door 8 planks · window 3 glass + 2 planks · chest 10 planks + 2 essence · fence 1 wood per column · plate 1 material per column (any buildable material, chosen like shaping). **Dissolving a piece returns 100 %** |
+| New block materials | **All library blocks** become building materials (fusion, 2 → 1 as in A3, free trying, discovery XP): wood + wood → planks · planks + nature → birch planks · planks + flame → dark planks · stone + stone → cobblestone · cobblestone + earth(el.) → stone brick · sand + stone → sandstone · earth + nature → crystal grass · stone + glass → crystal stone · stone + flame → ember stone · ember stone + water → obsidian. `block_clay_brick` becomes the icon of the existing brick |
+| First pieces | **Door, floor/roof plate, window, fence, chest** |
+| Door | 1 column wide, 2 m high, set into a wall gap; E opens/closes; **everyone may open doors** |
+| Plates / roofs | Drawn **with the lasso like shaping** as a "lid" on top. Roof shape is a **template in the Bauten ring**: flat (A), gable in pixel steps (B, ridge along the longer side, R rotates), hip in steps (D). **Simple support**: a plate must touch a wall/column top, the terrain or a supported plate and may overhang at most 3 m; checked only when placed (no collapse) |
+| Inside view | **Roof hidden + cutaway**: while the player is inside, the roof disappears and camera-facing walls are hidden above 1 m |
+| Placement UI | **Radial ring "Bauten"** in Shape mode: the chosen piece is a ghost at the cursor, **R** / pad **LB** rotates, LMB places; plates/roofs are drawn with the lasso; Dissolve removes a piece |
+| Protection (co-op) | **Shared + trust**: the owner and trusted players may shape, dissolve, place/remove pieces and use chests; in the Steam-invite co-op everyone is trusted by default (the dedicated server needs it explicitly); doors are open to all. **No mobs** spawn on a plot, hostile mobs avoid it, no combat damage to builds. **No overlap**: plots (also after an upgrade) keep ≥ 4 m between boundaries |
+| Plot boundary | **A**: corner posts always; the glowing line (following the terrain) only in Shape/Dissolve mode and as preview while placing a core |
+| Chest | **Material store**: holds material *amounts* from the matter memory (no items, no slots); shared by the base's trusted players. Panel (E): **two lists** (matter memory left, chest right, icon + number); click / A moves 1, Shift-click / X moves 10, holding moves continuously; HUD style |
+| Core panel | E at the core: plot size and stage, next stage's costs/conditions (upgrade), room count, **trust list** (default all trusted, each can be switched off), "dissolve core" |
+| Respawn | **At the core + matter echo**: respawn at the own core (else a core the player is trusted on, else the world spawn), full HP, half rift energy; **10 % of every material** stays as an **echo** at the place of death (floating material cubes + ring), recovered by dissolving it, **anyone** may take it, decays after 1 game day |
+| Housing | **Room recognition**: a closed room on a plot (walls ≥ 2 m, roof plates over it, a door) is a home: inside **HP regen 2/s**, **rift energy refills twice as fast**, **no rain**; entering shows "Zuhause" briefly; the core panel counts the rooms. Start values for balancing |
+| Tool fixes (user, 2026-09-27) | Part of A4: the **soft/hard glitch** (leftover bits when building/dissolving in the other style, neighbours changing shape, flicker/holes at the soft–hard boundary); **cancel** a started stroke with **Esc, RMB or pad B** (nothing built, short "cancelled" note); **never wedge** in narrow holes (jump works with edge contact, the player slides free); a real deep pit (> 1 m) is still built out |
+
 ## 8. Creatures
 
 - Catching like **Pokémon Ranger, plus element**: draw loops around a creature
@@ -257,7 +285,8 @@ affect the phases above.
    five base elements since palette v2, §14).
 3. ~~First material list and first combination/shape set (A3)~~ — answered 2026-09-26, see §5.1.
 4. ~~Tool modes list and names~~ — answered 2026-09-25, see §4.1.
-5. Plot size, number of bases per player/group, protection rules in co-op (A4).
+5. ~~Plot size, number of bases per player/group, protection rules in co-op (A4)~~ —
+   answered 2026-09-27, see §7.1.
 6. Which creature species are catchable in the Alpha; field abilities per
    species (A7).
 7. Audio shortlist: first music moods/tracks and CC0 sources to review (A8).
