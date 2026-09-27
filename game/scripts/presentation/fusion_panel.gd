@@ -164,7 +164,7 @@ func _draw() -> void:
 	var height := 30+rows*(CELL+9)+40+(16+recipes.size()*15 if not recipes.is_empty() else 0)+24
 	var origin := Vector2(floorf((screen.x-WIDTH)*0.5),floorf((screen.y-height)*0.5))
 	_targets.clear()
-	draw_style_box(RiftUiArt.box("panel"),Rect2(origin,Vector2(WIDTH,height)))
+	RiftUiArt.frame(self,"panel",Rect2(origin,Vector2(WIDTH,height)))
 	_text(origin+Vector2(0,18),DuskrootLocale.t("FUSION_TITLE"),HORIZONTAL_ALIGNMENT_CENTER,WIDTH,11,ACCENT,true)
 	var y := origin.y+26
 	if items.is_empty():
@@ -175,13 +175,13 @@ func _draw() -> void:
 		var at := Vector2(left+(index%COLUMNS)*CELL,y+(index/COLUMNS)*(CELL+9))
 		var rect := Rect2(at+Vector2(1,1),Vector2(CELL-2,CELL-2))
 		_targets.append({"kind":"ingredient","id":id,"rect":rect})
-		draw_style_box(RiftUiArt.box("ingredient_slot"),rect)
+		RiftUiArt.frame(self,"ingredient_slot",rect)
 		RiftUiArt.icon(self,RiftUiArt.ingredient(id),rect.get_center())
 		if focus==_targets.size()-1 or id in slots: draw_rect(rect,ACCENT,false,1.0)
 		if not MaterialRegistry.is_element(id) and known!=null:
 			_text(at+Vector2(0,CELL+6),_short(known.amount(id)),HORIZONTAL_ALIGNMENT_CENTER,CELL,7.5,DIM)
 	y += rows*(CELL+9)+6
-	draw_style_box(RiftUiArt.box("separator"),Rect2(Vector2(origin.x+12,y-5),Vector2(WIDTH-24,6)))
+	RiftUiArt.frame(self,"separator",Rect2(Vector2(origin.x+12,y-5),Vector2(WIDTH-24,6)))
 	# Slots: A + B -> result.
 	var result := MaterialRegistry.recipe_for(slots[0],slots[1]) if not slots[0].is_empty() and not slots[1].is_empty() else ""
 	var shown := MaterialRegistry.result_of(result) if known!=null and known.has_recipe(result) else ""
@@ -189,7 +189,7 @@ func _draw() -> void:
 	for index in range(2):
 		var rect := Rect2(Vector2(row_x+index*46,y+4),Vector2(28,28))
 		_targets.append({"kind":"slot","index":index,"rect":rect})
-		draw_style_box(RiftUiArt.box("ingredient_slot"),rect)
+		RiftUiArt.frame(self,"ingredient_slot",rect)
 		if focus==_targets.size()-1: draw_rect(rect,ACCENT,false,1.0)
 		if not slots[index].is_empty(): RiftUiArt.icon(self,RiftUiArt.ingredient(slots[index]),rect.get_center())
 	_text(Vector2(row_x+28,y+23),"+",HORIZONTAL_ALIGNMENT_CENTER,18,11,IDLE,true)

@@ -426,6 +426,15 @@ func _short(intent: Dictionary, planned: Dictionary) -> bool:
 		if int(entry[2])>world.authority.height(column) and int(planned.get(column,world.authority.height(column)))<int(entry[2]): return true
 	return false
 
+## E at an Ancient trace (user 2026-09-26): the next tier-1 line of its
+## Ancient, like a remnant's lore card (the last line again once all are
+## known). Returns false for a trace without an Ancient.
+func read_trace(actor: String, ancient: String) -> bool:
+	if ancient.is_empty() or app==null or app.session==null: return false
+	var line: int = app.session.world.learn_lore(actor,ancient)
+	lore_card = {"ancient":ancient,"line":line if line>0 else MatterMemory.LORE_LINES,"time":LORE_SECONDS}
+	return true
+
 ## A rift remnant's content (A3 world find): an unknown shape, an unknown
 ## recipe, else (or for a cache) matter added to `gains`. Returns the note.
 func _take_find(actor: String, find: Dictionary, gains: Dictionary) -> String:
@@ -521,13 +530,14 @@ func _process(delta: float) -> void:
 	if app==null or world==null: return
 	var active := _active()
 	visible = active
+	# The lore card also shows without the tool (Ancient traces, E).
+	if not lore_card.is_empty():
+		lore_card.time = float(lore_card.time)-delta
+		if float(lore_card.time)<=0.0: lore_card = {}
 	if not active:
 		_cancel()
 		return
 	_cooldown = maxf(0.0,_cooldown-delta)
-	if not lore_card.is_empty():
-		lore_card.time = float(lore_card.time)-delta
-		if float(lore_card.time)<=0.0: lore_card = {}
 	_message_time = maxf(0.0,_message_time-delta)
 	if _message_time<=0.0: message = ""
 	if str(app.player.element)!=element:

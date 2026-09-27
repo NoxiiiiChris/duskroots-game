@@ -37,9 +37,13 @@ static func _apply(material: ShaderMaterial, element: String) -> void:
 	for key: String in TRAITS: material.set_shader_parameter(key,float(look.get(key,0.0)))
 
 ## The focus: an octahedron crystal with three orbiting chips.
+## Focus size (user 2026-09-26: "a little smaller", about 20 %).
+const FOCUS_SCALE := 0.8
+
 static func make_focus(element: String) -> Node3D:
 	var root := Node3D.new()
 	root.name = "RiftFocus"
+	root.scale = Vector3.ONE*FOCUS_SCALE
 	var material := ShaderMaterial.new()
 	material.shader = FOCUS_SHADER
 	var look := style(element)

@@ -24,6 +24,8 @@ var environment_settings: Environment
 var hud: DuskrootHud
 var tool: RiftTool
 var tool_hud: RiftToolHud
+## The Ancient trace in E range (A3 teaser), else null.
+var near_trace: Node3D
 var fusion: FusionPanel
 ## Pixel particle engine of the open world (A3 feedback) and footstep puffs.
 var particles: PixelParticles
@@ -318,6 +320,7 @@ func _process(delta: float) -> void:
 		focus = focus.lerp(player.position+Vector3(0,0,-1),1.0-exp(-4.5*delta))
 		camera.size = lerpf(camera.size,zoom_target,1.0-exp(-CAMERA_ZOOM_SMOOTHING*delta))
 		place_camera()
+		near_trace = AncientTrace.nearest(get_tree(),player.global_position)
 	diagnostic_time += delta
 	if diagnostic_time > 0.5:
 		diagnostic_time = 0
@@ -351,6 +354,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("interact") and mobs!=null and mobs.interact():
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("interact") and near_trace!=null and is_instance_valid(near_trace) and tool!=null \
+				and tool.read_trace("local",str(near_trace.get_meta("ancient",""))):
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("sit"):
