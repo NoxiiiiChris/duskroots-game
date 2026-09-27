@@ -4,7 +4,9 @@
 
 Sets: `trees` (Trees.glb, 20 trees standing in a 5 x 4 grid, front -Y) and
 `rocks_bushes` (Rocks+Bushes.glb, rocks, crystal rocks and bushes lying on
-the ground plane). Each original is one merged mesh (user decision
+the ground plane), `ancient_traces` (the six Ancient traces side by side,
+already in the repo; split at fixed x positions, left to right, in the order
+of `ancient_traces.TRACES`). Each original is one merged mesh (user decision
 2026-09-27: split per object, reduce, commit to Git LFS; the untouched
 originals stay in the archive, `art/blender/SOURCE_MODELS.md`).
 
@@ -34,6 +36,9 @@ SETS = {
     # The tree crowns nearly touch: no dilation (every vertex is rasterised).
     "trees": {"file": "Trees.glb", "plane": (0, 2), "faces": 60000, "min_cells": 200, "dilate": 0},
     "rocks_bushes": {"file": "Rocks+Bushes.glb", "plane": (0, 1), "faces": 20000, "min_cells": 12, "dilate": 3},
+    # Split x positions between the traces (model units, A3 2026-09-26).
+    "ancient_traces": {"path": REPO / "art/blender/props/ancient_traces/source/ancient_traces_source.glb",
+                       "x_splits": [-0.50, -0.205, 0.035, 0.36, 0.595], "faces": 30000},
 }
 CELL = 0.004   # model units per raster cell (the layouts span ~1.9 units)
 
@@ -71,7 +76,8 @@ def main() -> None:
     name = sys.argv[sys.argv.index("--") + 1]
     spec = SETS[name]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=str(ARCHIVE / spec["file"]))
+    source_path = spec.get("path") or ARCHIVE / spec["file"]
+    bpy.ops.import_scene.gltf(filepath=str(source_path))
     source = [o for o in bpy.data.objects if o.type == "MESH"][0]
     mesh = source.data
     matrix = np.array(source.matrix_world)
@@ -90,6 +96,9 @@ def main() -> None:
     mesh.uv_layers[0].data.foreach_get("uv", uv)
     uv = uv.reshape(-1, 2)
 
+    if "x_splits" in spec:
+        split_by_x(name, spec, source, co, loop_start, loop_total, loop_vert, uv)
+        return
     # Every vertex marks its cell; a face belongs to the blob of its first vertex.
     a, b = spec["plane"]
     low = co[:, [a, b]].min(axis=0)
@@ -117,10 +126,24 @@ def main() -> None:
     row_height = np.median([bx[3] - bx[2] for bx in boxes.values()])
     order = sorted(keep, key=lambda i: (-round(boxes[i][3] / max(row_height, 1.0)), boxes[i][0]))
 
-    material = mesh.materials[0]
+    parts = [np.nonzero(face_label == i)[0] for i in order]
+    write_parts(name, spec, source, co, loop_start, loop_total, loop_vert, uv, parts, dropped)
+
+
+def split_by_x(name, spec, source, co, loop_start, loop_total, loop_vert, uv) -> None:
+    """Side-by-side layouts: a face belongs to the slot of its first vertex's x."""
+    xs = co[loop_vert[loop_start], 0]
+    slot = np.searchsorted(np.array(spec["x_splits"]), xs)
+    parts = [np.nonzero(slot == i)[0] for i in range(len(spec["x_splits"]) + 1)]
+    write_parts(name, spec, source, co, loop_start, loop_total, loop_vert, uv, parts, 0)
+
+
+def write_parts(name, spec, source, co, loop_start, loop_total, loop_vert, uv, parts, dropped) -> None:
+    """One decimated object per face list, origin at its base centre, then
+    the GLB and the index JSON."""
+    material = source.data.materials[0]
     objects, index = [], []
-    for n, i in enumerate(order):
-        polys = np.nonzero(face_label == i)[0]
+    for n, polys in enumerate(parts):
         totals = loop_total[polys]
         loops = np.concatenate([np.arange(s, s + t) for s, t in zip(loop_start[polys], totals)])
         verts, remap = np.unique(loop_vert[loops], return_inverse=True)
@@ -166,8 +189,8 @@ def main() -> None:
     bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", use_selection=True,
                               export_image_format="AUTO", export_yup=True)
     (out / f"{name}_split.json").write_text(json.dumps(
-        {"source": f"{ARCHIVE.name}/{spec['file']}", "tool": "tools/blender_pixel/props/split_sources.py",
-         "cell": CELL, "dilate": spec["dilate"], "merged_specks": dropped, "objects": index}, indent=2) + "\n")
+        {"source": str(spec["path"].relative_to(REPO)) if "path" in spec else f"{ARCHIVE.name}/{spec['file']}", "tool": "tools/blender_pixel/props/split_sources.py",
+         "cell": CELL, "dilate": spec.get("dilate"), "x_splits": spec.get("x_splits"), "merged_specks": dropped, "objects": index}, indent=2) + "\n")
     print(f"DONE {name}: {len(objects)} objects, {dropped} specks merged -> {glb}")
 
 

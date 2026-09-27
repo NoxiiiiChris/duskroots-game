@@ -2,22 +2,25 @@ extends SceneTree
 ## Blender world props review captures (queue 4, not a test): real app,
 ## streamed world, fixed time. One noon shot inside each generated biome, then
 ## a line-up of crystal rocks (one per element) and trees at noon and night.
-## Usage: Godot --path game --script res://tests/capture_props_review.gd -- [tag]
+## Usage: Godot --path game --script res://tests/capture_props_review.gd -- [tag] [--traces-only]
 ## Writes artifacts/props-review/<tag>_<shot>.png at 1280x720.
 
 const LINEUP := [["bp_crystal_31_bare","stone"],["bp_crystal_31_bare","magic"],["bp_crystal_31_snow","snow"],
 	["bp_crystal_37_bare","stone"],["bp_crystal_18_snow","snow"],["bp_tree_03",""],["bp_tree_07",""],["bp_bush_45",""]]
+const TRACES := [["trace_root",""],["trace_footprint",""],["trace_spiral",""],["trace_vent",""],["trace_frozen",""],["trace_meteor",""]]
 
 var app: Node
 var directory := ""
 var tag := "review"
+var only_traces := false
 
 func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
 	for argument: String in OS.get_cmdline_user_args():
-		if not argument.begins_with("--"): tag = argument
+		if argument=="--traces-only": only_traces = true
+		elif not argument.begins_with("--"): tag = argument
 	root.size = Vector2i(1280,720)
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
@@ -31,6 +34,11 @@ func run() -> void:
 	app.session.time_frozen = true
 	app.player.controls_enabled = false
 	var generator = app.world_root.runtime.generator
+	# Traces first, next to the spawn (the world there is resident).
+	await lineup(TRACES,"traces")
+	if only_traces:
+		quit(0)
+		return
 	for biome: String in TerracedWorldGenerator.BIOMES:
 		var cell := find_biome(generator,biome)
 		if cell.x==999999:
@@ -38,7 +46,7 @@ func run() -> void:
 			continue
 		await hop(generator,cell)
 		await shot(biome,720,16.0)
-	await lineup()
+	await lineup(LINEUP,"lineup")
 	quit(0)
 
 ## Nearest dry cell of the biome whose 5x5 neighbourhood is the same biome.
@@ -80,8 +88,9 @@ func shot(name: String, minute: int, size: float) -> void:
 	root.get_texture().get_image().save_png(path)
 	print("Captured ",path)
 
-## Crystal rocks per element and a few trees in a row right of the player.
-func lineup() -> void:
+## Props in a row right of the player (crystal rocks per element, trees,
+## Ancient traces), shot at noon and night; the row is removed afterwards.
+func lineup(items: Array, name: String) -> void:
 	var catalog := WorldPropCatalog.load_default()
 	var byid := {}
 	for prop: Dictionary in catalog.props: byid[prop.id] = prop
@@ -90,7 +99,7 @@ func lineup() -> void:
 	var holder := Node3D.new()
 	app.world_root.add_child(holder)
 	var x := 2.5
-	for item: Array in LINEUP:
+	for item: Array in items:
 		if not byid.has(item[0]): continue
 		var spot := feet+Vector3(x,0.0,1.5).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
 		var ray := PhysicsRayQueryParameters3D.create(spot+Vector3.UP*20.0,spot+Vector3.DOWN*20.0)
@@ -101,5 +110,6 @@ func lineup() -> void:
 		holder.add_child(node)
 		x += 2.6
 	app.focus = feet+Vector3(x*0.5,0.0,1.5).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
-	await shot("lineup_noon",720,16.0)
-	await shot("lineup_night",1380,16.0)
+	await shot(name+"_noon",720,16.0)
+	await shot(name+"_night",1380,16.0)
+	holder.queue_free()

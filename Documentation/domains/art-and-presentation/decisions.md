@@ -118,4 +118,7 @@ edges), the pack's navy outline. Props are scaled uniformly only (never on one
 axis) and never randomly at scatter time, so the pixel grid stays 24 px/m.
 Implementation: `tools/blender_pixel/props/world_props.py`; details and the
 remaining work in `docs/pipeline/README.md` "World props". Status:
-`Implemented` for trees, rocks, crystal rocks and bushes (review pending).
+`Implemented` for trees, rocks, crystal rocks, bushes and the Ancient traces
+(review pending). Same day the user removed every 2D pack prop (trees, bushes,
+plants, rocks, wood; only the Ancient traces and crystals stay); backup
+`~/Desktop/Duskroot_Archive/2026-09-27_pack_2d_props.zip`.

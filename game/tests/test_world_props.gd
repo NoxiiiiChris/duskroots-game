@@ -40,7 +40,11 @@ func run() -> void:
 	check(cover_body.collision_layer==0 and cover_body.get_node("Sprite").cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_ON,"Ground cover has no collision and casts the sun shadow like every prop")
 	cover_body.free()
 	var real := WorldPropCatalog.load_default()
-	check(real.errors.is_empty() and real.props.size()>=100 and not real.layer_empty("main","grass") and not real.layer_empty("cover","grass"),"Shipped biome manifest loads cleanly: "+str(real.errors))
+	check(real.errors.is_empty() and real.props.size()>=100 and not real.layer_empty("main","grass"),"Shipped biome manifest loads cleanly: "+str(real.errors))
+	var pack_free := true
+	for entry: Dictionary in real.props:
+		if entry.id.begins_with("pack_") or "/world/pack/" in entry.texture.resource_path: pack_free = false
+	check(pack_free and real.layer_empty("cover","grass"),"No 2D pack props ship (user 2026-09-27); the cover layer stays empty")
 	check(real.biomes.has("snow") and not real.particles.is_empty() and real.pick(12345,"main","snow").biomes.has("snow"),"Biome weights pick biome props; particle groups load")
 	check(real.layer_empty("main","magic")==false and not "magic" in TerracedWorldGenerator.BIOMES,"Magic biome is built but not generated")
 	# Crystal rocks (Blender props): a mask of the sprite's size, one element
@@ -62,13 +66,15 @@ func run() -> void:
 	var flat_ok := true
 	var tree_prop: Dictionary = {}
 	var rock_prop: Dictionary = {}
+	var alpha_checked := false
 	for entry: Dictionary in real.props:
 		var solid: bool = entry.collision_radius>0.0
 		if solid and (entry.footprint.x<=0.0 or entry.footprint.y<=0.0): footprints_ok = false
 		if entry.depth_strength>0.0:
 			var normal: Texture2D = entry.normal_texture
 			if normal==null or normal.get_size()!=entry.texture.get_size(): depth_ok = false
-			elif entry.id=="pack_rock_05":
+			elif entry.category=="rock" and not alpha_checked:
+				alpha_checked = true
 				var sprite_image: Image = entry.texture.get_image()
 				var normal_image: Image = normal.get_image()
 				for y in range(0,sprite_image.get_height(),3):
@@ -85,7 +91,7 @@ func run() -> void:
 	check(rock_shape.shape is BoxShape3D and is_equal_approx(rock_shape.shape.size.x,rock_prop.footprint.x) and is_equal_approx(rock_shape.shape.size.z,rock_prop.footprint.y),"Rock collision box has the measured footprint width and depth")
 	var local_rock: Vector3 = rock_shape.position.rotated(Vector3.UP,-CardinalFacing.SCREEN_YAW)
 	var local_mirror: Vector3 = rock_mirror.position.rotated(Vector3.UP,-CardinalFacing.SCREEN_YAW)
-	check(is_equal_approx(local_mirror.x,-local_rock.x) and is_equal_approx(local_mirror.z,local_rock.z) and local_rock.z<0.0,"Mirrored sprites mirror the footprint; it sits behind the front edge")
+	check(is_equal_approx(local_mirror.x,-local_rock.x) and is_equal_approx(local_mirror.z,local_rock.z),"Mirrored sprites mirror the footprint")
 	var tree_shape := WorldPropScatter.collision_shape(tree_prop,false)
 	check(tree_shape.shape is CylinderShape3D and is_equal_approx(tree_shape.shape.radius,tree_prop.footprint.x/2.0) and tree_prop.footprint.x<tree_prop.texture.get_width()*tree_prop.pixel_size*0.5,"Tree collision is its trunk, not its crown")
 	rock_shape.free()

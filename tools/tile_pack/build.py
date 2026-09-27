@@ -4,9 +4,11 @@
 The pack sheets are soft, upscaled images (semi-transparent edges, tens of
 thousands of colours). This tool rebuilds them as clean pixel art:
 
-* props/foliage/particles: split into sprites by alpha components, box-
-  downscale by FACTOR, hard alpha (0/255), <= 32 colours per sprite, closed
-  dark outline, anchor bottom-centre.
+* particles: split into sprites by alpha components, box-downscale by
+  FACTOR, hard alpha (0/255), <= 32 colours per sprite, closed dark outline,
+  anchor bottom-centre. The pack's trees, bushes, plants and rocks are no
+  longer sliced (user 2026-09-27: all 2D props removed; world props come
+  from the Blender pipeline, tools/blender_pixel/props/world_props.py).
 * terrain: the first single iso cube of every biome sheet is un-warped into a
   square side texture (one cube = one 2 m cell). Tops are drawn by
   terrain_art.py instead.
@@ -50,15 +52,8 @@ TERRAIN = {
     "stone_stairs.png": "stairs_stone",
     "wood_stairs.png": "stairs_wood",
 }
-# Sheet -> (kind, downscale factor). The sheets are drawn at different
-# scales; each factor brings its sprites to PX_PER_METRE at plausible sizes
-# (big pine ~5.3 m, big boulder ~3 m, big bush ~1.6 m).
+# Sheet -> (kind, downscale factor).
 SPRITE_SHEETS = {
-    # Trees keep more of the sheet (1.25): 1.6x the size, still 24 px/m, so
-    # they tower over the ~2.1 m Rifthollow (big pine ~8.4 m, oak ~6 m).
-    "foliage/trees.png": ("tree", 1.25),
-    "foliage/bushes_grass.png": ("bush", 6.5),
-    "props/rocks.png": ("rock", 4.0),
     "foliage/particles.png": ("particle", 4.0),
 }
 

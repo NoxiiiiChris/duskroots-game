@@ -1,55 +1,62 @@
 {
-  "source": "art/blender/props/ancient_traces/source/ancient_traces_source.glb",
-  "source_sha256": "3b85258c81ddcc2763475737d9b85b189908eace036319a8ab89a0354298ee88",
-  "tool": "tools/blender_pixel/props/ancient_traces.py",
+  "tool": "tools/blender_pixel/props/world_props.py",
+  "look": "C+ (user 2026-09-27)",
   "px_per_metre": 24,
+  "source": "art/blender/props/ancient_traces/source/ancient_traces_split.glb",
+  "source_sha256": "f88fa7970848fe013960f9c4b545ea58187202864d828ca913d6684804269c1f",
   "assets": {
     "trace_root": {
+      "object": "ancient_traces_00",
       "size": [
-        64,
+        63,
         67
       ],
-      "sha256": "d550371b8f040f2dc918fcc73c4cdc5d2d51b394d43739d7b8a8585fe787fa2d",
+      "sha256": "5cce2683eeeeb1990616a55fdb3d84996cac3b20c1f6f83ec1f84a3cac185afe",
       "height_m": 2.4
     },
     "trace_footprint": {
+      "object": "ancient_traces_01",
       "size": [
-        29,
+        30,
         46
       ],
-      "sha256": "478afc0edf69f63c20b6f15ed215435adb10089691a98c54c9fd4d0bf028ebec",
+      "sha256": "2cc9c45b0b5708d416d6c1fcfbaba45c9532dbd3945ad7d4fb63fa961e378dec",
       "height_m": 1.8
     },
     "trace_spiral": {
+      "object": "ancient_traces_02",
       "size": [
         23,
         45
       ],
-      "sha256": "54a0c2a13c89418303de40ed67b3255d5652044d9ed6f0e392846e2dd926f8d0",
+      "sha256": "c332b551d2e360138766cff042ac0f78ff37353ca106a8b9bbfadfe4a3b384a4",
       "height_m": 1.8
     },
     "trace_vent": {
+      "object": "ancient_traces_03",
       "size": [
         45,
-        38
+        39
       ],
-      "sha256": "74e8c2ef50a978ffd51b197bd088a24be3c4973e115089c7db98eb7593ceb535",
+      "sha256": "cd138ae85d8edf16a44336f8a7df00c410e201ac7779281afa046c60d54ee3e2",
       "height_m": 0.9
     },
     "trace_frozen": {
+      "object": "ancient_traces_04",
       "size": [
-        34,
+        33,
         73
       ],
-      "sha256": "271f6fda82b24a99623194a1f6d8662b69191c9436e72a087fc801a51394f20e",
+      "sha256": "2777f5a4b29aeb92b1fba72e34acfd13ea61835cf7d7a1d9ef854c0d6f0b4e83",
       "height_m": 2.2
     },
     "trace_meteor": {
+      "object": "ancient_traces_05",
       "size": [
         49,
         45
       ],
-      "sha256": "f70b606bbcf648f08ef4f4282ed0925bd162e5a9cfeb3ede300bf8b5c6677453",
+      "sha256": "f0689e406b6d4512cc893063070022854bf61b697ff96f7b2bb509007ec2fe5a",
       "height_m": 1.0
     }
   }
