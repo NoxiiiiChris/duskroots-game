@@ -71,6 +71,8 @@ const FLOOD_SPILL := 0.35
 const LAKE_BRIDGE := 0.3
 ## How far past flooded columns (metres) the join may cover lake-level ground.
 const LAKE_BRIDGE_METRES := 1.0
+## Lake field margin that counts as open water at a flooded mouth (foam).
+const MOUTH_OPEN := 1.0
 const SOFT := 0
 const HARD := 1
 const NO_WATER := -32768
@@ -663,6 +665,7 @@ func _bands(corners: Array) -> void:
 		for k in range(1,levels.size()): vertex.append(_g(sample,levels[k]))
 		vertex.append(_g(sample,low))
 		vertex.append(_g(sample,above) if above>=0 else -FAR)
+		vertex.append(_flood_wet(sample))
 		polygon.append(vertex)
 	for band in range(levels.size()):
 		var piece := polygon
@@ -681,9 +684,29 @@ func _bands(corners: Array) -> void:
 				points.append(Vector3(vertex[0],y-float(vertex[2])*shelf,vertex[1]))
 				rims.append(clampf(float(vertex[own])*FIELD_METRES,0.0,FAR))
 				feet.append(clampf(-float(vertex[up])*FIELD_METRES,0.0,1.0))
-			# Ground under flood water takes the lake-bed look.
-			_top_polygon(points,int(levels[band]),rims,feet,int(levels[band])<flood_level)
+			# Ground under flood water takes the lake-bed look. At the lake
+			# level itself (the beach a trench cuts through) only the part the
+			# flood water covers does, so the mouth shows no sand bar.
+			if int(levels[band])==flood_level:
+				_top_split(piece,y,shelf,own,up,int(levels[band]),own_above+1)
+			else:
+				_top_polygon(points,int(levels[band]),rims,feet,int(levels[band])<flood_level)
 		if band>0: _wall(polygon,2+band,float(levels[band-1]),float(levels[band]),float(low))
+
+## One top band split by the flood-water field at `wet`: covered part with
+## the lake-bed look, the rest as normal ground.
+func _top_split(piece: Array, y: float, shelf: float, own: int, up: int, level: int, wet: int) -> void:
+	for covered: bool in [true,false]:
+		var part := _clip(piece,wet,covered)
+		if part.size()<3: continue
+		var points := []
+		var rims := []
+		var feet := []
+		for vertex: Array in part:
+			points.append(Vector3(vertex[0],y-float(vertex[2])*shelf,vertex[1]))
+			rims.append(clampf(float(vertex[own])*FIELD_METRES,0.0,FAR))
+			feet.append(clampf(-float(vertex[up])*FIELD_METRES,0.0,1.0))
+		_top_polygon(points,level,rims,feet,covered)
 
 ## Water/ice surface clipped to the smoothed shore; `dist` (UV2.y) is the
 ## estimated distance to the shoreline for the shader's bands and foam.
@@ -697,7 +720,7 @@ func _lake(corners: Array, kind: String) -> void:
 		if key=="water": level = maxi(level,int(sample.flood_level))
 	if not near or level==-999: return
 	var polygon := []
-	for sample: Dictionary in corners: polygon.append([sample.point.x,sample.point.y,_wet(sample,key)])
+	for sample: Dictionary in corners: polygon.append([sample.point.x,sample.point.y,_wet(sample,key),_shore(sample,key)])
 	var piece := _clip(polygon,2,true)
 	if piece.size()<3: return
 	var y := float(level)*STEP+WATER_SURFACE
@@ -706,7 +729,7 @@ func _lake(corners: Array, kind: String) -> void:
 	for vertex: Array in piece:
 		points.append(Vector3(vertex[0],y,vertex[1]))
 		# The field rises ~1 per 2.2 m across a shore: a cheap distance estimate.
-		distances.append(clampf(float(vertex[2])*2.2,0.0,CELL))
+		distances.append(clampf(float(vertex[3])*2.2,0.0,CELL))
 	_water_polygon(kind,points,distances)
 
 ## Lake field (water or ice) at a sample. Flood water fills exactly where the
@@ -721,6 +744,26 @@ func _wet(sample: Dictionary, key: String) -> float:
 	# ground between them, so trench and lake join into one surface.
 	var bridge := minf(minf(float(sample.flood)+LAKE_BRIDGE_METRES/FIELD_METRES,-_g(sample,int(sample.flood_level)+1)),value+LAKE_BRIDGE)
 	return maxf(value,maxf(minf(reach,below),bridge))
+
+## The flood-water part of `_wet` alone (trench plus its join with the
+## lake); -FAR without flood water nearby.
+func _flood_wet(sample: Dictionary) -> float:
+	if int(sample.flood_level)==-999: return -FAR
+	var reach := float(sample.flood)+FLOOD_SPILL/FIELD_METRES
+	var below := -_g(sample,int(sample.flood_level))
+	var bridge := minf(minf(float(sample.flood)+LAKE_BRIDGE_METRES/FIELD_METRES,-_g(sample,int(sample.flood_level)+1)),float(sample.water)+LAKE_BRIDGE)
+	return maxf(minf(reach,below),bridge)
+
+## Shore-distance field for the water shader's foam and shallow bands. Like
+## `_wet`, but where a flooded trench joins its lake the mouth counts as open
+## water: the natural shoreline crossing the mouth drew a foam line and a
+## pale shallow band there, which read as a sand bar (user 2026-09-26).
+## The trench's own banks keep their foam (the flood field is 0 there).
+func _shore(sample: Dictionary, key: String) -> float:
+	var wet := _wet(sample,key)
+	if key!="water" or int(sample.flood_level)==-999: return wet
+	var mouth := minf(float(sample.flood)+LAKE_BRIDGE_METRES/FIELD_METRES,float(sample[key])+MOUTH_OPEN)
+	return maxf(wet,minf(mouth,maxf(wet,0.0)+MOUTH_OPEN))
 
 ## Lake bed depth below the terrace level at a sample: shelves in from the shore.
 func _bed(sample: Dictionary) -> float:

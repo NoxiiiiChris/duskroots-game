@@ -1,9 +1,18 @@
 # Ancient trace props — brief for the Blender pixel pipeline
 
-Status: `Requested` (user decision 2026-09-26: traces are built as real
-props through the Blender pixel pipeline, like trees and rocks; the
-procedural mockup `artifacts/a3-mockups/traces_zoom9.png` was rejected as
-off-style). Scope: A3 teaser, alpha-plan §13.12 / §14.3. Canon:
+Status: `Review` (2026-09-26/27). Art: the user's Meshy model with all six
+traces (`art/blender/props/ancient_traces/source/`, Git LFS; original and
+style reference archived with SHA256SUMS in
+`~/Desktop/Duskroot_Archive/source_models/2026-09-26_ancient_traces/`),
+rendered by `tools/blender_pixel/props/ancient_traces.py` into
+`game/assets/runtime/world/props/ancient_traces/` (24 px/m like the pack,
+front view at the game camera's elevation). Look matched to the world pack
+(user: "must fit the rest of the game"): material zones with the pack's
+slate/moss/wood ramps, flat light bands, navy outline. Heights (user):
+root 2.4 m, footprint 1.8 m (upright block, as modelled), spiral 1.8 m,
+vent 0.9 m, frozen 2.2 m, meteor 1.0 m. Interaction (user): E next to a
+trace shows the next tier-1 line of its Ancient (`AncientTrace`,
+`RiftTool.read_trace`); not dissolvable; the meteor is scenery. Scope: A3 teaser, alpha-plan §13.12 / §14.3. Canon:
 [ancients.md](ancients.md). Pipeline: `docs/pipeline/` (queue item 4, the
 static props). Placement is already implemented: `WorldRemnants.trace_candidate`
 (≈ 1 site per 64 chunks, biome decides the kind) spawns a trace as soon as
@@ -25,5 +34,4 @@ structures, never a generic game crystal), world prop style and scale
 must read as **very old and much larger than the player's world**, never
 as a monster part. Hashes, review and backup rules of AGENTS.md apply.
 
-Open (ask the user when the art lands): whether traces can be dissolved,
-interacted with (E: show a tier-1 line) or are pure scenery.
+Review capture: `artifacts/a3-review/a3_traces.png` (`tests/capture_a3_review.gd`).

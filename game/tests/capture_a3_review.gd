@@ -118,6 +118,26 @@ func run() -> void:
 	app.camera.size = 8.0
 	tool.lore_card = {"ancient":"sylvaroth","line":3,"time":7.0}
 	await _shot("remnants")
+	# 5) The six Ancient trace props (pipeline art) in a row, the nearest
+	# with its [E] prompt, and the lore card E shows.
+	tool.lore_card = {}
+	var catalogue: WorldPropCatalog = app.world_root.props
+	var slot := 0
+	for id: String in ["trace_root","trace_footprint","trace_spiral","trace_vent","trace_frozen","trace_meteor"]:
+		var prop := catalogue.by_id(id)
+		if prop.is_empty():
+			print("Trace missing in catalogue: ",id)
+			continue
+		var spot := feet+toward*5.0+right*(slot-2.5)*2.8
+		var hit: Dictionary = app.world_root.terrain_ray(spot.x,spot.z,app.player.get_rid())
+		var node := WorldPropScatter.build({"prop":prop,"x":spot.x,"z":spot.z,"flip":false,"key":"capture_"+id},hit.position.y if not hit.is_empty() else feet.y)
+		AncientTrace.attach(node,["sylvaroth","gaiathyr","nerevyth","pyrathos","iskariel",""][slot],float(prop.pixel_size)*float((prop.texture as Texture2D).get_height()))
+		app.world_root.add_child(node)
+		slot += 1
+	app.zoom_target = 14.0
+	app.camera.size = 14.0
+	tool.read_trace("local","pyrathos")
+	await _shot("traces")
 	print("A3 review done")
 	quit(0)
 

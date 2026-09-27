@@ -18,6 +18,7 @@ asset's `character.json`.
 | `Moosling-With-Rig.glb` | `01e4da1ee425f3e5a4043f9b84911d0431cc58268748e21ffd5dfd5c6a9d1e3d` | 19.5 MB | `art/blender/creatures/moosling/source/moosling_source.glb` | Moosling rebuild (queue 2, done 2026-09-26) |
 | `Fox.glb` | `ee7634889089ffb2f5b97f1c28378496224651fb6cae64f483e489d661f829a2` | 11.4 MB | `art/blender/creatures/fadenfuchs/source/fox_source.glb` | Fadenfuchs (queue 3, model gate 2026-09-26: GLB unchanged) |
 | `Rocks+Bushes.glb` | `513d56dfabd2ed8c3d097374bd2a9d3f9a02c1bc1e37192f21a11b5cb23671c6` | 52 MB | archive only | bushes, rocks, crystal rocks (queue 4, static) |
+| `Meshy_AI_pixelart_relic_model_0926164928_image-to-3d-texture.glb` (2026-09-26) | `3b85258c81ddcc2763475737d9b85b189908eace036319a8ab89a0354298ee88` | 49 MB | `art/blender/props/ancient_traces/source/ancient_traces_source.glb` (LFS) | the six Ancient trace props (`tools/blender_pixel/props/ancient_traces.py`) |
 | `Trees.glb` | `d452303e8ef5a6e0898d8cda525620ec8433cc856fbf69f613575e341877dfc8` | 241 MB | archive only | trees (queue 4, static) |
 
 Trees and Rocks+Bushes stay outside Git: Trees exceeds the 100 MB per-file limit of

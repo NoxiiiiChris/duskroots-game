@@ -115,6 +115,10 @@ func _hop(target: Vector3) -> void:
 	for i in range(300):
 		await process_frame
 		if world.runtime.settled() and i>60: break
+	# A long hop can leave the world briefly re-streaming (not READY).
+	for i in range(900):
+		if world.status=="READY": break
+		await process_frame
 	var hit := world.terrain_ray(target.x,target.z,app.player.get_rid())
 	if not hit.is_empty():
 		app.player.position = hit.position+Vector3.UP*0.1

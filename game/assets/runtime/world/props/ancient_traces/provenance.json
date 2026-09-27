@@ -1,0 +1,56 @@
+{
+  "source": "art/blender/props/ancient_traces/source/ancient_traces_source.glb",
+  "source_sha256": "3b85258c81ddcc2763475737d9b85b189908eace036319a8ab89a0354298ee88",
+  "tool": "tools/blender_pixel/props/ancient_traces.py",
+  "px_per_metre": 24,
+  "assets": {
+    "trace_root": {
+      "size": [
+        64,
+        67
+      ],
+      "sha256": "d550371b8f040f2dc918fcc73c4cdc5d2d51b394d43739d7b8a8585fe787fa2d",
+      "height_m": 2.4
+    },
+    "trace_footprint": {
+      "size": [
+        29,
+        46
+      ],
+      "sha256": "478afc0edf69f63c20b6f15ed215435adb10089691a98c54c9fd4d0bf028ebec",
+      "height_m": 1.8
+    },
+    "trace_spiral": {
+      "size": [
+        23,
+        45
+      ],
+      "sha256": "54a0c2a13c89418303de40ed67b3255d5652044d9ed6f0e392846e2dd926f8d0",
+      "height_m": 1.8
+    },
+    "trace_vent": {
+      "size": [
+        45,
+        38
+      ],
+      "sha256": "74e8c2ef50a978ffd51b197bd088a24be3c4973e115089c7db98eb7593ceb535",
+      "height_m": 0.9
+    },
+    "trace_frozen": {
+      "size": [
+        34,
+        73
+      ],
+      "sha256": "271f6fda82b24a99623194a1f6d8662b69191c9436e72a087fc801a51394f20e",
+      "height_m": 2.2
+    },
+    "trace_meteor": {
+      "size": [
+        49,
+        45
+      ],
+      "sha256": "f70b606bbcf648f08ef4f4282ed0925bd162e5a9cfeb3ede300bf8b5c6677453",
+      "height_m": 1.0
+    }
+  }
+}
