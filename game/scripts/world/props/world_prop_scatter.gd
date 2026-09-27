@@ -76,12 +76,14 @@ static func _layer(result: Array[Dictionary], seed: WorldSeed, catalog: WorldPro
 			var prop := catalog.pick(digest.substr(21,7).hex_to_int(),layer,biome)
 			if prop.is_empty(): continue
 			var flip := digest.substr(28,1).hex_to_int()%2==1
-			result.append({"prop":prop,"x":x,"z":z,"flip":flip,"key":layer+":"+coord.key()+"/"+str(gx)+","+str(gy),
+			result.append({"prop":prop,"x":x,"z":z,"flip":flip,"biome":biome,"key":layer+":"+coord.key()+"/"+str(gx)+","+str(gy),
 				"priority":digest.substr(35,7).hex_to_int()})
 
-## One shared wind material per prop texture and orientation.
-static func wind_material(prop: Dictionary, mirrored: bool) -> ShaderMaterial:
-	var key: String = prop.id+("/m" if mirrored else "")
+## One shared wind material per prop texture, orientation and crystal element.
+static func wind_material(prop: Dictionary, mirrored: bool, element: String = "") -> ShaderMaterial:
+	var crystal: Texture2D = prop.get("crystal_mask")
+	if crystal==null or not Entity.ELEMENT_TINTS.has(element): element = ""
+	var key: String = prop.id+("/m" if mirrored else "")+("/"+element if element!="" else "")
 	if _materials.has(key): return _materials[key]
 	var texture: Texture2D = prop.texture
 	var material := ShaderMaterial.new()
@@ -95,6 +97,10 @@ static func wind_material(prop: Dictionary, mirrored: bool) -> ShaderMaterial:
 	material.set_shader_parameter("mirrored",mirrored)
 	material.set_shader_parameter("view_yaw",CardinalFacing.SCREEN_YAW)
 	material.set_shader_parameter("camera_back",CardinalFacing.CAMERA_BACK)
+	if element!="":
+		material.set_shader_parameter("crystal_tex",crystal)
+		material.set_shader_parameter("has_crystal",true)
+		material.set_shader_parameter("crystal_tint",Entity.ELEMENT_TINTS[element])
 	var normal: Texture2D = prop.get("normal_texture")
 	if normal!=null and float(prop.get("depth_strength",0.0))>0.0:
 		var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
@@ -129,7 +135,8 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 	var visual := MeshInstance3D.new()
 	visual.name = "Sprite"
 	visual.mesh = quad
-	visual.material_override = wind_material(prop,candidate.flip)
+	var elements: Dictionary = prop.get("crystal_elements",{})
+	visual.material_override = wind_material(prop,candidate.flip,str(elements.get(candidate.get("biome",""),"")))
 	# Every prop casts the real sun/moon shadow (same model as mobs, animals
 	# and the player); the shader keeps the caster off its own sprite.
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON

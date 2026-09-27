@@ -43,6 +43,19 @@ func run() -> void:
 	check(real.errors.is_empty() and real.props.size()>=100 and not real.layer_empty("main","grass") and not real.layer_empty("cover","grass"),"Shipped biome manifest loads cleanly: "+str(real.errors))
 	check(real.biomes.has("snow") and not real.particles.is_empty() and real.pick(12345,"main","snow").biomes.has("snow"),"Biome weights pick biome props; particle groups load")
 	check(real.layer_empty("main","magic")==false and not "magic" in TerracedWorldGenerator.BIOMES,"Magic biome is built but not generated")
+	# Crystal rocks (Blender props): a mask of the sprite's size, one element
+	# per biome, and a tinted material only for a known element.
+	var crystal_prop: Dictionary = {}
+	for entry: Dictionary in real.props:
+		if entry.get("crystal_mask")!=null:
+			crystal_prop = entry
+			break
+	check(not crystal_prop.is_empty() and crystal_prop.crystal_mask.get_size()==crystal_prop.texture.get_size() and not crystal_prop.crystal_elements.is_empty(),"Crystal rocks load a sprite-sized mask and their biome elements")
+	if not crystal_prop.is_empty():
+		var element: String = crystal_prop.crystal_elements.values()[0]
+		var tinted := WorldPropScatter.wind_material(crystal_prop,false,element)
+		var plain := WorldPropScatter.wind_material(crystal_prop,false,"no_such_element")
+		check(tinted!=plain and tinted.get_shader_parameter("has_crystal")==true and tinted.get_shader_parameter("crystal_tint")==Entity.ELEMENT_TINTS[element] and plain.get_shader_parameter("has_crystal")!=true,"Crystal material tints with the biome element; an unknown element keeps the plain sprite")
 	# Schema 3: collision follows the sprite footprint; volume maps for solids.
 	var footprints_ok := true
 	var depth_ok := true

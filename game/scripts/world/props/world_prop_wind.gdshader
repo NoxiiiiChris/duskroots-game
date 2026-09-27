@@ -16,6 +16,12 @@ render_mode cull_disabled, depth_draw_opaque;
 
 uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_disable;
 uniform sampler2D normal_tex : filter_nearest, repeat_disable;
+// Crystal rocks (Blender props): masked texels are light grey in the sprite;
+// they take the biome element's tint and glow softly.
+uniform sampler2D crystal_tex : filter_nearest, repeat_disable;
+uniform bool has_crystal = false;
+uniform vec3 crystal_tint : source_color = vec3(1.0);
+uniform float crystal_glow = 0.55;
 uniform bool has_normal = false;
 // 0 = flat sprite; 1 = full normal-map lighting and depth.
 uniform float depth_strength = 0.0;
@@ -92,6 +98,11 @@ void fragment() {
 	vec4 texel = texture(albedo_tex, texel_uv);
 	if (texel.a < 0.5) discard;
 	ALBEDO = texel.rgb;
+	if (has_crystal && texture(crystal_tex, texel_uv).r > 0.5) {
+		float grey = dot(texel.rgb, vec3(0.3, 0.59, 0.11));
+		ALBEDO = crystal_tint * (0.35 + 1.1 * grey);
+		EMISSION = crystal_tint * grey * crystal_glow;
+	}
 	vec3 world_normal = lit_normal;
 	if (has_normal && depth_strength > 0.0) {
 		vec4 packed = texture(normal_tex, texel_uv);

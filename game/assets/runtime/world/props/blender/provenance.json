@@ -1,0 +1,2682 @@
+{
+  "assets": {
+    "bp_tree_03": {
+      "object": "trees_03",
+      "size": [
+        156,
+        140
+      ],
+      "sha256": "9f48a7f486023951791a1a41c857a13eb88209745cd6cfa1bf5bed525c4a17fa",
+      "height_m": 6.0
+    },
+    "bp_rock_07_moss": {
+      "object": "rocks_bushes_07",
+      "size": [
+        52,
+        44
+      ],
+      "sha256": "9fa067cde2706656adef5618c2c6f5edef70ef1c34351ff062fe8e3deab7d9ed",
+      "height_m": 1.187
+    },
+    "bp_rock_07_swamp": {
+      "object": "rocks_bushes_07",
+      "size": [
+        52,
+        44
+      ],
+      "sha256": "400a9d1c0df1f08d435c8aa8d99af3fac667f3be91029d28adb259a8a27041bb",
+      "height_m": 1.187
+    },
+    "bp_rock_07_snow": {
+      "object": "rocks_bushes_07",
+      "size": [
+        52,
+        44
+      ],
+      "sha256": "9ecf2763435f76b40b64fb8e6eeba1af4357e031fcc3a73c681a0c74ef406bf9",
+      "height_m": 1.187
+    },
+    "bp_rock_07_sand": {
+      "object": "rocks_bushes_07",
+      "size": [
+        52,
+        44
+      ],
+      "sha256": "3873e2751ff49b6a2f096e19d9c156f38907d1e8b68cda50a13e93b3058761bb",
+      "height_m": 1.187
+    },
+    "bp_rock_07_bare": {
+      "object": "rocks_bushes_07",
+      "size": [
+        52,
+        44
+      ],
+      "sha256": "0ad6f5018e6d64712f77c6a158fbbeb954cb0c7818ea775eecc6d71dc84765c3",
+      "height_m": 1.187
+    },
+    "bp_crystal_26_bare": {
+      "object": "rocks_bushes_26",
+      "size": [
+        21,
+        33
+      ],
+      "sha256": "ddea862309b311ed3abc5f4bdb41a59802bcb57c5a871b9106c738fa0c8876f1",
+      "height_m": 1.246
+    },
+    "bp_crystal_26_snow": {
+      "object": "rocks_bushes_26",
+      "size": [
+        21,
+        33
+      ],
+      "sha256": "ddea862309b311ed3abc5f4bdb41a59802bcb57c5a871b9106c738fa0c8876f1",
+      "height_m": 1.246
+    },
+    "bp_bush_51": {
+      "object": "rocks_bushes_51",
+      "size": [
+        58,
+        49
+      ],
+      "sha256": "bdd4c50a63e367e3015ca7e21402ef9ae53ee2ab5fd78d4295adce121a9b2e58",
+      "height_m": 1.3
+    },
+    "bp_tree_00": {
+      "object": "trees_00",
+      "size": [
+        134,
+        176
+      ],
+      "sha256": "8892f1e5e44289ffb37c2fc49dc94ce82284bd67611c159e886d3ae0ec261831",
+      "height_m": 8.0
+    },
+    "bp_tree_01": {
+      "object": "trees_01",
+      "size": [
+        114,
+        144
+      ],
+      "sha256": "00e27de4e42f329aee8b25d21fd35cbc414a3446df62a8a3809878aa43d97898",
+      "height_m": 6.5
+    },
+    "bp_tree_02": {
+      "object": "trees_02",
+      "size": [
+        118,
+        154
+      ],
+      "sha256": "93526bec2f85118043fb426849be686e4855998a544ca9da6a38742c268fc01b",
+      "height_m": 7.0
+    },
+    "bp_tree_04": {
+      "object": "trees_04",
+      "size": [
+        144,
+        128
+      ],
+      "sha256": "9b3a524e99c8b9a431a86ddfaa5752036de51aac52755020f2cc98f6dfd8d9c6",
+      "height_m": 6.0
+    },
+    "bp_tree_05": {
+      "object": "trees_05",
+      "size": [
+        122,
+        134
+      ],
+      "sha256": "7c7303ef933f0136e0b57b4c0dd7b7e674be07ad1d132044aaf8b3e0a460162e",
+      "height_m": 6.5
+    },
+    "bp_tree_06": {
+      "object": "trees_06",
+      "size": [
+        133,
+        133
+      ],
+      "sha256": "1fb83c2a6d0379d65ac516e7d68b004644f5c13b525c381ee6d443838574fb96",
+      "height_m": 6.0
+    },
+    "bp_tree_07": {
+      "object": "trees_07",
+      "size": [
+        116,
+        116
+      ],
+      "sha256": "6055082f36a39ccedc1668356e041d0d97d76f53fa22e077b1e8470247258700",
+      "height_m": 5.5
+    },
+    "bp_tree_08": {
+      "object": "trees_08",
+      "size": [
+        111,
+        107
+      ],
+      "sha256": "f599a62be91d477903553367e648cb63fb6944738bd3fdd6cb158d1ae27ce3c3",
+      "height_m": 5.0
+    },
+    "bp_tree_09": {
+      "object": "trees_09",
+      "size": [
+        112,
+        108
+      ],
+      "sha256": "0883cbbd2facf5b05e23208c1f2afd731a1374edb262edc970ca149a1a3f2a03",
+      "height_m": 5.0
+    },
+    "bp_tree_10": {
+      "object": "trees_10",
+      "size": [
+        123,
+        121
+      ],
+      "sha256": "d3dcdb15923a9d7c1c9b1608115c43f282500c1ffc4f3c292901349c80130790",
+      "height_m": 5.5
+    },
+    "bp_tree_11": {
+      "object": "trees_11",
+      "size": [
+        129,
+        121
+      ],
+      "sha256": "6c5f000852f8efab6dbf51db72f82141920d29c5d875e362b0fbfead63ac5edc",
+      "height_m": 5.5
+    },
+    "bp_tree_12": {
+      "object": "trees_12",
+      "size": [
+        116,
+        120
+      ],
+      "sha256": "5600bae076217dbc10e18b9eabd5302cacd174d18526c084544654939b6de96f",
+      "height_m": 5.5
+    },
+    "bp_tree_13": {
+      "object": "trees_13",
+      "size": [
+        128,
+        122
+      ],
+      "sha256": "e6ca105105f03671057df5275b5244b19a0e704d5113337f44cdee4aa8b22cc8",
+      "height_m": 5.5
+    },
+    "bp_tree_14": {
+      "object": "trees_14",
+      "size": [
+        158,
+        148
+      ],
+      "sha256": "17718f61a963faf4f06d596cfde2e10eebc9538efd7362f83e4b219c9ecb42cd",
+      "height_m": 6.5
+    },
+    "bp_tree_15": {
+      "object": "trees_15",
+      "size": [
+        109,
+        129
+      ],
+      "sha256": "40e2c02714db29675c3f0daac5229f43e993bd56b64b34b1f1ba60a804ae39f4",
+      "height_m": 5.0
+    },
+    "bp_tree_16": {
+      "object": "trees_16",
+      "size": [
+        104,
+        126
+      ],
+      "sha256": "e44b0b0875c449a26cfbb1553c6b786e4a4767118210f752d0d7293dfa1ffd79",
+      "height_m": 5.0
+    },
+    "bp_tree_17": {
+      "object": "trees_17",
+      "size": [
+        139,
+        167
+      ],
+      "sha256": "09c542b6f2524c0b83e7d5ce6886f5673eaa54b5b7d31ce88cf3841af317a585",
+      "height_m": 6.5
+    },
+    "bp_tree_18": {
+      "object": "trees_18",
+      "size": [
+        152,
+        156
+      ],
+      "sha256": "7e94e4cc8af5edafb3cb322246e91ee60c99645aca577468b04a9f3afe94bff4",
+      "height_m": 6.5
+    },
+    "bp_tree_19": {
+      "object": "trees_19",
+      "size": [
+        138,
+        144
+      ],
+      "sha256": "bb0841485353119819b015411f15a9745d9b26fe9741c32706478589cc3afd6c",
+      "height_m": 6.0
+    },
+    "bp_crystal_00_bare": {
+      "object": "rocks_bushes_00",
+      "size": [
+        48,
+        48
+      ],
+      "sha256": "2e34020537a6db9076e769b618d95db96d74d352415c132a3d3c19bc84aa33a9",
+      "height_m": 1.547
+    },
+    "bp_crystal_00_snow": {
+      "object": "rocks_bushes_00",
+      "size": [
+        48,
+        48
+      ],
+      "sha256": "06d7576f95dac595fd67a1a6e4f8161f7996aeca1958e16e8be62cf4fbec686d",
+      "height_m": 1.547
+    },
+    "bp_rock_01_moss": {
+      "object": "rocks_bushes_01",
+      "size": [
+        18,
+        24
+      ],
+      "sha256": "8835ad82e662f7bab21c07aa2b7a6ef18b4bd74f348897470324f4513f0286ed",
+      "height_m": 0.729
+    },
+    "bp_rock_01_swamp": {
+      "object": "rocks_bushes_01",
+      "size": [
+        18,
+        24
+      ],
+      "sha256": "6d6c36872d7b91a5338ffc0531be389ab2cb30c7d3a4040e05b2986722989fa2",
+      "height_m": 0.729
+    },
+    "bp_rock_01_snow": {
+      "object": "rocks_bushes_01",
+      "size": [
+        18,
+        24
+      ],
+      "sha256": "fccb9b50fdcc2166470f28a6b271157bda6f35642268ef928a255741bc4d028e",
+      "height_m": 0.729
+    },
+    "bp_rock_01_sand": {
+      "object": "rocks_bushes_01",
+      "size": [
+        18,
+        24
+      ],
+      "sha256": "677b2f1fbc1ee3dc9d0de3c557f2767765332a7658b4eb926e0eea7081da0507",
+      "height_m": 0.729
+    },
+    "bp_rock_01_bare": {
+      "object": "rocks_bushes_01",
+      "size": [
+        18,
+        24
+      ],
+      "sha256": "fbcfe6745f88e78b595464e0d11fa6b2e14ea1c5705763cae68b01ae0d7480ea",
+      "height_m": 0.729
+    },
+    "bp_rock_02_moss": {
+      "object": "rocks_bushes_02",
+      "size": [
+        84,
+        48
+      ],
+      "sha256": "36c2cdecdec574db90301ffa38a9a32767cba90a470225e30b2c3d1dad32e735",
+      "height_m": 1.27
+    },
+    "bp_rock_02_swamp": {
+      "object": "rocks_bushes_02",
+      "size": [
+        84,
+        48
+      ],
+      "sha256": "3d525935836f65f6a72e088e001f93db37486a55c8b5f7a587616f08de01f345",
+      "height_m": 1.27
+    },
+    "bp_rock_02_snow": {
+      "object": "rocks_bushes_02",
+      "size": [
+        84,
+        48
+      ],
+      "sha256": "76c9d79a392e909f8266decc02822ac45fd61a5befb9b3ef558e49eaf542ce0a",
+      "height_m": 1.27
+    },
+    "bp_rock_02_sand": {
+      "object": "rocks_bushes_02",
+      "size": [
+        84,
+        48
+      ],
+      "sha256": "7125b80f4f7abe12fabfdc7aa9b527efcfebbe868e60e10117fd95e188abbe39",
+      "height_m": 1.27
+    },
+    "bp_rock_02_bare": {
+      "object": "rocks_bushes_02",
+      "size": [
+        84,
+        48
+      ],
+      "sha256": "36cafd00b009981b17fef1f8655eb11a59da7886e2f209f900c44e83a36ac248",
+      "height_m": 1.27
+    },
+    "bp_rock_03_moss": {
+      "object": "rocks_bushes_03",
+      "size": [
+        126,
+        65
+      ],
+      "sha256": "ac5b3cbeda9ef95be80c60975d90feea1531cfea4154fa7ca935087c26e7cd41",
+      "height_m": 1.785
+    },
+    "bp_rock_03_swamp": {
+      "object": "rocks_bushes_03",
+      "size": [
+        126,
+        65
+      ],
+      "sha256": "b82ba8ed2d1c826ec3a142134f11be7c202f4dcd92d7472c954770ad3c5c72f6",
+      "height_m": 1.785
+    },
+    "bp_rock_04_moss": {
+      "object": "rocks_bushes_04",
+      "size": [
+        27,
+        25
+      ],
+      "sha256": "2a07ae2531efcc216453fdeb74b2f53e874bfd8f0cc56ce7583a0b5d5d66697f",
+      "height_m": 0.68
+    },
+    "bp_rock_04_swamp": {
+      "object": "rocks_bushes_04",
+      "size": [
+        27,
+        25
+      ],
+      "sha256": "b6ad57b69bd47f8414caa2267f6d5c236f9452d9627852d3183ca21bc162e868",
+      "height_m": 0.68
+    },
+    "bp_rock_04_snow": {
+      "object": "rocks_bushes_04",
+      "size": [
+        27,
+        25
+      ],
+      "sha256": "cfe99254e9dccfdfd066217bd8a9a316b24edafa729b9b32d62e2d087e97b168",
+      "height_m": 0.68
+    },
+    "bp_rock_04_sand": {
+      "object": "rocks_bushes_04",
+      "size": [
+        27,
+        25
+      ],
+      "sha256": "41c493faddcf364358c0edac9162d257f85fe5546f857bf002109bbd8a3d2a4a",
+      "height_m": 0.68
+    },
+    "bp_rock_04_bare": {
+      "object": "rocks_bushes_04",
+      "size": [
+        27,
+        25
+      ],
+      "sha256": "151377a7dcd6cbb8765d04174f557f488f08412fbcfe1f39df1fb30b2aefd4b3",
+      "height_m": 0.68
+    },
+    "bp_rock_05_moss": {
+      "object": "rocks_bushes_05",
+      "size": [
+        53,
+        47
+      ],
+      "sha256": "0b18136e933f2534f399bf9c690538381be03a0760b7d7a81313704182100d10",
+      "height_m": 1.595
+    },
+    "bp_rock_05_swamp": {
+      "object": "rocks_bushes_05",
+      "size": [
+        53,
+        47
+      ],
+      "sha256": "18ce7d80f78f11ffdb145d763ec9b791759ed515bfb091c295b128ae6461e87a",
+      "height_m": 1.595
+    },
+    "bp_rock_05_snow": {
+      "object": "rocks_bushes_05",
+      "size": [
+        53,
+        47
+      ],
+      "sha256": "2b3020fdd5ef285de13b3116b64f3b7d4bf06e7a54647f20aa48af6c3e30518f",
+      "height_m": 1.595
+    },
+    "bp_rock_05_sand": {
+      "object": "rocks_bushes_05",
+      "size": [
+        53,
+        47
+      ],
+      "sha256": "5bda47e64e332319b7c47ff80fdca5e05cf37e4379bbb6153cbf2d1cf1544133",
+      "height_m": 1.595
+    },
+    "bp_rock_05_bare": {
+      "object": "rocks_bushes_05",
+      "size": [
+        53,
+        47
+      ],
+      "sha256": "988f4835f13d572e67e74e37bb15cf44a0cb47e58d7a1dfa00e15543343c0f1e",
+      "height_m": 1.595
+    },
+    "bp_rock_06_moss": {
+      "object": "rocks_bushes_06",
+      "size": [
+        45,
+        29
+      ],
+      "sha256": "41ed0c8a6ff93e453d65efcd715d5e3f25a98f2673dbacea54cc251a3bfbb80b",
+      "height_m": 0.692
+    },
+    "bp_rock_06_swamp": {
+      "object": "rocks_bushes_06",
+      "size": [
+        45,
+        29
+      ],
+      "sha256": "68382abb2f198cf1949e9444f36e32392fc244805fd3d9a36196967b3ad6fcc4",
+      "height_m": 0.692
+    },
+    "bp_rock_06_snow": {
+      "object": "rocks_bushes_06",
+      "size": [
+        45,
+        29
+      ],
+      "sha256": "96eb9a6e12d3c3a29dba665de2bba8576b7108650d45219b36400a466ef73024",
+      "height_m": 0.692
+    },
+    "bp_rock_06_sand": {
+      "object": "rocks_bushes_06",
+      "size": [
+        45,
+        29
+      ],
+      "sha256": "ef0167807b9bd5f5a1c925bf44b8c4cf8d013143c20d017b324a0a36abd21b8a",
+      "height_m": 0.692
+    },
+    "bp_rock_06_bare": {
+      "object": "rocks_bushes_06",
+      "size": [
+        45,
+        29
+      ],
+      "sha256": "b313b9a0cdabe7aa5eaff5bb93abc15073c19f860bcbd321bcac24a45cc45bbb",
+      "height_m": 0.692
+    },
+    "bp_rock_08_moss": {
+      "object": "rocks_bushes_08",
+      "size": [
+        61,
+        41
+      ],
+      "sha256": "352de48b7e6f43a0e6348fad8890d04bec3c2dfdf7a1fc046946c2b0d150be86",
+      "height_m": 0.979
+    },
+    "bp_rock_08_swamp": {
+      "object": "rocks_bushes_08",
+      "size": [
+        61,
+        41
+      ],
+      "sha256": "32ff29af5a48da11dca1600941fd6a2d560b05b6b315bcb272d981b089fb65cc",
+      "height_m": 0.979
+    },
+    "bp_rock_08_snow": {
+      "object": "rocks_bushes_08",
+      "size": [
+        61,
+        41
+      ],
+      "sha256": "7dcefe5e8c2271d798fc56c3ceff696b1b04d290812c6ffa4457bdd19c9257ae",
+      "height_m": 0.979
+    },
+    "bp_rock_08_sand": {
+      "object": "rocks_bushes_08",
+      "size": [
+        61,
+        41
+      ],
+      "sha256": "19249355140ea036197152e4f74cced95741609ce7379d9d1a6e714d01f1e66c",
+      "height_m": 0.979
+    },
+    "bp_rock_08_bare": {
+      "object": "rocks_bushes_08",
+      "size": [
+        61,
+        41
+      ],
+      "sha256": "f1214338886d8795762ed0372d61513e8c0e6b2eed86dbcbfd46a73b5e323a07",
+      "height_m": 0.979
+    },
+    "bp_rock_09_moss": {
+      "object": "rocks_bushes_09",
+      "size": [
+        26,
+        27
+      ],
+      "sha256": "91c0a690e68d7eda871b7a5277ad1ad4530d457687e5c95ca10e498f4ecccc4c",
+      "height_m": 0.659
+    },
+    "bp_rock_09_swamp": {
+      "object": "rocks_bushes_09",
+      "size": [
+        26,
+        27
+      ],
+      "sha256": "2c6a484e1e8853636a0a0e32543840ec7aeae8ffa32737ffdb30034165863c70",
+      "height_m": 0.659
+    },
+    "bp_rock_09_snow": {
+      "object": "rocks_bushes_09",
+      "size": [
+        26,
+        27
+      ],
+      "sha256": "1b280bdbc3809d440853ce13f4e063e038b5953910e6abaa630b18e19143490b",
+      "height_m": 0.659
+    },
+    "bp_rock_09_sand": {
+      "object": "rocks_bushes_09",
+      "size": [
+        26,
+        27
+      ],
+      "sha256": "a785dc06690c3cebc45aadc3e9ead4a776417626575c1781e2299eec4e6b2287",
+      "height_m": 0.659
+    },
+    "bp_rock_09_bare": {
+      "object": "rocks_bushes_09",
+      "size": [
+        26,
+        27
+      ],
+      "sha256": "9e443dc9bd16b94bbc5af0d3c5b646ce056f0da8d139d9ece3009a60181a21e4",
+      "height_m": 0.659
+    },
+    "bp_rock_10_moss": {
+      "object": "rocks_bushes_10",
+      "size": [
+        55,
+        57
+      ],
+      "sha256": "67d64d39fe78a6925afdf73f9d8023c2d648804b57250f7645d2666cf2ddc4bb",
+      "height_m": 1.707
+    },
+    "bp_rock_10_swamp": {
+      "object": "rocks_bushes_10",
+      "size": [
+        55,
+        57
+      ],
+      "sha256": "3df1bfe337706f6cbff09f0d71cb533d510632a983b26f2df441bd21cbe3cfde",
+      "height_m": 1.707
+    },
+    "bp_rock_10_snow": {
+      "object": "rocks_bushes_10",
+      "size": [
+        55,
+        57
+      ],
+      "sha256": "ce26d072f72b0c9c8bf0b9b8eea62c0dbbbf2a9ca8813eb060adac4bfb921611",
+      "height_m": 1.707
+    },
+    "bp_rock_10_sand": {
+      "object": "rocks_bushes_10",
+      "size": [
+        55,
+        57
+      ],
+      "sha256": "1d0d5ba0ce6afb294f4fb69f798301abdb140fe28cd70c64c8e5ec8e16c02ce2",
+      "height_m": 1.707
+    },
+    "bp_rock_10_bare": {
+      "object": "rocks_bushes_10",
+      "size": [
+        55,
+        57
+      ],
+      "sha256": "e4b8c8cc6ac23182c0f36c4fa23bb6517c160a157131cc1956aee58a251c4dd5",
+      "height_m": 1.707
+    },
+    "bp_rock_11_moss": {
+      "object": "rocks_bushes_11",
+      "size": [
+        105,
+        51
+      ],
+      "sha256": "8f01afa3ba7afa15357200ef6cf53755511b640a24dfd5b21eedac532cac99b0",
+      "height_m": 1.005
+    },
+    "bp_rock_11_swamp": {
+      "object": "rocks_bushes_11",
+      "size": [
+        105,
+        51
+      ],
+      "sha256": "ca47330e997a06db7681c0051a1055c9494dda68dd5fdc1dcda728cc2f5aaccb",
+      "height_m": 1.005
+    },
+    "bp_rock_11_snow": {
+      "object": "rocks_bushes_11",
+      "size": [
+        105,
+        51
+      ],
+      "sha256": "f703a2515270e8ab74912dee9b30a521294e8b075cea4ac7aca6c19e2bb5663b",
+      "height_m": 1.005
+    },
+    "bp_rock_11_sand": {
+      "object": "rocks_bushes_11",
+      "size": [
+        105,
+        51
+      ],
+      "sha256": "824231233401389794a2bd474f45d99ba33ad6c55a658a1cc8b8761ff9f8ce83",
+      "height_m": 1.005
+    },
+    "bp_rock_11_bare": {
+      "object": "rocks_bushes_11",
+      "size": [
+        105,
+        51
+      ],
+      "sha256": "e5d9f167e52561c3489f2c4924b373492bc48a5025c55329d95ed3eeb1cc698b",
+      "height_m": 1.005
+    },
+    "bp_rock_12_moss": {
+      "object": "rocks_bushes_12",
+      "size": [
+        29,
+        25
+      ],
+      "sha256": "86c016715ebaec598b8c760e817175c80399ab8b8e183f306b71552fe069ecb0",
+      "height_m": 0.721
+    },
+    "bp_rock_12_swamp": {
+      "object": "rocks_bushes_12",
+      "size": [
+        29,
+        25
+      ],
+      "sha256": "8554f3e0b578aef86ff70226c09e6994ace36e444da4666a946330d4871e0e99",
+      "height_m": 0.721
+    },
+    "bp_rock_12_snow": {
+      "object": "rocks_bushes_12",
+      "size": [
+        29,
+        25
+      ],
+      "sha256": "bc69bd9d5da2fd19dae26eeabb0f8e2fcc6cd4ebbdb45a02b56d440a4f890c59",
+      "height_m": 0.721
+    },
+    "bp_rock_12_sand": {
+      "object": "rocks_bushes_12",
+      "size": [
+        29,
+        25
+      ],
+      "sha256": "256ac9cc0818c9b1ae192ffdff7faf442d1504fa677f661b2855c543af0d2aaf",
+      "height_m": 0.721
+    },
+    "bp_rock_12_bare": {
+      "object": "rocks_bushes_12",
+      "size": [
+        29,
+        25
+      ],
+      "sha256": "f4cc2852b0a06b81e7c5d86dae69460c1b5cd611afa39c4fa0ae519ae882c2be",
+      "height_m": 0.721
+    },
+    "bp_rock_13_moss": {
+      "object": "rocks_bushes_13",
+      "size": [
+        36,
+        36
+      ],
+      "sha256": "c747f602a35a9ec38049bc85afd64daf4d62633efd96c62425437e06b09cbc76",
+      "height_m": 1.004
+    },
+    "bp_rock_13_swamp": {
+      "object": "rocks_bushes_13",
+      "size": [
+        36,
+        36
+      ],
+      "sha256": "de58ad4cd0b93cf5379b13bd9cc0353827e7942564356afedceb03add678bd98",
+      "height_m": 1.004
+    },
+    "bp_rock_13_snow": {
+      "object": "rocks_bushes_13",
+      "size": [
+        36,
+        36
+      ],
+      "sha256": "5c137f69edf9a2426bafeff1c7a86e3302431b971da79f1d3b94f84a8952b5d3",
+      "height_m": 1.004
+    },
+    "bp_rock_13_sand": {
+      "object": "rocks_bushes_13",
+      "size": [
+        36,
+        36
+      ],
+      "sha256": "c83cfc88ab3280e04525196cfbeca8957c13cf9e83c92c2b5333507262a70a95",
+      "height_m": 1.004
+    },
+    "bp_rock_13_bare": {
+      "object": "rocks_bushes_13",
+      "size": [
+        36,
+        36
+      ],
+      "sha256": "051ace0105a7e7f1c3d26dbe6ad5fd9ef9b04fe8466fcd65c517049a806099a9",
+      "height_m": 1.004
+    },
+    "bp_crystal_14_bare": {
+      "object": "rocks_bushes_14",
+      "size": [
+        29,
+        35
+      ],
+      "sha256": "433e8d76ca028cf669b6c588704eb231ee5b5b1c6c21eb4b26280c92130c0400",
+      "height_m": 1.484
+    },
+    "bp_crystal_14_snow": {
+      "object": "rocks_bushes_14",
+      "size": [
+        29,
+        35
+      ],
+      "sha256": "0d4f5d70310d17e88d76b2afc695ec7189e5ab879b822800cca17b51d1e56873",
+      "height_m": 1.484
+    },
+    "bp_rock_15_moss": {
+      "object": "rocks_bushes_15",
+      "size": [
+        74,
+        58
+      ],
+      "sha256": "ac11715daec87ae47fa74f0178b99b86b7c9a1836c0ef28667092d5fc5bf4ea2",
+      "height_m": 1.618
+    },
+    "bp_rock_15_swamp": {
+      "object": "rocks_bushes_15",
+      "size": [
+        74,
+        58
+      ],
+      "sha256": "d7e3f405c3a8ec4d6f17cb9f53a665ea6a41b7978c9a793baa649adda83ad4f8",
+      "height_m": 1.618
+    },
+    "bp_rock_15_snow": {
+      "object": "rocks_bushes_15",
+      "size": [
+        74,
+        58
+      ],
+      "sha256": "88e2074cb7383cd9016991f83345d92926bd5f08742f69d4f0209aa990876239",
+      "height_m": 1.618
+    },
+    "bp_rock_15_sand": {
+      "object": "rocks_bushes_15",
+      "size": [
+        74,
+        58
+      ],
+      "sha256": "5be2a244d022ebd4e828052b858b600769b4ee2291eaf74840491c6b84c5c2b5",
+      "height_m": 1.618
+    },
+    "bp_rock_15_bare": {
+      "object": "rocks_bushes_15",
+      "size": [
+        74,
+        58
+      ],
+      "sha256": "7ffe77d1d1964c3e10ec2f910345be0cb2a72e976fbe07fcbb9a9df8dd2d6472",
+      "height_m": 1.618
+    },
+    "bp_rock_16_moss": {
+      "object": "rocks_bushes_16",
+      "size": [
+        23,
+        23
+      ],
+      "sha256": "0f61aa5b7dceb99817270d82ddca4b181c4ffaac78b5a898681af13bb0d6fa24",
+      "height_m": 0.358
+    },
+    "bp_rock_16_swamp": {
+      "object": "rocks_bushes_16",
+      "size": [
+        23,
+        23
+      ],
+      "sha256": "25f516e21b93442efcbf93bf613b63d20529bcfa59874565d66e1becc9971bf6",
+      "height_m": 0.358
+    },
+    "bp_rock_16_snow": {
+      "object": "rocks_bushes_16",
+      "size": [
+        23,
+        23
+      ],
+      "sha256": "37608bd745afef2f7908d6ba9e82390ac41c23343efc5d866a5ba4ca81304fe5",
+      "height_m": 0.358
+    },
+    "bp_rock_16_sand": {
+      "object": "rocks_bushes_16",
+      "size": [
+        23,
+        23
+      ],
+      "sha256": "3a10efa0188eb693da6a442effe16734dc4277fe2dfda3e1005e88b5369bae2c",
+      "height_m": 0.358
+    },
+    "bp_rock_16_bare": {
+      "object": "rocks_bushes_16",
+      "size": [
+        23,
+        23
+      ],
+      "sha256": "da36cab89918b1cf97dd21d547e5dd4e9a207596ae51aed37276bd399e2e3175",
+      "height_m": 0.358
+    },
+    "bp_rock_17_moss": {
+      "object": "rocks_bushes_17",
+      "size": [
+        48,
+        42
+      ],
+      "sha256": "5c14d4362e9fb96501961d94770490e56811bd6447c88e875b3f55e5fae3b2ab",
+      "height_m": 0.911
+    },
+    "bp_rock_17_swamp": {
+      "object": "rocks_bushes_17",
+      "size": [
+        48,
+        42
+      ],
+      "sha256": "874f403fe87e421d2dc739eae85a8690a4c8c12b100d1e37ee95fefb3d9f13c1",
+      "height_m": 0.911
+    },
+    "bp_rock_17_snow": {
+      "object": "rocks_bushes_17",
+      "size": [
+        48,
+        42
+      ],
+      "sha256": "6674d07c1a6b59574024424ddcd128953825d7dac3a29a8bb0566b4ad72fb14f",
+      "height_m": 0.911
+    },
+    "bp_rock_17_sand": {
+      "object": "rocks_bushes_17",
+      "size": [
+        48,
+        42
+      ],
+      "sha256": "d5b164a1c24198f60e7b087ab72c2364df634bf64ad377504952367cbc1d7321",
+      "height_m": 0.911
+    },
+    "bp_rock_17_bare": {
+      "object": "rocks_bushes_17",
+      "size": [
+        48,
+        42
+      ],
+      "sha256": "81b9fc72b92fc2781f34902e3ce73c9eef9464923567dafe67b8b8a41e1b679b",
+      "height_m": 0.911
+    },
+    "bp_crystal_18_bare": {
+      "object": "rocks_bushes_18",
+      "size": [
+        56,
+        56
+      ],
+      "sha256": "be004137cb876a1099761ab7361c97b37f92fbc3def8daac0ca3916800bd5aa0",
+      "height_m": 2.151
+    },
+    "bp_crystal_18_snow": {
+      "object": "rocks_bushes_18",
+      "size": [
+        56,
+        56
+      ],
+      "sha256": "f2f7067c2cd171bb1e8dba49f620902e2316ce5f8d8763c2dc78437b11de6bf4",
+      "height_m": 2.151
+    },
+    "bp_rock_19_moss": {
+      "object": "rocks_bushes_19",
+      "size": [
+        27,
+        25
+      ],
+      "sha256": "d99d1a26d05c4e0c2f347b6fb73e29c3e0a4187035a6a22b040f0205ec1a35df",
+      "height_m": 0.648
+    },
+    "bp_rock_19_swamp": {
+      "object": "rocks_bushes_19",
+      "size": [
+        27,
+        25
+      ],
+      "sha256": "a06b934fd107510cf475eed01386e8e4b53e6314a17f8131ce7d5a3885fe8b01",
+      "height_m": 0.648
+    },
+    "bp_rock_19_snow": {
+      "object": "rocks_bushes_19",
+      "size": [
+        27,
+        25
+      ],
+      "sha256": "d56e976dbc6762cd3a86834d7d55478b5be5eb0ba4996632484a8bdc0dcd4354",
+      "height_m": 0.648
+    },
+    "bp_rock_19_sand": {
+      "object": "rocks_bushes_19",
+      "size": [
+        27,
+        25
+      ],
+      "sha256": "cb9996eef5df9e63ed6b5c864906587e741bd6a064d060fb653f30bd87cd279a",
+      "height_m": 0.648
+    },
+    "bp_rock_19_bare": {
+      "object": "rocks_bushes_19",
+      "size": [
+        27,
+        25
+      ],
+      "sha256": "91c2d0b830f21959f6b65da2f32d0d1cf75113abd844870abe9b1f12cf3a2b35",
+      "height_m": 0.648
+    },
+    "bp_rock_20_moss": {
+      "object": "rocks_bushes_20",
+      "size": [
+        27,
+        31
+      ],
+      "sha256": "d85305bfd6d1f9fff1d74c3cbef43bc0fbd2b97fdb122e54f8bb9ae6db1a9ba6",
+      "height_m": 1.173
+    },
+    "bp_rock_20_swamp": {
+      "object": "rocks_bushes_20",
+      "size": [
+        27,
+        31
+      ],
+      "sha256": "3a6fde29b404c63ec1f89dd3a4373fc6240fc7f63132fdbcd1207442f276853d",
+      "height_m": 1.173
+    },
+    "bp_rock_20_snow": {
+      "object": "rocks_bushes_20",
+      "size": [
+        27,
+        31
+      ],
+      "sha256": "dfd40004d9d5b5aca31962ab6873330aa74fe05b25d912f033a86cf8ebbfbcf0",
+      "height_m": 1.173
+    },
+    "bp_rock_20_sand": {
+      "object": "rocks_bushes_20",
+      "size": [
+        27,
+        31
+      ],
+      "sha256": "6d12f055ef16e648e5a6252e6d4773232051e06f40b4b3c001d751f08922922f",
+      "height_m": 1.173
+    },
+    "bp_rock_20_bare": {
+      "object": "rocks_bushes_20",
+      "size": [
+        27,
+        31
+      ],
+      "sha256": "025b7935a50a6f64eea3f22c10bc633b466e97777d53b46e69454787f5f5892b",
+      "height_m": 1.173
+    },
+    "bp_rock_21_moss": {
+      "object": "rocks_bushes_21",
+      "size": [
+        30,
+        24
+      ],
+      "sha256": "66e334271df2c083840e5ff88a7706388bb5d11d808ce3077e8f4c75c2356980",
+      "height_m": 0.337
+    },
+    "bp_rock_21_swamp": {
+      "object": "rocks_bushes_21",
+      "size": [
+        30,
+        24
+      ],
+      "sha256": "26c126a77ee7acf74ef35f95777a13a0664cfec866ae5440849cc36e7dae9381",
+      "height_m": 0.337
+    },
+    "bp_rock_21_snow": {
+      "object": "rocks_bushes_21",
+      "size": [
+        30,
+        24
+      ],
+      "sha256": "7e50e527067dbac65e4dd604f935c77b1b95d5e2eea8adebe11663b23b353a16",
+      "height_m": 0.337
+    },
+    "bp_rock_21_sand": {
+      "object": "rocks_bushes_21",
+      "size": [
+        30,
+        24
+      ],
+      "sha256": "841d095a25b6e42e0a14d6bba3c552f38c53deaf2e6e2beb6416aa6e376c6e5b",
+      "height_m": 0.337
+    },
+    "bp_rock_21_bare": {
+      "object": "rocks_bushes_21",
+      "size": [
+        30,
+        24
+      ],
+      "sha256": "f1fc180ec5847e4acf0307cd3ead624d9183f83c448c7e05fbc6d440ab02a06b",
+      "height_m": 0.337
+    },
+    "bp_rock_22_moss": {
+      "object": "rocks_bushes_22",
+      "size": [
+        47,
+        42
+      ],
+      "sha256": "10b9e8e1e501b3b0afc93619886b0f6bffbb13f168293de4452a1c63e876dd29",
+      "height_m": 1.131
+    },
+    "bp_rock_22_swamp": {
+      "object": "rocks_bushes_22",
+      "size": [
+        47,
+        42
+      ],
+      "sha256": "4847e03fba66705562324526593c6a4fe6827d8841a2d6423842eceb0265dd92",
+      "height_m": 1.131
+    },
+    "bp_rock_22_snow": {
+      "object": "rocks_bushes_22",
+      "size": [
+        47,
+        42
+      ],
+      "sha256": "1b77a7a428ca8280e227ce1241c352480c6fd7a1d5dd41edd9f726be98856fef",
+      "height_m": 1.131
+    },
+    "bp_rock_22_sand": {
+      "object": "rocks_bushes_22",
+      "size": [
+        47,
+        42
+      ],
+      "sha256": "3a844fd6ae539b740818826de20586fd5d685c48840928703bd3e1235af01629",
+      "height_m": 1.131
+    },
+    "bp_rock_22_bare": {
+      "object": "rocks_bushes_22",
+      "size": [
+        47,
+        42
+      ],
+      "sha256": "ecbd6494c70055a3fc53138514d6f4025223d06f65eb254638065865c9f8b8c0",
+      "height_m": 1.131
+    },
+    "bp_rock_23_moss": {
+      "object": "rocks_bushes_23",
+      "size": [
+        24,
+        28
+      ],
+      "sha256": "13aa6c05eb68eecb16202e282cd65368c5a22f9c2f2cb8673469fbcb09a6ed8d",
+      "height_m": 0.708
+    },
+    "bp_rock_23_swamp": {
+      "object": "rocks_bushes_23",
+      "size": [
+        24,
+        28
+      ],
+      "sha256": "336230acfc41c28528081a7c02530b99c4d3ba8673e121c64ed274c9b354a8e6",
+      "height_m": 0.708
+    },
+    "bp_rock_23_snow": {
+      "object": "rocks_bushes_23",
+      "size": [
+        24,
+        28
+      ],
+      "sha256": "23c4bfdbb19df8ba7ee810b3a538a859bcf9cc661bedf117845e16754f5ff5b0",
+      "height_m": 0.708
+    },
+    "bp_rock_23_sand": {
+      "object": "rocks_bushes_23",
+      "size": [
+        24,
+        28
+      ],
+      "sha256": "de67c0c3849f7c9c11d25ffc3e94f6829eb8d3ad0091c077df37adb4702fef65",
+      "height_m": 0.708
+    },
+    "bp_rock_23_bare": {
+      "object": "rocks_bushes_23",
+      "size": [
+        24,
+        28
+      ],
+      "sha256": "f5c19b3f356984b7a1f3bb834b8a382cbe49ac6cfb806de4b62c05d961d35e94",
+      "height_m": 0.708
+    },
+    "bp_rock_24_moss": {
+      "object": "rocks_bushes_24",
+      "size": [
+        27,
+        23
+      ],
+      "sha256": "f0a7978da0b6900f5a19efc6b6a024e91b7cacccf5aa346e6103e8d14c7b3ddd",
+      "height_m": 0.681
+    },
+    "bp_rock_24_swamp": {
+      "object": "rocks_bushes_24",
+      "size": [
+        27,
+        23
+      ],
+      "sha256": "aeb743080b722a652718ced9fee2587c6e9c07230b8217fef779fcfb9be82a8e",
+      "height_m": 0.681
+    },
+    "bp_rock_24_snow": {
+      "object": "rocks_bushes_24",
+      "size": [
+        27,
+        23
+      ],
+      "sha256": "9ad2ecc96fe1f67ec94ee52b0e5a144f5d638944ac8131f34c426de82df71fb4",
+      "height_m": 0.681
+    },
+    "bp_rock_24_sand": {
+      "object": "rocks_bushes_24",
+      "size": [
+        27,
+        23
+      ],
+      "sha256": "fa3e5e94f73e807b39cb6ee54251b556c5ad824c4da2714e57cd4a4918f66f24",
+      "height_m": 0.681
+    },
+    "bp_rock_24_bare": {
+      "object": "rocks_bushes_24",
+      "size": [
+        27,
+        23
+      ],
+      "sha256": "276dac1d27b28a47a3393adc3b27ed50626733c147d69f089f227f735d22def7",
+      "height_m": 0.681
+    },
+    "bp_rock_25_moss": {
+      "object": "rocks_bushes_25",
+      "size": [
+        54,
+        40
+      ],
+      "sha256": "fea422880c8ae361ba18a9cb3e6b866675606f0a7bc5c6335c9a43f3f8e2bebd",
+      "height_m": 0.926
+    },
+    "bp_rock_25_swamp": {
+      "object": "rocks_bushes_25",
+      "size": [
+        54,
+        40
+      ],
+      "sha256": "982f9ec861fbe68809d5db5dbf13575f1e0813051b4f9e6b2af8b6aeb20e9479",
+      "height_m": 0.926
+    },
+    "bp_rock_25_snow": {
+      "object": "rocks_bushes_25",
+      "size": [
+        54,
+        40
+      ],
+      "sha256": "82b40a8b719d0fb38af39ec123dc998dee9eb07572bfb5c8affd64f3744e8023",
+      "height_m": 0.926
+    },
+    "bp_rock_25_sand": {
+      "object": "rocks_bushes_25",
+      "size": [
+        54,
+        40
+      ],
+      "sha256": "e3c32bd3041a481644ea78d7e41c26a6bb182579845a1ea575eab58dd020a223",
+      "height_m": 0.926
+    },
+    "bp_rock_25_bare": {
+      "object": "rocks_bushes_25",
+      "size": [
+        54,
+        40
+      ],
+      "sha256": "7d564adca1fb4852e73bd919f29325b045e63658c9a335c27b93b285a0dcca44",
+      "height_m": 0.926
+    },
+    "bp_rock_27_moss": {
+      "object": "rocks_bushes_27",
+      "size": [
+        24,
+        22
+      ],
+      "sha256": "40746acbe7845d7471193a2e2715dc13d829bf173a19d3563c63c50aa02486af",
+      "height_m": 0.592
+    },
+    "bp_rock_27_swamp": {
+      "object": "rocks_bushes_27",
+      "size": [
+        24,
+        22
+      ],
+      "sha256": "7be534c9e3ea81f4ef50f737b7c9196923f80c26282616ff1489eb37e59b55c7",
+      "height_m": 0.592
+    },
+    "bp_rock_27_snow": {
+      "object": "rocks_bushes_27",
+      "size": [
+        24,
+        22
+      ],
+      "sha256": "4a6fb5f06c0c61d769e2c1683a13990387b29d3d4827a1535f841d710af83d0b",
+      "height_m": 0.592
+    },
+    "bp_rock_27_sand": {
+      "object": "rocks_bushes_27",
+      "size": [
+        24,
+        22
+      ],
+      "sha256": "c8f61fb141d17e960509e8e212091b8d2f002cbb52f85a0903bf33c1ddc3ed4a",
+      "height_m": 0.592
+    },
+    "bp_rock_27_bare": {
+      "object": "rocks_bushes_27",
+      "size": [
+        24,
+        22
+      ],
+      "sha256": "c787cee32743f8c739558a290a1c9bbcd8111e23f9779e451795a7904923b815",
+      "height_m": 0.592
+    },
+    "bp_rock_28_moss": {
+      "object": "rocks_bushes_28",
+      "size": [
+        63,
+        66
+      ],
+      "sha256": "2e8bc88b1de196a95726a75d0be7da2c33aa82d5c15f0b1df638c84b5e83f8a1",
+      "height_m": 1.836
+    },
+    "bp_rock_28_swamp": {
+      "object": "rocks_bushes_28",
+      "size": [
+        63,
+        66
+      ],
+      "sha256": "9e95d99d01845fe7c66684eab4940ad01f3c22047b1e71fdcea7f39b157421a0",
+      "height_m": 1.836
+    },
+    "bp_rock_28_snow": {
+      "object": "rocks_bushes_28",
+      "size": [
+        63,
+        66
+      ],
+      "sha256": "1914161047843290eaccd70f6dea857e6b0848d917b3ec712173f206b41423e9",
+      "height_m": 1.836
+    },
+    "bp_rock_28_sand": {
+      "object": "rocks_bushes_28",
+      "size": [
+        63,
+        66
+      ],
+      "sha256": "5e57e27d9d7dc3e1d104bc0bcac20dbb12b2a7f6ebc6ed7ba41b1bf89d122038",
+      "height_m": 1.836
+    },
+    "bp_rock_28_bare": {
+      "object": "rocks_bushes_28",
+      "size": [
+        63,
+        66
+      ],
+      "sha256": "aac8d61702396cb0dfce4618c9507b410e70b86fa75410710501c18b2b9a694b",
+      "height_m": 1.836
+    },
+    "bp_rock_29_moss": {
+      "object": "rocks_bushes_29",
+      "size": [
+        92,
+        56
+      ],
+      "sha256": "b893746c63fdf3ea1810a9c143241cd68140d7ac72a419e9cf9924324e2c9309",
+      "height_m": 1.344
+    },
+    "bp_rock_29_swamp": {
+      "object": "rocks_bushes_29",
+      "size": [
+        92,
+        56
+      ],
+      "sha256": "9ff58f6b622fcff639537974665c1ac19fa24a707b74d077d4ea4a998f96f7b3",
+      "height_m": 1.344
+    },
+    "bp_rock_29_snow": {
+      "object": "rocks_bushes_29",
+      "size": [
+        92,
+        56
+      ],
+      "sha256": "b06c4f213a474c2f7a48aa17d354081e99ee0f8081ec47554d25fac97689a042",
+      "height_m": 1.344
+    },
+    "bp_rock_29_sand": {
+      "object": "rocks_bushes_29",
+      "size": [
+        92,
+        56
+      ],
+      "sha256": "33740b5cbb5d663c7be7abc152400b394688364688951b4cd4f4792d4a4e012f",
+      "height_m": 1.344
+    },
+    "bp_rock_29_bare": {
+      "object": "rocks_bushes_29",
+      "size": [
+        92,
+        56
+      ],
+      "sha256": "daee0d98eaec8e646fb235abcc0078eb2f5b7dc377c42c5fa43f9ec2204ab569",
+      "height_m": 1.344
+    },
+    "bp_rock_30_moss": {
+      "object": "rocks_bushes_30",
+      "size": [
+        50,
+        46
+      ],
+      "sha256": "c83f4a080a670790d6ab0f47926c1babeb321fb7749ca82d03387cef9127fe5d",
+      "height_m": 1.253
+    },
+    "bp_rock_30_swamp": {
+      "object": "rocks_bushes_30",
+      "size": [
+        50,
+        46
+      ],
+      "sha256": "efc95024e661b3980233e5bfceffac16b90c7cd6695b3ee4da630b31d0cfdab8",
+      "height_m": 1.253
+    },
+    "bp_rock_30_snow": {
+      "object": "rocks_bushes_30",
+      "size": [
+        50,
+        46
+      ],
+      "sha256": "a3d46df45d7c6eff5d2c6519e6bed119ca290b49c7eeb9e5849e349a35b465d9",
+      "height_m": 1.253
+    },
+    "bp_rock_30_sand": {
+      "object": "rocks_bushes_30",
+      "size": [
+        50,
+        46
+      ],
+      "sha256": "d677266e6e4ba755fac75a105542cc2ccb4566c96f3c484e22a0479b8e79e988",
+      "height_m": 1.253
+    },
+    "bp_rock_30_bare": {
+      "object": "rocks_bushes_30",
+      "size": [
+        50,
+        46
+      ],
+      "sha256": "22e5a93c836cde8f8f7706ce8952bdd9c9f7fff30d507b19e93d90614cc6b485",
+      "height_m": 1.253
+    },
+    "bp_crystal_31_bare": {
+      "object": "rocks_bushes_31",
+      "size": [
+        39,
+        49
+      ],
+      "sha256": "cf360e504939cdab3a6bc2d380274b48a041436aee77d9a0e1fe39992b47a7d4",
+      "height_m": 1.793
+    },
+    "bp_crystal_31_snow": {
+      "object": "rocks_bushes_31",
+      "size": [
+        39,
+        49
+      ],
+      "sha256": "079332ac654225fb95c953aa14e46dfbdb6a92ac7b167552830fa5ece0e5a400",
+      "height_m": 1.793
+    },
+    "bp_rock_32_moss": {
+      "object": "rocks_bushes_32",
+      "size": [
+        42,
+        60
+      ],
+      "sha256": "1c74ecebf62dc3d04747f3a968b82f15feced0a707b602e8ae35a9ee018d065a",
+      "height_m": 1.686
+    },
+    "bp_rock_32_swamp": {
+      "object": "rocks_bushes_32",
+      "size": [
+        42,
+        60
+      ],
+      "sha256": "cb71b154377c7ceeb0dcaf909c653d79cfeed718e49d5294ba371b5a93d7dd68",
+      "height_m": 1.686
+    },
+    "bp_rock_32_snow": {
+      "object": "rocks_bushes_32",
+      "size": [
+        42,
+        60
+      ],
+      "sha256": "4b81ecad4d9ed517c84a471d44621c586e7c027f0e96d7cacd55eb4fe444beba",
+      "height_m": 1.686
+    },
+    "bp_rock_32_sand": {
+      "object": "rocks_bushes_32",
+      "size": [
+        42,
+        60
+      ],
+      "sha256": "96101bce698af6f57203fdcad27b93816b912983ca4c535447f1e82be7de175e",
+      "height_m": 1.686
+    },
+    "bp_rock_32_bare": {
+      "object": "rocks_bushes_32",
+      "size": [
+        42,
+        60
+      ],
+      "sha256": "824250f3a0ec9929f61d4356d322c89cde0cc8c48ea6f7c90c061725d79cb69a",
+      "height_m": 1.686
+    },
+    "bp_rock_33_moss": {
+      "object": "rocks_bushes_33",
+      "size": [
+        56,
+        58
+      ],
+      "sha256": "1752d5675686641280aaf57b24feea15dba2b7070c6d5dd212468a53e7e7331e",
+      "height_m": 1.707
+    },
+    "bp_rock_33_swamp": {
+      "object": "rocks_bushes_33",
+      "size": [
+        56,
+        58
+      ],
+      "sha256": "7561cefa10bb0b79f65a1cd32c66889a542238bde2b6c62584b8d7167af70fcc",
+      "height_m": 1.707
+    },
+    "bp_rock_33_snow": {
+      "object": "rocks_bushes_33",
+      "size": [
+        56,
+        58
+      ],
+      "sha256": "4c20abf77559d25a3b2cd7a8e0e93df38299e334f1fa3eb2705f9ca10ebbff50",
+      "height_m": 1.707
+    },
+    "bp_rock_33_sand": {
+      "object": "rocks_bushes_33",
+      "size": [
+        56,
+        58
+      ],
+      "sha256": "8660f46386545b48c0fe58f97d7ad922482becf7259275073f14b441ac006cc7",
+      "height_m": 1.707
+    },
+    "bp_rock_33_bare": {
+      "object": "rocks_bushes_33",
+      "size": [
+        56,
+        58
+      ],
+      "sha256": "6e8acec91c79bce36c571adc60bef26dc0996b9d1bfd25cf389d2e117ecf73c0",
+      "height_m": 1.707
+    },
+    "bp_rock_34_moss": {
+      "object": "rocks_bushes_34",
+      "size": [
+        107,
+        65
+      ],
+      "sha256": "796dca2cb744f42eff6fa130c5dd6932dc126368641bc13ba85a8318aeb1506d",
+      "height_m": 1.691
+    },
+    "bp_rock_34_swamp": {
+      "object": "rocks_bushes_34",
+      "size": [
+        107,
+        65
+      ],
+      "sha256": "67cff0ab1b3f22760d0cd87feb08e14d533ca4471b6cf18104d8050911062530",
+      "height_m": 1.691
+    },
+    "bp_rock_34_snow": {
+      "object": "rocks_bushes_34",
+      "size": [
+        107,
+        65
+      ],
+      "sha256": "1a13be87825831fc0f063d0c0146768e3cac34d0fe606b01c726bb62bc9727f5",
+      "height_m": 1.691
+    },
+    "bp_rock_34_sand": {
+      "object": "rocks_bushes_34",
+      "size": [
+        107,
+        65
+      ],
+      "sha256": "9019abba186492ea69399f74498c3cbad55caf3263674cb441c41a20b5848582",
+      "height_m": 1.691
+    },
+    "bp_rock_34_bare": {
+      "object": "rocks_bushes_34",
+      "size": [
+        107,
+        65
+      ],
+      "sha256": "3118ac987559bbbefd38de0e10b584624624a9608f612d402b132694475c4175",
+      "height_m": 1.691
+    },
+    "bp_rock_35_moss": {
+      "object": "rocks_bushes_35",
+      "size": [
+        62,
+        60
+      ],
+      "sha256": "e2485658899a3dc39427f0c51094a167b002d3f0065e7d88e65b2be16b2ee572",
+      "height_m": 0.971
+    },
+    "bp_rock_35_swamp": {
+      "object": "rocks_bushes_35",
+      "size": [
+        62,
+        60
+      ],
+      "sha256": "306aeb2a54c34609d4f24699f773aa2875a70c4d48aab29f45cd89c58424c62c",
+      "height_m": 0.971
+    },
+    "bp_crystal_36_bare": {
+      "object": "rocks_bushes_36",
+      "size": [
+        41,
+        51
+      ],
+      "sha256": "0b3175b08c2b48650198ceb282c2e9f7a783edffe3229e6c78ea36bae1e52e08",
+      "height_m": 1.908
+    },
+    "bp_crystal_36_snow": {
+      "object": "rocks_bushes_36",
+      "size": [
+        41,
+        51
+      ],
+      "sha256": "9e1e2b44d41f98a39a8ceb46178e1b63678d78c69395e469380593e842d19b23",
+      "height_m": 1.908
+    },
+    "bp_crystal_37_bare": {
+      "object": "rocks_bushes_37",
+      "size": [
+        47,
+        61
+      ],
+      "sha256": "37ce01d7aae55d223e7abbc6ad64a397f31b6bb02f827b1fe587702ee9a3348d",
+      "height_m": 1.934
+    },
+    "bp_crystal_37_snow": {
+      "object": "rocks_bushes_37",
+      "size": [
+        47,
+        61
+      ],
+      "sha256": "48030d620b719d62196d7d4b6c77c06030463d28078c69660870e569298d7e47",
+      "height_m": 1.934
+    },
+    "bp_rock_38_moss": {
+      "object": "rocks_bushes_38",
+      "size": [
+        59,
+        61
+      ],
+      "sha256": "0cde810cc1123596e8827b621262aebd368fdd9fcd2ac849642e2cc516e98a85",
+      "height_m": 1.703
+    },
+    "bp_rock_38_swamp": {
+      "object": "rocks_bushes_38",
+      "size": [
+        59,
+        61
+      ],
+      "sha256": "94455e01b8df46396c3f1320addca787b79f4f53fbc67a45a22464aa92cecd83",
+      "height_m": 1.703
+    },
+    "bp_rock_38_snow": {
+      "object": "rocks_bushes_38",
+      "size": [
+        59,
+        61
+      ],
+      "sha256": "573fda1db3c71c7924dc8dc96b7b2e0fe15b2ff6e17dce4077256423773c5374",
+      "height_m": 1.703
+    },
+    "bp_rock_38_sand": {
+      "object": "rocks_bushes_38",
+      "size": [
+        59,
+        61
+      ],
+      "sha256": "c50dcc7536350077b1d9dcc98a83932a9be28fbb846258f168a8fe7cd45db8e9",
+      "height_m": 1.703
+    },
+    "bp_rock_38_bare": {
+      "object": "rocks_bushes_38",
+      "size": [
+        59,
+        61
+      ],
+      "sha256": "7a26bbb37e9066982e289a653cba9a4b82ffc185873b24120e1f8c71b6136cd8",
+      "height_m": 1.703
+    },
+    "bp_crystal_39_bare": {
+      "object": "rocks_bushes_39",
+      "size": [
+        22,
+        30
+      ],
+      "sha256": "bfe23dad93336a672c3bb55e71d13d1d2f76d9fe77cd13fbb340af42f6a27574",
+      "height_m": 0.958
+    },
+    "bp_crystal_39_snow": {
+      "object": "rocks_bushes_39",
+      "size": [
+        22,
+        30
+      ],
+      "sha256": "807e4549f166aee5403b378744d8745e0b921686ab73348698faee9dfcfea652",
+      "height_m": 0.958
+    },
+    "bp_rock_40_moss": {
+      "object": "rocks_bushes_40",
+      "size": [
+        48,
+        42
+      ],
+      "sha256": "656714cd2dde5f00f03858fa6b26f79cdd3bc01f07e7638f15c11e4ba429d24f",
+      "height_m": 1.041
+    },
+    "bp_rock_40_swamp": {
+      "object": "rocks_bushes_40",
+      "size": [
+        48,
+        42
+      ],
+      "sha256": "a9cd747aa3f61b706e37e9a0e1fd75e4c3165b85fa60ce165d3bdcbb81eebb20",
+      "height_m": 1.041
+    },
+    "bp_rock_40_snow": {
+      "object": "rocks_bushes_40",
+      "size": [
+        48,
+        42
+      ],
+      "sha256": "840463a9150bc8cf9d27a0455137d8d58c1e15c5a65b7665d6c32b885e850f91",
+      "height_m": 1.041
+    },
+    "bp_rock_40_sand": {
+      "object": "rocks_bushes_40",
+      "size": [
+        48,
+        42
+      ],
+      "sha256": "2cff0b4cc62875e19a6e4b1e70fd2f59d90da9dd0d15e40af5694f3798f2d4f7",
+      "height_m": 1.041
+    },
+    "bp_rock_40_bare": {
+      "object": "rocks_bushes_40",
+      "size": [
+        48,
+        42
+      ],
+      "sha256": "feed5d5406c54c9ffb4c58ea7d25822335d9a9b8ee2456511bf21fd4e6a7b4d7",
+      "height_m": 1.041
+    },
+    "bp_rock_41_moss": {
+      "object": "rocks_bushes_41",
+      "size": [
+        36,
+        27
+      ],
+      "sha256": "e3a51af6ad64a566374952cce751c9dee6ed7834674422331e894b290de649bf",
+      "height_m": 0.595
+    },
+    "bp_rock_41_swamp": {
+      "object": "rocks_bushes_41",
+      "size": [
+        36,
+        27
+      ],
+      "sha256": "ab06d0359f170f13e4c82443799497a4ca368cd105c417a3538549072e789571",
+      "height_m": 0.595
+    },
+    "bp_rock_41_snow": {
+      "object": "rocks_bushes_41",
+      "size": [
+        36,
+        27
+      ],
+      "sha256": "20857d9ddf63aa13c2f0069183dd11e3db72b9a01af9821b9ef7a2aa321fd1d7",
+      "height_m": 0.595
+    },
+    "bp_rock_41_sand": {
+      "object": "rocks_bushes_41",
+      "size": [
+        36,
+        27
+      ],
+      "sha256": "57bf84849359b68486a7a216a7073f5f66b1987f5c660589fb282a5404b81057",
+      "height_m": 0.595
+    },
+    "bp_rock_41_bare": {
+      "object": "rocks_bushes_41",
+      "size": [
+        36,
+        27
+      ],
+      "sha256": "4f8d1b688d37c4a166a1db579f5e3e304663d882bcf13d7fc923005cbed86938",
+      "height_m": 0.595
+    },
+    "bp_rock_42_moss": {
+      "object": "rocks_bushes_42",
+      "size": [
+        62,
+        42
+      ],
+      "sha256": "68da1014364d922a175d3a0d629dbb3e8b33b9bd02d6cdc3dc0b377621ad4d58",
+      "height_m": 1.073
+    },
+    "bp_rock_42_swamp": {
+      "object": "rocks_bushes_42",
+      "size": [
+        62,
+        42
+      ],
+      "sha256": "e1e38411b02eafcf4fc9f473db92db7e9d5fbaf72a13d90cb98c37f92a195b3f",
+      "height_m": 1.073
+    },
+    "bp_rock_43_moss": {
+      "object": "rocks_bushes_43",
+      "size": [
+        49,
+        57
+      ],
+      "sha256": "1db2e4d5546c510a07e32ad0c417440d130a51db712c379da255f3dfb47053b5",
+      "height_m": 1.694
+    },
+    "bp_rock_43_swamp": {
+      "object": "rocks_bushes_43",
+      "size": [
+        49,
+        57
+      ],
+      "sha256": "533c2dbd6a84d8111f1f08d74735b58ca697986afe10b6bab557733c2d09aadb",
+      "height_m": 1.694
+    },
+    "bp_rock_43_snow": {
+      "object": "rocks_bushes_43",
+      "size": [
+        49,
+        57
+      ],
+      "sha256": "0ed34745d327d7c987b90b6d9fde713cf8cd002baa642df8be8ae61675d12e72",
+      "height_m": 1.694
+    },
+    "bp_rock_43_sand": {
+      "object": "rocks_bushes_43",
+      "size": [
+        49,
+        57
+      ],
+      "sha256": "7fb8343c59258a5da6f6fc134bf88b9b0e330534238163c09f4e01e4380c5441",
+      "height_m": 1.694
+    },
+    "bp_rock_43_bare": {
+      "object": "rocks_bushes_43",
+      "size": [
+        49,
+        57
+      ],
+      "sha256": "730d5f35364a84ddafa73ae650eacb0c9e55f0d4917c4ccd1dbbde7535dd0a42",
+      "height_m": 1.694
+    },
+    "bp_bush_44": {
+      "object": "rocks_bushes_44",
+      "size": [
+        40,
+        36
+      ],
+      "sha256": "be104ec8b9c830dc69a82abe06145a1bd16ba66e65cc1e6e1a472abe1c682746",
+      "height_m": 1.0
+    },
+    "bp_bush_45": {
+      "object": "rocks_bushes_45",
+      "size": [
+        64,
+        56
+      ],
+      "sha256": "2d4a6e6220203e9c8ea1330078288cbfdfadbbadecd7d297ac2958a1a655d8b2",
+      "height_m": 1.4
+    },
+    "bp_crystal_46_bare": {
+      "object": "rocks_bushes_46",
+      "size": [
+        45,
+        51
+      ],
+      "sha256": "1776f244b4fe65393abb420acbdbf24e64b4fed3dcc4ca230d9842e1d30cb485",
+      "height_m": 1.987
+    },
+    "bp_crystal_46_snow": {
+      "object": "rocks_bushes_46",
+      "size": [
+        45,
+        51
+      ],
+      "sha256": "72abd63c122704957e4891d7bc3dca2d65a62c2694642455582e8dcfc69f4934",
+      "height_m": 1.987
+    },
+    "bp_rock_47_moss": {
+      "object": "rocks_bushes_47",
+      "size": [
+        30,
+        30
+      ],
+      "sha256": "4501faf70ca3f989aa670ccfe314a49d17e9ca66ef36dad2ccf77bb1a9659e85",
+      "height_m": 0.619
+    },
+    "bp_rock_47_swamp": {
+      "object": "rocks_bushes_47",
+      "size": [
+        30,
+        30
+      ],
+      "sha256": "cfa15fd360650920973d6c9e0aef4c899ad9cc2dd3ef3e28c115fd5511a350ea",
+      "height_m": 0.619
+    },
+    "bp_rock_47_snow": {
+      "object": "rocks_bushes_47",
+      "size": [
+        30,
+        30
+      ],
+      "sha256": "b1d233190ba07409cd757bd9d752d0716b1e6fba9a5f534b35ee4902a4266586",
+      "height_m": 0.619
+    },
+    "bp_rock_47_sand": {
+      "object": "rocks_bushes_47",
+      "size": [
+        30,
+        30
+      ],
+      "sha256": "a9c35d060a7c70bff8c2c9a85858e477cbecd89146979ae9a966136e38810ba8",
+      "height_m": 0.619
+    },
+    "bp_rock_47_bare": {
+      "object": "rocks_bushes_47",
+      "size": [
+        30,
+        30
+      ],
+      "sha256": "1afd00f1b927c2f0d8598698aa581cefb02f899df683fdfb420d2c080b471b3f",
+      "height_m": 0.619
+    },
+    "bp_rock_48_moss": {
+      "object": "rocks_bushes_48",
+      "size": [
+        40,
+        38
+      ],
+      "sha256": "40ec450bb00c6905cbc823e830a781f319f408522161386b243320c8bceb6780",
+      "height_m": 0.682
+    },
+    "bp_rock_48_swamp": {
+      "object": "rocks_bushes_48",
+      "size": [
+        40,
+        38
+      ],
+      "sha256": "c4ce29d112a37027e8c2e246c4f02ab585664dd79a4dce9c713a19cd2bf7e40a",
+      "height_m": 0.682
+    },
+    "bp_rock_48_snow": {
+      "object": "rocks_bushes_48",
+      "size": [
+        40,
+        38
+      ],
+      "sha256": "642efa829c1ad546e75dbe489a790369fa90fca855fbde02c41620ffa2c60e24",
+      "height_m": 0.682
+    },
+    "bp_rock_48_sand": {
+      "object": "rocks_bushes_48",
+      "size": [
+        40,
+        38
+      ],
+      "sha256": "3139bbdc60063206bd094791ecc25a9bf0c8e0dbf58758a0e0963aac3561ffac",
+      "height_m": 0.682
+    },
+    "bp_rock_48_bare": {
+      "object": "rocks_bushes_48",
+      "size": [
+        40,
+        38
+      ],
+      "sha256": "ad24418d82cbf0885b0131ef3dbe727c4885f14cb0a49e90e81a29e3e7d1f0f9",
+      "height_m": 0.682
+    },
+    "bp_rock_49_moss": {
+      "object": "rocks_bushes_49",
+      "size": [
+        82,
+        64
+      ],
+      "sha256": "1f7630aeec9b681d9b47067e8f08eea4e4f00ab5870a8dce77d827ef75d86e57",
+      "height_m": 1.781
+    },
+    "bp_rock_49_swamp": {
+      "object": "rocks_bushes_49",
+      "size": [
+        82,
+        64
+      ],
+      "sha256": "85b6d80b4af276fa8b11e6b14b23f2ae7539b8330aa454d9e4ed7309ed23fa88",
+      "height_m": 1.781
+    },
+    "bp_crystal_50_bare": {
+      "object": "rocks_bushes_50",
+      "size": [
+        56,
+        56
+      ],
+      "sha256": "3c9eaca094fe1f8073aee0c29713d153aff84e3f4bc704fb8ba98d95fc95cfdf",
+      "height_m": 2.006
+    },
+    "bp_crystal_50_snow": {
+      "object": "rocks_bushes_50",
+      "size": [
+        56,
+        56
+      ],
+      "sha256": "feb4c6332dcd11db57c7e460033220be1e6d6738f533839874494c999a5e93fc",
+      "height_m": 2.006
+    },
+    "bp_rock_52_moss": {
+      "object": "rocks_bushes_52",
+      "size": [
+        127,
+        61
+      ],
+      "sha256": "44a7907e456dd3f05df83645c211bb8447002a49121801038702547bfe93d19b",
+      "height_m": 1.363
+    },
+    "bp_rock_52_swamp": {
+      "object": "rocks_bushes_52",
+      "size": [
+        127,
+        61
+      ],
+      "sha256": "ec33d4db05c8af3846368a41b75752bee769c24db55e633b472368a04407e38b",
+      "height_m": 1.363
+    },
+    "bp_bush_53": {
+      "object": "rocks_bushes_53",
+      "size": [
+        39,
+        31
+      ],
+      "sha256": "0ae932b3133dbff24e636c8dc5de025a5d1d6a295d787e9701e488a354822fb7",
+      "height_m": 1.1
+    },
+    "bp_rock_54_moss": {
+      "object": "rocks_bushes_54",
+      "size": [
+        75,
+        55
+      ],
+      "sha256": "c1827748cdac2a4400b979378d1d3f35def68d347e4f505816e9540509ce9189",
+      "height_m": 1.66
+    },
+    "bp_rock_54_swamp": {
+      "object": "rocks_bushes_54",
+      "size": [
+        75,
+        55
+      ],
+      "sha256": "3a793eebe4b14553b491cd050d60e4749e42a8a8b14eb594242f55bb54a69533",
+      "height_m": 1.66
+    },
+    "bp_rock_54_snow": {
+      "object": "rocks_bushes_54",
+      "size": [
+        75,
+        55
+      ],
+      "sha256": "5e39971a51e682bb8b1b46ff36ff14949ddb6886e18b0017475a7104f9f5fef7",
+      "height_m": 1.66
+    },
+    "bp_rock_54_sand": {
+      "object": "rocks_bushes_54",
+      "size": [
+        75,
+        55
+      ],
+      "sha256": "e0cfcf25bd8f5c942d269db36e16edac0c16f5889bc7ad5773b50787b46cdca7",
+      "height_m": 1.66
+    },
+    "bp_rock_54_bare": {
+      "object": "rocks_bushes_54",
+      "size": [
+        75,
+        55
+      ],
+      "sha256": "022bf3428462261db55f7118fe4d0e9657ae4cfc9f77d8685e8cb869029ff1d4",
+      "height_m": 1.66
+    },
+    "bp_bush_55": {
+      "object": "rocks_bushes_55",
+      "size": [
+        95,
+        65
+      ],
+      "sha256": "4fa980d9b21eff03315a90a9de8f81f7eced2243e1334e0bc3b3a92b3c39bb87",
+      "height_m": 1.6
+    },
+    "bp_bush_56": {
+      "object": "rocks_bushes_56",
+      "size": [
+        58,
+        28
+      ],
+      "sha256": "f097e617e16c5dafec4a38eadbe1380b8e79cad67bc04d856b2e35676dca82b2",
+      "height_m": 0.9
+    }
+  },
+  "tool": "tools/blender_pixel/props/world_props.py",
+  "look": "C+ (user 2026-09-27)",
+  "px_per_metre": 24,
+  "sources": {
+    "trees": {
+      "path": "art/blender/props/trees/source/trees_split.glb",
+      "sha256": "b474dc13dc4f89644942de872c9728dedfb3d4e2b878a9adbbe7483e4174141a"
+    },
+    "rocks_bushes": {
+      "path": "art/blender/props/rocks_bushes/source/rocks_bushes_split.glb",
+      "sha256": "e86ab6966e09217369996d87e4dc8cf727a1c4a2db2b4e3c86686743e630ff21"
+    }
+  },
+  "replaced_pack_biomes": {
+    "pack_tree_00": {
+      "forest": 6,
+      "stone": 2
+    },
+    "pack_tree_01": {
+      "forest": 4,
+      "stone": 1
+    },
+    "pack_tree_02": {
+      "forest": 6,
+      "stone": 2,
+      "grass": 1
+    },
+    "pack_tree_03": {
+      "forest": 4,
+      "stone": 2
+    },
+    "pack_tree_04": {
+      "forest": 6,
+      "stone": 2
+    },
+    "pack_tree_05": {
+      "forest": 4,
+      "stone": 1
+    },
+    "pack_tree_06": {
+      "forest": 6,
+      "stone": 2,
+      "grass": 1
+    },
+    "pack_tree_07": {
+      "forest": 4,
+      "stone": 2
+    },
+    "pack_tree_08": {
+      "forest": 4,
+      "stone": 2
+    },
+    "pack_tree_09": {
+      "forest": 6,
+      "stone": 2
+    },
+    "pack_tree_10": {
+      "forest": 4,
+      "stone": 1
+    },
+    "pack_tree_11": {
+      "snow": 6
+    },
+    "pack_tree_12": {
+      "snow": 6
+    },
+    "pack_tree_13": {
+      "snow": 6
+    },
+    "pack_tree_14": {
+      "snow": 3
+    },
+    "pack_tree_15": {
+      "snow": 6
+    },
+    "pack_tree_16": {
+      "forest": 4,
+      "stone": 2
+    },
+    "pack_tree_17": {
+      "snow": 6
+    },
+    "pack_tree_18": {
+      "grass": 8
+    },
+    "pack_tree_19": {
+      "grass": 3,
+      "swamp": 1
+    },
+    "pack_tree_20": {
+      "grass": 8
+    },
+    "pack_tree_21": {
+      "grass": 4
+    },
+    "pack_tree_23": {
+      "grass": 3,
+      "swamp": 1
+    },
+    "pack_tree_24": {
+      "grass": 4
+    },
+    "pack_tree_25": {
+      "grove": 6
+    },
+    "pack_tree_26": {
+      "grove": 3
+    },
+    "pack_tree_27": {
+      "grove": 6
+    },
+    "pack_tree_28": {
+      "grove": 3
+    },
+    "pack_tree_29": {
+      "magic": 5
+    },
+    "pack_tree_30": {
+      "magic": 3
+    },
+    "pack_tree_31": {
+      "magic": 5
+    },
+    "pack_tree_32": {
+      "magic": 5
+    },
+    "pack_tree_33": {
+      "magic": 5
+    },
+    "pack_tree_34": {
+      "magic": 3
+    },
+    "pack_tree_35": {
+      "grove": 6
+    },
+    "pack_tree_36": {
+      "grove": 3
+    },
+    "pack_tree_37": {
+      "grove": 6
+    },
+    "pack_tree_38": {
+      "grove": 3
+    },
+    "pack_tree_39": {
+      "grove": 6
+    },
+    "pack_tree_40": {
+      "grove": 3
+    },
+    "pack_tree_41": {
+      "grass": 4,
+      "swamp": 3
+    },
+    "pack_tree_42": {
+      "grass": 3,
+      "swamp": 1
+    },
+    "pack_tree_43": {
+      "grass": 4,
+      "swamp": 3
+    },
+    "pack_tree_44": {
+      "grass": 4
+    },
+    "pack_tree_45": {
+      "snow": 4
+    },
+    "pack_tree_46": {
+      "snow": 3
+    },
+    "pack_tree_47": {
+      "snow": 4
+    },
+    "pack_tree_48": {
+      "snow": 4
+    },
+    "pack_tree_49": {
+      "grass": 3
+    },
+    "pack_tree_50": {
+      "grass": 3,
+      "swamp": 1
+    },
+    "pack_tree_51": {
+      "grove": 6
+    },
+    "pack_tree_52": {
+      "grass": 3,
+      "swamp": 1
+    },
+    "pack_tree_53": {
+      "grass": 4
+    },
+    "pack_tree_54": {
+      "snow": 4
+    },
+    "pack_tree_55": {
+      "snow": 4
+    },
+    "pack_tree_56": {
+      "snow": 2,
+      "desert": 1
+    },
+    "pack_tree_57": {
+      "grass": 3,
+      "swamp": 1
+    },
+    "pack_tree_58": {
+      "snow": 2,
+      "desert": 1
+    },
+    "pack_tree_59": {
+      "snow": 2,
+      "desert": 1
+    },
+    "pack_tree_61": {
+      "desert": 5,
+      "swamp": 2,
+      "stone": 1
+    },
+    "pack_tree_62": {
+      "desert": 5,
+      "swamp": 2,
+      "stone": 1
+    },
+    "pack_tree_63": {
+      "desert": 5,
+      "swamp": 2,
+      "stone": 1
+    },
+    "pack_tree_68": {
+      "desert": 5,
+      "swamp": 2,
+      "stone": 1
+    },
+    "pack_tree_75": {
+      "swamp": 6,
+      "grass": 1
+    },
+    "pack_tree_76": {
+      "swamp": 6,
+      "grass": 1
+    },
+    "pack_tree_77": {
+      "swamp": 1,
+      "grove": 2
+    },
+    "pack_tree_78": {
+      "snow": 2
+    },
+    "pack_tree_79": {
+      "snow": 2
+    },
+    "pack_tree_80": {
+      "snow": 2
+    },
+    "pack_tree_81": {
+      "grass": 2
+    },
+    "pack_tree_82": {
+      "grass": 2
+    },
+    "pack_tree_83": {
+      "grass": 1,
+      "magic": 2
+    },
+    "pack_tree_86": {
+      "grass": 2
+    },
+    "pack_tree_87": {
+      "grass": 1,
+      "magic": 2
+    },
+    "pack_bush_00": {
+      "grass": 5,
+      "forest": 3,
+      "swamp": 2
+    },
+    "pack_bush_01": {
+      "grass": 5,
+      "forest": 3,
+      "swamp": 2
+    },
+    "pack_bush_02": {
+      "grass": 3,
+      "grove": 2
+    },
+    "pack_bush_03": {
+      "grass": 3,
+      "grove": 2
+    },
+    "pack_bush_04": {
+      "grass": 2,
+      "swamp": 4
+    },
+    "pack_bush_05": {
+      "grass": 2,
+      "swamp": 4
+    },
+    "pack_bush_09": {
+      "grass": 3,
+      "grove": 2
+    },
+    "pack_bush_10": {
+      "grass": 2,
+      "swamp": 4
+    },
+    "pack_bush_11": {
+      "grass": 5,
+      "forest": 3,
+      "swamp": 2
+    },
+    "pack_bush_12": {
+      "grass": 3,
+      "grove": 2
+    },
+    "pack_rock_00": {
+      "stone": 6,
+      "forest": 2,
+      "grass": 1,
+      "magic": 1
+    },
+    "pack_rock_01": {
+      "stone": 6,
+      "forest": 2,
+      "grass": 1,
+      "magic": 1
+    },
+    "pack_rock_02": {
+      "stone": 6,
+      "forest": 2,
+      "grass": 1,
+      "magic": 1
+    },
+    "pack_rock_03": {
+      "stone": 6,
+      "forest": 2,
+      "grass": 1,
+      "magic": 1
+    },
+    "pack_rock_04": {
+      "grass": 2,
+      "forest": 3,
+      "stone": 5,
+      "swamp": 1,
+      "snow": 1,
+      "desert": 1
+    },
+    "pack_rock_05": {
+      "grass": 2,
+      "forest": 3,
+      "stone": 5,
+      "swamp": 1,
+      "snow": 1,
+      "desert": 1
+    },
+    "pack_rock_06": {
+      "stone": 6,
+      "forest": 2,
+      "grass": 1,
+      "magic": 1
+    },
+    "pack_rock_07": {
+      "grass": 2,
+      "forest": 3,
+      "stone": 5,
+      "swamp": 1,
+      "snow": 1,
+      "desert": 1
+    },
+    "pack_rock_08": {
+      "stone": 6,
+      "forest": 2,
+      "grass": 1,
+      "magic": 1
+    },
+    "pack_rock_09": {
+      "grass": 2,
+      "forest": 3,
+      "stone": 5,
+      "swamp": 1,
+      "snow": 1,
+      "desert": 1
+    },
+    "pack_rock_10": {
+      "grass": 2,
+      "forest": 3,
+      "stone": 5,
+      "swamp": 1,
+      "snow": 1,
+      "desert": 1
+    },
+    "pack_rock_11": {
+      "grass": 2,
+      "forest": 3,
+      "stone": 5,
+      "swamp": 1,
+      "snow": 1,
+      "desert": 1
+    },
+    "pack_rock_12": {
+      "grass": 2,
+      "forest": 3,
+      "stone": 5,
+      "swamp": 1,
+      "snow": 1,
+      "desert": 1
+    },
+    "pack_rock_13": {
+      "grass": 2,
+      "forest": 3,
+      "stone": 5,
+      "swamp": 1,
+      "snow": 1,
+      "desert": 1
+    },
+    "pack_rock_14": {
+      "grass": 2,
+      "forest": 3,
+      "stone": 5,
+      "swamp": 1,
+      "snow": 1,
+      "desert": 1
+    },
+    "pack_rock_15": {
+      "grass": 2,
+      "forest": 3,
+      "stone": 5,
+      "swamp": 1,
+      "snow": 1,
+      "desert": 1
+    },
+    "pack_rock_16": {
+      "grass": 2,
+      "forest": 2,
+      "stone": 4,
+      "snow": 2,
+      "desert": 2
+    },
+    "pack_rock_17": {
+      "grass": 2,
+      "forest": 2,
+      "stone": 4,
+      "snow": 2,
+      "desert": 2
+    },
+    "pack_rock_18": {
+      "grass": 2,
+      "forest": 2,
+      "stone": 4,
+      "snow": 2,
+      "desert": 2
+    },
+    "pack_rock_19": {
+      "grass": 2,
+      "forest": 2,
+      "stone": 4,
+      "snow": 2,
+      "desert": 2
+    },
+    "pack_rock_20": {
+      "grass": 2,
+      "forest": 2,
+      "stone": 4,
+      "snow": 2,
+      "desert": 2
+    },
+    "pack_rock_21": {
+      "grass": 2,
+      "forest": 2,
+      "stone": 4,
+      "snow": 2,
+      "desert": 2
+    },
+    "pack_rock_22": {
+      "grass": 2,
+      "forest": 2,
+      "stone": 4,
+      "snow": 2,
+      "desert": 2
+    },
+    "pack_rock_23": {
+      "grass": 2,
+      "forest": 2,
+      "stone": 4,
+      "snow": 2,
+      "desert": 2
+    },
+    "pack_rock_24": {
+      "grass": 3,
+      "forest": 3,
+      "stone": 6,
+      "snow": 2,
+      "desert": 4,
+      "swamp": 1
+    },
+    "pack_rock_25": {
+      "grass": 3,
+      "forest": 3,
+      "stone": 6,
+      "snow": 2,
+      "desert": 4,
+      "swamp": 1
+    },
+    "pack_rock_26": {
+      "grass": 3,
+      "forest": 3,
+      "stone": 6,
+      "snow": 2,
+      "desert": 4,
+      "swamp": 1
+    },
+    "pack_rock_27": {
+      "grass": 3,
+      "forest": 3,
+      "stone": 6,
+      "snow": 2,
+      "desert": 4,
+      "swamp": 1
+    },
+    "pack_rock_28": {
+      "grass": 3,
+      "forest": 3,
+      "stone": 6,
+      "snow": 2,
+      "desert": 4,
+      "swamp": 1
+    },
+    "pack_rock_29": {
+      "grass": 3,
+      "forest": 3,
+      "stone": 6,
+      "snow": 2,
+      "desert": 4,
+      "swamp": 1
+    },
+    "pack_rock_30": {
+      "grass": 3,
+      "forest": 3,
+      "stone": 6,
+      "snow": 2,
+      "desert": 4,
+      "swamp": 1
+    },
+    "pack_rock_31": {
+      "grass": 3,
+      "forest": 3,
+      "stone": 6,
+      "snow": 2,
+      "desert": 4,
+      "swamp": 1
+    }
+  }
+}
