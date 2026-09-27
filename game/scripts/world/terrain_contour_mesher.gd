@@ -86,9 +86,16 @@ const RAISE_HARD := 2
 const LOWER_SOFT := 4
 const LOWER_HARD := 8
 const TABLE_LIMIT := 4096
-## Window style field: bits 0-1 style, above them the packed layers.
+## Window style field: bits 0-1 style, above them the packed layers: top
+## material (6 bits), its step count (8), the material below (6), its count
+## (8) — 30 bits (A4 widened the material index from 4 to 6 bits).
 const STYLE_MASK := 3
 const LAYER_SHIFT := 2
+const MATERIAL_BITS := 6
+const MATERIAL_MASK := 63
+const COUNT_SHIFT := 6
+const SECOND_SHIFT := 14
+const SECOND_COUNT_SHIFT := 20
 
 var cells: Dictionary
 ## Optional generator field: cells outside `cells` are fetched lazily (the
@@ -565,8 +572,8 @@ func _flat_interior(at: Vector2i, info: Dictionary) -> bool:
 	for y in range(at.y*4,at.y*4+4):
 		for x in range(at.x*4,at.x*4+4):
 			var packed: int = (columns[Vector2i(x,y)] as Vector3i).y>>LAYER_SHIFT
-			if top<0: top = packed&15
-			elif packed&15!=top: return false
+			if top<0: top = packed&MATERIAL_MASK
+			elif packed&MATERIAL_MASK!=top: return false
 	for dy in range(-REACH,REACH+1):
 		for dx in range(-REACH,REACH+1):
 			var kind := str(cell(at+Vector2i(dx,dy)).get("kind",""))
@@ -888,10 +895,10 @@ func _wall_segments(mid: Vector2, normal: Vector2, bottom: int, top: int, natura
 ## Surface key of the step (step-1..step) of an edited column.
 static func _step_key(edit: Vector3i, step: int, natural: String) -> String:
 	var packed := edit.y>>LAYER_SHIFT
-	var first := packed&15
-	var first_count := (packed>>4)&255
-	var second := (packed>>12)&15
-	var second_count := (packed>>16)&255
+	var first := packed&MATERIAL_MASK
+	var first_count := (packed>>COUNT_SHIFT)&255
+	var second := (packed>>SECOND_SHIFT)&MATERIAL_MASK
+	var second_count := (packed>>SECOND_COUNT_SHIFT)&255
 	if step>edit.x: return natural
 	if first>0 and step>edit.x-first_count: return "mside:"+MaterialRegistry.id_of(first)
 	if second>0 and step>edit.x-first_count-second_count: return "mside:"+MaterialRegistry.id_of(second)
@@ -902,7 +909,7 @@ func _top_key(point: Vector2, level: int) -> String:
 	var edit: Variant = columns.get(Vector2i(floori(point.x/COLUMN),floori(point.y/COLUMN)))
 	if edit==null: return ""
 	var column: Vector3i = edit
-	var first := (column.y>>LAYER_SHIFT)&15
+	var first := (column.y>>LAYER_SHIFT)&MATERIAL_MASK
 	if first==0 or column.x!=level: return ""
 	return "mtop:"+MaterialRegistry.id_of(first)
 

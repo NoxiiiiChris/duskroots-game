@@ -195,7 +195,11 @@ func _on_defeated(_brain: SlimeBrain, spawn_id: String) -> void:
 	brains.erase(spawn_id)
 	defeated_until[spawn_id] = (authority.total_minutes() if authority!=null else 0)+RESPAWN_MINUTES
 	spawn_generation[spawn_id] = int(spawn_generation.get(spawn_id,0))+1
-	if authority!=null: authority.mark_defeated(spawn_id,defeated_until[spawn_id],spawn_generation[spawn_id])
+	if authority!=null:
+		authority.mark_defeated(spawn_id,defeated_until[spawn_id],spawn_generation[spawn_id])
+		# A defeated Slime leaves a little rift essence (A4); the local player
+		# is the only one who fights until co-op attribution (A5).
+		authority.credit_matter("local",{"essence":MaterialRegistry.ESSENCE_SLIME})
 
 func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
 	if target==player and brain.state!=SlimeBrain.State.DEAD:

@@ -19,9 +19,19 @@ const MARGINS := {"slot_normal":Vector2(4,4),"slot_selected":Vector2(5,8),"slot_
 static var _textures := {}
 static var _boxes := {}
 
+## Icons taken from the user's icon library (art/2d/ui/library): the A4
+## building blocks, and brick (user decision 2026-09-27: block_clay_brick).
+const LIBRARY := "res://art/2d/ui/library/"
+const LIBRARY_ICONS := {"mat_brick":"block_clay_brick","mat_planks":"block_planks","mat_birch_planks":"block_birch_planks",
+	"mat_dark_planks":"block_dark_planks","mat_cobblestone":"block_cobblestone","mat_stone_brick":"block_stone_brick",
+	"mat_sandstone":"block_sandstone","mat_crystal_grass":"block_crystal_grass","mat_crystal_stone":"block_crystal_stone",
+	"mat_ember_stone":"block_ember_ore","mat_obsidian":"block_void_obsidian"}
+
 static func tex(name: String) -> Texture2D:
 	if not _textures.has(name):
+		var base := name.trim_suffix("_hd").trim_suffix("_sm")
 		var path := ROOT+name+".png"
+		if LIBRARY_ICONS.has(base): path = LIBRARY+str(LIBRARY_ICONS[base])+name.trim_prefix(base)+".png"
 		_textures[name] = load(path) if ResourceLoader.exists(path) else null
 	return _textures[name]
 

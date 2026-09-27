@@ -1102,5 +1102,49 @@
  "TOOL_CANCELLED": {
   "en": "Cancelled",
   "de": "Abgebrochen"
+ },
+ "MAT_PLANKS": {
+  "en": "Planks",
+  "de": "Bretter"
+ },
+ "MAT_BIRCH_PLANKS": {
+  "en": "Birch planks",
+  "de": "Birkenbretter"
+ },
+ "MAT_DARK_PLANKS": {
+  "en": "Dark planks",
+  "de": "Dunkle Bretter"
+ },
+ "MAT_COBBLESTONE": {
+  "en": "Cobblestone",
+  "de": "Kopfstein"
+ },
+ "MAT_STONE_BRICK": {
+  "en": "Stone brick",
+  "de": "Steinziegel"
+ },
+ "MAT_SANDSTONE": {
+  "en": "Sandstone",
+  "de": "Sandstein"
+ },
+ "MAT_CRYSTAL_GRASS": {
+  "en": "Crystal grass",
+  "de": "Kristallgras"
+ },
+ "MAT_CRYSTAL_STONE": {
+  "en": "Crystal stone",
+  "de": "Kristallstein"
+ },
+ "MAT_EMBER_STONE": {
+  "en": "Ember stone",
+  "de": "Glutgestein"
+ },
+ "MAT_OBSIDIAN": {
+  "en": "Obsidian",
+  "de": "Obsidian"
+ },
+ "MAT_ESSENCE": {
+  "en": "Rift essence",
+  "de": "Rift-Essenz"
  }
 }

@@ -141,8 +141,8 @@ static func _with_layers(chunk: Dictionary, local: Vector2i) -> Vector3i:
 	var runs: PackedByteArray = chunk.get("layers",{}).get(local,PackedByteArray())
 	if runs.is_empty(): return value
 	var n := runs.size()
-	var packed := int(runs[n-2])|(int(runs[n-1])<<4)
-	if n>=4: packed |= (int(runs[n-4])<<12)|(int(runs[n-3])<<16)
+	var packed := int(runs[n-2])|(int(runs[n-1])<<TerrainContourMesher.COUNT_SHIFT)
+	if n>=4: packed |= (int(runs[n-4])<<TerrainContourMesher.SECOND_SHIFT)|(int(runs[n-3])<<TerrainContourMesher.SECOND_COUNT_SHIFT)
 	return Vector3i(value.x,value.y|(packed<<TerrainContourMesher.LAYER_SHIFT),value.z)
 
 func has_unsaved() -> bool:

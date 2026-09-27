@@ -143,7 +143,7 @@ var night_preview := -1.0
 
 func _ready() -> void:
 	collision_layer = PhysicsLayers.PLAYER
-	collision_mask = PhysicsLayers.GROUND|PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.MOBS
+	collision_mask = PhysicsLayers.GROUND|PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.MOBS|PhysicsLayers.STRUCTURES
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.32
@@ -518,7 +518,7 @@ func _update_wedged() -> void:
 	for index in range(get_slide_collision_count()):
 		var hit := get_slide_collision(index)
 		var body := hit.get_collider() as CollisionObject3D
-		if body==null or not body.collision_layer&PhysicsLayers.GROUND: continue
+		if body==null or not body.collision_layer&(PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES): continue
 		sum += hit.get_normal()
 		contacts += 1
 	wedged = contacts>=2 and sum.length()>0.01 and sum.normalized().y>=cos(floor_max_angle)
@@ -704,7 +704,7 @@ func step_up(motion: Vector3) -> bool:
 	for index in range(get_slide_collision_count()):
 		var hit := get_slide_collision(index)
 		var body := hit.get_collider() as CollisionObject3D
-		if body==null or not body.collision_layer&PhysicsLayers.GROUND: continue
+		if body==null or not body.collision_layer&(PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES): continue
 		# A wall, or a rim edge above the feet too steep to stand on (the
 		# capsule rounds against the lip of a narrow hole, A4).
 		var normal := hit.get_normal()

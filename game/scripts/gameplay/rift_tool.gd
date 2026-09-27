@@ -447,6 +447,8 @@ func _take_find(actor: String, find: Dictionary, gains: Dictionary) -> String:
 	var authority: DuskrootWorld = app.session.world
 	var memory: MatterMemory = authority.player_matter(actor)
 	authority.found_remnant(actor)
+	# Every remnant also holds a little rift essence (A4).
+	gains["essence"] = int(gains.get("essence",0))+MaterialRegistry.remnant_essence(int(find.get("seed",0)))
 	var ancient := str(find.get("ancient",""))
 	if not ancient.is_empty():
 		# The newest unseen line, else the last one again (all three known).

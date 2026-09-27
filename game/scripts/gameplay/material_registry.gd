@@ -18,15 +18,24 @@ const DISSOLVE_STEPS_PER_POOL := 600.0
 ## the price of two A2 dissolve steps, ≈ 75 per pool; unchanged by the cut).
 const FUSION_RESULTS_PER_POOL := 75.0
 ## Index -> id; index 0 is "no material".
-const IDS := ["","earth","stone","sand","snow","wood","water","glass","clay","ice","brick"]
-## Materials that can be built into terrain columns (water is an ingredient).
-const BUILDABLE := ["earth","stone","sand","snow","wood","glass","clay","ice","brick"]
+## A4 (user decision 2026-09-27) appends the ten building blocks of the icon
+## library and the rift essence (a rare magic ingredient, never built).
+const IDS := ["","earth","stone","sand","snow","wood","water","glass","clay","ice","brick",
+	"planks","birch_planks","dark_planks","cobblestone","stone_brick","sandstone","crystal_grass","crystal_stone",
+	"ember_stone","obsidian","essence"]
+## Materials that can be built into terrain columns (water and essence are
+## ingredients).
+const BUILDABLE := ["earth","stone","sand","snow","wood","glass","clay","ice","brick",
+	"planks","birch_planks","dark_planks","cobblestone","stone_brick","sandstone","crystal_grass","crystal_stone",
+	"ember_stone","obsidian"]
 ## Every material the dissolving of natural ground can teach.
 const BASE := ["earth","stone","sand","snow","wood","water"]
 ## HUD/icon colours (placeholder until the material look is final).
 const COLOURS := {"earth":Color("7e583a"),"stone":Color("8a8e96"),"sand":Color("d2b87e"),"snow":Color("e6ecf6"),
 	"wood":Color("8c5c34"),"water":Color("4f8fd0"),"glass":Color("96dce6"),"clay":Color("be6a46"),"ice":Color("96c8f0"),
-	"brick":Color("a04234")}
+	"brick":Color("a04234"),"planks":Color("925f36"),"birch_planks":Color("cebc96"),"dark_planks":Color("48301f"),
+	"cobblestone":Color("767a84"),"stone_brick":Color("7e828c"),"sandstone":Color("d6b278"),"crystal_grass":Color("5c9646"),
+	"crystal_stone":Color("76a0b0"),"ember_stone":Color("6e4a3c"),"obsidian":Color("2a2040"),"essence":Color("3fc9b8")}
 const BIOME_MATERIAL := {"grass":"earth","grove":"earth","forest":"earth","swamp":"earth","magic":"earth",
 	"stone":"stone","desert":"sand","beach":"sand","snow":"snow","water":"sand","ice":"snow"}
 ## Natural ground keeps its biome material this many 0.25 m steps deep.
@@ -48,12 +57,38 @@ const RECIPES := {
 	"brick_fired":{"result":"brick","pair":["clay","element:earth"],"amounts":{"clay":2},"element":true},
 	"clay_wet":{"result":"clay","pair":["earth","element:water"],"amounts":{"earth":2},"element":true},
 	"ice_frozen":{"result":"ice","pair":["snow","element:water"],"amounts":{"snow":2},"element":true},
+	# A4 building blocks (user decision 2026-09-27), all 2 -> 1.
+	"planks":{"result":"planks","pair":["wood","wood"],"amounts":{"wood":2},"element":false},
+	"birch_planks":{"result":"birch_planks","pair":["planks","element:nature"],"amounts":{"planks":2},"element":true},
+	"dark_planks":{"result":"dark_planks","pair":["planks","element:flame"],"amounts":{"planks":2},"element":true},
+	"cobblestone":{"result":"cobblestone","pair":["stone","stone"],"amounts":{"stone":2},"element":false},
+	"stone_brick":{"result":"stone_brick","pair":["cobblestone","element:earth"],"amounts":{"cobblestone":2},"element":true},
+	"sandstone":{"result":"sandstone","pair":["sand","stone"],"amounts":{"sand":1,"stone":1},"element":false},
+	"crystal_grass":{"result":"crystal_grass","pair":["earth","element:nature"],"amounts":{"earth":2},"element":true},
+	"crystal_stone":{"result":"crystal_stone","pair":["stone","glass"],"amounts":{"stone":1,"glass":1},"element":false},
+	"ember_stone":{"result":"ember_stone","pair":["stone","element:flame"],"amounts":{"stone":2},"element":true},
+	"obsidian":{"result":"obsidian","pair":["ember_stone","water"],"amounts":{"ember_stone":1,"water":1},"element":false},
 }
+## Rift essence (A4): natural ground of the magic biome yields one essence
+## per ESSENCE_EVERY dissolved steps (deterministic per column and step), a
+## rift remnant ESSENCE_REMNANT[0]..[1], a defeated Slime ESSENCE_SLIME.
+const ESSENCE_EVERY := 20
+const ESSENCE_REMNANT := [3,5]
+const ESSENCE_SLIME := 1
 ## Tool shapes (rift tool templates): open from the start / discoverable.
 const OPEN_SHAPES := ["free","level"]
 const DISCOVERABLE_SHAPES := ["wall","pillar","stairs","ramp"]
 ## XP per discovery (user decision 2026-09-26).
 const XP := {"material":25,"shape":40,"recipe":60,"find":20}
+
+## True when dissolving the natural step `step` of `column` in `biome` also
+## yields one rift essence (magic biome only, about 1 in ESSENCE_EVERY).
+static func natural_essence(biome: String, column: Vector2i, step: int) -> bool:
+	return biome=="magic" and posmod(hash(Vector3i(column.x,step,column.y)),ESSENCE_EVERY)==0
+
+## Essence a rift remnant holds (deterministic from its seed).
+static func remnant_essence(seed: int) -> int:
+	return int(ESSENCE_REMNANT[0])+posmod(seed,int(ESSENCE_REMNANT[1])-int(ESSENCE_REMNANT[0])+1)
 
 static func index_of(id: String) -> int:
 	return IDS.find(id) if not id.is_empty() else NONE

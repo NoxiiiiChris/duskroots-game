@@ -72,6 +72,12 @@ var prop_keys := func(_column: Vector2i) -> Array: return []
 ##   yield: {material: amount}, find: Dictionary} or {} when unknown/gone.
 var prop_info := func(_key: String) -> Dictionary: return {}
 var clock := func() -> int: return Time.get_ticks_msec()
+## A4 structures: (actor, column) -> bool: the column may not be edited by
+## this actor (a foreign plot, ground under a solid piece); skipped in lasso
+## strokes, refused for brushes. (column, from) -> int: the highest height
+## ground may rise to (the lowest structure above).
+var locked := func(_actor: String, _column: Vector2i) -> bool: return false
+var ceiling := func(_column: Vector2i, _from: int) -> int: return TerrainEdits.MAX_HEIGHT
 var _seen := {}
 var _seen_order: Array[String] = []
 var _rate := {}
@@ -151,7 +157,8 @@ func submit(intent: Variant) -> Dictionary:
 	var delta: int = int(intent.get("steps",1))*(1 if intent.op=="raise" else -1)
 	var planned := {}
 	for column: Vector2i in footprint:
-		var target := clampi(height(column)+delta,TerrainEdits.MIN_HEIGHT,TerrainEdits.MAX_HEIGHT)
+		if locked.call(intent.actor,column): return _reject("protected")
+		var target := clampi(height(column)+delta,TerrainEdits.MIN_HEIGHT,mini(TerrainEdits.MAX_HEIGHT,int(ceiling.call(column,height(column)))))
 		if target!=height(column): planned[column] = target
 	if planned.is_empty(): return _reject("bounds")
 	for column: Vector2i in planned:
@@ -173,16 +180,21 @@ func _submit_targets(intent: Dictionary, feet: Vector3) -> Dictionary:
 		var at: Vector3 = info.position
 		if Vector2(feet.x,feet.z).distance_to(Vector2(at.x,at.z))>REACH_METRES: return _reject("range")
 		if edits.chunk_revision(info.chunk)>int(intent.base_revision): return _reject("stale")
+		if (info.columns as Array).any(func(column: Vector2i) -> bool: return locked.call(intent.actor,column)): continue
 		freeing[info.key] = true
 		props.append(info)
 	var water_scooped := 0
+	var skipped_protected := false
 	for entry: Array in intent.targets:
 		var column := Vector2i(int(entry[0]),int(entry[1]))
 		var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
 		if Vector2(feet.x,feet.z).distance_to(middle)>REACH_METRES: return _reject("range")
 		if edits.chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return _reject("stale")
+		if locked.call(intent.actor,column):
+			skipped_protected = true
+			continue
 		var now := height(column)
-		var target := clampi(int(entry[2]),TerrainEdits.MIN_HEIGHT,TerrainEdits.MAX_HEIGHT)
+		var target := clampi(int(entry[2]),TerrainEdits.MIN_HEIGHT,mini(TerrainEdits.MAX_HEIGHT,int(ceiling.call(column,now))))
 		if fit=="cut" and water(column)!=TerrainEdits.NO_WATER and water(column)>=now:
 			# Dissolving lake water scoops it; the bed stays (A3). Natural lake
 			# columns sit at their surface level (the bed shelves visually).
@@ -195,7 +207,7 @@ func _submit_targets(intent: Dictionary, feet: Vector3) -> Dictionary:
 				continue
 			planned[column] = target
 			if target>now: raised[column] = target
-	if planned.is_empty() and props.is_empty() and water_scooped==0: return _reject("blocked_prop" if skipped_prop else "bounds")
+	if planned.is_empty() and props.is_empty() and water_scooped==0: return _reject("blocked_prop" if skipped_prop else ("protected" if skipped_protected else "bounds"))
 	if _buries(raised): return _reject("occupied")
 	return _apply(intent,planned,STYLES[intent.style],props,water_scooped)
 
@@ -231,7 +243,8 @@ func matter_of(intent: Dictionary, planned: Dictionary, props: Array = [], water
 	if water_scooped>0: dissolved["water"] = int(dissolved.get("water",0))+water_scooped
 	return {"built":built,"dissolved":dissolved,"water":water_scooped,"props":props,"removed_steps":removed,"raised_steps":raised}
 
-## Materials of the steps a cut from `now` down to `target` removes (top first).
+## Materials of the steps a cut from `now` down to `target` removes (top
+## first), plus any rift essence found in natural magic ground.
 func _cut_materials(column: Vector2i, now: int, target: int) -> Array[String]:
 	var result: Array[String] = []
 	var runs := edits.layers(column)
@@ -246,7 +259,10 @@ func _cut_materials(column: Vector2i, now: int, target: int) -> Array[String]:
 				index -= 2
 				if index>=0: left = int(runs[index+1])
 		else:
-			result.append(MaterialRegistry.natural(natural.biome(column),natural.column(column).x,step))
+			var biome := natural.biome(column)
+			result.append(MaterialRegistry.natural(biome,natural.column(column).x,step))
+			# Magic ground now and then holds rift essence (A4).
+			if MaterialRegistry.natural_essence(biome,column,step): result.append("essence")
 		step -= 1
 	return result
 
