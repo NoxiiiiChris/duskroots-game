@@ -204,6 +204,12 @@ captures `artifacts/a1-spike/` (`sheet_relief.png`, `sheet_edits.png`).
   the Playtest (§14).
 - Slime is the **combat test** for the tool's fight mode (no priority on
   broad mob content). Moosling is the natural first catchable companion.
+- **Fadenfuchs** (user 2026-09-26/27): in the game as a rare wild animal
+  (element per individual, 30 % juveniles). Catching arrives with the A7
+  mechanic, then its companion behaviour (follow, attack against slimes; clips
+  exist). Catching a second animal swaps the active companion; the previous one
+  is **not released** but stored, later parked in the base. Juveniles are
+  catchable and grow up later. Details: `docs/pipeline/README.md` "Fadenfuchs".
 
 ## 9. Audio
 

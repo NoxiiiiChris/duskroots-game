@@ -16,7 +16,7 @@ from the brief. It does not replace the brief.
 | Render profile | **Active: `tools/blender_pixel/profiles/duskroot_pixel_192.json`** (192×192, anchor (96,144), 2-px outline). Alternatives kept: `duskroot_pixel.json` (128×2), `_160`, `_256` |
 | Rebuild + export | `python3 tools/blender_pixel/build.py rifthollow static idle walk run jump fall sprint_jump`, then `python3 tools/blender_pixel/godot_export.py rifthollow --version v1 --activate`, then a Godot import (the new PNG `.import` files are committed) |
 | Archive | `~/Desktop/Duskroot_Archive/2026-09-24_old_player_character_and_pipelines.zip` (11,910 files, sha256 `f335bb89f6dbbd3191e96199e6f43af919f3024484b32cfc822bddf3868ea2ac`, contains `ARCHIVE_MANIFEST.json` with a per-file sha256 and the old registry entry). Git history keeps everything |
-| Next step | Fresh session: use the project skill `.claude/skills/duskroot-blender-sprites` (start the session in `../Farming`). Queue (user 2026-09-25, scope asked per item): 2. Moosling rebuild (done 2026-09-26, pending in-game approval and merge); 3. fox (name open, attached GLB with rig); 4. trees, bushes, rocks and crystal rocks from attached GLBs, static, crystals tinted by biome/element shaders; 5. **the eight Ancients last** (user 2026-09-26: only after the animals/props stand), sources `art/blender/ancients/` (Nerevyth's back must be reshaped first). Source models (hashes, repo and archive paths, inspection): `art/blender/SOURCE_MODELS.md` |
+| Next step | Fresh session: use the project skill `.claude/skills/duskroot-blender-sprites` (start the session in `../Farming`). Queue (user 2026-09-25, scope asked per item): 2. Moosling rebuild (done 2026-09-26, pending in-game approval and merge); 3. fox = **Fadenfuchs** (integrated as a wild animal 2026-09-27, taming later, see "Fadenfuchs" below); 4. trees, bushes, rocks and crystal rocks from attached GLBs, static, crystals tinted by biome/element shaders; 5. **the eight Ancients last** (user 2026-09-26: only after the animals/props stand), sources `art/blender/ancients/` (Nerevyth's back must be reshaped first). Source models (hashes, repo and archive paths, inspection): `art/blender/SOURCE_MODELS.md` |
 
 ### Merge notes (historical, merge done 2026-09-25)
 - The branch touches files the parallel session also works on: `game/scripts/gameplay/player.gd`, `game/scripts/presentation/animation_showcase.gd`, `game/scripts/assets/asset_loader.gd`, `game/assets/registry/assets.json`, `game/art/2d/duskroot_asset_manifest.json`, `game/scenes/main.tscn` (2D rig experiment removed), tests (`test_sprite_contract`, `test_motion_integration`, `test_asset_pipeline`, `test_art_ui`, `test_clean_world`), `tools/check.py` (PixelLab unit step and asset-lab smoke removed), `AGENTS.md`, `Documentation/domains/characters/decisions.md`.
@@ -175,3 +175,38 @@ mask at the 25 deg camera); in the Compatibility renderer the frame sampler retu
 the stored sRGB values here, so exact-colour matches in shaders test both the sampled
 and the linear_to_srgb values; the side-view antlers reach row 11, so jumps are
 game-driven and stretch stays below ~8 %.
+
+## Fadenfuchs (Phase 2 queue 3, integrated 2026-09-27, wild only)
+
+User decisions 2026-09-26, each asked with options (full list in
+`tools/blender_pixel/characters/fadenfuchs/character.json` "decisions"):
+
+| Topic | Decision |
+|---|---|
+| Identity | Fadenfuchs (`fadenfuchs`), wild, catchable later; no fixed element: each individual rolls one like the Slime (five base elements, sun/moon/star 0.9 %), its cream thread lines glow in that tint |
+| Model | User GLB unchanged (`art/blender/creatures/fadenfuchs/source/fox_source.glb`, upright tail), South height 104 px = ears to paws 83 px; UniRig and Icosphere dropped (J-tail reshapes stay documented candidates) |
+| Threads | Missing from the GLB texture; transferred part-wise from the user's 8-view reference (`reference/`): flank line torso-relative, tail line on the inner tail edge, painted in 3D near the ray hits, only on dark fur. Band `thread` [250,242,214] |
+| Rig | Hybrid: own named rig (COG, spine, neck, head, ears, 4 three-bone legs with paw IK + poles, tail chain); leg weights = UniRig leg share sharpened by smoothstep [0.15,0.5], the rest inverse-distance to the body segments |
+| Frame | 128x128, profile `duskroot_pixel_creature_128` (pipeline pixel density), game PIXEL_SIZE 0.02, pivot per direction from the rest frame |
+| Sizes | Adult + juvenile (70 %, the same master rendered smaller: `build_master.py --target=juvenile`, own sprite set `v1_juvenile`); 30 % of the spawns are juveniles; they grow up later (A7) |
+| Clips | idle 6x300 (neutral), walk lateral sequence 8x100 (deutlich, 0.378 m/loop), flee gallop 6x100 (stark, 1.98 m/loop), curious 8x200 (neutral), sit 4+4 and sleep 6+4 (enter + loop, deutlich), jump 7 and fall 6 (physics phases like the player), pounce 9 (mouse jump, deutlich), attack 6 (active/impact events), tame 7 (deutlich) |
+| Game | `game/scripts/entities/mobs/fadenfuchs.gd`, spawned by `MobDirector` in ~8 % of the chunks (`fadenfuchs_for`, domain `fadenfuchs`). Idle, wander, curious, flee (WARY), sit/sleep at rest (enter, loop, stand up = enter backwards; a hectic player startles it at once), occasional pounce, jump up 0.4-1.3 m rises and fall off drops (body stays grounded, the sprite follows the jump/fall phases). Threads glow via `dr_creature_crack_glow` + halo with `crack_colour` = the thread band |
+
+Later (user decision 2026-09-26, keep for the taming mechanic): taming comes as its own
+mechanic, and with it the companion behaviour (follow, attack against slimes with the
+attack events, the tame clip). A second tamed animal swaps the companion slot, but the
+previous one is not released: it is stored for now and later parked in the base. The
+save state then needs the animal kind (today `mobs.companion` = {spawn_id, element};
+the `spawn_id` prefix `fadenfuchs@` already names it).
+
+Commands:
+
+```text
+Blender --background --factory-startup --python tools/blender_pixel/characters/fadenfuchs/build_master.py -- --save
+Blender --background --factory-startup --python tools/blender_pixel/characters/fadenfuchs/build_master.py -- --save-copy=build/variants/fadenfuchs_juvenile.blend --target=juvenile
+python3 tools/blender_pixel/build.py fadenfuchs static idle walk flee curious sit sleep jump fall pounce attack tame
+python3 tools/blender_pixel/build.py fadenfuchs static idle walk flee curious sit sleep jump fall pounce attack tame --blend build/variants/fadenfuchs_juvenile.blend --out build/sprites/fadenfuchs_juvenile
+python3 tools/blender_pixel/creature_export.py fadenfuchs --version v1
+python3 tools/blender_pixel/creature_export.py fadenfuchs --version v1 --variant juvenile
+Godot --path game --script res://tests/capture_fadenfuchs_review.gd -- <tag>   # in-game review shots
+```
