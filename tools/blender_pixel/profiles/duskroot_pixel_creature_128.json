@@ -1,0 +1,67 @@
+{
+  "profile": "duskroot_pixel_creature_128",
+  "schema_version": 1,
+  "notes": "Fadenfuchs (user decision 2026-09-26): 128x128 frame at the pipeline pixel density (1.28 / 96 m per px -> ortho_scale 128 * 0.013333), same 25 deg camera as duskroot_pixel_creature_96/112 and duskroot_pixel_192. frame_anchor = ground centre between the feet (world origin); the fox is long with an upright tail, so the anchor sits low (row 112) to leave room for ears and tail above. game_pivot is set from the rest frame after the model gate (library.json pivot_by_direction like the Moosling). 1-px dark outline.",
+  "logical_width": 128,
+  "logical_height": 128,
+  "integer_scale": 1,
+  "output_width": 128,
+  "output_height": 128,
+  "camera_name": "DUSKROOT_SPRITE_CAMERA",
+  "camera_elevation_deg": 25.0,
+  "camera_distance": 20.0,
+  "ortho_scale": 1.706667,
+  "frame_anchor": [
+    64,
+    112
+  ],
+  "direction_order": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW"
+  ],
+  "direction_angles_deg": {
+    "S": 0,
+    "SE": 45,
+    "E": 90,
+    "NE": 135,
+    "N": 180,
+    "NW": 225,
+    "W": 270,
+    "SW": 315
+  },
+  "direction_file_tokens": {
+    "N": "n",
+    "NE": "ne",
+    "E": "e",
+    "SE": "se",
+    "S": "s",
+    "SW": "sw",
+    "W": "w",
+    "NW": "nw"
+  },
+  "render_engine": "BLENDER_EEVEE",
+  "samples": 1,
+  "film_filter_size": 0.0,
+  "view_transform": "Standard",
+  "motion_blur": false,
+  "film_transparent": true,
+  "supersample": 2,
+  "line_mode": "thin_1px",
+  "alpha_threshold": 128,
+  "palette_limit": 24,
+  "dither": false,
+  "outline": "inner_dark",
+  "output_format": "PNG_RGBA",
+  "sheet_layout": "directions_as_rows",
+  "outline_width": 1,
+  "game_pivot": [
+    64,
+    112
+  ]
+}

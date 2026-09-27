@@ -1,0 +1,1649 @@
+{
+ "character": "fadenfuchs",
+ "profile": "duskroot_pixel_creature_128",
+ "blend": "art/blender/creatures/fadenfuchs/fadenfuchs_master.blend",
+ "direction_root": "FADENFUCHS_ROOT",
+ "rig": "FADENFUCHS_RIG",
+ "game_pivot_by_direction": "static",
+ "decisions": {
+  "note": "User decisions 2026-09-26, each asked with options",
+  "name": "Fadenfuchs, id fadenfuchs (named in the pipeline brief Phase 2 and the old migration plan)",
+  "role": "catchable wild animal like the Moosling (wanders, shy/curious, catchable in A7, then companion)",
+  "element": "no fixed element: per individual; the thread lines glow in the element tint (Entity.ELEMENT_TINTS)",
+  "model": "the GLB is the body template; proportions against the reference are settled at the model gate",
+  "rig": "hybrid: own named rig (COG, spine/chest, neck, head, ears, 4 legs with foot IK, tail chain); leg weights taken from the UniRig weights (they swing cleanly), head and ears rigid, back and tail smooth procedural weights",
+  "directions": "8 directions, OctantFacing",
+  "frame": "128x128, new profile duskroot_pixel_creature_128 at the pipeline pixel density",
+  "size_variants": "juvenile and adult; the juvenile is the same model rendered uniformly smaller (scale chosen at the model gate)",
+  "threads": "the cream thread lines are missing from the GLB texture: projected from the user's 8-view reference onto the mesh, rendered as 1-px lines, glowing in the element tint in the game",
+  "model_gate_2026_09_26": "proportion A: GLB unchanged (upright tail); adult size ears-to-paws 83 px; juvenile 70 %; threads transferred part-wise from the reference",
+  "rig_gate_2026_09_26": "hybrid rig approved (9 stress poses, clay + pixel); the upright tail must not fold far back in clips (E/W frame edge)",
+  "clips_2026_09_26": "idle, walk, flee, curious, tame (Moosling base) + sit and sleep (each with a transition in), pounce (mouse jump), jump (physics phases like the player), attack (companion leap-bite with active/impact events), fall (off ledges); start counts/timings from the proposal table, each clip rendered neutral/deutlich/stark, the user picks per clip; order: idle, walk, flee first",
+  "style_levels": "idle neutral, walk deutlich, flee stark (user 2026-09-26, after comparing all three); walk: the short thick legs read only from deutlich on; curious neutral, sit deutlich, sleep deutlich; jump, fall, pounce, attack, tame deutlich (pounce stark leaves the 128 px frame)",
+  "integration_2026_09_26": "Game integration (user 2026-09-26): everything except taming goes in now - wild behaviour (idle, wander, curious, flee, sit/sleep at rest, pounce, jump/fall at ledges), rare spawns (~8 % of chunks, element per individual like the Slime, 30 % juveniles). Taming comes later as its own mechanic, and with it the companion behaviour (follow, attack against slimes, tame clip); the clips are exported but unused until then. Companion slot for later: taming a second animal swaps the companion, the previous one is not released but stored (later parked in the base). Juveniles are catchable and grow up later (A7); in the alpha they stay small.",
+  "pixel_look_2026_09_27": "'pixeliger' (user 2026-09-27): variant B = three hard fur tones + noise cleanup + 1-px top rim light (style.cel), chosen over A (tones only), C (coarser areas) and a stronger variant"
+ },
+ "source_model": {
+  "file": "art/blender/creatures/fadenfuchs/source/fox_source.glb",
+  "sha256": "ee7634889089ffb2f5b97f1c28378496224651fb6cae64f483e489d661f829a2",
+  "origin": "User attachment 2026-09-25 (Fox.glb), see art/blender/SOURCE_MODELS.md",
+  "object": "Mesh0",
+  "drop_objects": [
+   "Icosphere",
+   "UniRigArmature"
+  ],
+  "facing": "the GLB faces -Y (South), verified on the textured turnaround 2026-09-26",
+  "inspection_2026_09_26": "Mesh0 13,215 verts / 17,462 faces / 497 loose shells / 8,070 non-manifold edges; 1.70 m tall incl. the upright tail (ears 1.39 m, back 0.45 m), 1.44 m long; UniRig 40 bones: legs swing cleanly, head turn deforms the ears, tail bend smears into the back, spine bend lifts the pelvis",
+  "target": {
+   "height_px": 104
+  },
+  "ground_band": 0.03,
+  "texture_size": 1024,
+  "reshapes_note": "Model gate candidates (pose of the GLB UniRig baked into the rest mesh, build_master.apply_reshape). Bone space rot_x < 0 bends a tail bone backwards. Tail chain from the rump: Bone_020, 019, 018, 017, 016, 015 (tip). Model gate 2026-09-26: the user chose A (GLB unchanged); the candidates stay documented.",
+  "reshapes": {
+   "j_tail": {
+    "label": "Schwanz nach hinten (J-Bogen wie Referenz)",
+    "bones": {
+     "Bone_020": {
+      "rot": [
+       -10,
+       0,
+       0
+      ]
+     },
+     "Bone_019": {
+      "rot": [
+       -28,
+       0,
+       0
+      ]
+     },
+     "Bone_018": {
+      "rot": [
+       -18,
+       0,
+       0
+      ]
+     },
+     "Bone_017": {
+      "rot": [
+       15,
+       0,
+       0
+      ]
+     },
+     "Bone_016": {
+      "rot": [
+       35,
+       0,
+       0
+      ]
+     },
+     "Bone_015": {
+      "rot": [
+       25,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "j_tail_slim": {
+    "label": "J-Bogen + schlanker Schwanz (70 %)",
+    "bones": {
+     "Bone_020": {
+      "rot": [
+       -10,
+       0,
+       0
+      ]
+     },
+     "Bone_019": {
+      "rot": [
+       -28,
+       0,
+       0
+      ],
+      "scale": [
+       0.7,
+       1,
+       0.7
+      ]
+     },
+     "Bone_018": {
+      "rot": [
+       -18,
+       0,
+       0
+      ],
+      "scale": [
+       0.7,
+       1,
+       0.7
+      ]
+     },
+     "Bone_017": {
+      "rot": [
+       15,
+       0,
+       0
+      ],
+      "scale": [
+       0.7,
+       1,
+       0.7
+      ]
+     },
+     "Bone_016": {
+      "rot": [
+       35,
+       0,
+       0
+      ],
+      "scale": [
+       0.7,
+       1,
+       0.7
+      ]
+     },
+     "Bone_015": {
+      "rot": [
+       25,
+       0,
+       0
+      ],
+      "scale": [
+       0.7,
+       1,
+       0.7
+      ]
+     }
+    }
+   }
+  },
+  "target_note": "Adult (model gate 2026-09-26): GLB unchanged, South height 104 px incl. the upright tail = ears to paws 83 px (Moosling 81 px). Juvenile = the same model uniformly scaled to 70 % (user decision), rendered as its own sprite set.",
+  "targets": {
+   "juvenile": {
+    "height_px": 72.8
+   }
+  },
+  "reshape": null
+ },
+ "reference": {
+  "sheet": "art/blender/creatures/fadenfuchs/reference/fadenfuchs_reference_8dir.png",
+  "sheet_sha256": "33092817a1eb0cdcece1a5b54e1e2a33d9c634659b2356a79ed5e35d340e5bbe",
+  "origin": "User attachment 2026-09-26 (~/Downloads/fadenfuchs_referenz.png, supplied in chat)",
+  "layout": "two rows: S SW W NW (top), N NE E SE (bottom); South canonical",
+  "dir": "art/blender/creatures/fadenfuchs/reference",
+  "alpha_min": 128,
+  "margin": 4,
+  "search_boxes": {
+   "S": [
+    60,
+    130,
+    300,
+    540
+   ],
+   "SW": [
+    330,
+    130,
+    700,
+    540
+   ],
+   "W": [
+    700,
+    130,
+    1110,
+    540
+   ],
+   "NW": [
+    1110,
+    130,
+    1448,
+    540
+   ],
+   "N": [
+    60,
+    560,
+    320,
+    980
+   ],
+   "NE": [
+    330,
+    560,
+    680,
+    980
+   ],
+   "E": [
+    680,
+    560,
+    1080,
+    980
+   ],
+   "SE": [
+    1080,
+    560,
+    1448,
+    980
+   ]
+  },
+  "frame_fit": {
+   "frame": 128,
+   "ground_row": 112,
+   "south_height_px": 104
+  }
+ },
+ "canonical_reference": "art/blender/creatures/fadenfuchs/reference/frame128/south.png",
+ "canonical_reference_sha256": "fc8919a41b93180bfefa2266195354d06227ff4024326c1a555e29712b5f4194",
+ "reference_dir": "art/blender/creatures/fadenfuchs/reference/frame128",
+ "light": {
+  "note": "Toon light: diffuse (key + rim of the render rig) -> Shader to RGB -> constant ramp of multipliers on the texture colour; pixelpost then snaps every colour to the palette (Moosling values as the start)",
+  "steps": [
+   [
+    0.0,
+    0.62
+   ],
+   [
+    0.18,
+    0.82
+   ],
+   [
+    0.5,
+    1.0
+   ],
+   [
+    0.85,
+    1.12
+   ]
+  ]
+ },
+ "bands": {
+  "outline": [
+   10,
+   7,
+   10
+  ],
+  "thread": [
+   250,
+   242,
+   214
+  ],
+  "no_face": [
+   255,
+   0,
+   255
+  ]
+ },
+ "style": {
+  "energy_band": "thread",
+  "face_band": "no_face",
+  "outline_band": "outline",
+  "prequantize": true,
+  "note": "thread = the cream of the reference lines, rendered exactly from the thread mask and thinned to 1-px lines; it is the glow source in the game (unique: never in the derived palette). no_face is never rendered (the face comes from the texture). prequantize: the supersampled render is snapped to the palette before the majority reduction.",
+  "cel": {
+   "tones": [
+    [
+     20,
+     15,
+     21
+    ],
+    [
+     44,
+     35,
+     43
+    ],
+    [
+     80,
+     66,
+     76
+    ]
+   ],
+   "rim": [
+    118,
+    100,
+    108
+   ],
+   "thresholds": [
+    29.0,
+    48.0
+   ],
+   "max_luma": 90,
+   "outline": [
+    10,
+    7,
+    10
+   ],
+   "keep": [
+    [
+     252,
+     245,
+     223
+    ],
+    [
+     168,
+     154,
+     138
+    ]
+   ],
+   "iterations": 2,
+   "min_same": 2,
+   "note": "User decision 2026-09-27 (variant B of A/B/C/stronger, previews on the idle/walk/sit frames): 'pixeliger', the smooth six-step dark fur read as a 3D render. Three hard tones (thresholds between the palette colours: shadow <= (28,21,27), base (33,27,32)..(48,40,47), light (54,45,52)/(72,59,67)), lone-pixel cleanup, 1-px rim light on the silhouette top. pixelpost.cel_tones"
+  }
+ },
+ "threads": {
+  "note": "Thread lines transferred part-wise from the user's reference (build_master.project_reference_threads), because the GLB (upright tail, shorter body) differs from the reference in proportion and a whole-silhouette warp folded the lines. Flank line: measured on the reference E view (torso box x 120..265, y back 140..belly 215 in reference/views px; line (135,185) (175,168) (218,150)) as torso-relative flank_uv (u 0 rump..1 chest, v 0 belly..1 back); W agrees mirrored. It is placed into each model view's torso_box [rump_x, chest_x, back_y, belly_y] (output px, measured on the static rest frame). Tail line: the reference runs it along the inner side of the tail from near the base to just below the cream tip (t 0.1..0.75); on the upright GLB tail the inner side is the edge facing the head, so tail_lines are given in model px 3 px inside that edge, ending below the cream tip. Every polyline is sampled every step_px and ray-cast from the sprite camera; texels within radius_px (3D, output px) of a hit are painted (continuous across the overlapping fur shells), only on dark fur (texture luma <= max_body_luma). The reference N view shows no separate back line (the tail covers the back); not transferred.",
+  "flank_uv": [
+   [
+    0.1,
+    0.4
+   ],
+   [
+    0.38,
+    0.63
+   ],
+   [
+    0.68,
+    0.87
+   ]
+  ],
+  "views": {
+   "E": {
+    "torso_box": [
+     40,
+     88,
+     78,
+     100
+    ],
+    "tail_lines": [
+     [
+      [
+       42,
+       84
+      ],
+      [
+       46,
+       72
+      ],
+      [
+       51,
+       62
+      ],
+      [
+       52,
+       54
+      ]
+     ]
+    ]
+   },
+   "W": {
+    "torso_box": [
+     88,
+     40,
+     78,
+     100
+    ],
+    "tail_lines": [
+     [
+      [
+       86,
+       84
+      ],
+      [
+       82,
+       72
+      ],
+      [
+       78,
+       62
+      ],
+      [
+       77,
+       54
+      ]
+     ]
+    ]
+   }
+  },
+  "step_px": 0.2,
+  "radius_px": 0.8,
+  "max_body_luma": 0.35,
+  "measured_at_height_px": 104
+ },
+ "compare": {
+  "crop": [
+   0,
+   0,
+   128,
+   128
+  ],
+  "ground_row": 112,
+  "colour_mode": "glow",
+  "reference_title": "Referenz (Nutzerbild 8 Ansichten, auf Render-Höhe skaliert)",
+  "reference_note": "Konzeptbild ohne sauberes Pixelraster (~7 px pro Kunstpixel), hier auf die South-Höhe des Renders skaliert und auf die Bodenlinie gestellt: Proportionen und Linienführung vergleichen, nicht Pixel.",
+  "note": "creature_compare.py view: crop [x,y,w,h], ground row = frame anchor row; element tints only the thread glow (approximation of the game glow)"
+ },
+ "palette": [
+  [
+   1,
+   0,
+   1
+  ],
+  [
+   2,
+   1,
+   2
+  ],
+  [
+   6,
+   2,
+   4
+  ],
+  [
+   15,
+   11,
+   14
+  ],
+  [
+   28,
+   21,
+   27
+  ],
+  [
+   33,
+   27,
+   32
+  ],
+  [
+   40,
+   32,
+   39
+  ],
+  [
+   43,
+   36,
+   43
+  ],
+  [
+   44,
+   37,
+   43
+  ],
+  [
+   45,
+   38,
+   44
+  ],
+  [
+   46,
+   38,
+   45
+  ],
+  [
+   48,
+   40,
+   47
+  ],
+  [
+   54,
+   45,
+   52
+  ],
+  [
+   72,
+   59,
+   67
+  ],
+  [
+   168,
+   154,
+   138
+  ],
+  [
+   252,
+   245,
+   223
+  ],
+  [
+   10,
+   7,
+   10
+  ],
+  [
+   250,
+   242,
+   214
+  ],
+  [
+   255,
+   0,
+   255
+  ]
+ ],
+ "palette_note": "derive_palette.py --colours 16: frequency-weighted median cut of the 8 cut reference views + the reserved bands (outline, thread, no_face)",
+ "rig_setup": {
+  "note": "Hybrid rig (user decision 2026-09-26). Joints from the GLB's UniRig guide (\"Bone_NNN.head/.tail\" in master metres after scaling; {\"ground\": ref} = the point on z 0 below). .L = +X (UniRig chains 011-007 hind, 033-029 front), .R = -X (006-002, 028-024). COG stands on the ground below the body centre (scale = squash about the ground). Each leg: 3-bone IK chain (chain) ending at the paw, which the IK control owns (planted paws); pole in front (hind knee) or behind (front elbow), pole angle auto-calibrated. Tail Bone_016+015 merge into TAIL.5.",
+  "bones": [
+   [
+    "COG",
+    {
+     "ground": "Bone_000.head"
+    },
+    "Bone_000.head",
+    "ROOT",
+    false
+   ],
+   [
+    "HIPS",
+    "Bone_000.head",
+    "Bone_000.tail",
+    "COG",
+    true
+   ],
+   [
+    "SPINE",
+    "Bone_014.head",
+    "Bone_013.tail",
+    "COG",
+    true
+   ],
+   [
+    "NECK",
+    "Bone_013.tail",
+    "Bone_023.tail",
+    "SPINE",
+    true
+   ],
+   [
+    "HEAD",
+    "Bone_023.tail",
+    "Bone_022.tail",
+    "NECK",
+    true
+   ],
+   [
+    "EAR.L",
+    "Bone_036.head",
+    "Bone_034.tail",
+    "HEAD",
+    true
+   ],
+   [
+    "EAR.R",
+    "Bone_039.head",
+    "Bone_037.tail",
+    "HEAD",
+    true
+   ],
+   [
+    "TAIL.1",
+    "Bone_020.head",
+    "Bone_020.tail",
+    "HIPS",
+    true
+   ],
+   [
+    "TAIL.2",
+    "Bone_019.head",
+    "Bone_019.tail",
+    "TAIL.1",
+    true
+   ],
+   [
+    "TAIL.3",
+    "Bone_018.head",
+    "Bone_018.tail",
+    "TAIL.2",
+    true
+   ],
+   [
+    "TAIL.4",
+    "Bone_017.head",
+    "Bone_017.tail",
+    "TAIL.3",
+    true
+   ],
+   [
+    "TAIL.5",
+    "Bone_016.head",
+    "Bone_015.tail",
+    "TAIL.4",
+    true
+   ],
+   [
+    "HIND_THIGH.L",
+    "Bone_011.head",
+    "Bone_011.tail",
+    "HIPS",
+    true
+   ],
+   [
+    "HIND_SHIN.L",
+    "Bone_010.head",
+    "Bone_010.tail",
+    "HIND_THIGH.L",
+    true
+   ],
+   [
+    "HIND_HOCK.L",
+    "Bone_009.head",
+    "Bone_009.tail",
+    "HIND_SHIN.L",
+    true
+   ],
+   [
+    "HIND_PAW.L",
+    "Bone_008.head",
+    "Bone_007.tail",
+    "HIND_HOCK.L",
+    true
+   ],
+   [
+    "FRONT_ARM.L",
+    "Bone_033.head",
+    "Bone_033.tail",
+    "SPINE",
+    true
+   ],
+   [
+    "FRONT_FOREARM.L",
+    "Bone_032.head",
+    "Bone_032.tail",
+    "FRONT_ARM.L",
+    true
+   ],
+   [
+    "FRONT_WRIST.L",
+    "Bone_031.head",
+    "Bone_031.tail",
+    "FRONT_FOREARM.L",
+    true
+   ],
+   [
+    "FRONT_PAW.L",
+    "Bone_030.head",
+    "Bone_029.tail",
+    "FRONT_WRIST.L",
+    true
+   ],
+   [
+    "HIND_THIGH.R",
+    "Bone_006.head",
+    "Bone_006.tail",
+    "HIPS",
+    true
+   ],
+   [
+    "HIND_SHIN.R",
+    "Bone_005.head",
+    "Bone_005.tail",
+    "HIND_THIGH.R",
+    true
+   ],
+   [
+    "HIND_HOCK.R",
+    "Bone_004.head",
+    "Bone_004.tail",
+    "HIND_SHIN.R",
+    true
+   ],
+   [
+    "HIND_PAW.R",
+    "Bone_003.head",
+    "Bone_002.tail",
+    "HIND_HOCK.R",
+    true
+   ],
+   [
+    "FRONT_ARM.R",
+    "Bone_028.head",
+    "Bone_028.tail",
+    "SPINE",
+    true
+   ],
+   [
+    "FRONT_FOREARM.R",
+    "Bone_027.head",
+    "Bone_027.tail",
+    "FRONT_ARM.R",
+    true
+   ],
+   [
+    "FRONT_WRIST.R",
+    "Bone_026.head",
+    "Bone_026.tail",
+    "FRONT_FOREARM.R",
+    true
+   ],
+   [
+    "FRONT_PAW.R",
+    "Bone_025.head",
+    "Bone_024.tail",
+    "FRONT_WRIST.R",
+    true
+   ]
+  ],
+  "legs": [
+   {
+    "chain": [
+     "HIND_THIGH.L",
+     "HIND_SHIN.L",
+     "HIND_HOCK.L"
+    ],
+    "paw": "HIND_PAW.L",
+    "ik": "IK_HIND.L",
+    "pole": "POLE_HIND.L",
+    "pole_y": -0.3
+   },
+   {
+    "chain": [
+     "FRONT_ARM.L",
+     "FRONT_FOREARM.L",
+     "FRONT_WRIST.L"
+    ],
+    "paw": "FRONT_PAW.L",
+    "ik": "IK_FRONT.L",
+    "pole": "POLE_FRONT.L",
+    "pole_y": 0.3
+   },
+   {
+    "chain": [
+     "HIND_THIGH.R",
+     "HIND_SHIN.R",
+     "HIND_HOCK.R"
+    ],
+    "paw": "HIND_PAW.R",
+    "ik": "IK_HIND.R",
+    "pole": "POLE_HIND.R",
+    "pole_y": -0.3
+   },
+   {
+    "chain": [
+     "FRONT_ARM.R",
+     "FRONT_FOREARM.R",
+     "FRONT_WRIST.R"
+    ],
+    "paw": "FRONT_PAW.R",
+    "ik": "IK_FRONT.R",
+    "pole": "POLE_FRONT.R",
+    "pole_y": 0.3
+   }
+  ],
+  "weights": {
+   "note": "build_master.rig_weights: per leg, the UniRig share of that leg's bones (normalised by the vertex's UniRig total) is sharpened by smoothstep(leg_share) (UniRig is diffuse: a paw vertex often holds only ~50 % on its leg, so the legs followed the paw IK only half); inside the leg the split stays UniRig's. The rest (1 - legs) goes to idw_bones by inverse distance to the bone segments ^ idw_power (smooth in position: overlapping fur shells move together, head and ears nearly rigid).",
+   "legs": {
+    "HIND_THIGH.L": [
+     "Bone_011"
+    ],
+    "HIND_SHIN.L": [
+     "Bone_010"
+    ],
+    "HIND_HOCK.L": [
+     "Bone_009"
+    ],
+    "HIND_PAW.L": [
+     "Bone_008",
+     "Bone_007"
+    ],
+    "FRONT_ARM.L": [
+     "Bone_033"
+    ],
+    "FRONT_FOREARM.L": [
+     "Bone_032"
+    ],
+    "FRONT_WRIST.L": [
+     "Bone_031"
+    ],
+    "FRONT_PAW.L": [
+     "Bone_030",
+     "Bone_029"
+    ],
+    "HIND_THIGH.R": [
+     "Bone_006"
+    ],
+    "HIND_SHIN.R": [
+     "Bone_005"
+    ],
+    "HIND_HOCK.R": [
+     "Bone_004"
+    ],
+    "HIND_PAW.R": [
+     "Bone_003",
+     "Bone_002"
+    ],
+    "FRONT_ARM.R": [
+     "Bone_028"
+    ],
+    "FRONT_FOREARM.R": [
+     "Bone_027"
+    ],
+    "FRONT_WRIST.R": [
+     "Bone_026"
+    ],
+    "FRONT_PAW.R": [
+     "Bone_025",
+     "Bone_024"
+    ]
+   },
+   "idw_bones": [
+    "HIPS",
+    "SPINE",
+    "NECK",
+    "HEAD",
+    "EAR.L",
+    "EAR.R",
+    "TAIL.1",
+    "TAIL.2",
+    "TAIL.3",
+    "TAIL.4",
+    "TAIL.5"
+   ],
+   "idw_power": 8,
+   "leg_share": [
+    0.15,
+    0.5
+   ]
+  }
+ },
+ "animations": {
+  "rig_stress": {
+   "action": "FADENFUCHS_RIG_STRESS",
+   "game": false,
+   "frame_start": 1,
+   "frame_end": 18,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17
+   ],
+   "fps": 2,
+   "loop": true,
+   "frame_durations_ms": [
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "frame_semantics": [
+    "rest",
+    "stride",
+    "crouch_pounce",
+    "airborne_leap",
+    "head_turn_ears",
+    "tail_wag",
+    "tail_curl",
+    "sit",
+    "front_paw_raise"
+   ],
+   "note": "Rig gate only (never exported to the game)"
+  },
+  "idle": {
+   "action": "FADENFUCHS_IDLE",
+   "frame_start": 1,
+   "frame_end": 18,
+   "sample_frames": [
+    1,
+    4,
+    7,
+    10,
+    13,
+    16
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    300,
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "frame_semantics": [
+    "settle",
+    "rise",
+    "full_breath",
+    "ear_flick",
+    "fall",
+    "settle"
+   ],
+   "frame_count_rationale": "Proposal accepted 2026-09-26: 6 held poses x 300 ms = 1.8 s breathing loop; ear flick and tail sway as life accents",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "neutral (user 2026-09-26)"
+  },
+  "walk": {
+   "action": "FADENFUCHS_WALK",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "contact_HL",
+    "passing",
+    "contact_FL",
+    "passing",
+    "contact_HR",
+    "passing",
+    "contact_FR",
+    "passing"
+   ],
+   "frame_count_rationale": "Proposal accepted 2026-09-26: lateral-sequence walk, one paw contact every 2 poses, 8 poses x 100 ms = 0.8 s",
+   "ground_cycle_note": "game metres per loop: a stance paw slides 2*A over 4 poses (4*A per loop) x stride 1.4 (deutlich) = 0.252 master m; x 0.02/(1.706667/128) = x1.5 converts master metres to game metres (PIXEL_SIZE 0.02). Planted at 0.47 m/s; fadenfuchs.gd scales playback with the real ground speed",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   },
+   "ground_cycle_m": 0.378
+  },
+  "flee": {
+   "action": "FADENFUCHS_FLEE",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "gathered_flight",
+    "hind_strike",
+    "hind_push",
+    "extended_flight",
+    "front_strike",
+    "front_push"
+   ],
+   "frame_count_rationale": "Proposal accepted 2026-09-26: gallop with flight phase, 6 poses x 100 ms = 0.6 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "pose_style_level": "stark (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.6,
+    "squash": 1.6,
+    "stride": 2.0
+   },
+   "ground_cycle_m": 1.98,
+   "ground_cycle_note": "game metres per loop: in the gallop a stance paw sweeps 0.11 master m in one 100 ms pose (front strike->push, hind strike->push) x stride 2.0 (stark) x1.5 = 3.3 game m/s planted, x 0.6 s loop = 1.98 m"
+  },
+  "curious": {
+   "action": "FADENFUCHS_CURIOUS",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "frame_semantics": [
+    "alert",
+    "lean_in",
+    "sniff",
+    "sniff_aside",
+    "back_up",
+    "tilt",
+    "tilt_hold",
+    "return"
+   ],
+   "frame_count_rationale": "Proposal accepted 2026-09-26: 8 poses x 200 ms = 1.6 s loop near the player",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "neutral (user 2026-09-26)"
+  },
+  "sit": {
+   "action": "FADENFUCHS_SIT",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    300,
+    300,
+    300,
+    300
+   ],
+   "frame_semantics": [
+    "weight_back",
+    "rump_lowering",
+    "rump_down",
+    "sitting",
+    "exhale",
+    "inhale",
+    "full_breath_ear_flick",
+    "settle"
+   ],
+   "phases": {
+    "enter": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "loop": [
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "frame_count_rationale": "User 2026-09-26: sit with a transition in; proposal 4 x 100 ms enter + 4 x 300 ms breathing loop (the game loops the loop phase)",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   }
+  },
+  "sleep": {
+   "action": "FADENFUCHS_SLEEP",
+   "frame_start": 1,
+   "frame_end": 20,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    400,
+    400,
+    400,
+    400
+   ],
+   "frame_semantics": [
+    "lower",
+    "front_folds",
+    "hind_down",
+    "lying",
+    "curl",
+    "settled",
+    "exhale",
+    "inhale",
+    "full_breath",
+    "out"
+   ],
+   "phases": {
+    "enter": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "loop": [
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   "frame_count_rationale": "User 2026-09-26: curl up with a transition in; proposal 6 x 200 ms enter + 4 x 400 ms slow breathing loop",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   }
+  },
+  "jump": {
+   "action": "FADENFUCHS_JUMP",
+   "frame_start": 1,
+   "frame_end": 14,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    200,
+    200,
+    200,
+    100,
+    200
+   ],
+   "frame_semantics": [
+    "crouch",
+    "launch",
+    "rise_hold",
+    "apex_hold",
+    "fall_hold",
+    "impact",
+    "recovery"
+   ],
+   "phases": {
+    "ground": [
+     0,
+     0
+    ],
+    "takeoff": [
+     1,
+     1
+    ],
+    "rise_hold": 2,
+    "apex": 3,
+    "apex_speed": 1.4,
+    "fall_hold": 4,
+    "landing": [
+     5,
+     6
+    ]
+   },
+   "frame_count_rationale": "Proposal accepted 2026-09-26: 7 held poses, physics drives the held phases like the player's jump (no step phases)",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    "note": "height comes from the game physics (phases), not from height_px"
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   }
+  },
+  "fall": {
+   "action": "FADENFUCHS_FALL",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    200,
+    100,
+    100,
+    100,
+    200
+   ],
+   "frame_semantics": [
+    "enter",
+    "fall_hold",
+    "land_light",
+    "settle_light",
+    "land_heavy",
+    "recover_heavy"
+   ],
+   "phases": {
+    "start_delay": 0.12,
+    "enter": 0,
+    "hold": 1,
+    "land_light": [
+     2,
+     3
+    ],
+    "land_heavy": [
+     4,
+     5
+    ],
+    "min_height": 0.7,
+    "heavy_height": 2.0
+   },
+   "frame_count_rationale": "Proposal accepted 2026-09-26: ledge fall like the player's (6 poses, heights as the player's until tuned in game)",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   }
+  },
+  "pounce": {
+   "action": "FADENFUCHS_POUNCE",
+   "frame_start": 1,
+   "frame_end": 18,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    200,
+    100,
+    100,
+    100,
+    200,
+    100,
+    100,
+    200,
+    100
+   ],
+   "frame_semantics": [
+    "stalk_crouch",
+    "wiggle_L",
+    "wiggle_R",
+    "launch",
+    "arc",
+    "dive",
+    "land_rump_high",
+    "pin",
+    "recover"
+   ],
+   "frame_count_rationale": "Proposal accepted 2026-09-26: mouse jump, 9 poses 1.2 s, one-shot; the game lifts the sprite",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     6,
+     16,
+     10,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   }
+  },
+  "attack": {
+   "action": "FADENFUCHS_ATTACK",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "crouch",
+    "coil",
+    "lunge",
+    "bite",
+    "shake",
+    "recover"
+   ],
+   "frame_count_rationale": "Proposal accepted 2026-09-26: companion leap-bite, 6 x 100 ms",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     4,
+     1,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    "events": {
+     "active_ms": [
+      200,
+      400
+     ],
+     "impact_ms": 300,
+     "recovery_ms": 600
+    },
+    "note": "events on the 10 fps grid: lunge+bite are active, the bite frame hits"
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   }
+  },
+  "tame": {
+   "action": "FADENFUCHS_TAME",
+   "frame_start": 1,
+   "frame_end": 14,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    200,
+    200,
+    100,
+    200,
+    100
+   ],
+   "frame_semantics": [
+    "crouch",
+    "takeoff",
+    "air_wag_L",
+    "air_wag_R",
+    "land",
+    "wag_L",
+    "wag_R"
+   ],
+   "frame_count_rationale": "Proposal accepted 2026-09-26: joy hop + tail wag, 7 poses 1.0 s, one-shot on tamed; the game lifts the sprite",
+   "game": {
+    "height_px": [
+     0,
+     3,
+     12,
+     10,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pose_style_level": "deutlich (user 2026-09-26)",
+   "pose_style": {
+    "body": 1.3,
+    "squash": 1.3,
+    "stride": 1.4
+   }
+  }
+ }
+}

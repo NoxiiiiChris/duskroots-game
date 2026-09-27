@@ -94,8 +94,71 @@ def process_frames(raw_paths: list[Path], profile: dict, fixed_palette: list | N
     else:
         palette = build_palette(cleaned, profile["palette_limit"])
     logical = [apply_palette(c, palette) for c in cleaned]
+    if style and style.get("cel"):
+        cel = style["cel"]
+        bands = style["bands"]
+        keep = {tuple(bands[b]) for b in bands} | {tuple(c) for c in cel.get("keep", [])}
+        logical = [cel_tones(l, cel, keep) for l in logical]
+        palette = palette + [tuple(c) for c in (*cel["tones"], cel["rim"]) if tuple(c) not in palette]
     final = [upscale(l, profile["integer_scale"]) for l in logical]
     return logical, final, palette
+
+
+def _luma(c) -> float:
+    return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+
+def cel_tones(img: Image.Image, cel: dict, keep: set) -> Image.Image:
+    """Hand-pixelled look for dark texture-coloured creatures (Fadenfuchs, user decision
+    2026-09-27, variant B): every body colour darker than cel["max_luma"] (not in `keep`)
+    becomes one of three hard tones by fixed luma thresholds (fixed, so the tone areas do not
+    flicker between frames), lone tone pixels take their neighbours' majority
+    (cel["iterations"] passes, a pixel needs cel["min_same"] equal 8-neighbours), and body
+    pixels right below the silhouette top (transparent or outline above) get a 1-px rim light
+    (shadow -> light, else cel["rim"])."""
+    shadow, base, light = (tuple(c) for c in cel["tones"])
+    rim = tuple(cel["rim"])
+    t0, t1 = cel["thresholds"]
+    outline = tuple(cel["outline"])
+    tones = {shadow, base, light}
+    img = img.convert("RGBA")
+    w, h = img.size
+    px = img.load()
+    out = img.copy()
+    o = out.load()
+    for y in range(h):
+        for x in range(w):
+            c = px[x, y]
+            if c[3] > 127 and c[:3] not in keep and _luma(c) < cel["max_luma"]:
+                lu = _luma(c)
+                o[x, y] = (shadow if lu < t0 else base if lu < t1 else light) + (255,)
+    for _ in range(cel.get("iterations", 2)):
+        src = out.copy()
+        s = src.load()
+        for y in range(1, h - 1):
+            for x in range(1, w - 1):
+                c = s[x, y][:3]
+                if c not in tones or s[x, y][3] < 128:
+                    continue
+                counts: dict = {}
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        n = s[x + dx, y + dy]
+                        if (dx or dy) and n[3] > 127 and n[:3] in tones:
+                            counts[n[:3]] = counts.get(n[:3], 0) + 1
+                if counts.get(c, 0) < cel.get("min_same", 2) and counts:
+                    o[x, y] = max(sorted(counts), key=lambda k: counts[k]) + (255,)
+    src = out.copy()
+    s = src.load()
+    for y in range(1, h):
+        for x in range(w):
+            c = s[x, y]
+            if c[3] < 128 or c[:3] not in tones:
+                continue
+            up = s[x, y - 1]
+            if up[3] < 128 or up[:3] == outline:
+                o[x, y] = (light if c[:3] == shadow else rim) + (255,)
+    return out
 
 
 # ------------------------------------------------------------------ pixel-art finishing (profile options)
