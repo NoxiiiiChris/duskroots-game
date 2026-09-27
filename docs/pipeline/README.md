@@ -16,7 +16,7 @@ from the brief. It does not replace the brief.
 | Render profile | **Active: `tools/blender_pixel/profiles/duskroot_pixel_192.json`** (192×192, anchor (96,144), 2-px outline). Alternatives kept: `duskroot_pixel.json` (128×2), `_160`, `_256` |
 | Rebuild + export | `python3 tools/blender_pixel/build.py rifthollow static idle walk run jump fall sprint_jump`, then `python3 tools/blender_pixel/godot_export.py rifthollow --version v1 --activate`, then a Godot import (the new PNG `.import` files are committed) |
 | Archive | `~/Desktop/Duskroot_Archive/2026-09-24_old_player_character_and_pipelines.zip` (11,910 files, sha256 `f335bb89f6dbbd3191e96199e6f43af919f3024484b32cfc822bddf3868ea2ac`, contains `ARCHIVE_MANIFEST.json` with a per-file sha256 and the old registry entry). Git history keeps everything |
-| Next step | Fresh session: use the project skill `.claude/skills/duskroot-blender-sprites` (start the session in `../Farming`). Queue (user 2026-09-25, scope asked per item): 2. Moosling rebuild (done 2026-09-26, pending in-game approval and merge); 3. fox = **Fadenfuchs** (integrated as a wild animal 2026-09-27, taming later, see "Fadenfuchs" below); 4. trees, bushes, rocks and crystal rocks from attached GLBs, static, crystals tinted by biome/element shaders; 5. **the eight Ancients last** (user 2026-09-26: only after the animals/props stand), sources `art/blender/ancients/` (Nerevyth's back must be reshaped first). Source models (hashes, repo and archive paths, inspection): `art/blender/SOURCE_MODELS.md` |
+| Next step | Fresh session: use the project skill `.claude/skills/duskroot-blender-sprites` (start the session in `../Farming`). Queue (user 2026-09-25, scope asked per item): 2. Moosling rebuild (done 2026-09-26, pending in-game approval and merge); 3. fox = **Fadenfuchs** (integrated as a wild animal 2026-09-27, taming later, see "Fadenfuchs" below); 4. trees, bushes, rocks and crystal rocks from attached GLBs (**built 2026-09-27 in look C+, pack trees/rocks/bushes replaced, in-game review pending**, see "World props" below); 5. **the eight Ancients last** (user 2026-09-26: only after the animals/props stand), sources `art/blender/ancients/` (Nerevyth's back must be reshaped first). Source models (hashes, repo and archive paths, inspection): `art/blender/SOURCE_MODELS.md` |
 
 ### Merge notes (historical, merge done 2026-09-25)
 - The branch touches files the parallel session also works on: `game/scripts/gameplay/player.gd`, `game/scripts/presentation/animation_showcase.gd`, `game/scripts/assets/asset_loader.gd`, `game/assets/registry/assets.json`, `game/art/2d/duskroot_asset_manifest.json`, `game/scenes/main.tscn` (2D rig experiment removed), tests (`test_sprite_contract`, `test_motion_integration`, `test_asset_pipeline`, `test_art_ui`, `test_clean_world`), `tools/check.py` (PixelLab unit step and asset-lab smoke removed), `AGENTS.md`, `Documentation/domains/characters/decisions.md`.
@@ -211,3 +211,45 @@ python3 tools/blender_pixel/creature_export.py fadenfuchs --version v1
 python3 tools/blender_pixel/creature_export.py fadenfuchs --version v1 --variant juvenile
 Godot --path game --script res://tests/capture_fadenfuchs_review.gd -- <tag>   # in-game review shots
 ```
+
+## World props (Phase 2 queue 4, built 2026-09-27, review pending)
+
+Sources: the user's `Trees.glb` (20 trees, one merged 7.7 M-face mesh) and
+`Rocks+Bushes.glb` (1.5 M faces) are split per object by
+`tools/blender_pixel/props/split_sources.py` (vertex raster on the layout plane,
+8-connected blobs; trees without dilation because the crowns nearly touch),
+decimated (trees 60 k, rocks/bushes 20 k faces) and committed as one GLB per set
+with shared textures (Git LFS): `art/blender/props/{trees,rocks_bushes}/source/`
+plus `*_split.json` (per object: faces, size, placement). The originals stay in
+the archive (`art/blender/SOURCE_MODELS.md`).
+
+User decisions 2026-09-27 (each asked with options):
+
+| Topic | Decision |
+|---|---|
+| Scope | Queue 4 now (A4 runs in another session) |
+| Pack props | **Replaced per category** once approved: trees, rocks and bushes; their biome weights move to the new props per biome and category (sums kept, pack biomes stored in `provenance.json` "replaced_pack_biomes" for a revert). Pack plants and props (barrels, fence, logs …) stay |
+| Look | **C+** (binding for ALL props, also future and non-replaced ones; `Documentation/domains/art-and-presentation/decisions.md` 2026-09-27) |
+| Scaling | Uniform only, never one axis; no random scatter scale (24 px/m grid) |
+| Sizes | Like the pack: firs 6.5–8 m, oaks/willows/magic 6–6.5 m, autumn/blossom/dead 5–5.5 m; rocks one factor (model × 11, 0.3–2.1 m); bushes 0.9–1.6 m |
+| Tree biomes | grass 03/04/05/08/09 · grove 07/10–13 · forest 00/01/03/04/05 · stone 00/01/15 · snow 01/02 · desert 15/16 · swamp 06/15/17 · magic 14/18/19 |
+| Rock caps | Per biome on upward stone faces: moss (grass, forest), swamp moss, snow, sand dust (desert), bare (stone, magic); no rocks in the grove (as in the pack) |
+| Crystal rocks | 10 objects (00/14/18/26/31/36/37/39/46/50): prism facets detected geometrically (large planar, tall narrow side facets + adjacent tips) and exported as a mask; the prop shader tints them with the biome's element (`WorldRemnants.BIOME_FORCE`: stone earth, snow frost, magic nature) and lets them glow. Magic often (40 % of the rock weight), stone and snow rarely (5 %) |
+| Rock + plant groups | Rock variants (moss/swamp only): 03/35/42/49/52 |
+
+Outputs: `game/assets/runtime/world/props/blender/` (236 sprites `bp_*`, each
+with a normal map `_n.png` — camera-space normals, depth in alpha — and on
+crystals `_crystal.png`), catalogue entries in `biome_props.json` (status review).
+
+Commands:
+
+```text
+Blender --background --factory-startup --python tools/blender_pixel/props/split_sources.py -- trees
+Blender --background --factory-startup --python tools/blender_pixel/props/split_sources.py -- rocks_bushes
+python3 tools/blender_pixel/props/world_props.py build [--post-only] [--only trees_03,rocks_bushes_07]
+Godot --path game --script res://tests/capture_props_review.gd -- <tag>   # one shot per biome + crystal line-up
+```
+
+Known review points: some crystal prisms are only partly masked; the magic biome
+is built but not generated yet, so its trees and most crystals are not seen in
+normal play; the pack's 2D-only plants/props have no 3D source for C+.

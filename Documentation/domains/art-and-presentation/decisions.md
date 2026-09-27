@@ -103,3 +103,19 @@ darken 30 % toward their foot. Geometric, no screen-space pass. Status:
 `Implemented`, accepted by the user 2026-09-24 (tuning uniforms: outline_metres,
 lip_metres, outline_dark, lip_light, foot_metres, foot_shade).
 
+
+## 2026-09-27 — Binding prop look "C+" (user decision)
+
+All world props — the Blender-pipeline props of queue 4, every future prop and
+the existing props that are not replaced — follow one look: world pixel art at
+24 px per metre that reads hand-drawn and fits Duskroot. Chosen from a
+side-by-side comparison (pack ramps / hand-pixelled / Duskroot tone), then made
+"more detailed" at the user's request: the model's own colours clustered into
+material colours (greens lean teal like the pack foliage), hard five-tone ramps
+with navy-leaning shadows and warm lights, tone from a light pass, texture
+detail as a high-pass, dark inner lines at depth jumps (clump and rock-face
+edges), the pack's navy outline. Props are scaled uniformly only (never on one
+axis) and never randomly at scatter time, so the pixel grid stays 24 px/m.
+Implementation: `tools/blender_pixel/props/world_props.py`; details and the
+remaining work in `docs/pipeline/README.md` "World props". Status:
+`Implemented` for trees, rocks, crystal rocks and bushes (review pending).
