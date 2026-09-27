@@ -13,7 +13,7 @@ const OUTLINE := Color(0.02,0.03,0.06,0.92)
 ## 9-slice margins (native px, horizontal x vertical) per frame piece: the
 ## corner ornaments must lie fully inside the margins, else the tiled centre
 ## repeats ornament fragments as stray dots.
-const MARGINS := {"slot_normal":Vector2(4,4),"slot_selected":Vector2(5,5),"slot_locked":Vector2(4,4),
+const MARGINS := {"slot_normal":Vector2(4,4),"slot_selected":Vector2(5,8),"slot_locked":Vector2(4,4),
 	"ingredient_slot":Vector2(4,4),"button_normal":Vector2(5,4),"button_active":Vector2(5,4),"panel":Vector2(12,12),
 	"row_highlight":Vector2(8,4),"separator":Vector2(7,0)}
 static var _textures := {}
@@ -37,6 +37,16 @@ static func box(name: String) -> StyleBoxTexture:
 	style.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	_boxes[name] = style
 	return style
+
+## Frame fill: the transparent sheet (2026-09-27) has hollow frames, so the
+## inside is filled here (dark, slightly translucent, like the old sheet).
+const FILL := Color(0.05,0.07,0.12,0.9)
+## Fills the inside of frame piece `name`, then draws the frame over it.
+static func frame(canvas: CanvasItem, name: String, rect: Rect2, fill: Color = FILL) -> void:
+	var margin: Vector2 = MARGINS.get(name,Vector2(4,4))
+	var inset := Vector2(minf(margin.x,2.0),minf(margin.y,2.0))
+	if name!="separator": canvas.draw_rect(Rect2(rect.position+inset,rect.size-inset*2.0),fill)
+	canvas.draw_style_box(box(name),rect)
 
 ## Detail icons are drawn one texel per screen pixel: 40 px ("_hd") at
 ## ICON native units, 24 px ("_sm") at SMALL native units (HUD scale 2).

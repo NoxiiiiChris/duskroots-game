@@ -51,6 +51,33 @@ SHEET2 = [
 SHEET4 = ['mat_earth', 'mat_stone', 'mat_sand', 'mat_snow', 'mat_wood', 'mat_water',
           'mat_glass', 'mat_clay', 'mat_ice', 'mat_brick',
           'element_nature', 'element_earth', 'element_water', 'element_flame', 'element_frost']
+# 2026-09-27: sheets 1 and 3 again on a transparent background (replace the
+# keyed versions), and a library sheet (future blocks, drops, items, food).
+UI_TRANSPARENT = ['slot_normal', 'slot_selected', 'slot_locked', 'panel', 'ingredient_slot', 'button_normal',
+                  'button_active', 'bar_frame', 'separator', 'radial_disc', 'radial_ring', 'radial_segment']
+# Radial pieces in native HUD pixels: the disc under the template ring
+# (radius RADIUS + 22 = 72), the ring whose band carries the materials
+# (outer radius 118, band centred on RADIUS_OUTER 96), the segment behind the
+# chosen option.
+# Stored at twice that (one texel per screen pixel at HUD scale 2).
+RADIAL_SIZES = {'radial_disc': 288, 'radial_ring': 472, 'radial_segment': 80}
+# Library rows: (y0, y1, names) in source pixels; columns are split at the
+# emptiest gaps (some items touch).
+LIBRARY_ROWS = [
+    (56, 204, ['block_void_obsidian', 'block_crystal_grass', 'block_dark_planks', 'block_ember_ore',
+               'block_crystal_stone', 'block_birch_planks', 'block_clay_brick', 'block_stone_brick',
+               'block_planks', 'block_cobblestone', 'block_sandstone']),
+    (246, 396, ['drop_lava', 'drop_water', 'gem_star', 'amulet_moon', 'gem_sun', 'potion_star', 'potion_moon',
+                'potion_sun']),
+    (440, 580, ['door', 'chest', 'key', 'coin', 'stick', 'stone_shard', 'rope', 'coal', 'clay_lump', 'iron_ingot',
+                'leather', 'seed_pouch', 'sapling', 'flour_sack']),
+    (628, 765, ['wheat', 'egg', 'potato', 'tomato', 'corn', 'blueberries', 'cheese', 'milk', 'meat', 'sausage',
+                'fish', 'carrot', 'turnip', 'apple']),
+    (765, 909, ['bread', 'stew', 'pie', 'eggs_bacon', 'pretzel', 'honey', 'jam', 'tea', 'cookie']),
+]
+LIBRARY = ROOT / 'game/art/2d/ui/library'
+# The user's water drop replaces the material water icon.
+ALIASES = {'mat_water': 'drop_water'}
 # Sheet 3: free layout; crop boxes (x0, y0, x1, y1) in source pixels.
 SHEET3 = {
     'slot_normal': (120, 88, 300, 262),
@@ -245,6 +272,39 @@ def icon_versions(pieces, name, freed, box):
         pieces[f'{name}_{suffix}'] = detail(crop, size, side / ICON)
 
 
+def split_columns(alpha, y0, y1, count):
+    """x ranges of `count` items in a row band: runs of non-empty columns,
+    merged runs split at their emptiest column until the count fits."""
+    w = alpha.width
+    px = alpha.load()
+    profile = [sum(1 for y in range(y0, y1) if px[x, y]) for x in range(w)]
+    runs, start = [], None
+    for x in range(w + 1):
+        filled = x < w and profile[x] > 0
+        if filled and start is None:
+            start = x
+        elif not filled and start is not None:
+            if x - start >= 6:
+                runs.append([start, x])
+            start = None
+    while len(runs) < count:
+        widest = max(range(len(runs)), key=lambda i: runs[i][1] - runs[i][0])
+        a, b = runs[widest]
+        inner = range(a + (b - a) // 4, b - (b - a) // 4)
+        cut = min(inner, key=lambda x: profile[x])
+        runs[widest:widest + 1] = [[a, cut], [cut, b]]
+    while len(runs) > count:
+        # Drop the smallest stray run (a spark, a crumb).
+        runs.pop(min(range(len(runs)), key=lambda i: sum(profile[runs[i][0]:runs[i][1]])))
+    return runs
+
+
+def open_transparent(path):
+    sheet = Image.open(path).convert('RGBA')
+    sheet.putalpha(sheet.getchannel('A').point(lambda v: 255 if v >= 128 else 0))
+    return sheet
+
+
 def limit_palette(image):
     alpha = image.getchannel('A')
     rgb = image.convert('RGB').quantize(colors=COLOURS, method=Image.MEDIANCUT).convert('RGB')
@@ -297,6 +357,46 @@ def main():
             raise SystemExit(f'materials sheet: {len(boxes)} pieces, expected {len(SHEET4)}')
         for name, box in zip(SHEET4, boxes):
             icon_versions(pieces, name, sheet, box)
+    icons = SOURCE / 'source_icons_transparent.png'
+    if icons.exists():
+        manifest['sources']['icons_transparent'] = hashlib.sha256(icons.read_bytes()).hexdigest()
+        sheet = open_transparent(icons)
+        for index, name in enumerate(SHEET1):
+            x, y = (index % 6) * CELL, (index // 6) * CELL
+            freed = drop_border_fragments(sheet.crop((x, y, x + CELL, y + CELL)))
+            icon_versions(pieces, name, freed, freed.getbbox())
+    ui = SOURCE / 'source_ui_transparent.png'
+    if ui.exists():
+        manifest['sources']['ui_transparent'] = hashlib.sha256(ui.read_bytes()).hexdigest()
+        sheet = open_transparent(ui)
+        boxes = [b for b in alpha_pieces(sheet, 2) if (b[2] - b[0]) * (b[3] - b[1]) > 1500]
+        if len(boxes) != len(UI_TRANSPARENT):
+            raise SystemExit(f'ui sheet: {len(boxes)} pieces, expected {len(UI_TRANSPARENT)}')
+        for name, box in zip(UI_TRANSPARENT, boxes):
+            crop = sheet.crop(box)
+            crop = crop.crop(crop.getbbox())
+            if name in RADIAL_SIZES:
+                # Drawn 1:1 in native HUD pixels at the radial's radii.
+                side = max(crop.size)
+                square = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+                square.alpha_composite(crop, ((side - crop.width) // 2, (side - crop.height) // 2))
+                pieces[name] = detail(square, RADIAL_SIZES[name], 1.0)
+                continue
+            pieces[name] = limit_palette(downsample(crop, (max(1, round(crop.width / ART_PX)), max(1, round(crop.height / ART_PX)))))
+    library = SOURCE / 'source_library.png'
+    if library.exists():
+        manifest['sources']['library'] = hashlib.sha256(library.read_bytes()).hexdigest()
+        sheet = open_transparent(library)
+        alpha = sheet.getchannel('A')
+        for y0, y1, names in LIBRARY_ROWS:
+            for name, (x0, x1) in zip(names, split_columns(alpha, y0, y1, len(names))):
+                band = Image.new('RGBA', sheet.size, (0, 0, 0, 0))
+                band.alpha_composite(drop_border_fragments(sheet.crop((x0, y0, x1, y1))), (x0, y0))
+                icon_versions(pieces, name, band, band.getbbox())
+        for alias, name in ALIASES.items():
+            for suffix in ('', '_hd', '_sm'):
+                pieces[alias + suffix] = pieces[name + suffix]
+    library_names = {name for _, _, names in LIBRARY_ROWS for name in names}
     for name, image in pieces.items():
         path = OUT / f'{name}.png'
         image.save(path)
