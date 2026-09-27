@@ -67,6 +67,9 @@ var need := 0
 var have := 0
 ## Recent free builds for stairs/ramp discovery: {cells, top, centre}.
 var _builds: Array[Dictionary] = []
+## Ancient lore card (A3 teaser): {ancient, line, time}; empty = hidden.
+var lore_card := {}
+const LORE_SECONDS := 7.0
 ## Props/remnants the last accepted intent dissolved (for their effects).
 var _fx_props: Array = []
 var steps := 2
@@ -429,6 +432,11 @@ func _take_find(actor: String, find: Dictionary, gains: Dictionary) -> String:
 	var authority: DuskrootWorld = app.session.world
 	var memory: MatterMemory = authority.player_matter(actor)
 	authority.found_remnant(actor)
+	var ancient := str(find.get("ancient",""))
+	if not ancient.is_empty():
+		# The newest unseen line, else the last one again (all three known).
+		var line := authority.learn_lore(actor,ancient)
+		lore_card = {"ancient":ancient,"line":line if line>0 else MatterMemory.LORE_LINES,"time":LORE_SECONDS}
 	if find.kind=="shape":
 		for shape: String in MaterialRegistry.DISCOVERABLE_SHAPES:
 			if not memory.has_shape(shape) and authority.learn_shape(actor,shape):
@@ -517,6 +525,9 @@ func _process(delta: float) -> void:
 		_cancel()
 		return
 	_cooldown = maxf(0.0,_cooldown-delta)
+	if not lore_card.is_empty():
+		lore_card.time = float(lore_card.time)-delta
+		if float(lore_card.time)<=0.0: lore_card = {}
 	_message_time = maxf(0.0,_message_time-delta)
 	if _message_time<=0.0: message = ""
 	if str(app.player.element)!=element:
@@ -653,7 +664,9 @@ func _update_preview() -> void:
 	var size := TerrainEdits.COLUMN_METRES
 	var step := TerrainEdits.STEP_METRES
 	var fills := current_mode()=="shape"
-	for column: Vector2i in goal:
+	if not fills:
+		_cut_body(mesh,heights,goal,Color(tint,0.36),wall_fill,gold,w)
+	for column: Vector2i in goal if fills else {}:
 		var now: int = heights[column]
 		var target: int = goal[column]
 		# Shape only fills up and Dissolve only cuts down: unchanged cells
@@ -679,6 +692,38 @@ func _update_preview() -> void:
 	preview.mesh = mesh
 	preview.material_override = _ghost_through if not fills else _ghost
 	preview.show()
+
+## Dissolve ghost (user 2026-09-26: "the whole area like building"): the
+## volume that will be removed, per column from the cut floor up to the
+## current ground. Floor and rim are drawn for every cut column; a side wall
+## only where the neighbour's removed span does not cover it, so the ghost
+## reads as one hollow body, seen through the terrain.
+func _cut_body(mesh: ImmediateMesh, heights: Dictionary, goal: Dictionary, floor_fill: Color, wall_fill: Color, gold: Color, w: float) -> void:
+	var size := TerrainEdits.COLUMN_METRES
+	var step := TerrainEdits.STEP_METRES
+	for column: Vector2i in goal:
+		var now: int = heights[column]
+		var result := mini(now,int(goal[column]))
+		var low := Vector2(column)*size
+		var floor_y := float(result)*step+0.03
+		var rim_y := float(now)*step+0.03
+		_quad(mesh,low,low+Vector2(size,size),floor_y,floor_fill if result<now else Color(floor_fill,0.14))
+		for side: Array in SIDES:
+			var next: Vector2i = column+side[0]
+			var other_low := now
+			var other_high := now
+			if goal.has(next):
+				other_high = heights[next]
+				other_low = mini(other_high,int(goal[next]))
+			else:
+				other_low = 2147483647
+				other_high = 2147483647
+			# Rim outline where the neighbour is not cut at all.
+			if not goal.has(next) or other_low>=other_high: _edge(mesh,low,side,size,w,rim_y+0.005,gold)
+			if result>=now: continue
+			# Uncovered parts of [result, now] against [other_low, other_high].
+			if other_low>result: _wall(mesh,low,side,size,floor_y,float(mini(now,other_low))*step+0.03,wall_fill)
+			if other_high<now and other_high>result: _wall(mesh,low,side,size,float(other_high)*step+0.03,rim_y,wall_fill)
 
 ## Cell sides: neighbour offset, and the side's two corners (unit cell).
 const SIDES := [[Vector2i(0,-1),Vector2(0,0),Vector2(1,0)],[Vector2i(1,0),Vector2(1,0),Vector2(1,1)],

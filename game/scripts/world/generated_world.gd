@@ -270,12 +270,24 @@ func _place_props(body: StaticBody3D, coord: ChunkCoord) -> void:
 			if _in_clearing(remnant.x,remnant.z) or not is_open_ground(remnant.x,remnant.z): return
 			var hit := terrain_ray(remnant.x,remnant.z)
 			if hit.is_empty() or hit.collider!=body: return
-			var node := RiftFx.make_remnant(remnant.kind,int(remnant.seed))
+			remnant["ancient"] = WorldRemnants.ancient_for(str(cell_at(remnant.x,remnant.z).get("biome","")))
+			var node := RiftFx.make_remnant(remnant.kind,int(remnant.seed),str(AncientRegistry.data(remnant.ancient).get("force","")))
 			node.position = hit.position-body.global_position
 			node.set_meta("remnant_key",remnant.key)
 			body.add_child(node)
 			_register_prop(key,{"key":remnant.key,"node":node,"prop":{},"chunk":chunk,
 				"columns":[TerrainEdits.column_at(remnant.x,remnant.z)],"remnant":remnant}))
+	# Ancient trace sites: only once their pipeline art is in the catalogue.
+	var trace := WorldRemnants.trace_candidate(runtime.seed,coord,_spacing_biome)
+	if not trace.is_empty() and not props.by_id(trace.prop_id).is_empty() and not edits.is_removed(chunk,trace.key):
+		_queue("trace",func() -> void:
+			if terrain.get(key)!=body: return
+			if _in_clearing(trace.x,trace.z) or not is_open_ground(trace.x,trace.z): return
+			var hit := terrain_ray(trace.x,trace.z)
+			if hit.is_empty() or hit.collider!=body: return
+			var node := WorldPropScatter.build({"prop":props.by_id(trace.prop_id),"x":trace.x,"z":trace.z,"flip":false,"key":trace.key},hit.position.y)
+			node.set_meta("ancient",trace.ancient)
+			body.add_child(node))
 
 ## Solid props block edits on the columns under their foot (returned).
 func _claim_prop_columns(key: String, candidate: Dictionary) -> Array:

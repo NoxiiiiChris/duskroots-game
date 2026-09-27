@@ -169,7 +169,7 @@ captures `artifacts/a1-spike/` (`sheet_relief.png`, `sheet_edits.png`).
 | Persistence | Per player: amounts, known materials, recipes and shapes in the player's save record; column layers and removed props/remnants in the terrain edit regions (shared world) |
 | Look (mockup) | **Variant C hybrid** chosen from `artifacts/a3-mockups/material_looks.png`: pack textures for stone/sand/snow (earth = recoloured sand top + grass-bank wall), 16 px patterns for wood/clay/brick/glass/ice, walls split per layer |
 | After the user's test (2026-09-26) | Dissolving **4× cheaper** (a full pool ≈ 600 column steps; fusion keeps ≈ 75 element results per pool). Element recipes added: **sand + earth → stone, clay + earth → brick, earth + water → clay, snow + water → ice** (2 → 1). Glass **slightly translucent** (80 %). **Ghost body preview** of the whole stroke at its target height (translucent material colour, walls to the ground, gold top outline). **No flicker**: wall hits belong to their column, drawing projects onto the start level's plane. **Pixel particle engine** (`PixelParticles`: pooled MultiMesh, texel-snapped quads, presets chunks/dust/place/sparkle/footstep/splash) with dissolve, place, prop and remnant bursts and **footstep puffs** coloured by the ground |
-| Implementation notes (2026-09-26) | Element ingredients are namespaced `element:<id>` and read from `Entity.BASE_ELEMENTS` (palette v2: nature, earth, water, flame, frost). Lake water is scooped at 2–4 units per column and stroke. Remnant rarity: ≈ 1 per 48 chunks (≈ 110 m × 110 m), tunable. Glass is drawn opaque (no transparency sorting) |
+| Implementation notes (2026-09-26) | Element ingredients are namespaced `element:<id>` and read from `Entity.BASE_ELEMENTS` (palette v2: nature, earth, water, flame, frost). Lake water is scooped at 2–4 units per column and stroke. Remnant rarity: ≈ 1 per 48 chunks (≈ 110 m × 110 m), confirmed by the user 2026-09-26. Glass tops use the translucent look variant (80 % opacity, `MaterialLooks.OPACITY`) |
 
 ## 6. Progression
 
@@ -239,6 +239,9 @@ docs; ask the user where §13 lists open points before building them.
 | **A8 Audio** (parallel from A2) | Music, ambience, UI, effects; license register | Settings buses drive real audio |
 | **A9 Playtest release** | Windows/macOS exports, signing/notarization, Steamworks/Playtest app, store assets, AI disclosure, licenses (tile-pack commercial licence check!), crash logs, tutorial | Valve review passed; smoke tests on exported builds |
 
+A1–A3 follow-up (2026-09-26): suite baseline, register reconciliation and
+the remaining open points in [progress/alpha-a1-a3-followup.md](progress/alpha-a1-a3-followup.md).
+
 ## 12. Mapping to M0–M8
 
 A1/A4 → M2/M3 (world basis, world building); A2/A6 → M1/M6 (rift tool,
@@ -300,6 +303,15 @@ Moosling spawn elements, save migration (`SaveSchema.migrate_elements`),
 `AncientRegistry` (static canon, no Entities), tests and domain docs.
 
 ### 14.3 Alpha teasers (confirmed by the user 2026-09-26, §13.12)
+
+A3 teaser state (2026-09-26): **built** — rift remnants carry the signature
+(colour + glyph) of the terrestrial Ancient of their biome; taking one shows
+a lore card with the next of three approved tier-1 lines
+([ancient-teaser-lines.md](domains/narrative-and-cultures/ancient-teaser-lines.md)),
+stored per player (readable collection with A7). Trace props: placement
+built, art requested from the Blender pipeline
+([ancient-traces-brief.md](domains/narrative-and-cultures/ancient-traces-brief.md));
+they stay invisible until the art exists.
 
 | Phase | Teaser |
 |---|---|

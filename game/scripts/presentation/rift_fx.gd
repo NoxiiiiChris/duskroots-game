@@ -177,31 +177,25 @@ const REMNANT_PX := 24
 const REMNANT_SCALE := 1.7
 
 ## A rift remnant (A3, alpha-plan §5.1): 3D mixed with 2D pixel art. Three
-## banded crystal shards (real geometry, pixel-quantised shader) rise out of
-## a flat pixel-art rune shard lying on the ground (nearest-filtered texture).
-static func make_remnant(kind: String, seed_value: int) -> Node3D:
+## banded crystal shards rise out of a flat pixel-art rune shard lying on the
+## ground (nearest-filtered texture). The shards are real octahedra, but
+## rasterised once into a pixel sprite in the fixed camera projection (user
+## feedback 2026-09-26: "more pixel-art"): one texel per world art pixel, flat
+## bands and a dark outline, so their edges step like the props around them.
+static func make_remnant(kind: String, seed_value: int, force: String = "") -> Node3D:
 	var look: Dictionary = REMNANT_STYLES.get(kind,REMNANT_STYLES.cache)
 	var root := Node3D.new()
 	root.name = "RiftRemnant"
-	var material := ShaderMaterial.new()
-	material.shader = FOCUS_SHADER
-	for key: String in ["core","mid","edge"]: material.set_shader_parameter(key,look[key])
-	material.set_shader_parameter("glow",0.6)
-	var shards := Node3D.new()
-	shards.name = "Shards"
-	root.add_child(shards)
 	var random := RandomNumberGenerator.new()
 	random.seed = seed_value
+	var shards: Array[Dictionary] = []
 	for i in range(3):
-		var shard := MeshInstance3D.new()
 		var height := 0.34 if i==0 else random.randf_range(0.14,0.22)
-		shard.mesh = octahedron(0.1 if i==0 else 0.06,height)
-		shard.material_override = material
-		shard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		var angle := TAU*i/3.0+random.randf()
-		shard.position = Vector3(0.0,0.3,0.0) if i==0 else Vector3(cos(angle)*0.22,height*0.6,sin(angle)*0.22)
-		shard.rotation = Vector3(random.randf_range(-0.3,0.3),random.randf()*TAU,random.randf_range(-0.3,0.3))
-		shards.add_child(shard)
+		var rotation := Vector3(random.randf_range(-0.3,0.3),random.randf()*TAU,random.randf_range(-0.3,0.3))
+		shards.append({"radius":0.1 if i==0 else 0.06,"height":height,
+			"transform":Transform3D(Basis.from_euler(rotation),Vector3(0.0,0.3,0.0) if i==0 else Vector3(cos(angle)*0.22,height*0.6,sin(angle)*0.22))})
+	root.add_child(_shard_sprite(shards,look))
 	var rune := MeshInstance3D.new()
 	rune.name = "RuneShard"
 	var plane := PlaneMesh.new()
@@ -209,7 +203,8 @@ static func make_remnant(kind: String, seed_value: int) -> Node3D:
 	rune.mesh = plane
 	rune.position.y = 0.02
 	var flat := StandardMaterial3D.new()
-	flat.albedo_texture = _rune_texture(look,random)
+	# The rune ring carries the signature (colour + glyph) of an Ancient's force.
+	flat.albedo_texture = _rune_texture(style(force) if not force.is_empty() else look,random,force)
 	flat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	flat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -218,11 +213,102 @@ static func make_remnant(kind: String, seed_value: int) -> Node3D:
 	root.add_child(rune)
 	# Readable from the default zoom without dwarfing props.
 	root.scale = Vector3.ONE*REMNANT_SCALE
-	root.set_meta("material",material)
 	return root
 
+## World size of one art pixel (the pack props and creatures, 0.025 m).
+const REMNANT_TEXEL := 0.025
+## The game camera looks along -CAMERA_OFFSET (22, 22, 22) with UP as up.
+const VIEW_BACK := Vector3(0.57735,0.57735,0.57735)
+const VIEW_RIGHT := Vector3(0.70711,0.0,-0.70711)
+const VIEW_UP := Vector3(-0.40825,0.8165,-0.40825)
+
+## Rasterises the octahedron shards (local space, before REMNANT_SCALE) into
+## a billboard sprite: depth-tested flat faces banded like the focus shader
+## (core/mid/edge by how directly a face looks at the camera) plus outline.
+static func _shard_sprite(shards: Array[Dictionary], look: Dictionary) -> Sprite3D:
+	var texel := REMNANT_TEXEL/REMNANT_SCALE
+	var triangles := []
+	var low := Vector2(INF,INF)
+	var high := Vector2(-INF,-INF)
+	for shard: Dictionary in shards:
+		var radius: float = shard.radius
+		var height: float = shard.height
+		var transform: Transform3D = shard.transform
+		var ring := [Vector3(radius,0,0),Vector3(0,0,radius),Vector3(-radius,0,0),Vector3(0,0,-radius)]
+		for i in range(4):
+			for tip: Vector3 in [Vector3(0,height,0),Vector3(0,-height*0.8,0)]:
+				var points: Array[Vector3] = [transform*(ring[i] as Vector3),transform*(ring[(i+1)%4] as Vector3),transform*tip]
+				var normal := (points[1]-points[0]).cross(points[2]-points[0]).normalized()
+				if normal.dot(points[0]+points[1]+points[2]-3.0*transform.origin)<0.0: normal = -normal
+				var facing := absf(normal.dot(VIEW_BACK))
+				var colour: Color = look.core if facing>0.72 else (look.mid if facing>0.42 else (look.edge if facing>0.18 else Color("08101a")))
+				var screen: Array[Vector3] = []
+				for point: Vector3 in points:
+					var at := Vector2(point.dot(VIEW_RIGHT),-point.dot(VIEW_UP))/texel
+					low = low.min(at)
+					high = high.max(at)
+					screen.append(Vector3(at.x,at.y,point.dot(VIEW_BACK)))
+				triangles.append({"points":screen,"colour":colour})
+	low = (low-Vector2(2,2)).floor()
+	high = (high+Vector2(2,2)).ceil()
+	var size := Vector2i(high-low)
+	var image := Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
+	var depth := PackedFloat32Array()
+	depth.resize(size.x*size.y)
+	depth.fill(-INF)
+	for triangle: Dictionary in triangles:
+		var p: Array[Vector3] = triangle.points
+		var a := Vector2(p[0].x,p[0].y)-low
+		var b := Vector2(p[1].x,p[1].y)-low
+		var c := Vector2(p[2].x,p[2].y)-low
+		var area := (b-a).cross(c-a)
+		if absf(area)<0.0001: continue
+		for y in range(maxi(0,floori(minf(a.y,minf(b.y,c.y)))),mini(size.y,ceili(maxf(a.y,maxf(b.y,c.y)))+1)):
+			for x in range(maxi(0,floori(minf(a.x,minf(b.x,c.x)))),mini(size.x,ceili(maxf(a.x,maxf(b.x,c.x)))+1)):
+				var at := Vector2(x+0.5,y+0.5)
+				var w0 := (c-b).cross(at-b)/area
+				var w1 := (a-c).cross(at-c)/area
+				var w2 := 1.0-w0-w1
+				if w0<0.0 or w1<0.0 or w2<0.0: continue
+				var z := w0*p[0].z+w1*p[1].z+w2*p[2].z
+				if z<=depth[y*size.x+x]: continue
+				depth[y*size.x+x] = z
+				image.set_pixel(x,y,triangle.colour)
+	# One-texel dark outline around the silhouette.
+	var outlined := image.duplicate() as Image
+	for y in range(size.y):
+		for x in range(size.x):
+			if image.get_pixel(x,y).a>0.0: continue
+			for offset: Vector2i in [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:
+				var n := Vector2i(x,y)+offset
+				if n.x>=0 and n.y>=0 and n.x<size.x and n.y<size.y and image.get_pixelv(n).a>0.0:
+					outlined.set_pixel(x,y,Color("08101a"))
+					break
+	var sprite := Sprite3D.new()
+	sprite.name = "Shards"
+	sprite.texture = ImageTexture.create_from_image(outlined)
+	sprite.pixel_size = texel
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.shaded = false
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	# Texture pixel (0,0) is screen `low`; the node origin is screen (0,0).
+	sprite.centered = false
+	sprite.offset = Vector2(low.x,-high.y)
+	return sprite
+
 ## Pixel-art rune shard: a broken ring of dark stone with glowing glyph dots.
-static func _rune_texture(look: Dictionary, random: RandomNumberGenerator) -> ImageTexture:
+## 5x5 force glyphs (rows top to bottom, "#" = lit) drawn in the rune centre.
+const FORCE_GLYPHS := {
+	"nature":["..#..",".###.","#.#.#","..#..","..#.."],
+	"earth":["#####","#...#","#.#.#","#...#","#####"],
+	"water":[".#...","#.#.#","...#.",".#...","#.#.#"],
+	"flame":["..#..",".##..",".###.","#####",".###."],
+	"frost":["#.#.#",".###.","#####",".###.","#.#.#"],
+}
+
+static func _rune_texture(look: Dictionary, random: RandomNumberGenerator, force: String = "") -> ImageTexture:
 	var image := Image.create(REMNANT_PX,REMNANT_PX,false,Image.FORMAT_RGBA8)
 	var centre := Vector2(REMNANT_PX,REMNANT_PX)*0.5
 	var stone := Color("2a2634")
@@ -237,7 +323,12 @@ static func _rune_texture(look: Dictionary, random: RandomNumberGenerator) -> Im
 		var at := centre+Vector2(cos(angle),sin(angle))*9.0
 		image.set_pixel(int(at.x),int(at.y),look.core)
 		image.set_pixel(int(at.x)+1,int(at.y),look.mid)
-	for i in range(6):
-		var at := centre+Vector2(random.randf_range(-4,4),random.randf_range(-4,4))
-		image.set_pixel(int(at.x),int(at.y),look.edge)
+	var glyph: Array = FORCE_GLYPHS.get(force,[])
+	if glyph.is_empty():
+		for i in range(6):
+			var at := centre+Vector2(random.randf_range(-4,4),random.randf_range(-4,4))
+			image.set_pixel(int(at.x),int(at.y),look.edge)
+	for row in range(glyph.size()):
+		for column in range(5):
+			if str(glyph[row])[column]=="#": image.set_pixel(int(centre.x)-2+column,int(centre.y)-2+row,look.mid)
 	return ImageTexture.create_from_image(image)

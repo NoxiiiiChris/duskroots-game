@@ -165,6 +165,14 @@ func learn_recipe(player_id: String, recipe: String) -> bool:
 	_discovered(player_id,"recipe")
 	return true
 
+## Next tier-1 line of an Ancient for this player (0: all seen).
+func learn_lore(player_id: String, ancient: String) -> int:
+	var memory: MatterMemory = matters.get(player_id)
+	if memory==null: return 0
+	var line := memory.learn_lore(ancient)
+	if line>0: _store_matter(player_id)
+	return line
+
 ## A world find (rift remnant) grants its bonus XP.
 func found_remnant(player_id: String) -> void:
 	if matters.has(player_id): _discovered(player_id,"find")
