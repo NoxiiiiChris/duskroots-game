@@ -26,7 +26,7 @@ const PLAQUE := Rect2(112,63,46,15)
 const TRAY_TOP := 96.0
 const CELL := Vector2(24,26)
 const COLUMNS := 10
-const RECIPE := Vector2(86,18)
+const RECIPE := Vector2(74,18)
 const RECIPE_COLUMNS := 3
 const FUSE_RATE := 5.0
 const MESSAGE_SECONDS := 1.8
@@ -79,7 +79,7 @@ func fuse_once() -> Dictionary:
 	var result: Dictionary = app.session.world.fuse("local",slots[0],slots[1])
 	if result.ok:
 		_stream = STREAM_SECONDS
-		if result.discovered: burst(SOCKET,8)
+		if result.discovered: burst(SOCKET,8,MOTES,15.0)
 		if result.discovered: _say(DuskrootLocale.t("FUSION_NEW") % _name(MaterialRegistry.result_of(result.recipe)))
 	else:
 		_say(DuskrootLocale.t({"nothing":"FUSION_NOTHING","energy":"TOOL_NO_ENERGY"}.get(result.reason,"FUSION_MATTER")))
@@ -232,20 +232,22 @@ func _draw_recipes(known: MatterMemory) -> void:
 	var top := TRAY_TOP+rows*CELL.y+8.0
 	var width := art_size(ALTAR).x
 	draw_line(Vector2(24,top),Vector2(width-24,top),Color(RiftToolHud.BRONZE,0.5),1.0)
-	var left := (width-RECIPE_COLUMNS*RECIPE.x)*0.5
-	for index in range(known.recipes.size()):
+	var count := known.recipes.size()
+	for index in range(count):
 		var id: String = known.recipes[index]
+		# Every row is centred in the frame (a short last row too).
+		var in_row := mini(RECIPE_COLUMNS,count-(index/RECIPE_COLUMNS)*RECIPE_COLUMNS)
+		var left := floorf((width-in_row*RECIPE.x)*0.5)
 		var at := Vector2(left+(index%RECIPE_COLUMNS)*RECIPE.x,top+6.0+(index/RECIPE_COLUMNS)*RECIPE.y)
 		var entry := target("recipe",Rect2(at,RECIPE),{"id":id})
 		var hot := hovered(entry)
-		if hot: draw_style_box(RiftUiArt.box("row_highlight"),Rect2(at,RECIPE))
 		var pair: Array = MaterialRegistry.RECIPES[id].pair
 		var colour := ACCENT if hot else DIM
-		icon(RiftUiArt.ingredient(pair[0]),at+Vector2(10,9),11.0,hot)
-		text(at+Vector2(17,12),"+",HORIZONTAL_ALIGNMENT_CENTER,12,7,colour,true)
-		icon(RiftUiArt.ingredient(pair[1]),at+Vector2(36,9),11.0,hot)
-		text(at+Vector2(43,12),"=",HORIZONTAL_ALIGNMENT_CENTER,12,7,colour,true)
-		icon("mat_"+MaterialRegistry.result_of(id),at+Vector2(66,9),12.0,hot)
+		icon(RiftUiArt.ingredient(pair[0]),at+Vector2(9,9),11.0,hot)
+		text(at+Vector2(16,12),"+",HORIZONTAL_ALIGNMENT_CENTER,12,7,colour,true)
+		icon(RiftUiArt.ingredient(pair[1]),at+Vector2(35,9),11.0,hot)
+		text(at+Vector2(42,12),"=",HORIZONTAL_ALIGNMENT_CENTER,12,7,colour,true)
+		icon("mat_"+MaterialRegistry.result_of(id),at+Vector2(62,9),12.0,hot)
 
 static func _short(amount: int) -> String:
 	return str(amount) if amount<1000 else ("%dk" % (amount/1000))

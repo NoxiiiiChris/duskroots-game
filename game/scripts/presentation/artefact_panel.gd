@@ -176,10 +176,12 @@ func counted(key: String, value: int) -> int:
 func pulse() -> float:
 	return [0.0,0.25,0.55,0.8,1.0,0.8,0.55,0.25][int(_time*5.0)%8]
 
-func burst(at: Vector2, count: int = 10, names: Array = MOTES) -> void:
+## Motes flying out from `at`; `start` > 0 lets them start on a ring of
+## that radius (never over what sits at `at`, e.g. a result icon).
+func burst(at: Vector2, count: int = 10, names: Array = MOTES, start: float = 0.0) -> void:
 	for i in range(count):
 		var angle := TAU*i/count+randf()*0.4
-		_motes.append({"pos":at,"vel":Vector2(cos(angle),sin(angle))*(14.0+randf()*10.0),"name":names[i%names.size()],"life":0.35+randf()*0.2})
+		_motes.append({"pos":at+Vector2(cos(angle),sin(angle))*start,"vel":Vector2(cos(angle),sin(angle))*(14.0+randf()*10.0),"name":names[i%names.size()],"life":0.35+randf()*0.2})
 
 # --- Loop and input ----------------------------------------------------------------
 

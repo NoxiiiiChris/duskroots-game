@@ -245,6 +245,25 @@ func matter_of(intent: Dictionary, planned: Dictionary, props: Array = [], water
 
 ## Materials of the steps a cut from `now` down to `target` removes (top
 ## first), plus any rift essence found in natural magic ground.
+## Material of the level ending at step `step` of a column (the one a cut
+## down from `step` would remove first), or "" above the ground.
+func material_at(column: Vector2i, step: int) -> String:
+	var now := height(column)
+	if step>now: return ""
+	var runs := edits.layers(column)
+	var index := runs.size()-2
+	var left := int(runs[index+1]) if index>=0 else 0
+	var at := now
+	while at>step:
+		if index>=0:
+			left -= 1
+			if left<=0:
+				index -= 2
+				if index>=0: left = int(runs[index+1])
+		at -= 1
+	if index>=0: return MaterialRegistry.id_of(runs[index])
+	return MaterialRegistry.natural(natural.biome(column),natural.column(column).x,step)
+
 func _cut_materials(column: Vector2i, now: int, target: int) -> Array[String]:
 	var result: Array[String] = []
 	var runs := edits.layers(column)

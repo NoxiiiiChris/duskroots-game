@@ -199,6 +199,103 @@ func _clip(value: Dictionary, base: Vector3) -> float:
 	var near := (column.x==high.x+1 and column.y>=low.y-1 and column.y<=high.y+1) or (column.y==high.y+1 and column.x>=low.x-1 and column.x<=high.x+1)
 	return float(_cut.floor)*STEP+1.0-base.y if near else INF
 
+## The cut surfaces of the home cutaway as real geometry (A4, user
+## 2026-09-28: no dark holes, no see-through faces): a crown at the cut
+## height on every column that rose above it inside the cut rect (the
+## material's top look with outline and lip toward open air), and a vertical
+## face where masonry outside the rect meets a cut column (its side look).
+## Lit and shadowed like any terrain.
+func _build_cut_caps(low: Vector2i, high: Vector2i, floor: int) -> void:
+	_drop_cut_caps()
+	var authority := world.authority
+	var cut := floor+CUT_STEPS
+	var top := float(cut)*STEP-0.002
+	var inside := func(column: Vector2i) -> bool: return column.x>=low.x and column.x<=high.x+1 and column.y>=low.y and column.y<=high.y+1
+	var surfaces := {}
+	for z in range(low.y-1,high.y+2):
+		for x in range(low.x-1,high.x+2):
+			var column := Vector2i(x,z)
+			if not inside.call(column) or authority.height(column)<=cut: continue
+			var material := authority.material_at(column,cut+1)
+			var crown: SurfaceTool = _cap_surface(surfaces,"mtop:"+material)
+			var open := []
+			for side: Vector2i in [Vector2i(-1,0),Vector2i(1,0),Vector2i(0,-1),Vector2i(0,1)]:
+				var other := column+side
+				# Outline and lip only toward open air (not toward masonry).
+				open.append(authority.height(other)<=cut)
+				# Masonry outside the rect that stays: its face toward the cut.
+				if inside.call(other) or authority.height(other)<=cut: continue
+				var face_top := float(mini(authority.height(other),authority.height(column)))*STEP
+				var face_material := authority.material_at(other,cut+1)
+				_cap_face(_cap_surface(surfaces,"mside:"+face_material),column,side,top,face_top)
+			_cap_crown(crown,column,top,open)
+	if surfaces.is_empty(): return
+	var mesh := ArrayMesh.new()
+	for key: String in surfaces:
+		(surfaces[key] as SurfaceTool).commit(mesh)
+		mesh.surface_set_material(mesh.get_surface_count()-1,MaterialLooks.material(key))
+	_cut_caps = MeshInstance3D.new()
+	_cut_caps.name = "CutCaps"
+	_cut_caps.mesh = mesh
+	add_child(_cut_caps)
+
+func _drop_cut_caps() -> void:
+	if _cut_caps!=null and is_instance_valid(_cut_caps): _cut_caps.queue_free()
+	_cut_caps = null
+
+static func _cap_surface(surfaces: Dictionary, key: String) -> SurfaceTool:
+	if not surfaces.has(key):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		surfaces[key] = st
+	return surfaces[key]
+
+## A crown quad as four triangles around the column centre: toward an open
+## side the edge distance (UV2.y) runs 0 -> 0.25 m (outline and lip of the
+## top shader), toward a cut neighbour it stays 0.25 (no edge).
+static func _cap_crown(st: SurfaceTool, column: Vector2i, y: float, open: Array) -> void:
+	var x0 := column.x*COLUMN
+	var z0 := column.y*COLUMN
+	var centre := Vector3(x0+COLUMN*0.5,y,z0+COLUMN*0.5)
+	var corners := [Vector3(x0,y,z0),Vector3(x0+COLUMN,y,z0),Vector3(x0+COLUMN,y,z0+COLUMN),Vector3(x0,y,z0+COLUMN)]
+	# Sides in _build_cut_caps order: -x, +x, -z, +z -> corner pairs.
+	var pairs := [[3,0],[1,2],[0,1],[2,3]]
+	for index in range(4):
+		var edge := 0.0 if open[index] else COLUMN*0.5
+		for vertex: Array in [[centre,COLUMN*0.5],[corners[pairs[index][0]],edge],[corners[pairs[index][1]],edge]]:
+			st.set_normal(Vector3.UP)
+			st.set_color(Color(1,1,1,10.0))
+			st.set_uv2(Vector2(0,float(vertex[1])))
+			st.add_vertex(vertex[0])
+
+## A vertical face on `side` of a cut column, from the cut up to `top_y`.
+static func _cap_face(st: SurfaceTool, column: Vector2i, side: Vector2i, bottom: float, top_y: float) -> void:
+	if top_y<=bottom: return
+	var x0 := column.x*COLUMN
+	var z0 := column.y*COLUMN
+	var a: Vector3
+	var b: Vector3
+	match side:
+		Vector2i(-1,0): a = Vector3(x0,0,z0+COLUMN); b = Vector3(x0,0,z0)
+		Vector2i(1,0): a = Vector3(x0+COLUMN,0,z0); b = Vector3(x0+COLUMN,0,z0+COLUMN)
+		Vector2i(0,-1): a = Vector3(x0,0,z0); b = Vector3(x0+COLUMN,0,z0)
+		_: a = Vector3(x0+COLUMN,0,z0+COLUMN); b = Vector3(x0,0,z0+COLUMN)
+	var normal := -Vector3(side.x,0,side.y)
+	# Wall UVs run 1 per 2 m like the mesher's.
+	var along := func(p: Vector3) -> float: return (p.x+p.z)*0.5
+	var quad := [[a,bottom],[b,bottom],[b,top_y],[a,bottom],[b,top_y],[a,top_y]]
+	for vertex: Array in quad:
+		var p: Vector3 = vertex[0]
+		var y: float = vertex[1]
+		st.set_normal(normal)
+		st.set_color(Color.WHITE)
+		st.set_uv(Vector2(along.call(p),-y*0.5))
+		st.add_vertex(Vector3(p.x,y,p.z))
+
+## Cut height above the room floor in steps (1 m), as in cutaway.gdshaderinc.
+const CUT_STEPS := 4
+var _cut_caps: MeshInstance3D
+
 ## Cutaway rect margin past the column edges (m), see set_cutaway.
 const EDGE := 0.05
 
@@ -218,6 +315,7 @@ func set_cutaway(room: Dictionary) -> void:
 	_cut = next
 	if next.is_empty():
 		RenderingServer.global_shader_parameter_set("cutaway_rect",Vector4.ZERO)
+		_drop_cut_caps()
 	else:
 		# The camera looks from +x/+z: the walls at the high sides face it.
 		var low: Vector2i = next.low
@@ -227,6 +325,7 @@ func set_cutaway(room: Dictionary) -> void:
 		# near walls' outer faces (they are cut).
 		RenderingServer.global_shader_parameter_set("cutaway_rect",Vector4(low.x*COLUMN+EDGE,low.y*COLUMN+EDGE,(high.x+2)*COLUMN+EDGE,(high.y+2)*COLUMN+EDGE))
 		RenderingServer.global_shader_parameter_set("cutaway_floor",float(next.floor)*STEP)
+		_build_cut_caps(low,high,int(next.floor))
 	for chunk: Vector2i in touched: _rebuild_if_resident(chunk)
 
 # --- Pieces ---------------------------------------------------------------------
@@ -316,7 +415,7 @@ func _fence(body: StaticBody3D, boxes: Boxes, value: Dictionary, base: Vector3, 
 		for y: float in [0.32,0.62]:
 			var a := centre+Vector3(0,y,0)
 			var b := a+reach
-			boxes.box(Vector3(minf(a.x,b.x)-0.03,y,minf(a.z,b.z)-0.03),Vector3(maxf(a.x,b.x)+0.03,y+0.07,maxf(a.z,b.z)+0.03),"top:"+WOOD,"side:"+WOOD)
+			boxes.box(Vector3(minf(a.x,b.x)-0.03,a.y,minf(a.z,b.z)-0.03),Vector3(maxf(a.x,b.x)+0.03,a.y+0.07,maxf(a.z,b.z)+0.03),"top:"+WOOD,"side:"+WOOD)
 	_collide(body,base+Vector3(0.1,0,0.1),base+Vector3(COLUMN-0.1,0.8,COLUMN-0.1))
 
 ## Chest: planks with bronze bands, a sapphire lock and a lid on a stepped hinge.

@@ -25,9 +25,11 @@ visual review and the merge.
 - **Presentation** (`world/structure_presenter.gd`): per-chunk box meshes
   in the tile-pack look, double-sided; plot pylons with stepped hover and
   the plot line in Shape/Dissolve; doors and chest lids swing in five hard
-  frames with a settle and threshold dust; home cutaway (terrain shaders +
-  hidden roof plates, doors/windows in cut walls shortened, a dark cap
-  where a wall is cut).
+  frames with a settle and threshold dust; home cutaway (terrain shaders
+  hide the camera-side walls above 1 m, roof plates are hidden, doors and
+  windows in cut walls shortened; the cut surfaces are real geometry —
+  crowns in the material's top look with outline and lip, vertical faces
+  where a far wall meets a cut one — so no dark holes or see-through faces).
 - **Base gameplay** (`gameplay/base_controller.gd`, `world/housing_rooms.gd`):
   E at door/core/chest, room recognition (walls, roof, door) → home
   (HP 2/s, double rift refill, no rain, "Home" note), respawn and echo.
