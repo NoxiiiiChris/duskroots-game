@@ -420,8 +420,8 @@ MEMORY    place(-3,7) −0.6 s0.8 · actor(player_1) +0.3 s0.5
 - Mob replication is **not in A5** today, so it has to be added when this
   lands (A7 at the latest).
 - Fixed brain tick, xorshift RNG per spawn (already in the code), no global
-  RNG; drives and weights are quantised on save (1/1024) so load/save is
-  exact.
+  RNG; state is saved at full precision (JSON `full_precision`, the 64-bit
+  RNG state as a string), so load/save is exact (proven in the prototype).
 - Save schema bump with migration (existing pattern); creature records in
   region files, not in `save.json`.
 
@@ -542,7 +542,7 @@ or remembers.
 - **Why Duskroot**: real science as a mystery the player decodes by
   experiment, which fits "Observation → Insight".
 
-## 18. Prototype roadmap (only after the user says go)
+## 18. Prototype (built 2026-09-28, isolated)
 
 An isolated prototype that does not touch the game:
 
@@ -572,6 +572,60 @@ Measured comparison:
 - Save/load exactness.
 
 Integration into the game only if B/C show an observable gain over A.
+
+### 18.1 Results (2026-09-28)
+
+Built as planned in `game/prototype/neuro/` (excluded from exports; no game
+file changed; the lab puppets the real Fadenfuchs node with its decision code
+switched off).
+
+How to run it:
+- Benchmark: `Godot --headless --path game --script res://prototype/neuro/run_benchmark.gd`
+  writes `artifacts/neuro-prototype/benchmark.md` / `.json`.
+- Lab: `Godot --path game res://prototype/neuro/neuro_lab.tscn`, interactive, or
+  with `-- --capture` for eight comparison shots `lab_*.png`.
+
+Behaviour, same scripted situations for each brain (M4, GDScript):
+
+| Situation | A classic (today) | B bio | C mushroom |
+|---|---|---|---|
+| Player walks straight at the fox | lets you come to 1.5 m, watches | flees at 3.4 m (looming) | flees at 4.0 m |
+| Player sprints at it | flees at 5.5 m | flees at 10.3 m | flees at 11.2 m |
+| Sprint past, behind a wall, 5 m | **flees through the wall** (omniscient) | hears it damped, turns, stays | same as B |
+| Loud rift blast 10 m away | ignores it | flees | flees |
+| Player stands calmly at 5.5 m | comes to 3 m, watches | comes to 3 m (curiosity, trust) | watches from 6 m |
+| Share of time near a scare place the next day (16 foxes; A with the same scare = no memory) | 78 % | **58 %** | **49 %** |
+| Same after 7 game days (forgetting) | 81 % | 66 % | 69 % |
+| Same run twice / save-load mid-run | identical / exact | identical / exact | identical / exact |
+| Save size of one brain | 95 B | 232 B | 1.9 KB |
+| Cost per brain tick | ~5–10 µs | ~40–70 µs | ~130–280 µs |
+| 100 foxes, LOD tiers (10/2 Hz, background event-based) | 0.02 ms/frame | 0.1–0.15 ms/frame | 0.5 ms/frame |
+| 100 foxes, all at 10 Hz | 0.1 ms/frame | 0.6–0.8 ms/frame | 2.1–2.6 ms/frame |
+
+Verdict (Opus):
+- **B shows an observable gain over A**:
+  - Walls and darkness matter.
+  - Noise scares.
+  - A direct approach reads differently from a calm one.
+  - The fox avoids a scare place for days and then forgets.
+  - It stays deterministic, saves exactly and fits the ≤ 1 ms budget with LOD
+    tiers.
+  - The existing identity ("comes closer to a calm player") is kept.
+- **C** learns and generalises more strongly but costs 3–5× more and is
+  harder to read. Its inspector shows "KC synapses changed", not named traces.
+  It should only return for the Moosling (Concept B) if generalisation turns
+  out to matter there.
+- Found by the prototype, needed before integration:
+  - The game has no local obstacle avoidance; a fleeing fox runs into a wall
+    and stops.
+  - A noise event bus.
+  - Tuning of shyness: flight distance and memory strength. These are design
+    values for the user.
+- Remaining limits of the prototype:
+  - Flat arena, one player, no terrain steps.
+  - The classic port is 1:1 apart from the documented deviations in
+    `brain_classic.gd`.
+  - Timings vary ±30 % between runs on a loaded machine.
 
 ## 19. What should not be built
 
