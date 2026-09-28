@@ -28,7 +28,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (cutaway_hides(world_pos)) discard;
+	if (cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
 	vec2 px = floor(world_pos.xz * px_per_metre);
 	vec2 p = (px + 0.5) / px_per_metre;
 	vec3 color = texture(tile, fract(p / tile_metres)).rgb;

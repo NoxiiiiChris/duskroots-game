@@ -38,7 +38,8 @@ var _preview_line: MeshInstance3D
 var _hovering: Array[Node3D] = []
 var _lines_shown := false
 var _time := 0.0
-## Housing cutaway (A4): the home room's bounding box {low, high, floor}.
+## Housing cutaway (A4, per floor A4.5): the home room's bounding box
+## {low, high, floor, ceiling, cellar}.
 var _cut := {}
 static var _materials := {}
 
@@ -147,8 +148,9 @@ func _plates(boxes: Boxes, body: StaticBody3D, plates: Dictionary, layer: Struct
 		var row := Vector3i(key.z,span.x,span.y-span.x)
 		if not rows.has(row): rows[row] = []
 		(rows[row] as Array).append(key.x)
-		if _cut_away(key): continue
-		_plate_body(boxes,layer,key,plates[key],span,spans)
+		var drawn := _drawn(layer,key,spans)
+		if drawn.y<=drawn.x: continue
+		_plate_body(boxes,layer,key,plates[key],drawn,spans)
 	# Collision: runs of equal visible slabs along x become one box.
 	for row: Vector3i in rows:
 		var xs: Array = rows[row]
@@ -175,7 +177,8 @@ const ARC := 3
 func _plate_body(boxes: Boxes, layer: StructureLayer, key: Vector3i, value: Vector4i, span: Vector2i, spans: Dictionary) -> void:
 	var id := MaterialRegistry.id_of(value.x)
 	var column := Vector2i(key.x,key.z)
-	var top := key.y+value.y
+	# The drawn top: the plate's own, or the cutaway's cut through it.
+	var top := span.y
 	var soft := StructureLayer.is_soft(value)
 	# Natural plates (ledges, arches, islands) wear the terrain of their
 	# biome: its pack top and cliff side (A4.5, like the mockup forms).
@@ -191,10 +194,14 @@ func _plate_body(boxes: Boxes, layer: StructureLayer, key: Vector3i, value: Vect
 	var covers: Array = []
 	for side: Array in Boxes.SIDES:
 		var other: Vector2i = column+(side[0] as Vector2i)
-		joined.append(_plate_top_at(layer,other,top))
-		ground.append(world.authority.height(other))
 		var taken: Array[Vector2i] = []
-		for bottom: int in layer.plate_levels(other): taken.append(_visible_span(layer,Vector3i(other.x,bottom,other.y),spans))
+		var meets := false
+		for bottom: int in layer.plate_levels(other):
+			var near := _drawn(layer,Vector3i(other.x,bottom,other.y),spans)
+			if near.y>near.x: taken.append(near)
+			if near.y==top: meets = true
+		joined.append(meets)
+		ground.append(world.authority.height(other))
 		covers.append(taken)
 	var rounded: Array[bool] = []
 	for k in range(4): rounded.append(soft and not joined[k] and not joined[(k+1)%4])
@@ -304,13 +311,25 @@ static func _collide(body: StaticBody3D, low: Vector3, high: Vector3) -> Collisi
 	body.add_child(shape)
 	return shape
 
-## True for a plate above 1 m over the home room and its walls (hidden
-## while the player is inside; collision stays).
-func _cut_away(key: Vector3i) -> bool:
-	if _cut.is_empty(): return false
+## The drawn steps of a plate: its visible span, cut by the home cutaway
+## (A4.5, 3A): over the room and its camera-side walls at floor + 1 m, over
+## the room with all its walls at the ceiling of the player's floor (the far
+## walls end there, floors above disappear). Collision stays whole.
+func _drawn(layer: StructureLayer, key: Vector3i, spans: Dictionary) -> Vector2i:
+	var span := _visible_span(layer,key,spans)
+	var limit := _cut_top(Vector2i(key.x,key.z))
+	return Vector2i(span.x,mini(span.y,limit))
+
+## Highest step the cutaway leaves visible on a column (2147483647: all).
+func _cut_top(column: Vector2i) -> int:
+	if _cut.is_empty(): return 2147483647
 	var low: Vector2i = _cut.low
 	var high: Vector2i = _cut.high
-	return key.x>=low.x-1 and key.x<=high.x+1 and key.z>=low.y-1 and key.z<=high.y+1 and key.y>=int(_cut.floor)+4
+	var result := 2147483647
+	if column.x>=low.x-1 and column.x<=high.x+1 and column.y>=low.y-1 and column.y<=high.y+1: result = int(_cut.ceiling)
+	if not _cut.cellar and column.x>=low.x and column.x<=high.x+1 and column.y>=low.y and column.y<=high.y+1:
+		result = mini(result,int(_cut.floor)+CUT_STEPS)
+	return result
 
 ## Visible height (m above `base`) of a door or window in the cut
 ## camera-side walls of the home room (INF elsewhere); collision stays.
@@ -320,7 +339,9 @@ func _clip(value: Dictionary, base: Vector3) -> float:
 	var high: Vector2i = _cut.high
 	var column: Vector2i = value.column
 	var near := (column.x==high.x+1 and column.y>=low.y-1 and column.y<=high.y+1) or (column.y==high.y+1 and column.x>=low.x-1 and column.x<=high.x+1)
-	return float(_cut.floor)*STEP+1.0-base.y if near else INF
+	if near and not _cut.cellar: return float(_cut.floor)*STEP+1.0-base.y
+	# Above the ceiling of the player's floor: gone (3A).
+	return float(_cut_top(column))*STEP-base.y
 
 ## The cut surfaces of the home cutaway as real geometry (A4, user
 ## 2026-09-28: no dark holes, no see-through faces): a crown at the cut
@@ -426,8 +447,21 @@ const EDGE := 0.05
 ## HousingRooms ({} = off). Terrain shaders hide everything above 1 m over
 ## the room and its camera-side walls (global uniforms); roof plates above
 ## the room are left out of the chunk meshes.
+## A4.5 (3A per floor): everything above the ceiling of the player's floor
+## over the room and all its walls goes too (`cutaway_outer`). A cellar (the
+## ground outside its camera-side walls stands a storey above its floor) is
+## not cut: the camera-side terrain in front of it is dithered to half
+## (`cutaway_fade`), because a 1 m cut hides a deep cellar's floor.
 func set_cutaway(room: Dictionary) -> void:
-	var next := {} if room.is_empty() else {"low":room.low,"high":room.high,"floor":int(room.floor)}
+	var next := {}
+	if not room.is_empty():
+		var low: Vector2i = room.low
+		var high: Vector2i = room.high
+		var floor := int(room.floor)
+		var middle := Vector2i((low.x+high.x)>>1,(low.y+high.y)>>1)
+		var outside := mini(world.authority.height(Vector2i(high.x+2,middle.y)),world.authority.height(Vector2i(middle.x,high.y+2)))
+		next = {"low":low,"high":high,"floor":floor,"ceiling":int(room.get("ceiling",floor+HousingRooms.HEADROOM)),
+			"cellar":outside>=floor+HousingRooms.WALL,"depth":maxi(0,outside-floor)}
 	if next==_cut: return
 	var touched := {}
 	for area: Dictionary in [_cut,next]:
@@ -437,7 +471,7 @@ func set_cutaway(room: Dictionary) -> void:
 				for dx in range(-1,2): touched[chunk+Vector2i(dx,dy)] = true
 	_cut = next
 	if next.is_empty():
-		RenderingServer.global_shader_parameter_set("cutaway_rect",Vector4.ZERO)
+		for name: String in ["cutaway_rect","cutaway_outer","cutaway_fade"]: RenderingServer.global_shader_parameter_set(name,Vector4.ZERO)
 		_drop_cut_caps()
 	else:
 		# The camera looks from +x/+z: the walls at the high sides face it.
@@ -446,28 +480,44 @@ func set_cutaway(room: Dictionary) -> void:
 		# Wall faces lie on the column edges: the rect starts just inside the
 		# room (the far walls' inner faces stay) and ends just beyond the
 		# near walls' outer faces (they are cut).
-		RenderingServer.global_shader_parameter_set("cutaway_rect",Vector4(low.x*COLUMN+EDGE,low.y*COLUMN+EDGE,(high.x+2)*COLUMN+EDGE,(high.y+2)*COLUMN+EDGE))
+		var near := Vector4(low.x*COLUMN+EDGE,low.y*COLUMN+EDGE,(high.x+2)*COLUMN+EDGE,(high.y+2)*COLUMN+EDGE)
+		RenderingServer.global_shader_parameter_set("cutaway_rect",Vector4.ZERO if next.cellar else near)
 		RenderingServer.global_shader_parameter_set("cutaway_floor",float(next.floor)*STEP)
-		_build_cut_caps(low,high,int(next.floor))
+		RenderingServer.global_shader_parameter_set("cutaway_outer",Vector4((low.x-1)*COLUMN,(low.y-1)*COLUMN,(high.x+2)*COLUMN,(high.y+2)*COLUMN))
+		RenderingServer.global_shader_parameter_set("cutaway_ceiling",float(next.ceiling)*STEP-0.001)
+		if next.cellar:
+			# The terrain in front of the cellar out to where the view ray from
+			# its floor meets the ground (depth x 1.4 toward the camera).
+			var reach := ceili(float(next.depth)*STEP*1.4/COLUMN)
+			RenderingServer.global_shader_parameter_set("cutaway_fade",Vector4(low.x*COLUMN+EDGE,low.y*COLUMN+EDGE,(high.x+2+reach)*COLUMN,(high.y+2+reach)*COLUMN))
+			_drop_cut_caps()
+		else:
+			RenderingServer.global_shader_parameter_set("cutaway_fade",Vector4.ZERO)
+			_build_cut_caps(low,high,int(next.floor))
 	for chunk: Vector2i in touched: _rebuild_if_resident(chunk)
 
-## True when the housing cutaway hides a world point (the rect and height
-## of cutaway.gdshaderinc; structure plates are left out one column further
-## on the far sides, see _cut_away). The rift tool's rays pass through what
-## the player cannot see (A4.5).
-func hides(point: Vector3, structure: bool = false) -> bool:
+## True when the housing cutaway hides a world point (cutaway.gdshaderinc
+## and _cut_top; the dithered terrain in front of a cellar counts as hidden).
+## The rift tool's rays pass through what the player cannot see (A4.5).
+func hides(point: Vector3, _structure: bool = false) -> bool:
 	if _cut.is_empty(): return false
+	var column := TerrainEdits.column_at(point.x,point.z)
+	if point.y>float(_cut_top(column))*STEP-0.001: return true
+	if not _cut.cellar: return false
 	var low: Vector2i = _cut.low
 	var high: Vector2i = _cut.high
-	var start := Vector2((low.x-1)*COLUMN,(low.y-1)*COLUMN) if structure else Vector2(low.x*COLUMN+EDGE,low.y*COLUMN+EDGE)
-	return point.x>=start.x and point.x<(high.x+2)*COLUMN+EDGE and point.z>=start.y and point.z<(high.y+2)*COLUMN+EDGE \
-		and point.y>float(_cut.floor)*STEP+1.0-0.001
+	var reach := ceili(float(_cut.depth)*STEP*1.4/COLUMN)
+	return column.x>=low.x and column.y>=low.y and column.x<=high.x+1+reach and column.y<=high.y+1+reach and point.y>float(_cut.floor)*STEP+1.0
+
 
 # --- Pieces ---------------------------------------------------------------------
 
 func _piece(root: Node3D, body: StaticBody3D, boxes: Boxes, value: Dictionary, layer: StructureLayer) -> void:
 	var column: Vector2i = value.column
 	var base := Vector3(column.x*COLUMN,int(value.level)*STEP,column.y*COLUMN)
+	# Pieces standing in the cut (above the player's floor) are not drawn;
+	# doors and windows clip themselves and keep their collision.
+	if not value.kind in ["door","window"] and _clip(value,base)<=0.0: return
 	match str(value.kind):
 		"door": _door(root,body,boxes,value,base)
 		"window": _window(body,boxes,value,base)

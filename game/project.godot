@@ -64,3 +64,15 @@ cutaway_floor={
 "type": "float",
 "value": 0.0
 }
+cutaway_outer={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+cutaway_ceiling={
+"type": "float",
+"value": 0.0
+}
+cutaway_fade={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
