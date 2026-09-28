@@ -425,9 +425,13 @@ func app_checks() -> void:
 	app.player.set_physics_process(false)
 	app.player.position = far+Vector3.UP*20
 	app.last_safe_position = app.player.position
+	# The runtime must have re-centred on the new area first; right after the
+	# teleport it still reports the old (settled) centre.
+	var far_key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(far))
 	for i in range(600):
 		await physics_frame
-		if world.runtime.settled() and world._jobs.is_empty(): break
+		var centred: bool = world.runtime.center!=null and ChunkRuntimeCoordinator.key_for(world.runtime.center)==far_key
+		if centred and world.runtime.settled() and world.jobs_idle(): break
 	print("METRIC streaming peak %.1f ms %s" % [world.step_peak_ms,world.peak_parts])
 	check(world.step_peak_ms<16.7,"Streaming stays inside one 60 fps frame: peak %.1f ms (%s)" % [world.step_peak_ms,world.peak_parts])
 	var ground := world.terrain_ray(far.x,far.z,app.player.get_rid())

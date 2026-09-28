@@ -3,7 +3,7 @@
 Status: `Implemented` (revised 2026-09-26 after the user's first test) — awaiting the user's review.
 Decisions: [alpha-plan §4.1](../../../alpha-plan.md). Runtime: `game/scripts/gameplay/rift_tool.gd`,
 `game/scripts/presentation/rift_fx.gd`, `game/scripts/presentation/rift_tool_hud.gd`, shaders
-`game/art/shaders/fx/rift_focus.gdshader` and `rift_slash.gdshader`.
+`game/art/shaders/fx/dr_fx_rift_focus.gdshader` and `dr_fx_rift_slash.gdshader`.
 
 | Field | Record |
 |---|---|

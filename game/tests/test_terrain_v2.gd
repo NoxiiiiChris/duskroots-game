@@ -50,12 +50,14 @@ func walk(dir: String, seconds: float, jump_after := -1.0) -> Array:
 	var slow: float = 4.5/float(app.player.walk_speed())
 	seconds *= slow
 	if jump_after>=0.0: jump_after *= slow
-	var began := Time.get_ticks_msec()
-	var until := began+int(seconds*1000.0)
+	# Physics ticks, not wall-clock time: under load the clock outruns the
+	# simulation and the jump would come late.
+	var ticks := Engine.physics_ticks_per_second
+	var jump_tick := int(jump_after*ticks) if jump_after>=0.0 else -1
 	var jumped := false
-	while Time.get_ticks_msec()<until:
+	for tick in range(int(seconds*ticks)):
 		await physics_frame
-		if jump_after>=0.0 and not jumped and Time.get_ticks_msec()-began>=int(jump_after*1000.0) and app.player.is_on_floor():
+		if jump_tick>=0 and not jumped and tick>=jump_tick and app.player.is_on_floor():
 			jumped = app.player.start_jump()
 		slowest = minf(slowest,app.player.terrain_speed_scale)
 	for action: String in INPUTS[dir]: Input.action_release(action)

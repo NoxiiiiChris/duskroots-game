@@ -5,13 +5,27 @@ extends MeshInstance3D
 ## and props read as standing on the ground (user request 2026-09-23). It
 ## shrinks while its owner is airborne.
 
-## Materials per fade step (0 full, 1 lighter, 2 faint).
+## Two hard steps (pixel look): core and rim alpha inside these radii (share
+## of the ellipse); props (strong) are darker than actors. GroundCover shades
+## the grass under a shadow with the same values.
+const CORE_RADIUS := 0.6
+const RIM_RADIUS := 0.95
+const CORE := 0.34
+const RIM := 0.18
+const STRONG_CORE := 0.5
+const STRONG_RIM := 0.28
+## Materials per strength and fade step (0 full, 1 lighter, 2 faint).
 const FADES := [1.0,0.7,0.45]
 static var _materials := {}
 var base_size := Vector2(0.5,0.25)
+var strong := false
 
-static func material(fade: int = 0) -> StandardMaterial3D:
-	if _materials.has(fade): return _materials[fade]
+## `strong`: props (user 2026-09-27) take a darker core than actors.
+static func material(strong_core: bool = false, fade: int = 0) -> StandardMaterial3D:
+	var key := Vector2i(int(strong_core),fade)
+	if _materials.has(key): return _materials[key]
+	var core := STRONG_CORE if strong_core else CORE
+	var rim := STRONG_RIM if strong_core else RIM
 	var size := 16
 	var factor: float = FADES[fade]
 	var image := Image.create(size,size,false,Image.FORMAT_RGBA8)
@@ -19,7 +33,7 @@ static func material(fade: int = 0) -> StandardMaterial3D:
 		for x in range(size):
 			var d := Vector2(x+0.5-size/2.0,y+0.5-size/2.0).length()/(size/2.0)
 			# Two hard steps keep the pixel-art look: dense core, light rim.
-			var alpha := 0.34 if d<0.6 else (0.18 if d<0.95 else 0.0)
+			var alpha := core if d<CORE_RADIUS else (rim if d<RIM_RADIUS else 0.0)
 			image.set_pixel(x,y,Color(0.03,0.04,0.06,alpha*factor))
 	var result := StandardMaterial3D.new()
 	result.albedo_texture = ImageTexture.create_from_image(image)
@@ -28,19 +42,20 @@ static func material(fade: int = 0) -> StandardMaterial3D:
 	result.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	result.cull_mode = BaseMaterial3D.CULL_DISABLED
 	result.render_priority = -1
-	_materials[fade] = result
+	_materials[key] = result
 	return result
 
 ## `size`: ground ellipse in metres (screen width, depth).
-static func create(size: Vector2) -> ContactShadow:
+static func create(size: Vector2, strong_core: bool = false) -> ContactShadow:
 	var shadow := ContactShadow.new()
 	shadow.name = "ContactShadow"
 	shadow.base_size = size
+	shadow.strong = strong_core
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
 	quad.orientation = PlaneMesh.FACE_Y
 	shadow.mesh = quad
-	shadow.material_override = material()
+	shadow.material_override = material(strong_core)
 	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	shadow.position.y = 0.03
 	# The ellipse's long axis runs screen-horizontal.
@@ -54,4 +69,4 @@ func follow(height: float) -> void:
 	var shrink := clampf(1.0-height*0.35,0.45,1.0)
 	scale = Vector3(base_size.x*shrink,1,base_size.y*shrink)
 	var fade := 0 if height<0.35 else (1 if height<1.2 else 2)
-	material_override = material(fade)
+	material_override = material(strong,fade)

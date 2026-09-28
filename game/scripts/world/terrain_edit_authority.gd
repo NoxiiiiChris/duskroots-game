@@ -337,6 +337,16 @@ func _apply(intent: Dictionary, planned: Dictionary, style: int, props: Array = 
 	for info: Dictionary in props:
 		edits.remove(info.chunk,info.key,next)
 		removed_props.append(info.key)
+		# The ground a dissolved prop stood on lies bare (user 2026-09-28): its
+		# top step shows the biome's own material there (earth under grass),
+		# stored like a built step so it saves and dissolves the same way.
+		for column: Vector2i in info.get("columns",[]):
+			if planned.has(column) or edits.has_column(column) or natural==null: continue
+			var top := height(column)
+			var bare := MaterialRegistry.natural(natural.biome(column),natural.column(column).x,top)
+			edits.set_column(column,Vector3i(top,TerrainEdits.SOFT,water(column)),next)
+			edits.set_layers(column,PackedByteArray([MaterialRegistry.index_of(bare),1]),next)
+			changed.append(column)
 	var flooded := _flood(changed,next)
 	changed.append_array(flooded)
 	if changed.is_empty() and removed_props.is_empty(): edits.revision = maxi(edits.revision,next)

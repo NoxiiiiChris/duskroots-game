@@ -1,0 +1,106 @@
+{
+  "source": "art/blender/props/ancient_traces/source/ancient_traces_source.glb",
+  "tool": "tools/blender_pixel/props/split_sources.py",
+  "cell": 0.004,
+  "dilate": null,
+  "x_splits": [
+    -0.5,
+    -0.205,
+    0.035,
+    0.36,
+    0.595
+  ],
+  "merged_specks": 0,
+  "objects": [
+    {
+      "id": "ancient_traces_00",
+      "faces_source": 2799,
+      "faces": 2799,
+      "size": [
+        0.4296,
+        0.4292,
+        0.412
+      ],
+      "base": [
+        -0.7286,
+        0.0108,
+        -0.2361
+      ]
+    },
+    {
+      "id": "ancient_traces_01",
+      "faces_source": 841,
+      "faces": 841,
+      "size": [
+        0.2658,
+        0.1997,
+        0.4462
+      ],
+      "base": [
+        -0.3618,
+        -0.056,
+        -0.2363
+      ]
+    },
+    {
+      "id": "ancient_traces_02",
+      "faces_source": 692,
+      "faces": 692,
+      "size": [
+        0.212,
+        0.1851,
+        0.4702
+      ],
+      "base": [
+        -0.0783,
+        -0.0571,
+        -0.2362
+      ]
+    },
+    {
+      "id": "ancient_traces_03",
+      "faces_source": 614,
+      "faces": 614,
+      "size": [
+        0.316,
+        0.3303,
+        0.1665
+      ],
+      "base": [
+        0.2013,
+        0.0175,
+        -0.2361
+      ]
+    },
+    {
+      "id": "ancient_traces_04",
+      "faces_source": 792,
+      "faces": 792,
+      "size": [
+        0.2201,
+        0.377,
+        0.3888
+      ],
+      "base": [
+        0.4708,
+        0.0133,
+        -0.2361
+      ]
+    },
+    {
+      "id": "ancient_traces_05",
+      "faces_source": 856,
+      "faces": 856,
+      "size": [
+        0.337,
+        0.4318,
+        0.1775
+      ],
+      "base": [
+        0.7788,
+        -0.0082,
+        -0.2361
+      ]
+    }
+  ]
+}

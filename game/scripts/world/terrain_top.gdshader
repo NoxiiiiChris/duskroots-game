@@ -30,6 +30,10 @@ uniform int set_of[12];
 uniform vec3 tint_of[12];
 uniform float tile_metres = 8.0;
 uniform float px_per_metre = 32.0;
+// Ground depth per screen row relative to width: the iso view shows depth at
+// sin(35.26 deg) and the props' vertical metres at cos(35.26 deg), so a
+// ground texel is 1/0.7071 as deep as wide to match the props' pixel aspect.
+uniform float screen_squash = 0.70710678;
 uniform float overlay_chance = 0.7;
 uniform float macro_metres = 24.0;
 uniform float macro_strength = 0.07;
@@ -97,8 +101,16 @@ void vertex() {
 
 void fragment() {
 	if (cutaway_hides(world_pos)) discard;
-	vec2 px = floor(world_pos.xz * px_per_metre);
-	vec2 p = (px + 0.5) / px_per_metre;
+	// Screen-aligned texel grid (user 2026-09-28): u runs along the screen's
+	// x axis, v down the screen, squashed so a texel shows with the props'
+	// pixel aspect; drawn motifs (grass blades) stand upright on screen.
+	vec2 screen = vec2(world_pos.x - world_pos.z, (world_pos.x + world_pos.z) * screen_squash) * 0.70710678;
+	vec2 px = floor(screen * px_per_metre);
+	vec2 sp = (px + 0.5) / px_per_metre;
+	// The texel centre back in world metres (biomes, edges, noise).
+	float along = sp.x * 1.41421356;
+	float toward = sp.y * 1.41421356 / screen_squash;
+	vec2 p = vec2(along + toward, toward - along) * 0.5;
 	vec2 cell = floor(p / cell_metres);
 	vec2 local_cell = cell - floor(chunk_origin / cell_metres) + 1.0;
 	vec4 own = texelFetch(biome_map, ivec2(clamp(local_cell, vec2(0.0), vec2(9.0))), 0);
@@ -144,16 +156,13 @@ void fragment() {
 	}
 	if (bed) biome = bed_biome;
 	int set = set_of[biome];
-	vec3 color = base_color(set, p / tile_metres);
-	// Overlay: per-block orientation (4 rotations x mirror) or hidden.
-	vec2 block = floor(p / tile_metres);
-	vec2 local = fract(p / tile_metres);
+	vec3 color = base_color(set, sp / tile_metres);
+	// Overlay: per-block mirror or hidden (motifs are drawn upright on
+	// screen, so they are never turned).
+	vec2 block = floor(sp / tile_metres);
+	vec2 local = fract(sp / tile_metres);
 	float pick = hash(block + vec2(17.0, 3.0));
 	if (pick < overlay_chance) {
-		int turn = int(floor(hash(block + vec2(5.0, 11.0)) * 4.0));
-		if (turn == 1) local = vec2(local.y, 1.0 - local.x);
-		else if (turn == 2) local = 1.0 - local;
-		else if (turn == 3) local = vec2(1.0 - local.y, local.x);
 		if (hash(block + vec2(9.0, 29.0)) < 0.5) local.x = 1.0 - local.x;
 		vec4 over = overlay_color(set, local);
 		if (over.a > 0.5) color = over.rgb;

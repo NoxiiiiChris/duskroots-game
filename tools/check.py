@@ -165,7 +165,10 @@ commands = [
     ('chunk-request-batch-plan-tests', ['--headless', '--script', 'res://tests/test_chunk_request_batch_plan.gd']),
     ('chunk-request-ledger-tests', ['--headless', '--script', 'res://tests/test_chunk_request_ledger.gd']),
     ('chunk-generation-request-envelope-tests', ['--headless', '--script', 'res://tests/test_chunk_generation_request_envelope.gd']),
-    ('generated-world-tests', ['--script', 'res://tests/test_generated_world.gd', '--', '--world-visible', '--world-output='+str(root / 'artifacts/generated-world')]),
+    # Headless: a real window stalls when macOS throttles it (user decision
+    # 2026-09-28). The graphical 60 s walk with captures runs by hand:
+    # Godot --path game --script res://tests/test_generated_world.gd -- --world-visible --world-output=<dir>
+    ('generated-world-tests', ['--headless', '--script', 'res://tests/test_generated_world.gd']),
     ('session-state-tests', ['--headless', '--script', 'res://tests/test_session_state.gd']),
     ('save-system-tests', ['--headless', '--script', 'res://tests/test_save_system.gd']),
     ('playable-duskroot-tests', ['--headless', '--script', 'res://tests/test_playable_duskroot.gd']),
@@ -186,6 +189,11 @@ commands = [
     ('entity-foundation-tests', ['--headless', '--script', 'res://tests/test_entity_foundation.gd']),
     ('settings-tests', ['--headless', '--script', 'res://tests/test_settings.gd']),
     ('world-catalogue-tests', ['--headless', '--script', 'res://tests/test_world_catalogue.gd']),
+    # Terrain edits, matter memory and structures (A1-A4) and the 60 s soak.
+    ('terrain-edit-tests', ['--headless', '--script', 'res://tests/test_terrain_edits.gd']),
+    ('matter-memory-tests', ['--headless', '--script', 'res://tests/test_matter_memory.gd']),
+    ('structure-tests', ['--headless', '--script', 'res://tests/test_structures.gd']),
+    ('runtime-stability-tests', ['--headless', '--script', 'res://tests/test_runtime_stability.gd']),
 ]
 check_duskroot_naming()
 check_typography()

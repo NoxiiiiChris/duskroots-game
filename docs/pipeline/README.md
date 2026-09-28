@@ -16,11 +16,11 @@ from the brief. It does not replace the brief.
 | Render profile | **Active: `tools/blender_pixel/profiles/duskroot_pixel_192.json`** (192×192, anchor (96,144), 2-px outline). Alternatives kept: `duskroot_pixel.json` (128×2), `_160`, `_256` |
 | Rebuild + export | `python3 tools/blender_pixel/build.py rifthollow static idle walk run jump fall sprint_jump`, then `python3 tools/blender_pixel/godot_export.py rifthollow --version v1 --activate`, then a Godot import (the new PNG `.import` files are committed) |
 | Archive | `~/Desktop/Duskroot_Archive/2026-09-24_old_player_character_and_pipelines.zip` (11,910 files, sha256 `f335bb89f6dbbd3191e96199e6f43af919f3024484b32cfc822bddf3868ea2ac`, contains `ARCHIVE_MANIFEST.json` with a per-file sha256 and the old registry entry). Git history keeps everything |
-| Next step | Fresh session: use the project skill `.claude/skills/duskroot-blender-sprites` (start the session in `../Farming`). Queue (user 2026-09-25, scope asked per item): 2. Moosling rebuild (done 2026-09-26, pending in-game approval and merge); 3. fox = **Fadenfuchs** (integrated as a wild animal 2026-09-27, taming later, see "Fadenfuchs" below); 4. trees, bushes, rocks and crystal rocks from attached GLBs, static, crystals tinted by biome/element shaders; 5. **the eight Ancients last** (user 2026-09-26: only after the animals/props stand), sources `art/blender/ancients/` (Nerevyth's back must be reshaped first). Source models (hashes, repo and archive paths, inspection): `art/blender/SOURCE_MODELS.md` |
+| Next step | Fresh session: use the project skill `.claude/skills/duskroot-blender-sprites` (start the session in `../Farming`). Queue (user 2026-09-25, scope asked per item): 2. Moosling rebuild (done 2026-09-26, pending in-game approval and merge); 3. fox = **Fadenfuchs** (integrated as a wild animal 2026-09-27, taming later, see "Fadenfuchs" below); 4. trees, bushes, rocks and crystal rocks from attached GLBs (**built 2026-09-27 in look C+, review fixes and Ancient traces in C+ done, all 2D pack props removed, in-game review pending**, see "World props" below); 5. **the eight Ancients last** (user 2026-09-26: only after the animals/props stand), sources `art/blender/ancients/` (Nerevyth's back must be reshaped first). Source models (hashes, repo and archive paths, inspection): `art/blender/SOURCE_MODELS.md` |
 
 ### Merge notes (historical, merge done 2026-09-25)
 - The branch touches files the parallel session also works on: `game/scripts/gameplay/player.gd`, `game/scripts/presentation/animation_showcase.gd`, `game/scripts/assets/asset_loader.gd`, `game/assets/registry/assets.json`, `game/art/2d/duskroot_asset_manifest.json`, `game/scenes/main.tscn` (2D rig experiment removed), tests (`test_sprite_contract`, `test_motion_integration`, `test_asset_pipeline`, `test_art_ui`, `test_clean_world`), `tools/check.py` (PixelLab unit step and asset-lab smoke removed), `AGENTS.md`, `Documentation/domains/characters/decisions.md`.
-- Pre-existing failures on main (not caused by this branch): `check.py` stops at the shader naming contract (`game/art/shaders/ui/space_backdrop.gdshader` lacks the `dr_` prefix, commit 84ce2464), and Godot tests such as `test_foundation` report viewport/RID leaks at exit, which `check.py` counts as `ERROR:`.
+- Pre-existing failures on main (not caused by this branch): `check.py` stops at the shader naming contract (`game/art/shaders/ui/space_backdrop.gdshader` lacks the `dr_` prefix, commit 84ce2464), and Godot tests such as `test_foundation` report viewport/RID leaks at exit, which `check.py` counts as `ERROR:`. Both fixed 2026-09-28 (shaders renamed to `dr_*`, `WorldMenu` frees its detached planet preview).
 
 ### Animation style (binding, user 2026-09-25)
 - Every exported frame is its own key pose; keys are CONSTANT (stepped), at least 2 timeline frames apart at 24 fps. Clip durations sit on a 10 fps grid (multiples of 100 ms; poses held for 1–3 game frames).
@@ -211,3 +211,98 @@ python3 tools/blender_pixel/creature_export.py fadenfuchs --version v1
 python3 tools/blender_pixel/creature_export.py fadenfuchs --version v1 --variant juvenile
 Godot --path game --script res://tests/capture_fadenfuchs_review.gd -- <tag>   # in-game review shots
 ```
+
+## World props (Phase 2 queue 4, built 2026-09-27, review pending)
+
+Sources: the user's `Trees.glb` (20 trees, one merged 7.7 M-face mesh) and
+`Rocks+Bushes.glb` (1.5 M faces) are split per object by
+`tools/blender_pixel/props/split_sources.py` (vertex raster on the layout plane,
+8-connected blobs; trees without dilation because the crowns nearly touch),
+decimated (trees 60 k, rocks/bushes 20 k faces) and committed as one GLB per set
+with shared textures (Git LFS): `art/blender/props/{trees,rocks_bushes}/source/`
+plus `*_split.json` (per object: faces, size, placement). The originals stay in
+the archive (`art/blender/SOURCE_MODELS.md`).
+
+User decisions 2026-09-27 (each asked with options):
+
+| Topic | Decision |
+|---|---|
+| Scope | Queue 4 now (A4 runs in another session) |
+| Pack props | **All 2D pack props removed** (user 2026-09-27: "die bestehenden 2D werden komplett entfernt. Lediglich die Ancient Props/Kristalle bleiben erhalten"): trees, bushes, plants, rocks, pebbles and wood; backup `~/Desktop/Duskroot_Archive/2026-09-27_pack_2d_props.zip` (sha256 `e3d58a7c…`, 571 files: sprites, depth maps, manifest, registry, old tools). The new props share the pack's former weight sums per biome and category (`world_props.PACK_WEIGHTS`); the cover layer stays empty until C+ ground cover exists. `tools/tile_pack/build.py` slices only terrain and particles, `catalog.py` writes only biomes and particles and keeps the registry's props |
+| Look | **C+** (binding for ALL props, also future and non-replaced ones; `Documentation/domains/art-and-presentation/prop-and-ground-decisions.md` 2026-09-27) |
+| Scaling | Uniform only, never one axis; no random scatter scale (24 px/m grid) |
+| Sizes | Like the pack: firs 6.5–8 m, oaks/willows/magic 6–6.5 m, autumn/blossom/dead 5–5.5 m; rocks one factor (model × 11, 0.3–2.1 m); bushes 0.9–1.6 m |
+| Tree biomes | grass 03/04/05/08/09 · grove 07/10–13 · forest 00/01/03/04/05 · stone 00/01/15 · snow 01/02 · desert 15/16 · swamp 06/15/17 · magic 14/18/19 |
+| Rock caps | Per biome on upward stone faces: moss (grass, forest), swamp moss, snow, sand dust (desert), bare (stone, magic); no rocks in the grove (as in the pack) |
+| Crystal rocks | 10 objects (00/14/18/26/31/36/37/39/46/50): prism facets detected geometrically (large planar, tall narrow side facets + adjacent tips) and exported as a mask; the prop shader tints them with the biome's element (`WorldRemnants.BIOME_FORCE`: stone earth, snow frost, magic nature) and lets them glow. Magic often (40 % of the rock weight), stone and snow rarely (5 %) |
+| Rock + plant groups | Rock variants (moss/swamp only): 03/35/42/49/52 |
+| Review 1 (user 2026-09-27) | "Trunks too green, crystals not clean, rocks washed out/muddy, more texture/structure": lower trunk (below 42 % of the height) turns bark brown, warm bark tones share one hue (willow 06, wisteria 14 and swamp tree 17 keep their hanging leaves); stone gets a harder ramp, crease seams from the normal map, texture cracks and finer depth seams (deep-shadow tone, real gaps in line colour); crystal masks take whole prism shells (facet share > 0.3) plus a pixel closing; tree collision is the trunk (lowest 5 % of the height, max 45 % of the sprite width) |
+| Ancient traces | Kept (user) and moved to C+: `split_sources.py -- ancient_traces` (x splits) and the same post as stone without caps; ids, heights, runtime folder and `ancient` field unchanged; glowing veins (lava on footprint/vent, violet on the meteor) keep fixed bright ramps. `ancient_traces.py` retired (it read the pack ramps) |
+| Magic biome | Stays built but not generated (user: "So lassen") |
+
+Outputs: `game/assets/runtime/world/props/blender/` (236 sprites `bp_*`, each
+with a normal map `_n.png` — camera-space normals, depth in alpha — and on
+crystals `_crystal.png`), the six traces in
+`game/assets/runtime/world/props/ancient_traces/` (+ `_n.png`), catalogue
+entries in `biome_props.json` (status review; 242 props, no pack entries).
+
+Commands:
+
+```text
+Blender --background --factory-startup --python tools/blender_pixel/props/split_sources.py -- trees
+Blender --background --factory-startup --python tools/blender_pixel/props/split_sources.py -- rocks_bushes
+Blender --background --factory-startup --python tools/blender_pixel/props/split_sources.py -- ancient_traces
+python3 tools/blender_pixel/props/world_props.py build [--post-only | --depth-only] [--only trees_03,rocks_bushes_07]
+Godot --path game --script res://tests/capture_props_review.gd -- <tag>   # one shot per biome + crystal/tree and trace line-ups
+Godot --path game --script res://tests/capture_grass_props.gd             # every grass-biome prop in the standing grass (GRASS_ONLY=id,id)
+```
+
+Known review points: the magic biome is built but not generated yet, so its
+trees and most crystals are not seen in normal play; there are no flowers or
+ferns as ground cover and no wood props (logs, stumps) until they get a
+3D source; the unregistered folders `game/assets/runtime/world/props/{barrels_crates_a,fence_a,fence_post_a,lantern_post_a,log_mossy_a,log_mossy_b,signpost_a,stump_*}` are not used by the catalogue (kept, user to decide).
+
+### Standing ground cover and ground contact (2026-09-28, grass first)
+
+User rule (binding): the grass is higher and everything standing in it,
+creatures and props, stands IN it (feet and bases covered, no second decal or
+nest on top, same colour as the ground, physically correct); it bends away
+in pixel steps, springs back, keeps a trampled trail for a few seconds, sways
+in a light stepped wind and throws the odd blade bit (CPU particles); actors'
+and props' contact shadows fall on it. Grass, grove and forest first; swamp
+(reeds), magic grass, thick snow, desert and stone follow with the same rule.
+
+- `GroundCover` (`game/scripts/world/cover/`): upright pixel tufts per chunk
+  quadrant (MultiMesh, 24 px/m atlas, short and tall variants, tall patches),
+  built in a merged low-priority queue after terrain, collision and props
+  (`GeneratedWorld._cover_queue`, ~1–2 ms per quadrant); `GroundCoverField`
+  feeds actors, trail and shadows to `ground_cover.gdshader`.
+- True depth: `world_props.py` writes `depth_m` and `depth_origin_m` per prop
+  (the normal map alpha is the Blender view depth; the origin is the median
+  over every pixel's depth, height and screen row; `--depth-only` refreshes
+  them without touching images). `world_prop_wind.gdshader` rebuilds each
+  pixel's true 3D point from them: rocks and bushes take their true depth all
+  over, trees up to 1 m (`WorldPropScatter.TREE_TRUE_DEPTH`; crowns keep the
+  volume model). Roots lying beside a trunk sit behind the anchor plane and
+  grass in front of them covers them; nothing growing inside a rock shows
+  through. Base rows below the anchor sit on the ground point of their own
+  view ray (the old horizontal shift sank them behind the terrain and cut
+  every prop straight a few pixels below the anchor).
+- Rim: tufts root every 2 sprite pixels right under each bottom-contour
+  pixel's true point (none where it floats higher than 0.15 m), 0.12 m
+  nearer along the view ray than the base row they root on. Free ground only
+  in a trunk's core and a rock box's middle.
+- Liveliness (user 2026-09-28, researched methods, all in whole-pixel steps):
+  the ground's macro light/shade patches on the tufts too (same noise as
+  `terrain_top.gdshader`), a cooler darker root band (ambient occlusion), a
+  warm light on every blade tip, a small value/hue step per tuft with the odd
+  drier tuft, and gust bands travelling with `WindParticles.WIND` that bend
+  the tufts one more pixel and light their tips. Cloud shadows would have to
+  fall on ground, props and actors alike: a later lighting task.
+- Digging or dissolving shows the biome's natural material underneath (earth
+  under grass), never grass again.
+- Check: `capture_grass_props.gd` renders every grass-biome prop and measures
+  the foot (lowest 0.15 m of every column standing on the ground by its true
+  depth: covered share ≥ 50 %) and the through (prop pixels higher than the
+  tallest tuft that grass covers: ≤ 8 %). 2026-09-28: 59/59, foot ≥ 86 %,
+  through 0 %.

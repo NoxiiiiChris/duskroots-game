@@ -56,9 +56,9 @@ defeated cooldowns). Unchanged wild mobs are not persisted.
 
 Regression: `game/tests/test_moosling_companion.gd` (deterministic spawn,
 starter, trust, taming, follow), `game/tests/test_fadenfuchs.gd` (deterministic
-spawns, juveniles, clips, rest, pounce), `game/tests/test_slime_motion.gd`
-(SlimeMotion contract), `game/tests/test_save_system.gd` (companion and
-cooldown save roundtrip). `SlimeBrain` decisions have no dedicated test.
+spawns, juveniles, clips, rest, pounce), `game/tests/test_save_system.gd`
+(companion and cooldown save roundtrip). `SlimeMotion` and `SlimeBrain` have
+no dedicated test (the unregistered SlimeMotion test was deleted 2026-09-28).
 
 ## Not yet implemented
 

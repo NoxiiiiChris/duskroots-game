@@ -140,7 +140,9 @@ func run() -> void:
 	await frames(2)
 	check(rift_light!=null and not rift_light.visible and is_zero_approx(rift_light.light_energy),"Rift light emits nothing in daylight")
 	app.session.world.state.minute = 1380
-	await frames(2)
+	# The atmosphere follows the clock in _process; physics frames can catch up
+	# several ticks under load without a process frame in between.
+	for i in range(2): await process_frame
 	check(rift_light!=null and rift_light.visible and rift_light.light_energy>0.3,"Rift light emits into the world at night")
 	var resting_pulse: float = app.player.glow_pulse_value(0.0)
 	var pulse_low: float = resting_pulse

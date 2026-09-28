@@ -164,6 +164,17 @@ func authority_checks() -> void:
 	var removed := authority.submit(set_intent(authority,"cut",[[4,1,depth]],{"props":["main:0,0/1,0"]}))
 	check(removed.ok and removed.removed_props==["main:0,0/1,0"] and removed.matter.dissolved.get("wood",0)==12 and authority.height(prop_column)==depth,"Dissolving a prop yields wood and digs under it in the same stroke")
 	check(authority.edits.is_removed(Vector2i(0,0),"main:0,0/1,0"),"The removed prop is stored with the edits")
+	# The ground a dissolved prop stood on lies bare (user 2026-09-28).
+	var rock_columns := [Vector2i(8,1),Vector2i(9,1)]
+	authority.blocked = func(at: Vector2i) -> bool: return at in rock_columns
+	authority.prop_keys = func(at: Vector2i) -> Array: return ["main:0,0/2,0"] if at in rock_columns else []
+	authority.prop_info = func(key: String) -> Dictionary:
+		if key!="main:0,0/2,0" or authority.edits.is_removed(Vector2i(0,0),key): return {}
+		return {"key":key,"chunk":Vector2i(0,0),"position":Vector3(4.5,0,0.75),"columns":rock_columns,"yield":{"stone":4},"find":{}}
+	var rock_top := authority.height(Vector2i(8,1))
+	var bared := authority.submit(set_intent(authority,"cut",[[8,1,rock_top]],{"props":["main:0,0/2,0"]}))
+	var bare_material := MaterialRegistry.natural(natural_field.biome(Vector2i(8,1)),natural_field.column(Vector2i(8,1)).x,rock_top)
+	check(bared.ok and authority.height(Vector2i(8,1))==rock_top and MaterialRegistry.id_of(authority.edits.top_material(Vector2i(8,1)))==bare_material and Vector2i(9,1) in bared.changed,"A dissolved prop leaves its ground bare (the biome's material, same height)")
 	check(not authority.submit(set_intent(authority,"cut",[[4,1,depth-1]],{"props":[5]})).ok,"Malformed prop keys are refused")
 	# Water: a Dissolve stroke over lake water scoops it; the bed stays.
 	var lake := _lake_column(natural_field)
@@ -174,6 +185,8 @@ func authority_checks() -> void:
 		check(scoop.ok and scoop.matter.dissolved.get("water",0)>0 and authority.height(lake)==bed,"Dissolving lake water scoops water and keeps the lake")
 	else:
 		check(false,"Fixture: a lake near the origin")
+	# prop_info captures the authority itself: break the cycle or it leaks at exit.
+	authority.prop_info = Callable()
 
 static func _lake_column(field: TerrainNaturalField) -> Vector2i:
 	for radius in range(4,400,4):
@@ -261,6 +274,21 @@ func mesher_checks() -> void:
 	check(mesh.surfaces.has("mtop:stone"),"Built tops show their material")
 	check(mesh.surfaces.has("mside:stone") and mesh.surfaces.has("mside:earth"),"Walls are split per layer")
 	check(TerrainPresenter.material("mtop:brick") is ShaderMaterial and TerrainPresenter.material("mside:wood") is ShaderMaterial,"Every material has a top and a wall look")
+	# Dug ground shows the biome's own material at that depth, never its top
+	# look again (user 2026-09-28: no grass under dug-out grass).
+	var dug := TerrainEdits.new()
+	var natural := TerrainNaturalField.create(gen)
+	var expected := {}
+	for y in range(8,11):
+		for x in range(8,11):
+			var surface := natural.column(Vector2i(x,y)).x
+			dug.set_column(Vector2i(x,y),Vector3i(surface-2,TerrainEdits.HARD,TerrainEdits.NO_WATER),1)
+			var biome := str(gen.cell(floori(x*TerrainEdits.COLUMN_METRES/2.0),floori(y*TerrainEdits.COLUMN_METRES/2.0)).get("biome","grass"))
+			expected["mtop:"+MaterialRegistry.natural(biome,surface,surface-2)] = true
+	var dug_mesh := TerrainContourMesher.mesh(cells,0,0,gen.edge_seed(),dug.window(Vector2i(0,0),ChunkRuntimeCoordinator.EDIT_MARGIN))
+	var shows := false
+	for key: String in expected: shows = shows or dug_mesh.surfaces.has(key)
+	check(shows,"Dug ground shows the biome's material underneath")
 
 func app_checks() -> void:
 	var app: Node = load("res://scenes/main.tscn").instantiate()

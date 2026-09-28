@@ -47,6 +47,7 @@ var ready_spawn := Vector3.ZERO
 var spawn_anchor := SPAWN
 var props := WorldPropCatalog.load_default()
 var wind: WindParticles
+var cover: GroundCoverField
 var edits := TerrainEdits.new()
 var authority: TerrainEditAuthority
 ## A4 structure layer (pieces, plates, rift cores and plots), its authority
@@ -111,6 +112,10 @@ func _ready() -> void:
 	wind.name = "WindParticles"
 	wind.configure(self,props)
 	add_child(wind)
+	cover = GroundCoverField.new()
+	cover.name = "GroundCoverField"
+	cover.configure(self)
+	add_child(cover)
 
 func spawn_point() -> Vector3:
 	if status=="READY": return ready_spawn
@@ -170,15 +175,26 @@ func _process(_delta: float) -> void:
 func _run_jobs(since: int) -> Array:
 	var budget := FRAME_BUDGET_USEC if status=="READY" else LOADING_BUDGET_USEC
 	var slowest := ["",0.0]
-	while not _jobs.is_empty():
-		var job: Callable = _jobs.pop_front()
-		var name: String = _job_names.pop_front()
+	# Ground cover builds only run in frames without other jobs (terrain,
+	# collision and props settle first).
+	while not _jobs.is_empty() or cover.has_queued():
+		var job: Callable
+		var name := "cover"
+		if not _jobs.is_empty():
+			job = _jobs.pop_front()
+			name = _job_names.pop_front()
+		else:
+			job = cover.next_build()
 		var started := Time.get_ticks_usec()
 		job.call()
 		var ms := (Time.get_ticks_usec()-started)/1000.0
 		if ms>float(slowest[1]): slowest = [name,ms]
 		if status=="FAILED_FALLBACK" or Time.get_ticks_usec()-since>=budget: break
 	return slowest
+
+## True when no job and no cover build is waiting (tests).
+func jobs_idle() -> bool:
+	return _jobs.is_empty() and not cover.has_queued()
 
 func _queue(name: String, job: Callable, first: bool = false) -> void:
 	if first:
@@ -252,6 +268,8 @@ func _physics_process(_delta: float) -> void:
 			fail("Stale collision completion")
 			return
 		_place_props(body,coord)
+		cover.queue(body,coord)
+		cover.queue_neighbours(coord)
 		chunk_resident.emit(key,coord)
 	if status=="LOADING" and runtime.settled():
 		status = "COLLISION_READY"
@@ -303,7 +321,8 @@ func _place_props(body: StaticBody3D, coord: ChunkCoord) -> void:
 			var hit := terrain_ray(trace.x,trace.z)
 			if hit.is_empty() or hit.collider!=body: return
 			var prop: Dictionary = props.by_id(trace.prop_id)
-			var node := WorldPropScatter.build({"prop":prop,"x":trace.x,"z":trace.z,"flip":false,"key":trace.key},hit.position.y)
+			var node := WorldPropScatter.build({"prop":prop,"x":trace.x,"z":trace.z,"flip":false,"key":trace.key,
+				"biome":str(cell_at(trace.x,trace.z).get("biome",""))},hit.position.y)
 			var sprite_height: float = float(prop.pixel_size)*float((prop.texture as Texture2D).get_height())
 			AncientTrace.attach(node,str(trace.ancient),sprite_height)
 			body.add_child(node))
@@ -548,6 +567,7 @@ func _collect_rebuilds() -> void:
 			TerrainPresenter.swap(body,job.out.mesh,job.window,job.only)
 			body.set_meta("edits",job.window)
 			_hide_cover_props(body)
+			cover.queue(body,ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD))
 			if _edit_started.has(key):
 				last_edit_latency_ms = (Time.get_ticks_usec()-int(_edit_started[key]))/1000.0
 				_edit_started.erase(key),true)
@@ -642,6 +662,7 @@ func fail(reason: String) -> void:
 	_swapping.clear()
 	_jobs.clear()
 	_job_names.clear()
+	cover.clear_queue()
 	for body: StaticBody3D in terrain.values():
 		body.collision_layer = 0
 		body.collision_mask = 0
