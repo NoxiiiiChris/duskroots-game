@@ -286,6 +286,10 @@ the remaining open points in [progress/alpha-a1-a3-followup.md](progress/alpha-a
 A4 (2026-09-27, branch, awaiting the user's review and merge): state and
 verification in [progress/alpha-a4.md](progress/alpha-a4.md).
 
+**Visual finish** (§16, user 2026-09-28): atmosphere, lighting and
+post-processing come last, once the game stands and only the visual finish is
+missing, as the final phase **before the A9 Playtest release**.
+
 ## 12. Mapping to M0–M8
 
 A1/A4 → M2/M3 (world basis, world building); A2/A6 → M1/M6 (rift tool,
@@ -321,6 +325,14 @@ affect the phases above.
     water → clay, snow + water → ice (all 2 → 1, see §5.1).
 14. ~~Display names of flame/frost~~ — answered 2026-09-26: keep
     **"Flamme"/"Frost"** (ids stay).
+16. Visual finish (§16). ~~Before or after the Playtest~~ — answered
+    2026-09-28: before the A9 Playtest release. Ask at phase start: which
+    tier-1/2 items to prototype first; engine
+    glow or the stepped pixel halo; a separate moon light direction (night
+    shadows fall differently); whether sky events and the giant shadow are
+    Ancient teasers (§14.3) or come later; staying on the Compatibility
+    renderer (recommended: yes). (Number 15 is taken by the QOL details on
+    the A4.5/A5.5 branches.)
 
 ## 14. The Ancients (user decisions 2026-09-26)
 
@@ -388,3 +400,125 @@ values, no dungeons.
    paths); no morality system.
 7. **Three-tier lore** content; tier 3 stays open.
 8. The **eight Ancient models** through the Blender pipeline (last in the queue).
+
+## 16. Visual finish (user decision 2026-09-28)
+
+Scheduled **last** (user, 2026-09-28): this phase starts only when the game
+stands and the visual finish is the only thing missing. Nothing below is built
+earlier, and nothing may be added before as a stopgap (see
+[post-processing.md](domains/art-and-presentation/post-processing.md)).
+It runs **before the A9 Playtest release** (user, 2026-09-28), so the
+Playtest build carries it. Open points: §13.16.
+
+Goal: a mystical world with character, not a generic RPG sandbox. In the
+spirit of the Ancients' guiding sentence (§14: *"it was here the whole time"*)
+the light makes the world feel old, alive and inhabited by forces: **air**
+(mist, haze, light shafts), **transitions** (dusk carries the game's name) and
+**light that comes from the world itself**.
+
+### 16.1 Frame
+
+Binding rules from post-processing.md: real post-processing, never a UI
+overlay; HUD and text stay outside and crisp; pixel art stays pixel-exact;
+asset palettes survive (`tools/blender_pixel/compare.py` before/after); light
+and world shaders first, a global grade last and restrained; every parameter
+is a user decision; 60 fps is the floor (measured), never bought with image
+quality.
+
+Renderer support (Godot 4.6 Compatibility, checked against the 4.6 docs on
+2026-09-28; re-check at phase start):
+
+| Available | Not available |
+|---|---|
+| Tonemap; adjustments + colour-correction LUT; depth and height fog; glow (simplified: no levels, blend mode or map); SSAO (simplified, new in 4.6: radius + intensity only); custom full-screen passes via a camera-attached quad with `hint_screen_texture` / `hint_depth_texture` (HUD CanvasLayers stay outside by construction) | Volumetric fog, SSIL, SDFGI, SSR, depth-of-field/tilt-shift blur, auto exposure, `CompositorEffect` |
+
+Light budget: at most 8 omni + 8 spot lights per mesh (Rendering > Limits >
+OpenGL), so many world lights need a pool.
+
+Baseline 2026-09-28 (re-inventory at phase start): the `Environment` has a
+background colour, colour ambient and linear tonemap only; one
+`DirectionalLight3D` is sun and moon, lerped between two states by
+`TimeSystem.night_factor`; hard stepped shadows with `SpriteSunShadow` +
+`ContactShadow`; the only local light is the player's rift night light; every
+glow is an additive shader effect (nothing blooms); night fireflies/wisps in
+`WindParticles`; weather `cloudy` has no visual, `rain` is drop particles only;
+three unlinked wind concepts, and `wind_strength` in
+`world_prop_wind.gdshader` is never set.
+
+### 16.2 Tier 1: biggest mood gain, cheap
+
+1. **Dusk as the signature.** Time-of-day keyframes (dawn, day, golden hour,
+   blue hour, night) for light colour, ambient, background and fog replace the
+   two-state lerp; the moon gets its own direction and arc. The authoritative
+   clock (`world.state.minute`) stays the only time source.
+2. **Ground mist and haze.** Height fog for depth plus stylised mist layers
+   (noise quads, dithered edges, depth fade) that gather in hollows between
+   terraces and over water, strongest at dawn and night.
+3. **Cloud shadows.** A drifting world-space noise sampled in the terrain,
+   sprite and prop lighting (one global shader uniform); gives weather
+   `cloudy` its look.
+4. **Bioluminescence.** Glowing fungi, moss, crystal veins and Ancient traces
+   as real lights (no shadows) plus emissive pixels, coloured from palette v2.
+   A light pool keeps the nearest N lights real and the rest emissive only.
+   Night becomes islands of light.
+
+### 16.3 Tier 2: signature effects
+
+5. **Light shafts** through canopies and at Ancient places (mesh god rays:
+   noise, stepped alpha, dust inside). Screen-space rays do not fit: the sun is
+   never on screen in the iso view.
+6. **Real glow only for magic** (rift, element cracks, fireflies, crystals):
+   engine glow with a high threshold, or the existing stepped pixel halo
+   extended (§13.16).
+7. **One shared wind** (global shader uniform: direction, strength, gusts)
+   for props, particles, mist, cloud shadows and water, with visible gusts
+   crossing the land. Replaces the unlinked wind concepts and the dead
+   `wind_strength`.
+8. **Stepped falloffs + ordered dithering** for every soft gradient (mist,
+   light radii, cones, glow edges): 3–5 bands with Bayer dither, like the
+   3-tone lake shader, so atmosphere stays pixel art.
+9. **SSAO** for contact darkness in terrace joints, walls and roots; measure
+   the cost and check it against the hard pixel shadows.
+10. **One-pixel rim light at night** on the side facing the moon or a rift
+    light, in the shared sprite lighting include; creatures stay readable.
+
+### 16.4 Tier 3: moments with character (lore-bound ideas, each needs the user)
+
+11. **Water as the sky mirror:** stars, moon and aurora reflected in lakes and
+    puddles (the iso camera hardly sees the sky).
+12. **Biome light character:** frost clear and cold with diamond dust; forest
+    green-gold light and spores; wetland haze and wisps; flame heat shimmer
+    (offsets in whole pixels) and embers.
+13. **Rare sky events** for the celestial Ancients (sun/moon/star): a pale
+    moon, star fall, an eclipse, a giant shadow crossing the land (reuses the
+    cloud shadows). Must respect §14 (the Alpha only teases).
+14. **The world answers the rift tool:** a short real light pulse on
+    dissolve; traces glow on.
+15. **Weather mood:** after rain the ground is darker and glossy, mist rises.
+
+### 16.5 Final grade and what stays out
+
+Last step: a restrained colour grade per time of day (`Environment`
+adjustment LUT), only once 16.2–16.4 carry the mood. Stays out, because it
+reads generic or breaks the pixel art: chromatic aberration, lens flares,
+depth of field/tilt-shift, film grain on sprites, global darkening overlays,
+blur filters.
+
+### 16.6 Order and exit criteria
+
+Suggested order: dusk + moon → mist, cloud shadows, shared wind →
+bioluminescence + light pool → light shafts + glow → final grade; tier-3 items
+as the user picks them.
+
+Exit: captures of every biome at dawn, day, golden hour, blue hour and night,
+reviewed by the user; `compare.py` palette check before/after for every
+pipeline asset; HUD crisp above every effect; stable 60 fps measured in the
+densest scene (lights, particles, mist); multiplayer-safe (presentation only
+reads authoritative time and weather).
+
+References (research 2026-09-28): Godot 4.6 *Environment and
+post-processing* docs; David Holland, *3D Pixel Art Rendering* (Godot: cloud
+shadows, volumetrics, grain/vignette); t3ssel8r-style pixel 3D; *Sea of Stars*
+(dynamic light on pixel art, eclipses); *Octopath Traveler* HD-2D (bloom, fog,
+vignette; its depth of field is often switched off by players); LUT-based
+day/night grading.
