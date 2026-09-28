@@ -11,7 +11,7 @@ extends ArtefactPanel
 ## A4.5 quick-store (alpha-plan §15, user 2026-09-28): two sockets on the
 ## lid store everything but QUICK_KEEP of every material, into this chest
 ## (left) or into the chests nearby on the plot (right, StructureAuthority
-## "stash"); hovering names them inside the lid, a store shows its total.
+## "stash"); hovering names them above the lid, a store shows its total.
 
 const OPEN := "casket_open"
 const CLOSED := "casket_closed"
@@ -39,12 +39,13 @@ const STRIP_Y := 18.0
 const CLASP_HALF := 13.0
 const MOVE_RATE := 5.0
 ## Quick-store: what stays in the memory, the socket centres on the lid's
-## top board (panel units), their half size, and where captions show.
+## top board (panel units), their half size, and the caption baseline: just
+## above the lid, since the lid's middle carries the clasp gem and strap.
 const QUICK_KEEP := 20
 const STORE_KEEP := Vector2(40,9)
 const STORE_NEAR := Vector2(124,9)
 const SOCKET := 7.0
-const CAPTION_Y := 38.0
+const CAPTION_Y := -4.0
 const NOTE_SECONDS := 1.6
 
 var chest_id := ""
