@@ -1,6 +1,6 @@
 # Duskroots Alpha plan — first Steam Playtest
 
-Status: `In progress` (plan accepted by the user 2026-09-24). A1 done (2026-09-25); A2 done and revised after the user's test (2026-09-26, merged into `main` at `59c92ef2`); **A3 implemented on branch `claude/keen-mclean-95618b`, awaiting the user's review** (matter memory + discovery; decisions in §5.1, 2026-09-26; ADR [adr-resource-ownership.md](domains/persistence/adr-resource-ownership.md)).
+Status: `In progress` (plan accepted by the user 2026-09-24). **A4 merged 2026-09-28; A4.5 decided (§7.2), next in build; order A4.5 → A5 core → A4.6 caves → A6 → A7 (§11).** A1 done (2026-09-25); A2 done and revised after the user's test (2026-09-26, merged into `main` at `59c92ef2`); **A3 implemented on branch `claude/keen-mclean-95618b`, awaiting the user's review** (matter memory + discovery; decisions in §5.1, 2026-09-26; ADR [adr-resource-ownership.md](domains/persistence/adr-resource-ownership.md)).
 This plan **replaces the "Binding post-R4 execution order"** in
 [rebaseline-clean-world-plan.md](rebaseline-clean-world-plan.md) (user
 decision 2026-09-24). The M0–M8 milestone system stays as a status vocabulary;
@@ -225,6 +225,43 @@ Eight question rounds plus mockups `artifacts/a4-mockups/` (`a4_core_variants.pn
 | UI edges (user, 2026-09-27) | Cut-out artefact edges (stele, casket, altar, …) get the **same subtle teal glow outline as the icons**, which closes frayed or cut edges; motes stay bare. Small numbers never below a legible size (an 8 must not read as a 0); arrows are drawn pixel triangles, not font glyphs |
 | Fusion altar (user, 2026-09-27) | The altar's channels are **its own inlaid channels**, lit only faintly (a breath when both crucibles are filled, slightly brighter while fusing, one small spark stepping along each channel) — no overlaid channel art, no bursts per fusion step (only on a discovery); idle motes few and small |
 
+### 7.2 A4.5 decisions (user, 2026-09-28)
+
+Interim phase between A4 and A5: free-standing ledges/cliffs, multi-storey
+bases, furnishing. Branch `feature/a4.5-ledges-floors-furnishing`. Eight
+question rounds plus a co-op round and mockups (2026-09-28); scope and exit
+criteria in §11.
+
+| Topic | Decision |
+|---|---|
+| Overhang basis | **Plate overhangs**: the terrain stays a single-height heightfield; overhangs, ledges and arches are **structure-layer plates with a terrain look** (soft/hard, material layers, dissolvable into matter), placed by the player and by the generator. Digging under a normal cliff does not create an overhang |
+| Natural forms | The generator makes **ledges on cliffs**, **overhanging cliffs**, **rock arches** and **floating rock islands** (the islands only in the magic biome, rare) |
+| Caves | Wanted: **real, deep cave systems**, with horizontal digging/building and a perspective transition if needed. **Not in A4.5**: a phase of their own (**A4.6**), placed **after the A5 co-op core** (user, co-op round) so the cave layer is network-aware from the start, with its own cave layer (a 3D volume under the surface, entrances as holes in the heightfield, §3), with its own questions and mockups |
+| Support | **6 m overhang** (was 3 m), still checked only when placing, no collapse |
+| Higher levels (user) | Building **and** dissolving on higher levels (roofs, upper floors, ledges) must work **without problems** |
+| Level targeting | **Auto + lock**: the surface under the cursor (ray against terrain and plates) is the target; strokes start there and pieces also stand on plates. **Q / pad R3** toggles a **lock** on the current level so strokes continue over gaps and edges; the preview shows the locked level as a gold-outlined plane and ending a stroke keeps the lock |
+| Shaping on plates | Shape, Dissolve and all templates (wall, pillar, stairs, ramp, level) work on plates **exactly as on terrain**: building on a plate stacks plate columns in the material look, dissolving removes them 0.25 m step by step |
+| Reaching upper floors | **Stairs piece** in the Bauten ring (straight, 0.5 m steps, walkable without a new player animation, R rotates, length from the height) and a **ladder** (needs a climb clip, see below) |
+| Ladder clip | A **climb clip** for Rifthollow (up/down, stepped key poses) is built **in A4.5** through the Blender pipeline with the user's pose approval; the ladder fails closed until the clip is approved |
+| Rooms per floor | Every floor is recognised on its own (walls, a ceiling above it). An upper floor is a **home when it connects** by stairs, ladder or opening **to a room with a door**; the core panel counts every floor as a room |
+| Cellar | **In A4.5**: a pit dug under the house, the ground-floor plate over it, stairs/ladder down; a room like any other, the cutaway shows it while the player is down there |
+| Height | **No floor limit**, only the world limit (+32 m); cutaway and room recognition always work on the player's floor |
+| Functional furniture | **Bed** (sleep until morning, in co-op everyone must sleep; afterwards "rested": full HP and energy) and **light** (lamps/lanterns: real light at night, indoors and in the cellar). No fusion station, no seats in A4.5 |
+| Sleep clip | **Rebuilt in A4.5** by Claude through the Blender pipeline (with the climb clip, stepped key poses, user pose approval); the bed fails closed until it is approved |
+| Decoration | **Comfort**: each room has a comfort value from varied decoration (table, shelf, rug, plants, pictures, light) that strengthens the home bonus in a few steps (e.g. more HP regen); shown as an icon in the core panel, not a number list |
+| Furnishing ring | A **ring of its own, separate from the others** (no overloaded radial): reachable **only on the player's own plot** (first proposed: only inside a home room; widened by the user so lights can stand outside too), held on **G / pad L3** (release picks, like the radial; d-pad left was proposed first but is already `tool_mode_prev`); invisible elsewhere. Lights therefore stand only on a plot, their mob-repelling radius may reach past its boundary. Ghost at the cursor, R / LB rotates, Dissolve removes it with a 100 % refund |
+| Unlocking | **Basic furniture open** (bed, lamp, table, chair, … cost material only); **special pieces** (e.g. crystal lamp, rift shelf) come from **shape splinters** in the world with discovery XP |
+| Light colour | Basic lamps and lanterns **warm** (candle/ember light); only the **crystal lamp** takes its builder's **element colour** |
+| Light effect | Light raises comfort **and keeps hostile mobs away** in a small radius, also outside a plot (like torches) |
+| Respawn | **Bed before core**: a player respawns at the bed they last slept in; without it, at the core (A4 order after that); the echo stays as in A4 |
+| Mockups (2026-09-28) | `artifacts/a45-mockups/` (Blender, same pixel pipeline as A4): `a45_overhang_looks.png`, `a45_natural_forms.png`, `a45_floors_cutaway.png`, `a45_furniture_looks.png` |
+| Overhang look | **B stepped rock nose**: the underside steps back towards the wall in 0.25 m steps, the outline is softly rounded (soft brush); built "hard" it stays square. The iso camera barely sees undersides, so the look lives in the front edge, the side profile and the hard sun shadow. The natural forms (ledge, overhanging cliff, arch, floating island) use the same look |
+| Floor cutaway | **3A: only the player's floor open**: its camera-side walls are hidden above floor + 1 m, everything above it disappears, floors below stay closed; the far walls end at the ceiling of the player's floor |
+| Cellar cutaway | **Terrain half-transparent**: the camera-side terrain in front of a cellar is not cut but drawn half-transparent where it hides the cellar (like the sprite depth rule), because a 1 m cut margin hides almost the whole floor of a 2.5 m deep cellar from the iso camera |
+| Furniture look | **C+ prop look** (binding C+ rule for all props): finer parts (legs, pillows, books, frames), inner lines, hand-drawn detail; built through the Blender pipeline (`world_props.py`), four rotations |
+| Co-op timing (user, co-op round) | **Co-op core now**, directly after A4.5 and before A6/A7: host authority over the network, Steam invites, replication of terrain, structures, matter, players and day/night, join-in-progress. Reconnect polish, the dedicated server and the full adversarial suite move to A9. Reason: retrofitting gets dearer with every system, most of all for creatures (mob AI, catching, companions); A6/A7 are then built network-aware from the start |
+| Phase order (user, co-op round) | **A4.5 → A5 co-op core → A4.6 caves → A6 → A7** (A8 audio stays parallel; A9 last), see §11 |
+
 ## 8. Creatures
 
 - Catching like **Pokémon Ranger, plus element**: draw loops around a creature
@@ -262,6 +299,33 @@ networking), dedicated headless server with IP/port later. Edits, deltas and
 catches replicate by revision; join-in-progress receives chunk deltas on
 demand. Existing ENet transport tests are the starting point.
 
+### 10.1 Co-op and dedicated server decisions (user, 2026-09-28)
+
+Asked during the A4.5 planning (co-op timing in §7.2, phase split in §11).
+Starting point in the code: `scripts/networking/duskroot_transport.gd`
+(ENet, JSON packets, intent whitelist, per-peer rate windows) and a Linux
+export preset.
+
+| Topic | Decision |
+|---|---|
+| Server basis | **Godot headless, same code**: the dedicated server is the same project exported for Linux and run with `--headless` (no rendering, no meshing). All authorities already run without scenes; the world generator stays identical by construction (no seed desync). The listen server of the co-op core is the **same server code inside the game process**. Hot paths move into a GDExtension only when profiling shows a bottleneck |
+| Transport | **Steam relay + ENet/UDP behind one transport interface**: Steam networking (relay, no port forwarding) for invites; ENet/UDP for the dedicated server with IP:port; the existing ENet transport is the start; the dedicated server needs no Steam client |
+| Setup | **All four**: an official **Docker image** with one commented **`server.toml`** (name, port, password, seed, max players, whitelist, autosave, backups; worlds in a volume, updates per image tag); a **native Linux binary + install script with a systemd unit** (same `server.toml`); **console + admin commands** (also RCON); a small **web admin panel** (status, players, config, backups) |
+| PufferPanel (user requirement) | **Own official PufferPanel template** (JSON): installs the Linux release or uses the Docker image, maps every `server.toml` value to a panel variable (a form instead of file editing), commands via stdin, log/chat via stdout into the panel console, `stop` saves and then exits cleanly |
+| Scale | **One world per process**, several worlds as several processes/containers; Alpha target 2–4 players, **designed and measured up to 16** (per-player chunk interest, delta replication); a documented RAM/CPU budget per player for VPS plans |
+| Resources (user requirement) | Adjustable by the operator in `server.toml` (panel variables): **view/simulation distance** (chunk radius per player), **worker threads and tick rate**, **memory budget** for the chunk cache (far chunks unload before it is reached; Docker/PufferPanel add hard CPU/RAM limits) and an **idle pause** (no players → time, mobs and echo decay pause, CPU near 0) |
+| Identity | **Steam ID + auth ticket**, checked on the server (Steam Web API key in `server.toml`, no steamclient needed); optional password and whitelist; bans and admin rights bind to the Steam ID |
+| Player data | **Per world on the server** (Minecraft style): the server stores and owns every player's personal progress (level, matter, recipes, …) per world; another server starts fresh |
+| Movement | **Client + server plausibility**: the client moves immediately (movement/physics unchanged), the server checks speed, jumps, collision and teleports and resets violations; building, dissolving, combat and matter stay fully server-authoritative |
+| Versions | **Same protocol version**: client and server carry a protocol version; a mismatch shows a clear message ("Server v0.5.2, you v0.5.1") instead of failing; worlds migrate automatically on a server update, after a backup |
+| Chat (user requirement) | **Artefact chat bottom left**: a slim rune band in HUD style, new messages show briefly and fade (subtle, stepped); **Enter / T** opens, **/** opens with a command; pad: chat entry in the Start menu + Steam on-screen keyboard; system messages (join, death, server) coloured apart. Mockup before building |
+| Console log (user requirement) | Console (and PufferPanel): readable lines `[14:03:12] [CHAT] Name: text`, plus `[JOIN]`, `[LEAVE]`, `[CMD]`, `[WARN]` …; in parallel a **rotating JSON-lines log file** (date, Steam ID, category) for tools and the web panel |
+| Permissions (user) | **Three levels: console > admin > player** (no moderator level). The console and RCON may do everything; admins everything except stopping the server and granting admin; players `/help`, `/list`, `/msg`. Levels bind to Steam IDs in `server.toml` or by command; in Steam-invite co-op the **host is admin** |
+| Commands (user requirement) | The **same commands in chat (admins) and console**. First version, all four groups: **moderation** (kick, ban, unban, tempban, mute, whitelist add/remove, list, msg, say), **administration** (save, backup, stop with countdown, reload config, op/deop, plot trust, seed, help), **world** (time set/add, weather, tp to player/coordinates, set spawn), **cheats/debug** (give matter, heal, xp, fly/noclip; every use logged, switchable off in `server.toml`) |
+| Operations | **Automatic rotating backups** (interval/count in `server.toml`, also before every update/migration, `backup`/`restore`); **world upload/download** (single-player/co-op world to the server and back, same format, player data mapped per Steam ID); **scheduled restarts** (optional daily, chat warnings 10/5/1 min; after a crash Docker/systemd/PufferPanel restart it, the server writes a crash log); **status/metrics** (tick time, RAM, players, chunks via `status` and the web panel, overload warning) |
+| Connecting | **Direct + favourites**: a server list in the world menu (new menu style): enter IP:port, save as favourite, live ping/players/version; Steam invites stay for listen co-op; no public server list |
+| Phase split (user) | **A5 co-op core** builds the foundations every later piece relies on: transport interface (Steam relay + ENet), server core shared by listen and headless mode, Steam-ID identity + auth, protocol version, player data per world, movement plausibility, **chat + command system** (console/stdin and chat, permissions, log format), `server.toml` reader. **A9** packages and hardens: Docker image, native binary + systemd, PufferPanel template, RCON, web panel, backups/restore, scheduled restarts, metrics, world upload/download, reconnect polish, full adversarial suite |
+
 ## 11. Phases (order)
 
 Each phase ends with a startable build, focused tests, captures and updated
@@ -273,21 +337,26 @@ docs; ask the user where §13 lists open points before building them.
 | **A2 Rift tool core** | 3D-shader tool with mode skeleton, dissolve/build on terrain, drawing brushes (line/area/body, sizes, soft/hard), brush UI after mockups | Drawing feels good with mouse and controller; costs validated; tool-design records |
 | **A3 Matter memory + discovery** | Material registry, amounts in the tool, HUD meters, combination, shape discovery, world finds, resource ADR; element ingredients from palette v2, Ancient teaser hooks in world finds (§14.3) | No inventory revival; discovery persists per player |
 | **A4 Structures + base** | Structure layer (blocks, pieces, special objects), rift core, plot, protection, respawn, housing | Protection holds in co-op; save/load exact |
-| **A5 Co-op** | Host authority over the network, Steam invites, replication of edits/memory/base, join-in-progress, reconnect | 2–4 players, adversarial/stale/duplicate tests |
+| **A4.5 Ledges, floors, furnishing** (§7.2) | **Plate overhangs** in look B (stepped rock nose): plates with terrain look and material layers, dissolvable; generator ledges, overhanging cliffs, arches, floating islands (magic); support 6 m. **Building on higher levels**: auto target under the cursor (terrain + plates), level lock Q / R3, Shape/Dissolve/templates on plates, pieces on plates. **Floors**: stairs piece, ladder (+ climb clip), rooms per floor (home when connected to a door room), cellar, no floor limit; cutaway 3A per floor, cellar with half-transparent terrain. **Furnishing**: own ring (G / L3, own plot only), bed (+ sleep clip, sleep to morning, respawn), warm lamps/lanterns + element crystal lamp (light repels mobs), decoration with comfort; C+ prop look via the Blender pipeline; basic pieces open, special ones from shape splinters | Overhangs, arches and islands look like the mockup at native scale and cost ≤ ~100 ms per edit (stable 60 fps); building and dissolving on roofs, upper floors and ledges works without mis-targeting; a two-storey house with cellar is recognised floor by floor and cut away per floor without holes or leftovers; bed/sleep/respawn and light work (clips approved by the user, else fail closed); save/load exact; protection and authority checks hold (headless tests); `test_no_inventory` green |
+| **A5 Co-op core** (user 2026-09-28: before A6/A7) | Host authority over the network, Steam invites, replication of terrain, structures, matter memory, players and day/night, join-in-progress; server foundations of §10.1 (transport interface Steam relay + ENet, one server core for listen and headless mode, Steam-ID auth, protocol version, player data per world, movement plausibility, chat + commands with permissions and console log, `server.toml`) | 2–4 players (designed for 16); stale/duplicate intents rejected over the network; join-in-progress sees the same world; the headless server starts from `server.toml` and chat/commands work in chat and console. Server packaging and hardening move to A9 (§10.1) |
+| **A4.6 Caves** (after the A5 core) | Own cave layer (3D volume under the heightfield, entrances as holes), deep cave systems, horizontal digging/building, perspective transition if needed; network-aware from the start | Own question round and mockups first |
 | **A6 Progression** | XP sources, energy tree, element abilities + terrain reactions for palette v2, matrix v2 balance | Personal, persistent, balanced first pass |
 | **A7 Creatures** | Ranger-style catching (+element), companion, field abilities, collection (Moosling as Sylvaroth fragment), Slime combat test | Catch works with mouse/controller; Slime tests fight mode |
 | **A8 Audio** (parallel from A2) | Music, ambience, UI, effects; license register | Settings buses drive real audio |
-| **A9 Playtest release** | Windows/macOS exports, signing/notarization, Steamworks/Playtest app, store assets, AI disclosure, licenses (tile-pack commercial licence check!), crash logs, tutorial | Valve review passed; smoke tests on exported builds |
+| **A9 Playtest release** | Server package and co-op hardening (§10.1): Docker image, native binary + systemd, PufferPanel template, RCON, web panel, backups/restore, scheduled restarts, metrics, world upload/download, server list with favourites, reconnect, full adversarial suite; Windows/macOS exports, signing/notarization, Steamworks/Playtest app, store assets, AI disclosure, licenses (tile-pack commercial licence check!), crash logs, tutorial | Valve review passed; smoke tests on exported builds |
 
 A1–A3 follow-up (2026-09-26): suite baseline, register reconciliation and
 the remaining open points in [progress/alpha-a1-a3-followup.md](progress/alpha-a1-a3-followup.md).
 
-A4 (2026-09-27, branch, awaiting the user's review and merge): state and
-verification in [progress/alpha-a4.md](progress/alpha-a4.md).
+A4 (merged into `main` 2026-09-28, `813d2a8e`): state and verification in
+[progress/alpha-a4.md](progress/alpha-a4.md).
+
+Order after A4 (user decision 2026-09-28): **A4.5 → A5 co-op core → A4.6
+caves → A6 → A7**; A8 stays parallel, A9 last.
 
 ## 12. Mapping to M0–M8
 
-A1/A4 → M2/M3 (world basis, world building); A2/A6 → M1/M6 (rift tool,
+A1/A4/A4.5/A4.6 → M2/M3 (world basis, world building); A2/A6 → M1/M6 (rift tool,
 energy tree, magic); A3 → M3 (resource ownership); A5 → M7 (co-op); A7 →
 M4/M6 (entities, Slime); A8/A9 → M8. R3/R4 visual debts (e.g. `render_spike`
 27 failures, `ART-009`) are tracked but do not block the Alpha unless they
