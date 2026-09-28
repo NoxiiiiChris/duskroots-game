@@ -74,7 +74,7 @@ func run() -> void:
 	var own := {}
 	for z in range(0,8):
 		for x in range(0,10): own[home+Vector2i(x,z)] = true
-	var depth := RiftTool._inset(own,[Vector2i(0,1),Vector2i(0,-1)])
+	var depth := RiftToolStroke._inset(own,[Vector2i(0,1),Vector2i(0,-1)])
 	var roof := []
 	for cell: Vector2i in own: roof.append([cell.x,cell.y,floor+10,1+int(depth.get(cell,0))])
 	var plates := _structure("plates",{"cells":roof,"material":"dark_planks"})
@@ -98,7 +98,7 @@ func run() -> void:
 	tool.set_build("door")
 	tool.target_column = home+Vector2i(12,9)
 	tool.target_level = world.authority.height(tool.target_column)
-	tool._preview_key = ""
+	tool.ghosts.clear()
 	await _shot("3_ghost_door",false)
 	tool.set_template(0)
 	# 4) Core panel (hover the upgrade socket).

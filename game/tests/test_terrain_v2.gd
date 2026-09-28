@@ -67,7 +67,7 @@ var _serial := 0
 func raise(center: Vector2i, units: int) -> bool:
 	for i in range(units):
 		_serial += 1
-		world.authority.clock = func() -> int: return _serial*100
+		world.authority.gate.clock = func() -> int: return _serial*100
 		var result := world.submit_edit({"intent_id":"v2:%d" % _serial,"actor":"local","op":"raise","center":[center.x,center.y],
 			"size":8,"style":"hard","base_revision":world.authority.revision()})
 		if not result.ok:
@@ -113,7 +113,7 @@ func run() -> void:
 		var centre := (Vector2(home+option[1])+Vector2(0.5,0.5))*0.5
 		var free := true
 		for column: Vector2i in TerrainEditAuthority.brush(home+option[1],8):
-			if world._prop_blocks(column): free = false
+			if world.prop_field.blocks(column): free = false
 		for occupant: Dictionary in world.authority.occupants.call():
 			if Vector2(occupant.position.x,occupant.position.z).distance_to(centre)<3.0: free = false
 		if free: spots.append(option)

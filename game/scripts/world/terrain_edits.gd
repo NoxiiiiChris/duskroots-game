@@ -43,6 +43,10 @@ var revision := 0
 ##   optional "removed": {String prop/remnant key -> true}}
 var chunks := {}
 var _dirty_regions := {}
+## A4.5 undo journal (WorldUndo): while a Dictionary {columns: {}, props: []},
+## the first change of every column records its previous state and every
+## newly removed prop/remnant key is listed; null = not recording.
+var journal: Variant = null
 
 static func column_at(x: float, z: float) -> Vector2i:
 	return Vector2i(floori(x/COLUMN_METRES),floori(z/COLUMN_METRES))
@@ -71,6 +75,7 @@ func layers(column: Vector2i) -> PackedByteArray:
 
 ## Stores the layers of a column (call together with set_column).
 func set_layers(column: Vector2i, runs: PackedByteArray, at_revision: int) -> void:
+	_note(column)
 	var owner := chunk_of(column)
 	if not chunks.has(owner): chunks[owner] = {"revision":0,"columns":{}}
 	var chunk: Dictionary = chunks[owner]
@@ -94,6 +99,7 @@ func is_removed(chunk: Vector2i, key: String) -> bool:
 	return removed(chunk).has(key)
 
 func remove(chunk: Vector2i, key: String, at_revision: int) -> void:
+	if journal is Dictionary and not is_removed(chunk,key): (journal.props as Array).append([chunk,key])
 	if not chunks.has(chunk): chunks[chunk] = {"revision":0,"columns":{}}
 	if not chunks[chunk].has("removed"): chunks[chunk]["removed"] = {}
 	chunks[chunk].removed[key] = true
@@ -109,12 +115,44 @@ func is_empty() -> bool:
 
 ## Stores one column at world revision `at_revision` (the caller bumps it).
 func set_column(column: Vector2i, value: Vector3i, at_revision: int) -> void:
+	_note(column)
 	var owner := chunk_of(column)
 	if not chunks.has(owner): chunks[owner] = {"revision":0,"columns":{}}
 	chunks[owner].columns[column-owner*CHUNK_COLUMNS] = value
 	chunks[owner].revision = at_revision
 	revision = maxi(revision,at_revision)
 	_dirty_regions[region_of(owner)] = true
+
+func _note(column: Vector2i) -> void:
+	if journal is Dictionary and not (journal.columns as Dictionary).has(column): journal.columns[column] = snapshot(column)
+
+## A column's edit record: [edited, Vector3i(height, style, water), layers].
+func snapshot(at: Vector2i) -> Array:
+	var had := has_column(at)
+	return [had,column(at) if had else Vector3i.ZERO,layers(at).duplicate()]
+
+## Puts a column back to a snapshot (WorldUndo; an unedited column loses its record).
+func restore(column: Vector2i, record: Array, at_revision: int) -> void:
+	var owner := chunk_of(column)
+	var local := column-owner*CHUNK_COLUMNS
+	if bool(record[0]):
+		set_column(column,record[1],at_revision)
+		set_layers(column,record[2],at_revision)
+		return
+	if not chunks.has(owner): return
+	(chunks[owner].columns as Dictionary).erase(local)
+	if chunks[owner].has("layers"): (chunks[owner].layers as Dictionary).erase(local)
+	chunks[owner].revision = at_revision
+	revision = maxi(revision,at_revision)
+	_dirty_regions[region_of(owner)] = true
+
+## Brings a dissolved prop/remnant back (WorldUndo).
+func unremove(chunk: Vector2i, key: String, at_revision: int) -> void:
+	if not is_removed(chunk,key): return
+	(chunks[chunk].removed as Dictionary).erase(key)
+	chunks[chunk].revision = at_revision
+	revision = maxi(revision,at_revision)
+	_dirty_regions[region_of(chunk)] = true
 
 ## Edits of the chunk's columns plus `margin` columns around it, keyed by
 ## global column: a fresh dictionary, safe to hand to a worker thread. The

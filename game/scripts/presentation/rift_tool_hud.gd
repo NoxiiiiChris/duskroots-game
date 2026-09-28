@@ -49,11 +49,13 @@ const LIST_ICON := 12
 const BRONZE := Color("c88a4a")
 const WARN := Color("ffb49a")
 const FLASH_SECONDS := 1.6
+## Stroke dimensions: offset (native px) from the focus crystal.
+const EXTENT_OFFSET := Vector2(12,-16)
 ## Radial options clockwise from the top: the stroke templates.
 const OPTIONS := RiftTool.TEMPLATES
 const MODE_KEYS := ["TOOL_MODE_SHAPE","TOOL_MODE_DISSOLVE","TOOL_MODE_FIGHT","TOOL_MODE_ELEMENT","TOOL_MODE_BIND"]
 const OPTION_KEYS := {"free":"TOOL_TPL_FREE","stairs":"TOOL_TPL_STAIRS","ramp":"TOOL_TPL_RAMP","level":"TOOL_TPL_LEVEL",
-	"wall":"TOOL_TPL_WALL","pillar":"TOOL_TPL_PILLAR"}
+	"wall":"TOOL_TPL_WALL","pillar":"TOOL_TPL_PILLAR","swap":"TOOL_TPL_SWAP"}
 
 var tool: RiftTool
 var _pixel := 2
@@ -78,12 +80,12 @@ func _process(delta: float) -> void:
 	var screen := get_viewport_rect().size
 	_pixel = DuskrootUiScale.hud_scale(Vector2i(screen))
 	if tool.furnish_open and not _furnish_was_open:
-		_furnish_centre = get_viewport().get_mouse_position() if not tool._pad else _reticle_screen()
+		_furnish_centre = get_viewport().get_mouse_position() if not tool.pad else _reticle_screen()
 		var edge := (RADIUS_OUTER+BAND*0.5+18.0)*_pixel
 		_furnish_centre = _furnish_centre.clamp(Vector2(edge,edge),screen-Vector2(edge,edge))
 	_furnish_was_open = tool.furnish_open
 	if tool.radial_open and not _was_open:
-		_radial_centre = get_viewport().get_mouse_position() if not tool._pad else _reticle_screen()
+		_radial_centre = get_viewport().get_mouse_position() if not tool.pad else _reticle_screen()
 		# The whole radial stays on screen (it was cut off at the edges).
 		var reach := ((RADIUS_BUILD if not ring_builds().is_empty() else RADIUS_OUTER)+BAND*0.5+18.0)*_pixel
 		_radial_centre = _radial_centre.clamp(Vector2(reach,reach),screen-Vector2(reach,reach))
@@ -105,15 +107,16 @@ func _reticle_screen() -> Vector2:
 	var camera := get_viewport().get_camera_3d()
 	return camera.unproject_position(tool.target_point) if camera!=null else get_viewport_rect().size*0.5
 
-## Building materials on the outer ring: only those the memory holds now
-## (user 2026-09-27: an empty material wastes a slot; it returns as soon as
-## some is dissolved or fused again).
+## Building materials on the outer ring: only those the memory (A4.5: or a
+## feeding chest) holds now (user 2026-09-27: an empty material wastes a
+## slot; it returns as soon as some is dissolved or fused again).
 func ring_materials() -> Array[String]:
 	var result: Array[String] = []
 	var memory := tool.matter()
 	if memory==null: return result
+	var chests := tool.world.builds.supply.chest_stock("local")
 	for id: String in MaterialRegistry.BUILDABLE:
-		if memory.knows(id) and memory.amount(id)>0: result.append(id)
+		if memory.knows(id) and memory.amount(id)+int(chests.get(id,0))>0: result.append(id)
 	return result
 
 ## A4: the Bauten ring's entries (Shape mode).
@@ -126,7 +129,7 @@ func ring_builds() -> Array:
 func radial_choice() -> String:
 	var offset: Vector2
 	var builds := ring_builds()
-	if tool._pad:
+	if tool.pad:
 		# Stick a little: inner ring; further: materials; fully: Bauten.
 		offset = Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y))*(RADIUS_BUILD if not builds.is_empty() else RADIUS_OUTER)*_pixel
 	else:
@@ -147,7 +150,7 @@ func radial_choice() -> String:
 ## The furnishing ring's choice: "furn:<id>" or "" (pointer or right stick).
 func furnish_choice() -> String:
 	var offset: Vector2
-	if tool._pad: offset = Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y))*RADIUS_OUTER*_pixel
+	if tool.pad: offset = Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y))*RADIUS_OUTER*_pixel
 	else: offset = get_viewport().get_mouse_position()-_furnish_centre
 	if offset.length()<14.0*_pixel: return ""
 	var pieces: Array = RiftTool.FURNISH
@@ -223,17 +226,18 @@ func _draw() -> void:
 	var mode_name := DuskrootLocale.t(MODE_KEYS[tool.mode])
 	_text(Vector2(0,origin.y-31),mode_name,HORIZONTAL_ALIGNMENT_CENTER,screen.x,10,ACCENT,bold)
 	if tool.terrain_mode():
-		var sign := "+" if tool.current_mode()=="shape" else "−"
+		var sign := "+" if tool.current_mode()=="shape" and not tool.swapping() else "−"
 		var status := "%s · %s %s%.2f m · %s" % [DuskrootLocale.t(OPTION_KEYS[tool.current_template()]),DuskrootLocale.t("TOOL_HEIGHT"),
 			sign,tool.steps*TerrainEdits.STEP_METRES,DuskrootLocale.t("TOOL_STYLE_"+tool.style.to_upper())]
 		if tool.current_mode()=="shape":
 			status = DuskrootLocale.t("MAT_"+tool.material.to_upper())+" · "+status
 		if tool.current_mode()=="shape" and tool.build!="":
-			status = DuskrootLocale.t(("FURN_" if tool.build in RiftTool.FURNISH else "BUILD_")+tool.build.to_upper())
+			status = RiftTool.build_name(tool.build)
 			if tool.build in RiftTool.LIDS: status = DuskrootLocale.t("MAT_"+tool.material.to_upper())+" · "+status+" · +%.2f m" % ((tool.steps-RiftTool.MIN_STEPS)*TerrainEdits.STEP_METRES)
 		if tool.level_lock: status += " · "+DuskrootLocale.t("TOOL_LEVEL_TAG") % (float(tool.lock_level)*TerrainEdits.STEP_METRES)
 		_text(Vector2(0,origin.y-18),status,HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,IDLE)
 		_draw_costs(Vector2(screen.x*0.5,origin.y-38))
+		if tool.using and not tool.path.is_empty() and (tool.build=="" or tool.build in RiftTool.LIDS or tool.build=="fence"): _draw_extent()
 		if tool.current_mode()=="shape" and tool.using and tool.need>0:
 			var short := tool.need>tool.have
 			_text(Vector2(0,origin.y-57),DuskrootLocale.t("TOOL_NEED") % [tool.need,tool.have],HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,
@@ -245,6 +249,21 @@ func _draw() -> void:
 	_draw_toast(screen)
 	if tool.radial_open: _draw_radial(font)
 	if tool.furnish_open: _draw_furnish(font)
+
+## A4.5 QOL (user 2026-09-28): the stroke's live width x depth and height
+## next to the focus crystal (a fence: its extent only).
+func _draw_extent() -> void:
+	var camera: Camera3D = tool.app.camera
+	var anchor: Vector3 = tool.focus.global_position
+	if camera==null or camera.is_position_behind(anchor): return
+	var size := Vector2(tool.strokes.stroke_extent())*TerrainEdits.COLUMN_METRES
+	var text := "%.1f × %.1f m" % [size.x,size.y]
+	if tool.build!="fence":
+		var sign := "+" if tool.current_mode()=="shape" and not tool.swapping() else "−"
+		var steps := tool.steps-(RiftTool.MIN_STEPS if tool.build in RiftTool.LIDS else 0)
+		text += " · %s%.2f m" % [sign,steps*TerrainEdits.STEP_METRES]
+	var at := camera.unproject_position(anchor)/float(_pixel)+EXTENT_OFFSET
+	_text(at,text,HORIZONTAL_ALIGNMENT_LEFT,0,9,ACCENT,DuskrootTypography.SCREEN_BOLD)
 
 func _draw_radial(font: Font) -> void:
 	var centre := _radial_centre/float(_pixel)
@@ -329,13 +348,12 @@ func _draw_toast(screen: Vector2) -> void:
 ## A4: what the Bauten choice costs, as icons and numbers (short: warm red).
 func _draw_costs(centre: Vector2) -> void:
 	if tool.cost_preview.is_empty(): return
-	var memory := tool.matter()
 	var ids: Array = tool.cost_preview.keys()
 	var width := ids.size()*34
 	var x := centre.x-width*0.5
 	for id: String in ids:
 		var need := int(tool.cost_preview[id])
-		var short := memory!=null and memory.amount(id)<need
+		var short := tool.world.builds.supply.available("local",id)<need
 		RiftUiArt.icon(self,"mat_"+id,Vector2(x+6,centre.y),RiftUiArt.SMALL)
 		_text(Vector2(x+13,centre.y+4),str(need),HORIZONTAL_ALIGNMENT_LEFT,0,8,WARN if short else ACCENT,DuskrootTypography.SCREEN_BOLD)
 		x += 34

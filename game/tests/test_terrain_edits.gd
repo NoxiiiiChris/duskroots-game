@@ -111,7 +111,7 @@ func store_checks() -> void:
 func _authority(now: Array) -> TerrainEditAuthority:
 	var authority := TerrainEditAuthority.create(TerrainEdits.new(),TerrainNaturalField.create(generator("1")))
 	authority.actor_position = func(actor: String) -> Variant: return Vector3(1,0,1) if actor=="local" else null
-	authority.clock = func() -> int: return int(now[0])
+	authority.gate.clock = func() -> int: return int(now[0])
 	return authority
 
 var _serial := 0
@@ -138,9 +138,9 @@ func authority_checks() -> void:
 	check(wide.ok and wide.changed.size()>=7 and authority.edits.column(Vector2i(6,6)).y==TerrainEdits.HARD,"A hard brush stores its style")
 	# Rate: at most RATE_LIMIT per second per actor.
 	var accepted := 0
-	for i in range(TerrainEditAuthority.RATE_LIMIT+5):
+	for i in range(IntentGate.RATE_LIMIT+5):
 		if authority.submit(intent("raise",Vector2i(-4,-4),1,"soft",-1,authority)).ok: accepted += 1
-	check(accepted<TerrainEditAuthority.RATE_LIMIT and authority.submit(intent("raise",Vector2i(-4,-4),1,"soft",-1,authority)).reason=="rate","Intent floods are rate limited")
+	check(accepted<IntentGate.RATE_LIMIT and authority.submit(intent("raise",Vector2i(-4,-4),1,"soft",-1,authority)).reason=="rate","Intent floods are rate limited")
 	now[0] = 5000
 	check(authority.submit(intent("raise",Vector2i(-4,-4),1,"soft",-1,authority)).ok,"The rate window recovers")
 	# Bounds: absolute +32 m.

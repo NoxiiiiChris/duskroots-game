@@ -119,7 +119,7 @@ func _process(delta: float) -> void:
 	_prune += delta
 	if _prune>=PRUNE_SECONDS:
 		_prune = 0.0
-		var gone := world.builds.prune_echoes()
+		var gone := world.builds.supply.prune_echoes()
 		if not gone.is_empty(): world.structures_changed.emit({"removed_pieces":gone})
 
 func say(text: String) -> void:
@@ -200,7 +200,8 @@ func _intent(op: String, fields: Dictionary) -> Dictionary:
 ## Submits a structure intent for the panels (core upgrade/trust, chest moves).
 func submit(op: String, fields: Dictionary) -> Dictionary:
 	var result := world.submit_structure(_intent(op,fields))
-	if not result.ok: say(RiftTool.reason_text(str(result.reason)))
+	var reason := RiftTool.reason_text(str(result.reason)) if not result.ok else ""
+	if not reason.is_empty(): say(reason)
 	return result
 
 # --- Defeat and respawn -------------------------------------------------------------------
@@ -210,7 +211,7 @@ func submit(op: String, fields: Dictionary) -> Dictionary:
 func defeated() -> void:
 	var feet: Vector3 = app.player.global_position
 	var share: Dictionary = app.session.world.defeat("local")
-	var echo := world.builds.drop_echo("local",feet,share)
+	var echo := world.builds.supply.drop_echo("local",feet,share)
 	if not echo.is_empty(): world.structures_changed.emit({"placed":[echo.id]})
 	# A4.5: the bed last slept in comes before the core.
 	var bed := world.structures.bed_of("local")
@@ -275,7 +276,7 @@ func _update_home(delta: float) -> void:
 		if home: room["comfort"] = comfort_of(world.builds,room)
 		if home and not at_home: say(DuskrootLocale.t("BASE_HOME"))
 		at_home = home
-		if world.structure_view!=null: world.structure_view.set_cutaway(room)
+		if world.structure_view!=null: world.structure_view.cutaway.set_room(room)
 	if at_home: app.session.world.home_regen("local",delta,int(room.get("comfort",0)))
 
 ## Comfort step of a room (user 2026-09-28): the number of different

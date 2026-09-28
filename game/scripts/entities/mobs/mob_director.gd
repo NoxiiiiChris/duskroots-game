@@ -35,7 +35,7 @@ var foxes: Dictionary = {}       # spawn_id -> Fadenfuchs (wild)
 
 func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_authority: DuskrootWorld) -> void:
 	world = generated
-	world.prop_clearings.append([starter_position(),3.5])
+	world.prop_field.clearings.append([starter_position(),3.5])
 	player = local_player
 	authority = world_authority
 	world.chunk_resident.connect(_on_chunk_resident)

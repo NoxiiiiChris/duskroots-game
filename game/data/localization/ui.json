@@ -1350,5 +1350,69 @@
  "COMFORT_3": {
   "en": "Snug",
   "de": "Behaglich"
+ },
+ "TOOL_UNDONE": {
+  "en": "Undone",
+  "de": "Rückgängig gemacht"
+ },
+ "TOOL_REDONE": {
+  "en": "Redone",
+  "de": "Wiederholt"
+ },
+ "TOOL_UNDO_NOTHING": {
+  "en": "Nothing to undo",
+  "de": "Nichts zum Rückgängigmachen"
+ },
+ "TOOL_REDO_NOTHING": {
+  "en": "Nothing to redo",
+  "de": "Nichts zum Wiederholen"
+ },
+ "TOOL_UNDO_CHANGED": {
+  "en": "Changed since, cannot be undone",
+  "de": "Inzwischen verändert – nicht rückgängig"
+ },
+ "TOOL_UNDO_FIND": {
+  "en": "A find was taken, this step stays",
+  "de": "Fund genommen – dieser Schritt bleibt"
+ },
+ "TOOL_PICKED": {
+  "en": "Picked: %s",
+  "de": "Übernommen: %s"
+ },
+ "TOOL_PICK_NONE": {
+  "en": "Nothing to pick here",
+  "de": "Hier gibt es nichts zu übernehmen"
+ },
+ "TOOL_PICK_UNKNOWN": {
+  "en": "Material not known yet",
+  "de": "Material noch unbekannt"
+ },
+ "TOOL_TPL_SWAP": {
+  "en": "Swap",
+  "de": "Tauschen"
+ },
+ "TOOL_GRID_ON": {
+  "en": "Grid on",
+  "de": "Raster an"
+ },
+ "TOOL_GRID_OFF": {
+  "en": "Grid off",
+  "de": "Raster aus"
+ },
+ "CHEST_STORE_KEEP": {
+  "en": "Store all but %d each",
+  "de": "Alles einlagern (je %d behalten)"
+ },
+ "CHEST_STORE_NEAR": {
+  "en": "Into chests nearby (keep %d)",
+  "de": "In Truhen in der Nähe (je %d behalten)"
+ },
+ "CHEST_STORE_NOTHING": {
+  "en": "Nothing above %d to store",
+  "de": "Nichts über %d zum Einlagern"
+ },
+ "CHEST_STORED": {
+  "en": "Stored %d into %d chest(s)",
+  "de": "%d eingelagert in %d Truhe(n)"
  }
 }

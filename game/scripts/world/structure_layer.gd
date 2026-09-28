@@ -90,6 +90,10 @@ var revision := 0
 ## first time it is asked for; they reach the file only once the chunk is
 ## changed (its "natural" mark then says the file holds them).
 var natural_source := func(_chunk: Vector2i) -> Dictionary: return {}
+## A4.5 undo journal (WorldUndo): while a Dictionary {plates: {}, pieces: {}},
+## the first change of every plate key / piece id records its previous value
+## (null / {} when it did not exist); null = not recording.
+var journal: Variant = null
 var _generated := {}
 ## Vector2i chunk -> {"revision": int, "pieces": {id: piece}, "plates": {Vector3i: Vector4i},
 ##   "natural": bool (the chunk's generator plates were taken into the file)}
@@ -102,6 +106,7 @@ var _column_plates := {}
 var _cores := {}
 var _lights := {}
 var _beds := {}
+var _chests := {}
 
 static func chunk_of(column: Vector2i) -> Vector2i:
 	return TerrainEdits.chunk_of(column)
@@ -237,6 +242,11 @@ func beds() -> Array[Dictionary]:
 	for id: String in _beds: result.append(piece(id))
 	return result
 
+func chests() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for id: String in _chests: result.append(piece(id))
+	return result
+
 ## The bed an actor respawns at, or {}.
 func bed_of(actor: String) -> Dictionary:
 	for id: String in _beds:
@@ -288,13 +298,24 @@ func anchors(column: Vector2i) -> bool:
 
 # --- Mutation (StructureAuthority only) ---------------------------------------
 
+## Records a piece's current state in the undo journal before it changes
+## (callers that mutate a piece's data in place call this first).
+func note_piece(id: String) -> void:
+	if journal is Dictionary and not (journal.pieces as Dictionary).has(id): journal.pieces[id] = piece(id).duplicate(true)
+
+func _note_plate(column: Vector2i, bottom: int) -> void:
+	var key := Vector3i(column.x,bottom,column.y)
+	if journal is Dictionary and not (journal.plates as Dictionary).has(key): journal.plates[key] = plates_in(chunk_of(column)).get(key)
+
 func put_piece(value: Dictionary, at_revision: int) -> void:
+	note_piece(str(value.id))
 	var owner := chunk_of(value.column)
 	_touch(owner,at_revision)
 	chunks[owner].pieces[value.id] = value
 	_index_piece(value,owner)
 
 func remove_piece(id: String, at_revision: int) -> Dictionary:
+	note_piece(id)
 	var value := piece(id)
 	if value.is_empty(): return {}
 	var owner: Vector2i = _piece_chunk[id]
@@ -308,6 +329,7 @@ func touch_piece(id: String, at_revision: int) -> void:
 	if _piece_chunk.has(id): _touch(_piece_chunk[id],at_revision)
 
 func put_plate(column: Vector2i, bottom: int, value: Vector4i, at_revision: int) -> void:
+	_note_plate(column,bottom)
 	var owner := chunk_of(column)
 	_touch(owner,at_revision)
 	chunks[owner].plates[Vector3i(column.x,bottom,column.y)] = value
@@ -316,6 +338,7 @@ func put_plate(column: Vector2i, bottom: int, value: Vector4i, at_revision: int)
 	_column_plates[column] = levels
 
 func remove_plate(column: Vector2i, bottom: int, at_revision: int) -> Vector4i:
+	_note_plate(column,bottom)
 	var owner := chunk_of(column)
 	var key := Vector3i(column.x,bottom,column.y)
 	if not plates_in(owner).has(key): return Vector4i.ZERO
@@ -345,12 +368,14 @@ func _index_piece(value: Dictionary, owner: Vector2i) -> void:
 	if value.kind=="core": _cores[value.id] = true
 	if value.kind in LIGHTS: _lights[value.id] = true
 	if value.kind=="bed": _beds[value.id] = true
+	if value.kind=="chest": _chests[value.id] = true
 
 func _unindex_piece(value: Dictionary) -> void:
 	_piece_chunk.erase(value.id)
 	_cores.erase(value.id)
 	_lights.erase(value.id)
 	_beds.erase(value.id)
+	_chests.erase(value.id)
 	for column: Vector2i in piece_footprint(value):
 		var ids: Array = _column_pieces.get(column,[])
 		ids.erase(value.id)
@@ -384,6 +409,7 @@ func _reindex() -> void:
 	_cores.clear()
 	_lights.clear()
 	_beds.clear()
+	_chests.clear()
 	for owner: Vector2i in chunks:
 		for value: Dictionary in chunks[owner].pieces.values(): _index_piece(value,owner)
 		for key: Vector3i in chunks[owner].plates:

@@ -99,7 +99,7 @@ func _draw_needs(stage: int) -> void:
 	var at := Vector2(art_size(TABLET).x+6,UPGRADE.y-26)
 	var level: int = StructureAuthority.STAGE_LEVEL[stage]
 	var record: Entity = app.session.world.player_entity("local")
-	var memory: MatterMemory = app.session.world.player_matter("local")
+	var builds: StructureAuthority = app.world_root.builds
 	var costs: Dictionary = StructureAuthority.STAGE_COSTS[stage]
 	var height := 16+costs.size()*14+(12 if StructureAuthority.STAGE_TREE[stage] else 0)
 	RiftUiArt.frame(self,"panel",Rect2(at,Vector2(62,height)))
@@ -107,7 +107,7 @@ func _draw_needs(stage: int) -> void:
 	var y := at.y+20
 	for id: String in costs:
 		icon("mat_"+id,Vector2(at.x+12,y+4),12.0)
-		var short := memory==null or memory.amount(id)<int(costs[id])
+		var short := builds.supply.available("local",id)<int(costs[id])
 		text(Vector2(at.x+22,y+8),str(costs[id]),HORIZONTAL_ALIGNMENT_LEFT,0,7.5,WARN if short else IDLE,true)
 		y += 14
 	if StructureAuthority.STAGE_TREE[stage]:

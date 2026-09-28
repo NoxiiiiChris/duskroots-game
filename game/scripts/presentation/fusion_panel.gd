@@ -57,14 +57,26 @@ func close() -> void:
 func memory() -> MatterMemory:
 	return app.session.world.player_matter("local") if app!=null and app.session!=null and app.session.world!=null else null
 
-## Ingredients offered: materials the memory holds now, then the element
-## ingredients (an empty material wastes a slot, like on the radial).
+## A4.5 QOL: the matter in the chests that feed the player's fusion (its
+## own or trusted plot it stands on), {material: amount}.
+func stock() -> Dictionary:
+	var builds: StructureAuthority = app.world_root.builds if app!=null and app.world_root!=null else null
+	return builds.supply.chest_stock("local") if builds!=null else {}
+
+## What the player can fuse with: memory plus feeding chests.
+func amount(known: MatterMemory, id: String, chests: Dictionary) -> int:
+	return known.amount(id)+int(chests.get(id,0))
+
+## Ingredients offered: materials the memory (and the feeding chests) hold
+## now, then the element ingredients (an empty material wastes a slot, like
+## on the radial).
 func ingredients() -> Array[String]:
 	var result: Array[String] = []
 	var known := memory()
 	if known==null: return result
+	var chests := stock()
 	for id: String in MaterialRegistry.IDS:
-		if known.knows(id) and known.amount(id)>0: result.append(id)
+		if known.knows(id) and amount(known,id,chests)>0: result.append(id)
 	if not result.is_empty(): result.append_array(MaterialRegistry.elements())
 	return result
 
@@ -76,7 +88,9 @@ func pick(id: String) -> void:
 ## One fusion step with the current slots. Returns the world result.
 func fuse_once() -> Dictionary:
 	if slots[0].is_empty() or slots[1].is_empty(): return {"ok":false,"reason":"nothing"}
-	var result: Dictionary = app.session.world.fuse("local",slots[0],slots[1])
+	var builds: StructureAuthority = app.world_root.builds
+	var result: Dictionary = app.session.world.fuse("local",slots[0],slots[1],stock(),
+		func(shortfall: Dictionary) -> bool: return builds.supply.draw_to_memory("local",shortfall))
 	if result.ok:
 		_stream = STREAM_SECONDS
 		if result.discovered: burst(SOCKET,8,MOTES,15.0)
@@ -97,7 +111,7 @@ static func _name(id: String) -> String:
 
 func _input(event: InputEvent) -> void:
 	if app==null or not app.started or app.menu_open: return
-	if event.is_action_pressed("tool_fusion"):
+	if event.is_action_pressed("tool_fusion") or (is_open() and event.is_action_pressed("tool_back")):
 		toggle()
 		get_viewport().set_input_as_handled()
 		return
@@ -214,6 +228,7 @@ func _draw_socket(known: MatterMemory) -> void:
 	text(PLAQUE.position+Vector2(0,11),_short(counted("result"+shown,known.amount(shown))),HORIZONTAL_ALIGNMENT_CENTER,PLAQUE.size.x,7.5,ACCENT if focused else IDLE,true)
 
 func _draw_tray(items: Array[String], known: MatterMemory) -> void:
+	var chests := stock()
 	var left := (art_size(ALTAR).x-COLUMNS*CELL.x)*0.5
 	for index in range(items.size()):
 		var id := items[index]
@@ -223,7 +238,7 @@ func _draw_tray(items: Array[String], known: MatterMemory) -> void:
 		var chosen := id in slots
 		icon(RiftUiArt.ingredient(id),at+Vector2(CELL.x*0.5,9),14.0,hovered(entry) or chosen,Color.WHITE if not chosen else Color(1,1,1,0.55))
 		if not MaterialRegistry.is_element(id) and known!=null:
-			text(at+Vector2(0,CELL.y-2),_short(known.amount(id)),HORIZONTAL_ALIGNMENT_CENTER,CELL.x,7,ACCENT if hovered(entry) else IDLE)
+			text(at+Vector2(0,CELL.y-2),_short(amount(known,id,chests)),HORIZONTAL_ALIGNMENT_CENTER,CELL.x,7,ACCENT if hovered(entry) else IDLE)
 
 ## Known recipes as icon equations: A + B = result.
 func _draw_recipes(known: MatterMemory) -> void:

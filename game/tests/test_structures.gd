@@ -58,12 +58,12 @@ func setup() -> void:
 	var gen := TerracedWorldGenerator.create(WorldSeed.create("1"),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE))
 	terrain = TerrainEditAuthority.create(TerrainEdits.new(),TerrainNaturalField.create(gen))
 	terrain.actor_position = func(actor: String) -> Variant: return positions.get(actor)
-	terrain.clock = func() -> int:
+	terrain.gate.clock = func() -> int:
 		minute_clock[0] += 100
 		return int(minute_clock[0])
 	layer = StructureLayer.new()
 	builds = StructureAuthority.create(layer,terrain)
-	builds.clock = func() -> int:
+	builds.gate.clock = func() -> int:
 		minute_clock[0] += 100
 		return int(minute_clock[0])
 	builds.charge = func(actor: String, costs: Dictionary) -> bool:
@@ -267,17 +267,17 @@ func protection_checks() -> void:
 	check(builds.respawn_core("b").id==own.id and builds.respawn_core("a").id==own.id,"Players respawn at their own core, else a core they are trusted on")
 
 func echo_checks() -> void:
-	var share := StructureAuthority.echo_share({"stone":123,"wood":9,"glass":10})
+	var share := StructureSupply.echo_share({"stone":123,"wood":9,"glass":10})
 	check(share=={"stone":12,"glass":1},"An echo keeps 10 % of every material (rounded down)")
-	var echo := builds.drop_echo("a",Vector3(3.2,flat*0.25,-1.2),share)
+	var echo := builds.supply.drop_echo("a",Vector3(3.2,flat*0.25,-1.2),share)
 	check(not echo.is_empty() and layer.piece(echo.id).kind=="echo","Falling leaves a matter echo")
 	var stone := int(matter.b.stone)
 	check(builds.submit(intent("b","remove",{"ids":[echo.id]})).ok and int(matter.b.stone)==stone+12,"Anyone may take an echo")
-	echo = builds.drop_echo("a",Vector3(3.2,flat*0.25,-1.2),share)
-	minute[0] = StructureAuthority.ECHO_MINUTES-1
-	check(builds.prune_echoes().is_empty(),"An echo stays for one game day")
-	minute[0] = StructureAuthority.ECHO_MINUTES
-	var gone := builds.prune_echoes()
+	echo = builds.supply.drop_echo("a",Vector3(3.2,flat*0.25,-1.2),share)
+	minute[0] = StructureSupply.ECHO_MINUTES-1
+	check(builds.supply.prune_echoes().is_empty(),"An echo stays for one game day")
+	minute[0] = StructureSupply.ECHO_MINUTES
+	var gone := builds.supply.prune_echoes()
 	check(gone.size()==1 and layer.piece(echo.id).is_empty(),"After a game day the echo decays")
 
 func persistence_checks() -> void:

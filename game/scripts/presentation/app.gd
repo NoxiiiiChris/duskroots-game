@@ -40,6 +40,8 @@ var menu_items: Control
 var menu_target: Control
 var diagnostics: Label
 var ui_layer: CanvasLayer
+## The rift tool HUD and its artefact panels (paused with the world).
+var tool_layer: CanvasLayer
 var started := false
 var menu_open := true
 var diagnostic_time := 0.0
@@ -204,6 +206,17 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		world_menu.show_loading(target)
 	return true
 
+## A4.5 QOL real pause (alpha-plan §15, user 2026-09-28): in single player
+## the pause menu stops the world (session clock and echo decay, terrain
+## streaming, player, mobs, base, the tool layer and their animations); the
+## chest, core and fusion panels alone never pause it. With a network peer
+## (co-op, A5) the world keeps running.
+func set_world_paused(paused: bool) -> void:
+	var still := paused and multiplayer.multiplayer_peer is OfflineMultiplayerPeer
+	for node: Variant in [session,world_root,player,flashlight,mobs,base,tool_layer]:
+		if node!=null and is_instance_valid(node):
+			(node as Node).process_mode = Node.PROCESS_MODE_DISABLED if still else Node.PROCESS_MODE_INHERIT
+
 ## True while a tool-owned panel (fusion, core, chest) has the input.
 func panel_open() -> bool:
 	for panel: Variant in [fusion,core_panel,chest_panel]:
@@ -216,6 +229,7 @@ func close_world(save: bool) -> bool:
 	if save and started and session.save_enabled and not session.save_session():
 		return false
 	load_epoch += 1
+	set_world_paused(false)
 	started = false
 	world_ready = false
 	if animation_showcase!=null and animation_showcase.is_open(): animation_showcase.close()
@@ -500,7 +514,7 @@ func build_ui() -> void:
 	# Keep glyph coverage intact: world grain/sharpening must not erase text.
 	layer.layer = 120
 	add_child(layer)
-	var tool_layer := CanvasLayer.new()
+	tool_layer = CanvasLayer.new()
 	tool_layer.name = "RiftToolLayer"
 	tool_layer.layer = 110
 	add_child(tool_layer)
@@ -611,6 +625,7 @@ func show_menu() -> void:
 	if world_menu!=null and world_menu.is_open() and app_state!="loading":
 		world_menu.close()
 	menu_open = true
+	set_world_paused(started)
 	if player!=null: player.controls_enabled = false
 	hud.hide()
 	# Title and world screens float in space; in-game menus darken the world.
@@ -699,6 +714,7 @@ func begin() -> void:
 	resume()
 
 func resume() -> void:
+	set_world_paused(false)
 	if player==null: return
 	menu_open = false
 	menu_scrim.hide()

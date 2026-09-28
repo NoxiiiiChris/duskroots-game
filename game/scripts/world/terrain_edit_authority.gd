@@ -18,6 +18,12 @@ extends RefCounted
 ## stale intent changes nothing. Accepted edits bump the world revision; dug
 ## columns next to lake water flood their connected dry region once.
 ## Energy/material costs join in A2/A3 through `cost_check`.
+## A4.5 QOL material swap (alpha-plan §15, user 2026-09-28): op "swap" with
+## targets (their height is ignored), material and steps turns the top
+## `steps` steps of every target column into `material` in place: height and
+## shape stay (natural ground becomes a soft edit), what was there comes back
+## like dissolving (natural ground included), no energy. Columns whose top
+## already is all `material` are left out.
 ## A3 (matter memory, alpha-plan §5.1): a "set" intent may carry
 ## material: the buildable material raised steps are built from (stored as
 ## column layers; dissolving gives back exactly what was built, natural
@@ -41,9 +47,6 @@ const MAX_AREA := 1024
 const STYLES := {"soft":TerrainEdits.SOFT,"hard":TerrainEdits.HARD}
 const MAX_SIZE := 8
 const REACH_METRES := 10.0
-const RATE_WINDOW_MSEC := 1000
-const RATE_LIMIT := 20
-const SEEN_LIMIT := 4096
 const FLOOD_CAP := 1024
 ## Raised ground may reach at most this far above an occupant's feet.
 const OCCUPANT_CLEARANCE := 0.05
@@ -71,16 +74,13 @@ var prop_keys := func(_column: Vector2i) -> Array: return []
 ## (key) -> {key, chunk: Vector2i, position: Vector3, columns: Array,
 ##   yield: {material: amount}, find: Dictionary} or {} when unknown/gone.
 var prop_info := func(_key: String) -> Dictionary: return {}
-var clock := func() -> int: return Time.get_ticks_msec()
 ## A4 structures: (actor, column) -> bool: the column may not be edited by
 ## this actor (a foreign plot, ground under a solid piece); skipped in lasso
 ## strokes, refused for brushes. (column, from) -> int: the highest height
 ## ground may rise to (the lowest structure above).
 var locked := func(_actor: String, _column: Vector2i) -> bool: return false
 var ceiling := func(_column: Vector2i, _from: int) -> int: return TerrainEdits.MAX_HEIGHT
-var _seen := {}
-var _seen_order: Array[String] = []
-var _rate := {}
+var gate := IntentGate.new()
 
 static func create(source_edits: TerrainEdits, source_natural: TerrainNaturalField) -> TerrainEditAuthority:
 	if source_edits==null or source_natural==null: return null
@@ -133,17 +133,16 @@ static func area(a: Vector2i, b: Vector2i, ellipse: bool) -> Array[Vector2i]:
 func submit(intent: Variant) -> Dictionary:
 	var reason := _schema(intent)
 	if not reason.is_empty(): return _reject(reason)
-	var id: String = intent.intent_id
-	if _seen.has(id): return _reject("duplicate")
-	_remember(id)
 	var actor: String = intent.actor
-	if not _within_rate(actor): return _reject("rate")
+	var passed := gate.check(str(intent.intent_id),actor)
+	if not passed.is_empty(): return _reject(passed)
 	var feet: Variant = actor_position.call(actor)
 	if not feet is Vector3: return _reject("unknown_actor")
 	var center := Vector2i(int(intent.center[0]),int(intent.center[1]))
 	var middle := (Vector2(center)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
 	if Vector2((feet as Vector3).x,(feet as Vector3).z).distance_to(middle)>REACH_METRES: return _reject("range")
 	if intent.op=="set": return _submit_targets(intent,feet as Vector3)
+	if intent.op=="swap": return _submit_swap(intent,feet as Vector3)
 	var shape: String = intent.get("shape","disc")
 	var footprint := brush(center,int(intent.size))
 	if shape!="disc":
@@ -211,6 +210,45 @@ func _submit_targets(intent: Dictionary, feet: Vector3) -> Dictionary:
 	if _buries(raised): return _reject("occupied")
 	return _apply(intent,planned,STYLES[intent.style],props,water_scooped)
 
+func _submit_swap(intent: Dictionary, feet: Vector3) -> Dictionary:
+	var depth := int(intent.steps)
+	var material: String = intent.material
+	var planned := {}
+	var skipped := "bounds"
+	for entry: Array in intent.targets:
+		var column := Vector2i(int(entry[0]),int(entry[1]))
+		if planned.has(column): continue
+		var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+		if Vector2(feet.x,feet.z).distance_to(middle)>REACH_METRES: return _reject("range")
+		if edits.chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return _reject("stale")
+		if locked.call(intent.actor,column):
+			skipped = "protected"
+			continue
+		if _blocked(column,{}):
+			skipped = "blocked_prop"
+			continue
+		var now := height(column)
+		# Lake beds stay; a top that already is the material stays too.
+		if water(column)!=TerrainEdits.NO_WATER and water(column)>now: continue
+		if _cut_materials(column,now,now-depth).all(func(id: String) -> bool: return id==material): continue
+		planned[column] = now
+	if planned.is_empty(): return _reject(skipped)
+	var reason: String = cost_check.call(intent,planned,matter_of(intent,planned))
+	if not reason.is_empty(): return _reject(reason)
+	if planned.is_empty(): return _reject("material")
+	var matter := matter_of(intent,planned)
+	var next := edits.revision+1
+	var changed: Array[Vector2i] = []
+	for column: Vector2i in planned:
+		var now := height(column)
+		var style := edits.column(column).y if edits.has_column(column) else TerrainEdits.SOFT
+		if style==TerrainEdits.WATER_ONLY: style = TerrainEdits.SOFT
+		var runs := _stack(_next_layers(column,now,now-depth,""),material,depth)
+		edits.set_column(column,Vector3i(now,style,water(column)),next)
+		edits.set_layers(column,runs,next)
+		changed.append(column)
+	return {"ok":true,"reason":"","revision":next,"changed":changed,"flooded":0,"matter":matter,"removed_props":[]}
+
 func _blocked(column: Vector2i, freeing: Dictionary) -> bool:
 	if not blocked.call(column): return false
 	if freeing.is_empty(): return true
@@ -222,6 +260,7 @@ func _blocked(column: Vector2i, freeing: Dictionary) -> bool:
 
 ## Matter summary of an intent over `planned` (see cost_check).
 func matter_of(intent: Dictionary, planned: Dictionary, props: Array = [], water_scooped: int = 0) -> Dictionary:
+	if intent.get("op","")=="swap": return _swap_matter(intent,planned)
 	var material: String = str(intent.get("material",""))
 	var built := {}
 	var dissolved := {}
@@ -242,6 +281,16 @@ func matter_of(intent: Dictionary, planned: Dictionary, props: Array = [], water
 			dissolved[id] = int(dissolved.get(id,0))+int(info.yield[id])
 	if water_scooped>0: dissolved["water"] = int(dissolved.get("water",0))+water_scooped
 	return {"built":built,"dissolved":dissolved,"water":water_scooped,"props":props,"removed_steps":removed,"raised_steps":raised}
+
+## Swap: `steps` of the material per column built, the old steps dissolved.
+func _swap_matter(intent: Dictionary, planned: Dictionary) -> Dictionary:
+	var depth := int(intent.steps)
+	var dissolved := {}
+	for column: Vector2i in planned:
+		var now := height(column)
+		for id: String in _cut_materials(column,now,now-depth): dissolved[id] = int(dissolved.get(id,0))+1
+	var built := {str(intent.material):depth*planned.size()} if not planned.is_empty() else {}
+	return {"built":built,"dissolved":dissolved,"water":0,"props":[],"removed_steps":0,"raised_steps":0}
 
 ## Materials of the steps a cut from `now` down to `target` removes (top
 ## first), plus any rift essence found in natural magic ground.
@@ -298,19 +347,23 @@ func _next_layers(column: Vector2i, now: int, target: int, material: String) -> 
 			else:
 				cut -= count
 				runs.resize(runs.size()-2)
-	elif target>now and MaterialRegistry.buildable(material):
-		var id := MaterialRegistry.index_of(material)
-		var add := target-now
-		while add>0:
-			if runs.size()>=2 and runs[runs.size()-2]==id and runs[runs.size()-1]<255:
-				var room := mini(add,255-int(runs[runs.size()-1]))
-				runs[runs.size()-1] = int(runs[runs.size()-1])+room
-				add -= room
-			else:
-				var take := mini(add,255)
-				runs.append(id)
-				runs.append(take)
-				add -= take
+	elif target>now: runs = _stack(runs,material,target-now)
+	return runs
+
+## `runs` with `add` steps of a buildable material put on top.
+static func _stack(runs: PackedByteArray, material: String, add: int) -> PackedByteArray:
+	if not MaterialRegistry.buildable(material): return runs
+	var id := MaterialRegistry.index_of(material)
+	while add>0:
+		if runs.size()>=2 and runs[runs.size()-2]==id and runs[runs.size()-1]<255:
+			var room := mini(add,255-int(runs[runs.size()-1]))
+			runs[runs.size()-1] = int(runs[runs.size()-1])+room
+			add -= room
+		else:
+			var take := mini(add,255)
+			runs.append(id)
+			runs.append(take)
+			add -= take
 	return runs
 
 func _apply(intent: Dictionary, planned: Dictionary, style: int, props: Array = [], water_scooped: int = 0) -> Dictionary:
@@ -362,9 +415,10 @@ func _schema(intent: Variant) -> String:
 	if intent.has("steps") and (typeof(intent.steps)!=TYPE_INT or int(intent.steps)<1 or int(intent.steps)>MAX_STEPS): return "invalid"
 	if typeof(intent.intent_id)!=TYPE_STRING or (intent.intent_id as String).is_empty() or (intent.intent_id as String).length()>96: return "invalid"
 	if typeof(intent.actor)!=TYPE_STRING or (intent.actor as String).is_empty() or (intent.actor as String).length()>64: return "invalid"
-	if intent.op not in ["raise","lower","set"] or not STYLES.has(intent.style): return "invalid"
-	if intent.op=="set":
-		if intent.get("fit","") not in FITS or typeof(intent.get("targets"))!=TYPE_ARRAY: return "invalid"
+	if intent.op not in ["raise","lower","set","swap"] or not STYLES.has(intent.style): return "invalid"
+	if intent.op=="swap" and (not intent.has("material") or not intent.has("steps")): return "invalid"
+	if intent.op in ["set","swap"]:
+		if (intent.op=="set" and intent.get("fit","") not in FITS) or typeof(intent.get("targets"))!=TYPE_ARRAY: return "invalid"
 		var targets: Array = intent.targets
 		if targets.is_empty() or targets.size()>MAX_AREA: return "invalid"
 		for entry: Variant in targets:
@@ -378,22 +432,6 @@ func _schema(intent: Variant) -> String:
 	for value: Variant in center:
 		if typeof(value)!=TYPE_INT or absi(int(value))>1000000000: return "invalid"
 	return ""
-
-func _remember(id: String) -> void:
-	_seen[id] = true
-	_seen_order.append(id)
-	if _seen_order.size()>SEEN_LIMIT: _seen.erase(_seen_order.pop_front())
-
-func _within_rate(actor: String) -> bool:
-	var now: int = clock.call()
-	var recent: Array = _rate.get(actor,[])
-	while not recent.is_empty() and now-int(recent[0])>=RATE_WINDOW_MSEC: recent.pop_front()
-	if recent.size()>=RATE_LIMIT:
-		_rate[actor] = recent
-		return false
-	recent.append(now)
-	_rate[actor] = recent
-	return true
 
 ## True when any raised column would rise into an occupant's footprint above its feet.
 func _buries(planned: Dictionary) -> bool:

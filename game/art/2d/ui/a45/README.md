@@ -7,3 +7,6 @@ assets are reviewed (prompts in `~/Desktop/Duskroot_GPT_UI_Assets/A4.5/`):
 - `furn_*`: the furnishing ring (bed, table, chair, shelf, rug, plant,
   picture, lamp, lantern, crystal_lamp, rift_shelf).
 - `comfort_0..3`: comfort stages in the core panel (bare, simple, cosy, snug).
+- `tpl_swap`: the swap template on the tool radial (A4.5 QOL).
+- `act_store_keep`, `act_store_near`: the quick-store sockets on the chest
+  panel lid (A4.5 QOL).

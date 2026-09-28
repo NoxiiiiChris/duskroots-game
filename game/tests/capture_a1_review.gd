@@ -70,7 +70,7 @@ func run() -> void:
 func _edit(op: String, center: Vector2i, size: int, style: String) -> void:
 	serial += 1
 	# Captures bypass the rate limit by spacing intents on the authority clock.
-	world.authority.clock = func() -> int: return serial*100
+	world.authority.gate.clock = func() -> int: return serial*100
 	var result := world.submit_edit({"intent_id":"review:%d" % serial,"actor":"local","op":op,"center":[center.x,center.y],
 		"size":size,"style":style,"base_revision":world.authority.revision()})
 	if not result.ok: print("edit refused: ",result.reason," at ",center)

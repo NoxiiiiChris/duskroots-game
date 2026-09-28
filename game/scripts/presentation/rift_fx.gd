@@ -21,7 +21,10 @@ const STYLES := {
 	"sun":{"core":Color("fff4d0"),"mid":Color("f5bc45"),"edge":Color("a86a10"),"spikes":1.0},
 	"moon":{"core":Color("f4f4ff"),"mid":Color("cfd0ea"),"edge":Color("5a5c8a"),"shards":1.0},
 	"star":{"core":Color("fff8ff"),"mid":Color("e6d2ff"),"edge":Color("7a5aa8"),"glow":1.0},
+	"out_of_reach":{"core":Color("d8dade"),"mid":Color("8c9098"),"edge":Color("3e4248")},
 }
+## A4.5 QOL: the focus turns grey while the cursor is out of reach.
+const OUT_OF_REACH := "out_of_reach"
 const TRAITS := ["spikes","shards","sparks","wisps","segments","glow"]
 const SLASH_SECONDS := 0.36
 ## The slash plays as hard frames (constant interpolation, pixel-art timing).

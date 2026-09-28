@@ -8,6 +8,10 @@ extends ArtefactPanel
 ## corner fittings and the clasp). Amounts only: click / A in the strip stores 1, in the grid
 ## takes 1; Shift-click / X moves 10, holding keeps moving (MOVE_RATE per
 ## second); the wheel scrolls grid or strip. Numbers count, moves burst.
+## A4.5 quick-store (alpha-plan §15, user 2026-09-28): two sockets on the
+## lid store everything but QUICK_KEEP of every material, into this chest
+## (left) or into the chests nearby on the plot (right, StructureAuthority
+## "stash"); hovering names them inside the lid, a store shows its total.
 
 const OPEN := "casket_open"
 const CLOSED := "casket_closed"
@@ -34,12 +38,23 @@ const STRIP_PER_HALF := 3
 const STRIP_Y := 18.0
 const CLASP_HALF := 13.0
 const MOVE_RATE := 5.0
+## Quick-store: what stays in the memory, the socket centres on the lid's
+## top board (panel units), their half size, and where captions show.
+const QUICK_KEEP := 20
+const STORE_KEEP := Vector2(40,9)
+const STORE_NEAR := Vector2(124,9)
+const SOCKET := 7.0
+const CAPTION_Y := 38.0
+const NOTE_SECONDS := 1.6
 
 var chest_id := ""
 var _scroll_grid := 0
 var _scroll_strip := 0
 var _held := {}
 var _held_time := 0.0
+## Result of the last quick-store (shown in the lid) and its time left.
+var _note := ""
+var _note_time := 0.0
 static var _casket: Texture2D
 static var _casket_glow: Texture2D
 
@@ -54,6 +69,8 @@ func _opened() -> void:
 	_scroll_grid = 0
 	_scroll_strip = 0
 	_held = {}
+	_note = ""
+	_note_time = 0.0
 	_lid(true)
 
 func _finish_close() -> void:
@@ -155,6 +172,18 @@ func _draw_panel(_at: Vector2) -> void:
 	_draw_grid(_chest_ids(chest),func(id: String) -> int: return int(stored.get(id,0)))
 	var memory: MatterMemory = app.session.world.player_matter("local")
 	_draw_strip(_memory_ids(),func(id: String) -> int: return memory.amount(id) if memory!=null else 0)
+	_draw_quick_store(extent)
+
+## The two quick-store sockets and their caption (or the last result).
+func _draw_quick_store(extent: Vector2) -> void:
+	var keep := target("stash",Rect2(STORE_KEEP-Vector2(SOCKET,SOCKET),Vector2(SOCKET,SOCKET)*2.0),{"nearby":false})
+	var near := target("stash",Rect2(STORE_NEAR-Vector2(SOCKET,SOCKET),Vector2(SOCKET,SOCKET)*2.0),{"nearby":true})
+	icon("act_store_keep",STORE_KEEP,11.0,hovered(keep))
+	icon("act_store_near",STORE_NEAR,11.0,hovered(near))
+	var caption := _note
+	if hovered(keep): caption = DuskrootLocale.t("CHEST_STORE_KEEP") % QUICK_KEEP
+	elif hovered(near): caption = DuskrootLocale.t("CHEST_STORE_NEAR") % QUICK_KEEP
+	if not caption.is_empty(): text(Vector2(0,CAPTION_Y),caption,HORIZONTAL_ALIGNMENT_CENTER,extent.x,7,ACCENT,true)
 
 func _draw_grid(ids: Array[String], amount: Callable) -> void:
 	var origin := _grid_origin()
@@ -204,9 +233,25 @@ static func _short(value: int) -> String:
 # --- Moving matter --------------------------------------------------------------------
 
 func _activate(entry: Dictionary) -> void:
+	if entry.kind=="stash":
+		_stash(entry)
+		return
 	_move(entry,10 if Input.is_key_pressed(KEY_SHIFT) else 1)
 	_held = entry
 	_held_time = 1.0/MOVE_RATE*2.0
+
+## Quick-store: everything but QUICK_KEEP of each material into chests.
+func _stash(entry: Dictionary) -> void:
+	if app.base==null: return
+	var result: Dictionary = app.base.submit("stash",{"id":chest_id,"keep":QUICK_KEEP,"nearby":bool(entry.nearby)})
+	if not result.ok:
+		_note = DuskrootLocale.t("CHEST_STORE_NOTHING") % QUICK_KEEP
+	else:
+		var total := 0
+		for id: String in result.moved: total += int(result.moved[id])
+		_note = DuskrootLocale.t("CHEST_STORED") % [total,(result.chests as Array).size()]
+		burst((entry.rect as Rect2).get_center(),12,["mote_spark","mote_bronze"])
+	_note_time = NOTE_SECONDS
 
 func _move(entry: Dictionary, count: int) -> bool:
 	if app.base==null or not entry.has("id"): return false
@@ -217,7 +262,9 @@ func _move(entry: Dictionary, count: int) -> bool:
 
 func _input(event: InputEvent) -> void:
 	if visible and not _closing and event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_X:
-		if focus>=0 and focus<_targets.size(): _move(_targets[focus],10)
+		if focus>=0 and focus<_targets.size():
+			if _targets[focus].kind=="stash": _stash(_targets[focus])
+			else: _move(_targets[focus],10)
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not event.pressed: _held = {}
@@ -225,6 +272,9 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _process(delta: float) -> void:
+	if _note_time>0.0:
+		_note_time -= delta
+		if _note_time<=0.0: _note = ""
 	if not _held.is_empty() and visible:
 		_held_time -= delta
 		if _held_time<=0.0:

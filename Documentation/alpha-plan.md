@@ -262,6 +262,26 @@ criteria in §11.
 | Co-op timing (user, co-op round) | **Co-op core now**, directly after A4.5 and before A6/A7: host authority over the network, Steam invites, replication of terrain, structures, matter, players and day/night, join-in-progress. Reconnect polish, the dedicated server and the full adversarial suite move to A9. Reason: retrofitting gets dearer with every system, most of all for creatures (mob AI, catching, companions); A6/A7 are then built network-aware from the start |
 | Phase order (user, co-op round) | **A4.5 → A5 co-op core → A4.6 caves → A6 → A7** (A8 audio stays parallel; A9 last), see §11 |
 
+Build-session decisions (user, 2026-09-28, asked while building):
+
+| Topic | Decision |
+|---|---|
+| Stroke over a gap | Unlocked, a stroke from a plate over a gap is filled from the surface below like terrain; with the Q lock it becomes a floating plate on the locked level |
+| Dissolving plates | A click takes plate **steps** like terrain (rift energy like terrain); **Shift / pad LB held** takes the plate's whole group (free, 100 % back, as in A4) |
+| Natural forms | Natural terrain has almost no cliffs ≥ 1.5 m (80k samples, max 1.25 m), so the forms are **rock outcrops of natural plates of their own** (wall + ledge, wall + overhanging edge, arch, magic islands); the terrain stays unchanged. Frequency "occasionally": about one form per 60 × 60 m, stone and snow biomes twice as often, islands rare (magic) |
+| Stairs look | **B open wooden stairs** (plank treads on two dark stepped stringers, open underneath); the height is **automatic** (to the next walkable surface ahead, else the tool's height), the ghost shows it; **2 planks per step** |
+| Ladder look | **L2 rope ladder** (two ropes, plank rungs, hook over the edge); **1 wood + 1 fibre per 0.5 m** |
+| Fibre | New material **fibre** (Fasern): plant/grass props give 2 fibres when dissolved, bushes 1 fibre besides their wood |
+| Climb and sleep clips | Climb: 4 directions (facing the ladder), a loop of stepped poses (down = reversed, holding = one pose) and a top exit; lie down, sleep loop (2 breathing poses), get up; **no blanket** in any of them; style **neutral**; approved after five pose rounds (exit 4, lie down 5, get up 5 poses; integrated `aafef0d9`) |
+| Ladder use (1A) | E (pad X) at the top or bottom hooks on; W/S or the stick climbs at 1 m/s; at the top the climb exit carries the body over the edge, at the bottom the player steps off; jump or E lets go; idle on the ladder holds a pose |
+| Bed use (2A) | E at the bed: from 20:00 and at night the player lies down, the screen fades in hard steps, the time jumps to 06:00, the player gets up "rested" (full HP and energy); by day E only sets the respawn point (short note); co-op: the morning comes only when every player lies in a bed; E or moving gets up |
+| Bed look | **B**: dark wood, teal blanket, white sheet and pillow, round stepped headboard with posts and caps, bronze band, a small glowing rift crystal (user reference `artifacts/a45-mockups/reference_bed_user_2026-09-28.jpg`, mockup `a45_bed_looks.png`) |
+| Furniture look | Logic now with placeholder blocks; the **C+ props come after the queue-4 props branch is merged** |
+| Comfort | 4 steps by the **variety** of decoration kinds in the room (table, chair, shelf, rug, plant, picture, light): 0–1 bare, 2–3 simple, 4–5 cosy, 6+ snug; home bonus HP regen 2 / 2.5 / 3 / 4 per s, rift energy refill 2× / 2.25× / 2.5× / 3× |
+| Furniture costs (start values) | Bed 12 planks + 4 fibre, table 6 planks, chair 3 planks, shelf 6 planks, rug 6 fibre, plant 1 clay + 2 fibre, picture 2 planks + 1 fibre, lamp 2 planks + 1 glass, lantern 2 wood + 2 glass, crystal lamp 2 crystal stone + 1 essence, rift shelf 6 dark planks + 2 essence; 100 % back |
+| Lights | Hostile mobs keep **4 m** from every lamp/lantern; the **8 lights nearest the player** are real lights, the others glow only in their sprite |
+| Shape splinters (3A + 3B) | Rift remnants carry a splinter while a special piece is still unknown, **and** rare splinter finds of their own lie in the world; dissolving one teaches the piece (+ discovery XP, note) |
+
 ## 8. Creatures
 
 - Catching like **Pokémon Ranger, plus element**: draw loops around a creature
@@ -390,12 +410,12 @@ affect the phases above.
     water → clay, snow + water → ice (all 2 → 1, see §5.1).
 14. ~~Display names of flame/frost~~ — answered 2026-09-26: keep
     **"Flamme"/"Frost"** (ids stay).
-15. QOL details (§15), ask when the item is built: undo depth and what
-    blocks an undo; pipette binding on pad; which chests feed building
-    (whole plot or a radius) and their order against the matter memory;
-    quick-store minimum per material; map look (mockup), pin kinds and
-    limit; how strong the discovery-book hints are; bug-report destination
-    and consent text.
+15. QOL details (§15), ask when the item is built. ~~Undo depth and what
+    blocks an undo; pipette binding on pad; which chests feed building and
+    their order against the matter memory; quick-store minimum~~ — answered
+    2026-09-28, see §15.1. Open: map look (mockup), pin kinds and limit; how
+    strong the discovery-book hints are; bug-report destination and consent
+    text.
 
 ## 14. The Ancients (user decisions 2026-09-26)
 
@@ -490,3 +510,17 @@ Details are asked when an item is built (§13.15).
 
 Declined: photo mode. Not chosen for now: blueprints (copy/paste building),
 co-op ping, recall to the core.
+
+### 15.1 A4.5 QOL details (user, 2026-09-28, §13.15)
+
+| Item | Decision |
+|---|---|
+| Undo / redo | **20 steps per player, for the session** (not saved); one tool action (a stroke with its terrain, plate and cut parts, a placement, a removal) is one step; refused without partial changes when **someone changed or built over the area since**, or the material or energy to reverse it is missing (message); a step that took a **rift remnant or shape splinter stays** (the find was taken). Keys: **Ctrl+Z / Ctrl+Y** by key label (macOS also Cmd), pad **LB held + d-pad left/right**; pad LB alone rotates a piece **on release**, only when no LB chord was pressed |
+| Pipette | **Middle click**, pad **LB held + Y** (Y alone stays sit). A piece: piece + rotation. A plate: material, its thickness as the stroke height, soft/hard. A terrain column: material of its top step, soft/hard, height = **built height above the natural ground** (unbuilt or dug columns keep the height); plates and columns switch to the Shape stroke with the current template |
+| Material swap | Own template **"swap"** in the radial (Shape mode): the lasso turns the **top N steps** (tool height) of the columns and plates under it into the chosen material; the old steps come back 1:1 (natural ground counted like dissolving), **no energy**; as far as the material goes |
+| Dimensions, grid, range | Live width × depth and height next to the crystal while drawing; **N** (pad **Back held 0.5 s**; a short Back stays the fusion panel) toggles fine 0.5 m grid lines in a **7 × 7** square around the cursor; out of reach a **thin stepped 10 m ring** around the player and a **grey crystal** |
+| Focus crystal | No longer on the pointer (the pointer may be hidden later): it floats **centred over the selected 0.5 m cell** (mouse and pad) |
+| Chests feed building | **All chests on the plot the player stands on** (own or trusted; not villages) feed building and fusion; the **matter memory pays first, then the chests nearest first**; cost displays count both; storing into a chest takes from the memory only |
+| Quick-store | Two sockets on the chest lid: **keep 20** of every material in the memory and store the rest into this chest, or into the chests **within 12 m on the same plot**, a material into a chest that already holds it first |
+| Real pause | Single player: **only the pause menu** (Esc / Start) stops the world (clock, mobs, echo decay, streaming); chest, core and fusion panels keep it running; with a network peer (co-op) nothing pauses |
+

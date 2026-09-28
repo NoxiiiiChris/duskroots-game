@@ -188,7 +188,10 @@ func found_remnant(player_id: String) -> void:
 ## One fusion step: two ingredients (known materials or elements) into one
 ## result (alpha-plan §5.1). {ok, reason: ""|"nothing"|"unknown"|"matter"|
 ## "energy", recipe, discovered: bool, learned: [ids]}
-func fuse(player_id: String, a: String, b: String) -> Dictionary:
+## A4.5 QOL: `stock` {material: amount} in the player's feeding chests
+## counts too; `draw` (shortfall) moves what the memory lacks out of them,
+## once every other check passed.
+func fuse(player_id: String, a: String, b: String, stock: Dictionary = {}, draw: Callable = Callable()) -> Dictionary:
 	var memory: MatterMemory = matters.get(player_id)
 	var fail := func(reason: String) -> Dictionary: return {"ok":false,"reason":reason,"recipe":"","discovered":false,"learned":[]}
 	if memory==null: return fail.call("unknown")
@@ -198,12 +201,16 @@ func fuse(player_id: String, a: String, b: String) -> Dictionary:
 	if recipe.is_empty(): return fail.call("nothing")
 	var entry: Dictionary = MaterialRegistry.RECIPES[recipe]
 	var costs: Dictionary = entry.amounts
+	var shortfall := {}
 	for id: String in costs:
-		if memory.amount(id)<int(costs[id]): return fail.call("matter")
+		if memory.amount(id)+int(stock.get(id,0))<int(costs[id]): return fail.call("matter")
+		if memory.amount(id)<int(costs[id]): shortfall[id] = int(costs[id])-memory.amount(id)
+	if not shortfall.is_empty() and not draw.is_valid(): return fail.call("matter")
 	if entry.element:
 		var owner: PlayerVitalsState = vitals.get(player_id)
 		if owner==null or not spend_rift_energy(player_id,owner.rift_energy_max/MaterialRegistry.FUSION_RESULTS_PER_POOL):
 			return fail.call("energy")
+	if not shortfall.is_empty() and not draw.call(shortfall): return fail.call("matter")
 	memory.try_debit(costs)
 	var learned := memory.credit({MaterialRegistry.result_of(recipe):1})
 	var discovered := memory.learn_recipe(recipe)
@@ -237,6 +244,27 @@ func spend_rift_energy(player_id: String, cost: float) -> bool:
 	state.players[player_id].vitals = owner.as_data()
 	return true
 
+## A4.5 undo/redo (WorldUndo.settle): matter {id: +gain / -cost} and rift
+## energy (+refund up to the maximum / -spend), all or nothing. "" or the
+## refusal: "material", "energy", "unknown_actor".
+func settle_undo(player_id: String, matter: Dictionary, energy: float) -> String:
+	var memory: MatterMemory = matters.get(player_id)
+	var owner: PlayerVitalsState = vitals.get(player_id)
+	if memory==null or owner==null: return "unknown_actor"
+	var costs := {}
+	var gains := {}
+	for id: String in matter:
+		if int(matter[id])<0: costs[id] = -int(matter[id])
+		elif int(matter[id])>0: gains[id] = int(matter[id])
+	if energy<0.0 and owner.rift_energy<-energy: return "energy"
+	if not memory.try_debit(costs): return "material"
+	memory.credit(gains)
+	_store_matter(player_id)
+	if energy<0.0: owner.try_spend_rift(-energy)
+	elif energy>0.0: owner.restore(0.0,energy)
+	state.players[player_id].vitals = owner.as_data()
+	return ""
+
 ## Authority-side damage; clients never submit health results.
 func damage_player(player_id: String, amount: float) -> bool:
 	var owner: PlayerVitalsState = vitals.get(player_id)
@@ -258,7 +286,7 @@ func defeat(player_id: String) -> Dictionary:
 	var owner: PlayerVitalsState = vitals.get(player_id)
 	var memory: MatterMemory = matters.get(player_id)
 	if owner==null or memory==null: return {}
-	var share := StructureAuthority.echo_share(memory.amounts)
+	var share := StructureSupply.echo_share(memory.amounts)
 	if not share.is_empty() and not spend_matter(player_id,share): share = {}
 	owner.respawn()
 	state.players[player_id].vitals = owner.as_data()
