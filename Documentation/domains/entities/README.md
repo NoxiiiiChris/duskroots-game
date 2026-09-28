@@ -9,6 +9,10 @@ destructible objects. It is a serializable `RefCounted` domain object, not a
 mandatory Godot scene-node superclass. Runtime nodes hold an Entity instance
 and only the components required by their archetype.
 
+Creature behaviour research (perception, drives, bounded memory, biologically
+inspired networks): [docs/systems/neurobiological-ai.md](../../../docs/systems/neurobiological-ai.md)
+(proposal, 2026-09-28).
+
 ## Boundaries
 
 - This domain owns identity, common state and component contracts.
