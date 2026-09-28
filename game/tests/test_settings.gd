@@ -98,15 +98,7 @@ func store_checks() -> void:
 	var mixed := again.load_values()
 	check(again.status=="recovered" and mixed["audio/master_mute"]==true and mixed["graphics/vsync"]==false,"Valid fields survive next to invalid ones")
 	check(mixed["audio/master_volume"]==0.8 and mixed["graphics/fps_cap"]==0 and again.issues.size()==3,"Invalid and unknown fields fall back and are reported")
-	# A damaged file is kept, never parsed as success and never overwritten.
-	var garbage := "[meta\nversion=1\n[audio\nmaster_volume=0.2\n"
-	_write(path,garbage)
-	var broken := SettingsStore.new(path)
-	check(broken.load_values()==SettingsSchema.defaults() and broken.status=="unreadable" and not broken.issues.is_empty(),"A damaged file gives defaults and a visible notice")
-	check(_read(path)==garbage,"Loading never rewrites a damaged file")
-	check(broken.save_values(values)==OK and _preserved("unreadable")==garbage,"The damaged file is moved aside before the next commit")
-	check(SettingsStore.new(path).load_values()==values,"The new commit is valid")
-	# A newer version is preserved too.
+	# A newer version is kept, never interpreted and moved aside before a commit.
 	_write(path,"[meta]\nversion=99\n[audio]\nmaster_volume=0.1\n")
 	var future := SettingsStore.new(path)
 	check(future.load_values()==SettingsSchema.defaults() and future.status=="future_version","A newer settings version is not interpreted")

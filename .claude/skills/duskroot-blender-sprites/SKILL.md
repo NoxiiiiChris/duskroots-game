@@ -62,7 +62,7 @@ Profile `profiles/duskroot_pixel_192.json`: native 192×192 frame, anchor (96,14
 
 ## 6. Verification
 
-- Pipeline QA runs on every build (`build.py`). Godot suites run individually (`--script res://tests/<suite>.gd`). `tools/check.py` has had pre-existing failures (shader naming of `space_backdrop.gdshader`, exit leak `ERROR:` lines); compare against the last main commit before blaming your change.
+- Pipeline QA runs on every build (`build.py`). Godot suites run individually (`--script res://tests/<suite>.gd`). `tools/check.py` is the full suite (green since 2026-09-28); if it fails, compare against the last main commit before blaming your change.
 - Launch the game for the user: `../Farming/.tools/Godot.app/Contents/MacOS/Godot --path game` (run in the background).
 
 ## 7. Gotchas

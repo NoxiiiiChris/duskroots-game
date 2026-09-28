@@ -1,12 +1,14 @@
 extends SceneTree
 
 const SOAK_SECONDS := 60.0
+var checks := 0
 var failures := 0
 
 func _initialize() -> void:
 	call_deferred("run")
 
 func check(condition: bool, message: String) -> void:
+	checks += 1
 	if condition:
 		print("PASS: "+message)
 	else:
@@ -43,5 +45,6 @@ func run() -> void:
 	check(app.hud.avatar.visible and app.hud.avatar.texture!=null,"HUD portrait remains visible for the full soak")
 	check(app.hud.portrait_texture_updates==portrait_updates,"Portrait texture is not reassigned during stable play")
 	check(app.hud.layout_updates==hud_layout_updates and app.ui_layout_updates==gui_layout_updates,"UI layout is not recomputed during stable play")
-	print("RUNTIME SOAK: %.1fs, %d frames, %.1f average FPS, %d failures" % [elapsed,frames,float(frames)/elapsed,failures])
+	print("METRIC soak %.1fs, %d frames, %.1f average FPS" % [elapsed,frames,float(frames)/elapsed])
+	print("RUNTIME SOAK: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)

@@ -20,7 +20,7 @@ from the brief. It does not replace the brief.
 
 ### Merge notes (historical, merge done 2026-09-25)
 - The branch touches files the parallel session also works on: `game/scripts/gameplay/player.gd`, `game/scripts/presentation/animation_showcase.gd`, `game/scripts/assets/asset_loader.gd`, `game/assets/registry/assets.json`, `game/art/2d/duskroot_asset_manifest.json`, `game/scenes/main.tscn` (2D rig experiment removed), tests (`test_sprite_contract`, `test_motion_integration`, `test_asset_pipeline`, `test_art_ui`, `test_clean_world`), `tools/check.py` (PixelLab unit step and asset-lab smoke removed), `AGENTS.md`, `Documentation/domains/characters/decisions.md`.
-- Pre-existing failures on main (not caused by this branch): `check.py` stops at the shader naming contract (`game/art/shaders/ui/space_backdrop.gdshader` lacks the `dr_` prefix, commit 84ce2464), and Godot tests such as `test_foundation` report viewport/RID leaks at exit, which `check.py` counts as `ERROR:`.
+- Pre-existing failures on main (not caused by this branch): `check.py` stops at the shader naming contract (`game/art/shaders/ui/space_backdrop.gdshader` lacks the `dr_` prefix, commit 84ce2464), and Godot tests such as `test_foundation` report viewport/RID leaks at exit, which `check.py` counts as `ERROR:`. Both fixed 2026-09-28 (shaders renamed to `dr_*`, `WorldMenu` frees its detached planet preview).
 
 ### Animation style (binding, user 2026-09-25)
 - Every exported frame is its own key pose; keys are CONSTANT (stepped), at least 2 timeline frames apart at 24 fps. Clip durations sit on a 10 fps grid (multiples of 100 ms; poses held for 1–3 game frames).
