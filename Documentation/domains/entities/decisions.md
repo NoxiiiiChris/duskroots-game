@@ -17,3 +17,6 @@
 - Accepted Moosling-v3 and Slime-v2 art is the production baseline and is not
   regenerated or subjected to another general art approval cycle. Technical
   import, backup, hash and runtime checks remain mandatory.
+  *Superseded:* both creatures were rebuilt through the Blender pixel pipeline
+  (AGENTS.md, character pipeline 2026-09-24): Slime v3 (2026-09-26) and the
+  Moosling rebuild (runtime `creatures/moosling/v3/`, 2026-09-26).
