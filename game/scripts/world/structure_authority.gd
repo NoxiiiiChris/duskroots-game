@@ -177,7 +177,7 @@ func _place(intent: Dictionary, feet: Vector3) -> Dictionary:
 	for anchor: Vector2i in anchors:
 		if seen.has(anchor): continue
 		seen[anchor] = true
-		var columns := StructureLayer.footprint(kind,anchor)
+		var columns := StructureLayer.footprint(kind,anchor,int(intent.rot))
 		var why := _check_columns(intent,feet,columns)
 		if not why.is_empty():
 			if anchors.size()==1: return _reject(why)
@@ -234,20 +234,26 @@ static func _fresh_data(kind: String, costs: Dictionary) -> Dictionary:
 	return {}
 
 ## Door and window lintel: when both neighbours along the wall rise above
-## the piece, the gap over it is closed with a plate of the wall's top
-## material (charged; skipped when the actor lacks it).
+## the piece, the gap over every column of it is closed with a plate of the
+## wall's top material (charged; skipped when the actor lacks it).
 func _lintel(actor: String, value: Dictionary, at_revision: int) -> Array:
-	var along := Vector2i(1,0) if int(value.rot)%2==0 else Vector2i(0,1)
-	var column: Vector2i = value.column
+	var along := StructureLayer.along(int(value.rot))
+	var columns := StructureLayer.footprint(value.kind,value.column,int(value.rot))
+	var side: Vector2i = columns[-1]+along
 	var top := int(value.level)+int(StructureLayer.KINDS[value.kind].height)
-	var wall := mini(terrain.height(column+along),terrain.height(column-along))
+	var wall := mini(terrain.height(side),terrain.height(columns[0]-along))
 	var thickness := mini(wall-top,StructureLayer.MAX_THICKNESS)
-	if thickness<1 or layer.occupied(column,top,top+thickness): return []
-	var id := terrain.edits.top_material(column+along)
-	var material := MaterialRegistry.id_of(id) if id>0 else MaterialRegistry.natural(terrain.natural.biome(column+along),terrain.natural.column(column+along).x,wall)
-	if not MaterialRegistry.buildable(material) or not charge.call(actor,{material:thickness}): return []
-	layer.put_plate(column,top,Vector3i(MaterialRegistry.index_of(material),thickness,at_revision),at_revision)
-	return [Vector3i(column.x,top,column.y)]
+	if thickness<1: return []
+	for column: Vector2i in columns:
+		if layer.occupied(column,top,top+thickness): return []
+	var id := terrain.edits.top_material(side)
+	var material := MaterialRegistry.id_of(id) if id>0 else MaterialRegistry.natural(terrain.natural.biome(side),terrain.natural.column(side).x,wall)
+	if not MaterialRegistry.buildable(material) or not charge.call(actor,{material:thickness*columns.size()}): return []
+	var keys := []
+	for column: Vector2i in columns:
+		layer.put_plate(column,top,Vector3i(MaterialRegistry.index_of(material),thickness,at_revision),at_revision)
+		keys.append(Vector3i(column.x,top,column.y))
+	return keys
 
 ## Range, staleness, protection and props for the columns of one piece.
 func _check_columns(intent: Dictionary, feet: Vector3, columns: Array[Vector2i]) -> String:

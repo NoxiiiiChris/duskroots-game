@@ -35,8 +35,8 @@ static func room_at(builds: StructureAuthority, column: Vector2i, floor: int) ->
 			var next: Vector2i = cell+step
 			if seen.has(next): continue
 			var boundary := _boundary(layer,terrain,next,floor)
-			if boundary=="door":
-				doors[next] = true
+			if boundary.begins_with("door:"):
+				doors[boundary] = true
 				continue
 			if boundary=="wall": continue
 			if not _roofed(layer,next,floor): return {}
@@ -49,10 +49,11 @@ static func room_at(builds: StructureAuthority, column: Vector2i, floor: int) ->
 	if doors.is_empty() or cells.size()<2: return {}
 	return {"cells":cells,"floor":floor,"doors":doors.size(),"low":low,"high":high,"core":core.id}
 
-## "door", "wall" or "" (open floor) for a column around a room.
+## A door's piece id ("door:..."), "wall" or "" (open floor) for a column
+## around a room.
 static func _boundary(layer: StructureLayer, terrain: TerrainEditAuthority, column: Vector2i, floor: int) -> String:
 	for value: Dictionary in layer.pieces_at(column):
-		if value.kind=="door" and absi(int(value.level)-floor)<=2: return "door"
+		if value.kind=="door" and absi(int(value.level)-floor)<=2: return str(value.id)
 		if value.kind=="window": return "wall"
 	if terrain.height(column)>=floor+WALL: return "wall"
 	# A lintel or wall top plate reaching down to head height also closes it.

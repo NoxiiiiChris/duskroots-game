@@ -32,12 +32,18 @@ var spawn_generation: Dictionary = {} # spawn_id -> int (new entity id per respa
 var mooslings: Dictionary = {}   # spawn_id -> Moosling (wild)
 var companion: Moosling
 var foxes: Dictionary = {}       # spawn_id -> Fadenfuchs (wild)
+## (x, z, from_y) -> Dictionary: MobFooting ground on terrain and plates.
+var ground: Callable
 
 func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_authority: DuskrootWorld) -> void:
 	world = generated
 	world.prop_clearings.append([starter_position(),3.5])
 	player = local_player
 	authority = world_authority
+	var exclude: Array[RID] = [world.get_node("BootstrapSurface").get_rid()]
+	var space := world.get_world_3d()
+	ground = func(x: float, z: float, from_y: float) -> Dictionary:
+		return MobFooting.probe(space.direct_space_state,x,z,from_y,exclude)
 	world.chunk_resident.connect(_on_chunk_resident)
 	world.chunk_evicted.connect(_on_chunk_evicted)
 	world.fallback_activated.connect(clear)
@@ -70,7 +76,7 @@ func restore_companion() -> void:
 	add_child(moosling)
 	moosling.global_position = player.global_position+Vector3(-1.2,0,0.6)
 	var entity := Entity.create(saved.spawn_id,"moosling",1,saved.element,"player_companion",40.0)
-	moosling.configure(entity,player,world.terrain_ray,saved.spawn_id.hash()|1)
+	moosling.configure(entity,player,ground,saved.spawn_id.hash()|1)
 	moosling.follow()
 	companion = moosling
 
@@ -151,7 +157,7 @@ func _spawn_moosling(key: String, coord: ChunkCoord) -> void:
 	moosling.name = "Moosling_"+coord.key().replace(",","_").replace("-","n")
 	add_child(moosling)
 	moosling.global_position = hit.position
-	moosling.configure(Entity.create(spawn.spawn_id,"moosling",1,spawn.element,"wild",40.0),player,world.terrain_ray,spawn.rng)
+	moosling.configure(Entity.create(spawn.spawn_id,"moosling",1,spawn.element,"wild",40.0),player,ground,spawn.rng)
 	moosling.tamed.connect(_on_moosling_tamed.bind(spawn.spawn_id))
 	mooslings[spawn.spawn_id] = moosling
 	chunk_spawns[key] = chunk_spawns.get(key,[])+[spawn.spawn_id]
@@ -166,7 +172,7 @@ func _spawn_fadenfuchs(key: String, coord: ChunkCoord) -> void:
 	if hit.is_empty(): return
 	var fox := Fadenfuchs.new()
 	fox.name = "Fadenfuchs_"+coord.key().replace(",","_").replace("-","n")
-	fox.configure(Entity.create(spawn.spawn_id,"fadenfuchs",1,spawn.element,"wild",40.0),player,world.terrain_ray,spawn.rng,spawn.juvenile)
+	fox.configure(Entity.create(spawn.spawn_id,"fadenfuchs",1,spawn.element,"wild",40.0),player,ground,spawn.rng,spawn.juvenile)
 	add_child(fox)
 	fox.global_position = hit.position
 	fox.home = hit.position
@@ -204,13 +210,13 @@ func _spawn_slime(key: String, coord: ChunkCoord) -> void:
 	var slime := SlimeMotion.new()
 	slime.name = "Slime_"+coord.key().replace(",","_").replace("-","n")
 	slime.collision_layer = PhysicsLayers.MOBS
-	slime.collision_mask = PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.PLAYER
+	slime.collision_mask = PhysicsLayers.MOB_MASK
 	add_child(slime)
 	slime.global_position = hit.position
 	var brain := SlimeBrain.new()
 	brain.name = "Brain"
 	slime.add_child(brain)
-	brain.configure(slime,entity,spawn.size,player,world.terrain_ray,spawn.rng)
+	brain.configure(slime,entity,spawn.size,player,ground,spawn.rng)
 	brain.avoid = on_plot
 	brain.defeated.connect(_on_defeated.bind(spawn.spawn_id))
 	slime.contact_hit.connect(_on_slime_contact.bind(brain))

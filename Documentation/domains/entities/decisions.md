@@ -17,3 +17,9 @@
 - Accepted Moosling-v3 and Slime-v2 art is the production baseline and is not
   regenerated or subjected to another general art approval cycle. Technical
   import, backup, hash and runtime checks remain mandatory.
+- Mobs and player structures (user, 2026-09-28; alpha-plan §7.1): mob bodies
+  collide with `PhysicsLayers.MOB_MASK` (cliffs, solid props, players and
+  solid structure pieces on `PIECES`), never with walkable ground; they stand
+  on terrain and structure plates through `MobFooting` (one shared probe for
+  every mob, server-safe physics queries). Closed doors block, open doors
+  pass; the tamed companion rejoins a player it cannot reach.
