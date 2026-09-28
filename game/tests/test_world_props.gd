@@ -103,6 +103,18 @@ func run() -> void:
 	var decal: MeshInstance3D = grounded.get_node_or_null("GroundDecal")
 	var decal_material: StandardMaterial3D = decal.material_override if decal!=null else null
 	check(decal_material!=null and decal_material.albedo_texture.resource_path.ends_with("ground_decals_grass.png") and decal_material.albedo_color==TerrainPresenter.SURFACES.forest[1] and decal.mesh.size.x>=1.0,"Main props stand in a ground decal of their biome (set and tint like the terrain)")
+	var nest: MeshInstance3D = grounded.get_node_or_null("GroundNest")
+	check(nest!=null and nest.mesh.get_aabb().size.y>0.1 and nest.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL][0].dot(Vector3.UP)>0.99,"Main props sit in a ground nest, lit like the ground")
+	# The stand comes from each sprite (no per-prop values): front on the
+	# lowest row, as wide as the base.
+	var disc := Image.create(24,48,false,Image.FORMAT_RGBA8)
+	for y in range(48):
+		for x in range(24):
+			if Vector2(x+0.5,y+0.5).distance_to(Vector2(12,36))<12.0: disc.set_pixel(x,y,Color.WHITE)
+	var boulder := {"id":"nest_disc","category":"rock","texture":ImageTexture.create_from_image(disc),"anchor":Vector2(12,40),
+		"pixel_size":1.0/24.0,"footprint":Vector2.ZERO,"footprint_offset":Vector2.ZERO}
+	var ellipse := PropGroundNest.stand(disc,boulder,false,1.0)
+	check(is_equal_approx(ellipse.cy+ellipse.b,48.0) and ellipse.a>=3.0 and ellipse.a<12.0 and is_equal_approx(ellipse.cx,12.0),"The nest's stand sits on the sprite's lowest row and spans its base")
 	check(grounded.get_node("ContactShadow").material_override==ContactShadow.material(true) and ContactShadow.material(true)!=ContactShadow.material(),"Props take the stronger contact shadow, actors keep theirs")
 	grounded.free()
 	var leaves := TreeLeafEmitter.create(tree_prop,real,"grass",3.0,4.0)

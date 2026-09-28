@@ -156,6 +156,9 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 			var centre := Vector3(at.x,0.0,at.y+forward).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
 			decal.position = Vector3(centre.x,PropGroundDecal.LIFT,centre.z)
 			body.add_child(decal)
+		# The ground it sits in (user 2026-09-28: grass round the stand).
+		var nest := PropGroundNest.create(prop,str(candidate.get("biome","")),str(candidate.get("key","")),candidate.flip)
+		if nest!=null: body.add_child(nest)
 		# Shifted toward the camera so it shows below the sprite's base
 		# instead of hiding behind it (user 2026-09-27: props looked pasted on).
 		at.y += contact_size(prop).y*CONTACT_FORWARD

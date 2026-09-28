@@ -160,7 +160,7 @@
           109
         ]
       },
-      "fringe": {
+      "nest": {
         "mode": "blades",
         "tones": {
           "outline": "263f22",
@@ -174,68 +174,13 @@
           "8a8470",
           "b3ad96"
         ],
-        "height_m": 0.3,
-        "reach_m": 0.22,
-        "drop_m": 0.12,
-        "density": 0.8,
+        "height_m": 0.46,
+        "spread": 1.22,
+        "drop_m": 0.1,
+        "density": 1.4,
         "mass": "3f6530",
         "tip": "8cb45a",
-        "tip_share": 0.35,
-        "tufts": [
-          [
-            "L..L.",
-            ".L.L.",
-            "..S.."
-          ],
-          [
-            "L...L",
-            ".L.L.",
-            ".LSL.",
-            "..S.."
-          ],
-          [
-            "..L..",
-            "L.L.L",
-            ".LSL.",
-            "..S.."
-          ],
-          [
-            ".L.L",
-            "L.L.",
-            ".SL.",
-            "..S."
-          ],
-          [
-            "L...L.",
-            ".L..L.",
-            ".L.L..",
-            "..LSL.",
-            "..SS.."
-          ],
-          [
-            "..L...",
-            "L.L..L",
-            ".LL.L.",
-            ".LSLL.",
-            "..SS.."
-          ],
-          [
-            "L..L..",
-            ".L.L.L",
-            ".L.LL.",
-            "..LSL.",
-            "..SL..",
-            "..S..."
-          ],
-          [
-            ".L...L",
-            "..L.L.",
-            "L.L.L.",
-            ".LLSL.",
-            ".LSS..",
-            "..S..."
-          ]
-        ]
+        "tip_share": 0.45
       }
     },
     "stone": {
@@ -390,7 +335,7 @@
           109
         ]
       },
-      "fringe": {
+      "nest": {
         "mode": "gravel",
         "tones": {
           "outline": "34323c",
@@ -404,13 +349,13 @@
           "5f5d69",
           "96949f"
         ],
-        "height_m": 0.12,
-        "reach_m": 0.22,
-        "drop_m": 0.12,
-        "density": 0.8,
+        "height_m": 0.16,
+        "spread": 1.22,
+        "drop_m": 0.1,
+        "density": 1.4,
         "mass": "5f5d69",
         "tip": "b5b3bd",
-        "tip_share": 0.35,
+        "tip_share": 0.45,
         "moss": [
           "4d6b2c",
           "6b8a3a"
@@ -569,7 +514,7 @@
           109
         ]
       },
-      "fringe": {
+      "nest": {
         "mode": "drift",
         "tones": {
           "outline": "7f93bb",
@@ -583,13 +528,13 @@
           "858ea3",
           "aab2c4"
         ],
-        "height_m": 0.2,
-        "reach_m": 0.22,
-        "drop_m": 0.12,
-        "density": 0.8,
+        "height_m": 0.26,
+        "spread": 1.22,
+        "drop_m": 0.1,
+        "density": 1.4,
         "mass": "a9bbdd",
         "tip": "f6f9fe",
-        "tip_share": 0.35
+        "tip_share": 0.45
       }
     },
     "desert": {
@@ -744,7 +689,7 @@
           109
         ]
       },
-      "fringe": {
+      "nest": {
         "mode": "drift",
         "tones": {
           "outline": "8a5a2c",
@@ -758,13 +703,13 @@
           "9b8266",
           "c4ad8a"
         ],
-        "height_m": 0.18,
-        "reach_m": 0.22,
-        "drop_m": 0.12,
-        "density": 0.8,
+        "height_m": 0.24,
+        "spread": 1.22,
+        "drop_m": 0.1,
+        "density": 1.4,
         "mass": "b77e40",
         "tip": "f2cf93",
-        "tip_share": 0.35
+        "tip_share": 0.45
       }
     },
     "swamp": {
@@ -919,7 +864,7 @@
           109
         ]
       },
-      "fringe": {
+      "nest": {
         "mode": "blades",
         "tones": {
           "outline": "26280f",
@@ -933,68 +878,13 @@
           "5f5a44",
           "807a60"
         ],
-        "height_m": 0.38,
-        "reach_m": 0.22,
-        "drop_m": 0.12,
-        "density": 0.7,
+        "height_m": 0.55,
+        "spread": 1.22,
+        "drop_m": 0.1,
+        "density": 1.1,
         "mass": "2c3d33",
         "tip": "8b9a3a",
-        "tip_share": 0.35,
-        "tufts": [
-          [
-            "L..L.",
-            ".L.L.",
-            "..S.."
-          ],
-          [
-            "L...L",
-            ".L.L.",
-            ".LSL.",
-            "..S.."
-          ],
-          [
-            "..L..",
-            "L.L.L",
-            ".LSL.",
-            "..S.."
-          ],
-          [
-            ".L.L",
-            "L.L.",
-            ".SL.",
-            "..S."
-          ],
-          [
-            "L...L.",
-            ".L..L.",
-            ".L.L..",
-            "..LSL.",
-            "..SS.."
-          ],
-          [
-            "..L...",
-            "L.L..L",
-            ".LL.L.",
-            ".LSLL.",
-            "..SS.."
-          ],
-          [
-            "L..L..",
-            ".L.L.L",
-            ".L.LL.",
-            "..LSL.",
-            "..SL..",
-            "..S..."
-          ],
-          [
-            ".L...L",
-            "..L.L.",
-            "L.L.L.",
-            ".LLSL.",
-            ".LSS..",
-            "..S..."
-          ]
-        ]
+        "tip_share": 0.45
       }
     },
     "magic": {
@@ -1149,7 +1039,7 @@
           109
         ]
       },
-      "fringe": {
+      "nest": {
         "mode": "blades",
         "tones": {
           "outline": "1b1233",
@@ -1163,68 +1053,13 @@
           "33265e",
           "6250a3"
         ],
-        "height_m": 0.3,
-        "reach_m": 0.22,
-        "drop_m": 0.12,
-        "density": 0.6,
+        "height_m": 0.46,
+        "spread": 1.22,
+        "drop_m": 0.1,
+        "density": 0.9,
         "mass": "33265e",
         "tip": "2bb8ee",
-        "tip_share": 0.18,
-        "tufts": [
-          [
-            "L..L.",
-            ".L.L.",
-            "..S.."
-          ],
-          [
-            "L...L",
-            ".L.L.",
-            ".LSL.",
-            "..S.."
-          ],
-          [
-            "..L..",
-            "L.L.L",
-            ".LSL.",
-            "..S.."
-          ],
-          [
-            ".L.L",
-            "L.L.",
-            ".SL.",
-            "..S."
-          ],
-          [
-            "L...L.",
-            ".L..L.",
-            ".L.L..",
-            "..LSL.",
-            "..SS.."
-          ],
-          [
-            "..L...",
-            "L.L..L",
-            ".LL.L.",
-            ".LSLL.",
-            "..SS.."
-          ],
-          [
-            "L..L..",
-            ".L.L.L",
-            ".L.LL.",
-            "..LSL.",
-            "..SL..",
-            "..S..."
-          ],
-          [
-            ".L...L",
-            "..L.L.",
-            "L.L.L.",
-            ".LLSL.",
-            ".LSS..",
-            "..S..."
-          ]
-        ]
+        "tip_share": 0.2
       }
     }
   }

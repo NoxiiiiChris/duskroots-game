@@ -12,14 +12,14 @@ fallen leaves under trees, leaves under bushes; snow drifts, sand drifts,
 mud, gravel and moss per texture set. The game tints them like the terrain
 (TerrainPresenter.SURFACES), so grove and forest reuse the grass set.
 
-Each set also exports its fringe style (tones, blades/drift/gravel, sizes
-in metres): the game grows the ground up every prop's own bottom contour
-from it (PropGroundFringe, user 2026-09-28: the fringe must wrap the prop
-naturally, computed per prop, usable for future props).
+Each set also exports its nest style (tones, blades/drift/gravel, sizes in
+metres): the game grows a nest of it round every prop's stand
+(PropGroundNest, user 2026-09-28 after reference art: the prop must sit in
+the ground, computed per prop, usable for future props).
 
 Output: game/assets/runtime/world/props/ground/ground_decals_<set>.png (one
 atlas per texture set: rows rock/tree/bush, columns size x variant) and
-ground_decals.json (regions in px, metres per size, fringe style per set).
+ground_decals.json (regions in px, metres per size, nest style per set).
 Usage: python3 tools/tile_pack/ground_decals.py
 """
 from __future__ import annotations
@@ -144,34 +144,23 @@ def decal(name: str, kind: str, size: int, variant: int) -> Image.Image:
     return image
 
 
-# Taller tufts for the fringe (the ground's own TUFTS stamps come first):
-# L light blade, S shade root.
-TALL_TUFTS = [
-    ["L...L.", ".L..L.", ".L.L..", "..LSL.", "..SS.."],
-    ["..L...", "L.L..L", ".LL.L.", ".LSLL.", "..SS.."],
-    ["L..L..", ".L.L.L", ".L.LL.", "..LSL.", "..SL..", "..S..."],
-    [".L...L", "..L.L.", "L.L.L.", ".LLSL.", ".LSS..", "..S..."],
-]
-
-
-def fringe_style(name: str) -> dict:
-    """How the ground grows up the foot of a prop in this set. The game draws
-    it per prop along the sprite's own bottom contour (PropGroundFringe), in
-    the sprite's pixel grid; sizes are metres so every prop scales alike."""
+def nest_style(name: str) -> dict:
+    """How the ground grows round a prop's stand in this set. The game builds
+    a nest per prop from it (PropGroundNest): blade tufts, drifts or gravel
+    along the stand's ground ellipse, in the sprite's pixel grid; sizes are
+    metres so every prop scales alike."""
     palette = PALETTES[name]
     tones = {k: palette[k] for k in ("outline", "shade", "base", "light", "high")}
     mode = {"grass": "blades", "swamp": "blades", "magic": "blades", "snow": "drift", "desert": "drift"}.get(name, "gravel")
     style = {"mode": mode, "tones": tones, "stones": palette["stone"],
-             # Blade or drift height, how far above the ground the contour may
-             # rise and still be hugged, and the ragged edge onto the ground.
-             "height_m": {"swamp": 0.38, "snow": 0.2, "desert": 0.18, "stone": 0.12}.get(name, 0.3),
-             "reach_m": 0.22, "drop_m": 0.12,
-             "density": {"magic": 0.6, "swamp": 0.7}.get(name, 0.8),
+             # Tuft or drift height, the ellipse's growth past the stand, the
+             # ragged reach onto the ground in front, blades per tuft.
+             "height_m": {"swamp": 0.55, "snow": 0.26, "desert": 0.24, "stone": 0.16}.get(name, 0.46),
+             "spread": 1.22, "drop_m": 0.1,
+             "density": {"magic": 0.9, "swamp": 1.1}.get(name, 1.4),
              "mass": palette["wet"][0] if name == "swamp" else palette["shade"],
              "tip": palette.get("glow", [palette["high"]])[0] if name == "magic" else palette["high"],
-             "tip_share": 0.18 if name == "magic" else 0.35}
-    if mode == "blades":
-        style["tufts"] = sorted(TUFTS + TALL_TUFTS, key=len)
+             "tip_share": 0.2 if name == "magic" else 0.45}
     if name == "stone":
         style["moss"] = palette["moss"]
     return style
@@ -194,7 +183,7 @@ def main() -> None:
                 x += size + 2 * PAD
         atlas.save(OUT / f"ground_decals_{name}.png")
         index["sets"][name] = {"texture": f"res://assets/runtime/world/props/ground/ground_decals_{name}.png",
-                               "size": list(atlas.size), "regions": regions, "fringe": fringe_style(name)}
+                               "size": list(atlas.size), "regions": regions, "nest": nest_style(name)}
         print(f"ground_decals_{name}.png {atlas.size}")
     (OUT / "ground_decals.json").write_text(json.dumps(index, indent=2) + "\n")
 
