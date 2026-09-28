@@ -58,6 +58,33 @@ collider ray), `test_matter_memory` (A4 recipes, 6-bit layer packing, wall
 shader). New: `test_structures` (73 checks incl. housing). Review captures:
 `game/tests/capture_a4_review.gd` → `artifacts/a4-review/`.
 
+## Follow-up 2026-09-28: mobs vs structures, 1 m doors
+
+Code analysis finding confirmed (headless probe): mobs walked through doors,
+fences, windows, chests and the core plinth and never stood on plates (their
+mask lacked structures; their ground ray was GROUND-only). Block walls
+already stopped them (cliff rails). User decisions in alpha-plan §7.1:
+- New layer `PhysicsLayers.PIECES` (64) on a second per-chunk body
+  "Pieces" (STRUCTURES|PIECES); plates stay on "Body" (STRUCTURES).
+  `PhysicsLayers.MOB_MASK` replaces the three copied mob masks.
+- `entities/mobs/mob_footing.gd`: `probe()` (terrain + plates, climb below
+  cliff height, walk under ≥ 1 m clearance, `blocked` for tall plate edges)
+  and `guard()` (leading-edge check, slides per axis) used by Slime,
+  Moosling and Fadenfuchs; `MobDirector.ground` is the shared probe.
+  Cost: one probe ≈ 1.5–2 terrain rays (METRIC in `test_mob_structures`).
+- Tamed Moosling teleports beside a player on another level (|Δy| > climb).
+- Found while testing: no body fit through a 1-column door (0.36 m between
+  the open posts; player 0.64 m). Doors are now 2 columns (1 m) wide:
+  footprint along the wall (`StructureLayer.footprint(kind, column, rot)`,
+  `along`, `centre_of`), lintel over both columns, rooms count door ids.
+  Old saves re-read 1-column doors as 2 columns from their anchor.
+- Tests: new `test_mob_structures` (17 checks); `test_structures` adjusted
+  (74 checks) and both registered in `tools/check.py`.
+- Pre-existing, not caused here: `check.py` stops at the shader naming
+  check (`ui/space_backdrop.gdshader`), scene suites print RID-leak
+  `ERROR:` lines at exit, `test_terrain_edits` fails "Collision follows the
+  edit at once" — all reproduced on the unmodified base commit.
+
 ## Open
 
 - Visual review of the A4 captures and panels by the user.

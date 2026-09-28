@@ -88,7 +88,8 @@ func _focus_nearest() -> void:
 			for value: Dictionary in world.structures.pieces_at(home+Vector2i(dx,dy)):
 				if seen.has(value.id) or not value.kind in ["door","core","chest"]: continue
 				seen[value.id] = true
-				var centre := Vector3((value.column.x+0.5)*TerrainEdits.COLUMN_METRES,int(value.level)*TerrainEdits.STEP_METRES,(value.column.y+0.5)*TerrainEdits.COLUMN_METRES)
+				var ground := StructureLayer.centre_of(value)
+				var centre := Vector3(ground.x,int(value.level)*TerrainEdits.STEP_METRES,ground.y)
 				var distance := Vector2(centre.x-feet.x,centre.z-feet.z).length()
 				if distance>(CORE_RADIUS if value.kind=="core" else INTERACT_RADIUS) or distance>=best_distance: continue
 				best_distance = distance

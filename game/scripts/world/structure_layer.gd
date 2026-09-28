@@ -27,10 +27,12 @@ const REGION_CHUNKS := TerrainEdits.REGION_CHUNKS
 const MAGIC := "DKST"
 const VERSION := 1
 const MAX_FILE_BYTES := 16777216
-## Solid height (steps) and footprint radius (columns) per piece kind.
+## Solid height (steps), footprint radius (columns) and width along the
+## wall (columns, default 1) per piece kind. Doors are two columns (1 m)
+## wide so players and mobs fit through (user decision 2026-09-28).
 const KINDS := {
 	"core":{"height":3,"radius":1,"solid":true},
-	"door":{"height":8,"radius":0,"solid":true},
+	"door":{"height":8,"radius":0,"width":2,"solid":true},
 	"window":{"height":3,"radius":0,"solid":true},
 	"fence":{"height":3,"radius":0,"solid":true},
 	"chest":{"height":2,"radius":0,"solid":true},
@@ -57,13 +59,27 @@ static func chunk_of(column: Vector2i) -> Vector2i:
 static func region_of(chunk: Vector2i) -> Vector2i:
 	return TerrainEdits.region_of(chunk)
 
-## Columns a piece covers (the core stands on 3 x 3).
-static func footprint(kind: String, column: Vector2i) -> Array[Vector2i]:
+## Columns a piece covers (the core stands on 3 x 3, a door on two columns
+## along its wall from the anchor).
+static func footprint(kind: String, column: Vector2i, rot: int = 0) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
-	var radius := int(KINDS.get(kind,{}).get("radius",0))
-	for dy in range(-radius,radius+1):
-		for dx in range(-radius,radius+1): result.append(column+Vector2i(dx,dy))
+	var spec: Dictionary = KINDS.get(kind,{})
+	var radius := int(spec.get("radius",0))
+	for index in range(int(spec.get("width",1))):
+		for dy in range(-radius,radius+1):
+			for dx in range(-radius,radius+1): result.append(column+along(rot)*index+Vector2i(dx,dy))
 	return result
+
+## The wall direction of a door or window: rot 0/2 runs along x, 1/3 along z.
+static func along(rot: int) -> Vector2i:
+	return Vector2i(1,0) if rot%2==0 else Vector2i(0,1)
+
+## Ground centre (x, z in metres) of a piece's footprint.
+static func centre_of(value: Dictionary) -> Vector2:
+	var columns := footprint(value.kind,value.column,int(value.rot))
+	var sum := Vector2.ZERO
+	for column: Vector2i in columns: sum += Vector2(column)+Vector2(0.5,0.5)
+	return sum/float(columns.size())*TerrainEdits.COLUMN_METRES
 
 func is_empty() -> bool:
 	return chunks.is_empty()
@@ -208,7 +224,7 @@ func _touch(owner: Vector2i, at_revision: int) -> void:
 
 func _index_piece(value: Dictionary, owner: Vector2i) -> void:
 	_piece_chunk[value.id] = owner
-	for column: Vector2i in footprint(value.kind,value.column):
+	for column: Vector2i in footprint(value.kind,value.column,int(value.rot)):
 		var ids: Array = _column_pieces.get(column,[])
 		if not ids.has(value.id): ids.append(value.id)
 		_column_pieces[column] = ids
@@ -217,7 +233,7 @@ func _index_piece(value: Dictionary, owner: Vector2i) -> void:
 func _unindex_piece(value: Dictionary) -> void:
 	_piece_chunk.erase(value.id)
 	_cores.erase(value.id)
-	for column: Vector2i in footprint(value.kind,value.column):
+	for column: Vector2i in footprint(value.kind,value.column,int(value.rot)):
 		var ids: Array = _column_pieces.get(column,[])
 		ids.erase(value.id)
 		if ids.is_empty(): _column_pieces.erase(column)

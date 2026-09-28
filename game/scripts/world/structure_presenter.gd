@@ -4,7 +4,8 @@ extends Node3D
 ## chunks as low 3D geometry with the 16 px material patterns of built
 ## terrain (MaterialLooks), a navy top outline, and collision on the
 ## STRUCTURES layer (walkable, but terrain rays for spawns and props skip
-## it). Rift cores float the tool's crystal over a slate plinth, their plots
+## it); solid pieces sit on a second body that is also on PIECES, which mobs
+## collide with. Rift cores float the tool's crystal over a slate plinth, their plots
 ## are marked by corner pylons and, while the tool shapes or dissolves, a
 ## glowing boundary line that follows the ground. Motion is stepped (hard
 ## frames, no interpolation; user 2026-09-27): pylons, crystals and echoes
@@ -112,15 +113,12 @@ func _build_chunk(chunk: Vector2i, key: String) -> void:
 	var root := Node3D.new()
 	root.name = "S_"+key.replace(",","_").replace("-","n")
 	root.set_meta("chunk",chunk)
-	var body := StaticBody3D.new()
-	body.name = "Body"
-	body.collision_layer = PhysicsLayers.STRUCTURES
-	body.collision_mask = 0
-	body.set_meta("structure_chunk",chunk)
-	root.add_child(body)
+	# Plates are walked on (mobs through MobFooting); pieces also block mobs.
+	var body := _body(root,"Body",PhysicsLayers.STRUCTURES,chunk)
+	var solid := _body(root,"Pieces",PhysicsLayers.STRUCTURES|PhysicsLayers.PIECES,chunk)
 	var boxes := StructureBoxes.new()
 	_plates(boxes,body,plates,layer)
-	for value: Dictionary in pieces: piece_view.build(root,body,boxes,value,layer)
+	for value: Dictionary in pieces: piece_view.build(root,solid,boxes,value,layer)
 	var mesh := boxes.commit()
 	if mesh!=null:
 		var instance := MeshInstance3D.new()
@@ -129,6 +127,15 @@ func _build_chunk(chunk: Vector2i, key: String) -> void:
 		root.add_child(instance)
 	add_child(root)
 	_chunks[key] = root
+
+static func _body(root: Node3D, body_name: String, layer: int, chunk: Vector2i) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = body_name
+	body.collision_layer = layer
+	body.collision_mask = 0
+	body.set_meta("structure_chunk",chunk)
+	root.add_child(body)
+	return body
 
 # --- Plates ---------------------------------------------------------------------
 
@@ -340,7 +347,8 @@ static func _dust(hinge: Node3D) -> void:
 	var parent := hinge.get_parent() as Node3D
 	if parent==null: return
 	var along: bool = hinge.get_meta("along",true)
-	var sill := hinge.position+(Vector3(COLUMN*0.5,0.03,0) if along else Vector3(0,0.03,COLUMN*0.5))
+	var half: float = float(hinge.get_meta("leaf",COLUMN))*0.5
+	var sill := hinge.position+(Vector3(half,0.03,0) if along else Vector3(0,0.03,half))
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3.ONE*0.05
 	for index in range(4):

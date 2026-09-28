@@ -20,3 +20,9 @@
   *Superseded:* both creatures were rebuilt through the Blender pixel pipeline
   (AGENTS.md, character pipeline 2026-09-24): Slime v3 (2026-09-26) and the
   Moosling rebuild (runtime `creatures/moosling/v3/`, 2026-09-26).
+- Mobs and player structures (user, 2026-09-28; alpha-plan §7.1): mob bodies
+  collide with `PhysicsLayers.MOB_MASK` (cliffs, solid props, players and
+  solid structure pieces on `PIECES`), never with walkable ground; they stand
+  on terrain and structure plates through `MobFooting` (one shared probe for
+  every mob, server-safe physics queries). Closed doors block, open doors
+  pass; the tamed companion rejoins a player it cannot reach.
