@@ -183,5 +183,5 @@ func _update_home(delta: float) -> void:
 		var home := not room.is_empty()
 		if home and not at_home: say(DuskrootLocale.t("BASE_HOME"))
 		at_home = home
-		if world.structure_view!=null: world.structure_view.set_cutaway(room)
+		if world.structure_view!=null: world.structure_view.cutaway.set_room(room)
 	if at_home: app.session.world.home_regen("local",delta)

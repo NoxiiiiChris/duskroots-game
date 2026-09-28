@@ -2,7 +2,7 @@
 // terrain and structures inside `cutaway_rect` (world x0, z0, x1, z1; empty
 // when x1 <= x0) are hidden above `cutaway_floor` + 1 m, so the room and the
 // player stay visible under the iso camera. The rect leaves out the walls on
-// the far (camera-away) sides. Set by StructurePresenter.set_cutaway.
+// the far (camera-away) sides. Set by StructureCutaway.set_room.
 global uniform vec4 cutaway_rect;
 global uniform float cutaway_floor;
 
