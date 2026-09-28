@@ -1,6 +1,6 @@
 # Duskroots Alpha plan — first Steam Playtest
 
-Status: `In progress` (plan accepted by the user 2026-09-24). **A4 merged 2026-09-28; A4.5 decided (§7.2), next in build; order A4.5 → A5 core → A5.5 map → A4.6 caves → A6 → A7 (§11); QOL package decided 2026-09-28 (§15).** A1 done (2026-09-25); A2 done and revised after the user's test (2026-09-26, merged into `main` at `59c92ef2`); **A3 implemented on branch `claude/keen-mclean-95618b`, awaiting the user's review** (matter memory + discovery; decisions in §5.1, 2026-09-26; ADR [adr-resource-ownership.md](domains/persistence/adr-resource-ownership.md)).
+Status: `In progress` (plan accepted by the user 2026-09-24). **A4 merged 2026-09-28; A4.5 decided (§7.2), next in build; order A4.5 → A5 core → A5.5 map → A4.6 caves → A6 → A7 (§11); QOL package decided 2026-09-28 (§15); A5.5 map + compass decided (§15.1).** A1 done (2026-09-25); A2 done and revised after the user's test (2026-09-26, merged into `main` at `59c92ef2`); **A3 implemented on branch `claude/keen-mclean-95618b`, awaiting the user's review** (matter memory + discovery; decisions in §5.1, 2026-09-26; ADR [adr-resource-ownership.md](domains/persistence/adr-resource-ownership.md)).
 This plan **replaces the "Binding post-R4 execution order"** in
 [rebaseline-clean-world-plan.md](rebaseline-clean-world-plan.md) (user
 decision 2026-09-24). The M0–M8 milestone system stays as a status vocabulary;
@@ -339,7 +339,7 @@ docs; ask the user where §13 lists open points before building them.
 | **A4 Structures + base** | Structure layer (blocks, pieces, special objects), rift core, plot, protection, respawn, housing | Protection holds in co-op; save/load exact |
 | **A4.5 Ledges, floors, furnishing** (§7.2) | **Plate overhangs** in look B (stepped rock nose): plates with terrain look and material layers, dissolvable; generator ledges, overhanging cliffs, arches, floating islands (magic); support 6 m. **Building on higher levels**: auto target under the cursor (terrain + plates), level lock Q / R3, Shape/Dissolve/templates on plates, pieces on plates. **Floors**: stairs piece, ladder (+ climb clip), rooms per floor (home when connected to a door room), cellar, no floor limit; cutaway 3A per floor, cellar with half-transparent terrain. **Furnishing**: own ring (G / L3, own plot only), bed (+ sleep clip, sleep to morning, respawn), warm lamps/lanterns + element crystal lamp (light repels mobs), decoration with comfort; C+ prop look via the Blender pipeline; basic pieces open, special ones from shape splinters. **QOL (§15)**: undo/redo of own strokes, pipette, material swap, lasso dimensions + grid + range ring, plot chests feed building and fusion, quick-store, real pause in single player | Overhangs, arches and islands look like the mockup at native scale and cost ≤ ~100 ms per edit (stable 60 fps); building and dissolving on roofs, upper floors and ledges works without mis-targeting; a two-storey house with cellar is recognised floor by floor and cut away per floor without holes or leftovers; bed/sleep/respawn and light work (clips approved by the user, else fail closed); save/load exact; protection and authority checks hold (headless tests); `test_no_inventory` green; the §15 A4.5 QOL items work with mouse and controller and keep the authority model (undo is an intent) |
 | **A5 Co-op core** (user 2026-09-28: before A6/A7) | Host authority over the network, Steam invites, replication of terrain, structures, matter memory, players and day/night, join-in-progress; server foundations of §10.1 (transport interface Steam relay + ENet, one server core for listen and headless mode, Steam-ID auth, protocol version, player data per world, movement plausibility, chat + commands with permissions and console log, `server.toml`); **QOL (§15)**: undo co-op safe over the network, co-op sleep rule, other players on the map data | 2–4 players (designed for 16); stale/duplicate intents rejected over the network; join-in-progress sees the same world; the headless server starts from `server.toml` and chat/commands work in chat and console. Server packaging and hardening move to A9 (§10.1) |
-| **A5.5 Map + compass** (§15, user 2026-09-28: own small package after the A5 core) | Full map of explored chunks with core, echo, own pins and co-op players; compass arrow to the own core and the own matter echo | Map readable at native scale, markers persist per player, co-op players shown; no frame > 16.7 ms from map rendering |
+| **A5.5 Map + compass** (§15.1, user 2026-09-28: own small package after the A5 core) | Terrain pixel map (look A) in iso orientation as a darkened overlay (T3) over the running world; exploration by a 40 m radius, personal per player; bases, plots, remnants/traces, terrain edits as last seen, foreign cores; 3 pixel zoom steps + pan; pins (8 symbols + short name, private or shared, one waypoint, 100 per player); map table in the furnishing ring merges maps; edge arrows (K1) to core, echo (+ time left), waypoint, co-op players and the last bed; M / pad Back tap | Map readable at native scale and matches the world; exploration revealed by the host from authoritative positions and persisted per player; table merge exact; edge arrows correct in all 8 screen directions and never over HUD panels; co-op players and shared pins replicate; baking never causes a frame > 16.7 ms (measured); save/load exact |
 | **A4.6 Caves** (after the A5 core) | Own cave layer (3D volume under the heightfield, entrances as holes), deep cave systems, horizontal digging/building, perspective transition if needed; network-aware from the start | Own question round and mockups first |
 | **A6 Progression** | XP sources, energy tree, element abilities + terrain reactions for palette v2, matrix v2 balance | Personal, persistent, balanced first pass |
 | **A7 Creatures** | Ranger-style catching (+element), companion, field abilities, collection (Moosling as Sylvaroth fragment), Slime combat test; **discovery book combined with the bestiary** (§15) | Catch works with mouse/controller; Slime tests fight mode |
@@ -357,7 +357,7 @@ compass → A4.6 caves → A6 → A7**; A8 stays parallel, A9 last.
 
 ## 12. Mapping to M0–M8
 
-A1/A4/A4.5/A4.6 → M2/M3; A5.5 → M8 (QOL) (world basis, world building); A2/A6 → M1/M6 (rift tool,
+A1/A4/A4.5/A4.6 → M2/M3 (world basis, world building); A5.5 → M8 (QOL); A2/A6 → M1/M6 (rift tool,
 energy tree, magic); A3 → M3 (resource ownership); A5 → M7 (co-op); A7 →
 M4/M6 (entities, Slime); A8/A9 → M8. R3/R4 visual debts (e.g. `render_spike`
 27 failures, `ART-009`) are tracked but do not block the Alpha unless they
@@ -482,11 +482,36 @@ Details are asked when an item is built (§13.15).
 | Quick-store | "Store all except a minimum" in the chest panel; store into nearby chests | A4.5 |
 | Real pause | Single player: the world (clock, mobs, echo decay) stops while the menu is open; in co-op it keeps running | A4.5 |
 | Sleep skips the night | Already decided in §7.2 (bed, co-op: all players) | A4.5 (co-op rule verified in A5) |
-| Map + markers | Explored chunks, core, echo, own pins, co-op players | A5.5 |
-| Compass | Arrow to the own core and to the own matter echo (it decays after a day) | A5.5 |
+| Map + markers | Explored area, core, echo, own pins, co-op players (details §15.1) | A5.5 |
+| Compass | Edge arrows to the own core and the own matter echo (it decays after a day), plus waypoint, co-op players, last bed (§15.1) | A5.5 |
 | Discovery book | Found materials, recipes, shapes and lore cards with hints towards the undiscovered; **combined with the bestiary** (user) | A7 |
 | Bug-report key | Screenshot + log + save + short text for the Steam Playtest | A9 |
 | Accessibility | UI scale and text size as settings; elements readable without colour (symbols/patterns, colour-blind mode); toggle instead of hold (radial, fusion); screen shake/flash off; controller rebinding; separate volume sliders (with the A8 buses) | A9 (volume sliders with A8) |
 
 Declined: photo mode. Not chosen for now: blueprints (copy/paste building),
 co-op ping, recall to the core.
+
+### 15.1 A5.5 map + compass decisions (user, 2026-09-28)
+
+Four question rounds with mockups from the live generator
+(`artifacts/a55-mockups/`: map looks `map_A/B/C_7340125.png`, orientation
+`map_A_iso_7340125.png`, compass `compass_K1..K4.png`, overlay
+`overlay_T2/T3.png`; scripts `sample_world.gd`, `render_*.py` alongside).
+Build plan: [progress/alpha-a55.md](progress/alpha-a55.md).
+
+| Topic | Decision |
+|---|---|
+| Look | **A terrain pixel map**: the pack's biome colours, stepped relief (dark wall line on the lower side, light rim on the upper), shores, trees/bushes/large rocks as pixel dots; 1 map pixel = 1 m |
+| Orientation | **Like the iso camera**: up on the map = up on the screen (world −x −z); baked directly in the rotated pixel grid (no rotated texture, no jaggies) |
+| Presentation | **Half-transparent over the running world, variant T3**: the world is darkened ≈ 70 %, the map is opaque, a teal rim marks the edge of the explored area |
+| HUD | **Hidden** while the map is open (only the map, its markers and key hints) |
+| Pause | **The world keeps running**, also in single player (the map is not a pause screen); the **player stands still** while it is open (controls off, as with the panels) |
+| Opening | **M**; pad **Back tap** opens the map, **Back hold** opens the fusion altar (A3 binding changes to tap/hold) |
+| Navigation | **Three fixed pixel zoom steps** (wheel / LB RB), pan by dragging / stick, one key centres on the player (Space / Y) |
+| Exploration | **40 m radius** around the player, revealed permanently while walking, soft stepped pixel edge; available **from the start** (no unlock) |
+| Co-op exploration | **Personal** (like level and matter); a **map table** merges maps |
+| Map table | A **furnishing piece** (furnishing ring G / L3, own plot only, C+ look through the Blender pipeline); **E merges both ways**: the player's explored area goes onto the table and the table's onto the player's map (shared pins do not need the table, see Pins) |
+| Map content | Terrain, water, vegetation; **own and seen buildings and plots** (built columns in their material colour, pieces, plot boundaries); **rift remnants and Ancient traces once seen**; **terrain edits as last seen** (a place updates when the player is there again); **foreign cores (and later villages) once discovered**; co-op players live |
+| Pins | **8 symbols** (star, house, cave, question mark, crystal, tree, danger, heart) + an optional **short name** (pad: Steam on-screen keyboard); **private or shared per pin** (chosen when placing; a shared pin appears **live** for every player); **100 pins per player** (start value); one pin can be the **waypoint** |
+| Compass | **K1 edge arrows**: arrow + icon + distance at the screen edge while a target is off screen, hidden when it is on screen. Targets: **own core, own echo (with its time left), waypoint pin, co-op players (name + distance), last bed** |
+| Not chosen | Map style B (cartographer) and C (rift artefact); north-up; compass band, ring or round compass; chunk-wise reveal; whole map visible |
