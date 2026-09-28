@@ -267,7 +267,11 @@ func _light(root: Node3D, value: Dictionary, at: Callable) -> void:
 ## Switches on the LIGHT_BUDGET lights nearest the focus; their strength
 ## follows the night (a faint glow by day).
 func update_lights(delta: float) -> void:
-	_light_nodes = _light_nodes.filter(func(node: OmniLight3D) -> bool: return is_instance_valid(node) and node.is_inside_tree())
+	# Lights of rebuilt or evicted chunks are freed: drop them untyped first.
+	var alive: Array[OmniLight3D] = []
+	for node: Variant in _light_nodes:
+		if is_instance_valid(node) and (node as OmniLight3D).is_inside_tree(): alive.append(node)
+	_light_nodes = alive
 	_light_timer -= delta
 	var strength := lerpf(0.15,1.4,clampf(view.world.night_factor,0.0,1.0))
 	for node: OmniLight3D in _light_nodes: node.light_energy = strength

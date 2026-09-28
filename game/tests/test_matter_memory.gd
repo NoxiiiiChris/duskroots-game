@@ -193,7 +193,7 @@ static func progress(world: DuskrootWorld) -> int:
 func memory_checks() -> void:
 	var world := DuskrootWorld.new(42)
 	var memory := world.player_matter("local")
-	check(memory!=null and memory.shapes==["free","level"] and memory.known.is_empty(),"A new player knows Free and Level, no materials")
+	check(memory!=null and memory.shapes==MaterialRegistry.OPEN_SHAPES and memory.known.is_empty(),"A new player knows the open shapes (free, level, swap), no materials")
 	var xp := progress(world)
 	var credited := world.credit_matter("local",{"sand":5,"stone":2})
 	check(credited.learned.size()==2 and memory.amount("sand")==5 and progress(world)==xp+50,"First dissolves teach materials (+25 XP each)")
@@ -225,7 +225,7 @@ func memory_checks() -> void:
 	old.schema = 6
 	old.players.local.erase("matter")
 	var migrated := Schema.migrate(old)
-	check(migrated.ok and migrated.migrated and Schema.validate(migrated.state) and migrated.state.players.local.matter.shapes==["free","level"],"Schema 6 saves gain an empty matter memory")
+	check(migrated.ok and migrated.migrated and Schema.validate(migrated.state) and migrated.state.players.local.matter.shapes==MaterialRegistry.OPEN_SHAPES,"Schema 6 saves gain an empty matter memory")
 	check(world.state.players.local.size()==4 and not world.state.players.local.has("inventory"),"The player record holds no inventory")
 	# Ancient teaser: signatures by biome, three tier-1 lines per Ancient.
 	check(WorldRemnants.ancient_for("forest")=="sylvaroth" and WorldRemnants.ancient_for("stone")=="gaiathyr" and WorldRemnants.ancient_for("beach")=="nerevyth"

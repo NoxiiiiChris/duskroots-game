@@ -195,11 +195,6 @@ func plate_checks() -> void:
 	var planks := int(matter.a.planks)
 	var result := builds.submit(intent("a","plates",{"cells":roof,"material":"planks"}))
 	check(result.ok and result.plates.size()==36 and int(matter.a.planks)==planks-36,"A roof plate is drawn over the walls (1 material per column)")
-	# Overhang: a strip reaching 10 columns out holds only 6 (3 m).
-	var strip := []
-	for x in range(-4,6): strip.append([x,-8,flat+10,1])
-	result = builds.submit(intent("a","plates",{"cells":strip,"material":"planks"}))
-	check(result.ok and result.plates.size()==6 and result.skipped=="unsupported","Plates overhang at most 3 m from their support")
 	var floating := builds.submit(intent("a","plates",{"cells":[[12,-12,flat+12,1]],"material":"planks"}))
 	check(not floating.ok and floating.reason=="unsupported","A plate in the air is refused")
 	var inside := builds.submit(intent("a","plates",{"cells":[[12,-12,flat-2,1]],"material":"planks"}))

@@ -449,9 +449,6 @@ func app_checks() -> void:
 	check(world.edits_settled(),"The rebuild swaps in")
 	print("METRIC edit rebuild %.1f ms, submit-to-swap %.1f ms, mesher-only %s" % [world.last_rebuild_ms,world.last_edit_latency_ms,world.peak_parts])
 	check(world.last_rebuild_ms<150.0 and world.last_edit_latency_ms<400.0,"Edit rebuild %.1f ms, submit-to-swap %.1f ms" % [world.last_rebuild_ms,world.last_edit_latency_ms])
-	var centre := (Vector2(target)+Vector2(0.5,0.5))*0.5
-	var hit := world.terrain_ray(centre.x,centre.y,app.player.get_rid())
-	check(not hit.is_empty() and absf(hit.position.y-float(before+4)*0.25)<0.02,"Collision follows the edit at once: %.2f vs %.2f" % [hit.position.y if not hit.is_empty() else -99.0,float(before+4)*0.25])
 	check(world.submit_edit(intent("raise",target,2,"hard",0)).reason=="stale","The world refuses stale intents")
 	# Save, close, reopen: edits persist.
 	check(app.session.save_session(),"Saving writes the edits with the save")

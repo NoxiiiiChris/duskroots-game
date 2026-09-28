@@ -9,7 +9,7 @@ from the brief. It does not replace the brief.
 
 | Item | Value |
 |---|---|
-| Phase | 1 complete for locomotion: the Rifthollow is **integrated as the binding player** (merged into `main` 2026-09-25). Phase 2 started: **Slime v3 integrated** (2026-09-26, see "Slime v3" below); **Moosling rebuilt and integrated** into runtime v3 (2026-09-26, branch `feature/moosling-rebuild`, see "Moosling" below). Rifthollow punch/sit/sleep are off the queue for now (user 2026-09-25) |
+| Phase | 1 complete for locomotion: the Rifthollow is **integrated as the binding player** (merged into `main` 2026-09-25). Phase 2 started: **Slime v3 integrated** (2026-09-26, see "Slime v3" below); **Moosling rebuilt and integrated** into runtime v3 (2026-09-26, branch `feature/moosling-rebuild`, see "Moosling" below). Rifthollow punch/sit are off the queue for now (user 2026-09-25); the A4.5 **ladder and bed clips** (climb, climb exit, lie down, sleep, get up) are integrated (2026-09-28, see "Rifthollow A4.5 clips" below) |
 | Branch / worktree | Developed on `feature/blender-pixel-pipeline` (worktree `../Farming-BlenderPipeline`); **merged into `main` on 2026-09-25** (fast-forward to 75211879). The main checkout's uncommitted Sprite-Fusion/PixelLab edits from 2026-09-23 were saved before the merge as `~/Desktop/Duskroot_Archive/2026-09-25_main_uncommitted_before_blender_merge.patch` |
 | Last milestone | Game integration 2026-09-24: `game/assets/runtime/characters/rifthollow/v1/` (352 frames, 6 clips × 8 directions, provenance with sha256), registry `characters:rifthollow` active, `player.gd` `CHARACTER_ID = "rifthollow"`, eight-direction `OctantFacing`, jump ground crouch, ledge fall, glow radii rift 1 / outline 3; the old player and old pipelines are archived |
 | Master file | `art/blender/characters/rifthollow/rifthollow_master.blend` (rebuilt by `tools/blender_pixel/characters/rifthollow/build_master.py`) |
@@ -77,6 +77,36 @@ Phase 2 reuse: add `characters/<name>/{character.json, build_master.py, actions.
 - Material `RH_MAT_skin`: Diffuse → Shader to RGB → constant ramp (deep, shadow, base, light), plus lit-edge sheen, plus energy and face colours from the marks, all through flat Emission. The Standard view transform keeps the band colours exact.
 - Rig: `ROOT`, `COG`, `SPINE`, `CHEST`, `NECK`, `HEAD`, and `UPPERARM`/`FOREARM`/`HAND` and `THIGH`/`SHIN`/`FOOT` for `.L`/`.R` (deform). Controls: `IK_FOOT.L/R` (they own the feet, which keeps them planted) and `POLE_KNEE.L/R`; the pole angle is auto-calibrated. Rolls are aligned: local Z points forward on every spine and limb bone. Bone collections are `DEFORM` and `CONTROLS`. `COG` scale gives body squash. Stress poses were verified with clay renders.
 - Actions are single and direction-independent: `RIFTHOLLOW_IDLE` (frames 1–36, loop), `RIFTHOLLOW_WALK` (frames 1–16, in place, 8 × 100 ms), `RIFTHOLLOW_RUN` (frames 1–16, in place, lean plus flight phase, 8 × 70 ms) and `RIFTHOLLOW_JUMP` (9 clearly different, held key poses (pixel-art timing, no soft in-betweens): 0–1 ground crouch before the impulse (180 ms, user decision 2026-09-24), 2 launch, 3 rise hold, 4 apex hang (|vy| < 1.4 m/s), 5 fall hold, 6–8 landing) and `RIFTHOLLOW_FALL` (ledge fall: 0 enter after 0.12 s airborne, 1 hold, landing 2–3 light from 0.7 m, 4–5 heavy from 2.0 m, none below). Both are in place; physics moves the body. Frame phases travel as `phases` in the metadata and as registry `clip_phases` for the game.
+
+## Rifthollow A4.5 clips (integrated 2026-09-28)
+
+Built on branch `feature/a4.5-ledges-floors-furnishing` for the rope ladder
+and the bed (alpha-plan §7.2), approved by the user in pose review round 5
+(style **neutral**), integrated in `aafef0d9`.
+
+| Clip | Poses (ms) | Loop | Use in the game |
+|---|---|---|---|
+| `climb` | 4 × 200 | yes | on the ladder: up plays forward, down backwards, holding still keeps one pose (`Player.play_scripted`, speed 0) |
+| `climb_exit` | 4 × 200 | no | at the top the body is carried over the edge in four held positions (`BaseController._update_ladder`) |
+| `lie_down` | 4 × 200 + 300 | no | into the bed |
+| `sleep` | 2 × 600 | yes | breathing while the screen fades to morning |
+| `get_up` | 4 × 200 + 400 | no | out of the bed at the foot end |
+
+- Directions: **four diagonals NE/SE/SW/NW** (facing the ladder, the bed's
+  rotations), set per animation in `character.json` (`directions`); the
+  render rig takes per-animation `directions` and `extras`
+  (`blender_render_rig.py`). 80 new frames; the 336 existing frames are
+  bit-identical.
+- Poses in `characters/rifthollow/actions.py` (stepped keys, `_limb` for
+  sideways arms, lying through a ROOT rotation with a COG lean-back, IK_FOOT
+  local +Y forward, `stylize` clamp ±175°). No blanket in any clip (user).
+- Export: `godot_export.py` `EXPORT_ANIMATIONS` plus `CLIP_APPROVALS` in the
+  provenance. Backup before integration:
+  `~/Desktop/Duskroot_Archive/2026-09-28_rifthollow_before_a45_clips.zip`
+  (sha256 `a613c723b119f19a4df59f14c5d0d33cc5f17b409fb9919fed469e5ce56465a7`).
+- Game: scripted player states (`Player.begin_scripted`, `play_scripted`,
+  `scripted_clip_done`, `end_scripted`, `set_depth_radius`) keep physics and
+  input untouched while the ladder or bed owns the body.
 
 ## PIXEL_RENDER_PROFILE
 
