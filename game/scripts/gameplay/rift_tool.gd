@@ -967,7 +967,7 @@ func _structure_preview() -> bool:
 			var value := layer.piece(str(target_structure.piece))
 			if not value.is_empty():
 				var height := maxi(int(StructureLayer.KINDS[value.kind].height),2)
-				for column: Vector2i in StructureLayer.footprint(value.kind,value.column): boxes.append([column,int(value.level),height])
+				for column: Vector2i in StructureLayer.footprint(value.kind,value.column,int(value.rot)): boxes.append([column,int(value.level),height])
 		else:
 			var home := Vector2i((target_structure.plate as Vector3i).x,(target_structure.plate as Vector3i).z)
 			for key: Vector3i in layer.plate_group(home,int(target_structure.group)):
@@ -981,9 +981,10 @@ func _structure_preview() -> bool:
 		if build in PIECES:
 			var at: Vector2i = target_column
 			var level := -2147483648
-			for column: Vector2i in StructureLayer.footprint(build,at): level = maxi(level,world.authority.height(column))
+			var columns := StructureLayer.footprint(build,at,build_rot)
+			for column: Vector2i in columns: level = maxi(level,world.authority.height(column))
 			var height := int(StructureLayer.KINDS[build].height)
-			for column: Vector2i in StructureLayer.footprint(build,at): boxes.append([column,level,height])
+			for column: Vector2i in columns: boxes.append([column,level,height])
 			if view!=null:
 				var free := world.builds.plot_free(at,StructureAuthority.STAGE_HALF[0]) and layer.core_of("local").is_empty()
 				view.preview_plot = {"column":at,"half":StructureAuthority.STAGE_HALF[0],"ok":free} if build=="core" else {}
@@ -1022,8 +1023,9 @@ func _structure_preview() -> bool:
 		var low := Vector2(at)*size
 		var y := float(boxes[0][1])*step+0.05
 		var along := build_rot%2==0
+		var span := size*float(StructureLayer.KINDS[build].get("width",1))
 		var a := low+(Vector2(0,size*0.45) if along else Vector2(size*0.45,0))
-		var b := low+(Vector2(size,size*0.55) if along else Vector2(size*0.55,size))
+		var b := low+(Vector2(span,size*0.55) if along else Vector2(size*0.55,span))
 		_quad(mesh,a,b,y,gold)
 	mesh.surface_end()
 	preview.mesh = mesh

@@ -184,6 +184,8 @@ commands = [
     ('terrain-v2-tests', ['--headless', '--script', 'res://tests/test_terrain_v2.gd']),
     ('moosling-companion-tests', ['--headless', '--script', 'res://tests/test_moosling_companion.gd']),
     ('fadenfuchs-tests', ['--headless', '--script', 'res://tests/test_fadenfuchs.gd']),
+    ('structures-tests', ['--headless', '--script', 'res://tests/test_structures.gd']),
+    ('mob-structures-tests', ['--headless', '--script', 'res://tests/test_mob_structures.gd']),
     ('entity-foundation-tests', ['--headless', '--script', 'res://tests/test_entity_foundation.gd']),
     ('settings-tests', ['--headless', '--script', 'res://tests/test_settings.gd']),
     ('world-catalogue-tests', ['--headless', '--script', 'res://tests/test_world_catalogue.gd']),

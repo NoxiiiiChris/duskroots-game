@@ -64,7 +64,7 @@ func run() -> void:
 		for x in range(0,10):
 			if x in [0,9] or z in [0,7]:
 				var column := home+Vector2i(x,z)
-				if column==door: continue
+				if column in StructureLayer.footprint("door",door,0): continue
 				walls.append([column.x,column.y,floor+(4 if column==window else 10)])
 	_terrain(walls,"fill","stone_brick","hard")
 	await _settle()

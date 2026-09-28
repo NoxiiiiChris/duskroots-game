@@ -36,6 +36,7 @@ const FOLLOW_FAR := 3.2
 const FOLLOW_TELEPORT := 22.0
 ## A companion blocked by a cliff rejoins the player after this long.
 const FOLLOW_STUCK_SECONDS := 1.2
+const BODY_RADIUS := 0.3
 
 var entity: Entity
 var data: Dictionary
@@ -48,6 +49,7 @@ var home := Vector3.ZERO
 var trust := 0.0
 var timer := 1.0
 var wander_to := Vector3.ZERO
+## (x, z, from_y) -> Dictionary: MobFooting ground (MobDirector.ground).
 var ground_probe: Callable
 var rng_state := 1
 var stuck_time := 0.0
@@ -67,7 +69,7 @@ func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, 
 
 func _ready() -> void:
 	collision_layer = PhysicsLayers.MOBS
-	collision_mask = PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.PLAYER
+	collision_mask = PhysicsLayers.MOB_MASK
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA_ROOT+"library.json"))
 	var clips := {}
 	var paths := {}
@@ -92,7 +94,7 @@ func _ready() -> void:
 	halo_material.set_shader_parameter("texel_size",Vector2(1.0/float(data.frame_size[0]),1.0/float(data.frame_size[1])))
 	crack_material.next_pass = halo_material
 	# Sprite depth rule (A4): depth from the body capsule's front.
-	for pass_material: ShaderMaterial in [crack_material,halo_material]: pass_material.set_shader_parameter("depth_radius",0.3)
+	for pass_material: ShaderMaterial in [crack_material,halo_material]: pass_material.set_shader_parameter("depth_radius",BODY_RADIUS)
 	visual.material_override = crack_material
 	add_child(visual)
 	sun_shadow = SpriteSunShadow.attach(visual)
@@ -103,7 +105,7 @@ func _ready() -> void:
 	_apply_pivot()
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.3
+	capsule.radius = BODY_RADIUS
 	capsule.height = 0.9
 	shape.shape = capsule
 	shape.position.y = 0.45
@@ -205,7 +207,9 @@ func _physics_process(delta: float) -> void:
 		State.FOLLOW:
 			if distance>FOLLOW_TELEPORT or stuck_time>FOLLOW_STUCK_SECONDS:
 				stuck_time = 0.0
-				global_position = player.global_position-to_player.normalized()*FOLLOW_NEAR
+				# Straight below or above the player there is no direction: land south of it.
+				var away := -to_player.normalized() if to_player.length_squared()>0.01 else Vector3.BACK
+				global_position = player.global_position+away*FOLLOW_NEAR
 			elif distance>FOLLOW_FAR:
 				move = to_player.normalized()
 				speed = clampf(distance*1.2,WALK_SPEED,CATCH_UP_SPEED)
@@ -219,15 +223,20 @@ func _physics_process(delta: float) -> void:
 	var target := Vector2(move.x,move.z)*speed
 	var eased := Vector2(velocity.x,velocity.z).move_toward(target,ACCELERATION*delta)
 	velocity = Vector3(eased.x,0,eased.y)
+	var before := global_position
 	move_and_slide()
-	# Terraces: following into a cliff face makes no progress, so it catches up.
-	var blocked := state==State.FOLLOW and distance>FOLLOW_FAR and get_real_velocity().length()<speed*0.25
+	# Real ground speed after the footing guard (plate edges are no collision).
+	var travel := MobFooting.guard(self,before,BODY_RADIUS,ground_probe)/delta
+	# Cliffs, walls and doors: following into them makes no progress, and a
+	# player on another level (upper floor, cliff top) is out of reach, so the
+	# companion catches up beside the player (user decision 2026-09-28).
+	var other_level := is_instance_valid(player) and absf(player.global_position.y-global_position.y)>MobFooting.CLIMB
+	var blocked := state==State.FOLLOW and ((distance>FOLLOW_FAR and travel.length()<speed*0.25) or other_level)
 	stuck_time = stuck_time+delta if blocked else 0.0
 	if move.length_squared()>0.0:
 		_face(move)
 	_snap_to_ground()
-	var ground := get_real_velocity()
-	_animate(move.length_squared()>0.0 or Vector2(ground.x,ground.z).length()>0.15,Vector2(ground.x,ground.z).length())
+	_animate(move.length_squared()>0.0 or Vector2(travel.x,travel.z).length()>0.15,Vector2(travel.x,travel.z).length())
 	prompt.visible = can_be_tamed()
 	prompt.text = "[E]"
 	prompt.modulate = Color("f6e7b8")
@@ -290,6 +299,6 @@ func _on_animation_finished() -> void:
 
 func _snap_to_ground() -> void:
 	if not ground_probe.is_valid(): return
-	var hit: Dictionary = ground_probe.call(global_position.x,global_position.z)
-	if not hit.is_empty():
+	var hit: Dictionary = ground_probe.call(global_position.x,global_position.z,global_position.y)
+	if hit.has("position"):
 		global_position.y = float(hit.position.y)

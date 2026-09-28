@@ -154,17 +154,18 @@ func core_checks() -> void:
 	check(builds.submit(intent("a","upgrade",{"id":own.id})).reason=="level","Stage 3 needs level 15")
 
 func piece_checks() -> void:
-	# A wall along x with a door gap: the door gets a lintel from the wall.
+	# A wall along x with a two-column door gap: the door gets a lintel from the wall.
 	var wall := []
-	for x in range(4,9):
-		if x!=6: wall.append([x,6,flat+10])
+	for x in range(4,10):
+		if not x in [6,7]: wall.append([x,6,flat+10])
 	var built := terrain.submit({"intent_id":"wall","actor":"a","op":"set","center":[6,6],"size":1,"style":"hard",
 		"base_revision":terrain.revision(),"targets":wall,"fit":"fill","material":"stone_brick"})
 	check(built.ok,"A wall with a gap is built")
 	var door := place("a","door",Vector2i(6,6),0)
-	check(door.ok and door.plates.size()==1,"A door in a wall gap gets a lintel up to the wall")
+	check(door.ok and door.plates.size()==2,"A door in a wall gap gets a lintel up to the wall")
+	check(StructureLayer.footprint("door",Vector2i(6,6),0)==[Vector2i(6,6),Vector2i(7,6)] and layer.pieces_at(Vector2i(7,6)).size()==1,"A door is two columns (1 m) wide along its wall")
 	var lintel: Vector3i = door.plates[0]
-	check(lintel.y==flat+8 and layer.plate(Vector2i(6,6),flat+8).y==2,"The lintel closes the gap above the 2 m door")
+	check(lintel.y==flat+8 and layer.plate(Vector2i(6,6),flat+8).y==2 and layer.plate(Vector2i(7,6),flat+8).y==2,"The lintel closes the gap above the 2 m door")
 	check(place("a","door",Vector2i(6,6)).reason=="occupied_structure","Two pieces never share a column and height")
 	var id: String = door.placed[0]
 	check(builds.submit(intent("b","door",{"id":id})).ok and layer.piece(id).data.open,"Any player opens a door")
@@ -230,7 +231,7 @@ func housing_checks() -> void:
 	var inside := Vector2i(-8,-8)
 	check(HousingRooms.room_at(builds,inside,flat).is_empty(),"A closed room without a door is no home")
 	var cut := terrain.submit({"intent_id":"door-gap","actor":"a","op":"set","center":[-5,-7],"size":1,"style":"hard","base_revision":terrain.revision(),
-		"targets":[[-5,-7,flat]],"fit":"level"})
+		"targets":[[-5,-7,flat],[-5,-6,flat]],"fit":"level"})
 	var door := place("a","door",Vector2i(-5,-7),1)
 	check(cut.ok and door.ok,"A door is set into a gap in the wall")
 	var room := HousingRooms.room_at(builds,inside,flat)
