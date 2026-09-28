@@ -2,7 +2,8 @@ extends SceneTree
 ## Blender world props review captures (queue 4, not a test): real app,
 ## streamed world, fixed time. One noon shot inside each generated biome, then
 ## a line-up of crystal rocks (one per element) and trees at noon and night.
-## Usage: Godot --path game --script res://tests/capture_props_review.gd -- [tag] [--traces-only]
+## Usage: Godot --path game --script res://tests/capture_props_review.gd -- [tag] [--traces-only] [--size=16]
+## (--size: orthographic size of the line-up shots; 8 = pixel-exact close-up).
 ## Writes artifacts/props-review/<tag>_<shot>.png at 1280x720.
 
 const LINEUP := [["bp_crystal_31_bare","stone"],["bp_crystal_31_bare","magic"],["bp_crystal_31_snow","snow"],
@@ -13,6 +14,7 @@ var app: Node
 var directory := ""
 var tag := "review"
 var only_traces := false
+var lineup_size := 16.0
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -20,6 +22,7 @@ func _initialize() -> void:
 func run() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument=="--traces-only": only_traces = true
+		elif argument.begins_with("--size="): lineup_size = float(argument.trim_prefix("--size="))
 		elif not argument.begins_with("--"): tag = argument
 	root.size = Vector2i(1280,720)
 	app = load("res://scenes/main.tscn").instantiate()
@@ -110,6 +113,6 @@ func lineup(items: Array, name: String) -> void:
 		holder.add_child(node)
 		x += 2.6
 	app.focus = feet+Vector3(x*0.5,0.0,1.5).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
-	await shot(name+"_noon",720,16.0)
-	await shot(name+"_night",1380,16.0)
+	await shot(name+"_noon",720,lineup_size)
+	await shot(name+"_night",1380,lineup_size)
 	holder.queue_free()

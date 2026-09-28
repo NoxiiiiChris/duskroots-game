@@ -147,8 +147,15 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 	body.add_child(visual)
 	if prop.layer=="main":
 		# The sun shadow grows out of a small contact shadow at the base.
-		var contact := ContactShadow.create(contact_size(prop))
+		var contact := ContactShadow.create(contact_size(prop),true)
 		var at := footprint_offset(prop,candidate.flip) if footprint!=Vector2.ZERO else Vector2.ZERO
+		# The ground the prop stands in (user 2026-09-27: really connected).
+		var decal := PropGroundDecal.create(prop,str(candidate.get("biome","")),str(candidate.get("key","")))
+		if decal!=null:
+			var forward: float = (decal.mesh as QuadMesh).size.y*PropGroundDecal.FORWARD
+			var centre := Vector3(at.x,0.0,at.y+forward).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
+			decal.position = Vector3(centre.x,PropGroundDecal.LIFT,centre.z)
+			body.add_child(decal)
 		# Shifted toward the camera so it shows below the sprite's base
 		# instead of hiding behind it (user 2026-09-27: props looked pasted on).
 		at.y += contact_size(prop).y*CONTACT_FORWARD

@@ -286,7 +286,8 @@ func _place_props(body: StaticBody3D, coord: ChunkCoord) -> void:
 			var hit := terrain_ray(trace.x,trace.z)
 			if hit.is_empty() or hit.collider!=body: return
 			var prop: Dictionary = props.by_id(trace.prop_id)
-			var node := WorldPropScatter.build({"prop":prop,"x":trace.x,"z":trace.z,"flip":false,"key":trace.key},hit.position.y)
+			var node := WorldPropScatter.build({"prop":prop,"x":trace.x,"z":trace.z,"flip":false,"key":trace.key,
+				"biome":str(cell_at(trace.x,trace.z).get("biome",""))},hit.position.y)
 			var sprite_height: float = float(prop.pixel_size)*float((prop.texture as Texture2D).get_height())
 			AncientTrace.attach(node,str(trace.ancient),sprite_height)
 			body.add_child(node))

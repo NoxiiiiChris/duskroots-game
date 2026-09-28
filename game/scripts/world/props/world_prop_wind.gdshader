@@ -59,6 +59,8 @@ uniform float caster_shear = 0.25;
 // The depth bulge fades in over this height so the bottom rows meet the
 // ground exactly instead of sinking behind it.
 uniform float ground_blend_metres = 0.35;
+// Rows below the anchor stay this far in front of the ground they stand on.
+uniform float base_clearance = 0.3;
 uniform float light_steps = 4.0;
 varying float phase;
 varying vec3 lit_normal;
@@ -109,6 +111,7 @@ void fragment() {
 		EMISSION = crystal_tint * grey * crystal_glow;
 	}
 	vec3 world_normal = lit_normal;
+	float toward = 0.0;
 	if (has_normal && depth_strength > 0.0) {
 		vec4 packed = texture(normal_tex, texel_uv);
 		vec3 n = packed.rgb * 2.0 - 1.0;
@@ -118,8 +121,21 @@ void fragment() {
 		// Keep the ground-like base so volume never flips a sprite into shade.
 		world_normal = normalize(mix(lit_normal, normalize(bent + lit_normal * 0.6), clamp(depth_strength * normal_lighting, 0.0, 1.0)));
 		// Silhouette on the footprint centre plane, bulge toward the front edge.
-		float toward = (packed.a * 0.5 * footprint_depth - plane_behind) * clamp(depth_strength, 0.0, 1.0);
+		toward = (packed.a * 0.5 * footprint_depth - plane_behind) * clamp(depth_strength, 0.0, 1.0);
 		toward *= smoothstep(0.0, ground_blend_metres, local_height);
+	}
+	// Rows below the anchor are the base in front of the stand's middle: on
+	// the camera's view ray they lie on the ground d = depth / rise in front,
+	// so they sit there instead of behind the terrain (which cut every prop
+	// straight at the anchor line; user 2026-09-28).
+	vec3 view_back = normalize(INV_VIEW_MATRIX[2].xyz);
+	// The lowest rows above the anchor keep the clearance too (fading out
+	// over ground_blend_metres), so ground decals never cut a line into them.
+	if (local_height < ground_blend_metres && dot(view_back, camera_back) >= 0.999) {
+		float rise = camera_back.y / length(camera_back.xz);
+		toward = max(toward, max(-local_height, 0.0) / rise + base_clearance * (1.0 - smoothstep(0.0, ground_blend_metres, local_height)));
+	}
+	if (toward != 0.0) {
 		vec3 view_position = VERTEX + (VIEW_MATRIX * vec4(facing_axis * toward, 0.0)).xyz;
 		vec4 clip_position = PROJECTION_MATRIX * vec4(view_position, 1.0);
 		float projected_depth = clip_position.z / clip_position.w;
@@ -139,5 +155,9 @@ void light() {
 	// Quantised Lambert: a few hard tone steps, like hand-shaded pixel art.
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 	ndl = mix(ndl, floor(ndl * light_steps + 0.5) / light_steps, step(0.001, normal_lighting));
-	DIFFUSE_LIGHT += ndl * ATTENUATION * LIGHT_COLOR / PI;
+	// Rows below the anchor are shaded at their quad position, which lies
+	// under the terrain (always in its shadow); they sit on the ground in
+	// front (fragment DEPTH), so the sun reaches them like that ground.
+	float attenuation = (LIGHT_IS_DIRECTIONAL && local_height < 0.0) ? 1.0 : ATTENUATION;
+	DIFFUSE_LIGHT += ndl * attenuation * LIGHT_COLOR / PI;
 }

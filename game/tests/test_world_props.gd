@@ -97,6 +97,14 @@ func run() -> void:
 	rock_shape.free()
 	rock_mirror.free()
 	tree_shape.free()
+	# Ground contact (user 2026-09-27): main props stand in a ground decal of
+	# their biome's texture set and tint, on top of a darker contact shadow.
+	var grounded := WorldPropScatter.build({"prop":rock_prop,"x":0.0,"z":0.0,"flip":false,"biome":"forest","key":"decal_test"},0.0)
+	var decal: MeshInstance3D = grounded.get_node_or_null("GroundDecal")
+	var decal_material: StandardMaterial3D = decal.material_override if decal!=null else null
+	check(decal_material!=null and decal_material.albedo_texture.resource_path.ends_with("ground_decals_grass.png") and decal_material.albedo_color==TerrainPresenter.SURFACES.forest[1] and decal.mesh.size.x>=1.0,"Main props stand in a ground decal of their biome (set and tint like the terrain)")
+	check(grounded.get_node("ContactShadow").material_override==ContactShadow.material(true) and ContactShadow.material(true)!=ContactShadow.material(),"Props take the stronger contact shadow, actors keep theirs")
+	grounded.free()
 	var leaves := TreeLeafEmitter.create(tree_prop,real,"grass",3.0,4.0)
 	check(leaves!=null and not leaves.local_coords and leaves.position.y>tree_prop.texture.get_height()*tree_prop.pixel_size*0.5,"Trees shed world-space leaves from their crown")
 	check(TreeLeafEmitter.create(rock_prop,real,"grass",3.0,4.0)==null and TreeLeafEmitter.create(tree_prop,real,"snow",3.0,4.0)==null,"Rocks and leafless biomes have no leaf emitter")
