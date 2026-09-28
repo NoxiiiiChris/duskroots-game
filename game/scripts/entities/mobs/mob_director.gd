@@ -161,7 +161,7 @@ func _spawn_fadenfuchs(key: String, coord: ChunkCoord) -> void:
 	if spawn.is_empty() or foxes.has(spawn.spawn_id): return
 	if Vector2(spawn.x-world.spawn_anchor.x,spawn.z-world.spawn_anchor.z).length()<START_CLEARING: return
 	var spot := world.open_spot_near(spawn.x,spawn.z)
-	if spot.is_empty(): return
+	if spot.is_empty() or on_plot(Vector3(spot.x,0,spot.z)): return
 	var hit := world.terrain_ray(spot.x,spot.z)
 	if hit.is_empty(): return
 	var fox := Fadenfuchs.new()
