@@ -4,7 +4,7 @@ extends Node3D
 ## Spawn identity is deterministic (seed + chunk); unloaded mobs are removed
 ## and reconstruct on revisit; defeated spawns wait for their cooldown.
 ## Cooldowns and the tamed companion persist through the DuskrootWorld
-## authority (save schema 5), measured in game minutes.
+## authority (DuskrootWorld.state.mobs), measured in game minutes.
 
 const SLIME_CHANCE := 0.3
 const START_CLEARING := 14.0
