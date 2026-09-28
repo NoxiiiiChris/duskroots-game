@@ -16,11 +16,20 @@ const CHUNK_METRES := 16.0
 const MARGIN := 0.6
 const MAIN_SPACING := 3.2
 const COVER_CLEARANCE := 1.5
+## Contact shadow: share of the sprite width (non-trees) and forward shift
+## as a share of its depth.
+const CONTACT_WIDTH := 0.85
+const CONTACT_FORWARD := 0.3
 const WIND_SHADER := "res://scripts/world/props/world_prop_wind.gdshader"
 ## Spare texels left and right of each sprite for swayed rows.
 const WIND_PAD := 4
 ## Largest sway (texels at the top row) per category at wind 1.0.
 const SWAY_PX := {"tree":3.0,"bush":1.5,"plant":1.0,"rock":0.0,"prop":0.0}
+## Trees take their true depth up to this height (above the tallest grass,
+## GroundCover); their crowns keep the volume model. Compact props (rocks,
+## bushes, traces) take it at every height.
+const TREE_TRUE_DEPTH := 1.0
+const COMPACT_TRUE_DEPTH := 1000.0
 static var _materials: Dictionary = {}
 
 static func candidates(seed: WorldSeed, catalog: WorldPropCatalog, coord: ChunkCoord, clearing: Vector3, clearing_radius: float, biome_at: Callable = Callable(), spacing_biome: Callable = Callable()) -> Array[Dictionary]:
@@ -76,12 +85,14 @@ static func _layer(result: Array[Dictionary], seed: WorldSeed, catalog: WorldPro
 			var prop := catalog.pick(digest.substr(21,7).hex_to_int(),layer,biome)
 			if prop.is_empty(): continue
 			var flip := digest.substr(28,1).hex_to_int()%2==1
-			result.append({"prop":prop,"x":x,"z":z,"flip":flip,"key":layer+":"+coord.key()+"/"+str(gx)+","+str(gy),
+			result.append({"prop":prop,"x":x,"z":z,"flip":flip,"biome":biome,"key":layer+":"+coord.key()+"/"+str(gx)+","+str(gy),
 				"priority":digest.substr(35,7).hex_to_int()})
 
-## One shared wind material per prop texture and orientation.
-static func wind_material(prop: Dictionary, mirrored: bool) -> ShaderMaterial:
-	var key: String = prop.id+("/m" if mirrored else "")
+## One shared wind material per prop texture, orientation and crystal element.
+static func wind_material(prop: Dictionary, mirrored: bool, element: String = "") -> ShaderMaterial:
+	var crystal: Texture2D = prop.get("crystal_mask")
+	if crystal==null or not Entity.ELEMENT_TINTS.has(element): element = ""
+	var key: String = prop.id+("/m" if mirrored else "")+("/"+element if element!="" else "")
 	if _materials.has(key): return _materials[key]
 	var texture: Texture2D = prop.texture
 	var material := ShaderMaterial.new()
@@ -95,6 +106,10 @@ static func wind_material(prop: Dictionary, mirrored: bool) -> ShaderMaterial:
 	material.set_shader_parameter("mirrored",mirrored)
 	material.set_shader_parameter("view_yaw",CardinalFacing.SCREEN_YAW)
 	material.set_shader_parameter("camera_back",CardinalFacing.CAMERA_BACK)
+	if element!="":
+		material.set_shader_parameter("crystal_tex",crystal)
+		material.set_shader_parameter("has_crystal",true)
+		material.set_shader_parameter("crystal_tint",Entity.ELEMENT_TINTS[element])
 	var normal: Texture2D = prop.get("normal_texture")
 	if normal!=null and float(prop.get("depth_strength",0.0))>0.0:
 		var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
@@ -104,6 +119,10 @@ static func wind_material(prop: Dictionary, mirrored: bool) -> ShaderMaterial:
 		material.set_shader_parameter("depth_strength",float(prop.depth_strength))
 		material.set_shader_parameter("footprint_depth",footprint.y)
 		material.set_shader_parameter("plane_behind",-offset.y)
+		material.set_shader_parameter("depth_metres",float(prop.get("depth_metres",0.0)))
+		material.set_shader_parameter("depth_origin",float(prop.get("depth_origin",0.0)))
+		# Trees keep their crown's volume model above the grass (TREE_TRUE_DEPTH).
+		material.set_shader_parameter("true_depth_metres",TREE_TRUE_DEPTH if str(prop.get("category",""))=="tree" else COMPACT_TRUE_DEPTH)
 	_materials[key] = material
 	return material
 
@@ -117,6 +136,7 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 	var solid := footprint!=Vector2.ZERO or float(prop.collision_radius)>0.0
 	body.collision_layer = 2 if solid else 0
 	body.set_meta("prop_id",prop.id)
+	body.set_meta("flip",bool(candidate.flip))
 	var texture: Texture2D = prop.texture
 	var size := Vector2(texture.get_size())
 	var anchor: Vector2 = prop.anchor
@@ -129,28 +149,41 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 	var visual := MeshInstance3D.new()
 	visual.name = "Sprite"
 	visual.mesh = quad
-	visual.material_override = wind_material(prop,candidate.flip)
+	var elements: Dictionary = prop.get("crystal_elements",{})
+	visual.material_override = wind_material(prop,candidate.flip,str(elements.get(candidate.get("biome",""),"")))
 	# Every prop casts the real sun/moon shadow (same model as mobs, animals
 	# and the player); the shader keeps the caster off its own sprite.
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	body.add_child(visual)
 	if prop.layer=="main":
 		# The sun shadow grows out of a small contact shadow at the base.
-		var contact := ContactShadow.create(contact_size(prop))
+		var contact := ContactShadow.create(contact_size(prop),true)
 		var at := footprint_offset(prop,candidate.flip) if footprint!=Vector2.ZERO else Vector2.ZERO
+		# The ground the prop stands in (user 2026-09-27: really connected).
+		var decal := PropGroundDecal.create(prop,str(candidate.get("biome","")),str(candidate.get("key","")))
+		if decal!=null:
+			var forward: float = (decal.mesh as QuadMesh).size.y*PropGroundDecal.FORWARD
+			var centre := Vector3(at.x,0.0,at.y+forward).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
+			decal.position = Vector3(centre.x,PropGroundDecal.LIFT,centre.z)
+			body.add_child(decal)
+		# The ground it sits in (user 2026-09-28: grass round the stand).
+		var nest := PropGroundNest.create(prop,str(candidate.get("biome","")),str(candidate.get("key","")),candidate.flip)
+		if nest!=null: body.add_child(nest)
+		# Shifted toward the camera so it shows below the sprite's base
+		# instead of hiding behind it (user 2026-09-27: props looked pasted on).
+		at.y += contact_size(prop).y*CONTACT_FORWARD
 		contact.position = Vector3(at.x,0.03,at.y).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
 		body.add_child(contact)
 	if solid:
 		body.add_child(collision_shape(prop,candidate.flip))
 	return body
 
-## Contact shadow ellipse: trees at the trunk, rocks/wood at the footprint,
-## bushes and shrubs across half their width.
+## Contact shadow ellipse: trees around the trunk and roots, everything else
+## across most of its visible width (it must reach past the silhouette).
 static func contact_size(prop: Dictionary) -> Vector2:
 	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
-	var width: float = prop.texture.get_width()*float(prop.pixel_size)*0.5
-	if prop.category=="tree" and footprint!=Vector2.ZERO: width = footprint.x*1.8
-	elif footprint!=Vector2.ZERO: width = footprint.x*0.95
+	var width: float = prop.texture.get_width()*float(prop.pixel_size)*CONTACT_WIDTH
+	if prop.category=="tree" and footprint!=Vector2.ZERO: width = maxf(1.2,footprint.x*2.4)
 	return Vector2(width,width*0.5)
 
 ## Footprint centre relative to the anchor; mirrored sprites mirror it.

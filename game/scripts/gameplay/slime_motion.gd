@@ -41,6 +41,8 @@ const CONTACT_REACH := 1.05
 const BODY_RADIUS := 0.46
 
 func _ready() -> void:
+	# Stands in the ground cover (pushes and tramples it).
+	add_to_group(GroundCoverField.ACTOR_GROUP)
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA_ROOT+"library.json"))
 	var clips := {}
 	var paths := {}

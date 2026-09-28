@@ -151,6 +151,8 @@ var _asset_error_reported := false
 var night_preview := -1.0
 
 func _ready() -> void:
+	# Stands in the ground cover (pushes and tramples it).
+	add_to_group(GroundCoverField.ACTOR_GROUP)
 	collision_layer = PhysicsLayers.PLAYER
 	collision_mask = PhysicsLayers.GROUND|PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.MOBS|PhysicsLayers.STRUCTURES
 	var shape := CollisionShape3D.new()

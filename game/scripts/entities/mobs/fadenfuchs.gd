@@ -92,6 +92,8 @@ func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, 
 	juvenile = is_juvenile
 
 func _ready() -> void:
+	# Stands in the ground cover (pushes and tramples it).
+	add_to_group(GroundCoverField.ACTOR_GROUP)
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.MOB_MASK
 	var root := JUVENILE_DATA_ROOT if juvenile else DATA_ROOT

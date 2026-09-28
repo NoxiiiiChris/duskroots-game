@@ -4,11 +4,12 @@ Status: `Review` (2026-09-26/27). Art: the user's Meshy model with all six
 traces (`art/blender/props/ancient_traces/source/`, Git LFS; original and
 style reference archived with SHA256SUMS in
 `~/Desktop/Duskroot_Archive/source_models/2026-09-26_ancient_traces/`),
-rendered by `tools/blender_pixel/props/ancient_traces.py` into
-`game/assets/runtime/world/props/ancient_traces/` (24 px/m like the pack,
-front view at the game camera's elevation). Look matched to the world pack
-(user: "must fit the rest of the game"): material zones with the pack's
-slate/moss/wood ramps, flat light bands, navy outline. Heights (user):
+split per trace (`tools/blender_pixel/props/split_sources.py -- ancient_traces`)
+and rendered by `tools/blender_pixel/props/world_props.py` into
+`game/assets/runtime/world/props/ancient_traces/` (24 px/m, front view at the
+game camera's elevation, normal maps `_n.png`). Look: the binding prop look C+
+(2026-09-27; before: pack slate/moss/wood ramps via the retired
+`ancient_traces.py`), glowing lava/violet veins keep fixed bright ramps. Heights (user):
 root 2.4 m, footprint 1.8 m (upright block, as modelled), spiral 1.8 m,
 vent 0.9 m, frozen 2.2 m, meteor 1.0 m. Interaction (user): E next to a
 trace shows the next tier-1 line of its Ancient (`AncientTrace`,

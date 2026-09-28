@@ -11,6 +11,9 @@ extends RefCounted
 ## depth], collision_offset_m [x, z] from the anchor) and an optional
 ## normal/height map (normal_texture, depth_strength) for sprite volume.
 ## Schema-2 manifests still load (cylinder of collision_radius_m, flat).
+## Optional crystal mask (crystal_mask, same size as the sprite) with an
+## element per biome (crystal_elements): the prop shader tints the masked
+## texels with that element and lets them glow (Blender props, queue 4).
 
 const MANIFEST_PATH := "res://assets/registry/biome_props.json"
 const SCHEMA := 3
@@ -137,10 +140,42 @@ func _validated(entry: Variant, texture_root: String) -> Dictionary:
 		if normal==null or normal.get_size()!=size:
 			normal = null
 			depth = 0.0
+	# The alpha's depth range and the ground origin's distance behind the
+	# nearest point (metres along the view, world_props.py depth_fields):
+	# with both the shader rebuilds each pixel's true depth; 0 without.
+	var depth_metres := _number(entry.get("depth_m"),0.0,50.0)
+	var depth_origin := _number(entry.get("depth_origin_m"),-50.0,50.0)
+	if is_nan(depth_metres) or is_nan(depth_origin):
+		errors.append("Invalid prop true depth: "+id)
+		return {}
+	if normal==null:
+		depth_metres = 0.0
+		depth_origin = 0.0
+	var crystal: Texture2D = null
+	var crystal_elements := {}
+	var crystal_path := str(entry.get("crystal_mask",""))
+	if not crystal_path.is_empty():
+		if not crystal_path.begins_with(texture_root) or crystal_path.contains("..") or not entry.get("crystal_elements") is Dictionary:
+			errors.append("Invalid prop crystal mask: "+id)
+			return {}
+		if ResourceLoader.exists(crystal_path):
+			crystal = load(crystal_path) as Texture2D
+		# A missing or mis-sized mask falls back to the plain sprite.
+		if crystal!=null and crystal.get_size()!=size:
+			crystal = null
+		for biome: Variant in entry.crystal_elements:
+			var element := str(entry.crystal_elements[biome])
+			if Entity.ELEMENT_TINTS.has(element): crystal_elements[str(biome)] = element
 	return {"id":id,"category":str(entry.category),"texture":texture,"anchor":Vector2(ax,ay),
 		"pixel_size":height/size.y,"collision_radius":radius,"footprint":footprint,"footprint_offset":offset,
-		"normal_texture":normal,"depth_strength":depth,
+		"normal_texture":normal,"depth_strength":depth,"depth_metres":depth_metres,"depth_origin":depth_origin,"crystal_mask":crystal,"crystal_elements":crystal_elements,
 		"weight":weight,"layer":layer,"wind":wind,"biomes":weights}
+
+## A number within [low, high]; NAN when invalid, 0 when absent.
+static func _number(value: Variant, low: float, high: float) -> float:
+	if value==null: return 0.0
+	if not typeof(value) in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(value)) or float(value)<low or float(value)>high: return NAN
+	return float(value)
 
 ## [a, b] numbers within [low, high]; non-finite Vector2 when invalid.
 static func _pair(value: Variant, low: float, high: float) -> Vector2:

@@ -427,7 +427,7 @@ func app_checks() -> void:
 	app.last_safe_position = app.player.position
 	for i in range(600):
 		await physics_frame
-		if world.runtime.settled() and world._jobs.is_empty(): break
+		if world.runtime.settled() and world.jobs_idle(): break
 	print("METRIC streaming peak %.1f ms %s" % [world.step_peak_ms,world.peak_parts])
 	check(world.step_peak_ms<16.7,"Streaming stays inside one 60 fps frame: peak %.1f ms (%s)" % [world.step_peak_ms,world.peak_parts])
 	var ground := world.terrain_ray(far.x,far.z,app.player.get_rid())
