@@ -53,6 +53,12 @@ const MAX_TRUST := 64
 const MAX_AMOUNT := 2147483647
 
 var revision := 0
+## A4.5 natural plates: (chunk: Vector2i) -> {Vector3i: Vector4i} from the
+## world generator (NaturalPlates); empty = none. A chunk takes them in the
+## first time it is asked for; they reach the file only once the chunk is
+## changed (its "natural" mark then says the file holds them).
+var natural_source := func(_chunk: Vector2i) -> Dictionary: return {}
+var _generated := {}
 ## Vector2i chunk -> {"revision": int, "pieces": {id: piece}, "plates": {Vector3i: Vector4i},
 ##   "natural": bool (the chunk's generator plates were taken into the file)}
 var chunks := {}
@@ -115,10 +121,12 @@ func pieces_in(chunk: Vector2i) -> Array[Dictionary]:
 
 ## Plates of `chunk`: {Vector3i(x, bottom, z): Vector4i(material, thickness, group, flags)}.
 func plates_in(chunk: Vector2i) -> Dictionary:
+	_ensure(chunk)
 	return chunks.get(chunk,{}).get("plates",{})
 
 ## Bottom steps of the plates on a column.
 func plate_levels(column: Vector2i) -> Array:
+	_ensure(chunk_of(column))
 	return _column_plates.get(column,[])
 
 func plate(column: Vector2i, bottom: int) -> Vector4i:
@@ -127,13 +135,13 @@ func plate(column: Vector2i, bottom: int) -> Vector4i:
 ## Top steps of the plates on a column (plate surfaces), unordered.
 func plate_tops(column: Vector2i) -> Array[int]:
 	var result: Array[int] = []
-	for bottom: int in _column_plates.get(column,[]): result.append(bottom+plate(column,bottom).y)
+	for bottom: int in plate_levels(column): result.append(bottom+plate(column,bottom).y)
 	return result
 
 ## The plate whose steps [bottom, bottom + thickness) contain `step`, as its
 ## bottom, or MIN_HEIGHT - 1 when none does.
 func plate_containing(column: Vector2i, step: int) -> int:
-	for bottom: int in _column_plates.get(column,[]):
+	for bottom: int in plate_levels(column):
 		if step>=bottom and step<bottom+plate(column,bottom).y: return bottom
 	return TerrainEdits.MIN_HEIGHT-1
 
@@ -172,7 +180,7 @@ func occupied(column: Vector2i, low: int, high: int, ignore: String = "") -> boo
 		var spec: Dictionary = KINDS[other.kind]
 		if not spec.solid: continue
 		if low<int(other.level)+int(spec.height) and high>int(other.level): return true
-	for bottom: int in _column_plates.get(column,[]):
+	for bottom: int in plate_levels(column):
 		var slab := plate(column,bottom)
 		if low<bottom+slab.y and high>bottom: return true
 	return false
@@ -184,7 +192,7 @@ func lowest_above(column: Vector2i, from: int) -> int:
 	for id: String in _column_pieces.get(column,[]):
 		var other := piece(id)
 		if KINDS[other.kind].solid and int(other.level)>=from: result = mini(result,int(other.level))
-	for bottom: int in _column_plates.get(column,[]):
+	for bottom: int in plate_levels(column):
 		if bottom>=from: result = mini(result,bottom)
 	return result
 
@@ -236,7 +244,10 @@ func remove_plate(column: Vector2i, bottom: int, at_revision: int) -> Vector4i:
 	return value
 
 func _touch(owner: Vector2i, at_revision: int) -> void:
+	_ensure(owner)
 	if not chunks.has(owner): chunks[owner] = {"revision":0,"pieces":{},"plates":{},"natural":false}
+	# From its first change on, the chunk's natural plates live in the file.
+	chunks[owner].natural = true
 	chunks[owner].revision = at_revision
 	revision = maxi(revision,at_revision)
 	_dirty_regions[region_of(owner)] = true
@@ -256,6 +267,27 @@ func _unindex_piece(value: Dictionary) -> void:
 		var ids: Array = _column_pieces.get(column,[])
 		ids.erase(value.id)
 		if ids.is_empty(): _column_pieces.erase(column)
+
+## Takes in the natural plates of a chunk once (never over a stored plate).
+func _ensure(owner: Vector2i) -> void:
+	if _generated.has(owner): return
+	_generated[owner] = true
+	if chunks.has(owner) and bool(chunks[owner].get("natural",false)): return
+	var cells: Dictionary = natural_source.call(owner)
+	if cells.is_empty(): return
+	if not chunks.has(owner): chunks[owner] = {"revision":0,"pieces":{},"plates":{},"natural":false}
+	var plates: Dictionary = chunks[owner].plates
+	for key: Vector3i in cells:
+		var column := Vector2i(key.x,key.z)
+		var value: Vector4i = cells[key]
+		var free := true
+		for bottom: int in _column_plates.get(column,[]):
+			if key.y<bottom+plate(column,bottom).y and key.y+value.y>bottom: free = false
+		if not free: continue
+		plates[key] = value
+		var levels: Array = _column_plates.get(column,[])
+		levels.append(key.y)
+		_column_plates[column] = levels
 
 func _reindex() -> void:
 	_piece_chunk.clear()
@@ -285,6 +317,7 @@ static func region_from_name(file: String) -> Vector2i:
 ## damaged file fails the whole load. Returns {ok, message}.
 func load_folder(folder: String) -> Dictionary:
 	chunks.clear()
+	_generated.clear()
 	_dirty_regions.clear()
 	revision = 0
 	if DirAccess.dir_exists_absolute(folder):
@@ -302,6 +335,7 @@ func load_folder(folder: String) -> Dictionary:
 
 func _fail(message: String) -> Dictionary:
 	chunks.clear()
+	_generated.clear()
 	_reindex()
 	return {"ok":false,"message":message}
 
@@ -317,7 +351,8 @@ func flush(folder: String) -> Dictionary:
 		for owner: Vector2i in chunks:
 			# Emptied chunks are kept: their revision keeps the world revision
 			# from stepping back after a reload (stale intents stay stale).
-			if region_of(owner)==region: owned[owner] = chunks[owner]
+			# Never-changed chunks hold only generated natural plates: not stored.
+			if region_of(owner)==region and (int(chunks[owner].revision)>0 or bool(chunks[owner].get("natural",false))): owned[owner] = chunks[owner]
 		if owned.is_empty():
 			if FileAccess.file_exists(path) and DirAccess.remove_absolute(path)!=OK: return {"ok":false,"message":"Cannot remove "+path}
 			_dirty_regions.erase(region)

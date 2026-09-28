@@ -99,6 +99,10 @@ func _ready() -> void:
 	authority.prop_info = prop_info
 	builds = StructureAuthority.create(structures,authority)
 	builds.prop_blocked = _prop_blocks
+	# A4.5 natural overhangs: generated per structure chunk from the seed.
+	var natural := authority.natural
+	var seed: int = runtime.generator.edge_seed()
+	structures.natural_source = func(chunk: Vector2i) -> Dictionary: return NaturalPlates.chunk(natural,seed,chunk,Vector2(spawn_anchor.x,spawn_anchor.z))
 	authority.locked = builds.terrain_locked
 	authority.ceiling = builds.terrain_ceiling
 	structure_view = StructurePresenter.new()
@@ -269,6 +273,8 @@ func _place_props(body: StaticBody3D, coord: ChunkCoord) -> void:
 			# Dissolved props never regrow (A3).
 			if edits.is_removed(chunk,str(candidate.key)): return
 			if _in_clearing(candidate.x,candidate.z) or not is_open_ground(candidate.x,candidate.z): return
+			# Nothing grows under a plate (natural ledges, A4.5).
+			if not structures.plate_levels(TerrainEdits.column_at(candidate.x,candidate.z)).is_empty(): return
 			var hit := terrain_ray(candidate.x,candidate.z)
 			if hit.is_empty() or hit.collider!=body: return
 			# Children of the chunk body, so eviction frees them with their ground.
@@ -285,6 +291,7 @@ func _place_props(body: StaticBody3D, coord: ChunkCoord) -> void:
 		_queue("remnant",func() -> void:
 			if terrain.get(key)!=body: return
 			if _in_clearing(remnant.x,remnant.z) or not is_open_ground(remnant.x,remnant.z): return
+			if not structures.plate_levels(TerrainEdits.column_at(remnant.x,remnant.z)).is_empty(): return
 			var hit := terrain_ray(remnant.x,remnant.z)
 			if hit.is_empty() or hit.collider!=body: return
 			remnant["ancient"] = WorldRemnants.ancient_for(str(cell_at(remnant.x,remnant.z).get("biome","")))
