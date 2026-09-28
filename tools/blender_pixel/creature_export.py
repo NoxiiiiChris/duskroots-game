@@ -13,7 +13,15 @@ is single-sourced in that "game" block. Optional (additive, schema 2): "ground_c
 per clip (character.json animation "ground_cycle_m") and "pivot_by_direction" when
 character.json "game_pivot_by_direction" is "static" (x = game pivot x, y = the row
 below the lowest opaque pixel of the static rest frame per direction, so the feet stand
-on the ground in every direction). Nothing outside the version folder is touched.
+on the ground in every direction) and "phases" per clip (character.json animation "phases").
+
+Size variants (e.g. the Fadenfuchs juvenile, a uniformly smaller render of the same master):
+
+    python3 tools/blender_pixel/creature_export.py fadenfuchs --version v1 --variant juvenile
+
+reads build/sprites/<creature>_<variant>/exports and writes <version>_<variant>/; height_px
+and ground_cycle_m scale by source_model.targets.<variant>.height_px / source_model.target.height_px.
+Nothing outside the version folder is touched.
 """
 from __future__ import annotations
 
@@ -41,11 +49,16 @@ def git_head() -> str:
     return subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
 
 
-def export(creature: str, version: str) -> dict:
+def export(creature: str, version: str, variant: str | None = None) -> dict:
     char = json.loads((TOOLS / "characters" / creature / "character.json").read_text())
     prof = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
-    src = REPO / "build" / "sprites" / creature / "exports"
-    rel_root = f"assets/runtime/creatures/{creature}/{version}"
+    src = REPO / "build" / "sprites" / (f"{creature}_{variant}" if variant else creature) / "exports"
+    folder = f"{version}_{variant}" if variant else version
+    scale = 1.0
+    if variant:
+        sm = char["source_model"]
+        scale = sm["targets"][variant]["height_px"] / sm["target"]["height_px"]
+    rel_root = f"assets/runtime/creatures/{creature}/{folder}"
     dst_root = GAME / rel_root
     # PNGs are overwritten in place and stale frames removed individually, so the
     # Godot .import files (and their UIDs) of surviving frames stay stable.
@@ -59,6 +72,9 @@ def export(creature: str, version: str) -> dict:
                "directions": [DIR_NAMES[d] for d in GAME_DIRECTION_ORDER],
                "loop": {}, "timing_ms": {}, "height_px": {}, "movement_weights": {}, "events": {},
                "frame_semantics": {}, "pose_style": {}}
+    if variant:
+        library["variant"] = variant
+        library["variant_scale"] = round(scale, 4)
     if "palette_ramp" in char:
         library["palette_ramp"] = char["palette_ramp"]
     if char.get("game_pivot_by_direction") == "static":
@@ -70,7 +86,7 @@ def export(creature: str, version: str) -> dict:
             frame = src / "frames" / "static" / tok / f"{creature}_static_{tok}_000.png"
             bbox = Image.open(frame).getchannel("A").getbbox()
             library["pivot_by_direction"][DIR_NAMES[d]] = [px, bbox[3]]
-    cycles = {a: spec["ground_cycle_m"] for a, spec in char["animations"].items()
+    cycles = {a: round(spec["ground_cycle_m"] * scale, 4) for a, spec in char["animations"].items()
               if isinstance(spec.get("game"), dict) and "ground_cycle_m" in spec}
     if cycles:
         library["ground_cycle_m"] = cycles
@@ -90,12 +106,14 @@ def export(creature: str, version: str) -> dict:
             raise SystemExit(f"{clip}: durations must sit on the 10 fps grid (multiples of 100 ms)")
         library["loop"][clip] = bool(spec["loop"])
         library["timing_ms"][clip] = durations
-        library["height_px"][clip] = game["height_px"]
+        library["height_px"][clip] = [round(h * scale) for h in game["height_px"]]
         library["movement_weights"][clip] = game["movement_weights"]
         if game.get("events"):
             library["events"][clip] = game["events"]
         library["frame_semantics"][clip] = spec.get("frame_semantics")
         library["pose_style"][clip] = spec.get("pose_style_level", "neutral")
+        if spec.get("phases"):
+            library.setdefault("phases", {})[clip] = spec["phases"]
         for d in GAME_DIRECTION_ORDER:
             tok = prof["direction_file_tokens"][d]
             for i in range(n):
@@ -115,6 +133,7 @@ def export(creature: str, version: str) -> dict:
         "provider": "duskroot_blender_pixel_pipeline",
         "creature": creature,
         "version": version,
+        "variant": variant,
         "source_blend": char["blend"],
         "source_blend_sha256": sha256(REPO / char["blend"]),
         "source_model": char.get("source_model", {}).get("file"),
@@ -123,7 +142,10 @@ def export(creature: str, version: str) -> dict:
         "pipeline_commit": git_head(),
         "canonical_reference": char["canonical_reference"],
         "canonical_reference_sha256": char["canonical_reference_sha256"],
-        "build": f"python3 tools/blender_pixel/build.py {creature} {' '.join(clips)}",
+        "build": (f"python3 tools/blender_pixel/build.py {creature} {' '.join(clips)}" if not variant else
+                  f"blender --background --factory-startup --python tools/blender_pixel/characters/{creature}/build_master.py"
+                  f" -- --save-copy=build/variants/{creature}_{variant}.blend --target={variant}; python3 tools/blender_pixel/build.py"
+                  f" {creature} static {' '.join(clips)} --blend build/variants/{creature}_{variant}.blend --out build/sprites/{creature}_{variant}"),
         "files": files,
     }
     (dst_root / "provenance.json").write_text(json.dumps(provenance, indent=1) + "\n")
@@ -134,6 +156,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("creature")
     ap.add_argument("--version", required=True)
+    ap.add_argument("--variant", help="size variant rendered to build/sprites/<creature>_<variant>")
     a = ap.parse_args()
-    print(json.dumps(export(a.creature, a.version), indent=1))
+    print(json.dumps(export(a.creature, a.version, a.variant), indent=1))
     sys.exit(0)

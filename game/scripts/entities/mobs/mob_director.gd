@@ -17,6 +17,10 @@ const MOOSLING_CHANCE := 0.12
 ## A calm Moosling always lives close to the start so the first loop has one.
 const STARTER_MOOSLING := Vector3(7.0,0.0,-3.0)
 const STARTER_SPACING := 4.0
+## Fadenfuchs (user decision 2026-09-26): rare, element per individual like the
+## Slime, 30 % juveniles. Wild only until the taming mechanic arrives.
+const FADENFUCHS_CHANCE := 0.08
+const FADENFUCHS_JUVENILE_CHANCE := 0.3
 
 var world: GeneratedWorld
 var player: CharacterBody3D
@@ -27,6 +31,7 @@ var defeated_until: Dictionary = {} # spawn_id -> game minute (mirrors authority
 var spawn_generation: Dictionary = {} # spawn_id -> int (new entity id per respawn)
 var mooslings: Dictionary = {}   # spawn_id -> Moosling (wild)
 var companion: Moosling
+var foxes: Dictionary = {}       # spawn_id -> Fadenfuchs (wild)
 
 func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_authority: DuskrootWorld) -> void:
 	world = generated
@@ -112,8 +117,20 @@ static func moosling_for(seed: WorldSeed, coord: ChunkCoord, starter_at: Vector3
 	var element: String = AncientRegistry.fragment_element("moosling")
 	return {"spawn_id":"moosling@"+coord.key(),"x":x,"z":z,"element":element,"rng":digest.substr(28,8).hex_to_int()|1}
 
+static func fadenfuchs_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
+	var digest := seed.domain_hash("fadenfuchs",coord.key())
+	if digest.substr(0,7).hex_to_int()/float(0x10000000)>=FADENFUCHS_CHANCE: return {}
+	var x := coord.x*16.0+2.0+digest.substr(7,7).hex_to_int()/float(0x10000000)*12.0
+	var z := coord.y*16.0+2.0+digest.substr(14,7).hex_to_int()/float(0x10000000)*12.0
+	var element_roll := digest.substr(21,4).hex_to_int()%1000
+	var element: String = Entity.SPECIAL_ELEMENTS[element_roll%3] if element_roll<9 else Entity.BASE_ELEMENTS[element_roll%Entity.BASE_ELEMENTS.size()]
+	var juvenile := digest.substr(25,3).hex_to_int()%1000<int(FADENFUCHS_JUVENILE_CHANCE*1000.0)
+	return {"spawn_id":"fadenfuchs@"+coord.key(),"x":x,"z":z,"element":element,"juvenile":juvenile,
+		"rng":digest.substr(28,8).hex_to_int()|1}
+
 func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 	_spawn_moosling(key,coord)
+	_spawn_fadenfuchs(key,coord)
 	_spawn_slime(key,coord)
 
 ## A4: no wild mob spawns on a rift-core plot, hostile ones keep out of it.
@@ -137,6 +154,23 @@ func _spawn_moosling(key: String, coord: ChunkCoord) -> void:
 	moosling.configure(Entity.create(spawn.spawn_id,"moosling",1,spawn.element,"wild",40.0),player,world.terrain_ray,spawn.rng)
 	moosling.tamed.connect(_on_moosling_tamed.bind(spawn.spawn_id))
 	mooslings[spawn.spawn_id] = moosling
+	chunk_spawns[key] = chunk_spawns.get(key,[])+[spawn.spawn_id]
+
+func _spawn_fadenfuchs(key: String, coord: ChunkCoord) -> void:
+	var spawn := fadenfuchs_for(world.runtime.seed,coord)
+	if spawn.is_empty() or foxes.has(spawn.spawn_id): return
+	if Vector2(spawn.x-world.spawn_anchor.x,spawn.z-world.spawn_anchor.z).length()<START_CLEARING: return
+	var spot := world.open_spot_near(spawn.x,spawn.z)
+	if spot.is_empty(): return
+	var hit := world.terrain_ray(spot.x,spot.z)
+	if hit.is_empty(): return
+	var fox := Fadenfuchs.new()
+	fox.name = "Fadenfuchs_"+coord.key().replace(",","_").replace("-","n")
+	fox.configure(Entity.create(spawn.spawn_id,"fadenfuchs",1,spawn.element,"wild",40.0),player,world.terrain_ray,spawn.rng,spawn.juvenile)
+	add_child(fox)
+	fox.global_position = hit.position
+	fox.home = hit.position
+	foxes[spawn.spawn_id] = fox
 	chunk_spawns[key] = chunk_spawns.get(key,[])+[spawn.spawn_id]
 
 func _on_moosling_tamed(moosling: Moosling, spawn_id: String) -> void:
@@ -194,6 +228,10 @@ func _on_chunk_evicted(key: String) -> void:
 		if moosling!=null:
 			moosling.queue_free()
 			mooslings.erase(spawn_id)
+		var fox: Fadenfuchs = foxes.get(spawn_id)
+		if fox!=null:
+			fox.queue_free()
+			foxes.erase(spawn_id)
 	chunk_spawns.erase(key)
 
 func _on_defeated(_brain: SlimeBrain, spawn_id: String) -> void:
@@ -247,4 +285,7 @@ func clear() -> void:
 	for moosling: Moosling in mooslings.values():
 		if is_instance_valid(moosling): moosling.queue_free()
 	mooslings.clear()
+	for fox: Fadenfuchs in foxes.values():
+		if is_instance_valid(fox): fox.queue_free()
+	foxes.clear()
 	chunk_spawns.clear()

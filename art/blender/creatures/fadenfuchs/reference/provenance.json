@@ -1,0 +1,119 @@
+{
+ "sheet": "art/blender/creatures/fadenfuchs/reference/fadenfuchs_reference_8dir.png",
+ "sheet_sha256": "33092817a1eb0cdcece1a5b54e1e2a33d9c634659b2356a79ed5e35d340e5bbe",
+ "layout": "two rows: S SW W NW (top), N NE E SE (bottom); South canonical",
+ "views": {
+  "S": {
+   "file": "art/blender/creatures/fadenfuchs/reference/views/south.png",
+   "sheet_box": [
+    99,
+    171,
+    240,
+    477
+   ],
+   "size": [
+    141,
+    306
+   ],
+   "sha256": "b975175fc0c51cee50aaaf7d0a7c3417806127d8c355439668e71ffed640fab0"
+  },
+  "SW": {
+   "file": "art/blender/creatures/fadenfuchs/reference/views/southwest.png",
+   "sheet_box": [
+    390,
+    191,
+    679,
+    481
+   ],
+   "size": [
+    289,
+    290
+   ],
+   "sha256": "080be399f60f4ff7d6a62d680ba533899d47160762565304ffea7232c49ed995"
+  },
+  "W": {
+   "file": "art/blender/creatures/fadenfuchs/reference/views/west.png",
+   "sheet_box": [
+    731,
+    199,
+    1078,
+    477
+   ],
+   "size": [
+    347,
+    278
+   ],
+   "sha256": "e1a65739afe60c260314a930c8b03d94153ce7f42f876f66d305d187ae1669ee"
+  },
+  "NW": {
+   "file": "art/blender/creatures/fadenfuchs/reference/views/northwest.png",
+   "sheet_box": [
+    1142,
+    175,
+    1411,
+    490
+   ],
+   "size": [
+    269,
+    315
+   ],
+   "sha256": "f4a1d46fff65fb27b4ccbf89139134cc6f7837279f31fd1d5af65b65de54117d"
+  },
+  "N": {
+   "file": "art/blender/creatures/fadenfuchs/reference/views/north.png",
+   "sheet_box": [
+    100,
+    597,
+    250,
+    925
+   ],
+   "size": [
+    150,
+    328
+   ],
+   "sha256": "090bae47763129c5f692264cf8153e18b151ad66076108ba0e57ad66dc670ca4"
+  },
+  "NE": {
+   "file": "art/blender/creatures/fadenfuchs/reference/views/northeast.png",
+   "sheet_box": [
+    375,
+    611,
+    630,
+    912
+   ],
+   "size": [
+    255,
+    301
+   ],
+   "sha256": "e8dedefa0945259d80d76427d06700a86ae0f0d3d66f8fb692d4afb93b846da7"
+  },
+  "E": {
+   "file": "art/blender/creatures/fadenfuchs/reference/views/east.png",
+   "sheet_box": [
+    708,
+    638,
+    1046,
+    912
+   ],
+   "size": [
+    338,
+    274
+   ],
+   "sha256": "39113886c94dfbe0d0f2848bafd1a4e05f2d6248b57c36830aee913b91221228"
+  },
+  "SE": {
+   "file": "art/blender/creatures/fadenfuchs/reference/views/southeast.png",
+   "sheet_box": [
+    1104,
+    631,
+    1399,
+    912
+   ],
+   "size": [
+    295,
+    281
+   ],
+   "sha256": "9cc2024165269338fa76aabfa4e3d1e14a221af693597b5ffd532b9690469464"
+  }
+ }
+}
