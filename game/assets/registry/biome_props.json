@@ -418,7 +418,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_bush_44_n.png",
-      "depth_strength": 0.8
+      "depth_strength": 0.8,
+      "depth_m": 1.582,
+      "depth_origin_m": 0.99
     },
     {
       "id": "bp_bush_45",
@@ -448,7 +450,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_bush_45_n.png",
-      "depth_strength": 0.8
+      "depth_strength": 0.8,
+      "depth_m": 2.479,
+      "depth_origin_m": 1.37
     },
     {
       "id": "bp_bush_51",
@@ -478,7 +482,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_bush_51_n.png",
-      "depth_strength": 0.8
+      "depth_strength": 0.8,
+      "depth_m": 2.324,
+      "depth_origin_m": 1.339
     },
     {
       "id": "bp_bush_53",
@@ -507,7 +513,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_bush_53_n.png",
-      "depth_strength": 0.8
+      "depth_strength": 0.8,
+      "depth_m": 1.777,
+      "depth_origin_m": 1.232
     },
     {
       "id": "bp_bush_55",
@@ -536,7 +544,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_bush_55_n.png",
-      "depth_strength": 0.8
+      "depth_strength": 0.8,
+      "depth_m": 3.117,
+      "depth_origin_m": 1.855
     },
     {
       "id": "bp_bush_56",
@@ -566,7 +576,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_bush_56_n.png",
-      "depth_strength": 0.8
+      "depth_strength": 0.8,
+      "depth_m": 1.831,
+      "depth_origin_m": 1.077
     },
     {
       "id": "bp_crystal_00_bare",
@@ -600,7 +612,9 @@
       "crystal_elements": {
         "stone": "earth",
         "magic": "nature"
-      }
+      },
+      "depth_m": 1.497,
+      "depth_origin_m": 0.832
     },
     {
       "id": "bp_crystal_00_snow",
@@ -632,7 +646,9 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_00_snow_crystal.png",
       "crystal_elements": {
         "snow": "frost"
-      }
+      },
+      "depth_m": 1.497,
+      "depth_origin_m": 0.832
     },
     {
       "id": "bp_crystal_14_bare",
@@ -666,7 +682,9 @@
       "crystal_elements": {
         "stone": "earth",
         "magic": "nature"
-      }
+      },
+      "depth_m": 1.954,
+      "depth_origin_m": 1.286
     },
     {
       "id": "bp_crystal_14_snow",
@@ -698,7 +716,9 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_14_snow_crystal.png",
       "crystal_elements": {
         "snow": "frost"
-      }
+      },
+      "depth_m": 1.954,
+      "depth_origin_m": 1.286
     },
     {
       "id": "bp_crystal_18_bare",
@@ -732,7 +752,9 @@
       "crystal_elements": {
         "stone": "earth",
         "magic": "nature"
-      }
+      },
+      "depth_m": 2.395,
+      "depth_origin_m": 1.506
     },
     {
       "id": "bp_crystal_18_snow",
@@ -764,7 +786,9 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_18_snow_crystal.png",
       "crystal_elements": {
         "snow": "frost"
-      }
+      },
+      "depth_m": 2.395,
+      "depth_origin_m": 1.506
     },
     {
       "id": "bp_crystal_26_bare",
@@ -798,7 +822,9 @@
       "crystal_elements": {
         "stone": "earth",
         "magic": "nature"
-      }
+      },
+      "depth_m": 0.914,
+      "depth_origin_m": 0.662
     },
     {
       "id": "bp_crystal_26_snow",
@@ -830,7 +856,9 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_26_snow_crystal.png",
       "crystal_elements": {
         "snow": "frost"
-      }
+      },
+      "depth_m": 0.914,
+      "depth_origin_m": 0.662
     },
     {
       "id": "bp_crystal_31_bare",
@@ -864,7 +892,9 @@
       "crystal_elements": {
         "stone": "earth",
         "magic": "nature"
-      }
+      },
+      "depth_m": 1.483,
+      "depth_origin_m": 0.97
     },
     {
       "id": "bp_crystal_31_snow",
@@ -896,7 +926,9 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_31_snow_crystal.png",
       "crystal_elements": {
         "snow": "frost"
-      }
+      },
+      "depth_m": 1.483,
+      "depth_origin_m": 0.97
     },
     {
       "id": "bp_crystal_36_bare",
@@ -930,7 +962,9 @@
       "crystal_elements": {
         "stone": "earth",
         "magic": "nature"
-      }
+      },
+      "depth_m": 1.777,
+      "depth_origin_m": 1.116
     },
     {
       "id": "bp_crystal_36_snow",
@@ -962,7 +996,9 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_36_snow_crystal.png",
       "crystal_elements": {
         "snow": "frost"
-      }
+      },
+      "depth_m": 1.777,
+      "depth_origin_m": 1.116
     },
     {
       "id": "bp_crystal_37_bare",
@@ -996,7 +1032,9 @@
       "crystal_elements": {
         "stone": "earth",
         "magic": "nature"
-      }
+      },
+      "depth_m": 1.951,
+      "depth_origin_m": 1.138
     },
     {
       "id": "bp_crystal_37_snow",
@@ -1028,7 +1066,9 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_37_snow_crystal.png",
       "crystal_elements": {
         "snow": "frost"
-      }
+      },
+      "depth_m": 1.951,
+      "depth_origin_m": 1.138
     },
     {
       "id": "bp_crystal_39_bare",
@@ -1062,7 +1102,9 @@
       "crystal_elements": {
         "stone": "earth",
         "magic": "nature"
-      }
+      },
+      "depth_m": 0.86,
+      "depth_origin_m": 0.494
     },
     {
       "id": "bp_crystal_39_snow",
@@ -1094,7 +1136,9 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_39_snow_crystal.png",
       "crystal_elements": {
         "snow": "frost"
-      }
+      },
+      "depth_m": 0.86,
+      "depth_origin_m": 0.494
     },
     {
       "id": "bp_crystal_46_bare",
@@ -1128,7 +1172,9 @@
       "crystal_elements": {
         "stone": "earth",
         "magic": "nature"
-      }
+      },
+      "depth_m": 2.4,
+      "depth_origin_m": 1.523
     },
     {
       "id": "bp_crystal_46_snow",
@@ -1160,7 +1206,9 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_46_snow_crystal.png",
       "crystal_elements": {
         "snow": "frost"
-      }
+      },
+      "depth_m": 2.4,
+      "depth_origin_m": 1.523
     },
     {
       "id": "bp_crystal_50_bare",
@@ -1189,7 +1237,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_crystal_50_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 3.014,
+      "depth_origin_m": 1.793
     },
     {
       "id": "bp_crystal_50_snow",
@@ -1217,7 +1267,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_crystal_50_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 3.014,
+      "depth_origin_m": 1.793
     },
     {
       "id": "bp_rock_01_bare",
@@ -1245,7 +1297,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_01_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.756,
+      "depth_origin_m": 0.423
     },
     {
       "id": "bp_rock_01_moss",
@@ -1274,7 +1328,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_01_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.756,
+      "depth_origin_m": 0.423
     },
     {
       "id": "bp_rock_01_sand",
@@ -1302,7 +1358,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_01_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.756,
+      "depth_origin_m": 0.423
     },
     {
       "id": "bp_rock_01_snow",
@@ -1330,7 +1388,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_01_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.756,
+      "depth_origin_m": 0.423
     },
     {
       "id": "bp_rock_01_swamp",
@@ -1358,7 +1418,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_01_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.756,
+      "depth_origin_m": 0.423
     },
     {
       "id": "bp_rock_02_bare",
@@ -1387,7 +1449,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_02_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.077,
+      "depth_origin_m": 1.166
     },
     {
       "id": "bp_rock_02_moss",
@@ -1416,7 +1480,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_02_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.077,
+      "depth_origin_m": 1.166
     },
     {
       "id": "bp_rock_02_sand",
@@ -1444,7 +1510,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_02_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.077,
+      "depth_origin_m": 1.166
     },
     {
       "id": "bp_rock_02_snow",
@@ -1470,7 +1538,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_02_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.077,
+      "depth_origin_m": 1.166
     },
     {
       "id": "bp_rock_02_swamp",
@@ -1496,7 +1566,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_02_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.077,
+      "depth_origin_m": 1.166
     },
     {
       "id": "bp_rock_03_moss",
@@ -1525,7 +1597,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_03_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.529,
+      "depth_origin_m": 1.451
     },
     {
       "id": "bp_rock_03_swamp",
@@ -1551,7 +1625,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_03_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.529,
+      "depth_origin_m": 1.451
     },
     {
       "id": "bp_rock_04_bare",
@@ -1579,7 +1655,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_04_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.895,
+      "depth_origin_m": 0.501
     },
     {
       "id": "bp_rock_04_moss",
@@ -1608,7 +1686,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_04_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.895,
+      "depth_origin_m": 0.501
     },
     {
       "id": "bp_rock_04_sand",
@@ -1634,7 +1714,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_04_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.895,
+      "depth_origin_m": 0.501
     },
     {
       "id": "bp_rock_04_snow",
@@ -1660,7 +1742,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_04_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.895,
+      "depth_origin_m": 0.501
     },
     {
       "id": "bp_rock_04_swamp",
@@ -1686,7 +1770,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_04_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.895,
+      "depth_origin_m": 0.501
     },
     {
       "id": "bp_rock_05_bare",
@@ -1714,7 +1800,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_05_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.029,
+      "depth_origin_m": 1.347
     },
     {
       "id": "bp_rock_05_moss",
@@ -1743,7 +1831,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_05_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.029,
+      "depth_origin_m": 1.347
     },
     {
       "id": "bp_rock_05_sand",
@@ -1771,7 +1861,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_05_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.029,
+      "depth_origin_m": 1.347
     },
     {
       "id": "bp_rock_05_snow",
@@ -1797,7 +1889,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_05_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.029,
+      "depth_origin_m": 1.347
     },
     {
       "id": "bp_rock_05_swamp",
@@ -1823,7 +1917,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_05_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.029,
+      "depth_origin_m": 1.347
     },
     {
       "id": "bp_rock_06_bare",
@@ -1851,7 +1947,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_06_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.048,
+      "depth_origin_m": 0.585
     },
     {
       "id": "bp_rock_06_moss",
@@ -1880,7 +1978,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_06_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.048,
+      "depth_origin_m": 0.585
     },
     {
       "id": "bp_rock_06_sand",
@@ -1908,7 +2008,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_06_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.048,
+      "depth_origin_m": 0.585
     },
     {
       "id": "bp_rock_06_snow",
@@ -1936,7 +2038,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_06_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.048,
+      "depth_origin_m": 0.585
     },
     {
       "id": "bp_rock_06_swamp",
@@ -1964,7 +2068,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_06_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.048,
+      "depth_origin_m": 0.585
     },
     {
       "id": "bp_rock_07_bare",
@@ -1992,7 +2098,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_07_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.757,
+      "depth_origin_m": 1.046
     },
     {
       "id": "bp_rock_07_moss",
@@ -2020,7 +2128,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_07_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.757,
+      "depth_origin_m": 1.046
     },
     {
       "id": "bp_rock_07_sand",
@@ -2046,7 +2156,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_07_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.757,
+      "depth_origin_m": 1.046
     },
     {
       "id": "bp_rock_07_snow",
@@ -2074,7 +2186,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_07_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.757,
+      "depth_origin_m": 1.046
     },
     {
       "id": "bp_rock_07_swamp",
@@ -2100,7 +2214,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_07_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.757,
+      "depth_origin_m": 1.046
     },
     {
       "id": "bp_rock_08_bare",
@@ -2128,7 +2244,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_08_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.52,
+      "depth_origin_m": 0.856
     },
     {
       "id": "bp_rock_08_moss",
@@ -2156,7 +2274,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_08_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.52,
+      "depth_origin_m": 0.856
     },
     {
       "id": "bp_rock_08_sand",
@@ -2184,7 +2304,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_08_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.52,
+      "depth_origin_m": 0.856
     },
     {
       "id": "bp_rock_08_snow",
@@ -2212,7 +2334,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_08_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.52,
+      "depth_origin_m": 0.856
     },
     {
       "id": "bp_rock_08_swamp",
@@ -2238,7 +2362,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_08_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.52,
+      "depth_origin_m": 0.856
     },
     {
       "id": "bp_rock_09_bare",
@@ -2266,7 +2392,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_09_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.025,
+      "depth_origin_m": 0.577
     },
     {
       "id": "bp_rock_09_moss",
@@ -2295,7 +2423,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_09_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.025,
+      "depth_origin_m": 0.577
     },
     {
       "id": "bp_rock_09_sand",
@@ -2323,7 +2453,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_09_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.025,
+      "depth_origin_m": 0.577
     },
     {
       "id": "bp_rock_09_snow",
@@ -2349,7 +2481,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_09_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.025,
+      "depth_origin_m": 0.577
     },
     {
       "id": "bp_rock_09_swamp",
@@ -2377,7 +2511,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_09_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.025,
+      "depth_origin_m": 0.577
     },
     {
       "id": "bp_rock_10_bare",
@@ -2405,7 +2541,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_10_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.363,
+      "depth_origin_m": 1.388
     },
     {
       "id": "bp_rock_10_moss",
@@ -2434,7 +2572,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_10_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.363,
+      "depth_origin_m": 1.388
     },
     {
       "id": "bp_rock_10_sand",
@@ -2462,7 +2602,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_10_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.363,
+      "depth_origin_m": 1.388
     },
     {
       "id": "bp_rock_10_snow",
@@ -2490,7 +2632,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_10_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.363,
+      "depth_origin_m": 1.388
     },
     {
       "id": "bp_rock_10_swamp",
@@ -2516,7 +2660,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_10_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.363,
+      "depth_origin_m": 1.388
     },
     {
       "id": "bp_rock_11_bare",
@@ -2544,7 +2690,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_11_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.649,
+      "depth_origin_m": 1.557
     },
     {
       "id": "bp_rock_11_moss",
@@ -2573,7 +2721,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_11_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.649,
+      "depth_origin_m": 1.557
     },
     {
       "id": "bp_rock_11_sand",
@@ -2601,7 +2751,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_11_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.649,
+      "depth_origin_m": 1.557
     },
     {
       "id": "bp_rock_11_snow",
@@ -2629,7 +2781,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_11_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.649,
+      "depth_origin_m": 1.557
     },
     {
       "id": "bp_rock_11_swamp",
@@ -2657,7 +2811,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_11_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.649,
+      "depth_origin_m": 1.557
     },
     {
       "id": "bp_rock_12_bare",
@@ -2685,7 +2841,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_12_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.915,
+      "depth_origin_m": 0.518
     },
     {
       "id": "bp_rock_12_moss",
@@ -2714,7 +2872,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_12_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.915,
+      "depth_origin_m": 0.518
     },
     {
       "id": "bp_rock_12_sand",
@@ -2742,7 +2902,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_12_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.915,
+      "depth_origin_m": 0.518
     },
     {
       "id": "bp_rock_12_snow",
@@ -2770,7 +2932,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_12_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.915,
+      "depth_origin_m": 0.518
     },
     {
       "id": "bp_rock_12_swamp",
@@ -2798,7 +2962,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_12_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.915,
+      "depth_origin_m": 0.518
     },
     {
       "id": "bp_rock_13_bare",
@@ -2826,7 +2992,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_13_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.479,
+      "depth_origin_m": 0.806
     },
     {
       "id": "bp_rock_13_moss",
@@ -2855,7 +3023,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_13_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.479,
+      "depth_origin_m": 0.806
     },
     {
       "id": "bp_rock_13_sand",
@@ -2881,7 +3051,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_13_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.479,
+      "depth_origin_m": 0.806
     },
     {
       "id": "bp_rock_13_snow",
@@ -2907,7 +3079,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_13_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.479,
+      "depth_origin_m": 0.806
     },
     {
       "id": "bp_rock_13_swamp",
@@ -2933,7 +3107,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_13_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.479,
+      "depth_origin_m": 0.806
     },
     {
       "id": "bp_rock_15_bare",
@@ -2961,7 +3137,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_15_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.555,
+      "depth_origin_m": 1.403
     },
     {
       "id": "bp_rock_15_moss",
@@ -2989,7 +3167,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_15_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.555,
+      "depth_origin_m": 1.403
     },
     {
       "id": "bp_rock_15_sand",
@@ -3017,7 +3197,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_15_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.555,
+      "depth_origin_m": 1.403
     },
     {
       "id": "bp_rock_15_snow",
@@ -3045,7 +3227,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_15_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.555,
+      "depth_origin_m": 1.403
     },
     {
       "id": "bp_rock_15_swamp",
@@ -3071,7 +3255,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_15_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.555,
+      "depth_origin_m": 1.403
     },
     {
       "id": "bp_rock_16_bare",
@@ -3099,7 +3285,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_16_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.955,
+      "depth_origin_m": 0.561
     },
     {
       "id": "bp_rock_16_moss",
@@ -3128,7 +3316,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_16_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.955,
+      "depth_origin_m": 0.561
     },
     {
       "id": "bp_rock_16_sand",
@@ -3156,7 +3346,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_16_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.955,
+      "depth_origin_m": 0.561
     },
     {
       "id": "bp_rock_16_snow",
@@ -3184,7 +3376,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_16_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.955,
+      "depth_origin_m": 0.561
     },
     {
       "id": "bp_rock_16_swamp",
@@ -3210,7 +3404,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_16_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.955,
+      "depth_origin_m": 0.561
     },
     {
       "id": "bp_rock_17_bare",
@@ -3238,7 +3434,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_17_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.721,
+      "depth_origin_m": 0.926
     },
     {
       "id": "bp_rock_17_moss",
@@ -3266,7 +3464,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_17_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.721,
+      "depth_origin_m": 0.926
     },
     {
       "id": "bp_rock_17_sand",
@@ -3294,7 +3494,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_17_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.721,
+      "depth_origin_m": 0.926
     },
     {
       "id": "bp_rock_17_snow",
@@ -3322,7 +3524,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_17_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.721,
+      "depth_origin_m": 0.926
     },
     {
       "id": "bp_rock_17_swamp",
@@ -3348,7 +3552,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_17_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.721,
+      "depth_origin_m": 0.926
     },
     {
       "id": "bp_rock_19_bare",
@@ -3376,7 +3582,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_19_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.984,
+      "depth_origin_m": 0.539
     },
     {
       "id": "bp_rock_19_moss",
@@ -3404,7 +3612,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_19_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.984,
+      "depth_origin_m": 0.539
     },
     {
       "id": "bp_rock_19_sand",
@@ -3432,7 +3642,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_19_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.984,
+      "depth_origin_m": 0.539
     },
     {
       "id": "bp_rock_19_snow",
@@ -3460,7 +3672,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_19_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.984,
+      "depth_origin_m": 0.539
     },
     {
       "id": "bp_rock_19_swamp",
@@ -3486,7 +3700,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_19_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.984,
+      "depth_origin_m": 0.539
     },
     {
       "id": "bp_rock_20_bare",
@@ -3515,7 +3731,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_20_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.13,
+      "depth_origin_m": 0.758
     },
     {
       "id": "bp_rock_20_moss",
@@ -3544,7 +3762,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_20_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.13,
+      "depth_origin_m": 0.758
     },
     {
       "id": "bp_rock_20_sand",
@@ -3572,7 +3792,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_20_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.13,
+      "depth_origin_m": 0.758
     },
     {
       "id": "bp_rock_20_snow",
@@ -3598,7 +3820,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_20_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.13,
+      "depth_origin_m": 0.758
     },
     {
       "id": "bp_rock_20_swamp",
@@ -3624,7 +3848,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_20_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.13,
+      "depth_origin_m": 0.758
     },
     {
       "id": "bp_rock_21_bare",
@@ -3652,7 +3878,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_21_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.978,
+      "depth_origin_m": 0.534
     },
     {
       "id": "bp_rock_21_moss",
@@ -3681,7 +3909,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_21_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.978,
+      "depth_origin_m": 0.534
     },
     {
       "id": "bp_rock_21_sand",
@@ -3709,7 +3939,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_21_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.978,
+      "depth_origin_m": 0.534
     },
     {
       "id": "bp_rock_21_snow",
@@ -3737,7 +3969,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_21_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.978,
+      "depth_origin_m": 0.534
     },
     {
       "id": "bp_rock_21_swamp",
@@ -3763,7 +3997,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_21_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.978,
+      "depth_origin_m": 0.534
     },
     {
       "id": "bp_rock_22_bare",
@@ -3791,7 +4027,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_22_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.718,
+      "depth_origin_m": 0.966
     },
     {
       "id": "bp_rock_22_moss",
@@ -3820,7 +4058,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_22_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.718,
+      "depth_origin_m": 0.966
     },
     {
       "id": "bp_rock_22_sand",
@@ -3848,7 +4088,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_22_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.718,
+      "depth_origin_m": 0.966
     },
     {
       "id": "bp_rock_22_snow",
@@ -3874,7 +4116,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_22_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.718,
+      "depth_origin_m": 0.966
     },
     {
       "id": "bp_rock_22_swamp",
@@ -3902,7 +4146,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_22_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.718,
+      "depth_origin_m": 0.966
     },
     {
       "id": "bp_rock_23_bare",
@@ -3930,7 +4176,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_23_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.076,
+      "depth_origin_m": 0.62
     },
     {
       "id": "bp_rock_23_moss",
@@ -3959,7 +4207,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_23_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.076,
+      "depth_origin_m": 0.62
     },
     {
       "id": "bp_rock_23_sand",
@@ -3985,7 +4235,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_23_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.076,
+      "depth_origin_m": 0.62
     },
     {
       "id": "bp_rock_23_snow",
@@ -4013,7 +4265,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_23_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.076,
+      "depth_origin_m": 0.62
     },
     {
       "id": "bp_rock_23_swamp",
@@ -4039,7 +4293,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_23_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.076,
+      "depth_origin_m": 0.62
     },
     {
       "id": "bp_rock_24_bare",
@@ -4067,7 +4323,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_24_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.766,
+      "depth_origin_m": 0.517
     },
     {
       "id": "bp_rock_24_moss",
@@ -4096,7 +4354,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_24_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.766,
+      "depth_origin_m": 0.517
     },
     {
       "id": "bp_rock_24_sand",
@@ -4124,7 +4384,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_24_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.766,
+      "depth_origin_m": 0.517
     },
     {
       "id": "bp_rock_24_snow",
@@ -4150,7 +4412,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_24_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.766,
+      "depth_origin_m": 0.517
     },
     {
       "id": "bp_rock_24_swamp",
@@ -4176,7 +4440,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_24_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.766,
+      "depth_origin_m": 0.517
     },
     {
       "id": "bp_rock_25_bare",
@@ -4205,7 +4471,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_25_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.39,
+      "depth_origin_m": 0.749
     },
     {
       "id": "bp_rock_25_moss",
@@ -4234,7 +4502,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_25_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.39,
+      "depth_origin_m": 0.749
     },
     {
       "id": "bp_rock_25_sand",
@@ -4260,7 +4530,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_25_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.39,
+      "depth_origin_m": 0.749
     },
     {
       "id": "bp_rock_25_snow",
@@ -4288,7 +4560,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_25_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.39,
+      "depth_origin_m": 0.749
     },
     {
       "id": "bp_rock_25_swamp",
@@ -4314,7 +4588,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_25_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.39,
+      "depth_origin_m": 0.749
     },
     {
       "id": "bp_rock_27_bare",
@@ -4342,7 +4618,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_27_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.795,
+      "depth_origin_m": 0.446
     },
     {
       "id": "bp_rock_27_moss",
@@ -4371,7 +4649,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_27_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.795,
+      "depth_origin_m": 0.446
     },
     {
       "id": "bp_rock_27_sand",
@@ -4399,7 +4679,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_27_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.795,
+      "depth_origin_m": 0.446
     },
     {
       "id": "bp_rock_27_snow",
@@ -4425,7 +4707,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_27_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.795,
+      "depth_origin_m": 0.446
     },
     {
       "id": "bp_rock_27_swamp",
@@ -4451,7 +4735,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_27_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 0.795,
+      "depth_origin_m": 0.446
     },
     {
       "id": "bp_rock_28_bare",
@@ -4479,7 +4765,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_28_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.621,
+      "depth_origin_m": 1.598
     },
     {
       "id": "bp_rock_28_moss",
@@ -4508,7 +4796,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_28_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.621,
+      "depth_origin_m": 1.598
     },
     {
       "id": "bp_rock_28_sand",
@@ -4536,7 +4826,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_28_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.621,
+      "depth_origin_m": 1.598
     },
     {
       "id": "bp_rock_28_snow",
@@ -4564,7 +4856,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_28_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.621,
+      "depth_origin_m": 1.598
     },
     {
       "id": "bp_rock_28_swamp",
@@ -4590,7 +4884,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_28_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.621,
+      "depth_origin_m": 1.598
     },
     {
       "id": "bp_rock_29_bare",
@@ -4618,7 +4914,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_29_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.262,
+      "depth_origin_m": 1.361
     },
     {
       "id": "bp_rock_29_moss",
@@ -4647,7 +4945,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_29_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.262,
+      "depth_origin_m": 1.361
     },
     {
       "id": "bp_rock_29_sand",
@@ -4675,7 +4975,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_29_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.262,
+      "depth_origin_m": 1.361
     },
     {
       "id": "bp_rock_29_snow",
@@ -4703,7 +5005,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_29_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.262,
+      "depth_origin_m": 1.361
     },
     {
       "id": "bp_rock_29_swamp",
@@ -4729,7 +5033,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_29_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.262,
+      "depth_origin_m": 1.361
     },
     {
       "id": "bp_rock_30_bare",
@@ -4757,7 +5063,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_30_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.098,
+      "depth_origin_m": 1.136
     },
     {
       "id": "bp_rock_30_moss",
@@ -4786,7 +5094,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_30_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.098,
+      "depth_origin_m": 1.136
     },
     {
       "id": "bp_rock_30_sand",
@@ -4814,7 +5124,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_30_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.098,
+      "depth_origin_m": 1.136
     },
     {
       "id": "bp_rock_30_snow",
@@ -4842,7 +5154,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_30_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.098,
+      "depth_origin_m": 1.136
     },
     {
       "id": "bp_rock_30_swamp",
@@ -4870,7 +5184,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_30_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.098,
+      "depth_origin_m": 1.136
     },
     {
       "id": "bp_rock_32_bare",
@@ -4898,7 +5214,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_32_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.647,
+      "depth_origin_m": 1.592
     },
     {
       "id": "bp_rock_32_moss",
@@ -4927,7 +5245,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_32_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.647,
+      "depth_origin_m": 1.592
     },
     {
       "id": "bp_rock_32_sand",
@@ -4955,7 +5275,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_32_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.647,
+      "depth_origin_m": 1.592
     },
     {
       "id": "bp_rock_32_snow",
@@ -4981,7 +5303,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_32_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.647,
+      "depth_origin_m": 1.592
     },
     {
       "id": "bp_rock_32_swamp",
@@ -5007,7 +5331,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_32_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.647,
+      "depth_origin_m": 1.592
     },
     {
       "id": "bp_rock_33_bare",
@@ -5035,7 +5361,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_33_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.314,
+      "depth_origin_m": 1.501
     },
     {
       "id": "bp_rock_33_moss",
@@ -5064,7 +5392,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_33_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.314,
+      "depth_origin_m": 1.501
     },
     {
       "id": "bp_rock_33_sand",
@@ -5092,7 +5422,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_33_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.314,
+      "depth_origin_m": 1.501
     },
     {
       "id": "bp_rock_33_snow",
@@ -5118,7 +5450,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_33_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.314,
+      "depth_origin_m": 1.501
     },
     {
       "id": "bp_rock_33_swamp",
@@ -5144,7 +5478,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_33_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.314,
+      "depth_origin_m": 1.501
     },
     {
       "id": "bp_rock_34_bare",
@@ -5172,7 +5508,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_34_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.248,
+      "depth_origin_m": 1.186
     },
     {
       "id": "bp_rock_34_moss",
@@ -5200,7 +5538,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_34_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.248,
+      "depth_origin_m": 1.186
     },
     {
       "id": "bp_rock_34_sand",
@@ -5226,7 +5566,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_34_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.248,
+      "depth_origin_m": 1.186
     },
     {
       "id": "bp_rock_34_snow",
@@ -5252,7 +5594,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_34_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.248,
+      "depth_origin_m": 1.186
     },
     {
       "id": "bp_rock_34_swamp",
@@ -5278,7 +5622,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_34_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.248,
+      "depth_origin_m": 1.186
     },
     {
       "id": "bp_rock_35_moss",
@@ -5306,7 +5652,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_35_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.934,
+      "depth_origin_m": 1.649
     },
     {
       "id": "bp_rock_35_swamp",
@@ -5332,7 +5680,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_35_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.934,
+      "depth_origin_m": 1.649
     },
     {
       "id": "bp_rock_38_bare",
@@ -5360,7 +5710,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_38_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 3.465,
+      "depth_origin_m": 2.044
     },
     {
       "id": "bp_rock_38_moss",
@@ -5389,7 +5741,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_38_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 3.465,
+      "depth_origin_m": 2.044
     },
     {
       "id": "bp_rock_38_sand",
@@ -5417,7 +5771,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_38_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 3.465,
+      "depth_origin_m": 2.044
     },
     {
       "id": "bp_rock_38_snow",
@@ -5443,7 +5799,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_38_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 3.465,
+      "depth_origin_m": 2.044
     },
     {
       "id": "bp_rock_38_swamp",
@@ -5469,7 +5827,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_38_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 3.465,
+      "depth_origin_m": 2.044
     },
     {
       "id": "bp_rock_40_bare",
@@ -5497,7 +5857,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_40_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.911,
+      "depth_origin_m": 1.104
     },
     {
       "id": "bp_rock_40_moss",
@@ -5526,7 +5888,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_40_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.911,
+      "depth_origin_m": 1.104
     },
     {
       "id": "bp_rock_40_sand",
@@ -5554,7 +5918,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_40_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.911,
+      "depth_origin_m": 1.104
     },
     {
       "id": "bp_rock_40_snow",
@@ -5582,7 +5948,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_40_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.911,
+      "depth_origin_m": 1.104
     },
     {
       "id": "bp_rock_40_swamp",
@@ -5610,7 +5978,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_40_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.911,
+      "depth_origin_m": 1.104
     },
     {
       "id": "bp_rock_41_bare",
@@ -5638,7 +6008,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_41_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.209,
+      "depth_origin_m": 0.672
     },
     {
       "id": "bp_rock_41_moss",
@@ -5667,7 +6039,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_41_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.209,
+      "depth_origin_m": 0.672
     },
     {
       "id": "bp_rock_41_sand",
@@ -5693,7 +6067,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_41_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.209,
+      "depth_origin_m": 0.672
     },
     {
       "id": "bp_rock_41_snow",
@@ -5719,7 +6095,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_41_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.209,
+      "depth_origin_m": 0.672
     },
     {
       "id": "bp_rock_41_swamp",
@@ -5745,7 +6123,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_41_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.209,
+      "depth_origin_m": 0.672
     },
     {
       "id": "bp_rock_42_moss",
@@ -5774,7 +6154,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_42_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.734,
+      "depth_origin_m": 0.949
     },
     {
       "id": "bp_rock_42_swamp",
@@ -5802,7 +6184,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_42_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.734,
+      "depth_origin_m": 0.949
     },
     {
       "id": "bp_rock_43_bare",
@@ -5830,7 +6214,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_43_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.865,
+      "depth_origin_m": 1.084
     },
     {
       "id": "bp_rock_43_moss",
@@ -5859,7 +6245,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_43_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.865,
+      "depth_origin_m": 1.084
     },
     {
       "id": "bp_rock_43_sand",
@@ -5887,7 +6275,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_43_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.865,
+      "depth_origin_m": 1.084
     },
     {
       "id": "bp_rock_43_snow",
@@ -5915,7 +6305,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_43_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.865,
+      "depth_origin_m": 1.084
     },
     {
       "id": "bp_rock_43_swamp",
@@ -5941,7 +6333,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_43_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.865,
+      "depth_origin_m": 1.084
     },
     {
       "id": "bp_rock_47_bare",
@@ -5969,7 +6363,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_47_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.309,
+      "depth_origin_m": 0.726
     },
     {
       "id": "bp_rock_47_moss",
@@ -5997,7 +6393,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_47_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.309,
+      "depth_origin_m": 0.726
     },
     {
       "id": "bp_rock_47_sand",
@@ -6025,7 +6423,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_47_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.309,
+      "depth_origin_m": 0.726
     },
     {
       "id": "bp_rock_47_snow",
@@ -6051,7 +6451,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_47_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.309,
+      "depth_origin_m": 0.726
     },
     {
       "id": "bp_rock_47_swamp",
@@ -6077,7 +6479,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_47_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.309,
+      "depth_origin_m": 0.726
     },
     {
       "id": "bp_rock_48_bare",
@@ -6105,7 +6509,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_48_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.556,
+      "depth_origin_m": 0.854
     },
     {
       "id": "bp_rock_48_moss",
@@ -6134,7 +6540,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_48_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.556,
+      "depth_origin_m": 0.854
     },
     {
       "id": "bp_rock_48_sand",
@@ -6162,7 +6570,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_48_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.556,
+      "depth_origin_m": 0.854
     },
     {
       "id": "bp_rock_48_snow",
@@ -6190,7 +6600,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_48_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.556,
+      "depth_origin_m": 0.854
     },
     {
       "id": "bp_rock_48_swamp",
@@ -6216,7 +6628,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_48_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 1.556,
+      "depth_origin_m": 0.854
     },
     {
       "id": "bp_rock_49_moss",
@@ -6245,7 +6659,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_49_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 3.314,
+      "depth_origin_m": 1.931
     },
     {
       "id": "bp_rock_49_swamp",
@@ -6271,7 +6687,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_49_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 3.314,
+      "depth_origin_m": 1.931
     },
     {
       "id": "bp_rock_52_moss",
@@ -6300,7 +6718,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_52_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.56,
+      "depth_origin_m": 1.363
     },
     {
       "id": "bp_rock_52_swamp",
@@ -6326,7 +6746,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_52_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.56,
+      "depth_origin_m": 1.363
     },
     {
       "id": "bp_rock_54_bare",
@@ -6354,7 +6776,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_54_bare_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.939,
+      "depth_origin_m": 1.701
     },
     {
       "id": "bp_rock_54_moss",
@@ -6383,7 +6807,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_54_moss_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.939,
+      "depth_origin_m": 1.701
     },
     {
       "id": "bp_rock_54_sand",
@@ -6411,7 +6837,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_54_sand_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.939,
+      "depth_origin_m": 1.701
     },
     {
       "id": "bp_rock_54_snow",
@@ -6439,7 +6867,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_54_snow_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.939,
+      "depth_origin_m": 1.701
     },
     {
       "id": "bp_rock_54_swamp",
@@ -6465,7 +6895,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_54_swamp_n.png",
-      "depth_strength": 1.0
+      "depth_strength": 1.0,
+      "depth_m": 2.939,
+      "depth_origin_m": 1.701
     },
     {
       "id": "bp_tree_00",
@@ -6494,7 +6926,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_00_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 4.88,
+      "depth_origin_m": 4.029
     },
     {
       "id": "bp_tree_01",
@@ -6524,7 +6958,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_01_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 4.039,
+      "depth_origin_m": 3.321
     },
     {
       "id": "bp_tree_02",
@@ -6552,7 +6988,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_02_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 4.312,
+      "depth_origin_m": 3.518
     },
     {
       "id": "bp_tree_03",
@@ -6581,7 +7019,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_03_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 4.163,
+      "depth_origin_m": 3.509
     },
     {
       "id": "bp_tree_04",
@@ -6610,7 +7050,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_04_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 4.113,
+      "depth_origin_m": 3.532
     },
     {
       "id": "bp_tree_05",
@@ -6639,7 +7081,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_05_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 4.756,
+      "depth_origin_m": 4.106
     },
     {
       "id": "bp_tree_06",
@@ -6667,7 +7111,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_06_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 4.396,
+      "depth_origin_m": 3.61
     },
     {
       "id": "bp_tree_07",
@@ -6695,7 +7141,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_07_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 3.818,
+      "depth_origin_m": 3.209
     },
     {
       "id": "bp_tree_08",
@@ -6723,7 +7171,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_08_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 3.569,
+      "depth_origin_m": 2.95
     },
     {
       "id": "bp_tree_09",
@@ -6751,7 +7201,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_09_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 3.591,
+      "depth_origin_m": 2.983
     },
     {
       "id": "bp_tree_10",
@@ -6779,7 +7231,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_10_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 3.949,
+      "depth_origin_m": 3.132
     },
     {
       "id": "bp_tree_11",
@@ -6807,7 +7261,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_11_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 4.014,
+      "depth_origin_m": 3.259
     },
     {
       "id": "bp_tree_12",
@@ -6835,7 +7291,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_12_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 3.98,
+      "depth_origin_m": 3.354
     },
     {
       "id": "bp_tree_13",
@@ -6863,7 +7321,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_13_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 3.979,
+      "depth_origin_m": 3.289
     },
     {
       "id": "bp_tree_14",
@@ -6891,7 +7351,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_14_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 4.991,
+      "depth_origin_m": 3.87
     },
     {
       "id": "bp_tree_15",
@@ -6921,7 +7383,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_15_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 2.951,
+      "depth_origin_m": 2.108
     },
     {
       "id": "bp_tree_16",
@@ -6949,7 +7413,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_16_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 3.173,
+      "depth_origin_m": 2.31
     },
     {
       "id": "bp_tree_17",
@@ -6977,7 +7443,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_17_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 5.219,
+      "depth_origin_m": 3.903
     },
     {
       "id": "bp_tree_18",
@@ -7005,7 +7473,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_18_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 4.769,
+      "depth_origin_m": 3.904
     },
     {
       "id": "bp_tree_19",
@@ -7033,7 +7503,9 @@
         0.0
       ],
       "normal_texture": "res://assets/runtime/world/props/blender/bp_tree_19_n.png",
-      "depth_strength": 0.7
+      "depth_strength": 0.7,
+      "depth_m": 4.68,
+      "depth_origin_m": 3.79
     },
     {
       "id": "trace_footprint",
@@ -7060,7 +7532,9 @@
       ],
       "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_footprint_n.png",
       "depth_strength": 1.0,
-      "ancient": "gaiathyr"
+      "ancient": "gaiathyr",
+      "depth_m": 1.332,
+      "depth_origin_m": 0.995
     },
     {
       "id": "trace_frozen",
@@ -7087,7 +7561,9 @@
       ],
       "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_frozen_n.png",
       "depth_strength": 1.0,
-      "ancient": "iskariel"
+      "ancient": "iskariel",
+      "depth_m": 1.176,
+      "depth_origin_m": 1.094
     },
     {
       "id": "trace_meteor",
@@ -7114,7 +7590,9 @@
       ],
       "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_meteor_n.png",
       "depth_strength": 1.0,
-      "ancient": ""
+      "ancient": "",
+      "depth_m": 2.026,
+      "depth_origin_m": 1.025
     },
     {
       "id": "trace_root",
@@ -7141,7 +7619,9 @@
       ],
       "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_root_n.png",
       "depth_strength": 1.0,
-      "ancient": "sylvaroth"
+      "ancient": "sylvaroth",
+      "depth_m": 2.497,
+      "depth_origin_m": 1.47
     },
     {
       "id": "trace_spiral",
@@ -7168,7 +7648,9 @@
       ],
       "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_spiral_n.png",
       "depth_strength": 1.0,
-      "ancient": "nerevyth"
+      "ancient": "nerevyth",
+      "depth_m": 1.306,
+      "depth_origin_m": 1.023
     },
     {
       "id": "trace_vent",
@@ -7195,7 +7677,9 @@
       ],
       "normal_texture": "res://assets/runtime/world/props/ancient_traces/trace_vent_n.png",
       "depth_strength": 1.0,
-      "ancient": "pyrathos"
+      "ancient": "pyrathos",
+      "depth_m": 1.456,
+      "depth_origin_m": 0.712
     }
   ]
 }

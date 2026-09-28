@@ -33,6 +33,19 @@ uniform float normal_lighting = 0.0;
 // Footprint depth in metres and the centre plane's distance behind the anchor.
 uniform float footprint_depth = 0.0;
 uniform float plane_behind = 0.0;
+// True depth (world_props.py depth_fields): the normal map alpha's range and
+// the ground origin's distance behind the sprite's nearest point, metres
+// along the Blender view; 0 = unknown (volume model only).
+uniform float depth_metres = 0.0;
+uniform float depth_origin = 0.0;
+// Pixels up to this true height take their true depth, blending into the
+// volume model over ground_blend_metres above it: a tree's crown keeps the
+// volume model, compact props (rocks, bushes) take their true depth all
+// over, so nothing growing inside them shows through.
+uniform float true_depth_metres = 1.0;
+// Test aid (tests/capture_grass_props.gd): >= 0 draws pixels whose true
+// point lies at most this high above the ground flat red, the rest blue.
+uniform float debug_ground = -1.0;
 uniform float tex_width = 32.0;
 uniform float tex_height = 32.0;
 uniform float pad = 4.0;
@@ -59,8 +72,12 @@ uniform float caster_shear = 0.25;
 // The depth bulge fades in over this height so the bottom rows meet the
 // ground exactly instead of sinking behind it.
 uniform float ground_blend_metres = 0.35;
-// Rows below the anchor stay this far in front of the ground they stand on.
-uniform float base_clearance = 0.3;
+// Rows below the anchor sit this far (view depth, m) in front of the ground
+// point on their own view ray: in front of the contact shadow (0.03 above
+// the ground = 0.052) and ground decals, behind the grass rim tufts
+// (GroundCover.RIM_BIAS) and nests (props stand on level ground only,
+// GeneratedWorld.is_open_ground).
+uniform float base_clearance = 0.08;
 uniform float light_steps = 4.0;
 varying float phase;
 varying vec3 lit_normal;
@@ -112,8 +129,10 @@ void fragment() {
 	}
 	vec3 world_normal = lit_normal;
 	float toward = 0.0;
+	float view_depth = 0.0;
 	if (has_normal && depth_strength > 0.0) {
 		vec4 packed = texture(normal_tex, texel_uv);
+		view_depth = packed.a;
 		vec3 n = packed.rgb * 2.0 - 1.0;
 		if (mirrored) n.x = -n.x;
 		// Tangent space: x = sprite right, y = up, z = toward the viewer.
@@ -124,19 +143,53 @@ void fragment() {
 		toward = (packed.a * 0.5 * footprint_depth - plane_behind) * clamp(depth_strength, 0.0, 1.0);
 		toward *= smoothstep(0.0, ground_blend_metres, local_height);
 	}
-	// Rows below the anchor are the base in front of the stand's middle: on
-	// the camera's view ray they lie on the ground d = depth / rise in front,
-	// so they sit there instead of behind the terrain (which cut every prop
-	// straight at the anchor line; user 2026-09-28).
+	vec3 offset = toward != 0.0 ? (VIEW_MATRIX * vec4(facing_axis * toward, 0.0)).xyz : vec3(0.0);
+	// Rows below the anchor are the base in front of the stand's middle. A
+	// row h below the anchor shows the ground point where its own view ray
+	// meets the ground, h / back.y further along that ray (view depth), so
+	// it takes that point's depth. A horizontal shift fell 0.58 m per metre
+	// short, sank the base behind the terrain and cut every prop straight a
+	// few pixels below the anchor (user 2026-09-28).
 	vec3 view_back = normalize(INV_VIEW_MATRIX[2].xyz);
 	// The lowest rows above the anchor keep the clearance too (fading out
 	// over ground_blend_metres), so ground decals never cut a line into them.
-	if (local_height < ground_blend_metres && dot(view_back, camera_back) >= 0.999) {
-		float rise = camera_back.y / length(camera_back.xz);
-		toward = max(toward, max(-local_height, 0.0) / rise + base_clearance * (1.0 - smoothstep(0.0, ground_blend_metres, local_height)));
+	bool camera_pass = dot(view_back, camera_back) >= 0.999;
+	if (local_height < ground_blend_metres && camera_pass) {
+		float ground = max(-local_height, 0.0) / view_back.y;
+		offset.z = max(offset.z, ground + base_clearance * (1.0 - smoothstep(0.0, ground_blend_metres, local_height)));
 	}
-	if (toward != 0.0) {
-		vec3 view_position = VERTEX + (VIEW_MATRIX * vec4(facing_axis * toward, 0.0)).xyz;
+	// Pixels take their true depth (user 2026-09-28: grass round roots and
+	// bottom edges, physically correct): the alpha is the Blender view depth
+	// over depth_metres, so its point lies depth_origin - (1 - a) *
+	// depth_metres in front of the ground origin along the view, scaled like
+	// the sprite (cos elevation). Roots lying beside a trunk sit behind the
+	// anchor plane and grass in front of them covers them.
+	if (camera_pass && depth_metres > 0.0 && has_normal) {
+		// Outline pixels (outside the silhouette) carry no depth: they take
+		// the farthest of their neighbours', the silhouette's edge (a nearer
+		// bulge next to a base outline would lift it over the grass).
+		if (view_depth <= 0.0) {
+			vec2 step_uv = vec2(1.0 / tex_width, 1.0 / tex_height);
+			view_depth = 2.0;
+			for (int i = 0; i < 4; i++) {
+				vec2 step_to = i == 0 ? vec2(step_uv.x, 0.0) : (i == 1 ? vec2(-step_uv.x, 0.0) : (i == 2 ? vec2(0.0, step_uv.y) : vec2(0.0, -step_uv.y)));
+				float next = texture(normal_tex, texel_uv + step_to).a;
+				if (next > 0.0) view_depth = min(view_depth, next);
+			}
+			if (view_depth > 1.0) view_depth = 0.0;
+		}
+		if (view_depth > 0.0) {
+			float true_z = length(view_back.xz) * (depth_origin - (1.0 - view_depth) * depth_metres) - local_height * view_back.y;
+			float above_ground = local_height + view_back.y * true_z;
+			offset.z = mix(offset.z, true_z + base_clearance, 1.0 - smoothstep(true_depth_metres - ground_blend_metres, true_depth_metres, above_ground));
+			if (debug_ground >= 0.0) {
+				ALBEDO = vec3(0.0);
+				EMISSION = above_ground <= debug_ground ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0);
+			}
+		}
+	}
+	if (offset.z != 0.0) {
+		vec3 view_position = VERTEX + offset;
 		vec4 clip_position = PROJECTION_MATRIX * vec4(view_position, 1.0);
 		float projected_depth = clip_position.z / clip_position.w;
 		// Compatibility uses -1..1 clip Z; other renderers use 0..1.

@@ -25,6 +25,9 @@ const WIND_SHADER := "res://scripts/world/props/world_prop_wind.gdshader"
 const WIND_PAD := 4
 ## Largest sway (texels at the top row) per category at wind 1.0.
 const SWAY_PX := {"tree":3.0,"bush":1.5,"plant":1.0,"rock":0.0,"prop":0.0}
+## Trees take their true depth up to this height (above the tallest grass,
+## GroundCover); their crowns keep the volume model.
+const TREE_TRUE_DEPTH := 1.0
 static var _materials: Dictionary = {}
 
 static func candidates(seed: WorldSeed, catalog: WorldPropCatalog, coord: ChunkCoord, clearing: Vector3, clearing_radius: float, biome_at: Callable = Callable(), spacing_biome: Callable = Callable()) -> Array[Dictionary]:
@@ -114,6 +117,10 @@ static func wind_material(prop: Dictionary, mirrored: bool, element: String = ""
 		material.set_shader_parameter("depth_strength",float(prop.depth_strength))
 		material.set_shader_parameter("footprint_depth",footprint.y)
 		material.set_shader_parameter("plane_behind",-offset.y)
+		material.set_shader_parameter("depth_metres",float(prop.get("depth_metres",0.0)))
+		material.set_shader_parameter("depth_origin",float(prop.get("depth_origin",0.0)))
+		# Trees keep their crown's volume model above the grass (TREE_TRUE_DEPTH).
+		material.set_shader_parameter("true_depth_metres",TREE_TRUE_DEPTH if str(prop.get("category",""))=="tree" else 1000.0)
 	_materials[key] = material
 	return material
 
@@ -127,6 +134,7 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 	var solid := footprint!=Vector2.ZERO or float(prop.collision_radius)>0.0
 	body.collision_layer = 2 if solid else 0
 	body.set_meta("prop_id",prop.id)
+	body.set_meta("flip",bool(candidate.flip))
 	var texture: Texture2D = prop.texture
 	var size := Vector2(texture.get_size())
 	var anchor: Vector2 = prop.anchor

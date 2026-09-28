@@ -9,6 +9,8 @@ extends SceneTree
 const LINEUP := [["bp_crystal_31_bare","stone"],["bp_crystal_31_bare","magic"],["bp_crystal_31_snow","snow"],
 	["bp_crystal_37_bare","stone"],["bp_crystal_18_snow","snow"],["bp_tree_03",""],["bp_tree_07",""],["bp_bush_45",""]]
 const TRACES := [["trace_root",""],["trace_footprint",""],["trace_spiral",""],["trace_vent",""],["trace_frozen",""],["trace_meteor",""]]
+## Trees and bushes on the spawn's grass (standing ground cover, 2026-09-28).
+const TREES := [["bp_tree_03",""],["bp_tree_04",""],["bp_tree_08",""],["bp_bush_45",""]]
 
 var app: Node
 var directory := ""
@@ -39,6 +41,7 @@ func run() -> void:
 	var generator = app.world_root.runtime.generator
 	# Traces first, next to the spawn (the world there is resident).
 	await lineup(TRACES,"traces")
+	await lineup(TREES,"trees")
 	if only_traces:
 		quit(0)
 		return

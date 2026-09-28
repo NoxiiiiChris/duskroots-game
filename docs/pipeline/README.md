@@ -252,11 +252,57 @@ Commands:
 Blender --background --factory-startup --python tools/blender_pixel/props/split_sources.py -- trees
 Blender --background --factory-startup --python tools/blender_pixel/props/split_sources.py -- rocks_bushes
 Blender --background --factory-startup --python tools/blender_pixel/props/split_sources.py -- ancient_traces
-python3 tools/blender_pixel/props/world_props.py build [--post-only] [--only trees_03,rocks_bushes_07]
+python3 tools/blender_pixel/props/world_props.py build [--post-only | --depth-only] [--only trees_03,rocks_bushes_07]
 Godot --path game --script res://tests/capture_props_review.gd -- <tag>   # one shot per biome + crystal/tree and trace line-ups
+Godot --path game --script res://tests/capture_grass_props.gd             # every grass-biome prop in the standing grass (GRASS_ONLY=id,id)
 ```
 
 Known review points: the magic biome is built but not generated yet, so its
-trees and most crystals are not seen in normal play; there is no ground cover
-(grass tufts, flowers, ferns) and no wood props (logs, stumps) until they get a
+trees and most crystals are not seen in normal play; there are no flowers or
+ferns as ground cover and no wood props (logs, stumps) until they get a
 3D source; the unregistered folders `game/assets/runtime/world/props/{barrels_crates_a,fence_a,fence_post_a,lantern_post_a,log_mossy_a,log_mossy_b,signpost_a,stump_*}` are not used by the catalogue (kept, user to decide).
+
+### Standing ground cover and ground contact (2026-09-28, grass first)
+
+User rule (binding): the grass is higher and everything standing in it,
+creatures and props, stands IN it (feet and bases covered, no second decal or
+nest on top, same colour as the ground, physically correct); it bends away
+in pixel steps, springs back, keeps a trampled trail for a few seconds, sways
+in a light stepped wind and throws the odd blade bit (CPU particles); actors'
+and props' contact shadows fall on it. Grass, grove and forest first; swamp
+(reeds), magic grass, thick snow, desert and stone follow with the same rule.
+
+- `GroundCover` (`game/scripts/world/cover/`): upright pixel tufts per chunk
+  quadrant (MultiMesh, 24 px/m atlas, short and tall variants, tall patches),
+  built in a merged low-priority queue after terrain, collision and props
+  (`GeneratedWorld._cover_queue`, ~1–2 ms per quadrant); `GroundCoverField`
+  feeds actors, trail and shadows to `ground_cover.gdshader`.
+- True depth: `world_props.py` writes `depth_m` and `depth_origin_m` per prop
+  (the normal map alpha is the Blender view depth; the origin is the median
+  over every pixel's depth, height and screen row; `--depth-only` refreshes
+  them without touching images). `world_prop_wind.gdshader` rebuilds each
+  pixel's true 3D point from them: rocks and bushes take their true depth all
+  over, trees up to 1 m (`WorldPropScatter.TREE_TRUE_DEPTH`; crowns keep the
+  volume model). Roots lying beside a trunk sit behind the anchor plane and
+  grass in front of them covers them; nothing growing inside a rock shows
+  through. Base rows below the anchor sit on the ground point of their own
+  view ray (the old horizontal shift sank them behind the terrain and cut
+  every prop straight a few pixels below the anchor).
+- Rim: tufts root every 2 sprite pixels right under each bottom-contour
+  pixel's true point (none where it floats higher than 0.15 m), 0.12 m
+  nearer along the view ray than the base row they root on. Free ground only
+  in a trunk's core and a rock box's middle.
+- Liveliness (user 2026-09-28, researched methods, all in whole-pixel steps):
+  the ground's macro light/shade patches on the tufts too (same noise as
+  `terrain_top.gdshader`), a cooler darker root band (ambient occlusion), a
+  warm light on every blade tip, a small value/hue step per tuft with the odd
+  drier tuft, and gust bands travelling with `WindParticles.WIND` that bend
+  the tufts one more pixel and light their tips. Cloud shadows would have to
+  fall on ground, props and actors alike: a later lighting task.
+- Digging or dissolving shows the biome's natural material underneath (earth
+  under grass), never grass again.
+- Check: `capture_grass_props.gd` renders every grass-biome prop and measures
+  the foot (lowest 0.15 m of every column standing on the ground by its true
+  depth: covered share ≥ 50 %) and the through (prop pixels higher than the
+  tallest tuft that grass covers: ≤ 8 %). 2026-09-28: 59/59, foot ≥ 86 %,
+  through 0 %.

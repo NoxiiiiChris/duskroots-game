@@ -25,8 +25,10 @@ the prop shader tint them with the biome's element (`crystal_element`,
 `WorldRemnants.BIOME_FORCE`) and make them glow.
 
 Writes `game/assets/runtime/world/props/blender/<id>.png` (+ `_n.png` normal
-map with height in alpha, + `_crystal.png` mask), `provenance.json`, the
-catalogue entries in `game/assets/registry/biome_props.json` (status review).
+map with view depth in alpha, + `_crystal.png` mask), `provenance.json`, the
+catalogue entries in `game/assets/registry/biome_props.json` (status review;
+`depth_m`/`depth_origin_m` turn the alpha into true depth, `--depth-only`
+refreshes just those from the build passes).
 The 2D pack props are gone (user 2026-09-27); the new props share the pack's
 former weight sums per biome and category (PACK_WEIGHTS). Contact sheets:
 `build/props/world/sheet_<category>.png`.
@@ -722,6 +724,43 @@ def outline_and_crop(art, px, crystal, foot=frozenset()):
     return result.crop(box), normal.crop(box), mask, box
 
 
+def depth_fields(px: dict, info: dict, height_m: float) -> dict:
+    """The normal map's alpha is each pixel's view depth over the object's
+    depth range (near = 1). With the range and the ground origin's view
+    distance behind the nearest point, world_prop_wind.gdshader rebuilds
+    every pixel's true 3D point (roots and bottom edges lying on the ground
+    sort against the grass by their real depth). Every pixel gives the
+    origin's distance from its depth, true height and screen row; the median
+    is robust against edge pixels."""
+    e = math.radians(ELEVATION_DEG)
+    estimates = sorted((1.0 - v["depth"]) * info["depth_m"] + v["height"] * height_m / math.sin(e)
+                       - (info["anchor"][1] - y - 0.5) / PX_PER_METRE / math.tan(e) for (x, y), v in px.items())
+    return {"depth_m": round(info["depth_m"], 3), "depth_origin_m": round(estimates[len(estimates) // 2], 3)}
+
+
+def refresh_depth(jobs: list[dict]) -> None:
+    """--depth-only: writes depth_fields into the catalogue entries from the
+    build passes, without touching any image."""
+    meta = json.loads((BUILD / "render.json").read_text())
+    registry = json.loads(REGISTRY.read_text())
+    fields = {}
+    for job in jobs:
+        px = load_passes(job["object"], meta[job["object"]]["size"])
+        fields[job["object"]] = depth_fields(px, meta[job["object"]], job["height"])
+    objects = {}
+    for path in (RUNTIME / "provenance.json", TRACE_RUNTIME / "provenance.json"):
+        if path.exists():
+            objects.update({stem: record["object"] for stem, record in json.loads(path.read_text())["assets"].items()})
+    count = 0
+    for entry in registry["props"]:
+        name = objects.get(entry["id"])
+        if name in fields:
+            entry.update(fields[name])
+            count += 1
+    REGISTRY.write_text(json.dumps(registry, indent=2) + "\n")
+    print("depth fields for", count, "props")
+
+
 def post(jobs: list[dict]) -> None:
     from PIL import Image
     meta = json.loads((BUILD / "render.json").read_text())
@@ -748,6 +787,7 @@ def post(jobs: list[dict]) -> None:
         category = job["category"]
         if category == "tree" and i not in NO_BARK_TREES:
             bark(px)
+        depth = depth_fields(px, info, job["height"])
         if category == "rock":
             caps = ["moss", "swamp"] if i in GROUPS else (["bare", "snow"] if job.get("crystal") else list(CAPS))
         else:
@@ -772,7 +812,7 @@ def post(jobs: list[dict]) -> None:
                 measured = trunk_footprint(px, measured, final.size[0] / PX_PER_METRE)
             footprint = [round(max(0.25, min(8.0, v * 0.8)), 3) for v in measured]
             built[stem] = {"job": job, "cap": cap, "size": final.size, "anchor": anchor, "footprint": footprint,
-                           "mask": mask is not None, "path": folder / f"{stem}.png"}
+                           "mask": mask is not None, "path": folder / f"{stem}.png", "depth": depth}
             record = {"object": name, "size": list(final.size), "sha256": sha256(folder / f"{stem}.png"),
                       "height_m": job["height"]}
             (trace_provenance if category == "trace" else provenance)["assets"][stem] = record
@@ -840,7 +880,7 @@ def catalogue_entries(built: dict) -> list[dict]:
                             "source": "tools/blender_pixel/props/world_props.py",
                             "collision_footprint_m": b["footprint"], "collision_offset_m": [0.0, 0.0],
                             "normal_texture": f"{TRACE_RES_ROOT}/{stem}_n.png",
-                            "depth_strength": DEPTH_STRENGTH[category], "ancient": job["ancient"]})
+                            "depth_strength": DEPTH_STRENGTH[category], "ancient": job["ancient"], **b["depth"]})
             continue
         entry = {"id": stem, "category": category, "status": "review",
                  "texture": f"{RES_ROOT}/{stem}.png", "anchor_px": b["anchor"],
@@ -853,6 +893,7 @@ def catalogue_entries(built: dict) -> list[dict]:
         if b["mask"]:
             entry["crystal_mask"] = f"{RES_ROOT}/{stem}_crystal.png"
             entry["crystal_elements"] = {biome: BIOME_FORCE[biome] for biome in weights[stem]}
+        entry.update(b["depth"])
         entries.append(entry)
     return entries
 
@@ -890,12 +931,15 @@ def main() -> None:
         blender_main(json.loads(Path(args[1]).read_text()), Path(args[2]))
         return
     if len(sys.argv) < 2 or sys.argv[1] != "build":
-        raise SystemExit("usage: world_props.py build [--post-only] [--only a,b]")
+        raise SystemExit("usage: world_props.py build [--post-only | --depth-only] [--only a,b]")
     jobs = jobs_from_sources()
     if "--only" in sys.argv:
         only = set(sys.argv[sys.argv.index("--only") + 1].split(","))
         jobs = [j for j in jobs if j["object"] in only]
     BUILD.mkdir(parents=True, exist_ok=True)
+    if "--depth-only" in sys.argv:
+        refresh_depth(jobs)
+        return
     if "--post-only" not in sys.argv:
         job_file = BUILD / "jobs.json"
         job_file.write_text(json.dumps(jobs))

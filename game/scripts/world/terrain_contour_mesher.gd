@@ -891,8 +891,16 @@ func _top_key(point: Vector2, level: int) -> String:
 	if edit==null: return ""
 	var column: Vector3i = edit
 	var first := (column.y>>LAYER_SHIFT)&15
-	if first==0 or column.x!=level: return ""
-	return "mtop:"+MaterialRegistry.id_of(first)
+	if column.x!=level: return ""
+	if first>0: return "mtop:"+MaterialRegistry.id_of(first)
+	# Dug below the natural surface: the ground there is the biome's own
+	# material at that depth (earth under grass, stone further down), never
+	# the grass top again (user 2026-09-28).
+	var home := Vector2i(floori(point.x/COLUMN),floori(point.y/COLUMN))
+	var natural := natural_column(home).x
+	if level>=natural: return ""
+	var biome := str(cell(Vector2i(floori(point.x/CELL),floori(point.y/CELL))).get("biome","grass"))
+	return "mtop:"+MaterialRegistry.natural(biome,natural,level)
 
 ## Contour smoothing can leave a thin intermediate ledge at the foot (or lip)
 ## of a cliff; each of its walls alone is a climbable step. Probe the real

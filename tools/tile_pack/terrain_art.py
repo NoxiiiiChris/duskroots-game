@@ -149,37 +149,48 @@ def scatter(canvas: Canvas, count: int, salt: int, draw) -> None:
 
 
 LEAVES = [["LL", ".S"], [".L", "LS"], ["L.", "LS"], ["LLS"]]
-# A little more ground detail next to the detailed props (user 2026-09-27;
-# was 26 clusters, 80 leaves).
-GRASS_CLUSTERS = 38
-GRASS_LEAVES = 120
+
+
+# Blade carpet (user 2026-09-28, iso pixel-art references): the tile is a
+# dense carpet of upright blade tufts, drawn on the ground's screen-aligned
+# texel grid (terrain_top.gdshader), so blades stand up on screen. Rows are
+# drawn back to front, lower tufts overlap the ones above. The palette stays
+# the calm Duskroot grass (user choice); tone patches decide which tones a
+# tuft uses. Was: flat tone patches with sparse tuft clusters.
+GRASS_STEP = (8, 5)        # clump grid (x, y) in px, jittered
 
 
 def grass(palette: dict, salt: int) -> Canvas:
-    # Calm field (user feedback 2026-09-23: the old speckle was too busy):
-    # large, mostly-base tone patches; tufts grouped into a few clusters with
-    # low contrast (light blades, shade stems) instead of an even speckle.
     canvas, level = toned(palette, salt, 3, 0.0, (0.3, 0.7))
-    soft = {"L": rgb(palette["light"]), "S": rgb(palette["shade"])}
-    lit = {"L": rgb(palette["high"]), "S": rgb(palette["shade"])}
-
-    def tuft(x: int, y: int, r: float) -> None:
-        on_light = level[y % SIZE][x % SIZE] == 2
-        stamp(canvas, x, y, TUFTS[int(r * len(TUFTS))], lit if on_light else soft)
-
-    for cluster in range(GRASS_CLUSTERS):
-        cx = int(hashed(cluster, 1, salt + 1) * SIZE)
-        cy = int(hashed(cluster, 2, salt + 1) * SIZE)
-        for k in range(4 + int(hashed(cluster, 3, salt + 1) * 4)):
-            tuft(cx + int((hashed(k, cluster, salt + 5) - 0.5) * 16),
-                 cy + int((hashed(cluster, k, salt + 6) - 0.5) * 12), hashed(k, 9, cluster))
-    # A few loose leaves keep large flat areas from looking empty.
-    def leaf(x: int, y: int, r: float) -> None:
-        stamp(canvas, x, y, LEAVES[int(r * len(LEAVES))], soft)
-    scatter(canvas, GRASS_LEAVES, salt + 4, leaf)
+    outline, shade, base, light, high = (rgb(palette[k]) for k in ("outline", "shade", "base", "light", "high"))
+    # Per tone patch: (gap, foot, body, upper, tip); dark patches a tone lower.
+    ramps = [(outline, shade, shade, base, light), (outline, shade, base, light, light),
+             (shade, shade, base, light, high)]
+    for y in range(SIZE):
+        for x in range(SIZE):
+            canvas.set(x, y, ramps[level[y][x]][0])
+    step_x, step_y = GRASS_STEP
+    for gy in range(0, SIZE, step_y):
+        shift = (gy // step_y % 2) * step_x // 2
+        for gx in range(0, SIZE, step_x):
+            cx = gx + shift + int((hashed(gx, gy, salt + 22) - 0.5) * 4)
+            cy = gy + int(hashed(gx, gy, salt + 23) * 3)
+            _, foot, body, upper, tip = ramps[level[cy % SIZE][cx % SIZE]]
+            half = 3 + int(hashed(gx, gy, salt + 24) * 2)
+            tall = 6 + int(hashed(gx, gy, salt + 25) * 4)
+            # A fan of blades from a rounded foot: tallest in the middle,
+            # jagged tips, the sides lean out.
+            for dx in range(-half, half + 1):
+                side = dx / (half + 0.5)
+                root = cy - round(1.5 * (1.0 - side * side))
+                length = max(2, round(tall * (1.0 - 0.6 * side * side) * (0.6 + 0.4 * hashed(cx + dx, cy, salt + 26))))
+                for k in range(length):
+                    t = k / max(1, length - 1)
+                    colour = foot if t < 0.3 else (body if t < 0.6 else (upper if t < 0.9 else tip))
+                    canvas.set(cx + dx + round(side * k * 0.4), root - k, colour)
     flowers = palette["flower"]
     scatter(canvas, 14, salt + 2, lambda x, y, r: stamp(canvas, x, y, FLOWER,
-            {"O": rgb(palette["outline"]), "F": rgb(flowers[int(r * len(flowers))])}))
+            {"O": outline, "F": rgb(flowers[int(r * len(flowers))])}))
     stones = palette["stone"]
     scatter(canvas, 6, salt + 3, lambda x, y, r: stamp(canvas, x, y, PEBBLE,
             {"O": rgb(stones[0]), "B": rgb(stones[1]), "L": rgb(stones[2])}))

@@ -66,6 +66,8 @@ func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, 
 	home = global_position
 
 func _ready() -> void:
+	# Stands in the ground cover (pushes and tramples it).
+	add_to_group(GroundCoverField.ACTOR_GROUP)
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.PLAYER
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA_ROOT+"library.json"))

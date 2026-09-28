@@ -15,6 +15,9 @@ const TRUNK_FACTOR := 3.6
 ## The flat decal sits this share of its size toward the camera, where the
 ## sprite does not cover it.
 const FORWARD := 0.15
+## terrain_top.gdshader screen_squash: ground texels are this share as deep
+## as wide in screen rows.
+const SCREEN_SQUASH := 0.70710678
 
 static var _index: Dictionary = {}
 static var _loaded := false
@@ -37,6 +40,8 @@ static func create(prop: Dictionary, biome: String, key: String) -> MeshInstance
 	var surface: Array = TerrainPresenter.SURFACES.get(biome if biome!="" else "grass",TerrainPresenter.SURFACES.grass)
 	var sets: Dictionary = data.get("sets",{})
 	if not sets.has(surface[0]): return null
+	# On standing cover the grass itself is the ground round the prop.
+	if GroundCover.covers(str(surface[0])): return null
 	var entry: Dictionary = sets[surface[0]]
 	var kind := "tree" if prop.category=="tree" else ("bush" if prop.category=="bush" else "rock")
 	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
@@ -55,9 +60,12 @@ static func create(prop: Dictionary, biome: String, key: String) -> MeshInstance
 	decal.name = "GroundDecal"
 	var quad := QuadMesh.new()
 	var region: Array = entry.regions[region_key]
-	quad.size = Vector2(float(region[2]),float(region[3]))/px_per_metre
+	# On the ground's screen-aligned texel grid (terrain_top.gdshader):
+	# turned to the screen axes, texels as deep as 1/SCREEN_SQUASH wide.
+	quad.size = Vector2(float(region[2]),float(region[3])/SCREEN_SQUASH)/px_per_metre
 	quad.orientation = PlaneMesh.FACE_Y
 	decal.mesh = quad
+	decal.rotation.y = CardinalFacing.SCREEN_YAW
 	decal.material_override = _material(entry,region,surface[1])
 	decal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	decal.position.y = LIFT

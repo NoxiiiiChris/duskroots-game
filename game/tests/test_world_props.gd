@@ -99,10 +99,58 @@ func run() -> void:
 	tree_shape.free()
 	# Ground contact (user 2026-09-27): main props stand in a ground decal of
 	# their biome's texture set and tint, on top of a darker contact shadow.
-	var grounded := WorldPropScatter.build({"prop":rock_prop,"x":0.0,"z":0.0,"flip":false,"biome":"forest","key":"decal_test"},0.0)
+	var grounded := WorldPropScatter.build({"prop":rock_prop,"x":0.0,"z":0.0,"flip":false,"biome":"stone","key":"decal_test"},0.0)
 	var decal: MeshInstance3D = grounded.get_node_or_null("GroundDecal")
 	var decal_material: StandardMaterial3D = decal.material_override if decal!=null else null
-	check(decal_material!=null and decal_material.albedo_texture.resource_path.ends_with("ground_decals_grass.png") and decal_material.albedo_color==TerrainPresenter.SURFACES.forest[1] and decal.mesh.size.x>=1.0,"Main props stand in a ground decal of their biome (set and tint like the terrain)")
+	check(decal_material!=null and decal_material.albedo_texture.resource_path.ends_with("ground_decals_stone.png") and decal_material.albedo_color==TerrainPresenter.SURFACES.stone[1] and decal.mesh.size.x>=1.0,"Main props stand in a ground decal of their biome (set and tint like the terrain)")
+	# Standing cover (user 2026-09-28): on grass the prop stands in the grass
+	# itself, no flat decal or nest on top of it (no double overlay).
+	var in_grass := WorldPropScatter.build({"prop":rock_prop,"x":0.0,"z":0.0,"flip":false,"biome":"forest","key":"decal_test"},0.0)
+	check(GroundCover.covers("grass") and in_grass.get_node_or_null("GroundDecal")==null and in_grass.get_node_or_null("GroundNest")==null,"Props on standing grass get no decal or nest")
+	in_grass.free()
+	var tufts := GroundCover.atlas()
+	var opaque_rows := 0
+	for y in range(GroundCover.CELL.y):
+		if tufts.get_pixel(GroundCover.CELL.x*(GroundCover.SHORT_VARIANTS+GroundCover.TALL_VARIANTS-1)+GroundCover.CELL.x/2,y).a>0.5: opaque_rows += 1
+	check(tufts.get_size()==Vector2i(GroundCover.CELL.x*(GroundCover.SHORT_VARIANTS+GroundCover.TALL_VARIANTS),GroundCover.CELL.y) and opaque_rows>=10,"Tall grass tufts stand over 0.4 m (cover feet and bases)")
+	var flat := PackedFloat32Array([0.0,0.1,0.0,0.1])
+	var steep := PackedFloat32Array([0.0,0.1,0.0,0.6])
+	check(is_equal_approx(GroundCover._height_at(flat,2,0.5,0.5),0.05) and is_nan(GroundCover._height_at(steep,2,0.5,0.5)),"Tufts follow the ground and skip terrace edges")
+	# Grass grows right up to a trunk: only its own collision shape stays free.
+	var cover_chunk := StaticBody3D.new()
+	root.add_child(cover_chunk)
+	var tree_node := WorldPropScatter.build({"prop":tree_prop,"x":2.0,"z":3.0,"flip":false,"biome":"grass","key":"cover_test"},0.0)
+	cover_chunk.add_child(tree_node)
+	var trunk: CylinderShape3D = tree_node.get_node("Footprint").shape
+	var solids := GroundCover._solids([tree_node],cover_chunk)
+	var trunk_centre: Vector3 = tree_node.position+tree_node.get_node("Footprint").position*Vector3(1,0,1)
+	var core := trunk.radius*GroundCover.TRUNK_CORE
+	check(solids.size()==1 and GroundCover.inside_solid(solids,trunk_centre) and not GroundCover.inside_solid(solids,trunk_centre+Vector3(core+0.05,0,0)),"Tufts skip only a trunk's core (grass grows between roots)")
+	var stands := GroundCover._stand_zones([tree_node],cover_chunk)
+	var toward := Vector3(0,0,1).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
+	var contacts := GroundCover._contacts([tree_node],cover_chunk)
+	var contact_centre: Vector3 = (tree_node.get_node("ContactShadow") as Node3D).position+tree_node.position
+	check(contacts.size()==1 and GroundCover._contact_shade(contacts,contact_centre)<=0.5 and is_equal_approx(GroundCover._contact_shade(contacts,contact_centre+Vector3(6,0,0)),1.0),"Contact shadows fall on the grass a prop stands in")
+	var rim: PackedVector2Array = (stands[0][1] as Dictionary).rim if stands.size()==1 else PackedVector2Array()
+	var rim_ok := rim.size()>=4
+	var reach: float = (tree_prop.footprint as Vector2).y
+	for point: Vector2 in rim: rim_ok = rim_ok and absf(point.y)<=reach+GroundCover.RIM_SECOND
+	check(rim_ok,"A rim of tufts roots along the prop's own bottom contour, on the ground of its stand")
+	# True depth (world_props.py depth_fields): the lowest texel of every
+	# main prop lies on the ground by its own depth map.
+	var grounded_ok := true
+	for probe: Dictionary in [tree_prop,rock_prop]:
+		var sprite: Image = (probe.texture as Texture2D).get_image()
+		var depth_map: Image = (probe.normal_texture as Texture2D).get_image()
+		var lowest := Vector2i(-1,-1)
+		for y in range(sprite.get_height()):
+			for x in range(sprite.get_width()):
+				if depth_map.get_pixel(x,y).a>0.0: lowest = Vector2i(x,y)
+		var point := GroundCover.true_point(probe,depth_map.get_pixel(lowest.x,lowest.y).a,(float(probe.anchor.y)-lowest.y-1.0)*float(probe.pixel_size))
+		grounded_ok = grounded_ok and float(probe.depth_metres)>0.0 and absf(point.y)<0.12
+	check(grounded_ok,"Main props carry their true depth: the lowest pixel stands on the ground")
+	check(not GroundCover.in_low_stand(stands,tree_node.position+toward*0.3),"Grass round a tall prop may grow tall")
+	cover_chunk.free()
 	var nest: MeshInstance3D = grounded.get_node_or_null("GroundNest")
 	check(nest!=null and nest.mesh.get_aabb().size.y>0.1 and nest.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL][0].dot(Vector3.UP)>0.99,"Main props sit in a ground nest, lit like the ground")
 	# The stand comes from each sprite (no per-prop values): front on the

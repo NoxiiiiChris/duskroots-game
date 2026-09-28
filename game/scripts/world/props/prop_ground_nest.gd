@@ -25,8 +25,9 @@ extends RefCounted
 ## d*SCREEN_RISE of the sprite's vertical metres.
 const SCREEN_RISE := 0.7071
 ## Extra distance in front of the prop's front edge and of its base rows
-## (world_prop_wind.gdshader base_clearance 0.3).
-const CLEARANCE := 0.34
+## (world_prop_wind.gdshader: base rows sit base_clearance 0.08 view depth
+## in front of the ground on their ray; 0.1 here is 0.12 along the ray).
+const CLEARANCE := 0.1
 const ALPHA_SOLID := 0.5
 ## Rows at the bottom of the sprite that count as its base (width, centre).
 const BASE_ROWS := 4
@@ -40,6 +41,8 @@ static func create(prop: Dictionary, biome: String, key: String, flip: bool) -> 
 	var surface: Array = TerrainPresenter.SURFACES.get(biome if biome!="" else "grass",TerrainPresenter.SURFACES.grass)
 	var sets: Dictionary = data.get("sets",{})
 	if not sets.has(surface[0]) or not sets[surface[0]].has("nest"): return null
+	# On standing cover the prop stands in the cover itself.
+	if GroundCover.covers(str(surface[0])): return null
 	var variant := absi(hash(key+"/nest"))%maxi(1,int(data.get("variants",1)))
 	var cache := "%s|%s|%s|%d|%s" % [prop.id,surface[0],flip,variant,surface[1].to_html()]
 	if not _built.has(cache):

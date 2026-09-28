@@ -45,6 +45,7 @@ var ready_spawn := Vector3.ZERO
 var spawn_anchor := SPAWN
 var props := WorldPropCatalog.load_default()
 var wind: WindParticles
+var cover: GroundCoverField
 var edits := TerrainEdits.new()
 var authority: TerrainEditAuthority
 ## Last edit rebuild: worker ms and submit-to-swap ms (diagnostics/tests).
@@ -54,6 +55,11 @@ var last_edit_latency_ms := 0.0
 var peak_parts := {}
 var _job_names: Array[String] = []
 var _jobs: Array[Callable] = []
+## Ground cover builds waiting for a frame without other jobs, per chunk
+## quadrant ("key|quadrant" -> [body, origin, quadrant]): below terrain,
+## collision and props (the start area settles first), and merged (a
+## quadrant queued again before it is built is built once).
+var _cover_queue := {}
 var _dirty := {}
 var _rebuilds := {}
 var _edited_cells := {}
@@ -94,6 +100,10 @@ func _ready() -> void:
 	wind.name = "WindParticles"
 	wind.configure(self,props)
 	add_child(wind)
+	cover = GroundCoverField.new()
+	cover.name = "GroundCoverField"
+	cover.configure(self)
+	add_child(cover)
 
 func spawn_point() -> Vector3:
 	if status=="READY": return ready_spawn
@@ -153,15 +163,26 @@ func _process(_delta: float) -> void:
 func _run_jobs(since: int) -> Array:
 	var budget := FRAME_BUDGET_USEC if status=="READY" else LOADING_BUDGET_USEC
 	var slowest := ["",0.0]
-	while not _jobs.is_empty():
-		var job: Callable = _jobs.pop_front()
-		var name: String = _job_names.pop_front()
+	while not _jobs.is_empty() or not _cover_queue.is_empty():
+		var job: Callable
+		var name := "cover"
+		if not _jobs.is_empty():
+			job = _jobs.pop_front()
+			name = _job_names.pop_front()
+		else:
+			var id: String = _cover_queue.keys()[0]
+			job = _cover_job.bindv(_cover_queue[id])
+			_cover_queue.erase(id)
 		var started := Time.get_ticks_usec()
 		job.call()
 		var ms := (Time.get_ticks_usec()-started)/1000.0
 		if ms>float(slowest[1]): slowest = [name,ms]
 		if status=="FAILED_FALLBACK" or Time.get_ticks_usec()-since>=budget: break
 	return slowest
+
+## True when no job and no cover build is waiting (tests).
+func jobs_idle() -> bool:
+	return _jobs.is_empty() and _cover_queue.is_empty()
 
 func _queue(name: String, job: Callable, first: bool = false) -> void:
 	if first:
@@ -235,6 +256,8 @@ func _physics_process(_delta: float) -> void:
 			fail("Stale collision completion")
 			return
 		_place_props(body,coord)
+		_queue_cover(body,coord)
+		_queue_neighbour_cover(coord)
 		chunk_resident.emit(key,coord)
 	if status=="LOADING" and runtime.settled():
 		status = "COLLISION_READY"
@@ -291,6 +314,49 @@ func _place_props(body: StaticBody3D, coord: ChunkCoord) -> void:
 			var sprite_height: float = float(prop.pixel_size)*float((prop.texture as Texture2D).get_height())
 			AncientTrace.attach(node,str(trace.ancient),sprite_height)
 			body.add_child(node))
+
+## Standing ground cover (GroundCover), one build per chunk quadrant after
+## the props (tufts skip the ground under solid props), in _cover_queue.
+## Rebuilt after an edit: each quadrant's new cover replaces the old one in
+## the same job, so the grass never blinks out (user 2026-09-28: no visible
+## reloading).
+func _queue_cover(body: StaticBody3D, coord: ChunkCoord, quadrants: Array = [0,1,2,3]) -> void:
+	var key: String = body.get_meta("chunk_key")
+	var half := 8.0
+	for quadrant: int in quadrants:
+		var origin := Vector2(coord.x*16.0+(quadrant%2)*half,coord.y*16.0+(quadrant/2)*half)
+		_cover_queue["%s|%d" % [key,quadrant]] = [body,origin,quadrant]
+
+func _cover_job(body: StaticBody3D, origin: Vector2, quadrant: int) -> void:
+	if not is_instance_valid(body) or terrain.get(str(body.get_meta("chunk_key")))!=body: return
+	var node := GroundCover.build(self,body,origin,8.0)
+	var old := body.get_node_or_null(GroundCover.NAME+str(quadrant))
+	if old!=null:
+		body.remove_child(old)
+		old.queue_free()
+	if node!=null:
+		node.name = GroundCover.NAME+str(quadrant)
+		body.add_child(node)
+
+## A chunk's new props shape the cover next door too (stands cross chunk
+## borders): the resident neighbours' quadrants along the shared border are
+## rebuilt after this chunk's props.
+func _queue_neighbour_cover(coord: ChunkCoord) -> void:
+	for dy in range(-1,2):
+		for dx in range(-1,2):
+			if dx==0 and dy==0: continue
+			var key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(coord.x+dx,coord.y+dy))
+			if not terrain.has(key): continue
+			var body: StaticBody3D = terrain[key]
+			if body.get_meta("staging",true): continue
+			# Quadrant (qx, qy) of the neighbour borders this chunk when it
+			# lies on the side facing it.
+			var quadrants: Array = []
+			for quadrant in range(4):
+				var qx := quadrant%2
+				var qy := quadrant/2
+				if (dx==0 or qx==(0 if dx>0 else 1)) and (dy==0 or qy==(0 if dy>0 else 1)): quadrants.append(quadrant)
+			_queue_cover(body,ChunkCoord.create(coord.x+dx,coord.y+dy),quadrants)
 
 ## Solid props block edits on the columns under their foot (returned).
 func _claim_prop_columns(key: String, candidate: Dictionary) -> Array:
@@ -532,6 +598,7 @@ func _collect_rebuilds() -> void:
 			TerrainPresenter.swap(body,job.out.mesh,job.window,job.only)
 			body.set_meta("edits",job.window)
 			_hide_cover_props(body)
+			_queue_cover(body,ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD))
 			if _edit_started.has(key):
 				last_edit_latency_ms = (Time.get_ticks_usec()-int(_edit_started[key]))/1000.0
 				_edit_started.erase(key),true)
@@ -614,6 +681,7 @@ func fail(reason: String) -> void:
 	_swapping.clear()
 	_jobs.clear()
 	_job_names.clear()
+	_cover_queue.clear()
 	for body: StaticBody3D in terrain.values():
 		body.collision_layer = 0
 		body.collision_mask = 0

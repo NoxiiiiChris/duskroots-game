@@ -140,6 +140,14 @@ func _validated(entry: Variant, texture_root: String) -> Dictionary:
 		if normal==null or normal.get_size()!=size:
 			normal = null
 			depth = 0.0
+	# The alpha's depth range and the ground origin's distance behind the
+	# nearest point (metres along the view, world_props.py depth_fields):
+	# with both the shader rebuilds each pixel's true depth; 0 without.
+	var depth_metres := _number(entry.get("depth_m"),0.0,50.0) if normal!=null else 0.0
+	var depth_origin := _number(entry.get("depth_origin_m"),-50.0,50.0) if depth_metres>0.0 else 0.0
+	if is_nan(depth_metres) or is_nan(depth_origin):
+		depth_metres = 0.0
+		depth_origin = 0.0
 	var crystal: Texture2D = null
 	var crystal_elements := {}
 	var crystal_path := str(entry.get("crystal_mask",""))
@@ -157,8 +165,14 @@ func _validated(entry: Variant, texture_root: String) -> Dictionary:
 			if Entity.ELEMENT_TINTS.has(element): crystal_elements[str(biome)] = element
 	return {"id":id,"category":str(entry.category),"texture":texture,"anchor":Vector2(ax,ay),
 		"pixel_size":height/size.y,"collision_radius":radius,"footprint":footprint,"footprint_offset":offset,
-		"normal_texture":normal,"depth_strength":depth,"crystal_mask":crystal,"crystal_elements":crystal_elements,
+		"normal_texture":normal,"depth_strength":depth,"depth_metres":depth_metres,"depth_origin":depth_origin,"crystal_mask":crystal,"crystal_elements":crystal_elements,
 		"weight":weight,"layer":layer,"wind":wind,"biomes":weights}
+
+## A number within [low, high]; NAN when invalid, 0 when absent.
+static func _number(value: Variant, low: float, high: float) -> float:
+	if value==null: return 0.0
+	if not typeof(value) in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(value)) or float(value)<low or float(value)>high: return NAN
+	return float(value)
 
 ## [a, b] numbers within [low, high]; non-finite Vector2 when invalid.
 static func _pair(value: Variant, low: float, high: float) -> Vector2:
