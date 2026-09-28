@@ -79,6 +79,15 @@ be removed only after zero-reference proof and a verified external backup.
 This decision supersedes earlier project-wide eight-direction targets, not
 facts about the existing asset set or historical validation.
 
+Amended 2026-09-28 (user decision, code state): the player (since 2026-09-24)
+and all Blender-rebuilt creatures face eight directions through `OctantFacing`
+(`game/scripts/gameplay/octant_facing.gd`): Slime v3
+(`slime_motion.gd`), Moosling v3 and Fadenfuchs
+(`game/scripts/entities/mobs/`). The four-direction rule above applies only to
+directional actors not yet rebuilt through the Blender pipeline;
+`CardinalFacing` keeps the camera yaw and world/screen conversion. See
+AGENTS.md, direction rule.
+
 Node3D/world space, logical height and depth, semantic terrain data, collision,
 navigation, lighting, camera systems and invisible technical proxies remain
 valid infrastructure. Their use is not visible 3D asset production. True
