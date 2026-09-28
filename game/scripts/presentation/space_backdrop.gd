@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Calm pixel-art space behind the title, world selection and loading
 ## screen (user request 2026-09-24). No world exists while it is shown.
 
-const SHADER := preload("res://art/shaders/ui/space_backdrop.gdshader")
+const SHADER := preload("res://art/shaders/ui/dr_ui_space_backdrop.gdshader")
 const PIXEL_SCALE := 3
 
 var rect: ColorRect

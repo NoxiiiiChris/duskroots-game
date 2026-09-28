@@ -185,6 +185,8 @@ func authority_checks() -> void:
 		check(scoop.ok and scoop.matter.dissolved.get("water",0)>0 and authority.height(lake)==bed,"Dissolving lake water scoops water and keeps the lake")
 	else:
 		check(false,"Fixture: a lake near the origin")
+	# prop_info captures the authority itself: break the cycle or it leaks at exit.
+	authority.prop_info = Callable()
 
 static func _lake_column(field: TerrainNaturalField) -> Vector2i:
 	for radius in range(4,400,4):
