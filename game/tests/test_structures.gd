@@ -40,6 +40,7 @@ func run() -> void:
 	core_checks()
 	piece_checks()
 	plate_checks()
+	housing_checks()
 	protection_checks()
 	echo_checks()
 	persistence_checks()
@@ -221,6 +222,22 @@ func plate_checks() -> void:
 	for entry: Array in gable: cost += int(entry[3])
 	result = builds.submit(intent("a","remove",{"plates":keys}))
 	check(result.ok and keys.size()==36 and int(matter.a.dark_planks)==dark+cost,"Dissolving a roof group gives every step back")
+
+## The walled room of plate_checks (-9..-6 inside, flat roof at +10, the
+## column -7,-7 raised to the roof): no door, no home; a door cut into the
+## wall makes it one.
+func housing_checks() -> void:
+	var inside := Vector2i(-8,-8)
+	check(HousingRooms.room_at(builds,inside,flat).is_empty(),"A closed room without a door is no home")
+	var cut := terrain.submit({"intent_id":"door-gap","actor":"a","op":"set","center":[-5,-7],"size":1,"style":"hard","base_revision":terrain.revision(),
+		"targets":[[-5,-7,flat]],"fit":"level"})
+	var door := place("a","door",Vector2i(-5,-7),1)
+	check(cut.ok and door.ok,"A door is set into a gap in the wall")
+	var room := HousingRooms.room_at(builds,inside,flat)
+	check(not room.is_empty() and (room.cells as Array).size()==15 and not (room.cells as Array).has(Vector2i(-7,-7)) and int(room.doors)==1 and room.low==Vector2i(-9,-9) and room.high==Vector2i(-6,-6),"Walls, roof and a door make a home (a pillar inside is no floor)")
+	check(HousingRooms.room_at(builds,Vector2i(-12,-12),flat).is_empty(),"Open ground is no home")
+	var core := builds.plot_at(inside)
+	check(not core.is_empty() and HousingRooms.rooms_in(builds,core).size()==1,"The core counts the homes on its plot")
 
 func protection_checks() -> void:
 	var own := layer.core_of("a")

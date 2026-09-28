@@ -72,24 +72,26 @@ static func _translucent_top(opacity: float) -> Shader:
 	_cache[key] = shader
 	return shader
 
-static func _side(id: String) -> StandardMaterial3D:
-	var result := StandardMaterial3D.new()
-	if OPACITY.has(id):
-		result.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		result.albedo_color = Color(1,1,1,float(OPACITY[id]))
+static func _side(id: String) -> ShaderMaterial:
+	# The side shader (A4): the StandardMaterial3D look plus the housing cutaway.
+	var result := ShaderMaterial.new()
+	result.shader = load(TerrainPresenter.SIDE_SHADER) if not OPACITY.has(id) else _translucent_side(float(OPACITY[id]))
 	if PACK_SIDES.has(id):
-		result.albedo_texture = load(TerrainPresenter.PACK_DIR+PACK_SIDES[id]+"_side.png")
+		result.set_shader_parameter("albedo_texture",load(TerrainPresenter.PACK_DIR+PACK_SIDES[id]+"_side.png"))
 	else:
-		result.albedo_texture = pattern(id,"side")
+		result.set_shader_parameter("albedo_texture",pattern(id,"side"))
 		# Wall UVs run 1 per 2 m (TerrainContourMesher): 16 px per 0.5 m.
-		result.uv1_scale = Vector3(4,4,1)
-	result.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	result.texture_repeat = true
-	result.vertex_color_use_as_albedo = true
-	result.roughness = 1.0
-	result.metallic_specular = 0.0
-	result.cull_mode = BaseMaterial3D.CULL_DISABLED
+		result.set_shader_parameter("uv1_scale",Vector3(4,4,1))
 	return result
+
+## Translucent variant of the side shader (glass walls).
+static func _translucent_side(opacity: float) -> Shader:
+	var key := "side_shader:%.2f" % opacity
+	if _cache.has(key): return _cache[key]
+	var shader := Shader.new()
+	shader.code = (load(TerrainPresenter.SIDE_SHADER) as Shader).code.replace("SPECULAR = 0.0;","SPECULAR = 0.0;\n\tALPHA = %.2f;" % opacity)
+	_cache[key] = shader
+	return shader
 
 ## 16 px pixel-art tile per material and face (deterministic).
 static func pattern(id: String, face: String) -> ImageTexture:

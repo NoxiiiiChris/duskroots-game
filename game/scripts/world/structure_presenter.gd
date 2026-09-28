@@ -38,6 +38,8 @@ var _preview_line: MeshInstance3D
 var _hovering: Array[Node3D] = []
 var _lines_shown := false
 var _time := 0.0
+## Housing cutaway (A4): the home room's bounding box {low, high, floor}.
+var _cut := {}
 static var _materials := {}
 
 func configure(owner_world: GeneratedWorld) -> void:
@@ -59,6 +61,17 @@ func rebuild_all() -> void:
 	_rebuild_plots()
 
 func _on_changed(result: Dictionary) -> void:
+	# A door that only opened or closed swings in hard frames first; its
+	# collision follows once the swing has played.
+	var door: Dictionary = result.get("piece",{})
+	if not door.is_empty() and door.get("kind","")=="door" and (result.get("placed",[]) as Array).is_empty() and (result.get("removed",[]) as Array).is_empty():
+		var hinge := door_node(str(door.id))
+		if hinge!=null:
+			var along: bool = hinge.get_meta("along",true)
+			swing(hinge,(-PI*0.5 if along else PI*0.5) if door.data.open else 0.0)
+			var chunk := StructureLayer.chunk_of(door.column)
+			get_tree().create_timer(SWING_SECONDS+0.02).timeout.connect(func() -> void: _rebuild_if_resident(chunk))
+			return
 	var touched := {}
 	var layer := world.structures
 	for id: String in result.get("placed",[]):
@@ -119,11 +132,8 @@ func _build_chunk(chunk: Vector2i, key: String) -> void:
 # --- Plates ---------------------------------------------------------------------
 
 func _plates(boxes: Boxes, body: StaticBody3D, plates: Dictionary, layer: StructureLayer) -> void:
-	var tops := {}
 	for key: Vector3i in plates:
-		var slab: Vector3i = plates[key]
-		tops[Vector3i(key.x,key.y+slab.y,key.z)] = true
-	for key: Vector3i in plates:
+		if _cut_away(key): continue
 		var slab: Vector3i = plates[key]
 		var id := MaterialRegistry.id_of(slab.x)
 		var low := Vector3(key.x*COLUMN,key.y*STEP,key.z*COLUMN)
@@ -171,6 +181,54 @@ static func _collide(body: StaticBody3D, low: Vector3, high: Vector3) -> Collisi
 	body.add_child(shape)
 	return shape
 
+## True for a plate above 1 m over the home room and its walls (hidden
+## while the player is inside; collision stays).
+func _cut_away(key: Vector3i) -> bool:
+	if _cut.is_empty(): return false
+	var low: Vector2i = _cut.low
+	var high: Vector2i = _cut.high
+	return key.x>=low.x-1 and key.x<=high.x+1 and key.z>=low.y-1 and key.z<=high.y+1 and key.y>=int(_cut.floor)+4
+
+## Visible height (m above `base`) of a door or window in the cut
+## camera-side walls of the home room (INF elsewhere); collision stays.
+func _clip(value: Dictionary, base: Vector3) -> float:
+	if _cut.is_empty(): return INF
+	var low: Vector2i = _cut.low
+	var high: Vector2i = _cut.high
+	var column: Vector2i = value.column
+	var near := (column.x==high.x+1 and column.y>=low.y-1 and column.y<=high.y+1) or (column.y==high.y+1 and column.x>=low.x-1 and column.x<=high.x+1)
+	return float(_cut.floor)*STEP+1.0-base.y if near else INF
+
+## Cutaway rect margin past the column edges (m), see set_cutaway.
+const EDGE := 0.05
+
+## Home cutaway (A4, user decision "roof hidden + cutaway"): `room` from
+## HousingRooms ({} = off). Terrain shaders hide everything above 1 m over
+## the room and its camera-side walls (global uniforms); roof plates above
+## the room are left out of the chunk meshes.
+func set_cutaway(room: Dictionary) -> void:
+	var next := {} if room.is_empty() else {"low":room.low,"high":room.high,"floor":int(room.floor)}
+	if next==_cut: return
+	var touched := {}
+	for area: Dictionary in [_cut,next]:
+		if area.is_empty(): continue
+		for chunk: Vector2i in [StructureLayer.chunk_of(area.low-Vector2i.ONE),StructureLayer.chunk_of(area.high+Vector2i.ONE)]:
+			for dy in range(-1,2):
+				for dx in range(-1,2): touched[chunk+Vector2i(dx,dy)] = true
+	_cut = next
+	if next.is_empty():
+		RenderingServer.global_shader_parameter_set("cutaway_rect",Vector4.ZERO)
+	else:
+		# The camera looks from +x/+z: the walls at the high sides face it.
+		var low: Vector2i = next.low
+		var high: Vector2i = next.high
+		# Wall faces lie on the column edges: the rect starts just inside the
+		# room (the far walls' inner faces stay) and ends just beyond the
+		# near walls' outer faces (they are cut).
+		RenderingServer.global_shader_parameter_set("cutaway_rect",Vector4(low.x*COLUMN+EDGE,low.y*COLUMN+EDGE,(high.x+2)*COLUMN+EDGE,(high.y+2)*COLUMN+EDGE))
+		RenderingServer.global_shader_parameter_set("cutaway_floor",float(next.floor)*STEP)
+	for chunk: Vector2i in touched: _rebuild_if_resident(chunk)
+
 # --- Pieces ---------------------------------------------------------------------
 
 func _piece(root: Node3D, body: StaticBody3D, boxes: Boxes, value: Dictionary, layer: StructureLayer) -> void:
@@ -191,9 +249,11 @@ func _door(root: Node3D, body: StaticBody3D, boxes: Boxes, value: Dictionary, ba
 	var post := 0.07
 	var thick := 0.1
 	var mid := COLUMN*0.5
+	var shown := minf(height,_clip(value,base))
 	for side: float in [0.0,COLUMN-post]:
+		if shown<=0.0: break
 		var low := base+(Vector3(side,0,mid-thick) if along else Vector3(mid-thick,0,side))
-		var high := low+(Vector3(post,height,thick*2.0) if along else Vector3(thick*2.0,height,post))
+		var high := low+(Vector3(post,shown,thick*2.0) if along else Vector3(thick*2.0,shown,post))
 		boxes.box(low,high,"top:cobblestone","side:cobblestone")
 	var hinge := Node3D.new()
 	hinge.name = "Door"
@@ -201,10 +261,13 @@ func _door(root: Node3D, body: StaticBody3D, boxes: Boxes, value: Dictionary, ba
 	var leaf := MeshInstance3D.new()
 	var leaf_boxes := Boxes.new()
 	var width := COLUMN-post*2.0
-	if along: leaf_boxes.box(Vector3(0,0,-thick*0.5),Vector3(width,height-0.02,thick*0.5),"top:"+WOOD,"side:"+WOOD)
-	else: leaf_boxes.box(Vector3(-thick*0.5,0,0),Vector3(thick*0.5,height-0.02,width),"top:"+WOOD,"side:"+WOOD)
-	var ring := Vector3(width-0.09,1.0,-thick*0.5-0.02) if along else Vector3(-thick*0.5-0.02,1.0,width-0.09)
-	leaf_boxes.box(ring,ring+Vector3(0.04,0.06,0.02) if along else ring+Vector3(0.02,0.06,0.04),"flat:"+BRONZE.to_html(false),"flat:"+BRONZE.to_html(false))
+	var leaf_height := minf(height-0.02,shown)
+	if leaf_height>0.0:
+		if along: leaf_boxes.box(Vector3(0,0,-thick*0.5),Vector3(width,leaf_height,thick*0.5),"top:"+WOOD,"side:"+WOOD)
+		else: leaf_boxes.box(Vector3(-thick*0.5,0,0),Vector3(thick*0.5,leaf_height,width),"top:"+WOOD,"side:"+WOOD)
+	if leaf_height>1.06:
+		var ring := Vector3(width-0.09,1.0,-thick*0.5-0.02) if along else Vector3(-thick*0.5-0.02,1.0,width-0.09)
+		leaf_boxes.box(ring,ring+Vector3(0.04,0.06,0.02) if along else ring+Vector3(0.02,0.06,0.04),"flat:"+BRONZE.to_html(false),"flat:"+BRONZE.to_html(false))
 	leaf.mesh = leaf_boxes.commit()
 	hinge.add_child(leaf)
 	var open: bool = value.data.open
@@ -230,12 +293,14 @@ func _window(body: StaticBody3D, boxes: Boxes, value: Dictionary, base: Vector3)
 	var span := func(from: float, to: float, low_y: float, high_y: float, thick: float) -> Array:
 		if along: return [base+Vector3(from,low_y,mid-thick*0.5),base+Vector3(to,high_y,mid+thick*0.5)]
 		return [base+Vector3(mid-thick*0.5,low_y,from),base+Vector3(mid+thick*0.5,high_y,to)]
+	_collide(body,base,base+Vector3(COLUMN,height,COLUMN))
+	# In a cut wall the window goes with the wall.
+	if _clip(value,base)<height: return
 	for part: Array in [span.call(0,COLUMN,0,frame,depth+0.06),span.call(0,COLUMN,height-frame,height,depth),
 			span.call(0,frame,0,height,depth),span.call(COLUMN-frame,COLUMN,0,height,depth)]:
 		boxes.box(part[0],part[1],"top:"+WOOD,"side:"+WOOD)
 	var pane: Array = span.call(frame,COLUMN-frame,frame,height-frame,0.03)
 	boxes.box(pane[0],pane[1],"glass","glass")
-	_collide(body,base,base+Vector3(COLUMN,height,COLUMN))
 
 ## Fence: a post per column and two rails toward fenced neighbours.
 func _fence(body: StaticBody3D, boxes: Boxes, value: Dictionary, base: Vector3, layer: StructureLayer) -> void:
@@ -472,18 +537,58 @@ func _update_preview() -> void:
 
 # --- Stepped door and lid swing -------------------------------------------------------
 
-## Swings a door leaf (or chest lid) to `open` in three hard frames.
+## Door / lid swing (user decision 2026-09-27): five hard frames toward the
+## target, then a settle: opening swings a little past and back, closing
+## knocks against the frame and bounces a hair ("clack"). No interpolation.
+const SWING_FRAMES := [0.2,0.45,0.7,0.9,1.0]
+const SWING_OPEN_SETTLE := [1.07,1.0]
+const SWING_CLOSE_SETTLE := [0.96,1.0]
+const SWING_FRAME_SECONDS := 0.055
+const SWING_SECONDS := SWING_FRAME_SECONDS*7.0
+const DUST := Color("b9ab8e")
+
+## Swings a door leaf (rotation y) or chest lid (rotation x) to `target`.
 static func swing(node: Node3D, target: float) -> void:
 	if not is_instance_valid(node): return
-	var start := node.rotation.y if node.name=="Door" else node.rotation.x
+	var door := node.name=="Door"
+	var start := node.rotation.y if door else node.rotation.x
+	if is_equal_approx(start,target): return
+	var opening := absf(target)>absf(start)
 	var tween := node.create_tween()
-	for index in range(1,4):
-		var value := lerpf(start,target,float(index)/3.0)
+	for fraction: float in SWING_FRAMES+(SWING_OPEN_SETTLE if opening else SWING_CLOSE_SETTLE):
+		var value := lerpf(start,target,fraction)
 		tween.tween_callback(func() -> void:
 			if not is_instance_valid(node): return
-			if node.name=="Door": node.rotation.y = value
+			if door: node.rotation.y = value
 			else: node.rotation.x = value)
-		tween.tween_interval(0.06)
+		tween.tween_interval(SWING_FRAME_SECONDS)
+	if door: _dust(node)
+
+## A few dust motes kick up at the threshold of a swinging door and drift
+## up in hard steps, then vanish.
+static func _dust(hinge: Node3D) -> void:
+	var parent := hinge.get_parent() as Node3D
+	if parent==null: return
+	var along: bool = hinge.get_meta("along",true)
+	var sill := hinge.position+(Vector3(COLUMN*0.5,0.03,0) if along else Vector3(0,0.03,COLUMN*0.5))
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3.ONE*0.05
+	for index in range(4):
+		var mote := MeshInstance3D.new()
+		mote.mesh = mesh
+		mote.material_override = _flat(DUST,true)
+		mote.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var side := (index-1.5)*0.12
+		mote.position = sill+(Vector3(side,0,0) if along else Vector3(0,0,side))
+		parent.add_child(mote)
+		var drift := Vector3(side*0.4,0.07,0.04 if along else 0.0)
+		var tween := mote.create_tween()
+		tween.tween_interval(0.04*index)
+		for step in range(4):
+			tween.tween_callback(func() -> void:
+				if is_instance_valid(mote): mote.position += drift)
+			tween.tween_interval(0.07)
+		tween.tween_callback(mote.queue_free)
 
 ## The door hinge node of a door piece in the resident scene, or null.
 func door_node(id: String) -> Node3D:
@@ -550,6 +655,7 @@ static func _vertex_colour() -> StandardMaterial3D:
 	material.vertex_color_use_as_albedo = true
 	material.roughness = 1.0
 	material.metallic_specular = 0.0
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_materials["vertex"] = material
 	return material
 
@@ -562,6 +668,7 @@ static func _flat(colour: Color, unshaded: bool = false) -> StandardMaterial3D:
 	material.metallic_specular = 0.0
 	if unshaded: material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	if colour.a<1.0: material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_materials[key] = material
 	return material
 
@@ -594,6 +701,8 @@ static func material(key: String) -> Material:
 	result.roughness = 1.0
 	result.metallic_specular = 0.0
 	result.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	# Both sides: the box faces are wound like the terrain walls.
+	result.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if key=="outline":
 		result.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		result.albedo_color = NAVY

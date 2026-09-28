@@ -66,6 +66,8 @@ func _ready() -> void:
 		if ramp.has(key): eye_material.set_shader_parameter("ramp_"+key,float(ramp[key]))
 	for key in ["outline_max","eye_min"]:
 		if ramp.has(key): eye_material.set_shader_parameter(key,float(ramp[key]))
+	# Sprite depth rule (A4): depth from the body capsule's front.
+	eye_material.set_shader_parameter("depth_radius",0.46)
 	visual.material_override = eye_material
 	sun_shadow = SpriteSunShadow.attach(visual)
 	contact_shadow = ContactShadow.create(Vector2(0.8,0.4))

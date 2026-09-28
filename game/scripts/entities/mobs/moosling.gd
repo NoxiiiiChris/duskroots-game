@@ -91,6 +91,8 @@ func _ready() -> void:
 	halo_material.shader = HALO_SHADER
 	halo_material.set_shader_parameter("texel_size",Vector2(1.0/float(data.frame_size[0]),1.0/float(data.frame_size[1])))
 	crack_material.next_pass = halo_material
+	# Sprite depth rule (A4): depth from the body capsule's front.
+	for pass_material: ShaderMaterial in [crack_material,halo_material]: pass_material.set_shader_parameter("depth_radius",0.3)
 	visual.material_override = crack_material
 	add_child(visual)
 	sun_shadow = SpriteSunShadow.attach(visual)

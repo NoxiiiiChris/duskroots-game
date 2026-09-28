@@ -1,5 +1,13 @@
 # Current state
 
+2026-09-27 A4 (branch `claude/elegant-davinci-15e1f0`, not merged yet):
+building beyond terrain exists — a structure layer (pieces and plates on
+the 0.5 m column grid, own region files), a headless structure authority
+(costs, support, plots with trust protection, echo, respawn), room
+recognition for homes and the rift-core / chest / fusion artefact panels.
+Decisions: [alpha-plan §7.1](../../alpha-plan.md#71-a4-decisions-user-2026-09-27);
+state and evidence: [progress/alpha-a4.md](../../progress/alpha-a4.md).
+
 2026-09-12 R4 remains `Partially Implemented`: isolated immutable
 `r4-chunk-generation-request-envelope-v1` binds only Ledger.started tickets to
 public Generator-v1 identity, with complete Ledger and generator snapshots.

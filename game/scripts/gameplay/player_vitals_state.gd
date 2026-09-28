@@ -109,6 +109,23 @@ func take_damage(amount: float) -> bool:
 func alive() -> bool:
 	return health>0.0
 
+## A4 respawn: full health and stamina, half the rift energy.
+func respawn() -> void:
+	health = health_max
+	rift_energy = rift_energy_max*0.5
+	stamina = stamina_max
+	recovery_delay = 0.0
+	rift_delay = 0.0
+	_bump()
+
+## A4 home bonus: adds health and rift energy (clamped, never below zero).
+func restore(health_amount: float, rift_amount: float) -> void:
+	if not is_finite(health_amount) or not is_finite(rift_amount) or health<=0.0: return
+	var before := [health,rift_energy]
+	health = clampf(health+maxf(0.0,health_amount),0.0,health_max)
+	rift_energy = clampf(rift_energy+maxf(0.0,rift_amount),0.0,rift_energy_max)
+	if before!=[health,rift_energy]: _bump()
+
 func rest() -> void:
 	health = health_max
 	rift_energy = rift_energy_max

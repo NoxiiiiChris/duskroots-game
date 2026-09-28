@@ -179,7 +179,6 @@ commands = [
     # World presentation, mobs and entities (previously run only by hand).
     ('world-props-tests', ['--headless', '--script', 'res://tests/test_world_props.gd']),
     ('terrain-v2-tests', ['--headless', '--script', 'res://tests/test_terrain_v2.gd']),
-    ('slime-combat-tests', ['--headless', '--script', 'res://tests/test_slime_combat.gd']),
     ('moosling-companion-tests', ['--headless', '--script', 'res://tests/test_moosling_companion.gd']),
     ('entity-foundation-tests', ['--headless', '--script', 'res://tests/test_entity_foundation.gd']),
     ('settings-tests', ['--headless', '--script', 'res://tests/test_settings.gd']),

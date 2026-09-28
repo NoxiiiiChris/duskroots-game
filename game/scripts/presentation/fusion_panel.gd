@@ -1,100 +1,99 @@
 class_name FusionPanel
-extends Control
-## Fusion panel (A3, alpha-plan §5.1): F / controller Back opens it. Two
-## ingredient slots take known materials or element ingredients; holding
-## the fuse button (LMB / A) converts continuously (FUSE_RATE results per
-## second) through DuskrootWorld.fuse until released or out of ingredients
-## or energy. A matching pair is discovered on the first try (+XP) and then
-## listed under known recipes (click a row to fill both slots); a wrong pair
-## costs nothing. Drawn in native pixels like the rift-tool HUD, with the
-## generated frames/icons (RiftUiArt) and crisp outlined text.
+extends ArtefactPanel
+## Fusion altar (A3 fusion, A4 artefact look, alpha-plan §5.1 / §7.1): F /
+## controller Back unfolds the slate altar beside the player. Its two
+## crucibles take the ingredients (click a crucible to empty it), the rift
+## channels light up once both are filled, the diamond socket shows the
+## result of a known recipe and the plaque below counts how much of it the
+## memory holds. Holding the socket or plaque (LMB / A) fuses continuously
+## (FUSE_RATE per second) through DuskrootWorld.fuse; matter streams along
+## the channels in hard steps. A matching pair is discovered on the first
+## try (+XP); a wrong pair costs nothing. Under the altar: the ingredient
+## tray (held materials and the element ingredients) and the known recipes
+## as icon equations (click one to fill both crucibles). Little text.
 
-signal closed
-
-const ACCENT := RiftToolHud.ACCENT
-const IDLE := RiftToolHud.IDLE
-const DIM := RiftToolHud.DIM
-const PANEL := Color(0.07,0.08,0.12,0.94)
-const FRAME := RiftToolHud.FRAME
-const WIDTH := 236
-const CELL := 26
-const COLUMNS := 8
+const ALTAR := "fusion_altar"
+## Altar anatomy (HD texels, measured on fusion_altar_hd).
+const CRUCIBLES := [Vector2(47,31),Vector2(224,31)]
+const CRUCIBLE_RADIUS := 17.0
+## The altar's own inlaid channels (teal texels inside CHANNEL_AREA) light
+## up; a spark steps along each channel path (crucible -> socket).
+const CHANNEL_AREA := Rect2i(60,18,150,42)
+const PATHS := [[Vector2(72,36),Vector2(96,36),Vector2(110,48)],[Vector2(196,36),Vector2(172,36),Vector2(158,48)]]
+const SPARK := Color(0.86,1.0,0.96)
+const SOCKET := Vector2(134,41)
+const PLAQUE := Rect2(112,63,46,15)
+const TRAY_TOP := 96.0
+const CELL := Vector2(24,26)
+const COLUMNS := 10
+const RECIPE := Vector2(86,18)
+const RECIPE_COLUMNS := 3
 const FUSE_RATE := 5.0
 const MESSAGE_SECONDS := 1.8
+const STREAM_SECONDS := 0.4
 
-var app: Node
-var hud: RiftToolHud
 var slots: Array[String] = ["",""]
 var message := ""
 var fusing := false
-## Controller focus index over targets() (-1: mouse).
-var focus := -1
-var _pixel := 2
 var _message_time := 0.0
 var _fuse_timer := 0.0
-var _targets: Array = []
-
-func configure(owner_app: Node, tool_hud: RiftToolHud) -> void:
-	app = owner_app
-	hud = tool_hud
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	hide()
-
-func is_open() -> bool:
-	return visible
+var _stream := 0.0
+static var _channels: Texture2D
 
 func toggle() -> void:
-	if visible: close()
+	if is_open(): close()
 	else: open()
 
 func open() -> void:
 	fusing = false
-	focus = -1
-	show()
-	# The panel owns the buttons while open (A would also jump).
-	if app.player!=null and is_instance_valid(app.player): app.player.controls_enabled = false
+	var anchor_at: Variant = null
+	if app!=null and app.player!=null and is_instance_valid(app.player): anchor_at = (app.player.global_position as Vector3)+Vector3.UP*1.0
+	open_at(anchor_at)
 
 func close() -> void:
 	fusing = false
-	hide()
-	if app!=null and not app.menu_open and app.player!=null and is_instance_valid(app.player): app.player.controls_enabled = true
-	closed.emit()
+	super.close()
 
 func memory() -> MatterMemory:
 	return app.session.world.player_matter("local") if app!=null and app.session!=null and app.session.world!=null else null
 
-## Ingredients offered: known materials, then the element ingredients.
+## Ingredients offered: materials the memory holds now, then the element
+## ingredients (an empty material wastes a slot, like on the radial).
 func ingredients() -> Array[String]:
 	var result: Array[String] = []
 	var known := memory()
 	if known==null: return result
 	for id: String in MaterialRegistry.IDS:
-		if known.knows(id): result.append(id)
+		if known.knows(id) and known.amount(id)>0: result.append(id)
 	if not result.is_empty(): result.append_array(MaterialRegistry.elements())
 	return result
 
 func pick(id: String) -> void:
-	if slots[0].is_empty(): slots[0] = id
-	elif slots[1].is_empty(): slots[1] = id
-	else: slots[1] = id
+	var index := 0 if slots[0].is_empty() else 1
+	slots[index] = id
+	burst(CRUCIBLES[index],4,["mote_glint","mote_essence"])
 
 ## One fusion step with the current slots. Returns the world result.
 func fuse_once() -> Dictionary:
 	if slots[0].is_empty() or slots[1].is_empty(): return {"ok":false,"reason":"nothing"}
 	var result: Dictionary = app.session.world.fuse("local",slots[0],slots[1])
-	if result.ok and result.discovered: _say(DuskrootLocale.t("FUSION_NEW") % _name(MaterialRegistry.result_of(result.recipe)))
-	elif not result.ok: _say(DuskrootLocale.t({"nothing":"FUSION_NOTHING","energy":"TOOL_NO_ENERGY"}.get(result.reason,"FUSION_MATTER")))
+	if result.ok:
+		_stream = STREAM_SECONDS
+		if result.discovered: burst(SOCKET,8)
+		if result.discovered: _say(DuskrootLocale.t("FUSION_NEW") % _name(MaterialRegistry.result_of(result.recipe)))
+	else:
+		_say(DuskrootLocale.t({"nothing":"FUSION_NOTHING","energy":"TOOL_NO_ENERGY"}.get(result.reason,"FUSION_MATTER")))
 	return result
 
-func _say(text: String) -> void:
-	message = text
+func _say(value: String) -> void:
+	message = value
 	_message_time = MESSAGE_SECONDS
 
 static func _name(id: String) -> String:
 	if MaterialRegistry.is_element(id): return DuskrootLocale.t("ELEMENT_"+MaterialRegistry.element_of(id).to_upper())
 	return DuskrootLocale.t("MAT_"+id.to_upper())
+
+# --- Input -----------------------------------------------------------------------
 
 func _input(event: InputEvent) -> void:
 	if app==null or not app.started or app.menu_open: return
@@ -103,119 +102,150 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if not visible: return
-	if event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_B:
-		close()
-	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
-		focus = -1
-		if event.pressed: _activate(_target_at(event.position/float(_pixel)))
-		else: fusing = false
-	elif event is InputEventJoypadButton and event.button_index==JOY_BUTTON_A:
-		if event.pressed: _activate(focus)
-		else: fusing = false
-	elif event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN]:
-		var step: int = {JOY_BUTTON_DPAD_LEFT:-1,JOY_BUTTON_DPAD_RIGHT:1,JOY_BUTTON_DPAD_UP:-COLUMNS,JOY_BUTTON_DPAD_DOWN:COLUMNS}[event.button_index]
-		focus = clampi(maxi(focus,0)+step,0,maxi(0,_targets.size()-1))
-	else:
-		return
-	get_viewport().set_input_as_handled()
+	if (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not event.pressed) or (event is InputEventJoypadButton and event.button_index==JOY_BUTTON_A and not event.pressed):
+		fusing = false
+	super._input(event)
 
-func _activate(index: int) -> void:
-	if index<0 or index>=_targets.size(): return
-	var target: Dictionary = _targets[index]
-	match str(target.kind):
-		"ingredient": pick(target.id)
-		"slot": slots[int(target.index)] = ""
-		"recipe": slots.assign(MaterialRegistry.RECIPES[target.id].pair)
+func _activate(entry: Dictionary) -> void:
+	match str(entry.kind):
+		"ingredient": pick(entry.id)
+		"slot": slots[int(entry.index)] = ""
+		"recipe":
+			slots.assign(MaterialRegistry.RECIPES[entry.id].pair)
+			for crucible: Vector2 in CRUCIBLES: burst(crucible,3,["mote_glint","mote_essence"])
 		"fuse":
 			fusing = true
 			_fuse_timer = 0.0
 
-func _target_at(point: Vector2) -> int:
-	for index in range(_targets.size()):
-		if (_targets[index].rect as Rect2).has_point(point): return index
-	return -1
-
 func _process(delta: float) -> void:
-	if visible and (app==null or not app.started or app.menu_open):
-		close()
-		return
-	if not visible: return
-	_pixel = DuskrootUiScale.hud_scale(Vector2i(get_viewport_rect().size))
-	_message_time = maxf(0.0,_message_time-delta)
-	if _message_time<=0.0: message = ""
-	if fusing:
-		_fuse_timer -= delta
-		if _fuse_timer<=0.0:
-			_fuse_timer += 1.0/FUSE_RATE
-			if not fuse_once().ok: fusing = false
-	queue_redraw()
+	if visible:
+		_message_time = maxf(0.0,_message_time-delta)
+		if _message_time<=0.0: message = ""
+		_stream = maxf(0.0,_stream-delta)
+		if fusing:
+			_fuse_timer -= delta
+			if _fuse_timer<=0.0:
+				_fuse_timer += 1.0/FUSE_RATE
+				if not fuse_once().ok: fusing = false
+	super._process(delta)
 
-func _text(at: Vector2, value: String, align: int, width: float, size: float, colour: Color, bold: bool = false) -> void:
-	RiftUiArt.text(self,DuskrootTypography.SCREEN_BOLD if bold else DuskrootTypography.SCREEN_REGULAR,at,value,align,width,size,colour,float(_pixel))
+# --- Drawing ----------------------------------------------------------------------
 
-func _draw() -> void:
-	var p := float(_pixel)
-	var screen := get_viewport_rect().size/p
-	draw_set_transform(Vector2.ZERO,0.0,Vector2(p,p))
+func _panel_size() -> Vector2:
+	var recipes := memory().recipes.size() if memory()!=null else 0
+	var rows := ceili(ingredients().size()/float(COLUMNS))
+	var height := TRAY_TOP+rows*CELL.y+8.0
+	if recipes>0: height += 6.0+ceili(recipes/float(RECIPE_COLUMNS))*RECIPE.y+6.0
+	return Vector2(art_size(ALTAR).x,height)
+
+func _draw_panel(_at: Vector2) -> void:
 	var known := memory()
 	var items := ingredients()
-	var recipes: Array[String] = known.recipes.duplicate() if known!=null else []
-	var rows := ceili(items.size()/float(COLUMNS))
-	var height := 30+rows*(CELL+9)+40+(16+recipes.size()*15 if not recipes.is_empty() else 0)+24
-	var origin := Vector2(floorf((screen.x-WIDTH)*0.5),floorf((screen.y-height)*0.5))
-	_targets.clear()
-	RiftUiArt.frame(self,"panel",Rect2(origin,Vector2(WIDTH,height)))
-	_text(origin+Vector2(0,18),DuskrootLocale.t("FUSION_TITLE"),HORIZONTAL_ALIGNMENT_CENTER,WIDTH,11,ACCENT,true)
-	var y := origin.y+26
-	if items.is_empty():
-		_text(Vector2(origin.x,y+14),DuskrootLocale.t("FUSION_EMPTY"),HORIZONTAL_ALIGNMENT_CENTER,WIDTH,8,IDLE)
-	var left := origin.x+(WIDTH-COLUMNS*CELL)*0.5
+	var extent := _panel_size()
+	# Tray and recipe slab behind the altar's feet.
+	RiftUiArt.frame(self,"panel",Rect2(Vector2(10,TRAY_TOP-14),Vector2(extent.x-20,extent.y-TRAY_TOP+14)))
+	draw_art(ALTAR,Vector2.ZERO)
+	_draw_crucibles()
+	_draw_socket(known)
+	_draw_tray(items,known)
+	_draw_recipes(known)
+	if not message.is_empty():
+		text(Vector2(0,-6),message,HORIZONTAL_ALIGNMENT_CENTER,extent.x,8,WARN if message==DuskrootLocale.t("FUSION_NOTHING") else ACCENT,true)
+
+func _draw_crucibles() -> void:
+	var filled := not slots[0].is_empty() and not slots[1].is_empty()
+	var flowing := fusing or _stream>0.0
+	# The inlaid channels: a faint breath once both crucibles are filled, a
+	# little brighter while matter flows. Never more than a glow on the stone.
+	if filled and channels()!=null:
+		var lit := 0.12+0.1*pulse()
+		if flowing: lit = [0.3,0.42][int(_time*8.0)%2]
+		draw_texture(channels(),Vector2.ZERO,Color(1,1,1,lit))
+	for index in range(2):
+		var centre: Vector2 = CRUCIBLES[index]
+		var rect := Rect2(centre-Vector2.ONE*CRUCIBLE_RADIUS,Vector2.ONE*CRUCIBLE_RADIUS*2.0)
+		var slot := target("slot",rect,{"index":index})
+		if slots[index].is_empty(): continue
+		# A stepped bob of the ingredient inside its crucible.
+		var bob := float([0,-1,-1,0][int(_time*4.0+index*2)%4])
+		icon(RiftUiArt.ingredient(slots[index]),centre+Vector2(0,bob),20.0,hovered(slot))
+		# Matter on its way: one small spark steps along the channel.
+		if filled and (fusing or _stream>0.0): _spark(PATHS[index])
+
+## A 2 x 2 spark at one of 8 stepped positions along a channel path.
+func _spark(path: Array) -> void:
+	var first: Vector2 = path[0]
+	var bend: Vector2 = path[1]
+	var last: Vector2 = path[2]
+	var t := float(int(_time*10.0)%8)/7.0
+	var along := first.distance_to(bend)
+	var total := along+bend.distance_to(last)
+	var at := first.lerp(bend,t*total/along) if t*total<=along else bend.lerp(last,(t*total-along)/(total-along))
+	draw_rect(Rect2(at.floor()-Vector2.ONE,Vector2(2,2)),SPARK)
+
+## The altar's teal channel texels as a light mask (built once).
+static func channels() -> Texture2D:
+	if _channels!=null: return _channels
+	var source := art(ALTAR)
+	if source==null: return null
+	var image := source.get_image()
+	if image.is_compressed(): image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	var mask := Image.create(image.get_width(),image.get_height(),false,Image.FORMAT_RGBA8)
+	for y in range(CHANNEL_AREA.position.y,CHANNEL_AREA.end.y):
+		for x in range(CHANNEL_AREA.position.x,CHANNEL_AREA.end.x):
+			var texel := image.get_pixel(x,y)
+			if texel.a>0.5 and texel.g>0.55 and texel.r<0.55: mask.set_pixel(x,y,SPARK)
+	_channels = ImageTexture.create_from_image(mask)
+	return _channels
+
+func _draw_socket(known: MatterMemory) -> void:
+	var recipe := MaterialRegistry.recipe_for(slots[0],slots[1]) if not slots[0].is_empty() and not slots[1].is_empty() else ""
+	var shown := MaterialRegistry.result_of(recipe) if known!=null and known.has_recipe(recipe) else ""
+	var fuse := target("fuse",Rect2(SOCKET-Vector2(14,16),Vector2(28,32)))
+	var plaque := target("fuse",PLAQUE)
+	var focused := hovered(fuse) or hovered(plaque) or fusing
+	if shown.is_empty():
+		var filled := not slots[0].is_empty() and not slots[1].is_empty()
+		text(SOCKET+Vector2(-10,4),"?",HORIZONTAL_ALIGNMENT_CENTER,20,10,ACCENT if filled else DIM,true)
+		return
+	var lift := -1.0 if fusing and int(_time*8.0)%2==0 else 0.0
+	icon("mat_"+shown,SOCKET+Vector2(0,lift),18.0,focused)
+	text(PLAQUE.position+Vector2(0,11),_short(counted("result"+shown,known.amount(shown))),HORIZONTAL_ALIGNMENT_CENTER,PLAQUE.size.x,7.5,ACCENT if focused else IDLE,true)
+
+func _draw_tray(items: Array[String], known: MatterMemory) -> void:
+	var left := (art_size(ALTAR).x-COLUMNS*CELL.x)*0.5
 	for index in range(items.size()):
 		var id := items[index]
-		var at := Vector2(left+(index%COLUMNS)*CELL,y+(index/COLUMNS)*(CELL+9))
-		var rect := Rect2(at+Vector2(1,1),Vector2(CELL-2,CELL-2))
-		_targets.append({"kind":"ingredient","id":id,"rect":rect})
-		RiftUiArt.frame(self,"ingredient_slot",rect)
-		RiftUiArt.icon(self,RiftUiArt.ingredient(id),rect.get_center())
-		if focus==_targets.size()-1 or id in slots: draw_rect(rect,ACCENT,false,1.0)
+		var at := Vector2(left+(index%COLUMNS)*CELL.x,TRAY_TOP+(index/COLUMNS)*CELL.y)
+		var rect := Rect2(at,CELL)
+		var entry := target("ingredient",rect,{"id":id})
+		var chosen := id in slots
+		icon(RiftUiArt.ingredient(id),at+Vector2(CELL.x*0.5,9),14.0,hovered(entry) or chosen,Color.WHITE if not chosen else Color(1,1,1,0.55))
 		if not MaterialRegistry.is_element(id) and known!=null:
-			_text(at+Vector2(0,CELL+6),_short(known.amount(id)),HORIZONTAL_ALIGNMENT_CENTER,CELL,7.5,DIM)
-	y += rows*(CELL+9)+6
-	RiftUiArt.frame(self,"separator",Rect2(Vector2(origin.x+12,y-5),Vector2(WIDTH-24,6)))
-	# Slots: A + B -> result.
-	var result := MaterialRegistry.recipe_for(slots[0],slots[1]) if not slots[0].is_empty() and not slots[1].is_empty() else ""
-	var shown := MaterialRegistry.result_of(result) if known!=null and known.has_recipe(result) else ""
-	var row_x := origin.x+16
-	for index in range(2):
-		var rect := Rect2(Vector2(row_x+index*46,y+4),Vector2(28,28))
-		_targets.append({"kind":"slot","index":index,"rect":rect})
-		RiftUiArt.frame(self,"ingredient_slot",rect)
-		if focus==_targets.size()-1: draw_rect(rect,ACCENT,false,1.0)
-		if not slots[index].is_empty(): RiftUiArt.icon(self,RiftUiArt.ingredient(slots[index]),rect.get_center())
-	_text(Vector2(row_x+28,y+23),"+",HORIZONTAL_ALIGNMENT_CENTER,18,11,IDLE,true)
-	_text(Vector2(row_x+74,y+23),">",HORIZONTAL_ALIGNMENT_CENTER,18,11,IDLE,true)
-	var fuse := Rect2(Vector2(row_x+94,y+4),Vector2(WIDTH-row_x+origin.x-94-16,28))
-	_targets.append({"kind":"fuse","rect":fuse})
-	draw_style_box(RiftUiArt.box("button_active" if fusing or focus==_targets.size()-1 else "button_normal"),fuse)
-	if not shown.is_empty(): RiftUiArt.icon(self,"mat_"+shown,fuse.position+Vector2(18,14))
-	_text(fuse.position+Vector2(30 if not shown.is_empty() else 0,18),"?" if shown.is_empty() else _name(shown),
-		HORIZONTAL_ALIGNMENT_CENTER,fuse.size.x-(30 if not shown.is_empty() else 0),9,ACCENT,true)
-	y += 40
-	if not recipes.is_empty():
-		_text(Vector2(origin.x+14,y+8),DuskrootLocale.t("FUSION_KNOWN"),HORIZONTAL_ALIGNMENT_LEFT,0,8.5,DIM)
-		y += 16
-		for id: String in recipes:
-			var rect := Rect2(Vector2(origin.x+10,y),Vector2(WIDTH-20,14))
-			_targets.append({"kind":"recipe","id":id,"rect":rect})
-			if focus==_targets.size()-1: draw_style_box(RiftUiArt.box("row_highlight"),rect)
-			var pair: Array = MaterialRegistry.RECIPES[id].pair
-			var amounts: Dictionary = MaterialRegistry.RECIPES[id].amounts
-			var text := "%s %s + %s = %s" % [str(amounts.get(pair[0],1)) if not MaterialRegistry.is_element(pair[0]) else "",_name(pair[0]),_name(pair[1]),_name(MaterialRegistry.result_of(id))]
-			_text(rect.position+Vector2(6,10.5),text.strip_edges(),HORIZONTAL_ALIGNMENT_LEFT,0,8.5,IDLE)
-			y += 15
-	_text(Vector2(origin.x,origin.y+height-10),DuskrootLocale.t("FUSION_HINT"),HORIZONTAL_ALIGNMENT_CENTER,WIDTH,7.5,DIM)
-	if not message.is_empty():
-		_text(Vector2(0,origin.y-8),message,HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,Color("ffb49a") if message==DuskrootLocale.t("FUSION_NOTHING") else ACCENT,true)
+			text(at+Vector2(0,CELL.y-2),_short(known.amount(id)),HORIZONTAL_ALIGNMENT_CENTER,CELL.x,7,ACCENT if hovered(entry) else IDLE)
+
+## Known recipes as icon equations: A + B = result.
+func _draw_recipes(known: MatterMemory) -> void:
+	if known==null or known.recipes.is_empty(): return
+	var rows := ceili(ingredients().size()/float(COLUMNS))
+	var top := TRAY_TOP+rows*CELL.y+8.0
+	var width := art_size(ALTAR).x
+	draw_line(Vector2(24,top),Vector2(width-24,top),Color(RiftToolHud.BRONZE,0.5),1.0)
+	var left := (width-RECIPE_COLUMNS*RECIPE.x)*0.5
+	for index in range(known.recipes.size()):
+		var id: String = known.recipes[index]
+		var at := Vector2(left+(index%RECIPE_COLUMNS)*RECIPE.x,top+6.0+(index/RECIPE_COLUMNS)*RECIPE.y)
+		var entry := target("recipe",Rect2(at,RECIPE),{"id":id})
+		var hot := hovered(entry)
+		if hot: draw_style_box(RiftUiArt.box("row_highlight"),Rect2(at,RECIPE))
+		var pair: Array = MaterialRegistry.RECIPES[id].pair
+		var colour := ACCENT if hot else DIM
+		icon(RiftUiArt.ingredient(pair[0]),at+Vector2(10,9),11.0,hot)
+		text(at+Vector2(17,12),"+",HORIZONTAL_ALIGNMENT_CENTER,12,7,colour,true)
+		icon(RiftUiArt.ingredient(pair[1]),at+Vector2(36,9),11.0,hot)
+		text(at+Vector2(43,12),"=",HORIZONTAL_ALIGNMENT_CENTER,12,7,colour,true)
+		icon("mat_"+MaterialRegistry.result_of(id),at+Vector2(66,9),12.0,hot)
 
 static func _short(amount: int) -> String:
 	return str(amount) if amount<1000 else ("%dk" % (amount/1000))

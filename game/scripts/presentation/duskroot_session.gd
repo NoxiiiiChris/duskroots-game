@@ -106,7 +106,8 @@ func _process(delta: float) -> void:
 	# Authority clock drives presentation. Neither lighting nor UI owns time.
 	app.apply_atmosphere(Clock.night_factor(int(world.state.minute)))
 	weather_particles.position = app.player.position+Vector3(0,7,0)
-	weather_particles.emitting = app.started and world.state.weather=="rain"
+	# No rain inside a home (A4).
+	weather_particles.emitting = app.started and world.state.weather=="rain" and not (app.base!=null and app.base.at_home)
 
 func _physics_process(delta: float) -> void:
 	if app==null or app.player==null or world==null:
@@ -117,9 +118,12 @@ func _physics_process(delta: float) -> void:
 	app.player.sprint_allowed = world.exert("local",delta,wants)
 	var vitals: PlayerVitalsState = world.player_vitals("local")
 	if vitals!=null and not vitals.alive():
-		# Minimal defeat rule until the combat milestone defines penalties.
-		world.rest("local")
-		app.reset_position()
+		# A4: an echo stays behind, the player respawns at their core.
+		if app.base!=null:
+			app.base.defeated()
+		else:
+			world.rest("local")
+			app.reset_position()
 		save_status = DuskrootLocale.t("MSG_COLLAPSED")
 
 func handle_input(event: InputEvent) -> bool:

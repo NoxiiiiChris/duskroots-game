@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 // Built terrain tops per material (A3, look variant C, user decision
 // 2026-09-26): one pixel-art tile (a pack texture, optionally recoloured,
 // or a 16 px material pattern) snapped to the 32 px/m texel grid, with the
@@ -27,6 +28,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (cutaway_hides(world_pos)) discard;
 	vec2 px = floor(world_pos.xz * px_per_metre);
 	vec2 p = (px + 0.5) / px_per_metre;
 	vec3 color = texture(tile, fract(p / tile_metres)).rgb;

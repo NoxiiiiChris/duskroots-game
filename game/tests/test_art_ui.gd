@@ -50,7 +50,7 @@ func run() -> void:
 	var player_light: Node = app.player.get_node_or_null("PlayerLight")
 	check(player_light!=null and player_light.get_node_or_null("WarmCharacterLight") is OmniLight3D and is_zero_approx((player_light.get_node("WarmCharacterLight") as OmniLight3D).light_energy),"Player has no radial world-light halo")
 	var player_glow := app.player.glow_overlay.material_override as ShaderMaterial
-	check(player_light!=null and player_light.get_node_or_null("CharacterGlow")==null and app.player.visual.material_override==null and player_glow!=null and player_glow.shader.resource_path.ends_with("dr_character_white_glow.gdshader") and player_glow.get_shader_parameter("sprite_texture") is Texture2D,"Player's unmodified sprite is rendered 1:1 beneath the synchronized glow overlay")
+	check(player_light!=null and player_light.get_node_or_null("CharacterGlow")==null and _sprite_is_plain(app.player) and player_glow!=null and player_glow.shader.resource_path.ends_with("dr_character_white_glow.gdshader") and player_glow.get_shader_parameter("sprite_texture") is Texture2D,"Player's unmodified sprite is rendered 1:1 beneath the synchronized glow overlay")
 	var player_glow_source := FileAccess.get_file_as_string("res://art/shaders/character/dr_character_white_glow.gdshader")
 	check(player_glow_source.contains("white_mask") and player_glow_source.contains("white_threshold") and player_glow_source.contains("nearby_white") and player_glow_source.contains("outer_outline") and player_glow_source.contains("night_factor"),"Player shader derives a soft white-detail glow and thicker night-only outline")
 	check(app.flashlight is Node3D,"Duskroot flashlight is attached to the presentation scene")
@@ -167,3 +167,9 @@ func run() -> void:
 
 	print("ART UI: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
+
+## A4 sprite depth rule: the player sprite may only carry the depth-rule
+## shader, which draws the frame 1:1 (no recolouring) and corrects depth.
+func _sprite_is_plain(player: Node) -> bool:
+	var material := player.visual.material_override as ShaderMaterial
+	return material!=null and material.shader.resource_path.ends_with("dr_character_sprite.gdshader") and material.get_shader_parameter("sprite_texture") is Texture2D

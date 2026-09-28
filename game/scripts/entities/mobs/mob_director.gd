@@ -116,11 +116,15 @@ func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 	_spawn_moosling(key,coord)
 	_spawn_slime(key,coord)
 
+## A4: no wild mob spawns on a rift-core plot, hostile ones keep out of it.
+func on_plot(point: Vector3) -> bool:
+	return world!=null and world.builds!=null and not world.builds.plot_at(TerrainEdits.column_at(point.x,point.z)).is_empty()
+
 func _spawn_moosling(key: String, coord: ChunkCoord) -> void:
 	var spawn := moosling_for(world.runtime.seed,coord,starter_position())
 	if spawn.is_empty() or mooslings.has(spawn.spawn_id): return
 	var spot := world.open_spot_near(spawn.x,spawn.z)
-	if spot.is_empty(): return
+	if spot.is_empty() or on_plot(Vector3(spot.x,0,spot.z)): return
 	spawn.x = spot.x
 	spawn.z = spot.z
 	if companion!=null and is_instance_valid(companion) and companion.entity.entity_id==spawn.spawn_id: return
@@ -153,7 +157,7 @@ func _spawn_slime(key: String, coord: ChunkCoord) -> void:
 	if Vector2(spawn.x-world.spawn_anchor.x,spawn.z-world.spawn_anchor.z).length()<START_CLEARING: return
 	# Terraces: shift onto the nearest open cell instead of dropping the spawn.
 	var spot := world.open_spot_near(spawn.x,spawn.z)
-	if spot.is_empty(): return
+	if spot.is_empty() or on_plot(Vector3(spot.x,0,spot.z)): return
 	spawn.x = spot.x
 	spawn.z = spot.z
 	if brains.has(spawn.spawn_id): return
@@ -173,6 +177,7 @@ func _spawn_slime(key: String, coord: ChunkCoord) -> void:
 	brain.name = "Brain"
 	slime.add_child(brain)
 	brain.configure(slime,entity,spawn.size,player,world.terrain_ray,spawn.rng)
+	brain.avoid = on_plot
 	brain.defeated.connect(_on_defeated.bind(spawn.spawn_id))
 	slime.contact_hit.connect(_on_slime_contact.bind(brain))
 	brains[spawn.spawn_id] = brain

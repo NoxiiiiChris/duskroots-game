@@ -6,6 +6,13 @@ signal attack_ended(hand: String, direction: String, cancelled: bool)
 const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
 const CharacterLight := preload("res://scripts/presentation/character_light.gd")
 const WHITE_GLOW_SHADER := preload("res://art/shaders/character/dr_character_white_glow.gdshader")
+## Sprite depth rule (A4): the default sprite look plus depth that never sinks
+## into walls or objects behind the figure; radius = the body capsule.
+const SPRITE_SHADER := preload("res://art/shaders/character/dr_character_sprite.gdshader")
+const OCCLUDED_SHADER := preload("res://art/shaders/character/dr_character_occluded.gdshader")
+const SPRITE_DEPTH_RADIUS := 0.32
+## Farthest drop the ground blob shadow follows (m).
+const SHADOW_REACH := 6.0
 const CHARACTER_ID := "rifthollow"
 ## Ground speeds (m/s). Chosen with the clips so the feet never slide: the
 ## walk cycle covers WALK_CYCLE_METRES per loop, so it plays at about 2x
@@ -124,6 +131,8 @@ var showcase_active := false
 var showcase_clip := ""
 var facing := "south"
 var contact_shadow: ContactShadow
+var sprite_material: ShaderMaterial
+var occluded_material: ShaderMaterial
 ## Target ground velocity from input this tick (before easing).
 var desired_motion := Vector3.ZERO
 ## Primary element shown by the accents; set from the PlayerEntity only.
@@ -185,6 +194,10 @@ func _ready() -> void:
 	visual.no_depth_test = false
 	visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	visual.flip_h = false
+	sprite_material = ShaderMaterial.new()
+	sprite_material.shader = SPRITE_SHADER
+	sprite_material.set_shader_parameter("depth_radius",SPRITE_DEPTH_RADIUS)
+	visual.material_override = sprite_material
 	add_child(visual)
 	# Real sun/moon shadow from a camera-yaw twin (no self-shadowed half),
 	# growing out of a small contact shadow at the feet.
@@ -203,9 +216,12 @@ func _ready() -> void:
 	occluded_outline.position = visual.position
 	occluded_outline.offset = visual.offset
 	occluded_outline.texture_filter = visual.texture_filter
-	occluded_outline.no_depth_test = true
-	occluded_outline.modulate = Color(1.0,0.91,0.65,0.42)
-	occluded_outline.visible = false
+	# Only the part really behind something shows (inverted depth test).
+	occluded_material = ShaderMaterial.new()
+	occluded_material.shader = OCCLUDED_SHADER
+	occluded_material.set_shader_parameter("depth_radius",SPRITE_DEPTH_RADIUS)
+	occluded_outline.material_override = occluded_material
+	occluded_outline.visible = true
 	occluded_outline.stop()
 	occluded_outline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(occluded_outline)
@@ -231,16 +247,40 @@ func report_missing_visual_assets_once() -> void:
 	_asset_error_reported = true
 	push_error("Player asset '%s' is missing required directional idle frames; rendering is disabled safely." % CHARACTER_ID)
 
+## The blob shadow stays on the ground under the player (A4 shadow decision
+## 2026-09-27): airborne it lies where the feet will land and shrinks and
+## fades in steps with the height; beyond SHADOW_REACH it is gone.
+func update_contact_shadow() -> void:
+	if contact_shadow==null: return
+	if grounded() and (not jump_active or jump_windup):
+		contact_shadow.visible = true
+		contact_shadow.position.y = 0.03
+		contact_shadow.follow(0.0)
+		return
+	var from := global_position+Vector3.UP*0.1
+	var query := PhysicsRayQueryParameters3D.create(from,from+Vector3.DOWN*SHADOW_REACH,PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES,[get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	contact_shadow.visible = not hit.is_empty()
+	if hit.is_empty(): return
+	var ground: Vector3 = hit.position
+	contact_shadow.global_position.y = ground.y+0.03
+	contact_shadow.follow(global_position.y-ground.y)
+
 func sync_occlusion() -> void:
 	if not visual_assets_ready or occluded_outline==null or visual==null:
 		return
 	occluded_outline.animation = visual.animation
 	occluded_outline.set_frame_and_progress(visual.frame,visual.frame_progress)
+	if sprite_material!=null and visual.sprite_frames.has_animation(visual.animation) and visual.frame<visual.sprite_frames.get_frame_count(visual.animation):
+		var frame_texture := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame)
+		sprite_material.set_shader_parameter("sprite_texture",frame_texture)
+		occluded_material.set_shader_parameter("sprite_texture",frame_texture)
 
 func build_white_glow_overlay() -> void:
 	sprite_glow_material = ShaderMaterial.new()
 	sprite_glow_material.shader = WHITE_GLOW_SHADER
 	sprite_glow_material.render_priority = 1
+	sprite_glow_material.set_shader_parameter("depth_radius",SPRITE_DEPTH_RADIUS)
 	glow_overlay = AnimatedSprite3D.new()
 	glow_overlay.name = "WhiteNightGlow"
 	glow_overlay.sprite_frames = visual.sprite_frames
@@ -828,8 +868,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 	var actual := get_real_velocity()
 	var moving := Vector2(actual.x,actual.z).length_squared()>0.01
-	# Contact shadow only touches the ground while the player does.
-	if contact_shadow!=null: contact_shadow.visible = grounded() and (not jump_active or jump_windup)
+	update_contact_shadow()
 	update_fall_state(delta)
 	if jump_active and not jump_windup and grounded() and velocity.y<=0.0:
 		if not move_input:
@@ -876,10 +915,6 @@ func _physics_process(delta: float) -> void:
 	occluded_outline.position = visual.position
 	if glow_overlay!=null:
 		sync_white_glow_geometry()
-	var camera := get_viewport().get_camera_3d()
-	if camera:
-		var ray := PhysicsRayQueryParameters3D.create(camera.global_position,global_position+Vector3(0,1,0),3,[get_rid()])
-		occluded_outline.visible = not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 func jump_phases() -> Dictionary:
 	var phases := AssetCatalog.clip_phases("characters",CHARACTER_ID,jump_state)

@@ -1146,5 +1146,85 @@
  "MAT_ESSENCE": {
   "en": "Rift essence",
   "de": "Rift-Essenz"
+ },
+ "TOOL_PROTECTED": {
+  "en": "Protected plot",
+  "de": "Geschütztes Grundstück"
+ },
+ "TOOL_OCCUPIED_STRUCTURE": {
+  "en": "Something is in the way",
+  "de": "Da ist schon etwas"
+ },
+ "TOOL_UNSUPPORTED": {
+  "en": "Needs support (max. 3 m overhang)",
+  "de": "Braucht Halt (max. 3 m frei)"
+ },
+ "TOOL_ONE_CORE": {
+  "en": "You already have a rift core",
+  "de": "Du hast schon einen Riftkern"
+ },
+ "TOOL_PLOT_OVERLAP": {
+  "en": "Too close to another plot",
+  "de": "Zu nah an einem anderen Grundstück"
+ },
+ "TOOL_UNEVEN": {
+  "en": "The ground is too uneven",
+  "de": "Der Boden ist zu uneben"
+ },
+ "TOOL_LEVEL": {
+  "en": "Your level is too low",
+  "de": "Dein Level reicht noch nicht"
+ },
+ "TOOL_TREE": {
+  "en": "Needs an energy-tree node",
+  "de": "Braucht einen Knoten im Energiebaum"
+ },
+ "TOOL_MAX_STAGE": {
+  "en": "Highest stage reached",
+  "de": "Höchste Stufe erreicht"
+ },
+ "TOOL_STALE": {
+  "en": "The world changed, try again",
+  "de": "Die Welt hat sich geändert, nochmal"
+ },
+ "BUILD_CORE": {
+  "en": "Rift core",
+  "de": "Riftkern"
+ },
+ "BUILD_DOOR": {
+  "en": "Door",
+  "de": "Tür"
+ },
+ "BUILD_WINDOW": {
+  "en": "Window",
+  "de": "Fenster"
+ },
+ "BUILD_FENCE": {
+  "en": "Fence",
+  "de": "Zaun"
+ },
+ "BUILD_CHEST": {
+  "en": "Chest",
+  "de": "Truhe"
+ },
+ "BUILD_PLATE": {
+  "en": "Plate",
+  "de": "Platte"
+ },
+ "BUILD_ROOF_GABLE": {
+  "en": "Gable roof",
+  "de": "Satteldach"
+ },
+ "BUILD_ROOF_HIP": {
+  "en": "Hip roof",
+  "de": "Walmdach"
+ },
+ "BASE_HOME": {
+  "en": "Home",
+  "de": "Zuhause"
+ },
+ "BASE_RESPAWN_ECHO": {
+  "en": "You fell — an echo of your matter stays behind",
+  "de": "Gefallen – ein Echo deiner Materie bleibt zurück"
  }
 }

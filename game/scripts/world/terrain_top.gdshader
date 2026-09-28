@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 // Terrace tops with blended biomes (v2, 2026-09-23). Every biome has a
 // seamless 256 px pixel-art base tile (8 m) plus a motif overlay that each
 // 8 m block shows rotated, mirrored or not at all, and large stepped
@@ -95,6 +96,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (cutaway_hides(world_pos)) discard;
 	vec2 px = floor(world_pos.xz * px_per_metre);
 	vec2 p = (px + 0.5) / px_per_metre;
 	vec2 cell = floor(p / cell_metres);
