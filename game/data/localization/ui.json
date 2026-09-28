@@ -1262,5 +1262,93 @@
  "BASE_FLOOR": {
   "en": "Floor %d",
   "de": "Etage %d"
+ },
+ "TOOL_OWN_PLOT": {
+  "en": "Furniture only on your own plot",
+  "de": "Einrichtung nur auf dem eigenen Grundstück"
+ },
+ "TOOL_UNKNOWN_PIECE": {
+  "en": "Not learned yet – find a shape splinter",
+  "de": "Noch unbekannt – finde einen Formsplitter"
+ },
+ "TOOL_NO_WALL": {
+  "en": "Needs a wall behind it",
+  "de": "Braucht eine Wand dahinter"
+ },
+ "FURN_BED": {
+  "en": "Bed",
+  "de": "Bett"
+ },
+ "FURN_TABLE": {
+  "en": "Table",
+  "de": "Tisch"
+ },
+ "FURN_CHAIR": {
+  "en": "Chair",
+  "de": "Stuhl"
+ },
+ "FURN_SHELF": {
+  "en": "Shelf",
+  "de": "Regal"
+ },
+ "FURN_RUG": {
+  "en": "Rug",
+  "de": "Teppich"
+ },
+ "FURN_PLANT": {
+  "en": "Plant",
+  "de": "Pflanze"
+ },
+ "FURN_PICTURE": {
+  "en": "Picture",
+  "de": "Bild"
+ },
+ "FURN_LAMP": {
+  "en": "Lamp",
+  "de": "Lampe"
+ },
+ "FURN_LANTERN": {
+  "en": "Lantern",
+  "de": "Laterne"
+ },
+ "FURN_CRYSTAL_LAMP": {
+  "en": "Crystal lamp",
+  "de": "Kristall-Lampe"
+ },
+ "FURN_RIFT_SHELF": {
+  "en": "Rift shelf",
+  "de": "Riss-Regal"
+ },
+ "BASE_BED_SET": {
+  "en": "You will wake here",
+  "de": "Hier wachst du wieder auf"
+ },
+ "BASE_RESTED": {
+  "en": "Rested",
+  "de": "Ausgeruht"
+ },
+ "BASE_SLEEP_WAIT": {
+  "en": "Waiting for everyone to sleep",
+  "de": "Warte, bis alle schlafen"
+ },
+ "BASE_LEARNED_PIECE": {
+  "en": "Learned: %s",
+  "de": "Gelernt: %s"
+ },
+ "COMFORT_0": {
+  "en": "Bare",
+  "de": "Kahl"
+ },
+ "COMFORT_1": {
+  "en": "Simple",
+  "de": "Schlicht"
+ },
+ "COMFORT_2": {
+  "en": "Cosy",
+  "de": "Gemütlich"
+ },
+ "COMFORT_3": {
+  "en": "Snug",
+  "de": "Behaglich"
  }
 }

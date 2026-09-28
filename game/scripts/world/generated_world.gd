@@ -140,7 +140,11 @@ func is_ready_for_play() -> bool:
 func set_focus(position: Vector3) -> void:
 	focus = position
 
+## 0 by day .. 1 at night (lights of furniture follow it, A4.5).
+var night_factor := 0.0
+
 func set_night_factor(value: float) -> void:
+	night_factor = value
 	if wind!=null: wind.set_night_factor(value)
 
 func prepare_spawn_for(player: CharacterBody3D) -> void:
@@ -301,6 +305,21 @@ func _place_props(body: StaticBody3D, coord: ChunkCoord) -> void:
 			body.add_child(node)
 			_register_prop(key,{"key":remnant.key,"node":node,"prop":{},"chunk":chunk,
 				"columns":[TerrainEdits.column_at(remnant.x,remnant.z)],"remnant":remnant}))
+	# A4.5 shape splinters of their own (rare).
+	var splinter := WorldRemnants.splinter_candidate(runtime.seed,coord)
+	if not splinter.is_empty() and not edits.is_removed(chunk,splinter.key):
+		_queue("splinter",func() -> void:
+			if terrain.get(key)!=body: return
+			if _in_clearing(splinter.x,splinter.z) or not is_open_ground(splinter.x,splinter.z): return
+			var hit := terrain_ray(splinter.x,splinter.z)
+			if hit.is_empty() or hit.collider!=body: return
+			var node := RiftFx.make_remnant("splinter",int(splinter.seed))
+			node.position = hit.position-body.global_position
+			node.scale = Vector3.ONE*0.6
+			node.set_meta("remnant_key",splinter.key)
+			body.add_child(node)
+			_register_prop(key,{"key":splinter.key,"node":node,"prop":{},"chunk":chunk,
+				"columns":[TerrainEdits.column_at(splinter.x,splinter.z)],"remnant":splinter}))
 	# Ancient trace sites: only once their pipeline art is in the catalogue.
 	var trace := WorldRemnants.trace_candidate(runtime.seed,coord,_spacing_biome)
 	if not trace.is_empty() and not props.by_id(trace.prop_id).is_empty() and not edits.is_removed(chunk,trace.key):

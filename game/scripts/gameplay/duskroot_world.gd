@@ -158,6 +158,14 @@ func learn_shape(player_id: String, shape: String) -> bool:
 	_discovered(player_id,"shape")
 	return true
 
+## A4.5: a special furniture piece from a shape splinter (discovery XP of a shape).
+func learn_piece(player_id: String, piece: String) -> bool:
+	var memory: MatterMemory = matters.get(player_id)
+	if memory==null or not memory.learn_piece(piece): return false
+	_store_matter(player_id)
+	_discovered(player_id,"shape")
+	return true
+
 func learn_recipe(player_id: String, recipe: String) -> bool:
 	var memory: MatterMemory = matters.get(player_id)
 	if memory==null or not memory.learn_recipe(recipe): return false
@@ -256,12 +264,18 @@ func defeat(player_id: String) -> Dictionary:
 	state.players[player_id].vitals = owner.as_data()
 	return share
 
+## Comfort steps (A4.5, user 2026-09-28): HP per second and the total rift
+## refill rate (x the normal one) per step bare / simple / cosy / snug.
+const COMFORT_HEALTH := [2.0,2.5,3.0,4.0]
+const COMFORT_RIFT := [2.0,2.25,2.5,3.0]
+
 ## One home tick: health and extra rift energy while inside a home.
-func home_regen(player_id: String, delta: float) -> void:
+func home_regen(player_id: String, delta: float, comfort: int = 0) -> void:
 	var owner: PlayerVitalsState = vitals.get(player_id)
 	if owner==null or not is_finite(delta) or delta<=0.0 or delta>1.0: return
 	var revision := owner.revision
-	owner.restore(HOME_HEALTH_PER_SECOND*delta,owner.rift_energy_max/PlayerVitalsState.RIFT_REFILL_SECONDS*HOME_RIFT_EXTRA*delta)
+	var step := clampi(comfort,0,COMFORT_HEALTH.size()-1)
+	owner.restore(float(COMFORT_HEALTH[step])*delta,owner.rift_energy_max/PlayerVitalsState.RIFT_REFILL_SECONDS*(float(COMFORT_RIFT[step])-1.0)*delta)
 	if owner.revision!=revision: state.players[player_id].vitals = owner.as_data()
 
 func rest(player_id: String) -> void:

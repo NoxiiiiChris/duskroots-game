@@ -16,6 +16,10 @@ extends RefCounted
 ##          DIRS[rot], column i stands to level + min(rise, 2 (i + 1))
 ##   ladder {rise: steps} (A4.5): a rope ladder on its column, hooked to the
 ##          edge toward DIRS[rot]; not solid (climbed)
+##   furniture (A4.5, own plot only): bed {respawn: [actor ids who respawn
+##          here]}, crystal_lamp {element}, table, chair, shelf, rug, plant,
+##          picture, lamp, lantern, rift_shelf {}; `size` columns (across x
+##          along DIRS[rot]) from the anchor, the bed's head at the anchor
 ## Plates (floors, roofs, lintels, ledges): per column and bottom step a
 ## slab of `thickness` steps of one material; `group` joins the cells one
 ## stroke placed; `flags` (A4.5 v2) hold the style (FLAG_SOFT: rounded
@@ -48,7 +52,25 @@ const KINDS := {
 	"echo":{"height":0,"radius":0,"solid":false},
 	"stairs":{"height":2,"radius":0,"solid":true},
 	"ladder":{"height":0,"radius":0,"solid":false},
+	# A4.5 furniture: size = Vector2i(across, along DIRS[rot]).
+	"bed":{"height":2,"radius":0,"solid":true,"size":Vector2i(2,3)},
+	"table":{"height":3,"radius":0,"solid":true,"size":Vector2i(2,2)},
+	"chair":{"height":2,"radius":0,"solid":true},
+	"shelf":{"height":6,"radius":0,"solid":true,"size":Vector2i(2,1)},
+	"rug":{"height":0,"radius":0,"solid":false,"size":Vector2i(2,3)},
+	"plant":{"height":2,"radius":0,"solid":true},
+	"picture":{"height":0,"radius":0,"solid":false},
+	"lamp":{"height":2,"radius":0,"solid":true},
+	"lantern":{"height":6,"radius":0,"solid":true},
+	"crystal_lamp":{"height":2,"radius":0,"solid":true},
+	"rift_shelf":{"height":6,"radius":0,"solid":true,"size":Vector2i(2,1)},
 }
+const FURNITURE := ["bed","table","chair","shelf","rug","plant","picture","lamp","lantern","crystal_lamp","rift_shelf"]
+## Furniture that shines (real lights, mobs keep away) and the decoration
+## kinds comfort counts (a light of any kind counts once).
+const LIGHTS := ["lamp","lantern","crystal_lamp"]
+const DECORATION := {"table":"table","chair":"chair","shelf":"shelf","rift_shelf":"shelf","rug":"rug","plant":"plant",
+	"picture":"picture","lamp":"light","lantern":"light","crystal_lamp":"light"}
 ## Direction per rotation (stairs rise, ladder faces its edge).
 const DIRS := [Vector2i(1,0),Vector2i(0,1),Vector2i(-1,0),Vector2i(0,-1)]
 const MAX_STAIRS_RISE := 32
@@ -78,6 +100,8 @@ var _piece_chunk := {}
 var _column_pieces := {}
 var _column_plates := {}
 var _cores := {}
+var _lights := {}
+var _beds := {}
 
 static func chunk_of(column: Vector2i) -> Vector2i:
 	return TerrainEdits.chunk_of(column)
@@ -91,6 +115,13 @@ static func footprint(kind: String, column: Vector2i, rot: int = 0, data: Dictio
 	var result: Array[Vector2i] = []
 	if kind=="stairs":
 		for i in range(ceili(float(data.get("rise",2))/2.0)): result.append(column+DIRS[rot%4]*i)
+		return result
+	if KINDS.get(kind,{}).has("size"):
+		var size: Vector2i = KINDS[kind].size
+		var along: Vector2i = DIRS[rot%4]
+		var across := Vector2i(-along.y,along.x)
+		for i in range(size.y):
+			for j in range(size.x): result.append(column+along*i+across*j)
 		return result
 	var radius := int(KINDS.get(kind,{}).get("radius",0))
 	for dy in range(-radius,radius+1):
@@ -195,6 +226,24 @@ func plate_group(near: Vector2i, group: int) -> Array[Vector3i]:
 				if (cells[key] as Vector4i).z==group: result.append(key)
 	return result
 
+## Light furniture (A4.5) and beds, from the index.
+func lights() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for id: String in _lights: result.append(piece(id))
+	return result
+
+func beds() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for id: String in _beds: result.append(piece(id))
+	return result
+
+## The bed an actor respawns at, or {}.
+func bed_of(actor: String) -> Dictionary:
+	for id: String in _beds:
+		var bed := piece(id)
+		if (bed.data.respawn as Array).has(actor): return bed
+	return {}
+
 func cores() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for id: String in _cores: result.append(piece(id))
@@ -294,10 +343,14 @@ func _index_piece(value: Dictionary, owner: Vector2i) -> void:
 		if not ids.has(value.id): ids.append(value.id)
 		_column_pieces[column] = ids
 	if value.kind=="core": _cores[value.id] = true
+	if value.kind in LIGHTS: _lights[value.id] = true
+	if value.kind=="bed": _beds[value.id] = true
 
 func _unindex_piece(value: Dictionary) -> void:
 	_piece_chunk.erase(value.id)
 	_cores.erase(value.id)
+	_lights.erase(value.id)
+	_beds.erase(value.id)
 	for column: Vector2i in piece_footprint(value):
 		var ids: Array = _column_pieces.get(column,[])
 		ids.erase(value.id)
@@ -329,6 +382,8 @@ func _reindex() -> void:
 	_column_pieces.clear()
 	_column_plates.clear()
 	_cores.clear()
+	_lights.clear()
+	_beds.clear()
 	for owner: Vector2i in chunks:
 		for value: Dictionary in chunks[owner].pieces.values(): _index_piece(value,owner)
 		for key: Vector3i in chunks[owner].plates:
@@ -499,6 +554,12 @@ static func valid_piece(value: Variant) -> bool:
 			if data.size()!=1 or not _valid_matter(data.get("matter")): return false
 		"echo":
 			if data.size()!=2 or not _valid_matter(data.get("matter")) or not data.get("expires") is int: return false
+		"bed":
+			if data.size()!=1 or not data.get("respawn") is Array or (data.respawn as Array).size()>MAX_TRUST: return false
+			for actor: Variant in data.respawn:
+				if not actor is String or (actor as String).is_empty() or (actor as String).length()>64: return false
+		"crystal_lamp":
+			if data.size()!=1 or not data.get("element") is String or not data.element in Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS: return false
 		"stairs","ladder":
 			var limit := MAX_STAIRS_RISE if value.kind=="stairs" else MAX_LADDER_RISE
 			if data.size()!=1 or not data.get("rise") is int or int(data.rise)<1 or int(data.rise)>limit: return false

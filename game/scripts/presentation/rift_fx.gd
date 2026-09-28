@@ -176,6 +176,8 @@ const REMNANT_STYLES := {
 	"shape":{"core":Color("fff4d0"),"mid":Color("e1c682"),"edge":Color("7a5a20")},
 	"recipe":{"core":Color("f2e6ff"),"mid":Color("b07ae8"),"edge":Color("4a2a78")},
 	"cache":{"core":Color("e6fff7"),"mid":Color("5ad8c8"),"edge":Color("1a5a70")},
+	# A4.5 shape splinter (placeholder look: a bronze-teal remnant).
+	"splinter":{"core":Color("fff0d8"),"mid":Color("d8a860"),"edge":Color("2a6a70")},
 }
 const REMNANT_PX := 24
 const REMNANT_SCALE := 1.7

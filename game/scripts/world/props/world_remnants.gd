@@ -13,6 +13,11 @@ extends RefCounted
 
 ## About one remnant per this many chunks (≈ 1 per 110 m × 110 m).
 const CHUNKS_PER_REMNANT := 48
+## A4.5 shape splinters (user 2026-09-28): one remnant in SPLINTER_SHARE also
+## holds a furniture splinter (while a special piece is unknown), and rare
+## splinter finds of their own lie in the world.
+const SPLINTER_SHARE := 4
+const CHUNKS_PER_SPLINTER := 96
 const KINDS := ["shape","recipe","cache"]
 const CACHE_MIN := 10
 const CACHE_MAX := 30
@@ -57,5 +62,16 @@ static func candidate(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 	var kind: String = KINDS[digest.substr(21,4).hex_to_int()%KINDS.size()]
 	var material: String = MaterialRegistry.BUILDABLE[digest.substr(25,4).hex_to_int()%MaterialRegistry.BUILDABLE.size()]
 	var amount := CACHE_MIN+digest.substr(29,4).hex_to_int()%(CACHE_MAX-CACHE_MIN+1)
+	var seed_value := digest.substr(33,7).hex_to_int()
 	return {"key":"rift:"+coord.key(),"x":x,"z":z,"kind":kind,"material":material,"amount":amount,
-		"seed":digest.substr(33,7).hex_to_int()}
+		"seed":seed_value,"splinter":seed_value%SPLINTER_SHARE==0}
+
+## A splinter find of its own in a chunk (rare), or {}.
+static func splinter_candidate(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
+	if seed==null or coord==null: return {}
+	var digest := seed.domain_hash("shape-splinter",coord.key())
+	if digest.substr(0,7).hex_to_int()/float(0x10000000)>=1.0/CHUNKS_PER_SPLINTER: return {}
+	var span := 16.0-2.0*MARGIN
+	return {"key":"splinter:"+coord.key(),"x":coord.x*16.0+MARGIN+digest.substr(7,7).hex_to_int()/float(0x10000000)*span,
+		"z":coord.y*16.0+MARGIN+digest.substr(14,7).hex_to_int()/float(0x10000000)*span,"kind":"splinter",
+		"seed":digest.substr(21,7).hex_to_int()}

@@ -79,6 +79,9 @@ const ESSENCE_REMNANT := [3,5]
 const ESSENCE_SLIME := 1
 ## Tool shapes (rift tool templates): open from the start / discoverable.
 const OPEN_SHAPES := ["free","level"]
+## Special furniture (A4.5, user 2026-09-28): taught by shape splinters (in
+## rift remnants and as rare splinter finds of their own), with discovery XP.
+const SPECIAL_PIECES := ["crystal_lamp","rift_shelf"]
 const DISCOVERABLE_SHAPES := ["wall","pillar","stairs","ramp"]
 ## XP per discovery (user decision 2026-09-26).
 const XP := {"material":25,"shape":40,"recipe":60,"find":20}

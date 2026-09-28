@@ -616,6 +616,55 @@ func stop_sleep() -> void:
 	sleeping = false
 	play_directional_state("idle",1.0)
 
+# --- A4.5 scripted states (bed, rope ladder) ------------------------------------
+# BaseController drives the body and the approved clips (lie_down, sleep,
+# get_up, climb, climb_exit; user pose approval 2026-09-28). Physics and every
+# other action are held (action_locked) until end_scripted.
+var scripted := false
+
+func begin_scripted(at: Vector3, face: String) -> void:
+	scripted = true
+	action_locked = true
+	stop_sitting()
+	velocity = Vector3.ZERO
+	set_physics_process(false)
+	position = at
+	facing = face
+
+## Plays a directional clip of the scripted state; `backwards` for climbing
+## down; speed 0 holds the current pose.
+func play_scripted(state: String, speed: float = 1.0, backwards: bool = false) -> bool:
+	var clip := directional_animation(state)
+	if visual==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(clip): return false
+	if speed<=0.0:
+		if visual.animation!=clip: visual.play(clip)
+		visual.speed_scale = 0.0
+		return true
+	visual.speed_scale = speed
+	# Same clip: play()/play_backwards() resume from the current frame.
+	if backwards: visual.play_backwards(clip)
+	else: visual.play(clip)
+	return true
+
+## Last frame reached of a one-shot scripted clip.
+func scripted_clip_done() -> bool:
+	return visual!=null and not visual.is_playing()
+
+func end_scripted(at: Vector3) -> void:
+	scripted = false
+	action_locked = false
+	position = at
+	velocity = Vector3.ZERO
+	set_depth_radius(SPRITE_DEPTH_RADIUS)
+	set_physics_process(true)
+	play_directional_state("idle",1.0)
+
+## Sprite depth radius (A4 depth rule): lying in a bed the body reaches half
+## the bed toward the camera, so the bed does not hide the legs.
+func set_depth_radius(radius: float) -> void:
+	for material: ShaderMaterial in [sprite_material,occluded_material,sprite_glow_material]:
+		if material!=null: material.set_shader_parameter("depth_radius",radius)
+
 func reset_local_animation_state() -> void:
 	finish_attack(true)
 	next_attack_hand = "left"
@@ -629,6 +678,8 @@ func reset_local_animation_state() -> void:
 	jump_cooldown = 0.0
 	sitting = false
 	sleeping = false
+	scripted = false
+	set_depth_radius(SPRITE_DEPTH_RADIUS)
 	showcase_active = false
 	showcase_clip = ""
 	facing = "south"

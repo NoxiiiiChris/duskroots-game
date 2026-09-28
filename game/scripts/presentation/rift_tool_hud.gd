@@ -58,6 +58,9 @@ const OPTION_KEYS := {"free":"TOOL_TPL_FREE","stairs":"TOOL_TPL_STAIRS","ramp":"
 var tool: RiftTool
 var _pixel := 2
 var _radial_centre := Vector2.ZERO
+## A4.5 furnishing ring (its own, separate ring; user 2026-09-28).
+var _furnish_centre := Vector2.ZERO
+var _furnish_was_open := false
 var _was_open := false
 var _seen_amounts := {}
 ## material -> [delta, seconds left]
@@ -74,6 +77,11 @@ func _process(delta: float) -> void:
 	if not visible: return
 	var screen := get_viewport_rect().size
 	_pixel = DuskrootUiScale.hud_scale(Vector2i(screen))
+	if tool.furnish_open and not _furnish_was_open:
+		_furnish_centre = get_viewport().get_mouse_position() if not tool._pad else _reticle_screen()
+		var edge := (RADIUS_OUTER+BAND*0.5+18.0)*_pixel
+		_furnish_centre = _furnish_centre.clamp(Vector2(edge,edge),screen-Vector2(edge,edge))
+	_furnish_was_open = tool.furnish_open
 	if tool.radial_open and not _was_open:
 		_radial_centre = get_viewport().get_mouse_position() if not tool._pad else _reticle_screen()
 		# The whole radial stays on screen (it was cut off at the edges).
@@ -136,6 +144,45 @@ func radial_choice() -> String:
 	var memory := tool.matter()
 	return option if memory==null or memory.has_shape(option) else ""
 
+## The furnishing ring's choice: "furn:<id>" or "" (pointer or right stick).
+func furnish_choice() -> String:
+	var offset: Vector2
+	if tool._pad: offset = Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y))*RADIUS_OUTER*_pixel
+	else: offset = get_viewport().get_mouse_position()-_furnish_centre
+	if offset.length()<14.0*_pixel: return ""
+	var pieces: Array = RiftTool.FURNISH
+	var slot := fposmod(offset.angle()+PI*0.5+PI/pieces.size(),TAU)
+	return "furn:"+str(pieces[int(slot/(TAU/pieces.size()))%pieces.size()])
+
+## The furnishing ring: one band of furniture icons, special pieces dimmed
+## until a shape splinter taught them; the name and cost of the choice.
+func _draw_furnish(_font: Font) -> void:
+	var centre := _furnish_centre/float(_pixel)
+	var choice := furnish_choice()
+	var pieces: Array = RiftTool.FURNISH
+	var memory := tool.matter()
+	draw_arc(centre,RADIUS_OUTER,0.0,TAU,128,RADIAL_FILL,BAND+6.0)
+	draw_arc(centre,RADIUS_OUTER+(BAND+6.0)*0.5,0.0,TAU,128,BRONZE,RIM)
+	draw_arc(centre,RADIUS_OUTER-(BAND+6.0)*0.5,0.0,TAU,128,BRONZE.darkened(0.35),RIM)
+	var slot := TAU/pieces.size()
+	for index in range(pieces.size()):
+		var id: String = pieces[index]
+		var angle := -PI*0.5+slot*index
+		var locked := id in MaterialRegistry.SPECIAL_PIECES and memory!=null and not memory.has_piece(id)
+		if "furn:"+id==choice or id==tool.build:
+			_wedge(centre,RADIUS_OUTER-(BAND+6.0)*0.5,RADIUS_OUTER+(BAND+6.0)*0.5,angle,slot,"furn:"+id==choice)
+		RiftUiArt.icon(self,"furn_"+id,centre+Vector2(cos(angle),sin(angle))*RADIUS_OUTER,RiftUiArt.ICON,
+			Color(0.62,0.62,0.66,0.55) if locked else Color.WHITE,"furn:"+id==choice)
+	if choice.begins_with("furn:"):
+		var id := choice.trim_prefix("furn:")
+		_text(centre+Vector2(-70,-RADIUS_OUTER-BAND*0.5-14),DuskrootLocale.t("FURN_"+id.to_upper()),HORIZONTAL_ALIGNMENT_CENTER,140,10,ACCENT,DuskrootTypography.SCREEN_BOLD)
+		var costs := StructureAuthority.piece_cost(id)
+		var x := centre.x-float(costs.size())*18.0*0.5
+		for material: String in costs:
+			RiftUiArt.icon(self,"mat_"+material,Vector2(x+6,centre.y+2),RiftUiArt.SMALL)
+			_text(Vector2(x+12,centre.y+6),str(costs[material]),HORIZONTAL_ALIGNMENT_LEFT,24,8,IDLE)
+			x += 18.0
+
 func _text(at: Vector2, value: String, align: int, width: float, size: float, colour: Color, font: Font = DuskrootTypography.SCREEN_REGULAR) -> void:
 	RiftUiArt.text(self,font,at,value,align,width,size,colour,float(_pixel))
 
@@ -182,7 +229,7 @@ func _draw() -> void:
 		if tool.current_mode()=="shape":
 			status = DuskrootLocale.t("MAT_"+tool.material.to_upper())+" · "+status
 		if tool.current_mode()=="shape" and tool.build!="":
-			status = DuskrootLocale.t("BUILD_"+tool.build.to_upper())
+			status = DuskrootLocale.t(("FURN_" if tool.build in RiftTool.FURNISH else "BUILD_")+tool.build.to_upper())
 			if tool.build in RiftTool.LIDS: status = DuskrootLocale.t("MAT_"+tool.material.to_upper())+" · "+status+" · +%.2f m" % ((tool.steps-RiftTool.MIN_STEPS)*TerrainEdits.STEP_METRES)
 		if tool.level_lock: status += " · "+DuskrootLocale.t("TOOL_LEVEL_TAG") % (float(tool.lock_level)*TerrainEdits.STEP_METRES)
 		_text(Vector2(0,origin.y-18),status,HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,IDLE)
@@ -197,6 +244,7 @@ func _draw() -> void:
 		_text(Vector2(0,origin.y-45),tool.message,HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,WARN,bold)
 	_draw_toast(screen)
 	if tool.radial_open: _draw_radial(font)
+	if tool.furnish_open: _draw_furnish(font)
 
 func _draw_radial(font: Font) -> void:
 	var centre := _radial_centre/float(_pixel)

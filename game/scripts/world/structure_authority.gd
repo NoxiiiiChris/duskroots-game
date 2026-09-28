@@ -26,6 +26,9 @@ extends RefCounted
 ##   chest   id, material, amount (> 0 stores from the actor, < 0 takes)
 ##   upgrade id (core owner: next plot stage)
 ##   trust   id, target, trusted (core owner: switches a player's trust)
+##   bed     id (A4.5): the actor respawns at this bed from now on
+## Furniture (A4.5): only on a plot the actor owns; special pieces only once
+## learned (`knows_piece`); a crystal lamp takes the builder's element.
 ## Plots: a core claims a square of STAGE_HALF columns around it over all
 ## heights. On a plot only the owner and trusted players build, dissolve,
 ## place, remove and use chests (everyone is trusted unless the owner
@@ -42,8 +45,9 @@ const OP_KEYS := {
 	"chest":[["id","material","amount"],[]],
 	"upgrade":[["id"],[]],
 	"trust":[["id","target","trusted"],[]],
+	"bed":[["id"],[]],
 }
-const PLACEABLE := ["core","door","window","fence","chest","stairs","ladder"]
+const PLACEABLE := ["core","door","window","fence","chest","stairs","ladder","bed","table","chair","shelf","rug","plant","picture","lamp","lantern","crystal_lamp","rift_shelf"]
 ## Piece costs (user decision 2026-09-27); fence per column.
 const COSTS := {"core":{"stone":30,"glass":10,"essence":5},"door":{"planks":8},"window":{"glass":3,"planks":2},
 	"chest":{"planks":10,"essence":2},"fence":{"wood":1}}
@@ -51,6 +55,12 @@ const COSTS := {"core":{"stone":30,"glass":10,"essence":5},"door":{"planks":8},"
 ## 1 wood + 1 fibre per 0.5 m.
 const STAIRS_COST := {"planks":2}
 const LADDER_COST := {"wood":1,"fibre":1}
+## Furniture (user 2026-09-28, start values; 100 % back when dissolved).
+const FURNITURE_COSTS := {"bed":{"planks":12,"fibre":4},"table":{"planks":6},"chair":{"planks":3},"shelf":{"planks":6},
+	"rug":{"fibre":6},"plant":{"clay":1,"fibre":2},"picture":{"planks":2,"fibre":1},"lamp":{"planks":2,"glass":1},
+	"lantern":{"wood":2,"glass":2},"crystal_lamp":{"crystal_stone":2,"essence":1},"rift_shelf":{"dark_planks":6,"essence":2}}
+## Hostile mobs keep this far from every light (user 2026-09-28).
+const LIGHT_RADIUS := 4.0
 ## Plot stages: half side in columns (16 / 24 / 32 m squares), the owner
 ## level and material for the upgrade to it; stage 3 also needs an energy
 ## tree node (void until A6: `tree_node` answers true).
@@ -91,6 +101,10 @@ var amount_of := func(_actor: String, _material: String) -> int: return 1000000
 ## (actor) -> int level; (actor, stage) -> bool energy-tree node (A6).
 var level_of := func(_actor: String) -> int: return 1
 var tree_node := func(_actor: String, _stage: int) -> bool: return true
+## (actor, piece) -> bool: a special furniture piece is learned (A4.5).
+var knows_piece := func(_actor: String, _piece: String) -> bool: return true
+## (actor) -> String: the actor's element (crystal lamp colour).
+var element_of := func(_actor: String) -> String: return "nature"
 ## () -> game minutes (echo lifetime).
 var minutes := func() -> int: return 0
 var clock := func() -> int: return Time.get_ticks_msec()
@@ -220,10 +234,12 @@ func submit(intent: Variant) -> Dictionary:
 		"chest": return _chest(intent,feet)
 		"upgrade": return _upgrade(intent,feet)
 		"trust": return _trust(intent,feet)
+		"bed": return _bed(intent,feet)
 	return _reject("invalid")
 
 ## What a piece costs (and returns when dissolved).
 static func piece_cost(kind: String, data: Dictionary = {}) -> Dictionary:
+	if FURNITURE_COSTS.has(kind): return FURNITURE_COSTS[kind]
 	match kind:
 		"stairs": return _scaled(STAIRS_COST,ceili(float(data.get("rise",2))/2.0))
 		"ladder": return _scaled(LADDER_COST,ceili(float(data.get("rise",2))/2.0))
@@ -301,8 +317,9 @@ func _place(intent: Dictionary, feet: Vector3) -> Dictionary:
 	for anchor: Vector2i in anchors:
 		if seen.has(anchor): continue
 		seen[anchor] = true
-		var columns := StructureLayer.footprint(kind,anchor)
+		var columns := StructureLayer.footprint(kind,anchor,int(intent.rot))
 		var why := _check_columns(intent,feet,columns)
+		if why.is_empty() and kind in StructureLayer.FURNITURE: why = _furnish_rule(actor,kind,columns)
 		if not why.is_empty():
 			if anchors.size()==1: return _reject(why)
 			skipped = why
@@ -317,6 +334,12 @@ func _place(intent: Dictionary, feet: Vector3) -> Dictionary:
 			level = maxi(level,ground)
 			low = mini(low,ground)
 		if level-low>1: return _reject("uneven")
+		# A picture hangs on the wall it faces (A4.5).
+		if kind=="picture":
+			var wall := surface(anchor+StructureLayer.DIRS[int(intent.rot)%4],level+1)
+			if bool(wall.gap) or int(wall.top)<level+6:
+				if anchors.size()==1: return _reject("no_wall")
+				continue
 		var height := int(spec.height)
 		if level+height>TerrainEdits.MAX_HEIGHT:
 			if anchors.size()==1: return _reject("bounds")
@@ -337,7 +360,7 @@ func _place(intent: Dictionary, feet: Vector3) -> Dictionary:
 	if kind=="core":
 		if not layer.core_of(actor).is_empty(): return _reject("one_core")
 		if not plot_free(placed[0].anchor,STAGE_HALF[0]): return _reject("plot_overlap")
-	var costs := _scaled(COSTS[kind],placed.size())
+	var costs := _scaled(piece_cost(kind),placed.size())
 	if not charge.call(actor,costs): return _reject("material")
 	var next := revision()+1
 	var ids := []
@@ -345,19 +368,61 @@ func _place(intent: Dictionary, feet: Vector3) -> Dictionary:
 	for entry: Dictionary in placed:
 		var anchor: Vector2i = entry.anchor
 		var value := {"id":"%s:%d:%d:%d" % [kind,anchor.x,int(entry.level),anchor.y],"kind":kind,"column":anchor,
-			"level":int(entry.level),"rot":int(intent.rot),"owner":actor,"data":_fresh_data(kind,costs)}
+			"level":int(entry.level),"rot":int(intent.rot),"owner":actor,"data":_fresh_data(kind,costs,str(element_of.call(actor)))}
 		layer.put_piece(value,next)
 		ids.append(value.id)
 		if kind in ["door","window"]: plates.append_array(_lintel(actor,value,next))
 	terrain.edits.revision = maxi(terrain.edits.revision,next)
 	return _accept(next,{"placed":ids,"plates":plates,"costs":costs,"piece":layer.piece(ids[0])})
 
-static func _fresh_data(kind: String, costs: Dictionary) -> Dictionary:
+static func _fresh_data(kind: String, costs: Dictionary, element: String = "nature") -> Dictionary:
 	match kind:
 		"core": return {"stage":1,"paid":costs.duplicate(),"distrust":[]}
 		"door": return {"open":false}
 		"chest": return {"matter":{}}
+		"bed": return {"respawn":[]}
+		"crystal_lamp": return {"element":element}
 	return {}
+
+## Furniture stands only on a plot the actor owns (A4.5, the ring shows only
+## there); special pieces must be learned first.
+func _furnish_rule(actor: String, kind: String, columns: Array[Vector2i]) -> String:
+	for column: Vector2i in columns:
+		var core := plot_at(column)
+		if core.is_empty() or core.owner!=actor: return "own_plot"
+	if kind in MaterialRegistry.SPECIAL_PIECES and not knows_piece.call(actor,kind): return "unknown_piece"
+	return ""
+
+## True when a light stands within LIGHT_RADIUS of a point (hostile mobs
+## keep out, also beyond the plot's boundary).
+func near_light(point: Vector3) -> bool:
+	for light: Dictionary in layer.lights():
+		var column: Vector2i = light.column
+		var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+		if middle.distance_to(Vector2(point.x,point.z))<=LIGHT_RADIUS: return true
+	return false
+
+## E at a bed by day (A4.5): the actor respawns there from now on (only one
+## bed per actor; anyone may use any bed on a plot they are trusted on).
+func _bed(intent: Dictionary, feet: Vector3) -> Dictionary:
+	var actor: String = intent.actor
+	var target := layer.piece(str(intent.id))
+	if target.is_empty() or target.kind!="bed": return _reject("bounds")
+	if not _in_reach(feet,target.column): return _reject("range")
+	if not may_build(actor,target.column): return _reject("protected")
+	var next := revision()+1
+	for other: Dictionary in layer.beds():
+		var list: Array = other.data.respawn
+		if other.id!=target.id and list.has(actor):
+			list.erase(actor)
+			layer.touch_piece(other.id,next)
+	var own: Array = target.data.respawn
+	if not own.has(actor):
+		if own.size()>=StructureLayer.MAX_TRUST: return _reject("bounds")
+		own.append(actor)
+	layer.touch_piece(target.id,next)
+	terrain.edits.revision = maxi(terrain.edits.revision,next)
+	return _accept(next,{"piece":target})
 
 ## Door and window lintel: when both neighbours along the wall rise above
 ## the piece, the gap over it is closed with a plate of the wall's top

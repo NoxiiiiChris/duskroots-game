@@ -23,6 +23,7 @@ static var _boxes := {}
 ## building blocks, and brick (user decision 2026-09-27: block_clay_brick).
 const LIBRARY := "res://art/2d/ui/library/"
 const A4 := "res://art/2d/ui/a4/"
+const A45 := "res://art/2d/ui/a45/"
 const LIBRARY_ICONS := {"mat_brick":"block_clay_brick","mat_planks":"block_planks","mat_birch_planks":"block_birch_planks",
 	"mat_dark_planks":"block_dark_planks","mat_cobblestone":"block_cobblestone","mat_stone_brick":"block_stone_brick",
 	"mat_sandstone":"block_sandstone","mat_crystal_grass":"block_crystal_grass","mat_crystal_stone":"block_crystal_stone",
@@ -37,6 +38,8 @@ static func tex(name: String) -> Texture2D:
 		if LIBRARY_ICONS.has(base): path = LIBRARY+str(LIBRARY_ICONS[base])+name.trim_prefix(base)+".png"
 		# A4 icons and artefacts (the user's sheets, tools/slice_a4_ui.py).
 		elif not ResourceLoader.exists(path) and ResourceLoader.exists(A4+name+".png"): path = A4+name+".png"
+		# A4.5 furnishing and comfort icons (placeholders until reviewed).
+		elif not ResourceLoader.exists(path) and ResourceLoader.exists(A45+name+".png"): path = A45+name+".png"
 		_textures[name] = load(path) if ResourceLoader.exists(path) else null
 	return _textures[name]
 

@@ -10,7 +10,8 @@ extends RefCounted
 ## (DuskrootWorld) mutates it.
 
 const FIELDS := ["amounts","known","recipes","shapes"]
-const OPTIONAL := ["lore"]
+## "pieces" (A4.5): special furniture learned from shape splinters.
+const OPTIONAL := ["lore","pieces"]
 ## Tier-1 lines per Ancient (ancient-teaser-lines.md).
 const LORE_LINES := 3
 const MAX_AMOUNT := 2147483647
@@ -20,6 +21,7 @@ var known: Array[String] = []
 var recipes: Array[String] = []
 var shapes: Array[String] = []
 var lore := {}
+var pieces: Array[String] = []
 var revision := 0
 
 static func create() -> MatterMemory:
@@ -47,6 +49,10 @@ static func valid_data(value: Variant) -> bool:
 		if not id is String or not MaterialRegistry.RECIPES.has(id): return false
 	for id: Variant in value.shapes:
 		if not id is String or not (id in MaterialRegistry.OPEN_SHAPES or id in MaterialRegistry.DISCOVERABLE_SHAPES): return false
+	var learned: Variant = value.get("pieces",[])
+	if not learned is Array: return false
+	for id: Variant in learned:
+		if not id is String or not id in MaterialRegistry.SPECIAL_PIECES: return false
 	return true
 
 static func from_data(value: Variant) -> MatterMemory:
@@ -58,10 +64,13 @@ static func from_data(value: Variant) -> MatterMemory:
 	for id: String in MaterialRegistry.OPEN_SHAPES+Array(value.shapes): if not id in memory.shapes: memory.shapes.append(id)
 	var seen: Dictionary = value.get("lore",{})
 	for id: String in seen: memory.lore[id] = int(seen[id])
+	for id: String in value.get("pieces",[]): if not id in memory.pieces: memory.pieces.append(id)
 	return memory
 
 func as_data() -> Dictionary:
-	return {"amounts":amounts.duplicate(),"known":known.duplicate(),"recipes":recipes.duplicate(),"shapes":shapes.duplicate(),"lore":lore.duplicate()}
+	var data := {"amounts":amounts.duplicate(),"known":known.duplicate(),"recipes":recipes.duplicate(),"shapes":shapes.duplicate(),"lore":lore.duplicate()}
+	if not pieces.is_empty(): data["pieces"] = pieces.duplicate()
+	return data
 
 func amount(id: String) -> int:
 	return int(amounts.get(id,0))
@@ -95,6 +104,16 @@ func try_debit(costs: Dictionary) -> bool:
 	for id: String in costs:
 		amounts[id] = amount(id)-int(costs[id])
 	if not costs.is_empty(): revision += 1
+	return true
+
+func has_piece(id: String) -> bool:
+	return id in pieces
+
+## Learns a special furniture piece (A4.5); false when known or unknown.
+func learn_piece(id: String) -> bool:
+	if id in pieces or not id in MaterialRegistry.SPECIAL_PIECES: return false
+	pieces.append(id)
+	revision += 1
 	return true
 
 ## Learns a shape or recipe; false when already known or unknown id.

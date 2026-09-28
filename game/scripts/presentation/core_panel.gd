@@ -22,6 +22,8 @@ const CONFIRM_SECONDS := 2.5
 var core_id := ""
 var _confirm := 0.0
 var _rooms := 0
+## Best comfort step of the plot's rooms (A4.5; an icon, not a number list).
+var _comfort := -1
 
 func open(id: String) -> void:
 	core_id = id
@@ -33,7 +35,10 @@ func open(id: String) -> void:
 func _opened() -> void:
 	_confirm = 0.0
 	var core := _core()
-	_rooms = HousingRooms.rooms_in(app.world_root.builds,core).size() if not core.is_empty() else 0
+	var rooms := HousingRooms.rooms_in(app.world_root.builds,core) if not core.is_empty() else []
+	_rooms = rooms.size()
+	_comfort = -1
+	for room: Dictionary in rooms: _comfort = maxi(_comfort,BaseController.comfort_of(app.world_root.builds,room))
 
 func _core() -> Dictionary:
 	if app==null or app.world_root==null or not app.world_root is GeneratedWorld: return {}
@@ -66,6 +71,7 @@ func _draw_panel(_at: Vector2) -> void:
 	text(Vector2(31,100),"%d m" % (half),HORIZONTAL_ALIGNMENT_LEFT,0,7.5,ACCENT,true)
 	icon("home",Vector2(62,104-8),12.0)
 	text(Vector2(69,100),str(counted("rooms",_rooms)),HORIZONTAL_ALIGNMENT_LEFT,0,7.5,ACCENT,true)
+	if _comfort>=0: icon("comfort_%d" % _comfort,Vector2(88,104-8),12.0)
 	# Trust of the other players (recess).
 	var others: Array[String] = []
 	for actor: String in app.session.world.state.players:

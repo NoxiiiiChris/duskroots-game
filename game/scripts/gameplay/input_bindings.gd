@@ -17,7 +17,9 @@ const BINDINGS := {
 	"tool_rotate":[KEY_R],
 	# A4.5: lock the targeted level (toggle); held while dissolving a plate:
 	# the plate's whole group instead of steps.
-	"tool_level_lock":[KEY_Q], "tool_whole":[KEY_SHIFT]
+	"tool_level_lock":[KEY_Q], "tool_whole":[KEY_SHIFT],
+	# A4.5: the furnishing ring (held, release picks; own plot only).
+	"furnish_ring":[KEY_G]
 }
 
 const MOUSE_BINDINGS := {
@@ -46,7 +48,8 @@ const JOY_BUTTONS := {
 	"tool_cancel": [JOY_BUTTON_B],
 	"tool_rotate": [JOY_BUTTON_LEFT_SHOULDER],
 	# A4.5 (user 2026-09-28): R3 locks the level, LB held dissolves a whole plate group.
-	"tool_level_lock": [JOY_BUTTON_RIGHT_STICK], "tool_whole": [JOY_BUTTON_LEFT_SHOULDER]
+	"tool_level_lock": [JOY_BUTTON_RIGHT_STICK], "tool_whole": [JOY_BUTTON_LEFT_SHOULDER],
+	"furnish_ring": [JOY_BUTTON_LEFT_STICK]
 }
 
 static func install() -> void:

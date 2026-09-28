@@ -140,7 +140,9 @@ func day_transition() -> void:
 	day_seen = int(world.state.day)
 	world.rest("local")
 	app.player.stop_sleep()
-	app.reset_position()
+	# A4.5: a morning slept through in a bed keeps the player there.
+	if app.base!=null and app.base.woke_in_bed: app.base.woke_in_bed = false
+	else: app.reset_position()
 	if save_enabled:
 		save_session()
 

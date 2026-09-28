@@ -49,7 +49,9 @@ const PIECES := ["core","door","window","chest","stairs","ladder"]
 ## Stairs and ladders find their own height (A4.5); the ladder waits for
 ## the Rifthollow climb clip (fails closed until the user approves it).
 const RISING := ["stairs","ladder"]
-const CLIMB_READY := false
+## A4.5 furnishing ring (own plot only, G / pad L3 held).
+const FURNISH := StructureLayer.FURNITURE
+const CLIMB_READY := true
 const LIDS := ["plate","roof_gable","roof_hip"]
 const MIN_STEPS := 1
 const MAX_STEPS := 16
@@ -127,6 +129,7 @@ var target_level := 0
 var cost_preview := {}
 var _removing := {}
 ## A4.5 level lock: on, and the locked surface step.
+var furnish_open := false
 var level_lock := false
 var lock_level := 0
 var lock_plane: MeshInstance3D
@@ -215,6 +218,12 @@ func _input(event: InputEvent) -> void:
 		adjust_steps(-1)
 	elif event.is_action_pressed("tool_style"):
 		toggle_style()
+	elif event.is_action_pressed("furnish_ring"):
+		# Only on the player's own plot; invisible elsewhere (user 2026-09-28).
+		furnish_open = on_own_plot()
+	elif event.is_action_released("furnish_ring"):
+		if furnish_open and app.tool_hud!=null: apply_radial(app.tool_hud.furnish_choice())
+		furnish_open = false
 	elif event.is_action_pressed("tool_level_lock"):
 		toggle_lock()
 	elif event.is_action_pressed("tool_rotate") and build!="":
@@ -246,7 +255,23 @@ func set_template(index: int) -> void:
 	changed.emit()
 
 ## A4: picks a Bauten entry; lids start right on the stroke's start level.
+## True while the player stands on a plot they own (furnishing ring).
+func on_own_plot() -> bool:
+	if app==null or app.player==null or world==null or world.builds==null: return false
+	var feet: Vector3 = app.player.global_position
+	var core := world.builds.plot_at(TerrainEdits.column_at(feet.x,feet.z))
+	return not core.is_empty() and core.owner=="local"
+
 func set_build(id: String) -> void:
+	if id in FURNISH:
+		var memory := matter()
+		if id in MaterialRegistry.SPECIAL_PIECES and memory!=null and not memory.has_piece(id):
+			_say(DuskrootLocale.t("TOOL_UNKNOWN_PIECE"))
+			return
+		mode = MODES.find("shape")
+		build = id
+		changed.emit()
+		return
 	if not id in BUILDS: return
 	if id=="ladder" and not CLIMB_READY:
 		_say(DuskrootLocale.t("TOOL_LADDER_WAITS"))
@@ -288,8 +313,8 @@ func apply_radial(choice: String) -> void:
 	if choice.begins_with("mat:"):
 		set_material(choice.trim_prefix("mat:"))
 		return
-	if choice.begins_with("bld:"):
-		set_build(choice.trim_prefix("bld:"))
+	if choice.begins_with("bld:") or choice.begins_with("furn:"):
+		set_build(choice.get_slice(":",1))
 		return
 	var index := TEMPLATES.find(choice)
 	if index>=0: set_template(index)
@@ -358,7 +383,7 @@ func closed() -> bool:
 func stroke_cells() -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if path.is_empty(): return result
-	if build in PIECES:
+	if build in PIECES or build in FURNISH:
 		result.append(path[-1])
 		return result
 	if build=="" and current_template()=="pillar":
@@ -513,7 +538,8 @@ static func reason_text(reason: String) -> String:
 		"bounds":"TOOL_BOUNDS","area":"TOOL_AREA","material":"TOOL_NO_MATERIAL","protected":"TOOL_PROTECTED",
 		"occupied_structure":"TOOL_OCCUPIED_STRUCTURE","unsupported":"TOOL_UNSUPPORTED","one_core":"TOOL_ONE_CORE",
 		"plot_overlap":"TOOL_PLOT_OVERLAP","uneven":"TOOL_UNEVEN","level":"TOOL_LEVEL","tree":"TOOL_TREE","max_stage":"TOOL_MAX_STAGE",
-		"stale":"TOOL_STALE","no_landing":"TOOL_NO_LANDING"}.get(reason,"")
+		"stale":"TOOL_STALE","no_landing":"TOOL_NO_LANDING",
+		"own_plot":"TOOL_OWN_PLOT","unknown_piece":"TOOL_UNKNOWN_PIECE","no_wall":"TOOL_NO_WALL"}.get(reason,"")
 	return DuskrootLocale.t(key) if not key.is_empty() else ""
 
 ## TerrainEditAuthority cost hook (atomic: checks everything, then charges).
@@ -629,6 +655,16 @@ func _take_find(actor: String, find: Dictionary, gains: Dictionary) -> String:
 		# The newest unseen line, else the last one again (all three known).
 		var line := authority.learn_lore(actor,ancient)
 		lore_card = {"ancient":ancient,"line":line if line>0 else MatterMemory.LORE_LINES,"time":LORE_SECONDS}
+	# A4.5 shape splinters: a remnant that holds one, or a splinter find,
+	# teaches the next unknown special furniture piece.
+	var taught := ""
+	if bool(find.get("splinter",false)) or find.kind=="splinter":
+		for piece: String in MaterialRegistry.SPECIAL_PIECES:
+			if not memory.has_piece(piece) and authority.learn_piece(actor,piece):
+				taught = DuskrootLocale.t("BASE_LEARNED_PIECE") % DuskrootLocale.t("FURN_"+piece.to_upper())
+				break
+	if find.kind=="splinter": return taught
+	if not taught.is_empty(): _say(taught)
 	if find.kind=="shape":
 		for shape: String in MaterialRegistry.DISCOVERABLE_SHAPES:
 			if not memory.has_shape(shape) and authority.learn_shape(actor,shape):
@@ -898,7 +934,7 @@ func _structure_intent(op: String, fields: Dictionary) -> Dictionary:
 func _submit_build() -> void:
 	var intent := {}
 	# Pieces stand on the aimed surface (A4.5: terrain or a plate top).
-	if build in PIECES:
+	if build in PIECES or build in FURNISH:
 		var at: Vector2i = path[-1]
 		intent = _structure_intent("place",{"kind":build,"column":[at.x,at.y],"rot":build_rot,"level":base_level})
 		# Stairs/ladder: the tool's height is the fallback where nothing is reached.
@@ -1009,6 +1045,7 @@ static func _inset(own: Dictionary, steps: Array) -> Dictionary:
 
 ## What the current Bauten choice costs at the cursor or for the stroke.
 func _build_cost() -> Dictionary:
+	if build in FURNISH: return StructureAuthority.piece_cost(build)
 	if build in RISING and target_column!=null:
 		return StructureAuthority.piece_cost(build,{"rise":maxi(1,_rise_at(target_column))})
 	if build in PIECES: return StructureAuthority.COSTS.get(build,{})
@@ -1201,12 +1238,12 @@ func _structure_preview() -> bool:
 			else:
 				tint = Color(0.94,0.42,0.36)
 				boxes.append([at,level,1])
-		elif build in PIECES:
+		elif build in PIECES or build in FURNISH:
 			var at: Vector2i = target_column
 			var level := -2147483648
-			for column: Vector2i in StructureLayer.footprint(build,at): level = maxi(level,int(world.builds.surface(column,target_level).top))
-			var height := int(StructureLayer.KINDS[build].height)
-			for column: Vector2i in StructureLayer.footprint(build,at): boxes.append([column,level,height])
+			for column: Vector2i in StructureLayer.footprint(build,at,build_rot): level = maxi(level,int(world.builds.surface(column,target_level).top))
+			var height := maxi(int(StructureLayer.KINDS[build].height),1)
+			for column: Vector2i in StructureLayer.footprint(build,at,build_rot): boxes.append([column,level,height])
 			if view!=null:
 				var free := world.builds.plot_free(at,StructureAuthority.STAGE_HALF[0]) and layer.core_of("local").is_empty()
 				view.preview_plot = {"column":at,"half":StructureAuthority.STAGE_HALF[0],"ok":free} if build=="core" else {}
