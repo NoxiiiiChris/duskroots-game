@@ -16073,6 +16073,326 @@
             100,
             200
           ]
+        },
+        "climb_north-east": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/north-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/north-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/north-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/north-east/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "climb_south-east": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/south-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/south-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/south-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/south-east/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "climb_south-west": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/south-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/south-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/south-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/south-west/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "climb_north-west": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/north-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/north-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/north-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb/north-west/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "climb_exit_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/north-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/north-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/north-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/north-east/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "climb_exit_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/south-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/south-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/south-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/south-east/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "climb_exit_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/south-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/south-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/south-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/south-west/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "climb_exit_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/north-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/north-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/north-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/climb_exit/north-west/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "lie_down_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/north-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/north-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/north-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/north-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/north-east/frame_04.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            300
+          ]
+        },
+        "lie_down_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/south-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/south-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/south-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/south-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/south-east/frame_04.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            300
+          ]
+        },
+        "lie_down_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/south-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/south-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/south-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/south-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/south-west/frame_04.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            300
+          ]
+        },
+        "lie_down_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/north-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/north-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/north-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/north-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/lie_down/north-west/frame_04.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            300
+          ]
+        },
+        "sleep_north-east": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/sleep/north-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sleep/north-east/frame_01.png"
+          ],
+          "frame_durations_ms": [
+            600,
+            600
+          ]
+        },
+        "sleep_south-east": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/sleep/south-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sleep/south-east/frame_01.png"
+          ],
+          "frame_durations_ms": [
+            600,
+            600
+          ]
+        },
+        "sleep_south-west": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/sleep/south-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sleep/south-west/frame_01.png"
+          ],
+          "frame_durations_ms": [
+            600,
+            600
+          ]
+        },
+        "sleep_north-west": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/sleep/north-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/sleep/north-west/frame_01.png"
+          ],
+          "frame_durations_ms": [
+            600,
+            600
+          ]
+        },
+        "get_up_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/north-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/north-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/north-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/north-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/north-east/frame_04.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            400
+          ]
+        },
+        "get_up_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/south-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/south-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/south-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/south-east/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/south-east/frame_04.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            400
+          ]
+        },
+        "get_up_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/south-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/south-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/south-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/south-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/south-west/frame_04.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            400
+          ]
+        },
+        "get_up_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/north-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/north-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/north-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/north-west/frame_03.png",
+            "res://assets/runtime/characters/rifthollow/v1/animations/get_up/north-west/frame_04.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            400
+          ]
         }
       },
       "animations": {
@@ -16747,6 +17067,226 @@
             100,
             200
           ]
+        },
+        "climb_north-east": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "climb_south-east": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "climb_south-west": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "climb_north-west": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "climb_exit_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "climb_exit_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "climb_exit_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "climb_exit_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "lie_down_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 5,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            300
+          ]
+        },
+        "lie_down_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 5,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            300
+          ]
+        },
+        "lie_down_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 5,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            300
+          ]
+        },
+        "lie_down_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 5,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            300
+          ]
+        },
+        "sleep_north-east": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 2,
+          "frame_durations_ms": [
+            600,
+            600
+          ]
+        },
+        "sleep_south-east": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 2,
+          "frame_durations_ms": [
+            600,
+            600
+          ]
+        },
+        "sleep_south-west": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 2,
+          "frame_durations_ms": [
+            600,
+            600
+          ]
+        },
+        "sleep_north-west": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 2,
+          "frame_durations_ms": [
+            600,
+            600
+          ]
+        },
+        "get_up_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 5,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            400
+          ]
+        },
+        "get_up_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 5,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            400
+          ]
+        },
+        "get_up_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 5,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            400
+          ]
+        },
+        "get_up_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 5,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200,
+            400
+          ]
         }
       },
       "clip_phases": {
@@ -16808,7 +17348,7 @@
         "provider": "duskroot_blender_pixel_pipeline",
         "manifest": "res://assets/runtime/characters/rifthollow/v1/provenance.json",
         "source_blend": "art/blender/characters/rifthollow/rifthollow_master.blend",
-        "pipeline_commit": "c53cc638ba3aa82f4a88706ed8980e2ddeac4076"
+        "pipeline_commit": "02edd68b2411a4f440ce83032f846c298f6bdcb7"
       },
       "sheet": "res://assets/runtime/characters/rifthollow/v1/animations/idle/south/frame_00.png",
       "motion_revision": "rifthollow_v1"

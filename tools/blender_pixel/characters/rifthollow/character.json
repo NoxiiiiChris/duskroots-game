@@ -324,6 +324,166 @@
         ]
       },
       "frame_count_rationale": "Running leap from a sprint: no ground crouch (momentum), 0-1 timed take-off, 2 held rising (stride split), 3 held at the apex, 4 held falling, 5-6 landing back into the run. Pixel-art timing: few clearly different held poses."
+    },
+    "climb": {
+      "action": "RIFTHOLLOW_CLIMB",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "reach_left",
+        "pull_left",
+        "reach_right",
+        "pull_right"
+      ],
+      "directions": [
+        "NE",
+        "SE",
+        "SW",
+        "NW"
+      ],
+      "frame_count_rationale": "A4.5 rope ladder (user 2026-09-28: 4 directions facing the ladder, loop + exit): per side a reach and a pull, 4 held poses; climbing down plays the loop backwards, holding on shows one pose. In place; the game moves the body. Directions are the four world-axis diagonals a ladder can face."
+    },
+    "climb_exit": {
+      "action": "RIFTHOLLOW_CLIMB_EXIT",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "hands_on_edge",
+        "pull_up",
+        "knee_up",
+        "stand"
+      ],
+      "directions": [
+        "NE",
+        "SE",
+        "SW",
+        "NW"
+      ],
+      "frame_count_rationale": "A4.5 top of the ladder, 4 held poses (user 2026-09-28, review 4: denser): hands on the edge, pulling up, knee on the edge, standing."
+    },
+    "lie_down": {
+      "action": "RIFTHOLLOW_LIE_DOWN",
+      "frame_start": 1,
+      "frame_end": 13,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200,
+        300
+      ],
+      "frame_semantics": [
+        "edge_sit",
+        "sit",
+        "lean_back",
+        "half_lying",
+        "lying"
+      ],
+      "directions": [
+        "NE",
+        "SE",
+        "SW",
+        "NW"
+      ],
+      "frame_count_rationale": "A4.5 bed, 5 held poses (user 2026-09-28, review 4: as dense as the jump): sit on the foot edge, sit on the mattress, lean back on the arms, half lying, lying; the upper body leans back from the hips so the legs stay on the mattress. 4 directions (bed rotations)."
+    },
+    "sleep": {
+      "action": "RIFTHOLLOW_SLEEP",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        600,
+        600
+      ],
+      "frame_semantics": [
+        "breath_in",
+        "breath_out"
+      ],
+      "directions": [
+        "NE",
+        "SE",
+        "SW",
+        "NW"
+      ],
+      "frame_count_rationale": "A4.5 sleep loop (user 2026-09-28): two calm breathing poses of 600 ms lying on the bed, no blanket (pose review 1); the game fades to the morning."
+    },
+    "get_up": {
+      "action": "RIFTHOLLOW_GET_UP",
+      "frame_start": 1,
+      "frame_end": 13,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200,
+        400
+      ],
+      "frame_semantics": [
+        "elbows",
+        "sit_up",
+        "edge_sit",
+        "stand",
+        "stretch"
+      ],
+      "directions": [
+        "NE",
+        "SE",
+        "SW",
+        "NW"
+      ],
+      "frame_count_rationale": "A4.5 waking, 5 held poses (user 2026-09-28, review 4): onto the elbows, sitting up, legs off the bed on the foot edge, standing at the foot end, a stretch; the game places the body at the foot end."
     }
   },
   "pose_styles_note": "Per-animation pose exaggeration (user decision 2026-09-25): walk and idle 'deutlich', everything else neutral (no pose_style = neutral)."

@@ -153,6 +153,11 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
         if hasattr(rig.animation_data, "action_slot") and action.slots:
             rig.animation_data.action_slot = action.slots[0]
     name = animation or "static"
+    # Optional per animation (A4.5): a subset of directions (e.g. the four
+    # world-axis diagonals of ladders and beds) and extra objects rendered
+    # with the character (e.g. the sleep clip's blanket).
+    directions = spec.get("directions") or directions
+    extras = spawn_extras(spec.get("extras", []), root)
     manifest = {}
     for d in directions:
         set_direction(root, profile, d)
@@ -163,7 +168,32 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
             frames.append(str(render_raw(scene, out_dir / name / tok / f"{character}_{name}_{tok}_{i:03d}.png")))
         manifest[d] = frames
     set_direction(root, profile, "S")
+    for obj in extras:
+        bpy.data.objects.remove(obj, do_unlink=True)
     return {"character": character, "animation": name, "spec": spec, "frames": manifest}
+
+
+def spawn_extras(extras: list, root) -> list:
+    """Boxes {"box": [x0, y0, z0, x1, y1, z1] (m, character space: -Y is the
+    facing), "color": [r, g, b] (0-255)} parented to the direction root, so they
+    turn with the character. Removed again after the render."""
+    made = []
+    for i, extra in enumerate(extras):
+        x0, y0, z0, x1, y1, z1 = extra["box"]
+        mesh = bpy.data.meshes.new(f"EXTRA_{i}")
+        v = [(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
+        mesh.from_pydata(v, [], [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)])
+        mat = bpy.data.materials.new(f"EXTRA_{i}")
+        mat.use_nodes = True
+        bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        bsdf.inputs["Base Color"].default_value = tuple((c / 255.0) ** 2.2 for c in extra["color"]) + (1.0,)
+        bsdf.inputs["Roughness"].default_value = 1.0
+        mesh.materials.append(mat)
+        obj = bpy.data.objects.new(f"EXTRA_{i}", mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        obj.parent = root
+        made.append(obj)
+    return made
 
 
 def render_clay_review(root, out_dir: Path, angles=(0, 45, 90, 180), size: int = 512) -> list[str]:

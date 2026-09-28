@@ -208,7 +208,127 @@ SPRINT_JUMP_POSES = [
 ]
 SPRINT_JUMP_KEYS = {1 + 3 * i: pose for i, pose in enumerate(SPRINT_JUMP_POSES)}
 
-ACTION_KEYS = {"RIFTHOLLOW_IDLE": IDLE_KEYS, "RIFTHOLLOW_WALK": WALK_KEYS,
+# --- CLIMB (A4.5, rope ladder; in place, the game moves the body up/down;
+# down plays the loop backwards, holding on the ladder shows one pose).
+# The character faces the ladder: 4 stepped poses, per side reach then pull.
+# The Rifthollow's head (centre 0.94 m, radius 0.34 m) is wider than its arm
+# reach: a raised hand vanishes in the head silhouette. Readable grips are
+# out sideways just below the head (hand about 0.44 m out, 0.70 m high).
+def _limb(side: str, upper: tuple, fore: tuple):
+    """Upper arm and forearm rotations for the .L side; .R is mirrored (Z)."""
+    m = 1 if side == "L" else -1
+    return {f"UPPERARM.{side}": {"rot": (upper[0], 0, upper[2] * m)},
+            f"FOREARM.{side}": {"rot": (fore[0], 0, fore[2] * m)}}
+
+
+def _climb(reach: str, hold: str, pull: bool):
+    s = 1 if reach == "L" else -1
+    if not pull:
+        return {"COG": {"loc": (0.012 * s, 0.0, 0.0)}, "SPINE": {"rot": (8, 0, -4 * s)}, "HEAD": {"rot": (-14, 0, 0)},
+                **_limb(reach, (10, 0, 85), (0, 0, 20)), **_limb(hold, (45, 0, 60), (30, 0, 20)),
+                f"IK_FOOT.{reach}": {"loc": (0, 0.04, 0.11), "rot": (-8, 0, 0)},
+                f"IK_FOOT.{hold}": {"loc": (0, 0.0, 0.0), "rot": (0, 0, 0)}}
+    return {"COG": {"loc": (0.0, 0.035, 0.0)}, "SPINE": {"rot": (10, 0, 2 * s)}, "HEAD": {"rot": (-10, 0, 0)},
+            **_limb(reach, (30, 0, 50), (40, 0, 0)), **_limb(hold, (20, 0, 30), (50, 0, 0)),
+            f"IK_FOOT.{reach}": {"loc": (0, 0.03, 0.06), "rot": (-4, 0, 0)},
+            f"IK_FOOT.{hold}": {"loc": (0, 0.01, 0.03), "rot": (4, 0, 0)}}
+
+
+CLIMB_POSES = [_climb("L", "R", False), _climb("L", "R", True), _climb("R", "L", False), _climb("R", "L", True)]
+CLIMB_KEYS = {1 + 3 * i: pose for i, pose in enumerate(CLIMB_POSES)}
+
+# --- CLIMB EXIT (top of the ladder): hands on the edge, knee up, standing.
+CLIMB_EXIT_POSES = [
+    # hands on the edge
+    {"COG": {"loc": (0, 0.06, 0)}, "SPINE": {"rot": (30, 0, 0)}, "HEAD": {"rot": (-16, 0, 0)},
+     **_limb("L", (80, 0, 40), (20, 0, 0)), **_limb("R", (80, 0, 40), (20, 0, 0)), **_feet(0.10, 0.03, 10, zr=0.06)},
+    # pulling up: elbows bent, the body rises over the hands
+    {"COG": {"loc": (0, 0.11, 0), "scale": (0.97, 1.04, 0.97)}, "SPINE": {"rot": (24, 0, 0)}, "HEAD": {"rot": (-10, 0, 0)},
+     **_limb("L", (40, 0, 30), (70, 0, 0)), **_limb("R", (40, 0, 30), (70, 0, 0)), **_feet(0.05, -0.02, 14, zr=0.03)},
+    # knee on the edge
+    {"COG": {"loc": (0, 0.02, 0)}, "SPINE": {"rot": (34, 0, 0)}, "HEAD": {"rot": (-12, 0, 0)},
+     **_arm("L", 58, 40, 16), **_arm("R", 58, 40, 16),
+     "IK_FOOT.L": {"loc": (0, 0.12, 0.16), "rot": (-6, 0, 0)}, "IK_FOOT.R": {"loc": (0, -0.03, 0.04), "rot": (6, 0, 0)}},
+    # standing
+    {"COG": {"loc": (0, -0.01, 0)}, "SPINE": {"rot": (4, 0, 0)}, **_arm("L", 10, 8, 6), **_arm("R", 10, 8, 6),
+     "IK_FOOT.L": {"loc": (0, 0.08, 0.0)}, "IK_FOOT.R": {"loc": (0, -0.05, 0.0)}},
+]
+CLIMB_EXIT_KEYS = {1 + 3 * i: pose for i, pose in enumerate(CLIMB_EXIT_POSES)}
+
+# --- SLEEP (A4.5, bed). The ROOT bone lays the whole character down: the
+# mattress top is BED_TOP over the floor, the lying body is centred on the
+# anchor, head toward +Y (away from the facing), face up. No blanket (user
+# 2026-09-28, pose review 1).
+BED_TOP = 0.35
+BACK = 0.18       # back surface behind the ROOT pivot
+HALF = 0.62       # half the lying length
+PELVIS = 0.37 * 1.13
+
+
+def _lying(chest: float, bob: float):
+    return {"ROOT": {"loc": (0, -HALF, BED_TOP + BACK), "rot": (-90, 0, 0)},
+            "COG": {"loc": (0, bob, 0)}, "CHEST": {"rot": (chest, 0, 0)}, "HEAD": {"rot": (-4, 0, 0)},
+            **_arm("L", -6, 12, 6), **_arm("R", -6, 12, 6)}
+
+
+SIT_Y = PELVIS - HALF - 0.02   # the sitting spot (hips over the lying hips)
+EDGE_Y = -HALF + 0.04           # the foot edge of the mattress
+
+
+def _sitting(lean: float, arm_swing: float, fore: float, back: float = 0.0, lift: float = 0.0):
+    """Sitting up on the mattress, legs stretched out toward the foot end.
+    `back` leans the upper body back from the hips (COG, negative = back) so
+    the legs stay on the mattress; `lift` raises the hips a little."""
+    return {"ROOT": {"loc": (0, SIT_Y, BED_TOP)},
+            "COG": {"loc": (0, -PELVIS + 0.06 + lift, 0), "rot": (back, 0, 0)},
+            "SPINE": {"rot": (lean, 0, 0)}, "HEAD": {"rot": (-lean * 0.4 - back * 0.3, 0, 0)},
+            **_arm("L", arm_swing, fore, 14), **_arm("R", arm_swing, fore, 14),
+            # Legs straight out along the mattress at hip height (the IK
+            # targets sit at the ankle, whose rest height matches the lowered
+            # hips; IK_FOOT local +Y is forward). Toes point up (user review 3:
+            # flat feet seen end-on looked tiny).
+            **_feet(0.0, 0.36, 80.0)}
+
+
+def _edge_sit(lean: float, arm_swing: float, fore: float):
+    """Sitting on the foot edge of the bed, lower legs down to the floor."""
+    return {"ROOT": {"loc": (0, EDGE_Y, BED_TOP)}, "COG": {"loc": (0, -PELVIS + 0.06, 0)},
+            "SPINE": {"rot": (lean, 0, 0)}, "HEAD": {"rot": (-lean * 0.4, 0, 0)},
+            **_arm("L", arm_swing, fore, 18), **_arm("R", arm_swing, fore, 18),
+            **_feet(-BED_TOP + 0.02, 0.14, 0.0)}
+
+
+def _standing_at_foot(**extra):
+    pose = {"ROOT": {"loc": (0, -HALF - 0.30, 0)}}
+    pose.update(extra)
+    return pose
+
+
+# User 2026-09-28 (review 4): denser transitions, like the jump's pose density.
+LIE_DOWN_POSES = [
+    _edge_sit(14, 22, 30),                                   # sat down on the foot edge
+    _sitting(18, 40, 30),                                    # on the mattress, hands on the knees
+    _sitting(-4, -40, 12, back=-28, lift=0.02),              # leaning back on the arms
+    _sitting(-6, -60, 20, back=-60, lift=0.05),              # half lying, propped on the elbows
+    _lying(0, 0.0),                                          # lying
+]
+LIE_DOWN_KEYS = {1 + 3 * i: pose for i, pose in enumerate(LIE_DOWN_POSES)}
+SLEEP_POSES = [_lying(-3, 0.012), _lying(3, -0.004)]  # breathing in / out
+SLEEP_KEYS = {1 + 3 * i: pose for i, pose in enumerate(SLEEP_POSES)}
+GET_UP_POSES = [
+    _sitting(-6, -60, 20, back=-55, lift=0.05),              # rising onto the elbows
+    _sitting(22, 45, 36),                                    # sitting up
+    _edge_sit(20, 26, 30),                                   # legs off the bed, on the foot edge
+    _standing_at_foot(COG={"loc": (0, -0.02, 0)}, SPINE={"rot": (6, 0, 0)},
+                      **_arm("L", 6, 8, 6), **_arm("R", 6, 8, 6)),       # standing
+    _standing_at_foot(COG={"loc": (0, 0.03, 0), "scale": (0.95, 1.07, 0.95)}, SPINE={"rot": (-6, 0, 0)},
+                      HEAD={"rot": (8, 0, 0)}, **_limb("L", (0, 0, 80), (0, 0, 30)), **_limb("R", (0, 0, 80), (0, 0, 30))),  # stretch
+]
+GET_UP_KEYS = {1 + 3 * i: pose for i, pose in enumerate(GET_UP_POSES)}
+
+ACTION_KEYS = {"RIFTHOLLOW_CLIMB": CLIMB_KEYS, "RIFTHOLLOW_CLIMB_EXIT": CLIMB_EXIT_KEYS,
+               "RIFTHOLLOW_LIE_DOWN": LIE_DOWN_KEYS, "RIFTHOLLOW_SLEEP": SLEEP_KEYS, "RIFTHOLLOW_GET_UP": GET_UP_KEYS,
+               "RIFTHOLLOW_IDLE": IDLE_KEYS, "RIFTHOLLOW_WALK": WALK_KEYS,
                "RIFTHOLLOW_RUN": RUN_KEYS, "RIFTHOLLOW_JUMP": JUMP_KEYS, "RIFTHOLLOW_FALL": FALL_KEYS,
                "RIFTHOLLOW_SPRINT_JUMP": SPRINT_JUMP_KEYS}
 
@@ -225,7 +345,9 @@ def stylize(pose: dict, style: dict) -> dict:
         if bone.startswith("UPPERARM"):
             x, y, z = ch.get("rot", (0, 0, 0))
             spread = style["arm_out"] if bone.endswith(".L") else -style["arm_out"]
-            ch["rot"] = (x * style["arms"], y, z * style["arms"] + spread)
+            # Clamped: raised arms (climbing, stretching) must not swing over the head.
+            # Raised arms go up sideways (z): past 90 deg forward (x) the side axis flips.
+            ch["rot"] = (max(-175.0, min(175.0, x * style["arms"])), y, max(-175.0, min(175.0, z * style["arms"] + spread)))
         elif bone.startswith("FOREARM"):
             x, y, z = ch.get("rot", (0, 0, 0))
             ch["rot"] = (x * (1.0 + (style["arms"] - 1.0) * 0.5), y, z)

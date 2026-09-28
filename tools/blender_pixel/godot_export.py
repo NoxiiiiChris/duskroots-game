@@ -24,7 +24,11 @@ GAME = REPO / "game"
 REGISTRY = GAME / "assets" / "registry" / "assets.json"
 DIR_NAMES = {"N": "north", "NE": "north-east", "E": "east", "SE": "south-east",
              "S": "south", "SW": "south-west", "W": "west", "NW": "north-west"}
-EXPORT_ANIMATIONS = ["idle", "walk", "run", "jump", "sprint_jump", "fall"]
+EXPORT_ANIMATIONS = ["idle", "walk", "run", "jump", "sprint_jump", "fall",
+                     # A4.5 (user pose approval 2026-09-28, review round 5): four directions each
+                     "climb", "climb_exit", "lie_down", "sleep", "get_up"]
+CLIP_APPROVALS = {name: "User pose approval 2026-09-28 (A4.5 review round 5, style neutral)"
+                  for name in ("climb", "climb_exit", "lie_down", "sleep", "get_up")}
 # Game world height of one frame (player.gd VISUAL_LOGICAL_HEIGHT) vs the
 # pipeline camera's world height of one frame (profile ortho_scale).
 GAME_FRAME_METRES = 4.2
@@ -103,7 +107,8 @@ def export(character: str, version: str, activate: bool) -> dict:
         "pipeline_commit": git_head(),
         "canonical_reference": char["canonical_reference"],
         "canonical_reference_sha256": char["canonical_reference_sha256"],
-        "build": "python3 tools/blender_pixel/build.py rifthollow static idle walk run jump fall sprint_jump",
+        "build": "python3 tools/blender_pixel/build.py rifthollow static " + " ".join(EXPORT_ANIMATIONS),
+        "clip_approvals": CLIP_APPROVALS,
         "activation_authorization": "Explicit user request 2026-09-24: Rifthollow is the binding player character; everything old is archived",
         "files": files,
     }
