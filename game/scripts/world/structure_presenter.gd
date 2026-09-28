@@ -475,6 +475,8 @@ func _piece(root: Node3D, body: StaticBody3D, boxes: Boxes, value: Dictionary, l
 		"chest": _chest(root,body,value,base)
 		"core": _core(root,body,value,base)
 		"echo": _echo(root,value,base)
+		"stairs": _stairs(body,boxes,value)
+		"ladder": _ladder(boxes,value,base)
 
 ## Door: slate posts on both wall sides, a plank leaf on a stepped hinge.
 func _door(root: Node3D, body: StaticBody3D, boxes: Boxes, value: Dictionary, base: Vector3) -> void:
@@ -535,6 +537,61 @@ func _window(body: StaticBody3D, boxes: Boxes, value: Dictionary, base: Vector3)
 		boxes.box(part[0],part[1],"top:"+WOOD,"side:"+WOOD)
 	var pane: Array = span.call(frame,COLUMN-frame,frame,height-frame,0.03)
 	boxes.box(pane[0],pane[1],"glass","glass")
+
+## Stairs (A4.5, user look B "open wooden stairs"): per 0.5 m column a
+## plank tread, a dark riser under its uphill edge and two stepped dark
+## stringers along the sides, open underneath. Collision: each tread with
+## its stringer depth, so the player walks up the 0.5 m steps (STEP_UP) and
+## the space under the stairs stays free.
+const TREAD := 0.1
+const STRINGER := 0.45
+func _stairs(body: StaticBody3D, boxes: Boxes, value: Dictionary) -> void:
+	var dir: Vector2i = StructureLayer.DIRS[int(value.rot)%4]
+	for column: Vector2i in StructureLayer.piece_footprint(value):
+		var span := StructureLayer.piece_span(value,column)
+		var top := span.y*STEP
+		var floor_y := span.x*STEP
+		var low := Vector3(column.x*COLUMN,0,column.y*COLUMN)
+		var high := low+Vector3(COLUMN,0,COLUMN)
+		var bottom := maxf(floor_y,top-STRINGER)
+		var cut := func(a: Vector3, b: Vector3, y0: float, y1: float) -> void:
+			boxes.box(Vector3(a.x,y0,a.z),Vector3(b.x,y1,b.z),"top:"+WOOD,"side:"+WOOD)
+		var dark := func(a: Vector3, b: Vector3, y0: float, y1: float) -> void:
+			boxes.box(Vector3(a.x,y0,a.z),Vector3(b.x,y1,b.z),"top:dark_planks","side:dark_planks")
+		var side := Vector3(absf(dir.y),0,absf(dir.x))*0.1
+		cut.call(low+side*0.5,high-side*0.5,top-TREAD,top)
+		for edge: Array in [[low,low+Vector3(COLUMN,0,COLUMN)-Vector3(absf(dir.y),0,absf(dir.x))*(COLUMN-0.1)],
+				[high-Vector3(COLUMN,0,COLUMN)+Vector3(absf(dir.y),0,absf(dir.x))*(COLUMN-0.1),high]]:
+			dark.call(edge[0],edge[1],bottom,top-TREAD)
+		# The riser under the uphill edge of the tread.
+		var uphill := Vector3(dir.x,0,dir.y)
+		var riser_low := low+side if uphill.x+uphill.z<0 else low+side+Vector3(maxf(uphill.x,0.0),0,maxf(uphill.z,0.0))*(COLUMN-0.06)
+		var riser_high := riser_low+Vector3(0.06 if dir.x!=0 else COLUMN-0.2,0,0.06 if dir.y!=0 else COLUMN-0.2)
+		if top-TREAD-0.25>floor_y: dark.call(riser_low,riser_high,maxf(floor_y,top-0.35),top-TREAD)
+		_collide(body,Vector3(low.x,bottom,low.z),Vector3(high.x,top,high.z))
+
+## Rope ladder (A4.5, user look L2): two ropes hooked over the edge toward
+## DIRS[rot] with plank rungs every 0.32 m; no collision (it is climbed).
+func _ladder(boxes: Boxes, value: Dictionary, base: Vector3) -> void:
+	var dir: Vector2i = StructureLayer.DIRS[int(value.rot)%4]
+	var top := (int(value.level)+int(value.data.rise))*STEP
+	var mid := base+Vector3(COLUMN*0.5,0,COLUMN*0.5)+Vector3(dir.x,0,dir.y)*(COLUMN*0.5-0.1)
+	var across := Vector3(absf(dir.y),0,absf(dir.x))
+	var rope := "flat:9e804f"
+	for offset: float in [-0.14,0.14]:
+		var at := mid+across*offset
+		boxes.box(Vector3(at.x-0.025,base.y+0.05,at.z-0.025),Vector3(at.x+0.025,top+0.08,at.z+0.025),rope,rope)
+	var z := 0.3
+	while base.y+z<top-0.1:
+		var a := mid-across*0.18+Vector3(0,z,0)
+		var b := mid+across*0.18+Vector3(0,z+0.07,0)
+		boxes.box(Vector3(minf(a.x,b.x)-0.04*absf(dir.x),a.y,minf(a.z,b.z)-0.04*absf(dir.y)),
+			Vector3(maxf(a.x,b.x)+0.04*absf(dir.x),b.y,maxf(a.z,b.z)+0.04*absf(dir.y)),"top:"+WOOD,"side:"+WOOD)
+		z += 0.32
+	# The hook over the edge it hangs from.
+	var hook := mid+Vector3(dir.x,0,dir.y)*0.1
+	boxes.box(Vector3(hook.x-0.2*across.x-0.06*absf(dir.x),top-0.02,hook.z-0.2*across.z-0.06*absf(dir.y)),
+		Vector3(hook.x+0.2*across.x+0.06*absf(dir.x),top+0.08,hook.z+0.2*across.z+0.06*absf(dir.y)),"top:dark_planks","side:dark_planks")
 
 ## Fence: a post per column and two rails toward fenced neighbours.
 func _fence(body: StaticBody3D, boxes: Boxes, value: Dictionary, base: Vector3, layer: StructureLayer) -> void:

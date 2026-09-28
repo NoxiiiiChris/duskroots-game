@@ -44,8 +44,12 @@ const LOCKED_PHASE := {"element":"A6","bind":"A7"}
 ## Radial templates; later they also carry a material (A3) and buildings (A4).
 const TEMPLATES := ["free","stairs","ramp","level","wall","pillar"]
 ## A4 Bauten ring (radial, Shape mode) and how each one is drawn.
-const BUILDS := ["core","door","window","fence","chest","plate","roof_gable","roof_hip"]
-const PIECES := ["core","door","window","chest"]
+const BUILDS := ["core","door","window","fence","chest","plate","roof_gable","roof_hip","stairs","ladder"]
+const PIECES := ["core","door","window","chest","stairs","ladder"]
+## Stairs and ladders find their own height (A4.5); the ladder waits for
+## the Rifthollow climb clip (fails closed until the user approves it).
+const RISING := ["stairs","ladder"]
+const CLIMB_READY := false
 const LIDS := ["plate","roof_gable","roof_hip"]
 const MIN_STEPS := 1
 const MAX_STEPS := 16
@@ -244,6 +248,9 @@ func set_template(index: int) -> void:
 ## A4: picks a Bauten entry; lids start right on the stroke's start level.
 func set_build(id: String) -> void:
 	if not id in BUILDS: return
+	if id=="ladder" and not CLIMB_READY:
+		_say(DuskrootLocale.t("TOOL_LADDER_WAITS"))
+		return
 	build = id
 	if id in LIDS: steps = MIN_STEPS
 	changed.emit()
@@ -506,7 +513,7 @@ static func reason_text(reason: String) -> String:
 		"bounds":"TOOL_BOUNDS","area":"TOOL_AREA","material":"TOOL_NO_MATERIAL","protected":"TOOL_PROTECTED",
 		"occupied_structure":"TOOL_OCCUPIED_STRUCTURE","unsupported":"TOOL_UNSUPPORTED","one_core":"TOOL_ONE_CORE",
 		"plot_overlap":"TOOL_PLOT_OVERLAP","uneven":"TOOL_UNEVEN","level":"TOOL_LEVEL","tree":"TOOL_TREE","max_stage":"TOOL_MAX_STAGE",
-		"stale":"TOOL_STALE"}.get(reason,"")
+		"stale":"TOOL_STALE","no_landing":"TOOL_NO_LANDING"}.get(reason,"")
 	return DuskrootLocale.t(key) if not key.is_empty() else ""
 
 ## TerrainEditAuthority cost hook (atomic: checks everything, then charges).
@@ -894,6 +901,8 @@ func _submit_build() -> void:
 	if build in PIECES:
 		var at: Vector2i = path[-1]
 		intent = _structure_intent("place",{"kind":build,"column":[at.x,at.y],"rot":build_rot,"level":base_level})
+		# Stairs/ladder: the tool's height is the fallback where nothing is reached.
+		if build in RISING: intent["rise"] = steps
 	elif build=="fence":
 		var cells := []
 		for cell: Vector2i in stroke_cells(): cells.append([cell.x,cell.y])
@@ -1000,12 +1009,19 @@ static func _inset(own: Dictionary, steps: Array) -> Dictionary:
 
 ## What the current Bauten choice costs at the cursor or for the stroke.
 func _build_cost() -> Dictionary:
+	if build in RISING and target_column!=null:
+		return StructureAuthority.piece_cost(build,{"rise":maxi(1,_rise_at(target_column))})
 	if build in PIECES: return StructureAuthority.COSTS.get(build,{})
 	if build=="fence": return {"wood":maxi(1,stroke_cells().size()) if using else 1}
 	var total := 0
 	if using:
 		for entry: Array in lid_cells(): total += int(entry[3])
 	return {material:maxi(total,1)}
+
+## The rise stairs or a ladder would get at `at` (as the authority finds it).
+func _rise_at(at: Vector2i) -> int:
+	var level := int(world.builds.surface(at,target_level).top)
+	return world.builds.rise_for(build,at,level,build_rot,steps)
 
 ## The structure a structure-layer ray hit belongs to ({piece}/{plate, group}).
 func _structure_at(point: Vector3, normal: Vector3) -> Dictionary:
@@ -1016,8 +1032,8 @@ func _structure_at(point: Vector3, normal: Vector3) -> Dictionary:
 	for dy in range(-1,2):
 		for dx in range(-1,2):
 			for value: Dictionary in layer.pieces_at(column+Vector2i(dx,dy)):
-				var height := int(StructureLayer.KINDS[value.kind].height)
-				if (dx==0 and dy==0 or value.kind=="core") and step>=int(value.level)-1 and step<=int(value.level)+maxi(height,2): return {"piece":value.id}
+				var span := StructureLayer.piece_span(value,column+Vector2i(dx,dy))
+				if (dx==0 and dy==0 or value.kind=="core") and step>=span.x-1 and step<=maxi(span.y,span.x+2): return {"piece":value.id}
 	for bottom: int in layer.plate_levels(column):
 		var slab := layer.plate(column,bottom)
 		if step>=bottom-1 and step<=bottom+slab.y: return {"plate":Vector3i(column.x,bottom,column.y),"group":slab.z}
@@ -1160,8 +1176,9 @@ func _structure_preview() -> bool:
 		if target_structure.has("piece"):
 			var value := layer.piece(str(target_structure.piece))
 			if not value.is_empty():
-				var height := maxi(int(StructureLayer.KINDS[value.kind].height),2)
-				for column: Vector2i in StructureLayer.footprint(value.kind,value.column): boxes.append([column,int(value.level),height])
+				for column: Vector2i in StructureLayer.piece_footprint(value):
+					var span := StructureLayer.piece_span(value,column)
+					boxes.append([column,span.x,maxi(span.y-span.x,2)])
 		else:
 			var home := Vector2i((target_structure.plate as Vector3i).x,(target_structure.plate as Vector3i).z)
 			for key: Vector3i in layer.plate_group(home,int(target_structure.group)):
@@ -1172,7 +1189,19 @@ func _structure_preview() -> bool:
 		for id: String in cost_preview:
 			if memory!=null and memory.amount(id)<int(cost_preview[id]): tint = Color(0.94,0.42,0.36)
 		tint = MaterialRegistry.COLOURS.get(material,tint) if build in LIDS and tint!=Color(0.94,0.42,0.36) else tint
-		if build in PIECES:
+		if build in RISING:
+			var at: Vector2i = target_column
+			var level := int(world.builds.surface(at,target_level).top)
+			var rise := _rise_at(at)
+			if rise>0:
+				var ghost := {"kind":build,"column":at,"level":level,"rot":build_rot,"data":{"rise":rise}}
+				for column: Vector2i in StructureLayer.piece_footprint(ghost):
+					var span := StructureLayer.piece_span(ghost,column)
+					boxes.append([column,span.x,span.y-span.x])
+			else:
+				tint = Color(0.94,0.42,0.36)
+				boxes.append([at,level,1])
+		elif build in PIECES:
 			var at: Vector2i = target_column
 			var level := -2147483648
 			for column: Vector2i in StructureLayer.footprint(build,at): level = maxi(level,int(world.builds.surface(column,target_level).top))

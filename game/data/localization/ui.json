@@ -1238,5 +1238,29 @@
  "TOOL_LEVEL_TAG": {
   "en": "Level %+.2f m locked",
   "de": "Ebene %+.2f m gesperrt"
+ },
+ "MAT_FIBRE": {
+  "en": "Fibre",
+  "de": "Fasern"
+ },
+ "BUILD_STAIRS": {
+  "en": "Stairs",
+  "de": "Treppe"
+ },
+ "BUILD_LADDER": {
+  "en": "Rope ladder",
+  "de": "Strickleiter"
+ },
+ "TOOL_LADDER_WAITS": {
+  "en": "Climbing comes with its animation",
+  "de": "Klettern kommt mit seiner Animation"
+ },
+ "TOOL_NO_LANDING": {
+  "en": "Nothing to reach there",
+  "de": "Dort ist nichts zu erreichen"
+ },
+ "BASE_FLOOR": {
+  "en": "Floor %d",
+  "de": "Etage %d"
  }
 }

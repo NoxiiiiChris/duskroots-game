@@ -12,6 +12,10 @@ extends RefCounted
 ##   door   {open: bool}      window {}      fence {}
 ##   chest  {matter {material: amount}}
 ##   echo   {matter {material: amount}, expires: game minute}
+##   stairs {rise: steps} (A4.5): open wooden stairs, 0.5 m per column along
+##          DIRS[rot], column i stands to level + min(rise, 2 (i + 1))
+##   ladder {rise: steps} (A4.5): a rope ladder on its column, hooked to the
+##          edge toward DIRS[rot]; not solid (climbed)
 ## Plates (floors, roofs, lintels, ledges): per column and bottom step a
 ## slab of `thickness` steps of one material; `group` joins the cells one
 ## stroke placed; `flags` (A4.5 v2) hold the style (FLAG_SOFT: rounded
@@ -42,7 +46,13 @@ const KINDS := {
 	"fence":{"height":3,"radius":0,"solid":true},
 	"chest":{"height":2,"radius":0,"solid":true},
 	"echo":{"height":0,"radius":0,"solid":false},
+	"stairs":{"height":2,"radius":0,"solid":true},
+	"ladder":{"height":0,"radius":0,"solid":false},
 }
+## Direction per rotation (stairs rise, ladder faces its edge).
+const DIRS := [Vector2i(1,0),Vector2i(0,1),Vector2i(-1,0),Vector2i(0,-1)]
+const MAX_STAIRS_RISE := 32
+const MAX_LADDER_RISE := 64
 const MAX_THICKNESS := 16
 ## Plate flags (A4.5).
 const FLAG_SOFT := 1
@@ -75,9 +85,13 @@ static func chunk_of(column: Vector2i) -> Vector2i:
 static func region_of(chunk: Vector2i) -> Vector2i:
 	return TerrainEdits.region_of(chunk)
 
-## Columns a piece covers (the core stands on 3 x 3).
-static func footprint(kind: String, column: Vector2i) -> Array[Vector2i]:
+## Columns a piece covers (the core stands on 3 x 3, stairs one column per
+## 0.5 m of rise along their direction).
+static func footprint(kind: String, column: Vector2i, rot: int = 0, data: Dictionary = {}) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
+	if kind=="stairs":
+		for i in range(ceili(float(data.get("rise",2))/2.0)): result.append(column+DIRS[rot%4]*i)
+		return result
 	var radius := int(KINDS.get(kind,{}).get("radius",0))
 	for dy in range(-radius,radius+1):
 		for dx in range(-radius,radius+1): result.append(column+Vector2i(dx,dy))
@@ -92,6 +106,27 @@ static func is_soft(value: Vector4i) -> bool:
 
 static func is_natural(value: Vector4i) -> bool:
 	return value.w&FLAG_NATURAL!=0
+
+static func piece_footprint(value: Dictionary) -> Array[Vector2i]:
+	return footprint(value.kind,value.column,int(value.rot),value.data)
+
+## Steps [low, high) a piece fills on one of its columns.
+static func piece_span(value: Dictionary, column: Vector2i) -> Vector2i:
+	var level := int(value.level)
+	match str(value.kind):
+		"stairs":
+			var along: Vector2i = column-(value.column as Vector2i)
+			return Vector2i(level,level+mini(int(value.data.rise),2*(absi(along.x)+absi(along.y)+1)))
+		"ladder": return Vector2i(level,level+int(value.data.rise))
+	return Vector2i(level,level+int(KINDS[value.kind].height))
+
+## Where a stairs or ladder piece leads: {column, level} of the surface its
+## top steps onto.
+static func exit_of(value: Dictionary) -> Dictionary:
+	var dir: Vector2i = DIRS[int(value.rot)%4]
+	var rise := int(value.data.get("rise",0))
+	var steps := ceili(float(rise)/2.0) if value.kind=="stairs" else 1
+	return {"column":(value.column as Vector2i)+dir*steps,"level":int(value.level)+rise}
 
 func is_empty() -> bool:
 	return chunks.is_empty()
@@ -177,9 +212,9 @@ func occupied(column: Vector2i, low: int, high: int, ignore: String = "") -> boo
 	for id: String in _column_pieces.get(column,[]):
 		if id==ignore: continue
 		var other := piece(id)
-		var spec: Dictionary = KINDS[other.kind]
-		if not spec.solid: continue
-		if low<int(other.level)+int(spec.height) and high>int(other.level): return true
+		if not KINDS[other.kind].solid: continue
+		var span := piece_span(other,column)
+		if low<span.y and high>span.x: return true
 	for bottom: int in plate_levels(column):
 		var slab := plate(column,bottom)
 		if low<bottom+slab.y and high>bottom: return true
@@ -254,7 +289,7 @@ func _touch(owner: Vector2i, at_revision: int) -> void:
 
 func _index_piece(value: Dictionary, owner: Vector2i) -> void:
 	_piece_chunk[value.id] = owner
-	for column: Vector2i in footprint(value.kind,value.column):
+	for column: Vector2i in piece_footprint(value):
 		var ids: Array = _column_pieces.get(column,[])
 		if not ids.has(value.id): ids.append(value.id)
 		_column_pieces[column] = ids
@@ -263,7 +298,7 @@ func _index_piece(value: Dictionary, owner: Vector2i) -> void:
 func _unindex_piece(value: Dictionary) -> void:
 	_piece_chunk.erase(value.id)
 	_cores.erase(value.id)
-	for column: Vector2i in footprint(value.kind,value.column):
+	for column: Vector2i in piece_footprint(value):
 		var ids: Array = _column_pieces.get(column,[])
 		ids.erase(value.id)
 		if ids.is_empty(): _column_pieces.erase(column)
@@ -464,6 +499,9 @@ static func valid_piece(value: Variant) -> bool:
 			if data.size()!=1 or not _valid_matter(data.get("matter")): return false
 		"echo":
 			if data.size()!=2 or not _valid_matter(data.get("matter")) or not data.get("expires") is int: return false
+		"stairs","ladder":
+			var limit := MAX_STAIRS_RISE if value.kind=="stairs" else MAX_LADDER_RISE
+			if data.size()!=1 or not data.get("rise") is int or int(data.rise)<1 or int(data.rise)>limit: return false
 		_:
 			if not data.is_empty(): return false
 	return true

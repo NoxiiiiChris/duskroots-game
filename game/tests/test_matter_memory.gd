@@ -56,7 +56,7 @@ func registry_checks() -> void:
 	check(not MaterialRegistry.buildable("water") and MaterialRegistry.buildable("glass"),"Water is an ingredient, refined materials are buildable")
 	check(MaterialRegistry.natural("grass",10,10)=="earth" and MaterialRegistry.natural("grass",10,7)=="earth" and MaterialRegistry.natural("grass",10,6)=="stone","Natural ground: biome material 1 m deep, stone below")
 	check(MaterialRegistry.natural("desert",0,0)=="sand" and MaterialRegistry.natural("snow",0,0)=="snow" and MaterialRegistry.natural("stone",0,0)=="stone","Biomes yield sand, snow and stone")
-	check(MaterialRegistry.prop_yield({"category":"tree"})=={"wood":12} and MaterialRegistry.prop_yield({"category":"bush"})=={"wood":3} and MaterialRegistry.prop_yield({"category":"plant"}).is_empty(),"Trees and bushes yield wood, cover plants nothing")
+	check(MaterialRegistry.prop_yield({"category":"tree"})=={"wood":12} and MaterialRegistry.prop_yield({"category":"bush"})=={"wood":3,"fibre":1} and MaterialRegistry.prop_yield({"category":"plant"})=={"fibre":2},"Trees and bushes yield wood, grass and plants fibre (A4.5)")
 	var small := int(MaterialRegistry.prop_yield({"category":"rock","footprint":Vector2(0.4,0.3)}).stone)
 	var big := int(MaterialRegistry.prop_yield({"category":"rock","footprint":Vector2(2.2,1.3)}).stone)
 	check(small>=4 and big<=16 and big>small,"Rocks yield 4-16 stone by size")

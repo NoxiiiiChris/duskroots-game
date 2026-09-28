@@ -26,7 +26,9 @@ const A4 := "res://art/2d/ui/a4/"
 const LIBRARY_ICONS := {"mat_brick":"block_clay_brick","mat_planks":"block_planks","mat_birch_planks":"block_birch_planks",
 	"mat_dark_planks":"block_dark_planks","mat_cobblestone":"block_cobblestone","mat_stone_brick":"block_stone_brick",
 	"mat_sandstone":"block_sandstone","mat_crystal_grass":"block_crystal_grass","mat_crystal_stone":"block_crystal_stone",
-	"mat_ember_stone":"block_ember_ore","mat_obsidian":"block_void_obsidian"}
+	"mat_ember_stone":"block_ember_ore","mat_obsidian":"block_void_obsidian",
+	# A4.5 placeholder until the GPT fibre icon is reviewed.
+	"mat_fibre":"rope"}
 
 static func tex(name: String) -> Texture2D:
 	if not _textures.has(name):

@@ -19,10 +19,11 @@ const DISSOLVE_STEPS_PER_POOL := 600.0
 const FUSION_RESULTS_PER_POOL := 75.0
 ## Index -> id; index 0 is "no material".
 ## A4 (user decision 2026-09-27) appends the ten building blocks of the icon
-## library and the rift essence (a rare magic ingredient, never built).
+## library and the rift essence (a rare magic ingredient, never built); A4.5
+## (user 2026-09-28) appends fibre (from grass and plants, for rope ladders).
 const IDS := ["","earth","stone","sand","snow","wood","water","glass","clay","ice","brick",
 	"planks","birch_planks","dark_planks","cobblestone","stone_brick","sandstone","crystal_grass","crystal_stone",
-	"ember_stone","obsidian","essence"]
+	"ember_stone","obsidian","essence","fibre"]
 ## Materials that can be built into terrain columns (water and essence are
 ## ingredients).
 const BUILDABLE := ["earth","stone","sand","snow","wood","glass","clay","ice","brick",
@@ -35,7 +36,8 @@ const COLOURS := {"earth":Color("7e583a"),"stone":Color("8a8e96"),"sand":Color("
 	"wood":Color("8c5c34"),"water":Color("4f8fd0"),"glass":Color("96dce6"),"clay":Color("be6a46"),"ice":Color("96c8f0"),
 	"brick":Color("a04234"),"planks":Color("925f36"),"birch_planks":Color("cebc96"),"dark_planks":Color("48301f"),
 	"cobblestone":Color("767a84"),"stone_brick":Color("7e828c"),"sandstone":Color("d6b278"),"crystal_grass":Color("5c9646"),
-	"crystal_stone":Color("76a0b0"),"ember_stone":Color("6e4a3c"),"obsidian":Color("2a2040"),"essence":Color("3fc9b8")}
+	"crystal_stone":Color("76a0b0"),"ember_stone":Color("6e4a3c"),"obsidian":Color("2a2040"),"essence":Color("3fc9b8"),
+	"fibre":Color("b8a468")}
 const BIOME_MATERIAL := {"grass":"earth","grove":"earth","forest":"earth","swamp":"earth","magic":"earth",
 	"stone":"stone","desert":"sand","beach":"sand","snow":"snow","water":"sand","ice":"snow"}
 ## Natural ground keeps its biome material this many 0.25 m steps deep.
@@ -108,11 +110,13 @@ static func natural(biome: String, surface: int, step: int) -> String:
 	if step<=surface-NATURAL_DEPTH: return "stone"
 	return BIOME_MATERIAL.get(biome,"earth")
 
-## Matter a dissolved prop yields: {material: amount}; empty for cover plants.
+## Matter a dissolved prop yields: {material: amount}. Grass and plants give
+## fibre, bushes a little besides their wood (A4.5, user 2026-09-28).
 static func prop_yield(prop: Dictionary) -> Dictionary:
 	match str(prop.get("category","")):
 		"tree": return {"wood":12}
-		"bush": return {"wood":3}
+		"bush": return {"wood":3,"fibre":1}
+		"plant": return {"fibre":2}
 		"prop": return {"wood":4}
 		"rock":
 			var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)

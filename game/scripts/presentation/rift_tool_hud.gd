@@ -26,7 +26,9 @@ const RADIUS_OUTER := 82.0
 ## A4 Bauten ring outside the material ring (Shape mode only).
 const RADIUS_BUILD := 118.0
 const BUILD_ICONS := {"core":"bld_core","door":"bld_door","window":"bld_window","fence":"bld_fence","chest":"bld_chest",
-	"plate":"bld_plate","roof_gable":"roof_gable","roof_hip":"roof_hip"}
+	"plate":"bld_plate","roof_gable":"roof_gable","roof_hip":"roof_hip",
+	# A4.5 placeholders until the GPT ring icons are reviewed.
+	"stairs":"tpl_stairs","ladder":"rope"}
 ## Slim radial: band width of the material ring, inner disc and hub radii,
 ## rim line width (native px) and colours.
 const BAND := 24.0
@@ -211,7 +213,9 @@ func _draw_radial(font: Font) -> void:
 			var angle := -PI*0.5+slot*index
 			if "bld:"+id==choice or id==tool.build:
 				_wedge(centre,RADIUS_BUILD-BAND*0.5,RADIUS_BUILD+BAND*0.5,angle,slot,"bld:"+id==choice)
-			RiftUiArt.icon(self,BUILD_ICONS[id],centre+Vector2(cos(angle),sin(angle))*RADIUS_BUILD,RiftUiArt.ICON,Color.WHITE,"bld:"+id==choice or id==tool.build)
+			var waiting := id=="ladder" and not RiftTool.CLIMB_READY
+			RiftUiArt.icon(self,BUILD_ICONS[id],centre+Vector2(cos(angle),sin(angle))*RADIUS_BUILD,RiftUiArt.ICON,
+				Color(0.62,0.62,0.66,0.55) if waiting else Color.WHITE,"bld:"+id==choice or id==tool.build)
 		if choice.begins_with("bld:"):
 			_text(centre+Vector2(-70,-RADIUS_BUILD-BAND*0.5-8),DuskrootLocale.t("BUILD_"+choice.trim_prefix("bld:").to_upper()),HORIZONTAL_ALIGNMENT_CENTER,140,10,ACCENT,DuskrootTypography.SCREEN_BOLD)
 	# Slim look (user 2026-09-27: "too chunky"): translucent bands, hairline

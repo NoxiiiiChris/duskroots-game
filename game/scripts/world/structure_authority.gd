@@ -11,7 +11,9 @@ extends RefCounted
 ##   place   kind (core/door/window/fence/chest), column [x, z], rot 0..3;
 ##           fence may send cells [[x, z], ...] (a drawn line) instead;
 ##           level (A4.5, optional): the surface step the actor aimed at, so
-##           pieces stand on plates (floors, roofs, ledges) too
+##           pieces stand on plates (floors, roofs, ledges) too; stairs and
+##           ladder (A4.5) find their rise themselves (rise_for), `rise` is
+##           the fallback height where nothing is reached
 ##   plates  cells [[x, z, bottom, thickness], ...], material (floors, roofs),
 ##           style "soft"/"hard" (A4.5, default hard)
 ##   remove  ids [piece ids], plates [[x, bottom, z], ...] (dissolve; 100 %
@@ -32,7 +34,7 @@ extends RefCounted
 
 const KEYS := ["intent_id","actor","op","base_revision"]
 const OP_KEYS := {
-	"place":[["kind","rot"],["column","cells","level"]],
+	"place":[["kind","rot"],["column","cells","level","rise"]],
 	"plates":[["cells","material"],["style"]],
 	"cut":[["cells"],[]],
 	"remove":[[],["ids","plates"]],
@@ -41,10 +43,14 @@ const OP_KEYS := {
 	"upgrade":[["id"],[]],
 	"trust":[["id","target","trusted"],[]],
 }
-const PLACEABLE := ["core","door","window","fence","chest"]
+const PLACEABLE := ["core","door","window","fence","chest","stairs","ladder"]
 ## Piece costs (user decision 2026-09-27); fence per column.
 const COSTS := {"core":{"stone":30,"glass":10,"essence":5},"door":{"planks":8},"window":{"glass":3,"planks":2},
 	"chest":{"planks":10,"essence":2},"fence":{"wood":1}}
+## A4.5 (user 2026-09-28): stairs 2 planks per step (column), rope ladder
+## 1 wood + 1 fibre per 0.5 m.
+const STAIRS_COST := {"planks":2}
+const LADDER_COST := {"wood":1,"fibre":1}
 ## Plot stages: half side in columns (16 / 24 / 32 m squares), the owner
 ## level and material for the upgrade to it; stage 3 also needs an energy
 ## tree node (void until A6: `tree_node` answers true).
@@ -216,8 +222,71 @@ func submit(intent: Variant) -> Dictionary:
 		"trust": return _trust(intent,feet)
 	return _reject("invalid")
 
+## What a piece costs (and returns when dissolved).
+static func piece_cost(kind: String, data: Dictionary = {}) -> Dictionary:
+	match kind:
+		"stairs": return _scaled(STAIRS_COST,ceili(float(data.get("rise",2))/2.0))
+		"ladder": return _scaled(LADDER_COST,ceili(float(data.get("rise",2))/2.0))
+	return COSTS.get(kind,{})
+
+## The rise (steps) of stairs or a ladder placed at `anchor` on `level`
+## facing DIRS[rot] (A4.5, user 2026-09-28 "automatic"): stairs climb to the
+## first surface ahead they reach at 0.5 m per column (a floor edge, a
+## terrace); a ladder to the top of the wall or floor edge it hangs on.
+## `fallback` (the tool's height) where nothing is reached; 0 = none.
+func rise_for(kind: String, anchor: Vector2i, level: int, rot: int, fallback: int = 0) -> int:
+	var dir: Vector2i = StructureLayer.DIRS[rot%4]
+	if kind=="stairs":
+		for n in range(1,(StructureLayer.MAX_STAIRS_RISE>>1)+1):
+			var ahead: Vector2i = anchor+dir*n
+			for run: Vector2i in runs(ahead):
+				if run.y>level+2*(n-1) and run.y<=level+2*n: return run.y-level
+			# Something in the way of the next step: no landing on this line.
+			if int(surface(anchor+dir*(n-1),level+1).top)>level: break
+		return clampi(fallback,0,StructureLayer.MAX_STAIRS_RISE)
+	var side: Vector2i = anchor+dir
+	for run: Vector2i in runs(side):
+		if run.y>level+1:
+			var rise := run.y-level
+			if rise>=2 and rise<=StructureLayer.MAX_LADDER_RISE: return rise
+			break
+	return clampi(fallback,0,StructureLayer.MAX_LADDER_RISE)
+
+## Stairs and ladder: the rise decides the footprint.
+func _place_rising(intent: Dictionary, feet: Vector3) -> Dictionary:
+	var kind: String = intent.kind
+	var actor: String = intent.actor
+	var anchor := Vector2i(int(intent.column[0]),int(intent.column[1]))
+	var rot := int(intent.rot)
+	var level := int(surface(anchor,int(intent.level)).top) if intent.has("level") else terrain.height(anchor)
+	var rise := rise_for(kind,anchor,level,rot,int(intent.get("rise",0)))
+	if rise<1: return _reject("no_landing")
+	var value := {"id":"%s:%d:%d:%d" % [kind,anchor.x,level,anchor.y],"kind":kind,"column":anchor,"level":level,"rot":rot,
+		"owner":actor,"data":{"rise":rise}}
+	var columns := StructureLayer.piece_footprint(value)
+	var why := _check_columns(intent,feet,columns)
+	if not why.is_empty(): return _reject(why)
+	if level+rise>TerrainEdits.MAX_HEIGHT: return _reject("bounds")
+	for column: Vector2i in columns:
+		# Every step stands on floor no higher than the foot of the stairs.
+		if int(surface(column,level+1).top)>level: return _reject("uneven")
+		var span := StructureLayer.piece_span(value,column)
+		if layer.occupied(column,span.x,span.y): return _reject("occupied_structure")
+	if kind=="stairs":
+		for column: Vector2i in columns:
+			var span := StructureLayer.piece_span(value,column)
+			if _buries([column],span.x,span.y): return _reject("occupied")
+	if not layer.piece(value.id).is_empty(): return _reject("occupied_structure")
+	var costs := piece_cost(kind,value.data)
+	if not charge.call(actor,costs): return _reject("material")
+	var next := revision()+1
+	layer.put_piece(value,next)
+	terrain.edits.revision = maxi(terrain.edits.revision,next)
+	return _accept(next,{"placed":[value.id],"costs":costs,"piece":layer.piece(value.id)})
+
 func _place(intent: Dictionary, feet: Vector3) -> Dictionary:
 	var kind: String = intent.kind
+	if kind in ["stairs","ladder"]: return _place_rising(intent,feet)
 	var actor: String = intent.actor
 	var anchors: Array[Vector2i] = []
 	if intent.has("cells"):
@@ -415,8 +484,7 @@ func _held(column: Vector2i, bottom: int, thickness: int) -> int:
 func _piece_top(column: Vector2i) -> int:
 	var top := -2147483648
 	for value: Dictionary in layer.pieces_at(column):
-		var spec: Dictionary = StructureLayer.KINDS[value.kind]
-		if spec.solid: top = maxi(top,int(value.level)+int(spec.height))
+		if StructureLayer.KINDS[value.kind].solid: top = maxi(top,StructureLayer.piece_span(value,column).y)
 	return top
 
 func _remove(intent: Dictionary, feet: Vector3) -> Dictionary:
@@ -517,7 +585,7 @@ static func _piece_refund(target: Dictionary) -> Dictionary:
 			_merge(gains,COSTS.chest)
 			_merge(gains,target.data.matter)
 		"echo": _merge(gains,target.data.matter)
-		_: _merge(gains,COSTS.get(target.kind,{}))
+		_: _merge(gains,piece_cost(target.kind,target.data))
 	return gains
 
 func _door(intent: Dictionary, feet: Vector3) -> Dictionary:
@@ -704,6 +772,8 @@ func _schema(intent: Variant) -> String:
 	match str(intent.op):
 		"place":
 			if intent.has("level") and (typeof(intent.level)!=TYPE_INT or int(intent.level)<TerrainEdits.MIN_HEIGHT or int(intent.level)>TerrainEdits.MAX_HEIGHT): return "invalid"
+			if intent.has("rise") and (typeof(intent.rise)!=TYPE_INT or int(intent.rise)<0 or int(intent.rise)>StructureLayer.MAX_LADDER_RISE): return "invalid"
+			if intent.kind in ["stairs","ladder"] and not intent.has("column"): return "invalid"
 			if not intent.kind in PLACEABLE or typeof(intent.rot)!=TYPE_INT or int(intent.rot)<0 or int(intent.rot)>3: return "invalid"
 			if intent.has("column")==intent.has("cells"): return "invalid"
 			if intent.has("column") and not _ints(intent.column,2): return "invalid"

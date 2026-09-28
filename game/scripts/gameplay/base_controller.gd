@@ -175,9 +175,8 @@ func _wait_for_respawn_ground() -> void:
 func _update_home(delta: float) -> void:
 	var feet: Vector3 = app.player.global_position
 	var column := TerrainEdits.column_at(feet.x,feet.z)
-	var floor := world.authority.height(column)
-	# Standing on a floor plate: that is the floor.
-	if feet.y>float(floor)*TerrainEdits.STEP_METRES+0.4: floor = roundi(feet.y/TerrainEdits.STEP_METRES)
+	# The floor under the feet: the terrain or a plate top (A4.5 floors).
+	var floor := HousingRooms.floor_at(world.builds,feet)
 	var key := "%s|%d|%d" % [column,floor,world.builds.revision()]
 	if key!=_room_key:
 		_room_key = key

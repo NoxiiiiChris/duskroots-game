@@ -386,6 +386,8 @@ func prop_info(key: String) -> Dictionary:
 	var entry: Dictionary = _props_by_key.get(key,{})
 	if entry.is_empty() or not is_instance_valid(entry.node) or edits.is_removed(entry.chunk,key): return {}
 	var node: Node3D = entry.node
+	# Cover plants hidden by an edit under them are gone (no fibre from them).
+	if not node.visible: return {}
 	return {"key":key,"chunk":entry.chunk,"position":node.global_position,"columns":entry.columns,
 		"yield":MaterialRegistry.prop_yield(entry.prop),"find":entry.remnant}
 
