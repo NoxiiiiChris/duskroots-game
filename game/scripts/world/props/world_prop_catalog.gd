@@ -143,9 +143,12 @@ func _validated(entry: Variant, texture_root: String) -> Dictionary:
 	# The alpha's depth range and the ground origin's distance behind the
 	# nearest point (metres along the view, world_props.py depth_fields):
 	# with both the shader rebuilds each pixel's true depth; 0 without.
-	var depth_metres := _number(entry.get("depth_m"),0.0,50.0) if normal!=null else 0.0
-	var depth_origin := _number(entry.get("depth_origin_m"),-50.0,50.0) if depth_metres>0.0 else 0.0
+	var depth_metres := _number(entry.get("depth_m"),0.0,50.0)
+	var depth_origin := _number(entry.get("depth_origin_m"),-50.0,50.0)
 	if is_nan(depth_metres) or is_nan(depth_origin):
+		errors.append("Invalid prop true depth: "+id)
+		return {}
+	if normal==null:
 		depth_metres = 0.0
 		depth_origin = 0.0
 	var crystal: Texture2D = null

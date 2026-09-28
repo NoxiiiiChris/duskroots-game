@@ -5,6 +5,15 @@ extends MeshInstance3D
 ## and props read as standing on the ground (user request 2026-09-23). It
 ## shrinks while its owner is airborne.
 
+## Two hard steps (pixel look): core and rim alpha inside these radii (share
+## of the ellipse); props (strong) are darker than actors. GroundCover shades
+## the grass under a shadow with the same values.
+const CORE_RADIUS := 0.6
+const RIM_RADIUS := 0.95
+const CORE := 0.34
+const RIM := 0.18
+const STRONG_CORE := 0.5
+const STRONG_RIM := 0.28
 ## Materials per strength and fade step (0 full, 1 lighter, 2 faint).
 const FADES := [1.0,0.7,0.45]
 static var _materials := {}
@@ -15,8 +24,8 @@ var strong := false
 static func material(strong_core: bool = false, fade: int = 0) -> StandardMaterial3D:
 	var key := Vector2i(int(strong_core),fade)
 	if _materials.has(key): return _materials[key]
-	var core := 0.5 if strong_core else 0.34
-	var rim := 0.28 if strong_core else 0.18
+	var core := STRONG_CORE if strong_core else CORE
+	var rim := STRONG_RIM if strong_core else RIM
 	var size := 16
 	var factor: float = FADES[fade]
 	var image := Image.create(size,size,false,Image.FORMAT_RGBA8)
@@ -24,7 +33,7 @@ static func material(strong_core: bool = false, fade: int = 0) -> StandardMateri
 		for x in range(size):
 			var d := Vector2(x+0.5-size/2.0,y+0.5-size/2.0).length()/(size/2.0)
 			# Two hard steps keep the pixel-art look: dense core, light rim.
-			var alpha := core if d<0.6 else (rim if d<0.95 else 0.0)
+			var alpha := core if d<CORE_RADIUS else (rim if d<RIM_RADIUS else 0.0)
 			image.set_pixel(x,y,Color(0.03,0.04,0.06,alpha*factor))
 	var result := StandardMaterial3D.new()
 	result.albedo_texture = ImageTexture.create_from_image(image)

@@ -70,8 +70,7 @@ const RIM_REACH := 0.45
 ## ground point, so the tuft needs a little more to cover the lowest row.
 ## Every higher tuft pixel is in front of the base anyway (1.73 m per metre).
 const RIM_BIAS := 0.12
-## World props (catalogue) and their stands in metres, per id and flip.
-static var catalog: WorldPropCatalog
+## Stands in metres per prop id and flip (pure cache of sprite data).
 static var _stands: Dictionary = {}
 const NAME := "GroundCover"
 ## A point moved d toward the camera rises d*SCREEN_RISE on the same pixel.
@@ -94,6 +93,10 @@ static func material() -> ShaderMaterial:
 	_material.set_shader_parameter("atlas",ImageTexture.create_from_image(atlas()))
 	_material.set_shader_parameter("cell_px",Vector2(CELL))
 	_material.set_shader_parameter("view_yaw",CardinalFacing.SCREEN_YAW)
+	_material.set_shader_parameter("actor_shadow_core",ContactShadow.CORE)
+	_material.set_shader_parameter("actor_shadow_rim",ContactShadow.RIM)
+	_material.set_shader_parameter("shadow_core_radius",ContactShadow.CORE_RADIUS)
+	_material.set_shader_parameter("shadow_rim_radius",ContactShadow.RIM_RADIUS)
 	return _material
 
 static func mesh() -> QuadMesh:
@@ -175,8 +178,8 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 	var n := int(size)+1
 	var offset := body.global_position
 	var near := _props_near(world,origin,size)
-	var stands := _stand_zones(near,body)
-	var buckets := _buckets(origin-Vector2(offset.x,offset.z),size,_solids(near,body),stands,_contacts(near,body))
+	var stands := _stand_zones(near,body,world.props)
+	var buckets := _buckets(origin-Vector2(offset.x,offset.z),size,_solids(near,body,world.props),stands,_contacts(near,body))
 	var tints := _ground_tints(world,origin,size)
 	var chunk := TerrainEdits.chunk_of(TerrainEdits.column_at(origin.x,origin.y))
 	var edited: Dictionary = (world.edits.chunks.get(chunk,{}) as Dictionary).get("columns",{})
@@ -295,13 +298,13 @@ static func _bucket_of(origin: Vector2, size: float, x: float, z: float) -> int:
 ## The ground kept free under the given props, in the chunk's space:
 ## [inverse transform, shape, share]. Trunk cores, rock box cores, bushes
 ## nothing.
-static func _solids(props: Array, body: Node3D) -> Array:
+static func _solids(props: Array, body: Node3D, catalog: WorldPropCatalog) -> Array:
 	var result: Array = []
 	var into := body.global_transform.affine_inverse()
 	for child: Node3D in props:
 		var footprint := child.get_node_or_null("Footprint") as CollisionShape3D
 		if footprint==null or footprint.shape==null: continue
-		var prop := _prop(str(child.get_meta("prop_id")))
+		var prop := catalog.by_id(str(child.get_meta("prop_id")))
 		var category := str(prop.get("category",""))
 		if category=="bush": continue
 		var share := TRUNK_CORE if category=="tree" else (1.0 if footprint.shape is CylinderShape3D else ROCK_CORE)
@@ -338,10 +341,6 @@ static func inside_solid(solids: Array, point: Vector3) -> bool:
 			if absf(local.x)<half.x and absf(local.z)<half.z: return true
 	return false
 
-static func _prop(id: String) -> Dictionary:
-	if catalog==null: catalog = WorldPropCatalog.load_default()
-	return catalog.by_id(id)
-
 ## The props' contact shadows in the chunk's space: [inverse transform,
 ## core alpha, rim alpha] (ContactShadow: unit quad, ellipse to its rim).
 static func _contacts(props: Array, body: Node3D) -> Array:
@@ -350,8 +349,8 @@ static func _contacts(props: Array, body: Node3D) -> Array:
 	for child: Node3D in props:
 		var shadow := child.get_node_or_null("ContactShadow") as Node3D
 		if shadow==null: continue
-		var strong := (shadow as MeshInstance3D).material_override==ContactShadow.material(true)
-		result.append([(into*shadow.global_transform).affine_inverse(),0.5 if strong else 0.34,0.28 if strong else 0.18])
+		var strong := (shadow as ContactShadow).strong
+		result.append([(into*shadow.global_transform).affine_inverse(),ContactShadow.STRONG_CORE if strong else ContactShadow.CORE,ContactShadow.STRONG_RIM if strong else ContactShadow.RIM])
 	return result
 
 ## Colour factor of a tuft rooted at `point` under the props' contact
@@ -361,15 +360,15 @@ static func _contact_shade(contacts: Array, point: Vector3) -> float:
 	for contact: Array in contacts:
 		var local: Vector3 = (contact[0] as Transform3D)*point
 		var r := Vector2(local.x,local.z).length()*2.0
-		if r<0.6: shade = minf(shade,1.0-float(contact[1]))
-		elif r<0.95: shade = minf(shade,1.0-float(contact[2]))
+		if r<ContactShadow.CORE_RADIUS: shade = minf(shade,1.0-float(contact[1]))
+		elif r<ContactShadow.RIM_RADIUS: shade = minf(shade,1.0-float(contact[2]))
 	return shade
 
 ## Stand zones of the given props: [origin (chunk space), stand].
-static func _stand_zones(props: Array, body: Node3D) -> Array:
+static func _stand_zones(props: Array, body: Node3D, catalog: WorldPropCatalog) -> Array:
 	var result: Array = []
 	for child: Node3D in props:
-		var stand := stand_of(_prop(str(child.get_meta("prop_id"))),bool(child.get_meta("flip",false)))
+		var stand := stand_of(catalog.by_id(str(child.get_meta("prop_id"))),bool(child.get_meta("flip",false)))
 		if not stand.is_empty(): result.append([child.global_position-body.global_position,stand])
 	return result
 

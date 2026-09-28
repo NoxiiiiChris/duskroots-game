@@ -16,6 +16,8 @@ const WALL_HALF := 6
 const PROBES := 2000
 ## A probe is two rays: it may cost at most this many terrain rays.
 const PROBE_BUDGET_RAYS := 3.0
+## Most world props cleared from one test lane.
+const LANE_PROPS := 64
 
 var checks := 0
 var failures := 0
@@ -184,8 +186,17 @@ func _lane_ok(start: Vector2i) -> bool:
 	box.size = Vector3((LANE_END+4)*COLUMN,2.5,(WALL_HALF*2+3)*COLUMN)
 	query.shape = box
 	query.transform = Transform3D(Basis.IDENTITY,Vector3((start.x+LANE_END*0.5)*COLUMN,height+1.35,(start.y+0.5)*COLUMN))
-	query.collision_mask = PhysicsLayers.SOLID_PROPS|PhysicsLayers.CLIFFS|PhysicsLayers.STRUCTURES|PhysicsLayers.MOBS
+	query.collision_mask = PhysicsLayers.CLIFFS|PhysicsLayers.STRUCTURES|PhysicsLayers.MOBS
 	if not world.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty(): return false
+	# World props on the lane (rocks, trees, bushes) are cleared for the test
+	# (save disabled); flat open ground near the spawn is rarely prop-free.
+	query.collision_mask = PhysicsLayers.SOLID_PROPS
+	for hit: Dictionary in world.get_world_3d().direct_space_state.intersect_shape(query,LANE_PROPS):
+		var prop := hit.collider as CollisionObject3D
+		if prop==null or not prop.has_meta("prop_id"): return false
+		prop.collision_layer = 0
+		prop.hide()
+		prop.queue_free()
 	origin = start
 	ground_y = height
 	level = roundi(height/STEP)

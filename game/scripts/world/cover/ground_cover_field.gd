@@ -6,6 +6,13 @@ extends Node3D
 ## seconds, and moving actors on covered ground kick up the odd blade bit
 ## (the existing CPU particle system, like the tree leaves). Actors register
 ## themselves in ACTOR_GROUP (player, slime, fox, moosling).
+##
+## It also owns the build queue: one GroundCover build per chunk quadrant,
+## queued after a chunk's props (and after every edit swap), merged (a
+## quadrant queued again before it is built is built once) and run by
+## GeneratedWorld only in frames without other jobs. Each new cover replaces
+## the quadrant's old one in the same job, so the grass never blinks out
+## (user 2026-09-28: no visible reloading).
 
 const ACTOR_GROUP := "ground_cover_actors"
 const MAX_ACTORS := 16
@@ -19,18 +26,19 @@ const TRAIL_SECONDS := 5.0
 ## Blade bits: only above this speed, at most this many emitters.
 const PARTICLE_SPEED := 0.6
 const MAX_EMITTERS := 6
+## Cover is built per chunk quadrant.
+const QUADRANT_METRES := 8.0
 
 var world: GeneratedWorld
 var _trail: Array[Vector4] = []
 var _next_trail := 0
 var _last_stamp: Dictionary = {}     # instance id -> Vector2
 var _emitters: Dictionary = {}       # instance id -> CPUParticles3D
+var _queued: Dictionary = {}         # "chunk key|quadrant" -> [body, origin, quadrant]
 static var _bit_mesh: QuadMesh
 
 func configure(owner_world: GeneratedWorld) -> void:
 	world = owner_world
-	# The world's catalogue (loading it again cost the first cover build ~15 ms).
-	GroundCover.catalog = owner_world.props
 	GroundCover.material()
 	_trail.resize(MAX_TRAIL)
 	_trail.fill(Vector4.ZERO)
@@ -80,6 +88,57 @@ func _process(_delta: float) -> void:
 	material.set_shader_parameter("trail",PackedVector4Array(_trail))
 	material.set_shader_parameter("now",now)
 	material.set_shader_parameter("trail_seconds",TRAIL_SECONDS)
+
+## Queues the cover of a chunk's quadrants (all four by default).
+func queue(body: StaticBody3D, coord: ChunkCoord, quadrants: Array = [0,1,2,3]) -> void:
+	var key: String = body.get_meta("chunk_key")
+	for quadrant: int in quadrants:
+		var origin := Vector2((coord.x*2+quadrant%2)*QUADRANT_METRES,(coord.y*2+quadrant/2)*QUADRANT_METRES)
+		_queued["%s|%d" % [key,quadrant]] = [body,origin,quadrant]
+
+## A chunk's new props shape the cover next door too (stands cross chunk
+## borders): the resident neighbours' quadrants along the shared border are
+## rebuilt after this chunk's props.
+func queue_neighbours(coord: ChunkCoord) -> void:
+	for dy in range(-1,2):
+		for dx in range(-1,2):
+			if dx==0 and dy==0: continue
+			var key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(coord.x+dx,coord.y+dy))
+			if not world.terrain.has(key): continue
+			var body: StaticBody3D = world.terrain[key]
+			if body.get_meta("staging",true): continue
+			# Quadrant (qx, qy) of the neighbour borders this chunk when it
+			# lies on the side facing it.
+			var quadrants: Array = []
+			for quadrant in range(4):
+				var qx := quadrant%2
+				var qy := quadrant/2
+				if (dx==0 or qx==(0 if dx>0 else 1)) and (dy==0 or qy==(0 if dy>0 else 1)): quadrants.append(quadrant)
+			queue(body,ChunkCoord.create(coord.x+dx,coord.y+dy),quadrants)
+
+func has_queued() -> bool:
+	return not _queued.is_empty()
+
+## The oldest queued build as a job (removed from the queue).
+func next_build() -> Callable:
+	var id: String = _queued.keys()[0]
+	var job := _build.bindv(_queued[id])
+	_queued.erase(id)
+	return job
+
+func clear_queue() -> void:
+	_queued.clear()
+
+func _build(body: StaticBody3D, origin: Vector2, quadrant: int) -> void:
+	if not is_instance_valid(body) or world.terrain.get(str(body.get_meta("chunk_key")))!=body: return
+	var node := GroundCover.build(world,body,origin,QUADRANT_METRES)
+	var old := body.get_node_or_null(GroundCover.NAME+str(quadrant))
+	if old!=null:
+		body.remove_child(old)
+		old.queue_free()
+	if node!=null:
+		node.name = GroundCover.NAME+str(quadrant)
+		body.add_child(node)
 
 ## True on ground that carries standing cover.
 func on_cover(position: Vector3) -> bool:

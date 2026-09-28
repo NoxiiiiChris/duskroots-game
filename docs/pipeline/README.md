@@ -229,7 +229,7 @@ User decisions 2026-09-27 (each asked with options):
 |---|---|
 | Scope | Queue 4 now (A4 runs in another session) |
 | Pack props | **All 2D pack props removed** (user 2026-09-27: "die bestehenden 2D werden komplett entfernt. Lediglich die Ancient Props/Kristalle bleiben erhalten"): trees, bushes, plants, rocks, pebbles and wood; backup `~/Desktop/Duskroot_Archive/2026-09-27_pack_2d_props.zip` (sha256 `e3d58a7c…`, 571 files: sprites, depth maps, manifest, registry, old tools). The new props share the pack's former weight sums per biome and category (`world_props.PACK_WEIGHTS`); the cover layer stays empty until C+ ground cover exists. `tools/tile_pack/build.py` slices only terrain and particles, `catalog.py` writes only biomes and particles and keeps the registry's props |
-| Look | **C+** (binding for ALL props, also future and non-replaced ones; `Documentation/domains/art-and-presentation/decisions.md` 2026-09-27) |
+| Look | **C+** (binding for ALL props, also future and non-replaced ones; `Documentation/domains/art-and-presentation/prop-and-ground-decisions.md` 2026-09-27) |
 | Scaling | Uniform only, never one axis; no random scatter scale (24 px/m grid) |
 | Sizes | Like the pack: firs 6.5–8 m, oaks/willows/magic 6–6.5 m, autumn/blossom/dead 5–5.5 m; rocks one factor (model × 11, 0.3–2.1 m); bushes 0.9–1.6 m |
 | Tree biomes | grass 03/04/05/08/09 · grove 07/10–13 · forest 00/01/03/04/05 · stone 00/01/15 · snow 01/02 · desert 15/16 · swamp 06/15/17 · magic 14/18/19 |

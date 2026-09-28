@@ -20,8 +20,11 @@ uniform vec4 actors[16];
 // Their contact shadows on the grass: (centre x, centre z, half width,
 // half depth), screen-aligned ellipses; 0 half width = none.
 uniform vec4 actor_shadows[16];
+// Two steps like ContactShadow (GroundCover sets its values).
 uniform float actor_shadow_core = 0.34;
 uniform float actor_shadow_rim = 0.18;
+uniform float shadow_core_radius = 0.6;
+uniform float shadow_rim_radius = 0.95;
 // Trail: x, z, time stamp, radius (0 = unused).
 uniform vec4 trail[48];
 uniform float now = 0.0;
@@ -134,7 +137,7 @@ void vertex() {
 		vec2 d = origin.xz - s.xy;
 		vec2 e = vec2(dot(d, right) / s.z, dot(d, toward) / s.w);
 		float r = length(e);
-		shade = min(shade, r < 0.6 ? 1.0 - actor_shadow_core : (r < 0.95 ? 1.0 - actor_shadow_rim : 1.0));
+		shade = min(shade, r < shadow_core_radius ? 1.0 - actor_shadow_core : (r < shadow_rim_radius ? 1.0 - actor_shadow_rim : 1.0));
 	}
 }
 

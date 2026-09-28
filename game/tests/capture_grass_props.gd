@@ -83,8 +83,8 @@ func run() -> void:
 		var contact := node.get_node_or_null("ContactShadow")
 		if contact!=null: contact.visible = false
 		body.add_child(node)
-		world._queue_cover(body,coord)
-		world._queue_neighbour_cover(coord)
+		world.cover.queue(body,coord)
+		world.cover.queue_neighbours(coord)
 		while not world.jobs_idle(): await process_frame
 
 		var height: float = float(prop.pixel_size)*float((prop.texture as Texture2D).get_height())
@@ -127,7 +127,7 @@ func run() -> void:
 			crop(bare,row).save_png(directory+"/"+str(prop.id)+"_bare.png")
 		body.remove_child(node)
 		node.free()
-	world._queue_cover(body,coord)
+	world.cover.queue(body,coord)
 	var file := FileAccess.open(directory+"/report.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(report,"\t"))
 	file.close()

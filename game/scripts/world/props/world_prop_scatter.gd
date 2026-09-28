@@ -26,8 +26,10 @@ const WIND_PAD := 4
 ## Largest sway (texels at the top row) per category at wind 1.0.
 const SWAY_PX := {"tree":3.0,"bush":1.5,"plant":1.0,"rock":0.0,"prop":0.0}
 ## Trees take their true depth up to this height (above the tallest grass,
-## GroundCover); their crowns keep the volume model.
+## GroundCover); their crowns keep the volume model. Compact props (rocks,
+## bushes, traces) take it at every height.
 const TREE_TRUE_DEPTH := 1.0
+const COMPACT_TRUE_DEPTH := 1000.0
 static var _materials: Dictionary = {}
 
 static func candidates(seed: WorldSeed, catalog: WorldPropCatalog, coord: ChunkCoord, clearing: Vector3, clearing_radius: float, biome_at: Callable = Callable(), spacing_biome: Callable = Callable()) -> Array[Dictionary]:
@@ -120,7 +122,7 @@ static func wind_material(prop: Dictionary, mirrored: bool, element: String = ""
 		material.set_shader_parameter("depth_metres",float(prop.get("depth_metres",0.0)))
 		material.set_shader_parameter("depth_origin",float(prop.get("depth_origin",0.0)))
 		# Trees keep their crown's volume model above the grass (TREE_TRUE_DEPTH).
-		material.set_shader_parameter("true_depth_metres",TREE_TRUE_DEPTH if str(prop.get("category",""))=="tree" else 1000.0)
+		material.set_shader_parameter("true_depth_metres",TREE_TRUE_DEPTH if str(prop.get("category",""))=="tree" else COMPACT_TRUE_DEPTH)
 	_materials[key] = material
 	return material
 

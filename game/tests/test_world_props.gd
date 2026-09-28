@@ -122,11 +122,11 @@ func run() -> void:
 	var tree_node := WorldPropScatter.build({"prop":tree_prop,"x":2.0,"z":3.0,"flip":false,"biome":"grass","key":"cover_test"},0.0)
 	cover_chunk.add_child(tree_node)
 	var trunk: CylinderShape3D = tree_node.get_node("Footprint").shape
-	var solids := GroundCover._solids([tree_node],cover_chunk)
+	var solids := GroundCover._solids([tree_node],cover_chunk,real)
 	var trunk_centre: Vector3 = tree_node.position+tree_node.get_node("Footprint").position*Vector3(1,0,1)
 	var core := trunk.radius*GroundCover.TRUNK_CORE
 	check(solids.size()==1 and GroundCover.inside_solid(solids,trunk_centre) and not GroundCover.inside_solid(solids,trunk_centre+Vector3(core+0.05,0,0)),"Tufts skip only a trunk's core (grass grows between roots)")
-	var stands := GroundCover._stand_zones([tree_node],cover_chunk)
+	var stands := GroundCover._stand_zones([tree_node],cover_chunk,real)
 	var toward := Vector3(0,0,1).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
 	var contacts := GroundCover._contacts([tree_node],cover_chunk)
 	var contact_centre: Vector3 = (tree_node.get_node("ContactShadow") as Node3D).position+tree_node.position
