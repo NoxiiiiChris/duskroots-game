@@ -67,7 +67,14 @@ Status: **decided, not built**. Nothing below is runtime evidence.
 9. **UI assets**: comfort icon/stages for the core panel, furnishing ring
    icons; GPT Image 2.5 prompts in `~/Desktop/Duskroot_GPT_UI_Assets/A4.5/`,
    code placeholders until reviewed.
-10. **Verification at the end** (not per step): focused suites one by one
+10. **QOL package** (alpha-plan §15, user 2026-09-28): undo/redo of own
+    strokes and placements as authority intents (refused when others built
+    over it); pipette (middle click); material swap with 1:1 refund; live
+    lasso dimensions, toggleable 0.5 m grid, range ring; plot chests feed
+    building and fusion; quick-store (all except a minimum, into nearby
+    chests); real pause in single player (clock, mobs, echo decay stop;
+    co-op keeps running). Ask the §13.15 details before building each item.
+11. **Verification at the end** (not per step): focused suites one by one
     with the 240 s watchdog (`test_structures` extended, new plate/floor
     tests, `test_no_inventory`), captures `game/tests/capture_a45_review.gd`
     → `artifacts/a45-review/`, checked at native and zoomed scale.
@@ -78,3 +85,5 @@ Status: **decided, not built**. Nothing below is runtime evidence.
   build, the user balances).
 - Look of the stairs piece and ladder (mockup before building).
 - Exact climb/sleep key poses (user approval in the clip pass).
+- QOL details (alpha-plan §13.15): undo depth, pad binding for the pipette,
+  which chests feed building, quick-store minimum.
