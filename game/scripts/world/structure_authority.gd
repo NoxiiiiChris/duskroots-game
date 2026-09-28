@@ -424,24 +424,29 @@ func _bed(intent: Dictionary, feet: Vector3) -> Dictionary:
 	return accept(next,{"piece":target})
 
 ## Door and window lintel: when both neighbours along the wall rise above
-## the piece, the gap over it is closed with a plate of the wall's top
-## material (charged; skipped when the actor lacks it). The wall is the
-## solid run standing on the piece's level (terrain or plates, A4.5).
+## the piece, the gap over every column of it is closed with a plate of the
+## wall's top material (charged; skipped when the actor lacks it). The wall
+## is the solid run standing on the piece's level (terrain or plates, A4.5).
 func _lintel(actor: String, value: Dictionary, at_revision: int) -> Array:
-	var along := Vector2i(1,0) if int(value.rot)%2==0 else Vector2i(0,1)
-	var column: Vector2i = value.column
+	var along := StructureLayer.along(int(value.rot))
+	var columns := StructureLayer.piece_footprint(value)
 	var top := int(value.level)+int(StructureLayer.KINDS[value.kind].height)
 	var tops: Array[int] = []
-	for side: Vector2i in [column+along,column-along]:
+	for side: Vector2i in [columns[-1]+along,columns[0]-along]:
 		var there := surface(side,int(value.level)+1)
 		tops.append(int(there.top) if not there.gap else int(value.level))
 	var wall := mini(tops[0],tops[1])
 	var thickness := mini(wall-top,StructureLayer.MAX_THICKNESS)
-	if thickness<1 or layer.occupied(column,top,top+thickness): return []
-	var material := top_material(column+along,tops[0])
-	if not MaterialRegistry.buildable(material) or not supply.pay(actor,{material:thickness}): return []
-	layer.put_plate(column,top,StructureLayer.make_plate(MaterialRegistry.index_of(material),thickness,at_revision),at_revision)
-	return [Vector3i(column.x,top,column.y)]
+	if thickness<1: return []
+	for column: Vector2i in columns:
+		if layer.occupied(column,top,top+thickness): return []
+	var material := top_material(columns[-1]+along,tops[0])
+	if not MaterialRegistry.buildable(material) or not supply.pay(actor,{material:thickness*columns.size()}): return []
+	var keys := []
+	for column: Vector2i in columns:
+		layer.put_plate(column,top,StructureLayer.make_plate(MaterialRegistry.index_of(material),thickness,at_revision),at_revision)
+		keys.append(Vector3i(column.x,top,column.y))
+	return keys
 
 ## Range, staleness, protection and props for the columns of one piece.
 func _check_columns(intent: Dictionary, feet: Vector3, columns: Array[Vector2i]) -> String:

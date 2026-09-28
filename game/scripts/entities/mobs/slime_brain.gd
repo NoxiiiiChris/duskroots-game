@@ -26,7 +26,10 @@ var timer := 0.0
 var cooldown := 0.0
 var wander_to := Vector3.ZERO
 var flash := 0.0
+## (x, z, from_y) -> Dictionary: MobFooting ground (MobDirector.ground).
 var ground_probe: Callable
+## Where the body stood after the last footing pass (guards its next move).
+var footing := Vector3.INF
 var rng_state := 0
 ## (point) -> bool: ground the slime avoids (A4: rift-core plots). It never
 ## chases into it, turns back at its edge and does not wander there.
@@ -74,7 +77,9 @@ func take_hit(amount: float, from: Vector3) -> void:
 
 func _physics_process(delta: float) -> void:
 	if motion==null: return
+	if footing.is_finite(): MobFooting.guard(motion,footing,SlimeMotion.BODY_RADIUS,ground_probe)
 	_snap_to_ground()
+	footing = motion.global_position
 	flash = maxf(0.0,flash-delta)
 	motion.flash = 1.0 if flash>0.0 else 0.0
 	cooldown = maxf(0.0,cooldown-delta)
@@ -132,6 +137,6 @@ func _flat_distance(point: Vector3) -> float:
 
 func _snap_to_ground() -> void:
 	if not ground_probe.is_valid(): return
-	var hit: Dictionary = ground_probe.call(motion.global_position.x,motion.global_position.z)
-	if not hit.is_empty():
+	var hit: Dictionary = ground_probe.call(motion.global_position.x,motion.global_position.z,motion.global_position.y)
+	if hit.has("position"):
 		motion.global_position.y = float(hit.position.y)

@@ -42,10 +42,12 @@ const MAGIC := "DKST"
 const VERSION := 2
 const VERSIONS := [1,2]
 const MAX_FILE_BYTES := 16777216
-## Solid height (steps) and footprint radius (columns) per piece kind.
+## Solid height (steps), footprint radius (columns) and width along the
+## wall (columns, default 1) per piece kind. Doors are two columns (1 m)
+## wide so players and mobs fit through (user decision 2026-09-28).
 const KINDS := {
 	"core":{"height":3,"radius":1,"solid":true},
-	"door":{"height":8,"radius":0,"solid":true},
+	"door":{"height":8,"radius":0,"width":2,"solid":true},
 	"window":{"height":3,"radius":0,"solid":true},
 	"fence":{"height":3,"radius":0,"solid":true},
 	"chest":{"height":2,"radius":0,"solid":true},
@@ -114,8 +116,9 @@ static func chunk_of(column: Vector2i) -> Vector2i:
 static func region_of(chunk: Vector2i) -> Vector2i:
 	return TerrainEdits.region_of(chunk)
 
-## Columns a piece covers (the core stands on 3 x 3, stairs one column per
-## 0.5 m of rise along their direction).
+## Columns a piece covers (the core stands on 3 x 3, a door on two columns
+## along its wall from the anchor, stairs one column per 0.5 m of rise along
+## their direction).
 static func footprint(kind: String, column: Vector2i, rot: int = 0, data: Dictionary = {}) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if kind=="stairs":
@@ -128,10 +131,16 @@ static func footprint(kind: String, column: Vector2i, rot: int = 0, data: Dictio
 		for i in range(size.y):
 			for j in range(size.x): result.append(column+along*i+across*j)
 		return result
-	var radius := int(KINDS.get(kind,{}).get("radius",0))
-	for dy in range(-radius,radius+1):
-		for dx in range(-radius,radius+1): result.append(column+Vector2i(dx,dy))
+	var spec: Dictionary = KINDS.get(kind,{})
+	var radius := int(spec.get("radius",0))
+	for index in range(int(spec.get("width",1))):
+		for dy in range(-radius,radius+1):
+			for dx in range(-radius,radius+1): result.append(column+along(rot)*index+Vector2i(dx,dy))
 	return result
+
+## The wall direction of a door or window: rot 0/2 runs along x, 1/3 along z.
+static func along(rot: int) -> Vector2i:
+	return Vector2i(1,0) if rot%2==0 else Vector2i(0,1)
 
 ## A plate value (A4.5 v2).
 static func make_plate(material: int, thickness: int, group: int, soft: bool = false, natural: bool = false) -> Vector4i:
@@ -145,6 +154,13 @@ static func is_natural(value: Vector4i) -> bool:
 
 static func piece_footprint(value: Dictionary) -> Array[Vector2i]:
 	return footprint(value.kind,value.column,int(value.rot),value.data)
+
+## Ground centre (x, z in metres) of a piece's footprint.
+static func centre_of(value: Dictionary) -> Vector2:
+	var columns := piece_footprint(value)
+	var sum := Vector2.ZERO
+	for column: Vector2i in columns: sum += Vector2(column)+Vector2(0.5,0.5)
+	return sum/float(columns.size())*TerrainEdits.COLUMN_METRES
 
 ## Steps [low, high) a piece fills on one of its columns.
 static func piece_span(value: Dictionary, column: Vector2i) -> Vector2i:

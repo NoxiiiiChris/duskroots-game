@@ -62,8 +62,8 @@ static func enclosure(builds: StructureAuthority, column: Vector2i, floor: int) 
 			var next: Vector2i = cell+step
 			if seen.has(next): continue
 			var boundary := _boundary(builds,next,floor)
-			if boundary=="door":
-				doors[next] = true
+			if boundary.begins_with("door:"):
+				doors[boundary] = true
 				continue
 			if boundary=="wall": continue
 			var above := _ceiling(layer,next,floor)
@@ -79,10 +79,11 @@ static func enclosure(builds: StructureAuthority, column: Vector2i, floor: int) 
 	return {"cells":cells,"floor":floor,"ceiling":ceiling,"doors":doors.size(),"low":low,"high":high,"core":core.id,
 		"links":_links(builds,cells,floor)}
 
-## "door", "wall" or "" (open floor) for a column around a room.
+## A door's piece id ("door:..."), "wall" or "" (open floor) for a column
+## around a room.
 static func _boundary(builds: StructureAuthority, column: Vector2i, floor: int) -> String:
 	for value: Dictionary in builds.layer.pieces_at(column):
-		if value.kind=="door" and absi(int(value.level)-floor)<=2: return "door"
+		if value.kind=="door" and absi(int(value.level)-floor)<=2: return str(value.id)
 		if value.kind=="window" and int(value.level)>=floor and int(value.level)<floor+WALL: return "wall"
 	# Terrain, a wall of plates, a lintel or wall top reaching head height.
 	for run: Vector2i in builds.runs(column):

@@ -139,7 +139,8 @@ func _focus_nearest() -> void:
 			for value: Dictionary in world.structures.pieces_at(home+Vector2i(dx,dy)):
 				if seen.has(value.id) or not value.kind in ["door","core","chest","bed","ladder"]: continue
 				seen[value.id] = true
-				var centre := Vector3((value.column.x+0.5)*TerrainEdits.COLUMN_METRES,int(value.level)*TerrainEdits.STEP_METRES,(value.column.y+0.5)*TerrainEdits.COLUMN_METRES)
+				var ground := StructureLayer.centre_of(value)
+				var centre := Vector3(ground.x,int(value.level)*TerrainEdits.STEP_METRES,ground.y)
 				var entry := {"kind":value.kind,"id":value.id}
 				if value.kind=="bed": centre = bed_centre(value)
 				if value.kind=="ladder":

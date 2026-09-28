@@ -26,15 +26,17 @@ func build(root: Node3D, body: StaticBody3D, boxes: StructureBoxes, value: Dicti
 		_ when value.kind in StructureLayer.FURNITURE: _furniture(root,body,boxes,value)
 		"ladder": _ladder(boxes,value,base)
 
-## Door: slate posts on both wall sides, a plank leaf on a stepped hinge.
+## Door: slate posts on both wall sides, one plank leaf on a stepped hinge
+## across the door's width (two columns).
 func _door(root: Node3D, body: StaticBody3D, boxes: StructureBoxes, value: Dictionary, base: Vector3) -> void:
 	var along := int(value.rot)%2==0
+	var span := COLUMN*float(StructureLayer.KINDS.door.width)
 	var height := 2.0
 	var post := 0.07
 	var thick := 0.1
 	var mid := COLUMN*0.5
 	var shown := minf(height,view.cutaway.clip(value,base))
-	for side: float in [0.0,COLUMN-post]:
+	for side: float in [0.0,span-post]:
 		if shown<=0.0: break
 		var low := base+(Vector3(side,0,mid-thick) if along else Vector3(mid-thick,0,side))
 		var high := low+(Vector3(post,shown,thick*2.0) if along else Vector3(thick*2.0,shown,post))
@@ -44,7 +46,7 @@ func _door(root: Node3D, body: StaticBody3D, boxes: StructureBoxes, value: Dicti
 	hinge.position = base+(Vector3(post,0,mid) if along else Vector3(mid,0,post))
 	var leaf := MeshInstance3D.new()
 	var leaf_boxes := StructureBoxes.new()
-	var width := COLUMN-post*2.0
+	var width := span-post*2.0
 	var leaf_height := minf(height-0.02,shown)
 	if leaf_height>0.0:
 		if along: leaf_boxes.box(Vector3(0,0,-thick*0.5),Vector3(width,leaf_height,thick*0.5),"top:"+StructureLooks.WOOD,"side:"+StructureLooks.WOOD)
@@ -58,12 +60,14 @@ func _door(root: Node3D, body: StaticBody3D, boxes: StructureBoxes, value: Dicti
 	hinge.rotation.y = (-PI*0.5 if along else PI*0.5) if open else 0.0
 	hinge.set_meta("door_id",value.id)
 	hinge.set_meta("along",along)
+	hinge.set_meta("leaf",width)
+	hinge.set_meta("leaf",width)
 	root.add_child(hinge)
 	if not open:
 		var low := base+(Vector3(0,0,mid-thick*0.5) if along else Vector3(mid-thick*0.5,0,0))
-		StructureBoxes.collide(body,low,low+(Vector3(COLUMN,height,thick) if along else Vector3(thick,height,COLUMN)))
+		StructureBoxes.collide(body,low,low+(Vector3(span,height,thick) if along else Vector3(thick,height,span)))
 	else:
-		for side: float in [0.0,COLUMN-post]:
+		for side: float in [0.0,span-post]:
 			var low := base+(Vector3(side,0,mid-thick) if along else Vector3(mid-thick,0,side))
 			StructureBoxes.collide(body,low,low+(Vector3(post,height,thick*2.0) if along else Vector3(thick*2.0,height,post)))
 

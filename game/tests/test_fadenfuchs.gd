@@ -49,12 +49,12 @@ func run() -> void:
 	var at: Vector3 = app.player.global_position+Vector3(9.0,0.0,0.0)
 	var hit: Dictionary = world.terrain_ray(at.x,at.z)
 	var fox := Fadenfuchs.new()
-	fox.configure(Entity.create("fadenfuchs@test","fadenfuchs",1,"frost","wild",40.0),app.player,world.terrain_ray,7)
+	fox.configure(Entity.create("fadenfuchs@test","fadenfuchs",1,"frost","wild",40.0),app.player,app.mobs.ground,7)
 	app.mobs.add_child(fox)
 	fox.global_position = hit.position if not hit.is_empty() else at
 	fox.home = fox.global_position
 	var cub := Fadenfuchs.new()
-	cub.configure(Entity.create("fadenfuchs@cub","fadenfuchs",1,"flame","wild",40.0),app.player,world.terrain_ray,9,true)
+	cub.configure(Entity.create("fadenfuchs@cub","fadenfuchs",1,"flame","wild",40.0),app.player,app.mobs.ground,9,true)
 	app.mobs.add_child(cub)
 	cub.global_position = fox.global_position+Vector3(0,0,30)
 	cub.home = cub.global_position
@@ -100,7 +100,7 @@ func run() -> void:
 	app.last_safe_position = app.player.position
 	var base_x: float = fox.global_position.x
 	var base_y: float = fox.global_position.y
-	fox.ground_probe = func(x: float, z: float) -> Dictionary:
+	fox.ground_probe = func(x: float, z: float, _from_y: float) -> Dictionary:
 		return {"position":Vector3(x,base_y+(0.9 if x>=base_x+2.0 and x<base_x+5.0 else 0.0),z)}
 	fox.state = Fadenfuchs.State.WANDER
 	fox.wander_to = fox.global_position+Vector3(3.5,0,0)

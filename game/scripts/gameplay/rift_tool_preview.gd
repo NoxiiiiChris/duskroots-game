@@ -269,8 +269,9 @@ func _structure_preview() -> bool:
 		var low := Vector2(at)*size
 		var y := float(boxes[0][1])*step+0.05
 		var along := tool.build_rot%2==0
+		var span := size*float(StructureLayer.KINDS[tool.build].get("width",1))
 		var a := low+(Vector2(0,size*0.45) if along else Vector2(size*0.45,0))
-		var b := low+(Vector2(size,size*0.55) if along else Vector2(size*0.55,size))
+		var b := low+(Vector2(span,size*0.55) if along else Vector2(size*0.55,span))
 		quad(mesh,a,b,y,gold)
 	mesh.surface_end()
 	body.mesh = mesh

@@ -4,7 +4,7 @@ extends RefCounted
 ## Rifthollow ships real renders for every octant). Screen-space input: +x is
 ## east, -y is north, so W+D faces north-east. Near an octant boundary the
 ## current facing is kept for HYSTERESIS_DEG so analog input never flickers.
-## Mobs and other directional actors keep CardinalFacing.
+## The Blender-rebuilt mobs (SlimeMotion, Moosling, Fadenfuchs) use it too.
 
 const DIRECTIONS := ["north","north-east","east","south-east","south","south-west","west","north-west"]
 const HYSTERESIS_DEG := 8.0
