@@ -264,14 +264,15 @@ func furniture_checks() -> void:
 # --- Floors and homes --------------------------------------------------------------------
 
 func floor_checks() -> void:
-	# A house on a's plot (x -10..-3, z 2..8): walls 5 m, a door, a middle
+	# A house on a's plot (x -10..-3, z 2..8): walls 5 m, a 1 m door, a middle
 	# floor with a hole for the ladder, a roof.
 	stand("a",Vector2i(-6,5))
 	matter.a.stone = 5000
 	var walls := []
+	var gap := StructureLayer.footprint("door",Vector2i(-6,8),0)
 	for z in range(2,9):
 		for x in range(-10,-2):
-			if (x in [-10,-3] or z in [2,8]) and Vector2i(x,z)!=Vector2i(-6,8): walls.append([x,z,flat+20])
+			if (x in [-10,-3] or z in [2,8]) and not Vector2i(x,z) in gap: walls.append([x,z,flat+20])
 	check(edit("a",walls,"fill").ok,"The house walls")
 	check(builds.submit(intent("a","place",{"kind":"door","column":[-6,8],"rot":0,"level":flat})).ok,"Its door")
 	var middle := []
