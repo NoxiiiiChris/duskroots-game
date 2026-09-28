@@ -15,6 +15,12 @@ extends Node3D
 ## (user 2026-09-28: no visible reloading).
 
 const ACTOR_GROUP := "ground_cover_actors"
+## An actor's sprite depth radius (dr_sprite_depth.gdshaderinc: its sprite
+## sorts on a plane this far in front of its feet); the shader default when
+## an actor sets none. Grass rooted between the feet and that plane is drawn
+## in front of it, so the feet stand in the grass.
+const DEPTH_RADIUS_META := "sprite_depth_radius"
+const DEFAULT_DEPTH_RADIUS := 0.35
 const MAX_ACTORS := 16
 const MAX_TRAIL := 48
 const ACTIVE_METRES := 30.0
@@ -59,11 +65,14 @@ func _process(_delta: float) -> void:
 	slots.resize(MAX_ACTORS)
 	var shadows := PackedVector4Array()
 	shadows.resize(MAX_ACTORS)
+	var radii := PackedFloat32Array()
+	radii.resize(MAX_ACTORS)
 	var seen := {}
 	for index in range(mini(actors.size(),MAX_ACTORS)):
 		var actor: Node3D = actors[index]
 		var feet := actor.global_position
 		slots[index] = Vector4(feet.x,feet.y,feet.z,PUSH_METRES)
+		radii[index] = float(actor.get_meta(DEPTH_RADIUS_META,DEFAULT_DEPTH_RADIUS))
 		# Its contact shadow (shrinks while airborne) falls on the grass.
 		var shadow := actor.get("contact_shadow") as Node3D
 		if shadow!=null and shadow.is_inside_tree() and shadow.visible:
@@ -85,6 +94,7 @@ func _process(_delta: float) -> void:
 			_emitters.erase(id)
 	material.set_shader_parameter("actors",slots)
 	material.set_shader_parameter("actor_shadows",shadows)
+	material.set_shader_parameter("actor_depth_radius",radii)
 	material.set_shader_parameter("trail",PackedVector4Array(_trail))
 	material.set_shader_parameter("now",now)
 	material.set_shader_parameter("trail_seconds",TRAIL_SECONDS)
