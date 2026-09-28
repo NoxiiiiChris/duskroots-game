@@ -182,6 +182,7 @@ func _draw() -> void:
 		if tool.current_mode()=="shape" and tool.build!="":
 			status = DuskrootLocale.t("BUILD_"+tool.build.to_upper())
 			if tool.build in RiftTool.LIDS: status = DuskrootLocale.t("MAT_"+tool.material.to_upper())+" · "+status+" · +%.2f m" % ((tool.steps-RiftTool.MIN_STEPS)*TerrainEdits.STEP_METRES)
+		if tool.level_lock: status += " · "+DuskrootLocale.t("TOOL_LEVEL_TAG") % (float(tool.lock_level)*TerrainEdits.STEP_METRES)
 		_text(Vector2(0,origin.y-18),status,HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,IDLE)
 		_draw_costs(Vector2(screen.x*0.5,origin.y-38))
 		if tool.current_mode()=="shape" and tool.using and tool.need>0:

@@ -134,7 +134,7 @@ func _build_chunk(chunk: Vector2i, key: String) -> void:
 func _plates(boxes: Boxes, body: StaticBody3D, plates: Dictionary, layer: StructureLayer) -> void:
 	for key: Vector3i in plates:
 		if _cut_away(key): continue
-		var slab: Vector3i = plates[key]
+		var slab: Vector4i = plates[key]
 		var id := MaterialRegistry.id_of(slab.x)
 		var low := Vector3(key.x*COLUMN,key.y*STEP,key.z*COLUMN)
 		var high := low+Vector3(COLUMN,slab.y*STEP,COLUMN)
@@ -147,7 +147,7 @@ func _plates(boxes: Boxes, body: StaticBody3D, plates: Dictionary, layer: Struct
 	# Collision: runs of equal slabs along x become one box.
 	var rows := {}
 	for key: Vector3i in plates:
-		var slab: Vector3i = plates[key]
+		var slab: Vector4i = plates[key]
 		var row := Vector3i(key.z,key.y,slab.y)
 		if not rows.has(row): rows[row] = []
 		(rows[row] as Array).append(key.x)
@@ -327,6 +327,18 @@ func set_cutaway(room: Dictionary) -> void:
 		RenderingServer.global_shader_parameter_set("cutaway_floor",float(next.floor)*STEP)
 		_build_cut_caps(low,high,int(next.floor))
 	for chunk: Vector2i in touched: _rebuild_if_resident(chunk)
+
+## True when the housing cutaway hides a world point (the rect and height
+## of cutaway.gdshaderinc; structure plates are left out one column further
+## on the far sides, see _cut_away). The rift tool's rays pass through what
+## the player cannot see (A4.5).
+func hides(point: Vector3, structure: bool = false) -> bool:
+	if _cut.is_empty(): return false
+	var low: Vector2i = _cut.low
+	var high: Vector2i = _cut.high
+	var start := Vector2((low.x-1)*COLUMN,(low.y-1)*COLUMN) if structure else Vector2(low.x*COLUMN+EDGE,low.y*COLUMN+EDGE)
+	return point.x>=start.x and point.x<(high.x+2)*COLUMN+EDGE and point.z>=start.y and point.z<(high.y+2)*COLUMN+EDGE \
+		and point.y>float(_cut.floor)*STEP+1.0-0.001
 
 # --- Pieces ---------------------------------------------------------------------
 

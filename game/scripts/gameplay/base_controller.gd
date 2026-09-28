@@ -43,6 +43,12 @@ func configure(owner_app: Node) -> void:
 		var record: Entity = app.session.world.player_entity(actor)
 		return record.level if record!=null else 1
 	builds.minutes = func() -> int: return app.session.world.total_minutes()
+	# A4.5: dissolving plate steps costs rift energy like terrain steps.
+	builds.energy = func(actor: String, steps: int) -> bool:
+		var vitals: PlayerVitalsState = app.session.world.player_vitals(actor)
+		if vitals==null: return false
+		var cost := float(steps)*vitals.rift_energy_max/MaterialRegistry.DISSOLVE_STEPS_PER_POOL
+		return cost<=0.0 or app.session.world.spend_rift_energy(actor,cost)
 	prompt = Label3D.new()
 	prompt.name = "BasePrompt"
 	prompt.font = Typography.LORE_BOLD

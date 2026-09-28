@@ -26,6 +26,15 @@ extends Node3D
 ## where the stroke starts (flat, stepped gable, stepped hip). Dissolve
 ## removes a clicked piece, a clicked plate's whole group, or an echo. All
 ## of it goes through the StructureAuthority (world.submit_structure).
+## A4.5 higher levels (alpha-plan §7.2): the cursor ray meets terrain and
+## plates (what the housing cutaway hides is passed through); a stroke starts
+## on the surface it hit and every column is routed to what stands there:
+## terrain columns go to the TerrainEditAuthority, plate columns build new
+## plates on top ("plates") or dissolve plate steps ("cut"). Pieces stand on
+## the aimed surface. Q / pad R3 locks the current level (a gold plane): the
+## cursor stays on it, strokes continue over gaps as plates in the air, and
+## ending a stroke keeps the lock. Dissolve takes plate steps like terrain;
+## Shift / pad LB held takes a plate's whole group.
 
 signal changed
 
@@ -113,6 +122,16 @@ var target_structure := {}
 var target_level := 0
 var cost_preview := {}
 var _removing := {}
+## A4.5 level lock: on, and the locked surface step.
+var level_lock := false
+var lock_level := 0
+var lock_plane: MeshInstance3D
+var _lock_key := ""
+## Squares (columns) of the gold lock plane around the cursor.
+const LOCK_RADIUS := 5
+## The pad reticle drops onto the highest surface below this height (m)
+## over the player's feet: the floor or roof they stand on, not the one above.
+const PAD_HEAD := 1.9
 
 func configure(owner_app: Node) -> void:
 	app = owner_app
@@ -142,6 +161,13 @@ func configure(owner_app: Node) -> void:
 	preview.material_override = _ghost
 	preview.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(preview)
+	lock_plane = MeshInstance3D.new()
+	lock_plane.name = "LevelLock"
+	lock_plane.top_level = true
+	lock_plane.material_override = _ghost_through
+	lock_plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lock_plane.hide()
+	add_child(lock_plane)
 
 func current_mode() -> String:
 	return MODES[mode]
@@ -185,6 +211,8 @@ func _input(event: InputEvent) -> void:
 		adjust_steps(-1)
 	elif event.is_action_pressed("tool_style"):
 		toggle_style()
+	elif event.is_action_pressed("tool_level_lock"):
+		toggle_lock()
 	elif event.is_action_pressed("tool_rotate") and build!="":
 		build_rot = (build_rot+1)%4
 		changed.emit()
@@ -229,6 +257,17 @@ func set_material(id: String) -> void:
 func matter() -> MatterMemory:
 	return app.session.world.player_matter("local") if app!=null and app.session!=null and app.session.world!=null else null
 
+## Q / pad R3: locks the level under the cursor, or frees it again.
+func toggle_lock() -> void:
+	if level_lock:
+		level_lock = false
+		_say(DuskrootLocale.t("TOOL_LEVEL_FREE"))
+	elif target_column!=null:
+		level_lock = true
+		lock_level = target_level
+		_say(DuskrootLocale.t("TOOL_LEVEL_LOCKED") % (float(lock_level)*TerrainEdits.STEP_METRES))
+	changed.emit()
+
 func toggle_style() -> void:
 	style = "hard" if style=="soft" else "soft"
 	changed.emit()
@@ -262,8 +301,9 @@ func _begin() -> void:
 			using = true
 			path.clear()
 			path.append(target_column)
-			base_level = world.authority.height(target_column)
-			if current_mode()=="shape" and build!="": base_level = target_level
+			# The stroke starts on the aimed surface (terrain, a plate top or
+			# the locked level, A4.5).
+			base_level = target_level
 			if current_mode()=="dissolve" and not target_structure.is_empty(): _removing = target_structure.duplicate()
 		_:
 			_say(DuskrootLocale.t("TOOL_LOCKED") % LOCKED_PHASE.get(current_mode(),""))
@@ -287,7 +327,7 @@ func _end() -> void:
 			var cells := stroke_cells()
 			var keys: Array[String] = []
 			if current_mode()=="dissolve": keys = world.props_on(cells)
-			_submit(targets,fit,look,keys)
+			_submit_stroke(targets,fit,look,keys)
 			if last_result.get("ok",false) and current_mode()=="shape" and current_template()=="free": _discover(cells)
 	_cancel()
 
@@ -369,6 +409,84 @@ func plan() -> Array:
 	var top := base_level+sign*steps
 	for cell: Vector2i in cells: targets.append([cell.x,cell.y,top])
 	return targets
+
+## A4.5: splits a stroke's targets per column by what stands there (see
+## _route) and submits the terrain part, the new plates and the plate cuts.
+## last_result is the first accepted part (or the last refusal).
+func _submit_stroke(targets: Array, fit: String, look: String, keys: Array[String]) -> void:
+	var routed := _route(targets,fit)
+	var terrain: Array = routed.terrain
+	if terrain.is_empty() and not keys.is_empty():
+		# Only props to dissolve: a target that keeps its column as it is.
+		var first := Vector2i(int(targets[0][0]),int(targets[0][1]))
+		terrain = [[first.x,first.y,world.authority.height(first)]]
+	var results: Array[Dictionary] = []
+	if not terrain.is_empty():
+		_submit(terrain,fit,look,keys)
+		results.append(last_result)
+	if not (routed.cuts as Array).is_empty():
+		var cut := world.submit_structure(_structure_intent("cut",{"cells":(routed.cuts as Array).slice(0,StructureAuthority.MAX_CELLS)}))
+		if cut.ok: _build_effects(cut)
+		results.append(cut)
+	if not (routed.plates as Array).is_empty():
+		var built := world.submit_structure(_structure_intent("plates",{"cells":(routed.plates as Array).slice(0,StructureAuthority.MAX_CELLS),
+			"material":material,"style":look}))
+		if built.ok:
+			_build_effects(built)
+			if str(built.get("skipped",""))!="": _say(reason_text(str(built.skipped)))
+		results.append(built)
+	if results.is_empty(): return
+	last_result = results[-1]
+	for result: Dictionary in results:
+		if result.ok:
+			last_result = result
+			return
+	_say(reason_text(str(last_result.reason)))
+
+## Per column of a stroke on base_level (A4.5): the surface the stroke meets
+## there (StructureAuthority.surface). Filling from a terrain surface raises
+## the terrain; from a plate top, or over a gap on the locked level, it adds
+## a plate (up to the next solid above). Cutting takes the terrain part of
+## the run through the terrain and its plate steps through "cut".
+## {terrain: [[x, z, h]], plates: [[x, z, bottom, thickness]], cuts: [[x, z, low, high]]}
+func _route(targets: Array, fit: String) -> Dictionary:
+	var builds := world.builds
+	var terrain := []
+	var plates := []
+	var cuts := []
+	for entry: Array in targets:
+		var column := Vector2i(int(entry[0]),int(entry[1]))
+		var goal := int(entry[2])
+		var at := builds.surface(column,base_level)
+		var top: int = at.top
+		var from := _from(at)
+		if fit!="fill" and bool(at.terrain) and world.authority.water(column)!=TerrainEdits.NO_WATER:
+			# Lake water is scooped by the terrain authority (A3).
+			terrain.append([column.x,column.y,goal])
+		elif goal>from and fit!="cut":
+			if from==top and bool(at.terrain): terrain.append([column.x,column.y,goal])
+			else:
+				var thickness := mini(mini(goal,int(at.ceiling))-from,StructureLayer.MAX_THICKNESS)
+				if thickness>0: plates.append([column.x,column.y,from,thickness])
+		elif goal<top and fit!="fill":
+			var run: Vector2i = at.run
+			var ground := builds.terrain.height(column)
+			if run.x<=ground-1 and ground>goal: terrain.append([column.x,column.y,goal])
+			for bottom: int in builds.layer.plate_levels(column):
+				if bottom<top and bottom+builds.layer.plate(column,bottom).y>goal and bottom>=run.x:
+					cuts.append([column.x,column.y,goal,top])
+					break
+	return {"terrain":terrain,"plates":plates,"cuts":cuts}
+
+## The level a fill starts from on a column: the surface's top, or the
+## locked level over a gap.
+func _from(at: Dictionary) -> int:
+	return base_level if bool(at.gap) and level_lock else int(at.top)
+
+## The current height a stroke column shows in the preview (A4.5 surfaces).
+func _now(column: Vector2i) -> int:
+	var at := world.builds.surface(column,base_level)
+	return _from(at) if current_mode()=="shape" else int(at.top)
 
 func _submit(targets: Array, fit: String, look: String, keys: Array[String] = []) -> void:
 	_serial += 1
@@ -625,6 +743,7 @@ func _process(delta: float) -> void:
 	beam.visible = using and terrain_mode()
 	if beam.visible: RiftFx.update_beam(beam,hand,focus.global_position)
 	_update_preview()
+	_update_lock_plane()
 
 ## Keeps the selections valid: a known building material (the first one
 ## learned is picked automatically) and a known template.
@@ -646,75 +765,118 @@ func _follow_memory() -> void:
 ## between two levels): a hit on a wall or edge is pushed a little into the
 ## ground, so it belongs to the column that owns that face; while a stroke is
 ## drawn the pointer is projected onto the horizontal plane of the stroke's
-## start level instead of the terrain, so the drawn cells never jump.
+## start level instead, so the drawn cells never jump. A4.5: rays meet
+## terrain and structures alike (a plate top is a surface like the ground)
+## and pass through what the housing cutaway hides; with the level lock the
+## pointer always lies on the locked plane.
 func _aim() -> void:
 	var feet: Vector3 = app.player.global_position
-	var point := feet
-	var inside := feet
+	var locked := level_lock and terrain_mode()
+	var drawing := using and terrain_mode()
+	var plane := float(lock_level if locked and not drawing else base_level)*TerrainEdits.STEP_METRES
+	var mask := PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES
 	if _pad:
 		var stick := Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y))
 		var right: Vector3 = app.camera.global_transform.basis.x
 		var down: Vector3 = -app.camera.global_transform.basis.z
 		right = Vector3(right.x,0.0,right.z).normalized()
 		down = Vector3(down.x,0.0,down.z).normalized()
+		var point := feet
 		if stick.length()<PAD_DEADZONE:
 			var facing: Vector3 = app.player.movement_vector(OctantFacing.screen_vector(app.player.facing),false)
 			point = feet+facing.normalized()*2.0
 		else:
 			point = feet+(right*stick.x-down*stick.y)*PAD_REACH*minf(1.0,stick.length())
-		var hit := world.terrain_ray(point.x,point.z,app.player.get_rid())
-		if not hit.is_empty(): point = hit.position
-		inside = point
-		# A structure between the camera and the reticle is the target.
-		var eye: Vector3 = app.camera.global_position
-		var through := PhysicsRayQueryParameters3D.create(eye,point+(point-eye).normalized()*0.1,PhysicsLayers.STRUCTURES)
-		var front := get_world_3d().direct_space_state.intersect_ray(through) if _targets_structures() else {}
-		if not front.is_empty():
-			_aim_structure(front)
+		if locked or drawing:
+			_aim_plane(Vector3(point.x,plane,point.z))
 			return
-	else:
-		var mouse := get_viewport().get_mouse_position()
-		var from: Vector3 = app.camera.project_ray_origin(mouse)
-		var along: Vector3 = app.camera.project_ray_normal(mouse)
-		if using and terrain_mode() and absf(along.y)>0.01:
-			var level := float(base_level)*TerrainEdits.STEP_METRES
-			var on_plane: Variant = Plane(Vector3.UP,level).intersects_ray(from,along)
-			if on_plane!=null:
-				target_point = on_plane
-				target_column = TerrainEdits.column_at(target_point.x,target_point.z)
+		# The reticle drops onto the highest surface below head height (the
+		# floor or roof the player stands on), then what the camera sees in
+		# front of that spot is the target (a structure between them).
+		var drop := _ray(Vector3(point.x,feet.y+PAD_HEAD,point.z),Vector3.DOWN*200.0,mask)
+		if drop.is_empty():
+			var ground := world.terrain_ray(point.x,point.z,app.player.get_rid())
+			if ground.is_empty():
+				_aim_none()
 				return
-		var mask := PhysicsLayers.GROUND|(PhysicsLayers.STRUCTURES if _targets_structures() else 0)
-		var query := PhysicsRayQueryParameters3D.create(from,from+along*200.0,mask)
-		var hit := get_world_3d().direct_space_state.intersect_ray(query)
-		if not hit.is_empty() and (hit.collider as Node).has_meta("structure_chunk"):
-			_aim_structure(hit)
+			point = ground.position
+		else:
+			point = drop.position
+		var eye: Vector3 = app.camera.global_position
+		var seen := _ray(eye,point-eye+(point-eye).normalized()*0.1,mask)
+		_aim_hit(seen if not seen.is_empty() else drop)
+		return
+	var mouse := get_viewport().get_mouse_position()
+	var from: Vector3 = app.camera.project_ray_origin(mouse)
+	var along: Vector3 = app.camera.project_ray_normal(mouse)
+	if (locked or drawing) and absf(along.y)>0.01:
+		var on_plane: Variant = Plane(Vector3.UP,plane).intersects_ray(from,along)
+		if on_plane!=null:
+			_aim_plane(on_plane)
 			return
-		if hit.is_empty() or not (hit.collider as Node).has_meta("chunk_key"):
-			target_column = null
-			target_structure = {}
-			return
-		point = hit.position
-		inside = point-(hit.normal as Vector3)*AIM_INSET
+	_aim_hit(_ray(from,along*200.0,mask))
+
+## A physics ray that passes through geometry the housing cutaway hides.
+func _ray(from: Vector3, motion: Vector3, mask: int) -> Dictionary:
+	var view: StructurePresenter = world.structure_view
+	var space := get_world_3d().direct_space_state
+	var start := from
+	var end := from+motion
+	var direction := motion.normalized()
+	for _pass in range(8):
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(start,end,mask))
+		if hit.is_empty() or view==null: return hit
+		var structure := (hit.collider as Node).has_meta("structure_chunk")
+		if not view.hides(hit.position,structure): return hit
+		start = (hit.position as Vector3)+direction*0.02
+	return {}
+
+func _aim_none() -> void:
+	target_column = null
+	target_structure = {}
+
+## The pointer on the locked or stroke plane (no structure targets there,
+## except an echo to take).
+func _aim_plane(point: Vector3) -> void:
+	target_point = point
+	target_column = TerrainEdits.column_at(point.x,point.z)
+	if using: return
+	target_level = lock_level
+	target_structure = _echo_near(target_column) if current_mode()=="dissolve" else {}
+
+func _aim_hit(hit: Dictionary) -> void:
+	if not hit.is_empty() and (hit.collider as Node).has_meta("structure_chunk"):
+		_aim_structure(hit)
+		return
+	if hit.is_empty() or not (hit.collider as Node).has_meta("chunk_key"):
+		_aim_none()
+		return
+	var point: Vector3 = hit.position
+	var inside := point-(hit.normal as Vector3)*AIM_INSET
 	target_point = point
 	target_column = TerrainEdits.column_at(inside.x,inside.z)
 	target_level = world.authority.height(target_column)
 	target_structure = _echo_near(target_column) if current_mode()=="dissolve" else {}
 
-## Building pieces and lids and dissolving aim at structures too; terrain
-## templates look through them to the ground.
-func _targets_structures() -> bool:
-	return current_mode()=="dissolve" or (current_mode()=="shape" and build!="")
+## True while Shift / pad LB is held: Dissolve takes a plate's whole group.
+func _whole() -> bool:
+	return Input.is_action_pressed("tool_whole")
 
-## A ray hit on the structure layer: the piece or plate is the dissolve
-## target; a top face is the level a lid or piece stroke starts on.
+## A ray hit on the structure layer: a top face is the level strokes and
+## pieces start on (a side face: the top of what stands there); a piece is
+## the dissolve target, a plate only while Shift / LB asks for its whole
+## group (else Dissolve takes plate steps like terrain, A4.5).
 func _aim_structure(hit: Dictionary) -> void:
 	var point: Vector3 = hit.position
 	var normal: Vector3 = hit.normal
 	var inside := point-normal*AIM_INSET
 	target_point = point
 	target_column = TerrainEdits.column_at(inside.x,inside.z)
-	target_structure = _structure_at(point,normal)
-	target_level = roundi(point.y/TerrainEdits.STEP_METRES) if normal.y>0.7 else world.authority.height(target_column)
+	var found := _structure_at(point,normal)
+	if found.has("plate") and not (current_mode()=="dissolve" and _whole()): found = {}
+	target_structure = found if current_mode()=="dissolve" else {}
+	if normal.y>0.7: target_level = roundi(point.y/TerrainEdits.STEP_METRES)
+	else: target_level = int(world.builds.surface(target_column,floori(inside.y/TerrainEdits.STEP_METRES)+1).top)
 
 # --- A4 Bauten ------------------------------------------------------------------
 
@@ -728,13 +890,14 @@ func _structure_intent(op: String, fields: Dictionary) -> Dictionary:
 ## Places the chosen piece (click), the fence line or the lid of the stroke.
 func _submit_build() -> void:
 	var intent := {}
+	# Pieces stand on the aimed surface (A4.5: terrain or a plate top).
 	if build in PIECES:
 		var at: Vector2i = path[-1]
-		intent = _structure_intent("place",{"kind":build,"column":[at.x,at.y],"rot":build_rot})
+		intent = _structure_intent("place",{"kind":build,"column":[at.x,at.y],"rot":build_rot,"level":base_level})
 	elif build=="fence":
 		var cells := []
 		for cell: Vector2i in stroke_cells(): cells.append([cell.x,cell.y])
-		intent = _structure_intent("place",{"kind":"fence","cells":cells.slice(0,StructureAuthority.MAX_CELLS),"rot":0})
+		intent = _structure_intent("place",{"kind":"fence","cells":cells.slice(0,StructureAuthority.MAX_CELLS),"rot":0,"level":base_level})
 	else:
 		var cells := lid_cells()
 		if cells.is_empty(): return
@@ -885,22 +1048,25 @@ func _update_preview() -> void:
 		_preview_key = ""
 		return
 	var targets := []
-	if using and not path.is_empty():
+	var drawing := using and not path.is_empty()
+	if drawing:
 		targets = plan()
 	else:
 		var column: Vector2i = target_column
-		targets = [[column.x,column.y,world.authority.height(column)]]
+		targets = [[column.x,column.y,target_level]]
 	var memory := matter()
 	have = memory.amount(material) if memory!=null else 0
-	var key := "%s|%d|%d|%d|%s|%s|%d|%s|%d" % [current_mode(),targets.size(),steps,base_level,str(targets[0]),str(targets[-1]),
-		template,material,world.authority.revision()]
+	var key := "%s|%d|%d|%d|%s|%s|%d|%s|%d|%s" % [current_mode(),targets.size(),steps,base_level,str(targets[0]),str(targets[-1]),
+		template,material,world.builds.revision(),level_lock]
 	if key==_preview_key and preview.visible: return
 	_preview_key = key
 	var heights := {}
 	var goal := {}
 	for entry: Array in targets:
 		var column := Vector2i(entry[0],entry[1])
-		heights[column] = world.authority.height(column)
+		# The surface each column shows from (A4.5: terrain, plate top or
+		# the locked level over a gap).
+		heights[column] = _now(column) if drawing else target_level
 		goal[column] = int(entry[2])
 	need = 0
 	if current_mode()=="shape" and using:
@@ -948,6 +1114,34 @@ func _update_preview() -> void:
 	preview.material_override = _ghost_through if not fills else _ghost
 	preview.show()
 
+## A4.5: the locked level as a translucent gold-rimmed plane of squares
+## around the cursor (drawn through the ground, like cut previews).
+func _update_lock_plane() -> void:
+	if not level_lock or not terrain_mode() or target_column==null:
+		lock_plane.hide()
+		_lock_key = ""
+		return
+	var centre: Vector2i = target_column
+	var key := "%d|%s" % [lock_level,centre]
+	if key==_lock_key and lock_plane.visible: return
+	_lock_key = key
+	var gold := Color(0.88,0.78,0.51,0.95)
+	var fill := Color(0.88,0.78,0.51,0.13)
+	var size := TerrainEdits.COLUMN_METRES
+	var y := float(lock_level)*TerrainEdits.STEP_METRES+0.015
+	var mesh := ImmediateMesh.new()
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for dy in range(-LOCK_RADIUS,LOCK_RADIUS+1):
+		for dx in range(-LOCK_RADIUS,LOCK_RADIUS+1):
+			var low := Vector2(centre+Vector2i(dx,dy))*size
+			_quad(mesh,low+Vector2(0.02,0.02),low+Vector2(size-0.02,size-0.02),y,fill)
+			for side: Array in SIDES:
+				var out: Vector2i = Vector2i(dx,dy)+(side[0] as Vector2i)
+				if maxi(absi(out.x),absi(out.y))>LOCK_RADIUS: _edge(mesh,low,side,size,0.05,y+0.004,gold)
+	mesh.surface_end()
+	lock_plane.mesh = mesh
+	lock_plane.show()
+
 ## A4 ghosts: the piece at the cursor (with the new plot while placing a
 ## core), the fence or lid of the stroke, or what Dissolve would take.
 ## Returns false when the terrain preview should draw instead.
@@ -981,7 +1175,7 @@ func _structure_preview() -> bool:
 		if build in PIECES:
 			var at: Vector2i = target_column
 			var level := -2147483648
-			for column: Vector2i in StructureLayer.footprint(build,at): level = maxi(level,world.authority.height(column))
+			for column: Vector2i in StructureLayer.footprint(build,at): level = maxi(level,int(world.builds.surface(column,target_level).top))
 			var height := int(StructureLayer.KINDS[build].height)
 			for column: Vector2i in StructureLayer.footprint(build,at): boxes.append([column,level,height])
 			if view!=null:
@@ -992,7 +1186,7 @@ func _structure_preview() -> bool:
 			if not using or path.is_empty():
 				boxes.append([target_column,target_level+steps-MIN_STEPS,1])
 			elif build=="fence":
-				for cell: Vector2i in stroke_cells(): boxes.append([cell,world.authority.height(cell),3])
+				for cell: Vector2i in stroke_cells(): boxes.append([cell,int(world.builds.surface(cell,base_level).top),3])
 			else:
 				for entry: Array in lid_cells(): boxes.append([Vector2i(entry[0],entry[1]),int(entry[2]),int(entry[3])])
 	var key := "%s|%s|%d|%s|%s|%d|%s" % [current_mode(),build,build_rot,str(boxes.size()),str(boxes[0] if not boxes.is_empty() else []),boxes.hash(),str(tint)]

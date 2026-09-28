@@ -9,10 +9,17 @@ extends RefCounted
 ## protection, occupancy (pieces, plates, props, players/creatures), support
 ## and costs. A duplicate or stale intent changes nothing. Ops:
 ##   place   kind (core/door/window/fence/chest), column [x, z], rot 0..3;
-##           fence may send cells [[x, z], ...] (a drawn line) instead
-##   plates  cells [[x, z, bottom, thickness], ...], material (floors, roofs)
+##           fence may send cells [[x, z], ...] (a drawn line) instead;
+##           level (A4.5, optional): the surface step the actor aimed at, so
+##           pieces stand on plates (floors, roofs, ledges) too
+##   plates  cells [[x, z, bottom, thickness], ...], material (floors, roofs),
+##           style "soft"/"hard" (A4.5, default hard)
 ##   remove  ids [piece ids], plates [[x, bottom, z], ...] (dissolve; 100 %
 ##           back; an echo gives its matter to whoever takes it)
+##   cut     cells [[x, z, low, high], ...] (A4.5): dissolves the plate steps
+##           in [low, high) of each column, 0.25 m step by step: a plate is
+##           trimmed from the top or split, every step returns its material
+##           exactly; costs rift energy per step like terrain (`energy`)
 ##   door    id (open/close; everyone)
 ##   chest   id, material, amount (> 0 stores from the actor, < 0 takes)
 ##   upgrade id (core owner: next plot stage)
@@ -25,8 +32,9 @@ extends RefCounted
 
 const KEYS := ["intent_id","actor","op","base_revision"]
 const OP_KEYS := {
-	"place":[["kind","rot"],["column","cells"]],
-	"plates":[["cells","material"],[]],
+	"place":[["kind","rot"],["column","cells","level"]],
+	"plates":[["cells","material"],["style"]],
+	"cut":[["cells"],[]],
 	"remove":[[],["ids","plates"]],
 	"door":[["id"],[]],
 	"chest":[["id","material","amount"],[]],
@@ -45,9 +53,9 @@ const STAGE_LEVEL := [1,5,15]
 const STAGE_COSTS := [{},{"stone":40,"brick":20,"essence":10},{"cobblestone":80,"glass":30,"essence":25}]
 const STAGE_TREE := [false,false,true]
 const PLOT_GAP := 8
-## Plates may reach this many columns (3 m) out from their support; a
-## plate touching a wall from the side already hangs one column out.
-const MAX_OVERHANG := 6
+## Plates may reach this many columns (6 m, A4.5; was 3 m) out from their
+## support; a plate touching a wall from the side already hangs one column out.
+const MAX_OVERHANG := 12
 const MAX_CELLS := TerrainEditAuthority.MAX_AREA
 const MAX_IDS := 64
 const MAX_MOVE := 1000000
@@ -69,6 +77,9 @@ var prop_blocked := func(_column: Vector2i) -> bool: return false
 var charge := func(_actor: String, _costs: Dictionary) -> bool: return true
 ## (actor, gains {material: amount}): credits matter.
 var credit := func(_actor: String, _gains: Dictionary) -> void: pass
+## (actor, steps) -> bool: charges the rift energy of dissolving `steps`
+## plate steps (A4.5 cut, like terrain), all or nothing.
+var energy := func(_actor: String, _steps: int) -> bool: return true
 ## (actor, material) -> int: what the actor holds (partial plate builds).
 var amount_of := func(_actor: String, _material: String) -> int: return 1000000
 ## (actor) -> int level; (actor, stage) -> bool energy-tree node (A6).
@@ -136,6 +147,49 @@ func respawn_core(actor: String) -> Dictionary:
 	ids.sort()
 	return layer.piece(ids[0]) if not ids.is_empty() else {}
 
+# --- Levels (A4.5) ------------------------------------------------------------------
+
+## Solid runs of a column from low to high: the terrain from far below up
+## to its height, then the plates, touching or overlapping spans joined.
+## [Vector2i(bottom, top), ...] in steps (top exclusive).
+func runs(column: Vector2i) -> Array[Vector2i]:
+	var spans: Array[Vector2i] = [Vector2i(TerrainEdits.MIN_HEIGHT-1,terrain.height(column))]
+	for bottom: int in layer.plate_levels(column): spans.append(Vector2i(bottom,bottom+layer.plate(column,bottom).y))
+	spans.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x<b.x)
+	var result: Array[Vector2i] = []
+	for span: Vector2i in spans:
+		if not result.is_empty() and span.x<=result[-1].y: result[-1] = Vector2i(result[-1].x,maxi(result[-1].y,span.y))
+		else: result.append(span)
+	return result
+
+## What a stroke or piece on surface step `level` meets on a column:
+## {top: the top of the solid run holding step level - 1, else of the
+## highest run below `level`; gap: true in the second case; run: that run;
+## ceiling: the bottom of the next run above it (MAX_HEIGHT + 1 if none);
+## terrain: true when `top` is the terrain surface (no plate on it)}.
+func surface(column: Vector2i, level: int) -> Dictionary:
+	var all := runs(column)
+	var index := -1
+	var gap := true
+	for i in range(all.size()):
+		if all[i].x<=level-1 and level-1<all[i].y:
+			index = i
+			gap = false
+			break
+		if all[i].y<level: index = i
+	var run: Vector2i = all[maxi(index,0)]
+	var above := all[index+1].x if index+1<all.size() else TerrainEdits.MAX_HEIGHT+1
+	return {"top":run.y,"gap":gap,"run":run,"ceiling":above,"terrain":run.y==terrain.height(column)}
+
+## Material id of the step just below `top` on a column: a plate ending
+## there, else the terrain's.
+func top_material(column: Vector2i, top: int) -> String:
+	for bottom: int in layer.plate_levels(column):
+		var value := layer.plate(column,bottom)
+		if bottom+value.y==top: return MaterialRegistry.id_of(value.x)
+	var id := terrain.edits.top_material(column)
+	return MaterialRegistry.id_of(id) if id>0 else MaterialRegistry.natural(terrain.natural.biome(column),terrain.natural.column(column).x,top)
+
 # --- Intents ----------------------------------------------------------------------
 
 ## Validates and applies one intent. Returns {ok, reason, revision, placed,
@@ -155,6 +209,7 @@ func submit(intent: Variant) -> Dictionary:
 		"place": return _place(intent,feet)
 		"plates": return _plates(intent,feet)
 		"remove": return _remove(intent,feet)
+		"cut": return _cut(intent,feet)
 		"door": return _door(intent,feet)
 		"chest": return _chest(intent,feet)
 		"upgrade": return _upgrade(intent,feet)
@@ -184,12 +239,14 @@ func _place(intent: Dictionary, feet: Vector3) -> Dictionary:
 			skipped = why
 			continue
 		# The piece stands on the highest ground of its footprint; the core
-		# needs even ground (one step of play at most).
+		# needs even ground (one step of play at most). With an aimed level
+		# (A4.5) that ground is the surface there: terrain or a plate top.
 		var level := -2147483648
 		var low := 2147483647
 		for column: Vector2i in columns:
-			level = maxi(level,terrain.height(column))
-			low = mini(low,terrain.height(column))
+			var ground := int(surface(column,int(intent.level)).top) if intent.has("level") else terrain.height(column)
+			level = maxi(level,ground)
+			low = mini(low,ground)
 		if level-low>1: return _reject("uneven")
 		var height := int(spec.height)
 		if level+height>TerrainEdits.MAX_HEIGHT:
@@ -235,18 +292,22 @@ static func _fresh_data(kind: String, costs: Dictionary) -> Dictionary:
 
 ## Door and window lintel: when both neighbours along the wall rise above
 ## the piece, the gap over it is closed with a plate of the wall's top
-## material (charged; skipped when the actor lacks it).
+## material (charged; skipped when the actor lacks it). The wall is the
+## solid run standing on the piece's level (terrain or plates, A4.5).
 func _lintel(actor: String, value: Dictionary, at_revision: int) -> Array:
 	var along := Vector2i(1,0) if int(value.rot)%2==0 else Vector2i(0,1)
 	var column: Vector2i = value.column
 	var top := int(value.level)+int(StructureLayer.KINDS[value.kind].height)
-	var wall := mini(terrain.height(column+along),terrain.height(column-along))
+	var tops: Array[int] = []
+	for side: Vector2i in [column+along,column-along]:
+		var there := surface(side,int(value.level)+1)
+		tops.append(int(there.top) if not there.gap else int(value.level))
+	var wall := mini(tops[0],tops[1])
 	var thickness := mini(wall-top,StructureLayer.MAX_THICKNESS)
 	if thickness<1 or layer.occupied(column,top,top+thickness): return []
-	var id := terrain.edits.top_material(column+along)
-	var material := MaterialRegistry.id_of(id) if id>0 else MaterialRegistry.natural(terrain.natural.biome(column+along),terrain.natural.column(column+along).x,wall)
+	var material := top_material(column+along,tops[0])
 	if not MaterialRegistry.buildable(material) or not charge.call(actor,{material:thickness}): return []
-	layer.put_plate(column,top,Vector3i(MaterialRegistry.index_of(material),thickness,at_revision),at_revision)
+	layer.put_plate(column,top,StructureLayer.make_plate(MaterialRegistry.index_of(material),thickness,at_revision),at_revision)
 	return [Vector3i(column.x,top,column.y)]
 
 ## Range, staleness, protection and props for the columns of one piece.
@@ -262,6 +323,7 @@ func _plates(intent: Dictionary, feet: Vector3) -> Dictionary:
 	var actor: String = intent.actor
 	var material: String = intent.material
 	var index := MaterialRegistry.index_of(material)
+	var soft := str(intent.get("style","hard"))=="soft"
 	var wanted := {}
 	var order: Array[Vector2i] = []
 	var skipped := ""
@@ -307,7 +369,7 @@ func _plates(intent: Dictionary, feet: Vector3) -> Dictionary:
 	var keys := []
 	for column: Vector2i in built:
 		var slab: Vector2i = wanted[column]
-		layer.put_plate(column,slab.x,Vector3i(index,slab.y,next),next)
+		layer.put_plate(column,slab.x,StructureLayer.make_plate(index,slab.y,next,soft),next)
 		keys.append(Vector3i(column.x,slab.x,column.y))
 	terrain.edits.revision = maxi(terrain.edits.revision,next)
 	return _accept(next,{"plates":keys,"costs":{material:cost},"partial":built.size()<order.size(),"skipped":skipped})
@@ -392,6 +454,58 @@ func _remove(intent: Dictionary, feet: Vector3) -> Dictionary:
 	terrain.edits.revision = maxi(terrain.edits.revision,next)
 	if not gains.is_empty(): credit.call(actor,gains)
 	return _accept(next,{"removed":ids,"removed_pieces":removing,"plates":plates,"refund":gains})
+
+## Partial dissolve (A4.5): the plate steps inside [low, high) of every
+## column go, from the top of each plate down; a plate reaching above the
+## cut keeps its upper part as a plate of its own (same material, style and
+## group). Returns the dissolved materials 1:1.
+func _cut(intent: Dictionary, feet: Vector3) -> Dictionary:
+	var actor: String = intent.actor
+	var spans := {}
+	var skipped := ""
+	for entry: Array in intent.cells:
+		var column := Vector2i(int(entry[0]),int(entry[1]))
+		var low := int(entry[2])
+		var high := int(entry[3])
+		if spans.has(column) or high<=low: continue
+		if not _in_reach(feet,column): return _reject("range")
+		if _stale(intent,column): return _reject("stale")
+		if not may_build(actor,column):
+			skipped = "protected"
+			continue
+		spans[column] = Vector2i(low,high)
+	var gains := {}
+	var steps := 0
+	var cuts := []
+	for column: Vector2i in spans:
+		var span: Vector2i = spans[column]
+		for bottom: int in layer.plate_levels(column).duplicate():
+			var value := layer.plate(column,bottom)
+			var from := maxi(bottom,span.x)
+			var to := mini(bottom+value.y,span.y)
+			if to<=from: continue
+			cuts.append([column,bottom,from,to])
+			steps += to-from
+			var id := MaterialRegistry.id_of(value.x)
+			gains[id] = int(gains.get(id,0))+to-from
+	if cuts.is_empty(): return _reject(skipped if not skipped.is_empty() else "bounds")
+	if not energy.call(actor,steps): return _reject("energy")
+	var next := revision()+1
+	var keys := []
+	for cut: Array in cuts:
+		var column: Vector2i = cut[0]
+		var bottom: int = cut[1]
+		var from: int = cut[2]
+		var to: int = cut[3]
+		var value := layer.remove_plate(column,bottom,next)
+		keys.append(Vector3i(column.x,bottom,column.y))
+		if from>bottom: layer.put_plate(column,bottom,Vector4i(value.x,from-bottom,value.z,value.w),next)
+		if to<bottom+value.y:
+			layer.put_plate(column,to,Vector4i(value.x,bottom+value.y-to,value.z,value.w),next)
+			keys.append(Vector3i(column.x,to,column.y))
+	terrain.edits.revision = maxi(terrain.edits.revision,next)
+	credit.call(actor,gains)
+	return _accept(next,{"plates":keys,"refund":gains,"steps":steps,"skipped":skipped})
 
 ## What dissolving a piece returns: its cost, a core also its stage
 ## investments, a chest or echo its matter.
@@ -589,6 +703,7 @@ func _schema(intent: Variant) -> String:
 		if intent.has(key) and (typeof(intent[key])!=TYPE_STRING or (intent[key] as String).length()>StructureLayer.MAX_ID): return "invalid"
 	match str(intent.op):
 		"place":
+			if intent.has("level") and (typeof(intent.level)!=TYPE_INT or int(intent.level)<TerrainEdits.MIN_HEIGHT or int(intent.level)>TerrainEdits.MAX_HEIGHT): return "invalid"
 			if not intent.kind in PLACEABLE or typeof(intent.rot)!=TYPE_INT or int(intent.rot)<0 or int(intent.rot)>3: return "invalid"
 			if intent.has("column")==intent.has("cells"): return "invalid"
 			if intent.has("column") and not _ints(intent.column,2): return "invalid"
@@ -598,9 +713,14 @@ func _schema(intent: Variant) -> String:
 					if not _ints(entry,2): return "invalid"
 		"plates":
 			if not MaterialRegistry.buildable(intent.material): return "invalid"
+			if intent.has("style") and not intent.style in ["soft","hard"]: return "invalid"
 			if typeof(intent.cells)!=TYPE_ARRAY or (intent.cells as Array).is_empty() or (intent.cells as Array).size()>MAX_CELLS: return "invalid"
 			for entry: Variant in intent.cells:
 				if not _ints(entry,4) or int(entry[3])<1 or int(entry[3])>StructureLayer.MAX_THICKNESS: return "invalid"
+		"cut":
+			if typeof(intent.cells)!=TYPE_ARRAY or (intent.cells as Array).is_empty() or (intent.cells as Array).size()>MAX_CELLS: return "invalid"
+			for entry: Variant in intent.cells:
+				if not _ints(entry,4) or int(entry[3])-int(entry[2])>TerrainEdits.MAX_HEIGHT-TerrainEdits.MIN_HEIGHT: return "invalid"
 		"remove":
 			if not intent.has("ids") and not intent.has("plates"): return "invalid"
 			if intent.has("ids"):

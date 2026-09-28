@@ -12,20 +12,27 @@ extends RefCounted
 ##   door   {open: bool}      window {}      fence {}
 ##   chest  {matter {material: amount}}
 ##   echo   {matter {material: amount}, expires: game minute}
-## Plates (floors, roofs, lintels): per column and bottom step a slab of
-## `thickness` steps of one material; `group` joins the cells one stroke
-## placed (dissolved together): plates[Vector3i(x, bottom, z)] =
-## Vector3i(material index, thickness, group).
+## Plates (floors, roofs, lintels, ledges): per column and bottom step a
+## slab of `thickness` steps of one material; `group` joins the cells one
+## stroke placed; `flags` (A4.5 v2) hold the style (FLAG_SOFT: rounded
+## terrain look, else hard/square) and the origin (FLAG_NATURAL: made by the
+## world generator, not by a player): plates[Vector3i(x, bottom, z)] =
+## Vector4i(material index, thickness, group, flags). Plates stack: building
+## on a plate adds a plate on its top, a partial dissolve trims or splits one.
 ##
 ## Persistence: region files `s.<rx>.<ry>.dkst` (8x8 chunks, next to the
 ## terrain edit regions), written atomically with every save: MAGIC, VERSION
 ## (u16), rx, ry (s32), the payload as a Godot Variant (never objects), then
-## the SHA-256 of all of it. Decoding validates every field.
+## the SHA-256 of all of it. Decoding validates every field. VERSION 2
+## (A4.5) stores Vector4i plates and per chunk whether its natural plates
+## live in the file; VERSION 1 files (Vector3i plates, all hard and built by
+## players) still load.
 
 const CHUNK_COLUMNS := TerrainEdits.CHUNK_COLUMNS
 const REGION_CHUNKS := TerrainEdits.REGION_CHUNKS
 const MAGIC := "DKST"
-const VERSION := 1
+const VERSION := 2
+const VERSIONS := [1,2]
 const MAX_FILE_BYTES := 16777216
 ## Solid height (steps) and footprint radius (columns) per piece kind.
 const KINDS := {
@@ -37,12 +44,17 @@ const KINDS := {
 	"echo":{"height":0,"radius":0,"solid":false},
 }
 const MAX_THICKNESS := 16
+## Plate flags (A4.5).
+const FLAG_SOFT := 1
+const FLAG_NATURAL := 2
+const FLAGS := FLAG_SOFT|FLAG_NATURAL
 const MAX_ID := 96
 const MAX_TRUST := 64
 const MAX_AMOUNT := 2147483647
 
 var revision := 0
-## Vector2i chunk -> {"revision": int, "pieces": {id: piece}, "plates": {Vector3i: Vector3i}}
+## Vector2i chunk -> {"revision": int, "pieces": {id: piece}, "plates": {Vector3i: Vector4i},
+##   "natural": bool (the chunk's generator plates were taken into the file)}
 var chunks := {}
 var _dirty_regions := {}
 ## Indexes (rebuilt on load): id -> chunk, column -> [ids], column -> [bottom steps], core ids.
@@ -64,6 +76,16 @@ static func footprint(kind: String, column: Vector2i) -> Array[Vector2i]:
 	for dy in range(-radius,radius+1):
 		for dx in range(-radius,radius+1): result.append(column+Vector2i(dx,dy))
 	return result
+
+## A plate value (A4.5 v2).
+static func make_plate(material: int, thickness: int, group: int, soft: bool = false, natural: bool = false) -> Vector4i:
+	return Vector4i(material,thickness,group,(FLAG_SOFT if soft else 0)|(FLAG_NATURAL if natural else 0))
+
+static func is_soft(value: Vector4i) -> bool:
+	return value.w&FLAG_SOFT!=0
+
+static func is_natural(value: Vector4i) -> bool:
+	return value.w&FLAG_NATURAL!=0
 
 func is_empty() -> bool:
 	return chunks.is_empty()
@@ -91,7 +113,7 @@ func pieces_in(chunk: Vector2i) -> Array[Dictionary]:
 	for value: Dictionary in chunks.get(chunk,{}).get("pieces",{}).values(): result.append(value)
 	return result
 
-## Plates of `chunk`: {Vector3i(x, bottom, z): Vector3i(material, thickness, group)}.
+## Plates of `chunk`: {Vector3i(x, bottom, z): Vector4i(material, thickness, group, flags)}.
 func plates_in(chunk: Vector2i) -> Dictionary:
 	return chunks.get(chunk,{}).get("plates",{})
 
@@ -99,8 +121,21 @@ func plates_in(chunk: Vector2i) -> Dictionary:
 func plate_levels(column: Vector2i) -> Array:
 	return _column_plates.get(column,[])
 
-func plate(column: Vector2i, bottom: int) -> Vector3i:
-	return plates_in(chunk_of(column)).get(Vector3i(column.x,bottom,column.y),Vector3i.ZERO)
+func plate(column: Vector2i, bottom: int) -> Vector4i:
+	return plates_in(chunk_of(column)).get(Vector3i(column.x,bottom,column.y),Vector4i.ZERO)
+
+## Top steps of the plates on a column (plate surfaces), unordered.
+func plate_tops(column: Vector2i) -> Array[int]:
+	var result: Array[int] = []
+	for bottom: int in _column_plates.get(column,[]): result.append(bottom+plate(column,bottom).y)
+	return result
+
+## The plate whose steps [bottom, bottom + thickness) contain `step`, as its
+## bottom, or MIN_HEIGHT - 1 when none does.
+func plate_containing(column: Vector2i, step: int) -> int:
+	for bottom: int in _column_plates.get(column,[]):
+		if step>=bottom and step<bottom+plate(column,bottom).y: return bottom
+	return TerrainEdits.MIN_HEIGHT-1
 
 func has_plate(column: Vector2i, bottom: int) -> bool:
 	return plates_in(chunk_of(column)).has(Vector3i(column.x,bottom,column.y))
@@ -114,7 +149,7 @@ func plate_group(near: Vector2i, group: int) -> Array[Vector3i]:
 		for dx in range(-1,2):
 			var cells: Dictionary = plates_in(home+Vector2i(dx,dy))
 			for key: Vector3i in cells:
-				if (cells[key] as Vector3i).z==group: result.append(key)
+				if (cells[key] as Vector4i).z==group: result.append(key)
 	return result
 
 func cores() -> Array[Dictionary]:
@@ -180,7 +215,7 @@ func remove_piece(id: String, at_revision: int) -> Dictionary:
 func touch_piece(id: String, at_revision: int) -> void:
 	if _piece_chunk.has(id): _touch(_piece_chunk[id],at_revision)
 
-func put_plate(column: Vector2i, bottom: int, value: Vector3i, at_revision: int) -> void:
+func put_plate(column: Vector2i, bottom: int, value: Vector4i, at_revision: int) -> void:
 	var owner := chunk_of(column)
 	_touch(owner,at_revision)
 	chunks[owner].plates[Vector3i(column.x,bottom,column.y)] = value
@@ -188,12 +223,12 @@ func put_plate(column: Vector2i, bottom: int, value: Vector3i, at_revision: int)
 	if not levels.has(bottom): levels.append(bottom)
 	_column_plates[column] = levels
 
-func remove_plate(column: Vector2i, bottom: int, at_revision: int) -> Vector3i:
+func remove_plate(column: Vector2i, bottom: int, at_revision: int) -> Vector4i:
 	var owner := chunk_of(column)
 	var key := Vector3i(column.x,bottom,column.y)
-	if not plates_in(owner).has(key): return Vector3i.ZERO
+	if not plates_in(owner).has(key): return Vector4i.ZERO
 	_touch(owner,at_revision)
-	var value: Vector3i = chunks[owner].plates[key]
+	var value: Vector4i = chunks[owner].plates[key]
 	(chunks[owner].plates as Dictionary).erase(key)
 	var levels: Array = _column_plates.get(column,[])
 	levels.erase(bottom)
@@ -201,7 +236,7 @@ func remove_plate(column: Vector2i, bottom: int, at_revision: int) -> Vector3i:
 	return value
 
 func _touch(owner: Vector2i, at_revision: int) -> void:
-	if not chunks.has(owner): chunks[owner] = {"revision":0,"pieces":{},"plates":{}}
+	if not chunks.has(owner): chunks[owner] = {"revision":0,"pieces":{},"plates":{},"natural":false}
 	chunks[owner].revision = at_revision
 	revision = maxi(revision,at_revision)
 	_dirty_regions[region_of(owner)] = true
@@ -322,7 +357,7 @@ static func encode(region: Vector2i, owned: Dictionary) -> PackedByteArray:
 		cells.sort_custom(func(a: Vector3i, b: Vector3i) -> bool: return a.z<b.z or (a.z==b.z and (a.x<b.x or (a.x==b.x and a.y<b.y))))
 		var plates := []
 		for key: Vector3i in cells: plates.append([key,chunk.plates[key]])
-		payload.append([owner,int(chunk.revision),pieces,plates])
+		payload.append([owner,int(chunk.revision),pieces,plates,bool(chunk.get("natural",false))])
 	buffer.put_data(var_to_bytes(payload))
 	var data := buffer.data_array
 	var hashing := HashingContext.new()
@@ -344,24 +379,29 @@ static func decode(bytes: PackedByteArray) -> Dictionary:
 	buffer.big_endian = false
 	buffer.data_array = data
 	buffer.seek(4)
-	if buffer.get_u16()!=VERSION: return {}
+	var version := buffer.get_u16()
+	if not version in VERSIONS: return {}
 	var region := Vector2i(buffer.get_32(),buffer.get_32())
 	var payload: Variant = bytes_to_var(data.slice(buffer.get_position()))
 	if not payload is Array: return {}
 	var result := {}
 	for entry: Variant in payload:
-		if not entry is Array or (entry as Array).size()!=4: return {}
+		if not entry is Array or (entry as Array).size()!=(4 if version==1 else 5): return {}
 		var owner: Variant = entry[0]
 		if not owner is Vector2i or region_of(owner)!=region or result.has(owner): return {}
 		if not entry[1] is int or int(entry[1])<0 or not entry[2] is Array or not entry[3] is Array: return {}
-		var chunk := {"revision":int(entry[1]),"pieces":{},"plates":{}}
+		if version>1 and not entry[4] is bool: return {}
+		var chunk := {"revision":int(entry[1]),"pieces":{},"plates":{},"natural":version>1 and bool(entry[4])}
 		for value: Variant in entry[2]:
 			if not valid_piece(value) or chunk_of(value.column)!=owner or chunk.pieces.has(value.id): return {}
 			chunk.pieces[value.id] = value
 		for cell: Variant in entry[3]:
-			if not cell is Array or (cell as Array).size()!=2 or not cell[0] is Vector3i or not cell[1] is Vector3i: return {}
+			if not cell is Array or (cell as Array).size()!=2 or not cell[0] is Vector3i: return {}
+			if not (cell[1] is Vector3i if version==1 else cell[1] is Vector4i): return {}
 			var key: Vector3i = cell[0]
-			var slab: Vector3i = cell[1]
+			# Version 1 plates are hard and built by players.
+			var slab: Vector4i = Vector4i(cell[1].x,cell[1].y,cell[1].z,0) if version==1 else cell[1]
+			if slab.w<0 or slab.w&~FLAGS!=0: return {}
 			if chunk_of(Vector2i(key.x,key.z))!=owner or chunk.plates.has(key): return {}
 			if key.y<TerrainEdits.MIN_HEIGHT or key.y>TerrainEdits.MAX_HEIGHT or not MaterialRegistry.buildable(MaterialRegistry.id_of(slab.x)): return {}
 			if slab.y<1 or slab.y>MAX_THICKNESS or key.y+slab.y>TerrainEdits.MAX_HEIGHT: return {}

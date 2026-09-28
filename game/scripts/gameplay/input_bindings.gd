@@ -14,7 +14,10 @@ const BINDINGS := {
 	# Matter memory (A3): the fusion panel.
 	"tool_fusion":[KEY_F],
 	# A4: rotate the piece being placed (Bauten ring).
-	"tool_rotate":[KEY_R]
+	"tool_rotate":[KEY_R],
+	# A4.5: lock the targeted level (toggle); held while dissolving a plate:
+	# the plate's whole group instead of steps.
+	"tool_level_lock":[KEY_Q], "tool_whole":[KEY_SHIFT]
 }
 
 const MOUSE_BINDINGS := {
@@ -41,7 +44,9 @@ const JOY_BUTTONS := {
 	"tool_fusion": [JOY_BUTTON_BACK],
 	# A4: drop a started stroke (keyboard: Esc through "menu", mouse: RMB).
 	"tool_cancel": [JOY_BUTTON_B],
-	"tool_rotate": [JOY_BUTTON_LEFT_SHOULDER]
+	"tool_rotate": [JOY_BUTTON_LEFT_SHOULDER],
+	# A4.5 (user 2026-09-28): R3 locks the level, LB held dissolves a whole plate group.
+	"tool_level_lock": [JOY_BUTTON_RIGHT_STICK], "tool_whole": [JOY_BUTTON_LEFT_SHOULDER]
 }
 
 static func install() -> void:

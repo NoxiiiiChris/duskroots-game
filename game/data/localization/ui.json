@@ -1156,8 +1156,8 @@
   "de": "Da ist schon etwas"
  },
  "TOOL_UNSUPPORTED": {
-  "en": "Needs support (max. 3 m overhang)",
-  "de": "Braucht Halt (max. 3 m frei)"
+  "en": "Needs support (max. 6 m overhang)",
+  "de": "Braucht Halt (max. 6 m frei)"
  },
  "TOOL_ONE_CORE": {
   "en": "You already have a rift core",
@@ -1226,5 +1226,17 @@
  "BASE_RESPAWN_ECHO": {
   "en": "You fell — an echo of your matter stays behind",
   "de": "Gefallen – ein Echo deiner Materie bleibt zurück"
+ },
+ "TOOL_LEVEL_LOCKED": {
+  "en": "Level locked · %+.2f m",
+  "de": "Ebene gesperrt · %+.2f m"
+ },
+ "TOOL_LEVEL_FREE": {
+  "en": "Level free",
+  "de": "Ebene frei"
+ },
+ "TOOL_LEVEL_TAG": {
+  "en": "Level %+.2f m locked",
+  "de": "Ebene %+.2f m gesperrt"
  }
 }
