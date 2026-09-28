@@ -1,8 +1,8 @@
 # Neurobiological creature AI (research + proposal)
 
-Status: `Research / proposal` (2026-09-28). Nothing here is decided or built.
-Every design choice below is a **proposal awaiting the user's decision**
-(open questions in §17). This file is the single source of truth for the
+Status: `Research / proposal` (2026-09-28); user decisions of the same day in
+§20. Nothing is integrated into the game. Choices not listed in §20 remain
+proposals. This file is the single source of truth for the
 topic; `Documentation/domains/entities/README.md` points here.
 
 Question this file answers: can Duskroot creatures feel like a small
@@ -582,7 +582,16 @@ Integration into the game only if B/C show an observable gain over A.
 - No free-running population ecology.
 - No neural brain for the Slime (the FSM is enough for a combat test).
 
-## 20. Open questions (for the user)
+## 20. Decisions (user, 2026-09-28) and open questions
+
+| Topic | Decision |
+|---|---|
+| Tone | **Calm, magical mystery**: only "animals sense a trace" (scenario 2) and "reacts to a new stimulus" (scenario 4); no horror strand, no unsettling scenarios 1, 5, 6 |
+| Prototype | **Build the isolated Fadenfuchs prototype now** (§18); it does not touch the game |
+| Plan | If the prototype convinces: **Concept A (Fadenfuchs) and Concept B (Moosling) in A7**; Concept C not planned |
+| Lore | Accepted: Ancient forces act on perception (interpretation of "World reaction"); fragments share a pattern (Mooslings/Sylvaroth); moon-energy rifts distort perception and memory, **only as tier-1 folk belief** (the rifts stay an open mystery) |
+
+Still open (the originally listed questions 1–3 and 5 are answered above):
 
 1. Tone: stay calm and magical (mystery only), or add unsettling/horror
    elements (corruption scenarios 1, 5, 6)?
