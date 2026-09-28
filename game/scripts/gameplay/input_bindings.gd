@@ -12,7 +12,9 @@ const BINDINGS := {
 	"tool_mode_1":[KEY_1], "tool_mode_2":[KEY_2], "tool_mode_3":[KEY_3], "tool_mode_4":[KEY_4], "tool_mode_5":[KEY_5],
 	"tool_size_up":[KEY_BRACKETRIGHT], "tool_size_down":[KEY_BRACKETLEFT], "tool_style":[KEY_H],
 	# Matter memory (A3): the fusion panel.
-	"tool_fusion":[KEY_F]
+	"tool_fusion":[KEY_F],
+	# A4: rotate the piece being placed (Bauten ring).
+	"tool_rotate":[KEY_R]
 }
 
 const MOUSE_BINDINGS := {
@@ -36,7 +38,10 @@ const JOY_BUTTONS := {
 	"tool_size_up": [JOY_BUTTON_DPAD_UP], "tool_size_down": [JOY_BUTTON_DPAD_DOWN],
 	"jump": [JOY_BUTTON_A], "interact": [JOY_BUTTON_X], "sit": [JOY_BUTTON_Y],
 	"sprint": [JOY_BUTTON_RIGHT_SHOULDER], "menu": [JOY_BUTTON_START],
-	"tool_fusion": [JOY_BUTTON_BACK]
+	"tool_fusion": [JOY_BUTTON_BACK],
+	# A4: drop a started stroke (keyboard: Esc through "menu", mouse: RMB).
+	"tool_cancel": [JOY_BUTTON_B],
+	"tool_rotate": [JOY_BUTTON_LEFT_SHOULDER]
 }
 
 static func install() -> void:

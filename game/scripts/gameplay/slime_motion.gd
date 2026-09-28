@@ -38,6 +38,7 @@ var contact_shadow: ContactShadow
 ## Centre distance at which a lunge touches a target; bodies now collide, so
 ## this must exceed the sum of both capsule radii (0.46 + 0.32).
 const CONTACT_REACH := 1.05
+const BODY_RADIUS := 0.46
 
 func _ready() -> void:
 	# Stands in the ground cover (pushes and tramples it).
@@ -68,13 +69,15 @@ func _ready() -> void:
 		if ramp.has(key): eye_material.set_shader_parameter("ramp_"+key,float(ramp[key]))
 	for key in ["outline_max","eye_min"]:
 		if ramp.has(key): eye_material.set_shader_parameter(key,float(ramp[key]))
+	# Sprite depth rule (A4): depth from the body capsule's front.
+	eye_material.set_shader_parameter("depth_radius",BODY_RADIUS)
 	visual.material_override = eye_material
 	sun_shadow = SpriteSunShadow.attach(visual)
 	contact_shadow = ContactShadow.create(Vector2(0.8,0.4))
 	add_child(contact_shadow)
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.46
+	capsule.radius = BODY_RADIUS
 	capsule.height = 0.95
 	shape.shape = capsule
 	shape.position.y = 0.48

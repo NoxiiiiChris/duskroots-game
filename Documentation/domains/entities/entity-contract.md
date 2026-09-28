@@ -1,6 +1,7 @@
 # Entity, element and mob contract
 
-Status: `Planned`.
+Status: target contract, `Partially Implemented`; what exists today is in
+[current state](current-state.md).
 
 ## Entity record
 

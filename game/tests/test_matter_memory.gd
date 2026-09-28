@@ -60,7 +60,7 @@ func registry_checks() -> void:
 	var small := int(MaterialRegistry.prop_yield({"category":"rock","footprint":Vector2(0.4,0.3)}).stone)
 	var big := int(MaterialRegistry.prop_yield({"category":"rock","footprint":Vector2(2.2,1.3)}).stone)
 	check(small>=4 and big<=16 and big>small,"Rocks yield 4-16 stone by size")
-	check(MaterialRegistry.recipe_for("element:flame","sand")=="glass" and MaterialRegistry.recipe_for("flame","sand").is_empty() and MaterialRegistry.recipe_for("water","earth")=="clay" and MaterialRegistry.recipe_for("stone","sand").is_empty(),"Recipes match pairs in any order")
+	check(MaterialRegistry.recipe_for("element:flame","sand")=="glass" and MaterialRegistry.recipe_for("flame","sand").is_empty() and MaterialRegistry.recipe_for("water","earth")=="clay" and MaterialRegistry.recipe_for("stone","sand")=="sandstone" and MaterialRegistry.recipe_for("wood","sand").is_empty(),"Recipes match pairs in any order")
 
 func store_checks() -> void:
 	var edits := TerrainEdits.new()
@@ -77,7 +77,7 @@ func store_checks() -> void:
 	check(TerrainEdits.decode(_v1_bytes()).chunks[Vector2i(0,0)].columns[Vector2i(1,1)]==Vector3i(5,0,TerrainEdits.NO_WATER),"Version 1 region files still load")
 	var window := edits.window(Vector2i(0,0),8)
 	var packed: int = window[column].y>>TerrainContourMesher.LAYER_SHIFT
-	check(window[column].y&TerrainContourMesher.STYLE_MASK==TerrainEdits.HARD and packed&15==2 and (packed>>4)&255==2 and (packed>>12)&15==1 and (packed>>16)&255==4,"Mesh windows carry the top two layers")
+	check(window[column].y&TerrainContourMesher.STYLE_MASK==TerrainEdits.HARD and packed&TerrainContourMesher.MATERIAL_MASK==2 and (packed>>TerrainContourMesher.COUNT_SHIFT)&255==2 and (packed>>TerrainContourMesher.SECOND_SHIFT)&TerrainContourMesher.MATERIAL_MASK==1 and (packed>>TerrainContourMesher.SECOND_COUNT_SHIFT)&255==4,"Mesh windows carry the top two layers")
 	var folder := "user://duskroot_test_runs/matter_edits"
 	_wipe(folder)
 	check(edits.flush(folder).ok,"Layered regions write atomically")
@@ -211,7 +211,7 @@ func memory_checks() -> void:
 	world.credit_matter("local",{"sand":3})
 	check(memory.amount("sand")==8 and progress(world)==xp+50,"Known materials only add up")
 	check(not world.spend_matter("local",{"sand":9}) and memory.amount("sand")==8 and world.spend_matter("local",{"sand":2}) and memory.amount("sand")==6,"Building costs material all or nothing")
-	check(world.fuse("local","sand","stone").reason=="nothing" and memory.amount("sand")==6,"A wrong pair costs nothing")
+	check(world.fuse("local","sand","sand").reason=="nothing" and memory.amount("sand")==6,"A wrong pair costs nothing")
 	check(world.fuse("local","sand","wood").reason=="unknown" and world.fuse("local","sand","element:gold").reason=="unknown","Unknown ingredients cannot be used")
 	check(MaterialRegistry.elements().size()==Entity.BASE_ELEMENTS.size() and not MaterialRegistry.is_element("water") and MaterialRegistry.is_element("element:frost"),"Element ingredients are namespaced apart from materials")
 	var energy := world.player_vitals("local").rift_energy
@@ -271,7 +271,7 @@ func mesher_checks() -> void:
 	var mesh := TerrainContourMesher.mesh(cells,0,0,gen.edge_seed(),edits.window(Vector2i(0,0),ChunkRuntimeCoordinator.EDIT_MARGIN))
 	check(mesh.surfaces.has("mtop:stone"),"Built tops show their material")
 	check(mesh.surfaces.has("mside:stone") and mesh.surfaces.has("mside:earth"),"Walls are split per layer")
-	check(TerrainPresenter.material("mtop:brick") is ShaderMaterial and TerrainPresenter.material("mside:wood") is StandardMaterial3D,"Every material has a top and a wall look")
+	check(TerrainPresenter.material("mtop:brick") is ShaderMaterial and TerrainPresenter.material("mside:wood") is ShaderMaterial,"Every material has a top and a wall look")
 	# Dug ground shows the biome's own material at that depth, never its top
 	# look again (user 2026-09-28: no grass under dug-out grass).
 	var dug := TerrainEdits.new()

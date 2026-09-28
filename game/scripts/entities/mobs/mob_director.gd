@@ -4,7 +4,7 @@ extends Node3D
 ## Spawn identity is deterministic (seed + chunk); unloaded mobs are removed
 ## and reconstruct on revisit; defeated spawns wait for their cooldown.
 ## Cooldowns and the tamed companion persist through the DuskrootWorld
-## authority (save schema 5), measured in game minutes.
+## authority (DuskrootWorld.state.mobs), measured in game minutes.
 
 const SLIME_CHANCE := 0.3
 const START_CLEARING := 14.0
@@ -32,12 +32,18 @@ var spawn_generation: Dictionary = {} # spawn_id -> int (new entity id per respa
 var mooslings: Dictionary = {}   # spawn_id -> Moosling (wild)
 var companion: Moosling
 var foxes: Dictionary = {}       # spawn_id -> Fadenfuchs (wild)
+## (x, z, from_y) -> Dictionary: MobFooting ground on terrain and plates.
+var ground: Callable
 
 func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_authority: DuskrootWorld) -> void:
 	world = generated
 	world.prop_clearings.append([starter_position(),3.5])
 	player = local_player
 	authority = world_authority
+	var exclude: Array[RID] = [world.get_node("BootstrapSurface").get_rid()]
+	var space := world.get_world_3d()
+	ground = func(x: float, z: float, from_y: float) -> Dictionary:
+		return MobFooting.probe(space.direct_space_state,x,z,from_y,exclude)
 	world.chunk_resident.connect(_on_chunk_resident)
 	world.chunk_evicted.connect(_on_chunk_evicted)
 	world.fallback_activated.connect(clear)
@@ -70,7 +76,7 @@ func restore_companion() -> void:
 	add_child(moosling)
 	moosling.global_position = player.global_position+Vector3(-1.2,0,0.6)
 	var entity := Entity.create(saved.spawn_id,"moosling",1,saved.element,"player_companion",40.0)
-	moosling.configure(entity,player,world.terrain_ray,saved.spawn_id.hash()|1)
+	moosling.configure(entity,player,ground,saved.spawn_id.hash()|1)
 	moosling.follow()
 	companion = moosling
 
@@ -133,11 +139,15 @@ func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 	_spawn_fadenfuchs(key,coord)
 	_spawn_slime(key,coord)
 
+## A4: no wild mob spawns on a rift-core plot, hostile ones keep out of it.
+func on_plot(point: Vector3) -> bool:
+	return world!=null and world.builds!=null and not world.builds.plot_at(TerrainEdits.column_at(point.x,point.z)).is_empty()
+
 func _spawn_moosling(key: String, coord: ChunkCoord) -> void:
 	var spawn := moosling_for(world.runtime.seed,coord,starter_position())
 	if spawn.is_empty() or mooslings.has(spawn.spawn_id): return
 	var spot := world.open_spot_near(spawn.x,spawn.z)
-	if spot.is_empty(): return
+	if spot.is_empty() or on_plot(Vector3(spot.x,0,spot.z)): return
 	spawn.x = spot.x
 	spawn.z = spot.z
 	if companion!=null and is_instance_valid(companion) and companion.entity.entity_id==spawn.spawn_id: return
@@ -147,7 +157,7 @@ func _spawn_moosling(key: String, coord: ChunkCoord) -> void:
 	moosling.name = "Moosling_"+coord.key().replace(",","_").replace("-","n")
 	add_child(moosling)
 	moosling.global_position = hit.position
-	moosling.configure(Entity.create(spawn.spawn_id,"moosling",1,spawn.element,"wild",40.0),player,world.terrain_ray,spawn.rng)
+	moosling.configure(Entity.create(spawn.spawn_id,"moosling",1,spawn.element,"wild",40.0),player,ground,spawn.rng)
 	moosling.tamed.connect(_on_moosling_tamed.bind(spawn.spawn_id))
 	mooslings[spawn.spawn_id] = moosling
 	chunk_spawns[key] = chunk_spawns.get(key,[])+[spawn.spawn_id]
@@ -157,12 +167,12 @@ func _spawn_fadenfuchs(key: String, coord: ChunkCoord) -> void:
 	if spawn.is_empty() or foxes.has(spawn.spawn_id): return
 	if Vector2(spawn.x-world.spawn_anchor.x,spawn.z-world.spawn_anchor.z).length()<START_CLEARING: return
 	var spot := world.open_spot_near(spawn.x,spawn.z)
-	if spot.is_empty(): return
+	if spot.is_empty() or on_plot(Vector3(spot.x,0,spot.z)): return
 	var hit := world.terrain_ray(spot.x,spot.z)
 	if hit.is_empty(): return
 	var fox := Fadenfuchs.new()
 	fox.name = "Fadenfuchs_"+coord.key().replace(",","_").replace("-","n")
-	fox.configure(Entity.create(spawn.spawn_id,"fadenfuchs",1,spawn.element,"wild",40.0),player,world.terrain_ray,spawn.rng,spawn.juvenile)
+	fox.configure(Entity.create(spawn.spawn_id,"fadenfuchs",1,spawn.element,"wild",40.0),player,ground,spawn.rng,spawn.juvenile)
 	add_child(fox)
 	fox.global_position = hit.position
 	fox.home = hit.position
@@ -187,7 +197,7 @@ func _spawn_slime(key: String, coord: ChunkCoord) -> void:
 	if Vector2(spawn.x-world.spawn_anchor.x,spawn.z-world.spawn_anchor.z).length()<START_CLEARING: return
 	# Terraces: shift onto the nearest open cell instead of dropping the spawn.
 	var spot := world.open_spot_near(spawn.x,spawn.z)
-	if spot.is_empty(): return
+	if spot.is_empty() or on_plot(Vector3(spot.x,0,spot.z)): return
 	spawn.x = spot.x
 	spawn.z = spot.z
 	if brains.has(spawn.spawn_id): return
@@ -200,13 +210,14 @@ func _spawn_slime(key: String, coord: ChunkCoord) -> void:
 	var slime := SlimeMotion.new()
 	slime.name = "Slime_"+coord.key().replace(",","_").replace("-","n")
 	slime.collision_layer = PhysicsLayers.MOBS
-	slime.collision_mask = PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.PLAYER
+	slime.collision_mask = PhysicsLayers.MOB_MASK
 	add_child(slime)
 	slime.global_position = hit.position
 	var brain := SlimeBrain.new()
 	brain.name = "Brain"
 	slime.add_child(brain)
-	brain.configure(slime,entity,spawn.size,player,world.terrain_ray,spawn.rng)
+	brain.configure(slime,entity,spawn.size,player,ground,spawn.rng)
+	brain.avoid = on_plot
 	brain.defeated.connect(_on_defeated.bind(spawn.spawn_id))
 	slime.contact_hit.connect(_on_slime_contact.bind(brain))
 	brains[spawn.spawn_id] = brain
@@ -233,7 +244,11 @@ func _on_defeated(_brain: SlimeBrain, spawn_id: String) -> void:
 	brains.erase(spawn_id)
 	defeated_until[spawn_id] = (authority.total_minutes() if authority!=null else 0)+RESPAWN_MINUTES
 	spawn_generation[spawn_id] = int(spawn_generation.get(spawn_id,0))+1
-	if authority!=null: authority.mark_defeated(spawn_id,defeated_until[spawn_id],spawn_generation[spawn_id])
+	if authority!=null:
+		authority.mark_defeated(spawn_id,defeated_until[spawn_id],spawn_generation[spawn_id])
+		# A defeated Slime leaves a little rift essence (A4); the local player
+		# is the only one who fights until co-op attribution (A5).
+		authority.credit_matter("local",{"essence":MaterialRegistry.ESSENCE_SLIME})
 
 func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
 	if target==player and brain.state!=SlimeBrain.State.DEAD:

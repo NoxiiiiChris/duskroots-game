@@ -51,3 +51,16 @@ renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.56, 0.69, 0.67, 1)
 2d/snap/snap_2d_transforms_to_pixel=true
 2d/snap/snap_2d_vertices_to_pixel=true
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=0
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=0
+
+[shader_globals]
+
+cutaway_rect={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+cutaway_floor={
+"type": "float",
+"value": 0.0
+}

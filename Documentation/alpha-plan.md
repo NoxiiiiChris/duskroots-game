@@ -191,6 +191,41 @@ captures `artifacts/a1-spike/` (`sheet_relief.png`, `sheet_edits.png`).
   shared base.
 - Energy networks/"electricity": later.
 
+### 7.1 A4 decisions (user, 2026-09-27)
+
+Eight question rounds plus mockups `artifacts/a4-mockups/` (`a4_core_variants.png`,
+`a4_house_pieces.png`, `a4_roofs.png`, `a4_plot_echo.png`). Answers §13.5.
+
+| Topic | Decision |
+|---|---|
+| Structure layer | **Hybrid**: blocks stay material columns in the terrain (A3 layers, more materials); **pieces** (door, window, floor/roof plate, fence) and **special objects** (rift core, chest) are their own placements on the 0.5 m grid in a structure layer |
+| Rift core | **Built from material**, **one per player**; claims the plot, respawn point, keeps mobs away; can be dissolved (claim ends, material back, builds stay). **Villages with a core as their centre are planned**: A4 only **prepares** the data model (cores whose owner is not a player, e.g. `village:<id>`, same protection rules); no villages in the world yet |
+| Core look | **A Crystal obelisk**: octagonal slate plinth, floating teal crystal with three chips (matches the tool focus); every stage adds a plinth ring |
+| Plot size | **Grows in stages**: 16 × 16 m → 24 × 24 m → 32 × 32 m, centred on the core. A plot is a 2D column area over **all heights** (it runs over different terrain levels, the boundary follows the ground) |
+| Stage rule | **All three needed**: stage 2 = level 5 + 40 stone + 20 brick + 10 rift essence; stage 3 = level 15 + 80 cobblestone + 30 glass + 25 rift essence + an energy-tree node (the node condition is void until A6). Start values for balancing |
+| Rare magic material | New material **Rift essence** (Rift-Essenz; ingredient only, not buildable). Sources: dissolving natural ground in the **magic biome** (rare, ≈ 1 per 20 steps), every **rift remnant** (+3–5), **defeated Slimes** (+1) |
+| Costs | Rift core 30 stone + 10 glass + 5 essence · door 8 planks · window 3 glass + 2 planks · chest 10 planks + 2 essence · fence 1 wood per column · plate 1 material per column (any buildable material, chosen like shaping). **Dissolving a piece returns 100 %** |
+| New block materials | **All library blocks** become building materials (fusion, 2 → 1 as in A3, free trying, discovery XP): wood + wood → planks · planks + nature → birch planks · planks + flame → dark planks · stone + stone → cobblestone · cobblestone + earth(el.) → stone brick · sand + stone → sandstone · earth + nature → crystal grass · stone + glass → crystal stone · stone + flame → ember stone · ember stone + water → obsidian. `block_clay_brick` becomes the icon of the existing brick |
+| First pieces | **Door, floor/roof plate, window, fence, chest** |
+| Door | **2 columns (1 m) wide** (user, 2026-09-28; was 1 column, through which no body fit), 2 m high, set into a wall gap; E opens/closes; **everyone may open doors** |
+| Mobs and structures (user, 2026-09-28) | **Every mob** (Slime, Moosling, Fadenfuchs) collides with solid pieces (door, window, fence, chest, core); a **closed door blocks, an open door lets them through** (mobs never open doors; the Slime at 0.92 m does not fit a 1 m door). Mobs **stand on plates and floors like the player** (rises below cliff height are stepped/hopped, plates with ≥ 1 m clearance are walked under, taller plate edges block). The tamed companion that is stuck, or whose player is on another level, **rejoins beside the player** after 1.2 s (same rule as cliffs) |
+| Plates / roofs | Drawn **with the lasso like shaping** as a "lid" on top. Roof shape is a **template in the Bauten ring**: flat (A), gable in pixel steps (B, ridge along the longer side, R rotates), hip in steps (D). **Simple support**: a plate must touch a wall/column top, the terrain or a supported plate and may overhang at most 3 m; checked only when placed (no collapse) |
+| Inside view | **Roof hidden + cutaway**: while the player is inside, the roof disappears and camera-facing walls are hidden above 1 m |
+| Placement UI | **Radial ring "Bauten"** in Shape mode: the chosen piece is a ghost at the cursor, **R** / pad **LB** rotates, LMB places; plates/roofs are drawn with the lasso; Dissolve removes a piece |
+| Protection (co-op) | **Shared + trust**: the owner and trusted players may shape, dissolve, place/remove pieces and use chests; in the Steam-invite co-op everyone is trusted by default (the dedicated server needs it explicitly); doors are open to all. **No mobs** spawn on a plot, hostile mobs avoid it, no combat damage to builds. **No overlap**: plots (also after an upgrade) keep ≥ 4 m between boundaries |
+| Plot boundary | **A**: corner posts (pylons) always; the glowing line (following the terrain) only in Shape/Dissolve mode and as preview while placing a core. The pylons **hover** a little, **stepped frame by frame** (no interpolation, pixel-art motion; user 2026-09-27) — the same stepped rule applies to the core crystal and the echo |
+| Chest | **Material store**: holds material *amounts* from the matter memory (no items, no slots); shared by the base's trusted players. Panel (E; layout changed by the user 2026-09-27): the casket cut into **lid on top, a grid in the box** (what the chest holds, 6 × 3, scrolls) and the **box front** with a recessed **strip of the player's matter** (3 + 3 between the corner fittings and the clasp, scrolls; carved grooves in the wood); click in the strip stores, in the grid takes, / A moves 1, Shift-click / X moves 10, holding moves continuously; HUD style |
+| Core panel | E at the core: plot size and stage, next stage's costs/conditions (upgrade), room count, **trust list** (default all trusted, each can be switched off), "dissolve core" |
+| Respawn | **At the core + matter echo**: respawn at the own core (else a core the player is trusted on, else the world spawn), full HP, half rift energy; **10 % of every material** stays as an **echo** at the place of death (floating material cubes + ring), recovered by dissolving it, **anyone** may take it, decays after 1 game day |
+| Housing | **Room recognition**: a closed room on a plot (walls ≥ 2 m, roof plates over it, a door) is a home: inside **HP regen 2/s**, **rift energy refills twice as fast**, **no rain**; entering shows "Zuhause" briefly; the core panel counts the rooms. Start values for balancing |
+| UI look (user, 2026-09-27) | The A4 UIs and the fusion panel look **unique**: every panel is a **rift artefact** (core = slate stele with crystal and stage rings, chest = an opening rune casket with a grid inside, fusion = an altar with two crucibles whose channels flow into a crystal socket); bronze/sapphire HUD language kept. Core and chest panels **unfold at the object** (screen position of the object, short transition out of it). **Subtle motion**: open/close transitions (≈ 150–200 ms, pixel-snapped), a few idle motes tinted by the player's element, reactions (hover glint, pixel bursts on fuse/store/upgrade, numbers count up), slow crystal pulsing. **Little text** — icons and numbers first. Assets generated by the user with **GPT Image 2.5** from `~/Desktop/Duskroot_GPT_UI_Assets/A4/` ("no AI slop": strict art grid, fixed palette); code placeholders of the same shapes until they are reviewed |
+| Sprite depth (user, 2026-09-27) | Players and mobs must **never** sink into walls, blocks or objects (sprite quads cutting into 3D geometry). Only when a character really stands **behind** an object is the hidden part shown **half-transparent** through it |
+| Tool fixes (user, 2026-09-27) | Part of A4: the **soft/hard glitch** (leftover bits when building/dissolving in the other style, neighbours changing shape, flicker/holes at the soft–hard boundary); **cancel** a started stroke with **Esc, RMB or pad B** (nothing built, short "cancelled" note); **never wedge** in narrow holes (jump works with edge contact, the player slides free); a real deep pit (> 1 m) is still built out |
+| Shadows (user, 2026-09-27) | The 2D shadow brief (Sprite2D blob, Y-sort, LightOccluder2D, Light2D) is carried over **in 3D terms**: every actor keeps its hard ground **blob** at the feet; airborne it stays on the ground below and shrinks and fades in hard steps (gone beyond 6 m); sun/moon shadows are **hard, stepped** (filter quality "Hard", no blur, bias tuned so nothing bleeds at wall bases, shadow range fitted to the iso view); walls, structures and trees cast their shadows through the 3D sun |
+| Doors (user, 2026-09-27) | Doors (and chest lids) swing in **five hard frames**, then settle: opening overshoots a little and swings back, closing knocks against the frame ("clack"); a few dust motes kick up at the threshold; no interpolation |
+| UI edges (user, 2026-09-27) | Cut-out artefact edges (stele, casket, altar, …) get the **same subtle teal glow outline as the icons**, which closes frayed or cut edges; motes stay bare. Small numbers never below a legible size (an 8 must not read as a 0); arrows are drawn pixel triangles, not font glyphs |
+| Fusion altar (user, 2026-09-27) | The altar's channels are **its own inlaid channels**, lit only faintly (a breath when both crucibles are filled, slightly brighter while fusing, one small spark stepping along each channel) — no overlaid channel art, no bursts per fusion step (only on a discovery); idle motes few and small |
+
 ## 8. Creatures
 
 - Catching like **Pokémon Ranger, plus element**: draw loops around a creature
@@ -248,6 +283,13 @@ docs; ask the user where §13 lists open points before building them.
 A1–A3 follow-up (2026-09-26): suite baseline, register reconciliation and
 the remaining open points in [progress/alpha-a1-a3-followup.md](progress/alpha-a1-a3-followup.md).
 
+A4 (2026-09-27, branch, awaiting the user's review and merge): state and
+verification in [progress/alpha-a4.md](progress/alpha-a4.md).
+
+**Visual finish** (§16, user 2026-09-28): atmosphere, lighting and
+post-processing come last, once the game stands and only the visual finish is
+missing, as the final phase **before the A9 Playtest release**.
+
 ## 12. Mapping to M0–M8
 
 A1/A4 → M2/M3 (world basis, world building); A2/A6 → M1/M6 (rift tool,
@@ -263,7 +305,8 @@ affect the phases above.
    five base elements since palette v2, §14).
 3. ~~First material list and first combination/shape set (A3)~~ — answered 2026-09-26, see §5.1.
 4. ~~Tool modes list and names~~ — answered 2026-09-25, see §4.1.
-5. Plot size, number of bases per player/group, protection rules in co-op (A4).
+5. ~~Plot size, number of bases per player/group, protection rules in co-op (A4)~~ —
+   answered 2026-09-27, see §7.1.
 6. Which creature species are catchable in the Alpha; field abilities per
    species (A7).
 7. Audio shortlist: first music moods/tracks and CC0 sources to review (A8).
@@ -282,6 +325,14 @@ affect the phases above.
     water → clay, snow + water → ice (all 2 → 1, see §5.1).
 14. ~~Display names of flame/frost~~ — answered 2026-09-26: keep
     **"Flamme"/"Frost"** (ids stay).
+16. Visual finish (§16). ~~Before or after the Playtest~~ — answered
+    2026-09-28: before the A9 Playtest release. Ask at phase start: which
+    tier-1/2 items to prototype first; engine
+    glow or the stepped pixel halo; a separate moon light direction (night
+    shadows fall differently); whether sky events and the giant shadow are
+    Ancient teasers (§14.3) or come later; staying on the Compatibility
+    renderer (recommended: yes). (Number 15 is taken by the QOL details on
+    the A4.5/A5.5 branches.)
 
 ## 14. The Ancients (user decisions 2026-09-26)
 
@@ -349,3 +400,125 @@ values, no dungeons.
    paths); no morality system.
 7. **Three-tier lore** content; tier 3 stays open.
 8. The **eight Ancient models** through the Blender pipeline (last in the queue).
+
+## 16. Visual finish (user decision 2026-09-28)
+
+Scheduled **last** (user, 2026-09-28): this phase starts only when the game
+stands and the visual finish is the only thing missing. Nothing below is built
+earlier, and nothing may be added before as a stopgap (see
+[post-processing.md](domains/art-and-presentation/post-processing.md)).
+It runs **before the A9 Playtest release** (user, 2026-09-28), so the
+Playtest build carries it. Open points: §13.16.
+
+Goal: a mystical world with character, not a generic RPG sandbox. In the
+spirit of the Ancients' guiding sentence (§14: *"it was here the whole time"*)
+the light makes the world feel old, alive and inhabited by forces: **air**
+(mist, haze, light shafts), **transitions** (dusk carries the game's name) and
+**light that comes from the world itself**.
+
+### 16.1 Frame
+
+Binding rules from post-processing.md: real post-processing, never a UI
+overlay; HUD and text stay outside and crisp; pixel art stays pixel-exact;
+asset palettes survive (`tools/blender_pixel/compare.py` before/after); light
+and world shaders first, a global grade last and restrained; every parameter
+is a user decision; 60 fps is the floor (measured), never bought with image
+quality.
+
+Renderer support (Godot 4.6 Compatibility, checked against the 4.6 docs on
+2026-09-28; re-check at phase start):
+
+| Available | Not available |
+|---|---|
+| Tonemap; adjustments + colour-correction LUT; depth and height fog; glow (simplified: no levels, blend mode or map); SSAO (simplified, new in 4.6: radius + intensity only); custom full-screen passes via a camera-attached quad with `hint_screen_texture` / `hint_depth_texture` (HUD CanvasLayers stay outside by construction) | Volumetric fog, SSIL, SDFGI, SSR, depth-of-field/tilt-shift blur, auto exposure, `CompositorEffect` |
+
+Light budget: at most 8 omni + 8 spot lights per mesh (Rendering > Limits >
+OpenGL), so many world lights need a pool.
+
+Baseline 2026-09-28 (re-inventory at phase start): the `Environment` has a
+background colour, colour ambient and linear tonemap only; one
+`DirectionalLight3D` is sun and moon, lerped between two states by
+`TimeSystem.night_factor`; hard stepped shadows with `SpriteSunShadow` +
+`ContactShadow`; the only local light is the player's rift night light; every
+glow is an additive shader effect (nothing blooms); night fireflies/wisps in
+`WindParticles`; weather `cloudy` has no visual, `rain` is drop particles only;
+three unlinked wind concepts, and `wind_strength` in
+`world_prop_wind.gdshader` is never set.
+
+### 16.2 Tier 1: biggest mood gain, cheap
+
+1. **Dusk as the signature.** Time-of-day keyframes (dawn, day, golden hour,
+   blue hour, night) for light colour, ambient, background and fog replace the
+   two-state lerp; the moon gets its own direction and arc. The authoritative
+   clock (`world.state.minute`) stays the only time source.
+2. **Ground mist and haze.** Height fog for depth plus stylised mist layers
+   (noise quads, dithered edges, depth fade) that gather in hollows between
+   terraces and over water, strongest at dawn and night.
+3. **Cloud shadows.** A drifting world-space noise sampled in the terrain,
+   sprite and prop lighting (one global shader uniform); gives weather
+   `cloudy` its look.
+4. **Bioluminescence.** Glowing fungi, moss, crystal veins and Ancient traces
+   as real lights (no shadows) plus emissive pixels, coloured from palette v2.
+   A light pool keeps the nearest N lights real and the rest emissive only.
+   Night becomes islands of light.
+
+### 16.3 Tier 2: signature effects
+
+5. **Light shafts** through canopies and at Ancient places (mesh god rays:
+   noise, stepped alpha, dust inside). Screen-space rays do not fit: the sun is
+   never on screen in the iso view.
+6. **Real glow only for magic** (rift, element cracks, fireflies, crystals):
+   engine glow with a high threshold, or the existing stepped pixel halo
+   extended (§13.16).
+7. **One shared wind** (global shader uniform: direction, strength, gusts)
+   for props, particles, mist, cloud shadows and water, with visible gusts
+   crossing the land. Replaces the unlinked wind concepts and the dead
+   `wind_strength`.
+8. **Stepped falloffs + ordered dithering** for every soft gradient (mist,
+   light radii, cones, glow edges): 3–5 bands with Bayer dither, like the
+   3-tone lake shader, so atmosphere stays pixel art.
+9. **SSAO** for contact darkness in terrace joints, walls and roots; measure
+   the cost and check it against the hard pixel shadows.
+10. **One-pixel rim light at night** on the side facing the moon or a rift
+    light, in the shared sprite lighting include; creatures stay readable.
+
+### 16.4 Tier 3: moments with character (lore-bound ideas, each needs the user)
+
+11. **Water as the sky mirror:** stars, moon and aurora reflected in lakes and
+    puddles (the iso camera hardly sees the sky).
+12. **Biome light character:** frost clear and cold with diamond dust; forest
+    green-gold light and spores; wetland haze and wisps; flame heat shimmer
+    (offsets in whole pixels) and embers.
+13. **Rare sky events** for the celestial Ancients (sun/moon/star): a pale
+    moon, star fall, an eclipse, a giant shadow crossing the land (reuses the
+    cloud shadows). Must respect §14 (the Alpha only teases).
+14. **The world answers the rift tool:** a short real light pulse on
+    dissolve; traces glow on.
+15. **Weather mood:** after rain the ground is darker and glossy, mist rises.
+
+### 16.5 Final grade and what stays out
+
+Last step: a restrained colour grade per time of day (`Environment`
+adjustment LUT), only once 16.2–16.4 carry the mood. Stays out, because it
+reads generic or breaks the pixel art: chromatic aberration, lens flares,
+depth of field/tilt-shift, film grain on sprites, global darkening overlays,
+blur filters.
+
+### 16.6 Order and exit criteria
+
+Suggested order: dusk + moon → mist, cloud shadows, shared wind →
+bioluminescence + light pool → light shafts + glow → final grade; tier-3 items
+as the user picks them.
+
+Exit: captures of every biome at dawn, day, golden hour, blue hour and night,
+reviewed by the user; `compare.py` palette check before/after for every
+pipeline asset; HUD crisp above every effect; stable 60 fps measured in the
+densest scene (lights, particles, mist); multiplayer-safe (presentation only
+reads authoritative time and weather).
+
+References (research 2026-09-28): Godot 4.6 *Environment and
+post-processing* docs; David Holland, *3D Pixel Art Rendering* (Godot: cloud
+shadows, volumetrics, grain/vignette); t3ssel8r-style pixel 3D; *Sea of Stars*
+(dynamic light on pixel art, eclipses); *Octopath Traveler* HD-2D (bloom, fog,
+vignette; its depth of field is often switched off by players); LUT-based
+day/night grading.

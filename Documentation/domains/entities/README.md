@@ -1,6 +1,7 @@
 # Entity domain
 
-Status: `Planned`. Canonical owner of shared identity, progression, elements,
+Status: `Partially Implemented` (see [current state](current-state.md)).
+Canonical owner of shared identity, progression, elements,
 factions, lifecycle, components, spawning and streaming rules for interactive
 world objects.
 
@@ -26,6 +27,7 @@ and only the components required by their archetype.
 - [Known issues](known-issues.md)
 - [Decisions](decisions.md)
 
-Expected future code paths are `res://scripts/entities/`,
-`res://data/entities/` and entity-specific scene adapters. These paths are
-`Planned`; their absence is tracked as `ENTITY-001`.
+Code lives in `res://scripts/entities/` (Entity record, matrices,
+`PlayerEntity`, `AncientRegistry`) and `res://scripts/entities/mobs/`
+(`MobDirector`, `SlimeBrain`, `Moosling`, `Fadenfuchs`). `res://data/entities/`
+and a component/archetype registry do not exist yet (`ENTITY-001`).

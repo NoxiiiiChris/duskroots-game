@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 // Terrace tops with blended biomes (v2, 2026-09-23). Every biome has a
 // seamless 256 px pixel-art base tile (8 m) plus a motif overlay that each
 // 8 m block shows rotated, mirrored or not at all, and large stepped
@@ -99,6 +100,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (cutaway_hides(world_pos)) discard;
 	// Screen-aligned texel grid (user 2026-09-28): u runs along the screen's
 	// x axis, v down the screen, squashed so a texel shows with the props'
 	// pixel aspect; drawn motifs (grass blades) stand upright on screen.

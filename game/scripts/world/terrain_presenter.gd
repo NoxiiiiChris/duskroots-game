@@ -56,20 +56,27 @@ static func material(key: String) -> Material:
 	if _materials.has(key): return _materials[key]
 	var parts := key.split(":")
 	var path := PACK_DIR+parts[1]+"_"+parts[0]+".png"
-	var result := StandardMaterial3D.new()
+	# Walls use the side shader (the former StandardMaterial3D look plus the
+	# A4 housing cutaway).
+	var result := ShaderMaterial.new()
+	result.shader = load(SIDE_SHADER)
 	if ResourceLoader.exists(path):
-		result.albedo_texture = load(path)
+		result.set_shader_parameter("albedo_texture",load(path))
 	else:
 		# Missing pack file: a flat neutral tone keeps the world playable.
-		result.albedo_color = Color("7b8a6a")
-	result.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	result.texture_repeat = true
-	result.vertex_color_use_as_albedo = true
-	result.roughness = 1.0
-	result.metallic_specular = 0.0
-	result.cull_mode = BaseMaterial3D.CULL_DISABLED
+		result.set_shader_parameter("albedo",Color("7b8a6a"))
+		result.set_shader_parameter("albedo_texture",_white())
 	_materials[key] = result
 	return result
+
+const SIDE_SHADER := "res://scripts/world/terrain_side.gdshader"
+static var _white_texture: ImageTexture
+static func _white() -> ImageTexture:
+	if _white_texture==null:
+		var image := Image.create(1,1,false,Image.FORMAT_RGB8)
+		image.fill(Color.WHITE)
+		_white_texture = ImageTexture.create_from_image(image)
+	return _white_texture
 
 static func shader(kind: String) -> Shader:
 	if not _shaders.has(kind): _shaders[kind] = load(SHADERS[kind])

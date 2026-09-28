@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, shadows_disabled;
 
+#include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
+
 uniform sampler2D sprite_texture : source_color, filter_nearest;
 uniform vec3 glow_colour : source_color = vec3(0.92, 0.97, 1.0);
 uniform float white_threshold : hint_range(0.70, 1.0, 0.01) = 0.84;
@@ -262,4 +264,6 @@ void fragment() {
 	ALBEDO = total_rgb;
 	EMISSION = total_rgb;
 	ALPHA = total_alpha;
+	// Same depth rule as the player sprite, still just in front of it.
+	DEPTH = dr_sprite_depth(VERTEX, NODE_POSITION_WORLD, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius, camera_depth_bias);
 }

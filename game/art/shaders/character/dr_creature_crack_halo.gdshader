@@ -6,6 +6,7 @@ shader_type spatial;
 render_mode blend_add, unshaded, cull_disabled, depth_draw_never, specular_disabled, fog_disabled;
 
 #include "res://art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc"
+#include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
 
 uniform sampler2D frame_texture : source_color, filter_nearest;
 uniform vec4 element_tint = vec4(1.0);
@@ -50,4 +51,6 @@ void fragment() {
 	falloff = ceil(falloff * halo_steps) / halo_steps;
 	ALBEDO = srgb_to_linear(element_tint.rgb) * halo_strength * falloff;
 	ALPHA = 1.0;
+	// Never sinks into what stands behind or beside it (dr_sprite_depth).
+	DEPTH = dr_sprite_depth(VERTEX, NODE_POSITION_WORLD, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius, 0.01);
 }

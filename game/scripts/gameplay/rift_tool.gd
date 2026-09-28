@@ -18,7 +18,14 @@ extends Node3D
 ## by drawing them freehand (or from a rift remnant).
 ## Mouse: LMB use, RMB radial, 1-5 mode, [ ] (and the wheel while drawing)
 ## height, H soft/hard, F fusion. Controller: RT use, LT radial, d-pad
-## left/right mode, up/down height, right stick aims, Back fusion.
+## left/right mode, up/down height, right stick aims, Back fusion. A started
+## stroke is cancelled with RMB, Esc or pad B (A4).
+## A4 "Bauten" ring (radial, Shape mode): the rift core, door, window and
+## chest are placed with a click (a ghost at the cursor; R / pad LB rotates),
+## fences are drawn as a line, plates and roofs as a lasso lid on the level
+## where the stroke starts (flat, stepped gable, stepped hip). Dissolve
+## removes a clicked piece, a clicked plate's whole group, or an echo. All
+## of it goes through the StructureAuthority (world.submit_structure).
 
 signal changed
 
@@ -27,6 +34,10 @@ const LIVE := ["shape","dissolve","fight"]
 const LOCKED_PHASE := {"element":"A6","bind":"A7"}
 ## Radial templates; later they also carry a material (A3) and buildings (A4).
 const TEMPLATES := ["free","stairs","ramp","level","wall","pillar"]
+## A4 Bauten ring (radial, Shape mode) and how each one is drawn.
+const BUILDS := ["core","door","window","fence","chest","plate","roof_gable","roof_hip"]
+const PIECES := ["core","door","window","chest"]
+const LIDS := ["plate","roof_gable","roof_hip"]
 const MIN_STEPS := 1
 const MAX_STEPS := 16
 const MAX_CELLS := TerrainEditAuthority.MAX_AREA
@@ -93,6 +104,15 @@ var preview: MeshInstance3D
 var _ghost: StandardMaterial3D
 var _ghost_through: StandardMaterial3D
 var _preview_key := ""
+## A4: the chosen Bauten entry ("" = terrain templates), its rotation, the
+## structure under the cursor ({piece: id} / {plate: key, group}), the
+## surface level there, and the cost of what the cursor or stroke would build.
+var build := ""
+var build_rot := 0
+var target_structure := {}
+var target_level := 0
+var cost_preview := {}
+var _removing := {}
 
 func configure(owner_app: Node) -> void:
 	app = owner_app
@@ -134,14 +154,19 @@ func terrain_mode() -> bool:
 
 func _active() -> bool:
 	return app!=null and app.started and not app.menu_open and app.player!=null and is_instance_valid(app.player) \
-		and world!=null and world.status=="READY" and (app.fusion==null or not app.fusion.is_open())
+		and world!=null and world.status=="READY" and not app.panel_open()
 
 func _input(event: InputEvent) -> void:
 	if not _active(): return
 	if event is InputEventMouseMotion: _pad = false
 	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value)>0.3: _pad = true
 	var handled := true
-	if event.is_action_pressed("tool_radial"):
+	if using and (event.is_action_pressed("tool_radial") or event.is_action_pressed("menu") or event.is_action_pressed("tool_cancel")):
+		# A started stroke is dropped (user 2026-09-27): RMB, Esc or pad B;
+		# nothing is built, the radial and the pause menu stay closed.
+		_cancel()
+		_say(DuskrootLocale.t("TOOL_CANCELLED"))
+	elif event.is_action_pressed("tool_radial"):
 		radial_open = true
 	elif event.is_action_released("tool_radial"):
 		radial_open = false
@@ -160,6 +185,9 @@ func _input(event: InputEvent) -> void:
 		adjust_steps(-1)
 	elif event.is_action_pressed("tool_style"):
 		toggle_style()
+	elif event.is_action_pressed("tool_rotate") and build!="":
+		build_rot = (build_rot+1)%4
+		changed.emit()
 	elif using and event is InputEventMouseButton and event.pressed \
 			and (event.button_index==MOUSE_BUTTON_WHEEL_UP or event.button_index==MOUSE_BUTTON_WHEEL_DOWN):
 		# While a stroke is drawn the wheel picks its height instead of zooming.
@@ -182,6 +210,14 @@ func set_template(index: int) -> void:
 	var next: String = TEMPLATES[clampi(index,0,TEMPLATES.size()-1)]
 	if memory!=null and not memory.has_shape(next): return
 	template = TEMPLATES.find(next)
+	build = ""
+	changed.emit()
+
+## A4: picks a Bauten entry; lids start right on the stroke's start level.
+func set_build(id: String) -> void:
+	if not id in BUILDS: return
+	build = id
+	if id in LIDS: steps = MIN_STEPS
 	changed.emit()
 
 func set_material(id: String) -> void:
@@ -206,12 +242,16 @@ func apply_radial(choice: String) -> void:
 	if choice.begins_with("mat:"):
 		set_material(choice.trim_prefix("mat:"))
 		return
+	if choice.begins_with("bld:"):
+		set_build(choice.trim_prefix("bld:"))
+		return
 	var index := TEMPLATES.find(choice)
 	if index>=0: set_template(index)
 
 func _cancel() -> void:
 	using = false
 	path.clear()
+	_removing = {}
 
 func _begin() -> void:
 	match current_mode():
@@ -223,10 +263,20 @@ func _begin() -> void:
 			path.clear()
 			path.append(target_column)
 			base_level = world.authority.height(target_column)
+			if current_mode()=="shape" and build!="": base_level = target_level
+			if current_mode()=="dissolve" and not target_structure.is_empty(): _removing = target_structure.duplicate()
 		_:
 			_say(DuskrootLocale.t("TOOL_LOCKED") % LOCKED_PHASE.get(current_mode(),""))
 
 func _end() -> void:
+	if using and current_mode()=="shape" and build!="" and not path.is_empty():
+		_submit_build()
+		_cancel()
+		return
+	if using and current_mode()=="dissolve" and not _removing.is_empty():
+		if _removing==target_structure: _submit_removal(_removing)
+		_cancel()
+		return
 	if using and not path.is_empty():
 		var targets := plan()
 		if not targets.is_empty():
@@ -261,7 +311,10 @@ func closed() -> bool:
 func stroke_cells() -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if path.is_empty(): return result
-	if current_template()=="pillar":
+	if build in PIECES:
+		result.append(path[-1])
+		return result
+	if build=="" and current_template()=="pillar":
 		result.append(path[0])
 		return result
 	var seen := {}
@@ -269,7 +322,7 @@ func stroke_cells() -> Array[Vector2i]:
 		if not seen.has(cell):
 			seen[cell] = true
 			result.append(cell)
-	if current_template()=="wall" or not closed(): return result
+	if build=="fence" or (build=="" and current_template()=="wall") or not closed(): return result
 	var low := path[0]
 	var high := path[0]
 	for cell: Vector2i in path:
@@ -332,7 +385,10 @@ func _submit(targets: Array, fit: String, look: String, keys: Array[String] = []
 
 static func reason_text(reason: String) -> String:
 	var key: String = {"energy":"TOOL_NO_ENERGY","blocked_prop":"TOOL_BLOCKED_PROP","occupied":"TOOL_OCCUPIED","range":"TOOL_RANGE",
-		"bounds":"TOOL_BOUNDS","area":"TOOL_AREA","material":"TOOL_NO_MATERIAL"}.get(reason,"")
+		"bounds":"TOOL_BOUNDS","area":"TOOL_AREA","material":"TOOL_NO_MATERIAL","protected":"TOOL_PROTECTED",
+		"occupied_structure":"TOOL_OCCUPIED_STRUCTURE","unsupported":"TOOL_UNSUPPORTED","one_core":"TOOL_ONE_CORE",
+		"plot_overlap":"TOOL_PLOT_OVERLAP","uneven":"TOOL_UNEVEN","level":"TOOL_LEVEL","tree":"TOOL_TREE","max_stage":"TOOL_MAX_STAGE",
+		"stale":"TOOL_STALE"}.get(reason,"")
 	return DuskrootLocale.t(key) if not key.is_empty() else ""
 
 ## TerrainEditAuthority cost hook (atomic: checks everything, then charges).
@@ -441,6 +497,8 @@ func _take_find(actor: String, find: Dictionary, gains: Dictionary) -> String:
 	var authority: DuskrootWorld = app.session.world
 	var memory: MatterMemory = authority.player_matter(actor)
 	authority.found_remnant(actor)
+	# Every remnant also holds a little rift essence (A4).
+	gains["essence"] = int(gains.get("essence",0))+MaterialRegistry.remnant_essence(int(find.get("seed",0)))
 	var ancient := str(find.get("ancient",""))
 	if not ancient.is_empty():
 		# The newest unseen line, else the last one again (all three known).
@@ -607,6 +665,13 @@ func _aim() -> void:
 		var hit := world.terrain_ray(point.x,point.z,app.player.get_rid())
 		if not hit.is_empty(): point = hit.position
 		inside = point
+		# A structure between the camera and the reticle is the target.
+		var eye: Vector3 = app.camera.global_position
+		var through := PhysicsRayQueryParameters3D.create(eye,point+(point-eye).normalized()*0.1,PhysicsLayers.STRUCTURES)
+		var front := get_world_3d().direct_space_state.intersect_ray(through) if _targets_structures() else {}
+		if not front.is_empty():
+			_aim_structure(front)
+			return
 	else:
 		var mouse := get_viewport().get_mouse_position()
 		var from: Vector3 = app.camera.project_ray_origin(mouse)
@@ -618,15 +683,190 @@ func _aim() -> void:
 				target_point = on_plane
 				target_column = TerrainEdits.column_at(target_point.x,target_point.z)
 				return
-		var query := PhysicsRayQueryParameters3D.create(from,from+along*200.0,PhysicsLayers.GROUND)
+		var mask := PhysicsLayers.GROUND|(PhysicsLayers.STRUCTURES if _targets_structures() else 0)
+		var query := PhysicsRayQueryParameters3D.create(from,from+along*200.0,mask)
 		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty() and (hit.collider as Node).has_meta("structure_chunk"):
+			_aim_structure(hit)
+			return
 		if hit.is_empty() or not (hit.collider as Node).has_meta("chunk_key"):
 			target_column = null
+			target_structure = {}
 			return
 		point = hit.position
 		inside = point-(hit.normal as Vector3)*AIM_INSET
 	target_point = point
 	target_column = TerrainEdits.column_at(inside.x,inside.z)
+	target_level = world.authority.height(target_column)
+	target_structure = _echo_near(target_column) if current_mode()=="dissolve" else {}
+
+## Building pieces and lids and dissolving aim at structures too; terrain
+## templates look through them to the ground.
+func _targets_structures() -> bool:
+	return current_mode()=="dissolve" or (current_mode()=="shape" and build!="")
+
+## A ray hit on the structure layer: the piece or plate is the dissolve
+## target; a top face is the level a lid or piece stroke starts on.
+func _aim_structure(hit: Dictionary) -> void:
+	var point: Vector3 = hit.position
+	var normal: Vector3 = hit.normal
+	var inside := point-normal*AIM_INSET
+	target_point = point
+	target_column = TerrainEdits.column_at(inside.x,inside.z)
+	target_structure = _structure_at(point,normal)
+	target_level = roundi(point.y/TerrainEdits.STEP_METRES) if normal.y>0.7 else world.authority.height(target_column)
+
+# --- A4 Bauten ------------------------------------------------------------------
+
+func _structure_intent(op: String, fields: Dictionary) -> Dictionary:
+	_serial += 1
+	var intent := {"intent_id":"local:build:%d:%d" % [Time.get_ticks_msec(),_serial],"actor":"local","op":op,
+		"base_revision":world.builds.revision()}
+	intent.merge(fields)
+	return intent
+
+## Places the chosen piece (click), the fence line or the lid of the stroke.
+func _submit_build() -> void:
+	var intent := {}
+	if build in PIECES:
+		var at: Vector2i = path[-1]
+		intent = _structure_intent("place",{"kind":build,"column":[at.x,at.y],"rot":build_rot})
+	elif build=="fence":
+		var cells := []
+		for cell: Vector2i in stroke_cells(): cells.append([cell.x,cell.y])
+		intent = _structure_intent("place",{"kind":"fence","cells":cells.slice(0,StructureAuthority.MAX_CELLS),"rot":0})
+	else:
+		var cells := lid_cells()
+		if cells.is_empty(): return
+		intent = _structure_intent("plates",{"cells":cells,"material":material})
+	last_result = world.submit_structure(intent)
+	if not last_result.ok:
+		_say(reason_text(str(last_result.reason)))
+		return
+	if str(last_result.get("skipped",""))!="": _say(reason_text(str(last_result.skipped)))
+	_build_effects(last_result)
+
+## Dissolves a piece, a plate's whole group or an echo (everything returns).
+func _submit_removal(target: Dictionary) -> void:
+	var fields := {}
+	if target.has("piece"): fields["ids"] = [target.piece]
+	else:
+		var keys := []
+		var home := Vector2i((target.plate as Vector3i).x,(target.plate as Vector3i).z)
+		for key: Vector3i in world.structures.plate_group(home,int(target.group)): keys.append([key.x,key.y,key.z])
+		fields["plates"] = keys.slice(0,StructureAuthority.MAX_CELLS)
+	last_result = world.submit_structure(_structure_intent("remove",fields))
+	if not last_result.ok:
+		_say(reason_text(str(last_result.reason)))
+		return
+	var notes: Array[String] = []
+	for id: String in last_result.refund:
+		notes.append("+%d %s" % [int(last_result.refund[id]),DuskrootLocale.t("MAT_"+id.to_upper())])
+	if not notes.is_empty(): _say(" · ".join(notes.slice(0,3)))
+	_build_effects(last_result)
+
+## Pixel bursts where pieces and plates appeared or dissolved.
+func _build_effects(result: Dictionary) -> void:
+	var pool: PixelParticles = app.particles if app!=null else null
+	if pool==null: return
+	var spots: Array[Vector3] = []
+	for id: String in result.get("placed",[]):
+		var value := world.structures.piece(id)
+		if not value.is_empty(): spots.append(_piece_centre(value))
+	for value: Dictionary in result.get("removed_pieces",[]): spots.append(_piece_centre(value))
+	var plates: Array = result.get("plates",[])
+	var every := maxi(1,ceili(float(plates.size())/FX_COLUMNS))
+	for index in range(0,plates.size(),every):
+		var key: Vector3i = plates[index]
+		spots.append(Vector3((key.x+0.5)*TerrainEdits.COLUMN_METRES,key.y*TerrainEdits.STEP_METRES+0.1,(key.z+0.5)*TerrainEdits.COLUMN_METRES))
+	var colours := [MaterialRegistry.COLOURS.get(material,Color("c8b890"))]
+	for id: String in result.get("refund",{}): colours.append(MaterialRegistry.COLOURS.get(id,Color.GRAY))
+	for spot: Vector3 in spots.slice(0,FX_COLUMNS):
+		pool.emit("place" if result.get("removed",[]).is_empty() and result.get("refund",{}).is_empty() else "chunks",spot,colours,0.8)
+
+static func _piece_centre(value: Dictionary) -> Vector3:
+	var column: Vector2i = value.column
+	return Vector3((column.x+0.5)*TerrainEdits.COLUMN_METRES,int(value.level)*TerrainEdits.STEP_METRES+0.3,(column.y+0.5)*TerrainEdits.COLUMN_METRES)
+
+## Lid cells of the stroke: [[x, z, bottom, thickness], ...]. The lid lies
+## on the start level plus the chosen height; a gable steps up by one per
+## column toward its ridge across the shorter side (R turns the ridge), a
+## hip toward the middle from every side.
+func lid_cells() -> Array:
+	var cells := stroke_cells()
+	var bottom := base_level+steps-MIN_STEPS
+	var own := {}
+	for cell: Vector2i in cells: own[cell] = true
+	var depth := {}
+	if build=="roof_hip":
+		depth = _inset(own,[Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)])
+	elif build=="roof_gable":
+		var low := cells[0]
+		var high := cells[0]
+		for cell: Vector2i in cells:
+			low = Vector2i(mini(low.x,cell.x),mini(low.y,cell.y))
+			high = Vector2i(maxi(high.x,cell.x),maxi(high.y,cell.y))
+		var span := high-low
+		# The ridge runs along the longer side; R swaps it.
+		var across_z := (span.x>=span.y)!=(build_rot%2==1)
+		depth = _inset(own,[Vector2i(0,1),Vector2i(0,-1)] if across_z else [Vector2i(1,0),Vector2i(-1,0)])
+	var result := []
+	for cell: Vector2i in cells:
+		var thickness := clampi(1+int(depth.get(cell,0)),1,StructureLayer.MAX_THICKNESS)
+		result.append([cell.x,cell.y,bottom,thickness])
+	return result
+
+## Distance (columns) of every cell to the outside, stepping only along `steps`.
+static func _inset(own: Dictionary, steps: Array) -> Dictionary:
+	var depth := {}
+	var queue: Array[Vector2i] = []
+	for cell: Vector2i in own:
+		for step: Vector2i in steps:
+			if not own.has(cell+step):
+				depth[cell] = 0
+				queue.append(cell)
+				break
+	while not queue.is_empty():
+		var cell: Vector2i = queue.pop_front()
+		for step: Vector2i in steps:
+			var next: Vector2i = cell+step
+			if own.has(next) and not depth.has(next):
+				depth[next] = int(depth[cell])+1
+				queue.append(next)
+	return depth
+
+## What the current Bauten choice costs at the cursor or for the stroke.
+func _build_cost() -> Dictionary:
+	if build in PIECES: return StructureAuthority.COSTS.get(build,{})
+	if build=="fence": return {"wood":maxi(1,stroke_cells().size()) if using else 1}
+	var total := 0
+	if using:
+		for entry: Array in lid_cells(): total += int(entry[3])
+	return {material:maxi(total,1)}
+
+## The structure a structure-layer ray hit belongs to ({piece}/{plate, group}).
+func _structure_at(point: Vector3, normal: Vector3) -> Dictionary:
+	var inside := point-normal*AIM_INSET
+	var column := TerrainEdits.column_at(inside.x,inside.z)
+	var step := floori(inside.y/TerrainEdits.STEP_METRES)
+	var layer := world.structures
+	for dy in range(-1,2):
+		for dx in range(-1,2):
+			for value: Dictionary in layer.pieces_at(column+Vector2i(dx,dy)):
+				var height := int(StructureLayer.KINDS[value.kind].height)
+				if (dx==0 and dy==0 or value.kind=="core") and step>=int(value.level)-1 and step<=int(value.level)+maxi(height,2): return {"piece":value.id}
+	for bottom: int in layer.plate_levels(column):
+		var slab := layer.plate(column,bottom)
+		if step>=bottom-1 and step<=bottom+slab.y: return {"plate":Vector3i(column.x,bottom,column.y),"group":slab.z}
+	return {}
+
+## An echo lying on or next to the cursor column (no collider of its own).
+func _echo_near(column: Vector2i) -> Dictionary:
+	for dy in range(-1,2):
+		for dx in range(-1,2):
+			for value: Dictionary in world.structures.pieces_at(column+Vector2i(dx,dy)):
+				if value.kind=="echo": return {"piece":value.id}
+	return {}
 
 ## Preview (user feedback 2026-09-26): while a stroke is drawn, a ghost body
 ## shows the result for the whole area at its target height: a translucent
@@ -635,6 +875,11 @@ func _aim() -> void:
 ## ImmediateMesh, rebuilt only when the plan changes. Without a stroke, the
 ## cursor cell is outlined at its own height.
 func _update_preview() -> void:
+	var view: StructurePresenter = world.structure_view
+	if view!=null: view.show_lines = terrain_mode()
+	if _structure_preview(): return
+	cost_preview = {}
+	if view!=null: view.preview_plot = {}
 	if not terrain_mode() or target_column==null:
 		preview.hide()
 		_preview_key = ""
@@ -702,6 +947,91 @@ func _update_preview() -> void:
 	preview.mesh = mesh
 	preview.material_override = _ghost_through if not fills else _ghost
 	preview.show()
+
+## A4 ghosts: the piece at the cursor (with the new plot while placing a
+## core), the fence or lid of the stroke, or what Dissolve would take.
+## Returns false when the terrain preview should draw instead.
+func _structure_preview() -> bool:
+	var view: StructurePresenter = world.structure_view
+	var dissolving := current_mode()=="dissolve" and not target_structure.is_empty() and (not using or not _removing.is_empty())
+	var building := current_mode()=="shape" and build!="" and target_column!=null
+	if not dissolving and not building: return false
+	var boxes: Array = []
+	var gold := Color(0.88,0.78,0.51,0.95)
+	var tint := Color(0.55,0.85,0.95)
+	var layer := world.structures
+	if dissolving:
+		cost_preview = {}
+		if view!=null: view.preview_plot = {}
+		if target_structure.has("piece"):
+			var value := layer.piece(str(target_structure.piece))
+			if not value.is_empty():
+				var height := maxi(int(StructureLayer.KINDS[value.kind].height),2)
+				for column: Vector2i in StructureLayer.footprint(value.kind,value.column,int(value.rot)): boxes.append([column,int(value.level),height])
+		else:
+			var home := Vector2i((target_structure.plate as Vector3i).x,(target_structure.plate as Vector3i).z)
+			for key: Vector3i in layer.plate_group(home,int(target_structure.group)):
+				boxes.append([Vector2i(key.x,key.z),key.y,layer.plate(Vector2i(key.x,key.z),key.y).y])
+	else:
+		cost_preview = _build_cost()
+		var memory := matter()
+		for id: String in cost_preview:
+			if memory!=null and memory.amount(id)<int(cost_preview[id]): tint = Color(0.94,0.42,0.36)
+		tint = MaterialRegistry.COLOURS.get(material,tint) if build in LIDS and tint!=Color(0.94,0.42,0.36) else tint
+		if build in PIECES:
+			var at: Vector2i = target_column
+			var level := -2147483648
+			var columns := StructureLayer.footprint(build,at,build_rot)
+			for column: Vector2i in columns: level = maxi(level,world.authority.height(column))
+			var height := int(StructureLayer.KINDS[build].height)
+			for column: Vector2i in columns: boxes.append([column,level,height])
+			if view!=null:
+				var free := world.builds.plot_free(at,StructureAuthority.STAGE_HALF[0]) and layer.core_of("local").is_empty()
+				view.preview_plot = {"column":at,"half":StructureAuthority.STAGE_HALF[0],"ok":free} if build=="core" else {}
+		else:
+			if view!=null: view.preview_plot = {}
+			if not using or path.is_empty():
+				boxes.append([target_column,target_level+steps-MIN_STEPS,1])
+			elif build=="fence":
+				for cell: Vector2i in stroke_cells(): boxes.append([cell,world.authority.height(cell),3])
+			else:
+				for entry: Array in lid_cells(): boxes.append([Vector2i(entry[0],entry[1]),int(entry[2]),int(entry[3])])
+	var key := "%s|%s|%d|%s|%s|%d|%s" % [current_mode(),build,build_rot,str(boxes.size()),str(boxes[0] if not boxes.is_empty() else []),boxes.hash(),str(tint)]
+	if key==_preview_key and preview.visible: return true
+	_preview_key = key
+	var cells := {}
+	for entry: Array in boxes: cells[entry[0]] = entry
+	var mesh := ImmediateMesh.new()
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var size := TerrainEdits.COLUMN_METRES
+	var step := TerrainEdits.STEP_METRES
+	for entry: Array in boxes:
+		var column: Vector2i = entry[0]
+		var low := Vector2(column)*size
+		var bottom := float(entry[1])*step
+		var top := float(int(entry[1])+int(entry[2]))*step+0.02
+		_quad(mesh,low,low+Vector2(size,size),top,Color(tint,0.4))
+		for side: Array in SIDES:
+			var other: Variant = cells.get(column+(side[0] as Vector2i))
+			var other_top := float(int(other[1])+int(other[2]))*step+0.02 if other!=null else -1000.0
+			if other_top<top-0.01:
+				_edge(mesh,low,side,size,0.04,top+0.005,gold)
+				_wall(mesh,low,side,size,maxf(bottom,other_top),top,Color(tint.darkened(0.25),0.3))
+	if building and build in ["door","window"] and target_column!=null:
+		# The leaf/pane orientation (R turns it).
+		var at: Vector2i = target_column
+		var low := Vector2(at)*size
+		var y := float(boxes[0][1])*step+0.05
+		var along := build_rot%2==0
+		var span := size*float(StructureLayer.KINDS[build].get("width",1))
+		var a := low+(Vector2(0,size*0.45) if along else Vector2(size*0.45,0))
+		var b := low+(Vector2(span,size*0.55) if along else Vector2(size*0.55,span))
+		_quad(mesh,a,b,y,gold)
+	mesh.surface_end()
+	preview.mesh = mesh
+	preview.material_override = _ghost
+	preview.show()
+	return true
 
 ## Dissolve ghost (user 2026-09-26: "the whole area like building"): the
 ## volume that will be removed, per column from the cut floor up to the

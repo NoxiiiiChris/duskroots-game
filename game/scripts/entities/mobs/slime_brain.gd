@@ -26,8 +26,14 @@ var timer := 0.0
 var cooldown := 0.0
 var wander_to := Vector3.ZERO
 var flash := 0.0
+## (x, z, from_y) -> Dictionary: MobFooting ground (MobDirector.ground).
 var ground_probe: Callable
+## Where the body stood after the last footing pass (guards its next move).
+var footing := Vector3.INF
 var rng_state := 0
+## (point) -> bool: ground the slime avoids (A4: rift-core plots). It never
+## chases into it, turns back at its edge and does not wander there.
+var avoid := func(_point: Vector3) -> bool: return false
 
 func configure(slime: SlimeMotion, record: Entity, size: String, player: Node3D, ground: Callable, seed_value: int) -> void:
 	motion = slime
@@ -71,7 +77,9 @@ func take_hit(amount: float, from: Vector3) -> void:
 
 func _physics_process(delta: float) -> void:
 	if motion==null: return
+	if footing.is_finite(): MobFooting.guard(motion,footing,SlimeMotion.BODY_RADIUS,ground_probe)
 	_snap_to_ground()
+	footing = motion.global_position
 	flash = maxf(0.0,flash-delta)
 	motion.flash = 1.0 if flash>0.0 else 0.0
 	cooldown = maxf(0.0,cooldown-delta)
@@ -95,7 +103,7 @@ func _physics_process(delta: float) -> void:
 		State.WANDER:
 			if _sees_target():
 				state = State.CHASE
-			elif _flat_distance(wander_to)<0.4 or timer<=0.0:
+			elif _flat_distance(wander_to)<0.4 or timer<=0.0 or avoid.call(wander_to):
 				state = State.IDLE
 				timer = 1.5+_roll()*2.5
 			else:
@@ -103,7 +111,9 @@ func _physics_process(delta: float) -> void:
 		State.CHASE:
 			var to_target := target.global_position-motion.global_position if is_instance_valid(target) else Vector3.ZERO
 			to_target.y = 0.0
-			if not is_instance_valid(target) or to_target.length()>FORGET_RADIUS*reach() or _flat_distance(home)>LEASH_RADIUS:
+			var ahead := motion.global_position+to_target.normalized()*0.6 if to_target.length()>0.01 else motion.global_position
+			if not is_instance_valid(target) or to_target.length()>FORGET_RADIUS*reach() or _flat_distance(home)>LEASH_RADIUS \
+					or avoid.call(target.global_position) or avoid.call(ahead):
 				state = State.RETURN
 			elif to_target.length()<=ATTACK_RANGE*reach():
 				motion.request_walk(Vector3.ZERO)
@@ -119,13 +129,14 @@ func _physics_process(delta: float) -> void:
 				motion.request_walk(home-motion.global_position)
 
 func _sees_target() -> bool:
-	return is_instance_valid(target) and _flat_distance(target.global_position)<=SENSE_RADIUS*reach() and _flat_distance(home)<LEASH_RADIUS
+	return is_instance_valid(target) and _flat_distance(target.global_position)<=SENSE_RADIUS*reach() and _flat_distance(home)<LEASH_RADIUS \
+		and not avoid.call(target.global_position)
 
 func _flat_distance(point: Vector3) -> float:
 	return Vector2(point.x-motion.global_position.x,point.z-motion.global_position.z).length()
 
 func _snap_to_ground() -> void:
 	if not ground_probe.is_valid(): return
-	var hit: Dictionary = ground_probe.call(motion.global_position.x,motion.global_position.z)
-	if not hit.is_empty():
+	var hit: Dictionary = ground_probe.call(motion.global_position.x,motion.global_position.z,motion.global_position.y)
+	if hit.has("position"):
 		motion.global_position.y = float(hit.position.y)

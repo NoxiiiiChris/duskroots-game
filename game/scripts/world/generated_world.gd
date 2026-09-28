@@ -13,6 +13,8 @@ signal fallback_activated
 signal chunk_resident(key: String, coord: ChunkCoord)
 signal chunk_evicted(key: String)
 signal terrain_edited(result: Dictionary)
+## A4: an accepted structure intent (StructureAuthority result).
+signal structures_changed(result: Dictionary)
 const START_DEADLINE_USEC := 10000000
 const SPAWN_CLEARING_METRES := 5.0
 ## Wading speed factor on shallow water cells.
@@ -48,6 +50,11 @@ var wind: WindParticles
 var cover: GroundCoverField
 var edits := TerrainEdits.new()
 var authority: TerrainEditAuthority
+## A4 structure layer (pieces, plates, rift cores and plots), its authority
+## and presentation; stored next to the terrain edits.
+var structures := StructureLayer.new()
+var builds: StructureAuthority
+var structure_view: StructurePresenter
 ## Last edit rebuild: worker ms and submit-to-swap ms (diagnostics/tests).
 var last_rebuild_ms := 0.0
 var last_edit_latency_ms := 0.0
@@ -85,15 +92,25 @@ func _ready() -> void:
 		return
 	if not edits_folder.is_empty():
 		var loaded := edits.load_folder(edits_folder)
+		if loaded.ok: loaded = structures.load_folder(edits_folder)
 		if not loaded.ok:
 			fail(loaded.message)
 			return
+	edits.revision = maxi(edits.revision,structures.revision)
 	_index_edited_cells()
 	runtime.edits = edits
 	authority = TerrainEditAuthority.create(edits,TerrainNaturalField.create(runtime.generator))
 	authority.blocked = _prop_blocks
 	authority.prop_keys = func(column: Vector2i) -> Array: return _column_keys.get(column,[])
 	authority.prop_info = prop_info
+	builds = StructureAuthority.create(structures,authority)
+	builds.prop_blocked = _prop_blocks
+	authority.locked = builds.terrain_locked
+	authority.ceiling = builds.terrain_ceiling
+	structure_view = StructurePresenter.new()
+	structure_view.name = "Structures"
+	add_child(structure_view)
+	structure_view.configure(self)
 	spawn_anchor = runtime.generator.open_point_near(SPAWN)
 	focus = spawn_anchor
 	wind = WindParticles.new()
@@ -621,10 +638,18 @@ func _index_edited_cells() -> void:
 func edits_settled() -> bool:
 	return _dirty.is_empty() and _rebuilds.is_empty() and _swapping.is_empty() and _edit_started.is_empty()
 
-## Writes changed edit regions (with every save). {ok, message}
+## Validates and applies one structure intent (StructureAuthority).
+func submit_structure(intent: Dictionary) -> Dictionary:
+	if builds==null or status!="READY": return StructureAuthority._reject("not_ready")
+	var result := builds.submit(intent)
+	if result.ok: structures_changed.emit(result)
+	return result
+
+## Writes changed edit and structure regions (with every save). {ok, message}
 func flush_edits() -> Dictionary:
 	if edits_folder.is_empty(): return {"ok":true,"message":""}
-	return edits.flush(edits_folder)
+	var result := edits.flush(edits_folder)
+	return structures.flush(edits_folder) if result.ok else result
 
 ## Drops unsaved edits and re-reads the saved ones ("load last save").
 func reload_edits() -> Dictionary:
@@ -633,7 +658,11 @@ func reload_edits() -> Dictionary:
 		edits.revision = 0
 	else:
 		var loaded := edits.load_folder(edits_folder)
+		if loaded.ok: loaded = structures.load_folder(edits_folder)
 		if not loaded.ok: return loaded
+	if edits_folder.is_empty(): structures.load_folder("")
+	edits.revision = maxi(edits.revision,structures.revision)
+	if structure_view!=null: structure_view.rebuild_all()
 	_index_edited_cells()
 	for key: String in terrain:
 		_mark_dirty(key,_all_cells(ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)))

@@ -23,6 +23,10 @@ const SLOT := 26
 const GAP := 4
 const RADIUS := 44.0
 const RADIUS_OUTER := 82.0
+## A4 Bauten ring outside the material ring (Shape mode only).
+const RADIUS_BUILD := 118.0
+const BUILD_ICONS := {"core":"bld_core","door":"bld_door","window":"bld_window","fence":"bld_fence","chest":"bld_chest",
+	"plate":"bld_plate","roof_gable":"roof_gable","roof_hip":"roof_hip"}
 ## Slim radial: band width of the material ring, inner disc and hub radii,
 ## rim line width (native px) and colours.
 const BAND := 24.0
@@ -35,6 +39,9 @@ const GOLD := Color("e8b45a")
 const ROW := 14
 ## Screen margin of the matter list (native px).
 const MEMORY_MARGIN := 8.0
+## Matter list: rows per column and column width (native px).
+const MEMORY_ROWS := 8
+const MEMORY_COLUMN := 58.0
 ## Material list icons: the 24 px art at half size (exact texels).
 const LIST_ICON := 12
 const BRONZE := Color("c88a4a")
@@ -68,7 +75,7 @@ func _process(delta: float) -> void:
 	if tool.radial_open and not _was_open:
 		_radial_centre = get_viewport().get_mouse_position() if not tool._pad else _reticle_screen()
 		# The whole radial stays on screen (it was cut off at the edges).
-		var reach := (RADIUS_OUTER+BAND*0.5+18.0)*_pixel
+		var reach := ((RADIUS_BUILD if not ring_builds().is_empty() else RADIUS_OUTER)+BAND*0.5+18.0)*_pixel
 		_radial_centre = _radial_centre.clamp(Vector2(reach,reach),screen-Vector2(reach,reach))
 	_was_open = tool.radial_open
 	var memory := tool.matter()
@@ -88,26 +95,36 @@ func _reticle_screen() -> Vector2:
 	var camera := get_viewport().get_camera_3d()
 	return camera.unproject_position(tool.target_point) if camera!=null else get_viewport_rect().size*0.5
 
-## Known building materials on the outer ring.
+## Building materials on the outer ring: only those the memory holds now
+## (user 2026-09-27: an empty material wastes a slot; it returns as soon as
+## some is dissolved or fused again).
 func ring_materials() -> Array[String]:
 	var result: Array[String] = []
 	var memory := tool.matter()
 	if memory==null: return result
 	for id: String in MaterialRegistry.BUILDABLE:
-		if memory.knows(id): result.append(id)
+		if memory.knows(id) and memory.amount(id)>0: result.append(id)
 	return result
 
+## A4: the Bauten ring's entries (Shape mode).
+func ring_builds() -> Array:
+	return RiftTool.BUILDS if tool.current_mode()=="shape" else []
+
 ## The radial option the pointer or right stick points at, or "": a
-## template (inner ring) or "mat:<id>" (outer ring). Undiscovered templates
-## are never returned.
+## template (inner ring), "mat:<id>" (material ring) or "bld:<id>" (Bauten
+## ring). Undiscovered templates are never returned.
 func radial_choice() -> String:
 	var offset: Vector2
+	var builds := ring_builds()
 	if tool._pad:
-		# Stick half way: inner ring; pushed fully: outer ring.
-		offset = Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y))*RADIUS_OUTER*_pixel
+		# Stick a little: inner ring; further: materials; fully: Bauten.
+		offset = Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y))*(RADIUS_BUILD if not builds.is_empty() else RADIUS_OUTER)*_pixel
 	else:
 		offset = get_viewport().get_mouse_position()-_radial_centre
 	if offset.length()<8.0*_pixel: return ""
+	if not builds.is_empty() and offset.length()>(RADIUS_OUTER+RADIUS_BUILD)*0.5*_pixel:
+		var slot := fposmod(offset.angle()+PI*0.5+PI/builds.size(),TAU)
+		return "bld:"+str(builds[int(slot/(TAU/builds.size()))%builds.size()])
 	var materials := ring_materials()
 	if offset.length()>(RADIUS+RADIUS_OUTER)*0.5*_pixel and not materials.is_empty():
 		var slot := fposmod(offset.angle()+PI*0.5+PI/materials.size(),TAU)
@@ -147,7 +164,7 @@ func _draw() -> void:
 		RiftUiArt.frame(self,frame,rect)
 		if not selected: draw_rect(rect.grow(-1),Color(0.02,0.03,0.06,0.45))
 		RiftUiArt.icon(self,"mode_"+mode+("_locked" if locked else ""),rect.get_center(),RiftUiArt.ICON+(2.0 if selected else 0.0),
-			Color.WHITE if selected else Color(0.62,0.62,0.66,0.8))
+			Color.WHITE if selected else Color(0.62,0.62,0.66,0.8),selected)
 		if selected:
 			draw_rect(rect.grow(1.0),SELECT,false,2.0)
 			draw_rect(Rect2(rect.position.x+3,rect.end.y+3,rect.size.x-6,2),SELECT)
@@ -162,7 +179,11 @@ func _draw() -> void:
 			sign,tool.steps*TerrainEdits.STEP_METRES,DuskrootLocale.t("TOOL_STYLE_"+tool.style.to_upper())]
 		if tool.current_mode()=="shape":
 			status = DuskrootLocale.t("MAT_"+tool.material.to_upper())+" · "+status
+		if tool.current_mode()=="shape" and tool.build!="":
+			status = DuskrootLocale.t("BUILD_"+tool.build.to_upper())
+			if tool.build in RiftTool.LIDS: status = DuskrootLocale.t("MAT_"+tool.material.to_upper())+" · "+status+" · +%.2f m" % ((tool.steps-RiftTool.MIN_STEPS)*TerrainEdits.STEP_METRES)
 		_text(Vector2(0,origin.y-18),status,HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,IDLE)
+		_draw_costs(Vector2(screen.x*0.5,origin.y-38))
 		if tool.current_mode()=="shape" and tool.using and tool.need>0:
 			var short := tool.need>tool.have
 			_text(Vector2(0,origin.y-57),DuskrootLocale.t("TOOL_NEED") % [tool.need,tool.have],HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,
@@ -171,12 +192,27 @@ func _draw() -> void:
 	_draw_lore(font,screen)
 	if not tool.message.is_empty():
 		_text(Vector2(0,origin.y-45),tool.message,HORIZONTAL_ALIGNMENT_CENTER,screen.x,9,WARN,bold)
+	_draw_toast(screen)
 	if tool.radial_open: _draw_radial(font)
 
 func _draw_radial(font: Font) -> void:
 	var centre := _radial_centre/float(_pixel)
 	var choice := radial_choice()
 	var materials := ring_materials()
+	var builds := ring_builds()
+	if not builds.is_empty():
+		draw_arc(centre,RADIUS_BUILD,0.0,TAU,128,RADIAL_FILL,BAND)
+		draw_arc(centre,RADIUS_BUILD+BAND*0.5,0.0,TAU,128,BRONZE,RIM)
+		draw_arc(centre,RADIUS_BUILD-BAND*0.5,0.0,TAU,128,BRONZE.darkened(0.35),RIM)
+		var slot := TAU/builds.size()
+		for index in range(builds.size()):
+			var id: String = builds[index]
+			var angle := -PI*0.5+slot*index
+			if "bld:"+id==choice or id==tool.build:
+				_wedge(centre,RADIUS_BUILD-BAND*0.5,RADIUS_BUILD+BAND*0.5,angle,slot,"bld:"+id==choice)
+			RiftUiArt.icon(self,BUILD_ICONS[id],centre+Vector2(cos(angle),sin(angle))*RADIUS_BUILD,RiftUiArt.ICON,Color.WHITE,"bld:"+id==choice or id==tool.build)
+		if choice.begins_with("bld:"):
+			_text(centre+Vector2(-70,-RADIUS_BUILD-BAND*0.5-8),DuskrootLocale.t("BUILD_"+choice.trim_prefix("bld:").to_upper()),HORIZONTAL_ALIGNMENT_CENTER,140,10,ACCENT,DuskrootTypography.SCREEN_BOLD)
 	# Slim look (user 2026-09-27: "too chunky"): translucent bands, hairline
 	# bronze rims with small gem accents, the choice as a teal/gold wedge in
 	# the style of the user's segment art.
@@ -192,7 +228,7 @@ func _draw_radial(font: Font) -> void:
 			var at := centre+Vector2(cos(angle),sin(angle))*RADIUS_OUTER
 			if "mat:"+id==choice or id==tool.material:
 				_wedge(centre,RADIUS_OUTER-BAND*0.5,RADIUS_OUTER+BAND*0.5,angle,slot,"mat:"+id==choice)
-			RiftUiArt.icon(self,"mat_"+id,at)
+			RiftUiArt.icon(self,"mat_"+id,at,RiftUiArt.ICON,Color.WHITE,"mat:"+id==choice or id==tool.material)
 		if choice.begins_with("mat:"):
 			_text(centre+Vector2(-60,-RADIUS_OUTER-BAND*0.5-8),DuskrootLocale.t("MAT_"+choice.trim_prefix("mat:").to_upper()),HORIZONTAL_ALIGNMENT_CENTER,120,10,ACCENT,DuskrootTypography.SCREEN_BOLD)
 	draw_circle(centre,INNER,RADIAL_FILL)
@@ -203,14 +239,15 @@ func _draw_radial(font: Font) -> void:
 	for index in range(OPTIONS.size()):
 		var option: String = OPTIONS[index]
 		var angle := -PI*0.5+step*index
-		if option==choice or option==tool.current_template():
+		if option==choice or (option==tool.current_template() and tool.build==""):
 			_wedge(centre,HUB,INNER,angle,step,option==choice)
 	for index in range(OPTIONS.size()):
 		var option: String = OPTIONS[index]
 		var angle := -PI*0.5+step*index
 		var at := centre+Vector2(cos(angle),sin(angle))*RADIUS
 		var known := memory==null or memory.has_shape(option)
-		RiftUiArt.icon(self,"tpl_"+option if known else "shape_unknown",at-Vector2(0,4),RiftUiArt.ICON,Color(1,1,1,1.0 if known else 0.7))
+		RiftUiArt.icon(self,"tpl_"+option if known else "shape_unknown",at-Vector2(0,4),RiftUiArt.ICON,Color(1,1,1,1.0 if known else 0.7),
+			known and (option==choice or (option==tool.current_template() and tool.build=="")))
 		var label := DuskrootLocale.t(OPTION_KEYS[option]) if known else "?"
 		_text(at+Vector2(-40,15),label,HORIZONTAL_ALIGNMENT_CENTER,80,8.5,ACCENT if option==choice else (IDLE if known else DIM))
 	RiftUiArt.icon(self,"radial_centre",centre-Vector2(0,4),RiftUiArt.SMALL+4.0)
@@ -226,6 +263,29 @@ func _wedge(centre: Vector2, inner: float, outer: float, angle: float, width: fl
 	draw_colored_polygon(points,Color(TEAL,0.42 if bright else 0.16))
 	points.append(points[0])
 	draw_polyline(points,Color(GOLD,0.95 if bright else 0.35),RIM)
+
+## A4: a short base note (home, respawn) at the top, fading out.
+func _draw_toast(screen: Vector2) -> void:
+	var base: BaseController = tool.app.get("base") if tool.app!=null else null
+	if base==null or base.toast.is_empty(): return
+	var alpha := clampf(base.toast_time*2.0,0.0,1.0)
+	var home := base.toast==DuskrootLocale.t("BASE_HOME")
+	if home: RiftUiArt.icon(self,"home",Vector2(screen.x*0.5,34),RiftUiArt.ICON,Color(1,1,1,alpha),true)
+	_text(Vector2(0,58 if home else 40),base.toast,HORIZONTAL_ALIGNMENT_CENTER,screen.x,10,Color(ACCENT,alpha),DuskrootTypography.SCREEN_BOLD)
+
+## A4: what the Bauten choice costs, as icons and numbers (short: warm red).
+func _draw_costs(centre: Vector2) -> void:
+	if tool.cost_preview.is_empty(): return
+	var memory := tool.matter()
+	var ids: Array = tool.cost_preview.keys()
+	var width := ids.size()*34
+	var x := centre.x-width*0.5
+	for id: String in ids:
+		var need := int(tool.cost_preview[id])
+		var short := memory!=null and memory.amount(id)<need
+		RiftUiArt.icon(self,"mat_"+id,Vector2(x+6,centre.y),RiftUiArt.SMALL)
+		_text(Vector2(x+13,centre.y+4),str(need),HORIZONTAL_ALIGNMENT_LEFT,0,8,WARN if short else ACCENT,DuskrootTypography.SCREEN_BOLD)
+		x += 34
 
 ## A small gem accent (gold diamond with a blue core) on a rim.
 func _gem(at: Vector2) -> void:
@@ -266,17 +326,22 @@ static func _wrap(font: Font, text: String, width: float, size: float, scale: fl
 	if not current.is_empty(): result.append(current)
 	return result
 
-## Matter memory list: one row per known material (icon, amount, flash),
-## right above (or below) the HUD panel; the building material is marked.
-func _draw_memory(font: Font, screen: Vector2) -> void:
+## Matter memory list: icon + amount per known material in columns of
+## MEMORY_ROWS (A4: 21 materials no longer fit one column), bottom right or
+## above the HUD panel; the building material is marked, a gain or loss
+## flashes beside its amount.
+func _draw_memory(_font: Font, screen: Vector2) -> void:
 	var memory := tool.matter()
 	if memory==null or memory.known.is_empty(): return
 	var ids: Array[String] = []
 	for id: String in MaterialRegistry.IDS:
 		if memory.knows(id): ids.append(id)
-	var height := ids.size()*ROW+10
+	var columns := ceili(ids.size()/float(MEMORY_ROWS))
+	var rows := mini(ids.size(),MEMORY_ROWS)
+	var width := columns*MEMORY_COLUMN+4.0
+	var height := rows*ROW+10
 	# Bottom-right corner (user 2026-09-27), clear of the centred mode strip.
-	var x := screen.x-66.0-MEMORY_MARGIN
+	var x := screen.x-width-MEMORY_MARGIN
 	var y := screen.y-height-MEMORY_MARGIN
 	# If the player moved the HUD panel there, the list sits above it. The
 	# HUD layer works in physical pixels, this one in stretched canvas units.
@@ -286,19 +351,22 @@ func _draw_memory(font: Font, screen: Vector2) -> void:
 		var layer: CanvasLayer = hud.get("output_layer")
 		if layer!=null: frame = Rect2(frame.position*layer.scale,frame.size*layer.scale)
 		y = frame.position.y/_pixel-height-4.0
-	x = clampf(x,4.0,screen.x-70.0)
+	x = clampf(x,4.0,screen.x-width-4.0)
 	y = clampf(y,4.0,screen.y-height-4.0)
-	RiftUiArt.frame(self,"panel",Rect2(Vector2(x,y),Vector2(66,height)))
+	RiftUiArt.frame(self,"panel",Rect2(Vector2(x,y),Vector2(width,height)))
 	for index in range(ids.size()):
 		var id := ids[index]
-		var row := Vector2(x+6,y+5+index*ROW)
+		var row := Vector2(x+6+(index/MEMORY_ROWS)*MEMORY_COLUMN,y+5+(index%MEMORY_ROWS)*ROW)
 		var selected := id==tool.material and tool.current_mode()=="shape"
-		if selected: draw_style_box(RiftUiArt.box("row_highlight"),Rect2(row-Vector2(2,1),Vector2(58,ROW)))
-		RiftUiArt.icon(self,"mat_"+id,row+Vector2(LIST_ICON,LIST_ICON)*0.5,RiftUiArt.SMALL)
-		_text(row+Vector2(16,10),str(memory.amount(id)),HORIZONTAL_ALIGNMENT_LEFT,0,8,ACCENT if selected else IDLE)
+		if selected: draw_style_box(RiftUiArt.box("row_highlight"),Rect2(row-Vector2(2,1),Vector2(MEMORY_COLUMN-4,ROW)))
+		RiftUiArt.icon(self,"mat_"+id,row+Vector2(LIST_ICON,LIST_ICON)*0.5,RiftUiArt.SMALL,Color.WHITE if memory.amount(id)>0 else Color(1,1,1,0.4))
+		_text(row+Vector2(16,10),_short(memory.amount(id)),HORIZONTAL_ALIGNMENT_LEFT,0,8,ACCENT if selected else (IDLE if memory.amount(id)>0 else DIM))
 		if _flashes.has(id):
 			var delta: int = _flashes[id][0]
 			var alpha := clampf(float(_flashes[id][1])/FLASH_SECONDS*2.0,0.0,1.0)
-			# Gains flash to the left of the list (the right is the screen edge).
-			_text(row+Vector2(-50,10),("+%d" % delta) if delta>0 else str(delta),HORIZONTAL_ALIGNMENT_RIGHT,44,8,
+			_text(row+Vector2(MEMORY_COLUMN-34,10),("+%d" % delta) if delta>0 else str(delta),HORIZONTAL_ALIGNMENT_RIGHT,28,7,
 				Color(Color("9ae6a0") if delta>0 else WARN,alpha),DuskrootTypography.SCREEN_BOLD)
+
+## Amounts over 9999 as "12k" (the list cells are narrow).
+static func _short(value: int) -> String:
+	return str(value) if value<10000 else "%dk" % (value/1000)

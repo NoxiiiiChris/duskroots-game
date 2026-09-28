@@ -19,9 +19,22 @@ const MARGINS := {"slot_normal":Vector2(4,4),"slot_selected":Vector2(5,8),"slot_
 static var _textures := {}
 static var _boxes := {}
 
+## Icons taken from the user's icon library (art/2d/ui/library): the A4
+## building blocks, and brick (user decision 2026-09-27: block_clay_brick).
+const LIBRARY := "res://art/2d/ui/library/"
+const A4 := "res://art/2d/ui/a4/"
+const LIBRARY_ICONS := {"mat_brick":"block_clay_brick","mat_planks":"block_planks","mat_birch_planks":"block_birch_planks",
+	"mat_dark_planks":"block_dark_planks","mat_cobblestone":"block_cobblestone","mat_stone_brick":"block_stone_brick",
+	"mat_sandstone":"block_sandstone","mat_crystal_grass":"block_crystal_grass","mat_crystal_stone":"block_crystal_stone",
+	"mat_ember_stone":"block_ember_ore","mat_obsidian":"block_void_obsidian"}
+
 static func tex(name: String) -> Texture2D:
 	if not _textures.has(name):
+		var base := name.trim_suffix("_hd").trim_suffix("_sm")
 		var path := ROOT+name+".png"
+		if LIBRARY_ICONS.has(base): path = LIBRARY+str(LIBRARY_ICONS[base])+name.trim_prefix(base)+".png"
+		# A4 icons and artefacts (the user's sheets, tools/slice_a4_ui.py).
+		elif not ResourceLoader.exists(path) and ResourceLoader.exists(A4+name+".png"): path = A4+name+".png"
 		_textures[name] = load(path) if ResourceLoader.exists(path) else null
 	return _textures[name]
 
@@ -53,12 +66,70 @@ static func frame(canvas: CanvasItem, name: String, rect: Rect2, fill: Color = F
 const ICON := 20.0
 const SMALL := 12.0
 
-## Draws icon `name` centred on `centre` (native px) at `size` native units.
-static func icon(canvas: CanvasItem, name: String, centre: Vector2, size: float = ICON, modulate: Color = Color.WHITE) -> void:
+## Draws icon `name` centred on `centre` (native px) at `size` native units,
+## with the subtle rift-teal glow outline (see `glowing`).
+static func icon(canvas: CanvasItem, name: String, centre: Vector2, size: float = ICON, modulate: Color = Color.WHITE, emphasis: bool = false) -> void:
 	var texture := tex(name+("_hd" if size>SMALL else "_sm"))
 	if texture==null: texture = tex(name)
 	if texture==null: return
-	canvas.draw_texture_rect(texture,Rect2(centre-Vector2(size,size)*0.5,Vector2(size,size)),false,modulate)
+	var source := texture.get_width()
+	var framed := glowing(texture,emphasis)
+	var scale := size/float(source)
+	var drawn := Vector2(framed.get_width(),framed.get_height())*scale
+	canvas.draw_texture_rect(framed,Rect2(centre-drawn*0.5,drawn),false,modulate)
+
+## Icon glow outline (user 2026-09-27: "subtle but effective", rift teal):
+## every icon gets GLOW_PAD transparent texels around it and rings of glow
+## around its silhouette (GLOW_RINGS alphas, texel by texel outward); a
+## hovered or selected icon gets the slightly thicker EMPHASIS_RINGS. It
+## closes frayed or cut edges of generated art and unifies all icons. Baked
+## once per texture and weight.
+const GLOW := Color("8ff0e0")
+const GLOW_RINGS := [0.47,0.18]
+const EMPHASIS_RINGS := [0.8,0.45,0.16]
+const GLOW_PAD := 3
+static var _glowing := {}
+
+static func glowing(texture: Texture2D, emphasis: bool = false) -> Texture2D:
+	var key := "%s|%s" % [texture.resource_path if not texture.resource_path.is_empty() else str(texture.get_rid()),emphasis]
+	if _glowing.has(key): return _glowing[key]
+	var alphas: Array = EMPHASIS_RINGS if emphasis else GLOW_RINGS
+	var image := texture.get_image()
+	if image==null:
+		_glowing[key] = texture
+		return texture
+	if image.is_compressed(): image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	var w := image.get_width()+GLOW_PAD*2
+	var h := image.get_height()+GLOW_PAD*2
+	var padded := Image.create(w,h,false,Image.FORMAT_RGBA8)
+	padded.blit_rect(image,Rect2i(Vector2i.ZERO,image.get_size()),Vector2i(GLOW_PAD,GLOW_PAD))
+	var solid := PackedByteArray()
+	solid.resize(w*h)
+	for y in range(h):
+		for x in range(w): solid[y*w+x] = 1 if padded.get_pixel(x,y).a>=0.5 else 0
+	var rings := PackedByteArray()
+	rings.resize(w*h)
+	for ring in range(1,alphas.size()+1):
+		for y in range(h):
+			for x in range(w):
+				if solid[y*w+x] or rings[y*w+x]: continue
+				var touches := false
+				for dy in range(-1,2):
+					for dx in range(-1,2):
+						var nx := x+dx
+						var ny := y+dy
+						if nx<0 or ny<0 or nx>=w or ny>=h: continue
+						var index := ny*w+nx
+						if (ring==1 and solid[index]) or (ring>1 and rings[index]==ring-1): touches = true
+				if touches: rings[y*w+x] = ring
+	for y in range(h):
+		for x in range(w):
+			var ring := rings[y*w+x]
+			if ring>0: padded.set_pixel(x,y,Color(GLOW,float(alphas[ring-1])))
+	var result := ImageTexture.create_from_image(padded)
+	_glowing[key] = result
+	return result
 
 ## Icon name of a material or element ingredient ("element:<id>").
 static func ingredient(id: String) -> String:

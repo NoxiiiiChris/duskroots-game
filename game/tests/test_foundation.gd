@@ -164,20 +164,11 @@ func run() -> void:
 	scene.focus = scene.player.position
 	scene.place_camera()
 	await frames(3)
-	check(not scene.player.occluded_outline.visible,"Removed house cannot leave an invisible occluder")
-	var occluder := StaticBody3D.new()
-	occluder.collision_layer = 2
-	occluder.position = scene.player.position+scene.CAMERA_OFFSET.normalized()*5.2
-	var blocker := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(5,5,5)
-	blocker.shape = shape
-	occluder.add_child(blocker)
-	scene.add_child(occluder)
-	await frames(3)
-	check(scene.player.occluded_outline.visible,"Isolated test collider still activates preserved occlusion silhouette")
-	occluder.queue_free()
-	await frames(3)
+	# A4 sprite depth rule: the silhouette is a depth-tested pass (only the
+	# part really behind visible geometry shows), not a collider ray.
+	var silhouette: Material = scene.player.occluded_outline.material_override
+	check(silhouette is ShaderMaterial and (silhouette as ShaderMaterial).shader==scene.player.OCCLUDED_SHADER,"Occlusion silhouette uses the inverted depth pass")
+	check(scene.player.visual.material_override is ShaderMaterial and (scene.player.visual.material_override as ShaderMaterial).shader==scene.player.SPRITE_SHADER,"Player sprite keeps the depth rule shader")
 	scene.restart()
 	check(scene.player.position.distance_to(Vector3(0,0.1,5))<0.01,"Restart restores spawn")
 	var route_ok := true

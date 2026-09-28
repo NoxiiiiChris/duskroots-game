@@ -27,6 +27,10 @@ var tool_hud: RiftToolHud
 ## The Ancient trace in E range (A3 teaser), else null.
 var near_trace: Node3D
 var fusion: FusionPanel
+## A4: base gameplay (E at doors/cores/chests, respawn, homes) and its panels.
+var base: BaseController
+var core_panel: CorePanel
+var chest_panel: ChestPanel
 ## Pixel particle engine of the open world (A3 feedback) and footstep puffs.
 var particles: PixelParticles
 var menu: Control
@@ -114,6 +118,12 @@ func _ready() -> void:
 	# Low bias: sprite shadows must touch their feet (no peter-panning gap).
 	sun.shadow_bias = 0.03
 	sun.shadow_normal_bias = 0.6
+	# Hard, stepped pixel shadow edges (user decision 2026-09-27, A4): no
+	# blur (project filter quality "Hard"), and the shadow range fitted to
+	# the iso view (camera 38 m out, at most ~80 m of ground in view) so the
+	# shadow map spends its texels on what is visible.
+	sun.shadow_blur = 0.0
+	sun.directional_shadow_max_distance = 80.0
 	add_child(sun)
 	# No world exists at launch: the title, world list and loading screen
 	# sit on a calm space backdrop.
@@ -194,6 +204,12 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		world_menu.show_loading(target)
 	return true
 
+## True while a tool-owned panel (fusion, core, chest) has the input.
+func panel_open() -> bool:
+	for panel: Variant in [fusion,core_panel,chest_panel]:
+		if panel!=null and panel.is_open(): return true
+	return false
+
 ## Leaves the open world (optionally saving first) and frees everything the
 ## load request created. Returns false if a requested save failed.
 func close_world(save: bool) -> bool:
@@ -203,11 +219,14 @@ func close_world(save: bool) -> bool:
 	started = false
 	world_ready = false
 	if animation_showcase!=null and animation_showcase.is_open(): animation_showcase.close()
-	for node: Node in [mobs,flashlight,player,world_root]:
+	for panel: ArtefactPanel in [core_panel,chest_panel]:
+		if panel!=null and panel.visible: panel.hide()
+	for node: Node in [base,mobs,flashlight,player,world_root]:
 		if node!=null and is_instance_valid(node):
 			remove_child(node)
 			node.queue_free()
 	mobs = null
+	base = null
 	flashlight = null
 	player = null
 	world_root = null
@@ -243,6 +262,10 @@ func _configure_edit_authority() -> void:
 	world_root.add_child(footsteps)
 	tool.configure(self)
 	tool_hud.configure(tool)
+	base = BaseController.new()
+	base.name = "Base"
+	add_child(base)
+	base.configure(self)
 
 func cancel_load() -> void:
 	if app_state!="loading": return
@@ -351,6 +374,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if started and not menu_open:
 		if event.is_action_pressed("jump"):
 			player.start_jump()
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("interact") and base!=null and base.interact():
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("interact") and mobs!=null and mobs.interact():
@@ -484,7 +510,15 @@ func build_ui() -> void:
 	fusion = FusionPanel.new()
 	fusion.name = "FusionPanel"
 	tool_layer.add_child(fusion)
-	fusion.configure(self,tool_hud)
+	fusion.configure(self)
+	core_panel = CorePanel.new()
+	core_panel.name = "CorePanel"
+	tool_layer.add_child(core_panel)
+	core_panel.configure(self)
+	chest_panel = ChestPanel.new()
+	chest_panel.name = "ChestPanel"
+	tool_layer.add_child(chest_panel)
+	chest_panel.configure(self)
 	hud = DuskrootHud.new()
 	hud.name = "DuskrootHud"
 	hud.configure(self,player)

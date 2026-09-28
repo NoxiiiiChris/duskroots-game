@@ -44,6 +44,8 @@ const HOP_MAX := 1.3
 const HOP_CLEARANCE := 0.15
 const HOP_LOOKAHEAD := 0.45
 const GRAVITY := 24.0
+## Body radius of an adult (scaled by library.json variant_scale).
+const BODY_RADIUS := 0.32
 
 var entity: Entity
 var juvenile := false
@@ -55,6 +57,7 @@ var player: CharacterBody3D
 var home := Vector3.ZERO
 var timer := 1.0
 var wander_to := Vector3.ZERO
+## (x, z, from_y) -> Dictionary: MobFooting ground (MobDirector.ground).
 var ground_probe: Callable
 var rng_state := 1
 var crack_material := ShaderMaterial.new()
@@ -77,6 +80,7 @@ var air_y := 0.0
 var land_frames: Array = []
 var land_elapsed := 0.0
 var hop_motion := Vector3.ZERO
+var body_radius := BODY_RADIUS
 
 ## Called before add_child (the juvenile flag picks the sprite set in _ready);
 ## the spawner sets `home` once the fox stands in the world.
@@ -91,7 +95,7 @@ func _ready() -> void:
 	# Stands in the ground cover (pushes and tramples it).
 	add_to_group(GroundCoverField.ACTOR_GROUP)
 	collision_layer = PhysicsLayers.MOBS
-	collision_mask = PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.PLAYER
+	collision_mask = PhysicsLayers.MOB_MASK
 	var root := JUVENILE_DATA_ROOT if juvenile else DATA_ROOT
 	data = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json"))
 	var clips := {}
@@ -138,7 +142,8 @@ func _ready() -> void:
 	_apply_pivot()
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.32*scale_factor
+	body_radius = BODY_RADIUS*scale_factor
+	capsule.radius = body_radius
 	capsule.height = maxf(capsule.radius*2.0,1.0*scale_factor)
 	shape.shape = capsule
 	shape.position.y = capsule.height*0.5
@@ -222,14 +227,15 @@ func _physics_process(delta: float) -> void:
 	if air=="jump": target = Vector2(hop_motion.x,hop_motion.z)
 	var eased := Vector2(velocity.x,velocity.z).move_toward(target,ACCELERATION*delta*(3.0 if state==State.POUNCE else 1.0))
 	velocity = Vector3(eased.x,0,eased.y)
-	var before_y := global_position.y
+	var before := global_position
 	move_and_slide()
-	global_position.y = before_y
+	global_position.y = before.y
+	# Real ground speed after the footing guard (plate edges are no collision).
+	var travel := MobFooting.guard(self,before,body_radius,ground_probe)/delta
 	if move.length_squared()>0.0 and state!=State.POUNCE:
 		_face(move)
 	_update_vertical(delta,move)
-	var ground := get_real_velocity()
-	_animate(move.length_squared()>0.0 or Vector2(ground.x,ground.z).length()>0.15,Vector2(ground.x,ground.z).length())
+	_animate(move.length_squared()>0.0 or Vector2(travel.x,travel.z).length()>0.15,Vector2(travel.x,travel.z).length())
 
 func _choose_idle_action() -> void:
 	var roll := _roll()
@@ -269,8 +275,8 @@ func _apply_pivot() -> void:
 
 func _ground_y(x: float, z: float) -> float:
 	if not ground_probe.is_valid(): return global_position.y
-	var hit: Dictionary = ground_probe.call(x,z)
-	return global_position.y if hit.is_empty() else float(hit.position.y)
+	var hit: Dictionary = ground_probe.call(x,z,global_position.y)
+	return float(hit.position.y) if hit.has("position") else global_position.y
 
 ## Steps: hop up rises of HOP_MIN..HOP_MAX ahead, fall down drops, snap the
 ## rest. The body stays on the ground; the sprite rises by air_y - ground.

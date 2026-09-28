@@ -79,6 +79,15 @@ be removed only after zero-reference proof and a verified external backup.
 This decision supersedes earlier project-wide eight-direction targets, not
 facts about the existing asset set or historical validation.
 
+Amended 2026-09-28 (user decision, code state): the player (since 2026-09-24)
+and all Blender-rebuilt creatures face eight directions through `OctantFacing`
+(`game/scripts/gameplay/octant_facing.gd`): Slime v3
+(`slime_motion.gd`), Moosling v3 and Fadenfuchs
+(`game/scripts/entities/mobs/`). The four-direction rule above applies only to
+directional actors not yet rebuilt through the Blender pipeline;
+`CardinalFacing` keeps the camera yaw and world/screen conversion. See
+AGENTS.md, direction rule.
+
 Node3D/world space, logical height and depth, semantic terrain data, collision,
 navigation, lighting, camera systems and invisible technical proxies remain
 valid infrastructure. Their use is not visible 3D asset production. True
@@ -147,17 +156,18 @@ visible only to the development Asset Lab and rejected candidates are excluded.
 
 Current R2 composition:
 
-`main.tscn -> app.gd -> world/world_root.gd + player.gd + duskroot_session.gd + duskroot_hud.gd + post_process.gd + flashlight.gd`
+`main.tscn -> app.gd -> world/world_root.gd + player.gd + duskroot_session.gd + duskroot_hud.gd + flashlight.gd`
 
 WorldRoot owns only a neutral collision surface. Session owns minimal clock/
 weather/save coordination with strict schema 3; no inventory or world verbs.
 Asset Lab uses the same neutral bootstrap as an isolated preview stage.
 
 - Presentation owns scene composition, camera, 3D blockout materials, 2D sprite
-  presentation, the bounded camera zoom, Duskroot lighting and the full-frame
-  screen filter only.
-- `post_process.gd` owns a non-interactive CanvasLayer overlay and its single
-  screen-texture shader pass. It has no gameplay, save or network dependency.
+  presentation, the bounded camera zoom and Duskroot lighting only.
+- There is no full-frame post-processing: the `post_process.gd` CanvasLayer
+  overlay and its `dr_post_duskroot.gdshader` pass were removed on 2026-09-26
+  (user decision). Rebuild requirements (real post-processing, never a UI
+  overlay) are in [post-processing.md](domains/art-and-presentation/post-processing.md).
 - `character_light.gd` owns presentation-only warm OmniLight3D sources and
   camera-facing additive halos for fixture actors. The player opts out; its
   material-free base `AnimatedSprite3D` remains the authored 1:1 sprite, while

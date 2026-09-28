@@ -1,0 +1,124 @@
+# Duskroots — Claude working rules
+
+@AGENTS.md
+
+AGENTS.md holds the project facts and binding decisions (pipeline, directions,
+integration gates). This file holds how Claude works in this repo: user rules,
+code standards and subagent orchestration. Both are binding; on conflict,
+AGENTS.md and the latest explicit user decision win.
+
+## 1. Communication
+
+- Chat with the user in **German**. Code, comments, commits, docs and this file
+  stay **English**.
+- **Ask, don't decide.** Open design, gameplay, art or scope questions go to the
+  user, batched via AskUserQuestion. Never settle them silently; never let a
+  subagent settle them.
+- Final reports are short: what is done, what was verified (and how), which
+  parts ran on which model, then a list of open questions for the user.
+
+## 2. Git workflow
+
+- One feature branch or worktree per phase (A4.5, A5, …). Commit per work
+  package, after the code check in §4 passed.
+- Merge into `main` only after the user says so.
+- Only the Opus orchestrator commits, merges or rebases. Subagents never touch git
+  state.
+
+## 3. Verification cadence
+
+- Do **not** run tests or screenshot captures after every sub-step. Implement
+  the batch, then verify once at the end (or when genuinely blocked).
+- The real suite is `python3 tools/check.py` (headless import + `game/tests/`).
+  It imports first: never run it while the Godot editor is open on the shared
+  checkout.
+- A test that fails because it is outdated is **deleted**, not repaired. Only
+  keep and adjust tests that guard what is being built now.
+- Spend the saved time on the feature and its visual result.
+
+## 4. Code standards
+
+Hard rules for every change, whoever writes it:
+
+1. **Search before building.** Before new code, look for existing helpers,
+   classes, autoloads and patterns and extend them. No parallel
+   implementations of an existing concept.
+2. **Delete dead code in the same package.** Replaced paths, unused functions,
+   signals, exports, scenes and resources go when their replacement lands.
+3. **File size.** GDScript files beyond ~600 lines get split by responsibility
+   instead of growing further.
+4. **No magic numbers.** Tuning values become named constants or `@export`s.
+5. **Performance without visual cost.** Optimise as far as possible (60 fps is
+   the floor), but never by lowering image quality. Measure performance-relevant
+   changes.
+6. **Multiplayer-ready.** Design new systems so they could run
+   server-authoritative: state is serialisable, simulation is separate from
+   presentation, and there is no hidden local-only global state (co-op and
+   dedicated-server plans in the alpha plan).
+7. Preserve physics, movement and input unless the user asked for the change.
+
+**Code check per work package, before its commit:** a Sonnet reviewer inspects
+the diff for quality, dead code, duplication, maintainability and the rules
+above. Opus decides which findings to fix, fixes them, then commits.
+
+## 5. Documentation upkeep
+
+At the end of each phase (or work package that changes status), update:
+`Documentation/alpha-plan.md` status, `Project_Knowledge/project-state/`
+(current state, open work, validation), the relevant `Documentation/progress/`
+logs, and the Claude memory entry for the phase. Opus states what changed;
+the edit itself may be delegated (§6).
+
+## 6. Subagent orchestration
+
+Opus 5.5 is the orchestrator: it plans, writes every subagent briefing, makes
+every decision and signs off every result. Delegation happens automatically;
+the final report names what each model did.
+
+### Who does what
+
+| Work | Model |
+|---|---|
+| Planning, architecture, user questions, all implementation of game code | Opus (main session) |
+| Visual review, pose/frame/art decisions, active art integration | Opus |
+| Codebase search, "where is X / who uses Y", doc and code summaries | Sonnet (`Explore` or `general-purpose`, `model: "sonnet"`) |
+| Running `tools/check.py` or single tests, reading failures | Sonnet |
+| Code review of a work package diff (§4) | Sonnet |
+| Documentation and memory updates from an Opus change list | Sonnet |
+| Running Blender pipeline scripts/exports/checks by exact instruction | Sonnet |
+
+Always pass `model: "sonnet"` explicitly when spawning. Haiku is not used.
+
+### Never without Opus sign-off
+
+Subagents may not, on their own:
+- swap or integrate active art, runtime assets, imports or UIDs;
+- commit, merge, rebase or otherwise change git state;
+- make design, gameplay, art or scope decisions (they report the open question);
+- change physics, movement or input code.
+
+### Briefing template (every spawn)
+
+```
+GOAL: <one sentence, the outcome>
+CONTEXT: <why; the relevant binding rules copied in, not just linked>
+FILES: <exact paths to read / to touch; everything else is read-only>
+DO NOT: <off-limits files, systems and actions from the list above>
+ACCEPTANCE: <concrete, checkable criteria>
+RETURN: <exact format: findings with file:line, diff summary, command output
+         excerpt, and a list of UNCERTAINTIES>
+If anything is ambiguous, stop and report it under UNCERTAINTIES instead of guessing.
+```
+
+Subagents start cold: the briefing must carry every fact they need.
+
+### Parallelism
+
+Run subagents in parallel only when their file sets do not overlap (read-only
+research always may). Otherwise run them one after another.
+
+### Escalation
+
+If a subagent fails or reports uncertainty: one retry with a sharper briefing;
+if that fails too, Opus does the task itself. Never pass an unverified
+subagent result on to the user or into a commit.

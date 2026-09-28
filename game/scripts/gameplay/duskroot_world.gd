@@ -236,6 +236,34 @@ func damage_player(player_id: String, amount: float) -> bool:
 	state.players[player_id].vitals = owner.as_data()
 	return true
 
+# --- Base and housing (A4) ------------------------------------------------------
+
+## HP regeneration per second and the extra rift refill (x the normal rate)
+## inside a home (alpha-plan §7.1, start values).
+const HOME_HEALTH_PER_SECOND := 2.0
+const HOME_RIFT_EXTRA := 1.0
+
+## A fallen player: takes the echo share of every material from their
+## matter memory (returned, for the echo) and restores them for the respawn
+## (full health, half rift energy).
+func defeat(player_id: String) -> Dictionary:
+	var owner: PlayerVitalsState = vitals.get(player_id)
+	var memory: MatterMemory = matters.get(player_id)
+	if owner==null or memory==null: return {}
+	var share := StructureAuthority.echo_share(memory.amounts)
+	if not share.is_empty() and not spend_matter(player_id,share): share = {}
+	owner.respawn()
+	state.players[player_id].vitals = owner.as_data()
+	return share
+
+## One home tick: health and extra rift energy while inside a home.
+func home_regen(player_id: String, delta: float) -> void:
+	var owner: PlayerVitalsState = vitals.get(player_id)
+	if owner==null or not is_finite(delta) or delta<=0.0 or delta>1.0: return
+	var revision := owner.revision
+	owner.restore(HOME_HEALTH_PER_SECOND*delta,owner.rift_energy_max/PlayerVitalsState.RIFT_REFILL_SECONDS*HOME_RIFT_EXTRA*delta)
+	if owner.revision!=revision: state.players[player_id].vitals = owner.as_data()
+
 func rest(player_id: String) -> void:
 	var owner: PlayerVitalsState = vitals.get(player_id)
 	if owner==null: return

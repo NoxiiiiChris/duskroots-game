@@ -86,9 +86,16 @@ const RAISE_HARD := 2
 const LOWER_SOFT := 4
 const LOWER_HARD := 8
 const TABLE_LIMIT := 4096
-## Window style field: bits 0-1 style, above them the packed layers.
+## Window style field: bits 0-1 style, above them the packed layers: top
+## material (6 bits), its step count (8), the material below (6), its count
+## (8) — 30 bits (A4 widened the material index from 4 to 6 bits).
 const STYLE_MASK := 3
 const LAYER_SHIFT := 2
+const MATERIAL_BITS := 6
+const MATERIAL_MASK := 63
+const COUNT_SHIFT := 6
+const SECOND_SHIFT := 14
+const SECOND_COUNT_SHIFT := 20
 
 var cells: Dictionary
 ## Optional generator field: cells outside `cells` are fetched lazily (the
@@ -443,8 +450,12 @@ func _carve(sample: Dictionary, t: int, natural: float) -> float:
 	var weights: PackedFloat32Array = table[0]
 	var bits := PackedByteArray()
 	bits.resize(heights.size())
-	var raise_soft := 0.0
-	var lower_soft := 0.0
+	# Soft rounding counts every raised (or lowered) column, whatever its
+	# style: a soft column keeps its shape when a neighbour turns hard, and a
+	# soft and a hard column of one height join without a zero-width seam
+	# (user bug 2026-09-27: neighbours changed shape, the boundary flickered).
+	var raised := 0.0
+	var lowered := 0.0
 	var present := 0
 	for k in range(heights.size()):
 		var h := heights[k]
@@ -452,18 +463,26 @@ func _carve(sample: Dictionary, t: int, natural: float) -> float:
 		var bit := 0
 		if h>=t:
 			bit = RAISE_HARD if styles[k]==HARD else RAISE_SOFT
-			if bit==RAISE_SOFT: raise_soft += weights[k]
+			raised += weights[k]
 		else:
 			bit = LOWER_HARD if styles[k]==HARD else LOWER_SOFT
-			if bit==LOWER_SOFT: lower_soft += weights[k]
+			lowered += weights[k]
 		bits[k] = bit
 		present |= bit
 	var value := natural
 	var total: float = table[2]
 	var wobble := noise.get_noise_2dv(sample.point*2.3)*SOFT_NOISE if present & (RAISE_SOFT|LOWER_SOFT) else 0.0
-	if present & RAISE_SOFT: value = maxf(value,_soft_field(table,bits,RAISE_SOFT,raise_soft/total+wobble))
+	if present & RAISE_SOFT:
+		var soft := _soft_field(table,bits,RAISE_SOFT,raised/total+wobble)
+		# A rounded edge never reaches into an edited column that is lower
+		# (no leftover bits after a cut in the other style).
+		if present & (LOWER_SOFT|LOWER_HARD): soft = minf(soft,-_set_field(table,bits,LOWER_SOFT|LOWER_HARD))
+		value = maxf(value,soft)
 	if present & RAISE_HARD: value = maxf(value,_set_field(table,bits,RAISE_HARD))
-	if present & LOWER_SOFT: value = minf(value,-_soft_field(table,bits,LOWER_SOFT,lower_soft/total+wobble))
+	if present & LOWER_SOFT:
+		var soft := _soft_field(table,bits,LOWER_SOFT,lowered/total+wobble)
+		if present & (RAISE_SOFT|RAISE_HARD): soft = minf(soft,-_set_field(table,bits,RAISE_SOFT|RAISE_HARD))
+		value = minf(value,-soft)
 	if present & LOWER_HARD: value = minf(value,-_set_field(table,bits,LOWER_HARD))
 	return value
 
@@ -553,8 +572,8 @@ func _flat_interior(at: Vector2i, info: Dictionary) -> bool:
 	for y in range(at.y*4,at.y*4+4):
 		for x in range(at.x*4,at.x*4+4):
 			var packed: int = (columns[Vector2i(x,y)] as Vector3i).y>>LAYER_SHIFT
-			if top<0: top = packed&15
-			elif packed&15!=top: return false
+			if top<0: top = packed&MATERIAL_MASK
+			elif packed&MATERIAL_MASK!=top: return false
 	for dy in range(-REACH,REACH+1):
 		for dx in range(-REACH,REACH+1):
 			var kind := str(cell(at+Vector2i(dx,dy)).get("kind",""))
@@ -876,10 +895,10 @@ func _wall_segments(mid: Vector2, normal: Vector2, bottom: int, top: int, natura
 ## Surface key of the step (step-1..step) of an edited column.
 static func _step_key(edit: Vector3i, step: int, natural: String) -> String:
 	var packed := edit.y>>LAYER_SHIFT
-	var first := packed&15
-	var first_count := (packed>>4)&255
-	var second := (packed>>12)&15
-	var second_count := (packed>>16)&255
+	var first := packed&MATERIAL_MASK
+	var first_count := (packed>>COUNT_SHIFT)&255
+	var second := (packed>>SECOND_SHIFT)&MATERIAL_MASK
+	var second_count := (packed>>SECOND_COUNT_SHIFT)&255
 	if step>edit.x: return natural
 	if first>0 and step>edit.x-first_count: return "mside:"+MaterialRegistry.id_of(first)
 	if second>0 and step>edit.x-first_count-second_count: return "mside:"+MaterialRegistry.id_of(second)
@@ -890,7 +909,7 @@ func _top_key(point: Vector2, level: int) -> String:
 	var edit: Variant = columns.get(Vector2i(floori(point.x/COLUMN),floori(point.y/COLUMN)))
 	if edit==null: return ""
 	var column: Vector3i = edit
-	var first := (column.y>>LAYER_SHIFT)&15
+	var first := (column.y>>LAYER_SHIFT)&MATERIAL_MASK
 	if column.x!=level: return ""
 	if first>0: return "mtop:"+MaterialRegistry.id_of(first)
 	# Dug below the natural surface: the ground there is the biome's own
