@@ -11,7 +11,9 @@ and darkens with a turning page. The player tracks the open spread: a turn
 or flip moves it, and the next clip shows the pages that are really open.
 Animated pages (the element matrix) keep running, and each chapter tab shows
 on the side its chapter lies on (a chapter left of the open spread has its
-tab on the left block), the way the game will switch them.
+tab on the left block), the way the game will switch them: a turn or flip
+that crosses a chapter carries its tab with the page's outer edge
+(clip.json tab_path), and the closed book shows all tabs.
 """
 from __future__ import annotations
 
@@ -99,17 +101,35 @@ async function preload(){const jobs=[];
 function pageFor(c,role,s,tick){const off=(D.rolePage[c]||{})[role]??D.rolePage['*'][role];
   if(off===undefined)return null;const i=2*s+off;if(i<0||i>=D.pages.length)return null;
   const p=D.pages[i];return pages[p.frames[tick%p.frames.length]];}
-function tabShown(t,s){const k=t-1, n=D.chapters.length, left=k>=n, start=D.chapters[k%n].start_spread;
-  return left===(s>=1&&start<=s);}
+const SHEETS=['A','B','C','D'];
+const sprites={};
+function buildSprites(){const f=pix.static_open[0].frame, t=pix.static_open[0].tabs;
+  for(let p=0;p<t.data.length;p+=4){const id=t.data[p];if(!id)continue;const q=p/4;
+    (sprites[id]=sprites[id]||[]).push([q%f.width,Math.floor(q/f.width),f.data[p],f.data[p+1],f.data[p+2]]);}}
+function closedPose(c,i){return c==='static_closed'||c==='close'||(c==='open'&&i<D.clips[c].frames-1);}
+// chapter index -> sheet whose page carries its tab across the spine in this clip
+function carried(c,s){const out={};D.chapters.forEach((ch,k)=>{const st=ch.start_spread;
+  if(c==='turn_fwd'&&st===s+1)out[k]='A';if(c==='turn_back'&&st===s)out[k]='A';
+  SHEETS.forEach((sh,j)=>{if(c==='flip_fwd'&&st===s+j+1)out[k]=sh;if(c==='flip_back'&&st===s-j)out[k]=sh;});});return out;}
+function tabShown(t,s,closed,moving){ // moving: chapter -> carrying sheet present in this frameconst k=t-1, n=D.chapters.length, left=k>=n;
+  if((k%n) in moving)return false;if(closed)return !left;
+  return left===(s>=1&&D.chapters[k%n].start_spread<=s);}
 function composite(c,i,s,tick){const key=c+'|'+i+'|'+s+'|'+cards+'|'+tick;if(cache[key])return cache[key];
   const f=pix[c][i].frame, uv=pix[c][i].uv.data, tb=pix[c][i].tabs.data, out=new ImageData(new Uint8ClampedArray(f.data),f.width,f.height);
-  for(let p=0;p<tb.length;p+=4){if(tb[p]&&!tabShown(tb[p],s))out.data[p+3]=0;}
+  const closed=closedPose(c,i), path=D.clips[c].tab_path[i]||{}, moving={};
+  for(const [k,sh] of Object.entries(carried(c,s)))if(path[sh])moving[k]=sh;
+  for(let p=0;p<tb.length;p+=4){if(tb[p]&&!tabShown(tb[p],s,closed,moving))out.data[p+3]=0;}
   if(cards){const roles=D.clips[c].slot_roles, o=out.data, pageOf={};
     for(let p=0;p<uv.length;p+=4){if(!uv[p+3])continue;const slot=uv[p+2]&D.slotMask, tone=(uv[p+2]>>D.slotBits)-1;
       if(!(slot in pageOf))pageOf[slot]=pageFor(c,roles[String(slot)],s,tick);const pg=pageOf[slot];if(!pg)continue;
       const t=(uv[p+1]*pg.width+uv[p])*4;if(pg.data[t+3]<128)continue;
       const col=D.shade[pg.data[t]+','+pg.data[t+1]+','+pg.data[t+2]][tone];
       o[p]=col[0];o[p+1]=col[1];o[p+2]=col[2];o[p+3]=255;}}
+  const n=D.chapters.length;
+  for(const [k,sh] of Object.entries(moving)){const [dx,dy,side]=path[sh][k];
+    for(const [x,y,r,g,b] of sprites[side==='right'?+k+1:n+ +k+1]||[]){const X=x+dx,Y=y+dy;
+      if(X<0||Y<0||X>=f.width||Y>=f.height)continue;const q=(Y*f.width+X)*4;
+      out.data[q]=r;out.data[q+1]=g;out.data[q+2]=b;out.data[q+3]=255;}}
   return cache[key]=out;}
 function contentTick(){return Math.floor(performance.now()/CONTENT_TICK);}
 function show(){const m=D.clips[clip];view.width=glowC.width=m.frame_size[0];view.height=glowC.height=m.frame_size[1];
@@ -141,7 +161,7 @@ document.getElementById('glowbtn').onclick=e=>{const on=document.getElementById(
   b.onclick=()=>{document.getElementById('stage').className=k;document.querySelectorAll('#bgs button').forEach(x=>x.classList.toggle('on',x===b));};
   if(k==='space')b.classList.add('on');document.getElementById('bgs').appendChild(b);});
 setInterval(()=>{if(clip&&pix[clip])view.getContext('2d').putImageData(composite(clip,frame,spread,contentTick()%8),0,0);},CONTENT_TICK/2);
-preload().then(startSeq).catch(u=>{document.getElementById('load').textContent='Fehlt: '+u;});
+preload().then(buildSprites).then(startSeq).catch(u=>{document.getElementById('load').textContent='Fehlt: '+u;});
 </script></body></html>
 """
 
@@ -150,9 +170,10 @@ def main() -> None:
     clips = {}
     for clip in SPEC["clips"]:
         meta_path = FRAMES / clip / "clip.json"
-        if meta_path.exists() and (FRAMES / clip / "tabs_000.png").exists():   # posted by the current post
-            meta = json.loads(meta_path.read_text())
-            clips[clip] = {k: meta[k] for k in ("frames", "durations_ms", "loop", "rationale", "frame_size", "slot_roles")}
+        meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+        if "tab_path" in meta:   # posted by the current post (tab maps and paths)
+            clips[clip] = {k: meta[k] for k in ("frames", "durations_ms", "loop", "rationale", "frame_size", "slot_roles",
+                                                "tab_path")}
     present = set(clips)
     book = json.loads((CARDS / "pages.json").read_text())
     data = {"clips": clips, "sequence": [s for s in SEQUENCE if s[0] in present], "hold": HOLD_MS,

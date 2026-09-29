@@ -354,14 +354,14 @@ decisions 2026-09-29, each asked with options:
 
 | Part | What |
 |---|---|
-| `tools/blender_pixel/ui/dusk_codex/codex.json` | Layout, palette (named colours → C+ ramps), chapters (colour, icon), light and tone cuts, clips (frames, durations, rationale, slot roles), curl shapes (`sanft`, `flip`), idle motes |
+| `tools/blender_pixel/ui/dusk_codex/codex.json` | Layout, palette (named colours → C+ ramps), chapters (colour, icon), light and tone cuts, clips (frames, durations, rationale, slot roles), curl shape set `sanft` (turns and flips), idle motes |
 | `textures.py`, `cover_art.py` | Pixel textures at one texel per output pixel; cover art: rift cracks (wandering, branching, bright core, teal seam, scorched rim), roots, seam, chapter tab atlas; crack ends → `cover_marks.json` |
 | `geometry.py` | Pure-Python mesh and poses: front half about the spine, spine arc, per-row sheet curl, strap and ribbon, chapter tabs, rivets, prongs, crystal shards |
 | `build_master.py` | `art/blender/ui/dusk_codex/dusk_codex_master.blend`: one mesh, a shape key per frame, one stepped action per clip (CONSTANT, keys 2 frames apart), shared render rig (key light 60° high, rim off, ambient 0.3) |
 | `render.py` | Per frame at 2× supersample: albedo, light (clay + shadows), depth (16-bit), uv (page texel x/y + slot; tabs as slot codes 33+) |
 | `post.py` | C+ post (fixed tone cuts), depth inner lines, navy outline round the book without its tabs; frame, glow mask, opaque UV map (R/G texel, B slot + tone in the high nibble; a canvas premultiplies alpha), tab map (tab + 1), idle energy pixels |
 | `page_kit.py`, `pixelfont.py`, `cards.py`, `codex_pages.py` | Placeholder page content: beings (profile + detail), title page, contents, element legend + animated circle of forces (relations and colours read from `element_matrix.gd` / `entity.gd`), Sylvaroth over two spreads (approved tier-1 lines; unfound lines in runes); `cards.py` assembles the demo book (`pages.json`: order, animation frames, chapter start spreads; `shade.json`) |
-| `review.py` | `build/codex/review.html` (launch config `codex-review`, port 8769): canvas player that preloads every frame, draws the pages through the UV maps, switches tabs by chapter, tracks the open spread, runs animated pages |
+| `review.py` | `build/codex/review.html` (launch config `codex-review`, port 8769): canvas player that preloads every frame, draws the pages through the UV maps, switches tabs by chapter (a turn or flip carries a crossing chapter's tab along the page edge, clip.json `tab_path`; the closed book shows all tabs), tracks the open spread, runs animated pages |
 
 Slots: 0 left page, 1 right page, 2+2i / 3+2i front / back of sheet i (A–D);
 `slot_roles` per clip say which page each slot shows. Checked 2026-09-29:

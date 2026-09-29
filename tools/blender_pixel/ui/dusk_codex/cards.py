@@ -193,7 +193,7 @@ def book() -> tuple[list, dict]:
     # starts where the next filled one does (it would stand right before it)
     first = {"beings": spread["slime_profile"], "elements": spread["elements_legend"],
              "ancients": spread["sylvaroth_0"]}
-    starts, following = {}, first["ancients"]
+    starts, following = {}, (len(order) + 1) // 2   # a trailing empty chapter starts on the spread after the last
     for chapter in reversed(SPEC["chapters"]):
         following = first.get(chapter["id"], following)
         starts[chapter["id"]] = following

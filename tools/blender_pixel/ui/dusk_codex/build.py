@@ -2,7 +2,7 @@
 
     python3 tools/blender_pixel/ui/dusk_codex/build.py                 # everything
     python3 tools/blender_pixel/ui/dusk_codex/build.py --post-only     # re-run the pixel post and the page
-    python3 tools/blender_pixel/ui/dusk_codex/build.py --clips idle turn_fwd@sanft
+    python3 tools/blender_pixel/ui/dusk_codex/build.py --clips idle turn_fwd
 
 Output (git-ignored): build/codex/ (raw passes, frames, cards, review.html;
 launch config `codex-review`, port 8769).

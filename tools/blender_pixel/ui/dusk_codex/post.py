@@ -223,7 +223,7 @@ def post_clip(clip: str, flat: float) -> dict:
         tabs.save(dest / f"tabs_{i:03d}.png")
     meta = {"clip": clip, "frames": len(man["frames"]), "durations_ms": spec["durations_ms"], "loop": spec["loop"],
             "slot_roles": spec.get("slot_roles", {}), "rationale": spec.get("rationale", ""),
-            "flat_light": flat, "frame_size": list(art.size)}
+            "flat_light": flat, "frame_size": list(art.size), "tab_path": geometry.tab_paths(clip)}
     (dest / "clip.json").write_text(json.dumps(meta, indent=2))
     return meta
 

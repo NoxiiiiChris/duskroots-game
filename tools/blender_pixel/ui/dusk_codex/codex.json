@@ -13,7 +13,8 @@
     "2026-09-29 look": "rift artefact: navy leather, bronze corner fittings and clasp, teal rift crystal on the cover, thin glowing rune lines; parchment pages with corner ornaments; Duskroot palette, navy outline",
     "2026-09-29 review 1": "turns: variant sanft; timing ok; a spread per being, important beings (Ancients) may take several spreads of text; idle a bit livelier; cover more detailed in the Duskroot style (glowing, energy-charged rift cracks, ...); a table of contents; rebrand: D\u00e4mmerkodex (EN Dusk Codex); coloured chapter tabs",
     "2026-09-29 chapters": "plan: beings, materials & fusions, shapes, Ancients & lore; added: places & traces, elements, chronicle, companions; later (user): spells, avatars (bonds with the Ancients) and their abilities",
-    "2026-09-29 element matrix": "an element-matrix page after the user's circle reference, subtly animated"
+    "2026-09-29 element matrix": "an element-matrix page after the user's circle reference, subtly animated",
+    "2026-09-29 review 2": "a tab travels visibly with the turning page when a turn crosses its chapter; the closed book always shows all ten tabs; Avatare is the last chapter; the cover's shadow on the contents while opening stays; fast flips use the sanft curl"
   },
   "layout_notes": "All lengths in px units (1 unit = 1 output px across, 0.01 m in Blender). Flat parts are placed so every flat texel lands on one output pixel: depths are screen rows / sin(el), heights are screen rows / cos(el).",
   "layout": {
@@ -449,25 +450,25 @@
     },
     "tab_7": {
       "rgb": [
-        184,
-        156,
-        66
-      ],
-      "kind": "diffuse"
-    },
-    "tab_8": {
-      "rgb": [
         78,
         130,
         70
       ],
       "kind": "diffuse"
     },
-    "tab_9": {
+    "tab_8": {
       "rgb": [
         44,
         96,
         104
+      ],
+      "kind": "diffuse"
+    },
+    "tab_9": {
+      "rgb": [
+        184,
+        156,
+        66
       ],
       "kind": "diffuse"
     },
@@ -696,7 +697,7 @@
         100,
         100
       ],
-      "shapes": "flip",
+      "shapes": "sanft",
       "loop": false,
       "slot_roles": {
         "0": "left_old",
@@ -789,7 +790,7 @@
         100,
         100
       ],
-      "shapes": "flip",
+      "shapes": "sanft",
       "loop": false,
       "slot_roles": {
         "0": "left_new",
@@ -1043,40 +1044,6 @@
         "lead": 1.0,
         "power": 3.0
       }
-    },
-    "flip": {
-      "flat": {
-        "angle": 0,
-        "bend": 0
-      },
-      "pull": {
-        "angle": 30,
-        "bend": 76,
-        "lead": 0.45,
-        "power": 1.8
-      },
-      "rise": {
-        "angle": 80,
-        "bend": 46,
-        "lead": 0.25,
-        "power": 1.3
-      },
-      "over": {
-        "angle": 118,
-        "bend": -40,
-        "lead": 0.1,
-        "power": 1.2
-      },
-      "fall": {
-        "angle": 158,
-        "bend": -44,
-        "lead": 0.0,
-        "power": 1.6
-      },
-      "flat_done": {
-        "angle": 180,
-        "bend": 0
-      }
     }
   },
   "key_step": 2,
@@ -1215,25 +1182,6 @@
       ]
     },
     {
-      "id": "avatars",
-      "de": "Avatare",
-      "en": "Avatars",
-      "rgb": [
-        184,
-        156,
-        66
-      ],
-      "icon": [
-        "X.X.X.X",
-        "XXXXXXX",
-        ".......",
-        "..XXX..",
-        ".X...X.",
-        "..XXX..",
-        "......."
-      ]
-    },
-    {
       "id": "places",
       "de": "Orte & Spuren",
       "en": "Places & Traces",
@@ -1270,9 +1218,28 @@
         ".X.X.X.",
         "X..X..X"
       ]
+    },
+    {
+      "id": "avatars",
+      "de": "Avatare",
+      "en": "Avatars",
+      "rgb": [
+        184,
+        156,
+        66
+      ],
+      "icon": [
+        "X.X.X.X",
+        "XXXXXXX",
+        ".......",
+        "..XXX..",
+        ".X...X.",
+        "..XXX..",
+        "......."
+      ]
     }
   ],
-  "tab_notes": "Chapter tabs: one per chapter on each board (right tabs 0..9, left tabs 10..19), a thin tongue in the board's thickness sticking out tab_out px past the cover edge, so a tab never overlaps the book on screen and hiding it only frees background. Tab i sits at page texel row tab_first_row + i * tab_pitch, plus tab_split_gap for the lower half (the clasp sits between the halves). The front half's tabs exist only while the book lies open (open/close frames have none, the game brings them in after opening). frames/<clip>/tabs_NNN.png marks their pixels (value = tab index + 1) so the game shows each tab on the side its chapter lies on.",
+  "tab_notes": "Chapter tabs: one per chapter on each board (right tabs 0..9, left tabs 10..19), a thin tongue in the board's thickness sticking out tab_out px past the cover edge, so a tab never overlaps the book on screen and hiding it only frees background. Tab i sits at page texel row tab_first_row + i * tab_pitch, plus tab_split_gap for the lower half (the clasp sits between the halves). The front half's tabs exist only while the book lies open (open/close frames have none, the game brings them in after opening). frames/<clip>/tabs_NNN.png marks their pixels (value = tab index + 1) so the game shows each tab on the side its chapter lies on. Each clip.json carries tab_path: per frame and sheet the screen offset (dx, dy) of the sheet's outer edge at every tab row from its rest on the current side, and that side; a tab whose chapter the page carries is drawn there instead of at rest.",
   "motes": {
     "notes": "Idle: single energy pixels rise from the margin rift cracks (textures cover_marks.json) on both open boards: rise px per frame, alive `life` of every 6 frames.",
     "rise": 2,
