@@ -359,8 +359,9 @@ bars). Fine-tune first; no game integration yet.
 | `geometry.py` | Pure-Python mesh and poses: front half turns about the spine at page height, spine arc, per-row sheet curl (tangent angle `angle + bend·t^power`, bottom-corner `lead`), strap and ribbon polylines; stretch self-check |
 | `build_master.py` | `art/blender/ui/bestiary_book/bestiary_book_master.blend`: one mesh, a shape key per frame, one stepped action per clip (CONSTANT, keys 2 frames apart), shared render rig (key light 60° high, rim off, ambient 0.3) |
 | `render.py` | Per frame at 2× supersample: albedo, light (clay + shadows), depth (16-bit), uv (page texel x/y + slot) |
-| `post.py` | C+ post: majority material, tone step against the flat page (fixed cuts, no flicker), lone steps folded, depth inner lines, navy outline; writes frame, glow mask and UV map (R/G texel, B slot, A tone code) |
-| `cards.py`, `review.py` | Demo cards mapped through the UV maps (they bend and shade with the page), `build/book/review.html` (launch config `book-review`, port 8769) |
+| `post.py` | C+ post: majority material, tone step against the flat page (fixed cuts, no flicker), lone steps folded, depth inner lines, navy outline; writes frame, glow mask and an opaque UV map (R/G texel, B slot + tone in the high nibble; a canvas premultiplies alpha, so nothing may live in A) |
+| `cards.py`, `pixelfont.py` | Placeholder bestiary cards, a spread per being (user 2026-09-29: "Pokédex"): profile card (number, name, portrait 1:1, the eight elements with the possible ones lit, hearts, level, labelled stats, kind) and detail card (variants, home, size, nature, element rule, lore, sightings); undiscovered beings get a rune-script name and a readable hint. Own 5x7 pixel font (Pixelify at 10 px rastered unevenly) |
+| `review.py` | `build/book/review.html` (launch config `book-review`, port 8769): canvas player that preloads every frame (no reload flicker) and draws the cards into each frame through its UV map in the browser, like the game will; it tracks the open spread across turns and flips |
 
 Slots: 0 left page, 1 right page, 2+2i / 3+2i front / back of sheet i (A–D);
 `slot_roles` per clip say which page each slot shows, so the game can later

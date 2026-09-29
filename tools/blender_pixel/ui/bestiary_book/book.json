@@ -68,7 +68,7 @@
     ]
   },
   "slots": {
-    "notes": "UV/slot map (exports/uv): R = page texel x, G = page texel y (0..page_w-1, 0..page_h-1, y from the top), B = slot, A = 255 where page content may be drawn (0 on lines and ornament-free borders are still content). Slot 0 left block page, 1 right block page, 2+2i front and 3+2i back of sheet i (A..D). A sheet's front is the side facing up while it lies on the right.",
+    "notes": "UV/slot map (frames/<clip>/uv_NNN.png, opaque): R = page texel x, G = page texel y (0..page_w-1, 0..page_h-1, y from the top), B = slot | (tone index + 1) << 4 (tone 0 deep, 1 shadow, 2 base, 3 light), A = 255 where page content may be drawn, 0 elsewhere (inner lines included). Slot 0 left block page, 1 right block page, 2+2i front and 3+2i back of sheet i (A..D). A sheet's front is the side facing up while it lies on the right.",
     "sheets": [
       "A",
       "B",

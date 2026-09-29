@@ -2,12 +2,13 @@
 
     python3 tools/blender_pixel/ui/bestiary_book/review.py
 
-Composites the demo cards (cards.py) onto every frame through its UV map,
-the way the game will draw real entries later: each page pixel takes its
-card texel, shaded with the pixel's tone step through the same C+ ramp as
-the book (so a card bends and darkens with a turning page). Writes
-card_NNN.png next to each frame and one HTML player (clips, variants,
-native size and zoom, cards on or off, glow preview, the whole sequence).
+A canvas player that preloads every frame (no image swaps while playing,
+user 2026-09-29: the page turn flickered) and draws the demo cards
+(cards.py) into each frame through its UV map, the way the game will draw
+real entries: each page pixel takes its card texel, shaded with the pixel's
+tone step through the book's C+ ramp (cards.py shade.json), so a card bends
+and darkens with a turning page. The player tracks the open spread: a turn
+or flip moves it, and the next clip shows the pages that are really open.
 """
 from __future__ import annotations
 
@@ -15,56 +16,32 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image
-
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
-sys.path.insert(0, str(HERE.parents[1] / "props"))
-import world_props  # noqa: E402
 sys.path.insert(0, str(HERE))
-from post import BASE_TONE, TONE_CODE  # noqa: E402
+from post import SLOT_BITS  # noqa: E402
 
 SPEC = json.loads((HERE / "book.json").read_text())
 BOOK = REPO / "build/book"
 FRAMES = BOOK / "frames"
 CARDS = BOOK / "cards"
-STEP_OF_CODE = {code: step for step, code in TONE_CODE.items()}
 SEQUENCE = [("static_closed", 1), ("open", 1), ("idle", 2), ("turn_fwd", 1), ("idle", 1), ("turn_back", 1),
             ("flip_fwd", 1), ("idle", 1), ("flip_back", 1), ("close", 1), ("static_closed", 1)]
 HOLD_MS = 800   # static frames inside the sequence
+# Spread change per clip and the page index (relative to the open spread's left page 2s) of every slot role.
+SPREAD_STEP = {"turn_fwd": 1, "turn_back": -1, "flip_fwd": 4, "flip_back": -4}
+ROLE_PAGE = {
+    "*": {"left": 0, "right": 1, "left_old": 0, "right_old": 1},
+    "turn_fwd": {"left_new": 2, "right_new": 3},
+    "turn_back": {"left_new": -2, "right_new": -1},
+    "flip_fwd": {**{f"between_{k}": 1 + k for k in range(1, 7)}, "left_new": 8, "right_new": 9},
+    "flip_back": {**{f"between_{k}": -k for k in range(1, 7)}, "right_new": -7, "left_new": -8},
+}
+# Where a clip starts when played on its own (a backward turn needs a spread behind it).
+SOLO_SPREAD = {"turn_back": 1, "flip_back": 4}
 
 
-def composite_clip(clip: str, pages: dict, roles: dict) -> None:
-    meta = json.loads((FRAMES / clip / "clip.json").read_text())
-    shade: dict = {}
-    for i in range(meta["frames"]):
-        art = Image.open(FRAMES / clip / f"frame_{i:03d}.png").convert("RGBA")
-        uv = Image.open(FRAMES / clip / f"uv_{i:03d}.png").convert("RGBA")
-        out, U = art.load(), uv.load()
-        for y in range(art.height):
-            for x in range(art.width):
-                r, g, slot, code = U[x, y]
-                if not code:
-                    continue
-                role = meta["slot_roles"].get(str(slot))
-                page = pages.get(roles.get(role, ""))
-                if page is None:
-                    continue
-                c = page[r, g]
-                if c[3] < 128:
-                    continue
-                key = (c[:3], code)
-                if key not in shade:
-                    shade[key] = tuple(world_props.ramp(c[:3])[BASE_TONE + STEP_OF_CODE[code]])
-                out[x, y] = shade[key] + (255,)
-        art.save(FRAMES / clip / f"card_{i:03d}.png")
-
-
-def page_html(clips: dict) -> str:
-    present = {name.split("@")[0] for name in clips}
-    data = json.dumps({"clips": clips, "sequence": [s for s in SEQUENCE if s[0] in present], "hold": HOLD_MS,
-                       "defaults": SPEC["default_variants"]})
-    return """<!doctype html>
+PAGE = """<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bestiarium Vorschau</title>
 <style>
@@ -82,10 +59,11 @@ button.on{border-color:var(--accent);color:var(--accent)}button:hover{border-col
 #stage{display:flex;align-items:center;justify-content:center;overflow:auto;padding:16px;position:relative}
 #stage.space{background:radial-gradient(ellipse at 50% 40%,#1c2344 0,#0b0e1c 70%)}#stage.grey{background:#3a3d46}
 #stage.check{background:repeating-conic-gradient(#2b2e38 0 25%,#353945 0 50%) 0 0/16px 16px}
-#wrap{position:relative;line-height:0}#wrap img{image-rendering:pixelated;display:block}
-#glow{position:absolute;left:0;top:0;mix-blend-mode:screen;filter:blur(3px) brightness(1.4);opacity:.0;pointer-events:none}
+#wrap{position:relative;line-height:0}canvas{image-rendering:pixelated;display:block}
+#glow{position:absolute;left:0;top:0;mix-blend-mode:screen;filter:blur(3px) brightness(1.4);opacity:0;pointer-events:none}
 #wrap.glow #glow{opacity:.55}
 #info{position:absolute;left:16px;bottom:12px;color:var(--dim);font-size:12px;line-height:1.5;max-width:60%}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim)}
 @media (max-width:760px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}}
 </style></head><body>
 <header><h1>Bestiarium · Buch-Vorschau</h1><span>Blender-Master → gestufte Posen → Duskroot-C+-Pixel-Post · 432×360 nativ · im Spiel 2×</span></header>
@@ -97,35 +75,59 @@ button.on{border-color:var(--accent);color:var(--accent)}button:hover{border-col
 <h2>Seiten</h2><div class="row"><button id="cards" class="on">Karten</button><button id="glowbtn">Glow</button></div>
 <h2>Hintergrund</h2><div class="row" id="bgs"></div>
 </aside>
-<section id="stage" class="space"><div id="wrap"><img id="img" alt="Buch-Frame"><img id="glow" alt=""></div><div id="info"></div></section>
+<section id="stage" class="space"><div id="load">Lade Frames …</div><div id="wrap"><canvas id="view"></canvas><canvas id="glow"></canvas></div><div id="info"></div></section>
 </main>
 <script>
 const D=__DATA__;
-let clip=null, frame=0, playing=true, zoom=2, cards=true, timer=null, seq=null;
-const img=document.getElementById('img'), glow=document.getElementById('glow'), info=document.getElementById('info');
-function variant(base){const names=Object.keys(D.clips).filter(n=>n.split('@')[0]===base);
-  return names.find(n=>n.endsWith('@'+(D.defaults[base]||'')))||names[0];}
-function src(c,i,kind){return 'frames/'+encodeURIComponent(c)+'/'+kind+'_'+String(i).padStart(3,'0')+'.png';}
-function show(){const c=D.clips[clip];img.src=src(clip,frame,cards?'card':'frame');glow.src=src(clip,frame,'glow');
-  const w=c.frame_size[0]*zoom,h=c.frame_size[1]*zoom;img.style.width=glow.style.width=w+'px';img.style.height=glow.style.height=h+'px';
-  info.innerHTML='<b>'+clip+'</b> · Frame '+(frame+1)+'/'+c.frames+' · '+c.durations_ms[frame]+' ms'+(c.loop?' · Loop':'')+'<br>'+(c.rationale||'');}
-function tick(){clearTimeout(timer);if(!playing)return;const c=D.clips[clip];let d=c.durations_ms[frame];
-  if(seq&&c.frames===1)d=D.hold;
-  timer=setTimeout(()=>{if(frame<c.frames-1){frame++;}else if(seq){nextSeq();return;}else{frame=0;}show();tick();},d);}
-function select(name){seq=null;clip=name;frame=0;mark();show();tick();}
-function mark(){document.querySelectorAll('[data-clip]').forEach(b=>b.classList.toggle('on',b.dataset.clip===clip));
+const view=document.getElementById('view'), glowC=document.getElementById('glow'), info=document.getElementById('info');
+let clip=null, frame=0, spread=0, playing=true, zoom=2, cards=true, timer=null, seq=null;
+const pix={}, pages={}, cache={};
+function base(n){return n.split('@')[0];}
+function variant(b){const names=Object.keys(D.clips).filter(n=>base(n)===b);return names.find(n=>n.endsWith('@'+(D.defaults[b]||'')))||names[0];}
+function src(c,i,k){return 'frames/'+encodeURIComponent(c)+'/'+k+'_'+String(i).padStart(3,'0')+'.png';}
+function load(url){return new Promise((ok,bad)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');
+  c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);ok(x.getImageData(0,0,im.width,im.height));};
+  im.onerror=()=>bad(url);im.src=url;});}
+async function preload(){const jobs=[];
+  for(const [c,m] of Object.entries(D.clips)){pix[c]=[];for(let i=0;i<m.frames;i++){pix[c][i]={};
+    for(const k of ['frame','uv','glow'])jobs.push(load(src(c,i,k)).then(d=>pix[c][i][k]=d));}}
+  D.pages.forEach(p=>jobs.push(load('cards/'+p+'.png').then(d=>pages[p]=d)));
+  await Promise.all(jobs);document.getElementById('load').remove();}
+function pageFor(c,role,s){const b=base(c);const off=(D.rolePage[b]||{})[role]??D.rolePage['*'][role];
+  if(off===undefined)return null;const i=2*s+off;return i>=0&&i<D.pages.length?pages[D.pages[i]]:null;}
+function composite(c,i,s){const key=c+'|'+i+'|'+s+'|'+cards;if(cache[key])return cache[key];
+  const f=pix[c][i].frame, uv=pix[c][i].uv.data, out=new ImageData(new Uint8ClampedArray(f.data),f.width,f.height);
+  if(cards){const roles=D.clips[c].slot_roles, o=out.data, pageOf={};
+    for(let p=0;p<uv.length;p+=4){if(!uv[p+3])continue;const slot=uv[p+2]&D.slotMask, tone=(uv[p+2]>>D.slotBits)-1;
+      if(!(slot in pageOf))pageOf[slot]=pageFor(c,roles[String(slot)],s);const pg=pageOf[slot];if(!pg)continue;
+      const t=(uv[p+1]*pg.width+uv[p])*4;if(pg.data[t+3]<128)continue;
+      const c=D.shade[pg.data[t]+','+pg.data[t+1]+','+pg.data[t+2]][tone];
+      o[p]=c[0];o[p+1]=c[1];o[p+2]=c[2];o[p+3]=255;}}
+  return cache[key]=out;}
+function show(){const m=D.clips[clip];view.width=glowC.width=m.frame_size[0];view.height=glowC.height=m.frame_size[1];
+  view.getContext('2d').putImageData(composite(clip,frame,spread),0,0);glowC.getContext('2d').putImageData(pix[clip][frame].glow,0,0);
+  for(const c of [view,glowC]){c.style.width=m.frame_size[0]*zoom+'px';c.style.height=m.frame_size[1]*zoom+'px';}
+  info.innerHTML='<b>'+clip+'</b> · Frame '+(frame+1)+'/'+m.frames+' · '+m.durations_ms[frame]+' ms'+(m.loop?' · Loop':'')+' · Doppelseite '+(spread+1)+'<br>'+(m.rationale||'');}
+function advance(){const m=D.clips[clip];if(frame<m.frames-1){frame++;return;}
+  if(seq){spread+=D.spreadStep[base(clip)]||0;seq.i=(seq.i+1)%seq.list.length;if(seq.i===0)spread=0;clip=seq.list[seq.i];frame=0;mark();return;}
+  frame=0;}
+function tick(){clearTimeout(timer);if(!playing)return;const m=D.clips[clip];const d=(seq&&m.frames===1)?D.hold:m.durations_ms[frame];
+  timer=setTimeout(()=>{advance();show();tick();},d);}
+function select(n){seq=null;clip=n;frame=0;spread=D.solo[base(n)]||0;mark();show();tick();}
+function mark(){document.querySelectorAll('[data-clip]').forEach(b=>b.classList.toggle('on',!seq&&b.dataset.clip===clip));
   document.getElementById('seq').classList.toggle('on',!!seq);}
-function nextSeq(){seq.i++;if(seq.i>=seq.list.length){seq.i=0;}clip=seq.list[seq.i];frame=0;mark();show();tick();}
-document.getElementById('seq').onclick=()=>{const list=[];D.sequence.forEach(([b,n])=>{for(let k=0;k<n;k++)list.push(variant(b));});
-  seq={list,i:0};clip=list[0];frame=0;playing=true;document.getElementById('play').textContent='Pause';mark();show();tick();};
-const groups={};Object.keys(D.clips).forEach(n=>{const b=n.split('@')[0];(groups[b]=groups[b]||[]).push(n);});
-const box=document.getElementById('clips');
+function startSeq(){const list=[];D.sequence.forEach(([b,n])=>{for(let k=0;k<n;k++)list.push(variant(b));});
+  seq={list,i:0};clip=list[0];frame=0;spread=0;playing=true;document.getElementById('play').textContent='Pause';mark();show();tick();}
+function stop(){playing=false;document.getElementById('play').textContent='Play';clearTimeout(timer);}
+document.getElementById('seq').onclick=startSeq;
+const groups={};Object.keys(D.clips).forEach(n=>{(groups[base(n)]=groups[base(n)]||[]).push(n);});
 Object.entries(groups).forEach(([b,names])=>{const div=document.createElement('div');div.className='clip';
-  div.innerHTML='<b>'+b+'</b>';names.forEach(n=>{const bt=document.createElement('button');bt.dataset.clip=n;
-  bt.textContent=n.includes('@')?n.split('@')[1]:'abspielen';bt.onclick=()=>select(n);div.appendChild(bt);});box.appendChild(div);});
+  const t=document.createElement('b');t.textContent=b;div.appendChild(t);
+  names.forEach(n=>{const bt=document.createElement('button');bt.dataset.clip=n;bt.textContent=n.includes('@')?n.split('@')[1]:'abspielen';
+  bt.onclick=()=>select(n);div.appendChild(bt);});document.getElementById('clips').appendChild(div);});
 document.getElementById('play').onclick=e=>{playing=!playing;e.target.textContent=playing?'Pause':'Play';tick();};
-document.getElementById('prev').onclick=()=>{playing=false;document.getElementById('play').textContent='Play';frame=(frame-1+D.clips[clip].frames)%D.clips[clip].frames;show();};
-document.getElementById('next').onclick=()=>{playing=false;document.getElementById('play').textContent='Play';frame=(frame+1)%D.clips[clip].frames;show();};
+document.getElementById('prev').onclick=()=>{stop();frame=(frame-1+D.clips[clip].frames)%D.clips[clip].frames;show();};
+document.getElementById('next').onclick=()=>{stop();frame=(frame+1)%D.clips[clip].frames;show();};
 [1,2,3].forEach(z=>{const b=document.createElement('button');b.textContent=z+'×';b.onclick=()=>{zoom=z;
   document.querySelectorAll('#zoom button').forEach(x=>x.classList.toggle('on',x===b));show();};if(z===zoom)b.classList.add('on');document.getElementById('zoom').appendChild(b);});
 document.getElementById('cards').onclick=e=>{cards=!cards;e.target.classList.toggle('on',cards);show();};
@@ -133,23 +135,25 @@ document.getElementById('glowbtn').onclick=e=>{const on=document.getElementById(
 [['space','Weltraum'],['grey','Grau'],['check','Raster']].forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;
   b.onclick=()=>{document.getElementById('stage').className=k;document.querySelectorAll('#bgs button').forEach(x=>x.classList.toggle('on',x===b));};
   if(k==='space')b.classList.add('on');document.getElementById('bgs').appendChild(b);});
-document.getElementById('seq').click();
+preload().then(startSeq).catch(u=>{document.getElementById('load').textContent='Fehlt: '+u;});
 </script></body></html>
-""".replace("__DATA__", data)
+"""
 
 
 def main() -> None:
-    roles = json.loads((CARDS / "roles.json").read_text())
-    pages = {p.stem: Image.open(p).convert("RGBA").load() for p in CARDS.glob("*.png")}
     clips = {}
     for clip in SPEC["clips"]:
         meta_path = FRAMES / clip / "clip.json"
-        if not meta_path.exists():
-            continue
-        composite_clip(clip, pages, roles)
-        meta = json.loads(meta_path.read_text())
-        clips[clip] = {k: meta[k] for k in ("frames", "durations_ms", "loop", "rationale", "frame_size", "slot_roles")}
-    (BOOK / "review.html").write_text(page_html(clips))
+        if meta_path.exists():
+            meta = json.loads(meta_path.read_text())
+            clips[clip] = {k: meta[k] for k in ("frames", "durations_ms", "loop", "rationale", "frame_size", "slot_roles")}
+    present = {name.split("@")[0] for name in clips}
+    data = {"clips": clips, "sequence": [s for s in SEQUENCE if s[0] in present], "hold": HOLD_MS,
+            "defaults": SPEC["default_variants"], "pages": json.loads((CARDS / "pages.json").read_text()),
+            "shade": json.loads((CARDS / "shade.json").read_text()), "rolePage": ROLE_PAGE,
+            "spreadStep": SPREAD_STEP, "solo": SOLO_SPREAD,
+            "slotBits": SLOT_BITS, "slotMask": (1 << SLOT_BITS) - 1}
+    (BOOK / "review.html").write_text(PAGE.replace("__DATA__", json.dumps(data)))
     print(f"review -> {BOOK / 'review.html'}")
 
 

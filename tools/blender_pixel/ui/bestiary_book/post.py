@@ -12,7 +12,9 @@ surface keeps the authored texture colour exactly.
 Writes build/book/frames/<clip>/: frame_NNN.png (the art), glow_NNN.png
 (white = rune and crystal pixels for a glow shader), uv_NNN.png (R page
 texel x, G page texel y, B slot, A tone code where page content may be
-drawn: 63 deep, 127 shadow, 191 base, 255 light; 0 elsewhere).
+drawn: 255 there, 0 elsewhere). B = slot | (tone index + 1) << 4, tone index
+0 deep, 1 shadow, 2 base, 3 light: the map stays opaque, because a browser
+canvas premultiplies alpha and would shift the texel values).
 """
 from __future__ import annotations
 
@@ -34,7 +36,8 @@ OUT = REPO / "build/book/frames"
 POST = SPEC["post"]
 CUTS = SPEC["light"]["cuts"]
 OUTLINE = tuple(POST["outline"])
-TONE_CODE = {-2: 63, -1: 127, 0: 191, 1: 255}
+TONE_INDEX = {-2: 0, -1: 1, 0: 2, 1: 3}   # tone step -> index in the uv map's B high nibble
+SLOT_BITS = 4
 BASE_TONE = 3  # ramp index of the authored colour (line, deep, shadow, base, light)
 BLOCK_PAGES = (1, 2)  # uv B values of the two block pages (slot + 1)
 NONE = 255   # uv B value: no page
@@ -128,7 +131,7 @@ def frame(paths: dict, man: dict, flat: float, glow_level: int, crystal_level: i
             out[p] = TONES[name][BASE_TONE + st] + (255,)
         r, g, b, _ = uv[p]
         if 0 < b < NONE:
-            um[p] = (r, g, b - 1, TONE_CODE[st])
+            um[p] = (r, g, (b - 1) | (TONE_INDEX[st] + 1) << SLOT_BITS, 255)
     # C+ inner lines: a pixel under or beside a clearly nearer surface.
     for (x, y), d in depth.items():
         name = mat[x, y]
