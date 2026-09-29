@@ -6,7 +6,9 @@ extends Node
 signal defeated(brain: SlimeBrain)
 
 enum State { IDLE, WANDER, CHASE, RETURN, DEAD }
-const SIZES := {"small":{"scale":0.8,"health":0.7,"reach":0.85},"normal":{"scale":1.0,"health":1.0,"reach":1.0},"large":{"scale":1.3,"health":1.6,"reach":1.2}}
+## Size classes; scale (sprite and body): 0.5 / 0.7 / 1.0 m tall beside the
+## player (user 2026-09-29).
+const SIZES := {"small":{"scale":0.74,"health":0.7,"reach":0.85},"normal":{"scale":1.0,"health":1.0,"reach":1.0},"large":{"scale":1.45,"health":1.6,"reach":1.2}}
 const SENSE_RADIUS := 7.0
 const FORGET_RADIUS := 11.0
 const LEASH_RADIUS := 14.0
@@ -44,8 +46,8 @@ func configure(slime: SlimeMotion, record: Entity, size: String, player: Node3D,
 	home = slime.global_position
 	rng_state = seed_value
 	motion.element_tint = Entity.ELEMENT_TINTS.get(entity.primary_element,Color.WHITE)
+	motion.set_body_scale(float(SIZES[size_class].scale))
 	motion.play_spawn()
-	motion.visual.pixel_size = SlimeMotion.PIXEL_SIZE*float(SIZES[size_class].scale)
 	motion.contact_targets = [player] as Array[Node3D]
 	timer = 1.0+_roll()*2.0
 
@@ -77,7 +79,7 @@ func take_hit(amount: float, from: Vector3) -> void:
 
 func _physics_process(delta: float) -> void:
 	if motion==null: return
-	if footing.is_finite(): MobFooting.guard(motion,footing,SlimeMotion.BODY_RADIUS,ground_probe)
+	if footing.is_finite(): MobFooting.guard(motion,footing,motion.body_radius,ground_probe)
 	_snap_to_ground()
 	footing = motion.global_position
 	flash = maxf(0.0,flash-delta)

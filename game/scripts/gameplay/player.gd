@@ -10,7 +10,9 @@ const WHITE_GLOW_SHADER := preload("res://art/shaders/character/dr_character_whi
 ## into walls or objects behind the figure; radius = the body capsule.
 const SPRITE_SHADER := preload("res://art/shaders/character/dr_character_sprite.gdshader")
 const OCCLUDED_SHADER := preload("res://art/shaders/character/dr_character_occluded.gdshader")
-const SPRITE_DEPTH_RADIUS := 0.32
+## Body capsule radius (m); slime lunges measure their contact against it.
+const BODY_RADIUS := 0.32
+const SPRITE_DEPTH_RADIUS := BODY_RADIUS
 ## Farthest drop the ground blob shadow follows (m).
 const SHADOW_REACH := 6.0
 const CHARACTER_ID := "rifthollow"
@@ -162,7 +164,7 @@ func _ready() -> void:
 	collision_mask = PhysicsLayers.GROUND|PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.MOBS|PhysicsLayers.STRUCTURES
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.32
+	capsule.radius = BODY_RADIUS
 	capsule.height = 1.6
 	shape.shape = capsule
 	shape.position.y = 0.8

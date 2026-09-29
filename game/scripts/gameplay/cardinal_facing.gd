@@ -64,6 +64,13 @@ const VIEW_COS := 0.816496580927726
 ## taller so texels are square on screen and the sprite shows at its
 ## rendered size (user 2026-09-29: props and creatures).
 const UPRIGHT_ROW_SCALE := 1.0/VIEW_COS
+## Node scale of an upright creature sprite (rows UPRIGHT_ROW_SCALE tall).
+const UPRIGHT_SCALE := Vector3(1.0,UPRIGHT_ROW_SCALE,1.0)
+
+## World height of `texels` rows of an upright sprite with `pixel_size`
+## (jump lifts in texels, creature frames).
+static func upright_metres(texels: float, pixel_size: float) -> float:
+	return texels*pixel_size*UPRIGHT_ROW_SCALE
 
 static func screen_to_world(screen: Vector2) -> Vector3:
 	return Vector3(screen.x,0,screen.y).rotated(Vector3.UP,SCREEN_YAW)

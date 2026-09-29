@@ -9,7 +9,7 @@
   "note": "User decisions 2026-09-26, each asked with options",
   "rig": "own named rig with procedural symmetric weights; the GLB UniRig only as a joint-position guide (source_model.unirig_guide)",
   "directions": "8 directions, OctantFacing",
-  "frame": "112x112, game pivot (56,102), game PIXEL_SIZE 0.02 (unchanged moosling.gd contract)",
+  "frame": "112x112, game pivot (56,102), game PIXEL_SIZE 0.02 (unchanged moosling.gd contract; 0.0105 since the 2026-09-29 size check)",
   "colour": "full colour from the baked texture, toon light steps quantised to a palette derived from the reference; the cracks are energy lines that glow in the game, tinted by element (nature/moon/star)",
   "clips": "idle, walk, tame (one-shot on tamed), flee (own run in WARY), curious (near the player in CURIOUS)",
   "size": "model gate shows both normalisations (height 81 px, width 67 px) next to the reference",
@@ -281,8 +281,8 @@
     "up_R"
    ],
    "frame_count_rationale": "User 2026-09-26: waddle, 8 poses x 100 ms = 0.8 s per double step (today 8 x 120 ms, off the 10 fps grid)",
-   "ground_cycle_m": 0.42,
-   "ground_cycle_note": "game metres per loop: the stance foot slides 2*A (actions.A, master m) per half cycle; x 0.02/(1.28/96) converts master metres to game metres (game PIXEL_SIZE 0.02 vs render px). moosling.gd WALK_CYCLE_METRES; scales with pose_style stride",
+   "ground_cycle_m": 0.2205,
+   "ground_cycle_note": "game metres per loop: the stance foot slides 2*A (actions.A, master m) per half cycle; x 0.0105/(1.28/96) = x0.7875 converts master metres to game metres (game PIXEL_SIZE 0.0105 vs render px; was 0.02 until the 2026-09-29 size check). moosling.gd WALK_CYCLE_METRES; scales with pose_style stride",
    "game": {
     "height_px": [
      0,
@@ -345,7 +345,7 @@
     "antler_wiggle",
     "settle"
    ],
-   "frame_count_rationale": "User 2026-09-26: Freudensprung, one-shot on tamed, 7 poses = 1.0 s; the game lifts the sprite (height_px, game pixels at PIXEL_SIZE 0.02)",
+   "frame_count_rationale": "User 2026-09-26: Freudensprung, one-shot on tamed, 7 poses = 1.0 s; the game lifts the sprite (height_px, game pixels; PIXEL_SIZE 0.02 then, 0.0105 since 2026-09-29)",
    "game": {
     "height_px": [
      0,
@@ -399,8 +399,8 @@
     "passing_R"
    ],
    "frame_count_rationale": "User 2026-09-26: crouched hasty run in WARY, 6 poses x 100 ms = 0.6 s",
-   "ground_cycle_m": 0.504,
-   "ground_cycle_note": "game metres per loop (4 * actions.AF, master m -> game m); at WARY speed 1.65 m/s the feet cannot stay planted within moosling.gd MAX_ANIMATION_RATE (decide at integration)",
+   "ground_cycle_m": 0.2646,
+   "ground_cycle_note": "game metres per loop (4 * actions.AF, master m -> game m, x0.7875 at PIXEL_SIZE 0.0105); at FLEE_SPEED 1.65 m/s the playback reaches moosling.gd MAX_ANIMATION_RATE (longer strides with the A7 re-render)",
    "game": {
     "height_px": [
      0,

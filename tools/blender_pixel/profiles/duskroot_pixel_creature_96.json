@@ -1,7 +1,7 @@
 {
   "profile": "duskroot_pixel_creature_96",
   "schema_version": 1,
-  "notes": "Small creatures (Slime rebuild, user decision 2026-09-25): 96x96 frame, anchor (48,72) = the existing runtime contract (slime_motion.gd PIXEL_SIZE 0.025). Same camera and the same Blender pixel density as duskroot_pixel_192 (2.56 / 192 = 1.28 / 96 m per px). 1-px dark outline like the slime_v2 reference. frame_anchor (48,64) = ground centre of the body; game_pivot (48,72) = the lowest silhouette row at 25 deg (a round body reaches ~8 px below its ground centre), so the billboard never sinks into the terrain, like the slime_v2 reference.",
+  "notes": "Small creatures (Slime rebuild, user decision 2026-09-25): 96x96 frame, anchor (48,72) = the existing runtime contract (slime_motion.gd PIXEL_SIZE 0.025; 0.0144 since the 2026-09-29 size check). Same camera and the same Blender pixel density as duskroot_pixel_192 (2.56 / 192 = 1.28 / 96 m per px). 1-px dark outline like the slime_v2 reference. frame_anchor (48,64) = ground centre of the body; game_pivot (48,72) = the lowest silhouette row at 25 deg (a round body reaches ~8 px below its ground centre), so the billboard never sinks into the terrain, like the slime_v2 reference.",
   "logical_width": 96,
   "logical_height": 96,
   "integer_scale": 1,

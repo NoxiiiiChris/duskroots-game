@@ -83,7 +83,9 @@ const STAIRS_BUILDS := 3
 const RAMP_BUILDS := 4
 const SLASHES_PER_POOL := 80.0
 const FIGHT_COOLDOWN := 0.35
-const FIGHT_REACH := 2.4
+## Slash reach beyond a slime's body edge (MobDirector.hit_arc; user
+## 2026-09-29): the old 2.4 m centre reach against the old 0.46 m body.
+const FIGHT_REACH := 1.94
 const FIGHT_ARC_COS := 0.34
 const FIGHT_DAMAGE := 22.0
 const MESSAGE_SECONDS := 1.6

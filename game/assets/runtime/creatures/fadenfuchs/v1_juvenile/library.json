@@ -515,8 +515,8 @@
   ]
  },
  "ground_cycle_m": {
-  "walk": 0.2646,
-  "flee": 1.386
+  "walk": 0.1045,
+  "flee": 0.5475
  },
  "phases": {
   "sit": {

@@ -11,7 +11,11 @@ const START_CLEARING := 14.0
 ## Two real minutes at 4 game minutes per second.
 const RESPAWN_MINUTES := 480
 const PUNCH_DAMAGE := 22.0
-const PUNCH_REACH := 1.5
+## Player attacks reach this far beyond a slime's body edge (user
+## 2026-09-29: reach counts from the target's edge, so smaller slimes are hit
+## from closer). 1.04 m keeps the old 1.5 m centre reach against a normal
+## slime of the old 0.46 m body.
+const PUNCH_REACH := 1.04
 const PUNCH_HIT_DELAY := 0.18
 const MOOSLING_CHANCE := 0.12
 ## A calm Moosling always lives close to the start so the first loop has one.
@@ -266,12 +270,12 @@ func _on_player_attack(_hand: String, direction: String) -> void:
 		var offset := brain.motion.global_position-player.global_position
 		offset.y = 0.0
 		var distance := offset.length()
-		if distance<=PUNCH_REACH*brain.reach() and (distance<0.3 or offset.normalized().dot(forward)>0.3):
+		if distance<=PUNCH_REACH+brain.motion.body_radius and (distance<0.3 or offset.normalized().dot(forward)>0.3):
 			brain.take_hit(PUNCH_DAMAGE,player.global_position)
 
-## Rift-tool slash (A2): hits every live slime within `reach` metres of
-## `origin` (scaled by its size) inside the arc around `forward` (cosine of
-## the half angle). Returns how many were hit.
+## Rift-tool slash (A2): hits every live slime whose body edge lies within
+## `reach` metres of `origin` inside the arc around `forward` (cosine of the
+## half angle). Returns how many were hit.
 func hit_arc(origin: Vector3, forward: Vector3, reach: float, half_angle_cos: float, damage: float) -> int:
 	var hits := 0
 	var flat := Vector3(forward.x,0.0,forward.z).normalized()
@@ -280,7 +284,7 @@ func hit_arc(origin: Vector3, forward: Vector3, reach: float, half_angle_cos: fl
 		var offset := brain.motion.global_position-origin
 		offset.y = 0.0
 		var distance := offset.length()
-		if distance<=reach*brain.reach() and (distance<0.4 or offset.normalized().dot(flat)>=half_angle_cos):
+		if distance<=reach+brain.motion.body_radius and (distance<0.4 or offset.normalized().dot(flat)>=half_angle_cos):
 			brain.take_hit(damage,origin)
 			hits += 1
 	return hits

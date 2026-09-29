@@ -239,6 +239,7 @@ func _admit(row: Dictionary) -> void:
 func _detach(key: String) -> void:
 	_dirty.erase(key)
 	prop_field.detach(key)
+	cover.forget(key)
 	if not terrain.has(key): return
 	var body: StaticBody3D = terrain[key]
 	terrain.erase(key)
