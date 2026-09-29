@@ -7,18 +7,29 @@
 // cellar the camera-side terrain is not cut: inside `cutaway_fade` it is
 // drawn half-transparent (a hard 50 % pixel dither, no blending) where it
 // stands above the cellar floor + 1 m. Set by StructureCutaway.set_room.
+// The two corner columns where a far wall meets a camera-side wall are cut
+// with the camera-side wall (user 2026-09-29): `cutaway_near_row` and
+// `cutaway_near_col` are the camera-side wall strips reaching out to those
+// corners (StructureCutaway._in_cut).
 global uniform vec4 cutaway_rect;
 global uniform float cutaway_floor;
 global uniform vec4 cutaway_outer;
 global uniform float cutaway_ceiling;
 global uniform vec4 cutaway_fade;
+global uniform vec4 cutaway_near_row;
+global uniform vec4 cutaway_near_col;
 
 bool cutaway_in(vec4 rect, vec3 p) {
 	return rect.z > rect.x && p.x >= rect.x && p.x < rect.z && p.z >= rect.y && p.z < rect.w;
 }
 
+// The room with its camera-side walls, the walls reaching the far corners.
+bool cutaway_in_cut(vec3 p) {
+	return cutaway_in(cutaway_rect, p) || cutaway_in(cutaway_near_row, p) || cutaway_in(cutaway_near_col, p);
+}
+
 bool cutaway_hides(vec3 p) {
-	return (cutaway_in(cutaway_rect, p) && p.y > cutaway_floor + 1.0) || (cutaway_in(cutaway_outer, p) && p.y > cutaway_ceiling);
+	return (cutaway_in_cut(p) && p.y > cutaway_floor + 1.0) || (cutaway_in(cutaway_outer, p) && p.y > cutaway_ceiling);
 }
 
 // Hidden, or on the discarded half of the cellar dither (frag: FRAGCOORD.xy).
