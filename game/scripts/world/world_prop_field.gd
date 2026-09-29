@@ -179,9 +179,12 @@ func prop_info(key: String) -> Dictionary:
 func blocks(column: Vector2i) -> bool:
 	return _prop_columns.has(column)
 
-## Biome for prop scatter; empty (skip) where props must not stand.
+## Biome of open ground for props, "" where none may stand: bare patches
+## stay free of props (TerrainBare, "never at props").
 func _prop_biome(x: float, z: float) -> String:
-	return str(world.cell_at(x,z).get("biome","")) if world.is_open_ground(x,z) else ""
+	if not world.is_open_ground(x,z): return ""
+	var biome := str(world.cell_at(x,z).get("biome",""))
+	return "" if TerrainBare.bare_at(biome,x,z) else biome
 
 ## Biome from the deterministic terrain field alone (no chunk residency), so
 ## prop spacing against neighbouring chunks never depends on load order.
@@ -192,7 +195,7 @@ func _spacing_biome(x: float, z: float) -> String:
 	if _spacing_field==null or _spacing_field.shapes.size()>60000:
 		_spacing_field = TerracedWorldGenerator.Field.new(world.runtime.generator)
 	var cell: Dictionary = _spacing_field.cell(floori(x/2.0),floori(z/2.0))
-	return str(cell.get("biome","")) if cell.get("kind","")=="ground" and cell.get("biome","")!="beach" else ""
+	return str(cell.get("biome","")) if cell.get("kind","")=="ground" and not _spacing_field.bank(floori(x/2.0),floori(z/2.0)) else ""
 
 func in_clearing(x: float, z: float) -> bool:
 	for clearing: Array in clearings:

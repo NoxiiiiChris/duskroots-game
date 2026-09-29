@@ -15,12 +15,32 @@ render_mode cull_disabled;
 // jitter plus an ordered dither turns the tie zone into an organic, dithered
 // crossfade instead of a hard square edge.
 
-// All biome tiles side by side (slot i at x = i*256 px): base and overlay.
-// Two atlases instead of 14 samplers: the Compatibility renderer only has
+// All biome tiles side by side (slot i at x = i*256 px): base, overlay and
+// bare ground. Atlases instead of one sampler per tile: the Compatibility renderer only has
 // 16 texture units per shader and the engine needs some for shadows/lights.
 uniform sampler2D base_atlas : source_color, filter_nearest, repeat_disable;
 uniform sampler2D over_atlas : source_color, filter_nearest, repeat_disable;
 uniform float atlas_slots = 7.0;
+// Bare ground (A4.7, TerrainBare, which sets all of these): what lies under
+// the cover; per biome its bare slot (-1: none) and the share of open ground
+// left bare in noise patches, plus an eroded band along real edges (drops of
+// 0.5 m and more; UV.x: distance to one, from the mesher) that noise widens,
+// narrows and breaks into gaps. A dither roughens the borders on whole texels.
+uniform sampler2D bare_atlas : source_color, filter_nearest, repeat_disable;
+uniform float bare_slots = 6.0;
+uniform int bare_of[12];
+uniform float bare_share[12];
+uniform float bare_patch_metres = 6.0;
+uniform float bare_detail_metres = 1.3;
+uniform float bare_detail = 0.22;
+uniform vec2 bare_patch_shift = vec2(0.0);
+uniform vec2 bare_detail_shift = vec2(0.0);
+uniform float bare_edge_metres = 0.55;
+uniform float bare_edge_limit = 0.76;
+uniform float bare_edge_gaps = 0.5;
+uniform float bare_edge_gap_metres = 3.0;
+uniform vec2 bare_gap_shift = vec2(0.0);
+uniform float bare_dither = 0.05;
 // This chunk's cells plus the border ring (10x10): R = biome index / 255,
 // G = terrace level (0.25 m steps) + 64 (/ 255); TerrainPresenter.LEVEL_BIAS.
 uniform sampler2D biome_map : filter_nearest, repeat_disable;
@@ -54,6 +74,8 @@ uniform int bed_biome = 9;
 // Distance to this terrace's own drop edge, and to the next wall's foot.
 varying float edge_metres;
 varying float foot_metres_left;
+// Distance to the nearest real edge (a drop of 0.5 m or more).
+varying float real_edge_metres;
 
 float bayer4(vec2 px) {
 	int index = int(mod(px.x, 4.0)) + int(mod(px.y, 4.0)) * 4;
@@ -74,6 +96,7 @@ void vertex() {
 	surface_level = UV2.x;
 	edge_metres = UV2.y;
 	foot_metres_left = COLOR.a;
+	real_edge_metres = UV.x;
 }
 
 void fragment() {
@@ -129,12 +152,25 @@ void fragment() {
 	if (bed) biome = bed_biome;
 	int set = set_of[biome];
 	vec3 color = base_color(set, sp / tile_metres);
+	int bare_slot = bed ? -1 : bare_of[biome];
+	bool bare = false;
+	if (bare_slot >= 0) {
+		// TerrainBare.patch without the dither.
+		float wobble = terrain_value_noise(p / bare_detail_metres + bare_detail_shift) - 0.5;
+		float bare_field = terrain_value_noise(p / bare_patch_metres + bare_patch_shift) + wobble * bare_detail;
+		float bare_jitter = dither * bare_dither;
+		float edge_band = min(bare_edge_metres * (1.0 + wobble), bare_edge_limit);
+		bare = bare_field + bare_jitter > 1.0 - bare_share[biome];
+		if (!bare && real_edge_metres + bare_jitter < edge_band)
+			bare = terrain_value_noise(p / bare_edge_gap_metres + bare_gap_shift) > bare_edge_gaps;
+		if (bare) color = texture(bare_atlas, terrain_atlas_uv(bare_slot, sp / tile_metres, bare_slots)).rgb;
+	}
 	// Overlay: per-block mirror or hidden (motifs are drawn upright on
 	// screen, so they are never turned).
 	vec2 block = floor(sp / tile_metres);
 	vec2 local = fract(sp / tile_metres);
 	float pick = terrain_hash(block + vec2(17.0, 3.0));
-	if (pick < overlay_chance) {
+	if (pick < overlay_chance && !bare) {
 		if (terrain_hash(block + vec2(9.0, 29.0)) < 0.5) local.x = 1.0 - local.x;
 		vec4 over = overlay_color(set, local);
 		if (over.a > 0.5) color = over.rgb;

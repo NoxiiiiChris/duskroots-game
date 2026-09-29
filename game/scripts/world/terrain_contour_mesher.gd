@@ -294,11 +294,21 @@ func _flat_triangle(a: Dictionary, b: Dictionary, c: Dictionary) -> bool:
 	var ga := fields.g(a,above) if above<NO_ABOVE else -FAR
 	var gb := fields.g(b,above) if above<NO_ABOVE else -FAR
 	var gc := fields.g(c,above) if above<NO_ABOVE else -FAR
+	var rims := Vector3(_rim(fields.g(a,level)),_rim(fields.g(b,level)),_rim(fields.g(c,level)))
+	var feet := Vector3(_foot(ga),_foot(gb),_foot(gc))
+	var reals := Vector3(_rim(fields.g(a,level-1)),_rim(fields.g(b,level-1)),_rim(fields.g(c,level-1)))
 	_top_triangle(Vector3(a.point.x,y-TerrainContourWater.bed(a)*shelf,a.point.y),Vector3(b.point.x,y-TerrainContourWater.bed(b)*shelf,b.point.y),
-		Vector3(c.point.x,y-TerrainContourWater.bed(c)*shelf,c.point.y),level,
-		Vector3(clampf(fields.g(a,level)*FIELD_METRES,0.0,FAR),clampf(fields.g(b,level)*FIELD_METRES,0.0,FAR),clampf(fields.g(c,level)*FIELD_METRES,0.0,FAR)),
-		Vector3(clampf(-ga*FIELD_METRES,0.0,1.0),clampf(-gb*FIELD_METRES,0.0,1.0),clampf(-gc*FIELD_METRES,0.0,1.0)),level<flood_level)
+		Vector3(c.point.x,y-TerrainContourWater.bed(c)*shelf,c.point.y),level,rims,feet,reals,level<flood_level)
 	return true
+
+## A top's distance to an edge (m) from the field of the level that ends
+## there: its own (the drop edge) or the one below (a real edge, TerrainBare).
+static func _rim(field: float) -> float:
+	return clampf(field*FIELD_METRES,0.0,FAR)
+
+## Contact shade share toward the foot of the next wall up.
+static func _foot(field: float) -> float:
+	return clampf(-field*FIELD_METRES,0.0,1.0)
 
 ## A sample's lowest threshold above `level`, or NO_ABOVE.
 static func _above(sample: Dictionary, level: int) -> int:
@@ -324,10 +334,13 @@ func _bands(corners: Array) -> void:
 	for t: int in sorted:
 		if t>low and t<=high: levels.append(t)
 		if t>high and above==NO_ABOVE: above = t
-	# Vertex = [x, z, bed, g(levels[1]), g(levels[2]), ..., g(low), g(above)].
-	# The last two only feed the edge distances of the lowest/highest band.
+	# Vertex = [x, z, bed, g(levels[1]), g(levels[2]), ..., g(low), g(above),
+	# flood water, g(levels[0]-1), g(levels[1]-1), ...]. g(low)/g(above) only
+	# feed the edge distances of the lowest/highest band, g(level-1) each
+	# band's distance to a real edge (a drop of two steps or more).
 	var own_low := 2+levels.size()
 	var own_above := own_low+1
+	var reals := own_above+2
 	var wet_level := -999
 	var flood_level := -999
 	for sample: Dictionary in corners:
@@ -340,6 +353,7 @@ func _bands(corners: Array) -> void:
 		vertex.append(fields.g(sample,low))
 		vertex.append(fields.g(sample,above) if above!=NO_ABOVE else -FAR)
 		vertex.append(TerrainContourWater.flood_wet(self,sample))
+		for level: int in levels: vertex.append(fields.g(sample,level-1))
 		polygon.append(vertex)
 	# [field index, bottom, top] of the wall on every band boundary.
 	var walls := []
@@ -351,39 +365,33 @@ func _bands(corners: Array) -> void:
 			var y := float(levels[band])*STEP
 			# Raised ground in a lake is dry land: no lake-bed shelving.
 			var shelf := 1.0 if int(levels[band])<=wet_level else 0.0
-			var own := 2+band if band>0 else own_low
-			var up := 3+band if band<levels.size()-1 else own_above
-			var points := []
-			var rims := []
-			var feet := []
-			for vertex: Array in part:
-				points.append(Vector3(vertex[0],y-float(vertex[2])*shelf,vertex[1]))
-				rims.append(clampf(float(vertex[own])*FIELD_METRES,0.0,FAR))
-				feet.append(clampf(-float(vertex[up])*FIELD_METRES,0.0,1.0))
+			var fields_at := Vector3i(2+band if band>0 else own_low,3+band if band<levels.size()-1 else own_above,reals+band)
 			# Ground under flood water takes the lake-bed look. At the lake
 			# level itself (the beach a trench cuts through) only the part the
 			# flood water covers does, so the mouth shows no sand bar.
 			if int(levels[band])==flood_level:
-				_top_split(part,y,shelf,own,up,int(levels[band]),own_above+1)
+				for covered: bool in [true,false]:
+					_band_top(clip(part,own_above+1,covered),y,shelf,fields_at,int(levels[band]),covered)
 			else:
-				_top_polygon(points,int(levels[band]),rims,feet,int(levels[band])<flood_level)
+				_band_top(part,y,shelf,fields_at,int(levels[band]),int(levels[band])<flood_level)
 		if band>0: walls.append([2+band,float(levels[band-1]),float(levels[band])])
 	TerrainContourWalls.build(self,polygon,walls,float(low),corners)
 
-## One top band split by the flood-water field at `wet`: covered part with
-## the lake-bed look, the rest as normal ground.
-func _top_split(band: Array, y: float, shelf: float, own: int, up: int, level: int, wet: int) -> void:
-	for covered: bool in [true,false]:
-		var part := clip(band,wet,covered)
-		if part.size()<3: continue
-		var points := []
-		var rims := []
-		var feet := []
-		for vertex: Array in part:
-			points.append(Vector3(vertex[0],y-float(vertex[2])*shelf,vertex[1]))
-			rims.append(clampf(float(vertex[own])*FIELD_METRES,0.0,FAR))
-			feet.append(clampf(-float(vertex[up])*FIELD_METRES,0.0,1.0))
-		_top_polygon(points,level,rims,feet,covered)
+## The top of one band polygon of _bands at height `y`: `at` holds the
+## vertex indices of its own edge field, the next field up and its real-edge
+## field; `bed` draws the lake bed (flooded).
+func _band_top(part: Array, y: float, shelf: float, at: Vector3i, level: int, bed: bool) -> void:
+	if part.size()<3: return
+	var points := []
+	var rims := []
+	var feet := []
+	var reals := []
+	for vertex: Array in part:
+		points.append(Vector3(vertex[0],y-float(vertex[2])*shelf,vertex[1]))
+		rims.append(_rim(float(vertex[at.x])))
+		feet.append(_foot(float(vertex[at.y])))
+		reals.append(_rim(float(vertex[at.z])))
+	_top_polygon(points,level,rims,feet,bed,reals)
 
 ## Sutherland-Hodgman clip of a convex polygon against value[index] >= 0
 ## (keep_positive) or < 0; every vertex field is interpolated linearly.
@@ -430,8 +438,9 @@ static func shade(level: int) -> float:
 ## UV2.x carries level+LEVEL_BIAS+1 (always positive, also below 0 m) so the
 ## shader blends only biomes of this level.
 ## `bed`: flooded ground; UV2.x turns negative so the top shader draws the
-## lake bed instead of the cell's biome.
-func _top_polygon(points: Array, level: int, rims: Array = [], feet: Array = [], bed: bool = false) -> void:
+## lake bed instead of the cell's biome. UV.x: distance to a real edge
+## (`reals`, TerrainBare's eroded band; FAR without).
+func _top_polygon(points: Array, level: int, rims: Array = [], feet: Array = [], bed: bool = false, reals: Array = []) -> void:
 	var tone := Color.WHITE.darkened(shade(level))
 	var key := "top:blend"
 	if not bed and not fields.columns.is_empty():
@@ -442,12 +451,15 @@ func _top_polygon(points: Array, level: int, rims: Array = [], feet: Array = [],
 		var tri := [points[0],points[i],points[i+1]]
 		var uv2s := []
 		var colors := []
+		var uvs := []
 		for k: int in [0,i,i+1]:
+			var point: Vector3 = points[k]
+			uvs.append(Vector2(float(reals[k]) if not reals.is_empty() else FAR,point.z/TerrainPresenter.TOP_TILE_METRES))
 			uv2s.append(Vector2(_top_u(level,bed),float(rims[k]) if not rims.is_empty() else FAR))
 			var shaded := tone
 			shaded.a = float(feet[k]) if not feet.is_empty() else 1.0
 			colors.append(shaded)
-		emit_full(key,tri,Vector3.UP,tone,[],uv2s,TerrainPresenter.TOP_TILE_METRES,true,colors)
+		emit_full(key,tri,Vector3.UP,tone,uvs,uv2s,TerrainPresenter.TOP_TILE_METRES,true,colors)
 		piece.floor.append_array(PackedVector3Array(tri))
 
 ## Top surface key at a band's centre: a material look or the blended top.
@@ -462,8 +474,8 @@ static func _top_u(level: int, bed: bool) -> float:
 ## One top triangle straight into the piece's packed arrays (_flat_triangle;
 ## no per-triangle Arrays): the same output as _top_polygon over three
 ## points with emit_full's geometric normal and winding, so the three must
-## change together. `rims` and `feet` per corner.
-func _top_triangle(p0: Vector3, p1: Vector3, p2: Vector3, level: int, rims: Vector3, feet: Vector3, bed: bool) -> void:
+## change together. `rims`, `feet` and `reals` per corner.
+func _top_triangle(p0: Vector3, p1: Vector3, p2: Vector3, level: int, rims: Vector3, feet: Vector3, reals: Vector3, bed: bool) -> void:
 	var tone := Color.WHITE.darkened(shade(level))
 	var key := "top:blend"
 	if not bed and not fields.columns.is_empty():
@@ -490,25 +502,25 @@ func _top_triangle(p0: Vector3, p1: Vector3, p2: Vector3, level: int, rims: Vect
 	c2.a = feet.z
 	var tile := TerrainPresenter.TOP_TILE_METRES
 	vertices.append(p0)
-	uvs.append(Vector2(p0.x,p0.z)/tile)
+	uvs.append(Vector2(reals.x,p0.z/tile))
 	uv2s.append(Vector2(u,rims.x))
 	colors.append(c0)
 	if winding.dot(n)<0.0:
 		vertices.append(p2)
-		uvs.append(Vector2(p2.x,p2.z)/tile)
+		uvs.append(Vector2(reals.z,p2.z/tile))
 		uv2s.append(Vector2(u,rims.z))
 		colors.append(c2)
 		vertices.append(p1)
-		uvs.append(Vector2(p1.x,p1.z)/tile)
+		uvs.append(Vector2(reals.y,p1.z/tile))
 		uv2s.append(Vector2(u,rims.y))
 		colors.append(c1)
 	else:
 		vertices.append(p1)
-		uvs.append(Vector2(p1.x,p1.z)/tile)
+		uvs.append(Vector2(reals.y,p1.z/tile))
 		uv2s.append(Vector2(u,rims.y))
 		colors.append(c1)
 		vertices.append(p2)
-		uvs.append(Vector2(p2.x,p2.z)/tile)
+		uvs.append(Vector2(reals.z,p2.z/tile))
 		uv2s.append(Vector2(u,rims.z))
 		colors.append(c2)
 	normals.append(n)

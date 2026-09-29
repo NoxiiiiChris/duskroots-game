@@ -276,14 +276,20 @@ class Field:
 		ramps[key] = dir
 		return dir
 
-	## Surface biome: lakes are water/ice, banks next to open water are beach.
+	## Surface biome: lakes are water/ice, banks next to open water are beach;
+	## swamp banks stay swamp (mud and reeds to the water, user 2026-09-29).
 	func biome(x: int, y: int) -> String:
 		var own := climate(x,y)
 		if is_water(x,y): return "ice" if own=="snow" else "water"
-		if own!="snow":
-			for dir: String in DIRS:
-				if is_water(x+DIRS[dir].x,y+DIRS[dir].y): return "beach"
+		if own!="swamp" and bank(x,y): return "beach"
 		return own
+
+	## Dry ground beside open water (not frozen): a lake's bank.
+	func bank(x: int, y: int) -> bool:
+		if is_water(x,y) or climate(x,y)=="snow": return false
+		for dir: String in DIRS:
+			if is_water(x+DIRS[dir].x,y+DIRS[dir].y): return true
+		return false
 
 	func cell(x: int, y: int) -> Dictionary:
 		var kind := "ground"
@@ -413,7 +419,7 @@ func pools(coord: ChunkCoord) -> Array[Dictionary]:
 		for gy in range(floori((z-radius*1.3)/_metres),floori((z+radius*1.3)/_metres)+1):
 			for gx in range(floori((x-radius*1.3)/_metres),floori((x+radius*1.3)/_metres)+1):
 				var info := field.cell(gx,gy)
-				if info.kind!="ground" or info.biome=="beach" or (level>=0 and info.level!=level): fits = false
+				if info.kind!="ground" or field.bank(gx,gy) or (level>=0 and info.level!=level): fits = false
 				level = int(info.level)
 		if not fits: continue
 		var overlaps := false
@@ -461,5 +467,5 @@ static func _open(field: Field, x: int, y: int, radius: int) -> bool:
 	for dy in range(-radius,radius+1):
 		for dx in range(-radius,radius+1):
 			var cell := field.cell(x+dx,y+dy)
-			if cell.kind!="ground" or cell.biome=="beach" or int(cell.level)!=own: return false
+			if cell.kind!="ground" or field.bank(x+dx,y+dy) or int(cell.level)!=own: return false
 	return true

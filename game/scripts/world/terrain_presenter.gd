@@ -103,15 +103,22 @@ static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMateria
 	result.set_shader_parameter("base_atlas",_atlas("top"))
 	result.set_shader_parameter("over_atlas",_atlas("overlay"))
 	result.set_shader_parameter("atlas_slots",float(TOP_SETS.size()))
+	_bare_parameters(result)
 	var sets := PackedInt32Array()
 	var tints := PackedVector3Array()
+	var bare_of := PackedInt32Array()
+	var bare_share := PackedFloat32Array()
 	for index in range(12):
 		var biome: String = BIOME_INDEX[mini(index,BIOME_INDEX.size()-1)]
 		var surface := _surface(biome)
+		bare_of.append(TerrainBare.slot(biome))
+		bare_share.append(TerrainBare.share(biome))
 		sets.append(maxi(0,TOP_SETS.find(str(surface[0]))))
 		var tint: Color = surface[1]
 		tints.append(Vector3(tint.r,tint.g,tint.b))
 	result.set_shader_parameter("set_of",sets)
+	result.set_shader_parameter("bare_of",bare_of)
+	result.set_shader_parameter("bare_share",bare_share)
 	result.set_shader_parameter("tint_of",tints)
 	result.set_shader_parameter("tile_metres",TOP_TILE_METRES)
 	var image := Image.create(10,10,false,Image.FORMAT_RG8)
@@ -124,17 +131,33 @@ static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMateria
 	result.set_shader_parameter("chunk_origin",Vector2(cx,cy)*CELL_METRES)
 	return result
 
+## Bare ground tuning of the top shader (TerrainBare).
+static func _bare_parameters(result: ShaderMaterial) -> void:
+	result.set_shader_parameter("bare_atlas",_atlas("bare",TerrainBare.SETS))
+	result.set_shader_parameter("bare_slots",float(TerrainBare.SETS.size()))
+	result.set_shader_parameter("bare_patch_metres",TerrainBare.PATCH_METRES)
+	result.set_shader_parameter("bare_detail_metres",TerrainBare.DETAIL_METRES)
+	result.set_shader_parameter("bare_detail",TerrainBare.DETAIL)
+	result.set_shader_parameter("bare_patch_shift",TerrainBare.PATCH_SHIFT)
+	result.set_shader_parameter("bare_detail_shift",TerrainBare.DETAIL_SHIFT)
+	result.set_shader_parameter("bare_edge_metres",TerrainBare.EDGE_METRES)
+	result.set_shader_parameter("bare_edge_limit",TerrainBare.EDGE_LIMIT)
+	result.set_shader_parameter("bare_edge_gaps",TerrainBare.EDGE_GAPS)
+	result.set_shader_parameter("bare_edge_gap_metres",TerrainBare.EDGE_GAP_METRES)
+	result.set_shader_parameter("bare_gap_shift",TerrainBare.GAP_SHIFT)
+	result.set_shader_parameter("bare_dither",TerrainBare.DITHER)
+
 static var _atlases: Dictionary = {}
-## One texture holding every biome's 256 px tile side by side (TOP_SETS
-## order), built once from the pack PNGs. A missing file leaves its slot
-## neutral instead of breaking the terrain.
-static func _atlas(kind: String) -> ImageTexture:
+## One texture holding a 256 px tile per set side by side (`sets` order,
+## "<set>_<kind>.png"), built once from the pack PNGs. A missing file leaves
+## its slot neutral instead of breaking the terrain.
+static func _atlas(kind: String, sets: Array = TOP_SETS) -> ImageTexture:
 	if _atlases.has(kind): return _atlases[kind]
 	var size := 256
-	var atlas := Image.create(size*TOP_SETS.size(),size,false,Image.FORMAT_RGBA8)
-	atlas.fill(Color(0.48,0.54,0.42,1.0) if kind=="top" else Color(0,0,0,0))
-	for slot in range(TOP_SETS.size()):
-		var path: String = PACK_DIR+TOP_SETS[slot]+"_"+kind+".png"
+	var atlas := Image.create(size*sets.size(),size,false,Image.FORMAT_RGBA8)
+	atlas.fill(Color(0,0,0,0) if kind=="overlay" else Color(0.48,0.54,0.42,1.0))
+	for slot in range(sets.size()):
+		var path: String = PACK_DIR+sets[slot]+"_"+kind+".png"
 		if not ResourceLoader.exists(path): continue
 		var image: Image = (load(path) as Texture2D).get_image()
 		if image==null: continue
