@@ -16,7 +16,7 @@ Plan: [alpha-plan §8.1](../../alpha-plan.md).
 | When | **now, as an own package** on its own branch (like the Fadenfuchs), independent of A5; fragments come into the Alpha (supersedes "after the Playtest" of alpha-plan §14.4.5 for these three) |
 | Eisschnepfe look | **the reference wins**: raptor-like bird with crystal wings and short legs (not the briefing's long-legged wader) |
 | Drops | **matter + element ingredient**: material into the matter memory (basalt, ice, pebbles / stone) plus a rare element ingredient (Glimmender Splitter, Frostdaune, Sedimentkern) for fusion and resonance; no items (no-inventory rule, alpha-plan §5) |
-| Glutkäfer habitat | **new ash fields**: small volcanic zones in the stone mountains (dark ground, slag, glowing cracks) as a generator extension; the beetle spawns there |
+| Glutkäfer habitat | **new ash fields**: small volcanic zones in the stone mountains (dark ground, slag, glowing cracks) as a generator extension; the beetle spawns there; style reference for this and every future biome: `art/references/inspo/biomes/fantasy_biomes_24_tiles.jpg` (closest tiles: Firelands, Obsidian Wastes, Infernal, Sulfur Barrens) |
 | Status effects | **all as briefed** (damage, burn, slow, stagger, knockback): the user's explicit go for changing the player's movement through these effects; a general **buff / debuff system** is built with them (the avatars of alpha-plan §17 reuse it later) |
 | AI | **state machine now** on the existing creature basis (Entity, FSM component); the move to brain B of the neuro-AI research comes with A7 |
 

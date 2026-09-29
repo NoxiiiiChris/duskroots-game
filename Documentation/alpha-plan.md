@@ -355,7 +355,8 @@ Three fragment creatures come into the Alpha **now, as an own package** on
 their own branch (like the Fadenfuchs): **Glutkäfer** (flame · Pyrathos,
 hostile, new ash fields in the stone mountains), **Eisschnepfe** (frost ·
 Iskariel, hostile flier, dive ambush on snow ridges) and **Kiesel-Molch**
-(earth · Gaiathyr, neutral, curls up and rams). Blender pixel pipeline from
+(earth · Gaiathyr, neutral, curls up and rams). Biome style reference (ash fields and
+every future biome): `art/references/inspo/biomes/`. Blender pixel pipeline from
 the user's Meshy models (eight directions, C+), state machine now (brain B
 with A7), drops as matter plus a rare element ingredient, status effects as
 briefed with a general **buff / debuff system**. Brief, decisions and open
