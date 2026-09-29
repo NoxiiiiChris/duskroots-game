@@ -43,6 +43,26 @@ blade tips, per-tuft variation with drier tufts, travelling gust bands.
 Implementation and check:
 `docs/pipeline/README.md` "Standing ground cover and ground contact".
 
+## 2026-09-29 — Swamp ground cover: cattail reeds, free water spots (user decision)
+
+Second biome under the standing-cover rule, chosen from three in-game
+mockups (tall common reed with plumes / cattail clumps over sedge / low
+mix): **look B**, olive sedge tufts everywhere with cattail clumps
+(0.8–1.0 m, brown heads) in the tall patches. The user added a binding
+rule for every biome: **there must be free spots where water lies, grown
+naturally**. So ponds and puddles carry no cover in any biome (grass too,
+where it used to grow through them), the reeds reach right to their edge;
+the swamp ground's wet patches (its painted wet tones, about a third of the
+ground) stay free to the pixel, plus about 12 % natural clearings with
+frayed edges. A prop standing on free ground keeps a **tussock** round its
+foot (sedge and reeds on its rim and stand), so nothing ever stands pasted
+on bare ground. Liveliness "sumpfig": a wet, darker root band, more dead
+brown stalks, warmer tips. Particles: reed bits plus the odd water or mud
+drop, also when wading through a pond. Check: all 15 swamp props stand in
+the cover (`capture_cover_props.gd`, foot ≥ 82 %, through 0 %).
+Implementation: `docs/pipeline/README.md` "Standing ground cover and ground
+contact".
+
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 
 Found with the new prop stage (`game/tests/capture_prop_stage.gd`): props

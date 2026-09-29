@@ -1,0 +1,97 @@
+extends SceneTree
+## Standing ground cover looks of one biome (review tool, not a test): the
+## real game at noon on the nearest open ground of that biome, the player
+## having just walked a few metres through the cover (trail) and standing in
+## it; one shot at the default zoom and one close-up per look. Looks come
+## from a JSON file ({"name": style}, GroundCover.STYLES entries with the
+## cell as [w, h]); "current" (the set's STYLES entry) is always shot first.
+## COVER_POND=1 stands beside the nearest pond of the biome instead.
+## Usage: COVER_BIOME=swamp [COVER_LOOKS=/path/looks.json] [COVER_POND=1]
+##   Godot --path game --script res://tests/capture_cover_looks.gd
+## Writes artifacts/cover-looks/<biome>_<look>_<zoom>.png (1280x800).
+
+const CoverSpot := preload("res://tests/cover_spot.gd")
+const READY_FRAMES := 1200
+const SETTLE_FRAMES := 90
+## The walk before each shot: length (m) and frames.
+const WALK_METRES := 3.0
+const WALK_FRAMES := 60
+const ZOOMS := [21.0,12.0]
+const NOON := 720
+
+var app: Node
+var world: GeneratedWorld
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var biome := OS.get_environment("COVER_BIOME")
+	if biome.is_empty(): biome = "swamp"
+	var texture_set: String = TerrainPresenter.SURFACES[biome][0]
+	var looks := {"current":{}}
+	var path := OS.get_environment("COVER_LOOKS")
+	if not path.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for name: String in parsed: looks[name] = _style(parsed[name])
+	root.size = Vector2i(1280,800)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
+	var directory := ProjectSettings.globalize_path("res://../artifacts/cover-looks")
+	DirAccess.make_dir_recursive_absolute(directory)
+	app = load("res://scenes/main.tscn").instantiate()
+	root.add_child(app)
+	await process_frame
+	app.begin()
+	for i in range(READY_FRAMES):
+		await process_frame
+		if app.world_ready: break
+	world = app.world_root
+	app.session.time_frozen = true
+	app.session.world.state.minute = NOON
+	app.player.controls_enabled = false
+	for layer: Node in root.find_children("*","CanvasLayer",true,false): (layer as CanvasLayer).visible = false
+	var generator: TerracedWorldGenerator = app.world_root.runtime.generator
+	var pond := OS.get_environment("COVER_POND")=="1"
+	var spot: Variant = CoverSpot.find_pond(generator,app.player.position,biome) if pond else CoverSpot.find(generator,app.player.position,biome)
+	if spot==null:
+		push_error("No open %s ground within %d cells" % [biome,CoverSpot.SEARCH_CELLS])
+		quit(1)
+		return
+	await CoverSpot.go(self,app,spot)
+	for look: String in looks:
+		# Creatures stand still in the cover (and never hunt the player away).
+		for actor: Node in get_nodes_in_group(GroundCoverField.ACTOR_GROUP):
+			if actor!=app.player: actor.process_mode = Node.PROCESS_MODE_DISABLED
+		print("look %s at %s" % [look,app.player.position])
+		GroundCover.try_look(texture_set,looks[look])
+		for key: String in world.terrain:
+			var body: StaticBody3D = world.terrain[key]
+			if not body.get_meta("staging",true): world.cover.queue(body,ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD))
+		while not world.jobs_idle(): await process_frame
+		# Walk through the cover toward the camera's right, then stand.
+		var from: Vector3 = spot
+		var right := CardinalFacing.screen_to_world(Vector2.RIGHT)
+		for i in range(WALK_FRAMES+1):
+			app.player.position = Vector3(from.x+right.x*WALK_METRES*(float(i)/WALK_FRAMES-1.0),app.player.position.y,from.z+right.z*WALK_METRES*(float(i)/WALK_FRAMES-1.0))
+			app.player.velocity = Vector3.ZERO
+			await physics_frame
+		for zoom: float in ZOOMS:
+			app.zoom_target = zoom
+			app.camera.size = zoom
+			for i in range(SETTLE_FRAMES): await process_frame
+			await RenderingServer.frame_post_draw
+			var file := "%s/%s%s_%s_%d.png" % [directory,biome,"_pond" if pond else "",look,roundi(zoom)]
+			root.get_texture().get_image().save_png(file)
+			print("Captured ",file)
+	GroundCover.try_look(texture_set,{})
+	quit(0)
+
+## A look from JSON: the cell back to a Vector2i, shader lists to vectors.
+func _style(entry: Dictionary) -> Dictionary:
+	var style := entry.duplicate(true)
+	style.cell = Vector2i(int(entry.cell[0]),int(entry.cell[1]))
+	# Shader colours/vectors as [r, g, b].
+	for key: String in style.get("shader",{}):
+		var value: Variant = style.shader[key]
+		if value is Array: style.shader[key] = Vector3(value[0],value[1],value[2])
+	return style

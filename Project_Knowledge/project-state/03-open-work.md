@@ -10,6 +10,13 @@
   rock ground and bare ground (mockups first); streams and waterfalls
   (ask the approach); ledges and overhangs on real cliffs; landmarks; the
   contour mesher speed-up and file split.
+- Standing ground cover for the remaining biomes, same rule and the free
+  spots rule (user 2026-09-29): magic (violet grass, faint glowing tips),
+  thick snow (feet sink, trail drifts shut, snow dust), desert (slight
+  sinking, footprints, sparse dry tufts, dust), stone (sparse moss/gravel
+  tufts, the odd pebble); cover next to rock walls/rims on stone, snow and
+  desert; later the A4.7 bare-ground and stream masks (the cover reads the
+  same mask, agreed with the terrain session).
 - Then per alpha-plan §11: A5 co-op core, A5.5 map, A4.6 caves, A6, A7
   (includes the creature re-render at the player's texel density), A7.5
   villages and NPCs.

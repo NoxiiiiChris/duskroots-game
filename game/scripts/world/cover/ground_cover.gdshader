@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://scripts/world/terrain_texel.gdshaderinc"
 // Standing ground cover (user 2026-09-28): upright pixel tufts that
 // everything standing in the grass really stands in (depth-correct: tufts in
 // front of a foot cover it). Each instance is one tuft facing the screen,
@@ -38,15 +39,13 @@ uniform float now = 0.0;
 uniform float trail_seconds = 5.0;
 uniform float bend_px = 3.0;
 uniform float flatten_most = 0.6;
-// Test aid (tests/capture_grass_props.gd): every tuft pixel flat magenta, so
+// Test aid (tests/capture_cover_props.gd): every tuft pixel flat magenta, so
 // coverage is read exactly whatever the light and shadows.
 uniform bool debug_flat = false;
 // Liveliness (user 2026-09-28: "mehr Schattierung"), all in whole-pixel
 // steps like hand-shaded pixel art:
-// - the ground's large light/shade patches (same noise and values as
-//   terrain_top.gdshader macro_*), so grass and ground stay one colour;
-uniform float macro_metres = 24.0;
-uniform float macro_strength = 0.07;
+// - the ground's large light/shade patches (terrain_macro, the tops' own),
+//   so grass and ground stay one colour;
 // - a cooler, darker root band (ambient occlusion near the ground, rows
 //   counted from the root) and a warm light on every blade tip;
 uniform vec3 root_shade : source_color = vec3(0.74, 0.8, 0.92);
@@ -72,20 +71,6 @@ varying float variant;
 varying float mirrored;
 varying vec3 tuft_tint;
 varying float gust;
-
-float hash(vec2 p) {
-	uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u);
-	uint n = (q.x ^ q.y) * 1597334673u;
-	return float(n) * (1.0 / 4294967295.0);
-}
-
-// terrain_top.gdshader's value noise (identical, so the patches match).
-float value_noise(vec2 x) {
-	vec2 i = floor(x);
-	vec2 f = fract(x);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-}
 
 void vertex() {
 	vec3 origin = MODEL_MATRIX[3].xyz;
@@ -118,7 +103,7 @@ void vertex() {
 	// A gust band passes: its front travels with the wind, its edge frayed
 	// by noise across it, so it never reads as a straight line.
 	vec2 along = normalize(gust_dir);
-	float fray = value_noise(vec2(dot(origin.xz, vec2(-along.y, along.x)), stepped * 0.3) / 3.0) * 0.35;
+	float fray = terrain_value_noise(vec2(dot(origin.xz, vec2(-along.y, along.x)), stepped * 0.3) / 3.0) * 0.35;
 	gust = step(1.0 - gust_width, fract(dot(origin.xz, along) / gust_metres - stepped * gust_speed / gust_metres + fray)) * min(wind_px, 1.0);
 	float with_wind = dot(along, right) >= 0.0 ? 1.0 : -1.0;
 	shift_px = clamp(dot(push, right), -1.0, 1.0) * bend_px + wave * wind_px + gust * with_wind;
@@ -139,12 +124,11 @@ void vertex() {
 		depth_bias = max(depth_bias, (actor_depth_radius[i] - ahead) / view_cos + feet_margin);
 	}
 	// The ground's patches plus this tuft's own value/hue step.
-	float n = value_noise(origin.xz / macro_metres);
-	float macro = n < 0.33 ? 1.0 - macro_strength : (n > 0.67 ? 1.0 + macro_strength : 1.0);
-	float own = hash(floor(origin.xz * 97.0));
+	float macro = terrain_macro(origin.xz);
+	float own = terrain_hash(floor(origin.xz * 97.0));
 	float step_value = (floor(own * 3.0) - 1.0) * tuft_variation;
 	tuft_tint = vec3(macro + step_value) * vec3(1.0 - step_value * 0.4, 1.0, 1.0 + step_value * 0.6);
-	if (hash(floor(origin.xz * 131.0) + 7.0) < dry_share) tuft_tint *= dry_tint;
+	if (terrain_hash(floor(origin.xz * 131.0) + 7.0) < dry_share) tuft_tint *= dry_tint;
 	// Contact shadows of the actors fall on the grass they stand in (the
 	// flat shadow under them is hidden by the tufts). Props' are baked into
 	// the instance colour (GroundCover).

@@ -289,7 +289,7 @@ func is_open_ground(x: float, z: float) -> bool:
 	var cell: Dictionary = cells.get(at,{})
 	if cell.is_empty() or cell.kind!="ground" or cell.biome=="beach": return false
 	if _edited_cells.has(at): return false
-	if not _pool_at(x,z,0.4).is_empty(): return false
+	if not pool_at(x,z,0.4).is_empty(): return false
 	for step: Vector2i in [Vector2i(-1,0),Vector2i(1,0),Vector2i(0,-1),Vector2i(0,1)]:
 		var other: Dictionary = cells.get(at+step,{})
 		if other.is_empty() or other.kind!="ground" or other.level!=cell.level: return false
@@ -311,7 +311,7 @@ func open_spot_near(x: float, z: float, rings: int = 3) -> Dictionary:
 	return {}
 
 ## Pond or puddle whose rounded outline (plus margin, in metres) covers x, z.
-func _pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
+func pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
 	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0,z)))
 	if not terrain.has(key): return {}
 	for pool: Dictionary in terrain[key].get_meta("pools",[]):
@@ -326,7 +326,7 @@ func speed_scale_at(position: Vector3) -> float:
 		return SHALLOW_SPEED if value.z!=TerrainEdits.NO_WATER and value.z>value.x else 1.0
 	if cell_at(position.x,position.z).get("kind","")=="water_shallow": return SHALLOW_SPEED
 	# Wading through a pond slows a little less than a lake shore.
-	return POND_SPEED if _pool_at(position.x,position.z).get("kind","")=="pond" else 1.0
+	return POND_SPEED if pool_at(position.x,position.z).get("kind","")=="pond" else 1.0
 
 ## Resident ground under a world position (streaming may lag behind sprinting).
 func has_ground(position: Vector3) -> bool:

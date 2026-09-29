@@ -50,7 +50,7 @@ uniform float depth_origin = 0.0;
 // volume model, compact props (rocks, bushes) take their true depth all
 // over, so nothing growing inside them shows through.
 uniform float true_depth_metres = 1.0;
-// Test aid (tests/capture_grass_props.gd): >= 0 draws pixels whose true
+// Test aid (tests/capture_cover_props.gd): >= 0 draws pixels whose true
 // point lies at most this high above the ground flat red, the rest blue.
 uniform float debug_ground = -1.0;
 uniform float tex_width = 32.0;
@@ -82,7 +82,7 @@ uniform float ground_blend_metres = 0.35;
 // Rows below the anchor sit this far (view depth, m) in front of the ground
 // point on their own view ray: in front of the contact shadow (0.03 above
 // the ground = 0.052) and ground decals, behind the grass rim tufts
-// (GroundCover.RIM_BIAS) and nests (props stand on level ground only,
+// (GroundCoverProps.RIM_BIAS) and nests (props stand on level ground only,
 // GeneratedWorld.is_open_ground).
 uniform float base_clearance = 0.08;
 uniform float light_steps = 4.0;

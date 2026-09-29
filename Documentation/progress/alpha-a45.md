@@ -177,3 +177,19 @@ A4.5 merge into `main` at `7e7a56f5`):
   rest is terrain, shadows and lighting. Scripts take ~0.7 ms: the frame is
   GPU-bound. Note for measurements on macOS: the app turns vsync back on
   from the settings, and a window in the background stops drawing.
+
+## Swamp ground cover (2026-09-29, queue 4 continued)
+
+Branch `claude/frosty-swirles-dd4173`. User decisions (asked one by one):
+look B from three in-game mockups (sedge + cattail clumps), free spots where
+water lies grown naturally (ponds/puddles free in every biome, the swamp's
+wet texels free, 12 % clearings), reeds to the water's edge, liveliness
+"sumpfig", reed bits plus drops, a tussock round every prop's foot on free
+ground. Code: `GroundCover.STYLES` per texture set, `GroundCoverAtlas`
+(painters), `GroundCoverProps` (stands, rims, tussocks), per-set materials
+and particles in `GroundCoverField`; the cover shader uses the shared
+`terrain_texel.gdshaderinc`. Tools: `capture_grass_props.gd` became
+`capture_cover_props.gd` (`COVER_BIOMES`), new `capture_cover_looks.gd` and
+`cover_spot.gd`. Verified: swamp 15/15, grass 59/59; frame time cover
+on/off within noise. Details: `docs/pipeline/README.md` "Standing ground
+cover and ground contact".

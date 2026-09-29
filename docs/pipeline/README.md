@@ -284,7 +284,7 @@ Blender --background --factory-startup --python tools/blender_pixel/props/split_
 Blender --background --factory-startup --python tools/blender_pixel/props/split_sources.py -- ancient_traces
 python3 tools/blender_pixel/props/world_props.py build [--post-only | --depth-only] [--only trees_03,rocks_bushes_07]
 Godot --path game --script res://tests/capture_props_review.gd -- <tag>   # one shot per biome + crystal/tree and trace line-ups
-Godot --path game --script res://tests/capture_grass_props.gd             # every grass-biome prop in the standing grass (GRASS_ONLY=id,id)
+Godot --path game --script res://tests/capture_cover_props.gd             # every prop of a biome group in its standing cover (COVER_BIOMES=swamp, COVER_ONLY=id,id)
 ```
 
 Known review points: the magic biome is built but not generated yet, so its
@@ -348,7 +348,7 @@ shadows and the slime contact reach follow the visible size (values in the
 mob scripts). Until A7 the creature texels are finer than the player's; A7
 re-renders them at the player's density (user decision).
 
-### Standing ground cover and ground contact (2026-09-28, grass first)
+### Standing ground cover and ground contact (2026-09-28, grass first; swamp 2026-09-29)
 
 User rule (binding): the grass is higher and everything standing in it,
 creatures and props, stands IN it (feet and bases covered, no second decal or
@@ -359,10 +359,24 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
 (reeds), magic grass, thick snow, desert and stone follow with the same rule.
 
 - `GroundCover` (`game/scripts/world/cover/`): upright pixel tufts per chunk
-  quadrant (MultiMesh, 24 px/m atlas, short and tall variants, tall patches),
-  built in a merged low-priority queue after terrain, collision and props
-  (`GeneratedWorld._cover_queue`, ~1–2 ms per quadrant); `GroundCoverField`
-  feeds actors, trail and shadows to `ground_cover.gdshader`.
+  quadrant (one MultiMesh per covered texture set, 24 px/m atlas, short and
+  tall variants, tall patches), built in a merged low-priority queue after
+  terrain, collision and props (`GeneratedWorld._cover_queue`, ~1–2 ms per
+  quadrant); `GroundCoverField` feeds actors, trail and shadows to every
+  set's material of `ground_cover.gdshader`. Each covered set has one
+  `GroundCover.STYLES` entry (cell, spacing, tall share, painters and
+  heights, free ground, particle tones, shader overrides); the atlases are
+  painted by `GroundCoverAtlas`, the props' stands, rims, solids and
+  tussocks live in `GroundCoverProps`.
+- Free ground (user 2026-09-29: free spots where water lies, grown
+  naturally): ponds and puddles carry no cover in any biome, the cover grows
+  right up to their outline (`POOL_MARGIN` 0.05 m); a style's `free_tones`
+  keep the ground tile's texels in those tones free, read on the tops'
+  screen-aligned texel grid, so bare spots match the painted ground to the
+  pixel; a style's `clearing` share opens bare patches (6 m value noise,
+  frayed edges). Every prop's tussock (its stand plus 0.6 half widths
+  behind, and its rim) grows on free ground and in clearings too, so
+  nothing stands pasted on bare ground (user 2026-09-29).
 - True depth: `world_props.py` writes `depth_m` and `depth_origin_m` per prop
   (the normal map alpha is the Blender view depth; the origin is the median
   over every pixel's depth, height and screen row; `--depth-only` refreshes
@@ -387,8 +401,21 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   fall on ground, props and actors alike: a later lighting task.
 - Digging or dissolving shows the biome's natural material underneath (earth
   under grass), never grass again.
-- Check: `capture_grass_props.gd` renders every grass-biome prop and measures
-  the foot (lowest 0.15 m of every column standing on the ground by its true
-  depth: covered share ≥ 50 %) and the through (prop pixels higher than the
-  tallest tuft that grass covers: ≤ 8 %). 2026-09-28: 59/59, foot ≥ 86 %,
-  through 0 %.
+- Swamp (user 2026-09-29, look "B" of three in-game mockups): olive sedge
+  tufts everywhere (7–10 px) with cattail clumps in the tall patches (19–25
+  px, 0.8–1.0 m, brown heads on the longest stems); the swamp tile's wet
+  tones (`2c3d33`, `3f5b4a`, ~35 % of the ground) stay free plus 12 %
+  clearings; liveliness "sumpfig": a wet, darker root band, 16 % dead brown
+  stalks, warmer tips, bend 4 px, wind 1.5 px; particles: reed bits plus the
+  odd water/mud drop (also when wading through a pond).
+- Check: `capture_cover_props.gd` renders every prop of a biome group
+  (`COVER_BIOMES`, default grass,grove,forest; on the first biome's open
+  ground, found by `tests/cover_spot.gd`) and measures the foot (lowest
+  0.15 m of every column standing on the ground by its true depth: covered
+  share ≥ 50 %) and the through (prop pixels higher than the tallest tuft
+  that the cover covers: ≤ 8 %). 2026-09-28 grass: 59/59, foot ≥ 86 %,
+  through 0 %; 2026-09-29 swamp 15/15 (foot ≥ 82 %) and grass again 59/59
+  (foot ≥ 85 %). Frame time in the swamp (zoom 21, vsync off, three A/B
+  rounds, machine under browser GPU load): cover on 16.7 ms, off 16.8 ms,
+  its cost below the ±2 ms noise. Looks under review: `capture_cover_looks.gd` (biome, looks
+  JSON, `COVER_POND=1` beside a pond).

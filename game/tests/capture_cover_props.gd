@@ -1,8 +1,9 @@
 extends SceneTree
-## Every main prop that spawns on grass ground (grass, grove, forest) stands
-## in the standing grass (user 2026-09-28): real app, spawn grass, noon. Each
-## prop is placed on one open grass spot, the chunk's cover is rebuilt round
-## it, and the renders measure it pixel-exactly (sun shadows off):
+## Every main prop that spawns in a group of biomes stands in their standing
+## cover (user 2026-09-28): real app, noon, on open ground of the first
+## biome (the spawn's, or the nearest found; tests/cover_spot.gd). Each prop
+## is placed on one open spot, the chunk's cover is rebuilt round it, and the
+## renders measure it pixel-exactly (sun shadows off):
 ##   ground  - no prop, no cover
 ##   bare    - prop, no cover   (prop mask = bare vs ground)
 ##   covered - prop and cover
@@ -10,38 +11,54 @@ extends SceneTree
 ##   heights - the prop's pixels by the true height of their 3D point
 ##             (world_prop_wind.gdshader debug_ground, twice)
 ## foot: share of the lowest FOOT_METRES of every mask column standing on
-## the ground (true point at most GroundCover.RIM_FLOAT high) that grass
-## covers; through: share of the prop's pixels higher than THROUGH_METRES
-## (above the tallest tuft, so no tuft can be in front of them) that grass
-## covers (grass growing through the prop).
-## Usage: Godot --path game --script res://tests/capture_grass_props.gd
-## Writes artifacts/grass-props/<id>.png and report.json; exit 1 on a FAIL.
+## the ground (true point at most GroundCoverProps.RIM_FLOAT high) that grass
+## covers; through: share of the prop's pixels higher than the tallest tuft
+## plus THROUGH_MARGIN (so no tuft can be in front of them) that the cover
+## covers (cover growing through the prop).
+## Usage: [COVER_BIOMES=swamp] [COVER_ONLY=id,id]
+##   Godot --path game --script res://tests/capture_cover_props.gd
+## Writes artifacts/cover-props/<first biome>/<id>.png and report.json; exit
+## 1 on a FAIL.
 
-const BIOMES := ["grass","grove","forest"]
+const CoverSpot := preload("res://tests/cover_spot.gd")
+const DEFAULT_BIOMES := "grass,grove,forest"
 const FOOT_METRES := 0.15
-const THROUGH_METRES := 0.7
+const THROUGH_MARGIN := 0.075
 const MIN_FOOT := 0.5
 const MAX_THROUGH := 0.08
 const FRAMES := 12
+## Frames to wait for the world to become ready (fast frames: on top).
+const READY_FRAMES := 3000
 
 var app: Node
 var world: GeneratedWorld
 var directory := ""
+var biomes: PackedStringArray
+var texture_set := ""
+var through_metres := 0.0
 
 func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
 	root.size = Vector2i(1280,720)
+	# A background window stops drawing on macOS: keep this one on top.
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
 	app.begin()
-	for i in range(600):
+	for i in range(READY_FRAMES):
 		await process_frame
 		if app.world_ready: break
+	while not app.world_root.jobs_idle(): await process_frame
 	world = app.world_root
-	directory = ProjectSettings.globalize_path("res://../artifacts/grass-props")
+	var wanted := OS.get_environment("COVER_BIOMES")
+	biomes = (DEFAULT_BIOMES if wanted.is_empty() else wanted).split(",")
+	texture_set = TerrainPresenter.SURFACES[biomes[0]][0]
+	var style := GroundCover.style_of(texture_set)
+	through_metres = float((style.tall.px as Array).max())/GroundCover.PX_PER_METRE+THROUGH_MARGIN
+	directory = ProjectSettings.globalize_path("res://../artifacts/cover-props/"+biomes[0])
 	DirAccess.make_dir_recursive_absolute(directory)
 	app.session.time_frozen = true
 	app.session.world.state.minute = 720
@@ -55,10 +72,17 @@ func run() -> void:
 	# Nothing else may change between the three renders: no HUD, no other
 	# creatures, no wind (prop sway, grass sway).
 	for layer: Node in root.find_children("*","CanvasLayer",true,false): (layer as CanvasLayer).visible = false
-	GroundCover.material().set_shader_parameter("wind_px",0.0)
+	GroundCover.material(texture_set).set_shader_parameter("wind_px",0.0)
+	if world.cover.cover_set(app.player.position)!=texture_set:
+		var ground: Variant = CoverSpot.find(world.runtime.generator,app.player.position,biomes[0])
+		if ground==null:
+			push_error("No open %s ground near spawn" % biomes[0])
+			quit(1)
+			return
+		await CoverSpot.go(self,app,ground)
 	var spot := open_spot()
 	if spot==Vector3.INF:
-		push_error("No open grass spot near spawn")
+		push_error("No open %s spot" % biomes[0])
 		quit(1)
 		return
 	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(spot))
@@ -68,14 +92,14 @@ func run() -> void:
 	var failures := 0
 	var catalog := WorldPropCatalog.load_default()
 	for prop: Dictionary in catalog.props:
-		if prop.layer!="main" or not grass_prop(prop): continue
-		var only := OS.get_environment("GRASS_ONLY")
+		if prop.layer!="main" or not in_biomes(prop): continue
+		var only := OS.get_environment("COVER_ONLY")
 		if not only.is_empty() and not str(prop.id) in only.split(","): continue
 		for actor: Node in get_nodes_in_group(GroundCoverField.ACTOR_GROUP):
 			if actor!=app.player:
 				(actor as Node3D).visible = false
 				actor.process_mode = Node.PROCESS_MODE_DISABLED
-		var node := WorldPropScatter.build({"prop":prop,"x":spot.x,"z":spot.z,"flip":false,"biome":"grass","key":"grass_check"},spot.y)
+		var node := WorldPropScatter.build({"prop":prop,"x":spot.x,"z":spot.z,"flip":false,"biome":biomes[0],"key":"cover_check"},spot.y)
 		var sprite := node.get_node("Sprite") as MeshInstance3D
 		var still := (sprite.material_override as ShaderMaterial).duplicate() as ShaderMaterial
 		still.set_shader_parameter("sway",0.0)
@@ -95,21 +119,21 @@ func run() -> void:
 		app.zoom_target = size
 		app.camera.size = size
 		node.visible = false
-		show_cover(body,false)
+		show_cover(false)
 		var ground := await render()
 		node.visible = true
 		var bare := await render()
-		show_cover(body,true)
+		show_cover(true)
 		var covered := await render()
-		GroundCover.material().set_shader_parameter("debug_flat",true)
+		GroundCover.material(texture_set).set_shader_parameter("debug_flat",true)
 		var flagged := await render()
-		GroundCover.material().set_shader_parameter("debug_flat",false)
+		GroundCover.material(texture_set).set_shader_parameter("debug_flat",false)
 		# Which prop pixels stand on the ground (true depth): only those are
 		# its foot; fronds and crowns hanging above the grass are not.
-		show_cover(body,false)
-		still.set_shader_parameter("debug_ground",GroundCover.RIM_FLOAT)
+		show_cover(false)
+		still.set_shader_parameter("debug_ground",GroundCoverProps.RIM_FLOAT)
 		var on_ground := await render()
-		still.set_shader_parameter("debug_ground",THROUGH_METRES)
+		still.set_shader_parameter("debug_ground",through_metres)
 		var below_top := await render()
 		still.set_shader_parameter("debug_ground",-1.0)
 		var row := measure(ground,bare,flagged,on_ground,below_top,size,sprite_rect(sprite,bare.get_size()))
@@ -122,7 +146,7 @@ func run() -> void:
 		report.append(row)
 		print("%-18s foot %3d%%  through %3d%%  %s%s" % [prop.id,roundi(row.foot*100.0),roundi(row.through*100.0),"PASS" if row.pass else "FAIL"," (not framed)" if not row.framed else ""])
 		crop(covered,row).save_png(directory+"/"+str(prop.id)+".png")
-		if not OS.get_environment("GRASS_ONLY").is_empty():
+		if not OS.get_environment("COVER_ONLY").is_empty():
 			crop(flagged,row).save_png(directory+"/"+str(prop.id)+"_tufts.png")
 			crop(bare,row).save_png(directory+"/"+str(prop.id)+"_bare.png")
 		body.remove_child(node)
@@ -131,16 +155,16 @@ func run() -> void:
 	var file := FileAccess.open(directory+"/report.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(report,"\t"))
 	file.close()
-	print("GRASS PROPS: %d props, %d failures" % [report.size(),failures])
+	print("COVER PROPS (%s): %d props, %d failures" % [",".join(biomes),report.size(),failures])
 	quit(1 if failures>0 else 0)
 
-func grass_prop(prop: Dictionary) -> bool:
-	for biome: String in BIOMES:
+func in_biomes(prop: Dictionary) -> bool:
+	for biome: String in biomes:
 		if prop.biomes.has(WorldPropCatalog.ANY) or prop.biomes.has(biome): return true
 	return false
 
-## Nearest spot on covered, open ground at least 6 m from the player with no
-## prop within 5 m.
+## Nearest spot on open ground of the tested set at least 6 m from the
+## player with no prop within 5 m.
 func open_spot() -> Vector3:
 	var from: Vector3 = app.player.position
 	for radius in range(6,40):
@@ -148,7 +172,7 @@ func open_spot() -> Vector3:
 			var angle := TAU*i/(radius*6)
 			var x := from.x+cos(angle)*radius
 			var z := from.z+sin(angle)*radius
-			if not world.is_open_ground(x,z) or not world.cover.on_cover(Vector3(x,0,z)): continue
+			if not world.is_open_ground(x,z) or world.cover.cover_set(Vector3(x,0,z))!=texture_set: continue
 			if prop_near(x,z,5.0): continue
 			var hit := world.terrain_ray(x,z)
 			if not hit.is_empty(): return hit.position
@@ -166,7 +190,7 @@ func still() -> void:
 	for node: Node in root.find_children("*","CPUParticles3D",true,false): (node as Node3D).visible = false
 	for node: Node in root.find_children("*","GPUParticles3D",true,false): (node as Node3D).visible = false
 
-func show_cover(body: Node, shown: bool) -> void:
+func show_cover(shown: bool) -> void:
 	for node: Node in world.terrain.values():
 		for child: Node in node.get_children():
 			if child.name.begins_with(GroundCover.NAME): (child as Node3D).visible = shown
@@ -181,8 +205,8 @@ func render() -> Image:
 
 ## foot/through shares and the mask's bounding box. Only columns whose
 ## bottom stands on the ground count for the foot (`on_ground` red: its true
-## point at most GroundCover.RIM_FLOAT high; crowns and fronds float); only
-## pixels higher than THROUGH_METRES (`below_top` blue) for the through.
+## point at most GroundCoverProps.RIM_FLOAT high; crowns and fronds float); only
+## pixels higher than the tallest tuft (`below_top` blue) for the through.
 func measure(ground: Image, bare: Image, flagged: Image, on_ground: Image, below_top: Image, size: float, limit: Rect2i) -> Dictionary:
 	var w := bare.get_width()
 	var h := bare.get_height()
