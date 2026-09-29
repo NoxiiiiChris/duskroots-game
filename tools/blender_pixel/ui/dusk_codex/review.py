@@ -13,7 +13,8 @@ Animated pages (the element matrix) keep running, and each chapter tab shows
 on the side its chapter lies on (a chapter left of the open spread has its
 tab on the left block), the way the game will switch them: a turn or flip
 that crosses a chapter carries its tab with the page's outer edge
-(clip.json tab_path), and the closed book shows all tabs.
+(clip.json tab_path), opening and closing carry the front half's tabs with
+the cover's edge, and the closed book shows all tabs.
 """
 from __future__ import annotations
 
@@ -108,10 +109,13 @@ function buildSprites(){const f=pix.static_open[0].frame, t=pix.static_open[0].t
     (sprites[id]=sprites[id]||[]).push([q%f.width,Math.floor(q/f.width),f.data[p],f.data[p+1],f.data[p+2]]);}}
 function closedPose(c,i){return c==='static_closed'||c==='close'||(c==='open'&&i<D.clips[c].frames-1);}
 // chapter index -> sheet whose page carries its tab across the spine in this clip
+const HINGED=['static_closed','open','close'];
 function carried(c,s){const out={};D.chapters.forEach((ch,k)=>{const st=ch.start_spread;
+  if(HINGED.includes(c)&&s>=1&&st<=s)out[k]='front';  // the tab lives on the front half: it rides the cover
   if(c==='turn_fwd'&&st===s+1)out[k]='A';if(c==='turn_back'&&st===s)out[k]='A';
   SHEETS.forEach((sh,j)=>{if(c==='flip_fwd'&&st===s+j+1)out[k]=sh;if(c==='flip_back'&&st===s-j)out[k]=sh;});});return out;}
-function tabShown(t,s,closed,moving){ // moving: chapter -> carrying sheet present in this frameconst k=t-1, n=D.chapters.length, left=k>=n;
+// moving: chapter -> carrying sheet (or 'front') present in this frame
+function tabShown(t,s,closed,moving){const k=t-1, n=D.chapters.length, left=k>=n;
   if((k%n) in moving)return false;if(closed)return !left;
   return left===(s>=1&&D.chapters[k%n].start_spread<=s);}
 function composite(c,i,s,tick){const key=c+'|'+i+'|'+s+'|'+cards+'|'+tick;if(cache[key])return cache[key];

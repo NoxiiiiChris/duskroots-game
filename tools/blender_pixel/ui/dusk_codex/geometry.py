@@ -549,11 +549,13 @@ def screen(p) -> tuple[float, float]:
 def tab_paths(name: str) -> list[dict]:
     """Per frame and used sheet: for every chapter row, the screen offset of the sheet's
     outer edge from its rest on the side it is on now, and that side. A chapter tab the
-    page carries across the spine is drawn at its rest sprite plus this offset."""
+    page carries across the spine is drawn at its rest sprite plus this offset.
+    Clips that turn the cover also get "front": the same for the front half's tabs."""
     clip = SPEC["clips"][name]
     rows = [min(NV - 1e-6, max(0.0, (tab_y(i) + DP / 2) / DP * NV)) for i in range(CHAPTERS)]   # fractional sheet row
     reach = COVER_W - PAGE_W   # a resting tab's root sits on the cover edge, this far past the page edge
     rest = {side: [screen((side * COVER_W, -DP / 2 + j / NV * DP, ZT)) for j in rows] for side in (1, -1)}
+    hinged = any("hinge" in f for f in clip["frames"])
     out = []
     for frame, verts in zip(clip["frames"], clip_frames(name)):
         entry = {}
@@ -574,8 +576,26 @@ def tab_paths(name: str) -> list[dict]:
                 sx, sy = screen(p)
                 path.append([round(sx - rest[side][k][0]), round(sy - rest[side][k][1]), "right" if side > 0 else "left"])
             entry[sheet] = path
+        if hinged:
+            entry["front"] = front_tab_path(frame.get("hinge", 0.0))
         out.append(entry)
     return out
+
+
+def front_tab_path(degrees: float) -> list:
+    """Offsets of the front half's tab roots (turning with the cover, sliding with the
+    book) from their rest on the side they are on: the open left board, or the right
+    edge once the root has crossed the spine line."""
+    z = sum(L["tab_z"]) / 2
+    path = []
+    for i in range(CHAPTERS):
+        x, y, zz = hinge((-COVER_W, tab_y(i), z), degrees)
+        x += root_x(degrees)
+        side = 1 if x >= 0 else -1
+        sx, sy = screen((x, y, zz))
+        rx, ry = screen((side * COVER_W, tab_y(i), z))
+        path.append([round(sx - rx), round(sy - ry), "right" if side > 0 else "left"])
+    return path
 
 
 def stretch_report(name: str) -> float:
