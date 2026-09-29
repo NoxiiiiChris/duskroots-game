@@ -1,4 +1,14 @@
-# Open work — 2026-09-23
+# Open work — 2026-09-29
+
+- A4.5: user review, then merge into `main` (only with approval).
+- Next phase per alpha-plan §11: A5 co-op core, then A5.5 map, A4.6 caves.
+- End of the next phase: one new test (at most two runs) and a clean
+  rebuilt `tools/check.py` (it still names the deleted suites).
+- A4.5 follow-ups: furniture in the C+ prop look, final UI art for the
+  placeholder icons, world start time after the ground cover (near the 10 s
+  start deadline under load).
+
+# Open work — 2026-09-23 (historical below)
 
 ## Binding next sequence
 

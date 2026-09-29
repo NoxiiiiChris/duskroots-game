@@ -4,7 +4,10 @@ Branch `feature/a4.5-ledges-floors-furnishing` (from `main` @ `813d2a8e`).
 Decisions: [alpha-plan §7.2](../alpha-plan.md#72-a45-decisions-user-2026-09-28);
 scope and exit criteria: alpha-plan §11. Mockups: `artifacts/a45-mockups/`
 (Blender scene script kept in the session scratchpad, same pixel post as A4).
-Status: **decided, not built**. Nothing below is runtime evidence.
+Status (2026-09-29): **built on the branch, not merged into `main`**
+(awaiting the user's review and merge approval). WP1–WP11 committed; `main`
+and the props queue 4 branch (`claude/objective-jemison-7dd5ee`) merged in.
+State and verification: [Build state](#build-state-2026-09-29) below.
 
 ## Starting point in the code (checked 2026-09-28)
 
@@ -79,11 +82,64 @@ Status: **decided, not built**. Nothing below is runtime evidence.
     tests, `test_no_inventory`), captures `game/tests/capture_a45_review.gd`
     → `artifacts/a45-review/`, checked at native and zoomed scale.
 
+## Build state (2026-09-29)
+
+| WP | Commit | State |
+|---|---|---|
+| 1+2 plate data v2, higher-level targeting, level lock | `6007d7ab` | built |
+| 3+4 plate look B, natural rock forms | `cfe77ec0` | built (forms are own outcrops of natural plates, ~1 per 60×60 m) |
+| 5 floors, stairs, rope ladder, fibre | `b5cc1bcc` | built |
+| 6 cutaway per floor, cellar dither | `faa482c8` | built |
+| 7 climb / climb exit / lie down / sleep / get up clips | `aafef0d9` | built, poses approved by the user (neutral style) |
+| 8 furnishing, bed, ladder climbing, lights, comfort, splinters | `ee2253bc` | built; furniture still placeholder blocks (C+ look pending) |
+| 9 UI assets | — | placeholder icons in `game/art/2d/ui/a45/`; GPT prompts in `~/Desktop/Duskroot_GPT_UI_Assets/A4.5/` |
+| 10 QOL (undo/redo, pipette, swap, dimensions, grid, reach ring, chest supply, quick-store, pause) + file splits | `20d1ae28` | built |
+| 11 verification | `8e96469c`, `f0a270dc`, `f2793d7d` | captures reviewed; suites deleted afterwards (see below) |
+| Merges | `5f6ee753` (main: 1 m doors, mobs vs structures), `b483c234` (props queue 4) | door width ported into the split files |
+
+Build-session decisions are recorded in alpha-plan §7.2/§15.1 and the
+session log; the binding ones: undo 20 steps per session, refused when
+another actor changed an affected column/plate, when the reverse material or
+energy is missing, or when the step took a find (final); pipette middle click
+/ pad LB+Y; swap as its own template (top N steps, 1:1 refund, no energy);
+grid N / pad Back held; chests on the own plot feed building and fusion
+(memory first, nearest chest next); quick-store keeps 20, "nearby" = 12 m on
+the same plot; real pause only in the pause menu, single player; the focus
+crystal sits centred over the selected cell.
+
+### Verification (2026-09-28/29)
+
+- Review captures `game/tests/capture_a45_review.gd` → `artifacts/a45-review/`
+  (17 shots, 1280×800, checked at native and zoomed scale): natural form,
+  house outside, stairs + soft overhang, ground floor day/night (lights),
+  upper floor cutaway, cellar dither, climbing, asleep, radial with swap,
+  swap preview, stroke dimensions, undo before/after, grid, reach ring with
+  grey crystal, chest quick-store. The capture chooses a site without natural
+  plates (a rock form inside the walls had opened the upper floor) and has a
+  headless `probe` mode with room diagnostics.
+- Fixed from the review: freed lights in `StructurePieces.update_lights`
+  (per-frame script error), the quick-store caption now sits above the
+  casket lid instead of over the clasp gem.
+- Suites before deletion (after both merges, one by one, 240 s watchdog):
+  `test_no_inventory` 33/33, `test_a45_structures` 72/72, `test_world_undo`
+  35/35, `test_structures` 73/73, `test_mob_structures` 17/17,
+  `test_world_props` 46/46, `test_terrain_edits` 67/67, `test_matter_memory`
+  97/97. On 2026-09-29 the user had **all** suites deleted as partly
+  outdated (`b0143833`); a new test (at most two runs) and a clean
+  `tools/check.py` follow at the end of the next phase. `tools/check.py`
+  still names the deleted suites until then.
+- World start after the queue 4 merge: headless 6.9–7.5 s under load
+  against the 10 s `START_DEADLINE_USEC`; windowed captures missed the
+  deadline twice while the game ran in the editor (bootstrap fallback).
+
 ## Open (ask when reached, do not decide)
 
-- Comfort steps and values; furniture costs (start values proposed with the
-  build, the user balances).
-- Look of the stairs piece and ladder (mockup before building).
-- Exact climb/sleep key poses (user approval in the clip pass).
-- QOL details (alpha-plan §13.15): undo depth, pad binding for the pipette,
-  which chests feed building, quick-store minimum.
+- Merge into `main` (user approval).
+- Furniture in the C+ prop look now that queue 4 is merged.
+- Final UI art for the placeholder icons (GPT sheet 2).
+- World start time after the ground cover (near the 10 s deadline under load).
+- Lone full-height corner column where a far wall meets a cut camera-side
+  wall (A4 cutaway rule, visible in the ground-floor shots).
+
+
+- Balancing of comfort bonuses and furniture costs (start values in place).

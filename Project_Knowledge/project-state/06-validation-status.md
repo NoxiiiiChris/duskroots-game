@@ -1,4 +1,15 @@
-# Validation — 2026-09-23
+# Validation — 2026-09-29
+
+- A4.5 review captures (`game/tests/capture_a45_review.gd`, 17 shots in
+  `artifacts/a45-review/`) checked at native and zoomed scale on 2026-09-29.
+- Last suite results before the deletion (A4.5 branch after both merges,
+  one by one with a 240 s watchdog): no_inventory 33/33, a45_structures
+  72/72, world_undo 35/35, structures 73/73, mob_structures 17/17,
+  world_props 46/46, terrain_edits 67/67, matter_memory 97/97.
+- Since 2026-09-29 there are no test suites; `tools/check.py` is not a valid
+  gate until it is rebuilt at the end of the next phase.
+
+# Validation — 2026-09-23 (historical below)
 
 ## 2026-09-23 — Item-8 direction-batch correction
 

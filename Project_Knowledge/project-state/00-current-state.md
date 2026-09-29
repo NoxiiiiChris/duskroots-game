@@ -1,4 +1,17 @@
-# Current state — 2026-09-23
+# Current state — 2026-09-29
+
+The binding plan is [alpha-plan.md](../../Documentation/alpha-plan.md). A1–A4
+are merged into `main`. **A4.5 (ledges, floors, furnishing + the A4.5 QOL
+items)** is built on `feature/a4.5-ledges-floors-furnishing` (worktree
+`.claude/worktrees/relaxed-dhawan-05b9c6`), with `main` and the props queue 4
+branch merged in, and waits for the user's review and merge approval. Build
+state, decisions and verification: [alpha-a45.md](../../Documentation/progress/alpha-a45.md).
+All test suites under `game/tests/test_*.gd` were deleted on 2026-09-29 by
+the user's decision (partly outdated); review captures and fixtures stay.
+The sections below the next heading are the 2026-09-23 baseline and are
+historical.
+
+# Current state — 2026-09-23 (historical below)
 
 Sprite-Fusion migration items 1–8 are complete; item 9 is the only next
 chronological work. Item 3 recorded the binding
