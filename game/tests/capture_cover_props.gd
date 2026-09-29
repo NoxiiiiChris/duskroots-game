@@ -22,6 +22,8 @@ extends SceneTree
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
 const DEFAULT_BIOMES := "grass,grove,forest"
+## Ground a biome the world does not generate yet is shown on.
+const STAGE_BIOME := "grass"
 const FOOT_METRES := 0.15
 const THROUGH_MARGIN := 0.075
 const MIN_FOOT := 0.5
@@ -76,10 +78,17 @@ func run() -> void:
 	if world.cover.cover_set(app.player.position)!=texture_set:
 		var ground: Variant = CoverSpot.find(world.runtime.generator,app.player.position,biomes[0])
 		if ground==null:
-			push_error("No open %s ground near spawn" % biomes[0])
-			quit(1)
-			return
-		await CoverSpot.go(self,app,ground)
+			# Not generated yet (magic): a review stage on grass ground shown
+			# as the tested set.
+			print("No %s ground generated: review stage on %s" % [biomes[0],STAGE_BIOME])
+			ground = CoverSpot.find(world.runtime.generator,app.player.position,STAGE_BIOME)
+			if ground==null:
+				push_error("No open %s ground near spawn" % STAGE_BIOME)
+				quit(1)
+				return
+			await CoverSpot.go(self,app,ground)
+			CoverSpot.show_as(root,TerrainPresenter.SURFACES[STAGE_BIOME][0],texture_set)
+		else: await CoverSpot.go(self,app,ground)
 	var spot := open_spot()
 	if spot==Vector3.INF:
 		push_error("No open %s spot" % biomes[0])

@@ -62,6 +62,12 @@ uniform float gust_metres = 11.0;
 uniform float gust_speed = 2.4;
 uniform float gust_width = 0.2;
 uniform vec3 gust_light : source_color = vec3(1.1, 1.1, 0.96);
+// - glowing tips (magic, user 2026-09-29): on this share of the tufts the
+//   blade tips light up in tip_glow (real emission, alpha-plan §16: glow only
+//   for magic); 0 strength = none.
+uniform float glow_share = 0.0;
+uniform float glow_strength = 0.0;
+uniform vec3 tip_glow : source_color = vec3(0.17, 0.72, 0.93);
 
 varying float shift_px;
 varying float shade;
@@ -71,6 +77,7 @@ varying float variant;
 varying float mirrored;
 varying vec3 tuft_tint;
 varying float gust;
+varying float glowing;
 
 void vertex() {
 	vec3 origin = MODEL_MATRIX[3].xyz;
@@ -129,6 +136,7 @@ void vertex() {
 	float step_value = (floor(own * 3.0) - 1.0) * tuft_variation;
 	tuft_tint = vec3(macro + step_value) * vec3(1.0 - step_value * 0.4, 1.0, 1.0 + step_value * 0.6);
 	if (terrain_hash(floor(origin.xz * 131.0) + 7.0) < dry_share) tuft_tint *= dry_tint;
+	glowing = glow_strength > 0.0 && terrain_hash(floor(origin.xz * 173.0) + 3.0) < glow_share ? 1.0 : 0.0;
 	// Contact shadows of the actors fall on the grass they stand in (the
 	// flat shadow under them is hidden by the tufts). Props' are baked into
 	// the instance colour (GroundCover).
@@ -168,6 +176,10 @@ void fragment() {
 	if (tip) tone *= tip_light;
 	if (gust > 0.5 && (tip || up > 0.6)) tone *= gust_light;
 	ALBEDO = tone * COLOR.rgb * shade;
+	if (tip && glowing > 0.5) {
+		ALBEDO = tip_glow;
+		EMISSION = tip_glow * glow_strength;
+	}
 	if (debug_flat) {
 		ALBEDO = vec3(0.0);
 		EMISSION = vec3(1.0, 0.0, 1.0);

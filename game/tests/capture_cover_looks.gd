@@ -6,9 +6,14 @@ extends SceneTree
 ## from a JSON file ({"name": style}, GroundCover.STYLES entries with the
 ## cell as [w, h]); "current" (the set's STYLES entry) is always shot first.
 ## COVER_POND=1 stands beside the nearest pond of the biome instead.
+## COVER_AS=<set> shows the biome (and the biomes sharing its set) as
+## another covered set, ground tiles included (a biome the world does not
+## generate yet, e.g. magic on grass). COVER_NIGHT=1 adds a close-up at night.
 ## Usage: COVER_BIOME=swamp [COVER_LOOKS=/path/looks.json] [COVER_POND=1]
+##   [COVER_AS=magic] [COVER_NIGHT=1]
 ##   Godot --path game --script res://tests/capture_cover_looks.gd
-## Writes artifacts/cover-looks/<biome>_<look>_<zoom>.png (1280x800).
+## Writes artifacts/cover-looks/<set>[_pond]_<look>_<zoom|night>.png
+## (1280x800; <set> is the stand-in when COVER_AS is given).
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
 const READY_FRAMES := 1200
@@ -18,6 +23,7 @@ const WALK_METRES := 3.0
 const WALK_FRAMES := 60
 const ZOOMS := [21.0,12.0]
 const NOON := 720
+const NIGHT := 1380
 
 var app: Node
 var world: GeneratedWorld
@@ -28,7 +34,9 @@ func _initialize() -> void:
 func run() -> void:
 	var biome := OS.get_environment("COVER_BIOME")
 	if biome.is_empty(): biome = "swamp"
-	var texture_set: String = TerrainPresenter.SURFACES[biome][0]
+	var own_set: String = TerrainPresenter.SURFACES[biome][0]
+	var stand_in := OS.get_environment("COVER_AS")
+	var texture_set := own_set if stand_in.is_empty() else stand_in
 	var looks := {"current":{}}
 	var path := OS.get_environment("COVER_LOOKS")
 	if not path.is_empty():
@@ -58,6 +66,7 @@ func run() -> void:
 		quit(1)
 		return
 	await CoverSpot.go(self,app,spot)
+	if not stand_in.is_empty(): CoverSpot.show_as(root,own_set,stand_in)
 	for look: String in looks:
 		# Creatures stand still in the cover (and never hunt the player away).
 		for actor: Node in get_nodes_in_group(GroundCoverField.ACTOR_GROUP):
@@ -80,9 +89,17 @@ func run() -> void:
 			app.camera.size = zoom
 			for i in range(SETTLE_FRAMES): await process_frame
 			await RenderingServer.frame_post_draw
-			var file := "%s/%s%s_%s_%d.png" % [directory,biome,"_pond" if pond else "",look,roundi(zoom)]
+			var file := "%s/%s%s_%s_%d.png" % [directory,texture_set,"_pond" if pond else "",look,roundi(zoom)]
 			root.get_texture().get_image().save_png(file)
 			print("Captured ",file)
+		if OS.get_environment("COVER_NIGHT")=="1":
+			app.session.world.state.minute = NIGHT
+			for i in range(SETTLE_FRAMES): await process_frame
+			await RenderingServer.frame_post_draw
+			var night := "%s/%s_%s_night.png" % [directory,texture_set,look]
+			root.get_texture().get_image().save_png(night)
+			print("Captured ",night)
+			app.session.world.state.minute = NOON
 	GroundCover.try_look(texture_set,{})
 	quit(0)
 

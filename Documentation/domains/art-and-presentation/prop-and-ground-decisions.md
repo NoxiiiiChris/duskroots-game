@@ -63,6 +63,24 @@ the cover (`capture_cover_props.gd`, foot ≥ 82 %, through 0 %).
 Implementation: `docs/pipeline/README.md` "Standing ground cover and ground
 contact".
 
+## 2026-09-29 — Magic ground cover: violet grass, pale glowing tips (user decision)
+
+Third biome under the standing-cover rule. The world does not generate the
+magic biome yet; the user chose to build its cover now and review it on a
+stage (grass ground shown as magic ground); it grows in the game as soon as
+the generator makes magic ground. Chosen from three looks (free joints with
+cyan tips / dense meadow over the joints / free joints with pale violet
+tips): **look C**, violet grass on the flagstones with the glowing rift
+joints kept free (the free-spots rule), pale violet glowing tips on about
+one tuft in eight, **a little taller than the grass** (~0.4 m, patches
+~0.8 m); particles: blade bits plus slowly rising glowing sparks. Check: all
+18 magic props stand in the cover (foot ≥ 97 %). Order of the remaining
+biomes (user): snow, desert, stone, then **volcano** (a new biome still to
+build; reference: the ash beetle being built and the fantasy biome style
+sheet for the ash fields). Swamp lake banks become mud with reeds instead
+of beach sand (user approved; built by the A4.7 terrain session in its
+generator package).
+
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 
 Found with the new prop stage (`game/tests/capture_prop_stage.gd`): props

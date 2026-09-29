@@ -1,7 +1,8 @@
 extends RefCounted
 ## Shared by the ground cover review tools (capture_cover_looks.gd,
 ## capture_cover_props.gd): finds open ground of a biome near the spawn in
-## the generator's cells and hops the player there.
+## the generator's cells, hops the player there, and can show one covered
+## set as another (review stage).
 
 const SEARCH_CELLS := 250
 ## Open ground: this many cells round the spot share its biome and level.
@@ -68,3 +69,25 @@ static func go(tree: SceneTree, app: Node, target: Vector3) -> void:
 		for i in range(HOP_FRAMES): await tree.physics_frame
 	for i in range(SETTLE_FRAMES): await tree.process_frame
 	while not (app.world_root as GeneratedWorld).jobs_idle(): await tree.process_frame
+
+## Shows every biome of `own_set` as `texture_set`: its cover (GroundCover
+## stand-in) and the resident terrain tops' tiles (their per-chunk set_of
+## table): a review stage for a biome the world does not generate yet.
+static func show_as(root: Node, own_set: String, texture_set: String) -> void:
+	var slot := TerrainPresenter.TOP_SETS.find(texture_set)
+	for biome: String in TerrainPresenter.SURFACES:
+		if TerrainPresenter.SURFACES[biome][0]==own_set: GroundCover.try_biome_as(biome,texture_set)
+	for node: Node in root.find_children("*","MeshInstance3D",true,false):
+		var mesh := (node as MeshInstance3D).mesh
+		if mesh==null: continue
+		for index in range(mesh.get_surface_count()):
+			var material := mesh.surface_get_material(index) as ShaderMaterial
+			if material==null or material.shader==null or material.shader.resource_path!=TerrainPresenter.TOP_SHADER: continue
+			var sets: PackedInt32Array = material.get_shader_parameter("set_of")
+			var tints: PackedVector3Array = material.get_shader_parameter("tint_of")
+			for i in range(sets.size()):
+				if TerrainPresenter.TOP_SETS[sets[i]]==own_set:
+					sets[i] = slot
+					tints[i] = Vector3.ONE
+			material.set_shader_parameter("set_of",sets)
+			material.set_shader_parameter("tint_of",tints)

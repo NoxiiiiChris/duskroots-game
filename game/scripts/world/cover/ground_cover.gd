@@ -26,7 +26,8 @@ const TALL_VARIANTS := 4
 ## Standing cover per texture set (grass, grove and forest use "grass"):
 ## the atlas cell (incl. the bend pad), tuft spacing (jittered grid), the
 ## tall-patch share of the ground, each variant kind's painter and heights
-## in px (GroundCoverAtlas), blade-bit tones (GroundCoverField) and shader
+## in px (GroundCoverAtlas), free ground, particle tones per
+## GroundCoverField.PARTICLES kind ("bits", "drops", "sparks") and shader
 ## overrides (ground_cover.gdshader).
 const STYLES := {
 	"grass":{"cell":Vector2i(18,16),"spacing":0.33,"tall_share":0.3,
@@ -40,6 +41,15 @@ const STYLES := {
 		# band, more dead brown stalks, warmer tips.
 		"shader":{"bend_px":4.0,"wind_px":1.5,"root_shade":Vector3(0.6,0.74,0.76),"root_px":3.0,
 			"dry_share":0.16,"dry_tint":Vector3(1.06,0.86,0.66),"tip_light":Vector3(1.12,1.06,0.86)}},
+	# Magic (user 2026-09-29, look C): violet grass a little taller than the
+	# grass (~0.4 m, patches ~0.8 m) on the flagstones, the glowing rift
+	# joints stay free, pale violet glowing tips on about one tuft in eight,
+	# no dry tufts; blade bits plus rising glowing sparks.
+	"magic":{"cell":Vector2i(18,24),"spacing":0.33,"tall_share":0.3,
+		"short":{"painter":"tuft","px":[8,9,10,11]},"tall":{"painter":"tuft","px":[16,18,18,20]},
+		"free_tones":["2bb8ee","7ff4ff"],
+		"bits":["7d6bc0","6250a3"],"sparks":["c9b8ff"],
+		"shader":{"glow_share":0.12,"glow_strength":0.4,"tip_glow":Vector3(0.79,0.72,1.0),"dry_share":0.0}},
 }
 ## Free ground (user 2026-09-29: free spots where water lies, grown
 ## naturally): texels of a set's ground tile in its "free_tones" (the
@@ -74,8 +84,10 @@ static var _material_list: Array = []    # every set's, in STYLES order
 static var _meshes: Dictionary = {}      # texture set -> QuadMesh
 static var _free: Dictionary = {}        # texture set -> PackedByteArray (tile texels, 1 = free)
 ## Review tools only (tests/capture_cover_looks.gd): looks tried in place
-## of a set's STYLES entry before one becomes binding.
+## of a set's STYLES entry before one becomes binding, and biomes shown as
+## another covered set (a biome the world does not generate yet).
 static var _looks: Dictionary = {}
+static var _stand_ins: Dictionary = {}   # biome -> texture set
 
 static func covers(texture_set: String) -> bool:
 	return STYLES.has(texture_set)
@@ -274,8 +286,16 @@ static func _ground_cells(world: GeneratedWorld, origin: Vector2, size: float) -
 ## [covered set, tint] of a world cell, null without standing cover.
 static func cover_of(cell: Dictionary) -> Variant:
 	if cell.is_empty() or str(cell.get("kind",""))!="ground": return null
-	var surface: Array = TerrainPresenter.SURFACES.get(str(cell.get("biome","")),[""])
-	return [str(surface[0]),surface[1]] if covers(str(surface[0])) else null
+	var biome := str(cell.get("biome",""))
+	var surface: Array = TerrainPresenter.SURFACES.get(biome,[""])
+	var texture_set: String = _stand_ins.get(biome,str(surface[0]))
+	return [texture_set,surface[1]] if covers(texture_set) else null
+
+## Review tools: covers built afterwards show `biome` as `texture_set`'s
+## cover ("" back to its own).
+static func try_biome_as(biome: String, texture_set: String) -> void:
+	if texture_set.is_empty(): _stand_ins.erase(biome)
+	else: _stand_ins[biome] = texture_set
 
 static func _cell_at(cells: Array, origin: Vector2, size: float, x: float, z: float) -> Variant:
 	var count := int(ceilf(size/2.0))

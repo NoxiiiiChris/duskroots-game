@@ -193,3 +193,15 @@ and particles in `GroundCoverField`; the cover shader uses the shared
 `cover_spot.gd`. Verified: swamp 15/15, grass 59/59; frame time cover
 on/off within noise. Details: `docs/pipeline/README.md` "Standing ground
 cover and ground contact".
+
+## Magic ground cover (2026-09-29, queue 4 continued)
+
+User decisions: build now and review on a stage (the magic biome is not
+generated yet), look C (free rift joints, pale violet glowing tips), a
+little taller than the grass, blade bits plus glowing sparks. Code: magic
+entry in `GroundCover.STYLES`, glow uniforms in `ground_cover.gdshader`,
+`GroundCoverField.PARTICLES` table (bits, drops, sparks), review stand-in
+`GroundCover.try_biome_as` + `cover_spot.gd show_as`. Verified: magic 18/18
+on the stage (foot ≥ 97 %); Sonnet review, nits fixed. Next: snow, desert,
+stone, volcano (new biome).
+

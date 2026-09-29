@@ -348,7 +348,7 @@ shadows and the slime contact reach follow the visible size (values in the
 mob scripts). Until A7 the creature texels are finer than the player's; A7
 re-renders them at the player's density (user decision).
 
-### Standing ground cover and ground contact (2026-09-28, grass first; swamp 2026-09-29)
+### Standing ground cover and ground contact (2026-09-28, grass first; swamp and magic 2026-09-29)
 
 User rule (binding): the grass is higher and everything standing in it,
 creatures and props, stands IN it (feet and bases covered, no second decal or
@@ -408,6 +408,17 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   clearings; liveliness "sumpfig": a wet, darker root band, 16 % dead brown
   stalks, warmer tips, bend 4 px, wind 1.5 px; particles: reed bits plus the
   odd water/mud drop (also when wading through a pond).
+- Magic (user 2026-09-29, look "C" of three): violet grass a little taller
+  than the grass (short 8–11 px, patches 16–20 px, ~0.4 / ~0.8 m) on the
+  violet flagstones; the tile's glowing rift joints (`2bb8ee`, `7ff4ff`)
+  stay free; about one tuft in eight has pale violet glowing tips (shader
+  `glow_share` / `glow_strength` / `tip_glow`, real emission: glow only for
+  magic, alpha-plan §16); no dry tufts; particles: violet blade bits plus
+  slowly rising glowing sparks (`GroundCoverField.PARTICLES`: bits, drops,
+  sparks, each fed by the style key of its name). The world does not
+  generate the magic biome yet: the review tools show it on grass ground
+  (`GroundCover.try_biome_as`, `cover_spot.gd show_as`); in the game it
+  grows as soon as the generator makes magic ground.
 - Check: `capture_cover_props.gd` renders every prop of a biome group
   (`COVER_BIOMES`, default grass,grove,forest; on the first biome's open
   ground, found by `tests/cover_spot.gd`) and measures the foot (lowest
@@ -415,7 +426,8 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   share ≥ 50 %) and the through (prop pixels higher than the tallest tuft
   that the cover covers: ≤ 8 %). 2026-09-28 grass: 59/59, foot ≥ 86 %,
   through 0 %; 2026-09-29 swamp 15/15 (foot ≥ 82 %) and grass again 59/59
-  (foot ≥ 85 %). Frame time in the swamp (zoom 21, vsync off, three A/B
+  (foot ≥ 85 %); magic 18/18 on the grass review stage (foot ≥ 97 %).
+  Frame time in the swamp (zoom 21, vsync off, three A/B
   rounds, machine under browser GPU load): cover on 16.7 ms, off 16.8 ms,
   its cost below the ±2 ms noise. Looks under review:
   `capture_cover_looks.gd` (biome, looks JSON, `COVER_POND=1` beside a pond).
