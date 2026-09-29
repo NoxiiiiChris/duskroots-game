@@ -1,0 +1,35 @@
+{
+  "_notes": "Dämmerkodex findings for TikTok clip 04 (Moosling): Sylvaroth not yet discovered (a concealed card), the Moosling known, so its fragment line stays readable. Used via DUSK_CODEX_PROGRESS.",
+  "_player": {
+    "name": "Rifthollow",
+    "element": "flame"
+  },
+  "slime": {
+    "discovered": true,
+    "seen": 23,
+    "defeated": 7
+  },
+  "moosling": {
+    "discovered": true,
+    "seen": 4,
+    "caught": 1
+  },
+  "fadenfuchs": {
+    "discovered": true,
+    "seen": 2,
+    "caught": 0
+  },
+  "sylvaroth": {
+    "discovered": false,
+    "traces": 2,
+    "traces_total": 5
+  },
+  "eisklang": {
+    "discovered": false,
+    "traces": 1
+  },
+  "sandecho": {
+    "discovered": false,
+    "traces": 1
+  }
+}

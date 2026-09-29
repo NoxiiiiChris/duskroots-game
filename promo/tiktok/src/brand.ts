@@ -9,10 +9,6 @@ export const COLORS = {
   ink: "#1A1220",
   moss: "#9CC45A",
   lantern: "#F2B544",
-  rift: "#7FF0E0",
-  water: "#5FD4D0",
-  foam: "#BDF3EE",
-  alarm: "#FF5A6E",
 };
 
 // Loaded at module scope so every render tab has it (loadFont delays the render).
@@ -33,10 +29,10 @@ export type Lang = "en" | "de";
 /** Every clip renders portrait 1080x1920 at 60 fps. */
 export const VIDEO = { width: 1080, height: 1920, fps: 60 };
 
-/** The end card's call to action and tag (user decision: follow, devlog framing). */
-export const OUTRO: Record<Lang, { cta: string; tag: string }> = {
-  en: { cta: "Follow for the devlog", tag: "DEVLOG" },
-  de: { cta: "Folge für den Devlog", tag: "DEVLOG" },
+/** The end card shows only the logo and the planned alpha, localised (user 2026-09-29). */
+export const RELEASE: Record<Lang, string> = {
+  en: "Spring 2027",
+  de: "Frühjahr 2027",
 };
 
 /** TikTok UI keeps these regions busy (1080x1920): stay inside. */

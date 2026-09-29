@@ -2,6 +2,12 @@
   "layout": "being",
   "order": 4,
   "element": "frost",
-  "hint": "Man hört es nur bei Frost, hoch oben zwischen den Felsen. Ein Klirren, dann Stille.",
-  "name": "Eisklang"
+  "hint": {
+    "de": "Man hört es nur bei Frost, hoch oben zwischen den Felsen. Ein Klirren, dann Stille.",
+    "en": "You only hear it when it freezes, high up between the rocks. A chime, then silence."
+  },
+  "name": {
+    "de": "Eisklang",
+    "en": "Frostchime"
+  }
 }

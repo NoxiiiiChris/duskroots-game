@@ -1,6 +1,6 @@
 import { Composition } from "remotion";
-import { Codex, CODEX_FRAMES } from "./clips/Codex";
-import { Terraform, terraformMetadata } from "./clips/Terraform";
+import { Moosling, mooslingMetadata } from "./clips/Moosling";
+import { Waterfall, waterfallMetadata } from "./clips/Waterfall";
 import { VIDEO } from "./brand";
 
 /** TikTok promo clips, portrait 1080x1920, one composition per clip and language. */
@@ -11,27 +11,28 @@ export const RemotionRoot: React.FC = () => (
   <>
     {LANGS.map((lang) => (
       <Composition
-        key={`terraform-${lang}`}
-        id={`Terraform-${lang.toUpperCase()}`}
-        component={Terraform}
+        key={`waterfall-${lang}`}
+        id={`Waterfall-${lang.toUpperCase()}`}
+        component={Waterfall}
         width={WIDTH}
         height={HEIGHT}
         fps={FPS}
         durationInFrames={FPS}
-        defaultProps={{ lang, beats: [], sourceFrames: FPS }}
-        calculateMetadata={terraformMetadata}
+        defaultProps={{ lang, sourceFrames: FPS }}
+        calculateMetadata={waterfallMetadata}
       />
     ))}
     {LANGS.map((lang) => (
       <Composition
-        key={`codex-${lang}`}
-        id={`Codex-${lang.toUpperCase()}`}
-        component={Codex}
+        key={`moosling-${lang}`}
+        id={`Moosling-${lang.toUpperCase()}`}
+        component={Moosling}
         width={WIDTH}
         height={HEIGHT}
         fps={FPS}
-        durationInFrames={CODEX_FRAMES}
-        defaultProps={{ lang }}
+        durationInFrames={FPS}
+        defaultProps={{ lang, beats: [], track: [], sourceFrames: FPS }}
+        calculateMetadata={mooslingMetadata}
       />
     ))}
   </>
