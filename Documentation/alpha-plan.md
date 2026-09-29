@@ -1,6 +1,6 @@
 # Duskroots Alpha plan — first Steam Playtest
 
-Status: `In progress` (plan accepted by the user 2026-09-24). **A4 merged 2026-09-28; A4.5 built on `feature/a4.5-ledges-floors-furnishing` (2026-09-29, incl. the A4.5 QOL items of §15; awaiting the user's review and merge approval, log [alpha-a45.md](progress/alpha-a45.md)); test suites deleted 2026-09-29 (a new test and a clean `tools/check.py` at the end of the next phase); order A4.5 → A5 core → A5.5 map → A4.6 caves → A6 → A7 (§11); QOL package decided 2026-09-28 (§15); Dämmerkodex (A7 book) built for review on `feature/dusk-codex` 2026-09-29 (§15.2); avatars decided 2026-09-29, built after the Playtest (§17).** A1 done (2026-09-25); A2 done and revised after the user's test (2026-09-26, merged into `main` at `59c92ef2`); **A3 implemented on branch `claude/keen-mclean-95618b`, awaiting the user's review** (matter memory + discovery; decisions in §5.1, 2026-09-26; ADR [adr-resource-ownership.md](domains/persistence/adr-resource-ownership.md)).
+Status: `In progress` (plan accepted by the user 2026-09-24). **A4 merged 2026-09-28; A4.5 built on `feature/a4.5-ledges-floors-furnishing` (2026-09-29, incl. the A4.5 QOL items of §15; awaiting the user's review and merge approval, log [alpha-a45.md](progress/alpha-a45.md)); test suites deleted 2026-09-29 (a new test and a clean `tools/check.py` at the end of the next phase); order A4.5 → A5 core → A5.5 map → A4.6 caves → A6 → A7 (§11); QOL package decided 2026-09-28 (§15); Dämmerkodex (A7 book) built for review on `feature/dusk-codex` 2026-09-29 (§15.2); avatars decided 2026-09-29, built after the Playtest (§17); merged into `main` 2026-09-29.** A1 done (2026-09-25); A2 done and revised after the user's test (2026-09-26, merged into `main` at `59c92ef2`); **A3 implemented on branch `claude/keen-mclean-95618b`, awaiting the user's review** (matter memory + discovery; decisions in §5.1, 2026-09-26; ADR [adr-resource-ownership.md](domains/persistence/adr-resource-ownership.md)).
 This plan **replaces the "Binding post-R4 execution order"** in
 [rebaseline-clean-world-plan.md](rebaseline-clean-world-plan.md) (user
 decision 2026-09-24). The M0–M8 milestone system stays as a status vocabulary;
@@ -491,9 +491,9 @@ affect the phases above.
 
 17. Avatars (§17). ~~When; costume technique; which forms; unlock; crack
     colours; Aurelion's shadow mobs; movement passives; effects look~~ —
-    answered 2026-09-29, see §17.6. Open: Nerevyth's replacement for the
-    stamina passive; at build time duration, cooldown, key, shrines and
-    barriers, balance, invisibility in co-op.
+    answered 2026-09-29, see §17.6. ~~Nerevyth's replacement for the
+    stamina passive~~ — momentum (§17.6). Open at build time: duration,
+    cooldown, key, shrines and barriers, balance, invisibility in co-op.
 18. Dämmerkodex integration (§15.2), ask at A7 start: the key that opens
     the book; pausing in single player; page sounds (A8); English texts.
 
@@ -939,7 +939,7 @@ the others are the briefing's names for the post-Playtest fragments, §14.4.5).
 |---|---|---|---|---|---|---|
 | Nature · Sylvaroth | Moosling (passive) | `#2ECC71` | twig antlers with leaves, moss / leaf collar | Life pulse: steady health regeneration for the player and allies | Thorn weave: roots break from the ground, hold and wound | subsurface glow, tendril particles |
 | Earth · Gaiathyr | Kiesel-Molch (neutral, defensive) | `#F39C12` | basalt shoulders, pebble fist plates | Tectonic mass: super armour (no knockback), +40 % armour | Granite break: heavy ram with a rock shock wave | screen shake, ground crack decal, dust burst |
-| Water · Nerevyth | Gezeiten-Fragment | `#00BCD4` | fin ears, wave scarf, dripping drops | Eternal current: glides over swamp; the briefing's "no stamina for sprint / roll" gets a replacement (the game has neither, §17.5) | Tide whip: pulls enemies in, douses burning status and fire mobs | refraction water, splashes |
+| Water · Nerevyth | Gezeiten-Fragment | `#00BCD4` | fin ears, wave scarf, dripping drops | Eternal current: glides over swamp; **momentum** (user, replaces the briefing's stamina passive; the game has no stamina or roll): sprinting builds up speed steadily (up to +35 %, first value, balanced in A6), turns keep the momentum, jumps out of a sprint carry further | Tide whip: pulls enemies in, douses burning status and fire mobs | refraction water, splashes |
 | Flame · Pyrathos | Glutkäfer (hostile, aggressive) | `#FF4500` | obsidian horns, flame hair | Ember trail: a burning trail; attacks set on fire (damage over time) | Magma eruption: 360° blast that throws enemies away | heat distortion, lava decals |
 | Frost · Iskariel | Eisschnepfe (hostile, lurking hunter) | `#AEEEEE` | frost-crystal antlers, rime collar | Aura of stillness: enemies −30 % speed; silent steps | Frost lance: piercing ice spear that freezes | fresnel glow, ice shards |
 | Sun · Aurelion | Solar-Fragment | `#FFD700` | golden feather crest, solar halo, feather shoulders | Solar corona: burns **night and rift creatures** passively and keeps them off (user; the briefing's shadow mobs no longer exist); full view distance | Solar flare: vertical light beam that blinds and burns | bloom, volumetric beam |
@@ -975,9 +975,7 @@ player's sprites, so building it needs the user's go (plan header):
 
 ### 17.5 Open points
 
-1. **Nerevyth's passive**: a replacement for "sprint and roll cost no
-   stamina" (the game has no stamina and no roll); gliding over swamp stays.
-2. At build time: base duration, cooldown, the key / button, the shrine and
+1. At build time: base duration, cooldown, the key / button, the shrine and
    barrier set per force, balance against the energy tree (A6), how
    invisibility (Selunara) reads for co-op partners.
 
@@ -993,3 +991,4 @@ player's sprites, so building it needs the user's go (plan header):
 | Aurelion | the solar corona burns **night and rift creatures** and keeps them off (like the lamps' light) |
 | Movement passives | **built as briefed**, even where they change movement and physics: Astravae's low gravity, high jumps and gliding, Nerevyth gliding over swamp, Selunara's invisibility while standing still (this is the user's explicit go for those movement changes) |
 | Effects look | **mix**: pixel effects on the figure, large effects as engine shaders on the pixel grid |
+| Nerevyth | the stamina passive becomes **momentum**: sprinting builds speed (up to +35 %), turns keep it, sprint jumps carry further; gliding over swamp stays |
