@@ -6,8 +6,8 @@ extends RefCounted
 ## the player's element. Design record:
 ## Documentation/domains/rift-energy/tool-designs/rift-focus.md
 
-const FOCUS_SHADER := preload("res://art/shaders/fx/rift_focus.gdshader")
-const RIBBON_SHADER := preload("res://art/shaders/fx/rift_slash.gdshader")
+const FOCUS_SHADER := preload("res://art/shaders/fx/dr_fx_rift_focus.gdshader")
+const RIBBON_SHADER := preload("res://art/shaders/fx/dr_fx_rift_slash.gdshader")
 ## core, mid, edge and the slash traits per element. Sun, Moon and Star keep
 ## provisional forms in their own colours until A6 (user decision); water
 ## took over storm's slot and earth is new (element palette v2, 2026-09-26).

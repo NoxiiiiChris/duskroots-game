@@ -61,7 +61,6 @@ func _door(root: Node3D, body: StaticBody3D, boxes: StructureBoxes, value: Dicti
 	hinge.set_meta("door_id",value.id)
 	hinge.set_meta("along",along)
 	hinge.set_meta("leaf",width)
-	hinge.set_meta("leaf",width)
 	root.add_child(hinge)
 	if not open:
 		var low := base+(Vector3(0,0,mid-thick*0.5) if along else Vector3(mid-thick*0.5,0,0))

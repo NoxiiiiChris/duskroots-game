@@ -34,6 +34,12 @@ func configure(owner_app: Node) -> void:
 	preview = PlanetPreview.new()
 	preview.name = "PlanetPreview"
 
+## The preview lives outside the tree whenever no world screen shows it, so
+## the menu frees it itself (else its SubViewport leaks at exit).
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_PREDELETE and is_instance_valid(preview) and preview.get_parent()==null:
+		preview.free()
+
 func is_open() -> bool:
 	return view!=""
 

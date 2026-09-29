@@ -32,6 +32,8 @@ static func registered_entry(category: String, asset_id: String) -> Dictionary:
 
 static func staging_entries(category: String = "") -> Dictionary:
 	var result := {}
+	# The staging folder is untracked and only exists while candidates wait.
+	if not DirAccess.dir_exists_absolute(STAGING_ROOT): return result
 	for directory: String in DirAccess.get_directories_at(STAGING_ROOT):
 		var path := STAGING_ROOT+directory+"/candidate.json"
 		if not FileAccess.file_exists(path):

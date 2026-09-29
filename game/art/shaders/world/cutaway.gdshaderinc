@@ -6,7 +6,7 @@
 // the far walls end at the ceiling and every floor above disappears. In a
 // cellar the camera-side terrain is not cut: inside `cutaway_fade` it is
 // drawn half-transparent (a hard 50 % pixel dither, no blending) where it
-// stands above the cellar floor + 1 m. Set by StructurePresenter.set_cutaway.
+// stands above the cellar floor + 1 m. Set by StructureCutaway.set_room.
 global uniform vec4 cutaway_rect;
 global uniform float cutaway_floor;
 global uniform vec4 cutaway_outer;

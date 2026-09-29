@@ -17,6 +17,13 @@ uniform float step_fps = 6.0;
 uniform float wind_px = 1.0;
 // Actors: xyz = feet, w = push radius (0 = unused slot).
 uniform vec4 actors[16];
+// Their sprite depth radius (dr_sprite_depth.gdshaderinc): the sprite sorts
+// on a plane this far in front of the feet. A tuft rooted between the feet
+// and that plane (and within the push radius sideways) is drawn nearer by
+// the gap, so grass really growing in front of the feet covers them; grass
+// behind the feet stays behind.
+uniform float actor_depth_radius[16];
+uniform float feet_margin = 0.02;
 // Their contact shadows on the grass: (centre x, centre z, half width,
 // half depth), screen-aligned ellipses; 0 half width = none.
 uniform vec4 actor_shadows[16];
@@ -119,6 +126,18 @@ void vertex() {
 	variant = INSTANCE_CUSTOM.x;
 	mirrored = INSTANCE_CUSTOM.y;
 	depth_bias = INSTANCE_CUSTOM.z;
+	// Along the view ray the ground distance grows by cos(elevation) per
+	// metre, so the gap (radius - ahead) is (radius - ahead) / cos there.
+	vec2 toward_view = vec2(sin(view_yaw), cos(view_yaw));
+	float view_cos = 0.81649658;
+	for (int i = 0; i < 16; i++) {
+		vec4 a = actors[i];
+		if (a.w <= 0.0 || abs(a.y - origin.y) > 1.2) continue;
+		vec2 d = origin.xz - a.xz;
+		float ahead = dot(d, toward_view);
+		if (ahead <= 0.0 || ahead >= actor_depth_radius[i] || abs(dot(d, right)) >= a.w) continue;
+		depth_bias = max(depth_bias, (actor_depth_radius[i] - ahead) / view_cos + feet_margin);
+	}
 	// The ground's patches plus this tuft's own value/hue step.
 	float n = value_noise(origin.xz / macro_metres);
 	float macro = n < 0.33 ? 1.0 - macro_strength : (n > 0.67 ? 1.0 + macro_strength : 1.0);
