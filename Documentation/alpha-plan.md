@@ -422,13 +422,22 @@ affect the phases above.
     strong the discovery-book hints are; bug-report destination and consent
     text.
 16. Visual finish (§16). ~~Before or after the Playtest~~ — answered
-    2026-09-28: before the A9 Playtest release. Ask at phase start: which
-    tier-1/2 items to prototype first; engine
-    glow or the stepped pixel halo; a separate moon light direction (night
-    shadows fall differently); whether sky events and the giant shadow are
-    Ancient teasers (§14.3) or come later; staying on the Compatibility
-    renderer (recommended: yes). (Number 15 is taken by the QOL details on
-    the A4.5/A5.5 branches.)
+    2026-09-28: before the A9 Playtest release. Answered 2026-09-29:
+    ~~lightning gameplay effects~~ yes, all proposed ones (W7);
+    ~~storm frequency~~ often, more often at special events and times (W1);
+    ~~further weather states~~ yes, fog and snow (W8); ~~transition motif~~
+    rift, one unified style (16.8); ~~region names~~ yes (U6);
+    ~~seasons~~ no (T7 dropped); ~~planar reflections~~ depends, decided once
+    R1 + R2 run (R3). Ask at phase start: which tier-1/2 items to prototype
+    first; engine glow or the stepped pixel halo; a separate moon light
+    direction (night shadows fall differently); whether sky events and the
+    giant shadow are Ancient teasers (§14.3) or come later; staying on the
+    Compatibility renderer (recommended: yes); which events and times raise
+    the storm rate; W7 details (damage to players and creatures, fire,
+    strikes on protected plots, the rare material and its uses); where snow
+    falls; who names the regions and how. ~~When W7 is built~~ — answered
+    2026-09-29: with the storm in this last phase. (Number 15 is taken by
+    the QOL details on the A4.5/A5.5 branches.)
 
 ## 14. The Ancients (user decisions 2026-09-26)
 
@@ -620,41 +629,179 @@ three unlinked wind concepts, and `wind_strength` in
 
 ### 16.4 Tier 3: moments with character (lore-bound ideas, each needs the user)
 
-11. **Water as the sky mirror:** stars, moon and aurora reflected in lakes and
-    puddles (the iso camera hardly sees the sky).
-12. **Biome light character:** frost clear and cold with diamond dust; forest
+11. **Biome light character:** frost clear and cold with diamond dust; forest
     green-gold light and spores; wetland haze and wisps; flame heat shimmer
     (offsets in whole pixels) and embers.
-13. **Rare sky events** for the celestial Ancients (sun/moon/star): a pale
+12. **Rare sky events** for the celestial Ancients (sun/moon/star): a pale
     moon, star fall, an eclipse, a giant shadow crossing the land (reuses the
     cloud shadows). Must respect §14 (the Alpha only teases).
-14. **The world answers the rift tool:** a short real light pulse on
+13. **The world answers the rift tool:** a short real light pulse on
     dissolve; traces glow on.
-15. **Weather mood:** after rain the ground is darker and glossy, mist rises.
 
-### 16.5 Final grade and what stays out
+The sky mirror moved to 16.6 (R2), the after-rain mood to 16.5 (W6).
+
+### 16.5 Weather and thunderstorms (user request 2026-09-29)
+
+Today `Weather.for_day` picks `clear`, `cloudy` or `rain` per day from the
+seed (the save schema accepts exactly these three); `rain` is 70 drop
+particles, hidden indoors.
+
+- **W1 Thunderstorm as its own weather state** (`storm`): authority-side like
+  the others, deterministic from seed and day, persisted; the save schema
+  gains the value and old saves stay valid. A storm builds up and passes:
+  the front arrives (wind rises, cloud cover closes, light drops), the peak
+  (heavy rain, lightning), the tail (distant flicker, rain eases, mist
+  rises). Phases derive from the authoritative minute, so every co-op client
+  sees the same storm. Storms come **often**, and **more often at special
+  events and times** (user 2026-09-29; which ones is open, §13.16).
+- **W2 Darkening sky.** The iso camera hardly sees the sky, so the world
+  carries it: cloud shadows close to full cover, sun/moon and ambient energy
+  drop, colours shift to slate and green-grey, background and fog darken, and
+  the sky mirror (R2) shows heavy, fast clouds. Readability floor as at
+  night: the world never goes black.
+- **W3 Lightning.** Far strikes are sheet lightning: the clouds in the sky
+  mirror and the ambient light flicker for 2–3 frames, no bolt. Near strikes
+  draw a pixel bolt (stepped, branching, 2–4 frames, then a dithered
+  after-image) and a 1–2 frame light burst: the directional light turns
+  white-blue, a strong omni light sits at the strike point, and every sprite
+  shadow snaps away from the strike for that moment. Strikes are
+  deterministic (seed + minute) or a host event, so all players see the same
+  strike at the same time. Photosensitivity: no full-screen white flash (the
+  burst is world light, not an overlay), at most three flashes per second
+  (WCAG 2.3.1), and the A9 accessibility toggle "flash off" (§15) reduces
+  bursts to a soft light change.
+- **W4 Thunder feel.** Thunder follows the flash with the distance delay
+  (~343 m/s: near strikes crack at once, far ones rumble seconds later);
+  sound in A8 (§9). Near strikes add a short camera rumble in whole pixels
+  (respects "screen shake off") and a wind gust that jolts props and
+  particles.
+- **W5 Rain done properly.** Rain slants with the shared wind (7), splashes
+  pixels on the ground and rings on water, and moves across the land as
+  darker dithered rain curtains; indoors it stays audible and lightning lights
+  up doors and windows.
+- **W6 After the rain.** The ground is darker and glossy, puddles fill hollows
+  and dry over time, mist rises.
+- **W7 Lightning changes the world** (user 2026-09-29: yes, all proposed
+  effects). Strikes hit terrain and trees, leave charred ground and can
+  leave a rare material such as fulgurite (storm glass). Because strikes now
+  change the world, the host decides them: they run through the existing
+  edit-intent authority (A1) and the material registry (A3), never a
+  parallel system, and persist like any edit. Storm stays no element
+  (palette v2, §14). Built together with the storm in this phase, not
+  earlier (user 2026-09-29). Details are open (§13.16).
+- **W8 Fog and snow** as further weather states (user 2026-09-29): fog
+  mornings through the height fog and mist layers (2), snow with snow cover
+  (T3) and trails (T2). Weather only, no seasons (T7).
+
+### 16.6 Reflections in the pixel style
+
+The Compatibility renderer has no SSR; `ReflectionProbe` exists in 4.6 but
+reflects a cube map, not pixel-exact sprites. Reflections therefore follow
+classic pixel art:
+
+- **R1 Mirror twins for sprites.** The player, creatures and props near water
+  get a flipped twin below the surface (same idea as the `SpriteSunShadow`
+  twin), clipped to the water, tinted and darkened by it and broken by ripple
+  offsets in whole pixels; only near visible water (budget).
+- **R2 Sky mirror.** A stylised sky layer (clouds, stars, moon, aurora, storm
+  clouds and lightning, shooting stars) sampled by the water shaders: water
+  is the window to a sky the camera never shows.
+- **R3 Terrain and structure reflections** (optional, larger lakes): a
+  low-resolution planar reflection camera (SubViewport at game pixel size,
+  nearest filter), only if R1 + R2 are not enough and only after measuring.
+  The user decides once R1 + R2 run in the game ("depends", 2026-09-29).
+- **R4 Wet reflections.** Puddles and wet ground mirror lamps, rift glow and
+  lightning as short stepped streaks (extends `terrain_puddle.gdshader`);
+  ice mirrors dimmer and dithered.
+- **R5 Glints.** Crystals, ice, wet stone and the rift core catch the sun or
+  moon with a stepped pixel glint that moves with the light.
+- **R6 Water interaction.** Ring ripples where the player and creatures wade,
+  rain rings, stepped shoreline foam.
+
+### 16.7 Terrain surfaces
+
+- **T1 Stepped ambient occlusion from the level field.** The contour mesher
+  already knows terrace joints and hollows; 2–3 AO steps baked into vertex
+  colours on rebuild (worker thread). Cheaper and more pixel-consistent than
+  SSAO (9); compare both and keep one.
+- **T2 Trails.** Footprints and trails in snow, sand and mud (stepped decals
+  that fade); the standing grass cover bends where someone walks.
+- **T3 Snow and frost.** Snow settles on terrace and prop tops during snow and
+  melts again; frost rims plants on frost nights.
+- **T4 Worked ground remembers.** Dug or dissolved ground starts darker and
+  moist and weathers into the biome colour; built surfaces age subtly (moss
+  in the joints over days).
+- **T5 Water edges.** Stepped animated caustics on shallow ground, depth
+  bands, a wet dark rim along shores.
+- **T6 Height haze.** Lower terraces read slightly hazier than the plateau
+  the player stands on (aerial perspective through the height fog, 2).
+- ~~**T7 Seasons**~~ — dropped (user 2026-09-29): no seasonal visuals.
+
+### 16.8 Transitions and UI motion
+
+Transitions are UI effects on their own layer that run only while the
+transition plays; afterwards the image is untouched (no screen filter by the
+back door).
+
+**One rift style for every transition** (user 2026-09-29): U1–U3 and the
+cutaway wipe in U7 share one transition system with one rift look (palette,
+dither pattern, edge shape, timing, sound cue); no per-screen variants.
+
+- **U1 Scene transitions** (title → loading → world, back to the title, world
+  switch): a rift opens from the player (or the screen centre) as a dithered
+  pixel wipe, instead of a hard cut or a soft black fade.
+- **U2 Sleep and wake** (bed, A4.5): the rift wipe closes into a dithered
+  night with a few stars, time lapses visibly (light sweeps over the land),
+  wake-up at dawn.
+- **U3 Respawn.** The rift pulls the player back: dissolve into rift pixels,
+  reassembly at the bed or core.
+- **U4 Pause, menus and map.** The world behind is dimmed and desaturated
+  through the real post pass (world only, HUD crisp), in steps instead of an
+  alpha fade; the map overlay (A5.5, T3) uses the same look.
+- **U5 HUD motion.** Panels move and fade in whole pixels with stepped easing
+  (no sub-pixel smear); gains, losses and element feedback flicker in palette
+  colours; one shared tween helper, not one per panel.
+- **U6 Region entry.** Crossing into another biome crossfades its light
+  character (11) over a few seconds; the first visit shows a short, quiet
+  region name (user 2026-09-29: yes; who names them and how is open).
+- **U7 Inside and outside.** Entering a house crossfades to warm interior
+  light, the cutaway opens with a dithered wipe instead of popping, and lit
+  windows glow outward at night.
+- **U8 Pixel-stable camera.** Check for pixel creep and shimmer while the
+  camera moves (texel-grid snap plus a screen-space offset, as in the
+  David Holland/t3ssel8r technique); every effect above looks cheaper on a
+  shimmering world.
+
+### 16.9 Final grade and what stays out
 
 Last step: a restrained colour grade per time of day (`Environment`
-adjustment LUT), only once 16.2–16.4 carry the mood. Stays out, because it
+adjustment LUT), only once 16.2–16.8 carry the mood. Stays out, because it
 reads generic or breaks the pixel art: chromatic aberration, lens flares,
 depth of field/tilt-shift, film grain on sprites, global darkening overlays,
-blur filters.
+full-screen white flashes, blur filters.
 
-### 16.6 Order and exit criteria
+### 16.10 Order and exit criteria
 
-Suggested order: dusk + moon → mist, cloud shadows, shared wind →
-bioluminescence + light pool → light shafts + glow → final grade; tier-3 items
-as the user picks them.
+Suggested order: dusk + moon → mist, cloud shadows, shared wind → weather
+and storms (W1–W8, built on those three) → sky mirror and reflections →
+bioluminescence + light pool → light shafts + glow → terrain surfaces →
+transitions and UI motion (U1–U8, can run in parallel once the post pass
+exists) → final grade; tier-3 items as the user picks them.
 
 Exit: captures of every biome at dawn, day, golden hour, blue hour and night,
-reviewed by the user; `compare.py` palette check before/after for every
-pipeline asset; HUD crisp above every effect; stable 60 fps measured in the
-densest scene (lights, particles, mist); multiplayer-safe (presentation only
-reads authoritative time and weather).
+plus a storm, reviewed by the user; `compare.py` palette check before/after
+for every pipeline asset; HUD crisp above every effect; stable 60 fps
+measured in the densest scene (lights, particles, mist, storm); lightning
+never exceeds three flashes per second and honours "flash off";
+multiplayer-safe (presentation only reads authoritative time and weather; the
+same strike on every co-op client); lightning edits (W7) are host-decided,
+persist through save/load and respect the protection rules.
 
 References (research 2026-09-28): Godot 4.6 *Environment and
 post-processing* docs; David Holland, *3D Pixel Art Rendering* (Godot: cloud
 shadows, volumetrics, grain/vignette); t3ssel8r-style pixel 3D; *Sea of Stars*
 (dynamic light on pixel art, eclipses); *Octopath Traveler* HD-2D (bloom, fog,
 vignette; its depth of field is often switched off by players); LUT-based
-day/night grading.
+day/night grading. Added 2026-09-29: WCAG 2.3.1 (three flashes or below
+threshold) for lightning; Godot 4.6 `ReflectionProbe` support in
+Compatibility.
