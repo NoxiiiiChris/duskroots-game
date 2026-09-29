@@ -66,6 +66,9 @@ var settings_path := SettingsStore.DEFAULT_PATH
 var catalogue: WorldCatalogue
 var catalogue_root := WorldCatalogue.DEFAULT_ROOT
 var descriptor: WorldDescriptor
+## Seed of the unsaved developer/test world (open_world(null)); "" keeps the
+## world's default. `--seed=<text>` sets it at launch (captures, --play).
+var developer_seed := ""
 var world_menu: WorldMenu
 var backdrop: SpaceBackdrop
 ## Observable application state (single owner: this script):
@@ -150,6 +153,8 @@ func _ready() -> void:
 	animation_showcase.configure(self)
 	get_tree().auto_accept_quit = false
 	app_state = "title"
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--seed="): developer_seed = WorldDescriptor.seed_from_input(argument.trim_prefix("--seed="))
 	show_menu()
 	if "--play" in OS.get_cmdline_user_args():
 		begin()
@@ -172,6 +177,8 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	if world_root is GeneratedWorld and target!=null:
 		world_root.seed_text = target.seed
 		world_root.edits_folder = catalogue.folder_for(target.world_id)+"/"+WorldCatalogue.EDITS_FOLDER
+	elif world_root is GeneratedWorld and developer_seed!="":
+		world_root.seed_text = developer_seed
 	add_child(world_root)
 	if world_root.has_signal("fallback_activated"):
 		world_root.fallback_activated.connect(_on_world_fallback)

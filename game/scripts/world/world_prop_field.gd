@@ -189,7 +189,7 @@ var _spacing_field: TerracedWorldGenerator.Field
 
 func _spacing_biome(x: float, z: float) -> String:
 	# One cached field (noise setup is costly); dropped when its memo grows large.
-	if _spacing_field==null or _spacing_field.heights.size()>60000:
+	if _spacing_field==null or _spacing_field.shapes.size()>60000:
 		_spacing_field = TerracedWorldGenerator.Field.new(world.runtime.generator)
 	var cell: Dictionary = _spacing_field.cell(floori(x/2.0),floori(z/2.0))
 	return str(cell.get("biome","")) if cell.get("kind","")=="ground" and cell.get("biome","")!="beach" else ""
