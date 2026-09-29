@@ -68,6 +68,17 @@ preserves objects, moon fragment is fully visible only at night. Essence can
 also appear as plants, crystals, resources, special monsters, rare NPCs,
 artefacts and phenomena.
 
+Fragment creature names from the user's avatar briefing (2026-09-29, built
+after the Playtest): nature Moosling (passive), earth **Kiesel-Molch**
+(neutral, defensive), water **Gezeiten-Fragment**, flame **Glutkäfer**
+(hostile, aggressive), frost **Eisschnepfe** (hostile, lurking hunter), sun
+**Solar-Fragment**, moon **Mond-Fragment**, star **Stern-Fragment**.
+
+**Avatars**: the player's temporary resonance form of an Ancient (crack
+colour, costume, aura, signature skill), unlocked by the bond with the
+Ancient plus its energy-tree node; decisions in
+[alpha-plan §17](../../alpha-plan.md#17-avatars--resonance-forms-of-the-ancients-user-briefing-2026-09-29).
+
 ## 4. Not element bosses — the resonance loop
 
 Design rule: never "here is the fire boss, kill it, unlock fire". The

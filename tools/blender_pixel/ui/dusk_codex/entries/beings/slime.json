@@ -1,0 +1,44 @@
+{
+  "layout": "being",
+  "order": 1,
+  "name": "Schleim",
+  "kind": "Gallertwesen · Gegner",
+  "level": 2,
+  "element": "water",
+  "elements": "all",
+  "sprite": "slime/v3",
+  "hearts": 2,
+  "stats": [
+    3,
+    2,
+    1
+  ],
+  "variants": [
+    {
+      "sprite": "slime/v3",
+      "element": "nature",
+      "hidden": false
+    },
+    {
+      "sprite": "slime/v3",
+      "element": "water",
+      "hidden": false
+    },
+    {
+      "sprite": "slime/v3",
+      "element": "flame",
+      "hidden": false
+    },
+    {
+      "sprite": "slime/v3",
+      "element": "sun",
+      "hidden": false
+    }
+  ],
+  "home": "Überall",
+  "size": "0,5 - 1,0 m",
+  "nature": "Hüpft, beißt",
+  "rule": "Zufällig",
+  "lore": "Gallert aus Rissmaterie. Jeder trägt das Element des Bodens in sich, auf dem er entstand.",
+  "hint": "Am Waldrand glänzt etwas Feuchtes im Gras, das sich von selbst bewegt."
+}

@@ -417,5 +417,47 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   through 0 %; 2026-09-29 swamp 15/15 (foot ≥ 82 %) and grass again 59/59
   (foot ≥ 85 %). Frame time in the swamp (zoom 21, vsync off, three A/B
   rounds, machine under browser GPU load): cover on 16.7 ms, off 16.8 ms,
-  its cost below the ±2 ms noise. Looks under review: `capture_cover_looks.gd` (biome, looks
-  JSON, `COVER_POND=1` beside a pond).
+  its cost below the ±2 ms noise. Looks under review:
+  `capture_cover_looks.gd` (biome, looks JSON, `COVER_POND=1` beside a pond).
+
+## Dämmerkodex (UI artefact, started 2026-09-29 as the bestiary book, review, not integrated)
+
+The A7 discovery book combined with the bestiary (alpha-plan §15), renamed
+**Dämmerkodex** (EN "Dusk Codex") by the user, as an animated 3D book, built
+on branch `feature/dusk-codex` (worktree `../Farming-BestiaryBook`). User
+decisions 2026-09-29, each asked with options:
+
+| Topic | Decision |
+|---|---|
+| View / size | orthographic from the South at **70°**; open book ~380×256 native px at **2×** as its own full menu (everything else hidden) |
+| Clips | open, close, turn forward/back (variant **sanft**, 7 × 100 ms), fast flip both ways, idle (livelier: rift cracks and runes breathe, energy pixels rise, ribbon sways, page corner lifts) |
+| Look | rift artefact: navy leather, bronze corner caps (rivets) and clasp, teal rift crystal in a bevelled bronze medallion with prongs, **glowing energy-charged rift cracks** out of the medallion ending in crystal shards, short cracks on the open book's margins, tooled roots from the corners, stitched seam, glowing rune lines; parchment pages, gilt edges, navy outline |
+| Chapters | table of contents over ten chapters with **coloured tabs** on both page blocks (the game shows each on the side its chapter lies on): Chronik, Wesen, Gefährten, Materialien & Fusionen, Bauformen, Elemente, Zauber, Orte & Spuren, Uralte & Lore, Avatare (last, user). Tabs travel **in perspective** with the page a turn or flip carries across and with the cover while the book opens or closes; the closed book shows all tabs. Spells and avatars (bonds with the Ancients) and their abilities come later |
+| Scaling | data-driven (user): a new being, Ancient or chapter plugs in without code; entries are JSON files, the Ancients come from the game's `AncientRegistry`, findings live apart (the save) |
+| Pages | a spread per being ("Pokédex": profile + details); important beings (Ancients) take several spreads of long text; undiscovered things in a rune script, everything else in an own 5×7 pixel font; the element matrix after the user's circle reference, subtly animated |
+
+| Part | What |
+|---|---|
+| `tools/blender_pixel/ui/dusk_codex/codex.json` | Layout, palette (named colours → C+ ramps; tab colours derived from the chapters by `codes.palette`), chapters (colour, icon, layout, source), light and tone cuts, clips (frames, durations, rationale, slot roles), curl shape set `sanft` (turns and flips), idle motes |
+| `textures.py`, `cover_art.py` | Pixel textures at one texel per output pixel; cover art: rift cracks (wandering, branching, bright core, teal seam, scorched rim), roots, seam, chapter tab atlas; crack ends → `cover_marks.json` |
+| `geometry.py` | Pure-Python mesh and poses: front half about the spine, spine arc, per-row sheet curl, strap and ribbon, chapter tabs, rivets, prongs, crystal shards |
+| `build_master.py` | `art/blender/ui/dusk_codex/dusk_codex_master.blend`: one mesh, a shape key per frame, one stepped action per clip (CONSTANT, keys 2 frames apart), shared render rig (key light 60° high, rim off, ambient 0.3) |
+| `render.py` | Per frame at 2× supersample: albedo, light (clay + shadows), depth (16-bit), uv (page texel x/y + slot; tabs as slot codes 33+) |
+| `post.py` | C+ post (fixed tone cuts), depth inner lines, navy outline round the book without its tabs; frame, glow mask, opaque UV map (R/G texel, B slot + tone in the high nibble; a canvas premultiplies alpha), tab map (tab + 1), idle energy pixels |
+| `tab_motion.py` | Carried tabs as screen parallelograms per clip frame (origin, along / across / front-edge vectors, face tones under the key light) for the moving sheets and the turning cover; `{"rest": side}` where the rendered tab is exact (clip.json `tab_path`, `tab_format` 2) |
+| `codex_data.py`, `entries/` | The book's data: one JSON per entry in `entries/<chapter>/<id>.json` (texts as string, de/en or ui.json key), chapter sources (`ancient_registry`: one entry per Ancient with title and folk-belief lines from ui.json, a same-id file adds traces / bond), required fields per layout (always / once discovered), unique ids across the book, findings from `entries/_progress.json` (the save's stand-in); how-to in `entries/README.md` |
+| `page_kit.py`, `pixelfont.py`, `cards.py`, `codex_pages.py` | Page layouts (`cards.LAYOUTS`: being, ancient, elements): beings (profile + detail, teaser until discovered), title page with the entry tally, contents (page numbers from the layout, "–" for a chapter without entries), element legend + animated circle of forces (relations and colours read from `element_matrix.gd` / `entity.gd`), Ancients (profile, folk belief with unfound lines in runes, traces, sealed avatar bond); `cards.py` lays the book out from the data (`pages.json`: order, animation frames, chapter start spreads; `shade.json`) |
+| `review.py` | `build/codex/review.html` (launch config `codex-review`, port 8769): canvas player that preloads every frame, draws the pages through the UV maps, switches tabs by chapter (a carried tab is warped from the tab atlas into its `tab_path` parallelogram: chamfered free end, front band, navy outline; rest frames show the rendered tab; the closed book shows all tabs), tracks the open spread, runs animated pages |
+
+Slots: 0 left page, 1 right page, 2+2i / 3+2i front / back of sheet i (A–D);
+`slot_roles` per clip say which page each slot shows. Checked 2026-09-29:
+the rest spread reproduces the page texture pixel for pixel, UV values are
+exact integers (browser decode 0 of 1570 samples off), sheet stretch ≤ 4.3 %,
+static regions of every turn 0 px off the rest spread; carried tabs meet
+the rendered tabs with 0 px difference at the ends of every clip, and the
+player composites all 832 clip frame × spread combinations without error.
+
+```text
+python3 tools/blender_pixel/ui/dusk_codex/build.py             # all (≈1 min)
+python3 tools/blender_pixel/ui/dusk_codex/build.py --post-only # post + pages + review only
+```

@@ -1,0 +1,44 @@
+{
+  "layout": "being",
+  "order": 3,
+  "name": "Fadenfuchs",
+  "kind": "Wildtier · selten",
+  "level": 5,
+  "element": "flame",
+  "elements": "all",
+  "sprite": "fadenfuchs/v1",
+  "hearts": 3,
+  "stats": [
+    4,
+    5,
+    2
+  ],
+  "variants": [
+    {
+      "sprite": "fadenfuchs/v1",
+      "element": "flame",
+      "hidden": false
+    },
+    {
+      "sprite": "fadenfuchs/v1",
+      "element": "water",
+      "hidden": false
+    },
+    {
+      "sprite": "fadenfuchs/v1_juvenile",
+      "element": "frost",
+      "hidden": false
+    },
+    {
+      "sprite": "fadenfuchs/v1",
+      "element": null,
+      "hidden": true
+    }
+  ],
+  "home": "Wald, Wiese",
+  "size": "0,9 · jung 0,6 m",
+  "nature": "Scheu, jagt",
+  "rule": "Zufällig",
+  "lore": "Seine hellen Fäden glühen in der Farbe seines Elements. Wer ihn fangen will, braucht Geduld.",
+  "hint": "Nachts leuchten im Unterholz zwei Augen, am Morgen hängt nur ein Faden im Dornbusch."
+}
