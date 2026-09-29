@@ -64,8 +64,11 @@ func _plate_body(boxes: StructureBoxes, layer: StructureLayer, key: Vector3i, va
 	if StructureLayer.is_natural(value):
 		var surface := TerrainPresenter._surface(view.world.authority.natural.biome(column))
 		var biome_set: String = surface[0]
-		side_key = "nside:"+TerrainPresenter._side_set(biome_set)
-		top_key = "ntop:"+biome_set if id!="stone" else "ntop:stone"
+		# The biome tone rides along (grove, forest, the dark ash fields).
+		var tone: Color = surface[1]
+		var tint := "" if tone==Color.WHITE else ":"+tone.to_html(false)
+		side_key = "nside:"+TerrainPresenter._side_set(biome_set)+tint
+		top_key = ("ntop:"+biome_set if id!="stone" else "ntop:stone")+tint
 	var joined: Array[bool] = []
 	var ground: Array[int] = []
 	var covers: Array = []

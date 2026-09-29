@@ -27,6 +27,8 @@ BIOMES = {
     "desert": {"density": 0.1, "cover_density": 0.08, "particles": ["dust"], "night_particles": []},
     "swamp": {"density": 0.34, "cover_density": 0.4, "particles": ["leaf_green"], "night_particles": ["wisp"]},
     "magic": {"density": 0.3, "cover_density": 0.3, "particles": ["spark_blue", "spark_purple"], "night_particles": ["spark_purple"]},
+    # Ash fields (fragment mobs 2026-09-29): sparse stone rocks (world_props.ROCKS_LIKE), no cover.
+    "ash": {"density": 0.08, "cover_density": 0.0, "particles": ["dust"], "night_particles": []},
 }
 
 # Particle groups by the sheet row (source centre y) and colour column.

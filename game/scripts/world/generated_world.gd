@@ -20,6 +20,9 @@ const SPAWN_CLEARING_METRES := 5.0
 ## Wading speed factor on shallow water cells.
 const SHALLOW_SPEED := 0.55
 const POND_SPEED := 0.7
+## Lava burns only a body at most this high above the lake surface (m): a
+## floor or plate built over it stays safe.
+const LAVA_HEAT_HEIGHT := 0.25
 ## Main-thread job budget per frame while playing / while loading.
 const FRAME_BUDGET_USEC := 3000
 const LOADING_BUDGET_USEC := 12000
@@ -325,8 +328,19 @@ func speed_scale_at(position: Vector3) -> float:
 		var value := edits.column(column)
 		return SHALLOW_SPEED if value.z!=TerrainEdits.NO_WATER and value.z>value.x else 1.0
 	if cell_at(position.x,position.z).get("kind","")=="water_shallow": return SHALLOW_SPEED
-	# Wading through a pond slows a little less than a lake shore.
-	return POND_SPEED if _pool_at(position.x,position.z).get("kind","")=="pond" else 1.0
+	# Wading through a pond (or a lava lake) slows a little less than a lake shore.
+	return POND_SPEED if _pool_at(position.x,position.z).get("kind","") in ["pond","lava"] else 1.0
+
+## Inside a lava lake of the ash fields (fragment mobs 2026-09-29): the same
+## rounded outline the lava shader draws, not filled or dug away (an edit
+## removes the lake, TerracedWorldGenerator.pool_touched) and not from a floor
+## or plate built above it.
+func lava_at(position: Vector3) -> bool:
+	var pool := _pool_at(position.x,position.z)
+	if pool.get("kind","")!="lava": return false
+	if position.y>float(pool.level)*TerrainPresenter.STEP_METRES+LAVA_HEAT_HEIGHT: return false
+	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(position))
+	return not TerracedWorldGenerator.pool_touched(pool,terrain[key].get_meta("edits",{}))
 
 ## Resident ground under a world position (streaming may lag behind sprinting).
 func has_ground(position: Vector3) -> bool:

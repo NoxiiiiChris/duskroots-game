@@ -136,7 +136,9 @@ static func material(key: String) -> Material:
 		var scale := COLUMN/(TerrainPresenter.TOP_TILE_METRES if top else TerrainPresenter.CELL_METRES)
 		result.uv1_scale = Vector3(scale,scale,1.0)
 		result.texture_repeat = true
-		result.albedo_color = Color.WHITE if top else Color.WHITE.darkened(0.08)
+		# An optional third slice is the biome tone (TerrainPresenter.SURFACES).
+		var tone := Color(key.get_slice(":",2)) if key.get_slice_count(":")>2 else Color.WHITE
+		result.albedo_color = tone if top else tone.darkened(0.08)
 	else:
 		var parts := key.split(":")
 		var id := parts[1]
