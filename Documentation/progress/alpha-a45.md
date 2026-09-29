@@ -5,7 +5,7 @@ Decisions: [alpha-plan §7.2](../alpha-plan.md#72-a45-decisions-user-2026-09-28)
 scope and exit criteria: alpha-plan §11. Mockups: `artifacts/a45-mockups/`
 (Blender scene script kept in the session scratchpad, same pixel post as A4).
 Status (2026-09-29): **built; merge into `main` approved by the user**
-(awaiting the user's review and merge approval). WP1–WP11 committed; `main`
+WP1–WP11 committed; `main`
 and the props queue 4 branch (`claude/objective-jemison-7dd5ee`) merged in.
 State and verification: [Build state](#build-state-2026-09-29) below.
 
