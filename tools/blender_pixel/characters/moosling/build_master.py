@@ -10,7 +10,8 @@ colour (the game glow source). pixelpost snaps everything else to the palette.
 The rig is the Moosling's own (user decision 2026-09-26): named bones placed from
 character.json "rig_setup", procedural spatial weights (the GLB is a patchwork of
 thousands of loose shells, so weights must be a smooth function of position,
-never per shell).
+never per shell). Scene, texture, toon material and IK helpers are shared with the fragment mobs
+(creature_master.py).
 
     Blender --background --factory-startup --python build_master.py -- --save
     Blender ... --python build_master.py -- --target=breite --save-copy=build/variants/moosling_breite.blend
@@ -35,10 +36,16 @@ import importlib  # noqa: E402
 
 import actions  # noqa: E402
 import blender_render_rig  # noqa: E402
+import creature_master  # noqa: E402
 
 # live MCP sessions keep modules cached between runs
 importlib.reload(actions)
 importlib.reload(blender_render_rig)
+importlib.reload(creature_master)
+from creature_master import (TIMELINE_FPS, _calibrate_pole, _hsv, _link, _luma, _pixels, _save_png, _smooth,  # noqa: E402
+                             assign_weights, base_texture, build_material, drop_glb_images, new_scene,
+                             save_blend_copy)
+
 build_render_rig = blender_render_rig.build_render_rig
 load_profile = blender_render_rig.load_profile
 
@@ -47,68 +54,15 @@ BLEND_PATH = REPO / CHAR["blend"]
 TEX_DIR = BLEND_PATH.parent / "textures"
 BASE_PATH = TEX_DIR / "moosling_base.png"
 CRACK_PATH = TEX_DIR / "moosling_cracks.png"
-BANDS = {k: tuple(v) for k, v in CHAR["bands"].items()}
-
-
-# ---------------------------------------------------------------- scene helpers
-def _collection(name: str, parent=None) -> bpy.types.Collection:
-    col = bpy.data.collections.get(name) or bpy.data.collections.new(name)
-    parent = parent or bpy.context.scene.collection
-    if col.name not in parent.children:
-        parent.children.link(col)
-    return col
-
-
-def _link(obj, col):
-    for c in list(obj.users_collection):
-        c.objects.unlink(obj)
-    col.objects.link(obj)
-
-
-def reset_scene() -> None:
-    """Remove all scene content so the build is reproducible in a live session too."""
-    if bpy.context.object and bpy.context.object.mode != "OBJECT":
-        bpy.ops.object.mode_set(mode="OBJECT")
-    for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.armatures, bpy.data.materials, bpy.data.cameras,
-                 bpy.data.lights, bpy.data.actions, bpy.data.images, bpy.data.worlds):
-        for block in list(coll):
-            coll.remove(block)
-    for col in list(bpy.data.collections):
-        bpy.data.collections.remove(col)
 
 
 # ---------------------------------------------------------------- textures
-def _luma(rgb: np.ndarray) -> np.ndarray:
-    return rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114
-
-
 def _box_sum(a: np.ndarray, r: int) -> np.ndarray:
     """Sum over a (2r+1)^2 window (zero padded) via integral images."""
     p = np.pad(a, ((r + 1, r), (r + 1, r)))
     c = p.cumsum(0).cumsum(1)
     k = 2 * r + 1
     return c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]
-
-
-def _save_png(pixels: np.ndarray, path: Path, non_color: bool) -> bpy.types.Image:
-    h, w = pixels.shape[:2]
-    img = bpy.data.images.new(path.stem, w, h, alpha=True)
-    img.pixels.foreach_set(pixels.astype(np.float32).ravel())
-    path.parent.mkdir(parents=True, exist_ok=True)
-    img.filepath_raw = str(path)
-    img.file_format = "PNG"
-    img.save()
-    bpy.data.images.remove(img)
-    out = bpy.data.images.load(str(path), check_existing=False)
-    out.colorspace_settings.name = "Non-Color" if non_color else "sRGB"
-    return out
-
-
-def _pixels(img: bpy.types.Image) -> np.ndarray:
-    w, h = img.size
-    px = np.empty(w * h * 4, dtype=np.float32)
-    img.pixels.foreach_get(px)  # stored (sRGB-encoded) values, rows bottom-up
-    return px.reshape(h, w, 4)
 
 
 def crack_mask(px: np.ndarray, cfg: dict) -> np.ndarray:
@@ -130,15 +84,6 @@ def crack_mask(px: np.ndarray, cfg: dict) -> np.ndarray:
     return (ridge & (luma >= cfg["min_luma"]) & ~area
             & (mean(moss, cfg["ridge_radius"]) <= cfg["max_moss_share"])
             & (mean(coloured, cfg["colour_radius"]) <= cfg["max_colour_share"]))
-
-
-def _hsv(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    mx, mn = rgb.max(-1), rgb.min(-1)
-    d = np.where(mx - mn > 1e-6, mx - mn, 1.0)
-    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    h = np.where(mx == r, (g - b) / d % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60.0
-    h = np.where(mx - mn > 1e-6, h, 0.0)
-    return h, np.where(mx > 1e-6, (mx - mn) / np.maximum(mx, 1e-6), 0.0), mx
 
 
 def reduce_flowers(px: np.ndarray, cfg: dict) -> tuple[np.ndarray, dict]:
@@ -179,11 +124,7 @@ def derive_texture_arrays(src: bpy.types.Image, flowers: str) -> tuple[np.ndarra
     d = cfg.get("dilate", 0)
     if d:
         crack = _box_sum(crack.astype(np.float64), d) > 0
-    img = src.copy()
-    img.scale(size, size)
-    px = _pixels(img)
-    bpy.data.images.remove(img)
-    px[..., 3] = 1.0
+    px = base_texture(CHAR, src)
     info = {"texture_size": size, "crack_texels_source": int(full.sum()), "flowers": flowers}
     if flowers == "reduce":
         px, finfo = reduce_flowers(px, CHAR["flowers"])
@@ -305,101 +246,7 @@ def import_body(col, profile: dict, target: dict) -> tuple[bpy.types.Object, bpy
     return body, tex, info
 
 
-# ---------------------------------------------------------------- material
-def _srgb_to_linear(c: float) -> float:
-    c = c / 255.0
-    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-
-
-def _rgba(key: str):
-    r, g, b = BANDS[key]
-    return (_srgb_to_linear(r), _srgb_to_linear(g), _srgb_to_linear(b), 1.0)
-
-
-LIGHT_MAX = 1.25  # ramp colours hold multiplier / LIGHT_MAX (a ramp stop cannot exceed 1)
-
-
-def build_material(base: bpy.types.Image, cracks: bpy.types.Image) -> bpy.types.Material:
-    mat = bpy.data.materials.new("MOOSLING_MAT_toon")
-    mat.use_nodes = True
-    nt = mat.node_tree
-    nt.nodes.clear()
-    L = nt.links.new
-    out = nt.nodes.new("ShaderNodeOutputMaterial"); out.location = (1200, 0)
-
-    uv = nt.nodes.new("ShaderNodeUVMap"); uv.location = (-900, 200)
-    uv.uv_map = CHAR.get("uv_map", "UVMap")
-    tex = nt.nodes.new("ShaderNodeTexImage"); tex.location = (-650, 250)
-    tex.image = base; tex.interpolation = "Linear"; tex.name = "MOOSLING_base"
-    L(uv.outputs[0], tex.inputs["Vector"])
-
-    diff = nt.nodes.new("ShaderNodeBsdfDiffuse"); diff.location = (-900, -100)
-    d2rgb = nt.nodes.new("ShaderNodeShaderToRGB"); d2rgb.location = (-700, -100)
-    L(diff.outputs[0], d2rgb.inputs[0])
-    bw = nt.nodes.new("ShaderNodeRGBToBW"); bw.location = (-520, -100)
-    L(d2rgb.outputs["Color"], bw.inputs[0])
-    ramp_node = nt.nodes.new("ShaderNodeValToRGB"); ramp_node.location = (-340, -100)
-    ramp_node.name = "MOOSLING_light_steps"
-    ramp = ramp_node.color_ramp
-    ramp.interpolation = "CONSTANT"
-    steps = CHAR["light"]["steps"]
-    while len(ramp.elements) > 1:
-        ramp.elements.remove(ramp.elements[-1])
-    for i, (pos, mult) in enumerate(steps):
-        e = ramp.elements[0] if i == 0 else ramp.elements.new(pos)
-        e.position = pos
-        g = mult / LIGHT_MAX
-        e.color = (g, g, g, 1.0)
-    L(bw.outputs[0], ramp_node.inputs[0])
-    sep = nt.nodes.new("ShaderNodeRGBToBW"); sep.location = (-60, -100)
-    L(ramp_node.outputs["Color"], sep.inputs[0])
-    gain = nt.nodes.new("ShaderNodeMath"); gain.location = (120, -100)
-    gain.operation = "MULTIPLY"; gain.inputs[1].default_value = LIGHT_MAX
-    L(sep.outputs[0], gain.inputs[0])
-    lit = nt.nodes.new("ShaderNodeVectorMath"); lit.location = (320, 150)
-    lit.operation = "SCALE"
-    L(tex.outputs["Color"], lit.inputs[0])
-    L(gain.outputs[0], lit.inputs["Scale"])
-
-    ctex = nt.nodes.new("ShaderNodeTexImage"); ctex.location = (-650, -400)
-    ctex.image = cracks; ctex.interpolation = "Closest"; ctex.name = "MOOSLING_cracks"
-    L(uv.outputs[0], ctex.inputs["Vector"])
-    csep = nt.nodes.new("ShaderNodeSeparateColor"); csep.location = (-350, -400)
-    L(ctex.outputs["Color"], csep.inputs[0])
-    crack = nt.nodes.new("ShaderNodeMix"); crack.location = (620, 100)
-    crack.data_type = "RGBA"; crack.name = "MOOSLING_crack"
-    L(csep.outputs["Red"], crack.inputs["Factor"])
-    L(lit.outputs[0], crack.inputs[6])
-    crack.inputs[7].default_value = _rgba("crack")
-
-    emit = nt.nodes.new("ShaderNodeEmission"); emit.location = (900, 0)
-    L(crack.outputs[2], emit.inputs["Color"])
-    emit.inputs["Strength"].default_value = 1.0
-    L(emit.outputs[0], out.inputs["Surface"])
-    return mat
-
-
 # ---------------------------------------------------------------- rig
-def _smooth(a: float, b: float, x: np.ndarray) -> np.ndarray:
-    t = np.clip((x - a) / (b - a), 0.0, 1.0)
-    return t * t * (3 - 2 * t)
-
-
-def _calibrate_pole(rig, con, side: str) -> float:
-    """Pole angle that keeps the rest pose unchanged (searched, so it holds for any proportions)."""
-    best = (0.0, 1e9)
-    for tenth in range(-1800, 1800, 5):
-        con.pole_angle = math.radians(tenth / 10)
-        bpy.context.view_layer.update()
-        err = 0.0
-        for n in (f"THIGH.{side}", f"SHIN.{side}"):
-            q = rig.pose.bones[n].matrix.to_quaternion()
-            err += q.rotation_difference(rig.data.bones[n].matrix_local.to_quaternion()).angle
-        if err < best[1]:
-            best = (con.pole_angle, err)
-    return best[0]
-
-
 def _joints() -> dict[str, Vector]:
     """character.json "rig_setup" joints (master metres, .L = +X); .R joints mirror .L."""
     j = {k: Vector(v) for k, v in CHAR["rig_setup"]["joints"].items()}
@@ -467,7 +314,7 @@ def build_rig(col, root_obj) -> bpy.types.Object:
         c.target = rig; c.subtarget = f"IK_FOOT.{s}"
         c.pole_target = rig; c.pole_subtarget = f"POLE_KNEE.{s}"
         c.chain_count = 2
-        c.pole_angle = _calibrate_pole(rig, c, s)
+        c.pole_angle = _calibrate_pole(rig, c, [f"THIGH.{s}", f"SHIN.{s}"])
     for p in pb:
         p.rotation_mode = "XYZ"
     ctrl = arm.collections.new("CONTROLS")
@@ -526,18 +373,7 @@ def bind(body, rig) -> dict:
     n = len(body.data.vertices)
     co = np.empty(n * 3)
     body.data.vertices.foreach_get("co", co)
-    weights = rig_weights(co.reshape(-1, 3))
-    stats = {}
-    for name, w in weights.items():
-        vg = body.vertex_groups.new(name=name)
-        idx = np.nonzero(w > 1e-4)[0]
-        for i in idx:
-            vg.add([int(i)], float(w[i]), "REPLACE")
-        stats[name] = int(len(idx))
-    body.parent = rig
-    mod = body.modifiers.new("rig", "ARMATURE")
-    mod.object = rig
-    return stats
+    return assign_weights(body, rig, rig_weights(co.reshape(-1, 3)))
 
 
 # ---------------------------------------------------------------- main
@@ -545,18 +381,7 @@ def build(save: bool = False, save_copy: Path | None = None, target: str | dict 
           flowers: str | None = None, pose_style: dict | None = None) -> dict:
     """target: a name of source_model "targets" or a dict ({"height_px": ..} / {"width_px": ..});
     default source_model "target"."""
-    reset_scene()
-    scene = bpy.context.scene
-    scene.name = "MOOSLING"
-    char = _collection("MOOSLING")
-    geo_col = _collection("MOOSLING_GEO", char)
-    rig_col = _collection("MOOSLING_RIG", char)
-
-    root = bpy.data.objects.new("MOOSLING_ROOT", None)  # direction root: rotated per facing
-    root.empty_display_type = "ARROWS"
-    root.empty_display_size = 0.3
-    rig_col.objects.link(root)
-
+    scene, geo_col, rig_col, root = new_scene(CHAR)
     profile = load_profile(CHAR["profile"])
     src = CHAR["source_model"]
     if isinstance(target, str):
@@ -564,17 +389,14 @@ def build(save: bool = False, save_copy: Path | None = None, target: str | dict 
     body, source_tex, body_info = import_body(geo_col, profile, target or src["target"])
     body.parent = root
     build_render_rig(scene, profile, target=root)
-    scene.render.fps = 24
+    scene.render.fps = TIMELINE_FPS
 
     px, crack, tex_info = derive_texture_arrays(source_tex, flowers or CHAR["flowers"]["mode"])
     tex_info["reference_crack_hits"] = project_reference_cracks(scene, body, crack)
     tex_info["crack_texels"] = int(crack.sum())
     base, cracks = save_textures(px, crack)
-    body.data.materials.append(build_material(base, cracks))
-    bpy.data.images.remove(source_tex)
-    for img in list(bpy.data.images):  # the GLB's metallic/roughness and normal maps
-        if img.users == 0:
-            bpy.data.images.remove(img)
+    body.data.materials.append(build_material(CHAR, base, cracks))
+    drop_glb_images(source_tex)
     body_info.update(tex_info)
 
     rig = build_rig(rig_col, root)
@@ -584,12 +406,7 @@ def build(save: bool = False, save_copy: Path | None = None, target: str | dict 
 
     info = {"objects": sorted(o.name for o in bpy.data.objects), "body": body_info, "actions": info_actions}
     if save_copy is not None:
-        Path(save_copy).parent.mkdir(parents=True, exist_ok=True)
-        for img in (base, cracks):
-            img.pack()
-        bpy.ops.wm.save_as_mainfile(filepath=str(save_copy), copy=True, compress=True)
-        for img in (base, cracks):
-            img.unpack(method="REMOVE")
+        save_blend_copy(Path(save_copy), [base, cracks])
         info["saved_copy"] = str(save_copy)
     if save:
         BLEND_PATH.parent.mkdir(parents=True, exist_ok=True)

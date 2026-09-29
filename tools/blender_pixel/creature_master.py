@@ -1,7 +1,8 @@
 """Shared master-scene builder for Blender-pipeline creatures from a rigged Meshy GLB (runs inside Blender).
 
-Used by the fragment mobs (Glutkaefer, Eisschnepfe, Kiesel-Molch); the Slime, Moosling and Fadenfuchs keep
-their own builders (approved assets, unchanged). Everything creature-specific comes from
+Used by the fragment mobs (Glutkaefer, Eisschnepfe, Kiesel-Molch). The Fadenfuchs and Moosling builders keep
+their own body import, texture masks and weights (approved assets) but take the scene, texture, material and
+rig helpers from here; the Slime keeps its own builder. Everything creature-specific comes from
 characters/<id>/character.json and the creature's actions.py:
 
 - "source_model": the GLB (sha256 checked) without its UniRig armature and stray objects (drop_objects,
@@ -74,6 +75,38 @@ def reset_scene() -> None:
         bpy.data.collections.remove(col)
 
 
+def new_scene(char: dict) -> tuple[bpy.types.Scene, bpy.types.Collection, bpy.types.Collection, bpy.types.Object]:
+    """Empty scene with the <prefix>, _GEO and _RIG collections and the direction root (rotated per facing).
+    Returns (scene, geo collection, rig collection, root)."""
+    prefix = char["prefix"]
+    reset_scene()
+    scene = bpy.context.scene
+    scene.name = prefix
+    top = _collection(prefix)
+    geo_col = _collection(f"{prefix}_GEO", top)
+    rig_col = _collection(f"{prefix}_RIG", top)
+    root = bpy.data.objects.new(char["direction_root"], None)
+    root.empty_display_type = "ARROWS"
+    root.empty_display_size = ROOT_DISPLAY_SIZE
+    rig_col.objects.link(root)
+    return scene, geo_col, rig_col, root
+
+
+def save_blend_copy(path: Path, images: list[bpy.types.Image]) -> None:
+    """Save a self-contained copy (variants and checks): the textures packed, the master untouched."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for img in images:
+        img.pack()
+    bpy.ops.wm.save_as_mainfile(filepath=str(path), copy=True, compress=True)
+    for img in images:
+        img.unpack(method="REMOVE")
+
+
+# ---------------------------------------------------------------- textures
+def _luma(rgb: np.ndarray) -> np.ndarray:
+    return rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114
+
+
 def _save_png(pixels: np.ndarray, path: Path, non_color: bool) -> bpy.types.Image:
     h, w = pixels.shape[:2]
     img = bpy.data.images.new(path.stem, w, h, alpha=True)
@@ -95,6 +128,7 @@ def _pixels(img: bpy.types.Image) -> np.ndarray:
     return px.reshape(h, w, 4)
 
 
+# ---------------------------------------------------------------- import
 def master_scale(char: dict, profile: dict) -> float:
     """Master metres per GLB unit: real size x (profile metres per px / game pixel size), so a game sprite
     at game_pixel_size shows the creature at its real size."""
@@ -103,7 +137,6 @@ def master_scale(char: dict, profile: dict) -> float:
     return src["real_scale"] * master_per_real
 
 
-# ---------------------------------------------------------------- import
 def import_body(char: dict, col, profile: dict) -> tuple[bpy.types.Object, bpy.types.Image, dict, dict]:
     """Returns (body, base colour image, UniRig joints in master metres, info)."""
     src = char["source_model"]
@@ -169,6 +202,7 @@ def import_body(char: dict, col, profile: dict) -> tuple[bpy.types.Object, bpy.t
 
 
 def base_texture(char: dict, src: bpy.types.Image) -> np.ndarray:
+    """The GLB base colour at source_model "texture_size", opaque (rows bottom-up like the image)."""
     size = char["source_model"]["texture_size"]
     img = src.copy()
     img.scale(size, size)
@@ -176,6 +210,14 @@ def base_texture(char: dict, src: bpy.types.Image) -> np.ndarray:
     bpy.data.images.remove(img)
     px[..., 3] = 1.0
     return px
+
+
+def drop_glb_images(source_tex: bpy.types.Image) -> None:
+    """Remove the GLB's source base colour and its unused metallic/roughness and normal maps."""
+    bpy.data.images.remove(source_tex)
+    for img in list(bpy.data.images):
+        if img.users == 0:
+            bpy.data.images.remove(img)
 
 
 def _srgb_to_linear(c: float) -> float:
@@ -265,7 +307,8 @@ def glow_mask(char: dict, body, px: np.ndarray) -> tuple[np.ndarray, dict]:
 # ---------------------------------------------------------------- material
 def build_material(char: dict, base: bpy.types.Image, glow: bpy.types.Image | None = None) -> bpy.types.Material:
     """Flat toon light: diffuse -> Shader to RGB -> constant ramp of multipliers on the texture colour.
-    Glow texels (the mask's red channel) are emitted in the exact glow band colour (the game's glow source)."""
+    Glow texels (the mask's red channel: glow rules, Fadenfuchs threads, Moosling cracks) are emitted in the
+    exact style "energy_band" colour (the game's glow source)."""
     prefix = char["prefix"]
     mat = bpy.data.materials.new(f"{prefix}_MAT_toon")
     mat.use_nodes = True
@@ -326,6 +369,12 @@ def build_material(char: dict, base: bpy.types.Image, glow: bpy.types.Image | No
 
 
 # ---------------------------------------------------------------- rig
+def _smooth(a: float, b: float, x: np.ndarray) -> np.ndarray:
+    """Smoothstep from 0 at a to 1 at b."""
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
 def _joint(joints: dict, ref) -> Vector:
     """A rig_setup joint: "Bone_NNN.head" / ".tail" of the UniRig guide, [x, y, z] master metres,
     {"ground": ref} (the point on z = 0 below ref) or {"mix": [ref_a, ref_b, t]}."""
@@ -357,7 +406,8 @@ def _calibrate_pole(rig, con, chain: list[str]) -> float:
 
 def build_rig(char: dict, joints: dict, col, root_obj) -> bpy.types.Object:
     """Own named rig from character.json "rig_setup": bones [name, head, tail, parent, deform] and legs
-    {chain, foot, ik, pole, pole_y} (foot IK with a pole, pole angle auto-calibrated)."""
+    {chain, foot, ik, pole, pole_offset} (foot IK with a pole at the knee + pole_offset, pole angle
+    auto-calibrated)."""
     cfg = char["rig_setup"]
     prefix = char["prefix"]
     arm = bpy.data.armatures.new(f"{prefix}_rig_data")
@@ -409,6 +459,23 @@ def build_rig(char: dict, joints: dict, col, root_obj) -> bpy.types.Object:
     return rig
 
 
+def assign_weights(body, rig, weights: dict[str, np.ndarray]) -> dict:
+    """Replace the vertex groups by `weights` (bone -> per-vertex weight, weights <= WEIGHT_EPS dropped) and
+    deform the body with the rig. Returns the vertex count per bone."""
+    body.vertex_groups.clear()
+    stats = {}
+    for name, w in weights.items():
+        vg = body.vertex_groups.new(name=name)
+        idx = np.nonzero(w > WEIGHT_EPS)[0]
+        for i in idx:
+            vg.add([int(i)], float(w[i]), "REPLACE")
+        stats[name] = int(len(idx))
+    body.parent = rig
+    mod = body.modifiers.new("rig", "ARMATURE")
+    mod.object = rig
+    return stats
+
+
 def bind(char: dict, body, rig) -> dict:
     """Weights mapped from the GLB's UniRig groups (rig_setup "weight_map": UniRig bone -> own bone; every
     unmapped UniRig group and every vertex without any UniRig weight goes to rig_setup "weight_default").
@@ -450,18 +517,7 @@ def bind(char: dict, body, rig) -> dict:
 # ---------------------------------------------------------------- main
 def build(char_dir: Path, save: bool = False, pose_style: dict | None = None) -> dict:
     char = json.loads((char_dir / "character.json").read_text())
-    prefix = char["prefix"]
-    reset_scene()
-    scene = bpy.context.scene
-    scene.name = prefix
-    top = _collection(prefix)
-    geo_col = _collection(f"{prefix}_GEO", top)
-    rig_col = _collection(f"{prefix}_RIG", top)
-    root = bpy.data.objects.new(char["direction_root"], None)  # direction root: rotated per facing
-    root.empty_display_type = "ARROWS"
-    root.empty_display_size = ROOT_DISPLAY_SIZE
-    rig_col.objects.link(root)
-
+    scene, geo_col, rig_col, root = new_scene(char)
     profile = blender_render_rig.load_profile(char["profile"])
     body, source_tex, joints, info = import_body(char, geo_col, profile)
     body.parent = root
@@ -479,10 +535,7 @@ def build(char_dir: Path, save: bool = False, pose_style: dict | None = None) ->
         gpx[..., 3] = 1.0
         glow_img = _save_png(gpx, tex_dir / f"{char['character']}_glow.png", non_color=True)
     body.data.materials.append(build_material(char, base, glow_img))
-    bpy.data.images.remove(source_tex)
-    for img in list(bpy.data.images):  # the GLB's metallic/roughness and normal maps
-        if img.users == 0:
-            bpy.data.images.remove(img)
+    drop_glb_images(source_tex)
 
     if "rig_setup" in char:
         rig = build_rig(char, joints, rig_col, root)
