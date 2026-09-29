@@ -29,6 +29,7 @@ const HOP_LIFT := 2.0
 const HOP_FRAMES := 30
 const READY_FRAMES := 1200
 const SETTLE_FRAMES := 600
+const IDLE_FRAMES := 1200
 const SHOT_FRAMES := 20
 const WALK_FRAMES := 120
 const ZOOM := 16.0
@@ -92,6 +93,7 @@ func _review(seed_text: String, name: String, spot: Dictionary) -> void:
 		var targets := _targets(spot,stroke,level)
 		if targets.is_empty(): continue
 		app.session.world.player_vitals("local").rift_energy = 100.0
+		await _idle()
 		var intent := {"intent_id":_id(),"actor":"local","op":"set","center":[targets[0][0],targets[0][1]],"size":1,
 			"style":stroke.style,"base_revision":world.authority.revision(),"targets":targets,"fit":stroke.fit}
 		if stroke.fit!="cut": intent["material"] = DIG_MATERIAL
@@ -104,6 +106,7 @@ func _review(seed_text: String, name: String, spot: Dictionary) -> void:
 	await _shot(prefix+"_after")
 	await _walks(seed_text,name,spot)
 	for i in range(STROKES.size()):
+		await _idle()
 		var undone := world.submit_undo({"intent_id":_id(),"actor":"local","op":"undo"})
 		await _settle()
 		print("%s %s undo: %s %s, visible after %.0f ms" % [seed_text,name,undone.ok,undone.reason,world.last_edit_latency_ms])
@@ -208,6 +211,14 @@ func _go(target: Vector3) -> void:
 		app.focus = next
 		for i in range(HOP_FRAMES): await physics_frame
 	for i in range(HOP_FRAMES): await physics_frame
+
+## Waits until streaming, chunk jobs and cover builds rest, so a stroke's
+## latency is the edit's own.
+func _idle() -> void:
+	for i in range(IDLE_FRAMES):
+		if world.runtime.jobs.is_empty() and world.runtime.pending.is_empty() and world.jobs_idle(): return
+		await process_frame
+	print("world not idle after %d frames" % IDLE_FRAMES)
 
 func _settle() -> void:
 	for i in range(SETTLE_FRAMES):

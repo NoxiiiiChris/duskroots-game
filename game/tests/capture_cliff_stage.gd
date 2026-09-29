@@ -84,7 +84,7 @@ class StageField extends TerrainNaturalField:
 		_mesher = TerrainContourMesher.create(source,SEED)
 
 	func column(at: Vector2i) -> Vector2i:
-		return _mesher.natural_column(at)
+		return _mesher.fields.natural_column(at)
 
 	func biome(at: Vector2i) -> String:
 		return str(stage_cells.get(Vector2i(floori(at.x/4.0),floori(at.y/4.0)),{}).get("biome","grass"))

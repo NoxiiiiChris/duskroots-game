@@ -25,7 +25,7 @@ const STEP_MM := 250
 ## open_point_near: any level.
 const ANY_LEVEL := -2147483648
 const STEP_METRES := 0.25
-## Shading band of the tops (TerrainContourMesher._shade): 2 m.
+## Shading band of the tops (TerrainContourMesher.shade): 2 m.
 const BAND_STEPS := 8
 ## v6 relief (metres; user 2026-09-29, §3.2). Continent and hills everywhere,
 ## hills flattened by up to HILL_FLATTEN in swamp and desert climates.

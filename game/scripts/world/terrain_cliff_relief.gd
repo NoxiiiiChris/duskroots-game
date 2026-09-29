@@ -8,13 +8,13 @@ extends RefCounted
 ## a block stands out from the one above, a fringe of the top hanging over
 ## the rim, and a dark backing face behind the rock that closes every gap.
 ## Walls turning away from the camera fade flat. Collision stays the flat
-## wall (TerrainContourMesher._wall_collision).
+## wall (TerrainContourWalls.collision).
 ##
 ## Each piece is pushed out along the smoothed field normal at its ends
-## (TerrainContourMesher._edge_normal); with the world-anchored rock, the
+## (TerrainContourWalls.edge_normal); with the world-anchored rock, the
 ## pieces of neighbouring triangles and chunks with the same foot and rim
 ## join exactly, also on bends. The relief flattens toward edited ground and
-## where the rock's form size changes (TerrainContourMesher.relief_at): the
+## where the rock's form size changes (TerrainContourWalls.relief_at): the
 ## blocks lie flat in the wall there, the backing and the fringe keep their
 ## offsets, so the rock ends closed next to a dug, raised or built wall.
 ## Faces carry their true normals; terrain_cliff.gdshader shades them in steps against the sun and continues
@@ -181,7 +181,7 @@ static func emit(mesher: TerrainContourMesher, p0: Vector2, p1: Vector2, n0: Vec
 	wall.sets = rock_set*ROCK_CODE+cover*COVER_CODE
 	# The top's tint and level shade (terrain_top.gdshader), for the cover.
 	var level := roundi(top/TerrainContourMesher.STEP)
-	var shade := TerrainContourMesher._shade(level)
+	var shade := TerrainContourMesher.shade(level)
 	wall.tint = (TerrainPresenter._surface(biome)[1] as Color)*Color.WHITE.darkened(shade)
 	wall.low = clampf((top-bottom)/LOW_FULL,LOW_MIN,1.0)
 	wall.scale = scale_of(biome)
@@ -190,8 +190,8 @@ static func emit(mesher: TerrainContourMesher, p0: Vector2, p1: Vector2, n0: Vec
 	if absf(wall.span)<EDGE_ON or maxf(wall.view0,wall.view1)<=0.0:
 		_face(wall,top,bottom,0.0,FACE)
 		return
-	wall.fade0 = wall.view0*mesher.relief_at(p0,n0,level,wall.scale)
-	wall.fade1 = wall.view1*mesher.relief_at(p1,n1,level,wall.scale)
+	wall.fade0 = wall.view0*TerrainContourWalls.relief_at(mesher,p0,n0,level,wall.scale)
+	wall.fade1 = wall.view1*TerrainContourWalls.relief_at(mesher,p1,n1,level,wall.scale)
 	var low := minf(wall.u0,wall.u0+wall.span)
 	var high := maxf(wall.u0,wall.u0+wall.span)
 	var k := TerrainCliffRock.column_at(low,wall.scale)

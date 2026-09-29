@@ -104,7 +104,7 @@ refined, rock from 0.5 m, warm grey rock under grass, cover as built.
   Everything is world-anchored (u = the base line's screen x, world height,
   the world seed's `rock_noise`), and each piece is pushed out along the
   smoothed field-gradient normal at its ends
-  (`TerrainContourMesher._edge_normal`), so pieces of neighbouring
+  (`TerrainContourWalls.edge_normal`), so pieces of neighbouring
   triangles and chunks join exactly. Walls below 1.5 m are shallower,
   0.25 m steps keep the grass edge; walls turning away from the camera fade
   flat. Collision is unchanged (flat walls, rails, steps).

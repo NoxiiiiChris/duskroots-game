@@ -4,8 +4,10 @@ extends SceneTree
 ## the nearest lowland cliff meshed from the generator ring as the streaming
 ## worker does, then a 1 m pit dug at each cliff re-meshed cell by cell as an
 ## edit rebuild does. Prints the mean and worst ms per chunk, the per-cell
-## rebuild ms, and a fingerprint of every vertex, normal, colour, UV and
-## collision face: a mesher refactor must keep the fingerprints exactly.
+## rebuild ms, the wall time of all chunks meshed in parallel on the worker
+## pool (high priority), and a fingerprint of every vertex, normal, colour,
+## UV and collision face: a mesher refactor must keep the fingerprints
+## exactly. Times are the best of PASSES runs after a warm-up.
 ## Usage: Godot --headless --path game --script res://tests/bench_terrain_mesher.gd -- [seed,seed,...]
 
 const DEFAULT_SEEDS := ["1"]
@@ -20,6 +22,10 @@ const SEARCH_CELLS := 180
 const DIG_ALONG := 1.25
 const DIG_OUT := Vector2(-0.4,1.5)
 const DIG_STEPS := -4
+const PASSES := 3
+
+var _jobs := []
+var _seed := 0
 
 func _initialize() -> void:
 	var seeds: Array = DEFAULT_SEEDS
@@ -48,21 +54,35 @@ func _bench(seed_text: String, name: String, generator: TerracedWorldGenerator, 
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
 	var rings := {}
+	_jobs.clear()
+	_seed = seed
 	for dy in range(-CHUNK_RADIUS,CHUNK_RADIUS+1):
 		for dx in range(-CHUNK_RADIUS,CHUNK_RADIUS+1):
 			var coord := ChunkCoord.create(centre.x+dx,centre.y+dy)
 			var ring := generator.cells_around(coord,RING)
 			rings[Vector2i(coord.x,coord.y)] = ring
-			var started := Time.get_ticks_usec()
+			_jobs.append([ring,coord])
 			var data := TerrainContourMesher.mesh(ring,coord.x*8,coord.y*8,seed)
-			times.append((Time.get_ticks_usec()-started)/1000.0)
+			var best := INF
+			for i in range(PASSES):
+				var started := Time.get_ticks_usec()
+				TerrainContourMesher.mesh(ring,coord.x*8,coord.y*8,seed)
+				best = minf(best,(Time.get_ticks_usec()-started)/1000.0)
+			times.append(best)
 			_digest(hashing,data.pieces)
+	var parallel := INF
+	for i in range(PASSES):
+		var started := Time.get_ticks_usec()
+		var group := WorkerThreadPool.add_group_task(_mesh_job,_jobs.size(),-1,true)
+		WorkerThreadPool.wait_for_group_task_completion(group)
+		parallel = minf(parallel,(Time.get_ticks_usec()-started)/1000.0)
 	var total := 0.0
 	var worst := 0.0
 	for ms: float in times:
 		total += ms
 		worst = maxf(worst,ms)
-	print("seed %s %s: %d chunks, mean %.0f ms, worst %.0f ms, fingerprint %s" % [seed_text,name,times.size(),total/times.size(),worst,hashing.finish().hex_encode().substr(0,16)])
+	print("seed %s %s: %d chunks, mean %.0f ms, worst %.0f ms, all in parallel %.0f ms (%.1fx), fingerprint %s" % [seed_text,name,times.size(),total/times.size(),worst,
+		parallel,total/parallel,hashing.finish().hex_encode().substr(0,16)])
 	# The pit, applied through the real authority, re-meshed per reached cell.
 	var edits := TerrainEdits.new()
 	var authority := TerrainEditAuthority.create(edits,TerrainNaturalField.create(generator))
@@ -81,9 +101,13 @@ func _bench(seed_text: String, name: String, generator: TerracedWorldGenerator, 
 		var chunk := Vector2i(floori(at.x/8.0),floori(at.y/8.0))
 		var ring: Dictionary = rings.get(chunk,generator.cells_around(ChunkCoord.create(chunk.x,chunk.y),RING))
 		var window := edits.window(chunk,ChunkRuntimeCoordinator.EDIT_MARGIN)
-		var started := Time.get_ticks_usec()
 		var data := TerrainContourMesher.mesh(ring,chunk.x*8,chunk.y*8,seed,window,[at])
-		cell_times.append((Time.get_ticks_usec()-started)/1000.0)
+		var best := INF
+		for i in range(PASSES):
+			var started := Time.get_ticks_usec()
+			TerrainContourMesher.mesh(ring,chunk.x*8,chunk.y*8,seed,window,[at])
+			best = minf(best,(Time.get_ticks_usec()-started)/1000.0)
+		cell_times.append(best)
 		_digest(digest,data.pieces)
 	var sum := 0.0
 	var slowest := 0.0
@@ -92,6 +116,11 @@ func _bench(seed_text: String, name: String, generator: TerracedWorldGenerator, 
 		slowest = maxf(slowest,ms)
 	print("seed %s %s pit: %s, %d columns, %d cells, per cell mean %.1f ms, worst %.1f ms, serial %.0f ms, fingerprint %s" % [seed_text,name,result.ok,
 		(result.changed as Array).size(),keys.size(),sum/maxf(cell_times.size(),1.0),slowest,sum,digest.finish().hex_encode().substr(0,16)])
+
+func _mesh_job(index: int) -> void:
+	var job: Array = _jobs[index]
+	var coord: ChunkCoord = job[1]
+	TerrainContourMesher.mesh(job[0],coord.x*8,coord.y*8,_seed)
 
 ## Every array of every piece, in cell order.
 static func _digest(hashing: HashingContext, pieces: Dictionary) -> void:

@@ -21,15 +21,15 @@ static func create(source: TerracedWorldGenerator) -> TerrainNaturalField:
 func _reset() -> void:
 	_cache.clear()
 	_mesher = TerrainContourMesher.create({},generator.edge_seed())
-	_mesher.field = TerracedWorldGenerator.Field.new(generator)
+	_mesher.fields.field = TerracedWorldGenerator.Field.new(generator)
 
 func column(at: Vector2i) -> Vector2i:
 	if _cache.has(at): return _cache[at]
 	if _cache.size()>=CACHE_LIMIT: _reset()
-	var result := _mesher.natural_column(at)
+	var result := _mesher.fields.natural_column(at)
 	_cache[at] = result
 	return result
 
 ## Surface biome of the 2 m generator cell a column lies in (A3 yields).
 func biome(at: Vector2i) -> String:
-	return _mesher.field.biome(floori(at.x/4.0),floori(at.y/4.0))
+	return _mesher.fields.field.biome(floori(at.x/4.0),floori(at.y/4.0))
