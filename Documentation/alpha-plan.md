@@ -326,18 +326,22 @@ affect the phases above.
 14. ~~Display names of flame/frost~~ — answered 2026-09-26: keep
     **"Flamme"/"Frost"** (ids stay).
 16. Visual finish (§16). ~~Before or after the Playtest~~ — answered
-    2026-09-28: before the A9 Playtest release. Ask at phase start: which
-    tier-1/2 items to prototype first; engine
-    glow or the stepped pixel halo; a separate moon light direction (night
-    shadows fall differently); whether sky events and the giant shadow are
-    Ancient teasers (§14.3) or come later; staying on the Compatibility
-    renderer (recommended: yes); whether lightning has gameplay effects
-    (strikes on terrain or trees, charred ground, a rare material such as
-    fulgurite; storm is no element since palette v2, §14) and how often
-    storms come; further weather states (fog, snow); the transition motif
-    (roots or rift); region names; seasons in scope; planar reflections (R3)
-    at all. (Number 15 is taken by the QOL details on the A4.5/A5.5
-    branches.)
+    2026-09-28: before the A9 Playtest release. Answered 2026-09-29:
+    ~~lightning gameplay effects~~ yes, all proposed ones (W7);
+    ~~storm frequency~~ often, more often at special events and times (W1);
+    ~~further weather states~~ yes, fog and snow (W8); ~~transition motif~~
+    rift, one unified style (16.8); ~~region names~~ yes (U6);
+    ~~seasons~~ no (T7 dropped); ~~planar reflections~~ depends, decided once
+    R1 + R2 run (R3). Ask at phase start: which tier-1/2 items to prototype
+    first; engine glow or the stepped pixel halo; a separate moon light
+    direction (night shadows fall differently); whether sky events and the
+    giant shadow are Ancient teasers (§14.3) or come later; staying on the
+    Compatibility renderer (recommended: yes); which events and times raise
+    the storm rate; W7 details (damage to players and creatures, fire,
+    strikes on protected plots, the rare material and its uses); where snow
+    falls; who names the regions and how. W7 is gameplay inside the last
+    phase: build it there with the storm or earlier? (Number 15 is taken by
+    the QOL details on the A4.5/A5.5 branches.)
 
 ## 14. The Ancients (user decisions 2026-09-26)
 
@@ -512,7 +516,8 @@ particles, hidden indoors.
   the front arrives (wind rises, cloud cover closes, light drops), the peak
   (heavy rain, lightning), the tail (distant flicker, rain eases, mist
   rises). Phases derive from the authoritative minute, so every co-op client
-  sees the same storm.
+  sees the same storm. Storms come **often**, and **more often at special
+  events and times** (user 2026-09-29; which ones is open, §13.16).
 - **W2 Darkening sky.** The iso camera hardly sees the sky, so the world
   carries it: cloud shadows close to full cover, sun/moon and ambient energy
   drop, colours shift to slate and green-grey, background and fog darken, and
@@ -539,8 +544,17 @@ particles, hidden indoors.
   darker dithered rain curtains; indoors it stays audible and lightning lights
   up doors and windows.
 - **W6 After the rain.** The ground is darker and glossy, puddles fill hollows
-  and dry over time, mist rises. Further weather states (fog mornings, snow)
-  are a user decision.
+  and dry over time, mist rises.
+- **W7 Lightning changes the world** (user 2026-09-29: yes, all proposed
+  effects). Strikes hit terrain and trees, leave charred ground and can
+  leave a rare material such as fulgurite (storm glass). Because strikes now
+  change the world, the host decides them: they run through the existing
+  edit-intent authority (A1) and the material registry (A3), never a
+  parallel system, and persist like any edit. Storm stays no element
+  (palette v2, §14). Details are open (§13.16).
+- **W8 Fog and snow** as further weather states (user 2026-09-29): fog
+  mornings through the height fog and mist layers (2), snow with snow cover
+  (T3) and trails (T2). Weather only, no seasons (T7).
 
 ### 16.6 Reflections in the pixel style
 
@@ -558,6 +572,7 @@ classic pixel art:
 - **R3 Terrain and structure reflections** (optional, larger lakes): a
   low-resolution planar reflection camera (SubViewport at game pixel size,
   nearest filter), only if R1 + R2 are not enough and only after measuring.
+  The user decides once R1 + R2 run in the game ("depends", 2026-09-29).
 - **R4 Wet reflections.** Puddles and wet ground mirror lamps, rift glow and
   lightning as short stepped streaks (extends `terrain_puddle.gdshader`);
   ice mirrors dimmer and dithered.
@@ -583,8 +598,7 @@ classic pixel art:
   bands, a wet dark rim along shores.
 - **T6 Height haze.** Lower terraces read slightly hazier than the plateau
   the player stands on (aerial perspective through the height fog, 2).
-- **T7 Seasons.** The season label exists without visuals; foliage palette and
-  particle mix could shift per season. Scope is a user decision.
+- ~~**T7 Seasons**~~ — dropped (user 2026-09-29): no seasonal visuals.
 
 ### 16.8 Transitions and UI motion
 
@@ -592,13 +606,16 @@ Transitions are UI effects on their own layer that run only while the
 transition plays; afterwards the image is untouched (no screen filter by the
 back door).
 
+**One rift style for every transition** (user 2026-09-29): U1–U3 and the
+cutaway wipe in U7 share one transition system with one rift look (palette,
+dither pattern, edge shape, timing, sound cue); no per-screen variants.
+
 - **U1 Scene transitions** (title → loading → world, back to the title, world
-  switch): a dithered pixel wipe (Bayer pattern) in a Duskroot motif, roots
-  growing over the screen or a rift opening from the player, instead of a hard
-  cut or a soft black fade.
-- **U2 Sleep and wake** (bed, A4.5): the world sinks into a dithered night with
-  a few stars, time lapses visibly (light sweeps over the land), wake-up at
-  dawn.
+  switch): a rift opens from the player (or the screen centre) as a dithered
+  pixel wipe, instead of a hard cut or a soft black fade.
+- **U2 Sleep and wake** (bed, A4.5): the rift wipe closes into a dithered
+  night with a few stars, time lapses visibly (light sweeps over the land),
+  wake-up at dawn.
 - **U3 Respawn.** The rift pulls the player back: dissolve into rift pixels,
   reassembly at the bed or core.
 - **U4 Pause, menus and map.** The world behind is dimmed and desaturated
@@ -609,7 +626,7 @@ back door).
   colours; one shared tween helper, not one per panel.
 - **U6 Region entry.** Crossing into another biome crossfades its light
   character (11) over a few seconds; the first visit shows a short, quiet
-  region name. Region names are a user decision.
+  region name (user 2026-09-29: yes; who names them and how is open).
 - **U7 Inside and outside.** Entering a house crossfades to warm interior
   light, the cutaway opens with a dithered wipe instead of popping, and lit
   windows glow outward at night.
@@ -629,7 +646,7 @@ full-screen white flashes, blur filters.
 ### 16.10 Order and exit criteria
 
 Suggested order: dusk + moon → mist, cloud shadows, shared wind → weather
-and storms (W1–W6, built on those three) → sky mirror and reflections →
+and storms (W1–W8, built on those three) → sky mirror and reflections →
 bioluminescence + light pool → light shafts + glow → terrain surfaces →
 transitions and UI motion (U1–U8, can run in parallel once the post pass
 exists) → final grade; tier-3 items as the user picks them.
@@ -640,7 +657,8 @@ for every pipeline asset; HUD crisp above every effect; stable 60 fps
 measured in the densest scene (lights, particles, mist, storm); lightning
 never exceeds three flashes per second and honours "flash off";
 multiplayer-safe (presentation only reads authoritative time and weather; the
-same strike on every co-op client).
+same strike on every co-op client); lightning edits (W7) are host-decided,
+persist through save/load and respect the protection rules.
 
 References (research 2026-09-28): Godot 4.6 *Environment and
 post-processing* docs; David Holland, *3D Pixel Art Rendering* (Godot: cloud
