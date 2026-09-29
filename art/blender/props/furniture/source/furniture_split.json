@@ -1,0 +1,40 @@
+{
+  "objects": [
+    {
+      "id": "furniture_bed",
+      "size": [
+        1.099,
+        1.66,
+        0.87
+      ],
+      "height": 0.87
+    },
+    {
+      "id": "furniture_table",
+      "size": [
+        1.0,
+        1.0,
+        0.75
+      ],
+      "height": 0.75
+    },
+    {
+      "id": "furniture_chair",
+      "size": [
+        0.42,
+        0.42,
+        1.0
+      ],
+      "height": 1.0
+    },
+    {
+      "id": "furniture_lamp",
+      "size": [
+        0.351,
+        0.351,
+        1.5
+      ],
+      "height": 1.5
+    }
+  ]
+}

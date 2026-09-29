@@ -88,6 +88,14 @@ CRACK = 24                # texture luma below the 4-neighbour mean -> crack
 STONE_HIGHPASS = 9
 STONE_LINE_M = 0.05       # finer depth seams between rock chunks
 STONE_CUTS = (0.15, 0.42, 0.72)
+# Furniture (furniture_props.py): more material colours per piece (wood,
+# linen, blanket, brass and glow must not merge) and only strong texture
+# steps (board seams), so flat cloth and planks read clean.
+FURNITURE_CLUSTERS = 10
+FURNITURE_HIGHPASS = 30
+# Large evenly lit furniture faces (blanket, table top) sit right on a light
+# quantile; a pixel only steps up past a cut by this margin (no speckle).
+FURNITURE_LIGHT_MARGIN = 0.02
 CRYSTAL_PART_SHARE = 0.3  # facet share of a loose part that makes it crystal
 # Tree collision is the trunk: the visible ground band (lowest 5 % of the
 # height, 10-90 % of its pixel spread) and at most 45 % of the sprite width,
@@ -146,6 +154,9 @@ GLOW = {"trace_footprint": "lava", "trace_vent": "lava", "trace_meteor": "violet
 GLOW_RAMPS = {
     "lava": [(96, 24, 14), (160, 44, 16), (222, 94, 22), (250, 150, 40), (255, 214, 110)],
     "violet": [(40, 22, 70), (78, 38, 124), (128, 62, 190), (178, 110, 236), (222, 176, 255)],
+    # Furniture (furniture_props.py): the rift crystal and warm lamp light.
+    "rift": [(20, 84, 88), (34, 140, 138), (63, 201, 184), (130, 236, 222), (214, 255, 248)],
+    "warm": [(150, 82, 30), (214, 132, 50), (246, 186, 96), (255, 220, 150), (255, 244, 214)],
 }
 
 
@@ -153,6 +164,10 @@ def glow_zone(colour, zone: str) -> bool:
     h, s, v = colorsys.rgb_to_hsv(*(c / 255.0 for c in colour))
     if zone == "lava":
         return (h <= 0.12 or h >= 0.95) and s > 0.5 and v > 0.45
+    if zone == "rift":
+        return 0.42 <= h <= 0.52 and s > 0.4 and v > 0.7
+    if zone == "warm":
+        return 0.05 <= h <= 0.16 and s > 0.3 and v > 0.9
     return 0.7 <= h <= 0.92 and s > 0.25
 # Weight sums per biome and category of the removed 2D pack trees, rocks and
 # bushes (frozen 2026-09-27 when the pack props were deleted; backup
@@ -282,7 +297,7 @@ def facet_mask(obj) -> list[float]:
 def blender_main(jobs: list[dict], out: Path) -> None:
     import bpy
     from bpy_extras.object_utils import world_to_camera_view
-    from mathutils import Vector
+    from mathutils import Matrix, Vector
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -374,7 +389,8 @@ def blender_main(jobs: list[dict], out: Path) -> None:
     for job in jobs:
         if job["set"] not in loaded:
             before = set(bpy.data.objects)
-            bpy.ops.import_scene.gltf(filepath=str(REPO / f"art/blender/props/{job['set']}/source/{job['set']}_split.glb"))
+            source = job.get("source", f"art/blender/props/{job['set']}/source/{job['set']}_split.glb")
+            bpy.ops.import_scene.gltf(filepath=str(REPO / source))
             loaded[job["set"]] = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
             for material in {m for o in loaded[job["set"]] for m in o.data.materials}:
                 nodes, links = material.node_tree.nodes, material.node_tree.links
@@ -392,14 +408,21 @@ def blender_main(jobs: list[dict], out: Path) -> None:
                 obj.hide_render = True
         target = bpy.data.objects[job["object"]]
         target.hide_render = False
-        # Uniform scale to the prop height, base centre on the origin.
-        points = [target.matrix_world @ v.co for v in target.data.vertices]
-        low_z, high_z = min(p.z for p in points), max(p.z for p in points)
-        scale = job["height"] / (high_z - low_z)
-        base = Vector(((min(p.x for p in points) + max(p.x for p in points)) / 2,
-                       (min(p.y for p in points) + max(p.y for p in points)) / 2, low_z))
-        target.location = (target.location - base) * scale
-        target.scale = target.scale * scale
+        if "yaw_deg" in job:
+            # Metric model (furniture_props.py): its pivot on the origin, turned
+            # to one of its placement rotations as the game camera sees it.
+            pivot = job["pivot"]
+            target.matrix_world = Matrix.Rotation(math.radians(job["yaw_deg"]), 4, "Z") @ \
+                Matrix.Translation((-pivot[0], -pivot[1], 0.0))
+        else:
+            # Uniform scale to the prop height, base centre on the origin.
+            points = [target.matrix_world @ v.co for v in target.data.vertices]
+            low_z, high_z = min(p.z for p in points), max(p.z for p in points)
+            scale = job["height"] / (high_z - low_z)
+            base = Vector(((min(p.x for p in points) + max(p.x for p in points)) / 2,
+                           (min(p.y for p in points) + max(p.y for p in points)) / 2, low_z))
+            target.location = (target.location - base) * scale
+            target.scale = target.scale * scale
         bpy.context.view_layer.update()
         points = [target.matrix_world @ v.co for v in target.data.vertices]
         centre = Vector((0, 0, job["height"] / 2))
@@ -418,7 +441,7 @@ def blender_main(jobs: list[dict], out: Path) -> None:
         near, far = min(-p.z for p in local), max(-p.z for p in local)
         depth_range.inputs["From Min"].default_value = near
         depth_range.inputs["From Max"].default_value = far
-        name = job["object"]
+        name = job.get("render_name", job["object"])
         render(f"{name}_albedo", None, False)
         render(f"{name}_light", clay, False)
         render(f"{name}_depth", depth, True)
@@ -485,13 +508,13 @@ def noise(x: int, y: int, salt: str) -> float:
     return int.from_bytes(digest, "little") / 0xFFFFFFFF
 
 
-def load_passes(name: str, size: int):
+def load_passes(name: str, size: int, folder: Path = BUILD):
     """4x4 blocks -> one art pixel (coverage >= 50 %): the most typical
     albedo colour and the mean of every data pass."""
     from PIL import Image
     raw = {}
     for key in ("albedo", "light", "depth", "normal", "up", "height", "crystal"):
-        path = BUILD / f"{name}_{key}.png"
+        path = folder / f"{name}_{key}.png"
         raw[key] = Image.open(path).convert("RGBA").load() if path.exists() else None
     n = SUPERSAMPLE
     px = {}
@@ -579,7 +602,8 @@ def stylise(px: dict, size: int, depth_m: float, cap: str | None, salt: str, cat
     stone = category in ("rock", "trace")
     strip = Image.new("RGB", (len(pixels), 1))
     strip.putdata([normalised(px[p]["albedo"]) for p in pixels])
-    quant = strip.quantize(colors=TREE_CLUSTERS if category == "tree" else CLUSTERS, method=Image.MEDIANCUT)
+    clusters = {"tree": TREE_CLUSTERS, "furniture": FURNITURE_CLUSTERS}.get(category, CLUSTERS)
+    quant = strip.quantize(colors=clusters, method=Image.MEDIANCUT)
     index = list(quant.get_flattened_data() if hasattr(quant, "get_flattened_data") else quant.getdata())
     bases = {}
     for i in set(index):
@@ -598,12 +622,13 @@ def stylise(px: dict, size: int, depth_m: float, cap: str | None, salt: str, cat
     art = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     out = art.load()
     tone_ramp = {}
+    margin = FURNITURE_LIGHT_MARGIN if category == "furniture" else 0.0
     for p, k in zip(pixels, index):
         x, y = p
-        step = sum(1 for c in cut if px[p]["light"] > c)
+        step = sum(1 for c in cut if px[p]["light"] > c + margin)
         near = [lum[q] for q in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)) if q in lum]
         local = sum(near) / len(near) if near else lum[p]
-        highpass = STONE_HIGHPASS if stone else HIGHPASS
+        highpass = STONE_HIGHPASS if stone else FURNITURE_HIGHPASS if category == "furniture" else HIGHPASS
         if lum[p] > local + highpass:
             step += 1
         elif lum[p] < local - highpass:

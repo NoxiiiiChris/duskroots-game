@@ -28,7 +28,7 @@ static func create(prop: Dictionary, catalog: WorldPropCatalog, biome: String, x
 	var textures: Array = catalog.particles[group]
 	if textures.is_empty(): return null
 	var sprite: Texture2D = prop.texture
-	var metres := Vector2(sprite.get_size())*float(prop.pixel_size)
+	var metres := Vector2(sprite.get_width()*float(prop.pixel_size),sprite.get_height()*WorldPropScatter.row_metres(prop))
 	var pick := absi(hash(Vector2i(roundi(x*10.0),roundi(z*10.0))))
 	var emitter := TreeLeafEmitter.new()
 	emitter.name = "Leaves"

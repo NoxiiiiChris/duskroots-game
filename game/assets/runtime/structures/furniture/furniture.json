@@ -1,0 +1,361 @@
+{
+  "pieces": {
+    "bed": [
+      {
+        "rot": 0,
+        "size": [
+          2,
+          3
+        ],
+        "texture": "res://assets/runtime/structures/furniture/bed_r0.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/bed_r0_n.png",
+        "anchor_px": [
+          25.0,
+          30.5
+        ],
+        "size_px": [
+          50,
+          45
+        ],
+        "height_m": 0.87,
+        "depth_m": 1.859,
+        "depth_origin_m": 1.042,
+        "sha256": "05f04cbba0e9dc99a453973f17a7cff52d5ed85f60f961754622b0bd36897764",
+        "glow_mask": "res://assets/runtime/structures/furniture/bed_r0_glow.png"
+      },
+      {
+        "rot": 1,
+        "size": [
+          2,
+          3
+        ],
+        "texture": "res://assets/runtime/structures/furniture/bed_r1.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/bed_r1_n.png",
+        "anchor_px": [
+          25.0,
+          30.5
+        ],
+        "size_px": [
+          50,
+          45
+        ],
+        "height_m": 0.87,
+        "depth_m": 1.859,
+        "depth_origin_m": 1.042,
+        "sha256": "762be6fc2186da9aca73cb19352e1572debc51b0c90b7a8a077b4adaf8642ce0",
+        "glow_mask": "res://assets/runtime/structures/furniture/bed_r1_glow.png"
+      },
+      {
+        "rot": 2,
+        "size": [
+          2,
+          3
+        ],
+        "texture": "res://assets/runtime/structures/furniture/bed_r2.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/bed_r2_n.png",
+        "anchor_px": [
+          25.0,
+          24.7
+        ],
+        "size_px": [
+          50,
+          39
+        ],
+        "height_m": 0.87,
+        "depth_m": 2.006,
+        "depth_origin_m": 1.189,
+        "sha256": "c230d87b7a9140d2eab1e644dffc52821847283b8a565da0df3cf36dbe8ede40",
+        "glow_mask": "res://assets/runtime/structures/furniture/bed_r2_glow.png"
+      },
+      {
+        "rot": 3,
+        "size": [
+          2,
+          3
+        ],
+        "texture": "res://assets/runtime/structures/furniture/bed_r3.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/bed_r3_n.png",
+        "anchor_px": [
+          25.0,
+          24.7
+        ],
+        "size_px": [
+          50,
+          39
+        ],
+        "height_m": 0.87,
+        "depth_m": 2.006,
+        "depth_origin_m": 1.189,
+        "sha256": "a5001560ed9357834e7510fdf0defa0ad2d28a7f3e24f052ae79f40b1ae612d1",
+        "glow_mask": "res://assets/runtime/structures/furniture/bed_r3_glow.png"
+      }
+    ],
+    "chair": [
+      {
+        "rot": 0,
+        "size": [
+          1,
+          1
+        ],
+        "texture": "res://assets/runtime/structures/furniture/chair_r0.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/chair_r0_n.png",
+        "anchor_px": [
+          9.5,
+          25.3
+        ],
+        "size_px": [
+          19,
+          30
+        ],
+        "height_m": 1.0,
+        "depth_m": 0.854,
+        "depth_origin_m": 0.6,
+        "sha256": "f9646067546b799a2dc5f6b1ce9c29abe81ba22e91e41d7cec9e9dd8a713caa1"
+      },
+      {
+        "rot": 1,
+        "size": [
+          1,
+          1
+        ],
+        "texture": "res://assets/runtime/structures/furniture/chair_r1.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/chair_r1_n.png",
+        "anchor_px": [
+          9.5,
+          25.3
+        ],
+        "size_px": [
+          19,
+          30
+        ],
+        "height_m": 1.0,
+        "depth_m": 0.854,
+        "depth_origin_m": 0.6,
+        "sha256": "037afccce1d248e2456d6bb309657c2d3893145904cba11e633fc3485d08db2e"
+      },
+      {
+        "rot": 2,
+        "size": [
+          1,
+          1
+        ],
+        "texture": "res://assets/runtime/structures/furniture/chair_r2.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/chair_r2_n.png",
+        "anchor_px": [
+          9.0,
+          22.2
+        ],
+        "size_px": [
+          18,
+          27
+        ],
+        "height_m": 1.0,
+        "depth_m": 1.039,
+        "depth_origin_m": 0.783,
+        "sha256": "57c8429adb43247fd00ef80f77b01e14e4aa8d90f819b9ac68aa6f266a4485dc"
+      },
+      {
+        "rot": 3,
+        "size": [
+          1,
+          1
+        ],
+        "texture": "res://assets/runtime/structures/furniture/chair_r3.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/chair_r3_n.png",
+        "anchor_px": [
+          9.0,
+          22.2
+        ],
+        "size_px": [
+          18,
+          27
+        ],
+        "height_m": 1.0,
+        "depth_m": 1.039,
+        "depth_origin_m": 0.783,
+        "sha256": "576b64c8e2c61d562988cbc5842f4e52a00e56f6e13d4d5930ac89dadc801fe5"
+      }
+    ],
+    "lamp": [
+      {
+        "rot": 0,
+        "size": [
+          1,
+          1
+        ],
+        "texture": "res://assets/runtime/structures/furniture/lamp_r0.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/lamp_r0_n.png",
+        "anchor_px": [
+          6.5,
+          31.5
+        ],
+        "size_px": [
+          13,
+          34
+        ],
+        "height_m": 1.5,
+        "depth_m": 1.012,
+        "depth_origin_m": 0.895,
+        "sha256": "4db25f84cdc804f3b0248f29e96250ab1c477fe45ea06baf595c7ed09c367708",
+        "glow_mask": "res://assets/runtime/structures/furniture/lamp_r0_glow.png"
+      },
+      {
+        "rot": 1,
+        "size": [
+          1,
+          1
+        ],
+        "texture": "res://assets/runtime/structures/furniture/lamp_r1.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/lamp_r1_n.png",
+        "anchor_px": [
+          6.5,
+          31.5
+        ],
+        "size_px": [
+          13,
+          34
+        ],
+        "height_m": 1.5,
+        "depth_m": 1.012,
+        "depth_origin_m": 0.895,
+        "sha256": "78f6ef3d201f3240dca74445bfb1828a1c909c3a55c57fa097f879dc72f5ac00",
+        "glow_mask": "res://assets/runtime/structures/furniture/lamp_r1_glow.png"
+      },
+      {
+        "rot": 2,
+        "size": [
+          1,
+          1
+        ],
+        "texture": "res://assets/runtime/structures/furniture/lamp_r2.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/lamp_r2_n.png",
+        "anchor_px": [
+          6.5,
+          31.5
+        ],
+        "size_px": [
+          13,
+          34
+        ],
+        "height_m": 1.5,
+        "depth_m": 1.012,
+        "depth_origin_m": 0.895,
+        "sha256": "4db25f84cdc804f3b0248f29e96250ab1c477fe45ea06baf595c7ed09c367708",
+        "glow_mask": "res://assets/runtime/structures/furniture/lamp_r2_glow.png"
+      },
+      {
+        "rot": 3,
+        "size": [
+          1,
+          1
+        ],
+        "texture": "res://assets/runtime/structures/furniture/lamp_r3.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/lamp_r3_n.png",
+        "anchor_px": [
+          6.5,
+          31.5
+        ],
+        "size_px": [
+          13,
+          34
+        ],
+        "height_m": 1.5,
+        "depth_m": 1.012,
+        "depth_origin_m": 0.895,
+        "sha256": "78f6ef3d201f3240dca74445bfb1828a1c909c3a55c57fa097f879dc72f5ac00",
+        "glow_mask": "res://assets/runtime/structures/furniture/lamp_r3_glow.png"
+      }
+    ],
+    "table": [
+      {
+        "rot": 0,
+        "size": [
+          2,
+          2
+        ],
+        "texture": "res://assets/runtime/structures/furniture/table_r0.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/table_r0_n.png",
+        "anchor_px": [
+          19.0,
+          25.9
+        ],
+        "size_px": [
+          38,
+          35
+        ],
+        "height_m": 0.75,
+        "depth_m": 1.518,
+        "depth_origin_m": 0.986,
+        "sha256": "9c46bcfa3be70d0424479f99e7233c2cba437a49af8d77427a176a854801fd68"
+      },
+      {
+        "rot": 1,
+        "size": [
+          2,
+          2
+        ],
+        "texture": "res://assets/runtime/structures/furniture/table_r1.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/table_r1_n.png",
+        "anchor_px": [
+          19.0,
+          25.9
+        ],
+        "size_px": [
+          38,
+          35
+        ],
+        "height_m": 0.75,
+        "depth_m": 1.518,
+        "depth_origin_m": 0.986,
+        "sha256": "070253f5fcf5dfd3ba474fbfdfb7ce7bae0d601c14d892bcad8bb803215027dd"
+      },
+      {
+        "rot": 2,
+        "size": [
+          2,
+          2
+        ],
+        "texture": "res://assets/runtime/structures/furniture/table_r2.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/table_r2_n.png",
+        "anchor_px": [
+          19.0,
+          25.9
+        ],
+        "size_px": [
+          38,
+          35
+        ],
+        "height_m": 0.75,
+        "depth_m": 1.518,
+        "depth_origin_m": 0.986,
+        "sha256": "710e62da5f985628c192c8a40c587bb795f8e454e15d3a68044046c9b91c987e"
+      },
+      {
+        "rot": 3,
+        "size": [
+          2,
+          2
+        ],
+        "texture": "res://assets/runtime/structures/furniture/table_r3.png",
+        "normal_texture": "res://assets/runtime/structures/furniture/table_r3_n.png",
+        "anchor_px": [
+          19.0,
+          25.9
+        ],
+        "size_px": [
+          38,
+          35
+        ],
+        "height_m": 0.75,
+        "depth_m": 1.518,
+        "depth_origin_m": 0.986,
+        "sha256": "15147c18925217a2638bc635289cb02ebe1d0822a9e9285f994aa07c507493a7"
+      }
+    ]
+  },
+  "tool": "tools/blender_pixel/props/furniture_props.py",
+  "look": "C+ (user 2026-09-27)",
+  "px_per_metre": 24,
+  "source": "art/blender/props/furniture/source/furniture_split.glb",
+  "source_sha256": "e0758f7e78d1940e2fb5df91a6b1fbd545533478758b82183387021961fe4e28"
+}

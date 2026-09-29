@@ -55,6 +55,15 @@ static func update_pressed(order: Array, strengths: Dictionary, current: String 
 const SCREEN_YAW := PI/4.0
 ## Unit vector from the focus toward the camera (equal axes: true isometry).
 const CAMERA_BACK := Vector3(0.5773502691896258,0.5773502691896258,0.5773502691896258)
+## Sine and cosine of the view's elevation (35.26 deg): CAMERA_BACK.y and the
+## length of its horizontal part.
+const VIEW_SIN := 0.5773502691896258
+const VIEW_COS := 0.816496580927726
+## Upright (Y-billboard) sprites rendered at the camera's elevation show
+## their height foreshortened by VIEW_COS; their texel rows stand this much
+## taller so texels are square on screen and the sprite shows at its
+## rendered size (user 2026-09-29: props and creatures).
+const UPRIGHT_ROW_SCALE := 1.0/VIEW_COS
 
 static func screen_to_world(screen: Vector2) -> Vector3:
 	return Vector3(screen.x,0,screen.y).rotated(Vector3.UP,SCREEN_YAW)

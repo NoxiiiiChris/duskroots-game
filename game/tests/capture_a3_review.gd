@@ -131,7 +131,7 @@ func run() -> void:
 		var spot := feet+toward*5.0+right*(slot-2.5)*2.8
 		var hit: Dictionary = app.world_root.terrain_ray(spot.x,spot.z,app.player.get_rid())
 		var node := WorldPropScatter.build({"prop":prop,"x":spot.x,"z":spot.z,"flip":false,"key":"capture_"+id},hit.position.y if not hit.is_empty() else feet.y)
-		AncientTrace.attach(node,["sylvaroth","gaiathyr","nerevyth","pyrathos","iskariel",""][slot],float(prop.pixel_size)*float((prop.texture as Texture2D).get_height()))
+		AncientTrace.attach(node,["sylvaroth","gaiathyr","nerevyth","pyrathos","iskariel",""][slot],WorldPropScatter.row_metres(prop)*float((prop.texture as Texture2D).get_height()))
 		app.world_root.add_child(node)
 		slot += 1
 	app.zoom_target = 14.0

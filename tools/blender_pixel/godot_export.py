@@ -30,8 +30,9 @@ EXPORT_ANIMATIONS = ["idle", "walk", "run", "jump", "sprint_jump", "fall",
 CLIP_APPROVALS = {name: "User pose approval 2026-09-28 (A4.5 review round 5, style neutral)"
                   for name in ("climb", "climb_exit", "lie_down", "sleep", "get_up")}
 # Game world height of one frame (player.gd VISUAL_LOGICAL_HEIGHT) vs the
-# pipeline camera's world height of one frame (profile ortho_scale).
-GAME_FRAME_METRES = 4.2
+# pipeline camera's world height of one frame (profile ortho_scale). 3.4 m
+# since the size check of 2026-09-29 (was 4.2: the player read as 2.2 m).
+GAME_FRAME_METRES = 3.4
 GAME_SPEEDS = {"walkSpeed": 1.9, "runSpeed": 3.9, "walkAnimationRate": 1.0}
 
 

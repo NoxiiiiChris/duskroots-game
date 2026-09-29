@@ -11,10 +11,12 @@ const Typography = preload("res://scripts/presentation/duskroot_typography.gd")
 const DUSKROOT_LOGO := preload("res://art/references/game_style/main_logo.png")
 # Equal XYZ components give true orthographic isometry (35.264° elevation).
 const CAMERA_OFFSET := Vector3(22,22,22)
-const CAMERA_DEFAULT_SIZE := 26.0
-const CAMERA_MIN_SIZE := 18.0
-const CAMERA_MAX_SIZE := 30.0
-const CAMERA_ZOOM_STEP := 1.5
+# Zoom (user 2026-09-29): scaled with the player's frame (4.2 -> 3.4 m) so
+# the Rifthollow keeps its screen size; the world shows 1.24x larger.
+const CAMERA_DEFAULT_SIZE := 21.0
+const CAMERA_MIN_SIZE := 14.5
+const CAMERA_MAX_SIZE := 24.0
+const CAMERA_ZOOM_STEP := 1.2
 const CAMERA_ZOOM_SMOOTHING := 10.0
 var world_root: WorldRoot
 var player: CharacterBody3D
