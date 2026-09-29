@@ -147,7 +147,7 @@ func _build(only: Array = []) -> void:
 		for x in range(cx,cx+8):
 			var at := Vector2i(x,y)
 			if not only.is_empty() and not only.has(at): continue
-			piece = {"surfaces":{},"floor":PackedVector3Array(),"steps":PackedVector3Array(),"walls":PackedVector3Array()}
+			piece = {"surfaces":{},"floor":PackedVector3Array(),"steps":PackedVector3Array(),"walls":PackedVector3Array(),"falls":[]}
 			pieces[at] = piece
 			wet = stream_zone.has(at)
 			var info := fields.cell(at)

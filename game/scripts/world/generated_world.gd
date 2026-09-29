@@ -99,7 +99,7 @@ func _ready() -> void:
 	structure_view.name = "Structures"
 	add_child(structure_view)
 	structure_view.configure(self)
-	spawn_anchor = runtime.generator.open_point_near(SPAWN)
+	spawn_anchor = TerrainSpots.near(runtime.generator,SPAWN)
 	focus = spawn_anchor
 	wind = WindParticles.new()
 	wind.name = "WindParticles"

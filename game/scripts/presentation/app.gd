@@ -481,6 +481,9 @@ func apply_atmosphere(night_factor: float) -> void:
 	SpriteSunShadow.light_travel = -sun.basis.z
 	# Cliff rock shades its faces against the sun in steps (terrain_cliff.gdshader).
 	RenderingServer.global_shader_parameter_set("sun_direction",sun.basis.z)
+	# Water foam and waterfall spray shimmer faintly at night (user 2026-09-29).
+	RenderingServer.global_shader_parameter_set("night_factor",clampf(night_factor,0.0,1.0))
+	WaterfallSpray.set_night(night_factor)
 	if player != null:
 		player.set_night_glow_factor(night_factor)
 	if flashlight != null:

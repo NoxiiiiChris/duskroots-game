@@ -204,9 +204,11 @@ static func emit(mesher: TerrainContourMesher, p0: Vector2, p1: Vector2, n0: Vec
 	wall.fade1 = wall.view1*TerrainContourWalls.relief_at(mesher,p1,n1,level,wall.scale)
 	var low := minf(wall.u0,wall.u0+wall.span)
 	var high := maxf(wall.u0,wall.u0+wall.span)
+	var mid := (p0+p1)*0.5
+	var plain := mesher.stream_zone.has(Vector2i(floori(mid.x/TerrainContourMesher.CELL),floori(mid.y/TerrainContourMesher.CELL)))
 	var k := TerrainCliffRock.column_at(low,wall.scale)
 	while TerrainCliffRock.boundary(k,wall.scale)<high:
-		var column := mesher.rock.column(k,bottom,top,wall.scale)
+		var column := mesher.rock.column(k,bottom,top,wall.scale,plain)
 		var ua := maxf(low,column.left)
 		var ub := minf(high,column.right)
 		if ub-ua>MIN_SPAN: _emit_column(wall,column,ua,ub)

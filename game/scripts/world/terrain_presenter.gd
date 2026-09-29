@@ -281,7 +281,20 @@ static func build_visual(row: Dictionary) -> StaticBody3D:
 	body.set_meta("pools",pools)
 	body.set_meta("chunk_hash",row.chunk_hash)
 	update_pools(body,row.get("edits",{}))
+	_attach_spray(body,data)
 	return body
+
+## Spray at the feet of the chunk's waterfalls; a swap replaces it only when
+## its falls changed (the running spray keeps going otherwise).
+static func _attach_spray(body: StaticBody3D, data: Dictionary) -> void:
+	var falls := WaterfallSpray.falls_of(data.get("pieces",{}))
+	if body.has_meta("falls") and body.get_meta("falls")==falls: return
+	body.set_meta("falls",falls)
+	for node: Node in body.get_children():
+		if node is WaterfallSpray:
+			body.remove_child(node)
+			node.queue_free()
+	for spray: WaterfallSpray in WaterfallSpray.create_all(falls): body.add_child(spray)
 
 ## Stage 2 (one job per quadrant): walkable ground collision.
 static func attach_floor(body: StaticBody3D, part: int) -> void:
@@ -348,6 +361,7 @@ static func swap(body: StaticBody3D, data: Dictionary, edits: Dictionary = {}, c
 			old.queue_free()
 	attach_sides(body)
 	update_pools(body,edits)
+	_attach_spray(body,data)
 
 ## Chunk origin in cells from its key "overworld/x,y".
 static func _origin(key: String) -> Vector2i:

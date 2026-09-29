@@ -6,13 +6,16 @@ extends RefCounted
 ## the lowest neighbour not yet visited (lower terrace level first, then
 ## lower continuous height plus a small hashed meander). On a flat terrace it
 ## may run on at the same level (up to FLAT_CELLS) to find the next edge down;
-## it ends at a lake, in a hollow (a pond) or at the length limit. A trace
+## it ends at a lake, in a hollow or at the length limit. A trace
 ## depends on its region only, so every chunk that asks sees the same
 ## streams; traces that meet share their cells and edges (a merged stream is
 ## wider).
 ## The generator cuts stream cells one 0.25 m step into the ground (the bed);
-## TerrainContourStream fills the bed with water, its cascades and
-## waterfalls.
+## basins widen it (user 2026-09-29, "water bodies connected"): where a
+## stream ends in a hollow, and at the foot of every fall of FALL_BASIN_STEPS
+## or more (a plunge pool), the cells around sink to the bed, so one water
+## surface fills stream and basin. TerrainContourStream fills the bed with
+## water, its cascades and waterfalls.
 ## Pure and deterministic; traces and region indexes are memoised behind a
 ## mutex so streaming workers share them (a cache, not state: the server and
 ## every client compute the same).
@@ -29,7 +32,9 @@ const MIN_CELLS := 6
 const MAX_CELLS := 64
 ## Most cells a trace runs on one level in a row before it ends there.
 const FLAT_CELLS := 16
-## Regions around a region whose springs can reach it.
+## Regions around a region whose springs can reach it (a trace runs at most
+## MAX_CELLS - 1 cells from a spring inside its own region, so it ends at most
+## REACH regions away, with a cell to spare for a basin's rim: _basins).
 const REACH := (MAX_CELLS+REGION_CELLS-1)/REGION_CELLS
 ## Meander: hashed height offset (m) added to the next-cell choice; on one
 ## level, going on straight counts this much (m) lower, so a trace crossing
@@ -38,10 +43,12 @@ const MEANDER_METRES := 0.6
 const MOMENTUM_METRES := 0.5
 ## Salt of the spring roll.
 const SPRING_SALT := 0x51
-## The pond a stream ends in (only in a real hollow, never where the
-## generator places no pools, TerrainPools): radius (m), shape salt.
-const POND_RADIUS := 1.5
-const POND_SALT := 0x5a17
+## Basins: the cells around a basin's centre (Chebyshev BASIN_CELLS) whose
+## terrain lies from the centre's up to BASIN_RISE steps above it sink to the
+## centre's bed; a drop of FALL_BASIN_STEPS or more gets one at its foot.
+const BASIN_CELLS := 1
+const BASIN_RISE := 2
+const FALL_BASIN_STEPS := 4
 const NONE := Vector2i(2147483647,2147483647)
 
 var _salt := 0
@@ -58,9 +65,11 @@ static func create(salt: int) -> TerrainStreams:
 	return result
 
 ## Stream cells of the region holding `at`: Vector2i -> {count (traces
-## through it), out / in: {neighbour: traces along that edge}, end (a trace
-## ends here in a hollow)} (lake cells never count, but an edge into a lake
-## is an out). Memoised and read-only: shared by every worker.
+## through it; basin cells count as one), out / in: {neighbour: traces along
+## that edge}, and in basins bed (the absolute bed level, steps) and pour (the
+## direction a fall pours in, Vector2i; absent in a still basin)} (lake cells
+## never count, but an edge into a lake is an out). Memoised and read-only:
+## shared by every worker.
 func region_cells(generator: TerracedWorldGenerator, at: Vector2i) -> Dictionary:
 	var region := Vector2i(floori(float(at.x)/REGION_CELLS),floori(float(at.y)/REGION_CELLS))
 	_lock.lock()
@@ -78,12 +87,12 @@ func region_cells(generator: TerracedWorldGenerator, at: Vector2i) -> Dictionary
 				var cell: Vector2i = cells[i]
 				var last := i==cells.size()-1
 				if not area.has_point(cell) or (last and bool(record.lake)): continue
-				var info: Dictionary = result.get(cell,{"count":0,"out":{},"in":{},"end":false})
+				var info: Dictionary = result.get(cell,{"count":0,"out":{},"in":{}})
 				info.count += 1
 				if i>0: info.in[cells[i-1]] = int(info.in.get(cells[i-1],0))+1
 				if not last: info.out[cells[i+1]] = int(info.out.get(cells[i+1],0))+1
-				if last and bool(record.hollow): info.end = true
 				result[cell] = info
+	_basins(generator,region,area,result)
 	for info: Dictionary in result.values():
 		(info.in as Dictionary).make_read_only()
 		(info.out as Dictionary).make_read_only()
@@ -94,9 +103,39 @@ func region_cells(generator: TerracedWorldGenerator, at: Vector2i) -> Dictionary
 	_lock.unlock()
 	return result
 
-## Traces through a cell (0: no stream).
-func count(generator: TerracedWorldGenerator, at: Vector2i) -> int:
-	return int(region_cells(generator,at).get(at,{}).get("count",0))
+## The basins of the traces that can reach a region, into its cells: at the
+## end of a trace in a hollow and at the foot of each fall.
+func _basins(generator: TerracedWorldGenerator, region: Vector2i, area: Rect2i, result: Dictionary) -> void:
+	var field: TerracedWorldGenerator.Field = null
+	var near := area.grow(BASIN_CELLS)
+	for dy in range(-REACH,REACH+1):
+		for dx in range(-REACH,REACH+1):
+			var record := _trace(generator,region+Vector2i(dx,dy))
+			var cells: Array = record.cells
+			for i in range(cells.size()):
+				var cell: Vector2i = cells[i]
+				if not near.has_point(cell): continue
+				if field==null: field = TerracedWorldGenerator.Field.new(generator)
+				var above: Vector2i = cells[i-1] if i>0 else cell
+				var foot := i>0 and field.terrain_level(above.x,above.y)-field.terrain_level(cell.x,cell.y)>=FALL_BASIN_STEPS
+				var end := i==cells.size()-1 and bool(record.hollow)
+				if (foot or end) and not field.is_water(cell.x,cell.y): _basin(field,cell,cell-above,area,result)
+
+## One basin around `centre` into the region's cells; `pour` the direction
+## its fall pours in (ZERO: a still basin).
+func _basin(field: TerracedWorldGenerator.Field, centre: Vector2i, pour: Vector2i, area: Rect2i, result: Dictionary) -> void:
+	var floor := field.terrain_level(centre.x,centre.y)
+	var bed := floor-TerracedWorldGenerator.BED_STEPS
+	for dy in range(-BASIN_CELLS,BASIN_CELLS+1):
+		for dx in range(-BASIN_CELLS,BASIN_CELLS+1):
+			var at := centre+Vector2i(dx,dy)
+			if not area.has_point(at) or field.is_water(at.x,at.y): continue
+			var level := field.terrain_level(at.x,at.y)
+			if level<floor or level>floor+BASIN_RISE: continue
+			var info: Dictionary = result.get(at,{"count":1,"out":{},"in":{}})
+			info.bed = mini(int(info.get("bed",bed)),bed)
+			if pour!=Vector2i.ZERO: info.pour = pour
+			result[at] = info
 
 ## The trace of a region's spring: cells from the spring down, empty without
 ## one. The last cell is a lake cell, a hollow or a length limit.
@@ -182,12 +221,3 @@ static func hash01(at: Vector2i, salt: int) -> float:
 	var qx := ((at.x^salt)&TerrainBare.MASK)*TerrainBare.HASH_X&TerrainBare.MASK
 	var qy := ((at.y+salt)&TerrainBare.MASK)*TerrainBare.HASH_Y&TerrainBare.MASK
 	return float(((qx^qy)*TerrainBare.HASH_X)&TerrainBare.MASK)*TerrainBare.HASH_SCALE
-
-## The pond a stream fills where it ends in a hollow, as
-## TerrainPools describes one; empty elsewhere. Owned by the
-## end cell's chunk (it may reach a little over the chunk edge).
-func pond(field: TerracedWorldGenerator.Field, at: Vector2i) -> Dictionary:
-	if not bool(region_cells(field.owner,at).get(at,{}).get("end",false)) or TerrainPools.NO_POOLS.has(field.climate(at.x,at.y)): return {}
-	var metres := field.owner.cell_metres()
-	return {"x":(at.x+0.5)*metres,"z":(at.y+0.5)*metres,"radius":POND_RADIUS,"kind":"pond","look":TerrainPools.pond_look(field.climate(at.x,at.y)),
-		"level":field.terrain_level(at.x,at.y),"phase":Vector3(hash01(at,POND_SALT),hash01(at,POND_SALT+1),hash01(at,POND_SALT+2))*TAU}

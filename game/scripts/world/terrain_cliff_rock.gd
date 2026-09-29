@@ -215,9 +215,11 @@ func _init(seed: int) -> void:
 	_seed = seed
 
 ## Column k of a wall from `bottom` to `top` (m) at form size `scale`.
-func column(k: int, bottom: float, top: float, scale: float) -> Column:
-	var key := Vector4i(k,roundi(bottom/TerrainContourMesher.STEP),roundi(top/TerrainContourMesher.STEP),roundi(scale*SCALE_KEY))
-	if not _columns.has(key): _columns[key] = _build(k,bottom,top,scale)
+## `plain`: without its wall feature (beside streams, where a ledge or an
+## overhang would hide a waterfall).
+func column(k: int, bottom: float, top: float, scale: float, plain: bool = false) -> Column:
+	var key := Vector4i(k,roundi(bottom/TerrainContourMesher.STEP),roundi(top/TerrainContourMesher.STEP),roundi(scale*SCALE_KEY)*2+int(plain))
+	if not _columns.has(key): _columns[key] = _build(k,bottom,top,scale,plain)
 	return _columns[key]
 
 ## Left joint of column k (u) at form size `scale`.
@@ -271,7 +273,7 @@ func feature(k: int, bottom: float, top: float) -> Array:
 
 ## Column k between the foot and the rim (m): world-anchored joints, then
 ## per block its depth, lean, bevels and random byte; then its wall feature.
-func _build(k: int, bottom: float, top: float, scale: float) -> Column:
+func _build(k: int, bottom: float, top: float, scale: float, plain: bool) -> Column:
 	var column := Column.new()
 	column.left = boundary(k,scale)
 	column.right = boundary(k+1,scale)
@@ -285,7 +287,7 @@ func _build(k: int, bottom: float, top: float, scale: float) -> Column:
 	var width := column.right-column.left
 	# The rim rises and falls with its noise; flush columns come in groups.
 	var drop := 0.0
-	var special := feature(k,bottom,top)
+	var special := [NO_FEATURE,0.0,0.0] if plain else feature(k,bottom,top)
 	var rim_noise := _field(column.centre,0.0,RIM_METRES*scale,1.0,RIM_NOISE_SALT)
 	# An overhang reaches the rim.
 	if rim_noise>RIM_FLUSH and not (int(special[0])==OVERHANG and float(special[1])>0.0):

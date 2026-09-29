@@ -119,8 +119,8 @@ func starter_position() -> Vector3:
 	var generator: TerracedWorldGenerator = world.runtime.generator
 	var near: Vector3 = world.spawn_anchor+STARTER_MOOSLING-WorldRoot.SPAWN
 	var level := roundi(world.spawn_anchor.y/TerracedWorldGenerator.STEP_METRES)
-	var found := generator.open_point_near(near,STARTER_RING,1,world.spawn_anchor,STARTER_SPACING,level)
-	return found if found!=near else generator.open_point_near(near,STARTER_RING,1,world.spawn_anchor,STARTER_SPACING)
+	var found := TerrainSpots.near(generator,near,STARTER_RING,1,world.spawn_anchor,STARTER_SPACING,level)
+	return found if found!=near else TerrainSpots.near(generator,near,STARTER_RING,1,world.spawn_anchor,STARTER_SPACING)
 
 static func moosling_for(seed: WorldSeed, coord: ChunkCoord, starter_at: Vector3 = STARTER_MOOSLING) -> Dictionary:
 	var starter_coord := ChunkRuntimeCoordinator.coord_for_position(starter_at)

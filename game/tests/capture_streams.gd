@@ -44,7 +44,7 @@ func run() -> void:
 		await process_frame
 	for seed_text: String in seeds:
 		var generator := TerracedWorldGenerator.create(WorldSeed.create(seed_text),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
-		var spawn := generator.open_point_near(WorldRoot.SPAWN)
+		var spawn := TerrainSpots.near(generator,WorldRoot.SPAWN)
 		var spots := _survey(seed_text,generator,spawn)
 		if stats: continue
 		app.developer_seed = seed_text

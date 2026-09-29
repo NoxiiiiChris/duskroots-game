@@ -27,7 +27,7 @@ const CONTRACT := "r6-terrain-v6"
 const STEP_MM := 250
 ## The world's spawn point (WorldRoot.SPAWN; landmarks keep clear of it).
 const SPAWN := Vector3(0.0,0.1,5.0)
-## open_point_near: any level.
+## TerrainSpots.near: any level.
 const ANY_LEVEL := -2147483648
 const STEP_METRES := 0.25
 ## Shading band of the tops (TerrainContourMesher.shade): 2 m.
@@ -183,6 +183,9 @@ class Field:
 	var reliefs := {}
 	var smooths := {}
 	var landmarks := {}
+	## Stream cells per stream region (TerrainStreams.region_cells), so the
+	## hot path skips its lock.
+	var stream_regions := {}
 	var raw := {}
 	var levels := {}
 	var beds := {}
@@ -340,16 +343,53 @@ class Field:
 	## Height in 0.25 m steps with the stream beds cut in.
 	func level(x: int, y: int) -> int:
 		var key := Vector2i(x,y)
-		if beds.has(key): return beds[key]
+		var cached: Variant = beds.get(key)
+		if cached!=null: return cached
 		var own := terrain_level(x,y)
-		# The bed may cut below lake level: there its water meets the lake flush.
-		if stream(x,y)>0: own -= BED_STEPS
+		var cells := _stream_cells(x,y)
+		if cells.has(key): own = _bed(x,y)
+		elif (not cells.is_empty() or _region_edge(x,y)) and not is_water(x,y):
+			# Banks: dry ground level with a neighbouring bed rises a step, so
+			# stream water never runs out flat to a cell border (user
+			# 2026-09-29: angular overflow). Inside a region without streams no
+			# neighbour holds a bed.
+			var raised := false
+			for dy in range(-1,2):
+				for dx in range(-1,2):
+					if not raised and (dx!=0 or dy!=0) and not stream_info(x+dx,y+dy).is_empty() and _bed(x+dx,y+dy)==own: raised = true
+			if raised: own += BED_STEPS
 		beds[key] = own
 		return own
 
-	## Traces through a cell (0: no stream); lakes carry none.
+	## The bed of a stream cell (steps): one step below its terrain; it may cut
+	## below lake level (its water meets the lake flush); basins sink to their
+	## centre's bed.
+	func _bed(x: int, y: int) -> int:
+		return int(stream_info(x,y).get("bed",terrain_level(x,y)-BED_STEPS))
+
+	## Traces through a cell (0: no stream); lakes carry none (the stream
+	## regions never hold a lake cell).
 	func stream(x: int, y: int) -> int:
-		return 0 if is_water(x,y) else owner._streams.count(owner,Vector2i(x,y))
+		return int(stream_info(x,y).get("count",0))
+
+	## The cell's stream data (TerrainStreams.region_cells), empty without.
+	func stream_info(x: int, y: int) -> Dictionary:
+		return _stream_cells(x,y).get(Vector2i(x,y),{})
+
+	## Whether a cell lies on its stream region's rim (a neighbour belongs to
+	## another region).
+	static func _region_edge(x: int, y: int) -> bool:
+		var local := Vector2i(posmod(x,TerrainStreams.REGION_CELLS),posmod(y,TerrainStreams.REGION_CELLS))
+		return mini(local.x,local.y)==0 or maxi(local.x,local.y)==TerrainStreams.REGION_CELLS-1
+
+	## The stream cells of the region holding a cell.
+	func _stream_cells(x: int, y: int) -> Dictionary:
+		var region := Vector2i(floori(float(x)/TerrainStreams.REGION_CELLS),floori(float(y)/TerrainStreams.REGION_CELLS))
+		var cells: Variant = stream_regions.get(region)
+		if cells==null:
+			cells = owner._streams.region_cells(owner,Vector2i(x,y))
+			stream_regions[region] = cells
+		return cells
 
 	## Height in 0.25 m steps before the stream beds; one-cell spikes, pits,
 	## ridges and trenches removed.
@@ -426,10 +466,11 @@ class Field:
 		if stream(x,y)>0:
 			# Traces through the cell and along its edges (TerrainContourStream;
 			# the rock walls stay flat where it falls, TerrainContourWalls).
-			var info: Dictionary = owner._streams.region_cells(owner,Vector2i(x,y))[Vector2i(x,y)]
+			var info := stream_info(x,y)
 			result["stream"] = info.count
 			result["in"] = info.in
 			result["out"] = info.out
+			if info.has("pour"): result["pour"] = info.pour
 		return result
 
 func cell(x: int, y: int) -> Dictionary:
@@ -543,33 +584,3 @@ func digest(kind: String, key: String) -> String:
 ## A hash salt of this world for a rule's own `salt` (landmarks).
 func world_salt(salt: int) -> int:
 	return (int(_seeds["micro"])^salt)&TerrainBare.MASK
-
-## Nearest cell centre in a grass biome whose (2*clear+1)^2 neighbourhood is
-## dry, flat and level, at least `avoid_radius` metres from `avoid`, on
-## `level` (0.25 m steps) unless it is ANY_LEVEL. Searches densely nearby,
-## then on a coarser grid further out.
-func open_point_near(position: Vector3, max_ring: int = 160, clear: int = 2, avoid: Vector3 = Vector3.ZERO, avoid_radius: float = 0.0, level: int = ANY_LEVEL) -> Vector3:
-	if not valid(): return position
-	var cx := floori(position.x/_metres)
-	var cy := floori(position.z/_metres)
-	var field := Field.new(self)
-	var ring := 0
-	while ring<=max_ring:
-		for dy in range(-ring,ring+1):
-			for dx in range(-ring,ring+1):
-				if maxi(absi(dx),absi(dy))!=ring: continue
-				var centre := Vector2((cx+dx+0.5)*_metres,(cy+dy+0.5)*_metres)
-				if avoid_radius>0.0 and centre.distance_to(Vector2(avoid.x,avoid.z))<avoid_radius: continue
-				if level!=ANY_LEVEL and field.level(cx+dx,cy+dy)!=level: continue
-				if field.climate(cx+dx,cy+dy)=="grass" and _open(field,cx+dx,cy+dy,clear):
-					return Vector3(centre.x,float(field.level(cx+dx,cy+dy)*STEP_MM)/1000.0,centre.y)
-		ring += 1 if ring<24 else 4
-	return position
-
-static func _open(field: Field, x: int, y: int, radius: int) -> bool:
-	var own := field.level(x,y)
-	for dy in range(-radius,radius+1):
-		for dx in range(-radius,radius+1):
-			var cell := field.cell(x+dx,y+dy)
-			if cell.kind!="ground" or field.bank(x+dx,y+dy) or int(cell.level)!=own: return false
-	return true

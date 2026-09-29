@@ -33,7 +33,7 @@ func _initialize() -> void:
 		if not argument.begins_with("--"): seeds = argument.split(",")
 	for seed_text: String in seeds:
 		var generator := TracedGenerator.create(seed_text)
-		var anchor := generator.open_point_near(WorldRoot.SPAWN)
+		var anchor := TerrainSpots.near(generator,WorldRoot.SPAWN)
 		for tall: bool in [true,false]:
 			var spot: Variant = _find(generator,anchor,tall)
 			var name := "tall" if tall else "lowland"

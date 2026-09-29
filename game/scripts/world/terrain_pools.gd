@@ -2,8 +2,9 @@ class_name TerrainPools
 extends RefCounted
 ## Ponds and puddles of TerracedWorldGenerator (split out 2026-09-29): per
 ## chunk up to one pond and three puddles from the world's digest, each on
-## dry, flat, level ground of one terrace away from streams and banks, plus
-## the ponds streams end in (TerrainStreams.pond). A pool is {x, z (m),
+## dry, flat, level ground of one terrace away from streams, their basins and
+## banks (where a stream ends, its basin holds the water: TerrainStreams). A
+## pool is {x, z (m),
 ## radius (m), kind, level (steps), look (ponds), phase (Vector3 outline
 ## phases)}. Pure data.
 
@@ -36,11 +37,6 @@ static func of(generator: TerracedWorldGenerator, coord: ChunkCoord) -> Array[Di
 	var metres := generator.cell_metres()
 	var chunk_m := size*metres
 	var field := TerracedWorldGenerator.Field.new(generator)
-	# A stream that ends on land fills a pond there.
-	for y in range(coord.y*size,coord.y*size+size):
-		for x in range(coord.x*size,coord.x*size+size):
-			var end := generator.stream_network().pond(field,Vector2i(x,y))
-			if not end.is_empty(): result.append(end)
 	for index in range(ROLLS):
 		var digest := generator.digest("terrain-pool",coord.key()+"/"+str(index))
 		var kind := "pond" if index==0 else "puddle"
