@@ -9,8 +9,9 @@ Status (2026-09-29): **generator v6 spike and natural rock walls done** on
 merged into `main`; the open points below go to a fresh session (user
 2026-09-29). Relief approved; bare ground and rock ground, streams,
 landmarks, ledges and the mesher speed-up follow.
-The digging and mesher split/speed-up packages are done on branch
-`claude/intelligent-rhodes-d40d41`; next: rock and bare ground mockups.
+The digging, mesher split/speed-up and natural rock ground + bare ground
+packages are done on branch `claude/intelligent-rhodes-d40d41`; next: streams
+and waterfalls (ask the approach).
 
 ## Starting point in the code (checked 2026-09-29)
 
@@ -243,6 +244,48 @@ Commit `c01887e7` on `claude/intelligent-rhodes-d40d41`.
 - Starter/spawn question answered (user 2026-09-29): spawn placement stays
   as it is.
 
+## Natural rock ground and bare ground (2026-09-29)
+
+Commit `08b4bad1` on `claude/intelligent-rhodes-d40d41`. User direction from
+the look mockups (alpha-plan §3.2): rock ground "yes, continue", bare edge
+band "only at real edges", patches "leave as is", tiles "refine".
+
+- Mountain (stone) ground: calm rock mass, soft broken cracks, moss and loose
+  stones instead of the pack's cobbles (`tools/tile_pack/bare_art.py` `rock`,
+  written as `stone_top.png` by `terrain_art.py`).
+- Bare ground: a second atlas in `terrain_top.gdshader` (tiles
+  `<set>_bare.png`: earth, forest floor, scree, snowrock, hardpan, mud;
+  generator `tools/tile_pack/bare_art.py --runtime`). It shows in noise
+  patches (share per biome: grass/grove 12 %, forest 25 %, stone 15 %, snow
+  20 %, desert 15 %, swamp 20 %, magic 10 %; 6 m patches with 1.3 m wobble)
+  and in an eroded band (~0.55 m, noise-widened, capped below the field
+  saturation, 50 % gaps) along real edges (drops >= 0.5 m). The mesher writes
+  the distance to a real edge into the top UV.x from the level-1 threshold
+  field. Overlay motifs are hidden on bare texels.
+- Tiles refined on user request: periodic Perlin fBm with domain warp, exact
+  area shares with Bayer dither, fine relief lit from the upper left, Gaussian
+  sizes and clusters for stones, leaves and needles, drifts via a density
+  field.
+- `TerrainBare` (`game/scripts/world/terrain_bare.gd`) mirrors the shader's
+  patch test (`bare_at(biome, x, z)`, pure and deterministic). Scattered props
+  keep off bare patches. The ground-cover session was sent the API; the 3D
+  grass/forest cover currently still hides grass/forest bare patches (that
+  session's decision).
+- Swamp shores stay swamp (mud banks) instead of beach; `Field.bank()` keeps
+  pools and prop spacing off shores as before.
+- Verification: stage verify with digs (`capture_cliff_stage --dig
+  --verify`): 91 cells re-meshed alone, 0 differ from the full build (the
+  real-edge UV is seam-free). In-game ground shots with
+  `capture_terrain_spots --ground` (seed 1). Sonnet review: no bugs; the
+  should-fix items were fixed (lazy edge-gap noise, reuse of the dither, edge
+  band cap, `share()`, docs).
+- **Open measurements (phase-end performance check):** the mesher A/B
+  benchmark against the previous commit was inconclusive because other
+  sessions' Blender builds loaded the machine (editor numbers noisy, same
+  order of magnitude; cost: one extra `g(level-1)` per top vertex). The shader
+  frame-time A/B was invalid (the window did not draw; cost: +3 value noises
+  per top fragment in biomes with a bare set).
+
 ## Research (2026-09-29, Sonnet, sources in the session log)
 
 - Cliff looks: the "stacked" cause is the wall UV (2 m vertical period,
@@ -296,9 +339,10 @@ Order decided by the user 2026-09-29 (alpha-plan §3.2).
   speed-up" above.
 - **Warm up the terrain/dig materials at world start** (first dig ~200 ms,
   first use of new materials: texture loads, shader compile).
-- Natural rock ground instead of the cobble texture on stone tops, bare
-  ground (edges, patches, trails, per biome, never at props): look mockups
-  first.
+- ~~Natural rock ground instead of the cobble texture on stone tops, bare
+  ground (edges, patches, per biome, never at props)~~ — done, see "Natural
+  rock ground and bare ground" above. Trails (in the bare-ground decision) are
+  not built.
 - Streams and waterfalls (ask the approach: bounded region traces
   recommended).
 - Ledges and overhangs on real cliffs, landmarks (needles and mesas, rift
@@ -308,5 +352,9 @@ Order decided by the user 2026-09-29 (alpha-plan §3.2).
 - Biome variety (magic biome in the generator, grass variants) was not
   chosen this round; ground cover for the other biomes stays on the queue 4
   list.
+- Open measurements for the phase-end performance check: mesher cost of the
+  bare-ground edge distance and shader cost of the bare atlas (see above).
+- Starter reachability for A7 (from the spawn check) stays open.
 - End of the phase: one new test (at most two runs) and a rebuilt
-  `tools/check.py`.
+  `tools/check.py`, docs, project state, memory, a Sonnet review, then ask
+  before the merge into `main`.
