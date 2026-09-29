@@ -17,8 +17,11 @@ const SHOTS := [
 	{"name":"idle_dirs_evening","minute":1110,"clip":"idle","dirs":["south","south-east","east","north-east","north","north-west","west","south-west"],"frames":[0]},
 	{"name":"idle_dirs_night","minute":1380,"clip":"idle","dirs":["south","south-east","east","north-east","north","north-west","west","south-west"],"frames":[0]},
 ]
-const SPACING := 1.35
-const CAMERA_SIZE := 11.0
+## Framing for the 0.9 m Moosling (2026-09-29 size check; was 1.35 / 11 / 1.9
+## for the old ~1.4 m sprite).
+const SPACING := 0.71
+const CAMERA_SIZE := 7.0
+const CROP_LIFT := 1.22
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -101,7 +104,7 @@ func run() -> void:
 		# Crop around the row (feet to antler tips), x2 nearest for pixel review.
 		var box := Rect2(app.camera.unproject_position(row[0].global_position),Vector2.ZERO)
 		for i in range(count):
-			for lift in [0.0,1.9]:
+			for lift in [0.0,CROP_LIFT]:
 				box = box.expand(app.camera.unproject_position(row[i].global_position+Vector3(0,lift,0)))
 		box = box.grow(48).intersection(Rect2(Vector2.ZERO,Vector2(image.get_size())))
 		var crop := image.get_region(Rect2i(box))

@@ -96,7 +96,7 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 			var prop: Dictionary = world.props.by_id(trace.prop_id)
 			var node := WorldPropScatter.build({"prop":prop,"x":trace.x,"z":trace.z,"flip":false,"key":trace.key,
 				"biome":str(world.cell_at(trace.x,trace.z).get("biome",""))},hit.position.y)
-			var sprite_height: float = float(prop.pixel_size)*float((prop.texture as Texture2D).get_height())
+			var sprite_height: float = WorldPropScatter.row_metres(prop)*float((prop.texture as Texture2D).get_height())
 			AncientTrace.attach(node,str(trace.ancient),sprite_height)
 			body.add_child(node))
 
@@ -189,7 +189,7 @@ var _spacing_field: TerracedWorldGenerator.Field
 
 func _spacing_biome(x: float, z: float) -> String:
 	# One cached field (noise setup is costly); dropped when its memo grows large.
-	if _spacing_field==null or _spacing_field.heights.size()>60000:
+	if _spacing_field==null or _spacing_field.shapes.size()>60000:
 		_spacing_field = TerracedWorldGenerator.Field.new(world.runtime.generator)
 	var cell: Dictionary = _spacing_field.cell(floori(x/2.0),floori(z/2.0))
 	return str(cell.get("biome","")) if cell.get("kind","")=="ground" and cell.get("biome","")!="beach" else ""

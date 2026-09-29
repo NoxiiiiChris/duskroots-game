@@ -10,7 +10,9 @@ extends Node3D
 ## It also owns the build queue: one GroundCover build per chunk quadrant,
 ## queued after a chunk's props (and after every edit swap), merged (a
 ## quadrant queued again before it is built is built once) and run by
-## GeneratedWorld only in frames without other jobs. Each new cover replaces
+## GeneratedWorld once the world is READY, only in frames without other jobs,
+## nearest quadrant to the focus first (the grass grows in right after the
+## start, user 2026-09-29). Each new cover replaces
 ## the quadrant's old one in the same job, so the grass never blinks out
 ## (user 2026-09-28: no visible reloading).
 
@@ -24,7 +26,12 @@ const DEFAULT_DEPTH_RADIUS := 0.35
 const MAX_ACTORS := 16
 const MAX_TRAIL := 48
 const ACTIVE_METRES := 30.0
-## Push radius round a foot, trail stamp spacing and radius.
+## An actor's push radius round its feet (bends and flattens the grass; also
+## the sideways reach of its depth window); actors without it push
+## PUSH_METRES, the player's. Creatures scale theirs with their body (user
+## 2026-09-29); their trail scales alike.
+const PUSH_RADIUS_META := "cover_push_radius"
+## Default push radius round a foot, trail stamp spacing and radius.
 const PUSH_METRES := 0.5
 const TRAIL_STEP := 0.35
 const TRAIL_METRES := 0.4
@@ -41,6 +48,7 @@ var _next_trail := 0
 var _last_stamp: Dictionary = {}     # instance id -> Vector2
 var _emitters: Dictionary = {}       # instance id -> CPUParticles3D
 var _queued: Dictionary = {}         # "chunk key|quadrant" -> [body, origin, quadrant]
+var _centres: Dictionary = {}        # "chunk key|quadrant" -> quadrant centre (x, z)
 static var _bit_mesh: QuadMesh
 
 func configure(owner_world: GeneratedWorld) -> void:
@@ -71,7 +79,8 @@ func _process(_delta: float) -> void:
 	for index in range(mini(actors.size(),MAX_ACTORS)):
 		var actor: Node3D = actors[index]
 		var feet := actor.global_position
-		slots[index] = Vector4(feet.x,feet.y,feet.z,PUSH_METRES)
+		var push := float(actor.get_meta(PUSH_RADIUS_META,PUSH_METRES))
+		slots[index] = Vector4(feet.x,feet.y,feet.z,push)
 		radii[index] = float(actor.get_meta(DEPTH_RADIUS_META,DEFAULT_DEPTH_RADIUS))
 		# Its contact shadow (shrinks while airborne) falls on the grass.
 		var shadow := actor.get("contact_shadow") as Node3D
@@ -83,9 +92,11 @@ func _process(_delta: float) -> void:
 		seen[id] = true
 		var covered := on_cover(feet)
 		var here := Vector2(feet.x,feet.z)
-		if covered and (not _last_stamp.has(id) or (_last_stamp[id] as Vector2).distance_to(here)>=TRAIL_STEP):
+		# Stamps scale with the push, so a small creature's trail stays closed.
+		var ratio := push/PUSH_METRES
+		if covered and (not _last_stamp.has(id) or (_last_stamp[id] as Vector2).distance_to(here)>=TRAIL_STEP*ratio):
 			_last_stamp[id] = here
-			_trail[_next_trail] = Vector4(feet.x,feet.z,now,TRAIL_METRES)
+			_trail[_next_trail] = Vector4(feet.x,feet.z,now,TRAIL_METRES*ratio)
 			_next_trail = (_next_trail+1)%MAX_TRAIL
 		_blade_bits(actor,id,covered)
 	for id: int in _emitters.keys():
@@ -104,7 +115,19 @@ func queue(body: StaticBody3D, coord: ChunkCoord, quadrants: Array = [0,1,2,3]) 
 	var key: String = body.get_meta("chunk_key")
 	for quadrant: int in quadrants:
 		var origin := Vector2((coord.x*2+quadrant%2)*QUADRANT_METRES,(coord.y*2+quadrant/2)*QUADRANT_METRES)
-		_queued["%s|%d" % [key,quadrant]] = [body,origin,quadrant]
+		var id := _id(key,quadrant)
+		_queued[id] = [body,origin,quadrant]
+		_centres[id] = origin+Vector2.ONE*QUADRANT_METRES*0.5
+
+## Drops the queued builds of an evicted chunk (its body is freed, so a
+## queued job could no longer be called).
+func forget(key: String) -> void:
+	for quadrant in range(4):
+		_queued.erase(_id(key,quadrant))
+		_centres.erase(_id(key,quadrant))
+
+static func _id(key: String, quadrant: int) -> String:
+	return "%s|%d" % [key,quadrant]
 
 ## A chunk's new props shape the cover next door too (stands cross chunk
 ## borders): the resident neighbours' quadrants along the shared border are
@@ -129,15 +152,24 @@ func queue_neighbours(coord: ChunkCoord) -> void:
 func has_queued() -> bool:
 	return not _queued.is_empty()
 
-## The oldest queued build as a job (removed from the queue).
+## The queued build nearest to the world focus as a job (removed from the queue).
 func next_build() -> Callable:
+	var focus := Vector2(world.focus.x,world.focus.z)
 	var id: String = _queued.keys()[0]
+	var best := INF
+	for key: String in _queued:
+		var distance := (_centres[key] as Vector2).distance_squared_to(focus)
+		if distance<best:
+			best = distance
+			id = key
 	var job := _build.bindv(_queued[id])
 	_queued.erase(id)
+	_centres.erase(id)
 	return job
 
 func clear_queue() -> void:
 	_queued.clear()
+	_centres.clear()
 
 func _build(body: StaticBody3D, origin: Vector2, quadrant: int) -> void:
 	if not is_instance_valid(body) or world.terrain.get(str(body.get_meta("chunk_key")))!=body: return

@@ -10,7 +10,9 @@ const WHITE_GLOW_SHADER := preload("res://art/shaders/character/dr_character_whi
 ## into walls or objects behind the figure; radius = the body capsule.
 const SPRITE_SHADER := preload("res://art/shaders/character/dr_character_sprite.gdshader")
 const OCCLUDED_SHADER := preload("res://art/shaders/character/dr_character_occluded.gdshader")
-const SPRITE_DEPTH_RADIUS := 0.32
+## Body capsule radius (m); slime lunges measure their contact against it.
+const BODY_RADIUS := 0.32
+const SPRITE_DEPTH_RADIUS := BODY_RADIUS
 ## Farthest drop the ground blob shadow follows (m).
 const SHADOW_REACH := 6.0
 const CHARACTER_ID := "rifthollow"
@@ -20,14 +22,18 @@ const CHARACTER_ID := "rifthollow"
 const WALK_SPEED := 1.9
 const RUN_SPEED := 3.9
 const WALK_ANIMATION_RATE := 1.0
-## Ground distance one full loop of each clip shows (two steps), measured from
-## the east clips: walk step ~23 px, run step ~35 px at 4.2 m / 256 px.
-const WALK_CYCLE_METRES := 0.75
-const RUN_CYCLE_METRES := 1.15
+## Ground distance one full loop of each clip shows (two steps); fallbacks of
+## the registry values (godot_export.py) at the VISUAL_LOGICAL_HEIGHT frame.
+const WALK_CYCLE_METRES := 0.707
+const RUN_CYCLE_METRES := 0.903
 ## Speed changes ease in and out instead of snapping (m/s per second).
 const ACCELERATION := 14.0
 const DECELERATION := 20.0
-const VISUAL_LOGICAL_HEIGHT := 4.2
+## World height of one 192 px frame. 3.4 m (user 2026-09-29, size check on
+## the prop stage): the Rifthollow reads as a ~1.75 m figure beside
+## true-scale geometry (4.2 m read as 2.2 m, 1.64x the Blender frame).
+## godot_export.py GAME_FRAME_METRES must match.
+const VISUAL_LOGICAL_HEIGHT := 3.4
 const IDLE_BREATH_CYCLES_PER_SECOND := 0.32
 const GRAVITY := 24.0
 const JUMP_VELOCITY := 7.0
@@ -158,7 +164,7 @@ func _ready() -> void:
 	collision_mask = PhysicsLayers.GROUND|PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.MOBS|PhysicsLayers.STRUCTURES
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.32
+	capsule.radius = BODY_RADIUS
 	capsule.height = 1.6
 	shape.shape = capsule
 	shape.position.y = 0.8

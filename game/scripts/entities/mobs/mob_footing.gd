@@ -10,7 +10,8 @@ extends RefCounted
 ## Highest rise a mob steps or hops up: just below a terrain cliff, so plates
 ## climb exactly like terrain steps.
 const CLIMB := (TerrainContourMesher.CLIFF_LEVELS-0.5)*TerrainEdits.STEP_METRES
-## Free height a mob needs to walk under a plate (the tallest mob body).
+## Free height a mob needs to walk under a plate: the tallest mob body (the
+## large slime, SlimeMotion.BODY_HEIGHT x its SlimeBrain.SIZES scale, 0.97 m).
 const HEADROOM := 1.0
 ## The headroom probe starts this far above the feet (ground snap tolerance).
 const FOOT := 0.05

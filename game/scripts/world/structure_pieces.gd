@@ -145,12 +145,9 @@ func _ladder(boxes: StructureBoxes, value: Dictionary, base: Vector3) -> void:
 		Vector3(hook.x+0.2*across.x+0.06*absf(dir.x),top+0.08,hook.z+0.2*across.z+0.06*absf(dir.y)),"top:dark_planks","side:dark_planks")
 
 # --- Furniture (A4.5) ------------------------------------------------------------
-# Placeholder blocks until the C+ props are built (user 2026-09-28: after the
-# queue-4 props merge); the bed already carries look B's colours (dark wood,
-# teal blanket, white sheet and pillow, bronze band, rift crystal).
+# C+ sprites (FurnitureSprites, user 2026-09-29: batch 1 bed, table, chair,
+# lamp); the other pieces keep placeholder blocks until their sprites exist.
 
-const BED_TEAL := "2c6880"
-const SHEET := "d6dae2"
 const WARM_LIGHT := Color(1.0,0.72,0.42)
 ## Real lights at once (user 2026-09-28: the 8 nearest the player).
 const LIGHT_BUDGET := 8
@@ -183,34 +180,32 @@ func _furniture(root: Node3D, body: StaticBody3D, boxes: StructureBoxes, value: 
 	var size: Vector2i = StructureLayer.KINDS[value.kind].get("size",Vector2i.ONE)
 	var width := size.x*COLUMN
 	var length := size.y*COLUMN
+	# C+ sprite (FurnitureSprites) on the footprint centre; pieces without
+	# one keep the block look until their sprites are built.
+	var sprite := FurnitureSprites.prop(str(value.kind),int(value.rot))
+	if not sprite.is_empty():
+		var centre: Vector3 = at.call(width*0.5,length*0.5,0.0)
+		var node := WorldPropScatter.sprite(sprite,false)
+		node.position = centre
+		root.add_child(node)
+		var contact := WorldPropScatter.contact_shadow(sprite,false)
+		contact.position += centre
+		root.add_child(contact)
+	else:
+		_furniture_blocks(boxes,value,at,width,length)
+	var spec: Dictionary = StructureLayer.KINDS[value.kind]
+	if spec.solid:
+		var p: Vector3 = at.call(0.0,0.0,0.0)
+		var q: Vector3 = at.call(width,length,float(spec.height)*STEP)
+		StructureBoxes.collide(body,Vector3(minf(p.x,q.x),p.y,minf(p.z,q.z)),Vector3(maxf(p.x,q.x),q.y,maxf(p.z,q.z)))
+	if value.kind in StructureLayer.LIGHTS: _light(root,value,at)
+
+## Block look of a piece without a C+ sprite yet (A4.5 placeholders).
+func _furniture_blocks(boxes: StructureBoxes, value: Dictionary, at: Callable, width: float, length: float) -> void:
 	var dark := "top:dark_planks"
 	var dark_side := "side:dark_planks"
 	var wood := "top:"+StructureLooks.WOOD
-	var wood_side := "side:"+StructureLooks.WOOD
 	match str(value.kind):
-		"bed":
-			for leg: Vector2 in [Vector2(0,0),Vector2(width-0.12,0),Vector2(0,length-0.12),Vector2(width-0.12,length-0.12)]:
-				_fbox(boxes,at,leg.x,leg.y,0,leg.x+0.12,leg.y+0.12,0.14,dark,dark_side)
-			_fbox(boxes,at,0,0,0.12,width,length,0.25,dark,dark_side)
-			_fbox(boxes,at,0.05,0.05,0.25,width-0.05,length-0.05,0.35,"flat:"+SHEET)
-			_fbox(boxes,at,0.02,0.55,0.35,width-0.02,length-0.02,0.40,"flat:"+BED_TEAL)
-			_fbox(boxes,at,0.02,0.48,0.35,width-0.02,0.62,0.43,"flat:"+SHEET)
-			_fbox(boxes,at,0.16,0.08,0.35,width-0.16,0.44,0.46,"flat:"+SHEET)
-			# Round headboard in steps, bronze band, rift crystal; low footboard.
-			for step: Vector4 in [Vector4(0,width,0,0.66),Vector4(0.08,width-0.08,0.66,0.76),Vector4(0.2,width-0.2,0.76,0.83),Vector4(0.34,width-0.34,0.83,0.87)]:
-				_fbox(boxes,at,step.x,-0.04,step.z,step.y,0.06,step.w,dark,dark_side)
-			_fbox(boxes,at,0.08,-0.05,0.58,width-0.08,0.07,0.62,"flat:"+StructureLooks.BRONZE.to_html(false))
-			_fbox(boxes,at,width*0.5-0.05,0.06,0.66,width*0.5+0.05,0.09,0.78,"glow:"+StructureLooks.RIFT.to_html(false))
-			_fbox(boxes,at,0,length-0.08,0,width,length,0.42,dark,dark_side)
-		"table":
-			_fbox(boxes,at,0.02,0.02,0.66,width-0.02,length-0.02,0.75,wood,wood_side)
-			for leg: Vector2 in [Vector2(0.06,0.06),Vector2(width-0.16,0.06),Vector2(0.06,length-0.16),Vector2(width-0.16,length-0.16)]:
-				_fbox(boxes,at,leg.x,leg.y,0,leg.x+0.1,leg.y+0.1,0.66,dark,dark_side)
-		"chair":
-			_fbox(boxes,at,0.04,0.04,0.42,0.46,0.46,0.5,wood,wood_side)
-			for leg: Vector2 in [Vector2(0.05,0.05),Vector2(0.37,0.05),Vector2(0.05,0.37),Vector2(0.37,0.37)]:
-				_fbox(boxes,at,leg.x,leg.y,0,leg.x+0.08,leg.y+0.08,0.42,dark,dark_side)
-			_fbox(boxes,at,0.05,0.04,0.5,0.45,0.12,1.0,dark,dark_side)
 		"shelf","rift_shelf":
 			var board := wood if value.kind=="shelf" else dark
 			_fbox(boxes,at,0,0,0,width,0.08,1.5,dark,dark_side)
@@ -231,9 +226,6 @@ func _furniture(root: Node3D, body: StaticBody3D, boxes: StructureBoxes, value: 
 		"picture":
 			_fbox(boxes,at,0.06,0.44,1.15,0.44,0.5,1.75,dark,dark_side)
 			_fbox(boxes,at,0.1,0.43,1.2,0.4,0.49,1.7,"flat:c8b890")
-		"lamp":
-			_fbox(boxes,at,0.2,0.2,0,0.3,0.3,0.3,"flat:"+StructureLooks.BRONZE.to_html(false))
-			_fbox(boxes,at,0.13,0.13,0.3,0.37,0.37,0.5,"glow:"+Color(1.0,0.78,0.5).to_html(false))
 		"lantern":
 			_fbox(boxes,at,0.21,0.21,0,0.29,0.29,1.4,dark,dark_side)
 			_fbox(boxes,at,0.15,0.15,1.4,0.35,0.35,1.62,"glow:"+Color(1.0,0.74,0.46).to_html(false))
@@ -241,12 +233,6 @@ func _furniture(root: Node3D, body: StaticBody3D, boxes: StructureBoxes, value: 
 		"crystal_lamp":
 			_fbox(boxes,at,0.13,0.13,0,0.37,0.37,0.1,"flat:"+StructureLooks.SLATE.to_html(false))
 			_fbox(boxes,at,0.2,0.2,0.2,0.3,0.3,0.45,"glow:"+_element_colour(str(value.data.element)).to_html(false))
-	var spec: Dictionary = StructureLayer.KINDS[value.kind]
-	if spec.solid:
-		var p: Vector3 = at.call(0.0,0.0,0.0)
-		var q: Vector3 = at.call(width,length,float(spec.height)*STEP)
-		StructureBoxes.collide(body,Vector3(minf(p.x,q.x),p.y,minf(p.z,q.z)),Vector3(maxf(p.x,q.x),q.y,maxf(p.z,q.z)))
-	if value.kind in StructureLayer.LIGHTS: _light(root,value,at)
 
 static func _element_colour(element: String) -> Color:
 	return (RiftFx.STYLES.get(element,RiftFx.STYLES[""]) as Dictionary).mid
@@ -256,7 +242,7 @@ static func _element_colour(element: String) -> Color:
 func _light(root: Node3D, value: Dictionary, at: Callable) -> void:
 	var light := OmniLight3D.new()
 	light.name = "Light"
-	var height := {"lamp":0.45,"lantern":1.5,"crystal_lamp":0.4}[str(value.kind)] as float
+	var height := {"lamp":1.3,"lantern":1.5,"crystal_lamp":0.4}[str(value.kind)] as float
 	light.position = at.call(0.25,0.25,height)
 	light.light_color = _element_colour(str(value.data.element)) if value.kind=="crystal_lamp" else WARM_LIGHT
 	light.omni_range = LIGHT_RANGE

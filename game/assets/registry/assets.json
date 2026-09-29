@@ -15014,8 +15014,8 @@
         "walkSpeed": 1.9,
         "runSpeed": 3.9,
         "walkAnimationRate": 1.0,
-        "walkCycleMetres": 0.873,
-        "runCycleMetres": 1.116
+        "walkCycleMetres": 0.707,
+        "runCycleMetres": 0.903
       },
       "clips": {
         "idle_north": {

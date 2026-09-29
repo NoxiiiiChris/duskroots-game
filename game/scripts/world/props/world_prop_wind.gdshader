@@ -5,7 +5,9 @@ render_mode cull_disabled, depth_draw_opaque;
 // top (trunks stay planted), on stepped time, so the sprite keeps crisp
 // pixels while crowns and bushes sway. Quads carry `pad` spare texels on both
 // sides for the shifted rows. The phase comes from the world position (no
-// per-instance uniforms: thousands of props share few materials).
+// per-instance uniforms: thousands of props share few materials). Rows stand
+// 1/cos(elevation) tall (WorldPropScatter.row_metres): square texels on
+// screen, the sprite at its rendered size.
 //
 // Volume (tools/blender_pixel/props/world_props.py): an optional normal/height map
 // (RGB normal, A height, 0 outside the sprite) bends the lighting normal and
@@ -22,6 +24,11 @@ uniform sampler2D crystal_tex : filter_nearest, repeat_disable;
 uniform bool has_crystal = false;
 uniform vec3 crystal_tint : source_color = vec3(1.0);
 uniform float crystal_glow = 0.55;
+// Furniture (FurnitureSprites): masked texels (lamp shade, rift crystal) keep
+// their colour and glow.
+uniform sampler2D glow_tex : filter_nearest, repeat_disable;
+uniform bool has_glow = false;
+uniform float glow_strength = 0.8;
 uniform bool has_normal = false;
 // 0 = flat sprite; 1 = full normal-map depth.
 uniform float depth_strength = 0.0;
@@ -127,6 +134,7 @@ void fragment() {
 		ALBEDO = crystal_tint * (0.35 + 1.1 * grey);
 		EMISSION = crystal_tint * grey * crystal_glow;
 	}
+	if (has_glow && texture(glow_tex, texel_uv).r > 0.5) EMISSION = texel.rgb * glow_strength;
 	vec3 world_normal = lit_normal;
 	float toward = 0.0;
 	float view_depth = 0.0;
@@ -161,9 +169,11 @@ void fragment() {
 	// Pixels take their true depth (user 2026-09-28: grass round roots and
 	// bottom edges, physically correct): the alpha is the Blender view depth
 	// over depth_metres, so its point lies depth_origin - (1 - a) *
-	// depth_metres in front of the ground origin along the view, scaled like
-	// the sprite (cos elevation). Roots lying beside a trunk sit behind the
-	// anchor plane and grass in front of them covers them.
+	// depth_metres in front of the ground origin along the view. The quad's
+	// rows stand 1/cos(elevation) tall (WorldPropScatter.row_metres), so the
+	// sprite shows at its rendered size and that point lies on the pixel's
+	// own view ray, local_height * back.y behind the quad. Roots lying beside
+	// a trunk sit behind the anchor plane and grass in front of them covers them.
 	if (camera_pass && depth_metres > 0.0 && has_normal) {
 		// Outline pixels (outside the silhouette) carry no depth: they take
 		// the farthest of their neighbours', the silhouette's edge (a nearer
@@ -179,7 +189,7 @@ void fragment() {
 			if (view_depth > 1.0) view_depth = 0.0;
 		}
 		if (view_depth > 0.0) {
-			float true_z = length(view_back.xz) * (depth_origin - (1.0 - view_depth) * depth_metres) - local_height * view_back.y;
+			float true_z = depth_origin - (1.0 - view_depth) * depth_metres - local_height * view_back.y;
 			float above_ground = local_height + view_back.y * true_z;
 			offset.z = mix(offset.z, true_z + base_clearance, 1.0 - smoothstep(true_depth_metres - ground_blend_metres, true_depth_metres, above_ground));
 			if (debug_ground >= 0.0) {

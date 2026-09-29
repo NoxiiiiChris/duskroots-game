@@ -14,11 +14,13 @@
 //   void vertex() { DR_SPRITE_WORLD_VERTEX }
 //   void fragment() { ... DR_SPRITE_WORLD_NORMAL ... }
 
-// Upright billboard about the world Y axis, the same framing as BILLBOARD_FIXED_Y.
+// Upright billboard about the world Y axis, the same framing as BILLBOARD_FIXED_Y,
+// keeping the node's scale: upright sprites stand CardinalFacing.UPRIGHT_ROW_SCALE
+// tall on Y so their texels are square on screen (user 2026-09-29).
 #define DR_SPRITE_WORLD_VERTEX \
 	vec3 dr_right = normalize(vec3(INV_VIEW_MATRIX[0].x, 0.0, INV_VIEW_MATRIX[0].z)); \
 	vec3 dr_up = vec3(0.0, 1.0, 0.0); \
-	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(dr_right, 0.0), vec4(dr_up, 0.0), vec4(cross(dr_right, dr_up), 0.0), MODEL_MATRIX[3]); \
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(dr_right * length(MODEL_MATRIX[0].xyz), 0.0), vec4(dr_up * length(MODEL_MATRIX[1].xyz), 0.0), vec4(cross(dr_right, dr_up) * length(MODEL_MATRIX[2].xyz), 0.0), MODEL_MATRIX[3]); \
 	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
 
 // Ground normal in view space: lit like the terrain below the sprite.

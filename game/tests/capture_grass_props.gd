@@ -87,7 +87,7 @@ func run() -> void:
 		world.cover.queue_neighbours(coord)
 		while not world.jobs_idle(): await process_frame
 
-		var height: float = float(prop.pixel_size)*float((prop.texture as Texture2D).get_height())
+		var height: float = WorldPropScatter.row_metres(prop)*float((prop.texture as Texture2D).get_height())
 		var size := clampf(height*2.2,5.0,16.0)
 		app.player.position = spot+Vector3(0.0,height*0.3,1.0)
 		app.player.velocity = Vector3.ZERO

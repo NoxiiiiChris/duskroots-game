@@ -62,7 +62,8 @@ const KINDS := {
 	"rug":{"height":0,"radius":0,"solid":false,"size":Vector2i(2,3)},
 	"plant":{"height":2,"radius":0,"solid":true},
 	"picture":{"height":0,"radius":0,"solid":false},
-	"lamp":{"height":2,"radius":0,"solid":true},
+	# A floor lamp of 1.5 m (user 2026-09-29).
+	"lamp":{"height":6,"radius":0,"solid":true},
 	"lantern":{"height":6,"radius":0,"solid":true},
 	"crystal_lamp":{"height":2,"radius":0,"solid":true},
 	"rift_shelf":{"height":6,"radius":0,"solid":true,"size":Vector2i(2,1)},

@@ -20,6 +20,8 @@ const COVER_CLEARANCE := 1.5
 ## as a share of its depth.
 const CONTACT_WIDTH := 0.85
 const CONTACT_FORWARD := 0.3
+## Height of the contact shadow above the ground (m).
+const CONTACT_LIFT := 0.03
 const WIND_SHADER := "res://scripts/world/props/world_prop_wind.gdshader"
 ## Spare texels left and right of each sprite for swayed rows.
 const WIND_PAD := 4
@@ -106,6 +108,10 @@ static func wind_material(prop: Dictionary, mirrored: bool, element: String = ""
 	material.set_shader_parameter("mirrored",mirrored)
 	material.set_shader_parameter("view_yaw",CardinalFacing.SCREEN_YAW)
 	material.set_shader_parameter("camera_back",CardinalFacing.CAMERA_BACK)
+	var glow: Texture2D = prop.get("glow_mask")
+	if glow!=null:
+		material.set_shader_parameter("glow_tex",glow)
+		material.set_shader_parameter("has_glow",true)
 	if element!="":
 		material.set_shader_parameter("crystal_tex",crystal)
 		material.set_shader_parameter("has_crystal",true)
@@ -137,27 +143,9 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 	body.collision_layer = 2 if solid else 0
 	body.set_meta("prop_id",prop.id)
 	body.set_meta("flip",bool(candidate.flip))
-	var texture: Texture2D = prop.texture
-	var size := Vector2(texture.get_size())
-	var anchor: Vector2 = prop.anchor
-	var pixel: float = prop.pixel_size
-	var ax := size.x-anchor.x if candidate.flip else anchor.x
-	var quad := QuadMesh.new()
-	quad.size = Vector2((size.x+2.0*WIND_PAD)*pixel,size.y*pixel)
-	# Put the anchor texel (foot of the sprite) at the node origin.
-	quad.center_offset = Vector3(quad.size.x/2.0-(WIND_PAD+ax)*pixel,anchor.y*pixel-quad.size.y/2.0,0.0)
-	var visual := MeshInstance3D.new()
-	visual.name = "Sprite"
-	visual.mesh = quad
 	var elements: Dictionary = prop.get("crystal_elements",{})
-	visual.material_override = wind_material(prop,candidate.flip,str(elements.get(candidate.get("biome",""),"")))
-	# Every prop casts the real sun/moon shadow (same model as mobs, animals
-	# and the player); the shader keeps the caster off its own sprite.
-	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	body.add_child(visual)
+	body.add_child(sprite(prop,candidate.flip,str(elements.get(candidate.get("biome",""),""))))
 	if prop.layer=="main":
-		# The sun shadow grows out of a small contact shadow at the base.
-		var contact := ContactShadow.create(contact_size(prop),true)
 		var at := footprint_offset(prop,candidate.flip) if footprint!=Vector2.ZERO else Vector2.ZERO
 		# The ground the prop stands in (user 2026-09-27: really connected).
 		var decal := PropGroundDecal.create(prop,str(candidate.get("biome","")),str(candidate.get("key","")))
@@ -169,14 +157,52 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 		# The ground it sits in (user 2026-09-28: grass round the stand).
 		var nest := PropGroundNest.create(prop,str(candidate.get("biome","")),str(candidate.get("key","")),candidate.flip)
 		if nest!=null: body.add_child(nest)
-		# Shifted toward the camera so it shows below the sprite's base
-		# instead of hiding behind it (user 2026-09-27: props looked pasted on).
-		at.y += contact_size(prop).y*CONTACT_FORWARD
-		contact.position = Vector3(at.x,0.03,at.y).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
-		body.add_child(contact)
+		body.add_child(contact_shadow(prop,candidate.flip))
 	if solid:
 		body.add_child(collision_shape(prop,candidate.flip))
 	return body
+
+## World metres per texel row of a prop's upright quad. The sprites are
+## rendered at the game camera's elevation, pixel_size metres per texel in
+## the view plane; an upright quad shows its height foreshortened by
+## cos(elevation), so its rows stand pixel_size / cos(elevation) tall: the
+## texels are square on screen and the prop shows at its rendered (true)
+## size (user 2026-09-29, prop stage: props looked 0.82x too flat).
+static func row_metres(prop: Dictionary) -> float:
+	return float(prop.pixel_size)*CardinalFacing.UPRIGHT_ROW_SCALE
+
+## The sprite quad of a prop (also furniture, FurnitureSprites): its anchor
+## texel (foot of the sprite) at the node origin, the wind material.
+static func sprite(prop: Dictionary, flip: bool, element: String = "") -> MeshInstance3D:
+	var texture: Texture2D = prop.texture
+	var size := Vector2(texture.get_size())
+	var anchor: Vector2 = prop.anchor
+	var pixel: float = prop.pixel_size
+	var row := row_metres(prop)
+	var ax := size.x-anchor.x if flip else anchor.x
+	var quad := QuadMesh.new()
+	quad.size = Vector2((size.x+2.0*WIND_PAD)*pixel,size.y*row)
+	quad.center_offset = Vector3(quad.size.x/2.0-(WIND_PAD+ax)*pixel,anchor.y*row-quad.size.y/2.0,0.0)
+	var visual := MeshInstance3D.new()
+	visual.name = "Sprite"
+	visual.mesh = quad
+	visual.material_override = wind_material(prop,flip,element)
+	# Every prop casts the real sun/moon shadow (same model as mobs, animals
+	# and the player); the shader keeps the caster off its own sprite.
+	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	return visual
+
+## The small contact shadow the sun shadow grows out of (world props and
+## furniture), round the footprint centre, shifted toward the camera so it
+## shows below the sprite's base instead of hiding behind it (user
+## 2026-09-27: props looked pasted on).
+static func contact_shadow(prop: Dictionary, flip: bool) -> Node3D:
+	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
+	var at := footprint_offset(prop,flip) if footprint!=Vector2.ZERO else Vector2.ZERO
+	at.y += contact_size(prop).y*CONTACT_FORWARD
+	var contact := ContactShadow.create(contact_size(prop),true)
+	contact.position = Vector3(at.x,CONTACT_LIFT,at.y).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
+	return contact
 
 ## Contact shadow ellipse: trees around the trunk and roots, everything else
 ## across most of its visible width (it must reach past the silhouette).

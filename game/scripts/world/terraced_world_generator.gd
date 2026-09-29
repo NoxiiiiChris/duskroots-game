@@ -1,9 +1,15 @@
 class_name TerracedWorldGenerator
 extends RefCounted
-## Terrain v5 (2026-09-24, alpha-plan §3.1): fractal Brownian motion (fBm)
-## of Simplex noise, quantised to a 0.25 m step grid (v4 used 0.5 m). A low-frequency continent layer and a five-octave detail
-## layer give coarse landmasses and fine relief at once; a plateau curve inside
-## each 2 m band turns the steps into readable terraces and real cliffs.
+## Terrain v6 (2026-09-29, alpha-plan §3.2; v5 worlds are dropped): relief
+## per biome on a 0.25 m step grid. Fractal Brownian motion (fBm) of Simplex
+## noise gives the continuous height: a continent layer, rolling hills
+## (flattened in swamp and desert climates) and mountains inside a
+## low-frequency mountain mask. Cliffs come from banding that height: inside
+## cliff zones (mountains, rarer lowland zones) it snaps down to whole bands
+## (6 m in mountains, 2.5 m in the lowlands), so each band edge is one clean
+## wall instead of a staircase; ramp zones keep the continuous slope, so every
+## cliff line fades into a way up somewhere, and cliffs shrink smoothly where
+## the zones meet. Plateaus keep a little micro relief.
 ## Every seed samples the noise at its own far-away domain offset: Simplex is
 ## 0 at the origin for any seed, so without it every world spawned on the
 ## same flat 2 m meadow.
@@ -11,21 +17,61 @@ extends RefCounted
 ## in snow); rounded ponds and puddles are placed per chunk.
 ## Pure data: no scene, asset or global RNG owner. Noise objects live per call.
 
-const VERSION := 5
-const CONTRACT := "r5-terrace-v5"
+## Rules version (WorldDescriptor.GENERATOR_VERSION counts the world format
+## it belongs to: v6 relief = descriptor 2).
+const VERSION := 6
+const CONTRACT := "r6-terrain-v6"
 const STEP_MM := 250
 const STEP_METRES := 0.25
+## Shading band of the tops (TerrainContourMesher._shade): 2 m.
 const BAND_STEPS := 8
-const BAND_METRES := 2.0
-## Plateau curve exponent inside a band: above 1 keeps the lower part of each
-## band flat and packs its rise into 0.25 m steps toward the band top, so
-## edges mix fine steps, 1.0 m ledges and 1.5-2 m cliffs (user choice B).
-const PLATEAU := 3.5
+## v6 relief (metres; user 2026-09-29, §3.2). Continent and hills everywhere,
+## hills flattened by up to HILL_FLATTEN in swamp and desert climates.
+const CONTINENT_METRES := 6.0
+const BASE_METRES := 2.2
+const HILL_METRES := 3.2
+const HILL_FLATTEN := 0.8
+## Mountains: peak height inside the mask; the mask blends in over a band of
+## the mask noise, raised on high continent.
+const MOUNTAIN_METRES := 22.0
+const MOUNTAIN_SHAPE := 1.3
+const MASK_LOW := 0.02
+const MASK_HIGH := 0.3
+const MASK_CONTINENT := 0.35
+## How fast the mountain mask turns ground into cliff zones (mask x gain).
+const MASK_CLIFF_GAIN := 2.0
+## Cliff bands: lowland cliffs 2.5 m (1.5-3 m with the micro relief), mountain
+## cliffs 6 m (4-8 m). Lowland cliff zones cover a smoothstep band of their
+## noise (rare), ramp zones one of theirs (a way up every few dozen metres).
+const LOWLAND_BAND := 2.5
+const MOUNTAIN_BAND := 6.0
+const CLIFF_ZONE_LOW := 0.2
+const CLIFF_ZONE_HIGH := 0.4
+const RAMP_ZONE_LOW := 0.22
+const RAMP_ZONE_HIGH := 0.42
+const MICRO_METRES := 0.5
+## Natural ground stays below this (edits reach TerrainEdits.MAX_HEIGHT).
+const PEAK_METRES := 30.0
+## Biomes (v6): stone and snow are mountain biomes: stone inside the mask
+## (or above STONE_METRES), snow on its tops and on cold mountains.
+const STONE_MASK := 0.45
+const STONE_METRES := 9.0
+const SNOW_METRES := 17.0
+const COLD := -0.42
+## Flat climates (fraction of the hills removed): desert and swamp tendencies.
+const DESERT_HEAT := Vector2(0.12,0.28)
+const DESERT_DRY := Vector2(-0.15,0.0)
+const SWAMP_WET := Vector2(0.2,0.35)
 ## Ramps bridge ledges and cliffs from 1.0 m up to 1.5 m (in steps).
 const MIN_RAMP_RISE := 4
 const MAX_RAMP_RISE := 6
 ## Noise domain offsets per seed lie within this many metres of the origin.
 const DOMAIN_SPAN := 50000
+const LAYERS := ["continent","detail","temperature","moisture","grove","mountain_mask","mountain","cliff_zone","ramp_zone","micro"]
+## Noise per layer: wavelength (m) and fBm octaves.
+const LAYER_NOISE := {"continent":Vector2(800,3),"detail":Vector2(160,5),"temperature":Vector2(700,3),"moisture":Vector2(550,3),
+	"grove":Vector2(100,2),"mountain_mask":Vector2(1400,2),"mountain":Vector2(350,4),"cliff_zone":Vector2(420,2),
+	"ramp_zone":Vector2(110,2),"micro":Vector2(40,2)}
 ## Continuous height (m) below which lakes form; lake surfaces sit at step 0.
 const WATER_METRES := 0.0
 const DEEP_METRES := 1.4
@@ -51,7 +97,7 @@ static func create(seed: WorldSeed, config: WorldGenerationConfig, world: String
 	generator._world = world
 	generator._config = WorldGenerationConfig.from_data(config.as_data())
 	generator._metres = float(config.get_value("cell_metres"))
-	for layer: String in ["continent","detail","temperature","moisture","grove"]:
+	for layer: String in LAYERS:
 		# Seven hex digits fit a positive int; one integer seed per noise layer.
 		generator._seeds[layer] = generator._seed.domain_hash("terrain-noise",CONTRACT+"|"+world+"|"+layer).substr(0,7).hex_to_int()
 	var domain := generator._seed.domain_hash("terrain-domain",CONTRACT+"|"+world)
@@ -60,7 +106,7 @@ static func create(seed: WorldSeed, config: WorldGenerationConfig, world: String
 	return generator
 
 func valid() -> bool:
-	return _seed!=null and _config!=null and _config.valid() and _seeds.size()==5
+	return _seed!=null and _config!=null and _config.valid() and _seeds.size()==LAYERS.size()
 
 func identity() -> String:
 	if not valid(): return ""
@@ -85,7 +131,12 @@ class Field:
 	var temperature: FastNoiseLite
 	var moisture: FastNoiseLite
 	var grove: FastNoiseLite
-	var heights := {}
+	var mountain_mask: FastNoiseLite
+	var mountain: FastNoiseLite
+	var cliff_zone: FastNoiseLite
+	var ramp_zone: FastNoiseLite
+	var micro: FastNoiseLite
+	var shapes := {}
 	var raw := {}
 	var levels := {}
 	var water := {}
@@ -95,32 +146,50 @@ class Field:
 
 	func _init(generator: TerracedWorldGenerator) -> void:
 		owner = generator
-		continent = TerracedWorldGenerator._noise(generator._seeds.continent,1.0/800.0,3)
-		detail = TerracedWorldGenerator._noise(generator._seeds.detail,1.0/160.0,5)
-		temperature = TerracedWorldGenerator._noise(generator._seeds.temperature,1.0/700.0,3)
-		moisture = TerracedWorldGenerator._noise(generator._seeds.moisture,1.0/550.0,3)
-		grove = TerracedWorldGenerator._noise(generator._seeds.grove,1.0/100.0,2)
+		for layer: String in LAYERS:
+			var spec: Vector2 = LAYER_NOISE[layer]
+			set(layer,TerracedWorldGenerator._noise(generator._seeds[layer],1.0/spec.x,int(spec.y)))
 
-	## Continuous terrain height in metres at a world position.
-	func height_at(x: float, z: float) -> float:
+	## Relief shape at a world position: Vector3(continuous height m,
+	## mountain mask 0..1, cliffiness 0..1).
+	func shape_at(x: float, z: float) -> Vector3:
 		x += owner._offset.x
 		z += owner._offset.y
-		return continent.get_noise_2d(x,z)*6.0+detail.get_noise_2d(x,z)*4.5+2.2
+		var land := continent.get_noise_2d(x,z)
+		var mask := smoothstep(MASK_LOW,MASK_HIGH,mountain_mask.get_noise_2d(x,z)+land*MASK_CONTINENT)
+		var heat := temperature.get_noise_2d(x,z)
+		var wet := moisture.get_noise_2d(x,z)
+		var desert := smoothstep(DESERT_HEAT.x,DESERT_HEAT.y,heat)*(1.0-smoothstep(DESERT_DRY.x,DESERT_DRY.y,wet))
+		var flat := maxf(desert,smoothstep(SWAMP_WET.x,SWAMP_WET.y,wet))*(1.0-mask)
+		var peaks := pow(maxf(mountain.get_noise_2d(x,z)*0.5+0.5,0.0),MOUNTAIN_SHAPE)*MOUNTAIN_METRES*mask
+		var h := land*CONTINENT_METRES+BASE_METRES+detail.get_noise_2d(x,z)*HILL_METRES*(1.0-HILL_FLATTEN*flat)+peaks
+		var zone := smoothstep(CLIFF_ZONE_LOW,CLIFF_ZONE_HIGH,cliff_zone.get_noise_2d(x,z))
+		var ramp_share := smoothstep(RAMP_ZONE_LOW,RAMP_ZONE_HIGH,ramp_zone.get_noise_2d(x,z))
+		var cliffs := clampf(mask*MASK_CLIFF_GAIN+zone,0.0,1.0)*(1.0-ramp_share)*(1.0-flat)
+		return Vector3(h,mask,cliffs)
 
-	## Height at the cell's north-west vertex (the cell's sample point).
-	func height(x: int, y: int) -> float:
+	## Relief shape at the cell's north-west vertex (the cell's sample point).
+	func shape(x: int, y: int) -> Vector3:
 		var key := Vector2i(x,y)
-		if not heights.has(key): heights[key] = height_at(x*owner._metres,y*owner._metres)
-		return heights[key]
+		if not shapes.has(key): shapes[key] = shape_at(x*owner._metres,y*owner._metres)
+		return shapes[key]
 
-	## Terraced steps: whole 2 m bands, plateau-shaped 0.5 m steps inside.
+	## Continuous terrain height (m) at the cell's sample point.
+	func height(x: int, y: int) -> float:
+		return shape(x,y).x
+
+	## Height in whole 0.25 m steps: inside cliff zones the continuous height
+	## snaps down to its band (lowland and mountain bands blended by the
+	## mask), so a band edge is one wall; micro relief keeps plateaus alive.
 	func raw_steps(x: int, y: int) -> int:
 		var key := Vector2i(x,y)
 		if raw.has(key): return raw[key]
-		var h := maxf(height(x,y),WATER_METRES)
-		var band := floori(h/BAND_METRES)
-		var inside := h/BAND_METRES-band
-		raw[key] = band*BAND_STEPS+mini(BAND_STEPS-1,floori(pow(inside,PLATEAU)*BAND_STEPS))
+		var relief := shape(x,y)
+		var h := relief.x
+		var band := lerpf(floorf(h/LOWLAND_BAND)*LOWLAND_BAND,floorf(h/MOUNTAIN_BAND)*MOUNTAIN_BAND,relief.y)
+		var stepped := lerpf(h,band,relief.z)
+		stepped += micro.get_noise_2d(x*owner._metres+owner._offset.x,y*owner._metres+owner._offset.y)*MICRO_METRES*relief.z
+		raw[key] = floori(clampf(stepped,WATER_METRES,PEAK_METRES)/STEP_METRES)
 		return raw[key]
 
 	static func _despeckle(own: int, a: int, b: int) -> int:
@@ -160,8 +229,9 @@ class Field:
 		var t := temperature.get_noise_2d(wx,wz)-h*0.03
 		var m := moisture.get_noise_2d(wx,wz)
 		var result := "grass"
-		if h>8.5 or t<-0.42: result = "snow"
-		elif h>5.5: result = "stone"
+		var rocky := shape(x,y).y>STONE_MASK or h>STONE_METRES
+		if h>SNOW_METRES or (rocky and t<COLD): result = "snow"
+		elif rocky: result = "stone"
 		elif t>0.22 and m<-0.05: result = "desert"
 		elif m>0.3 and h<2.0: result = "swamp"
 		elif m>0.08: result = "forest"

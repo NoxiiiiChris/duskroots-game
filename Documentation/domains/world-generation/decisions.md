@@ -100,3 +100,17 @@ samples its noise at its own domain offset: Simplex is 0 at the origin for every
 v4 spawned every world on the same flat meadow. Player edits compose into the contour
 fields as CSG, so untouched terrain is exactly the generator's. Golden fixture:
 `game/tests/fixtures/generated_world_v5.json`.
+
+## Amendment — terrain v6 (user, 2026-09-29)
+
+Binding source: [alpha-plan §3.2](../../alpha-plan.md) (phase A4.7). Supersedes the v5
+relief above: `TerracedWorldGenerator` v6 (contract `r6-terrain-v6`) builds a continuous
+height from continent, hills (flattened in desert and swamp climates) and mountains
+inside a low-frequency mask; cliff zones snap it down to whole bands (6 m in mountains,
+2.5 m in the lowlands), ramp zones keep the slope as the ways up, micro relief keeps
+plateaus alive, peaks stay below 30 m; stone and snow are mountain biomes. Still 0.25 m
+steps, the same domain offset per seed and the same CSG edits. World generator version 2
+(`WorldDescriptor.GENERATOR_VERSION`): v5 worlds are listed as unsupported and left
+untouched. The v5 golden fixture stays as history; a v6 fixture comes with the A4.7
+phase-end test. Natural cliff walls from 0.5 m are rock (`TerrainCliffRelief`,
+presentation only; collision stays the flat walls).

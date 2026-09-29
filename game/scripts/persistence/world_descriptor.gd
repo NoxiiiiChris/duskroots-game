@@ -8,7 +8,10 @@ extends RefCounted
 ## how the globe looks, never the world.
 
 const SCHEMA := 1
-const GENERATOR_VERSION := 1
+## 2 = terrain v6 (TerracedWorldGenerator.VERSION 6, A4.7, 2026-09-29): v5
+## worlds are listed as unsupported and left untouched (user decision: no
+## compatibility). The chunk request envelope keeps its own format version.
+const GENERATOR_VERSION := 2
 const PREVIEW_VERSION := 1
 const NAME_LIMIT := 32
 const FIELDS := ["schema","world_id","seed","display_name","generator_version","created_unix","preview_version"]

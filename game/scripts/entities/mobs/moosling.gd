@@ -14,13 +14,23 @@ const Typography = preload("res://scripts/presentation/duskroot_typography.gd")
 const DATA_ROOT := "res://assets/runtime/creatures/moosling/v3/"
 const CRACK_SHADER := preload("res://art/shaders/character/dr_creature_crack_glow.gdshader")
 const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
-const PIXEL_SIZE := 0.02
-## Waddle speed (m/s). Walk and flee play at the speed that keeps the feet
-## planted (library.json ground_cycle_m per loop, user decision 2026-09-26);
-## faster catch-up is capped at MAX_ANIMATION_RATE.
-const WALK_SPEED := 1.1
+## World metres per texel (user 2026-09-29, prop stage: ~0.9 m tall beside the player).
+const PIXEL_SIZE := 0.0105
+## Waddle speed (m/s), scaled with the 0.9 m body (user 2026-09-29; was 1.1).
+## Walk and flee play at the speed that keeps the feet planted (library.json
+## ground_cycle_m per loop, user decision 2026-09-26); faster moves are capped
+## at MAX_ANIMATION_RATE.
+const WALK_SPEED := 0.58
+## Moving away from a hectic player: kept when the body shrank (user
+## 2026-09-29); the flee clip plays at MAX_ANIMATION_RATE until the A7 strides.
+const FLEE_SPEED := 1.65
+## Following a tamed player within FOLLOW_NEAR..FOLLOW_FAR: the old pace, kept
+## so the companion keeps up; the walk clip plays at MAX_ANIMATION_RATE there.
+const FOLLOW_SPEED := 1.1
+## A wander leg gives up after this distance at WALK_SPEED (a timeout).
+const WANDER_LEG_METRES := 5.5
 ## Fallback when library.json has no ground_cycle_m for a clip.
-const WALK_CYCLE_METRES := 0.42
+const WALK_CYCLE_METRES := 0.2205
 const MAX_ANIMATION_RATE := 3.5
 const CATCH_UP_SPEED := 4.4
 const ACCELERATION := 9.0
@@ -36,7 +46,14 @@ const FOLLOW_FAR := 3.2
 const FOLLOW_TELEPORT := 22.0
 ## A companion blocked by a cliff rejoins the player after this long.
 const FOLLOW_STUCK_SECONDS := 1.2
-const BODY_RADIUS := 0.3
+## Body at the 0.9 m size (user 2026-09-29: collision, depth, shadow and
+## prompt follow the visible size).
+const BODY_RADIUS := 0.16
+const BODY_HEIGHT := 0.58
+const CONTACT_SHADOW_SIZE := Vector2(0.29,0.15)
+## Grass push radius: the default 0.5 m x the body's size ratio (0.525).
+const PUSH_RADIUS := 0.26
+const PROMPT_HEIGHT := 1.3
 
 var entity: Entity
 var data: Dictionary
@@ -71,6 +88,7 @@ func _ready() -> void:
 	# Stands in the ground cover (pushes and tramples it).
 	add_to_group(GroundCoverField.ACTOR_GROUP)
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,BODY_RADIUS)
+	set_meta(GroundCoverField.PUSH_RADIUS_META,PUSH_RADIUS)
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.MOB_MASK
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA_ROOT+"library.json"))
@@ -85,6 +103,7 @@ func _ready() -> void:
 				paths[key].append(DATA_ROOT+clip+"/"+direction+"/frame_%02d.png" % i)
 	visual.sprite_frames = SpriteAnimationSystem.build_image_sequences(clips,paths,Vector2(data.frame_size[0],data.frame_size[1]))
 	visual.pixel_size = PIXEL_SIZE
+	visual.scale = CardinalFacing.UPRIGHT_SCALE
 	visual.centered = false
 	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
@@ -101,7 +120,7 @@ func _ready() -> void:
 	visual.material_override = crack_material
 	add_child(visual)
 	sun_shadow = SpriteSunShadow.attach(visual)
-	contact_shadow = ContactShadow.create(Vector2(0.55,0.28))
+	contact_shadow = ContactShadow.create(CONTACT_SHADOW_SIZE)
 	add_child(contact_shadow)
 	visual.animation_finished.connect(_on_animation_finished)
 	visual.play("idle_south")
@@ -109,9 +128,9 @@ func _ready() -> void:
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = BODY_RADIUS
-	capsule.height = 0.9
+	capsule.height = BODY_HEIGHT
 	shape.shape = capsule
-	shape.position.y = 0.45
+	shape.position.y = BODY_HEIGHT*0.5
 	add_child(shape)
 	prompt = Label3D.new()
 	prompt.font = Typography.LORE_BOLD
@@ -120,7 +139,7 @@ func _ready() -> void:
 	prompt.outline_size = 12
 	prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	prompt.no_depth_test = true
-	prompt.position.y = 2.0
+	prompt.position.y = PROMPT_HEIGHT
 	prompt.visible = false
 	add_child(prompt)
 
@@ -180,7 +199,7 @@ func _physics_process(delta: float) -> void:
 				var angle := _roll()*TAU
 				wander_to = home+Vector3(cos(angle),0,sin(angle))*(1.0+_roll()*3.0)
 				state = State.WANDER
-				timer = 5.0
+				timer = WANDER_LEG_METRES/WALK_SPEED
 			elif state==State.WANDER:
 				var to_target := wander_to-global_position
 				to_target.y = 0.0
@@ -206,7 +225,7 @@ func _physics_process(delta: float) -> void:
 				timer = 1.5
 			else:
 				move = -to_player.normalized()
-				speed = WALK_SPEED*1.5
+				speed = FLEE_SPEED
 		State.FOLLOW:
 			if distance>FOLLOW_TELEPORT or stuck_time>FOLLOW_STUCK_SECONDS:
 				stuck_time = 0.0
@@ -218,7 +237,7 @@ func _physics_process(delta: float) -> void:
 				speed = clampf(distance*1.2,WALK_SPEED,CATCH_UP_SPEED)
 			elif distance>FOLLOW_NEAR:
 				move = to_player.normalized()
-				speed = WALK_SPEED
+				speed = FOLLOW_SPEED
 			else:
 				_face(to_player)
 	if tame_playing: move = Vector3.ZERO
@@ -286,7 +305,7 @@ func _process(_delta: float) -> void:
 	var clip := visual.animation
 	# The game lifts the sprite for jumps (library.json height_px, game pixels).
 	var heights: Array = data.get("height_px",{}).get(clip.get_slice("_",0),[])
-	visual.position.y = float(heights[visual.frame])*PIXEL_SIZE if visual.frame<heights.size() else 0.0
+	visual.position.y = CardinalFacing.upright_metres(float(heights[visual.frame]),visual.pixel_size) if visual.frame<heights.size() else 0.0
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
 	var texture := visual.sprite_frames.get_frame_texture(clip,visual.frame)

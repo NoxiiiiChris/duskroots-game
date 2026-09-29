@@ -20,8 +20,12 @@ const SHOTS := [
 	{"name":"pounce_e_noon","minute":720,"part":"pounce","dirs":["east"],"frames":[0,1,2,3,4,5,6,7,8]},
 	{"name":"jump_se_night","minute":1380,"part":"jump","dirs":["south-east"],"frames":[0,1,2,3,4,5,6]},
 ]
-const SPACING := 1.3
-const CAMERA_SIZE := 12.0
+## Framing for the 0.9 m fox (2026-09-29 size check; was 1.3 / 12 / 2.3 for
+## the old ~1.9 m sprite). The player crop keeps PLAYER_LIFT.
+const SPACING := 0.51
+const CAMERA_SIZE := 5.8
+const CROP_LIFT := 1.11
+const PLAYER_LIFT := 2.2
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -98,9 +102,9 @@ func run() -> void:
 		image.save_png(path+".png")
 		# Crop around the row (paws to tail tip) and the player, x2 nearest.
 		var box := Rect2(app.camera.unproject_position(app.player.global_position),Vector2.ZERO)
-		box = box.expand(app.camera.unproject_position(app.player.global_position+Vector3(0,2.2,0)))
+		box = box.expand(app.camera.unproject_position(app.player.global_position+Vector3(0,PLAYER_LIFT,0)))
 		for fox in shown:
-			for lift in [0.0,2.3]:
+			for lift in [0.0,CROP_LIFT]:
 				box = box.expand(app.camera.unproject_position(fox.global_position+Vector3(0,lift,0)))
 		# unproject_position works in viewport units; the captured image may be larger.
 		var to_image: Vector2 = Vector2(image.get_size())/app.camera.get_viewport().get_visible_rect().size

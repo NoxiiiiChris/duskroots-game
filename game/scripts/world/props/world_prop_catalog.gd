@@ -79,18 +79,26 @@ func parse(data: Variant, texture_root: String) -> void:
 			_total_weight[key] = int(_total_weight.get(key,0))+int(prop.biomes[biome])
 
 func _validated(entry: Variant, texture_root: String) -> Dictionary:
+	var problems: Array[String] = []
+	var prop := validated(entry,texture_root,problems)
+	errors.append_array(PackedStringArray(problems))
+	return prop
+
+## One manifest entry as a prop dictionary ({} when invalid or not loadable,
+## the reason appended to `problems`). Also builds FurnitureSprites' props.
+static func validated(entry: Variant, texture_root: String, problems: Array[String]) -> Dictionary:
 	if not entry is Dictionary:
-		errors.append("Prop entry is not an object")
+		problems.append("Prop entry is not an object")
 		return {}
 	var id := str(entry.get("id",""))
 	if not DuskrootsAssetContract.safe_id(id):
-		errors.append("Invalid prop id: "+id)
+		problems.append("Invalid prop id: "+id)
 		return {}
 	if str(entry.get("status","")) not in LOADABLE:
 		return {}
 	var texture_path := str(entry.get("texture",""))
 	if not texture_path.begins_with(texture_root) or texture_path.contains("..") or not ResourceLoader.exists(texture_path):
-		errors.append("Missing or out-of-root texture: "+id)
+		problems.append("Missing or out-of-root texture: "+id)
 		return {}
 	var texture := load(texture_path) as Texture2D
 	var anchor: Variant = entry.get("anchor_px")
@@ -110,13 +118,13 @@ func _validated(entry: Variant, texture_root: String) -> Dictionary:
 			or not is_finite(radius) or radius<0.0 or radius>4.0 or weight<0 or weight>100 or layer not in LAYERS \
 			or not is_finite(wind) or wind<0.0 or wind>2.0 \
 			or str(entry.get("category","")) not in CATEGORIES:
-		errors.append("Invalid prop metadata: "+id)
+		problems.append("Invalid prop metadata: "+id)
 		return {}
 	var size := texture.get_size()
 	var ax := float(anchor[0])
 	var ay := float(anchor[1])
 	if ax<0.0 or ay<0.0 or ax>size.x or ay>size.y:
-		errors.append("Anchor outside texture: "+id)
+		problems.append("Anchor outside texture: "+id)
 		return {}
 	var footprint := Vector2.ZERO
 	var offset := Vector2.ZERO
@@ -124,7 +132,7 @@ func _validated(entry: Variant, texture_root: String) -> Dictionary:
 		footprint = _pair(entry.collision_footprint_m,0.0,8.0)
 		offset = _pair(entry.get("collision_offset_m",[0.0,0.0]),-8.0,8.0)
 		if not footprint.is_finite() or not offset.is_finite() or footprint.x<=0.0 or footprint.y<=0.0:
-			errors.append("Invalid prop footprint: "+id)
+			problems.append("Invalid prop footprint: "+id)
 			return {}
 	var normal: Texture2D = null
 	var depth := 0.0
@@ -132,7 +140,7 @@ func _validated(entry: Variant, texture_root: String) -> Dictionary:
 	if not normal_path.is_empty():
 		depth = float(entry.get("depth_strength",0.0)) if typeof(entry.get("depth_strength")) in [TYPE_INT,TYPE_FLOAT] else -1.0
 		if not normal_path.begins_with(texture_root) or normal_path.contains("..") or not is_finite(depth) or depth<0.0 or depth>2.0:
-			errors.append("Invalid prop depth map: "+id)
+			problems.append("Invalid prop depth map: "+id)
 			return {}
 		# A missing or mis-sized map falls back to the flat sprite.
 		if ResourceLoader.exists(normal_path):
@@ -146,7 +154,7 @@ func _validated(entry: Variant, texture_root: String) -> Dictionary:
 	var depth_metres := _number(entry.get("depth_m"),0.0,50.0)
 	var depth_origin := _number(entry.get("depth_origin_m"),-50.0,50.0)
 	if is_nan(depth_metres) or is_nan(depth_origin):
-		errors.append("Invalid prop true depth: "+id)
+		problems.append("Invalid prop true depth: "+id)
 		return {}
 	if normal==null:
 		depth_metres = 0.0
@@ -156,7 +164,7 @@ func _validated(entry: Variant, texture_root: String) -> Dictionary:
 	var crystal_path := str(entry.get("crystal_mask",""))
 	if not crystal_path.is_empty():
 		if not crystal_path.begins_with(texture_root) or crystal_path.contains("..") or not entry.get("crystal_elements") is Dictionary:
-			errors.append("Invalid prop crystal mask: "+id)
+			problems.append("Invalid prop crystal mask: "+id)
 			return {}
 		if ResourceLoader.exists(crystal_path):
 			crystal = load(crystal_path) as Texture2D

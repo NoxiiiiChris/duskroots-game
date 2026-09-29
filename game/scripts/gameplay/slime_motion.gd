@@ -7,9 +7,23 @@ signal contact_hit(target: Node3D)
 const AnimationSystem = preload("res://scripts/presentation/sprite_animation_system.gd")
 const DATA_ROOT := "res://assets/runtime/creatures/slime/v3/"
 const RAMP_SHADER := preload("res://art/shaders/character/dr_creature_palette_ramp.gdshader")
+## The player's body radius (contact_reach).
+const PlayerScript := preload("res://scripts/gameplay/player.gd")
 ## Clips that play once and then hand back to idle/walk (death holds its last pose).
 const ONE_SHOT_INTERRUPTS := ["hurt","spawn"]
-const PIXEL_SIZE := 0.025
+## World metres per texel (user 2026-09-29, prop stage: the normal slime
+## reads 0.7 m beside the player; SlimeBrain.SIZES scale the classes).
+const PIXEL_SIZE := 0.0144
+## Body of the normal class at 0.7 m (user 2026-09-29: collision, depth, grass
+## push and contact shadow follow the visible size); set_body_scale scales it
+## per SlimeBrain size class.
+const BODY_RADIUS := 0.27
+const BODY_HEIGHT := 0.67
+const CONTACT_SHADOW_SIZE := Vector2(0.46,0.23)
+const PUSH_RADIUS := 0.29
+## A lunge touches the player when the centres come within both body radii
+## plus CONTACT_MARGIN (bodies collide, so the reach must exceed their sum).
+const CONTACT_MARGIN := 0.27
 var data: Dictionary
 var visual := AnimatedSprite3D.new()
 var state := "idle"
@@ -35,15 +49,14 @@ var eye_material := ShaderMaterial.new()
 var marker_log: Array[String] = []
 var sun_shadow: SpriteSunShadow
 var contact_shadow: ContactShadow
-## Centre distance at which a lunge touches a target; bodies now collide, so
-## this must exceed the sum of both capsule radii (0.46 + 0.32).
-const CONTACT_REACH := 1.05
-const BODY_RADIUS := 0.46
+var body_scale := 1.0
+var body_radius := BODY_RADIUS
+var capsule := CapsuleShape3D.new()
+var body_shape := CollisionShape3D.new()
 
 func _ready() -> void:
 	# Stands in the ground cover (pushes and tramples it).
 	add_to_group(GroundCoverField.ACTOR_GROUP)
-	set_meta(GroundCoverField.DEPTH_RADIUS_META,BODY_RADIUS)
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA_ROOT+"library.json"))
 	var clips := {}
 	var paths := {}
@@ -55,7 +68,7 @@ func _ready() -> void:
 			for i in data.timing_ms[clip].size():
 				paths[key].append(DATA_ROOT+clip+"/"+direction+"/frame_%02d.png" % i)
 	visual.sprite_frames = AnimationSystem.build_image_sequences(clips,paths,Vector2(96,96))
-	visual.pixel_size = PIXEL_SIZE
+	visual.scale = CardinalFacing.UPRIGHT_SCALE
 	visual.offset = Vector2(0,24)
 	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -70,20 +83,37 @@ func _ready() -> void:
 		if ramp.has(key): eye_material.set_shader_parameter("ramp_"+key,float(ramp[key]))
 	for key in ["outline_max","eye_min"]:
 		if ramp.has(key): eye_material.set_shader_parameter(key,float(ramp[key]))
-	# Sprite depth rule (A4): depth from the body capsule's front.
-	eye_material.set_shader_parameter("depth_radius",BODY_RADIUS)
 	visual.material_override = eye_material
 	sun_shadow = SpriteSunShadow.attach(visual)
-	contact_shadow = ContactShadow.create(Vector2(0.8,0.4))
+	contact_shadow = ContactShadow.create(CONTACT_SHADOW_SIZE)
 	add_child(contact_shadow)
-	var shape := CollisionShape3D.new()
-	var capsule := CapsuleShape3D.new()
-	capsule.radius = BODY_RADIUS
-	capsule.height = 0.95
-	shape.shape = capsule
-	shape.position.y = 0.48
-	add_child(shape)
+	body_shape.shape = capsule
+	add_child(body_shape)
+	_apply_body()
 	render_pose()
+
+## Sprite, collision, depth, grass push and contact shadow at one scale
+## (SlimeBrain size classes). Before _ready it is only stored; _ready applies it.
+func set_body_scale(factor: float) -> void:
+	body_scale = factor
+	if contact_shadow!=null: _apply_body()
+
+func _apply_body() -> void:
+	body_radius = BODY_RADIUS*body_scale
+	visual.pixel_size = PIXEL_SIZE*body_scale
+	capsule.radius = body_radius
+	capsule.height = maxf(body_radius*2.0,BODY_HEIGHT*body_scale)
+	body_shape.position.y = capsule.height*0.5
+	contact_shadow.base_size = CONTACT_SHADOW_SIZE*body_scale
+	contact_shadow.follow(visual.position.y)
+	# Sprite depth rule (A4): depth from the body capsule's front.
+	eye_material.set_shader_parameter("depth_radius",body_radius)
+	set_meta(GroundCoverField.DEPTH_RADIUS_META,body_radius)
+	set_meta(GroundCoverField.PUSH_RADIUS_META,PUSH_RADIUS*body_scale)
+
+## Centre distance at which a lunge touches the player.
+func contact_reach() -> float:
+	return body_radius+PlayerScript.BODY_RADIUS+CONTACT_MARGIN
 
 func duration_ms() -> float:
 	var total := 0.0
@@ -180,7 +210,7 @@ func advance(delta: float) -> void:
 	if falling_after_death:
 		fall_speed += 160.0*delta
 		height_px = maxf(0,height_px-fall_speed*delta)
-		visual.position.y = height_px*PIXEL_SIZE
+		visual.position.y = CardinalFacing.upright_metres(height_px,visual.pixel_size)
 		if height_px<=0:
 			falling_after_death = false
 			begin("death")
@@ -222,7 +252,7 @@ func advance(delta: float) -> void:
 			for target in contact_targets:
 				if not is_instance_valid(target): continue
 				var nearest := Geometry3D.get_closest_point_to_segment(target.global_position,previous,global_position)
-				if nearest.distance_to(target.global_position)<=CONTACT_REACH:
+				if nearest.distance_to(target.global_position)<=contact_reach():
 					register_hit(target)
 					if dead:
 						render_pose()
@@ -245,7 +275,7 @@ func render_pose() -> void:
 	visual.animation = animation
 	visual.pause()
 	visual.set_frame_and_progress(frame_at(time_ms),0)
-	visual.position.y = height_px*PIXEL_SIZE
+	visual.position.y = CardinalFacing.upright_metres(height_px,visual.pixel_size)
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
 	eye_material.set_shader_parameter("frame_texture",visual.sprite_frames.get_frame_texture(animation,visual.frame))

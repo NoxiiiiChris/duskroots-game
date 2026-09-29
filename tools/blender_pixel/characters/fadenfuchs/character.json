@@ -975,7 +975,7 @@
     "passing"
    ],
    "frame_count_rationale": "Proposal accepted 2026-09-26: lateral-sequence walk, one paw contact every 2 poses, 8 poses x 100 ms = 0.8 s",
-   "ground_cycle_note": "game metres per loop: a stance paw slides 2*A over 4 poses (4*A per loop) x stride 1.4 (deutlich) = 0.252 master m; x 0.02/(1.706667/128) = x1.5 converts master metres to game metres (PIXEL_SIZE 0.02). Planted at 0.47 m/s; fadenfuchs.gd scales playback with the real ground speed",
+   "ground_cycle_note": "game metres per loop: a stance paw slides 2*A over 4 poses (4*A per loop) x stride 1.4 (deutlich) = 0.252 master m; x 0.0079/(1.706667/128) = x0.5925 converts master metres to game metres (PIXEL_SIZE 0.0079; was 0.02 until the 2026-09-29 size check). Planted at 0.187 m/s; fadenfuchs.gd scales playback with the real ground speed",
    "game": {
     "height_px": [
      0,
@@ -1004,7 +1004,7 @@
     "squash": 1.3,
     "stride": 1.4
    },
-   "ground_cycle_m": 0.378
+   "ground_cycle_m": 0.1493
   },
   "flee": {
    "action": "FADENFUCHS_FLEE",
@@ -1061,8 +1061,8 @@
     "squash": 1.6,
     "stride": 2.0
    },
-   "ground_cycle_m": 1.98,
-   "ground_cycle_note": "game metres per loop: in the gallop a stance paw sweeps 0.11 master m in one 100 ms pose (front strike->push, hind strike->push) x stride 2.0 (stark) x1.5 = 3.3 game m/s planted, x 0.6 s loop = 1.98 m"
+   "ground_cycle_m": 0.7821,
+   "ground_cycle_note": "game metres per loop: in the gallop a stance paw sweeps 0.11 master m in one 100 ms pose (front strike->push, hind strike->push) x stride 2.0 (stark) x0.5925 = 1.30 game m/s planted, x 0.6 s loop = 0.782 m"
   },
   "curious": {
    "action": "FADENFUCHS_CURIOUS",

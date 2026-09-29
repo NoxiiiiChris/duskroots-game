@@ -168,7 +168,7 @@ func _build_base() -> void:
 	await _breathe()
 	# Furniture on the ground floor (own plot).
 	var pieces := [["bed",Vector2i(2,5),1],["table",Vector2i(5,6),0],["chair",Vector2i(7,6),0],["shelf",Vector2i(12,6),1],
-		["rug",Vector2i(5,2),0],["plant",Vector2i(1,1),0],["lamp",Vector2i(12,1),0],["lantern",Vector2i(12,8),0],
+		["rug",Vector2i(5,2),0],["plant",Vector2i(1,1),0],["lamp",Vector2i(10,1),0],["lantern",Vector2i(12,8),0],
 		["crystal_lamp",Vector2i(1,8),0],["rift_shelf",Vector2i(4,8),1]]
 	for entry: Array in pieces:
 		var at: Vector2i = home+(entry[1] as Vector2i)

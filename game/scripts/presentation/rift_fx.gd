@@ -224,7 +224,9 @@ static func make_remnant(kind: String, seed_value: int, force: String = "") -> N
 	root.scale = Vector3.ONE*REMNANT_SCALE
 	return root
 
-## World size of one art pixel (the pack props and creatures, 0.025 m).
+## World size of one remnant art pixel (0.025 m, chosen beside the old pack
+## props and creatures; since 2026-09-29 props render at 24 px/m and
+## creatures finer, see prop-and-ground-decisions.md).
 const REMNANT_TEXEL := 0.025
 ## The game camera looks along -CAMERA_OFFSET (22, 22, 22) with UP as up.
 const VIEW_BACK := Vector3(0.57735,0.57735,0.57735)

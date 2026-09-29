@@ -1,11 +1,21 @@
 # Current state — 2026-09-29
 
-The binding plan is [alpha-plan.md](../../Documentation/alpha-plan.md). A1–A4
-are merged into `main`. **A4.5 (ledges, floors, furnishing + the A4.5 QOL
-items)** is built on `feature/a4.5-ledges-floors-furnishing` (worktree
-`.claude/worktrees/relaxed-dhawan-05b9c6`), with `main` and the props queue 4
-branch merged in, and waits for the user's review and merge approval. Build
-state, decisions and verification: [alpha-a45.md](../../Documentation/progress/alpha-a45.md).
+The binding plan is [alpha-plan.md](../../Documentation/alpha-plan.md). A1–A4.5
+are merged into `main` (A4.5 on 2026-09-29 at `7e7a56f5`). Merged on
+2026-09-29 from `claude/inspiring-sammet-6288ba`: the A4.5 follow-ups
+(cutaway corner columns, ground cover after `READY`, furniture batch 1 in
+C+, the prop stage `game/tests/capture_prop_stage.gd` with the binding size
+rule and the creature sizes, alpha-plan §7.2) and the first A4.7 terrain v6
+packages (alpha-plan §3.2,
+[alpha-a47-terrain.md](../../Documentation/progress/alpha-a47-terrain.md)):
+generator v6 (mountains with 6 m cliff tiers, lowland cliffs, ramp zones as
+ways up; world generator version 2) and natural rock cliff walls from 0.5 m
+(`TerrainCliffRelief`, `terrain_cliff.gdshader`, tones against the sun, the
+top's texels over the rim; review stage `capture_cliff_stage.gd`). The open
+A4.7 points (digging on the new terrain without glitches, rock and bare
+ground, streams and waterfalls, ledges, landmarks, mesher speed-up)
+continue in a fresh session.
+Build state, decisions and verification: [alpha-a45.md](../../Documentation/progress/alpha-a45.md).
 All test suites under `game/tests/test_*.gd` were deleted on 2026-09-29 by
 the user's decision (partly outdated); review captures and fixtures stay.
 The sections below the next heading are the 2026-09-23 baseline and are

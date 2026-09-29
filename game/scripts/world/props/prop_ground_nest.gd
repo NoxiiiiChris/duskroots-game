@@ -90,7 +90,8 @@ static func stand(image: Image, prop: Dictionary, flip: bool, spread: float) -> 
 		half_width = maxf(half_width,footprint.x*0.5/pixel)
 		depth = footprint.y
 		centre_x = lerpf(centre_x,ax+(-offset.x if flip else offset.x)/pixel,0.5)
-	var half_height := maxf(1.5,depth*0.5*SCREEN_RISE/pixel)
+	# Rows stand WorldPropScatter.row_metres tall (square on screen).
+	var half_height := maxf(1.5,depth*0.5*SCREEN_RISE/WorldPropScatter.row_metres(prop))
 	return {"cx":centre_x,"a":half_width*spread,"b":half_height*spread,"cy":lowest+1-half_height*spread,"lowest":lowest}
 
 static func _build(prop: Dictionary, style: Dictionary, flip: bool, variant: int, tint: Color) -> Dictionary:
@@ -100,12 +101,13 @@ static func _build(prop: Dictionary, style: Dictionary, flip: bool, variant: int
 	if image.is_compressed(): image.decompress()
 	if flip: image.flip_x()
 	var pixel: float = prop.pixel_size
+	var row := WorldPropScatter.row_metres(prop)
 	var anchor: Vector2 = prop.anchor
 	var ax: float = image.get_width()-anchor.x if flip else anchor.x
 	var ellipse := stand(image,prop,flip,float(style.spread))
 	if ellipse.is_empty(): return {}
-	var height := maxi(3,roundi(float(style.height_m)/pixel))
-	var drop := maxi(1,roundi(float(style.drop_m)/pixel))
+	var height := maxi(3,roundi(float(style.height_m)/row))
+	var drop := maxi(1,roundi(float(style.drop_m)/row))
 	var a: float = ellipse.a
 	var b: float = ellipse.b
 	var left := floori(ellipse.cx-a)-height
@@ -121,8 +123,8 @@ static func _build(prop: Dictionary, style: Dictionary, flip: bool, variant: int
 	# row stays above the ground.
 	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
 	var offset: Vector2 = prop.get("footprint_offset",Vector2.ZERO)
-	var front: float = maxf(maxf(0.0,offset.y+footprint.y*0.5),(top+rows-anchor.y)*pixel/SCREEN_RISE)+CLEARANCE
-	return {"mesh":_quad(Vector2(left-ax,anchor.y-top)*pixel,Vector2(width,rows)*pixel),
+	var front: float = maxf(maxf(0.0,offset.y+footprint.y*0.5),(top+rows-anchor.y)*row/SCREEN_RISE)+CLEARANCE
+	return {"mesh":_quad(Vector2((left-ax)*pixel,(anchor.y-top)*row),Vector2(width*pixel,rows*row)),
 		"material":_material(ImageTexture.create_from_image(canvas),tint),"front":front}
 
 static func _quad(top_left: Vector2, size: Vector2) -> ArrayMesh:

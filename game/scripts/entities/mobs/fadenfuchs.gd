@@ -17,10 +17,18 @@ const CRACK_SHADER := preload("res://art/shaders/character/dr_creature_crack_glo
 const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
 ## character.json bands.thread (sRGB): the cream thread lines glow.
 const THREAD_COLOUR := Vector3(250.0,242.0,214.0)
-const PIXEL_SIZE := 0.02
+## World metres per texel (user 2026-09-29, prop stage: ~0.9 m to the tail
+## tip beside the player; the juvenile's frames are 0.7 of that).
+const PIXEL_SIZE := 0.0079
 ## Speeds (m/s). Walk and flee play at the rate that keeps the paws planted
-## (library.json ground_cycle_m), capped at MAX_ANIMATION_RATE.
-const WANDER_SPEED := 0.75
+## (library.json ground_cycle_m), capped at MAX_ANIMATION_RATE. The wander
+## pace scaled with the 0.9 m body (user 2026-09-29; was 0.75), flee and
+## pounce stayed.
+const WANDER_SPEED := 0.3
+## A wander leg gives up after this distance at WANDER_SPEED (a timeout).
+const WANDER_LEG_METRES := 4.5
+## Fallback when library.json has no ground_cycle_m for a clip (the walk).
+const WALK_CYCLE_METRES := 0.1493
 const FLEE_SPEED := 2.6
 const JUVENILE_SPEED := 0.85
 const MAX_ANIMATION_RATE := 3.5
@@ -44,8 +52,13 @@ const HOP_MAX := 1.3
 const HOP_CLEARANCE := 0.15
 const HOP_LOOKAHEAD := 0.45
 const GRAVITY := 24.0
-## Body radius of an adult (scaled by library.json variant_scale).
-const BODY_RADIUS := 0.32
+## Body of an adult at the 0.9 m size, scaled by library.json variant_scale
+## (user 2026-09-29: collision, depth and shadow follow the visible size).
+const BODY_RADIUS := 0.13
+const BODY_HEIGHT := 0.48
+const CONTACT_SHADOW_SIZE := Vector2(0.28,0.13)
+## Grass push radius: the default 0.5 m x the body's size ratio (0.395).
+const PUSH_RADIUS := 0.2
 
 var entity: Entity
 var juvenile := false
@@ -118,6 +131,7 @@ func _ready() -> void:
 				paths[key] = indices.map(func(i) -> String: return root+clip+"/"+direction+"/frame_%02d.png" % int(i))
 	visual.sprite_frames = SpriteAnimationSystem.build_image_sequences(clips,paths,Vector2(data.frame_size[0],data.frame_size[1]))
 	visual.pixel_size = PIXEL_SIZE
+	visual.scale = CardinalFacing.UPRIGHT_SCALE
 	visual.centered = false
 	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
@@ -135,7 +149,7 @@ func _ready() -> void:
 	add_child(visual)
 	sun_shadow = SpriteSunShadow.attach(visual)
 	var scale_factor := float(data.get("variant_scale",1.0))
-	contact_shadow = ContactShadow.create(Vector2(0.7,0.34)*scale_factor)
+	contact_shadow = ContactShadow.create(CONTACT_SHADOW_SIZE*scale_factor)
 	add_child(contact_shadow)
 	visual.animation_finished.connect(_on_animation_finished)
 	_play("idle")
@@ -144,7 +158,12 @@ func _ready() -> void:
 	var capsule := CapsuleShape3D.new()
 	body_radius = BODY_RADIUS*scale_factor
 	capsule.radius = body_radius
-	capsule.height = maxf(capsule.radius*2.0,1.0*scale_factor)
+	capsule.height = maxf(body_radius*2.0,BODY_HEIGHT*scale_factor)
+	# Sprite depth rule (A4): depth from the body capsule's front; the ground
+	# cover yields around the same radius.
+	for material: ShaderMaterial in [crack_material,halo_material]: material.set_shader_parameter("depth_radius",body_radius)
+	set_meta(GroundCoverField.DEPTH_RADIUS_META,body_radius)
+	set_meta(GroundCoverField.PUSH_RADIUS_META,PUSH_RADIUS*scale_factor)
 	shape.shape = capsule
 	shape.position.y = capsule.height*0.5
 	add_child(shape)
@@ -253,7 +272,7 @@ func _choose_idle_action() -> void:
 		var angle := _roll()*TAU
 		wander_to = home+Vector3(cos(angle),0,sin(angle))*(1.5+_roll()*4.0)
 		state = State.WANDER
-		timer = 6.0
+		timer = WANDER_LEG_METRES/WANDER_SPEED
 
 func _start_rest(kind: String, seconds: float) -> void:
 	if not frame_maps.has(kind+"_enter"): return
@@ -403,7 +422,7 @@ func _animate(moving: bool, speed: float) -> void:
 	if part=="walk" or part=="flee":
 		var cycle_seconds := 0.0
 		for ms in data.timing_ms[part]: cycle_seconds += float(ms)/1000.0
-		var metres := float(data.get("ground_cycle_m",{}).get(part,0.4))
+		var metres := float(data.get("ground_cycle_m",{}).get(part,WALK_CYCLE_METRES))
 		visual.speed_scale = clampf(speed/(metres/maxf(0.05,cycle_seconds)),0.5,MAX_ANIMATION_RATE)
 	else:
 		visual.speed_scale = 1.0
@@ -415,7 +434,7 @@ func _process(_delta: float) -> void:
 	# The game lifts the sprite for the pounce (library.json height_px, game pixels).
 	var heights: Array = data.get("height_px",{}).get(clip,[])
 	var source := _source_frame()
-	visual.position.y = float(heights[source])*PIXEL_SIZE if air=="" and source<heights.size() else maxf(0.0,air_y-global_position.y)
+	visual.position.y = CardinalFacing.upright_metres(float(heights[source]),visual.pixel_size) if air=="" and source<heights.size() else maxf(0.0,air_y-global_position.y)
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
 	var texture := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame)

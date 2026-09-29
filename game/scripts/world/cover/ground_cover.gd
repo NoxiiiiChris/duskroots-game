@@ -76,8 +76,8 @@ const NAME := "GroundCover"
 ## A point moved d toward the camera rises d*SCREEN_RISE on the same pixel.
 const SCREEN_RISE := 0.70710678
 ## Sine and cosine of the view's elevation (iso camera, 35.26 deg).
-const VIEW_SIN := 0.57735027
-const VIEW_COS := 0.81649658
+const VIEW_SIN := CardinalFacing.VIEW_SIN
+const VIEW_COS := CardinalFacing.VIEW_COS
 
 static var _material: ShaderMaterial
 static var _mesh: QuadMesh
@@ -386,11 +386,12 @@ static func stand_of(prop: Dictionary, flip: bool) -> Dictionary:
 		var ellipse := PropGroundNest.stand(image,prop,flip,1.0)
 		if not ellipse.is_empty():
 			var pixel: float = prop.pixel_size
+			var row := WorldPropScatter.row_metres(prop)
 			var anchor: Vector2 = prop.anchor
 			var ax: float = image.get_width()-anchor.x if flip else anchor.x
 			var depth := _image(prop.get("normal_texture"),flip) if float(prop.get("depth_metres",0.0))>0.0 else null
-			result = {"x":(ellipse.cx-ax)*pixel,"front":(ellipse.lowest+1-anchor.y)*pixel/SCREEN_RISE,
-				"half":ellipse.a*pixel,"low":image.get_height()*pixel<TALL_PROP_METRES,
+			result = {"x":(ellipse.cx-ax)*pixel,"front":(ellipse.lowest+1-anchor.y)*row/SCREEN_RISE,
+				"half":ellipse.a*pixel,"low":image.get_height()*row<TALL_PROP_METRES,
 				"rim":_rim(image,depth,prop,ax,int(ellipse.lowest))}
 	_stands[key] = result
 	return result
@@ -411,8 +412,9 @@ static func _image(texture: Texture2D, flip: bool) -> Image:
 static func _rim(image: Image, depth: Image, prop: Dictionary, ax: float, lowest: int) -> PackedVector2Array:
 	var result := PackedVector2Array()
 	var pixel: float = prop.pixel_size
+	var row := WorldPropScatter.row_metres(prop)
 	var anchor_y: float = (prop.anchor as Vector2).y
-	var reach := roundi(RIM_REACH/pixel)
+	var reach := roundi(RIM_REACH/row)
 	for x in range(0,image.get_width(),RIM_PX):
 		var bottom := -1
 		var at := -1
@@ -425,7 +427,7 @@ static func _rim(image: Image, depth: Image, prop: Dictionary, ax: float, lowest
 					break
 		if bottom<0: continue
 		# The contour's lower edge, sprite metres above the anchor.
-		var height := (anchor_y-bottom-1)*pixel
+		var height := (anchor_y-bottom-1)*row
 		var z := -height/SCREEN_RISE
 		var alpha := _depth_at(depth,at,bottom)
 		if alpha>0.0:
@@ -437,13 +439,14 @@ static func _rim(image: Image, depth: Image, prop: Dictionary, ax: float, lowest
 		result.append(Vector2((x+RIM_PX-ax)*pixel,z+RIM_SECOND))
 	return result
 
-## The true point of a sprite pixel with depth map alpha `alpha` at sprite
+## The true point of a sprite pixel with depth map alpha `alpha` at quad
 ## height `height` above the anchor (world_prop_wind.gdshader: its view
 ## depth is depth_origin - (1 - alpha) * depth_metres in front of the ground
-## origin, scaled like the sprite by VIEW_COS): (z toward the camera, height
-## above the ground), metres.
+## origin; the quad's rows stand WorldPropScatter.row_metres tall, so that
+## point lies on the pixel's view ray): (z toward the camera, height above
+## the ground), metres.
 static func true_point(prop: Dictionary, alpha: float, height: float) -> Vector2:
-	var toward := VIEW_COS*(float(prop.depth_origin)-(1.0-alpha)*float(prop.depth_metres))-height*VIEW_SIN
+	var toward := float(prop.depth_origin)-(1.0-alpha)*float(prop.depth_metres)-height*VIEW_SIN
 	return Vector2(VIEW_COS*toward,height+VIEW_SIN*toward)
 
 ## Depth map alpha of a texel (outline texels: their farthest neighbour's,

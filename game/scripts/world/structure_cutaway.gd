@@ -20,9 +20,15 @@ func cut_top(column: Vector2i) -> int:
 	var high: Vector2i = cut.high
 	var result := 2147483647
 	if column.x>=low.x-1 and column.x<=high.x+1 and column.y>=low.y-1 and column.y<=high.y+1: result = int(cut.ceiling)
-	if not cut.cellar and column.x>=low.x and column.x<=high.x+1 and column.y>=low.y and column.y<=high.y+1:
-		result = mini(result,int(cut.floor)+CUT_STEPS)
+	if not cut.cellar and _in_cut(column,low,high): result = mini(result,int(cut.floor)+CUT_STEPS)
 	return result
+
+## Columns cut at floor + 1 m: the room, its camera-side walls, and the two
+## corners where a far wall meets a camera-side wall (they belong to the
+## camera-side wall, user 2026-09-29: no lone full-height column).
+static func _in_cut(column: Vector2i, low: Vector2i, high: Vector2i) -> bool:
+	if column.x>=low.x and column.x<=high.x+1 and column.y>=low.y and column.y<=high.y+1: return true
+	return column==Vector2i(low.x-1,high.y+1) or column==Vector2i(high.x+1,low.y-1)
 
 ## Visible height (m above `base`) of a door or window in the cut
 ## camera-side walls of the home room (INF elsewhere); collision stays.
@@ -47,7 +53,7 @@ func _build_caps(low: Vector2i, high: Vector2i, floor: int) -> void:
 	var authority := view.world.authority
 	var level := floor+CUT_STEPS
 	var top := float(level)*STEP-0.002
-	var inside := func(column: Vector2i) -> bool: return column.x>=low.x and column.x<=high.x+1 and column.y>=low.y and column.y<=high.y+1
+	var inside := func(column: Vector2i) -> bool: return _in_cut(column,low,high)
 	var surfaces := {}
 	for z in range(low.y-1,high.y+2):
 		for x in range(low.x-1,high.x+2):
@@ -105,11 +111,13 @@ static func _cap_crown(st: SurfaceTool, column: Vector2i, y: float, open: Array)
 			st.set_uv2(Vector2(0,float(vertex[1])))
 			st.add_vertex(vertex[0])
 
-## A vertical face on `side` of a cut column, from the cut up to `top_y`.
+## A vertical face on `side` of a cut column, from the cut up to `top_y`,
+## CAP_NUDGE toward the neighbour: the corner strips (_in_cut) start right
+## on the column edge, with no EDGE margin to keep a face there.
 static func _cap_face(st: SurfaceTool, column: Vector2i, side: Vector2i, bottom: float, top_y: float) -> void:
 	if top_y<=bottom: return
-	var x0 := column.x*COLUMN
-	var z0 := column.y*COLUMN
+	var x0 := column.x*COLUMN+side.x*CAP_NUDGE
+	var z0 := column.y*COLUMN+side.y*CAP_NUDGE
 	var a: Vector3
 	var b: Vector3
 	match side:
@@ -134,10 +142,13 @@ const CUT_STEPS := 4
 
 ## Cutaway rect margin past the column edges (m), see set_room.
 const EDGE := 0.05
+## Cap faces sit this far off their column edge (m), see _cap_face.
+const CAP_NUDGE := 0.01
 
 ## Home cutaway (A4, user decision "roof hidden + cutaway"): `room` from
 ## HousingRooms ({} = off). Terrain shaders hide everything above 1 m over
-## the room and its camera-side walls (global uniforms); roof plates above
+## the room and its camera-side walls including the two far corners
+## (`_in_cut`; global uniforms); roof plates above
 ## the room are left out of the chunk meshes.
 ## A4.5 (3A per floor): everything above the ceiling of the player's floor
 ## over the room and all its walls goes too (`cutaway_outer`). A cellar (the
@@ -163,7 +174,7 @@ func set_room(room: Dictionary) -> void:
 				for dx in range(-1,2): touched[chunk+Vector2i(dx,dy)] = true
 	cut = next
 	if next.is_empty():
-		for name: String in ["cutaway_rect","cutaway_outer","cutaway_fade"]: RenderingServer.global_shader_parameter_set(name,Vector4.ZERO)
+		for name: String in ["cutaway_rect","cutaway_outer","cutaway_fade","cutaway_near_row","cutaway_near_col"]: RenderingServer.global_shader_parameter_set(name,Vector4.ZERO)
 		_drop_caps()
 	else:
 		# The camera looks from +x/+z: the walls at the high sides face it.
@@ -174,6 +185,12 @@ func set_room(room: Dictionary) -> void:
 		# near walls' outer faces (they are cut).
 		var near := Vector4(low.x*COLUMN+EDGE,low.y*COLUMN+EDGE,(high.x+2)*COLUMN+EDGE,(high.y+2)*COLUMN+EDGE)
 		RenderingServer.global_shader_parameter_set("cutaway_rect",Vector4.ZERO if next.cellar else near)
+		# The camera-side wall strips out to the far corners (_in_cut): the
+		# row along x at z = high.y+1, the column along z at x = high.x+1.
+		var row := Vector4((low.x-1)*COLUMN,(high.y+1)*COLUMN+EDGE,near.z,near.w)
+		var col := Vector4((high.x+1)*COLUMN+EDGE,(low.y-1)*COLUMN,near.z,near.w)
+		RenderingServer.global_shader_parameter_set("cutaway_near_row",Vector4.ZERO if next.cellar else row)
+		RenderingServer.global_shader_parameter_set("cutaway_near_col",Vector4.ZERO if next.cellar else col)
 		RenderingServer.global_shader_parameter_set("cutaway_floor",float(next.floor)*STEP)
 		RenderingServer.global_shader_parameter_set("cutaway_outer",Vector4((low.x-1)*COLUMN,(low.y-1)*COLUMN,(high.x+2)*COLUMN,(high.y+2)*COLUMN))
 		RenderingServer.global_shader_parameter_set("cutaway_ceiling",float(next.ceiling)*STEP-0.001)

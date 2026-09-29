@@ -76,3 +76,15 @@ cutaway_fade={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+cutaway_near_row={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+cutaway_near_col={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+sun_direction={
+"type": "vec3",
+"value": Vector3(-0.574, 0.819, 0)
+}
