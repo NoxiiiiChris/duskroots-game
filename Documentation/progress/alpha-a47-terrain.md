@@ -9,9 +9,10 @@ Status (2026-09-29): **generator v6 spike and natural rock walls done** on
 merged into `main`; the open points below go to a fresh session (user
 2026-09-29). Relief approved; bare ground and rock ground, streams,
 landmarks, ledges and the mesher speed-up follow.
-The digging, mesher split/speed-up and natural rock ground + bare ground
-packages are done on branch `claude/intelligent-rhodes-d40d41`; next: streams
-and waterfalls (ask the approach).
+The digging, mesher split/speed-up, natural rock ground + bare ground and
+streams/waterfalls packages are done on branch `claude/intelligent-rhodes-d40d41`
+(streams: `76ad027d`); next: ledges/overhangs on real cliffs and landmarks (ask
+the frequency), then the phase end.
 
 ## Starting point in the code (checked 2026-09-29)
 
@@ -286,6 +287,53 @@ band "only at real edges", patches "leave as is", tiles "refine".
   frame-time A/B was invalid (the window did not draw; cost: +3 value noises
   per top fragment in biomes with a bare set).
 
+## Streams and waterfalls (2026-09-29)
+
+Commit `76ad027d` on `claude/intelligent-rhodes-d40d41`. Approach chosen by
+the user: regional traces (alpha-plan §3.2 "Streams approach"). Decisions
+after the first prototype and the user's reviews are in alpha-plan §3.2
+("Streams build", "Unified water look", "Ground cover on water").
+
+- Water fills the cut bed from bank to bank, so the width adapts to the
+  channel the terrain gives (user: "natural width adapted to the channels");
+  this replaced an earlier fixed-width ribbon prototype.
+- Frequency medium: 80 % of the 64 m regions get a spring (none in deserts).
+  Traces are at most 64 cells, merge into wider streams and end at lakes, in
+  hollows (end pond, not in desert/snow) or at the length limit. Flat
+  terraces are crossed with a straight-on bias.
+- The generator cuts stream cells one step (below lake level at mouths, so
+  the water lies flush with the lake). Gravel bed (scree tile) in the top
+  shader. Falls/cascades are sheets at steps between beds or into a lake,
+  with foam below; frozen streams are ice; natural rock flattens at falls.
+- Edits: water hides in stream cells whose edit column changed; the A1
+  flooding rule stays.
+- Unified water look (user chose "lakes as the model"): streams, clear ponds
+  (all ponds outside the swamp and the streams' end ponds) and puddles use
+  the lake palette (foam, rim, shallow/mid tones, glint dashes; clear ponds
+  over a sandy bed like the lakes'). Swamp ponds stay murky as the biome
+  variant.
+- No ground cover on puddles and streams (user: "grass stays out"). The
+  ground-cover session implements it on its branch (`GroundCover.cover_of`:
+  no cover where `cell.has("stream")`; puddles/ponds are already free in
+  `main` since `6d45b64f`). This branch carries a one-line equivalent in
+  `ground_cover.gd`; take the cover session's version at the merge.
+- Verification: in-game captures on seeds 1 and 3 (`capture_streams.gd`:
+  waterfall, cascade, mouth, frozen, pond, puddle); stage dig verify 91 cells,
+  0 differences. Two Sonnet reviews; findings fixed (thread safety, ring
+  reach, reference cycle, pools on streams, ramp skirts, lake falls,
+  allocation-free flat path).
+- Measurements: mesher A/B with springs off vs on: +4-8 % per chunk (editor
+  build, machine loaded). World start with vs without streams identical
+  (~6.5 s editor, seed 1), but the world start is now 6.5-8.3 s under the
+  current machine load against 3.7-4.8 s earlier: **open** for the phase-end
+  performance check (deadline 10 s).
+- Open from this package: once during rapid-hop captures the world failed
+  with "Stale collision completion" (not reproducible; a streaming race under
+  teleport hops, not stream-related as far as known). The generator
+  CONTRACT/VERSION is unchanged although streams change cell levels (v6
+  worlds are pre-release; decide at the phase end with the user). End ponds
+  may reach ~0.9 m over a chunk edge (owned by the end cell's chunk).
+
 ## Research (2026-09-29, Sonnet, sources in the session log)
 
 - Cliff looks: the "stacked" cause is the wall UV (2 m vertical period,
@@ -343,8 +391,8 @@ Order decided by the user 2026-09-29 (alpha-plan §3.2).
   ground (edges, patches, per biome, never at props)~~ — done, see "Natural
   rock ground and bare ground" above. Trails deferred to A5.5/A7 (user
   2026-09-29).
-- Streams and waterfalls: regional traces chosen (user 2026-09-29), see
-  alpha-plan §3.2 "Streams approach".
+- ~~Streams and waterfalls~~ — done (`76ad027d`), see "Streams and
+  waterfalls" above.
 - Ledges and overhangs on real cliffs, landmarks (needles and mesas, rift
   sites, giant trees, stone circles/ruins; ask the frequency).
 - Optional later: foot rubble and rim tufts as scattered modules; a
@@ -353,7 +401,15 @@ Order decided by the user 2026-09-29 (alpha-plan §3.2).
   chosen this round; ground cover for the other biomes stays on the queue 4
   list.
 - Open measurements for the phase-end performance check: mesher cost of the
-  bare-ground edge distance and shader cost of the bare atlas (see above).
+  bare-ground edge distance and shader cost of the bare atlas (see above);
+  world start 6.5-8.3 s under the current machine load vs 3.7-4.8 s earlier
+  (deadline 10 s; streams add no measurable start time).
+- Open from streams: "Stale collision completion" once under rapid teleport
+  hops (not reproducible); generator CONTRACT/VERSION unchanged although
+  streams change cell levels (decide with the user at the phase end); end
+  ponds may reach ~0.9 m over a chunk edge.
+- Merge note: take the ground-cover session's `GroundCover.cover_of` stream
+  exclusion instead of this branch's one-line equivalent in `ground_cover.gd`.
 - Starter reachability for A7 (from the spawn check) stays open.
 - End of the phase: one new test (at most two runs) and a rebuilt
   `tools/check.py`, docs, project state, memory, a Sonnet review, then ask
