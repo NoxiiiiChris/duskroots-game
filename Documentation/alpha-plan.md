@@ -361,6 +361,12 @@ the user's Meshy models (eight directions, C+), state machine now (brain B
 with A7), drops as matter plus a rare element ingredient, status effects as
 briefed with a general **buff / debuff system**. Brief, decisions and open
 points: [domains/entities/fragment-mobs-brief.md](domains/entities/fragment-mobs-brief.md).
+Build-session decisions (2026-09-29, branch `feature/fragment-mobs`): medium
+sizes, the complete clip list, the "härter" values, scarce drops (2–5 matter,
+8 % ingredient), a new buildable material **Basalt**, the three ingredients
+stored in the matter memory with one fusion recipe each, three ash-field
+mockup variants, effect icons + figure feedback in the HUD, Eisklang becomes
+the Eisschnepfe's codex entry, effects host-authoritative **and saved**.
 
 ## 9. Audio
 

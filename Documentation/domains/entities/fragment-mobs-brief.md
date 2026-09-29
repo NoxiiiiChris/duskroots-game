@@ -99,10 +99,23 @@ with IK, head). Clips the briefing names: idle, walk, attack, hurt, death,
 plus the special ones above (magma spit, dive, glide, perch, curl up, ram,
 stomp).
 
-## Still to ask in the build session
+## Build-session decisions (user, 2026-09-29, question rounds 3 and 4)
 
-Sizes beside the player (size rule, prop stage), clip list and frame counts
-per clip, health / damage / speed values, spawn rates and group sizes, the
-ash-field look (mockup), how the buff / debuff system shows effects in the
-HUD, drop amounts, the Dämmerkodex entries (texts, hints), and co-op authority
-for status effects.
+Asked at the start of the build session (branch `feature/fragment-mobs`).
+Reference values for the numbers: player 100 health, walk 1.9 / run 3.9 m/s,
+rift slash 22 damage; slime 60 health, 12 contact damage.
+
+| Topic | Decision |
+|---|---|
+| Sizes | **Medium**: Glutkäfer 0.5 m high / 0.9 m long; Eisschnepfe 0.6 m perched / 1.4 m wingspan; Kiesel-Molch 0.45 m high / 1.3 m long. Checked on the prop stage like fox and moosling |
+| Clips | **Complete list** (frame counts from the motion phases; style level per clip chosen later on neutral / deutlich / stark renders). Glutkäfer (8): idle 6, walk 8 (tripod gait), scratch 6, hiss 4, glutsporn 7, magma_spit 10 (1 s telegraph + spit), hurt 3, death 8. Eisschnepfe (10): perch 6 (icicle disguise), hop 6 (ground), takeoff 6, flap 6 (loop), glide 4 (loop), dive 7 (45° dive + strike), frostfieder 8, land 5, hurt 3, death 8. Kiesel-Molch (10): idle 6, walk 8, graze 6, still (rock pose), curl 5 + curled 2 (loop; uncurl = curl backwards), ram_windup 4 (scrape), ram 4 (sprint loop), stomp 8, hurt 3, death 8 |
+| Values | **"Härter"**: health and damage +30 % over the balanced proposal, chase speeds near the player's run. Glutkäfer 104 health, patrol 1.2, chase 3.4 m/s; Glutsporn 18 + burn 4/s for 3 s; magma puddle (below 50 % health) 4 s, 6.5/s, slows 40 %; immune to flame, +25 % damage from water and frost. Eisschnepfe 72 health, glide 3.0, dive 10 m/s; Sturzflug-Stoß 29 (not interruptible); Frostfieder-Hieb 13 + chilled (−35 % speed, 2 s); retreats after 1–2 attacks for 4 s out of reach. Kiesel-Molch 156 health, walk 0.5, ram 4.5 m/s; Granit-Rammstoß 26 + 3 m knockback; Bodenerdbeben 10 + stagger 0.8 s within 2 m; Kiesel-Panzer below 40 % health: −80 % damage for 5 s |
+| Spawns | **As proposed**: Glutkäfer only in ash fields, 60 % of the ash chunks, groups of 2–3; Eisschnepfe on snow ridges, 10 % of the snow chunks, single or a pair; Kiesel-Molch in the stone biome (caves later), 15 % of the stone chunks, single. Respawn like the slime (defeated cooldown) |
+| Drops | **Scarce**: 2–5 units of the material and an 8 % chance of 1 element ingredient |
+| Basalt | **New material Basalt** (buildable, dark grey columnar look, pixel icon, C hybrid look like the other materials); also the ground material of the ash fields |
+| Ingredients | **Stored + one recipe each**: Glimmender Splitter, Frostdaune and Sedimentkern are stored in the matter memory (HUD, fusion list). Discoverable recipes (2 → 1 rule, free trying, +XP): Splitter + Basalt → Obsidian; Frostdaune + Water → Crystal stone; Sedimentkern + Sand → Sandstone. One ingredient yields 4 results (they are rare). Resonance use comes later |
+| Ash fields | **All three variants as a mockup** first: obsidian ash (dark ash, black slag, fine slowly pulsing cracks), ember field (small lava pools, sparks, strong red cracks), cooled (grey ash dunes, cracks glow only at night); the user picks. Style reference `art/references/inspo/biomes/fantasy_biomes_24_tiles.jpg` |
+| Effect HUD | **Icons + figure**: small pixel icons in HUD artefact style below the bars with a stepped duration ring, plus feedback on the player figure itself (embers while burning, rime while chilled, a sway while staggered). No screen filter (post-processing rule) |
+| Dämmerkodex | **Eisklang = Eisschnepfe**: the existing teaser `eisklang` becomes the Eisschnepfe's entry (rune name until discovered). Claude drafts all three cards (kind, home, nature, lore, hint) in German, the user reviews them |
+| Co-op authority | **Host + saved**: effects live on the host in the world authority next to the vitals (serialisable, in snapshots); the client shows a slow at once and the host corrects it. Running effects are **saved** with the game (save-schema change), which the long avatar buffs (§17) need later |
+| Creature texel density | Rendered at the current creature density (as fox and moosling); A7 re-renders all creatures at the player's density (size rule, 2026-09-29) |
