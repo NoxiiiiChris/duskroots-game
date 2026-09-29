@@ -28,11 +28,22 @@
     "resonance": 0.175
   },
   "eisklang": {
-    "discovered": false,
-    "traces": 1
+    "discovered": true,
+    "seen": 3,
+    "defeated": 1
   },
   "sandecho": {
     "discovered": false,
     "traces": 1
+  },
+  "glutkaefer": {
+    "discovered": true,
+    "seen": 6,
+    "defeated": 2
+  },
+  "kieselmolch": {
+    "discovered": true,
+    "seen": 2,
+    "defeated": 0
   }
 }

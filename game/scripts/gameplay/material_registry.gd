@@ -21,14 +21,16 @@ const FUSION_RESULTS_PER_POOL := 75.0
 ## A4 (user decision 2026-09-27) appends the ten building blocks of the icon
 ## library and the rift essence (a rare magic ingredient, never built); A4.5
 ## (user 2026-09-28) appends fibre (from grass and plants, for rope ladders).
+## Fragment mobs (user 2026-09-29) append basalt (the Glutkaefer's matter and
+## the ash-field ground) and the three rare element ingredients they drop.
 const IDS := ["","earth","stone","sand","snow","wood","water","glass","clay","ice","brick",
 	"planks","birch_planks","dark_planks","cobblestone","stone_brick","sandstone","crystal_grass","crystal_stone",
-	"ember_stone","obsidian","essence","fibre"]
-## Materials that can be built into terrain columns (water and essence are
-## ingredients).
+	"ember_stone","obsidian","essence","fibre","basalt","glimmer_shard","frost_down","sediment_core"]
+## Materials that can be built into terrain columns (water, essence and the
+## fragment ingredients are ingredients).
 const BUILDABLE := ["earth","stone","sand","snow","wood","glass","clay","ice","brick",
 	"planks","birch_planks","dark_planks","cobblestone","stone_brick","sandstone","crystal_grass","crystal_stone",
-	"ember_stone","obsidian"]
+	"ember_stone","obsidian","basalt"]
 ## Every material the dissolving of natural ground can teach.
 const BASE := ["earth","stone","sand","snow","wood","water"]
 ## HUD/icon colours (placeholder until the material look is final).
@@ -37,9 +39,10 @@ const COLOURS := {"earth":Color("7e583a"),"stone":Color("8a8e96"),"sand":Color("
 	"brick":Color("a04234"),"planks":Color("925f36"),"birch_planks":Color("cebc96"),"dark_planks":Color("48301f"),
 	"cobblestone":Color("767a84"),"stone_brick":Color("7e828c"),"sandstone":Color("d6b278"),"crystal_grass":Color("5c9646"),
 	"crystal_stone":Color("76a0b0"),"ember_stone":Color("6e4a3c"),"obsidian":Color("2a2040"),"essence":Color("3fc9b8"),
-	"fibre":Color("b8a468")}
+	"fibre":Color("b8a468"),"basalt":Color("3a3c44"),"glimmer_shard":Color("ff9a3c"),"frost_down":Color("bfe8ff"),
+	"sediment_core":Color("a88a5c")}
 const BIOME_MATERIAL := {"grass":"earth","grove":"earth","forest":"earth","swamp":"earth","magic":"earth",
-	"stone":"stone","desert":"sand","beach":"sand","snow":"snow","water":"sand","ice":"snow"}
+	"stone":"stone","desert":"sand","beach":"sand","snow":"snow","water":"sand","ice":"snow","ash":"basalt"}
 ## Natural ground keeps its biome material this many 0.25 m steps deep.
 const NATURAL_DEPTH := 4
 ## Element ingredients of fusion are namespaced "element:<Entity element
@@ -49,6 +52,8 @@ const ELEMENT_PREFIX := "element:"
 ## Fusion recipes (order-independent pairs), keyed by recipe id; several
 ## recipes may make the same `result`. `amounts` per material ingredient; an
 ## element ingredient costs one fusion energy unit per result (2 -> 1).
+## `yield` (default 1) results per step: a rare fragment ingredient turns
+## four units of its partner into four results (user 2026-09-29).
 const RECIPES := {
 	"glass":{"result":"glass","pair":["sand","element:flame"],"amounts":{"sand":2},"element":true},
 	"clay":{"result":"clay","pair":["earth","water"],"amounts":{"earth":1,"water":1},"element":false},
@@ -70,7 +75,15 @@ const RECIPES := {
 	"crystal_stone":{"result":"crystal_stone","pair":["stone","glass"],"amounts":{"stone":1,"glass":1},"element":false},
 	"ember_stone":{"result":"ember_stone","pair":["stone","element:flame"],"amounts":{"stone":2},"element":true},
 	"obsidian":{"result":"obsidian","pair":["ember_stone","water"],"amounts":{"ember_stone":1,"water":1},"element":false},
+	# Fragment ingredients (user decision 2026-09-29): 1 ingredient + 4 partner -> 4 results.
+	"obsidian_glimmer":{"result":"obsidian","pair":["glimmer_shard","basalt"],"amounts":{"glimmer_shard":1,"basalt":4},"element":false,"yield":4},
+	"crystal_frost":{"result":"crystal_stone","pair":["frost_down","water"],"amounts":{"frost_down":1,"water":4},"element":false,"yield":4},
+	"sandstone_sediment":{"result":"sandstone","pair":["sediment_core","sand"],"amounts":{"sediment_core":1,"sand":4},"element":false,"yield":4},
 }
+## Fragment mob drops (user 2026-09-29, "scarce"): their matter, DROP_AMOUNT
+## units (inclusive range), and one ingredient with DROP_INGREDIENT_CHANCE.
+const DROP_AMOUNT := [2,5]
+const DROP_INGREDIENT_CHANCE := 0.08
 ## Rift essence (A4): natural ground of the magic biome yields one essence
 ## per ESSENCE_EVERY dissolved steps (deterministic per column and step), a
 ## rift remnant ESSENCE_REMNANT[0]..[1], a defeated Slime ESSENCE_SLIME.

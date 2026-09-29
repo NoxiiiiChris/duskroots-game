@@ -1,0 +1,217 @@
+class_name Kieselmolch
+extends FragmentMob
+## Kiesel-Molch (granite runner): earth fragment of Gaiathyr, neutral and
+## reactive-defensive (user decisions 2026-09-29, fragment-mobs-brief.md,
+## values "haerter"). Creeps over the rocks, grazes moss or lies still as an
+## ordinary rock and ignores everyone. Only direct damage turns it: it
+## scrapes and rams with its stone skull (Granit-Rammstoss: damage +
+## knockback), stomps a player close by (Bodenerdbeben: stagger), and below
+## 40 % health curls into a boulder for a while (Kiesel-Panzer: -80 % damage).
+
+const DATA_ROOT := "res://assets/runtime/creatures/kieselmolch/v1/"
+const PIXEL_SIZE := 0.0079
+const BODY_RADIUS := 0.26
+const BODY_HEIGHT := 0.4
+const CONTACT_SHADOW_SIZE := Vector2(1.2,0.5)
+const PUSH_RADIUS := 0.5
+## character.json bands.glow: the amber eyes, subtle (user 2026-09-29).
+const GLOW_COLOUR := Vector3(236.0,176.0,84.0)
+const GLOW_STRENGTH := 0.6
+const MAX_HEALTH := 156.0
+const WALK_SPEED := 0.5
+const RAM_SPEED := 4.5
+const WANDER_RADIUS := 5.0
+## Calm spells (s, min..max) and the chance of the rock pose.
+const CALM_SECONDS := Vector2(4.0,10.0)
+const STILL_CHANCE := 0.25
+const STILL_SECONDS := Vector2(12.0,30.0)
+## Aggro ends after the player stayed this far away for CALM_DOWN seconds.
+const CALM_DISTANCE := 12.0
+const CALM_DOWN := 8.0
+const RAM_REACH := 0.3
+const RAM_DAMAGE := 26.0
+## Knockback: 3 m in 0.4 s (a push decaying linearly from 15 m/s).
+const KNOCKBACK_SPEED := 15.0
+const KNOCKBACK_SECONDS := 0.4
+## A ram runs at most this long or this far past where the player stood.
+const RAM_SECONDS := 1.6
+const RAM_OVERSHOOT := 1.5
+const RAM_COOLDOWN := 3.0
+const STOMP_RADIUS := 2.0
+const STOMP_DAMAGE := 10.0
+const STAGGER_SECONDS := 0.8
+const STOMP_COOLDOWN := 2.5
+## Kiesel-Panzer below this health share, once per fight, for CURL_SECONDS.
+const CURL_HEALTH := 0.4
+const CURL_SECONDS := 5.0
+const CURLED_FACTOR := 0.2
+## A wander ends this close to its point (m).
+const ARRIVE_DISTANCE := 0.3
+## The ram hits inside this frontal arc (cosine) and gives up when it stalls
+## (below RAM_STALL_SPEED after RAM_STALL_SECONDS).
+const RAM_ARC_COS := 0.3
+const RAM_STALL_SECONDS := 0.3
+const RAM_STALL_SPEED := 0.5
+
+var calm_timer := 0.0
+var ram_cooldown := 0.0
+var stomp_cooldown := 0.0
+var curl_used := false
+var ram_dir := Vector3.ZERO
+var ram_target := Vector3.ZERO
+var wander_to := Vector3.ZERO
+var dwell := 0.0
+
+func _init() -> void:
+	data_root = DATA_ROOT
+	pixel_size = PIXEL_SIZE
+	body_radius = BODY_RADIUS
+	body_height = BODY_HEIGHT
+	contact_shadow_size = CONTACT_SHADOW_SIZE
+	push_radius = PUSH_RADIUS
+	glow_colour = GLOW_COLOUR
+	glow_strength = GLOW_STRENGTH
+	ground_clips = ["walk","ram"]
+
+func _first_state() -> String:
+	return "calm"
+
+func damage_factor(_element: String) -> float:
+	return CURLED_FACTOR if state in ["curl","curled"] else 1.0
+
+## Direct damage is the only thing that turns it hostile.
+func _on_hurt(from: Vector3) -> void:
+	calm_timer = 0.0
+	if state in ["curl","curled","uncurl"]: return
+	if not curl_used and entity.health<entity.health_max*CURL_HEALTH:
+		curl_used = true
+		set_state("curl")
+		return
+	super._on_hurt(from)
+
+func _after_recoil() -> String:
+	return "fight"
+
+func _physics_process(delta: float) -> void:
+	ram_cooldown = maxf(0.0,ram_cooldown-delta)
+	stomp_cooldown = maxf(0.0,stomp_cooldown-delta)
+	super._physics_process(delta)
+
+## --- calm ---
+
+func _enter_calm() -> void:
+	dwell = lerpf(CALM_SECONDS.x,CALM_SECONDS.y,roll())
+	var angle := roll()*TAU
+	wander_to = home+Vector3(cos(angle),0.0,sin(angle))*WANDER_RADIUS*roll()
+
+func _tick_calm(delta: float) -> void:
+	var to := wander_to-global_position
+	to.y = 0.0
+	if to.length()>ARRIVE_DISTANCE and state_time<dwell:
+		play_loop("walk",drive(to,WALK_SPEED,delta))
+		return
+	drive(Vector3.ZERO,0.0,delta)
+	if state_time<dwell:
+		play_loop("idle")
+	elif roll()<STILL_CHANCE:
+		set_state("still")
+	else:
+		set_state("graze")
+
+func _enter_graze() -> void:
+	dwell = lerpf(CALM_SECONDS.x,CALM_SECONDS.y,roll())
+	play_loop("graze")
+
+func _tick_graze(delta: float) -> void:
+	drive(Vector3.ZERO,0.0,delta)
+	if state_time>dwell: set_state("calm")
+
+func _enter_still() -> void:
+	dwell = lerpf(STILL_SECONDS.x,STILL_SECONDS.y,roll())
+	play_loop("still")
+
+func _tick_still(delta: float) -> void:
+	drive(Vector3.ZERO,0.0,delta)
+	if state_time>dwell: set_state("calm")
+
+## --- fight ---
+
+func _tick_fight(delta: float) -> void:
+	var distance := player_distance()
+	calm_timer = calm_timer+delta if distance>CALM_DISTANCE else 0.0
+	if calm_timer>=CALM_DOWN:
+		set_state("calm")
+		return
+	face(to_player())
+	drive(Vector3.ZERO,0.0,delta)
+	play_loop("idle")
+	if distance<=STOMP_RADIUS and stomp_cooldown<=0.0:
+		set_state("stomp")
+	elif distance>STOMP_RADIUS and distance<CALM_DISTANCE and ram_cooldown<=0.0:
+		set_state("windup")
+
+func _enter_windup() -> void:
+	face(to_player())
+	play_once("ram_windup")
+
+func _tick_windup(delta: float) -> void:
+	drive(Vector3.ZERO,0.0,delta)
+	face(to_player())
+	if clip_done("ram_windup"): set_state("ram")
+
+func _enter_ram() -> void:
+	var to := to_player()
+	ram_dir = to.normalized() if to.length_squared()>0.01 else CardinalFacing.screen_to_world(OctantFacing.screen_vector(facing)).normalized()
+	ram_target = global_position+to
+	play_loop("ram")
+
+func _tick_ram(delta: float) -> void:
+	var speed := drive(ram_dir,RAM_SPEED,delta,ACCELERATION*2.0)
+	play_loop("ram",speed)
+	if player_in_reach(RAM_REACH,RAM_ARC_COS):
+		var push := Vector2(ram_dir.x,ram_dir.z)
+		strike(RAM_DAMAGE,[{"id":"knockback","duration":KNOCKBACK_SECONDS,"magnitude":KNOCKBACK_SPEED,"dir":[push.x,push.y]}])
+		_end_ram()
+		return
+	var past := (global_position-ram_target).dot(ram_dir)
+	if state_time>=RAM_SECONDS or past>=RAM_OVERSHOOT or (state_time>RAM_STALL_SECONDS and speed<RAM_STALL_SPEED):
+		_end_ram()
+
+func _end_ram() -> void:
+	ram_cooldown = RAM_COOLDOWN
+	set_state("fight")
+
+func _enter_stomp() -> void:
+	face(to_player())
+	play_once("stomp")
+
+func _tick_stomp(delta: float) -> void:
+	drive(Vector3.ZERO,0.0,delta)
+	if event_now("impact_ms") and player_distance()<=STOMP_RADIUS:
+		strike(STOMP_DAMAGE,[{"id":"stagger","duration":STAGGER_SECONDS,"magnitude":1.0}])
+	if clip_done("stomp"):
+		stomp_cooldown = STOMP_COOLDOWN
+		set_state("fight")
+
+## --- Kiesel-Panzer ---
+
+func _enter_curl() -> void:
+	play_once("curl")
+
+func _tick_curl(delta: float) -> void:
+	drive(Vector3.ZERO,0.0,delta)
+	if clip_done("curl"): set_state("curled")
+
+func _enter_curled() -> void:
+	play_loop("curled")
+
+func _tick_curled(delta: float) -> void:
+	drive(Vector3.ZERO,0.0,delta)
+	if state_time>=CURL_SECONDS: set_state("uncurl")
+
+func _enter_uncurl() -> void:
+	play_once("curl",true)
+
+func _tick_uncurl(delta: float) -> void:
+	drive(Vector3.ZERO,0.0,delta)
+	if clip_done("curl"): set_state("fight")

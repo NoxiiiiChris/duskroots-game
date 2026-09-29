@@ -30,11 +30,12 @@ const PRESETS := {
 	"furniture": ["furniture:bed","furniture:table","furniture:chair","furniture:lamp"],
 	"world": ["prop:bp_tree_03","prop:bp_bush_45","prop:bp_rock_01_moss"],
 	"creatures": ["creature:slime@small","creature:slime","creature:slime@large","creature:moosling",
-		"creature:fadenfuchs","creature:fadenfuchs@juvenile"],
+		"creature:fadenfuchs","creature:fadenfuchs@juvenile","creature:glutkaefer","creature:eisschnepfe","creature:kieselmolch"],
+	"fragments": ["creature:glutkaefer","creature:eisschnepfe","creature:kieselmolch"],
 }
 const DEFAULT_PRESET := "furniture"
 ## Floor look per preset (StructureLooks keys: top, side); planks otherwise.
-const FLOORS := {"world":["ntop:grass","nside:grass"],"creatures":["ntop:grass","nside:grass"]}
+const FLOORS := {"world":["ntop:grass","nside:grass"],"creatures":["ntop:grass","nside:grass"],"fragments":["ntop:grass","nside:grass"]}
 const FLOOR_LOOK := ["top:"+StructureLooks.WOOD,"side:"+StructureLooks.WOOD]
 ## Plausible real heights (m) of a piece's top. The lamp stands on the floor
 ## as its own piece, so it is checked as a floor lamp.
@@ -42,7 +43,9 @@ const EXPECTED_M := {"bed":[0.8,1.2],"table":[0.7,0.8],"chair":[0.85,1.05],"lamp
 ## Creatures: the height (m) each should read as beside the player (user
 ## 2026-09-29); checked instead of the model factor.
 const TARGET_READS_M := {"slime small":0.5,"slime":0.7,"slime large":1.0,"moosling":0.9,
-	"fadenfuchs":0.9,"fadenfuchs juvenile":0.63}
+	"fadenfuchs":0.9,"fadenfuchs juvenile":0.63,
+	# Fragment mobs (user 2026-09-29): height + ground depth x tan(25 deg) of the chosen metric sizes.
+	"glutkaefer":0.93,"eisschnepfe":0.95,"kieselmolch":1.08}
 ## Reference person for the size check (an upright box of this height and depth).
 const PERSON_M := 1.75
 const PERSON_DEPTH_M := 0.3
@@ -55,9 +58,10 @@ const PROVENANCE := "res://assets/runtime/world/props/blender/provenance.json"
 ## Creature render profiles (camera elevation, ortho scale) of the pipeline.
 const PROFILES := "res://../tools/blender_pixel/profiles/"
 ## A creature's still frame: the first of these clips it has.
-const IDLE_CLIPS := ["idle_south","idle_loop_south"]
+const IDLE_CLIPS := ["idle_south","idle_loop_south","perch_south"]
 const CREATURES := {"slime":"res://assets/runtime/creatures/slime/v3/",
-	"moosling":"res://assets/runtime/creatures/moosling/v3/","fadenfuchs":"res://assets/runtime/creatures/fadenfuchs/v1/"}
+	"moosling":"res://assets/runtime/creatures/moosling/v3/","fadenfuchs":"res://assets/runtime/creatures/fadenfuchs/v1/",
+	"glutkaefer":Glutkaefer.DATA_ROOT,"eisschnepfe":Eisschnepfe.DATA_ROOT,"kieselmolch":Kieselmolch.DATA_ROOT}
 const VIEWPORT := Vector2i(1280,800)
 const GAP_M := 0.8
 const ROW_MAX_M := 14.0
@@ -223,6 +227,11 @@ func _creature(kind: String, variant: String) -> Dictionary:
 			fox.configure(entity,reference,ground,1,variant=="juvenile")
 			stage.add_child(fox)
 			node = fox
+		"glutkaefer","eisschnepfe","kieselmolch":
+			var mob: FragmentMob = {"glutkaefer":Glutkaefer,"eisschnepfe":Eisschnepfe,"kieselmolch":Kieselmolch}[kind].new()
+			mob.configure(entity,reference,ground,1)
+			stage.add_child(mob)
+			node = mob
 	node.set_physics_process(false)
 	var visual: AnimatedSprite3D = node.visual
 	# Its idle clip facing south (not a spawn or enter clip).

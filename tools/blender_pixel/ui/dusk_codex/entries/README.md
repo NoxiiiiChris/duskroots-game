@@ -38,7 +38,8 @@ player's findings (the save), so a companion form of a being gets its own id.
 - Text values: a string, `{"de": …, "en": …}`, or `{"loc": "KEY"}` for the
   game's `game/data/localization/ui.json`.
 - `sprite`: a runtime creature folder under `game/assets/runtime/creatures/`
-  (its `idle/south/frame_00.png` is the portrait); `elements`: a list or `"all"`.
+  (its `idle/south/frame_00.png`, else `perch/…`, is the portrait; before the runtime export the
+  review uses the pipeline build in `build/sprites/`); `elements`: a list or `"all"`.
 - Required fields per layout: `codex_data.LAYOUT_FIELDS`, split into always
   (a being: name, element, order, hint) and once discovered (the full card).
   A being can therefore start as a teaser and get its card later. A missing

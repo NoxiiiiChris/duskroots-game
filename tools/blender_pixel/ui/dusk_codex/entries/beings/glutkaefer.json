@@ -1,0 +1,36 @@
+{
+  "layout": "being",
+  "order": 6,
+  "name": "Glutkäfer",
+  "kind": "Aschenläufer · Fragment",
+  "level": 6,
+  "element": "flame",
+  "elements": [
+    "flame"
+  ],
+  "sprite": "glutkaefer/v1",
+  "hearts": 3,
+  "stats": [
+    4,
+    4,
+    3
+  ],
+  "variants": [
+    {
+      "sprite": "glutkaefer/v1",
+      "element": "flame",
+      "hidden": false
+    },
+    {
+      "sprite": "glutkaefer/v1",
+      "element": null,
+      "hidden": true
+    }
+  ],
+  "home": "Aschefelder",
+  "size": "0,9 m lang",
+  "nature": "Revierhaltend",
+  "rule": "Immer Flamme",
+  "lore": "Ein Splitter Pyrathos'. Wo er über die Asche schabt, glimmt sie wieder auf. Wasser und Frost fürchtet er.",
+  "hint": "In den Aschefeldern glimmt der Boden nach. Manchmal glimmt er zurück."
+}
