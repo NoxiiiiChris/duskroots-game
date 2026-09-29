@@ -339,8 +339,8 @@ affect the phases above.
     Compatibility renderer (recommended: yes); which events and times raise
     the storm rate; W7 details (damage to players and creatures, fire,
     strikes on protected plots, the rare material and its uses); where snow
-    falls; who names the regions and how. W7 is gameplay inside the last
-    phase: build it there with the storm or earlier? (Number 15 is taken by
+    falls; who names the regions and how. ~~When W7 is built~~ — answered
+    2026-09-29: with the storm in this last phase. (Number 15 is taken by
     the QOL details on the A4.5/A5.5 branches.)
 
 ## 14. The Ancients (user decisions 2026-09-26)
@@ -551,7 +551,8 @@ particles, hidden indoors.
   change the world, the host decides them: they run through the existing
   edit-intent authority (A1) and the material registry (A3), never a
   parallel system, and persist like any edit. Storm stays no element
-  (palette v2, §14). Details are open (§13.16).
+  (palette v2, §14). Built together with the storm in this phase, not
+  earlier (user 2026-09-29). Details are open (§13.16).
 - **W8 Fog and snow** as further weather states (user 2026-09-29): fog
   mornings through the height fog and mist layers (2), snow with snow cover
   (T3) and trails (T2). Weather only, no seasons (T7).
