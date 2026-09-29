@@ -1,0 +1,38 @@
+{
+  "profile": "duskroot_pixel_book",
+  "schema_version": 1,
+  "notes": "Bestiary book (user decision 2026-09-29): one fixed orthographic view from the South, elevation 70 deg (slightly tilted like the reference: page block and cover thickness show at the bottom, a turning page lifts visibly over the spine). 1 native px = 0.01 m (ortho_scale = output_width * 0.01). The open book is ~380x256 px at 2x in the game (own full menu); the frame leaves room above for a standing page or cover and below for the ribbon. frame_anchor = the world origin (spine, page centre, table level) on a pixel corner, so flat page texels land 1:1 on output pixels.",
+  "logical_width": 432,
+  "logical_height": 360,
+  "integer_scale": 1,
+  "output_width": 432,
+  "output_height": 360,
+  "camera_name": "DUSKROOT_SPRITE_CAMERA",
+  "camera_elevation_deg": 70.0,
+  "camera_distance": 20.0,
+  "ortho_scale": 4.32,
+  "frame_anchor": [
+    216,
+    210
+  ],
+  "direction_order": [
+    "S"
+  ],
+  "direction_angles_deg": {
+    "S": 0
+  },
+  "direction_file_tokens": {
+    "S": "s"
+  },
+  "render_engine": "BLENDER_EEVEE",
+  "samples": 1,
+  "film_filter_size": 0.0,
+  "view_transform": "Standard",
+  "motion_blur": false,
+  "film_transparent": true,
+  "supersample": 2,
+  "alpha_threshold": 128,
+  "dither": false,
+  "outline": "outer_navy",
+  "output_format": "PNG_RGBA"
+}

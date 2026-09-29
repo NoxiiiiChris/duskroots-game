@@ -336,3 +336,39 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   depth: covered share ≥ 50 %) and the through (prop pixels higher than the
   tallest tuft that grass covers: ≤ 8 %). 2026-09-28: 59/59, foot ≥ 86 %,
   through 0 %.
+
+## Bestiary book (UI artefact, started 2026-09-29, review, not integrated)
+
+The A7 discovery book combined with the bestiary (alpha-plan §15) as an
+animated 3D book, built on branch `feature/bestiary-book` (worktree
+`../Farming-BestiaryBook`). User decisions 2026-09-29, each asked with
+options: orthographic view from the South at **70°**; open book ~380×256
+native px, shown at **2×** as its own full menu (everything else hidden);
+clips **open, close, turn forward/back, fast flip, idle**; look **rift
+artefact** (navy leather, bronze corner caps and clasp, teal rift crystal in a
+bronze medallion on the cover, thin glowing rune lines, parchment pages with
+corner ornaments, gilt page edges, navy outline); the pages carry **one
+creature card per page** in the style of the user's card reference (level,
+name, element gem, portrait on a banded element backdrop, hearts, three stat
+bars). Fine-tune first; no game integration yet.
+
+| Part | What |
+|---|---|
+| `tools/blender_pixel/ui/bestiary_book/book.json` | Layout, palette (named colours → C+ ramps), light and tone cuts, clips (frames, durations, rationale, slot roles), curl shapes `sanft` / `deutlich` |
+| `textures.py` | Pixel textures at one texel per output pixel (flat pages and covers land 1:1: depths are rows / sin 70°, heights rows / cos 70°) |
+| `geometry.py` | Pure-Python mesh and poses: front half turns about the spine at page height, spine arc, per-row sheet curl (tangent angle `angle + bend·t^power`, bottom-corner `lead`), strap and ribbon polylines; stretch self-check |
+| `build_master.py` | `art/blender/ui/bestiary_book/bestiary_book_master.blend`: one mesh, a shape key per frame, one stepped action per clip (CONSTANT, keys 2 frames apart), shared render rig (key light 60° high, rim off, ambient 0.3) |
+| `render.py` | Per frame at 2× supersample: albedo, light (clay + shadows), depth (16-bit), uv (page texel x/y + slot) |
+| `post.py` | C+ post: majority material, tone step against the flat page (fixed cuts, no flicker), lone steps folded, depth inner lines, navy outline; writes frame, glow mask and UV map (R/G texel, B slot, A tone code) |
+| `cards.py`, `review.py` | Demo cards mapped through the UV maps (they bend and shade with the page), `build/book/review.html` (launch config `book-review`, port 8769) |
+
+Slots: 0 left page, 1 right page, 2+2i / 3+2i front / back of sheet i (A–D);
+`slot_roles` per clip say which page each slot shows, so the game can later
+draw real entries into the frames. Checked 2026-09-29: the rest spread
+reproduces the page texture pixel for pixel (0 of 39,216 texels off), UV
+values are exact integers, sheet stretch ≤ 4.3 %.
+
+```text
+python3 tools/blender_pixel/ui/bestiary_book/build.py             # all (≈1 min)
+python3 tools/blender_pixel/ui/bestiary_book/build.py --post-only # post + cards + page only
+```
