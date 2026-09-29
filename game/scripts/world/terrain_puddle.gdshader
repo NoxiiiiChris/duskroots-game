@@ -9,9 +9,11 @@ instance uniform float pool_radius = 0.8;
 instance uniform vec3 pool_phase = vec3(0.0);
 uniform float px_per_metre = 24.0;
 uniform vec3 wet_color : source_color = vec3(0.235, 0.224, 0.188);
-uniform vec3 film_color : source_color = vec3(0.294, 0.365, 0.396);
-uniform vec3 sky_color : source_color = vec3(0.420, 0.525, 0.580);
-uniform vec3 highlight_color : source_color = vec3(0.780, 0.863, 0.894);
+// Film, sky and highlight in the lake palette's family (user 2026-09-29:
+// the lakes are the water look's model).
+uniform vec3 film_color : source_color = vec3(0.255, 0.420, 0.450);
+uniform vec3 sky_color : source_color = vec3(0.380, 0.620, 0.610);
+uniform vec3 highlight_color : source_color = vec3(0.847, 0.957, 0.933);
 
 varying vec3 world_pos;
 

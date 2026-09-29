@@ -24,8 +24,17 @@ const DEEP_BLOCK_METRES := 2.0
 const WATER_BED_METRES := 0.35
 const WATER_SURFACE_METRES := 0.02
 const POOL_SURFACE_METRES := 0.015
+## Clear ponds (look "clear": outside the swamp, streams' end ponds) in the
+## lake palette of terrain_water.gdshader: shore foam, dark rim, shallow and
+## mid water over a sandy bed like the lakes' (denser than the lake's: a small
+## pond is nearly all shallows and read as sand at the lake's alphas), no
+## algae, glint-coloured ripples.
+const CLEAR_POND := {"mud_color":Color(0.886,0.949,0.918),"rim_color":Color(0.184,0.408,0.439),
+	"shallow_color":Color(0.459,0.769,0.745),"deep_color":Color(0.255,0.576,0.643),"ripple_color":Color(0.847,0.957,0.933),
+	"shore_alpha":0.9,"rim_alpha":0.75,"shallow_alpha":0.62,"deep_alpha":0.8,"algae_share":0.0,"bed_opacity":0.95}
 const SHADERS := {"water":"res://scripts/world/terrain_water.gdshader","ice":"res://scripts/world/terrain_ice.gdshader",
-	"pond":"res://scripts/world/terrain_pond.gdshader","puddle":"res://scripts/world/terrain_puddle.gdshader"}
+	"pond":"res://scripts/world/terrain_pond.gdshader","puddle":"res://scripts/world/terrain_puddle.gdshader",
+	"stream":"res://scripts/world/terrain_stream.gdshader"}
 ## Surface biome -> pack texture set and a tone multiplied over it.
 const SURFACES := {
 	"grass":["grass",Color.WHITE],"grove":["grass",Color(1.0,0.9,0.72)],"forest":["grass",Color(0.78,0.88,0.8)],
@@ -121,12 +130,12 @@ static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMateria
 	result.set_shader_parameter("bare_share",bare_share)
 	result.set_shader_parameter("tint_of",tints)
 	result.set_shader_parameter("tile_metres",TOP_TILE_METRES)
-	var image := Image.create(10,10,false,Image.FORMAT_RG8)
+	var image := Image.create(10,10,false,Image.FORMAT_RGB8)
 	for y in range(10):
 		for x in range(10):
 			var cell: Dictionary = cells.get(Vector2i(cx-1+x,cy-1+y),cells.get(Vector2i(cx+clampi(x-1,0,7),cy+clampi(y-1,0,7)),{}))
 			var index := maxi(0,BIOME_INDEX.find(str(cell.get("biome","grass"))))
-			image.set_pixel(x,y,Color(index/255.0,clampi(int(cell.get("level",0))+LEVEL_BIAS,0,255)/255.0,0))
+			image.set_pixel(x,y,Color(index/255.0,clampi(int(cell.get("level",0))+LEVEL_BIAS,0,255)/255.0,1.0 if cell.has("stream") else 0.0))
 	result.set_shader_parameter("biome_map",ImageTexture.create_from_image(image))
 	result.set_shader_parameter("chunk_origin",Vector2(cx,cy)*CELL_METRES)
 	return result
@@ -146,6 +155,7 @@ static func _bare_parameters(result: ShaderMaterial) -> void:
 	result.set_shader_parameter("bare_edge_gap_metres",TerrainBare.EDGE_GAP_METRES)
 	result.set_shader_parameter("bare_gap_shift",TerrainBare.GAP_SHIFT)
 	result.set_shader_parameter("bare_dither",TerrainBare.DITHER)
+	result.set_shader_parameter("stream_bed",TerrainBare.SETS.find(TerrainBare.STREAM_BED))
 
 static var _atlases: Dictionary = {}
 ## One texture holding a 256 px tile per set side by side (`sets` order,
@@ -169,11 +179,13 @@ static func _atlas(kind: String, sets: Array = TOP_SETS) -> ImageTexture:
 	_atlases[kind] = ImageTexture.create_from_image(atlas)
 	return _atlases[kind]
 
-static func pool_material(kind: String) -> ShaderMaterial:
-	var key := "pool:"+kind
+static func pool_material(kind: String, look: String = "") -> ShaderMaterial:
+	var key := "pool:"+kind+":"+look
 	if not _materials.has(key):
 		var result := ShaderMaterial.new()
 		result.shader = shader(kind)
+		if kind=="pond" and look=="clear":
+			for parameter: String in CLEAR_POND: result.set_shader_parameter(parameter,CLEAR_POND[parameter])
 		_materials[key] = result
 	return _materials[key]
 
@@ -192,6 +204,7 @@ static func _cells(row: Dictionary) -> Dictionary:
 		kinds[Vector2i(int(a.cell_x),int(a.cell_y))] = tile
 	var cx := int(row.chunk.coord.x)*8
 	var cy := int(row.chunk.coord.y)*8
+	var ring: Dictionary = row.get("mesh",{}).get("ring",{})
 	for surface: Dictionary in row.chunk.surfaces:
 		var a: Dictionary = surface.address
 		var local := Vector2i(int(a.cell_x),int(a.cell_y))
@@ -201,6 +214,9 @@ static func _cells(row: Dictionary) -> Dictionary:
 		var ramp := contour.trim_prefix("ramp_").split("_") if contour.begins_with("ramp_") else PackedStringArray(["","0"])
 		cells[Vector2i(cx,cy)+local] = {"level":int(surface.elevation_mm)/TerracedWorldGenerator.STEP_MM,
 			"kind":tile.terrain_id,"dir":ramp[0],"rise":int(ramp[1]),"biome":surface.material_id}
+		# Stream cells keep their stream data (no ground cover, the bed look).
+		var generated: Dictionary = ring.get(Vector2i(cx,cy)+local,{})
+		if generated.has("stream"): cells[Vector2i(cx,cy)+local] = generated
 	for side: String in ["west","east","north","south"]:
 		for cell: Dictionary in row.borders.get(side,[]):
 			cells[Vector2i(int(cell.x),int(cell.y))] = cell
@@ -396,6 +412,8 @@ static func array_mesh(data: Dictionary, cells: Dictionary, depths: PackedFloat3
 		var index := mesh.get_surface_count()-1
 		if key=="top:blend":
 			mesh.surface_set_material(index,blend_material(cells,cx,cy))
+		elif key==TerrainContourStream.KEY:
+			mesh.surface_set_material(index,pool_material(key))
 		elif key in ["water","ice"]:
 			mesh.surface_set_material(index,lake_material(key,depths,Vector2(cx,cy)*CELL_METRES))
 		else:
@@ -420,7 +438,7 @@ static func _pool(pool: Dictionary, index: int) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.name = "Pool%d_%s" % [index,pool.kind]
 	instance.mesh = plane
-	instance.material_override = pool_material(str(pool.kind))
+	instance.material_override = pool_material(str(pool.kind),str(pool.get("look","")))
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	instance.position = Vector3(float(pool.x),float(pool.level)*STEP_METRES+POOL_SURFACE_METRES,float(pool.z))
 	instance.set_instance_shader_parameter("pool_center",Vector2(float(pool.x),float(pool.z)))

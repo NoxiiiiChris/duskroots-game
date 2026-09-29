@@ -13,6 +13,8 @@ extends RefCounted
 
 ## Bare tiles (tools/tile_pack/bare_art.py, "<set>_bare.png"), atlas order.
 const SETS := ["earth","forest","scree","snowrock","hardpan","mud"]
+## Bare set under stream water (the cut bed of every stream cell).
+const STREAM_BED := "scree"
 ## Per biome: [bare set, share of open ground left bare]; others stay covered.
 const OF := {"grass":["earth",0.12],"grove":["earth",0.12],"forest":["forest",0.25],"stone":["scree",0.15],
 	"snow":["snowrock",0.2],"desert":["hardpan",0.15],"swamp":["mud",0.2],"magic":["earth",0.1]}

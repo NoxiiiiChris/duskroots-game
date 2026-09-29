@@ -89,6 +89,10 @@ var cx := 0
 var cy := 0
 ## The natural cliff rock of this build (TerrainCliffRelief), memoized.
 var rock: TerrainCliffRock
+## Cells on or beside a stream (TerrainContourStream.zone): their beds get
+## water; `wet`: the cell being built is one of them.
+var stream_zone := {}
+var wet := false
 
 ## `cells`: Vector2i -> generator cell dictionary covering this chunk plus at
 ## least one ring (three for exact seams). `edits`: see `columns`. `only`:
@@ -108,6 +112,7 @@ static func create(source: Dictionary, seed: int, edits: Dictionary = {}) -> Ter
 	var mesher := TerrainContourMesher.new()
 	mesher.fields = TerrainContourField.create(source,seed,edits)
 	mesher.rock = TerrainCliffRock.new(seed)
+	mesher.stream_zone = TerrainContourStream.zone(source)
 	return mesher
 
 ## Concatenates per-cell pieces in a fixed (row-major) cell order.
@@ -144,6 +149,7 @@ func _build(only: Array = []) -> void:
 			if not only.is_empty() and not only.has(at): continue
 			piece = {"surfaces":{},"floor":PackedVector3Array(),"steps":PackedVector3Array(),"walls":PackedVector3Array()}
 			pieces[at] = piece
+			wet = stream_zone.has(at)
 			var info := fields.cell(at)
 			if fields.edited_cells.has(at):
 				if not _flat_interior(at,info): _contour_cell(at)
@@ -461,6 +467,8 @@ func _top_polygon(points: Array, level: int, rims: Array = [], feet: Array = [],
 			colors.append(shaded)
 		emit_full(key,tri,Vector3.UP,tone,uvs,uv2s,TerrainPresenter.TOP_TILE_METRES,true,colors)
 		piece.floor.append_array(PackedVector3Array(tri))
+		if wet and not bed:
+			TerrainContourStream.water(self,tri[0],tri[1],tri[2],level,Vector3(feet[0],feet[i],feet[i+1]) if not feet.is_empty() else Vector3(FAR,FAR,FAR))
 
 ## Top surface key at a band's centre: a material look or the blended top.
 func _top_surface(centre: Vector2, level: int) -> String:
@@ -530,6 +538,7 @@ func _top_triangle(p0: Vector3, p1: Vector3, p2: Vector3, level: int, rims: Vect
 	faces.append(p0)
 	faces.append(p1)
 	faces.append(p2)
+	if wet and not bed: TerrainContourStream.water(self,p0,p1,p2,level,feet)
 
 ## The piece's vertex arrays of surface `key` (created on first use).
 func _surface(key: String) -> Dictionary:

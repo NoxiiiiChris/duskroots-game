@@ -41,8 +41,11 @@ uniform float bare_edge_gaps = 0.5;
 uniform float bare_edge_gap_metres = 3.0;
 uniform vec2 bare_gap_shift = vec2(0.0);
 uniform float bare_dither = 0.05;
+// Bare slot of the stream bed (TerrainBare.STREAM_BED).
+uniform int stream_bed = 2;
 // This chunk's cells plus the border ring (10x10): R = biome index / 255,
-// G = terrace level (0.25 m steps) + 64 (/ 255); TerrainPresenter.LEVEL_BIAS.
+// G = terrace level (0.25 m steps) + 64 (/ 255); TerrainPresenter.LEVEL_BIAS;
+// B = 1 on stream cells (their cut bed shows the stream-bed tile).
 uniform sampler2D biome_map : filter_nearest, repeat_disable;
 uniform vec2 chunk_origin = vec2(0.0);
 uniform float cell_metres = 2.0;
@@ -154,7 +157,21 @@ void fragment() {
 	vec3 color = base_color(set, sp / tile_metres);
 	int bare_slot = bed ? -1 : bare_of[biome];
 	bool bare = false;
-	if (bare_slot >= 0) {
+	// A stream's cut bed (a stream cell's own, lowered level, also where it
+	// reaches over into a higher neighbour or a stream cell of another
+	// level): gravel under water, the same rule as TerrainContourStream.bed_at.
+	bool on_bed = own.b > 0.5 && abs(own.g - own_level) < 0.001;
+	if (!on_bed && (own.b > 0.5 || own.g > own_level + 0.001)) {
+		for (int k = 0; k < 4; k++) {
+			vec2 at = local_cell + vec2(k == 1 ? 1.0 : (k == 3 ? -1.0 : 0.0), k == 0 ? -1.0 : (k == 2 ? 1.0 : 0.0));
+			vec4 side = texelFetch(biome_map, ivec2(clamp(at, vec2(0.0), vec2(9.0))), 0);
+			if (side.b > 0.5 && abs(side.g - own_level) < 0.001) on_bed = true;
+		}
+	}
+	if (!bed && on_bed) {
+		bare = true;
+		color = texture(bare_atlas, terrain_atlas_uv(stream_bed, sp / tile_metres, bare_slots)).rgb;
+	} else if (bare_slot >= 0) {
 		// TerrainBare.patch without the dither.
 		float wobble = terrain_value_noise(p / bare_detail_metres + bare_detail_shift) - 0.5;
 		float bare_field = terrain_value_noise(p / bare_patch_metres + bare_patch_shift) + wobble * bare_detail;

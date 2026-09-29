@@ -1,0 +1,174 @@
+class_name TerrainContourStream
+extends RefCounted
+## Stream water of TerrainContourMesher (A4.7, alpha-plan §3.2 "Streams
+## build", user 2026-09-29): the water fills the stream's cut bed from bank
+## to bank, so its width follows the channel the terrain gives it (user
+## 2026-09-29: "natural width, adapted to the channels"). Every top triangle
+## of a stream bed (the bed level of a stream cell, or of a neighbouring
+## stream cell where its bed reaches over) gets a water surface LIFT above
+## it; where the bed steps down between two bed levels, a falling sheet
+## covers the step across the channel's whole width, and the water below it
+## foams. Into a lake the bed runs one step below lake level and its water
+## lies at the lake's surface, so the two meet flush. Frozen streams (snow)
+## draw the same surfaces as ice. A stream cell holding a changed edit column
+## draws no water (user 2026-09-29).
+## Surface "stream" for terrain_stream.gdshader: UV.x distance to the foot of
+## the bank (m, the top's contact distance), COLOR.rg flow direction
+## (0.5 + dir/2), COLOR.b foam (0 at a fall, 1 from FOAM_METRES on), COLOR.a
+## frozen; UV2.x 1 on falling sheets, UV2.y their height above the water
+## below (m). Static helpers on a mesher; pure data.
+
+const CELL := TerrainContourMesher.CELL
+const STEP := TerrainContourMesher.STEP
+const FINE := TerrainContourMesher.FINE
+const KEY := "stream"
+## Water surface above the bed (m), below the banks one step up; at and
+## below lake level the water lies just under the lake's surface.
+const LIFT := 0.12
+const LAKE_SINK := 0.01
+## Half the width (m) of a stream's water around a fall, for the rock walls
+## that stay flat there (TerrainContourWalls).
+const FALL_HALF_WIDTH := 1.0
+## How far (m) upstream a fall is looked for (in steps of the sample grid),
+## how far fallen water foams on, and the foam a one-step cascade starts at.
+const FOAM_PROBE := 1.25
+const FOAM_METRES := 1.4
+const CASCADE_FOAM := 0.65
+const NO_FOAM := 1.0
+## Vertex colours carry the flow direction as FLOW_CENTRE + dir * it.
+const FLOW_CENTRE := 0.5
+## A falling sheet stands this far (m) in front of its step.
+const SHEET_OFFSET := 0.04
+## How far (m) to each side of a step the bed is read.
+const SIDE_PROBE := 0.3
+
+## The cells whose area can hold stream water or a fall: stream cells and
+## their eight neighbours (a bed may reach over into those, rock beside a
+## fall flattens there); the mesher looks for beds and falls only there.
+static func zone(cells: Dictionary) -> Dictionary:
+	var result := {}
+	for at: Vector2i in cells:
+		if not (cells[at] as Dictionary).has("stream"): continue
+		for dy in range(-1,2):
+			for dx in range(-1,2): result[at+Vector2i(dx,dy)] = true
+	return result
+
+## The stream cell whose bed lies at `level` under `point`: the cell itself,
+## or a stream neighbour whose bed reaches over into a higher cell or into a
+## stream cell of another level (the smoothed step between two beds need not
+## lie on the cell border); NONE elsewhere and in edited stream cells.
+static func bed_at(m: TerrainContourMesher, point: Vector2, level: int) -> Vector2i:
+	var home := Vector2i(floori(point.x/CELL),floori(point.y/CELL))
+	var info := m.fields.cell(home)
+	var found := TerrainStreams.NONE
+	if info.has("stream") and int(info.level)==level: found = home
+	elif info.has("stream") or int(info.level)>level:
+		for dir: Vector2i in TerracedWorldGenerator.DIRS.values():
+			var other := m.fields.cell(home+dir)
+			if other.has("stream") and int(other.level)==level: found = home+dir
+	if found!=TerrainStreams.NONE and _edited(m,found): return TerrainStreams.NONE
+	return found
+
+## Height (m) of the water over a bed at `level`; a bed cut below lake level
+## holds the lake's water.
+static func surface(level: int) -> float:
+	return float(level)*STEP+LIFT if level>=0 else TerrainContourMesher.WATER_SURFACE-LAKE_SINK
+
+## Vertex colour of stream water: flow direction, foam, frozen.
+static func _colour(direction: Vector2, foam: float, frozen: bool) -> Color:
+	return Color(direction.x*FLOW_CENTRE+FLOW_CENTRE,direction.y*FLOW_CENTRE+FLOW_CENTRE,foam,1.0 if frozen else 0.0)
+
+static func _frozen(info: Dictionary) -> bool:
+	return str(info.get("biome",""))=="snow"
+
+## The water over a flat top triangle (`feet`: its corners' distances to
+## the bank's foot), when it lies on a stream bed; sloped tops (ramp skirts)
+## get none. Nothing is allocated before the triangle is known to be wet.
+static func water(m: TerrainContourMesher, p0: Vector3, p1: Vector3, p2: Vector3, level: int, feet: Vector3) -> void:
+	if not is_equal_approx(p0.y,p1.y) or not is_equal_approx(p0.y,p2.y): return
+	var stream := bed_at(m,Vector2(p0.x+p1.x+p2.x,p0.z+p1.z+p2.z)/3.0,level)
+	if stream==TerrainStreams.NONE: return
+	var info := m.fields.cell(stream)
+	var direction := flow(info,stream)
+	var frozen := _frozen(info)
+	var y := surface(level)
+	var tri := [Vector3(p0.x,y,p0.z),Vector3(p1.x,y,p1.z),Vector3(p2.x,y,p2.z)]
+	var colours := []
+	for corner: Vector3 in tri: colours.append(_colour(direction,_foam(m,Vector2(corner.x,corner.z),level,direction),frozen))
+	m.emit_full(KEY,tri,Vector3.UP,Color.WHITE,[Vector2(feet.x,0.0),Vector2(feet.y,0.0),Vector2(feet.z,0.0)],
+		[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO],1.0,false,colours)
+
+## Flow direction of a stream cell: from its main inflow to its main outflow.
+static func flow(info: Dictionary, at: Vector2i) -> Vector2:
+	var from := _main(info.get("in",{}))
+	var to := _main(info.get("out",{}))
+	var along := Vector2.ZERO
+	if from!=TerrainStreams.NONE: along += Vector2(at-from)
+	if to!=TerrainStreams.NONE: along += Vector2(to-at)
+	return along.normalized()
+
+## Foam at a point of a bed: how far (as a share of FOAM_METRES) it lies
+## below the nearest fall upstream within FOAM_PROBE, NO_FOAM without one.
+static func _foam(m: TerrainContourMesher, point: Vector2, level: int, direction: Vector2) -> float:
+	var step := CELL/FINE
+	var distance := step
+	while distance<=FOAM_PROBE:
+		var probe := point-direction*distance
+		var above := int(m.fields.sample_at(_index(probe)).level)
+		if above>level and bed_at(m,probe,above)!=TerrainStreams.NONE:
+			var start := CASCADE_FOAM if above-level==1 else 0.0
+			return minf(start+(distance-step)/FOAM_METRES,NO_FOAM)
+		distance += step
+	return NO_FOAM
+
+## A falling sheet in front of a step down from a stream bed into a lower
+## bed or a lake: `line` from TerrainContourWalls.crossing, `bottom`/`top`
+## its levels.
+static func fall(m: TerrainContourMesher, line: Dictionary, bottom: int, top: int) -> void:
+	var mid: Vector2 = line.mid
+	var normal: Vector2 = line.normal
+	var high := bed_at(m,mid-normal*SIDE_PROBE,top)
+	if high==TerrainStreams.NONE: return
+	var below := mid+normal*SIDE_PROBE
+	var y0 := surface(bottom)
+	if bed_at(m,below,bottom)==TerrainStreams.NONE:
+		var lake := m.fields.sample_at(_index(below))
+		if float(lake.water)<0.0 and float(lake.ice)<0.0: return
+		y0 = TerrainContourMesher.WATER_SURFACE
+	var y1 := surface(top)
+	var drop := y1-y0
+	if drop<=0.0: return
+	var p0: Vector2 = line.p0+normal*SHEET_OFFSET
+	var p1: Vector2 = line.p1+normal*SHEET_OFFSET
+	var info := m.fields.cell(high)
+	var colour := _colour(flow(info,high),0.0,_frozen(info))
+	var quad := [Vector3(p0.x,y1,p0.y),Vector3(p1.x,y1,p1.y),Vector3(p1.x,y0,p1.y),Vector3(p0.x,y0,p0.y)]
+	var heights := [Vector2(1.0,drop),Vector2(1.0,drop),Vector2(1.0,0.0),Vector2(1.0,0.0)]
+	var facing := Vector3(normal.x,0.0,normal.y)
+	for tri: Array in [[0,1,2],[0,2,3]]:
+		m.emit_full(KEY,[quad[tri[0]],quad[tri[1]],quad[tri[2]]],facing,Color.WHITE,[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO],
+			[heights[tri[0]],heights[tri[1]],heights[tri[2]]],1.0,false,[colour,colour,colour])
+
+## Where the stream crosses from cell `a` into cell `b`, near enough for the
+## rock walls to stay flat there (TerrainContourWalls): between the two
+## cells' centres, so it needs no cells beyond them (the mesher's ring).
+static func crossing(a: Vector2i, b: Vector2i) -> Vector2:
+	return (Vector2(a)+Vector2(b)+Vector2.ONE)*0.5*CELL
+
+static func _edited(m: TerrainContourMesher, at: Vector2i) -> bool:
+	if not m.fields.edited_cells.has(at): return false
+	for dy in range(TerrainContourMesher.CELL_COLUMNS):
+		for dx in range(TerrainContourMesher.CELL_COLUMNS):
+			var column := at*TerrainContourMesher.CELL_COLUMNS+Vector2i(dx,dy)
+			if m.fields.columns.has(column) and m.fields.changed(column): return true
+	return false
+
+## The neighbour with the most traces, or NONE.
+static func _main(entries: Dictionary) -> Vector2i:
+	var best := TerrainStreams.NONE
+	for other: Vector2i in entries:
+		if best==TerrainStreams.NONE or int(entries[other])>int(entries[best]): best = other
+	return best
+
+static func _index(point: Vector2) -> Vector2i:
+	return Vector2i(roundi(point.x*FINE/CELL),roundi(point.y*FINE/CELL))

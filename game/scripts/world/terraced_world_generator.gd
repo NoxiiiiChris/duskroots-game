@@ -14,7 +14,8 @@ extends RefCounted
 ## 0 at the origin for any seed, so without it every world spawned on the
 ## same flat 2 m meadow.
 ## Climate fields pick biomes; lakes keep the cell grid as their shore (frozen
-## in snow); rounded ponds and puddles are placed per chunk.
+## in snow); rounded ponds and puddles are placed per chunk; streams run from
+## springs down to the lakes in a bed one step deep (TerrainStreams).
 ## Pure data: no scene, asset or global RNG owner. Noise objects live per call.
 
 ## Rules version (WorldDescriptor.GENERATOR_VERSION counts the world format
@@ -84,6 +85,12 @@ const DIRS := {"n":Vector2i(0,-1),"e":Vector2i(1,0),"s":Vector2i(0,1),"w":Vector
 const OPPOSITE := {"n":"s","e":"w","s":"n","w":"e"}
 const SIDES := {"n":["e","w"],"s":["e","w"],"e":["n","s"],"w":["n","s"]}
 const POOL_SPECS := {"pond":{"min":1.4,"max":3.2},"puddle":{"min":0.4,"max":1.1}}
+## Stream bed depth (steps).
+const BED_STEPS := 1
+## Climates without ponds or puddles (desert; snow freezes open ground).
+const NO_POOLS := ["desert","snow"]
+## Salt of the stream springs and meanders (with the world's micro seed).
+const STREAM_SALT := 0x7a3d
 
 var _seed: WorldSeed
 var _world := ""
@@ -91,6 +98,7 @@ var _config: WorldGenerationConfig
 var _metres := 2.0
 var _seeds := {}
 var _offset := Vector2.ZERO
+var _streams: TerrainStreams
 
 static func create(seed: WorldSeed, config: WorldGenerationConfig, world: String = "overworld") -> TerracedWorldGenerator:
 	if seed==null or WorldSeed.create(seed.value)==null or config==null or not config.valid() or not WorldContract.token(world): return null
@@ -105,6 +113,7 @@ static func create(seed: WorldSeed, config: WorldGenerationConfig, world: String
 	var domain := generator._seed.domain_hash("terrain-domain",CONTRACT+"|"+world)
 	generator._offset = Vector2(domain.substr(0,7).hex_to_int()%(DOMAIN_SPAN*2)-DOMAIN_SPAN,
 		domain.substr(7,7).hex_to_int()%(DOMAIN_SPAN*2)-DOMAIN_SPAN)
+	generator._streams = TerrainStreams.create(int(generator._seeds["micro"])^STREAM_SALT)
 	return generator
 
 func valid() -> bool:
@@ -141,6 +150,7 @@ class Field:
 	var shapes := {}
 	var raw := {}
 	var levels := {}
+	var beds := {}
 	var water := {}
 	var biomes := {}
 	var candidates := {}
@@ -197,8 +207,23 @@ class Field:
 	static func _despeckle(own: int, a: int, b: int) -> int:
 		return maxi(a,b) if own>maxi(a,b) else (mini(a,b) if own<mini(a,b) else own)
 
-	## Height in 0.25 m steps; one-cell spikes, pits, ridges and trenches removed.
+	## Height in 0.25 m steps with the stream beds cut in.
 	func level(x: int, y: int) -> int:
+		var key := Vector2i(x,y)
+		if beds.has(key): return beds[key]
+		var own := terrain_level(x,y)
+		# The bed may cut below lake level: there its water meets the lake flush.
+		if stream(x,y)>0: own -= BED_STEPS
+		beds[key] = own
+		return own
+
+	## Traces through a cell (0: no stream); lakes carry none.
+	func stream(x: int, y: int) -> int:
+		return 0 if is_water(x,y) else owner._streams.count(owner,Vector2i(x,y))
+
+	## Height in 0.25 m steps before the stream beds; one-cell spikes, pits,
+	## ridges and trenches removed.
+	func terrain_level(x: int, y: int) -> int:
 		var key := Vector2i(x,y)
 		if levels.has(key): return levels[key]
 		var own := raw_steps(x,y)
@@ -246,7 +271,7 @@ class Field:
 		if candidates.has(key): return candidates[key]
 		var result := ""
 		var own := level(x,y)
-		if not is_water(x,y):
+		if not is_water(x,y) and stream(x,y)==0:
 			for dir: String in DIRS:
 				var d: Vector2i = DIRS[dir]
 				var back: Vector2i = DIRS[OPPOSITE[dir]]
@@ -301,7 +326,15 @@ class Field:
 		var dir := ramp(x,y)
 		var rise := 0
 		if not dir.is_empty(): rise = level(x+DIRS[dir].x,y+DIRS[dir].y)-level(x,y)
-		return {"x":x,"y":y,"level":level(x,y),"kind":kind,"dir":dir,"rise":rise,"biome":surface}
+		var result := {"x":x,"y":y,"level":level(x,y),"kind":kind,"dir":dir,"rise":rise,"biome":surface}
+		if stream(x,y)>0:
+			# Traces through the cell and along its edges (TerrainContourStream;
+			# the rock walls stay flat where it falls, TerrainContourWalls).
+			var info: Dictionary = owner._streams.region_cells(owner,Vector2i(x,y))[Vector2i(x,y)]
+			result["stream"] = info.count
+			result["in"] = info.in
+			result["out"] = info.out
+		return result
 
 func cell(x: int, y: int) -> Dictionary:
 	return Field.new(self).cell(x,y) if valid() else {}
@@ -400,13 +433,18 @@ func pools(coord: ChunkCoord) -> Array[Dictionary]:
 	var size: int = _config.get_value("chunk_cells")
 	var chunk_m := size*_metres
 	var field := Field.new(self)
+	# A stream that ends on land fills a pond there.
+	for y in range(coord.y*size,coord.y*size+size):
+		for x in range(coord.x*size,coord.x*size+size):
+			var end := _streams.pond(field,Vector2i(x,y))
+			if not end.is_empty(): result.append(end)
 	for index in range(4):
 		var digest := _seed.domain_hash("terrain-pool",CONTRACT+"|"+_world+"|"+coord.key()+"/"+str(index))
 		var kind := "pond" if index==0 else "puddle"
 		var roll := digest.substr(0,4).hex_to_int()/65536.0
 		var biome := field.climate(coord.x*size+size/2,coord.y*size+size/2)
 		# No pools in deserts; snow freezes open ground, so none there either.
-		if biome=="desert" or biome=="snow": continue
+		if NO_POOLS.has(biome): continue
 		var chance := (0.45 if biome=="swamp" else 0.16) if kind=="pond" else (0.2 if biome=="swamp" else 0.3)
 		if roll>=chance: continue
 		var spec: Dictionary = POOL_SPECS[kind]
@@ -414,22 +452,35 @@ func pools(coord: ChunkCoord) -> Array[Dictionary]:
 		var margin := radius*1.3+0.5
 		var x: float = coord.x*chunk_m+margin+digest.substr(8,4).hex_to_int()/65536.0*(chunk_m-2.0*margin)
 		var z: float = coord.y*chunk_m+margin+digest.substr(12,4).hex_to_int()/65536.0*(chunk_m-2.0*margin)
-		var level := -1
+		var level := ANY_LEVEL
 		var fits := true
 		for gy in range(floori((z-radius*1.3)/_metres),floori((z+radius*1.3)/_metres)+1):
 			for gx in range(floori((x-radius*1.3)/_metres),floori((x+radius*1.3)/_metres)+1):
 				var info := field.cell(gx,gy)
-				if info.kind!="ground" or field.bank(gx,gy) or (level>=0 and info.level!=level): fits = false
+				if info.kind!="ground" or info.has("stream") or field.bank(gx,gy) or (level!=ANY_LEVEL and info.level!=level): fits = false
 				level = int(info.level)
 		if not fits: continue
 		var overlaps := false
 		for other: Dictionary in result:
 			if Vector2(x-other.x,z-other.z).length()<radius*1.3+float(other.radius)*1.3+0.4: overlaps = true
 		if overlaps: continue
-		result.append({"x":x,"z":z,"radius":radius,"kind":kind,"level":level,
+		result.append({"x":x,"z":z,"radius":radius,"kind":kind,"level":level,"look":pond_look(biome) if kind=="pond" else "",
 			"phase":Vector3(digest.substr(16,4).hex_to_int()/65536.0,digest.substr(20,4).hex_to_int()/65536.0,
 				digest.substr(24,4).hex_to_int()/65536.0)*TAU})
 	return result
+
+## Pond water look: murky in the swamp, the lakes' clear water elsewhere
+## (user 2026-09-29).
+static func pond_look(biome: String) -> String:
+	return "murky" if biome=="swamp" else "clear"
+
+## The world's stream network (traces per region; review tools).
+func stream_network() -> TerrainStreams:
+	return _streams
+
+## Size (m) of a generator cell.
+func cell_metres() -> float:
+	return _metres
 
 ## Rounded, lobed pool outline shared by the pool shaders and gameplay:
 ## negative inside, positive outside (in radius units).

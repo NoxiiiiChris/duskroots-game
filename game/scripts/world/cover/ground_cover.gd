@@ -256,7 +256,8 @@ static func _ground_tints(world: GeneratedWorld, origin: Vector2, size: float) -
 		for i in range(cells):
 			var cell := world.cell_at(origin.x+i*2.0+1.0,origin.y+j*2.0+1.0)
 			var tint: Variant = null
-			if not cell.is_empty() and str(cell.get("kind",""))=="ground":
+			# Stream cells stay clear: their water and bed show (user 2026-09-29).
+			if not cell.is_empty() and str(cell.get("kind",""))=="ground" and not cell.has("stream"):
 				var surface: Array = TerrainPresenter.SURFACES.get(str(cell.get("biome","")),[""])
 				if covers(str(surface[0])): tint = surface[1]
 			result.append(tint)

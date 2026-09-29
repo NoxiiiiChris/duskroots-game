@@ -26,6 +26,9 @@ const MERGE_METRES := 0.03
 ## Natural rock is flat at edited columns and full from this far (m) away:
 ## deeper than its deepest block, so it never reaches into them.
 const EDIT_CLEARANCE := 1.0
+## Natural rock is flat where a stream falls over it and full this far (m)
+## beyond the water's edge (TerrainStreams).
+const FALL_CLEARANCE := 1.2
 ## How far (m) out and in from a wall the natural ground is read (dug or
 ## natural steps), and behind it the terrace (biome, rock set).
 const NATURAL_PROBE := 0.25
@@ -119,6 +122,7 @@ static func look(m: TerrainContourMesher, line: Dictionary, bottom: float, top: 
 	var mid: Vector2 = line.mid
 	var y0 := bottom*STEP
 	var y1 := top*STEP
+	if m.stream_zone.has(Vector2i(floori(mid.x/CELL),floori(mid.y/CELL))): TerrainContourStream.fall(m,line,int(bottom),int(top))
 	var biome := terrace_biome(m,mid-normal*TERRACE_PROBE,int(top))
 	var surface := TerrainPresenter._surface(biome)
 	var key := "side:"+TerrainPresenter._side_set(str(surface[0]))
@@ -197,7 +201,9 @@ static func top_level(info: Dictionary) -> int:
 ## at a shared end.
 static func relief_at(m: TerrainContourMesher, p: Vector2, n: Vector2, level: int, scale: float) -> float:
 	if not is_equal_approx(TerrainCliffRelief.scale_of(terrace_biome(m,p-n*TERRACE_PROBE,level)),scale): return 0.0
-	if not m.fields.edited_cells.has(Vector2i(floori(p.x/CELL),floori(p.y/CELL))): return 1.0
+	var cell := Vector2i(floori(p.x/CELL),floori(p.y/CELL))
+	var falls := _fall_clearance(m,p) if m.stream_zone.has(cell) else 1.0
+	if not m.fields.edited_cells.has(cell): return falls
 	var reach := ceili(EDIT_CLEARANCE/COLUMN)
 	var home := Vector2i(floori(p.x/COLUMN),floori(p.y/COLUMN))
 	var nearest := EDIT_CLEARANCE
@@ -207,7 +213,22 @@ static func relief_at(m: TerrainContourMesher, p: Vector2, n: Vector2, level: in
 			if not m.fields.columns.has(at) or not m.fields.changed(at): continue
 			var low := Vector2(at)*COLUMN
 			nearest = minf(nearest,Vector2(maxf(maxf(low.x-p.x,0.0),p.x-low.x-COLUMN),maxf(maxf(low.y-p.y,0.0),p.y-low.y-COLUMN)).length())
-	return nearest/EDIT_CLEARANCE
+	return minf(nearest/EDIT_CLEARANCE,falls)
+
+## 0 at a stream falling over a wall near `p`, 1 from FALL_CLEARANCE beyond
+## the water's edge (stream cells carry their outflow cells, "out").
+static func _fall_clearance(m: TerrainContourMesher, p: Vector2) -> float:
+	var home := Vector2i(floori(p.x/CELL),floori(p.y/CELL))
+	var nearest := FALL_CLEARANCE
+	for dy in range(-1,2):
+		for dx in range(-1,2):
+			var at := home+Vector2i(dx,dy)
+			var cell := m.fields.cell(at)
+			for next: Vector2i in cell.get("out",{}):
+				if int(m.fields.cell(next).level)>=int(cell.level): continue
+				var fall := TerrainContourStream.crossing(at,next)
+				nearest = minf(nearest,maxf(p.distance_to(fall)-TerrainContourStream.FALL_HALF_WIDTH,0.0))
+	return nearest/FALL_CLEARANCE
 
 ## [[from step, to step, surface key], ...] of a wall from `bottom` to `top`
 ## at `mid`, bottom up: the built column on either side that reaches the
