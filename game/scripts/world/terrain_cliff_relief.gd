@@ -8,13 +8,16 @@ extends RefCounted
 ## a block stands out from the one above, a fringe of the top hanging over
 ## the rim, and a dark backing face behind the rock that closes every gap.
 ## Walls turning away from the camera fade flat. Collision stays the flat
-## wall (TerrainContourMesher._wall).
+## wall (TerrainContourMesher._wall_collision).
 ##
 ## Each piece is pushed out along the smoothed field normal at its ends
 ## (TerrainContourMesher._edge_normal); with the world-anchored rock, the
 ## pieces of neighbouring triangles and chunks with the same foot and rim
-## join exactly, also on bends. Faces carry their true normals;
-## terrain_cliff.gdshader shades them in steps against the sun and continues
+## join exactly, also on bends. The relief flattens toward edited ground and
+## where the rock's form size changes (TerrainContourMesher.relief_at): the
+## blocks lie flat in the wall there, the backing and the fringe keep their
+## offsets, so the rock ends closed next to a dug, raised or built wall.
+## Faces carry their true normals; terrain_cliff.gdshader shades them in steps against the sun and continues
 ## the top's base texels over the rim (fringe) and onto the ledges.
 ## Pure data: safe on worker threads.
 
@@ -92,6 +95,9 @@ class Wall:
 	var span := 1.0
 	var fade0 := 1.0
 	var fade1 := 1.0
+	## The camera-facing part of the fades alone (backing and fringe).
+	var view0 := 1.0
+	var view1 := 1.0
 	## Depth share of a low wall (1 from LOW_FULL up).
 	var low := 1.0
 	var bottom := 0.0
@@ -110,14 +116,27 @@ class Wall:
 	## World point at wall coordinate u, height y, `depth` metres out along
 	## the interpolated normal (faded).
 	func point(u: float, y: float, depth: float) -> Vector3:
+		return _out(u,y,depth*lerpf(fade0,fade1,t_at(u))*low)
+
+	## World point at u, y, `depth` metres out, faded by the camera only:
+	## where edits flatten the rock the backing and the fringe keep their
+	## offsets, elsewhere they sit as before.
+	func offset(u: float, y: float, depth: float) -> Vector3:
+		return _out(u,y,depth*lerpf(view0,view1,t_at(u))*low)
+
+	func _out(u: float, y: float, depth: float) -> Vector3:
 		var t := t_at(u)
-		var out := n0.lerp(n1,t).normalized()*depth*lerpf(fade0,fade1,t)*low
+		var out := n0.lerp(n1,t).normalized()*depth
 		var base := p0+along*t
 		return Vector3(base.x+out.x,y,base.y+out.y)
 
 ## Whether a natural wall from level `bottom` to level `top` gets rock.
 static func applies(bottom: float, top: float) -> bool:
 	return top-bottom>=MIN_LEVELS
+
+## Form size of the rock under a biome (TerrainCliffRock.SCALE per set).
+static func scale_of(biome: String) -> float:
+	return float(TerrainCliffRock.SCALE[int(ROCK.get(biome,0))])
 
 ## The shared cliff material (palettes as linear colours).
 static func material() -> ShaderMaterial:
@@ -145,8 +164,9 @@ static func material() -> ShaderMaterial:
 
 ## Emits one natural wall piece from p0 to p1 (x, z) between `bottom` and
 ## `top` (metres) into the mesher's current piece: n0/n1 are the outward
-## field normals at its ends, `biome` the biome above the wall.
-static func emit(mesher: TerrainContourMesher, p0: Vector2, p1: Vector2, n0: Vector2, n1: Vector2, bottom: float, top: float, biome: String) -> void:
+## field normals at its ends, `biome` the biome above the rock; `fringe`:
+## the rock reaches the terrace top (not a built or dug band above it).
+static func emit(mesher: TerrainContourMesher, p0: Vector2, p1: Vector2, n0: Vector2, n1: Vector2, bottom: float, top: float, biome: String, fringe: bool) -> void:
 	var wall := Wall.new()
 	wall.mesher = mesher
 	wall.p0 = p0
@@ -155,20 +175,23 @@ static func emit(mesher: TerrainContourMesher, p0: Vector2, p1: Vector2, n0: Vec
 	wall.n1 = n1
 	wall.u0 = _u(p0)
 	wall.span = _u(p1)-wall.u0
-	wall.fade0 = _fade(n0)
-	wall.fade1 = _fade(n1)
 	wall.bottom = bottom
 	var rock_set := int(ROCK.get(biome,0))
 	var cover := int(COVER.get(biome,0))
 	wall.sets = rock_set*ROCK_CODE+cover*COVER_CODE
 	# The top's tint and level shade (terrain_top.gdshader), for the cover.
-	var shade := TerrainContourMesher._shade(roundi(top/TerrainContourMesher.STEP))
+	var level := roundi(top/TerrainContourMesher.STEP)
+	var shade := TerrainContourMesher._shade(level)
 	wall.tint = (TerrainPresenter._surface(biome)[1] as Color)*Color.WHITE.darkened(shade)
 	wall.low = clampf((top-bottom)/LOW_FULL,LOW_MIN,1.0)
-	wall.scale = float(TerrainCliffRock.SCALE[rock_set])
-	if absf(wall.span)<EDGE_ON or maxf(wall.fade0,wall.fade1)<=0.0:
+	wall.scale = scale_of(biome)
+	wall.view0 = _fade(n0)
+	wall.view1 = _fade(n1)
+	if absf(wall.span)<EDGE_ON or maxf(wall.view0,wall.view1)<=0.0:
 		_face(wall,top,bottom,0.0,FACE)
 		return
+	wall.fade0 = wall.view0*mesher.relief_at(p0,n0,level,wall.scale)
+	wall.fade1 = wall.view1*mesher.relief_at(p1,n1,level,wall.scale)
 	var low := minf(wall.u0,wall.u0+wall.span)
 	var high := maxf(wall.u0,wall.u0+wall.span)
 	var k := TerrainCliffRock.column_at(low,wall.scale)
@@ -179,7 +202,7 @@ static func emit(mesher: TerrainContourMesher, p0: Vector2, p1: Vector2, n0: Vec
 		if ub-ua>MIN_SPAN: _emit_column(wall,column,ua,ub)
 		k += 1
 	_face(wall,top,bottom-BACK_BELOW,BACK,BACKING)
-	if int(FRINGE_STYLE[cover])!=0: _face(wall,top+FRINGE_UP,top-FRINGE_DOWN,FRINGE_OUT,FRINGE)
+	if fringe and int(FRINGE_STYLE[cover])!=0: _face(wall,top+FRINGE_UP,top-FRINGE_DOWN,FRINGE_OUT,FRINGE)
 
 ## Screen x of a ground point: the wall coordinate u.
 static func _u(p: Vector2) -> float:
@@ -304,7 +327,9 @@ static func _emit_caps(wall: Wall, column: TerrainCliffRock.Column, j: int, line
 		_triangle(wall,[quad,0],[quad,3],[quad,2])
 
 ## One flat face along the whole piece from `upper` to `lower` (m), `depth`
-## out of the wall: the fringe, the back face, or a wall turned away.
+## out of the wall (Wall.offset: not flattened by edits, so it stays behind
+## or in front of flattened rock): the fringe, the back face, or a wall
+## turned away.
 static func _face(wall: Wall, upper: float, lower: float, depth: float, kind: int) -> void:
 	var code := float(wall.sets+kind)*CODE+0.5
 	var points := PackedVector3Array()
@@ -312,7 +337,7 @@ static func _face(wall: Wall, upper: float, lower: float, depth: float, kind: in
 	var uv2s := PackedVector2Array()
 	for y: float in [upper,lower]:
 		for u: float in [wall.u0,wall.u0+wall.span]:
-			points.append(wall.point(u,y,depth))
+			points.append(wall.offset(u,y,depth))
 			uvs.append(Vector2(code+_texels(upper-y),TEXEL_LIMIT+0.5))
 			uv2s.append(Vector2(y-wall.bottom,0.0))
 	var quad := [points,uvs,uv2s]

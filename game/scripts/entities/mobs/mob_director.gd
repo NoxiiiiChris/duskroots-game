@@ -21,6 +21,8 @@ const MOOSLING_CHANCE := 0.12
 ## A calm Moosling always lives close to the start so the first loop has one.
 const STARTER_MOOSLING := Vector3(7.0,0.0,-3.0)
 const STARTER_SPACING := 4.0
+## Rings (2 m cells) the starter search looks through.
+const STARTER_RING := 12
 ## Fadenfuchs (user decision 2026-09-26): rare, element per individual like the
 ## Slime, 30 % juveniles. Wild only until the taming mechanic arrives.
 const FADENFUCHS_CHANCE := 0.08
@@ -112,8 +114,13 @@ static func spawn_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 func starter_position() -> Vector3:
 	if world==null or world.runtime==null or world.runtime.generator==null: return STARTER_MOOSLING
 	# Never on the player's spawn (v5 has fewer wide flat meadows, so the
-	# nearest open point was often the spawn itself).
-	return world.runtime.generator.open_point_near(world.spawn_anchor+STARTER_MOOSLING-WorldRoot.SPAWN,12,1,world.spawn_anchor,STARTER_SPACING)
+	# nearest open point was often the spawn itself), and on the spawn's own
+	# terrace where one is near (v6 cliffs: user 2026-09-29), else anywhere.
+	var generator: TerracedWorldGenerator = world.runtime.generator
+	var near: Vector3 = world.spawn_anchor+STARTER_MOOSLING-WorldRoot.SPAWN
+	var level := roundi(world.spawn_anchor.y/TerracedWorldGenerator.STEP_METRES)
+	var found := generator.open_point_near(near,STARTER_RING,1,world.spawn_anchor,STARTER_SPACING,level)
+	return found if found!=near else generator.open_point_near(near,STARTER_RING,1,world.spawn_anchor,STARTER_SPACING)
 
 static func moosling_for(seed: WorldSeed, coord: ChunkCoord, starter_at: Vector3 = STARTER_MOOSLING) -> Dictionary:
 	var starter_coord := ChunkRuntimeCoordinator.coord_for_position(starter_at)

@@ -9,6 +9,8 @@ Status (2026-09-29): **generator v6 spike and natural rock walls done** on
 merged into `main`; the open points below go to a fresh session (user
 2026-09-29). Relief approved; bare ground and rock ground, streams,
 landmarks, ledges and the mesher speed-up follow.
+The digging package is done on branch `claude/intelligent-rhodes-d40d41`;
+next: the mesher split and speed-up.
 
 ## Starting point in the code (checked 2026-09-29)
 
@@ -137,6 +139,65 @@ refined, rock from 0.5 m, warm grey rock under grass, cover as built.
 - Captures: `artifacts/cliff-stage/rock_walls_review*.png`,
   `artifacts/terrain-spots/` (the pillar prototype in `pillars/`).
 
+## Digging on the new terrain (2026-09-29)
+
+User decisions (alpha-plan §3.2): dug walls use the "soil" look (biome
+material to 1 m below the natural surface, flat natural rock below),
+chosen from stage mockups (`artifacts/cliff-stage/look_{strata,soil,rock}_dig_*.png`);
+the remaining A4.7 points run in a new order; the starter Moosling now
+prefers the spawn's own terrace.
+
+- Stacked walls: where an edit meets a cliff (and where nested natural
+  levels share an edge), consecutive walls with coinciding lines (within
+  3 cm) are drawn as one wall on the lowest line, so rock runs from the
+  real foot to the real rim with one fringe. Every wall keeps its own
+  collision (collision unchanged).
+- Wall look per step near edits: natural steps stay rock, dug steps follow
+  the soil look, built layers are unchanged (`mside:<material>`). A natural
+  part of a wall under a built band is now rock too (before: the old flat
+  pack texture), without a fringe.
+- Rock never reaches into edited columns: the relief flattens to flat rock
+  at changed columns (other height or built layers; flood water alone does
+  not count), full from 1.0 m away. It also flattens where the terrace
+  behind has rock of another form size (mountain vs lowland rock), so rock
+  ends closed. Backing and fringe keep fixed offsets, so flat rock does not
+  z-fight.
+- The rock set/biome of a wall comes from the nearest cell at or above the
+  wall's top level (a smoothed wall could take the lower meadow's rock: a
+  tan column in a grey mountain cut).
+- Spawn check (Sonnet, headless probe, seeds 1-40): spawn and starter found
+  for all 40 seeds with no fallback; spawn search 1-120 ms (mean 27 ms, once
+  in `GeneratedWorld._ready`); spawns up to 436 m from the origin and on
+  terraces up to 8.25 m. The starter could land on another terrace (seed 26:
+  3 m higher, 15 m away), fixed: `open_point_near` takes a `level` filter,
+  the starter searches the spawn's level first and falls back to any level.
+- Review tools (not tests): `game/tests/capture_cliff_stage.gd -- --dig
+  [--verify] [--collision]` applies pit/notch/raise/rim/cut/step/trench
+  strokes through the real `TerrainEditAuthority` on the synthetic stage (a
+  shallow lake added for flooding); `--verify` re-meshes every reached cell
+  alone on top of the unedited pieces (the game's per-cell rebuild) and
+  compares with a full build: 91 cells, 0 differences.
+  `game/tests/capture_dig_review.gd -- <seeds>` runs the real game on a
+  developer seed: pit/notch/raise strokes at the nearest mountain and
+  lowland cliff as undo steps, latency print, player walks, undo/redo, shots
+  in `artifacts/dig-review/`.
+- Verified in the game (seed 1, mountain 6 m cliff and lowland cliff): the
+  player falls into the 1 m pit onto its floor (no fall-through), jumps out
+  again, walks into the notch and is blocked by the raised earth; undo/redo
+  work (55-85 ms visible). Visual: no rock in pits, no poke-through at the
+  raised block, notch and rim cuts clean (stage and game shots).
+- Latency: the first stroke at a spot took 251 ms (mountain) / 390 ms
+  (lowland) to show, later strokes 54-171 ms; the unmodified `main` build
+  measured 158 / 144 / 133 ms at the same mountain spot, and this package
+  adds +2 % meshing cost on the stage (1475 -> 1503 ms for 9 edited
+  chunks). Edit latency on v6 terrain already exceeded the <= 150 ms target
+  before this package; the mesher speed-up must fix it. Debug/editor build
+  timings.
+- Rebuild reach checked: the ledge probe's theoretical reach (0.6 m + edit
+  window) exceeds 2 m, but an edit only changes a probed level within
+  ~0.5 m of its column, which stays inside the +-1 cell rebuild reach; the
+  stage verify found no mismatch.
+
 ## Research (2026-09-29, Sonnet, sources in the session log)
 
 - Cliff looks: the "stacked" cause is the wall UV (2 m vertical period,
@@ -182,19 +243,22 @@ refined, rock from 0.5 m, warm grey rock under grass, cover as built.
 
 ## Open (handed to a fresh session, user 2026-09-29; ask when reached, do not decide)
 
-- **Digging must work cleanly on the new terrain** (user 2026-09-29): the
-  rift tool's shaping and digging on and next to mountains, cliffs and rock
-  walls without glitches or wrong behaviour (rock relief, fringe and caps
-  next to edited columns, dug holes at a cliff foot, raised ground against
-  a wall, rails and steps, undo, edits visible in <= 150 ms).
+Order decided by the user 2026-09-29 (alpha-plan §3.2).
+
+- ~~Digging must work cleanly on the new terrain~~ — done, see "Digging on
+  the new terrain" above.
+- **Contour mesher split and speed-up** (next): profile a release export
+  first; packed arrays; split the 1000+ line file by responsibility. Edits
+  on v6 take 130-390 ms to show, target <= 150 ms.
 - Natural rock ground instead of the cobble texture on stone tops, bare
   ground (edges, patches, trails, per biome, never at props): look mockups
   first.
 - Streams and waterfalls (ask the approach: bounded region traces
-  recommended), ledges and overhangs on real cliffs, landmarks (needles and
-  mesas, rift sites, giant trees, stone circles/ruins; ask the frequency).
-- Contour mesher speed-up (profile a release export first; packed arrays;
-  split the 1000+ line file by responsibility).
+  recommended).
+- Ledges and overhangs on real cliffs, landmarks (needles and mesas, rift
+  sites, giant trees, stone circles/ruins; ask the frequency).
+- Starter/spawn: spawns can be several hundred metres from the origin and
+  on high terraces (acceptable? not asked yet).
 - Optional later: foot rubble and rim tufts as scattered modules; a
   depth-only outline pass in the post-processing phase.
 - Biome variety (magic biome in the generator, grass variants) was not

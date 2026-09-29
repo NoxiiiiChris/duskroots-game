@@ -36,7 +36,9 @@ extends RefCounted
 ##
 ## Natural walls from 0.5 m are rock (A4.7, TerrainCliffRelief, "cliff"),
 ## pushed out along the field-gradient normals; lower steps keep the pack's
-## side look ("side:<set>").
+## side look ("side:<set>"). Next to edits (2026-09-29) a wall is split per
+## step: natural steps stay rock, dug steps show the ground's material, and
+## the rock flattens toward edited columns (relief_at).
 
 const CELL := 2.0
 const STEP := 0.25
@@ -100,6 +102,15 @@ const MATERIAL_MASK := 63
 const COUNT_SHIFT := 6
 const SECOND_SHIFT := 14
 const SECOND_COUNT_SHIFT := 20
+## Walls of one triangle this close (m, about a texel) show as one wall.
+const MERGE_METRES := 0.03
+## Natural rock is flat at edited columns and full from this far (m) away:
+## deeper than its deepest block, so it never reaches into them.
+const EDIT_CLEARANCE := 1.0
+## How far (m) out and in from a wall the natural ground is read (dug or
+## natural steps), and behind it the terrace (biome, rock set).
+const NATURAL_PROBE := 0.25
+const TERRACE_PROBE := 0.3
 
 var cells: Dictionary
 ## Optional generator field: cells outside `cells` are fetched lazily (the
@@ -420,7 +431,7 @@ func _edit_window(home: Vector2i) -> Array:
 			if columns.has(column):
 				var edit: Vector3i = columns[column]
 				# Style 2 (TerrainEdits.WATER_ONLY): flood water on natural ground.
-				if edit.y&STYLE_MASK!=2:
+				if edit.y&STYLE_MASK!=TerrainEdits.WATER_ONLY:
 					heights[index] = edit.x
 					styles[index] = edit.y&STYLE_MASK
 					distinct[edit.x] = true
@@ -571,7 +582,7 @@ func _flat_interior(at: Vector2i, info: Dictionary) -> bool:
 			var edit: Variant = columns.get(Vector2i(x,y))
 			if edit==null: return false
 			var column: Vector3i = edit
-			if column.y&STYLE_MASK==2 or (column.z!=NO_WATER and column.z>column.x): return false
+			if column.y&STYLE_MASK==TerrainEdits.WATER_ONLY or (column.z!=NO_WATER and column.z>column.x): return false
 			if height==NONE: height = column.x
 			elif column.x!=height: return false
 	# One fan needs one top material over the cell's own columns.
@@ -693,6 +704,8 @@ func _bands(corners: Array) -> void:
 		vertex.append(_g(sample,above) if above>=0 else -FAR)
 		vertex.append(_flood_wet(sample))
 		polygon.append(vertex)
+	# [field index, bottom, top] of the wall on every band boundary.
+	var walls := []
 	for band in range(levels.size()):
 		var piece := polygon
 		if band>0: piece = _clip(piece,2+band,true)
@@ -717,7 +730,8 @@ func _bands(corners: Array) -> void:
 				_top_split(piece,y,shelf,own,up,int(levels[band]),own_above+1)
 			else:
 				_top_polygon(points,int(levels[band]),rims,feet,int(levels[band])<flood_level)
-		if band>0: _wall(polygon,2+band,float(levels[band-1]),float(levels[band]),float(low),corners)
+		if band>0: walls.append([2+band,float(levels[band-1]),float(levels[band])])
+	_walls(polygon,walls,float(low),corners)
 
 ## One top band split by the flood-water field at `wet`: covered part with
 ## the lake-bed look, the rest as normal ground.
@@ -816,12 +830,31 @@ static func _clip(polygon: Array, index: int, keep_positive: bool) -> Array:
 			result.append(mixed)
 	return result
 
-## Vertical wall along the zero line of field `index` inside the triangle,
-## from `bottom` to `top` (levels). Cliffs (>= CLIFF_LEVELS) get rails.
-## `ground`: lowest level in this triangle. A cliff is judged by the whole
-## drop from there, so a thin ledge inside a cliff never makes it climbable.
+## The walls of a triangle, bottom up: [field index, bottom, top] (levels)
+## per band boundary. Every wall keeps its own collision. Walls whose lines
+## coincide (within MERGE_METRES: the band between them has no width, as
+## where an edit meets a cliff or nested levels share an edge) show as one
+## wall on the lowest line, so the rock runs from the real foot to the real
+## rim with one fringe instead of stacked walls.
+## `ground`: lowest level in this triangle (see _wall_collision).
 ## `corners`: the triangle's samples (the field normals of natural rock).
-func _wall(polygon: Array, index: int, bottom: float, top: float, ground: float, corners: Array) -> void:
+func _walls(polygon: Array, walls: Array, ground: float, corners: Array) -> void:
+	var run := {}
+	for wall: Array in walls:
+		var line := _crossing(polygon,int(wall[0]))
+		if line.is_empty(): continue
+		_wall_collision(line,float(wall[1]),float(wall[2]),ground)
+		if not run.is_empty() and _coincide(run.line,line):
+			run.top = float(wall[2])
+			continue
+		if not run.is_empty(): _wall_look(run.line,run.bottom,run.top,run.level,corners)
+		run = {"line":line,"bottom":float(wall[1]),"top":float(wall[2]),"level":int(wall[2])}
+	if not run.is_empty(): _wall_look(run.line,run.bottom,run.top,run.level,corners)
+
+## Where field `index` crosses the triangle: {p0, p1 (x, z), edges ([i, t]
+## per end: from corner i toward the next), normal (toward the low side),
+## mid}, or {} when it does not.
+static func _crossing(polygon: Array, index: int) -> Dictionary:
 	var crossing := []
 	var edges := []
 	var high_side := Vector2.ZERO
@@ -836,7 +869,7 @@ func _wall(polygon: Array, index: int, bottom: float, top: float, ground: float,
 			var t := va/(va-vb)
 			crossing.append(Vector2(lerpf(a[0],b[0],t),lerpf(a[1],b[1],t)))
 			edges.append([i,t])
-	if crossing.size()!=2 or crossing[0].distance_to(crossing[1])<0.001: return
+	if crossing.size()!=2 or crossing[0].distance_to(crossing[1])<0.001: return {}
 	var along: Vector2 = crossing[1]-crossing[0]
 	var normal := Vector2(-along.y,along.x).normalized()
 	var mid: Vector2 = (crossing[0]+crossing[1])*0.5
@@ -845,34 +878,73 @@ func _wall(polygon: Array, index: int, bottom: float, top: float, ground: float,
 	for vertex: Array in polygon:
 		if float(vertex[index])>=0.0: positives += 1
 	if positives>0 and normal.dot(high_side/positives-mid)>0.0: normal = -normal
+	return {"p0":crossing[0],"p1":crossing[1],"edges":edges,"normal":normal,"mid":mid}
+
+## True when two wall lines of a triangle run within MERGE_METRES.
+static func _coincide(a: Dictionary, b: Dictionary) -> bool:
+	var a0: Vector2 = a.p0
+	var a1: Vector2 = a.p1
+	return (a0.distance_to(b.p0)<=MERGE_METRES and a1.distance_to(b.p1)<=MERGE_METRES) or \
+		(a0.distance_to(b.p1)<=MERGE_METRES and a1.distance_to(b.p0)<=MERGE_METRES)
+
+## Collision of one wall from `bottom` to `top` (levels): a climbable step
+## face, or from CLIFF_LEVELS a cliff wall with a rail. A cliff is judged by
+## the whole drop from `ground` (the triangle's lowest level), so a thin
+## ledge inside a cliff never makes it climbable.
+func _wall_collision(line: Dictionary, bottom: float, top: float, ground: float) -> void:
+	var p0: Vector2 = line.p0
+	var p1: Vector2 = line.p1
 	var y0 := bottom*STEP
 	var y1 := top*STEP
-	var p0: Vector2 = crossing[0]
-	var p1: Vector2 = crossing[1]
 	var quad := [Vector3(p0.x,y1,p0.y),Vector3(p1.x,y1,p1.y),Vector3(p1.x,y0,p1.y),Vector3(p0.x,y0,p0.y)]
-	# Texture and tint of the terrace above (sampled just behind the wall).
-	var above := mid-normal*0.3
-	var info := cell(Vector2i(floori(above.x/CELL),floori(above.y/CELL)))
-	var surface := TerrainPresenter._surface(str(info.get("biome","grass")))
+	if top-minf(bottom,ground)>=CLIFF_LEVELS or _cliff_across(line.mid,line.normal):
+		var rail := [quad[0]+Vector3.UP*RAIL,quad[1]+Vector3.UP*RAIL]
+		_piece.walls.append_array(PackedVector3Array([quad[3],rail[0],rail[1],quad[3],rail[1],quad[2]]))
+	else:
+		_piece.steps.append_array(PackedVector3Array([quad[3],quad[0],quad[1],quad[3],quad[1],quad[2]]))
+
+## The look of a wall (or of coincident walls, see _walls) from `bottom` to
+## `top` (levels) along the zero line of threshold `level`'s field: its
+## natural steps from 0.5 m are rock (A4.7, TerrainCliffRelief), built
+## layers, dug steps and low natural steps flat faces (_wall_segments).
+func _wall_look(line: Dictionary, bottom: float, top: float, level: int, corners: Array) -> void:
+	var p0: Vector2 = line.p0
+	var p1: Vector2 = line.p1
+	var normal: Vector2 = line.normal
+	var mid: Vector2 = line.mid
+	var y0 := bottom*STEP
+	var y1 := top*STEP
+	var biome := _terrace_biome(mid-normal*TERRACE_PROBE,int(top))
+	var surface := TerrainPresenter._surface(biome)
 	var key := "side:"+TerrainPresenter._side_set(str(surface[0]))
+	var edited := false
+	for corner: Dictionary in corners:
+		if corner.edited: edited = true
+	# Every natural run from 0.5 m is rock; the rest stays flat.
+	var flat := []
+	var normals := []
+	for segment: Array in _wall_segments(mid,normal,int(bottom),int(top),key,edited):
+		if segment[2]!=key or not TerrainCliffRelief.applies(float(segment[0]),float(segment[1])):
+			flat.append(segment)
+			continue
+		if normals.is_empty():
+			var gradients := []
+			for corner: Dictionary in corners: gradients.append(_gradient(corner,level))
+			var edges: Array = line.edges
+			normals = [_edge_normal(gradients,edges[0],normal),_edge_normal(gradients,edges[1],normal)]
+		var rim := int(segment[1])
+		TerrainCliffRelief.emit(self,p0,p1,normals[0],normals[1],float(segment[0])*STEP,float(rim)*STEP,
+			_terrace_biome(mid-normal*TERRACE_PROBE,rim),rim==int(top))
 	var facing := Vector3(normal.x,0.0,normal.y)
 	var tone: Color = surface[1].darkened(0.08)
+	var along := p1-p0
 	var by_x := absf(along.x)>=absf(along.y)
 	# Walls darken toward their foot so wall and ground faces separate.
 	var foot_tone := tone.darkened(WALL_FOOT_SHADE)
 	var height := y1-y0
 	var built_tone := Color.WHITE.darkened(0.08)
 	var built_foot := built_tone.darkened(WALL_FOOT_SHADE)
-	# Built layers of the column above split the wall per material (A3);
-	# natural cliffs get real rock relief (A4.7, TerrainCliffRelief).
-	var segments := _wall_segments(mid,normal,int(bottom),int(top),key)
-	if segments.size()==1 and segments[0][2]==key and TerrainCliffRelief.applies(bottom,top):
-		var gradients := []
-		for corner: Dictionary in corners: gradients.append(_gradient(corner,int(top)))
-		TerrainCliffRelief.emit(self,p0,p1,_edge_normal(gradients,edges[0],normal),_edge_normal(gradients,edges[1],normal),
-			y0,y1,str(info.get("biome","grass")))
-		segments = []
-	for segment: Array in segments:
+	for segment: Array in flat:
 		var s0 := float(segment[0])*STEP
 		var s1 := float(segment[1])*STEP
 		var part := [Vector3(p0.x,s1,p0.y),Vector3(p1.x,s1,p1.y),Vector3(p1.x,s0,p1.y),Vector3(p0.x,s0,p0.y)]
@@ -886,12 +958,91 @@ func _wall(polygon: Array, index: int, bottom: float, top: float, ground: float,
 				var t := clampf((point.y-y0)/maxf(height,0.001),0.0,1.0)
 				colors.append(built_foot.lerp(built_tone,t) if built else foot_tone.lerp(tone,t))
 			_emit_full(segment[2],tri,facing,tone,uvs,[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO],TerrainPresenter.TOP_TILE_METRES,false,colors)
-	var faces := PackedVector3Array([quad[3],quad[0],quad[1],quad[3],quad[1],quad[2]])
-	if top-minf(bottom,ground)>=CLIFF_LEVELS or _cliff_across(mid,normal):
-		var rail := [quad[0]+Vector3.UP*RAIL,quad[1]+Vector3.UP*RAIL]
-		_piece.walls.append_array(PackedVector3Array([quad[3],rail[0],rail[1],quad[3],rail[1],quad[2]]))
-	else:
-		_piece.steps.append_array(faces)
+
+## Biome of the terrace at `level` or above nearest to `point`: a smoothed
+## wall can run over cells of the ground below it, whose biome is not the
+## terrace's (a mountain wall took the meadow's rock).
+func _terrace_biome(point: Vector2, level: int) -> String:
+	var home := Vector2i(floori(point.x/CELL),floori(point.y/CELL))
+	var info := cell(home)
+	if _top_level(info)>=level: return str(info.get("biome","grass"))
+	var found := str(info.get("biome","grass"))
+	var nearest := INF
+	for dy in range(-1,2):
+		for dx in range(-1,2):
+			var at := home+Vector2i(dx,dy)
+			var other := cell(at)
+			if _top_level(other)<level: continue
+			var distance := ((Vector2(at)+Vector2(0.5,0.5))*CELL).distance_squared_to(point)
+			if distance<nearest:
+				nearest = distance
+				found = str(other.get("biome","grass"))
+	return found
+
+## Highest level of a generator cell (a ramp's upper end).
+static func _top_level(info: Dictionary) -> int:
+	return int(info.level)+(int(info.get("rise",0)) if info.get("kind","")=="ramp" else 0)
+
+## Share of the rock relief that shows at a wall end `p` (outward normal
+## `n`) of rock at form size `scale` topped at `level`: none where the
+## terrace behind breaks in rock of another form size (the columns would
+## not join), none on edited ground and full from EDIT_CLEARANCE metres
+## away from it, so rock never reaches into dug, raised or built columns and
+## ends flat where their walls continue it. Neighbouring pieces get the same
+## at a shared end.
+func relief_at(p: Vector2, n: Vector2, level: int, scale: float) -> float:
+	if not is_equal_approx(TerrainCliffRelief.scale_of(_terrace_biome(p-n*TERRACE_PROBE,level)),scale): return 0.0
+	if not _edit_cells.has(Vector2i(floori(p.x/CELL),floori(p.y/CELL))): return 1.0
+	var reach := ceili(EDIT_CLEARANCE/COLUMN)
+	var home := Vector2i(floori(p.x/COLUMN),floori(p.y/COLUMN))
+	var nearest := EDIT_CLEARANCE
+	for dy in range(-reach,reach+1):
+		for dx in range(-reach,reach+1):
+			var at := home+Vector2i(dx,dy)
+			if not columns.has(at) or not _changed(at): continue
+			var low := Vector2(at)*COLUMN
+			nearest = minf(nearest,Vector2(maxf(maxf(low.x-p.x,0.0),p.x-low.x-COLUMN),maxf(maxf(low.y-p.y,0.0),p.y-low.y-COLUMN)).length())
+	return nearest/EDIT_CLEARANCE
+
+## Memo of _changed per column.
+var _changed_columns := {}
+
+## True when an edited column differs from the natural ground: another
+## height or built layers on top (flood water alone does not count).
+func _changed(column: Vector2i) -> bool:
+	if _changed_columns.has(column): return _changed_columns[column]
+	var edit: Vector3i = columns[column]
+	var changed := edit.y&STYLE_MASK!=TerrainEdits.WATER_ONLY and ((edit.y>>LAYER_SHIFT)!=0 or edit.x!=natural_column(column).x)
+	_changed_columns[column] = changed
+	return changed
+
+## [[from step, to step, surface key], ...] of a wall from `bottom` to `top`
+## at `mid`, bottom up: the built column on either side that reaches the
+## wall's top gives its layers ("mside:<id>"). Near edits (`edited`), steps
+## outside the natural wall at this place were dug (or raised without a
+## material): they show what digging there yields (user 2026-09-29, "soil"):
+## the biome's earth, sand or snow near the surface ("mside:<id>",
+## MaterialRegistry.natural), and rock (`natural`) where that is stone.
+## Every other step is `natural`.
+func _wall_segments(mid: Vector2, normal: Vector2, bottom: int, top: int, natural: String, edited: bool) -> Array:
+	var edit: Variant = null
+	for side: float in [-0.25,0.25]:
+		var probe := mid+normal*side
+		var candidate: Variant = columns.get(Vector2i(floori(probe.x/COLUMN),floori(probe.y/COLUMN)))
+		if candidate!=null and (candidate as Vector3i).x>=top and ((candidate as Vector3i).y>>LAYER_SHIFT)!=0: edit = candidate
+	if edit==null and not edited: return [[bottom,top,natural]]
+	var low := int(_natural(mid+normal*NATURAL_PROBE).level)
+	var high := int(_natural(mid-normal*NATURAL_PROBE).level)
+	var biome := _terrace_biome(mid-normal*TERRACE_PROBE,high)
+	var result := []
+	for step in range(bottom+1,top+1):
+		var key := natural if edit==null else _step_key(edit,step,natural)
+		if key==natural and edited and (step<=low or step>high):
+			var material := MaterialRegistry.natural(biome,high,step)
+			if material!="stone": key = "mside:"+material
+		if not result.is_empty() and result[-1][2]==key: result[-1][1] = step
+		else: result.append([step-1,step,key])
+	return result
 
 ## Outward normal where a threshold field crosses a triangle edge ([i, t]:
 ## from corner i toward the next): minus the field gradients at both corners
@@ -908,23 +1059,6 @@ func _gradient(sample: Dictionary, level: int) -> Vector2:
 	var index := Vector2i(roundi(point.x*FINE/CELL),roundi(point.y*FINE/CELL))
 	return Vector2(_g(_sample(index+Vector2i(1,0)),level)-_g(_sample(index-Vector2i(1,0)),level),
 		_g(_sample(index+Vector2i(0,1)),level)-_g(_sample(index-Vector2i(0,1)),level))
-
-## [[from step, to step, surface key], ...] of a wall from `bottom` to `top`
-## at `mid`: the built column on either side that reaches the wall's top
-## gives its layers ("mside:<id>"); otherwise the whole wall is `natural`.
-func _wall_segments(mid: Vector2, normal: Vector2, bottom: int, top: int, natural: String) -> Array:
-	var edit: Variant = null
-	for side: float in [-0.25,0.25]:
-		var probe := mid+normal*side
-		var candidate: Variant = columns.get(Vector2i(floori(probe.x/COLUMN),floori(probe.y/COLUMN)))
-		if candidate!=null and (candidate as Vector3i).x>=top and ((candidate as Vector3i).y>>LAYER_SHIFT)!=0: edit = candidate
-	if edit==null: return [[bottom,top,natural]]
-	var result := []
-	for step in range(bottom+1,top+1):
-		var key := _step_key(edit,step,natural)
-		if not result.is_empty() and result[-1][2]==key: result[-1][1] = step
-		else: result.append([step-1,step,key])
-	return result
 
 ## Surface key of the step (step-1..step) of an edited column.
 static func _step_key(edit: Vector3i, step: int, natural: String) -> String:

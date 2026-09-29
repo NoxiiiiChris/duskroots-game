@@ -22,6 +22,8 @@ extends RefCounted
 const VERSION := 6
 const CONTRACT := "r6-terrain-v6"
 const STEP_MM := 250
+## open_point_near: any level.
+const ANY_LEVEL := -2147483648
 const STEP_METRES := 0.25
 ## Shading band of the tops (TerrainContourMesher._shade): 2 m.
 const BAND_STEPS := 8
@@ -433,9 +435,10 @@ static func pool_distance(pool: Dictionary, x: float, z: float) -> float:
 	return offset.length()/float(pool.radius)-shape
 
 ## Nearest cell centre in a grass biome whose (2*clear+1)^2 neighbourhood is
-## dry, flat and level, at least `avoid_radius` metres from `avoid`. Searches
-## densely nearby, then on a coarser grid further out.
-func open_point_near(position: Vector3, max_ring: int = 160, clear: int = 2, avoid: Vector3 = Vector3.ZERO, avoid_radius: float = 0.0) -> Vector3:
+## dry, flat and level, at least `avoid_radius` metres from `avoid`, on
+## `level` (0.25 m steps) unless it is ANY_LEVEL. Searches densely nearby,
+## then on a coarser grid further out.
+func open_point_near(position: Vector3, max_ring: int = 160, clear: int = 2, avoid: Vector3 = Vector3.ZERO, avoid_radius: float = 0.0, level: int = ANY_LEVEL) -> Vector3:
 	if not valid(): return position
 	var cx := floori(position.x/_metres)
 	var cy := floori(position.z/_metres)
@@ -447,6 +450,7 @@ func open_point_near(position: Vector3, max_ring: int = 160, clear: int = 2, avo
 				if maxi(absi(dx),absi(dy))!=ring: continue
 				var centre := Vector2((cx+dx+0.5)*_metres,(cy+dy+0.5)*_metres)
 				if avoid_radius>0.0 and centre.distance_to(Vector2(avoid.x,avoid.z))<avoid_radius: continue
+				if level!=ANY_LEVEL and field.level(cx+dx,cy+dy)!=level: continue
 				if field.climate(cx+dx,cy+dy)=="grass" and _open(field,cx+dx,cy+dy,clear):
 					return Vector3(centre.x,float(field.level(cx+dx,cy+dy)*STEP_MM)/1000.0,centre.y)
 		ring += 1 if ring<24 else 4
