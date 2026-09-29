@@ -558,7 +558,7 @@ Details are asked when an item is built (§13.15).
 | Sleep skips the night | Already decided in §7.2 (bed, co-op: all players) | A4.5 (co-op rule verified in A5) |
 | Map + markers | Explored chunks, core, echo, own pins, co-op players | A5.5 |
 | Compass | Arrow to the own core and to the own matter echo (it decays after a day) | A5.5 |
-| Discovery book | Found materials, recipes, shapes and lore cards with hints towards the undiscovered; **combined with the bestiary** (user) | A7 |
+| Discovery book | Found materials, recipes, shapes and lore cards with hints towards the undiscovered; **combined with the bestiary** (user). Named **Dämmerkodex** (EN "Dusk Codex", user 2026-09-29): an animated 3D book as its own menu with a contents page and coloured chapter tabs — Chronik, Wesen, Gefährten, Materialien & Fusionen, Bauformen, Elemente (animated element circle), Zauber, Avatare, Orte & Spuren, Uralte & Lore; a spread per being, several for the Ancients; built for review on `feature/dusk-codex` (docs/pipeline/README.md "Dämmerkodex"), not integrated. Spells and avatars (bonds with the Ancients) with their abilities are later systems | A7 |
 | Bug-report key | Screenshot + log + save + short text for the Steam Playtest | A9 |
 | Accessibility | UI scale and text size as settings; elements readable without colour (symbols/patterns, colour-blind mode); toggle instead of hold (radial, fusion); screen shake/flash off; controller rebinding; separate volume sliders (with the A8 buses) | A9 (volume sliders with A8) |
 

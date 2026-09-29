@@ -1,13 +1,13 @@
-"""Bestiary book geometry and poses (pure Python, no Blender).
+"""Dämmerkodex geometry and poses (pure Python, no Blender).
 
 The whole book is one mesh; every exported frame is one pose (a shape key
 in the master). Coordinates are px units (1 unit = 1 output px across,
-book.json "px_m" metres in Blender): x right (spine at 0), y away from the
+codex.json "px_m" metres in Blender): x right (spine at 0), y away from the
 viewer, z up (table at 0). Rest pose = the open spread.
 
 Rigid parts of the front half turn about the hinge (the spine at page
 height); the spine arcs round the hinge; the turning sheets follow an
-analytic curl (book.json "shapes"); strap and ribbon follow polylines.
+analytic curl (codex.json "shapes"); strap and ribbon follow polylines.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import math
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SPEC = json.loads((HERE / "book.json").read_text())
+SPEC = json.loads((HERE / "codex.json").read_text())
 PROFILE = json.loads((HERE.parents[1] / "profiles" / f"{SPEC['profile']}.json").read_text())
 L = SPEC["layout"]
 EL = math.radians(PROFILE["camera_elevation_deg"])
@@ -30,7 +30,8 @@ TC = L["cover_band"] / COS                 # cover board thickness
 TP = L["block_band"] / COS                 # page block height above the board
 ZT = TC + TP                               # page top = hinge height
 DP = PAGE_H / SIN                          # page depth
-DC = (PAGE_H + 2 * L["cover_over_y"]) / SIN
+COVER_ROWS = PAGE_H + 2 * L["cover_over_y"]   # board texture rows = screen rows
+DC = COVER_ROWS / SIN
 ROUND_SEGMENTS = 4
 DISC_SEGMENTS = 24
 SPINE_SEGMENTS = 8
@@ -45,8 +46,14 @@ STRAP_Z = TC / 2
 CLOSED_TOP = 2 * ZT
 
 MATERIALS = ["leather_in", "leather_out", "leather_edge", "page_right", "page_left", "page_edge_front",
-             "page_edge_fore", "bronze", "crystal", "sheet", "strap", "clasp", "ribbon"]
-FRONT_HALF = ("board_l", "block_l", "caps_l", "medallion", "crystal", "stud")
+             "page_edge_fore", "bronze", "crystal", "sheet", "strap", "clasp", "ribbon", "tabs"]
+FRONT_HALF = ("board_l", "block_l", "caps_l", "rivets_l", "tabs_l", "medallion", "crystal", "prongs", "shards", "stud")
+OPEN_ONLY = ("tabs_l",)                    # the front half's tabs exist only while the book lies open
+CHAPTERS = len(SPEC["chapters"])
+TAB_SLOT1 = 33                              # uv pass slot1 codes of tabs: 33 + tab (right 0.., left CHAPTERS..)
+TAB_CHAMFER = 2.0
+MARKS_PATH = HERE.parents[3] / SPEC["textures"] / "cover_marks.json"
+SHARD_STRETCH = 1.6                        # crystal shards stand taller than wide
 
 
 class Mesh:
@@ -208,6 +215,74 @@ def caps(m: Mesh, side: int) -> None:
     m.end()
 
 
+def rivets(m: Mesh, side: int) -> None:
+    """A rivet on both faces of every corner cap (at the cap triangle's centroid)."""
+    e, leg, r = L["cap_proud"], L["corner_cap"], L["rivet"] / 2
+    m.begin("rivets_r" if side > 0 else "rivets_l")
+    for sy in (-1, 1):
+        cx = side * (COVER_W + e - leg / 3)
+        cy = sy * (DC / 2 + e / SIN - leg / 3 / SIN)
+        for z0, z1 in ((TC + e, TC + e + 0.8), (-e - 0.8, -e)):
+            box(m, cx - r, cx + r, cy - r / SIN, cy + r / SIN, z0, z1, {"default": "bronze"})
+    m.end()
+
+
+def tabs(m: Mesh, side: int) -> None:
+    """Chapter tabs: thin leather tongues in the board's thickness past the cover edge
+    (never over the book on screen), chamfered at the free end; their top samples the
+    tab atlas row of the chapter."""
+    x0, x1 = COVER_W - L["tab_root"], COVER_W + L["tab_out"]
+    z0, z1 = L["tab_z"]
+    half = L["tab_h"] / 2 / SIN
+    c = TAB_CHAMFER
+    m.begin("tabs_r" if side > 0 else "tabs_l")
+    for i in range(CHAPTERS):
+        row = L["tab_first_row"] + i * L["tab_pitch"] + (L["tab_split_gap"] if i >= CHAPTERS // 2 else 0)
+        yc = DP / 2 - (row + L["tab_h"] / 2) / SIN
+        outline = [(x0, yc - half), (x1 - c, yc - half), (x1, yc - half + c / SIN), (x1, yc + half - c / SIN),
+                   (x1 - c, yc + half), (x0, yc + half)]
+        pts = [(side * x, y) for x, y in outline]
+        lo = [m.vert((x, y, z0)) for x, y in pts]
+        hi = [m.vert((x, y, z1)) for x, y in pts]
+        v0, v1 = 1 - (i + 1) / CHAPTERS, 1 - i / CHAPTERS
+        uvs = [((x - x0) / (x1 - x0), v0 + (y - yc + half) / (2 * half) * (v1 - v0)) for x, y in outline]
+        code = TAB_SLOT1 + i + (0 if side > 0 else CHAPTERS)
+        m.face(hi, uvs, "tabs", (0, 0, 1), slot1=code)
+        m.face(lo, uvs, "tabs", (0, 0, -1), slot1=code)
+        n = len(pts)
+        for k in range(n):
+            j = (k + 1) % n
+            mx, my = (pts[k][0] + pts[j][0]) / 2, (pts[k][1] + pts[j][1]) / 2
+            m.face([lo[k], lo[j], hi[j], hi[k]], [(0.0, 0.0)] * 4, "tabs", (mx - side * x0, my - yc, 0), slot1=code)
+    m.end()
+
+
+def octahedron(m: Mesh, centre, rx: float, ry: float, rz: float, mat: str) -> None:
+    cx, cy, cz = centre
+    v = [m.vert((cx, cy, cz + rz)), m.vert((cx + rx, cy, cz)), m.vert((cx, cy - ry, cz)),
+         m.vert((cx - rx, cy, cz)), m.vert((cx, cy + ry, cz)), m.vert((cx, cy, cz - rz))]
+    for a, b in ((1, 2), (2, 3), (3, 4), (4, 1)):
+        m.face([v[0], v[a], v[b]], [(0.0, 0.0)] * 3, mat, None)
+        m.face([v[5], v[b], v[a]], [(0.0, 0.0)] * 3, mat, None)
+
+
+def marks() -> dict:
+    """Cover marks written by textures.py (run it first): crack ends and starts."""
+    if not MARKS_PATH.exists():
+        raise FileNotFoundError(f"{MARKS_PATH} missing: run textures.py first")
+    return json.loads(MARKS_PATH.read_text())
+
+
+def shards(m: Mesh) -> None:
+    """Crystal shards on the front cover's rift crack ends (textures.py cover_marks.json)."""
+    m.begin("shards")
+    r = L["shard_r"]
+    for x, row in marks()["front_shards"]:
+        u, v = x + 0.5, DC / 2 - (row + 0.5) * DC / COVER_ROWS
+        octahedron(m, outside(u, v, r * 0.3), r, r / SIN, -r * SHARD_STRETCH, "crystal")
+    m.end()
+
+
 def outside(u: float, v: float, w: float) -> tuple:
     """Front cover outside (u from the spine, w up from the leather when closed) in open-rest space."""
     return (-u, v, -w)
@@ -221,8 +296,10 @@ def medallion(m: Mesh) -> None:
     def ring(radius, w):
         return [m.vert(outside(cu + radius * math.cos(a), radius / SIN * math.sin(a), w))
                 for a in (2 * math.pi * k / DISC_SEGMENTS for k in range(DISC_SEGMENTS))]
-    base, rim, inner, floor = ring(r, 0.0), ring(r, h), ring(ri, h), ring(ri, h - 0.8)
-    centre = m.vert(outside(cu, 0.0, h - 0.8))
+    bevel = L["medallion_bevel"]
+    # sloped outer rim and a sunk inner edge, so the light pass draws the relief
+    base, rim, inner, floor = ring(r, 0.0), ring(r - bevel, h), ring(ri + bevel / 2, h), ring(ri - bevel / 2, h - 0.8 - bevel / 2)
+    centre = m.vert(outside(cu, 0.0, h - 0.8 - bevel / 2))
     zero = [(0.0, 0.0)] * 4
     for k in range(DISC_SEGMENTS):
         n = (k + 1) % DISC_SEGMENTS
@@ -241,6 +318,14 @@ def medallion(m: Mesh) -> None:
         n = (k + 1) % 4
         m.face([eq[k], eq[n], apex], [(0.0, 0.0)] * 3, "crystal", (0, 0, -1))
         m.face([eq[n], eq[k], keel], [(0.0, 0.0)] * 3, "crystal", (0, 0, 1))
+    m.end()
+    m.begin("prongs")
+    p = L["prong"] / 2
+    for du, dv in ((hw + 0.5, 0.0), (-hw - 0.5, 0.0), (0.0, hd + 0.5 / SIN), (0.0, -hd - 0.5 / SIN)):
+        u0, v0 = cu + du, dv
+        a, b = outside(u0 - p, v0 - p / SIN, h - 0.8), outside(u0 + p, v0 + p / SIN, h + 1.8)
+        box(m, min(a[0], b[0]), max(a[0], b[0]), min(a[1], b[1]), max(a[1], b[1]), min(a[2], b[2]), max(a[2], b[2]),
+            {"default": "bronze"})
     m.end()
     m.begin("stud")
     su = COVER_W - L["stud_inset"]
@@ -298,7 +383,10 @@ def build() -> Mesh:
         board(m, side)
         block(m, side)
         caps(m, side)
+        rivets(m, side)
+        tabs(m, side)
     medallion(m)
+    shards(m)
     strip(m, "spine", SPINE_SEGMENTS, 1, "leather_edge")
     strip(m, "strap", STRAP_SEGMENTS, 1, "strap")
     strip(m, "clasp", 2, 1, "clasp")
@@ -413,13 +501,13 @@ def sheet_rows(shape: dict, direction: int, z0: float) -> list[tuple]:
 
 
 def pose(frame: dict, shapes: dict, direction: int) -> list[tuple]:
-    """Vertex positions of one clip frame (book.json frame spec)."""
+    """Vertex positions of one clip frame (codex.json frame spec)."""
     m = MESH
     verts = list(m.verts)
     degrees = frame.get("hinge", 0.0)
     for part in FRONT_HALF:
         for i in m.parts[part]:
-            verts[i] = hinge(verts[i], degrees)
+            verts[i] = HIDE if degrees and part in OPEN_ONLY else hinge(verts[i], degrees)
     pose_spine(verts, m, degrees)
     pose_strap(verts, m, frame.get("strap", "flat"))
     pose_ribbon(verts, m, frame.get("ribbon", 0.0))

@@ -1,6 +1,6 @@
-"""Review page of the bestiary book: build/book/review.html (serve build/book).
+"""Review page of the Dämmerkodex: build/codex/review.html (serve build/codex).
 
-    python3 tools/blender_pixel/ui/bestiary_book/review.py
+    python3 tools/blender_pixel/ui/dusk_codex/review.py
 
 A canvas player that preloads every frame (no image swaps while playing,
 user 2026-09-29: the page turn flickered) and draws the demo cards
@@ -9,6 +9,9 @@ real entries: each page pixel takes its card texel, shaded with the pixel's
 tone step through the book's C+ ramp (cards.py shade.json), so a card bends
 and darkens with a turning page. The player tracks the open spread: a turn
 or flip moves it, and the next clip shows the pages that are really open.
+Animated pages (the element matrix) keep running, and each chapter tab shows
+on the side its chapter lies on (a chapter left of the open spread has its
+tab on the left block), the way the game will switch them.
 """
 from __future__ import annotations
 
@@ -19,14 +22,15 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 sys.path.insert(0, str(HERE))
-from post import SLOT_BITS  # noqa: E402
+from codes import SLOT_BITS  # noqa: E402
 
-SPEC = json.loads((HERE / "book.json").read_text())
-BOOK = REPO / "build/book"
+SPEC = json.loads((HERE / "codex.json").read_text())
+BOOK = REPO / "build/codex"
 FRAMES = BOOK / "frames"
 CARDS = BOOK / "cards"
 SEQUENCE = [("static_closed", 1), ("open", 1), ("idle", 2), ("turn_fwd", 1), ("idle", 1), ("turn_back", 1),
-            ("flip_fwd", 1), ("idle", 1), ("flip_back", 1), ("close", 1), ("static_closed", 1)]
+            ("flip_fwd", 1), ("idle", 1), ("turn_fwd", 2), ("idle", 3), ("turn_fwd", 1), ("idle", 2), ("turn_fwd", 1),
+            ("idle", 2), ("flip_back", 1), ("idle", 1), ("close", 1), ("static_closed", 1)]
 HOLD_MS = 800   # static frames inside the sequence
 # Spread change per clip and the page index (relative to the open spread's left page 2s) of every slot role.
 SPREAD_STEP = {"turn_fwd": 1, "turn_back": -1, "flip_fwd": 4, "flip_back": -4}
@@ -43,7 +47,7 @@ SOLO_SPREAD = {"turn_back": 1, "flip_back": 4}
 
 PAGE = """<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bestiarium Vorschau</title>
+<title>Dämmerkodex Vorschau</title>
 <style>
 :root{--bg:#0d1020;--panel:#161a2c;--line:#2a3150;--text:#e1dccb;--dim:#9a96a8;--accent:#e1c682;--teal:#3fc9b8}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,sans-serif}
@@ -66,10 +70,10 @@ button.on{border-color:var(--accent);color:var(--accent)}button:hover{border-col
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim)}
 @media (max-width:760px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}}
 </style></head><body>
-<header><h1>Bestiarium · Buch-Vorschau</h1><span>Blender-Master → gestufte Posen → Duskroot-C+-Pixel-Post · 432×360 nativ · im Spiel 2×</span></header>
+<header><h1>Dämmerkodex · Buch-Vorschau</h1><span>Blender-Master → gestufte Posen → Duskroot-C+-Pixel-Post · 432×360 nativ · im Spiel 2×</span></header>
 <main><aside>
 <h2>Ablauf</h2><div class="row"><button id="seq">Gesamter Ablauf ▶</button></div>
-<h2>Clips</h2><div id="clips"></div>
+<h2>Clips</h2><div class="row" id="clips"></div>
 <h2>Wiedergabe</h2><div class="row"><button id="play">Pause</button><button id="prev">◀</button><button id="next">▶</button></div>
 <h2>Zoom</h2><div class="row" id="zoom"></div>
 <h2>Seiten</h2><div class="row"><button id="cards" class="on">Karten</button><button id="glowbtn">Glow</button></div>
@@ -82,49 +86,50 @@ const D=__DATA__;
 const view=document.getElementById('view'), glowC=document.getElementById('glow'), info=document.getElementById('info');
 let clip=null, frame=0, spread=0, playing=true, zoom=2, cards=true, timer=null, seq=null;
 const pix={}, pages={}, cache={};
-function base(n){return n.split('@')[0];}
-function variant(b){const names=Object.keys(D.clips).filter(n=>base(n)===b);return names.find(n=>n.endsWith('@'+(D.defaults[b]||'')))||names[0];}
+const CONTENT_TICK=D.pages.reduce((m,p)=>Math.min(m,p.ms),1e9);
 function src(c,i,k){return 'frames/'+encodeURIComponent(c)+'/'+k+'_'+String(i).padStart(3,'0')+'.png';}
 function load(url){return new Promise((ok,bad)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');
   c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);ok(x.getImageData(0,0,im.width,im.height));};
   im.onerror=()=>bad(url);im.src=url;});}
 async function preload(){const jobs=[];
   for(const [c,m] of Object.entries(D.clips)){pix[c]=[];for(let i=0;i<m.frames;i++){pix[c][i]={};
-    for(const k of ['frame','uv','glow'])jobs.push(load(src(c,i,k)).then(d=>pix[c][i][k]=d));}}
-  D.pages.forEach(p=>jobs.push(load('cards/'+p+'.png').then(d=>pages[p]=d)));
+    for(const k of ['frame','uv','glow','tabs'])jobs.push(load(src(c,i,k)).then(d=>pix[c][i][k]=d));}}
+  D.pages.forEach(p=>p.frames.forEach(f=>jobs.push(load('cards/'+f+'.png').then(d=>pages[f]=d))));
   await Promise.all(jobs);document.getElementById('load').remove();}
-function pageFor(c,role,s){const b=base(c);const off=(D.rolePage[b]||{})[role]??D.rolePage['*'][role];
-  if(off===undefined)return null;const i=2*s+off;return i>=0&&i<D.pages.length?pages[D.pages[i]]:null;}
-function composite(c,i,s){const key=c+'|'+i+'|'+s+'|'+cards;if(cache[key])return cache[key];
-  const f=pix[c][i].frame, uv=pix[c][i].uv.data, out=new ImageData(new Uint8ClampedArray(f.data),f.width,f.height);
+function pageFor(c,role,s,tick){const off=(D.rolePage[c]||{})[role]??D.rolePage['*'][role];
+  if(off===undefined)return null;const i=2*s+off;if(i<0||i>=D.pages.length)return null;
+  const p=D.pages[i];return pages[p.frames[tick%p.frames.length]];}
+function tabShown(t,s){const k=t-1, n=D.chapters.length, left=k>=n, start=D.chapters[k%n].start_spread;
+  return left===(s>=1&&start<=s);}
+function composite(c,i,s,tick){const key=c+'|'+i+'|'+s+'|'+cards+'|'+tick;if(cache[key])return cache[key];
+  const f=pix[c][i].frame, uv=pix[c][i].uv.data, tb=pix[c][i].tabs.data, out=new ImageData(new Uint8ClampedArray(f.data),f.width,f.height);
+  for(let p=0;p<tb.length;p+=4){if(tb[p]&&!tabShown(tb[p],s))out.data[p+3]=0;}
   if(cards){const roles=D.clips[c].slot_roles, o=out.data, pageOf={};
     for(let p=0;p<uv.length;p+=4){if(!uv[p+3])continue;const slot=uv[p+2]&D.slotMask, tone=(uv[p+2]>>D.slotBits)-1;
-      if(!(slot in pageOf))pageOf[slot]=pageFor(c,roles[String(slot)],s);const pg=pageOf[slot];if(!pg)continue;
+      if(!(slot in pageOf))pageOf[slot]=pageFor(c,roles[String(slot)],s,tick);const pg=pageOf[slot];if(!pg)continue;
       const t=(uv[p+1]*pg.width+uv[p])*4;if(pg.data[t+3]<128)continue;
-      const c=D.shade[pg.data[t]+','+pg.data[t+1]+','+pg.data[t+2]][tone];
-      o[p]=c[0];o[p+1]=c[1];o[p+2]=c[2];o[p+3]=255;}}
+      const col=D.shade[pg.data[t]+','+pg.data[t+1]+','+pg.data[t+2]][tone];
+      o[p]=col[0];o[p+1]=col[1];o[p+2]=col[2];o[p+3]=255;}}
   return cache[key]=out;}
+function contentTick(){return Math.floor(performance.now()/CONTENT_TICK);}
 function show(){const m=D.clips[clip];view.width=glowC.width=m.frame_size[0];view.height=glowC.height=m.frame_size[1];
-  view.getContext('2d').putImageData(composite(clip,frame,spread),0,0);glowC.getContext('2d').putImageData(pix[clip][frame].glow,0,0);
+  view.getContext('2d').putImageData(composite(clip,frame,spread,contentTick()%8),0,0);glowC.getContext('2d').putImageData(pix[clip][frame].glow,0,0);
   for(const c of [view,glowC]){c.style.width=m.frame_size[0]*zoom+'px';c.style.height=m.frame_size[1]*zoom+'px';}
   info.innerHTML='<b>'+clip+'</b> · Frame '+(frame+1)+'/'+m.frames+' · '+m.durations_ms[frame]+' ms'+(m.loop?' · Loop':'')+' · Doppelseite '+(spread+1)+'<br>'+(m.rationale||'');}
 function advance(){const m=D.clips[clip];if(frame<m.frames-1){frame++;return;}
-  if(seq){spread+=D.spreadStep[base(clip)]||0;seq.i=(seq.i+1)%seq.list.length;if(seq.i===0)spread=0;clip=seq.list[seq.i];frame=0;mark();return;}
+  if(seq){spread+=D.spreadStep[clip]||0;seq.i=(seq.i+1)%seq.list.length;if(seq.i===0)spread=0;clip=seq.list[seq.i];frame=0;mark();return;}
   frame=0;}
 function tick(){clearTimeout(timer);if(!playing)return;const m=D.clips[clip];const d=(seq&&m.frames===1)?D.hold:m.durations_ms[frame];
   timer=setTimeout(()=>{advance();show();tick();},d);}
-function select(n){seq=null;clip=n;frame=0;spread=D.solo[base(n)]||0;mark();show();tick();}
+function select(n){seq=null;clip=n;frame=0;spread=D.solo[n]||0;mark();show();tick();}
 function mark(){document.querySelectorAll('[data-clip]').forEach(b=>b.classList.toggle('on',!seq&&b.dataset.clip===clip));
   document.getElementById('seq').classList.toggle('on',!!seq);}
-function startSeq(){const list=[];D.sequence.forEach(([b,n])=>{for(let k=0;k<n;k++)list.push(variant(b));});
+function startSeq(){const list=[];D.sequence.forEach(([b,n])=>{for(let k=0;k<n;k++)list.push(b);});
   seq={list,i:0};clip=list[0];frame=0;spread=0;playing=true;document.getElementById('play').textContent='Pause';mark();show();tick();}
 function stop(){playing=false;document.getElementById('play').textContent='Play';clearTimeout(timer);}
 document.getElementById('seq').onclick=startSeq;
-const groups={};Object.keys(D.clips).forEach(n=>{(groups[base(n)]=groups[base(n)]||[]).push(n);});
-Object.entries(groups).forEach(([b,names])=>{const div=document.createElement('div');div.className='clip';
-  const t=document.createElement('b');t.textContent=b;div.appendChild(t);
-  names.forEach(n=>{const bt=document.createElement('button');bt.dataset.clip=n;bt.textContent=n.includes('@')?n.split('@')[1]:'abspielen';
-  bt.onclick=()=>select(n);div.appendChild(bt);});document.getElementById('clips').appendChild(div);});
+Object.keys(D.clips).forEach(n=>{const bt=document.createElement('button');bt.dataset.clip=n;bt.textContent=n;
+  bt.onclick=()=>select(n);document.getElementById('clips').appendChild(bt);});
 document.getElementById('play').onclick=e=>{playing=!playing;e.target.textContent=playing?'Pause':'Play';tick();};
 document.getElementById('prev').onclick=()=>{stop();frame=(frame-1+D.clips[clip].frames)%D.clips[clip].frames;show();};
 document.getElementById('next').onclick=()=>{stop();frame=(frame+1)%D.clips[clip].frames;show();};
@@ -135,6 +140,7 @@ document.getElementById('glowbtn').onclick=e=>{const on=document.getElementById(
 [['space','Weltraum'],['grey','Grau'],['check','Raster']].forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;
   b.onclick=()=>{document.getElementById('stage').className=k;document.querySelectorAll('#bgs button').forEach(x=>x.classList.toggle('on',x===b));};
   if(k==='space')b.classList.add('on');document.getElementById('bgs').appendChild(b);});
+setInterval(()=>{if(clip&&pix[clip])view.getContext('2d').putImageData(composite(clip,frame,spread,contentTick()%8),0,0);},CONTENT_TICK/2);
 preload().then(startSeq).catch(u=>{document.getElementById('load').textContent='Fehlt: '+u;});
 </script></body></html>
 """
@@ -144,12 +150,13 @@ def main() -> None:
     clips = {}
     for clip in SPEC["clips"]:
         meta_path = FRAMES / clip / "clip.json"
-        if meta_path.exists():
+        if meta_path.exists() and (FRAMES / clip / "tabs_000.png").exists():   # posted by the current post
             meta = json.loads(meta_path.read_text())
             clips[clip] = {k: meta[k] for k in ("frames", "durations_ms", "loop", "rationale", "frame_size", "slot_roles")}
-    present = {name.split("@")[0] for name in clips}
+    present = set(clips)
+    book = json.loads((CARDS / "pages.json").read_text())
     data = {"clips": clips, "sequence": [s for s in SEQUENCE if s[0] in present], "hold": HOLD_MS,
-            "defaults": SPEC["default_variants"], "pages": json.loads((CARDS / "pages.json").read_text()),
+            "pages": book["pages"], "chapters": book["chapters"],
             "shade": json.loads((CARDS / "shade.json").read_text()), "rolePage": ROLE_PAGE,
             "spreadStep": SPREAD_STEP, "solo": SOLO_SPREAD,
             "slotBits": SLOT_BITS, "slotMask": (1 << SLOT_BITS) - 1}

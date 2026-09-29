@@ -1,6 +1,6 @@
-"""Build the bestiary book master (runs inside Blender).
+"""Build the Dämmerkodex master (runs inside Blender).
 
-    Blender --background --factory-startup --python tools/blender_pixel/ui/bestiary_book/build_master.py -- --save
+    Blender --background --factory-startup --python tools/blender_pixel/ui/dusk_codex/build_master.py -- --save
 
 One mesh BOOK_MESH (geometry.py) with albedo materials (texture colour as
 flat emission, Closest sampling), a shape key per clip frame and one stepped
@@ -100,7 +100,7 @@ def build_mesh() -> bpy.types.Object:
     for name in g.MATERIALS:
         mesh.materials.append(emission_material(name))
     obj = bpy.data.objects.new("BOOK_MESH", mesh)
-    col = bpy.data.collections.new("BESTIARY_BOOK")
+    col = bpy.data.collections.new("DUSK_CODEX")
     bpy.context.scene.collection.children.link(col)
     col.objects.link(obj)
     return obj

@@ -1,30 +1,21 @@
-"""Pixel textures of the bestiary book (Pillow only, deterministic).
+"""Pixel textures of the Dämmerkodex (Pillow only, deterministic).
 
-    python3 tools/blender_pixel/ui/bestiary_book/textures.py
+    python3 tools/blender_pixel/ui/dusk_codex/textures.py
 
 Every texture is authored at one texel per output pixel on the surface it
-covers (flat pages and covers land 1:1 in the render, see book.json
-"layout_notes") and uses only the named colours of book.json "palette", so
+covers (flat pages and covers land 1:1 in the render, see codex.json
+"layout_notes") and uses only the named colours of codex.json "palette", so
 the pixel post can map each rendered colour back to its material ramp.
-Writes art/blender/ui/bestiary_book/textures/*.png.
+Writes art/blender/ui/dusk_codex/textures/*.png.
 """
 from __future__ import annotations
 
-import hashlib
 import json
-from pathlib import Path
 
 from PIL import Image
 
-HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[3]
-SPEC = json.loads((HERE / "book.json").read_text())
-PAL = {name: tuple(entry["rgb"]) for name, entry in SPEC["palette"].items() if name != "notes"}
-L = SPEC["layout"]
-PAGE_W, PAGE_H = L["page_w"], L["page_h"]
-BLOCK_W = PAGE_W + L["fore_round"]
-COVER_W = BLOCK_W + L["cover_over_x"]
-COVER_H = PAGE_H + 2 * L["cover_over_y"]
+import cover_art
+from texkit import COVER_H, COVER_W, L, PAGE_H, PAGE_W, PAL, REPO, SPEC, BLOCK_W, canvas, noise, put, stamp
 
 # Parchment shading bands (texels): gutter valley from the spine outward,
 # aged border on the three free edges.
@@ -72,29 +63,6 @@ GLYPHS = [
     ["X..", "XX.", "X.X", "XX.", "X.."],
     ["XXX", ".X.", "X.X", ".X.", "XXX"],
 ]
-
-
-def noise(x: int, y: int, salt: str) -> float:
-    digest = hashlib.blake2b(f"{salt}:{x},{y}".encode(), digest_size=4).digest()
-    return int.from_bytes(digest, "little") / 0xFFFFFFFF
-
-
-def canvas(w: int, h: int, fill: str) -> Image.Image:
-    return Image.new("RGBA", (w, h), PAL[fill] + (255,))
-
-
-def put(img: Image.Image, x: int, y: int, name: str) -> None:
-    if 0 <= x < img.width and 0 <= y < img.height:
-        img.putpixel((x, y), PAL[name] + (255,))
-
-
-def stamp(img: Image.Image, pattern: list[str], x0: int, y0: int, keys: dict, flip_x=False, flip_y=False) -> None:
-    for j, row in enumerate(pattern):
-        for i, ch in enumerate(row):
-            if ch in keys:
-                x = x0 - i if flip_x else x0 + i
-                y = y0 - j if flip_y else y0 + j
-                put(img, x, y, keys[ch])
 
 
 def page_right() -> Image.Image:
@@ -162,13 +130,14 @@ def free_edges(img: Image.Image, inset: int, name: str, spine_inset: int | None 
             put(img, spine_inset, y, name)
 
 
-def leather_in() -> Image.Image:
+def leather_in(marks: dict) -> Image.Image:
     """Board top (the turn-in margin around the open pages): spine at x = 0."""
     img = canvas(COVER_W, COVER_H, "leather")
     leather_grain(img, "in")
     free_edges(img, 0, "leather_light")
     free_edges(img, GROOVE_INSET, "leather_groove")
     free_edges(img, RUNE_INSET, "rune")
+    marks.update(cover_art.margin(img))
     # Rune glyphs in the front margin, between the groove and the page block.
     y0 = COVER_H - 1 - GROOVE_INSET - 1 - 5
     for i, x in enumerate(range(GLYPH_SPACING // 2 + 6, COVER_W - 14, GLYPH_SPACING)):
@@ -176,7 +145,7 @@ def leather_in() -> Image.Image:
     return img
 
 
-def leather_out() -> Image.Image:
+def leather_out(marks: dict) -> Image.Image:
     """Front cover outside (seen when closed): hinge groove at the spine,
     tooled border with a rune line, rune circle round the medallion."""
     img = canvas(COVER_W, COVER_H, "leather")
@@ -193,6 +162,7 @@ def leather_out() -> Image.Image:
         for x in range(cx - RUNE_CIRCLE_R - 1, cx + RUNE_CIRCLE_R + 2):
             if r2_in <= (x - cx + 0.5) ** 2 + (y - cy + 0.5) ** 2 < r2_out:
                 put(img, x, y, "rune")
+    marks.update(cover_art.front_cover(img))
     reach = RUNE_CIRCLE_R + 5
     for i, (dx, dy) in enumerate(((0, -reach), (reach, 0), (0, reach), (-reach, 0))):
         stamp(img, GLYPHS[i], cx + dx - 1, cy + dy - 2, {"X": "rune_bright"})
@@ -248,29 +218,34 @@ def clasp() -> Image.Image:
     return img
 
 
-def textures() -> dict[str, Image.Image]:
+def textures() -> tuple[dict[str, Image.Image], dict]:
+    """All textures, plus the cover marks (crack ends and starts: geometry shards, post energy pixels)."""
     right = page_right()
-    return {
+    marks: dict = {}
+    images = {
         "page_right": right,
         "page_left": right.transpose(Image.Transpose.FLIP_LEFT_RIGHT),
         "page_edge_front": page_edge_front(),
         "page_edge_fore": page_edge_fore(),
-        "leather_in": leather_in(),
-        "leather_out": leather_out(),
+        "leather_in": leather_in(marks),
+        "leather_out": leather_out(marks),
         "leather_edge": canvas(COVER_W, 2, "leather_edge"),
         "bronze": canvas(4, 4, "bronze"),
         "crystal": canvas(4, 4, "crystal"),
         "strap": band(L["strap_len"] * 4, L["strap_w"], "strap", "strap_edge"),
         "clasp": clasp(),
         "ribbon": band(L["ribbon_w"], 40, "ribbon", "ribbon_edge", axis="x"),
+        "tabs": cover_art.tab_atlas(),
     }
+    return images, marks
 
 
 def main() -> None:
     out = REPO / SPEC["textures"]
     out.mkdir(parents=True, exist_ok=True)
     used = set()
-    for name, img in textures().items():
+    images, marks = textures()
+    for name, img in images.items():
         img.save(out / f"{name}.png")
         used |= {c[:3] for c in img.get_flattened_data()}
     unknown = used - set(PAL.values())
@@ -278,6 +253,7 @@ def main() -> None:
         raise SystemExit(f"colours outside the palette: {sorted(unknown)[:5]}")
     if len(set(PAL.values())) != len(PAL):
         raise SystemExit("palette colours must be unique (the post maps colours back to materials)")
+    (out / "cover_marks.json").write_text(json.dumps(marks, indent=2))
     print(f"textures -> {out}")
 
 

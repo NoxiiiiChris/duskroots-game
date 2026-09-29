@@ -1,20 +1,21 @@
-"""Pixel post of the bestiary book: raw passes -> Duskroot C+ frames (Pillow only).
+"""Pixel post of the Dämmerkodex: raw passes -> Duskroot C+ frames (Pillow only).
 
-    python3 tools/blender_pixel/ui/bestiary_book/post.py [clip ...]
+    python3 tools/blender_pixel/ui/dusk_codex/post.py [clip ...]
 
 Per output pixel (2x2 supersampled block): the majority albedo colour names
-the material (book.json palette), the light pass gives a tone step against
+the material (codex.json palette), the light pass gives a tone step against
 the flat page (fixed cuts, so tone areas never flicker between frames),
 lone steps fold into their neighbours, a nearer neighbour above or beside
 draws the C+ inner line, and the silhouette gets the navy outline. A flat lit
 surface keeps the authored texture colour exactly.
 
-Writes build/book/frames/<clip>/: frame_NNN.png (the art), glow_NNN.png
-(white = rune and crystal pixels for a glow shader), uv_NNN.png (R page
-texel x, G page texel y, B slot, A tone code where page content may be
-drawn: 255 there, 0 elsewhere). B = slot | (tone index + 1) << 4, tone index
-0 deep, 1 shadow, 2 base, 3 light: the map stays opaque, because a browser
-canvas premultiplies alpha and would shift the texel values).
+Writes build/codex/frames/<clip>/:
+- frame_NNN.png: the art;
+- glow_NNN.png: white on rune, crack, crystal and energy pixels (for a glow shader);
+- uv_NNN.png: R page texel x, G page texel y, B = slot | (tone index + 1) << 4
+  (tone 0 deep, 1 shadow, 2 base, 3 light), A = 255 where page content may be
+  drawn, else 0; no partial alpha, since a browser canvas premultiplies it;
+- tabs_NNN.png: chapter tab + 1 on each tab and its own outline (codex.json "tab_notes").
 """
 from __future__ import annotations
 
@@ -29,18 +30,20 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 sys.path.insert(0, str(HERE.parents[1] / "props"))
 import world_props  # noqa: E402  (C+ ramps: one look for every prop)
+sys.path.insert(0, str(HERE))
+import geometry  # noqa: E402  (layout: frame position of the margin cracks)
+from codes import BASE_TONE, SLOT_BITS, TONE_INDEX  # noqa: E402
 
-SPEC = json.loads((HERE / "book.json").read_text())
-RAW = REPO / "build/book/raw"
-OUT = REPO / "build/book/frames"
+SPEC = json.loads((HERE / "codex.json").read_text())
+RAW = REPO / "build/codex/raw"
+OUT = REPO / "build/codex/frames"
 POST = SPEC["post"]
 CUTS = SPEC["light"]["cuts"]
 OUTLINE = tuple(POST["outline"])
-TONE_INDEX = {-2: 0, -1: 1, 0: 2, 1: 3}   # tone step -> index in the uv map's B high nibble
-SLOT_BITS = 4
-BASE_TONE = 3  # ramp index of the authored colour (line, deep, shadow, base, light)
 BLOCK_PAGES = (1, 2)  # uv B values of the two block pages (slot + 1)
 NONE = 255   # uv B value: no page
+MOTE_JITTER = 3   # spawns side by side spread over this many columns
+MOTE_START = 2    # rows above the crack where a mote appears
 
 
 def palette() -> tuple[dict, dict]:
@@ -81,7 +84,38 @@ def step_of(ratio: float) -> int:
     return -2 if ratio < CUTS[0] else -1 if ratio < CUTS[1] else 0 if ratio < CUTS[2] else 1
 
 
-def frame(paths: dict, man: dict, flat: float, glow_level: int, crystal_level: int):
+def mote_spawns() -> list[tuple[int, int]]:
+    """Frame pixels of the margin crack starts on both open boards (cover_marks.json)."""
+    marks = geometry.marks()
+    ax, ay = geometry.PROFILE["frame_anchor"]
+    rows_up = geometry.DC * geometry.SIN / 2 + geometry.TC * geometry.COS   # board top edge above the anchor
+    spawns = []
+    for x, row in marks.get("margin_cracks", []):
+        y = int(ay - rows_up + row)
+        spawns += [(ax + x, y), (ax - 1 - x, y)]
+    return spawns
+
+
+MOTES = SPEC["motes"]
+MOTE_PERIOD = len(SPEC["clips"]["idle"]["frames"])   # one mote cycle per idle loop
+SPAWNS = mote_spawns()
+
+
+def motes(out, gl, um, phase: int) -> None:
+    """Idle energy pixels: each spawn lets one pixel rise for `life` frames of the cycle,
+    in front of the leather margins and the air, never on a page."""
+    colour = TONES["rune_bright"][1]
+    for k, (x, y) in enumerate(SPAWNS):
+        age = (phase + k) % MOTE_PERIOD
+        if age >= MOTES["life"]:
+            continue
+        p = (x + k % MOTE_JITTER - MOTE_JITTER // 2, y - MOTE_START - MOTES["rise"] * age)
+        if not um[p][3]:
+            out[p] = colour + (255,)
+            gl[p] = 255
+
+
+def frame(paths: dict, man: dict, flat: float, glow_level: int, crystal_level: int, mote_phase: int | None = None):
     ss = man["supersample"]
     alb = Image.open(paths["albedo"]).convert("RGBA")
     bbox = alb.getchannel("A").getbbox()
@@ -91,7 +125,7 @@ def frame(paths: dict, man: dict, flat: float, glow_level: int, crystal_level: i
     Dp = Image.open(paths["depth"]).load()
     Up = Image.open(paths["uv"]).convert("RGBA").load()
     to_units = man["depth_span_m"] / 65535.0 / man["px_m"]
-    mat, step, depth, uv = {}, {}, {}, {}
+    mat, step, depth, uv, tab = {}, {}, {}, {}, {}
     for y in range(bbox[1] // ss, min(H, bbox[3] // ss + 1)):
         for x in range(bbox[0] // ss, min(W, bbox[2] // ss + 1)):
             samples = [(x * ss + i, y * ss + j) for j in range(ss) for i in range(ss)]
@@ -106,6 +140,8 @@ def frame(paths: dict, man: dict, flat: float, glow_level: int, crystal_level: i
             step[x, y] = step_of(sum(Lp[s] for s in mine) / len(mine) / flat)
             depth[x, y] = min(Dp[s] for s in opaque) * to_units
             uv[x, y] = Up[mine[0]]
+            if uv[x, y][2] >= geometry.TAB_SLOT1:
+                tab[x, y] = uv[x, y][2] - geometry.TAB_SLOT1
     # Lone tone steps fold into their neighbours (material details stay: only steps change).
     folded = dict(step)
     for (x, y), st in step.items():
@@ -130,7 +166,7 @@ def frame(paths: dict, man: dict, flat: float, glow_level: int, crystal_level: i
         else:
             out[p] = TONES[name][BASE_TONE + st] + (255,)
         r, g, b, _ = uv[p]
-        if 0 < b < NONE:
+        if 0 < b < geometry.TAB_SLOT1:
             um[p] = (r, g, (b - 1) | (TONE_INDEX[st] + 1) << SLOT_BITS, 255)
     # C+ inner lines: a pixel under or beside a clearly nearer surface.
     for (x, y), d in depth.items():
@@ -138,19 +174,36 @@ def frame(paths: dict, man: dict, flat: float, glow_level: int, crystal_level: i
         if SPEC["palette"][name]["kind"] != "diffuse":
             continue
         for q in ((x, y - 1), (x - 1, y), (x + 1, y)):
-            if q in depth and d - depth[q] > POST["line_jump"]:
+            if q in depth and (q not in tab or (x, y) in tab) and d - depth[q] > POST["line_jump"]:
                 out[x, y] = TONES[name][0 if d - depth[q] > POST["deep_jump"] else 1] + (255,)
                 r, g, b, _ = um[x, y]
                 um[x, y] = (r, g, b, 0)
                 break
-    # Navy outline round the silhouette.
-    for y in range(H):
-        for x in range(W):
-            if (x, y) in mat:
-                continue
-            if any(q in mat for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))):
-                out[x, y] = OUTLINE + (255,)
-    return art, glow, uvmap
+    # Navy outline round the book without its tabs, so a hidden tab leaves the
+    # outline whole; tabs keep only their pixels outside the book and its outline.
+    book = {p for p in mat if p not in tab}
+    tabs = Image.new("L", (W, H), 0)
+    tm = tabs.load()
+
+    def ring(shape: set) -> set:
+        return {(x + dx, y + dy) for x, y in shape for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                if 0 <= x + dx < W and 0 <= y + dy < H and (x + dx, y + dy) not in shape}
+    book_ring = ring(book)
+    for p in book_ring:
+        out[p] = OUTLINE + (255,)
+    shown = {p for p in tab if p not in book_ring}
+    for p in tab:
+        if p in shown:
+            tm[p] = tab[p] + 1
+        else:
+            out[p] = OUTLINE + (255,)
+    for p in ring(shown) - book - book_ring:
+        out[p] = OUTLINE + (255,)
+        tm[p] = next(tab[q] + 1 for q in ((p[0] + 1, p[1]), (p[0] - 1, p[1]), (p[0], p[1] + 1), (p[0], p[1] - 1))
+                     if q in shown)
+    if mote_phase is not None:
+        motes(out, gl, um, mote_phase)
+    return art, glow, uvmap, tabs
 
 
 def post_clip(clip: str, flat: float) -> dict:
@@ -163,10 +216,11 @@ def post_clip(clip: str, flat: float) -> dict:
     for i, names in enumerate(man["frames"]):
         paths = {k: RAW / clip / v for k, v in names.items()}
         f = spec["frames"][i]
-        art, glow, uvmap = frame(paths, man, flat, f.get("glow", 1), f.get("crystal", 1))
+        art, glow, uvmap, tabs = frame(paths, man, flat, f.get("glow", 1), f.get("crystal", 1), f.get("motes"))
         art.save(dest / f"frame_{i:03d}.png")
         glow.save(dest / f"glow_{i:03d}.png")
         uvmap.save(dest / f"uv_{i:03d}.png")
+        tabs.save(dest / f"tabs_{i:03d}.png")
     meta = {"clip": clip, "frames": len(man["frames"]), "durations_ms": spec["durations_ms"], "loop": spec["loop"],
             "slot_roles": spec.get("slot_roles", {}), "rationale": spec.get("rationale", ""),
             "flat_light": flat, "frame_size": list(art.size)}

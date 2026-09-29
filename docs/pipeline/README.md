@@ -337,39 +337,39 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   tallest tuft that grass covers: ≤ 8 %). 2026-09-28: 59/59, foot ≥ 86 %,
   through 0 %.
 
-## Bestiary book (UI artefact, started 2026-09-29, review, not integrated)
+## Dämmerkodex (UI artefact, started 2026-09-29 as the bestiary book, review, not integrated)
 
-The A7 discovery book combined with the bestiary (alpha-plan §15) as an
-animated 3D book, built on branch `feature/bestiary-book` (worktree
-`../Farming-BestiaryBook`). User decisions 2026-09-29, each asked with
-options: orthographic view from the South at **70°**; open book ~380×256
-native px, shown at **2×** as its own full menu (everything else hidden);
-clips **open, close, turn forward/back, fast flip, idle**; look **rift
-artefact** (navy leather, bronze corner caps and clasp, teal rift crystal in a
-bronze medallion on the cover, thin glowing rune lines, parchment pages with
-corner ornaments, gilt page edges, navy outline); the pages carry **one
-creature card per page** in the style of the user's card reference (level,
-name, element gem, portrait on a banded element backdrop, hearts, three stat
-bars). Fine-tune first; no game integration yet.
+The A7 discovery book combined with the bestiary (alpha-plan §15), renamed
+**Dämmerkodex** (EN "Dusk Codex") by the user, as an animated 3D book, built
+on branch `feature/dusk-codex` (worktree `../Farming-BestiaryBook`). User
+decisions 2026-09-29, each asked with options:
+
+| Topic | Decision |
+|---|---|
+| View / size | orthographic from the South at **70°**; open book ~380×256 native px at **2×** as its own full menu (everything else hidden) |
+| Clips | open, close, turn forward/back (variant **sanft**, 7 × 100 ms), fast flip both ways, idle (livelier: rift cracks and runes breathe, energy pixels rise, ribbon sways, page corner lifts) |
+| Look | rift artefact: navy leather, bronze corner caps (rivets) and clasp, teal rift crystal in a bevelled bronze medallion with prongs, **glowing energy-charged rift cracks** out of the medallion ending in crystal shards, short cracks on the open book's margins, tooled roots from the corners, stitched seam, glowing rune lines; parchment pages, gilt edges, navy outline |
+| Chapters | table of contents over ten chapters with **coloured tabs** on both page blocks (the game shows each on the side its chapter lies on): Chronik, Wesen, Gefährten, Materialien & Fusionen, Bauformen, Elemente, Zauber, Avatare, Orte & Spuren, Uralte & Lore (order proposed, open for the user). Spells and avatars (bonds with the Ancients) and their abilities come later |
+| Pages | a spread per being ("Pokédex": profile + details); important beings (Ancients) take several spreads of long text; undiscovered things in a rune script, everything else in an own 5×7 pixel font; the element matrix after the user's circle reference, subtly animated |
 
 | Part | What |
 |---|---|
-| `tools/blender_pixel/ui/bestiary_book/book.json` | Layout, palette (named colours → C+ ramps), light and tone cuts, clips (frames, durations, rationale, slot roles), curl shapes `sanft` / `deutlich` |
-| `textures.py` | Pixel textures at one texel per output pixel (flat pages and covers land 1:1: depths are rows / sin 70°, heights rows / cos 70°) |
-| `geometry.py` | Pure-Python mesh and poses: front half turns about the spine at page height, spine arc, per-row sheet curl (tangent angle `angle + bend·t^power`, bottom-corner `lead`), strap and ribbon polylines; stretch self-check |
-| `build_master.py` | `art/blender/ui/bestiary_book/bestiary_book_master.blend`: one mesh, a shape key per frame, one stepped action per clip (CONSTANT, keys 2 frames apart), shared render rig (key light 60° high, rim off, ambient 0.3) |
-| `render.py` | Per frame at 2× supersample: albedo, light (clay + shadows), depth (16-bit), uv (page texel x/y + slot) |
-| `post.py` | C+ post: majority material, tone step against the flat page (fixed cuts, no flicker), lone steps folded, depth inner lines, navy outline; writes frame, glow mask and an opaque UV map (R/G texel, B slot + tone in the high nibble; a canvas premultiplies alpha, so nothing may live in A) |
-| `cards.py`, `pixelfont.py` | Placeholder bestiary cards, a spread per being (user 2026-09-29: "Pokédex"): profile card (number, name, portrait 1:1, the eight elements with the possible ones lit, hearts, level, labelled stats, kind) and detail card (variants, home, size, nature, element rule, lore, sightings); undiscovered beings get a rune-script name and a readable hint. Own 5x7 pixel font (Pixelify at 10 px rastered unevenly) |
-| `review.py` | `build/book/review.html` (launch config `book-review`, port 8769): canvas player that preloads every frame (no reload flicker) and draws the cards into each frame through its UV map in the browser, like the game will; it tracks the open spread across turns and flips |
+| `tools/blender_pixel/ui/dusk_codex/codex.json` | Layout, palette (named colours → C+ ramps), chapters (colour, icon), light and tone cuts, clips (frames, durations, rationale, slot roles), curl shapes (`sanft`, `flip`), idle motes |
+| `textures.py`, `cover_art.py` | Pixel textures at one texel per output pixel; cover art: rift cracks (wandering, branching, bright core, teal seam, scorched rim), roots, seam, chapter tab atlas; crack ends → `cover_marks.json` |
+| `geometry.py` | Pure-Python mesh and poses: front half about the spine, spine arc, per-row sheet curl, strap and ribbon, chapter tabs, rivets, prongs, crystal shards |
+| `build_master.py` | `art/blender/ui/dusk_codex/dusk_codex_master.blend`: one mesh, a shape key per frame, one stepped action per clip (CONSTANT, keys 2 frames apart), shared render rig (key light 60° high, rim off, ambient 0.3) |
+| `render.py` | Per frame at 2× supersample: albedo, light (clay + shadows), depth (16-bit), uv (page texel x/y + slot; tabs as slot codes 33+) |
+| `post.py` | C+ post (fixed tone cuts), depth inner lines, navy outline round the book without its tabs; frame, glow mask, opaque UV map (R/G texel, B slot + tone in the high nibble; a canvas premultiplies alpha), tab map (tab + 1), idle energy pixels |
+| `page_kit.py`, `pixelfont.py`, `cards.py`, `codex_pages.py` | Placeholder page content: beings (profile + detail), title page, contents, element legend + animated circle of forces (relations and colours read from `element_matrix.gd` / `entity.gd`), Sylvaroth over two spreads (approved tier-1 lines; unfound lines in runes); `cards.py` assembles the demo book (`pages.json`: order, animation frames, chapter start spreads; `shade.json`) |
+| `review.py` | `build/codex/review.html` (launch config `codex-review`, port 8769): canvas player that preloads every frame, draws the pages through the UV maps, switches tabs by chapter, tracks the open spread, runs animated pages |
 
 Slots: 0 left page, 1 right page, 2+2i / 3+2i front / back of sheet i (A–D);
-`slot_roles` per clip say which page each slot shows, so the game can later
-draw real entries into the frames. Checked 2026-09-29: the rest spread
-reproduces the page texture pixel for pixel (0 of 39,216 texels off), UV
-values are exact integers, sheet stretch ≤ 4.3 %.
+`slot_roles` per clip say which page each slot shows. Checked 2026-09-29:
+the rest spread reproduces the page texture pixel for pixel, UV values are
+exact integers (browser decode 0 of 1570 samples off), sheet stretch ≤ 4.3 %,
+static regions of every turn 0 px off the rest spread.
 
 ```text
-python3 tools/blender_pixel/ui/bestiary_book/build.py             # all (≈1 min)
-python3 tools/blender_pixel/ui/bestiary_book/build.py --post-only # post + cards + page only
+python3 tools/blender_pixel/ui/dusk_codex/build.py             # all (≈1 min)
+python3 tools/blender_pixel/ui/dusk_codex/build.py --post-only # post + pages + review only
 ```

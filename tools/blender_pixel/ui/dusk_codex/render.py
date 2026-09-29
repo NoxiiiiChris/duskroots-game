@@ -1,7 +1,7 @@
 """Render the book's data passes (runs inside Blender on the master).
 
-    Blender --background <master.blend> --python tools/blender_pixel/ui/bestiary_book/render.py -- \
-        --out build/book/raw --clips static_open open
+    Blender --background <master.blend> --python tools/blender_pixel/ui/dusk_codex/render.py -- \
+        --out build/codex/raw --clips static_open open
 
 Per clip frame, supersampled (profile): albedo (texture colour, Standard),
 light (white clay under the key light, shadows, Raw), depth (camera view
@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import blender_render_rig as br  # noqa: E402
 
-SPEC = json.loads((HERE / "book.json").read_text())
+SPEC = json.loads((HERE / "codex.json").read_text())
 PX = SPEC["px_m"]
 KEY_STEP = SPEC["key_step"]
 DEPTH_SPAN_M = 6.0   # view depths stored: camera_distance -/+ 3 m (the book spans < 2 m)

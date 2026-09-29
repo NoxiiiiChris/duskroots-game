@@ -8,7 +8,6 @@ one page texel, so at 2x every stroke is a clean 2x2 block.
 """
 from __future__ import annotations
 
-HEIGHT = 7
 SPACING = 1
 SPACE_W = 3
 
@@ -61,6 +60,12 @@ G = {
     "!": ["X", "X", "X", "X", "X", ".", "X"],
     "&": [".XX..", "X..X.", "X.X..", ".X...", "X.X.X", "X..X.", ".XX.X"],
     "/": ["....X", "...X.", "...X.", "..X..", ".X...", ".X...", "X...."],
+    "\"": ["X.X", "X.X", "...", "...", "...", "...", "..."],
+    "“": ["X.X", "X.X", "...", "...", "...", "...", "..."],
+    "„": ["...", "...", "...", "...", "...", "X.X", "X.X"],
+    "'": ["X", "X", ".", ".", ".", ".", "."],
+    "(": [".X", "X.", "X.", "X.", "X.", "X.", ".X"],
+    ")": ["X.", ".X", ".X", ".X", ".X", ".X", "X."],
 }
 # Rune script for undiscovered things: angular marks picked per letter.
 RUNES = [
@@ -87,23 +92,25 @@ def expand(text: str) -> str:
     return text.upper().replace("ß", "SS")
 
 
-def length(text: str, runes: bool = False) -> int:
+def length(text: str, runes: bool = False, scale: int = 1) -> int:
     w = 0
     for ch in expand(text):
         g = glyph(ch, runes)
         w += (len(g[0]) if g else SPACE_W) + SPACING
-    return max(0, w - SPACING)
+    return max(0, w - SPACING) * scale
 
 
-def draw(image_draw, xy, text: str, colour, runes: bool = False) -> None:
+def draw(image_draw, xy, text: str, colour, runes: bool = False, scale: int = 1) -> None:
+    """Draw text; `scale` makes every glyph pixel a scale x scale block (headings)."""
     x, y = xy
     for ch in expand(text):
         g = glyph(ch, runes)
         if g is None:
-            x += SPACE_W + SPACING
+            x += (SPACE_W + SPACING) * scale
             continue
         for j, row in enumerate(g):
             for i, c in enumerate(row):
                 if c == "X":
-                    image_draw.point((x + i, y + j), fill=colour)
-        x += len(g[0]) + SPACING
+                    image_draw.rectangle((x + i * scale, y + j * scale, x + (i + 1) * scale - 1, y + (j + 1) * scale - 1),
+                                         fill=colour)
+        x += (len(g[0]) + SPACING) * scale

@@ -1,11 +1,11 @@
-"""Bestiary book build: textures -> master -> render -> post -> cards -> review.
+"""Dämmerkodex build: textures -> master -> render -> post -> cards -> review.
 
-    python3 tools/blender_pixel/ui/bestiary_book/build.py                 # everything
-    python3 tools/blender_pixel/ui/bestiary_book/build.py --post-only     # re-run the pixel post and the page
-    python3 tools/blender_pixel/ui/bestiary_book/build.py --clips idle turn_fwd@sanft
+    python3 tools/blender_pixel/ui/dusk_codex/build.py                 # everything
+    python3 tools/blender_pixel/ui/dusk_codex/build.py --post-only     # re-run the pixel post and the page
+    python3 tools/blender_pixel/ui/dusk_codex/build.py --clips idle turn_fwd@sanft
 
-Output (git-ignored): build/book/ (raw passes, frames, cards, review.html;
-launch config `book-review`, port 8769).
+Output (git-ignored): build/codex/ (raw passes, frames, cards, review.html;
+launch config `codex-review`, port 8769).
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
-SPEC = json.loads((HERE / "book.json").read_text())
+SPEC = json.loads((HERE / "codex.json").read_text())
 
 
 def run(cmd: list[str], marker: str | None = None) -> None:
@@ -43,11 +43,11 @@ def main() -> None:
         run([BLENDER, "--background", "--factory-startup", "--python", str(HERE / "build_master.py"), "--", "--save"],
             "BOOK_MASTER")
         run([BLENDER, "--background", str(REPO / SPEC["blend"]), "--python", str(HERE / "render.py"), "--",
-             "--out", str(REPO / "build/book/raw"), "--clips", *clips], "BOOK_CLIP")
+             "--out", str(REPO / "build/codex/raw"), "--clips", *clips], "BOOK_CLIP")
     run([py, str(HERE / "post.py"), *clips])
     run([py, str(HERE / "cards.py")])
     run([py, str(HERE / "review.py")])
-    print(f"done: {len(clips)} clips -> {REPO / 'build/book/review.html'}")
+    print(f"done: {len(clips)} clips -> {REPO / 'build/codex/review.html'}")
 
 
 if __name__ == "__main__":
