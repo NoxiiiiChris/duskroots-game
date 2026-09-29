@@ -2,6 +2,7 @@
 
     Blender --background <master.blend> --python tools/blender_pixel/clay_poses.py -- \
         --character moosling --animation rig_stress --out build/sprites/moosling/clay_rig_stress.png
+    (--animation static renders the rest mesh: the model gate)
 
 Renders every sample frame of the animation as smooth grey clay from several angles
 (rows = poses, columns = angles) with a camera framed on the whole figure.
@@ -31,14 +32,17 @@ def main() -> None:
     ap.add_argument("--centre-z", type=float, default=0.55)
     a = ap.parse_args(argv)
     char = br.load_character(a.character)
-    spec = char["animations"][a.animation]
     scene = bpy.context.scene
     root = bpy.data.objects[char["direction_root"]]
-    rig = bpy.data.objects[char["rig"]]
-    rig.animation_data_create()
-    rig.animation_data.action = bpy.data.actions[spec["action"]]
-    if hasattr(rig.animation_data, "action_slot") and rig.animation_data.action.slots:
-        rig.animation_data.action_slot = rig.animation_data.action.slots[0]
+    if a.animation == "static":  # model gate: the rest mesh, no rig or action needed
+        spec = {"sample_frames": [scene.frame_current]}
+    else:
+        spec = char["animations"][a.animation]
+        rig = bpy.data.objects[char["rig"]]
+        rig.animation_data_create()
+        rig.animation_data.action = bpy.data.actions[spec["action"]]
+        if hasattr(rig.animation_data, "action_slot") and rig.animation_data.action.slots:
+            rig.animation_data.action_slot = rig.animation_data.action.slots[0]
     cam = scene.camera.data
     cam.shift_x = cam.shift_y = 0.0
     cam.ortho_scale = a.ortho
