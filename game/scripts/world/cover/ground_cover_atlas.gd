@@ -7,9 +7,9 @@ extends RefCounted
 ## terrain_art PALETTES the ground is painted with), so cover and ground are
 ## one colour; the instance colour tints it per biome.
 ##
-## Painters: "tuft" (a fan of blades from a shared root: grass, swamp sedge)
-## and "reed" (upright stems with arching leaves, optionally a cattail head
-## on top: swamp).
+## Painters: "tuft" (a fan of blades from a shared root: grass, swamp sedge,
+## magic) and "reed" (upright stems with arching leaves, optionally a cattail
+## head on top: swamp). Snow is a continuous layer (GroundCoverSnow).
 
 ## Pad on both sides of a cell, room for the bend (GroundCover shader).
 const PAD := 3

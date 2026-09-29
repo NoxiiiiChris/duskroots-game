@@ -81,6 +81,21 @@ sheet for the ash fields). Swamp lake banks become mud with reeds instead
 of beach sand (user approved; built by the A4.7 terrain session in its
 generator package).
 
+## 2026-09-29 — Snow: a continuous layer with hills, tracks and bursts (user decision)
+
+The first snow mockups (single snow humps packed side by side) read "like
+pimples on the ground, not natural snow" (user). Snow is therefore one
+continuous layer resting on the ground, natural by construction: small
+hills from fractal noise (the user asked for Perlin/Gaussian-like variation;
+**look C**, hills up to ~0.4 m, ~2 m across, over a 0.14 m base), thinning
+out at its edges, feet and bases standing in it. Tracks stay for a while
+and drift shut (**30 s**), footprints alternate left and right, a landing
+presses a crater and throws snow aside, snow dust while walking. Checked:
+34 snow props stand in the snow. With it (user, same day): the player's
+see-through silhouette no longer shows the feet through grass, reeds or
+snow (it starts above the cover's height), and the review tools start the
+world right in the tested biome to save time.
+
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 
 Found with the new prop stage (`game/tests/capture_prop_stage.gd`): props

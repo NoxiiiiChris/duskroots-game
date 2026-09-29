@@ -348,7 +348,7 @@ shadows and the slime contact reach follow the visible size (values in the
 mob scripts). Until A7 the creature texels are finer than the player's; A7
 re-renders them at the player's density (user decision).
 
-### Standing ground cover and ground contact (2026-09-28, grass first; swamp and magic 2026-09-29)
+### Standing ground cover and ground contact (2026-09-28, grass first; swamp, magic and snow 2026-09-29)
 
 User rule (binding): the grass is higher and everything standing in it,
 creatures and props, stands IN it (feet and bases covered, no second decal or
@@ -419,6 +419,32 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   generate the magic biome yet: the review tools show it on grass ground
   (`GroundCover.try_biome_as`, `cover_spot.gd show_as`); in the game it
   grows as soon as the generator makes magic ground.
+- Snow (user 2026-09-29): single humps read as "pimples", so snow is a
+  **continuous layer** (`GroundCoverSnow`, a style with `"layer"`): a grid
+  mesh per quadrant (0.25 m) lifts the ground by a base of 0.14 m plus small
+  hills of up to 0.38 m (fBm of the cover's value noise, largest scale
+  2.2 m; look C), thinning to nothing toward other ground, edited columns
+  and terrace edges; `ground_snow.gdshader` shows the snow ground's own
+  texels on the tops' screen grid and shades hills and prints in whole
+  steps. **Prints** (`GroundCoverTrail`, a 512² world map at 16 px/m that
+  wraps with a tile code): alternating left/right footprints every 0.4 m,
+  a crater on a landing faster than 2 m/s plus a burst of snow thrown
+  aside; each texel keeps its stamp time, so prints drift shut on their own
+  in 30 s. Feet and bases stand in the snow through the same actor depth
+  window as the tufts (`ground_cover_actors.gdshaderinc`). Snow dust and the
+  burst start above the layer (`particle_lift`). Build ~3–7 ms per quadrant
+  (grid fBm, one lookup per vertex).
+- See-through silhouette (user 2026-09-29): the player's occluded outline
+  (`dr_character_occluded.gdshader`) starts at the cover's height where the
+  player stands (`GroundCover.cover_height`, set by `GroundCoverField`), so
+  feet in grass, reeds or snow never shine through; walls, roofs and trees
+  still show the body.
+- Review tools start the world right in the tested biome
+  (`App.developer_spawn_biome`, command line `--spawn-biome=<biome>`,
+  `GeneratedWorld.biome_point`: nearest open ground of the biome that the
+  camera sees): `cover_spot.gd start_in` (timed ready wait), no hop across
+  the world; a biome the world does not generate (magic) falls back to the
+  normal spawn and is shown as a review stage.
 - Check: `capture_cover_props.gd` renders every prop of a biome group
   (`COVER_BIOMES`, default grass,grove,forest; on the first biome's open
   ground, found by `tests/cover_spot.gd`) and measures the foot (lowest
@@ -426,7 +452,8 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   share ≥ 50 %) and the through (prop pixels higher than the tallest tuft
   that the cover covers: ≤ 8 %). 2026-09-28 grass: 59/59, foot ≥ 86 %,
   through 0 %; 2026-09-29 swamp 15/15 (foot ≥ 82 %) and grass again 59/59
-  (foot ≥ 85 %); magic 18/18 on the grass review stage (foot ≥ 97 %).
+  (foot ≥ 85 %); magic 18/18 on the grass review stage (foot ≥ 97 %);
+  snow 34/34 (foot ≥ 69 %, started right in the snow: 51 s).
   Frame time in the swamp (zoom 21, vsync off, three A/B
   rounds, machine under browser GPU load): cover on 16.7 ms, off 16.8 ms,
   its cost below the ±2 ms noise. Looks under review:

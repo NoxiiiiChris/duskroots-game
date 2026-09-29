@@ -205,3 +205,20 @@ entry in `GroundCover.STYLES`, glow uniforms in `ground_cover.gdshader`,
 on the stage (foot ≥ 97 %); Sonnet review, nits fixed. Next: snow, desert,
 stone, volcano (new biome).
 
+## Snow ground cover (2026-09-29, queue 4 continued)
+
+User decisions: natural continuous snow instead of humps, hills via fBm
+(look C), tracks that drift shut in 30 s, bursts on landing; the see-through
+silhouette must not show feet through any cover; review tests start right
+in the biome. Code: `GroundCoverSnow` (layer mesh, grid fBm), `ground_snow.gdshader`,
+`GroundCoverTrail` (print map), prints/craters/bursts in `GroundCoverField`,
+shared `ground_cover_actors.gdshaderinc`, silhouette floor in
+`dr_character_occluded.gdshader` + `Player.set_cover_height`,
+`GeneratedWorld.biome_point` / `App.developer_spawn_biome`. Verified: snow
+34/34 props, swamp/grass regression runs, burst spawns on a 1.6 m drop,
+frame time with/without snow within noise; build 18 → ~3–7 ms per
+quadrant after optimising (machine under load). Sonnet review, findings
+fixed (seams, false landings, time wrap, byte rounding, render pass kept
+opaque to protect transparent effects). Open: cover inside player-built
+structures (floors on covered ground) is not handled yet.
+

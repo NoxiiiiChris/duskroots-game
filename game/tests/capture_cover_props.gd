@@ -1,7 +1,8 @@
 extends SceneTree
 ## Every main prop that spawns in a group of biomes stands in their standing
-## cover (user 2026-09-28): real app, noon, on open ground of the first
-## biome (the spawn's, or the nearest found; tests/cover_spot.gd). Each prop
+## cover (user 2026-09-28): real app, noon, the world started right on open
+## ground of the first biome (App.developer_spawn_biome; a biome the world
+## does not generate yet is shown on the spawn's ground). Each prop
 ## is placed on one open spot, the chunk's cover is rebuilt round it, and the
 ## renders measure it pixel-exactly (sun shadows off):
 ##   ground  - no prop, no cover
@@ -22,15 +23,11 @@ extends SceneTree
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
 const DEFAULT_BIOMES := "grass,grove,forest"
-## Ground a biome the world does not generate yet is shown on.
-const STAGE_BIOME := "grass"
 const FOOT_METRES := 0.15
 const THROUGH_MARGIN := 0.075
 const MIN_FOOT := 0.5
 const MAX_THROUGH := 0.08
 const FRAMES := 12
-## Frames to wait for the world to become ready (fast frames: on top).
-const READY_FRAMES := 3000
 
 var app: Node
 var world: GeneratedWorld
@@ -46,20 +43,21 @@ func run() -> void:
 	root.size = Vector2i(1280,720)
 	# A background window stops drawing on macOS: keep this one on top.
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
+	var wanted := OS.get_environment("COVER_BIOMES")
+	biomes = (DEFAULT_BIOMES if wanted.is_empty() else wanted).split(",")
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
-	app.begin()
-	for i in range(READY_FRAMES):
-		await process_frame
-		if app.world_ready: break
-	while not app.world_root.jobs_idle(): await process_frame
+	# The world starts right in the biome (no hop across the world).
+	if not await CoverSpot.start_in(self,app,biomes[0]):
+		push_error("The world did not get ready")
+		quit(1)
+		return
 	world = app.world_root
-	var wanted := OS.get_environment("COVER_BIOMES")
-	biomes = (DEFAULT_BIOMES if wanted.is_empty() else wanted).split(",")
 	texture_set = TerrainPresenter.SURFACES[biomes[0]][0]
 	var style := GroundCover.style_of(texture_set)
-	through_metres = float((style.tall.px as Array).max())/GroundCover.PX_PER_METRE+THROUGH_MARGIN
+	# Above the cover's highest point nothing of it can stand in front.
+	through_metres = GroundCover.cover_height(texture_set)+THROUGH_MARGIN
 	directory = ProjectSettings.globalize_path("res://../artifacts/cover-props/"+biomes[0])
 	DirAccess.make_dir_recursive_absolute(directory)
 	app.session.time_frozen = true
@@ -76,19 +74,11 @@ func run() -> void:
 	for layer: Node in root.find_children("*","CanvasLayer",true,false): (layer as CanvasLayer).visible = false
 	GroundCover.material(texture_set).set_shader_parameter("wind_px",0.0)
 	if world.cover.cover_set(app.player.position)!=texture_set:
-		var ground: Variant = CoverSpot.find(world.runtime.generator,app.player.position,biomes[0])
-		if ground==null:
-			# Not generated yet (magic): a review stage on grass ground shown
-			# as the tested set.
-			print("No %s ground generated: review stage on %s" % [biomes[0],STAGE_BIOME])
-			ground = CoverSpot.find(world.runtime.generator,app.player.position,STAGE_BIOME)
-			if ground==null:
-				push_error("No open %s ground near spawn" % STAGE_BIOME)
-				quit(1)
-				return
-			await CoverSpot.go(self,app,ground)
-			CoverSpot.show_as(root,TerrainPresenter.SURFACES[STAGE_BIOME][0],texture_set)
-		else: await CoverSpot.go(self,app,ground)
+		# Not generated (magic): a review stage on the spawn's ground shown
+		# as the tested set.
+		var own := world.cover.cover_set(app.player.position)
+		print("No %s ground generated: review stage on %s" % [biomes[0],own])
+		CoverSpot.show_as(root,own,texture_set)
 	var spot := open_spot()
 	if spot==Vector3.INF:
 		push_error("No open %s spot" % biomes[0])

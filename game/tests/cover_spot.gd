@@ -1,42 +1,31 @@
 extends RefCounted
 ## Shared by the ground cover review tools (capture_cover_looks.gd,
-## capture_cover_props.gd): finds open ground of a biome near the spawn in
-## the generator's cells, hops the player there, and can show one covered
-## set as another (review stage).
+## capture_cover_props.gd): starts the world right in a biome, finds a pond
+## of it and hops the player there, and shows one covered set as another
+## (review stage).
 
-const SEARCH_CELLS := 250
-## Open ground: this many cells round the spot share its biome and level.
-const CLEAR_CELLS := 3
 ## Hops toward a spot: length, lift above the ground (m), physics frames each.
 const HOP_METRES := 10.0
 const HOP_LIFT := 2.0
 const HOP_FRAMES := 30
 const SETTLE_FRAMES := 270
+## Longest wait for the world to get ready (s).
+const READY_SECONDS := 90
 ## Pond search reach (chunk rings) and the stand-off in pond radii.
 const POND_CHUNKS := 30
 const POND_STAND := 1.9
 
-## Nearest ground cell of `biome` (ring search) whose CLEAR_CELLS
-## neighbourhood is the same biome's ground on one level: its centre, or
-## null.
-static func find(generator: TerracedWorldGenerator, around: Vector3, biome: String) -> Variant:
-	var field := TerracedWorldGenerator.Field.new(generator)
-	var cell_metres := TerrainPresenter.CELL_METRES
-	var centre := Vector2i(floori(around.x/cell_metres),floori(around.z/cell_metres))
-	for ring in range(0,SEARCH_CELLS):
-		for dy in range(-ring,ring+1):
-			for dx in range(-ring,ring+1):
-				if maxi(absi(dx),absi(dy))!=ring: continue
-				var at := centre+Vector2i(dx,dy)
-				var info := field.cell(at.x,at.y)
-				if info.kind!="ground" or str(info.biome)!=biome: continue
-				var open := true
-				for j in range(-CLEAR_CELLS,CLEAR_CELLS+1):
-					for i in range(-CLEAR_CELLS,CLEAR_CELLS+1):
-						var next := field.cell(at.x+i,at.y+j)
-						if next.kind!="ground" or str(next.biome)!=biome or int(next.level)!=int(info.level): open = false
-				if open: return Vector3((at.x+0.5)*cell_metres,float(info.level)*TerracedWorldGenerator.STEP_METRES,(at.y+0.5)*cell_metres)
-	return null
+## Starts the app's world right in `biome` (App.developer_spawn_biome) and
+## waits until it is ready and its jobs (terrain, props, cover) are done,
+## at most READY_SECONDS (frames run fast in a window kept on top, so the
+## wait is timed, not counted). False when the world did not get ready.
+static func start_in(tree: SceneTree, app: Node, biome: String) -> bool:
+	app.developer_spawn_biome = biome
+	app.begin()
+	var deadline := Time.get_ticks_msec()+READY_SECONDS*1000
+	while not app.world_ready and Time.get_ticks_msec()<deadline: await tree.process_frame
+	while app.world_ready and not (app.world_root as GeneratedWorld).jobs_idle() and Time.get_ticks_msec()<deadline: await tree.process_frame
+	return app.world_ready
 
 ## The spot in front of (toward the camera from) the nearest pond in
 ## `biome` within POND_CHUNKS chunk rings, so the pond fills the view above

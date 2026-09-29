@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://scripts/world/terrain_texel.gdshaderinc"
+#include "res://scripts/world/cover/ground_cover_actors.gdshaderinc"
 // Standing ground cover (user 2026-09-28): upright pixel tufts that
 // everything standing in the grass really stands in (depth-correct: tufts in
 // front of a foot cover it). Each instance is one tuft facing the screen,
@@ -16,23 +17,8 @@ uniform vec2 cell_px = vec2(18.0, 16.0);
 uniform float view_yaw = 0.785398;
 uniform float step_fps = 6.0;
 uniform float wind_px = 1.0;
-// Actors: xyz = feet, w = push radius (0 = unused slot).
-uniform vec4 actors[16];
-// Their sprite depth radius (dr_sprite_depth.gdshaderinc): the sprite sorts
-// on a plane this far in front of the feet. A tuft rooted between the feet
-// and that plane (and within the push radius sideways) is drawn nearer by
-// the gap, so grass really growing in front of the feet covers them; grass
-// behind the feet stays behind.
-uniform float actor_depth_radius[16];
-uniform float feet_margin = 0.02;
-// Their contact shadows on the grass: (centre x, centre z, half width,
-// half depth), screen-aligned ellipses; 0 half width = none.
-uniform vec4 actor_shadows[16];
-// Two steps like ContactShadow (GroundCover sets its values).
-uniform float actor_shadow_core = 0.34;
-uniform float actor_shadow_rim = 0.18;
-uniform float shadow_core_radius = 0.6;
-uniform float shadow_rim_radius = 0.95;
+// Actors, their depth windows and contact shadows:
+// ground_cover_actors.gdshaderinc.
 // Trail: x, z, time stamp, radius (0 = unused).
 uniform vec4 trail[48];
 uniform float now = 0.0;
@@ -84,7 +70,7 @@ void vertex() {
 	vec2 right = vec2(cos(view_yaw), -sin(view_yaw));
 	vec2 push = vec2(0.0);
 	float flat_amount = 0.0;
-	for (int i = 0; i < 16; i++) {
+	for (int i = 0; i < actor_count; i++) {
 		vec4 a = actors[i];
 		if (a.w <= 0.0 || abs(a.y - origin.y) > 1.2) continue;
 		vec2 d = origin.xz - a.xz;
@@ -117,19 +103,7 @@ void vertex() {
 	squash = floor(clamp(flat_amount, 0.0, 1.0) * flatten_most * 4.0 + 0.5) / 4.0;
 	variant = INSTANCE_CUSTOM.x;
 	mirrored = INSTANCE_CUSTOM.y;
-	depth_bias = INSTANCE_CUSTOM.z;
-	// Along the view ray the ground distance grows by cos(elevation) per
-	// metre, so the gap (radius - ahead) is (radius - ahead) / cos there.
-	vec2 toward_view = vec2(sin(view_yaw), cos(view_yaw));
-	float view_cos = 0.81649658;
-	for (int i = 0; i < 16; i++) {
-		vec4 a = actors[i];
-		if (a.w <= 0.0 || abs(a.y - origin.y) > 1.2) continue;
-		vec2 d = origin.xz - a.xz;
-		float ahead = dot(d, toward_view);
-		if (ahead <= 0.0 || ahead >= actor_depth_radius[i] || abs(dot(d, right)) >= a.w) continue;
-		depth_bias = max(depth_bias, (actor_depth_radius[i] - ahead) / view_cos + feet_margin);
-	}
+	depth_bias = max(INSTANCE_CUSTOM.z, actor_depth_bias(origin, view_yaw));
 	// The ground's patches plus this tuft's own value/hue step.
 	float macro = terrain_macro(origin.xz);
 	float own = terrain_hash(floor(origin.xz * 97.0));
@@ -140,16 +114,7 @@ void vertex() {
 	// Contact shadows of the actors fall on the grass they stand in (the
 	// flat shadow under them is hidden by the tufts). Props' are baked into
 	// the instance colour (GroundCover).
-	shade = 1.0;
-	vec2 toward = vec2(sin(view_yaw), cos(view_yaw));
-	for (int i = 0; i < 16; i++) {
-		vec4 s = actor_shadows[i];
-		if (s.z <= 0.0) continue;
-		vec2 d = origin.xz - s.xy;
-		vec2 e = vec2(dot(d, right) / s.z, dot(d, toward) / s.w);
-		float r = length(e);
-		shade = min(shade, r < shadow_core_radius ? 1.0 - actor_shadow_core : (r < shadow_rim_radius ? 1.0 - actor_shadow_rim : 1.0));
-	}
+	shade = actor_shade(origin.xz, view_yaw);
 }
 
 void fragment() {
