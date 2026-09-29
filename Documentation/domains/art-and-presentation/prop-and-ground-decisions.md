@@ -96,6 +96,18 @@ see-through silhouette no longer shows the feet through grass, reeds or
 snow (it starts above the cover's height), and the review tools start the
 world right in the tested biome to save time.
 
+## 2026-09-29 — Desert: thin sand, shallow prints, sparse dry tufts (user decision)
+
+Of three in-game mockups (light waves, flat and very sparse, deeper drifts)
+the user chose **look A**: a thin sand layer (~5 cm, low waves up to ~12 cm
+over 4 m) the feet sink into a little, shallow footprints that drift shut
+in **30 s** (like snow), sparse dry straw tufts in loose groups, straw
+tussocks round every prop's foot, sand grains while walking and a burst of
+sand on landing. Deeper drifts were not taken: the body walks on the
+terrain, so higher sand would bury the feet on every crest. Checked: 31
+desert props stand in the sand. Stream beds stay free of every cover
+(terrain session, A4.7).
+
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 
 Found with the new prop stage (`game/tests/capture_prop_stage.gd`): props

@@ -1,4 +1,4 @@
-// The actors standing in a ground layer (standing cover, snow), fed by
+// The actors standing in a ground layer (standing cover, snow, sand), fed by
 // GroundCoverField every frame.
 // Actors: xyz = feet, w = push radius (0 = unused slot); the first
 // actor_count slots are used.

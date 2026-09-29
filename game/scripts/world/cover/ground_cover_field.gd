@@ -36,7 +36,7 @@ const PUSH_METRES := 0.5
 const TRAIL_STEP := 0.35
 const TRAIL_METRES := 0.4
 const TRAIL_SECONDS := 5.0
-## Prints in a layer (snow, user 2026-09-29): a foot every PRINT_STEP
+## Prints in a layer (snow, desert; user 2026-09-29): a foot every PRINT_STEP
 ## metres, alternating PRINT_OFFSET left and right of the way, an oval of
 ## PRINT_ACROSS x PRINT_ALONG half axes; a landing faster than LAND_SPEED
 ## (m/s) presses a round crater of LAND_RADIUS and throws a burst. All
@@ -59,15 +59,17 @@ const EMIT_SPREAD := 55.0
 ## tones): per emitter amount, lifetime (s), launch speed range, gravity
 ## (m/s², negative rises), spin (degrees/s), texel size and whether it
 ## glows (unshaded).
-## - bits: blade bits that spin up and away (every covered set);
+## - bits: blade (snow: flake) bits that spin up and away;
 ## - drops: low splashes that fall fast (wet sets, user 2026-09-29 swamp);
 ## - sparks: slowly rising glowing motes (magic, user 2026-09-29);
-## - burst: one shot of snow thrown aside on landing (snow, user
+## - grains: low sand grains that fall back at once (desert);
+## - burst: one shot of snow or sand thrown aside on landing (snow, user
 ##   2026-09-29), never emitted while walking.
 const PARTICLES := {
 	"bits":{"amount":3,"seconds":0.8,"speed":Vector2(0.6,1.3),"gravity":3.2,"spin":180.0,"px":Vector2(1,2),"glow":false},
 	"drops":{"amount":2,"seconds":0.5,"speed":Vector2(0.4,0.9),"gravity":6.0,"spin":0.0,"px":Vector2(1,2),"glow":false},
 	"sparks":{"amount":2,"seconds":1.2,"speed":Vector2(0.3,0.6),"gravity":-0.4,"spin":0.0,"px":Vector2(1,1),"glow":true},
+	"grains":{"amount":4,"seconds":0.45,"speed":Vector2(0.4,0.9),"gravity":5.0,"spin":0.0,"px":Vector2(1,1),"glow":false},
 	"burst":{"amount":16,"seconds":0.7,"speed":Vector2(1.2,2.4),"gravity":6.0,"spin":90.0,"px":Vector2(2,2),"glow":false,"one_shot":true},
 }
 ## A burst sprays wider than the walking particles (degrees round up).
@@ -78,7 +80,8 @@ const QUADRANT_METRES := 8.0
 var world: GeneratedWorld
 var _trail: Array[Vector4] = []
 var _next_trail := 0
-var _last_stamp: Dictionary = {}     # instance id -> Vector2 (last trail stamp or print)
+var _last_stamp: Dictionary = {}     # instance id -> Vector2 (last trail stamp)
+var _last_print: Dictionary = {}     # instance id -> Vector2 (last print in a layer)
 var _airborne: Dictionary = {}       # instance id -> fastest fall (m/s) while in the air
 var _print_side: Dictionary = {}     # instance id -> 0 left foot next, 1 right
 var _emitters: Dictionary = {}       # instance id -> {PARTICLES kind -> CPUParticles3D}
@@ -88,7 +91,8 @@ static var _particle_meshes: Dictionary = {}   # "set|kind" -> QuadMesh
 
 func configure(owner_world: GeneratedWorld) -> void:
 	world = owner_world
-	GroundCover.materials()
+	GroundCover.tuft_materials()
+	GroundCover.layer_materials()
 	_trail.resize(MAX_TRAIL)
 	_trail.fill(Vector4.ZERO)
 
@@ -131,39 +135,40 @@ func _process(_delta: float) -> void:
 		var here := Vector2(feet.x,feet.z)
 		# Stamps scale with the push, so a small creature's trail stays closed.
 		var ratio := push/PUSH_METRES
-		if covered and GroundCover.style_of(sets[1]).has("layer"): _press(actor,id,sets[1],ratio,now)
+		if covered and GroundCover.has_layer(sets[1]): _press(actor,id,sets[1],ratio,now)
 		else:
 			# A fall only counts while it ends in a layer.
 			_airborne.erase(id)
-			if covered and (not _last_stamp.has(id) or (_last_stamp[id] as Vector2).distance_to(here)>=TRAIL_STEP*ratio):
-				_last_stamp[id] = here
-				_trail[_next_trail] = Vector4(feet.x,feet.z,now,TRAIL_METRES*ratio)
-				_next_trail = (_next_trail+1)%MAX_TRAIL
+			_last_print.erase(id)
+		if covered and GroundCover.has_tufts(sets[1]) and (not _last_stamp.has(id) or (_last_stamp[id] as Vector2).distance_to(here)>=TRAIL_STEP*ratio):
+			_last_stamp[id] = here
+			_trail[_next_trail] = Vector4(feet.x,feet.z,now,TRAIL_METRES*ratio)
+			_next_trail = (_next_trail+1)%MAX_TRAIL
 		_particles(actor,id,sets[0],sets[1])
 	for id: int in _emitters.keys():
 		if not seen.has(id):
 			for emitter: Node in (_emitters[id] as Dictionary).values(): emitter.queue_free()
 			_emitters.erase(id)
-	for per_actor: Dictionary in [_last_stamp,_airborne,_print_side]:
+	for per_actor: Dictionary in [_last_stamp,_last_print,_airborne,_print_side]:
 		for id: int in per_actor.keys():
 			if not seen.has(id): per_actor.erase(id)
-	GroundCover.trail().flush(now,_slowest_drift())
+	GroundCover.trail().flush(now,GroundCover.slowest_drift())
 	var ticks := GroundCoverTrail.now_ticks(now)
 	var trail := PackedVector4Array(_trail)
 	var used := mini(actors.size(),MAX_ACTORS)
-	var materials := GroundCover.materials()
-	for texture_set: String in materials:
-		var material: ShaderMaterial = materials[texture_set]
-		material.set_shader_parameter("actor_count",used)
-		material.set_shader_parameter("actors",slots)
-		material.set_shader_parameter("actor_shadows",shadows)
-		material.set_shader_parameter("actor_depth_radius",radii)
-		if GroundCover.style_of(texture_set).has("layer"):
-			material.set_shader_parameter("now_ticks",ticks)
-		else:
-			material.set_shader_parameter("trail",trail)
-			material.set_shader_parameter("now",now)
-			material.set_shader_parameter("trail_seconds",TRAIL_SECONDS)
+	var tufts := GroundCover.tuft_materials()
+	var layers := GroundCover.layer_materials()
+	for list: Array[ShaderMaterial] in [tufts,layers]:
+		for material: ShaderMaterial in list:
+			material.set_shader_parameter("actor_count",used)
+			material.set_shader_parameter("actors",slots)
+			material.set_shader_parameter("actor_shadows",shadows)
+			material.set_shader_parameter("actor_depth_radius",radii)
+	for material: ShaderMaterial in layers: material.set_shader_parameter("now_ticks",ticks)
+	for material: ShaderMaterial in tufts:
+		material.set_shader_parameter("trail",trail)
+		material.set_shader_parameter("now",now)
+		material.set_shader_parameter("trail_seconds",TRAIL_SECONDS)
 
 ## Queues the cover of a chunk's quadrants (all four by default).
 func queue(body: StaticBody3D, coord: ChunkCoord, quadrants: Array = [0,1,2,3]) -> void:
@@ -299,18 +304,18 @@ func _press(actor: Node3D, id: int, texture_set: String, ratio: float, now: floa
 	if float(_airborne.get(id,0.0))>LAND_SPEED:
 		trail.stamp(feet.x,feet.z,LAND_RADIUS*ratio,LAND_RADIUS*ratio,Vector2.ZERO,1.0,now,drift)
 		_burst(feet,texture_set)
-		_last_stamp[id] = here
+		_last_print[id] = here
 	_airborne.erase(id)
-	if not _last_stamp.has(id):
-		_last_stamp[id] = here
+	if not _last_print.has(id):
+		_last_print[id] = here
 		return
-	var step := here-(_last_stamp[id] as Vector2)
+	var step := here-(_last_print[id] as Vector2)
 	if step.length()<PRINT_STEP*ratio: return
 	var side := 1.0 if int(_print_side.get(id,0))==0 else -1.0
 	_print_side[id] = 1-int(_print_side.get(id,0))
 	var aside := Vector2(-step.y,step.x).normalized()*PRINT_OFFSET*ratio*side
 	trail.stamp(feet.x+aside.x,feet.z+aside.y,PRINT_ACROSS*ratio,PRINT_ALONG*ratio,step,float(style.print_depth),now,drift)
-	_last_stamp[id] = here
+	_last_print[id] = here
 
 ## One burst of a set's "burst" tones thrown aside
 ## at `at`; the emitter frees itself when done.
@@ -325,15 +330,8 @@ func _burst(at: Vector3, texture_set: String) -> void:
 	emitter.finished.connect(emitter.queue_free)
 	emitter.emitting = true
 
-## The longest time a layer's prints take to drift shut (s).
-static func _slowest_drift() -> float:
-	var result := 0.0
-	for texture_set: String in GroundCover.STYLES:
-		result = maxf(result,float(GroundCover.style_of(texture_set).get("drift_seconds",0.0)))
-	return result
-
 ## How high over the feet a set's particles start: EMIT_LIFT, or the
-## style's "particle_lift" (above a layer's surface, snow).
+## style's "particle_lift" (above a layer's surface: snow, sand).
 static func _lift(texture_set: String) -> float:
 	return float(GroundCover.style_of(texture_set).get("particle_lift",EMIT_LIFT))
 

@@ -24,10 +24,11 @@ const WALK_METRES := 3.0
 const WALK_FRAMES := 60
 const ZOOMS := [21.0,12.0]
 ## COVER_DROP=1: the player falls this far onto the cover, the shot follows
-## this many frames after the landing (at most DROP_FRAMES of falling).
+## this long after the landing (s; frames run fast in a window kept on
+## top), after at most DROP_FRAMES of falling.
 const DROP_METRES := 1.6
 const DROP_FRAMES := 120
-const LANDED_FRAMES := 5
+const LANDED_SECONDS := 0.15
 const NOON := 720
 const NIGHT := 1380
 
@@ -103,7 +104,7 @@ func run() -> void:
 				await physics_frame
 				if not body.is_on_floor(): left_ground = true
 				elif left_ground: break
-			for i in range(LANDED_FRAMES): await process_frame
+			await create_timer(LANDED_SECONDS).timeout
 			await RenderingServer.frame_post_draw
 			var landing := "%s/%s_%s_landing.png" % [directory,texture_set,look]
 			root.get_texture().get_image().save_png(landing)
@@ -130,9 +131,10 @@ func run() -> void:
 ## A look from JSON: the cell back to a Vector2i, shader lists to vectors.
 func _style(entry: Dictionary) -> Dictionary:
 	var style := entry.duplicate(true)
-	style.cell = Vector2i(int(entry.cell[0]),int(entry.cell[1]))
+	if entry.has("cell"): style.cell = Vector2i(int(entry.cell[0]),int(entry.cell[1]))
 	# Shader colours/vectors as [r, g, b].
-	for key: String in style.get("shader",{}):
-		var value: Variant = style.shader[key]
-		if value is Array: style.shader[key] = Vector3(value[0],value[1],value[2])
+	for group: String in ["shader","layer_shader"]:
+		var overrides: Dictionary = style.get(group,{})
+		for key: String in overrides:
+			if overrides[key] is Array: overrides[key] = Vector3(overrides[key][0],overrides[key][1],overrides[key][2])
 	return style

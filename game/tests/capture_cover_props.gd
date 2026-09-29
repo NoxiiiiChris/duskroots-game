@@ -55,7 +55,6 @@ func run() -> void:
 		return
 	world = app.world_root
 	texture_set = TerrainPresenter.SURFACES[biomes[0]][0]
-	var style := GroundCover.style_of(texture_set)
 	# Above the cover's highest point nothing of it can stand in front.
 	through_metres = GroundCover.cover_height(texture_set)+THROUGH_MARGIN
 	directory = ProjectSettings.globalize_path("res://../artifacts/cover-props/"+biomes[0])
@@ -72,7 +71,7 @@ func run() -> void:
 	# Nothing else may change between the three renders: no HUD, no other
 	# creatures, no wind (prop sway, grass sway).
 	for layer: Node in root.find_children("*","CanvasLayer",true,false): (layer as CanvasLayer).visible = false
-	GroundCover.material(texture_set).set_shader_parameter("wind_px",0.0)
+	set_cover_parameter("wind_px",0.0)
 	if world.cover.cover_set(app.player.position)!=texture_set:
 		# Not generated (magic): a review stage on the spawn's ground shown
 		# as the tested set.
@@ -124,9 +123,9 @@ func run() -> void:
 		var bare := await render()
 		show_cover(true)
 		var covered := await render()
-		GroundCover.material(texture_set).set_shader_parameter("debug_flat",true)
+		set_cover_parameter("debug_flat",true)
 		var flagged := await render()
-		GroundCover.material(texture_set).set_shader_parameter("debug_flat",false)
+		set_cover_parameter("debug_flat",false)
 		# Which prop pixels stand on the ground (true depth): only those are
 		# its foot; fronds and crowns hanging above the grass are not.
 		show_cover(false)
@@ -264,3 +263,7 @@ func crop(image: Image, row: Dictionary) -> Image:
 	var box: Rect2i = row.box
 	box = box.grow(24).intersection(Rect2i(Vector2i.ZERO,image.get_size()))
 	return image.get_region(box)
+
+## Sets a uniform on the tested set's cover materials (tufts and layer).
+func set_cover_parameter(name: String, value: Variant) -> void:
+	for material: ShaderMaterial in GroundCover.materials_of(texture_set): material.set_shader_parameter(name,value)

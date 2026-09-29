@@ -210,7 +210,7 @@ stone, volcano (new biome).
 User decisions: natural continuous snow instead of humps, hills via fBm
 (look C), tracks that drift shut in 30 s, bursts on landing; the see-through
 silhouette must not show feet through any cover; review tests start right
-in the biome. Code: `GroundCoverSnow` (layer mesh, grid fBm), `ground_snow.gdshader`,
+in the biome. Code: `GroundCoverLayer` (layer mesh, grid fBm), `ground_layer.gdshader`,
 `GroundCoverTrail` (print map), prints/craters/bursts in `GroundCoverField`,
 shared `ground_cover_actors.gdshaderinc`, silhouette floor in
 `dr_character_occluded.gdshader` + `Player.set_cover_height`,
@@ -221,4 +221,19 @@ quadrant after optimising (machine under load). Sonnet review, findings
 fixed (seams, false landings, time wrap, byte rounding, render pass kept
 opaque to protect transparent effects). Open: cover inside player-built
 structures (floors on covered ground) is not handled yet.
+
+## Desert ground cover (2026-09-29, queue 4 continued)
+
+User decisions: look A (thin sand ~5 cm with low waves, sparse dry straw
+tufts in loose groups), tracks drift shut in 30 s. Code: a style may carry a
+layer and tufts (`GroundCoverSnow` renamed `GroundCoverLayer`, surface and
+mesh split, tufts rooted on the layer via `depth_at`; `ground_snow.gdshader`
+renamed `ground_layer.gdshader`); tuft and layer materials split
+(`material` / `layer_material` / `materials_of`); style keys `density`,
+`tones`, `layer_shader`; particle kind `grains`; separate tuft trail and
+layer print bookkeeping in `GroundCoverField`; stream cells carry no cover
+(terrain session request). Verified: desert 31/31 and snow 34/34 props
+(`capture_cover_props.gd`), three looks captured in the desert via
+`capture_cover_looks.gd` (landing shot now timed). Open: cover inside
+player-built structures (user: binding for all cover, next package).
 

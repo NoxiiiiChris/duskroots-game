@@ -11,6 +11,9 @@ extends RefCounted
 ## bending away from actors and trampled trails live in
 ## ground_cover.gdshader, fed by GroundCoverField; props shape the cover
 ## through GroundCoverProps; the tuft atlases come from GroundCoverAtlas.
+## A style with a "layer" (snow, desert sand) lies as one continuous layer
+## (GroundCoverLayer) instead; one with a layer and tufts (desert) roots its
+## tufts on the layer's surface.
 ##
 ## Heights come from a 1 m ray grid over the chunk; tufts skip water, ponds
 ## and puddles, edited columns (they show the biome's bare material), steep
@@ -26,9 +29,11 @@ const TALL_VARIANTS := 4
 ## Standing cover per texture set (grass, grove and forest use "grass"):
 ## the atlas cell (incl. the bend pad), tuft spacing (jittered grid), the
 ## tall-patch share of the ground, each variant kind's painter and heights
-## in px (GroundCoverAtlas), free ground, particle tones per
-## GroundCoverField.PARTICLES kind ("bits", "drops", "sparks") and shader
-## overrides (ground_cover.gdshader).
+## in px (GroundCoverAtlas, "tones" overrides its nest tones), free ground,
+## particle tones per GroundCoverField.PARTICLES kind and shader overrides
+## (ground_cover.gdshader). A layer (GroundCoverLayer) has its depth, hills,
+## print refill ("drift_seconds") and depth ("print_depth") and its own
+## shader overrides ("layer_shader", ground_layer.gdshader).
 const STYLES := {
 	"grass":{"cell":Vector2i(18,16),"spacing":0.33,"tall_share":0.3,
 		"short":{"painter":"tuft","px":[6,7,8,9]},"tall":{"painter":"tuft","px":[11,13,13,15]},
@@ -50,18 +55,31 @@ const STYLES := {
 		"free_tones":["2bb8ee","7ff4ff"],
 		"bits":["7d6bc0","6250a3"],"sparks":["c9b8ff"],
 		"shader":{"glow_share":0.12,"glow_strength":0.4,"tip_glow":Vector3(0.79,0.72,1.0),"dry_share":0.0}},
-	# Snow (user 2026-09-29): a continuous layer (GroundCoverSnow) with small
+	# Snow (user 2026-09-29): a continuous layer (GroundCoverLayer) with small
 	# hills (look C: up to ~0.4 m, ~2 m across, fBm), prints that drift shut
 	# in 30 s, snow dust while walking and a burst thrown aside on landing;
 	# particles start above the layer's surface.
 	"snow":{"layer":true,"base_metres":0.14,"hill_metres":0.38,"hill_scale":2.2,"drift_seconds":30.0,"print_depth":0.9,
-		"bits":["f6f9fe","e2eaf8"],"burst":["cbd8ee","a9bbdd"],"particle_lift":0.45,"shader":{}},
+		"bits":["f6f9fe","e2eaf8"],"burst":["cbd8ee","a9bbdd"],"particle_lift":0.45,"layer_shader":{}},
+	# Desert (user 2026-09-29, look A): a thin sand layer (~5 cm, low waves
+	# up to ~12 cm over 4 m) the feet sink into a little, shallow prints
+	# shaded by their slope that drift shut in 30 s, sparse dry straw tufts
+	# in loose groups, sand grains kicked up while walking and a burst on
+	# landing.
+	"desert":{"layer":true,"base_metres":0.05,"hill_metres":0.12,"hill_scale":4.0,"drift_seconds":30.0,"print_depth":0.9,
+		"layer_shader":{"dent_metres":0.03,"edge_metres":0.01,"edge_fray":0.005,"dent_tint":Vector3(0.9,0.84,0.78)},
+		"cell":Vector2i(18,16),"spacing":0.33,"tall_share":0.3,"clearing":0.6,"density":0.3,
+		"short":{"painter":"tuft","px":[5,6,7,8]},"tall":{"painter":"tuft","px":[9,10,11,12]},
+		"tones":{"outline":"6e5832","shade":"927a44","base":"ad9150","light":"c6a860","high":"dcc27e"},
+		"grains":["f2cf93","c28a4a"],"burst":["f8e2b0","b77e40"],"particle_lift":0.08,
+		"shader":{"dry_share":0.5,"root_px":1.0}},
 }
 ## Free ground (user 2026-09-29: free spots where water lies, grown
 ## naturally): texels of a set's ground tile in its "free_tones" (the
 ## swamp's wet patches), grown by FREE_MARGIN texels, carry no cover; a
 ## clearing noise opens bare patches on a style's "clearing" share of the
-## ground, thinning out over CLEARING_FADE at their edges.
+## ground, thinning out over CLEARING_FADE at their edges. Outside them a
+## style's "density" share of the tufts grows (sparse cover: desert).
 const FREE_MARGIN := 1
 ## Ponds and puddles (the chunk's pools) are free too; cover grows right up
 ## to their outline (user 2026-09-29: reeds to the water's edge).
@@ -81,17 +99,25 @@ const PATCH_METRES := 5.0
 const PATCH_SALT := 31
 const CLEARING_SALT := 53
 const CLEARING_JITTER_SALT := 59
+const DENSITY_SALT := 61
 ## The height grid's margin round a quadrant (m).
 const GRID_PAD := 1.0
 ## A 1 m height cell steeper than this carries no tufts (terrace edges).
 const MAX_RISE := 0.3
 const NAME := "GroundCover"
+## Generator cells of streams carry this key (A4.7 terrain session).
+const STREAM_KEY := "stream"
 
-static var _materials: Dictionary = {}   # texture set -> ShaderMaterial
-static var _material_list: Dictionary = {}   # every set's, by set (STYLES order)
+static var _materials: Dictionary = {}   # texture set -> tuft ShaderMaterial
+static var _layer_materials: Dictionary = {}   # texture set -> layer ShaderMaterial
+## Every set's tuft and layer materials and the slowest print refill (s):
+## GroundCoverField feeds them every frame (cleared by try_look).
+static var _tuft_list: Array[ShaderMaterial] = []
+static var _layer_list: Array[ShaderMaterial] = []
+static var _slowest_drift := -1.0
 static var _meshes: Dictionary = {}      # texture set -> QuadMesh
 static var _free: Dictionary = {}        # texture set -> PackedByteArray (tile texels, 1 = free)
-## The prints of the layer sets (snow): one map, fed by GroundCoverField
+## The prints of the layer sets (snow, desert): one map, fed by GroundCoverField
 ## (client-side presentation state, like the materials).
 static var _trail: GroundCoverTrail
 ## Review tools only (tests/capture_cover_looks.gd): looks tried in place
@@ -108,11 +134,21 @@ static func trail() -> GroundCoverTrail:
 	return _trail
 
 ## The highest a set's cover reaches (m): a layer's base plus hills, the
-## tallest tuft.
+## tallest tuft on top (an upper bound: the see-through silhouette starts
+## there, so no foot ever shows through any of the cover).
 static func cover_height(texture_set: String) -> float:
 	var style := style_of(texture_set)
-	if style.has("layer"): return float(style.base_metres)+float(style.hill_metres)
-	return float((style.tall.px as Array).max())/PX_PER_METRE
+	var result := float(style.base_metres)+float(style.hill_metres) if has_layer(texture_set) else 0.0
+	if has_tufts(texture_set): result += float((style.tall.px as Array).max())/PX_PER_METRE
+	return result
+
+## True when a set's cover grows tufts (not only a layer).
+static func has_tufts(texture_set: String) -> bool:
+	return style_of(texture_set).has("short")
+
+## True when a set's cover lies as a continuous layer (snow, sand).
+static func has_layer(texture_set: String) -> bool:
+	return style_of(texture_set).has("layer")
 
 ## A covered set's style (a look under review wins).
 static func style_of(texture_set: String) -> Dictionary:
@@ -124,18 +160,19 @@ static func try_look(texture_set: String, style: Dictionary) -> void:
 	if style.is_empty(): _looks.erase(texture_set)
 	else: _looks[texture_set] = style
 	_materials.erase(texture_set)
-	_material_list.clear()
+	_layer_materials.erase(texture_set)
+	_tuft_list.clear()
+	_layer_list.clear()
+	_slowest_drift = -1.0
 	_meshes.erase(texture_set)
 	_free.erase(texture_set)
 
-## The shared material of a covered set (GroundCoverField updates the
-## actor/trail uniforms of all of them).
+## The shared tuft material of a covered set with tufts (GroundCoverField
+## updates the actor/trail uniforms of all of them).
 static func material(texture_set: String = "grass") -> ShaderMaterial:
+	assert(has_tufts(texture_set),"layer-only set: use layer_material")
 	if _materials.has(texture_set): return _materials[texture_set]
 	var style := style_of(texture_set)
-	if style.has("layer"):
-		_materials[texture_set] = GroundCoverSnow.material(texture_set,style,trail())
-		return _materials[texture_set]
 	var result := ShaderMaterial.new()
 	result.shader = load(SHADER)
 	result.set_shader_parameter("atlas",ImageTexture.create_from_image(GroundCoverAtlas.build(texture_set,style)))
@@ -143,6 +180,18 @@ static func material(texture_set: String = "grass") -> ShaderMaterial:
 	set_actor_parameters(result)
 	for key: String in style.shader: result.set_shader_parameter(key,style.shader[key])
 	_materials[texture_set] = result
+	return result
+
+## The shared layer material of a set with a layer.
+static func layer_material(texture_set: String) -> ShaderMaterial:
+	if not _layer_materials.has(texture_set): _layer_materials[texture_set] = GroundCoverLayer.material(texture_set,style_of(texture_set),trail())
+	return _layer_materials[texture_set]
+
+## A set's materials: its tufts' and its layer's (review tools).
+static func materials_of(texture_set: String) -> Array[ShaderMaterial]:
+	var result: Array[ShaderMaterial] = []
+	if has_tufts(texture_set): result.append(material(texture_set))
+	if has_layer(texture_set): result.append(layer_material(texture_set))
 	return result
 
 ## The view axis and the actors' contact shadow steps of a cover material
@@ -158,12 +207,26 @@ static func set_actor_parameters(result: ShaderMaterial) -> void:
 static func top_tile_path(texture_set: String) -> String:
 	return TerrainPresenter.PACK_DIR+texture_set+"_top.png"
 
-## Every covered set's material by set (cached: GroundCoverField feeds them
-## every frame).
-static func materials() -> Dictionary:
-	if _material_list.is_empty():
-		for texture_set: String in STYLES: _material_list[texture_set] = material(texture_set)
-	return _material_list
+## Every tuft material (cached: GroundCoverField feeds them every frame).
+static func tuft_materials() -> Array[ShaderMaterial]:
+	if _tuft_list.is_empty():
+		for texture_set: String in STYLES:
+			if has_tufts(texture_set): _tuft_list.append(material(texture_set))
+	return _tuft_list
+
+## Every layer material (cached: GroundCoverField feeds them every frame).
+static func layer_materials() -> Array[ShaderMaterial]:
+	if _layer_list.is_empty():
+		for texture_set: String in STYLES:
+			if has_layer(texture_set): _layer_list.append(layer_material(texture_set))
+	return _layer_list
+
+## The longest time a layer's prints take to drift shut (s; cached).
+static func slowest_drift() -> float:
+	if _slowest_drift<0.0:
+		_slowest_drift = 0.0
+		for texture_set: String in STYLES: _slowest_drift = maxf(_slowest_drift,float(style_of(texture_set).get("drift_seconds",0.0)))
+	return _slowest_drift
 
 static func mesh(texture_set: String) -> QuadMesh:
 	if _meshes.has(texture_set): return _meshes[texture_set]
@@ -206,7 +269,7 @@ static func heights(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, 
 ## inside a frame).
 static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, size: float) -> Node3D:
 	# The height grid reaches GRID_PAD metres past the quadrant, so samples
-	# near its edge (the snow layer's taper and normals) read real ground
+	# near its edge (a layer's taper and normals) read real ground
 	# and both neighbours compute the same shared edge.
 	var grid := heights(world,body,origin-Vector2.ONE*GRID_PAD,size+2.0*GRID_PAD)
 	var n := int(size+2.0*GRID_PAD)+1
@@ -227,10 +290,11 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 		if cell!=null: present[cell[0]] = true
 	var node := Node3D.new()
 	node.name = NAME
+	var layers := {}   # texture set -> GroundCoverLayer surface
 	for texture_set: String in present:
 		var style := style_of(texture_set)
-		if style.has("layer"):
-			# A continuous layer (snow) instead of tufts.
+		if has_layer(texture_set):
+			# A continuous layer (snow, sand) under or instead of the tufts.
 			var ground := func(x: float, z: float) -> float: return _height_at(grid,n,x-from.x,z-from.y)
 			# The layer asks each 2 m cell many times: looked up once.
 			var cell_sets := {}
@@ -241,14 +305,18 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 					cell_sets[key] = "" if cover==null else str(cover[0])
 				return cell_sets[key]==texture_set and not world.edits.has_column(TerrainEdits.column_at(x,z))
 			var shade := func(local: Vector3) -> float: return GroundCoverProps.contact_shade(buckets[GroundCoverProps.bucket_of(origin,size,local.x+offset.x,local.z+offset.z)][2],local)
-			var layer := GroundCoverSnow.build(texture_set,style,origin,size,offset,ground,covered,shade)
-			if layer!=null:
-				layer.material_override = material(texture_set)
-				node.add_child(layer)
-			continue
+			var surface: Variant = GroundCoverLayer.surface(style,origin,size,ground,covered)
+			if surface!=null:
+				layers[texture_set] = surface
+				var layer := GroundCoverLayer.build(texture_set,surface,offset,shade)
+				if layer!=null:
+					layer.material_override = layer_material(texture_set)
+					node.add_child(layer)
+		if not has_tufts(texture_set): continue
 		var spacing: float = style.spacing
 		var tall_share: float = style.tall_share
 		var clearing := float(style.get("clearing",0.0))
+		var density := float(style.get("density",1.0))
 		var free_mask := _free_mask(texture_set)
 		var clearings := {}
 		# The last row and column may start inside and jitter out: kept only
@@ -269,11 +337,15 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 				if not edited.is_empty() and edited.has(TerrainEdits.column_at(x,z)-edited_base): continue
 				var y := _height_at(grid,n,x-from.x,z-from.y)
 				if is_nan(y): continue
+				# Rooted on a layer's surface (sand), not under it (the prop
+				# tests below use x and z only).
+				if layers.has(texture_set): y += GroundCoverLayer.depth_at(layers[texture_set],x,z)
 				var local := Vector3(x-offset.x,y-offset.y,z-offset.z)
 				var bucket: Array = buckets[GroundCoverProps.bucket_of(origin,size,x,z)]
 				if GroundCoverProps.inside_solid(bucket[0],local): continue
 				# Free ground and clearings stay bare, except in a prop's tussock.
-				var bare := free_at(free_mask,x,z) or (clearing>0.0 and _noise(x,z,CLEARING_METRES,CLEARING_SALT,clearings)<clearing+CLEARING_FADE*_hash(seed_x+i,seed_z+j,CLEARING_JITTER_SALT))
+				var bare := free_at(free_mask,x,z) or (clearing>0.0 and _noise(x,z,CLEARING_METRES,CLEARING_SALT,clearings)<clearing+CLEARING_FADE*_hash(seed_x+i,seed_z+j,CLEARING_JITTER_SALT)) \
+					or (density<1.0 and _hash(seed_x+i,seed_z+j,DENSITY_SALT)>=density)
 				if bare and not GroundCoverProps.in_tussock(bucket[1],local): continue
 				var tall: bool = _noise(x,z,PATCH_METRES,PATCH_SALT,patches)>1.0-tall_share and not GroundCoverProps.in_low_stand(bucket[1],local)
 				var pick := float((bits >> 16) & 0x7F)/128.0
@@ -292,10 +364,11 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 			if not area.has_point(Vector2(world_at.x,world_at.z)): continue
 			var cell: Variant = _cell_at(cells,origin,size,world_at.x,world_at.z)
 			# The rim is part of the prop's tussock: it grows on free ground too.
-			if cell==null or style_of(cell[0]).has("layer") or in_pool(pools,world_at.x,world_at.z): continue
+			if cell==null or not has_tufts(cell[0]) or in_pool(pools,world_at.x,world_at.z): continue
 			if not edited.is_empty() and edited.has(TerrainEdits.column_at(world_at.x,world_at.z)-edited_base): continue
 			var y := _height_at(grid,n,world_at.x-from.x,world_at.z-from.y)
 			if is_nan(y): continue
+			if layers.has(cell[0]): y += GroundCoverLayer.depth_at(layers[cell[0]],world_at.x,world_at.z)
 			local.y = y-offset.y
 			var pick := _hash(index,roundi(world_at.x*8.0),roundi(world_at.z*8.0))
 			var variant := int(pick*SHORT_VARIANTS) if bool(stand.low) else SHORT_VARIANTS/2+int(pick*SHORT_VARIANTS)
@@ -340,9 +413,10 @@ static func _ground_cells(world: GeneratedWorld, origin: Vector2, size: float) -
 			result.append(cover_of(world.cell_at(origin.x+i*2.0+1.0,origin.y+j*2.0+1.0)))
 	return result
 
-## [covered set, tint] of a world cell, null without standing cover.
+## [covered set, tint] of a world cell, null without standing cover
+## (stream cells stay free: their carved gravel bed, A4.7 streams).
 static func cover_of(cell: Dictionary) -> Variant:
-	if cell.is_empty() or str(cell.get("kind",""))!="ground": return null
+	if cell.is_empty() or str(cell.get("kind",""))!="ground" or cell.has(STREAM_KEY): return null
 	var biome := str(cell.get("biome",""))
 	var surface: Array = TerrainPresenter.SURFACES.get(biome,[""])
 	var texture_set: String = _stand_ins.get(biome,str(surface[0]))

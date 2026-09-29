@@ -348,7 +348,7 @@ shadows and the slime contact reach follow the visible size (values in the
 mob scripts). Until A7 the creature texels are finer than the player's; A7
 re-renders them at the player's density (user decision).
 
-### Standing ground cover and ground contact (2026-09-28, grass first; swamp, magic and snow 2026-09-29)
+### Standing ground cover and ground contact (2026-09-28, grass first; swamp, magic, snow and desert 2026-09-29)
 
 User rule (binding): the grass is higher and everything standing in it,
 creatures and props, stands IN it (feet and bases covered, no second decal or
@@ -420,11 +420,11 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   (`GroundCover.try_biome_as`, `cover_spot.gd show_as`); in the game it
   grows as soon as the generator makes magic ground.
 - Snow (user 2026-09-29): single humps read as "pimples", so snow is a
-  **continuous layer** (`GroundCoverSnow`, a style with `"layer"`): a grid
+  **continuous layer** (`GroundCoverLayer`, a style with `"layer"`): a grid
   mesh per quadrant (0.25 m) lifts the ground by a base of 0.14 m plus small
   hills of up to 0.38 m (fBm of the cover's value noise, largest scale
   2.2 m; look C), thinning to nothing toward other ground, edited columns
-  and terrace edges; `ground_snow.gdshader` shows the snow ground's own
+  and terrace edges; `ground_layer.gdshader` shows the snow ground's own
   texels on the tops' screen grid and shades hills and prints in whole
   steps. **Prints** (`GroundCoverTrail`, a 512² world map at 16 px/m that
   wraps with a tile code): alternating left/right footprints every 0.4 m,
@@ -434,6 +434,19 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   window as the tufts (`ground_cover_actors.gdshaderinc`). Snow dust and the
   burst start above the layer (`particle_lift`). Build ~3–7 ms per quadrant
   (grid fBm, one lookup per vertex).
+- Desert (user 2026-09-29, look A of three; tracks 30 s): a style with a
+  layer **and** tufts. A thin sand layer (0.05 m base, waves up to 0.12 m
+  over 4 m) the feet sink into a little, shallow prints (3 cm, shaded by
+  their slope, `layer_shader` overrides) and a crater on landing; sparse
+  dry straw tufts (5–12 px, style `"tones"` overrides the sand nest tones
+  that would hide them) in loose groups (`clearing` 0.6 plus `density`
+  0.3: the share of tufts kept outside the clearings), rooted on the sand's
+  surface (`GroundCoverLayer.depth_at`); tussocks of straw round every
+  prop's foot; sand grains while walking (`PARTICLES` kind `grains`) and a
+  sand burst on landing. The desert already has footstep dust puffs
+  (`FootstepDust`). Checked: 31 desert props stand in the sand.
+- Streams (A4.7, terrain session): generator cells with a `"stream"` key
+  carry no cover (`GroundCover.cover_of`), their gravel bed stays free.
 - See-through silhouette (user 2026-09-29): the player's occluded outline
   (`dr_character_occluded.gdshader`) starts at the cover's height where the
   player stands (`GroundCover.cover_height`, set by `GroundCoverField`), so

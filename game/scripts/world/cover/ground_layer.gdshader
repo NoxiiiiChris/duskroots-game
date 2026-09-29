@@ -1,18 +1,19 @@
 shader_type spatial;
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/cover/ground_cover_actors.gdshaderinc"
-// Thick snow as one continuous layer (user 2026-09-29: natural snow, small
-// hills, tracks that stay for a while and drift shut, feet sink in). The
-// mesh (GroundCoverSnow) lifts the ground by the layer's depth (UV.x): a
-// base plus fBm hills, tapering to nothing at its edges. Prints come from
-// the trail map (GroundCoverTrail): every texel knows when it was pressed
-// and how deep, so a print refills on its own over drift_seconds. The
-// surface shows the snow ground's own texels (the tops' screen-aligned grid)
-// and is shaded in whole steps by its slope, so hills and prints read as
-// hand-shaded pixel art. It stands in front of feet and prop bases like real
-// snow: whatever lies below its surface is hidden by the depth test.
+// A continuous ground layer: thick snow, desert sand (user 2026-09-29:
+// natural snow, small hills, tracks that stay for a while and drift shut,
+// feet sink in). The mesh (GroundCoverLayer) lifts the ground by the
+// layer's depth (UV.x): a base plus fBm hills, tapering to nothing at its
+// edges. Prints come from the trail map (GroundCoverTrail): every texel
+// knows when it was pressed and how deep, so a print refills on its own
+// over drift_seconds. The surface shows the set's own ground texels (the
+// tops' screen-aligned grid) and is shaded in whole steps by its slope, so
+// hills and prints read as hand-shaded pixel art. It stands in front of
+// feet and prop bases like real snow or sand: whatever lies below its
+// surface is hidden by the depth test.
 
-uniform sampler2D snow_tile : source_color, filter_nearest, repeat_enable;
+uniform sampler2D ground_tile : source_color, filter_nearest, repeat_enable;
 uniform float tile_metres = 8.0;
 uniform sampler2D trail_map : filter_nearest, repeat_enable;
 uniform float trail_texels = 512.0;
@@ -28,24 +29,26 @@ uniform float drift_seconds = 30.0;
 uniform float dent_metres = 0.16;
 uniform float view_yaw = 0.785398;
 // Stepped slope shading: a fixed key light (world, toward the light), the
-// thresholds relative to flat snow's light (above each -> its step factor,
+// thresholds relative to the flat layer's light (above each -> its step factor,
 // below the last -> the last factor).
 uniform vec3 key_dir = vec3(-0.5, 0.8, 0.3);
 uniform vec3 light_thresholds = vec3(0.025, -0.025, -0.08);
 uniform vec4 light_steps = vec4(1.05, 1.0, 0.93, 0.86);
-// Fresh prints are a little bluer at the bottom.
+// Defaults are snow's (its style overrides nothing); other layers override
+// them through their style's "layer_shader".
+// Fresh prints are tinted at the bottom (snow: a little bluer).
 uniform vec3 dent_tint : source_color = vec3(0.86, 0.9, 1.0);
 // The layer ends where it is thinner than this (m), frayed by noise.
 uniform float edge_metres = 0.035;
 uniform float edge_fray = 0.03;
 uniform float edge_fray_metres = 0.6;
-// Test aid (tests/capture_cover_props.gd): the snow flat magenta.
+// Test aid (tests/capture_cover_props.gd): the layer flat magenta.
 uniform bool debug_flat = false;
 
 varying vec3 world_pos;
 varying float depth;
 varying float baked;
-// The layer's smooth slope (per-vertex normals from GroundCoverSnow, world).
+// The layer's smooth slope (per-vertex normals from GroundCoverLayer, world).
 varying vec3 slope;
 
 // The trail map texel under world texel w: remaining depth share (0..1).
@@ -99,14 +102,14 @@ void fragment() {
 	vec2 sp;
 	vec2 ground;
 	terrain_texel(p, sp, ground);
-	vec3 colour = texture(snow_tile, fract(sp / tile_metres)).rgb;
+	vec3 colour = texture(ground_tile, fract(sp / tile_metres)).rgb;
 	float fresh = clamp(dent / dent_metres * 2.0, 0.0, 1.0);
 	ALBEDO = colour * terrain_macro(ground) * step_shade * baked * actor_shade(p, view_yaw) * mix(vec3(1.0), dent_tint, step(0.5, fresh));
 	if (debug_flat) {
 		ALBEDO = vec3(0.0);
 		EMISSION = vec3(1.0, 0.0, 1.0);
 	}
-	// Snow in front of an actor's feet (between them and its sprite plane)
+	// The layer in front of an actor's feet (between them and its sprite plane)
 	// is drawn nearer, so the feet sink into it (as the standing cover).
 	float bias = actor_depth_bias(world_pos, view_yaw);
 	if (bias > 0.0) {

@@ -3,7 +3,7 @@ extends RefCounted
 ## Lasting prints in a ground layer (snow, user 2026-09-29: tracks that stay
 ## for a while and drift shut): a world-space map around the focus that
 ## every step, landing or roll stamps into. Each texel keeps when it was
-## pressed and how deep, so the layer's shader (ground_snow.gdshader)
+## pressed and how deep, so the layer's shader (ground_layer.gdshader)
 ## refills it on its own as it ages; nothing is updated per frame but the
 ## stamps. The map wraps (toroidal): a texel is a world point's only while
 ## its tile code (the MAP_METRES tile it lies in) matches.

@@ -9,7 +9,7 @@ extends RefCounted
 ##
 ## Painters: "tuft" (a fan of blades from a shared root: grass, swamp sedge,
 ## magic) and "reed" (upright stems with arching leaves, optionally a cattail
-## head on top: swamp). Snow is a continuous layer (GroundCoverSnow).
+## head on top: swamp). Snow and sand lie as a continuous layer (GroundCoverLayer).
 
 ## Pad on both sides of a cell, room for the bend (GroundCover shader).
 const PAD := 3
@@ -48,7 +48,7 @@ const SALT_LEAF_SPAN := 17
 
 ## The atlas of one style (GroundCover.STYLES entry).
 static func build(texture_set: String, style: Dictionary) -> Image:
-	var tones := _tones(texture_set)
+	var tones := _tones(texture_set,style)
 	var cell: Vector2i = style.cell
 	var count := GroundCover.SHORT_VARIANTS+GroundCover.TALL_VARIANTS
 	var image := Image.create(cell.x*count,cell.y,false,Image.FORMAT_RGBA8)
@@ -62,11 +62,13 @@ static func build(texture_set: String, style: Dictionary) -> Image:
 	return image
 
 ## The set's nest tones as Colors (ground_decals.json), grass defaults for
-## missing keys.
-static func _tones(texture_set: String) -> Dictionary:
-	var style: Dictionary = PropGroundDecal.index().get("sets",{}).get(texture_set,{}).get("nest",{})
+## missing keys; a style's "tones" win (the desert's dry straw on sand,
+## whose sand tones would hide the tufts).
+static func _tones(texture_set: String, style: Dictionary) -> Dictionary:
+	var nest: Dictionary = PropGroundDecal.index().get("sets",{}).get(texture_set,{}).get("nest",{})
+	var own: Dictionary = style.get("tones",{})
 	var tones := {}
-	for key: String in DEFAULT_TONES: tones[key] = Color.html(str(style.get("tones",{}).get(key,DEFAULT_TONES[key])))
+	for key: String in DEFAULT_TONES: tones[key] = Color.html(str(own.get(key,nest.get("tones",{}).get(key,DEFAULT_TONES[key]))))
 	return tones
 
 ## One tuft: a fan of blades from a shared root, back blades darker, tips
