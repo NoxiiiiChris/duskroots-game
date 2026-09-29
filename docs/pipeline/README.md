@@ -447,6 +447,18 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   (`FootstepDust`). Checked: 31 desert props stand in the sand.
 - Streams (A4.7, terrain session): generator cells with a `"stream"` key
   carry no cover (`GroundCover.cover_of`), their gravel bed stays free.
+- Structures (user 2026-09-29, binding for all current and future cover):
+  no tuft, rim or layer grows where a piece, plate (floor, natural ledge)
+  or flat piece (rug, echo) lies within the cover's reach above the ground
+  or flush with it (`StructureLayer.covers_ground`,
+  `GroundCover.built_over`); a layer runs down to the ground against the
+  structure's side (depth 0 on blocked vertices). Actors on a structure are
+  not in the cover (no particles, prints or silhouette floor); a built or
+  removed piece or plate regrows only the quadrants whose padded build
+  area holds a touched column (`StructureLayer.touched_columns`, shared
+  with the presenter's `touched_chunks`), door swings and chest moves
+  regrow nothing. Review tool:
+  `tests/capture_cover_structures.gd` (COVER_BIOME, before/built/removed).
 - See-through silhouette (user 2026-09-29): the player's occluded outline
   (`dr_character_occluded.gdshader`) starts at the cover's height where the
   player stands (`GroundCover.cover_height`, set by `GroundCoverField`), so

@@ -19,6 +19,8 @@ extends RefCounted
 ## and puddles, edited columns (they show the biome's bare material), steep
 ## spots (terrace edges), a style's free ground texels (the swamp's wet
 ## patches) and its clearings (user 2026-09-29: free spots, grown naturally).
+## No cover (tufts, rims, layers) grows through player-built pieces, floors
+## or rugs (user 2026-09-29, binding for all current and future cover).
 
 const SHADER := "res://scripts/world/cover/ground_cover.gdshader"
 ## Props' pixel grid.
@@ -107,6 +109,9 @@ const MAX_RISE := 0.3
 const NAME := "GroundCover"
 ## Generator cells of streams carry this key (A4.7 terrain session).
 const STREAM_KEY := "stream"
+## A structure blocks the cover when it lies within the cover's reach above
+## the ground, or its top is flush with the ground (this many steps below).
+const STRUCTURE_FLUSH_STEPS := 1
 
 static var _materials: Dictionary = {}   # texture set -> tuft ShaderMaterial
 static var _layer_materials: Dictionary = {}   # texture set -> layer ShaderMaterial
@@ -283,6 +288,10 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 	var edited: Dictionary = (world.edits.chunks.get(chunk,{}) as Dictionary).get("columns",{})
 	var edited_base := chunk*TerrainEdits.CHUNK_COLUMNS
 	var pools := _pools_near(body,origin,size)
+	# Structures are looked up only on the columns they stand on in the
+	# padded area (both neighbours see the same edge).
+	var structures := world.structures
+	var built := _structure_columns(structures,from,size+2.0*GRID_PAD)
 	var patches := {}
 	var spots := {}   # texture set -> [[local, variant, mirror, depth bias, colour]]
 	var present := {}
@@ -293,22 +302,16 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 	var layers := {}   # texture set -> GroundCoverLayer surface
 	for texture_set: String in present:
 		var style := style_of(texture_set)
+		var reach := cover_height(texture_set)
 		if has_layer(texture_set):
 			# A continuous layer (snow, sand) under or instead of the tufts.
-			var ground := func(x: float, z: float) -> float: return _height_at(grid,n,x-from.x,z-from.y)
-			# The layer asks each 2 m cell many times: looked up once.
-			var cell_sets := {}
-			var covered := func(x: float, z: float) -> bool:
-				var key := Vector2i(floori(x/TerrainPresenter.CELL_METRES),floori(z/TerrainPresenter.CELL_METRES))
-				if not cell_sets.has(key):
-					var cover: Variant = cover_of(world.cell_at(x,z))
-					cell_sets[key] = "" if cover==null else str(cover[0])
-				return cell_sets[key]==texture_set and not world.edits.has_column(TerrainEdits.column_at(x,z))
-			var shade := func(local: Vector3) -> float: return GroundCoverProps.contact_shade(buckets[GroundCoverProps.bucket_of(origin,size,local.x+offset.x,local.z+offset.z)][2],local)
-			var surface: Variant = GroundCoverLayer.surface(style,origin,size,ground,covered)
+			var blocked := Callable() if built.is_empty() else func(x: float, z: float, y: float) -> bool: return _blocks(structures,built,x,z,y,reach)
+			var ground := {"grid":grid,"n":n,"from":from}
+			var covered := _layer_columns(world,texture_set,origin,size)
+			var surface: Variant = GroundCoverLayer.surface(style,origin,size,ground,covered,blocked)
 			if surface!=null:
 				layers[texture_set] = surface
-				var layer := GroundCoverLayer.build(texture_set,surface,offset,shade)
+				var layer := GroundCoverLayer.build(texture_set,surface,size,offset,buckets)
 				if layer!=null:
 					layer.material_override = layer_material(texture_set)
 					node.add_child(layer)
@@ -335,8 +338,9 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 				if cell==null or cell[0]!=texture_set: continue
 				if in_pool(pools,x,z): continue
 				if not edited.is_empty() and edited.has(TerrainEdits.column_at(x,z)-edited_base): continue
-				var y := _height_at(grid,n,x-from.x,z-from.y)
+				var y := height_at(grid,n,x-from.x,z-from.y)
 				if is_nan(y): continue
+				if _blocks(structures,built,x,z,y,reach): continue
 				# Rooted on a layer's surface (sand), not under it (the prop
 				# tests below use x and z only).
 				if layers.has(texture_set): y += GroundCoverLayer.depth_at(layers[texture_set],x,z)
@@ -366,8 +370,9 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 			# The rim is part of the prop's tussock: it grows on free ground too.
 			if cell==null or not has_tufts(cell[0]) or in_pool(pools,world_at.x,world_at.z): continue
 			if not edited.is_empty() and edited.has(TerrainEdits.column_at(world_at.x,world_at.z)-edited_base): continue
-			var y := _height_at(grid,n,world_at.x-from.x,world_at.z-from.y)
+			var y := height_at(grid,n,world_at.x-from.x,world_at.z-from.y)
 			if is_nan(y): continue
+			if _blocks(structures,built,world_at.x,world_at.z,y,cover_height(cell[0])): continue
 			if layers.has(cell[0]): y += GroundCoverLayer.depth_at(layers[cell[0]],world_at.x,world_at.z)
 			local.y = y-offset.y
 			var pick := _hash(index,roundi(world_at.x*8.0),roundi(world_at.z*8.0))
@@ -432,8 +437,29 @@ static func _cell_at(cells: Array, origin: Vector2, size: float, x: float, z: fl
 	var count := int(ceilf(size/2.0))
 	return cells[clampi(floori((z-origin.y)/2.0),0,count-1)*count+clampi(floori((x-origin.x)/2.0),0,count-1)]
 
+## The columns of set `texture_set` round a quadrant (the layer's padded
+## grid, GroundCoverLayer.REACH) that carry its layer: covered ground, not
+## edited. One lookup per column instead of per layer vertex.
+static func _layer_columns(world: GeneratedWorld, texture_set: String, origin: Vector2, size: float) -> Dictionary:
+	var reach := GroundCoverLayer.REACH
+	var first := TerrainEdits.column_at(origin.x-reach,origin.y-reach)
+	var last := TerrainEdits.column_at(origin.x+size+reach,origin.y+size+reach)
+	var cell_sets := {}   # 2 m cell -> covered set ("" none)
+	var result := {}
+	for cz in range(first.y,last.y+1):
+		for cx in range(first.x,last.x+1):
+			var column := Vector2i(cx,cz)
+			var x := (cx+0.5)*TerrainEdits.COLUMN_METRES
+			var z := (cz+0.5)*TerrainEdits.COLUMN_METRES
+			var key := Vector2i(floori(x/TerrainPresenter.CELL_METRES),floori(z/TerrainPresenter.CELL_METRES))
+			if not cell_sets.has(key):
+				var cover: Variant = cover_of(world.cell_at(x,z))
+				cell_sets[key] = "" if cover==null else str(cover[0])
+			if cell_sets[key]==texture_set and not world.edits.has_column(column): result[column] = true
+	return result
+
 ## Bilinear height inside the grid; NAN on steep or unhit spots.
-static func _height_at(grid: PackedFloat32Array, n: int, lx: float, lz: float) -> float:
+static func height_at(grid: PackedFloat32Array, n: int, lx: float, lz: float) -> float:
 	var i := clampi(floori(lx),0,n-2)
 	var j := clampi(floori(lz),0,n-2)
 	var a := grid[j*n+i]
@@ -462,6 +488,40 @@ static func _noise(x: float, z: float, metres: float, salt: int, corners: Dictio
 	tx = tx*tx*(3.0-2.0*tx)
 	tz = tz*tz*(3.0-2.0*tz)
 	return lerpf(lerpf(c[0],c[1],tx),lerpf(c[2],c[3],tx),tz)
+
+## True when a structure lies within `reach` metres above ground height `y`
+## at world (x, z), or its top is flush with the ground there: no cover
+## grows through it.
+static func built_over(structures: StructureLayer, x: float, z: float, y: float, reach: float) -> bool:
+	var low := floori(y/TerrainEdits.STEP_METRES)-STRUCTURE_FLUSH_STEPS
+	return structures.covers_ground(TerrainEdits.column_at(x,z),low,ceili((y+reach)/TerrainEdits.STEP_METRES))
+
+## built_over, asked only on `columns` (_structure_columns): elsewhere
+## nothing stands, so almost every root costs one lookup.
+static func _blocks(structures: StructureLayer, columns: Dictionary, x: float, z: float, y: float, reach: float) -> bool:
+	return columns.has(TerrainEdits.column_at(x,z)) and built_over(structures,x,z,y,reach)
+
+## The columns of the square area from `from` of `span` m that carry a
+## structure (plates, natural ledges included, and piece footprints; pieces
+## anchored up to one chunk away reach in), as a set.
+static func _structure_columns(structures: StructureLayer, from: Vector2, span: float) -> Dictionary:
+	var first := TerrainEdits.column_at(from.x,from.y)
+	var last := TerrainEdits.column_at(from.x+span,from.y+span)
+	var area := Rect2i(first,last-first+Vector2i.ONE)
+	var low := StructureLayer.chunk_of(first)
+	var high := StructureLayer.chunk_of(last)
+	var result := {}
+	for cy in range(low.y-1,high.y+2):
+		for cx in range(low.x-1,high.x+2):
+			var chunk := Vector2i(cx,cy)
+			for value: Dictionary in structures.pieces_in(chunk):
+				for column: Vector2i in StructureLayer.piece_footprint(value):
+					if area.has_point(column): result[column] = true
+			if cx<low.x or cx>high.x or cy<low.y or cy>high.y: continue
+			for key: Vector3i in structures.plates_in(chunk):
+				var column := Vector2i(key.x,key.z)
+				if area.has_point(column): result[column] = true
+	return result
 
 ## The chunk's pools that reach into the area (a pool lies inside its
 ## chunk: TerracedWorldGenerator.pools).

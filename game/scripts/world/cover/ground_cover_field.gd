@@ -91,6 +91,7 @@ static var _particle_meshes: Dictionary = {}   # "set|kind" -> QuadMesh
 
 func configure(owner_world: GeneratedWorld) -> void:
 	world = owner_world
+	world.structures_changed.connect(_on_structures_changed)
 	GroundCover.tuft_materials()
 	GroundCover.layer_materials()
 	_trail.resize(MAX_TRAIL)
@@ -170,6 +171,39 @@ func _process(_delta: float) -> void:
 		material.set_shader_parameter("now",now)
 		material.set_shader_parameter("trail_seconds",TRAIL_SECONDS)
 
+## Built or removed structures reshape the cover (user 2026-09-29: never
+## through pieces or floors): only the quadrants whose padded build area
+## (GroundCover.GRID_PAD) holds a touched column regrow; an undo regrows
+## its whole chunks and their borders. Data-only changes (a door swung, a
+## chest filled) leave the cover alone.
+func _on_structures_changed(result: Dictionary) -> void:
+	var quadrants := {}   # quadrant grid coordinate -> true
+	var pad := Vector2.ONE*GroundCover.GRID_PAD
+	for column: Vector2i in world.structures.touched_columns(result,false):
+		var low := Vector2(column)*TerrainEdits.COLUMN_METRES-pad
+		var high := low+Vector2.ONE*TerrainEdits.COLUMN_METRES+pad*2.0
+		for qy in range(floori(low.y/QUADRANT_METRES),floori(high.y/QUADRANT_METRES)+1):
+			for qx in range(floori(low.x/QUADRANT_METRES),floori(high.x/QUADRANT_METRES)+1): quadrants[Vector2i(qx,qy)] = true
+	for chunk: Vector2i in result.get("chunks",[]):
+		for qy in range(chunk.y*2-1,chunk.y*2+3):
+			for qx in range(chunk.x*2-1,chunk.x*2+3): quadrants[Vector2i(qx,qy)] = true
+	var per_chunk := {}   # chunk -> [quadrant index]
+	for grid: Vector2i in quadrants:
+		var chunk := Vector2i(floori(grid.x/2.0),floori(grid.y/2.0))
+		if not per_chunk.has(chunk): per_chunk[chunk] = []
+		(per_chunk[chunk] as Array).append(grid.x-chunk.x*2+(grid.y-chunk.y*2)*2)
+	for chunk: Vector2i in per_chunk:
+		var coord := ChunkCoord.create(chunk.x,chunk.y)
+		var body := _resident_body(coord)
+		if body!=null: queue(body,coord,per_chunk[chunk])
+
+## A resident, attached chunk body, null otherwise.
+func _resident_body(coord: ChunkCoord) -> StaticBody3D:
+	var key := ChunkRuntimeCoordinator.key_for(coord)
+	if not world.terrain.has(key): return null
+	var body: StaticBody3D = world.terrain[key]
+	return null if body.get_meta("staging",true) else body
+
 ## Queues the cover of a chunk's quadrants (all four by default).
 func queue(body: StaticBody3D, coord: ChunkCoord, quadrants: Array = [0,1,2,3]) -> void:
 	var key: String = body.get_meta("chunk_key")
@@ -196,10 +230,9 @@ func queue_neighbours(coord: ChunkCoord) -> void:
 	for dy in range(-1,2):
 		for dx in range(-1,2):
 			if dx==0 and dy==0: continue
-			var key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(coord.x+dx,coord.y+dy))
-			if not world.terrain.has(key): continue
-			var body: StaticBody3D = world.terrain[key]
-			if body.get_meta("staging",true): continue
+			var neighbour := ChunkCoord.create(coord.x+dx,coord.y+dy)
+			var body := _resident_body(neighbour)
+			if body==null: continue
 			# Quadrant (qx, qy) of the neighbour borders this chunk when it
 			# lies on the side facing it.
 			var quadrants: Array = []
@@ -207,7 +240,7 @@ func queue_neighbours(coord: ChunkCoord) -> void:
 				var qx := quadrant%2
 				var qy := quadrant/2
 				if (dx==0 or qx==(0 if dx>0 else 1)) and (dy==0 or qy==(0 if dy>0 else 1)): quadrants.append(quadrant)
-			queue(body,ChunkCoord.create(coord.x+dx,coord.y+dy),quadrants)
+			queue(body,neighbour,quadrants)
 
 func has_queued() -> bool:
 	return not _queued.is_empty()
@@ -248,13 +281,20 @@ func cover_set(position: Vector3) -> String:
 	return ground_sets(position)[1]
 
 ## [the covered set of the cell under a position (pools included), the set
-## whose cover stands there ("" in a pond or puddle)]; "" without cover.
+## whose cover stands there ("" in a pond or puddle)]; "" without cover and
+## on or in a structure (a floor, a rug, a platform above the cover).
 func ground_sets(position: Vector3) -> PackedStringArray:
 	var cover: Variant = GroundCover.cover_of(world.cell_at(position.x,position.z))
-	if cover==null: return PackedStringArray(["",""])
+	if cover==null or _on_structure(position,str(cover[0])): return PackedStringArray(["",""])
 	var ground := str(cover[0])
 	var in_water := not world.pool_at(position.x,position.z,GroundCover.POOL_MARGIN).is_empty()
 	return PackedStringArray([ground,"" if in_water else ground])
+
+## True when a position stands on a structure (its top flush with the
+## feet) or a structure lies within the reach of `texture_set`'s cover above
+## the feet (GroundCover.built_over, from the feet as the ground).
+func _on_structure(position: Vector3, texture_set: String) -> bool:
+	return GroundCover.built_over(world.structures,position.x,position.z,position.y,GroundCover.cover_height(texture_set))
 
 ## Particles at the feet of a moving actor: blade bits (and a style's
 ## sparks) of the cover it walks in (`covered` set) and, on a wet set

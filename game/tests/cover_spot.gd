@@ -18,14 +18,15 @@ const POND_STAND := 1.9
 ## Starts the app's world right in `biome` (App.developer_spawn_biome) and
 ## waits until it is ready and its jobs (terrain, props, cover) are done,
 ## at most READY_SECONDS (frames run fast in a window kept on top, so the
-## wait is timed, not counted). False when the world did not get ready.
+## wait is timed, not counted). False when the world did not get ready or
+## fell back to the bootstrap floor (a busy machine: nothing to review).
 static func start_in(tree: SceneTree, app: Node, biome: String) -> bool:
 	app.developer_spawn_biome = biome
 	app.begin()
 	var deadline := Time.get_ticks_msec()+READY_SECONDS*1000
 	while not app.world_ready and Time.get_ticks_msec()<deadline: await tree.process_frame
 	while app.world_ready and not (app.world_root as GeneratedWorld).jobs_idle() and Time.get_ticks_msec()<deadline: await tree.process_frame
-	return app.world_ready
+	return app.world_ready and (app.world_root as GeneratedWorld).status=="READY"
 
 ## The spot in front of (toward the camera from) the nearest pond in
 ## `biome` within POND_CHUNKS chunk rings, so the pond fills the view above

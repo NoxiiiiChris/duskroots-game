@@ -237,3 +237,22 @@ layer print bookkeeping in `GroundCoverField`; stream cells carry no cover
 `capture_cover_looks.gd` (landing shot now timed). Open: cover inside
 player-built structures (user: binding for all cover, next package).
 
+## Cover and structures (2026-09-29, queue 4 continued)
+
+User decision (binding for all cover): no cover through player-built
+pieces, floors or rugs; it grows up to their edge, layers run down to the
+ground against a structure ("Passt" on in-game shots). Code:
+`StructureLayer.covers_ground` (solid pieces, plates, flat rug/echo),
+`GroundCover.built_over` (the cover's reach above the ground, flush tops),
+blocked layer vertices get depth 0, `GroundCoverField` treats actors on a
+structure as outside the cover and regrows only the quadrants around
+touched columns on structures_changed (`StructureLayer.touched_columns` /
+`touched_chunks`, shared with the presenter; data-only changes regrow
+nothing). `structure_layer.gd` grew past 600 lines: its region file format
+moved to `StructureRegionCodec` (round-trip checked). Quadrant build
+time without / with the test structures (machine under load from other
+sessions): grass 4.1 / 4.2 ms, snow 8.7 / 9.1 ms, desert ~12 / ~15 ms;
+structures are looked up only on the columns they stand on, the layer
+samples per column instead of per vertex. Verified: `tests/capture_cover_structures.gd` in grass, snow and
+desert (built / removed).
+

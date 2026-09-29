@@ -30,6 +30,8 @@ const TAPER_OFFSETS := [Vector2i.ZERO,Vector2i(TAPER_STEPS,0),Vector2i(-TAPER_ST
 ## The surface grid reaches this many vertices past the quadrant on each
 ## side (the normals' central differences; depth_at relies on it).
 const VERTEX_PAD := 1
+## How far the padded grid reaches round the quadrant (m).
+const REACH := (TAPER_STEPS+VERTEX_PAD)*STEP
 ## The mesh's node name after its set (the set's tufts carry the set's name).
 const LAYER_NAME := "Layer"
 ## A fixed key light from the screen's upper left, a little in front.
@@ -55,14 +57,19 @@ static func material(texture_set: String, style: Dictionary, trail: GroundCoverT
 	for key_name: String in style.get("layer_shader",{}): result.set_shader_parameter(key_name,style.layer_shader[key_name])
 	return result
 
-## The layer's surface over one quadrant: `ground` (x, z) -> ground height
-## or NAN, `covered` (x, z) -> true where this set's layer lies. Each vertex
-## asks `ground` and `covered` once, on a grid padded by TAPER_STEPS (the
-## taper reads the layer mask there) plus one vertex (the normals' central
-## differences), so neighbouring quadrants compute the same shared edge.
+## The layer's surface over one quadrant: `ground` the height grid round it
+## ({grid, n, from}, GroundCover.height_at: NAN on steep or unhit spots),
+## `covered` the set of columns where this set's layer lies (up to REACH
+## round the quadrant), `blocked` (x, z, ground height) -> true where a
+## structure stands (no layer there at all: its depth is 0, so the layer
+## runs down to the ground against the structure's side; an invalid
+## Callable when none stands near, asked only where the layer could lie).
+## The grid is padded by TAPER_STEPS (the taper reads the layer mask there)
+## plus one vertex (the normals' central differences), so neighbouring
+## quadrants compute the same shared edge.
 ## {origin, count, span, heights, depths} over the grid padded by one
 ## vertex, null when no layer lies there.
-static func surface(style: Dictionary, origin: Vector2, size: float, ground: Callable, covered: Callable) -> Variant:
+static func surface(style: Dictionary, origin: Vector2, size: float, ground: Dictionary, covered: Dictionary, blocked: Callable) -> Variant:
 	var base := float(style.base_metres)
 	var hills := float(style.hill_metres)
 	var scale := float(style.hill_scale)
@@ -71,15 +78,23 @@ static func surface(style: Dictionary, origin: Vector2, size: float, ground: Cal
 	var wide := count+2*pad
 	var ground_at := PackedFloat32Array()
 	var mask := PackedByteArray()
+	var built := PackedByteArray()
 	ground_at.resize(wide*wide)
 	mask.resize(wide*wide)
+	built.resize(wide*wide)
+	var grid: PackedFloat32Array = ground.grid
+	var n: int = ground.n
+	var from: Vector2 = ground.from
 	for j in range(wide):
 		for i in range(wide):
 			var x := origin.x+(i-pad)*STEP
 			var z := origin.y+(j-pad)*STEP
-			var y: float = ground.call(x,z)
+			var y := GroundCover.height_at(grid,n,x-from.x,z-from.y)
 			ground_at[j*wide+i] = y
-			mask[j*wide+i] = 1 if not is_nan(y) and bool(covered.call(x,z)) else 0
+			var lies := not is_nan(y) and covered.has(TerrainEdits.column_at(x,z))
+			var blocks := lies and blocked.is_valid() and bool(blocked.call(x,z,y))
+			built[j*wide+i] = 1 if blocks else 0
+			mask[j*wide+i] = 1 if lies and not blocks else 0
 	# Depth on the grid padded by VERTEX_PAD (normals).
 	var span := count+2*VERTEX_PAD
 	var hill_noise := _fbm_grid(origin-Vector2.ONE*STEP*VERTEX_PAD,span,scale)
@@ -92,9 +107,11 @@ static func surface(style: Dictionary, origin: Vector2, size: float, ground: Cal
 			var y := ground_at[at]
 			heights.append(y)
 			var depth := 0.0
-			if not is_nan(y):
+			if not is_nan(y) and built[at]==0:
 				var hits := 0
 				for step: Vector2i in TAPER_OFFSETS: hits += mask[at+step.y*wide+step.x]
+				# The taper reaching a structure beside the layer stops there too.
+				if hits>0 and mask[at]==0 and blocked.is_valid() and bool(blocked.call(origin.x+i*STEP,origin.y+j*STEP,y)): hits = 0
 				if hits>0: depth = float(hits)/TAPER_OFFSETS.size()*(base+hills*pow(hill_noise[(j+VERTEX_PAD)*span+i+VERTEX_PAD],HILL_SHAPE))
 			depths.append(depth)
 			any = any or depth>0.0
@@ -114,10 +131,11 @@ static func depth_at(layer: Dictionary, x: float, z: float) -> float:
 	var at := j*span+i
 	return lerpf(lerpf(depths[at],depths[at+1],tx),lerpf(depths[at+span],depths[at+span+1],tx),tz)
 
-## The layer's mesh from its `layer` surface (chunk space, `offset` the
-## chunk body's position; `shade` (chunk-space point) -> the props' baked
-## contact shade); null when no triangle carries the layer.
-static func build(texture_set: String, layer: Dictionary, offset: Vector3, shade: Callable) -> MeshInstance3D:
+## The layer's mesh from its `layer` surface over a quadrant of `size` m
+## (chunk space, `offset` the chunk body's position), shaded by the props'
+## baked contact shadows (GroundCoverProps buckets of the quadrant); null
+## when no triangle carries the layer.
+static func build(texture_set: String, layer: Dictionary, size: float, offset: Vector3, buckets: Array) -> MeshInstance3D:
 	var origin: Vector2 = layer.origin
 	var count: int = layer.count
 	var span: int = layer.span
@@ -138,7 +156,8 @@ static func build(texture_set: String, layer: Dictionary, offset: Vector3, shade
 		index_of[k] = vertices.size()
 		vertices.append(local)
 		uvs.append(Vector2(depths[at],0.0))
-		var baked: float = shade.call(Vector3(local.x,heights[at]-offset.y,local.z))
+		var bucket: Array = buckets[GroundCoverProps.bucket_of(origin,size,local.x+offset.x,local.z+offset.z)]
+		var baked := GroundCoverProps.contact_shade(bucket[2],Vector3(local.x,heights[at]-offset.y,local.z))
 		colours.append(Color(baked,baked,baked,1.0))
 		normals.append(_normal(heights,depths,span,at))
 	for j in range(count-1):

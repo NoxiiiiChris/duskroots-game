@@ -170,10 +170,9 @@ func open_spot() -> Vector3:
 			var angle := TAU*i/(radius*6)
 			var x := from.x+cos(angle)*radius
 			var z := from.z+sin(angle)*radius
-			if not world.is_open_ground(x,z) or world.cover.cover_set(Vector3(x,0,z))!=texture_set: continue
-			if prop_near(x,z,5.0): continue
+			if not world.is_open_ground(x,z) or prop_near(x,z,5.0): continue
 			var hit := world.terrain_ray(x,z)
-			if not hit.is_empty(): return hit.position
+			if not hit.is_empty() and world.cover.cover_set(hit.position)==texture_set: return hit.position
 	return Vector3.INF
 
 func prop_near(x: float, z: float, radius: float) -> bool:

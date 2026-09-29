@@ -108,6 +108,14 @@ terrain, so higher sand would bury the feet on every crest. Checked: 31
 desert props stand in the sand. Stream beds stay free of every cover
 (terrain session, A4.7).
 
+## 2026-09-29 — No cover through structures (user decision, binding)
+
+Ground cover, snow and sand never grow through player-built pieces, floors
+or rugs, for every current and future cover (user). They grow right up to a
+structure's edge; a floor or rug laid on the ground in deep snow or sand
+lies lower than the layer beside it, as if sunk in (user: "Passt", checked
+in grass, snow and desert). Removing a structure lets the cover grow back.
+
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 
 Found with the new prop stage (`game/tests/capture_prop_stage.gd`): props
