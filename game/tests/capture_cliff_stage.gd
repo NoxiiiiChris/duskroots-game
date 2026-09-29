@@ -163,7 +163,7 @@ func _cells() -> Dictionary:
 	for y in range(side):
 		for x in range(side):
 			var centre := (Vector2(x,y)+Vector2(0.5,0.5))*TerrainPresenter.CELL_METRES
-			var cell := {"level":0,"kind":"ground","biome":"grass","dir":"","rise":0}
+			var cell := {"level":0,"kind":"ground","biome":"grass"}
 			for feature: Dictionary in FEATURES:
 				if centre.distance_to(feature.centre)<float(feature.radius):
 					cell.level = int(feature.level)

@@ -39,7 +39,7 @@ const MOMENTUM_METRES := 0.5
 ## Salt of the spring roll.
 const SPRING_SALT := 0x51
 ## The pond a stream ends in (only in a real hollow, never where the
-## generator places no pools): radius (m), shape salt.
+## generator places no pools, TerrainPools): radius (m), shape salt.
 const POND_RADIUS := 1.5
 const POND_SALT := 0x5a17
 const NONE := Vector2i(2147483647,2147483647)
@@ -184,10 +184,10 @@ static func hash01(at: Vector2i, salt: int) -> float:
 	return float(((qx^qy)*TerrainBare.HASH_X)&TerrainBare.MASK)*TerrainBare.HASH_SCALE
 
 ## The pond a stream fills where it ends in a hollow, as
-## TerracedWorldGenerator.pools describes one; empty elsewhere. Owned by the
+## TerrainPools describes one; empty elsewhere. Owned by the
 ## end cell's chunk (it may reach a little over the chunk edge).
 func pond(field: TerracedWorldGenerator.Field, at: Vector2i) -> Dictionary:
-	if not bool(region_cells(field.owner,at).get(at,{}).get("end",false)) or TerracedWorldGenerator.NO_POOLS.has(field.climate(at.x,at.y)): return {}
+	if not bool(region_cells(field.owner,at).get(at,{}).get("end",false)) or TerrainPools.NO_POOLS.has(field.climate(at.x,at.y)): return {}
 	var metres := field.owner.cell_metres()
-	return {"x":(at.x+0.5)*metres,"z":(at.y+0.5)*metres,"radius":POND_RADIUS,"kind":"pond","look":TerracedWorldGenerator.pond_look(field.climate(at.x,at.y)),
+	return {"x":(at.x+0.5)*metres,"z":(at.y+0.5)*metres,"radius":POND_RADIUS,"kind":"pond","look":TerrainPools.pond_look(field.climate(at.x,at.y)),
 		"level":field.terrain_level(at.x,at.y),"phase":Vector3(hash01(at,POND_SALT),hash01(at,POND_SALT+1),hash01(at,POND_SALT+2))*TAU}

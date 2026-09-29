@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
 // Pixel-art puddle (Pfuetze): a thin film over the ground with a dark wet
 // rim, a pale sky reflection and one fixed highlight streak. Rounded outline
-// shared with TerracedWorldGenerator.pool_distance; per-instance shape.
+// shared with TerrainPools.distance; per-instance shape.
 
 instance uniform vec2 pool_center = vec2(0.0);
 instance uniform float pool_radius = 0.8;

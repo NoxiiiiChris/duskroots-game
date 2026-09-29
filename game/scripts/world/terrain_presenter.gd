@@ -1,8 +1,8 @@
 class_name TerrainPresenter
 extends RefCounted
 ## Terrain presentation and collision for one generated chunk. The geometry
-## (terrace tops, walls along natural contoured edges, eased ramps, lake
-## beds and surfaces) comes from TerrainContourMesher, normally built on the
+## (terrace tops, walls along natural contoured edges, lake beds and
+## surfaces) comes from TerrainContourMesher, normally built on the
 ## generation worker; this class turns it into meshes, materials, collision
 ## and the rounded ponds and puddles. Tops use hand-drawn 256 px pixel-art
 ## tiles over 8 m (tools/tile_pack/terrain_art.py); natural walls from 0.5 m
@@ -16,8 +16,9 @@ const CELL_METRES := 2.0
 const TOP_TILE_METRES := 8.0
 const STEP_METRES := 0.25
 ## Edges at least this high are cliffs: CLIFFS layer plus an invisible rail
-## higher than a jump, so they change only on ramps. Lower edges (0.5 m
-## walk-up, 1.0 m jump-up) collide on the ground layer and stay climbable.
+## higher than a jump, crossed at the passes and rock stairs of
+## TerracedWorldGenerator. Lower edges (0.5 m walk-up, 1.0 m jump-up) collide
+## on the ground layer and stay climbable.
 const CLIFF_METRES := 1.4
 const RAIL_METRES := 1.2
 const DEEP_BLOCK_METRES := 2.0
@@ -45,11 +46,6 @@ const SURFACES := {
 ## Blended tops: texture sets in shader slot order, and biome -> map index.
 const TOP_SETS := ["grass","stone","snow","desert","swamp","magic","beach"]
 const BIOME_INDEX := ["grass","grove","forest","stone","snow","desert","swamp","magic","beach","water","ice"]
-## Ramps: subdivisions per axis and how much the slope eases in/out at the
-## top and bottom (0 = straight wedge, 1 = smoothstep; 0.5 keeps the
-## steepest point under the player's 45 degree floor limit at 1.5 m rise).
-const RAMP_SEGMENTS := 6
-const RAMP_EASE := 0.5
 const STEP := {"n":Vector2i(0,-1),"e":Vector2i(1,0),"s":Vector2i(0,1),"w":Vector2i(-1,0)}
 
 static var _materials: Dictionary = {}
@@ -57,8 +53,9 @@ static var _shaders: Dictionary = {}
 
 const TOP_SHADER := "res://scripts/world/terrain_top.gdshader"
 ## Biome map G channel = terrace level (0.25 m steps) + LEVEL_BIAS: covers
-## the edit limits -8 m (-32) to +32 m (128). Must match terrain_top.gdshader.
-const LEVEL_BIAS := 64
+## the edit limits -8 m (-32) to +48 m (192) in 8 bits. Must match
+## terrain_top.gdshader.
+const LEVEL_BIAS := 48
 
 ## Shared material for "side:<set>" pack textures (tops use blend_material).
 static func material(key: String) -> Material:
@@ -210,10 +207,8 @@ static func _cells(row: Dictionary) -> Dictionary:
 		var local := Vector2i(int(a.cell_x),int(a.cell_y))
 		var tile: Dictionary = kinds.get(local,{})
 		if tile.is_empty(): return {}
-		var contour: String = tile.contour_id
-		var ramp := contour.trim_prefix("ramp_").split("_") if contour.begins_with("ramp_") else PackedStringArray(["","0"])
 		cells[Vector2i(cx,cy)+local] = {"level":int(surface.elevation_mm)/TerracedWorldGenerator.STEP_MM,
-			"kind":tile.terrain_id,"dir":ramp[0],"rise":int(ramp[1]),"biome":surface.material_id}
+			"kind":tile.terrain_id,"biome":surface.material_id}
 		# Stream cells keep their stream data (no ground cover, the bed look).
 		var generated: Dictionary = ring.get(Vector2i(cx,cy)+local,{})
 		if generated.has("stream"): cells[Vector2i(cx,cy)+local] = generated
@@ -369,7 +364,7 @@ static func update_pools(body: StaticBody3D, edits: Dictionary) -> void:
 		var touched := false
 		for column: Vector2i in edits:
 			var centre := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
-			if TerracedWorldGenerator.pool_distance(pool,centre.x,centre.y)<0.35:
+			if TerrainPools.distance(pool,centre.x,centre.y)<0.35:
 				touched = true
 				break
 		node.visible = not touched
@@ -445,22 +440,3 @@ static func _pool(pool: Dictionary, index: int) -> MeshInstance3D:
 	instance.set_instance_shader_parameter("pool_radius",float(pool.radius))
 	instance.set_instance_shader_parameter("pool_phase",pool.phase)
 	return instance
-
-## Eased ramp parameter: straight in the middle, rounded at both ends.
-static func _ease(t: float) -> float:
-	return lerpf(t,t*t*(3.0-2.0*t),RAMP_EASE)
-
-## (RAMP_SEGMENTS+1)^2 points over a ramp cell; heights blend the corner
-## heights through the eased parameter, so top and bottom edges round off.
-static func _ramp_grid(p: Dictionary) -> Array:
-	var rows := []
-	for j in range(RAMP_SEGMENTS+1):
-		var v := float(j)/RAMP_SEGMENTS
-		var row := []
-		for i in range(RAMP_SEGMENTS+1):
-			var u := float(i)/RAMP_SEGMENTS
-			var north: float = lerpf(p.nw.y,p.ne.y,_ease(u))
-			var south: float = lerpf(p.sw.y,p.se.y,_ease(u))
-			row.append(Vector3(lerpf(p.nw.x,p.ne.x,u),lerpf(north,south,_ease(v)),lerpf(p.nw.z,p.sw.z,v)))
-		rows.append(row)
-	return rows

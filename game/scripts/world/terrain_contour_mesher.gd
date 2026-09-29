@@ -2,8 +2,8 @@ class_name TerrainContourMesher
 extends RefCounted
 ## Natural terrace and shore outlines for one chunk (2026-09-23).
 ##
-## The generator's data stays a 2 m cell grid (levels in 0.25 m steps, lakes,
-## ramps). Presentation and collision no longer follow the cell squares:
+## The generator's data stays a 2 m cell grid (levels in 0.25 m steps,
+## lakes). Presentation and collision no longer follow the cell squares:
 ##   * For every terrace level t the cell indicator [level >= t] is smoothed
 ##     with a Gaussian over the 5x5 neighbourhood and shifted by world-seeded
 ##     fBm noise; the terrace edge is where that field crosses 0.5. The same
@@ -43,7 +43,7 @@ extends RefCounted
 ## Split by responsibility (2026-09-29): TerrainContourField samples the
 ## fields and composes the edits, TerrainContourWalls builds walls and their
 ## collision, TerrainContourWater lakes, ice and flood water; this class
-## builds the cells, bands, tops and ramps and holds the emitted pieces.
+## builds the cells, bands and tops and holds the emitted pieces.
 
 const CELL := 2.0
 const STEP := 0.25
@@ -153,8 +153,6 @@ func _build(only: Array = []) -> void:
 			var info := fields.cell(at)
 			if fields.edited_cells.has(at):
 				if not _flat_interior(at,info): _contour_cell(at)
-			elif info.get("kind","")=="ramp":
-				_ramp(at,info)
 			elif not _uniform(at,info):
 				_contour_cell(at)
 
@@ -167,7 +165,7 @@ func _uniform(at: Vector2i, info: Dictionary) -> bool:
 		for dx in range(-TerrainContourField.REACH,TerrainContourField.REACH+1):
 			var other := fields.cell(at+Vector2i(dx,dy))
 			var other_kind := str(other.get("kind",""))
-			if int(other.level)!=int(info.level) or other_kind=="ramp": return false
+			if int(other.level)!=int(info.level): return false
 			var other_lake := other_kind in WATER_KINDS or other_kind=="ice"
 			if other_lake!=lake: return false
 			if lake and (other_kind=="ice")!=(kind=="ice"): return false
@@ -222,23 +220,6 @@ func _flat_interior(at: Vector2i, info: Dictionary) -> bool:
 	_top_polygon(rim,height)
 	return true
 
-func _ramp(at: Vector2i, info: Dictionary) -> void:
-	var p := {}
-	for corner: String in ["nw","ne","sw","se"]:
-		var point := Vector2(at.x+(1 if "e" in corner else 0),at.y+(1 if "s" in corner else 0))*CELL
-		var height := float(info.level)+(float(info.rise) if str(info.dir) in corner else 0.0)
-		p[corner] = Vector3(point.x,height*STEP,point.y)
-	var grid := TerrainPresenter._ramp_grid(p)
-	var surface := TerrainPresenter._surface(str(info.biome))
-	var tone: Color = surface[1].darkened(shade(int(info.level)))
-	var key := "side:"+TerrainPresenter._side_set(str(surface[0]))
-	for j in range(TerrainPresenter.RAMP_SEGMENTS):
-		for i in range(TerrainPresenter.RAMP_SEGMENTS):
-			var quad := [grid[j][i],grid[j][i+1],grid[j+1][i+1],grid[j+1][i]]
-			for tri: Array in [[quad[0],quad[1],quad[2]],[quad[0],quad[2],quad[3]]]:
-				_emit(key,tri,Vector3.UP,tone,Vector2.ZERO,TerrainPresenter.CELL_METRES,true)
-				piece.floor.append_array(PackedVector3Array(tri))
-
 func _contour_cell(at: Vector2i) -> void:
 	var base := at*FINE
 	for j in range(FINE):
@@ -256,33 +237,9 @@ func _contour_cell(at: Vector2i) -> void:
 				_triangle([b,c,d])
 
 func _triangle(corners: Array) -> void:
-	var centroid: Vector2 = (corners[0].point+corners[1].point+corners[2].point)/3.0
-	var home := Vector2i(floori(centroid.x/CELL),floori(centroid.y/CELL))
-	var edited := false
-	for sample: Dictionary in corners:
-		if sample.edited: edited = true
-	# The ramp cell itself is meshed by _ramp (or, near edits, by _skirt).
-	if not edited and fields.cell(home).get("kind","")=="ramp" and not fields.edited_cells.has(home): return
-	var on_ramp := false
-	for sample: Dictionary in corners:
-		if not is_nan(float(sample.ramp)): on_ramp = true
-	if on_ramp and not edited:
-		_skirt(corners)
-	elif not _flat_triangle(corners[0],corners[1],corners[2]):
-		_bands(corners)
+	if not _flat_triangle(corners[0],corners[1],corners[2]): _bands(corners)
 	TerrainContourWater.lake(self,corners,"water")
 	TerrainContourWater.lake(self,corners,"ice")
-
-## Next to a ramp: a direct heightfield triangle (a narrow embankment from
-## the ramp edge to the surrounding ground, no vertical wall).
-func _skirt(corners: Array) -> void:
-	var points := []
-	var level := -999
-	for sample: Dictionary in corners:
-		var height: float = float(sample.ramp) if not is_nan(float(sample.ramp)) else float(sample.level)
-		level = maxi(level,int(sample.level))
-		points.append(Vector3(sample.point.x,height*STEP-TerrainContourWater.bed(sample),sample.point.y))
-	_top_polygon(points,level)
 
 ## The common case of _bands without its arrays (2026-09-29, the mesher's
 ## allocations kept it from scaling over worker threads): all three corners

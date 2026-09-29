@@ -82,8 +82,8 @@ static func _frozen(info: Dictionary) -> bool:
 	return str(info.get("biome",""))=="snow"
 
 ## The water over a flat top triangle (`feet`: its corners' distances to
-## the bank's foot), when it lies on a stream bed; sloped tops (ramp skirts)
-## get none. Nothing is allocated before the triangle is known to be wet.
+## the bank's foot), when it lies on a stream bed; sloped tops get none.
+## Nothing is allocated before the triangle is known to be wet.
 static func water(m: TerrainContourMesher, p0: Vector3, p1: Vector3, p2: Vector3, level: int, feet: Vector3) -> void:
 	if not is_equal_approx(p0.y,p1.y) or not is_equal_approx(p0.y,p2.y): return
 	var stream := bed_at(m,Vector2(p0.x+p1.x+p2.x,p0.z+p1.z+p2.z)/3.0,level)

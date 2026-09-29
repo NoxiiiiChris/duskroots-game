@@ -32,9 +32,11 @@ extends RefCounted
 ## terrain edit regions), written atomically with every save: MAGIC, VERSION
 ## (u16), rx, ry (s32), the payload as a Godot Variant (never objects), then
 ## the SHA-256 of all of it. Decoding validates every field. VERSION 2
-## (A4.5) stores Vector4i plates and per chunk whether its natural plates
-## live in the file; VERSION 1 files (Vector3i plates, all hard and built by
-## players) still load.
+## (A4.5) stores Vector4i plates and a per-chunk "natural" mark from the
+## removed generator plates (A4.7, user 2026-09-29: the stacked natural rock
+## forms are gone; plates stored with FLAG_NATURAL keep their terrain look);
+## VERSION 1 files (Vector3i plates, all hard and built by players) still
+## load.
 
 const CHUNK_COLUMNS := TerrainEdits.CHUNK_COLUMNS
 const REGION_CHUNKS := TerrainEdits.REGION_CHUNKS
@@ -88,18 +90,14 @@ const MAX_TRUST := 64
 const MAX_AMOUNT := 2147483647
 
 var revision := 0
-## A4.5 natural plates: (chunk: Vector2i) -> {Vector3i: Vector4i} from the
-## world generator (NaturalPlates); empty = none. A chunk takes them in the
-## first time it is asked for; they reach the file only once the chunk is
-## changed (its "natural" mark then says the file holds them).
-var natural_source := func(_chunk: Vector2i) -> Dictionary: return {}
 ## A4.5 undo journal (WorldUndo): while a Dictionary {plates: {}, pieces: {}},
 ## the first change of every plate key / piece id records its previous value
 ## (null / {} when it did not exist); null = not recording.
 var journal: Variant = null
-var _generated := {}
 ## Vector2i chunk -> {"revision": int, "pieces": {id: piece}, "plates": {Vector3i: Vector4i},
-##   "natural": bool (the chunk's generator plates were taken into the file)}
+##   "natural": bool (the chunk's generator plates were taken into the file;
+##   no generator makes plates since 2026-09-29, kept for the file format
+##   until its next version)}
 var chunks := {}
 var _dirty_regions := {}
 ## Indexes (rebuilt on load): id -> chunk, column -> [ids], column -> [bottom steps], core ids.
@@ -144,8 +142,8 @@ static func along(rot: int) -> Vector2i:
 	return Vector2i(1,0) if rot%2==0 else Vector2i(0,1)
 
 ## A plate value (A4.5 v2).
-static func make_plate(material: int, thickness: int, group: int, soft: bool = false, natural: bool = false) -> Vector4i:
-	return Vector4i(material,thickness,group,(FLAG_SOFT if soft else 0)|(FLAG_NATURAL if natural else 0))
+static func make_plate(material: int, thickness: int, group: int, soft: bool = false) -> Vector4i:
+	return Vector4i(material,thickness,group,FLAG_SOFT if soft else 0)
 
 static func is_soft(value: Vector4i) -> bool:
 	return value.w&FLAG_SOFT!=0
@@ -209,12 +207,10 @@ func pieces_in(chunk: Vector2i) -> Array[Dictionary]:
 
 ## Plates of `chunk`: {Vector3i(x, bottom, z): Vector4i(material, thickness, group, flags)}.
 func plates_in(chunk: Vector2i) -> Dictionary:
-	_ensure(chunk)
 	return chunks.get(chunk,{}).get("plates",{})
 
 ## Bottom steps of the plates on a column.
 func plate_levels(column: Vector2i) -> Array:
-	_ensure(chunk_of(column))
 	return _column_plates.get(column,[])
 
 func plate(column: Vector2i, bottom: int) -> Vector4i:
@@ -368,10 +364,7 @@ func remove_plate(column: Vector2i, bottom: int, at_revision: int) -> Vector4i:
 	return value
 
 func _touch(owner: Vector2i, at_revision: int) -> void:
-	_ensure(owner)
 	if not chunks.has(owner): chunks[owner] = {"revision":0,"pieces":{},"plates":{},"natural":false}
-	# From its first change on, the chunk's natural plates live in the file.
-	chunks[owner].natural = true
 	chunks[owner].revision = at_revision
 	revision = maxi(revision,at_revision)
 	_dirty_regions[region_of(owner)] = true
@@ -397,27 +390,6 @@ func _unindex_piece(value: Dictionary) -> void:
 		var ids: Array = _column_pieces.get(column,[])
 		ids.erase(value.id)
 		if ids.is_empty(): _column_pieces.erase(column)
-
-## Takes in the natural plates of a chunk once (never over a stored plate).
-func _ensure(owner: Vector2i) -> void:
-	if _generated.has(owner): return
-	_generated[owner] = true
-	if chunks.has(owner) and bool(chunks[owner].get("natural",false)): return
-	var cells: Dictionary = natural_source.call(owner)
-	if cells.is_empty(): return
-	if not chunks.has(owner): chunks[owner] = {"revision":0,"pieces":{},"plates":{},"natural":false}
-	var plates: Dictionary = chunks[owner].plates
-	for key: Vector3i in cells:
-		var column := Vector2i(key.x,key.z)
-		var value: Vector4i = cells[key]
-		var free := true
-		for bottom: int in _column_plates.get(column,[]):
-			if key.y<bottom+plate(column,bottom).y and key.y+value.y>bottom: free = false
-		if not free: continue
-		plates[key] = value
-		var levels: Array = _column_plates.get(column,[])
-		levels.append(key.y)
-		_column_plates[column] = levels
 
 func _reindex() -> void:
 	_piece_chunk.clear()
@@ -450,7 +422,6 @@ static func region_from_name(file: String) -> Vector2i:
 ## damaged file fails the whole load. Returns {ok, message}.
 func load_folder(folder: String) -> Dictionary:
 	chunks.clear()
-	_generated.clear()
 	_dirty_regions.clear()
 	revision = 0
 	if DirAccess.dir_exists_absolute(folder):
@@ -468,7 +439,6 @@ func load_folder(folder: String) -> Dictionary:
 
 func _fail(message: String) -> Dictionary:
 	chunks.clear()
-	_generated.clear()
 	_reindex()
 	return {"ok":false,"message":message}
 

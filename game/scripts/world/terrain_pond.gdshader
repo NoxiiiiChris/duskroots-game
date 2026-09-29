@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
 // Pixel-art pond (Tuempel): a rounded, lobed outline (same formula as
-// TerracedWorldGenerator.pool_distance) with a shore line, a rim, shallows
+// TerrainPools.distance) with a shore line, a rim, shallows
 // and a still centre. Per-instance centre, radius and shape phases.
 // Occasional algae specks and slow stepped ripple rings; no gradients.
 // The defaults are the murky swamp pond; clear ponds (every other biome,

@@ -56,7 +56,7 @@ const MIN_AREA := 0.00000001
 ## (its CODE, KIND_CODE, SET_CODE): UV.x = code * CODE + 0.5 + texels, code =
 ## kind + ROCK_CODE * rock set + COVER_CODE * cover set; UV.y = random *
 ## CODE + 0.5 + texels. Texel values stay within 0..TEXEL_LIMIT.
-enum {CAP, FACE, FRINGE, BACKING}
+enum {CAP, FACE, FRINGE, BACKING, LEDGE}
 const CODE := 256.0
 const ROCK_CODE := 8
 const COVER_CODE := 64
@@ -74,13 +74,20 @@ const ROCK_TONES := [
 	["a8a47f","858162","686549","474533","25251d"],
 	["c1b4e2","9888bf","76689e","524676","2a2146"],
 ]
-## Cover sets (none, grass, snow, sand, swamp grass, magic grass, moss): the
-## top tile they show (TerrainPresenter.TOP_SETS) and a shade on it, how many
-## caps carry it, the fringe over the rim (0 none, 1 blades, 2 lumps).
-const COVER_TILE := ["","grass","snow","desert","swamp","magic","grass"]
-const COVER_SHADE := [1.0,1.0,1.0,1.0,1.0,1.0,0.72]
-const COVER_CHANCE := [0.0,0.55,0.9,0.5,0.55,0.45,0.18]
-const FRINGE_STYLE := [0,1,2,0,1,1,0]
+## Cover sets (none, grass, snow, sand, swamp grass, magic grass, moss,
+## stone ground, beach): the top tile they show (TerrainPresenter.TOP_SETS)
+## and a shade on it, how many caps carry it, the fringe over the rim (0 none,
+## 1 blades, 2 lumps).
+const COVER_TILE := ["","grass","snow","desert","swamp","magic","grass","stone","beach"]
+const COVER_SHADE := [1.0,1.0,1.0,1.0,1.0,1.0,0.72,1.0,1.0]
+const COVER_CHANCE := [0.0,0.55,0.9,0.5,0.55,0.45,0.18,0.0,0.0]
+const FRINGE_STYLE := [0,1,2,0,1,1,0,0,0]
+## Biome above the wall -> the cover set of its own ground: ledges (caps
+## reaching LEDGE_METRES out, and every cap on the rim, as an overhang's top)
+## show the ground of the terrace above in full (user 2026-09-29: the ledges
+## looked glued on as bare rock plates).
+const GROUND := {"grass":1,"grove":1,"forest":1,"stone":7,"snow":2,"ice":2,"desert":3,"beach":8,"water":3,"swamp":4,"magic":5}
+const LEDGE_METRES := 0.3
 static var _material: ShaderMaterial
 
 ## One wall piece being emitted: its base line from p0 (u0) to p1, the
@@ -102,6 +109,8 @@ class Wall:
 	var low := 1.0
 	var bottom := 0.0
 	var sets := 0
+	## The code sets of its ledges (GROUND).
+	var ground_sets := 0
 	var tint := Color.WHITE
 	var scale := 1.0
 
@@ -179,6 +188,7 @@ static func emit(mesher: TerrainContourMesher, p0: Vector2, p1: Vector2, n0: Vec
 	var rock_set := int(ROCK.get(biome,0))
 	var cover := int(COVER.get(biome,0))
 	wall.sets = rock_set*ROCK_CODE+cover*COVER_CODE
+	wall.ground_sets = rock_set*ROCK_CODE+int(GROUND.get(biome,0))*COVER_CODE
 	# The top's tint and level shade (terrain_top.gdshader), for the cover.
 	var level := roundi(top/TerrainContourMesher.STEP)
 	var shade := TerrainContourMesher.shade(level)
@@ -299,17 +309,18 @@ static func _strip(wall: Wall, lower: Array, upper: Array) -> void:
 			j += 1
 
 ## Caps on joint j where the block below stands out further than the one
-## above: flat faces from the upper front out to the lower front. Their rows
-## count in the tops' texel rows (GROUND_ROWS) from the front edge.
+## above: flat faces from the upper front out to the lower front; wide ones
+## and those on the rim are ledges (the ground above). Their rows count in the
+## tops' texel rows (GROUND_ROWS) from the front edge.
 static func _emit_caps(wall: Wall, column: TerrainCliffRock.Column, j: int, line: PackedFloat64Array) -> void:
-	var code := float(wall.sets+CAP)*CODE+0.5
+	var rim := j==column.heights.size()-1
 	var random := float(column.randoms[j-1])*CODE+0.5
 	for i in range(line.size()-1):
 		var ends := [line[i],line[i+1]]
-		var visible := false
-		for u: float in ends:
-			if column.depth(j-1,u,true)-column.depth(j,u,false)>MIN_SPAN: visible = true
-		if not visible: continue
+		var widest := 0.0
+		for u: float in ends: widest = maxf(widest,column.depth(j-1,u,true)-column.depth(j,u,false))
+		if widest<=MIN_SPAN: continue
+		var code := float(wall.ground_sets+LEDGE if rim or widest>=LEDGE_METRES else wall.sets+CAP)*CODE+0.5
 		# Front edge (the block below) first, then the back edge (above).
 		var points := PackedVector3Array()
 		var uvs := PackedVector2Array()

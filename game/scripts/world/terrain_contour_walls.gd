@@ -174,23 +174,19 @@ static func look(m: TerrainContourMesher, line: Dictionary, bottom: float, top: 
 static func terrace_biome(m: TerrainContourMesher, point: Vector2, level: int) -> String:
 	var home := Vector2i(floori(point.x/CELL),floori(point.y/CELL))
 	var info := m.fields.cell(home)
-	if top_level(info)>=level: return str(info.get("biome","grass"))
+	if int(info.level)>=level: return str(info.get("biome","grass"))
 	var found := str(info.get("biome","grass"))
 	var nearest := INF
 	for dy in range(-1,2):
 		for dx in range(-1,2):
 			var at := home+Vector2i(dx,dy)
 			var other := m.fields.cell(at)
-			if top_level(other)<level: continue
+			if int(other.level)<level: continue
 			var distance := ((Vector2(at)+Vector2(0.5,0.5))*CELL).distance_squared_to(point)
 			if distance<nearest:
 				nearest = distance
 				found = str(other.get("biome","grass"))
 	return found
-
-## Highest level of a generator cell (a ramp's upper end).
-static func top_level(info: Dictionary) -> int:
-	return int(info.level)+(int(info.get("rise",0)) if info.get("kind","")=="ramp" else 0)
 
 ## Share of the rock relief that shows at a wall end `p` (outward normal
 ## `n`) of rock at form size `scale` topped at `level`: none where the

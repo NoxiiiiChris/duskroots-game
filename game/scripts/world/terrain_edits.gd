@@ -22,9 +22,10 @@ extends RefCounted
 const CHUNK_COLUMNS := 32
 const COLUMN_METRES := 0.5
 const STEP_METRES := 0.25
-## Absolute limits (user decision): -8 m .. +32 m.
+## Absolute limits (user decisions): -8 m .. +48 m (raised from 32 m with
+## the taller mountains, 2026-09-29).
 const MIN_HEIGHT := -32
-const MAX_HEIGHT := 128
+const MAX_HEIGHT := 192
 const NO_WATER := TerrainContourMesher.NO_WATER
 const SOFT := TerrainContourMesher.SOFT
 const HARD := TerrainContourMesher.HARD

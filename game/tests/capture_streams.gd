@@ -106,7 +106,7 @@ func _survey(seed_text: String, generator: TerracedWorldGenerator, spawn: Vector
 	var centre := ChunkRuntimeCoordinator.coord_for_position(spawn)
 	for cy in range(centre.y-POOL_CHUNKS,centre.y+POOL_CHUNKS+1):
 		for cx in range(centre.x-POOL_CHUNKS,centre.x+POOL_CHUNKS+1):
-			for pool: Dictionary in generator.pools(ChunkCoord.create(cx,cy)):
+			for pool: Dictionary in TerrainPools.of(generator,ChunkCoord.create(cx,cy)):
 				var point := Vector3(float(pool.x),float(pool.level)*TerracedWorldGenerator.STEP_METRES,float(pool.z))
 				var distance := Vector2(point.x-spawn.x,point.z-spawn.z).length()
 				if not best.has(pool.kind) or distance<float(best[pool.kind][1]): best[pool.kind] = [point,distance]

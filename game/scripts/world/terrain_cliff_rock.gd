@@ -91,6 +91,34 @@ const RIM_DROP_MIN := 0.12
 const RIM_JITTER := 0.25
 const RIM_SHARE := 0.5
 const RIM_BEVEL := 0.12
+## Wall features on tall walls (A4.7, user 2026-09-29: ledges and overhangs
+## "medium"): walls of at least FEATURE_WALL metres take one per group of
+## FEATURE_COLUMNS columns with FEATURE_CHANCE (hashed by the group and the
+## wall's foot and rim level, so a wall keeps its own): a ledge (one block
+## at LEDGE_AT of the wall, never below LEDGE_FLOOR above the foot, stands
+## LEDGE_OUT further out), an overhang (the top block reaches the rim and
+## stands OVERHANG_OUT out, leaning out at the top by OVERHANG_LEAN of that)
+## or, with NOSE_SHARE, a rock nose (the middle column bulges NOSE_OUT out,
+## NOSE_TOP of that at its top; its neighbours NOSE_SIDE of it). Features
+## swell in and out across their group (a sine over the columns). Collision
+## stays the flat wall.
+const FEATURE_WALL := 2.5
+const FEATURE_COLUMNS := 5
+const FEATURE_CHANCE := 0.3
+const OVERHANG_SHARE := 0.4
+const NOSE_SHARE := 0.2
+const LEDGE_AT := Vector2(0.45,0.75)
+const LEDGE_FLOOR := 1.4
+const LEDGE_OUT := 0.7
+const OVERHANG_OUT := 0.9
+const OVERHANG_LEAN := 0.5
+const NOSE_OUT := 0.8
+const NOSE_TOP := 0.6
+const NOSE_SIDE := 0.35
+enum {NO_FEATURE, LEDGE, OVERHANG, NOSE}
+## Hash key of a wall: foot level * WALL_KEY + rim level (levels stay far
+## below it).
+const WALL_KEY := 1024
 ## Form size per rock set (TerrainCliffRelief.ROCK): mountain rock breaks in
 ## larger columns and blocks (sizes, depths, bevels and noise scales; not the
 ## foot limit).
@@ -125,6 +153,9 @@ const MASS_SALT := 113
 const STRATA_SALT := 127
 const RIM_NOISE_SALT := 131
 const LEAN_NOISE_SALT := 137
+const FEATURE_SALT := 139
+const FEATURE_KIND_SALT := 149
+const LEDGE_SALT := 151
 
 ## The rock of one column across the wall between the foot and the rim.
 ## Joint j bends at kinks[j], where it lies at heights[j], and rises by
@@ -220,8 +251,26 @@ func _field(u: float, y: float, across: float, high: float, salt: int) -> float:
 	if _noise==null: _noise = TerracedWorldGenerator._noise(_seed+NOISE_SEED,1.0,NOISE_OCTAVES)
 	return _noise.get_noise_2d(u/across+float(salt)*FIELD_SHIFT,y/high)
 
+## The wall feature of column k on a wall from `bottom` to `top` (m):
+## [kind, weight 0..1 across its group, ledge height (m)]; per world (seed).
+func feature(k: int, bottom: float, top: float) -> Array:
+	if top-bottom<FEATURE_WALL: return [NO_FEATURE,0.0,0.0]
+	var group := floori(float(k)/FEATURE_COLUMNS)
+	var wall := roundi(bottom/TerrainContourMesher.STEP)*WALL_KEY+roundi(top/TerrainContourMesher.STEP)
+	if _unit(group,wall,FEATURE_SALT+_seed)>=FEATURE_CHANCE: return [NO_FEATURE,0.0,0.0]
+	var roll := _unit(group,wall,FEATURE_KIND_SALT+_seed)
+	var local := k-group*FEATURE_COLUMNS
+	if roll<NOSE_SHARE:
+		var middle := FEATURE_COLUMNS/2
+		var weight := 1.0 if local==middle else (NOSE_SIDE if absi(local-middle)==1 else 0.0)
+		return [NOSE,weight,0.0]
+	var swell := sin(PI*(float(local)+0.5)/FEATURE_COLUMNS)
+	if roll<NOSE_SHARE+OVERHANG_SHARE: return [OVERHANG,swell,0.0]
+	var at := lerpf(LEDGE_AT.x,LEDGE_AT.y,_unit(group,wall,LEDGE_SALT+_seed))
+	return [LEDGE,swell,maxf(bottom+(top-bottom)*at,bottom+LEDGE_FLOOR)]
+
 ## Column k between the foot and the rim (m): world-anchored joints, then
-## per block its depth, lean, bevels and random byte.
+## per block its depth, lean, bevels and random byte; then its wall feature.
 func _build(k: int, bottom: float, top: float, scale: float) -> Column:
 	var column := Column.new()
 	column.left = boundary(k,scale)
@@ -236,8 +285,10 @@ func _build(k: int, bottom: float, top: float, scale: float) -> Column:
 	var width := column.right-column.left
 	# The rim rises and falls with its noise; flush columns come in groups.
 	var drop := 0.0
+	var special := feature(k,bottom,top)
 	var rim_noise := _field(column.centre,0.0,RIM_METRES*scale,1.0,RIM_NOISE_SALT)
-	if rim_noise>RIM_FLUSH:
+	# An overhang reaches the rim.
+	if rim_noise>RIM_FLUSH and not (int(special[0])==OVERHANG and float(special[1])>0.0):
 		var jitter := 1.0+(2.0*_unit(k,0,RIM_SALT)-1.0)*RIM_JITTER
 		drop = minf(lerpf(RIM_DROP_MIN,RIM_DROP,smoothstep(RIM_FLUSH,RIM_FULL,rim_noise))*jitter*scale,(top-bottom)*RIM_SHARE)
 	var rim := top-drop
@@ -301,4 +352,28 @@ func _build(k: int, bottom: float, top: float, scale: float) -> Column:
 		column.ridges.append(lerpf(a,c,0.5+(_unit(k,m,RIDGE_SALT)-0.5)*RIDGE_SPREAD))
 		var out := 0.0 if rim_face else clampf(RIDGE_OUT.x+_gauss(k,m,RIDGE_OUT_SALT)*RIDGE_OUT.y,0.0,RIDGE_OUT.z)*scale
 		column.ridge_out.append(out)
+	_feature(column,special,scale)
 	return column
+
+## Pushes a column's blocks out by its wall feature (see feature()).
+static func _feature(column: Column, special: Array, scale: float) -> void:
+	var weight := float(special[1])
+	if weight<=0.0: return
+	var blocks := column.depths.size()
+	match int(special[0]):
+		LEDGE:
+			for b in range(1,blocks):
+				if column.heights[b]<=float(special[2]) and float(special[2])<column.heights[b+1] and column.depths[b]>0.0:
+					column.depths[b] += LEDGE_OUT*weight*scale
+					column.leans[b] = 0.0
+		OVERHANG:
+			# A wall of one block keeps its scree foot.
+			var b := blocks-1
+			if b<1: return
+			var out := OVERHANG_OUT*weight*scale
+			column.depths[b] += out
+			column.leans[b] = -out*OVERHANG_LEAN
+		NOSE:
+			for b in range(1,blocks):
+				var t := float(b)/float(maxi(blocks-1,1))
+				column.depths[b] += NOSE_OUT*weight*scale*lerpf(1.0,NOSE_TOP,t)

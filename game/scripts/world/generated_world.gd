@@ -93,10 +93,6 @@ func _ready() -> void:
 	builds = StructureAuthority.create(structures,authority)
 	builds.prop_blocked = prop_field.blocks
 	undo = WorldUndo.create(builds)
-	# A4.5 natural overhangs: generated per structure chunk from the seed.
-	var natural := authority.natural
-	var seed: int = runtime.generator.edge_seed()
-	structures.natural_source = func(chunk: Vector2i) -> Dictionary: return NaturalPlates.chunk(natural,seed,chunk,Vector2(spawn_anchor.x,spawn_anchor.z))
 	authority.locked = builds.terrain_locked
 	authority.ceiling = builds.terrain_ceiling
 	structure_view = StructurePresenter.new()
@@ -315,7 +311,7 @@ func _pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
 	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0,z)))
 	if not terrain.has(key): return {}
 	for pool: Dictionary in terrain[key].get_meta("pools",[]):
-		if TerracedWorldGenerator.pool_distance(pool,x,z)*float(pool.radius)<margin: return pool
+		if TerrainPools.distance(pool,x,z)*float(pool.radius)<margin: return pool
 	return {}
 
 func speed_scale_at(position: Vector3) -> float:

@@ -60,9 +60,9 @@ var _high := Vector2i.ZERO
 var _samples := {}
 ## Memo of changed() per column.
 var _changed := {}
-## The 5x5 cells around a home cell, shared by all its samples: [infos,
-## levels (ramps filled per sample), flags (1 water, 2 ice, 4 ramp), lake
-## level within one cell or -999, has ramps, sorted distinct levels].
+## The 5x5 cells around a home cell, shared by all its samples: [levels,
+## flags (1 water, 2 ice), lake level within one cell or -999, sorted
+## distinct levels].
 var _hoods := {}
 
 ## The packed 7x7 edit window around a column, shared by the samples of that
@@ -114,22 +114,7 @@ func cell(at: Vector2i) -> Dictionary:
 		found = field.cell(at.x,at.y)
 		cells[at] = found
 		return found
-	return cells.get(Vector2i(clampi(at.x,_low.x,_high.x),clampi(at.y,_low.y,_high.y)),{"level":0,"kind":"ground","biome":"grass","dir":"","rise":0})
-
-static func _ease(t: float) -> float:
-	return TerrainPresenter._ease(clampf(t,0.0,1.0))
-
-## Ramp height (in levels) at a world point, measured inside the ramp cell.
-static func ramp_level(ramp: Dictionary, at: Vector2i, point: Vector2) -> float:
-	var local := (point-Vector2(at)*CELL)/CELL
-	local = Vector2(clampf(local.x,0.0,1.0),clampf(local.y,0.0,1.0))
-	var t := 0.0
-	match str(ramp.dir):
-		"n": t = 1.0-local.y
-		"s": t = local.y
-		"e": t = local.x
-		"w": t = 1.0-local.x
-	return float(ramp.level)+float(ramp.rise)*_ease(t)
+	return cells.get(Vector2i(clampi(at.x,_low.x,_high.x),clampi(at.y,_low.y,_high.y)),{"level":0,"kind":"ground","biome":"grass"})
 
 func sample_at(index: Vector2i) -> Dictionary:
 	if _samples.has(index): return _samples[index]
@@ -163,66 +148,44 @@ func natural_column(column: Vector2i) -> Vector2i:
 func natural_at(point: Vector2) -> Dictionary:
 	var home := Vector2i(floori(point.x/CELL),floori(point.y/CELL))
 	var hood := _hood(home)
-	var infos: Array = hood[0]
-	var levels: PackedFloat32Array = hood[1]
-	var flags: PackedByteArray = hood[2]
+	var levels: PackedFloat32Array = hood[0]
+	var flags: PackedByteArray = hood[1]
 	var weights := _natural_table(point-Vector2(home)*CELL)
 	var water := 0.0
 	var ice := 0.0
 	var total := 0.0
-	var ramp_height := NAN
-	if hood[4]:
-		levels = levels.duplicate()
 	for index in range(weights.size()):
 		var weight: float = weights[index]
 		total += weight
 		var flag := flags[index]
-		if flag==0: continue
 		if flag & 1: water += weight
 		elif flag & 2: ice += weight
-		elif flag & 4:
-			var at := home+Vector2i(index%(REACH*2+1)-REACH,index/(REACH*2+1)-REACH)
-			levels[index] = ramp_level(infos[index],at,point)
-			# Inside a ramp cell (edges inclusive) the ramp surface is exact.
-			if is_nan(ramp_height):
-				var local := (point-Vector2(at)*CELL)/CELL
-				if local.x>=-EPSILON and local.y>=-EPSILON and local.x<=1.0+EPSILON and local.y<=1.0+EPSILON:
-					ramp_height = levels[index]
 	var shift := noise.get_noise_2dv(point)*NOISE_AMP
 	var wet := water_noise.get_noise_2dv(point)*NOISE_AMP if water>0.0 or ice>0.0 else 0.0
 	var sample := {"point":point,"weights":weights,"levels":levels,"total":total,"shift":shift,
 		"water":water/total+wet-0.5 if water>0.0 else -1.0,"ice":ice/total+wet-0.5 if ice>0.0 else -1.0,
-		"water_level":hood[3],"ramp":ramp_height,"g":{},"edited":false,"flood":-1.0,"flood_level":-999}
-	if hood[4]:
-		var distinct := {}
-		for value: float in levels: distinct[floori(value+EPSILON)] = true
-		_levels(sample,distinct)
-	else:
-		_levels_sorted(sample,hood[5])
+		"water_level":hood[2],"g":{},"edited":false,"flood":-1.0,"flood_level":-999}
+	_levels_sorted(sample,hood[3])
 	return sample
 
 func _hood(home: Vector2i) -> Array:
 	if _hoods.has(home): return _hoods[home]
-	var infos := []
 	var levels := PackedFloat32Array()
 	var flags := PackedByteArray()
 	var water_level := -999
-	var ramps := false
 	var distinct := {}
 	for dy in range(-REACH,REACH+1):
 		for dx in range(-REACH,REACH+1):
 			var info := cell(home+Vector2i(dx,dy))
-			infos.append(info)
 			levels.append(float(info.level))
 			var kind := str(info.get("kind",""))
-			var flag := 1 if kind in WATER_KINDS else (2 if kind=="ice" else (4 if kind=="ramp" else 0))
+			var flag := 1 if kind in WATER_KINDS else (2 if kind=="ice" else 0)
 			flags.append(flag)
-			if flag & 4: ramps = true
-			else: distinct[int(info.level)] = true
-			if flag & 3 and absi(dx)<=1 and absi(dy)<=1: water_level = maxi(water_level,int(info.level))
+			distinct[int(info.level)] = true
+			if flag!=0 and absi(dx)<=1 and absi(dy)<=1: water_level = maxi(water_level,int(info.level))
 	var sorted := distinct.keys()
 	sorted.sort()
-	var hood := [infos,levels,flags,water_level,ramps,sorted]
+	var hood := [levels,flags,water_level,sorted]
 	_hoods[home] = hood
 	return hood
 

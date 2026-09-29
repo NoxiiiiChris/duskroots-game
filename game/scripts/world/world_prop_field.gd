@@ -42,7 +42,7 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 			# Dissolved props never regrow (A3).
 			if world.edits.is_removed(chunk,str(candidate.key)): return
 			if in_clearing(candidate.x,candidate.z) or not world.is_open_ground(candidate.x,candidate.z): return
-			# Nothing grows under a plate (natural ledges, A4.5).
+			# Nothing grows under a plate.
 			if not world.structures.plate_levels(TerrainEdits.column_at(candidate.x,candidate.z)).is_empty(): return
 			var hit := world.terrain_ray(candidate.x,candidate.z)
 			if hit.is_empty() or hit.collider!=body: return
@@ -192,10 +192,12 @@ var _spacing_field: TerracedWorldGenerator.Field
 
 func _spacing_biome(x: float, z: float) -> String:
 	# One cached field (noise setup is costly); dropped when its memo grows large.
-	if _spacing_field==null or _spacing_field.shapes.size()>60000:
+	if _spacing_field==null or _spacing_field.shapes.size()+_spacing_field.smooths.size()>60000:
 		_spacing_field = TerracedWorldGenerator.Field.new(world.runtime.generator)
-	var cell: Dictionary = _spacing_field.cell(floori(x/2.0),floori(z/2.0))
-	return str(cell.get("biome","")) if cell.get("kind","")=="ground" and not _spacing_field.bank(floori(x/2.0),floori(z/2.0)) else ""
+	# Climate only: no levels, streams or landmarks are needed for the biome.
+	var cx := floori(x/_spacing_field.metres)
+	var cy := floori(z/_spacing_field.metres)
+	return "" if _spacing_field.is_water(cx,cy) or _spacing_field.bank(cx,cy) else _spacing_field.climate(cx,cy)
 
 func in_clearing(x: float, z: float) -> bool:
 	for clearing: Array in clearings:

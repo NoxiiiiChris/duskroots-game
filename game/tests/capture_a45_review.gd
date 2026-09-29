@@ -1,6 +1,6 @@
 extends SceneTree
 ## A4.5 review captures (not a test), built through the real authorities: a
-## natural rock form, a two-storey house (stone brick walls, plank middle
+## two-storey house (stone brick walls, plank middle
 ## floor, flat roof) with a rope ladder up, a cellar with a ladder down, all
 ## furniture, open stairs to a terrace with a soft overhang (plate look B);
 ## the per-floor cutaway, the cellar dither, lights at night, the Rifthollow
@@ -53,7 +53,6 @@ func run() -> void:
 	app.zoom_target = 12.0
 	app.camera.size = 12.0
 	for i in range(60): await process_frame
-	await _natural_form()
 	var feet: Vector3 = app.player.global_position
 	home = _free_site(TerrainEdits.column_at(feet.x,feet.z)+Vector2i(-6,-16))
 	floor = world.authority.height(home+Vector2i(6,4))+1
@@ -74,28 +73,8 @@ func run() -> void:
 
 # --- Building ---------------------------------------------------------------------
 
-## 1) The nearest natural rock form (NaturalPlates) around the spawn.
-func _natural_form() -> void:
-	var feet: Vector3 = app.player.global_position
-	var centre := StructureLayer.chunk_of(TerrainEdits.column_at(feet.x,feet.z))
-	var best := Vector2i.ZERO
-	var found := false
-	for radius in range(0,5):
-		for dy in range(-radius,radius+1):
-			for dx in range(-radius,radius+1):
-				if found or maxi(absi(dx),absi(dy))!=radius: continue
-				for key: Vector3i in world.structures.plates_in(centre+Vector2i(dx,dy)):
-					if StructureLayer.is_natural(world.structures.plate(Vector2i(key.x,key.z),key.y)):
-						best = Vector2i(key.x,key.z)
-						found = true
-						break
-	print("natural form ",found," at ",best)
-	if not found: return
-	await _stand(best+Vector2i(6,6))
-	await _shot("01_natural_form")
-
 ## The first site near `start` whose building area (x -8..28, z -8..20)
-## holds no plate: natural rock forms would stand in the walls.
+## holds no plate (stored plates would stand in the walls).
 func _free_site(start: Vector2i) -> Vector2i:
 	for step in range(0,12):
 		for offset: Vector2i in [Vector2i(0,-step*6),Vector2i(-step*6,0),Vector2i(step*6,0),Vector2i(0,step*6)]:
