@@ -1,6 +1,6 @@
 # Duskroots Alpha plan — first Steam Playtest
 
-Status: `In progress` (plan accepted by the user 2026-09-24). **A4 merged 2026-09-28; A4.5 built on `feature/a4.5-ledges-floors-furnishing` (2026-09-29, incl. the A4.5 QOL items of §15; awaiting the user's review and merge approval, log [alpha-a45.md](progress/alpha-a45.md)); test suites deleted 2026-09-29 (a new test and a clean `tools/check.py` at the end of the next phase); order A4.5 → A5 core → A5.5 map → A4.6 caves → A6 → A7 (§11); QOL package decided 2026-09-28 (§15).** A1 done (2026-09-25); A2 done and revised after the user's test (2026-09-26, merged into `main` at `59c92ef2`); **A3 implemented on branch `claude/keen-mclean-95618b`, awaiting the user's review** (matter memory + discovery; decisions in §5.1, 2026-09-26; ADR [adr-resource-ownership.md](domains/persistence/adr-resource-ownership.md)).
+Status: `In progress` (plan accepted by the user 2026-09-24). **A4 merged 2026-09-28; A4.5 built on `feature/a4.5-ledges-floors-furnishing` (2026-09-29, incl. the A4.5 QOL items of §15; awaiting the user's review and merge approval, log [alpha-a45.md](progress/alpha-a45.md)); test suites deleted 2026-09-29 (a new test and a clean `tools/check.py` at the end of the next phase); order A4.5 → A5 core → A5.5 map → A4.6 caves → A6 → A7 (§11); QOL package decided 2026-09-28 (§15); Dämmerkodex (A7 book) built for review on `feature/dusk-codex` 2026-09-29 (§15.2); avatars decided 2026-09-29, built after the Playtest (§17).** A1 done (2026-09-25); A2 done and revised after the user's test (2026-09-26, merged into `main` at `59c92ef2`); **A3 implemented on branch `claude/keen-mclean-95618b`, awaiting the user's review** (matter memory + discovery; decisions in §5.1, 2026-09-26; ADR [adr-resource-ownership.md](domains/persistence/adr-resource-ownership.md)).
 This plan **replaces the "Binding post-R4 execution order"** in
 [rebaseline-clean-world-plan.md](rebaseline-clean-world-plan.md) (user
 decision 2026-09-24). The M0–M8 milestone system stays as a status vocabulary;
@@ -208,6 +208,9 @@ user references in `artifacts/a47-references/`.
   Moon, Star stay late evolutions (existing recipe contract), extremely rare
   and bound to lore (§14).
 - Personal in co-op (existing decision).
+- **Avatars** (temporary resonance forms bound to the Ancients, user briefing
+  2026-09-29) multiply the energy tree instead of competing with it; one
+  resonance node per force unlocks a form: §17.
 
 ## 7. Base and housing
 
@@ -333,7 +336,7 @@ approved the same day):
   loops bind it; the player's element changes difficulty/effects.
 - Caught creatures: **companion** (one active), **field abilities** (help
   building/exploring), **base residents** (later production), **collection**
-  (bestiary, discovery XP).
+  (the Dämmerkodex "Wesen" chapter, §15.2; discovery XP).
 - The Moosling is canonically a **fragment of Sylvaroth** (`AncientRegistry`,
   always nature); further fragment creatures (fire, ice, moon, …) come after
   the Playtest (§14).
@@ -407,7 +410,7 @@ docs; ask the user where §13 lists open points before building them.
 | **A5.5 Map + compass** (§15, user 2026-09-28: own small package after the A5 core) | Full map of explored chunks with core, echo, own pins and co-op players; compass arrow to the own core and the own matter echo | Map readable at native scale, markers persist per player, co-op players shown; no frame > 16.7 ms from map rendering |
 | **A4.6 Caves** (after the A5 core) | Own cave layer (3D volume under the heightfield, entrances as holes), deep cave systems, horizontal digging/building, perspective transition if needed; network-aware from the start | Own question round and mockups first |
 | **A6 Progression** | XP sources, energy tree, element abilities + terrain reactions for palette v2, matrix v2 balance | Personal, persistent, balanced first pass |
-| **A7 Creatures** | Ranger-style catching (+element), companion, field abilities, collection (Moosling as Sylvaroth fragment), Slime combat test; **discovery book combined with the bestiary** (§15); **creature re-render at the player's texel density** (one Blender pass for slime, moosling, fox + juvenile, with longer walk/flee strides so flee and catch-up keep the feet planted; user 2026-09-29) | Catch works with mouse/controller; Slime tests fight mode |
+| **A7 Creatures** | Ranger-style catching (+element), companion, field abilities, collection (Moosling as Sylvaroth fragment), Slime combat test; **Dämmerkodex** integration (§15.2: the animated book as its own menu, pages drawn from the entry data, findings in the save); **creature re-render at the player's texel density** (one Blender pass for slime, moosling, fox + juvenile, with longer walk/flee strides so flee and catch-up keep the feet planted; user 2026-09-29) | Catch works with mouse/controller; Slime tests fight mode; the Dämmerkodex opens, turns, flips and jumps by tab with mouse and controller at 60 fps, shows the player's real findings (save/load exact, personal in co-op) and takes a new being from one entry file |
 | **A7.5 Villages and NPCs** (user 2026-09-29: after A7) | Generated villages with NPCs: houses and market stalls in C+ after the user's references, NPC behaviour, dialogue/trade; network-aware (A5) | Own question round and mockups first |
 | **A8 Audio** (parallel from A2) | Music, ambience, UI, effects; license register | Settings buses drive real audio |
 | **A9 Playtest release** | Server package and co-op hardening (§10.1): Docker image, native binary + systemd, PufferPanel template, RCON, web panel, backups/restore, scheduled restarts, metrics, world upload/download, server list with favourites, reconnect, full adversarial suite; Windows/macOS exports, signing/notarization, Steamworks/Playtest app, store assets, AI disclosure, licenses (tile-pack commercial licence check!), crash logs, tutorial; **QOL (§15)**: bug-report key, UI scale + text size, colour-independent element cues, toggle instead of hold, screen shake/flash off, controller rebinding, separate volume sliders | Valve review passed; smoke tests on exported builds |
@@ -486,6 +489,14 @@ affect the phases above.
     2026-09-29: with the storm in this last phase. (Number 15 is taken by
     the QOL details on the A4.5/A5.5 branches.)
 
+17. Avatars (§17). ~~When; costume technique; which forms; unlock; crack
+    colours; Aurelion's shadow mobs; movement passives; effects look~~ —
+    answered 2026-09-29, see §17.6. Open: Nerevyth's replacement for the
+    stamina passive; at build time duration, cooldown, key, shrines and
+    barriers, balance, invisibility in co-op.
+18. Dämmerkodex integration (§15.2), ask at A7 start: the key that opens
+    the book; pausing in single player; page sounds (A8); English texts.
+
 ## 14. The Ancients (user decisions 2026-09-26)
 
 Canon: [domains/narrative-and-cultures/ancients.md](domains/narrative-and-cultures/ancients.md)
@@ -526,7 +537,7 @@ they stay invisible until the art exists.
 |---|---|
 | A3 | Rift remnants carry the **force signature** of one Ancient (colour/glyph) and, when taken, show a **tier-1 line** (folk belief) about it; rare **trace props** as world finds (giant root, footprint in stone, frozen ruin shard, meteorite shard) |
 | A6 | The element core in the energy tree names the player's force and its Ancient (tier-1 wording only) |
-| A7 | Bestiary entry of the Moosling hints at "something very old" in it; the Moosling reacts to Sylvaroth traces (looks up, stops) |
+| A7 | The Moosling's Dämmerkodex entry hints at "something very old" in it; the Moosling reacts to Sylvaroth traces (looks up, stops) |
 | A8 | A short silence/ambience cue near traces |
 | A9 | Store/playtest text mentions the Ancients as a mystery only |
 
@@ -552,6 +563,8 @@ values, no dungeons.
    paths); no morality system.
 7. **Three-tier lore** content; tier 3 stays open.
 8. The **eight Ancient models** through the Blender pipeline (last in the queue).
+9. **Avatars**: the player's temporary resonance form of an Ancient (costume,
+   crack colour, aura, signature skill), §17.
 
 ## 15. Quality-of-life features (user decisions 2026-09-28)
 
@@ -573,7 +586,7 @@ Details are asked when an item is built (§13.15).
 | Sleep skips the night | Already decided in §7.2 (bed, co-op: all players) | A4.5 (co-op rule verified in A5) |
 | Map + markers | Explored chunks, core, echo, own pins, co-op players | A5.5 |
 | Compass | Arrow to the own core and to the own matter echo (it decays after a day) | A5.5 |
-| Discovery book | Found materials, recipes, shapes and lore cards with hints towards the undiscovered; **combined with the bestiary** (user). Named **Dämmerkodex** (EN "Dusk Codex", user 2026-09-29): an animated 3D book as its own menu with a contents page and coloured chapter tabs — Chronik, Wesen, Gefährten, Materialien & Fusionen, Bauformen, Elemente (animated element circle), Zauber, Avatare, Orte & Spuren, Uralte & Lore; a spread per being, several for the Ancients; built for review on `feature/dusk-codex` (docs/pipeline/README.md "Dämmerkodex"), not integrated. Spells and avatars (bonds with the Ancients) with their abilities are later systems | A7 |
+| Discovery book | Found materials, recipes, shapes and lore cards with hints towards the undiscovered; **combined with the bestiary** (user). Named **Dämmerkodex** (EN "Dusk Codex", user 2026-09-29): an animated book as its own menu with contents and coloured chapter tabs; decisions, review state and the A7 integration in §15.2 | A7 |
 | Bug-report key | Screenshot + log + save + short text for the Steam Playtest | A9 |
 | Accessibility | UI scale and text size as settings; elements readable without colour (symbols/patterns, colour-blind mode); toggle instead of hold (radial, fusion); screen shake/flash off; controller rebinding; separate volume sliders (with the A8 buses) | A9 (volume sliders with A8) |
 
@@ -592,6 +605,47 @@ co-op ping, recall to the core.
 | Chests feed building | **All chests on the plot the player stands on** (own or trusted; not villages) feed building and fusion; the **matter memory pays first, then the chests nearest first**; cost displays count both; storing into a chest takes from the memory only |
 | Quick-store | Two sockets on the chest lid: **keep 20** of every material in the memory and store the rest into this chest, or into the chests **within 12 m on the same plot**, a material into a chest that already holds it first |
 | Real pause | Single player: **only the pause menu** (Esc / Start) stops the world (clock, mobs, echo decay, streaming); chest, core and fusion panels keep it running; with a network peer (co-op) nothing pauses |
+
+### 15.2 Dämmerkodex (discovery book + bestiary, user 2026-09-29)
+
+The A7 discovery book, combined with the bestiary and renamed by the user.
+Built as a Blender pixel-pipeline artefact on `feature/dusk-codex` for
+review; **not integrated**. Pipeline, files and checks:
+[docs/pipeline/README.md](../docs/pipeline/README.md) "Dämmerkodex";
+references `art/references/inspo/codex/`.
+
+| Topic | Decision |
+|---|---|
+| Name | **Dämmerkodex** (EN "Dusk Codex"); "Bestiarium" alone no longer fits |
+| Presentation | an animated 3D book rendered to pixel frames, orthographic from the South at **70°**, open ~380×256 native px at **2×**, as **its own full menu** with everything else hidden |
+| Look | rift artefact in the Duskroot style: navy leather, bronze caps and clasp, a rift crystal in a bronze medallion, **glowing energy-charged rift cracks** ending in crystal shards, tooled roots, stitched seam, breathing runes; parchment pages with gilt edges; navy outline, C+ tones |
+| Clips | open, close, turn forward / back (**sanft**, 7 × 100 ms), fast flip both ways (also sanft), idle (lively: cracks and runes breathe, energy pixels rise, ribbon sways, a page corner lifts) |
+| Chapters | contents page and **coloured tabs** on both page blocks, each on the side its chapter lies on, in this order: Chronik, Wesen, Gefährten, Materialien & Fusionen, Bauformen, Elemente, Zauber, Orte & Spuren, Uralte & Lore, **Avatare last**; the closed book shows all tabs |
+| Tabs in motion | a tab whose chapter a turn or flip crosses **travels with the page**, the front half's tabs travel with the cover while the book opens or closes, all **in perspective** |
+| Pages | cards filling the pages, detailed like a **Pokédex**: a spread per being (profile: number, name, portrait, the eight elements, hearts, level, stats, kind; details: variants, home, size, nature, element rule, lore, sightings / catches); important entries such as the **Ancients take several pages of longer text** (profile, folk belief, traces, the sealed avatar bond) |
+| Script | everything readable in an own 5×7 pixel font; **runes only for the undiscovered** (names, unfound lines) as a gimmick, with a hint |
+| Elements | an element-matrix page after the user's circle reference, **subtly animated**; relations and colours read from `ElementMatrix` / `Entity` |
+| Scaling | **data-driven, no hardcoding**: an entry is one JSON file (`entries/<chapter>/<id>.json`), the Ancients come from `AncientRegistry` and `ui.json`, the player's findings live apart (the save); contents, page numbers, chapter starts and tabs follow by themselves |
+
+**Integration in A7** (ask the open points at phase start):
+
+1. Runtime export of the frames with their maps (UV, tabs, glow) into
+   `game/assets/runtime/ui/dusk_codex/v1/` with provenance hashes; a dated
+   backup and the integration gates of AGENTS.md apply.
+2. A menu scene: the book at 2× native scale, everything else hidden; the
+   game draws each page at runtime (pixel font, the entry's layout) into a
+   page texture and maps it through the frames' UV maps with the C+ tone
+   table, as the review player does; carried tabs from the clips' tab paths.
+3. The entry data moves to game data (the same JSON), findings into the
+   per-player save (personal in co-op, serialisable, host-validated like the
+   A3 lore cards); hooks: A3 lore cards and shape / material discovery, A7
+   seen / caught / defeated, Ancient lines and traces, the element circle.
+4. Input: open / close, turn, fast flip, chapter jump by tab, with mouse and
+   controller.
+
+Open for A7 (§13.18): the key that opens the book; whether it pauses single
+player (co-op never pauses); page sounds (A8); English texts; how strong the
+hints are (§13.15).
 
 ## 16. Visual finish (user decision 2026-09-28)
 
@@ -852,3 +906,90 @@ vignette; its depth of field is often switched off by players); LUT-based
 day/night grading. Added 2026-09-29: WCAG 2.3.1 (three flashes or below
 threshold) for lightning; Godot 4.6 `ReflectionProbe` support in
 Compatibility.
+
+## 17. Avatars — resonance forms of the Ancients (user briefing 2026-09-29)
+
+Source: the user's briefing "Kanonische Mythologie, Ancient-Avatare &
+Skill-Tree-Synergie" (2026-09-29) and the costume reference
+`art/references/inspo/avatars/avatar_costumes_8_forces.png` (the player
+figure eight times: nature, earth, water, flame, frost, sun, moon, star).
+**Status: documented, built after the Playtest** (user 2026-09-29, §17.6);
+the Alpha shows the sealed bond in the Dämmerkodex. Remaining open points:
+§17.5. Canon of the forces and Ancients: §14 and
+[ancients.md](domains/narrative-and-cultures/ancients.md).
+
+### 17.1 Principle
+
+- The player figure (Rifthollow: compact dark body, face, glowing rift
+  cracks) always stays the same. An avatar is a **temporary resonance state**
+  (about 20–30 s) with one Ancient's force.
+- A form changes three things: the **crack colour** (blended in and out
+  smoothly), a light **costume** on head and shoulders, and an elemental
+  **aura** of particles; while it lasts the player has the form's
+  **passive** and its **signature skill**.
+- Avatars are the "bonds with the Ancients" of the Dämmerkodex: its last
+  chapter "Avatare" and each Ancient's sealed "Avatar-Bund" page (§15.2).
+
+### 17.2 The eight forms
+
+Fragment creatures as named in the briefing (the Moosling is canon, §8;
+the others are the briefing's names for the post-Playtest fragments, §14.4.5).
+
+| Force · Ancient | Fragment creature | Crack colour (briefing; the game's tints win, §17.6) | Costume (reference) | Passive (aura) | Signature skill | Effects (briefing) |
+|---|---|---|---|---|---|---|
+| Nature · Sylvaroth | Moosling (passive) | `#2ECC71` | twig antlers with leaves, moss / leaf collar | Life pulse: steady health regeneration for the player and allies | Thorn weave: roots break from the ground, hold and wound | subsurface glow, tendril particles |
+| Earth · Gaiathyr | Kiesel-Molch (neutral, defensive) | `#F39C12` | basalt shoulders, pebble fist plates | Tectonic mass: super armour (no knockback), +40 % armour | Granite break: heavy ram with a rock shock wave | screen shake, ground crack decal, dust burst |
+| Water · Nerevyth | Gezeiten-Fragment | `#00BCD4` | fin ears, wave scarf, dripping drops | Eternal current: glides over swamp; the briefing's "no stamina for sprint / roll" gets a replacement (the game has neither, §17.5) | Tide whip: pulls enemies in, douses burning status and fire mobs | refraction water, splashes |
+| Flame · Pyrathos | Glutkäfer (hostile, aggressive) | `#FF4500` | obsidian horns, flame hair | Ember trail: a burning trail; attacks set on fire (damage over time) | Magma eruption: 360° blast that throws enemies away | heat distortion, lava decals |
+| Frost · Iskariel | Eisschnepfe (hostile, lurking hunter) | `#AEEEEE` | frost-crystal antlers, rime collar | Aura of stillness: enemies −30 % speed; silent steps | Frost lance: piercing ice spear that freezes | fresnel glow, ice shards |
+| Sun · Aurelion | Solar-Fragment | `#FFD700` | golden feather crest, solar halo, feather shoulders | Solar corona: burns **night and rift creatures** passively and keeps them off (user; the briefing's shadow mobs no longer exist); full view distance | Solar flare: vertical light beam that blinds and burns | bloom, volumetric beam |
+| Moon · Selunara | Mond-Fragment | `#9B59B6` | moth feelers, crescent, star veil | Veil of night: fully invisible while standing still | Crescent phasing: blink teleport, leaves a decoy mirror image | dither dissolve, ghost particles |
+| Star · Astravae | Stern-Fragment | `#4B0082` | orbiting star shards | Zero gravity: −50 % gravity, high jumps, gliding | Singularity pulse: a vacuum pulls mobs in, then a nova | space-warp vortex |
+
+### 17.3 Energy-tree synergy (briefing)
+
+- The avatar system is a **multiplier**, not a rival of the energy tree
+  (§6): the tree keeps the permanent values (damage, cooldowns, element
+  affinity, …).
+- One **resonance node per force** unlocks its form; higher levels of that
+  force lengthen it: `duration = base_duration + element_level × 1.5 s`.
+- Every avatar skill **inherits the character's multipliers** (points in
+  area radius also widen Pyrathos' magma eruption).
+- World hooks: **resonance shrines** and barriers that react to a form
+  (a rock wall that answers the earth avatar).
+
+### 17.4 Fitted to the binding project rules
+
+The briefing's technical tasks assume a 3D-rigged player; Duskroots draws
+sprites (binding presentation decision, AGENTS.md). Fit confirmed by the user 2026-09-29 (§17.6); the costume layer touches the
+player's sprites, so building it needs the user's go (plan header):
+
+| Briefing | In Duskroots |
+|---|---|
+| Costume as a Blender mesh on a `BoneAttachment3D` (`Head_Socket`, `Spine_Socket`), `.glb` export | Costume meshes built by script in Blender and parented to the **Rifthollow rig's** head / shoulder bones there; rendered through the pixel pipeline as a **separate overlay layer per clip and direction** (the body as holdout, so the costume sits behind or in front correctly), exported like the Rifthollow frames and played as a synced `AnimatedSprite3D` layer beside the existing glow overlay |
+| `player_body.gdshader` with `crack_color` / `emission_strength` tweens | the player already tints its cracks by element (`player.gd`, ENTITY-002, white-glow shader): extend that path with a tweened avatar colour in the **game's element tints** (`Entity.ELEMENT_TINTS`, user); no second body shader |
+| `enum AncientElement { NONE, NATURE, EARTH, WATER, FIRE, ICE, SUN, MOON, STAR }` | the existing element ids (`Entity.BASE_ELEMENTS` / `SPECIAL_ELEMENTS`: nature, earth, water, **flame**, **frost**, sun, moon, star) and `AncientRegistry`; no parallel enum |
+| `SkillManager` autoload, `res://scripts/player/...`, `res://scenes/world/interactables/` | the A6 energy tree (§6) and the existing folders (`game/scripts/gameplay/`, `game/scripts/entities/`); new: an avatar resonance state (state, countdown, costume layer) and an avatar ability handler |
+| GPUParticles3D, heat distortion, bloom, volumetric beam, screen shake | **a mix** (user): effects on the figure in the C+ pixel look (pipeline-rendered sprites, pixel-sized palette-bound particles like `RiftFx`), large effects (the solar beam, the singularity vortex, heat distortion) as engine shaders snapped to the pixel grid; no full-screen filter outside §16; screen shake honours the A9 "shake off" setting |
+| — | multiplayer-ready: the form is an intent the host validates, its state (force, remaining time, cooldown) is serialisable and replicated; co-op clients see the same form |
+
+### 17.5 Open points
+
+1. **Nerevyth's passive**: a replacement for "sprint and roll cost no
+   stamina" (the game has no stamina and no roll); gliding over swamp stays.
+2. At build time: base duration, cooldown, the key / button, the shrine and
+   barrier set per force, balance against the energy tree (A6), how
+   invisibility (Selunara) reads for co-op partners.
+
+### 17.6 Decisions (user 2026-09-29, two question rounds)
+
+| Topic | Decision |
+|---|---|
+| When | **after the Playtest**, with the full resonance system (§14.4); the Alpha shows the sealed avatar bond in the Dämmerkodex as a teaser |
+| Costume technique | **overlay layer**: the costume is modelled in Blender on the Rifthollow rig and rendered as its own sprite layer per clip and direction, played in sync over the figure; the body is never re-rendered |
+| Which forms | **all eight**, each unlocked by resonance with its Ancient, independent of the starting element; the celestial ones stay hard through their rarity |
+| Unlock | **bond + node**: first the resonance / bond with the Ancient (its Dämmerkodex page opens), then the force's resonance node in the energy tree |
+| Crack colours | the **game's element tints** (`Entity.ELEMENT_TINTS`), one colour per force everywhere; not the briefing's hex values |
+| Aurelion | the solar corona burns **night and rift creatures** and keeps them off (like the lamps' light) |
+| Movement passives | **built as briefed**, even where they change movement and physics: Astravae's low gravity, high jumps and gliding, Nerevyth gliding over swamp, Selunara's invisibility while standing still (this is the user's explicit go for those movement changes) |
+| Effects look | **mix**: pixel effects on the figure, large effects as engine shaders on the pixel grid |

@@ -19,3 +19,5 @@ nothing here is copied into the game. Third-party images: never ship them.
 | `items_icons/` | Gem and material icons | UI and matter memory |
 | `dungeons_caves/` | A dungeon map | A4.6 caves |
 | `vfx/` | Spell and element effects | Rift tool and element effects |
+| `codex/` | A pixel "BESTIARY" book spread and a set of creature cards (2026-09-29) | Dämmerkodex (alpha-plan §15.2) |
+| `avatars/` | The eight avatar "costumes" on the player figure, left to right nature, earth, water, flame, frost, sun, moon, star (user 2026-09-29): antler twigs + leaf collar, stone shoulders + pebble fists, fin ears + water scarf with drops, obsidian horns + head flame, ice antlers + rime collar, golden feather crest + halo + feather shoulders, moth feelers + crescent + veil, orbiting star shards; the cracks glow in the force colour | Avatars (alpha-plan §17) |
