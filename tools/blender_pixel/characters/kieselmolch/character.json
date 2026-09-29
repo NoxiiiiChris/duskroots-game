@@ -17,7 +17,8 @@
   "clips": "idle 6, walk 8, graze 6, still (rock pose), curl 5 + curled 2 (uncurl = curl backwards), ram_windup 4, ram 4, stomp 8, hurt 3, death 8",
   "model_gate_2026_09_29": "GLB unchanged (user); size as fitted in source_model",
   "look_2026_09_29": "look A Standard chosen from A (standard) / B (chunky: lone pixels removed, 1-px top rim light) / C (B + contrast 1.25, saturation 1.3, gain 1.05)",
-  "glow_2026_09_29": "user 2026-09-29: only the amber eyes, subtle (low glow strength in the game); no lava glow"
+  "glow_2026_09_29": "user 2026-09-29: only the amber eyes, subtle (low glow strength in the game); no lava glow",
+  "rig_gate_2026_09_29": "rig approved by the user from the clay stress sheet"
  },
  "source_model": {
   "file": "art/blender/creatures/kieselmolch/source/kieselmolch_source.glb",
@@ -114,7 +115,7 @@
   "margin": 4,
   "frame_fit": {
    "frame": 192,
-   "ground_row": 152,
+   "ground_row": 140,
    "south_height_px": 113,
    "note": "South height of the static render (model gate 2026-09-29)"
   }
@@ -122,18 +123,558 @@
  "canonical_reference": "art/blender/creatures/kieselmolch/reference/frame192/south.png",
  "reference_dir": "art/blender/creatures/kieselmolch/reference/frame192",
  "compare": {
+  "title": "Kiesel-Molch",
   "crop": [
    0,
    0,
    192,
    192
   ],
-  "ground_row": 152,
+  "ground_row": 140,
   "colour_mode": "glow",
   "reference_title": "Referenz (Nutzerbild 8 Ansichten, auf Render-Höhe skaliert)",
   "reference_note": "Konzeptbild, auf die South-Höhe des Renders skaliert und auf die Bodenlinie gestellt: Proportionen vergleichen, nicht Pixel."
  },
- "animations": {},
+ "animations": {
+  "rig_stress": {
+   "action": "KIESELMOLCH_RIG_STRESS",
+   "game": false,
+   "frame_start": 1,
+   "frame_end": 18,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17
+   ],
+   "fps": 2,
+   "loop": true,
+   "frame_durations_ms": [
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "note": "Rig gate only (never exported to the game)"
+  },
+  "idle": {
+   "action": "KIESELMOLCH_IDLE",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    300,
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "frame_semantics": [
+    "settle",
+    "rise",
+    "full_breath_tilt",
+    "tail_tick",
+    "fall",
+    "settle"
+   ],
+   "frame_count_rationale": "slow breathing loop 6 x 300 ms = 1.8 s, a head tilt and one tail tick",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "walk": {
+   "action": "KIESELMOLCH_WALK",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "A_contact",
+    "A_push",
+    "A_pass",
+    "A_end",
+    "B_contact",
+    "B_push",
+    "B_pass",
+    "B_end"
+   ],
+   "frame_count_rationale": "diagonal-sequence walk (FL+HR / FR+HL), spine and tail snake, 8 x 100 ms = 0.8 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "ground_cycle_m": 0.1659,
+   "ground_cycle_note": "game metres per loop: 0.280 master m x 0.5925 (neutral stride; rescaled with the chosen stride)"
+  },
+  "graze": {
+   "action": "KIESELMOLCH_GRAZE",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    300,
+    200,
+    200,
+    200,
+    200,
+    300
+   ],
+   "frame_semantics": [
+    "down",
+    "nibble_1",
+    "chew",
+    "nibble_2",
+    "look_up",
+    "down"
+   ],
+   "frame_count_rationale": "moss grazing loop = 1.4 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "still": {
+   "action": "KIESELMOLCH_STILL",
+   "frame_start": 1,
+   "frame_end": 2,
+   "sample_frames": [
+    1
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    600
+   ],
+   "frame_semantics": [
+    "rock"
+   ],
+   "frame_count_rationale": "one held pose: flat like an ordinary rock",
+   "game": {
+    "height_px": [
+     0
+    ],
+    "movement_weights": [
+     0
+    ]
+   }
+  },
+  "curl": {
+   "action": "KIESELMOLCH_CURL",
+   "frame_start": 1,
+   "frame_end": 10,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    200
+   ],
+   "frame_semantics": [
+    "tuck_head",
+    "legs_in",
+    "wrap",
+    "boulder",
+    "settle"
+   ],
+   "frame_count_rationale": "Kiesel-Panzer: stand -> closed boulder = 0.6 s; uncurl = this clip backwards",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "curled": {
+   "action": "KIESELMOLCH_CURLED",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    5
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    400,
+    400
+   ],
+   "frame_semantics": [
+    "exhale",
+    "inhale"
+   ],
+   "frame_count_rationale": "curled boulder loop 2 x 400 ms",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   }
+  },
+  "ram_windup": {
+   "action": "KIESELMOLCH_RAM_WINDUP",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    200,
+    100,
+    200,
+    100
+   ],
+   "frame_semantics": [
+    "reach_l",
+    "scrape_l",
+    "reach_r",
+    "scrape_r"
+   ],
+   "frame_count_rationale": "scrapes the ground with the front paws before the ram = 0.6 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "ram": {
+   "action": "KIESELMOLCH_RAM",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "reach",
+    "gather",
+    "push",
+    "flight"
+   ],
+   "frame_count_rationale": "Granit-Rammstoss sprint loop, bounding with the skull low, 4 x 100 ms",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "ground_cycle_m": 0.237,
+   "ground_cycle_note": "game metres per loop: 0.400 master m x 0.5925 (neutral stride; rescaled with the chosen stride)"
+  },
+  "stomp": {
+   "action": "KIESELMOLCH_STOMP",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    200,
+    100,
+    100,
+    200,
+    100,
+    200
+   ],
+   "frame_semantics": [
+    "crouch",
+    "rear",
+    "top",
+    "slam",
+    "impact",
+    "hold",
+    "rise",
+    "settle"
+   ],
+   "frame_count_rationale": "Bodenerdbeben: rear the front, slam both front feet = 1.1 s, the impact frame staggers",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "active_ms": [
+      500,
+      700
+     ],
+     "impact_ms": 500,
+     "recovery_ms": 1100
+    }
+   }
+  },
+  "hurt": {
+   "action": "KIESELMOLCH_HURT",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "snap",
+    "flinch",
+    "recover"
+   ],
+   "frame_count_rationale": "hit reaction, 3 x 100 ms",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "death": {
+   "action": "KIESELMOLCH_DEATH",
+   "frame_start": 1,
+   "frame_end": 32,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21,
+    25,
+    29
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    200,
+    200,
+    300,
+    400
+   ],
+   "frame_semantics": [
+    "jolt",
+    "give",
+    "sink",
+    "settle",
+    "flat",
+    "still",
+    "still",
+    "still"
+   ],
+   "frame_count_rationale": "a last jolt, the legs give way, it goes still as a rock = 1.5 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ },
  "palette": [
   [
    16,
@@ -290,5 +831,249 @@
     "min_value": 0.6
    }
   ]
+ },
+ "rig_setup": {
+  "note": "Rig gate 2026-09-29. Own named newt rig from the UniRig joints: HIPS + CHEST (body weights by inverse distance), NECK, HEAD (drooping to the snout), a three-bone tail (TAIL.1-3, the last one carries the upright tip), four legs of upper + lower + foot (toes on the foot) with foot IK; elbow pole behind, knee pole in front. .L = +X.",
+  "bones": [
+   [
+    "COG",
+    {
+     "ground": "Bone_000.head"
+    },
+    "Bone_000.head",
+    "ROOT",
+    false
+   ],
+   [
+    "HIPS",
+    "Bone_000.head",
+    "Bone_030.head",
+    "COG",
+    true
+   ],
+   [
+    "CHEST",
+    "Bone_000.head",
+    "Bone_003.tail",
+    "COG",
+    true
+   ],
+   [
+    "NECK",
+    "Bone_017.head",
+    "Bone_016.tail",
+    "CHEST",
+    true
+   ],
+   [
+    "HEAD",
+    "Bone_015.head",
+    "Bone_014.tail",
+    "NECK",
+    true
+   ],
+   [
+    "TAIL.1",
+    "Bone_030.head",
+    "Bone_030.tail",
+    "HIPS",
+    true
+   ],
+   [
+    "TAIL.2",
+    "Bone_029.head",
+    "Bone_029.tail",
+    "TAIL.1",
+    true
+   ],
+   [
+    "TAIL.3",
+    "Bone_028.head",
+    "Bone_026.tail",
+    "TAIL.2",
+    true
+   ],
+   [
+    "FRONT_UPPER.L",
+    "Bone_009.head",
+    "Bone_009.tail",
+    "CHEST",
+    true
+   ],
+   [
+    "FRONT_LOWER.L",
+    "Bone_008.head",
+    "Bone_008.tail",
+    "FRONT_UPPER.L",
+    true
+   ],
+   [
+    "FRONT_FOOT.L",
+    "Bone_007.head",
+    "Bone_006.tail",
+    "FRONT_LOWER.L",
+    true
+   ],
+   [
+    "FRONT_UPPER.R",
+    "Bone_013.head",
+    "Bone_013.tail",
+    "CHEST",
+    true
+   ],
+   [
+    "FRONT_LOWER.R",
+    "Bone_012.head",
+    "Bone_012.tail",
+    "FRONT_UPPER.R",
+    true
+   ],
+   [
+    "FRONT_FOOT.R",
+    "Bone_011.head",
+    "Bone_010.tail",
+    "FRONT_LOWER.R",
+    true
+   ],
+   [
+    "HIND_UPPER.L",
+    "Bone_025.head",
+    "Bone_025.tail",
+    "HIPS",
+    true
+   ],
+   [
+    "HIND_LOWER.L",
+    "Bone_024.head",
+    "Bone_024.tail",
+    "HIND_UPPER.L",
+    true
+   ],
+   [
+    "HIND_FOOT.L",
+    "Bone_023.head",
+    "Bone_022.tail",
+    "HIND_LOWER.L",
+    true
+   ],
+   [
+    "HIND_UPPER.R",
+    "Bone_021.head",
+    "Bone_021.tail",
+    "HIPS",
+    true
+   ],
+   [
+    "HIND_LOWER.R",
+    "Bone_020.head",
+    "Bone_020.tail",
+    "HIND_UPPER.R",
+    true
+   ],
+   [
+    "HIND_FOOT.R",
+    "Bone_019.head",
+    "Bone_018.tail",
+    "HIND_LOWER.R",
+    true
+   ]
+  ],
+  "legs": [
+   {
+    "chain": [
+     "FRONT_UPPER.L",
+     "FRONT_LOWER.L"
+    ],
+    "foot": "FRONT_FOOT.L",
+    "ik": "IK_FRONT.L",
+    "pole": "POLE_FRONT.L",
+    "pole_offset": [
+     0.1,
+     0.3,
+     0.1
+    ]
+   },
+   {
+    "chain": [
+     "FRONT_UPPER.R",
+     "FRONT_LOWER.R"
+    ],
+    "foot": "FRONT_FOOT.R",
+    "ik": "IK_FRONT.R",
+    "pole": "POLE_FRONT.R",
+    "pole_offset": [
+     -0.1,
+     0.3,
+     0.1
+    ]
+   },
+   {
+    "chain": [
+     "HIND_UPPER.L",
+     "HIND_LOWER.L"
+    ],
+    "foot": "HIND_FOOT.L",
+    "ik": "IK_HIND.L",
+    "pole": "POLE_HIND.L",
+    "pole_offset": [
+     0.1,
+     -0.3,
+     0.1
+    ]
+   },
+   {
+    "chain": [
+     "HIND_UPPER.R",
+     "HIND_LOWER.R"
+    ],
+    "foot": "HIND_FOOT.R",
+    "ik": "IK_HIND.R",
+    "pole": "POLE_HIND.R",
+    "pole_offset": [
+     -0.1,
+     -0.3,
+     0.1
+    ]
+   }
+  ],
+  "weight_map": {
+   "Bone_000": "_idw",
+   "Bone_001": "_idw",
+   "Bone_002": "_idw",
+   "Bone_003": "_idw",
+   "Bone_004": "_idw",
+   "Bone_005": "_idw",
+   "Bone_017": "NECK",
+   "Bone_016": "NECK",
+   "Bone_015": "HEAD",
+   "Bone_014": "HEAD",
+   "Bone_030": "TAIL.1",
+   "Bone_029": "TAIL.2",
+   "Bone_028": "TAIL.3",
+   "Bone_027": "TAIL.3",
+   "Bone_026": "TAIL.3",
+   "Bone_009": "FRONT_UPPER.L",
+   "Bone_008": "FRONT_LOWER.L",
+   "Bone_007": "FRONT_FOOT.L",
+   "Bone_006": "FRONT_FOOT.L",
+   "Bone_013": "FRONT_UPPER.R",
+   "Bone_012": "FRONT_LOWER.R",
+   "Bone_011": "FRONT_FOOT.R",
+   "Bone_010": "FRONT_FOOT.R",
+   "Bone_025": "HIND_UPPER.L",
+   "Bone_024": "HIND_LOWER.L",
+   "Bone_023": "HIND_FOOT.L",
+   "Bone_022": "HIND_FOOT.L",
+   "Bone_021": "HIND_UPPER.R",
+   "Bone_020": "HIND_LOWER.R",
+   "Bone_019": "HIND_FOOT.R",
+   "Bone_018": "HIND_FOOT.R"
+  },
+  "weight_default": "CHEST",
+  "idw_bones": [
+   "HIPS",
+   "CHEST"
+  ],
+  "idw_power": 2.0
  }
 }

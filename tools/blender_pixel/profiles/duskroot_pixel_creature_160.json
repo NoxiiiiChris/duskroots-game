@@ -1,7 +1,7 @@
 {
   "profile": "duskroot_pixel_creature_160",
   "schema_version": 1,
-  "notes": "Glutkaefer (fragment mobs, 2026-09-29): 0.9 m beetle with spread legs, 160x160 frame at the pipeline pixel density (1.28 / 96 m per px -> ortho_scale 160 * 0.013333), the same 25 deg camera as the other creature profiles. frame_anchor = ground centre between the feet (world origin); game_pivot is set from the rest frame (library.json pivot_by_direction). 1-px dark outline.",
+  "notes": "Glutkaefer (fragment mobs, 2026-09-29): 0.9 m beetle with spread legs, 160x160 frame at the pipeline pixel density (1.28 / 96 m per px -> ortho_scale 160 * 0.013333), the same 25 deg camera as the other creature profiles. frame_anchor = ground centre between the feet (world origin); game_pivot is set from the rest frame (library.json pivot_by_direction). 1-px dark outline. Anchor row 116 (2026-09-29: lunges toward the camera need room below the feet).",
   "logical_width": 160,
   "logical_height": 160,
   "integer_scale": 1,
@@ -13,7 +13,7 @@
   "ortho_scale": 2.133333,
   "frame_anchor": [
     80,
-    130
+    116
   ],
   "direction_order": [
     "N",
@@ -62,6 +62,6 @@
   "outline_width": 1,
   "game_pivot": [
     80,
-    130
+    116
   ]
 }

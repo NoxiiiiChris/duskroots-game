@@ -1,19 +1,19 @@
 {
-  "profile": "duskroot_pixel_creature_224",
+  "profile": "duskroot_pixel_creature_320",
   "schema_version": 1,
-  "notes": "Eisschnepfe (fragment mobs, 2026-09-29): 1.4-1.6 m wingspan flier, 224x224 frame at the pipeline pixel density (1.28 / 96 m per px -> ortho_scale 224 * 0.013333), the same 25 deg camera as the other creature profiles. frame_anchor = ground centre between the feet (world origin); game_pivot is set from the rest frame (library.json pivot_by_direction). 1-px dark outline.",
-  "logical_width": 224,
-  "logical_height": 224,
+  "notes": "Eisschnepfe (fragment mobs, 2026-09-29): 320x320 frame (224 and 256 clipped the flung wings, the frost beat and the ground clips) at the pipeline pixel density (1.28 / 96 m per px -> ortho_scale 320 * 0.013333), the same 25 deg camera. frame_anchor = ground centre between the feet; flight clips hold the body flight_lift_m above it. 1-px dark outline.",
+  "logical_width": 320,
+  "logical_height": 320,
   "integer_scale": 1,
-  "output_width": 224,
-  "output_height": 224,
+  "output_width": 320,
+  "output_height": 320,
   "camera_name": "DUSKROOT_SPRITE_CAMERA",
   "camera_elevation_deg": 25.0,
   "camera_distance": 20.0,
-  "ortho_scale": 2.986667,
+  "ortho_scale": 4.266667,
   "frame_anchor": [
-    112,
-    184
+    160,
+    236
   ],
   "direction_order": [
     "N",
@@ -61,7 +61,7 @@
   "sheet_layout": "directions_as_rows",
   "outline_width": 1,
   "game_pivot": [
-    112,
-    184
+    160,
+    236
   ]
 }

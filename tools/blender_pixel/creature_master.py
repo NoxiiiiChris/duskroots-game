@@ -150,10 +150,17 @@ def import_body(char: dict, col, profile: dict) -> tuple[bpy.types.Object, bpy.t
     mesh.vertices.foreach_get("co", co)
     co = co.reshape(-1, 3)
     z0 = co[:, 2].min()
-    # the pivot: the centre of the ground contact (feet), or of the whole body for long creatures whose
-    # feet sit far off their middle (source_model "centre": "body")
-    base = co if src.get("centre") == "body" else co[co[:, 2] <= z0 + src["ground_band"] * (co[:, 2].max() - z0)]
-    off = Vector(((base[:, 0].max() + base[:, 0].min()) / 2, (base[:, 1].max() + base[:, 1].min()) / 2, z0))
+    # the pivot: the centre of the ground contact (feet), of the whole body for long creatures whose feet
+    # sit far off their middle (source_model "centre": "body"), or the mean of UniRig joints
+    # ({"joints": [...]}, e.g. a bird whose tail tip touches the ground behind it)
+    centre = src.get("centre")
+    if isinstance(centre, dict):
+        pts = [joints_src[j] for j in centre["joints"]]
+        cx, cy = sum(p.x for p in pts) / len(pts), sum(p.y for p in pts) / len(pts)
+    else:
+        base = co if centre == "body" else co[co[:, 2] <= z0 + src["ground_band"] * (co[:, 2].max() - z0)]
+        cx, cy = (base[:, 0].max() + base[:, 0].min()) / 2, (base[:, 1].max() + base[:, 1].min()) / 2
+    off = Vector((cx, cy, z0))
     to_master = Matrix.Diagonal((s, s, s, 1.0)) @ Matrix.Translation(-off)
     mesh.transform(to_master)
     joints = {k: to_master @ v for k, v in joints_src.items()}
@@ -409,19 +416,44 @@ def build_rig(char: dict, joints: dict, col, root_obj) -> bpy.types.Object:
     return rig
 
 
+IDW = "_idw"  # weight_map target: share the weight among rig_setup "idw_bones" by inverse distance
+
+
+def _seg_dist(co: np.ndarray, a: Vector, b: Vector) -> np.ndarray:
+    a, b = np.array(a), np.array(b)
+    ab = b - a
+    t = np.clip(((co - a) @ ab) / max(ab @ ab, 1e-12), 0.0, 1.0)
+    return np.linalg.norm(co - (a + t[:, None] * ab), axis=1)
+
+
+def _smooth_box(co: np.ndarray, box: list[float], falloff: float) -> np.ndarray:
+    """1 inside the box, smoothstep to 0 within `falloff` outside it."""
+    lo, hi = np.array(box[:3]), np.array(box[3:])
+    outside = np.maximum(np.maximum(lo - co, co - hi), 0.0)
+    t = np.clip(1.0 - np.linalg.norm(outside, axis=1) / max(falloff, 1e-6), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
 def bind(char: dict, body, rig) -> dict:
-    """Weights mapped from the GLB's UniRig groups (rig_setup "weight_map": UniRig bone -> own bone; every
-    unmapped UniRig group and every vertex without any UniRig weight goes to rig_setup "weight_default").
-    The UniRig weights are smooth functions of position, so the Meshy mesh's many loose shells move
-    together. Weights below WEIGHT_EPS are dropped and the rest renormalised per vertex."""
+    """Weights from the GLB's UniRig groups (rig_setup "weight_map": UniRig bone -> own bone or "_idw"; every
+    unmapped group and every vertex without UniRig weight goes to "weight_default"). "_idw" shares go to
+    "idw_bones" by inverse distance to the bone segments (power "idw_power"): the UniRig body bones rarely
+    match our body split, and a smooth function of position keeps the Meshy mesh's loose shells together.
+    "weight_regions" [{bone, box [x0,y0,z0,x1,y1,z1] master m, falloff m}] then hand the vertices inside a
+    box to one bone (e.g. wing cases without a UniRig bone). Weights below WEIGHT_EPS are dropped and the
+    rest renormalised per vertex."""
     cfg = char["rig_setup"]
     wmap, default = cfg["weight_map"], cfg["weight_default"]
     deform = {b.name for b in rig.data.bones if b.use_deform}
-    unknown = sorted({*wmap.values(), default} - deform)
+    named = {*wmap.values(), default, *cfg.get("idw_bones", []), *(r["bone"] for r in cfg.get("weight_regions", []))}
+    unknown = sorted(named - deform - {IDW})
     if unknown:
-        raise ValueError(f"weight_map names no deform bone: {unknown}")
+        raise ValueError(f"rig_setup names no deform bone: {unknown}")
     mesh = body.data
     n = len(mesh.vertices)
+    co = np.empty(n * 3)
+    mesh.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
     groups = {g.index: g.name for g in body.vertex_groups}
     out: dict[str, np.ndarray] = {default: np.zeros(n)}
     for v in mesh.vertices:
@@ -429,9 +461,23 @@ def bind(char: dict, body, rig) -> dict:
             own = wmap.get(groups[g.group], default)
             out.setdefault(own, np.zeros(n))[v.index] += g.weight
     out[default][sum(out.values()) < WEIGHT_EPS] = 1.0
+    if IDW in out:
+        share = out.pop(IDW)
+        bones = {b.name: b for b in rig.data.bones}
+        inv = {name: 1.0 / np.maximum(_seg_dist(co, bones[name].head_local, bones[name].tail_local), WEIGHT_EPS)
+               ** cfg["idw_power"] for name in cfg["idw_bones"]}
+        isum = sum(inv.values())
+        for name, w in inv.items():
+            out.setdefault(name, np.zeros(n))[:] += share * w / isum
+    for region in cfg.get("weight_regions", []):
+        k = _smooth_box(co, region["box"], region["falloff"])
+        total = sum(out.values())
+        for name in out:
+            out[name] *= 1.0 - k
+        out.setdefault(region["bone"], np.zeros(n))[:] += k * total
     for w in out.values():
         w[w < WEIGHT_EPS] = 0.0
-    total = sum(out.values())
+    total = np.maximum(sum(out.values()), WEIGHT_EPS)
     body.vertex_groups.clear()
     stats = {}
     for name, w in out.items():
@@ -448,7 +494,7 @@ def bind(char: dict, body, rig) -> dict:
 
 
 # ---------------------------------------------------------------- main
-def build(char_dir: Path, save: bool = False, pose_style: dict | None = None) -> dict:
+def build(char_dir: Path, save: bool = False, pose_style: dict | None = None, save_copy: Path | None = None) -> dict:
     char = json.loads((char_dir / "character.json").read_text())
     prefix = char["prefix"]
     reset_scene()
@@ -496,6 +542,15 @@ def build(char_dir: Path, save: bool = False, pose_style: dict | None = None) ->
         info["joints"] = {k: [round(c, 4) for c in v] for k, v in sorted(joints.items())}
 
     result = {"objects": sorted(o.name for o in bpy.data.objects), "body": info}
+    if save_copy is not None:  # a variant (e.g. a pose-style comparison) with its textures packed in
+        Path(save_copy).parent.mkdir(parents=True, exist_ok=True)
+        images = [img for img in bpy.data.images if img.filepath]
+        for img in images:
+            img.pack()
+        bpy.ops.wm.save_as_mainfile(filepath=str(save_copy), copy=True, compress=True)
+        for img in images:
+            img.unpack(method="REMOVE")
+        result["saved_copy"] = str(save_copy)
     if save:
         path = REPO / char["blend"]
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -505,6 +560,8 @@ def build(char_dir: Path, save: bool = False, pose_style: dict | None = None) ->
 
 
 def main(char_dir: Path) -> None:
+    """--save (the master), --save-copy=<path> (a variant blend), --style=<json pose_style for every clip>."""
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     style = next((json.loads(a.split("=", 1)[1]) for a in argv if a.startswith("--style=")), None)
-    print("CREATURE_BUILD", json.dumps(build(char_dir, save="--save" in argv, pose_style=style)))
+    copy = next((Path(a.split("=", 1)[1]) for a in argv if a.startswith("--save-copy=")), None)
+    print("CREATURE_BUILD", json.dumps(build(char_dir, save="--save" in argv, pose_style=style, save_copy=copy)))

@@ -242,6 +242,48 @@ python3 tools/blender_pixel/creature_export.py fadenfuchs --version v1 --variant
 Godot --path game --script res://tests/capture_fadenfuchs_review.gd -- <tag>   # in-game review shots
 ```
 
+## Fragment mobs (Glutkäfer, Eisschnepfe, Kiesel-Molch; branch `feature/fragment-mobs`, 2026-09-29)
+
+User brief and decisions: `Documentation/domains/entities/fragment-mobs-brief.md`. Sources: the
+user's Meshy GLBs (generic UniRig auto-rig, ~20 k faces, 4096² textures, no animations; LFS in
+`art/blender/creatures/<id>/source/`) and their 8-view reference sheets.
+
+**Shared creature kit** (new creatures only; Slime, Moosling and Fadenfuchs keep their approved
+builders, a follow-up moves the fox onto the kit with a pixel-identity check):
+
+| Tool | Role |
+|---|---|
+| `tools/blender_pixel/creature_master.py` | master scene from character.json: GLB import (sha256 and drop list checked), real-size scaling at the game texel density (`real_scale` m per GLB unit, `game_pixel_size`), centre on the feet / the body / named joints, toon material, glow mask from colour rules limited by UniRig weights (`glow`), own named rig from UniRig joints (`rig_setup`: bones, leg IK with poles, `weight_map` incl. `_idw` body weights, `weight_regions`), actions; `--save`, `--save-copy`, `--style` |
+| `tools/blender_pixel/creature_actions.py` | stepped CONSTANT keying, pose styles, loop keys; poses may carry an unscaled `_add` (flight lift) |
+| `tools/blender_pixel/creature_reference.py` | cuts an 8-view sheet (magenta key or flood fill, `cuts_x`), frames the views at the render's South height, derives the palette |
+| `tools/blender_pixel/model_gate.py` | clay / pixel / reference sheet (`--looks`: look variants) |
+| `tools/blender_pixel/style_variants.py` | every clip in neutral / deutlich / stark for the user's choice (compare page `compare.py --creature <id>`, "alle Clips" view) |
+| `pixelpost` style keys | `grade`, `chunky`, `outline_mode: outer`, `energy_mode: area` (absent = unchanged output; the fox idle stays pixel-identical) |
+
+Decisions per gate (full list in each `character.json` "decisions"):
+
+| Gate | Decision |
+|---|---|
+| Sizes | Glutkäfer 0.54 × 0.84 m (0.94 m wide incl. legs), Eisschnepfe ~0.55 m perched / ~1.6 m span, Kiesel-Molch 1.3 m long; game PIXEL_SIZE 0.0079 (fox density; A7 re-renders every creature at the player's density) |
+| Model gate | GLBs unchanged; frames 160 (beetle, anchor row 116), 256 (bird, row 204), 192 (newt, row 140, centred on the body) |
+| Look | Glutkäfer C (chunky + contrast grade) with a clear 1-px outer outline like the reference (user); Eisschnepfe and Kiesel-Molch A (standard) |
+| Glow (game crack glow in the element tint) | beetle magma cracks + eyes; bird eyes, chest crystal and wing-tip rime; newt eyes only, subtle (glow 0.6) |
+| Rig gate | approved from the clay stress sheets (hexapod with mandibles, fore claws and wing-case regions; bird with three-segment wings, feather bones on the hand, tucked legs; newt with snaking spine, three-bone tail) |
+| Clips | beetle idle 6, walk 8 (tripod), scratch 6, hiss 4, glutsporn 7, magma_spit 10; bird perch 6, hop 6, takeoff 6, flap 6, glide 4, dive 7, frostfieder 8, land 5; newt idle 6, walk 8, graze 6, still 1, curl 5 (+ backwards = uncurl), curled 2, ram_windup 4, ram 4, stomp 8; each hurt 3 and death 8 |
+| Flight | flight clips hold the body `flight_lift_m` (0.35 master m) above the anchor; `height_px` is minus that lift, the game adds its own altitude |
+
+Commands:
+
+```text
+python3 tools/blender_pixel/creature_reference.py <id> --frame --palette 24 --write
+Blender --background --factory-startup --python tools/blender_pixel/characters/<id>/build_master.py -- --save
+python3 tools/blender_pixel/build.py <id> static
+python3 tools/blender_pixel/model_gate.py <id> [--looks]
+python3 tools/blender_pixel/style_variants.py <id> <clip> ...   # neutral / deutlich / stark
+python3 tools/blender_pixel/compare.py --creature <id>           # build/sprites/compare_<id>.html
+python3 tools/blender_pixel/creature_export.py <id> --version v1
+```
+
 ## World props (Phase 2 queue 4, built 2026-09-27, review pending)
 
 Sources: the user's `Trees.glb` (20 trees, one merged 7.7 M-face mesh) and

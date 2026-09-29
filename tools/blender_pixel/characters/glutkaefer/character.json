@@ -17,7 +17,8 @@
   "clips": "idle 6, walk 8 (tripod gait), scratch 6, hiss 4, glutsporn 7, magma_spit 10 (1 s telegraph + spit), hurt 3, death 8",
   "model_gate_2026_09_29": "GLB unchanged (user); size as fitted in source_model",
   "look_2026_09_29": "look C pixeliger + Kontrast chosen from A (standard) / B (chunky: lone pixels removed, 1-px top rim light) / C (B + contrast 1.25, saturation 1.3, gain 1.05)",
-  "glow_2026_09_29": "user 2026-09-29: magma cracks and eyes glow; the pincers keep their texture colours"
+  "glow_2026_09_29": "user 2026-09-29: magma cracks and eyes glow; the pincers keep their texture colours",
+  "rig_gate_2026_09_29": "rig approved by the user from the clay stress sheet"
  },
  "source_model": {
   "file": "art/blender/creatures/glutkaefer/source/glutkaefer_source.glb",
@@ -128,7 +129,7 @@
   "margin": 4,
   "frame_fit": {
    "frame": 160,
-   "ground_row": 130,
+   "ground_row": 116,
    "south_height_px": 86,
    "note": "South height of the static render (model gate 2026-09-29)"
   }
@@ -136,18 +137,489 @@
  "canonical_reference": "art/blender/creatures/glutkaefer/reference/frame160/south.png",
  "reference_dir": "art/blender/creatures/glutkaefer/reference/frame160",
  "compare": {
+  "title": "Glutkäfer",
   "crop": [
    0,
    0,
    160,
    160
   ],
-  "ground_row": 130,
+  "ground_row": 116,
   "colour_mode": "glow",
   "reference_title": "Referenz (Nutzerbild 8 Ansichten, auf Render-Höhe skaliert)",
   "reference_note": "Konzeptbild, auf die South-Höhe des Renders skaliert und auf die Bodenlinie gestellt: Proportionen vergleichen, nicht Pixel."
  },
- "animations": {},
+ "animations": {
+  "rig_stress": {
+   "action": "GLUTKAEFER_RIG_STRESS",
+   "game": false,
+   "frame_start": 1,
+   "frame_end": 18,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17
+   ],
+   "fps": 2,
+   "loop": true,
+   "frame_durations_ms": [
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "note": "Rig gate only (never exported to the game)"
+  },
+  "idle": {
+   "action": "GLUTKAEFER_IDLE",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "frame_semantics": [
+    "settle",
+    "rise",
+    "full_breath_twitch",
+    "hold",
+    "fall",
+    "settle"
+   ],
+   "frame_count_rationale": "restless breathing loop, 6 x 200 ms = 1.2 s; mandible twitch and a wing-case tick as accents",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "walk": {
+   "action": "GLUTKAEFER_WALK",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "A_contact",
+    "A_push",
+    "A_pass",
+    "A_end",
+    "B_contact",
+    "B_push",
+    "B_pass",
+    "B_end"
+   ],
+   "frame_count_rationale": "tripod gait: two groups of three legs alternate, each stance 4 poses, 8 x 100 ms = 0.8 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "ground_cycle_m": 0.1422,
+   "ground_cycle_note": "game metres per loop: 0.240 master m x 0.5925 (neutral stride; rescaled with the chosen stride)"
+  },
+  "scratch": {
+   "action": "GLUTKAEFER_SCRATCH",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    200,
+    100,
+    100,
+    100,
+    100,
+    200
+   ],
+   "frame_semantics": [
+    "lean_in",
+    "left_reach",
+    "left_rake",
+    "right_reach",
+    "right_rake",
+    "rise"
+   ],
+   "frame_count_rationale": "ash scratching one shot: lean in, rake left, rake right, rise = 0.8 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "hiss": {
+   "action": "GLUTKAEFER_HISS",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    200,
+    300,
+    300
+   ],
+   "frame_semantics": [
+    "gather",
+    "rear",
+    "hiss_wide",
+    "hiss_hold"
+   ],
+   "frame_count_rationale": "aggro one shot: gather, rear, hiss with mandibles and wing cases wide, hold = 0.9 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "glutsporn": {
+   "action": "GLUTKAEFER_GLUTSPORN",
+   "frame_start": 1,
+   "frame_end": 14,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    200
+   ],
+   "frame_semantics": [
+    "crouch",
+    "coil",
+    "lunge",
+    "snap_stab",
+    "hold",
+    "recoil",
+    "settle"
+   ],
+   "frame_count_rationale": "pincer bite + claw stab: 7 poses = 0.8 s, the snap frame hits",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "active_ms": [
+      200,
+      400
+     ],
+     "impact_ms": 300,
+     "recovery_ms": 800
+    }
+   }
+  },
+  "magma_spit": {
+   "action": "GLUTKAEFER_MAGMA_SPIT",
+   "frame_start": 1,
+   "frame_end": 40,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21,
+    25,
+    29,
+    33,
+    37
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    100,
+    100,
+    200,
+    100,
+    200
+   ],
+   "frame_semantics": [
+    "plant",
+    "cases_1",
+    "cases_2",
+    "cases_3",
+    "swell",
+    "rear",
+    "spit",
+    "spit_hold",
+    "settle",
+    "rest"
+   ],
+   "frame_count_rationale": "telegraph 1.0 s standing still (wing cases rise, body swells), then rear, spit, hold, recover = 1.7 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "telegraph_ms": [
+      0,
+      1000
+     ],
+     "impact_ms": 1100,
+     "recovery_ms": 1700
+    }
+   }
+  },
+  "hurt": {
+   "action": "GLUTKAEFER_HURT",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "knocked",
+    "flinch",
+    "recover"
+   ],
+   "frame_count_rationale": "hit reaction, 3 x 100 ms",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "death": {
+   "action": "GLUTKAEFER_DEATH",
+   "frame_start": 1,
+   "frame_end": 32,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21,
+    25,
+    29
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    200,
+    200,
+    300,
+    400
+   ],
+   "frame_semantics": [
+    "last_hiss",
+    "buckle",
+    "tip",
+    "legs_fold",
+    "side",
+    "curl",
+    "still",
+    "still"
+   ],
+   "frame_count_rationale": "last hiss, legs buckle, tips onto its side, legs curl = 1.5 s, held on the last frame",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ },
  "palette": [
   [
    4,
@@ -306,6 +778,394 @@
      "Bone_007"
     ],
     "min_weight": 0.5
+   }
+  ]
+ },
+ "rig_setup": {
+  "note": "Rig gate 2026-09-29. Own named hexapod rig from the GLB's UniRig joints (master metres; lists = explicit master positions, the UniRig body bones are off-centre). .L = +X. Legs: 3 bones each (upper, lower, foot), foot owned by an IK control with a pole above-outside the knee. Mandibles (UniRig 020-025) on HEAD, fore claws (002-007) on THORAX. Wing cases (ELYTRON.*) have no UniRig bone: weight_regions hand the back shell to them. Body weights: inverse distance over BODY / THORAX / HEAD.",
+  "bones": [
+   [
+    "COG",
+    {
+     "ground": "Bone_000.head"
+    },
+    "Bone_000.head",
+    "ROOT",
+    false
+   ],
+   [
+    "BODY",
+    "Bone_000.head",
+    [
+     0.011,
+     0.62,
+     0.46
+    ],
+    "COG",
+    true
+   ],
+   [
+    "THORAX",
+    "Bone_000.head",
+    [
+     0.011,
+     -0.3,
+     0.55
+    ],
+    "COG",
+    true
+   ],
+   [
+    "HEAD",
+    [
+     0.011,
+     -0.3,
+     0.55
+    ],
+    [
+     0.011,
+     -0.62,
+     0.42
+    ],
+    "THORAX",
+    true
+   ],
+   [
+    "MANDIBLE.L",
+    "Bone_022.head",
+    "Bone_020.tail",
+    "HEAD",
+    true
+   ],
+   [
+    "MANDIBLE.R",
+    "Bone_025.head",
+    "Bone_023.tail",
+    "HEAD",
+    true
+   ],
+   [
+    "FORECLAW.L",
+    "Bone_007.head",
+    "Bone_005.tail",
+    "THORAX",
+    true
+   ],
+   [
+    "FORECLAW.R",
+    "Bone_004.head",
+    "Bone_002.tail",
+    "THORAX",
+    true
+   ],
+   [
+    "ELYTRON.L",
+    [
+     0.18,
+     -0.05,
+     0.82
+    ],
+    [
+     0.26,
+     0.6,
+     0.62
+    ],
+    "BODY",
+    true
+   ],
+   [
+    "ELYTRON.R",
+    [
+     -0.16,
+     -0.05,
+     0.82
+    ],
+    [
+     -0.24,
+     0.6,
+     0.62
+    ],
+    "BODY",
+    true
+   ],
+   [
+    "LEG_F_UPPER.L",
+    "Bone_010.head",
+    "Bone_010.tail",
+    "THORAX",
+    true
+   ],
+   [
+    "LEG_F_LOWER.L",
+    "Bone_009.head",
+    "Bone_009.tail",
+    "LEG_F_UPPER.L",
+    true
+   ],
+   [
+    "LEG_F_FOOT.L",
+    "Bone_008.head",
+    "Bone_008.tail",
+    "LEG_F_LOWER.L",
+    true
+   ],
+   [
+    "LEG_F_UPPER.R",
+    "Bone_013.head",
+    "Bone_013.tail",
+    "THORAX",
+    true
+   ],
+   [
+    "LEG_F_LOWER.R",
+    "Bone_012.head",
+    "Bone_012.tail",
+    "LEG_F_UPPER.R",
+    true
+   ],
+   [
+    "LEG_F_FOOT.R",
+    "Bone_011.head",
+    "Bone_011.tail",
+    "LEG_F_LOWER.R",
+    true
+   ],
+   [
+    "LEG_M_UPPER.L",
+    "Bone_016.head",
+    "Bone_016.tail",
+    "THORAX",
+    true
+   ],
+   [
+    "LEG_M_LOWER.L",
+    "Bone_015.head",
+    "Bone_015.tail",
+    "LEG_M_UPPER.L",
+    true
+   ],
+   [
+    "LEG_M_FOOT.L",
+    "Bone_014.head",
+    "Bone_014.tail",
+    "LEG_M_LOWER.L",
+    true
+   ],
+   [
+    "LEG_M_UPPER.R",
+    "Bone_019.head",
+    "Bone_019.tail",
+    "THORAX",
+    true
+   ],
+   [
+    "LEG_M_LOWER.R",
+    "Bone_018.head",
+    "Bone_018.tail",
+    "LEG_M_UPPER.R",
+    true
+   ],
+   [
+    "LEG_M_FOOT.R",
+    "Bone_017.head",
+    "Bone_017.tail",
+    "LEG_M_LOWER.R",
+    true
+   ],
+   [
+    "LEG_H_UPPER.L",
+    "Bone_028.head",
+    "Bone_028.tail",
+    "BODY",
+    true
+   ],
+   [
+    "LEG_H_LOWER.L",
+    "Bone_027.head",
+    "Bone_027.tail",
+    "LEG_H_UPPER.L",
+    true
+   ],
+   [
+    "LEG_H_FOOT.L",
+    "Bone_026.head",
+    "Bone_026.tail",
+    "LEG_H_LOWER.L",
+    true
+   ],
+   [
+    "LEG_H_UPPER.R",
+    "Bone_031.head",
+    "Bone_031.tail",
+    "BODY",
+    true
+   ],
+   [
+    "LEG_H_LOWER.R",
+    "Bone_030.head",
+    "Bone_030.tail",
+    "LEG_H_UPPER.R",
+    true
+   ],
+   [
+    "LEG_H_FOOT.R",
+    "Bone_029.head",
+    "Bone_029.tail",
+    "LEG_H_LOWER.R",
+    true
+   ]
+  ],
+  "legs": [
+   {
+    "chain": [
+     "LEG_F_UPPER.L",
+     "LEG_F_LOWER.L"
+    ],
+    "foot": "LEG_F_FOOT.L",
+    "ik": "IK_LEG_F.L",
+    "pole": "POLE_LEG_F.L",
+    "pole_offset": [
+     0.25,
+     0.0,
+     0.3
+    ]
+   },
+   {
+    "chain": [
+     "LEG_F_UPPER.R",
+     "LEG_F_LOWER.R"
+    ],
+    "foot": "LEG_F_FOOT.R",
+    "ik": "IK_LEG_F.R",
+    "pole": "POLE_LEG_F.R",
+    "pole_offset": [
+     -0.25,
+     0.0,
+     0.3
+    ]
+   },
+   {
+    "chain": [
+     "LEG_M_UPPER.L",
+     "LEG_M_LOWER.L"
+    ],
+    "foot": "LEG_M_FOOT.L",
+    "ik": "IK_LEG_M.L",
+    "pole": "POLE_LEG_M.L",
+    "pole_offset": [
+     0.25,
+     0.0,
+     0.3
+    ]
+   },
+   {
+    "chain": [
+     "LEG_M_UPPER.R",
+     "LEG_M_LOWER.R"
+    ],
+    "foot": "LEG_M_FOOT.R",
+    "ik": "IK_LEG_M.R",
+    "pole": "POLE_LEG_M.R",
+    "pole_offset": [
+     -0.25,
+     0.0,
+     0.3
+    ]
+   },
+   {
+    "chain": [
+     "LEG_H_UPPER.L",
+     "LEG_H_LOWER.L"
+    ],
+    "foot": "LEG_H_FOOT.L",
+    "ik": "IK_LEG_H.L",
+    "pole": "POLE_LEG_H.L",
+    "pole_offset": [
+     0.25,
+     0.0,
+     0.3
+    ]
+   },
+   {
+    "chain": [
+     "LEG_H_UPPER.R",
+     "LEG_H_LOWER.R"
+    ],
+    "foot": "LEG_H_FOOT.R",
+    "ik": "IK_LEG_H.R",
+    "pole": "POLE_LEG_H.R",
+    "pole_offset": [
+     -0.25,
+     0.0,
+     0.3
+    ]
+   }
+  ],
+  "weight_map": {
+   "Bone_000": "_idw",
+   "Bone_001": "_idw",
+   "Bone_010": "LEG_F_UPPER.L",
+   "Bone_009": "LEG_F_LOWER.L",
+   "Bone_008": "LEG_F_FOOT.L",
+   "Bone_013": "LEG_F_UPPER.R",
+   "Bone_012": "LEG_F_LOWER.R",
+   "Bone_011": "LEG_F_FOOT.R",
+   "Bone_016": "LEG_M_UPPER.L",
+   "Bone_015": "LEG_M_LOWER.L",
+   "Bone_014": "LEG_M_FOOT.L",
+   "Bone_019": "LEG_M_UPPER.R",
+   "Bone_018": "LEG_M_LOWER.R",
+   "Bone_017": "LEG_M_FOOT.R",
+   "Bone_028": "LEG_H_UPPER.L",
+   "Bone_027": "LEG_H_LOWER.L",
+   "Bone_026": "LEG_H_FOOT.L",
+   "Bone_031": "LEG_H_UPPER.R",
+   "Bone_030": "LEG_H_LOWER.R",
+   "Bone_029": "LEG_H_FOOT.R",
+   "Bone_022": "MANDIBLE.L",
+   "Bone_021": "MANDIBLE.L",
+   "Bone_020": "MANDIBLE.L",
+   "Bone_025": "MANDIBLE.R",
+   "Bone_024": "MANDIBLE.R",
+   "Bone_023": "MANDIBLE.R",
+   "Bone_007": "FORECLAW.L",
+   "Bone_006": "FORECLAW.L",
+   "Bone_005": "FORECLAW.L",
+   "Bone_004": "FORECLAW.R",
+   "Bone_003": "FORECLAW.R",
+   "Bone_002": "FORECLAW.R"
+  },
+  "weight_default": "THORAX",
+  "idw_bones": [
+   "BODY",
+   "THORAX",
+   "HEAD"
+  ],
+  "idw_power": 2.0,
+  "weight_regions": [
+   {
+    "bone": "ELYTRON.L",
+    "box": [
+     0.03,
+     -0.12,
+     0.62,
+     0.85,
+     0.75,
+     1.0
+    ],
+    "falloff": 0.08
+   },
+   {
+    "bone": "ELYTRON.R",
+    "box": [
+     -0.85,
+     -0.12,
+     0.62,
+     -0.03,
+     0.75,
+     1.0
+    ],
+    "falloff": 0.08
    }
   ]
  }
