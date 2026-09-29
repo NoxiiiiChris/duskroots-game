@@ -1,13 +1,18 @@
 # Open work — 2026-09-29
 
-- A4.5 follow-ups on `claude/inspiring-sammet-6288ba`: merge into `main`
-  only with the user's approval; furniture batch 2 + the new chest look,
+- A4.5 furnishing still open: furniture batch 2 + the new chest look,
   batches 3–4 and world props (alpha-plan §7.2), final UI art for the
   placeholder icons.
-- Next phase per alpha-plan §11: A4.7 terrain v6 (spike with three seeds,
-  look mockups, contour mesher speed-up), then A5 co-op core, A5.5 map,
-  A4.6 caves, A6, A7 (includes the creature re-render at the player's texel
-  density), A7.5 villages and NPCs.
+- A4.7 terrain v6, open points (fresh session, list in
+  [alpha-a47-terrain.md](../../Documentation/progress/alpha-a47-terrain.md#open-handed-to-a-fresh-session-user-2026-09-29-ask-when-reached-do-not-decide)):
+  **digging and shaping on mountains, cliffs and rock walls must work
+  cleanly without glitches or wrong behaviour** (user 2026-09-29); natural
+  rock ground and bare ground (mockups first); streams and waterfalls
+  (ask the approach); ledges and overhangs on real cliffs; landmarks; the
+  contour mesher speed-up and file split.
+- Then per alpha-plan §11: A5 co-op core, A5.5 map, A4.6 caves, A6, A7
+  (includes the creature re-render at the player's texel density), A7.5
+  villages and NPCs.
 - End of the next phase: one new test (at most two runs) and a clean
   rebuilt `tools/check.py` (it still names the deleted suites).
 

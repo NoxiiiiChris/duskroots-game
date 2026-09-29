@@ -4,10 +4,11 @@ Decisions: [alpha-plan §3.2](../alpha-plan.md#32-terrain-v6-decisions-user-2026
 scope and exit criteria: alpha-plan §11. A4.5 follow-ups decided in the same
 session: alpha-plan §7.2 ("Follow-up decisions after the A4.5 build").
 
-Status (2026-09-29): **decided, nothing built.** Work continues on
-`claude/inspiring-sammet-6288ba` (A4.5 branch pulled in, A4.5 merge into
-`main` approved by the user). Order: A4.5 follow-ups first, then the A4.7
-spike.
+Status (2026-09-29): **generator v6 spike and natural rock walls done** on
+`claude/inspiring-sammet-6288ba` (A4.5 follow-ups committed first), then
+merged into `main`; the open points below go to a fresh session (user
+2026-09-29). Relief approved; bare ground and rock ground, streams,
+landmarks, ledges and the mesher speed-up follow.
 
 ## Starting point in the code (checked 2026-09-29)
 
@@ -50,11 +51,154 @@ threads (lock or allocation contention suspected; profile first). The first
 ~5 windowed frames take ~1.5 s together (shader compilation and first loads
 suspected). Ground-cover builds now start at `READY` (`337395d1`).
 
-## Open (ask when reached, do not decide)
+## Spike (2026-09-29)
 
-- Relief numbers from the spike captures (cliff frequency, mountain share,
-  way-up density), stream width/density, landmark frequency.
-- Cliff wall look per biome and bare-ground look per biome (mockups).
+- **Generator v6** (`TerracedWorldGenerator`, contract `r6-terrain-v6`;
+  `WorldDescriptor.GENERATOR_VERSION` 2, v5 worlds listed as unsupported and
+  left untouched): continuous height = continent + hills (flattened in
+  desert/swamp climates) + mountains inside a low-frequency mask; cliff
+  zones (mountains, rarer lowland zones) snap the height down to whole bands
+  (6 m / 2.5 m, blended by the mask), ramp zones keep the continuous slope
+  (cliffs fade out there: the ways up), micro relief on plateaus; peaks
+  capped at 30 m. Stone and snow are mountain biomes.
+- Review tools: `game/tests/capture_terrain_overview.gd` (headless relief
+  maps + statistics per seed) and `capture_terrain_spots.gd` (in-game shots
+  at the nearest tall mountain cliff and lowland cliff; the developer seed
+  `--seed=` / `App.developer_seed` opens the unsaved test world with any
+  seed).
+- Seeds 1-3 over 1.1 x 1.1 km: mountains 9-18 % stone + 9-13 % snow, peaks
+  ~21-24 m, cliff edge cells ~1 % (half of them >= 4 m). User 2026-09-29:
+  keep these amounts.
+- In the game the old wall look failed on tall walls (the 2 m side texture
+  repeats: stacked slabs; walls facing away from the sun almost black; stone
+  tops look like cobbles). User decisions: real relief walls, stylised wall
+  light, natural rock ground (alpha-plan §3.2).
+- **Relief walls, first prototype** (rounded pillars with lobes and a light
+  lip, displaced grid): rejected by the user ("like a plank fence"); replaced
+  by the natural rock walls below.
+
+## Natural rock walls (2026-09-29, second round)
+
+User input: three new references (`art/references/inspo/terrain_cliffs/`:
+a grass meadow mesa of chunky rock blocks, a pit wall of blocky columns
+under an earthy grass rim, a basalt cliff with lit column tops fading dark),
+"it must look natural", use Perlin/Gaussian noise where it helps; after the
+first round: the west side of the lowland mesa still had the old texture,
+the top texture must blend into the rim, and sides facing away from the sun
+must not be lit brightly. Decisions (alpha-plan §3.2): direction approved and
+refined, rock from 0.5 m, warm grey rock under grass, cover as built.
+
+- `TerrainCliffRelief` (rewritten): a natural wall from 0.5 m that faces the
+  camera becomes rock columns (Gaussian widths around 1.1 m, mountain rock
+  x1.5) of stacked blocks. Joints sit in world cells (column chance around a
+  Gaussian mean plus a strata noise band, so joints gather in beds), bend
+  once and slant; a block has a flat front with a ridge (two faces the sun
+  lights differently) and bevels into its column joints (crevices or shallow
+  seams). Block depth follows a seeded rock-mass noise plus Gaussian jitter,
+  its lean a lean-zone noise; lit caps (ledges) appear where a block stands
+  out from the one above, overhangs shade the block below. The rim rises
+  and falls with a noise (groups of columns reach it), the foot flares out
+  per block. A dark backing face behind the rock closes every gap.
+  Everything is world-anchored (u = the base line's screen x, world height,
+  the world seed's `rock_noise`), and each piece is pushed out along the
+  smoothed field-gradient normal at its ends
+  (`TerrainContourMesher._edge_normal`), so pieces of neighbouring
+  triangles and chunks join exactly. Walls below 1.5 m are shallower,
+  0.25 m steps keep the grass edge; walls turning away from the camera fade
+  flat. Collision is unchanged (flat walls, rails, steps).
+- `terrain_cliff.gdshader`: stepped tones from each face's true normal
+  against the sun (`sun_direction` global shader uniform, set by
+  `App.apply_atmosphere`; the sun sits in the west, so south faces read lit,
+  fronts mid, east faces dark), light texel line under cap edges, shade
+  under overhangs, crevice lines, sparse grain and cracks, a darker foot;
+  lit like flat ground (day/night tint), no received sun shadow. Caps carry
+  cover in patches, and the fringe continues the top's own texels
+  (`terrain_texel.gdshaderinc`, shared with `terrain_top.gdshader`) over
+  the rim with hanging blades (grass) or lumps (snow), so the top meets the
+  rim without a line.
+- Review tool `game/tests/capture_cliff_stage.gd`: synthetic round mesas
+  (grass 2.5 m and 1 m, stone 6 m under snow 12 m, desert 2.5 m) meshed by
+  the real mesher and presenter under the game's camera and sun, every wall
+  orientation, a few seconds per run (`artifacts/cliff-stage/`).
+- Measured (headless, 25 chunks each around a seed 1 mountain cliff and a
+  lowland spot): mesher mountain mean 207 -> 224 ms per chunk (+8 %, with
+  the columns memoized per mesher), worst 344 -> 440 ms, 1.6k rock
+  triangles per chunk; lowland 175 -> 181 ms (+3 %). Generator v6 itself:
+  6 ms per chunk state plus 2.2 ms for the mesher's 3-ring cell window.
+  Worker-thread time; the mesher speed-up package addresses it.
+- Code review (Sonnet): no functional bug, collision unchanged; fixed the
+  screen conversions (CardinalFacing), the shared hash/noise helpers
+  (GroundCover's hash, the generator's noise, the texel include), the file
+  split (TerrainCliffRock), the column memo, named tuning values, dead code
+  and stale docs, cap rows in the tops' texel rows. Left for later: one
+  shared integer hash for GroundCover, NaturalPlates, PropGroundNest and the
+  rock (coordinate with the ground-cover session), the mesher split, the
+  packed emit API.
+- Captures: `artifacts/cliff-stage/rock_walls_review*.png`,
+  `artifacts/terrain-spots/` (the pillar prototype in `pillars/`).
+
+## Research (2026-09-29, Sonnet, sources in the session log)
+
+- Cliff looks: the "stacked" cause is the wall UV (2 m vertical period,
+  axis switch at 45 degrees). Options were a procedural wall shader, real
+  relief geometry (chosen), or shader plus Blender edge strips; screen-space
+  depth outlines work on the Compatibility renderer (depth only).
+- Waterfalls: one vertical sheet per drop edge of a stream, stepped
+  scrolling noise (~4 phases at ~11 fps like the user's GIF) or palette
+  cycling, foam bands from UV masks (no depth texture needed), mist as
+  GPUParticles3D.
+- Streams: context-free noise channels have no direction; the recommended
+  pattern is bounded traces per region (sources on high ground descend a
+  low-pass height for at most L and end in a lake or pond, polylines cached
+  per region, every chunk re-traces the sources in reach), water level per
+  stretch = the stepped low-pass height, a waterfall where it drops.
+  One-cell features are erased by the despeckle: streams need >= 2 cells or
+  a sub-cell analytic layer like the flood water.
+- Ways up: our ramp zones are "terrace relaxation" (cheapest, local); a
+  per-region flood-fill check over seeds can validate reachability.
+- Bare ground and trails: edge/foot distance masks (the mesher already
+  emits them), noise patches per biome, trails from a deterministic POI
+  graph (Gabriel/RNG edges) as distance masks; props read the same mask.
+- Landmarks: region grid + hash (jittered), multi-chunk forms as analytic
+  height terms so every chunk agrees.
+- Mesher: likely hotspots are per-triangle allocations (~10 Arrays in
+  `_bands`, `_emit_full` appends), per-sample Dictionaries with 25 taps per
+  level, walls allocating per polygon, `cell()` allocating per call; debug
+  and editor builds add global atomics per allocation (thread contention).
+  Expected 3-6x from a packed-array restructure; a GDExtension core only if
+  still > ~80 ms per chunk or < 4x scaling at 8 workers (measure a release
+  export first).
+- Rock walls, second round (rendering and forms): t3ssel8r-style 3D pixel
+  art = low-poly faceted geometry, few-step light, convex highlights and
+  dark silhouette outlines (depth-only outline pass possible later in the
+  post-processing phase; the Compatibility renderer has no normal buffer);
+  bake per-face data in the mesher and use one banded shader. Pixel-art
+  rock rules: tops lightest on every side, 4-5 tones plus a crevice tone,
+  chunky clusters, uneven sizes (70/30), do not emphasise every joint.
+  Forms: world-anchored prism columns with lit tops at varying heights,
+  strata tiers for tall walls, primary/secondary/tertiary forms (4-8 m
+  masses, 0.7-1.4 m columns, 0.1-0.3 m chamfers); foot rubble and rim tufts
+  as scattered modules are an option for later.
+
+## Open (handed to a fresh session, user 2026-09-29; ask when reached, do not decide)
+
+- **Digging must work cleanly on the new terrain** (user 2026-09-29): the
+  rift tool's shaping and digging on and next to mountains, cliffs and rock
+  walls without glitches or wrong behaviour (rock relief, fringe and caps
+  next to edited columns, dug holes at a cliff foot, raised ground against
+  a wall, rails and steps, undo, edits visible in <= 150 ms).
+- Natural rock ground instead of the cobble texture on stone tops, bare
+  ground (edges, patches, trails, per biome, never at props): look mockups
+  first.
+- Streams and waterfalls (ask the approach: bounded region traces
+  recommended), ledges and overhangs on real cliffs, landmarks (needles and
+  mesas, rift sites, giant trees, stone circles/ruins; ask the frequency).
+- Contour mesher speed-up (profile a release export first; packed arrays;
+  split the 1000+ line file by responsibility).
+- Optional later: foot rubble and rim tufts as scattered modules; a
+  depth-only outline pass in the post-processing phase.
 - Biome variety (magic biome in the generator, grass variants) was not
   chosen this round; ground cover for the other biomes stays on the queue 4
   list.
+- End of the phase: one new test (at most two runs) and a rebuilt
+  `tools/check.py`.

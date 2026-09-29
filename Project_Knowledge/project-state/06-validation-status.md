@@ -8,6 +8,15 @@
   world_props 46/46, terrain_edits 67/67, matter_memory 97/97.
 - Since 2026-09-29 there are no test suites; `tools/check.py` is not a valid
   gate until it is rebuilt at the end of the next phase.
+- A4.7 (2026-09-29): generator v6 maps for seeds 1-3
+  (`capture_terrain_overview.gd`), in-game cliff shots for seeds 1-2
+  (`capture_terrain_spots.gd`, no script errors after the float64 fix) and
+  the cliff stage (`capture_cliff_stage.gd`) reviewed by the user; mesher
+  time with the rock walls measured headless over 25 chunks: mountain mean
+  207 -> 224 ms per chunk (worst 344 -> 440 ms), lowland 175 -> 181 ms;
+  generator v6 6 ms per chunk state. Sonnet code review done, findings
+  fixed or listed as follow-ups.
+  Digging on the new terrain is not verified yet (open, next session).
 - A4.5 follow-ups (2026-09-29): prop stage `capture_prop_stage.gd` presets
   `furniture` and `world` on factor 1 ± 0.15, `creatures` on the target
   heights (0.51 / 0.69 / 1.00 / 0.89 / 0.90 / 0.61 m);

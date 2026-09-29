@@ -8,7 +8,7 @@ nothing here is copied into the game. Third-party images: never ship them.
 
 | Folder | Content | Used for |
 |---|---|---|
-| `terrain_cliffs/` | Cliff plateaus with rounded rock bands and a clean grass lip | A4.7 cliffs (alpha-plan §3.2) |
+| `terrain_cliffs/` | Cliff plateaus with rounded rock bands and a clean grass lip; second set (2026-09-29): a meadow mesa of chunky rock blocks, a pit wall of blocky columns under a grass rim, a basalt cliff with lit column tops | A4.7 cliffs (alpha-plan §3.2) |
 | `water_waterfalls/` | Stepped waterfalls, teal water, stone bridge | A4.7 streams and waterfalls |
 | `ruins_monuments/` | Broken walls, pillars, a portal gate, an arch drawing guide | A4.7 landmarks (ruins, stone circles, rift sites) |
 | `furniture_interior/` | Iso room, tavern props, wooden props (chest, signs, barrel, notice board), furniture icons | A4.5 furniture batch 2; the user singled out the chest (2026-09-29) |
