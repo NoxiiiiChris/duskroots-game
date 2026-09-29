@@ -121,6 +121,7 @@ user references in `artifacts/a47-references/`.
 | Mountain ground (user, 2026-09-29) | **Natural rock** instead of the pack's cobble texture: weathered slabs, cracks, scree, some moss, rock showing through snow; made with the bare-ground mockups |
 | Dug walls (user, 2026-09-29, after stage mockups) | **"Soil" look**: walls the player digs show the biome's material near the surface (earth under grass, forest and swamp, sand in desert and beach, snow in snow; the grass-bank/pack side textures) down to 1 m below the natural surface, and flat natural rock below that, matching the dig yields (biome material to 1 m, stone below). Chosen over "strata" (pack earth + stone side textures, dark stacked slabs in deep mountain cuts) and "rock" (flat rock only). Accompanying rule: natural rock relief never reaches into edited columns, it flattens to flat rock at changed columns and is full from 1.0 m away |
 | Order of the open A4.7 points (user, 2026-09-29) | 1 digging → mesher split + speed-up (moved forward) → rock/bare ground (mockups first) → streams/waterfalls → ledges/landmarks → phase end |
+| Mesher speed-up (user, 2026-09-29, after the release measurement) | **Good enough**: the mesher is split by responsibility and its flat-triangle path is allocation-free; release build 155 ms per chunk and 1.5 s for 25 chunks in parallel, edits visible in 50–80 ms. Continue with the rock/bare ground mockups; re-measure when streams and landmarks add cost, and build a C++ (GDExtension) core only if it then gets tight |
 
 ## 4. The rift tool
 

@@ -9,8 +9,8 @@ Status (2026-09-29): **generator v6 spike and natural rock walls done** on
 merged into `main`; the open points below go to a fresh session (user
 2026-09-29). Relief approved; bare ground and rock ground, streams,
 landmarks, ledges and the mesher speed-up follow.
-The digging package is done on branch `claude/intelligent-rhodes-d40d41`;
-next: the mesher split and speed-up.
+The digging and mesher split/speed-up packages are done on branch
+`claude/intelligent-rhodes-d40d41`; next: rock and bare ground mockups.
 
 ## Starting point in the code (checked 2026-09-29)
 
@@ -198,6 +198,51 @@ prefers the spawn's own terrace.
   ~0.5 m of its column, which stays inside the +-1 cell rebuild reach; the
   stage verify found no mismatch.
 
+## Mesher split and speed-up (2026-09-29)
+
+Commit `c01887e7` on `claude/intelligent-rhodes-d40d41`.
+
+- Split of `terrain_contour_mesher.gd` (1170 lines) by responsibility:
+  `TerrainContourField` (sampling, natural fields, edit CSG, changed-column
+  memo; 400 lines), `TerrainContourWalls` (crossings, collision, wall look,
+  rock fade, dug/natural segments; ~270), `TerrainContourWater` (lakes, ice,
+  flood water; ~95) and the mesher core (build, cells, ramps, bands, tops,
+  emit; ~550). Output unchanged: the `game/tests/bench_terrain_mesher.gd
+  -- 1,2` fingerprints (SHA-256 over every vertex, normal, colour, UV, UV2
+  and collision face; 100 chunks plus per-cell edit rebuilds) are identical
+  to the previous commit; the cliff stage per-cell verify is clean.
+- Profile (editor build, 9 mountain chunks): ~65 % in the per-triangle
+  band/contour path, ~20 % field samples, ~7 % cliff-wall probes, ~9 % emit.
+- Key finding: GDScript Dictionary/Array/Object allocations and reads of
+  shared Dictionaries do not scale across worker threads (micro-benchmark,
+  10 threads: plain math and packed arrays 5x, allocations 0.3-0.6x, shared
+  dictionary reads 0.1x). The mesher allocated ~20 Arrays/Dictionaries per
+  triangle. Flat triangles (all corners on one level, the common case) now
+  skip the band path and write straight into packed arrays: serial -12 %
+  (mountain) to -34 % (lowland) in the editor build.
+- Bug fixed on the way: `_bands` used -1 as "no threshold above", wrong for
+  thresholds below 0 (digs under 0 m: wall-foot shade); now a `NO_ABOVE`
+  sentinel.
+- Release measurement (the user approved downloading the 4.5.2 export
+  templates; only the macOS template was kept because the disk ran full),
+  seed 1, 25 chunks: release 154-159 ms per chunk, all 25 in parallel
+  1.5-1.6 s (2.4-2.7x); editor build 160-270 ms, 1.4-1.7x; debug template
+  258-313 ms, 1.2-1.6x (the debug and editor builds count every allocation
+  in global atomics). Per-cell edit rebuild 5-6.5 ms release.
+- Edit latency in the game (seed 1, editor build, idle world): 50-80 ms for
+  pits, notches, raised ground, undo and redo; the earlier 250-390 ms came
+  from chunk streaming still running during the strokes. The very first
+  stroke of a session took ~200 ms (worker 91 ms): first use of new
+  materials (texture loads, shader compile); see the open point below.
+- World start (editor build, seeds 1-3): 3.7-4.8 s (deadline 10 s); A4.5
+  measured 3.2-4.0 s on v5.
+- User decision 2026-09-29 after the release numbers: the mesher is good
+  enough; continue with point 2 (rock/bare ground mockups); re-measure when
+  streams and landmarks add cost; a C++ (GDExtension) core only if it then
+  gets tight (alpha-plan §3.2).
+- Starter/spawn question answered (user 2026-09-29): spawn placement stays
+  as it is.
+
 ## Research (2026-09-29, Sonnet, sources in the session log)
 
 - Cliff looks: the "stacked" cause is the wall UV (2 m vertical period,
@@ -247,9 +292,10 @@ Order decided by the user 2026-09-29 (alpha-plan §3.2).
 
 - ~~Digging must work cleanly on the new terrain~~ — done, see "Digging on
   the new terrain" above.
-- **Contour mesher split and speed-up** (next): profile a release export
-  first; packed arrays; split the 1000+ line file by responsibility. Edits
-  on v6 take 130-390 ms to show, target <= 150 ms.
+- ~~Contour mesher split and speed-up~~ — done, see "Mesher split and
+  speed-up" above.
+- **Warm up the terrain/dig materials at world start** (first dig ~200 ms,
+  first use of new materials: texture loads, shader compile).
 - Natural rock ground instead of the cobble texture on stone tops, bare
   ground (edges, patches, trails, per biome, never at props): look mockups
   first.
@@ -257,8 +303,6 @@ Order decided by the user 2026-09-29 (alpha-plan §3.2).
   recommended).
 - Ledges and overhangs on real cliffs, landmarks (needles and mesas, rift
   sites, giant trees, stone circles/ruins; ask the frequency).
-- Starter/spawn: spawns can be several hundred metres from the origin and
-  on high terraces (acceptable? not asked yet).
 - Optional later: foot rubble and rim tufts as scattered modules; a
   depth-only outline pass in the post-processing phase.
 - Biome variety (magic biome in the generator, grass variants) was not
