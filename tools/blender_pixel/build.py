@@ -3,6 +3,7 @@
     python3 tools/blender_pixel/build.py rifthollow idle walk
     python3 tools/blender_pixel/build.py rifthollow static            # static 8-direction foundation
     python3 tools/blender_pixel/build.py rifthollow idle --post-only  # reuse existing raw renders
+    python3 tools/blender_pixel/build.py glutkaefer static --style-variant b  # look variant from the raw renders
 
 Python API:  build_character_sprites("rifthollow", ["idle", "walk"])
 Output (generated, git-ignored): build/sprites/<character>/
@@ -33,6 +34,7 @@ BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Bl
 
 PROFILE_OVERRIDE: str | None = None  # set by --profile (e.g. duskroot_pixel_256 alternative)
 BLEND_OVERRIDE: Path | None = None    # set by --blend (variant masters, e.g. face-offset candidates)
+STYLE_VARIANT: str | None = None      # set by --style-variant (character.json "style_variants", post only)
 
 
 def load(character: str) -> tuple[dict, dict]:
@@ -63,12 +65,18 @@ def render_raw(character: str, animation: str, raw_root: Path) -> Path:
     return raw_root / animation / "manifest.json"
 
 
-def export_animation(character: str, animation: str, out_root: Path) -> dict:
+def export_animation(character: str, animation: str, out_root: Path, raw_root: Path | None = None) -> dict:
     char, prof = load(character)
-    manifest = json.loads((out_root / "renders" / "raw" / animation / "manifest.json").read_text())
+    raw_root = raw_root or out_root / "renders" / "raw"
+    manifest = json.loads((raw_root / animation / "manifest.json").read_text())
     order = [d for d in prof["direction_order"] if d in manifest["frames"]]
     raw_paths = [Path(p) for d in order for p in manifest["frames"][d]]
     style = {**char["style"], "bands": char["bands"]}
+    if STYLE_VARIANT:
+        variants = char.get("style_variants", {})
+        if STYLE_VARIANT not in variants:
+            raise SystemExit(f"unknown style variant {STYLE_VARIANT!r}; available: {sorted(variants)}")
+        style.update(variants[STYLE_VARIANT]["style"])
     logical, final, palette = pixelpost.process_frames(raw_paths, prof, char.get("palette"), style)
     n = len(manifest["frames"][order[0]])
     tok = prof["direction_file_tokens"]
@@ -99,6 +107,8 @@ def export_animation(character: str, animation: str, out_root: Path) -> dict:
                                  char["blend"])
     meta["glow_sheet"] = glow_path.name
     meta["glow_note"] = "white = energy-line pixels (same layout as sheet) for the Godot glow shader"
+    if STYLE_VARIANT:
+        meta["style_variant"] = STYLE_VARIANT
     sheets.write_json(out_root / "exports" / "metadata" / f"{character}_{animation}.json", meta)
     ref = Image.open(REPO / char["canonical_reference"]).convert("RGBA")
     contact.contact_sheet([(d, per_dir[d]) for d in order],
@@ -112,12 +122,18 @@ def export_animation(character: str, animation: str, out_root: Path) -> dict:
 def build_character_sprites(character: str, animations: list[str], post_only: bool = False,
                             out_root: Path | None = None) -> list[dict]:
     suffix = "" if not PROFILE_OVERRIDE else "_" + PROFILE_OVERRIDE.removeprefix("duskroot_pixel_")
-    out_root = out_root or REPO / "build" / "sprites" / f"{character}{suffix}"
+    base_root = REPO / "build" / "sprites" / f"{character}{suffix}"
+    raw_root = None
+    if STYLE_VARIANT:  # a look variant re-posts the main build's raw renders into its own folder
+        out_root = out_root or base_root.with_name(f"{base_root.name}_{STYLE_VARIANT}")
+        raw_root = base_root / "renders" / "raw"
+        post_only = True
+    out_root = out_root or base_root
     results = []
     for anim in animations:
         if not post_only:
             render_raw(character, anim, out_root / "renders" / "raw")
-        results.append(export_animation(character, anim, out_root))
+        results.append(export_animation(character, anim, out_root, raw_root))
     preview.build_preview(character, out_root)
     return results
 
@@ -130,10 +146,13 @@ def main() -> None:
     ap.add_argument("--out", type=Path)
     ap.add_argument("--profile", help="override character.json profile (alternative proposals)")
     ap.add_argument("--blend", type=Path, help="render from a variant master instead of character.json blend")
+    ap.add_argument("--style-variant", help="character.json style_variants entry: re-post the main build's raw "
+                                            "renders with that style into build/sprites/<character>_<variant>/")
     a = ap.parse_args()
-    global PROFILE_OVERRIDE, BLEND_OVERRIDE
+    global PROFILE_OVERRIDE, BLEND_OVERRIDE, STYLE_VARIANT
     PROFILE_OVERRIDE = a.profile
     BLEND_OVERRIDE = a.blend
+    STYLE_VARIANT = a.style_variant
     res = build_character_sprites(a.character, a.animations, a.post_only, a.out)
     print(json.dumps([{k: (v if k != "qa" else {"ok": v["ok"], "errors": v["errors"][:5], **v["stats"]})
                        for k, v in r.items()} for r in res], indent=2))

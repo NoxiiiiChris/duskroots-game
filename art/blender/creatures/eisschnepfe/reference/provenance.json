@@ -1,0 +1,128 @@
+{
+ "sheet": "art/blender/creatures/eisschnepfe/reference/eisschnepfe_sheet_8dir.webp",
+ "sheet_sha256": "d4e43e61737d4216b03ac2332af2ef74bafb834f3ed33c0d7a3d1d1eb03c122b",
+ "layout": [
+  "S",
+  "SW",
+  "W",
+  "NW",
+  "E",
+  "SE",
+  "N",
+  "NE"
+ ],
+ "views": {
+  "S": {
+   "file": "art/blender/creatures/eisschnepfe/reference/views/south.png",
+   "sheet_box": [
+    627,
+    350,
+    859,
+    540
+   ],
+   "size": [
+    232,
+    190
+   ],
+   "sha256": "ffa9c1b9513df59ac3ffe61d80b3752d94dd55e949ee1b829bb83b734ae9d66b"
+  },
+  "SW": {
+   "file": "art/blender/creatures/eisschnepfe/reference/views/southwest.png",
+   "sheet_box": [
+    863,
+    355,
+    1035,
+    541
+   ],
+   "size": [
+    172,
+    186
+   ],
+   "sha256": "0b6b2f2fe261a80874045d5521e1dc1b03a0f7313dd373dea45809503b61b165"
+  },
+  "W": {
+   "file": "art/blender/creatures/eisschnepfe/reference/views/west.png",
+   "sheet_box": [
+    1040,
+    358,
+    1274,
+    543
+   ],
+   "size": [
+    234,
+    185
+   ],
+   "sha256": "c5e1c87f262cb0f7eed8524aca8846d435dfc9ff0adf83e4931c28afef50caf0"
+  },
+  "NW": {
+   "file": "art/blender/creatures/eisschnepfe/reference/views/northwest.png",
+   "sheet_box": [
+    1288,
+    355,
+    1462,
+    541
+   ],
+   "size": [
+    174,
+    186
+   ],
+   "sha256": "d711009a937aeee76f39696c07572757972c81a98dea5b8d46f4f2b83c2c0877"
+  },
+  "E": {
+   "file": "art/blender/creatures/eisschnepfe/reference/views/east.png",
+   "sheet_box": [
+    644,
+    643,
+    830,
+    826
+   ],
+   "size": [
+    186,
+    183
+   ],
+   "sha256": "05f580fed7437c958d38a6d2060c535e970294aa8e40367a72d7a9d9cf17465b"
+  },
+  "SE": {
+   "file": "art/blender/creatures/eisschnepfe/reference/views/southeast.png",
+   "sheet_box": [
+    865,
+    646,
+    1033,
+    830
+   ],
+   "size": [
+    168,
+    184
+   ],
+   "sha256": "b83e38ff5eb6ca8192d21d93068a87c4a4adef4cc10cd4ce7aaa56693512f14e"
+  },
+  "N": {
+   "file": "art/blender/creatures/eisschnepfe/reference/views/north.png",
+   "sheet_box": [
+    1057,
+    640,
+    1259,
+    831
+   ],
+   "size": [
+    202,
+    191
+   ],
+   "sha256": "9379e50d0c52dcf19b4d54d7b057e67cf0a55aa70758082e5729c1ed50f041ed"
+  },
+  "NE": {
+   "file": "art/blender/creatures/eisschnepfe/reference/views/northeast.png",
+   "sheet_box": [
+    1295,
+    643,
+    1468,
+    828
+   ],
+   "size": [
+    173,
+    185
+   ],
+   "sha256": "afb382e8509a2641c20031c27e9e5a2e5827adcdd3da3b807d33927726204711"
+  }
+ }
+}
