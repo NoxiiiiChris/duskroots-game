@@ -1,0 +1,14 @@
+{
+  "_notes": "Adds to the AncientRegistry entry (codex_data source ancient_registry): trace notes and the avatar bond; how many are found comes from the progress (traces, bond_open).",
+  "traces_text": [
+    "Riesenwurzel im Wald nördlich der Heimat. Sie ist warm, als fließe noch etwas in ihr.",
+    "Ein Moosling blieb vor ihr stehen und sah lange nach oben.",
+    "Unter dem Hain hallt es, wenn man mit dem Riss-Werkzeug gräbt."
+  ],
+  "bond": [
+    "Verbindung: verschlossen. Noch spricht nichts zurück.",
+    "Fähigkeit I: Wurzelgriff",
+    "Fähigkeit II: Nachwachsen",
+    "Fähigkeit III: Stimme des Waldes"
+  ]
+}
