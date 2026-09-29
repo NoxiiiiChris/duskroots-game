@@ -144,6 +144,8 @@ func _send(id: int, message: Dictionary) -> Error:
 func publish() -> void:
 	if not active or not hosting:
 		return
+	# Running status effects carry their current remaining time.
+	world.sync_effects()
 	for id: int in actors:
 		var actor: String = actors[id]
 		var view: Dictionary = world.state.duplicate(true)

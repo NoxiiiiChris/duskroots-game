@@ -1,7 +1,7 @@
 class_name DuskrootUiScale
 extends RefCounted
 ## All sizes are physical pixels unless explicitly named native.
-const HUD_DESIGN := Vector2i(212,100)
+const HUD_DESIGN := Vector2i(212,114)
 const MARGIN := 16
 const PANEL_WIDTH := 560
 const CONTROL_HEIGHT := 44

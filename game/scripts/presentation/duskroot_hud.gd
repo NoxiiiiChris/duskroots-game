@@ -8,8 +8,13 @@ const ICON_SHADER = preload("res://art/shaders/ui/dr_ui_icon.gdshader")
 const AVATAR_SHADER = preload("res://art/shaders/ui/dr_ui_avatar.gdshader")
 const UiScale = preload("res://scripts/presentation/duskroot_ui_scale.gd")
 const Fade = preload("res://scripts/presentation/duskroot_ui_fade_controller.gd")
+const HudEffects = preload("res://scripts/presentation/duskroot_hud_effects.gd")
 const NATIVE_SIZE := UiScale.HUD_DESIGN
 const MARGIN := 16
+## Native rows below the bars: status effects, location, clock + heading.
+const EFFECTS_ROW_Y := 66
+const LOCATION_ROW_Y := 80
+const CLOCK_ROW_Y := 98
 const FACING_LABELS := {
 	"north":"N", "north-east":"NE", "east":"E", "south-east":"SE",
 	"south":"S", "south-west":"SW", "west":"W", "north-west":"NW"
@@ -41,6 +46,7 @@ var time_label: Label
 var coordinates_label: Label
 var heading_label: Label
 var bars: Array[Control] = []
+var effects_row: HudEffects
 var layout_size := Vector2(NATIVE_SIZE)*2
 var pixel_scale := 2
 var last_state: Dictionary = {}
@@ -144,14 +150,22 @@ func build() -> void:
 		bar.position = Vector2(88,20+index*16)
 		panel.add_child(bar)
 		bars.append(bar)
-	make_texture(preload("res://art/2d/ui/hq_v3/location.png"),Vector2(0,66)).name = "Location"
-	coordinates_label = make_label("X +0.0 Y +0.0 Z +0.0",Vector2(18,66),font)
+	# Active buffs/debuffs right under the bars (fragment mobs, 2026-09-29).
+	effects_row = HudEffects.new()
+	effects_row.name = "StatusEffects"
+	effects_row.position = Vector2(70,EFFECTS_ROW_Y)
+	effects_row.size = Vector2(NATIVE_SIZE.x-70,HudEffects.CELL)
+	effects_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	effects_row.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	panel.add_child(effects_row)
+	make_texture(preload("res://art/2d/ui/hq_v3/location.png"),Vector2(0,LOCATION_ROW_Y)).name = "Location"
+	coordinates_label = make_label("X +0.0 Y +0.0 Z +0.0",Vector2(18,LOCATION_ROW_Y),font)
 	coordinates_label.name = "Coordinates"
-	make_texture(preload("res://art/2d/ui/hq_v3/clock.png"),Vector2(0,84)).name = "Clock"
-	time_label = make_label("DAY 01 · 06:00",Vector2(18,84),font)
+	make_texture(preload("res://art/2d/ui/hq_v3/clock.png"),Vector2(0,CLOCK_ROW_Y)).name = "Clock"
+	time_label = make_label("DAY 01 · 06:00",Vector2(18,CLOCK_ROW_Y),font)
 	time_label.name = "Time"
-	make_texture(preload("res://art/2d/ui/hq_v3/compass.png"),Vector2(142,84)).name = "Compass"
-	heading_label = make_label("LOOK S",Vector2(160,84),font)
+	make_texture(preload("res://art/2d/ui/hq_v3/compass.png"),Vector2(142,CLOCK_ROW_Y)).name = "Compass"
+	heading_label = make_label("LOOK S",Vector2(160,CLOCK_ROW_Y),font)
 	heading_label.name = "Heading"
 	# This layer opts only the HUD out of the world's grain/sharpening and
 	# logical canvas stretch. Menu and world rendering are untouched.
@@ -275,6 +289,8 @@ func refresh(world: RefCounted, session: Node) -> void:
 		bars[1].set_value(vitals.rift_energy/vitals.rift_energy_max)
 		bars[2].set_value(vitals.stamina/vitals.stamina_max)
 	next_state["vitals_revision"] = vitals.revision if vitals!=null else -1
+	var running: StatusEffects = world.player_effects("local") if world.has_method("player_effects") else null
+	effects_row.show_effects(running.shown() if running!=null else [])
 	var record: Entity = world.player_entity("local") if world.has_method("player_entity") else null
 	if record!=null and (record.entity_revision!=entity_revision_seen or record.primary_element!=element_seen):
 		apply_entity_projection(PlayerEntity.projection(record))
