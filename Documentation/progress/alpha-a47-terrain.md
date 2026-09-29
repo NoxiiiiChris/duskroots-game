@@ -341,10 +341,10 @@ Order decided by the user 2026-09-29 (alpha-plan §3.2).
   first use of new materials: texture loads, shader compile).
 - ~~Natural rock ground instead of the cobble texture on stone tops, bare
   ground (edges, patches, per biome, never at props)~~ — done, see "Natural
-  rock ground and bare ground" above. Trails (in the bare-ground decision) are
-  not built.
-- Streams and waterfalls (ask the approach: bounded region traces
-  recommended).
+  rock ground and bare ground" above. Trails deferred to A5.5/A7 (user
+  2026-09-29).
+- Streams and waterfalls: regional traces chosen (user 2026-09-29), see
+  alpha-plan §3.2 "Streams approach".
 - Ledges and overhangs on real cliffs, landmarks (needles and mesas, rift
   sites, giant trees, stone circles/ruins; ask the frequency).
 - Optional later: foot rubble and rim tufts as scattered modules; a
