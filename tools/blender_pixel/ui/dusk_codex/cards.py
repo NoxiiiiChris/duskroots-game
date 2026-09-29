@@ -30,8 +30,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / "props"))
 import world_props  # noqa: E402
+import codex_data  # noqa: E402
 import codex_pages  # noqa: E402
-from page_kit import (ALL, BACKDROPS, BARS, BIG, BORDER, CARD, DIM, ELEMENTS, HEART, HEART_LIGHT, HEART_OFF,  # noqa: E402
+from page_kit import (ALL, BACKDROPS, BARS, BIG, BORDER, CARD, DIM, ELEMENT_NAMES, ELEMENTS, HEART, HEART_LIGHT, HEART_OFF,  # noqa: E402
                       HEART_ON, HEART_STEP, ICON, ICON_PITCH, INSET, LABEL_W, LINE, MAX_STAT, OUTLINE, PANEL,
                       PORTRAIT_H, REPO, ROW, SPEC, TEXT, THUMB, THUMB_GAP, THUMBS, TRACK, backdrop, icon, label, new_page,
                       sprite, thumbnail, title, wrap)
@@ -39,41 +40,37 @@ import pixelfont  # noqa: E402
 from codes import BASE_TONE, TONE_INDEX  # noqa: E402
 
 OUT = REPO / "build/codex/cards"
+TALLY = {"caught": "Gefangen", "defeated": "Besiegt"}
 
-ENTRIES = [
-    {"id": "slime", "no": 1, "name": "Schleim", "kind": "Gallertwesen · Gegner", "level": 2, "element": "water",
-     "elements": ALL, "sprite": "slime/v3", "hearts": 2, "stats": [3, 2, 1],
-     "variants": [("slime/v3", e, False) for e in ("nature", "water", "flame", "sun")],
-     "home": "Überall", "size": "0,5 - 1,0 m", "nature": "Hüpft, beißt",
-     "rule": "Zufällig",
-     "lore": "Gallert aus Rissmaterie. Jeder trägt das Element des Bodens in sich, auf dem er entstand.",
-     "seen": 23, "caught": 0, "defeated": 7},
-    {"id": "moosling", "no": 2, "name": "Moosling", "kind": "Gefährte · Fragment", "level": 4, "element": "nature",
-     "elements": ["nature"], "sprite": "moosling/v3", "hearts": 3, "stats": [2, 3, 4],
-     "variants": [("moosling/v3", "nature", False), ("moosling/v3", None, True)],
-     "home": "Hain, Wald", "size": "0,9 m", "nature": "Neugierig", "rule": "Immer Natur",
-     "lore": "Ein Splitter Sylvaroths. Er hebt den Kopf und hält inne, wenn uralte Spuren nahe sind.",
-     "seen": 4, "caught": 1},
-    {"id": "fadenfuchs", "no": 3, "name": "Fadenfuchs", "kind": "Wildtier · selten", "level": 5, "element": "flame",
-     "elements": ALL, "sprite": "fadenfuchs/v1", "hearts": 3, "stats": [4, 5, 2],
-     "variants": [("fadenfuchs/v1", "flame", False), ("fadenfuchs/v1", "water", False),
-                  ("fadenfuchs/v1_juvenile", "frost", False), ("fadenfuchs/v1", None, True)],
-     "home": "Wald, Wiese", "size": "0,9 · jung 0,6 m", "nature": "Scheu, jagt",
-     "rule": "Zufällig",
-     "lore": "Seine hellen Fäden glühen in der Farbe seines Elements. Wer ihn fangen will, braucht Geduld.",
-     "seen": 2, "caught": 0},
-    {"id": "unknown_frost", "no": 4, "unknown": True, "element": "frost",
-     "rune_name": "Eisklang", "guess": "Frost?", "hint": "Man hört es nur bei Frost, hoch oben zwischen den Felsen. Ein Klirren, dann Stille."},
-    {"id": "unknown_earth", "no": 5, "unknown": True, "element": "earth",
-     "rune_name": "Sandecho", "guess": "Erde?", "hint": "Wo der Boden warm ist, bewegt sich etwas unter dem Sand. Es folgt dem Echo."},
-]
+def being_view(entry: dict, found: dict) -> dict:
+    """What a being's cards show: its definition with resolved texts, plus the player's findings."""
+    t = codex_data.text
+    view = {"id": entry["id"], "no": entry["order"], "element": entry["element"], "name": t(entry["name"]),
+            "unknown": not found.get("discovered", False), "traces": found.get("traces", 0),
+            "seen": found.get("seen", 0), "guess": ELEMENT_NAMES[entry["element"]] + "?",
+            "hint": t(entry.get("hint", ""))}
+    if view["unknown"]:
+        return view
+    if len(entry["variants"]) > THUMBS:
+        raise ValueError(f"{entry['chapter']}/{entry['id']}: {len(entry['variants'])} variants, the card shows {THUMBS}")
+    view.update({k: t(entry[k]) for k in ("kind", "home", "size", "nature", "rule", "lore")},
+                level=entry["level"], sprite=entry["sprite"], hearts=entry["hearts"], stats=entry["stats"],
+                elements=ALL if entry["elements"] == "all" else entry["elements"],
+                variants=[(v.get("sprite"), v.get("element"), v.get("hidden", False)) for v in entry["variants"]])
+    view["tally"] = {k: found[k] for k in ("caught", "defeated") if k in found}
+    return view
+
+
+def being_pages(entry: dict, found: dict, _player: dict) -> list[list[Image.Image]]:
+    view = being_view(entry, found)
+    return [[profile_card(view)], [detail_card(view)]]
 
 
 def profile_card(entry: dict) -> Image.Image:
     page, d = new_page()
     x0, _, x1, _ = CARD
     unknown = entry.get("unknown", False)
-    py = title(d, entry, entry["rune_name"] if unknown else entry["name"], runes=unknown)
+    py = title(d, entry, entry["name"], runes=unknown)   # an undiscovered name stays in runes
     pbox = (x0 + INSET, py, x1 - INSET, py + PORTRAIT_H)
     d.rectangle((pbox[0] - 1, pbox[1] - 1, pbox[2], pbox[3]), fill=OUTLINE)
     backdrop(d, pbox, "unknown" if unknown else entry["element"], entry["id"])
@@ -152,8 +149,8 @@ def detail_card(entry: dict) -> Image.Image:
         icon(d, gx, y + 2, entry["element"], True)
         label(d, (gx + ICON + 4, y), entry["guess"], TEXT)
         y = variants(page, d, [(None, None, True)] * THUMBS, y + LINE + 4)
-        label(d, (lx, y), "Spuren gefunden: 1", DIM)
-        label(d, (lx, y + LINE), "Gesichtet: nie", DIM)
+        label(d, (lx, y), f"Spuren gefunden: {entry['traces']}", DIM)
+        label(d, (lx, y + LINE), f"Gesichtet: {entry['seen'] or 'nie'}", DIM)
         return page
     y = variants(page, d, entry["variants"], y)
     for name, value in (("Heimat", entry["home"]), ("Größe", entry["size"]), ("Wesen", entry["nature"]),
@@ -167,8 +164,7 @@ def detail_card(entry: dict) -> Image.Image:
     d.rectangle(box, fill=PANEL)
     for k, line in enumerate(lines):
         label(d, (lx + 2, box[1] + 2 + LINE * k), line, TEXT)
-    tally = f"Gesichtet {entry['seen']}  " + (f"Besiegt {entry['defeated']}" if "defeated" in entry
-                                               else f"Gefangen {entry['caught']}")
+    tally = f"Gesichtet {entry['seen']}  " + "  ".join(f"{TALLY[k]} {v}" for k, v in entry["tally"].items())
     label(d, (lx, tally_y), tally, DIM, width)
     return page
 
@@ -179,25 +175,39 @@ def shade_table(pages: list[Image.Image]) -> dict:
     return {"%d,%d,%d" % c: [list(t) for t in world_props.ramp(c)[low:low + len(TONE_INDEX)]] for c in sorted(colours)}
 
 
+# Page layouts by entry "layout" (codex_data.LAYOUT_FIELDS): (entry, its findings, the
+# player) -> pages, each page a list of frames (one frame, or an animation). A new layout
+# is one function here plus its required fields in codex_data.
+LAYOUTS = {"being": being_pages, "ancient": codex_pages.ancient_pages, "elements": codex_pages.element_pages}
+if set(LAYOUTS) != set(codex_data.LAYOUT_FIELDS):
+    raise ValueError(f"layouts without pages or fields: {set(LAYOUTS) ^ set(codex_data.LAYOUT_FIELDS)}")
+
+
 def book() -> tuple[list, dict]:
-    """The demo book: (page, frames) in reading order, and the spread each chapter starts on."""
-    beings = {e["id"]: e for e in ENTRIES}
-    order = [("title", [codex_pages.title_page("Rifthollow", 9, 120)]), ("contents", None)]
-    for key in ("slime", "moosling", "fadenfuchs", "unknown_frost", "unknown_earth"):
-        order += [(f"{key}_profile", [profile_card(beings[key])]), (f"{key}_detail", [detail_card(beings[key])])]
-    order += [("elements_legend", [codex_pages.element_legend("flame")]),
-              ("elements_matrix", [codex_pages.element_matrix(f) for f in range(codex_pages.MATRIX_FRAMES)])]
-    order += [(f"sylvaroth_{k}", [img]) for k, img in enumerate(codex_pages.ancient_pages(codex_pages.SYLVAROTH))]
-    spread = {name: i // 2 for i, (name, _) in enumerate(order)}
-    # chapters of the demo: beings, elements and Ancients have pages; an empty chapter
-    # starts where the next filled one does (it would stand right before it)
-    first = {"beings": spread["slime_profile"], "elements": spread["elements_legend"],
-             "ancients": spread["sylvaroth_0"]}
-    starts, following = {}, (len(order) + 1) // 2   # a trailing empty chapter starts on the spread after the last
+    """The book from its data: front matter, then every chapter's entries in order (each
+    entry starts on a left page); the spread each chapter starts on. An empty chapter
+    starts where the next filled one does (or after the last spread) and shows no page number."""
+    found = codex_data.progress()
+    player = found.get("_player", {})
+    order, first, known, total = [("title", None), ("contents", None)], {}, 0, 0
+    for chapter, entries in codex_data.book_entries():
+        for entry in entries:
+            mine = codex_data.findings(entry, found)
+            pages = LAYOUTS[entry["layout"]](entry, mine, player)
+            if len(order) % 2:
+                order.append((f"{chapter['id']}_blank", [codex_pages.blank()[0]]))
+            first.setdefault(chapter["id"], len(order) // 2)
+            order += [(f"{chapter['id']}_{entry['id']}_{k}", frames) for k, frames in enumerate(pages)]
+            if entry["layout"] in codex_data.COUNTED:
+                total += 1
+                known += bool(mine.get("discovered"))
+    starts, following = {}, (len(order) + 1) // 2
     for chapter in reversed(SPEC["chapters"]):
         following = first.get(chapter["id"], following)
         starts[chapter["id"]] = following
-    order[1] = ("contents", [codex_pages.contents_page([2 * starts[c["id"]] + 1 for c in SPEC["chapters"]])])
+    order[0] = ("title", [codex_pages.title_page(player.get("name", ""), known, total)])
+    numbers = [2 * starts[c["id"]] + 1 if c["id"] in first else None for c in SPEC["chapters"]]
+    order[1] = ("contents", [codex_pages.contents_page(numbers)])
     return order, starts
 
 

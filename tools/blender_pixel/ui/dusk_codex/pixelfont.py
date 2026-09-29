@@ -55,6 +55,9 @@ G = {
     ",": ["..", "..", "..", "..", ".X", ".X", "X."],
     ":": [".", ".", "X", ".", ".", "X", "."],
     "-": ["...", "...", "...", "XXX", "...", "...", "..."],
+    "–": ["....", "....", "....", "XXXX", "....", "....", "...."],
+    "—": [".....", ".....", ".....", "XXXXX", ".....", ".....", "....."],
+    "…": [".....", ".....", ".....", ".....", ".....", ".....", "X.X.X"],
     "·": [".", ".", ".", "X", ".", ".", "."],
     "?": [".XXX.", "X...X", "....X", "...X.", "..X..", ".....", "..X.."],
     "!": ["X", "X", "X", "X", "X", ".", "X"],
@@ -85,7 +88,9 @@ def glyph(ch: str, runes: bool = False) -> list[str] | None:
         return None
     if runes and ch.isalnum():
         return RUNES[ord(ch) % len(RUNES)]
-    return G.get(ch, G["?"])
+    if ch not in G:
+        raise ValueError(f"pixel font has no glyph for {ch!r}: add one to pixelfont.G")
+    return G[ch]
 
 
 def expand(text: str) -> str:

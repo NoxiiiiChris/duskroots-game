@@ -32,13 +32,15 @@ sys.path.insert(0, str(HERE.parents[1] / "props"))
 import world_props  # noqa: E402  (C+ ramps: one look for every prop)
 sys.path.insert(0, str(HERE))
 import geometry  # noqa: E402  (layout: frame position of the margin cracks)
-from codes import BASE_TONE, SLOT_BITS, TONE_INDEX  # noqa: E402
+import tab_motion  # noqa: E402
+from codes import BASE_TONE, SLOT_BITS, TONE_INDEX, palette as book_palette  # noqa: E402
 
 SPEC = json.loads((HERE / "codex.json").read_text())
 RAW = REPO / "build/codex/raw"
 OUT = REPO / "build/codex/frames"
 POST = SPEC["post"]
 CUTS = SPEC["light"]["cuts"]
+PALETTE = book_palette(SPEC)
 OUTLINE = tuple(POST["outline"])
 BLOCK_PAGES = (1, 2)  # uv B values of the two block pages (slot + 1)
 NONE = 255   # uv B value: no page
@@ -49,9 +51,7 @@ MOTE_START = 2    # rows above the crack where a mote appears
 def palette() -> tuple[dict, dict]:
     """colour -> (name, kind); name -> five-tone ramp or glow levels."""
     by_colour, tones = {}, {}
-    for name, entry in SPEC["palette"].items():
-        if name == "notes":
-            continue
+    for name, entry in PALETTE.items():
         rgb = tuple(entry["rgb"])
         by_colour[rgb] = (name, entry["kind"])
         if entry["kind"] == "glow":
@@ -154,7 +154,7 @@ def frame(paths: dict, man: dict, flat: float, glow_level: int, crystal_level: i
     uvmap = Image.new("RGBA", (W, H), (0, 0, NONE, 0))
     out, gl, um = art.load(), glow.load(), uvmap.load()
     for p, name in mat.items():
-        kind = SPEC["palette"][name]["kind"]
+        kind = PALETTE[name]["kind"]
         st = folded[p]
         if kind == "glow":
             out[p] = TONES[name][glow_level] + (255,)
@@ -171,7 +171,7 @@ def frame(paths: dict, man: dict, flat: float, glow_level: int, crystal_level: i
     # C+ inner lines: a pixel under or beside a clearly nearer surface.
     for (x, y), d in depth.items():
         name = mat[x, y]
-        if SPEC["palette"][name]["kind"] != "diffuse":
+        if PALETTE[name]["kind"] != "diffuse":
             continue
         for q in ((x, y - 1), (x - 1, y), (x + 1, y)):
             if q in depth and (q not in tab or (x, y) in tab) and d - depth[q] > POST["line_jump"]:
@@ -223,7 +223,8 @@ def post_clip(clip: str, flat: float) -> dict:
         tabs.save(dest / f"tabs_{i:03d}.png")
     meta = {"clip": clip, "frames": len(man["frames"]), "durations_ms": spec["durations_ms"], "loop": spec["loop"],
             "slot_roles": spec.get("slot_roles", {}), "rationale": spec.get("rationale", ""),
-            "flat_light": flat, "frame_size": list(art.size), "tab_path": geometry.tab_paths(clip)}
+            "flat_light": flat, "frame_size": list(art.size), "tab_path": tab_motion.tab_paths(clip),
+            "tab_format": tab_motion.FORMAT}
     (dest / "clip.json").write_text(json.dumps(meta, indent=2))
     return meta
 

@@ -19,13 +19,18 @@ the cover's edge, and the closed book shows all tabs.
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 sys.path.insert(0, str(HERE))
-from codes import SLOT_BITS  # noqa: E402
+sys.path.insert(0, str(HERE.parents[1] / "props"))
+import geometry  # noqa: E402
+import tab_motion  # noqa: E402
+import world_props  # noqa: E402
+from codes import BASE_TONE, SLOT_BITS, TONE_INDEX  # noqa: E402
 
 SPEC = json.loads((HERE / "codex.json").read_text())
 BOOK = REPO / "build/codex"
@@ -35,6 +40,8 @@ SEQUENCE = [("static_closed", 1), ("open", 1), ("idle", 2), ("turn_fwd", 1), ("i
             ("flip_fwd", 1), ("idle", 1), ("turn_fwd", 2), ("idle", 3), ("turn_fwd", 1), ("idle", 2), ("turn_fwd", 1),
             ("idle", 2), ("flip_back", 1), ("idle", 1), ("close", 1), ("static_closed", 1)]
 HOLD_MS = 800   # static frames inside the sequence
+ATLAS = REPO / SPEC["textures"] / "tabs.png"
+TAB_MIN_AREA = 4.0   # px^2: a carried tab seen edge-on is not drawn
 # Spread change per clip and the page index (relative to the open spread's left page 2s) of every slot role.
 SPREAD_STEP = {"turn_fwd": 1, "turn_back": -1, "flip_fwd": 4, "flip_back": -4}
 ROLE_PAGE = {
@@ -103,10 +110,27 @@ function pageFor(c,role,s,tick){const off=(D.rolePage[c]||{})[role]??D.rolePage[
   if(off===undefined)return null;const i=2*s+off;if(i<0||i>=D.pages.length)return null;
   const p=D.pages[i];return pages[p.frames[tick%p.frames.length]];}
 const SHEETS=['A','B','C','D'];
-const sprites={};
-function buildSprites(){const f=pix.static_open[0].frame, t=pix.static_open[0].tabs;
-  for(let p=0;p<t.data.length;p+=4){const id=t.data[p];if(!id)continue;const q=p/4;
-    (sprites[id]=sprites[id]||[]).push([q%f.width,Math.floor(q/f.width),f.data[p],f.data[p+1],f.data[p+2]]);}}
+let atlas=null;
+// A carried tab in perspective: fill its screen parallelogram (o + a u + b v) from the tab
+// atlas (nearest texel, chamfered free end), shade it, then ring it with the navy outline.
+function warpTab(out,chapter,q){const drawn=new Set();
+  fillFace(out,chapter,q,q.w,q.tone_side,drawn,true);fillFace(out,chapter,q,q.v,q.tone,drawn,false);
+  const W=out.width,H=out.height;
+  for(const k of drawn){const x=k%W,y=(k-x)/W;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;
+    if(X<0||Y<0||X>=W||Y>=H||drawn.has(Y*W+X))continue;const i=(Y*W+X)*4;
+    out.data[i]=D.tab.outline[0];out.data[i+1]=D.tab.outline[1];out.data[i+2]=D.tab.outline[2];out.data[i+3]=255;}}}
+// one face of a carried tab: the top samples the atlas, the front edge its seam colour
+function fillFace(out,chapter,q,v,tone,drawn,edge){const det=q.u[0]*v[1]-q.u[1]*v[0];if(Math.abs(det)<D.tab.minArea)return;
+  const W=out.width,H=out.height,xs=[0,q.u[0],v[0],q.u[0]+v[0]],ys=[0,q.u[1],v[1],q.u[1]+v[1]];
+  const x0=Math.max(0,Math.floor(q.o[0]+Math.min(...xs))),x1=Math.min(W-1,Math.ceil(q.o[0]+Math.max(...xs)));
+  const y0=Math.max(0,Math.floor(q.o[1]+Math.min(...ys))),y1=Math.min(H-1,Math.ceil(q.o[1]+Math.max(...ys)));
+  const tw=atlas.width-D.tab.tex0, th=D.tab.h, cu=D.tab.chamfer/tw, cv=D.tab.chamfer/th;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const px=x+0.5-q.o[0],py=y+0.5-q.o[1];
+    const a=(px*v[1]-py*v[0])/det,b=(q.u[0]*py-q.u[1]*px)/det;if(a<0||a>=1||b<0||b>=1)continue;
+    if(edge?a>1-cu:(1-a)/cu+Math.min(b,1-b)/cv<1)continue;  // chamfered free end (the band stops where it starts)
+    const tx=edge?0:D.tab.tex0+Math.floor(a*tw),ty=chapter*th+(edge?0:Math.min(th-1,Math.floor((1-b)*th))),t=(ty*atlas.width+tx)*4;
+    const col=D.tabShade[atlas.data[t]+','+atlas.data[t+1]+','+atlas.data[t+2]][tone],i=(y*W+x)*4;
+    out.data[i]=col[0];out.data[i+1]=col[1];out.data[i+2]=col[2];out.data[i+3]=255;drawn.add(y*W+x);}}
 function closedPose(c,i){return c==='static_closed'||c==='close'||(c==='open'&&i<D.clips[c].frames-1);}
 // chapter index -> sheet whose page carries its tab across the spine in this clip
 const HINGED=['static_closed','open','close'];
@@ -114,14 +138,14 @@ function carried(c,s){const out={};D.chapters.forEach((ch,k)=>{const st=ch.start
   if(HINGED.includes(c)&&s>=1&&st<=s)out[k]='front';  // the tab lives on the front half: it rides the cover
   if(c==='turn_fwd'&&st===s+1)out[k]='A';if(c==='turn_back'&&st===s)out[k]='A';
   SHEETS.forEach((sh,j)=>{if(c==='flip_fwd'&&st===s+j+1)out[k]=sh;if(c==='flip_back'&&st===s-j)out[k]=sh;});});return out;}
-// moving: chapter -> carrying sheet (or 'front') present in this frame
-function tabShown(t,s,closed,moving){const k=t-1, n=D.chapters.length, left=k>=n;
-  if((k%n) in moving)return false;if(closed)return !left;
+// moving: chapter -> its carried tab this frame: a quad to warp, or {rest: side} (show the rendered tab)
+function tabShown(t,s,closed,moving){const k=t-1, n=D.chapters.length, left=k>=n, m=moving[k%n];
+  if(m)return m.rest?(m.rest==='left')===left:false;if(closed)return !left;
   return left===(s>=1&&D.chapters[k%n].start_spread<=s);}
 function composite(c,i,s,tick){const key=c+'|'+i+'|'+s+'|'+cards+'|'+tick;if(cache[key])return cache[key];
   const f=pix[c][i].frame, uv=pix[c][i].uv.data, tb=pix[c][i].tabs.data, out=new ImageData(new Uint8ClampedArray(f.data),f.width,f.height);
   const closed=closedPose(c,i), path=D.clips[c].tab_path[i]||{}, moving={};
-  for(const [k,sh] of Object.entries(carried(c,s)))if(path[sh])moving[k]=sh;
+  for(const [k,sh] of Object.entries(carried(c,s)))if(path[sh])moving[k]=path[sh].rest?path[sh]:path[sh][k];
   for(let p=0;p<tb.length;p+=4){if(tb[p]&&!tabShown(tb[p],s,closed,moving))out.data[p+3]=0;}
   if(cards){const roles=D.clips[c].slot_roles, o=out.data, pageOf={};
     for(let p=0;p<uv.length;p+=4){if(!uv[p+3])continue;const slot=uv[p+2]&D.slotMask, tone=(uv[p+2]>>D.slotBits)-1;
@@ -129,11 +153,7 @@ function composite(c,i,s,tick){const key=c+'|'+i+'|'+s+'|'+cards+'|'+tick;if(cac
       const t=(uv[p+1]*pg.width+uv[p])*4;if(pg.data[t+3]<128)continue;
       const col=D.shade[pg.data[t]+','+pg.data[t+1]+','+pg.data[t+2]][tone];
       o[p]=col[0];o[p+1]=col[1];o[p+2]=col[2];o[p+3]=255;}}
-  const n=D.chapters.length;
-  for(const [k,sh] of Object.entries(moving)){const [dx,dy,side]=path[sh][k];
-    for(const [x,y,r,g,b] of sprites[side==='right'?+k+1:n+ +k+1]||[]){const X=x+dx,Y=y+dy;
-      if(X<0||Y<0||X>=f.width||Y>=f.height)continue;const q=(Y*f.width+X)*4;
-      out.data[q]=r;out.data[q+1]=g;out.data[q+2]=b;out.data[q+3]=255;}}
+  for(const [k,q] of Object.entries(moving))if(!q.rest)warpTab(out,+k,q);
   return cache[key]=out;}
 function contentTick(){return Math.floor(performance.now()/CONTENT_TICK);}
 function show(){const m=D.clips[clip];view.width=glowC.width=m.frame_size[0];view.height=glowC.height=m.frame_size[1];
@@ -165,9 +185,17 @@ document.getElementById('glowbtn').onclick=e=>{const on=document.getElementById(
   b.onclick=()=>{document.getElementById('stage').className=k;document.querySelectorAll('#bgs button').forEach(x=>x.classList.toggle('on',x===b));};
   if(k==='space')b.classList.add('on');document.getElementById('bgs').appendChild(b);});
 setInterval(()=>{if(clip&&pix[clip])view.getContext('2d').putImageData(composite(clip,frame,spread,contentTick()%8),0,0);},CONTENT_TICK/2);
-preload().then(buildSprites).then(startSeq).catch(u=>{document.getElementById('load').textContent='Fehlt: '+u;});
+preload().then(()=>load('tabs.png')).then(a=>{atlas=a;}).then(startSeq).catch(u=>{document.getElementById('load').textContent='Fehlt: '+u;});
 </script></body></html>
 """
+
+
+def tab_shade() -> dict:
+    """Every tab atlas colour through the book's C+ ramp (deep, shadow, base, light), like post.py."""
+    from PIL import Image
+    low = BASE_TONE + min(TONE_INDEX)
+    colours = {c[:3] for c in Image.open(ATLAS).convert("RGBA").get_flattened_data()}
+    return {"%d,%d,%d" % c: [list(t) for t in world_props.ramp(c)[low:low + len(TONE_INDEX)]] for c in sorted(colours)}
 
 
 def main() -> None:
@@ -175,7 +203,9 @@ def main() -> None:
     for clip in SPEC["clips"]:
         meta_path = FRAMES / clip / "clip.json"
         meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
-        if "tab_path" in meta:   # posted by the current post (tab maps and paths)
+        if meta and meta.get("tab_format") != tab_motion.FORMAT:
+            raise SystemExit(f"{meta_path}: posted by an older post.py, re-run post.py (build.py --post-only)")
+        if meta:
             clips[clip] = {k: meta[k] for k in ("frames", "durations_ms", "loop", "rationale", "frame_size", "slot_roles",
                                                 "tab_path")}
     present = set(clips)
@@ -184,7 +214,10 @@ def main() -> None:
             "pages": book["pages"], "chapters": book["chapters"],
             "shade": json.loads((CARDS / "shade.json").read_text()), "rolePage": ROLE_PAGE,
             "spreadStep": SPREAD_STEP, "solo": SOLO_SPREAD,
-            "slotBits": SLOT_BITS, "slotMask": (1 << SLOT_BITS) - 1}
+            "slotBits": SLOT_BITS, "slotMask": (1 << SLOT_BITS) - 1, "tabShade": tab_shade(),
+            "tab": {"tex0": tab_motion.TEX0, "h": SPEC["layout"]["tab_h"], "chamfer": geometry.TAB_CHAMFER,
+                    "outline": SPEC["post"]["outline"], "minArea": TAB_MIN_AREA}}
+    shutil.copy(ATLAS, BOOK / "tabs.png")
     (BOOK / "review.html").write_text(PAGE.replace("__DATA__", json.dumps(data)))
     print(f"review -> {BOOK / 'review.html'}")
 

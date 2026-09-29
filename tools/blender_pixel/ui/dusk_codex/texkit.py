@@ -10,10 +10,12 @@ from pathlib import Path
 
 from PIL import Image
 
+from codes import palette
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 SPEC = json.loads((HERE / "codex.json").read_text())
-PAL = {name: tuple(entry["rgb"]) for name, entry in SPEC["palette"].items() if name != "notes"}
+PAL = {name: tuple(entry["rgb"]) for name, entry in palette(SPEC).items()}
 L = SPEC["layout"]
 PAGE_W, PAGE_H = L["page_w"], L["page_h"]
 BLOCK_W = PAGE_W + L["fore_round"]

@@ -11,7 +11,7 @@
     "2026-09-29 size": "open book ~380x256 native px, shown at 2x like the artefact panels; the codex is its own full menu, everything else hidden",
     "2026-09-29 clips": "open + close, turn forward + back, fast flip, idle",
     "2026-09-29 look": "rift artefact: navy leather, bronze corner fittings and clasp, teal rift crystal on the cover, thin glowing rune lines; parchment pages with corner ornaments; Duskroot palette, navy outline",
-    "2026-09-29 review 1": "turns: variant sanft; timing ok; a spread per being, important beings (Ancients) may take several spreads of text; idle a bit livelier; cover more detailed in the Duskroot style (glowing, energy-charged rift cracks, ...); a table of contents; rebrand: D\u00e4mmerkodex (EN Dusk Codex); coloured chapter tabs",
+    "2026-09-29 review 1": "turns: variant sanft; timing ok; a spread per being, important beings (Ancients) may take several spreads of text; idle a bit livelier; cover more detailed in the Duskroot style (glowing, energy-charged rift cracks, ...); a table of contents; rebrand: Dämmerkodex (EN Dusk Codex); coloured chapter tabs",
     "2026-09-29 chapters": "plan: beings, materials & fusions, shapes, Ancients & lore; added: places & traces, elements, chronicle, companions; later (user): spells, avatars (bonds with the Ancients) and their abilities",
     "2026-09-29 element matrix": "an element-matrix page after the user's circle reference, subtly animated",
     "2026-09-29 review 2": "a tab travels visibly with the turning page when a turn crosses its chapter; the closed book always shows all ten tabs; Avatare is the last chapter; the cover's shadow on the contents while opening stays; fast flips use the sanft curl"
@@ -50,16 +50,13 @@
     "tab_h": 16,
     "tab_first_row": 6,
     "tab_pitch": 20,
-    "tab_z": [
-      1.2,
-      4.6
-    ],
     "rivet": 2,
     "prong": 2,
     "shard_r": 3,
     "tab_split_gap": 20,
     "medallion_bevel": 2.0,
-    "tab_root": 1
+    "tab_root": 1,
+    "tab_thick": 3.4
   },
   "light": {
     "notes": "Render rig key light, rotated steeper for the book (60 deg high, from the upper left front) so a lifted page throws a short shadow; the rim light is off; a white ambient keeps cast shadows at the shadow tone instead of deep. Tone step = light / flat-page light, cut at `cuts` into deep, shadow, base, light. Flat pages stay exactly the authored texture colours.",
@@ -391,86 +388,6 @@
           248
         ]
       ]
-    },
-    "tab_0": {
-      "rgb": [
-        150,
-        52,
-        58
-      ],
-      "kind": "diffuse"
-    },
-    "tab_1": {
-      "rgb": [
-        40,
-        128,
-        122
-      ],
-      "kind": "diffuse"
-    },
-    "tab_2": {
-      "rgb": [
-        176,
-        84,
-        110
-      ],
-      "kind": "diffuse"
-    },
-    "tab_3": {
-      "rgb": [
-        196,
-        140,
-        52
-      ],
-      "kind": "diffuse"
-    },
-    "tab_4": {
-      "rgb": [
-        160,
-        90,
-        60
-      ],
-      "kind": "diffuse"
-    },
-    "tab_5": {
-      "rgb": [
-        58,
-        108,
-        176
-      ],
-      "kind": "diffuse"
-    },
-    "tab_6": {
-      "rgb": [
-        120,
-        80,
-        170
-      ],
-      "kind": "diffuse"
-    },
-    "tab_7": {
-      "rgb": [
-        78,
-        130,
-        70
-      ],
-      "kind": "diffuse"
-    },
-    "tab_8": {
-      "rgb": [
-        44,
-        96,
-        104
-      ],
-      "kind": "diffuse"
-    },
-    "tab_9": {
-      "rgb": [
-        184,
-        156,
-        66
-      ],
-      "kind": "diffuse"
     },
     "tab_mark": {
       "rgb": [
@@ -1084,11 +1001,12 @@
         ".XXXXX.",
         ".XXXXX.",
         "..X.X.."
-      ]
+      ],
+      "layout": "being"
     },
     {
       "id": "companions",
-      "de": "Gef\u00e4hrten",
+      "de": "Gefährten",
       "en": "Companions",
       "rgb": [
         176,
@@ -1160,7 +1078,8 @@
         ".X...X.",
         "..X.X..",
         "...X..."
-      ]
+      ],
+      "layout": "elements"
     },
     {
       "id": "spells",
@@ -1217,7 +1136,9 @@
         "..XXX..",
         ".X.X.X.",
         "X..X..X"
-      ]
+      ],
+      "layout": "ancient",
+      "source": "ancient_registry"
     },
     {
       "id": "avatars",
@@ -1239,10 +1160,13 @@
       ]
     }
   ],
-  "tab_notes": "Chapter tabs: one per chapter on each board (right tabs 0..9, left tabs 10..19), a thin tongue in the board's thickness sticking out tab_out px past the cover edge, so a tab never overlaps the book on screen and hiding it only frees background. Tab i sits at page texel row tab_first_row + i * tab_pitch, plus tab_split_gap for the lower half (the clasp sits between the halves). The front half's tabs exist only while the book lies open (open/close frames have none, the game brings them in after opening). frames/<clip>/tabs_NNN.png marks their pixels (value = tab index + 1) so the game shows each tab on the side its chapter lies on. Each clip.json carries tab_path: per frame and sheet the screen offset (dx, dy) of the sheet's outer edge at every tab row from its rest on the current side, and that side; a tab whose chapter the page carries is drawn there instead of at rest.",
+  "tab_notes": "Chapter tabs: one per chapter on each board (tab map values: right 1..N, left N+1..2N), a thin tongue whose top is flush with the board top (so its texels land on output pixels), tab_thick deep, sticking out tab_out px past the cover edge, so a tab never overlaps the book on screen and hiding it only frees background. Tab i sits at page texel row tab_first_row + i * tab_pitch, plus tab_split_gap for the lower half (the clasp sits between the halves); geometry.py stops the build when the chapters no longer fit the page height. The front half's tabs exist only while the book lies open. frames/<clip>/tabs_NNN.png marks their pixels so the game shows each tab on the side its chapter lies on. Each clip.json carries tab_path (tab_format 2, tab_motion.py): per frame and moving sheet (and the front half while the cover turns) the screen parallelogram of every tab (origin, along, across and front-edge vectors, face tones), or {rest: side} where the rendered tab is exact; a tab whose chapter the page carries is warped from the tab atlas into it.",
   "motes": {
     "notes": "Idle: single energy pixels rise from the margin rift cracks (textures cover_marks.json) on both open boards: rise px per frame, alive `life` of every 6 frames.",
     "rise": 2,
     "life": 3
-  }
+  },
+  "language": "de",
+  "entries_notes": "Entries are data: entries/<chapter id>/<entry id>.json (codex_data.py documents the format); a chapter's 'layout' is the default page layout of its entries, 'source' takes entries from the game (ancient_registry). Player findings live apart (entries/_progress.json for the preview, the save later).",
+  "ancient_hint": "Rissreste tragen ein fremdes Zeichen. Etwas Uraltes der Kraft {element} schläft darin."
 }

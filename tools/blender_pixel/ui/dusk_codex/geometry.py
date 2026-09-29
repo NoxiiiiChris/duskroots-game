@@ -227,6 +227,12 @@ def rivets(m: Mesh, side: int) -> None:
     m.end()
 
 
+LAST_TAB_ROW = L["tab_first_row"] + (CHAPTERS - 1) * L["tab_pitch"] + L["tab_split_gap"] + L["tab_h"]
+if LAST_TAB_ROW > PAGE_H:
+    raise ValueError(f"{CHAPTERS} chapter tabs need {LAST_TAB_ROW} page rows, the page has {PAGE_H}: "
+                     "reduce tab_pitch or tab_h in codex.json")
+
+
 def tab_y(i: int) -> float:
     """World y of chapter tab i's centre (codex.json "tab_notes")."""
     row = L["tab_first_row"] + i * L["tab_pitch"] + (L["tab_split_gap"] if i >= CHAPTERS // 2 else 0)
@@ -238,7 +244,7 @@ def tabs(m: Mesh, side: int) -> None:
     (never over the book on screen), chamfered at the free end; their top samples the
     tab atlas row of the chapter."""
     x0, x1 = COVER_W - L["tab_root"], COVER_W + L["tab_out"]
-    z0, z1 = L["tab_z"]
+    z0, z1 = TC - L["tab_thick"], TC   # top flush with the board: its texels land on output pixels
     half = L["tab_h"] / 2 / SIN
     c = TAB_CHAMFER
     m.begin("tabs_r" if side > 0 else "tabs_l")
@@ -544,58 +550,6 @@ def screen(p) -> tuple[float, float]:
     """Output pixel position of a world point (profile camera, anchor = world origin)."""
     ax, ay = PROFILE["frame_anchor"]
     return ax + p[0], ay - (p[1] * SIN + p[2] * COS)
-
-
-def tab_paths(name: str) -> list[dict]:
-    """Per frame and used sheet: for every chapter row, the screen offset of the sheet's
-    outer edge from its rest on the side it is on now, and that side. A chapter tab the
-    page carries across the spine is drawn at its rest sprite plus this offset.
-    Clips that turn the cover also get "front": the same for the front half's tabs."""
-    clip = SPEC["clips"][name]
-    rows = [min(NV - 1e-6, max(0.0, (tab_y(i) + DP / 2) / DP * NV)) for i in range(CHAPTERS)]   # fractional sheet row
-    reach = COVER_W - PAGE_W   # a resting tab's root sits on the cover edge, this far past the page edge
-    rest = {side: [screen((side * COVER_W, -DP / 2 + j / NV * DP, ZT)) for j in rows] for side in (1, -1)}
-    hinged = any("hinge" in f for f in clip["frames"])
-    out = []
-    for frame, verts in zip(clip["frames"], clip_frames(name)):
-        entry = {}
-        for sheet in frame.get("sheets", {}):
-            r = MESH.parts[f"sheet_{sheet}"]
-            path = []
-            for k, j in enumerate(rows):
-                j0, f = int(j), j - int(j)
-
-                def at(col):   # sheet point at this fractional row, column col
-                    a, b = verts[r.start + j0 * (NS + 1) + col], verts[r.start + (j0 + 1) * (NS + 1) + col]
-                    return [u + (v - u) * f for u, v in zip(a, b)]
-                edge, inner = at(NS), at(NS - 1)
-                t = [a - b for a, b in zip(edge, inner)]
-                n = math.sqrt(sum(c * c for c in t)) or 1.0
-                p = [e + c / n * reach for e, c in zip(edge, t)]   # the tab root follows the page direction
-                side = 1 if p[0] >= 0 else -1
-                sx, sy = screen(p)
-                path.append([round(sx - rest[side][k][0]), round(sy - rest[side][k][1]), "right" if side > 0 else "left"])
-            entry[sheet] = path
-        if hinged:
-            entry["front"] = front_tab_path(frame.get("hinge", 0.0))
-        out.append(entry)
-    return out
-
-
-def front_tab_path(degrees: float) -> list:
-    """Offsets of the front half's tab roots (turning with the cover, sliding with the
-    book) from their rest on the side they are on: the open left board, or the right
-    edge once the root has crossed the spine line."""
-    z = sum(L["tab_z"]) / 2
-    path = []
-    for i in range(CHAPTERS):
-        x, y, zz = hinge((-COVER_W, tab_y(i), z), degrees)
-        x += root_x(degrees)
-        side = 1 if x >= 0 else -1
-        sx, sy = screen((x, y, zz))
-        rx, ry = screen((side * COVER_W, tab_y(i), z))
-        path.append([round(sx - rx), round(sy - ry), "right" if side > 0 else "left"])
-    return path
 
 
 def stretch_report(name: str) -> float:

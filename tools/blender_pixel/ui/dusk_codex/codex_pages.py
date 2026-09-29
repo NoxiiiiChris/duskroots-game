@@ -1,7 +1,7 @@
 """Demo pages of the Dämmerkodex beyond the beings (Pillow only), used by cards.py.
 
 User decisions 2026-09-29: the book is the "Dämmerkodex" with a table of
-contents over ten chapters (codex.json "chapters"); an element-matrix page
+contents over its chapters (codex.json "chapters"); an element-matrix page
 after the user's circle reference, subtly animated; important beings such as
 the Ancients get more text over several pages. Pages here:
 - title page and contents (ink on parchment, the book's own print);
@@ -10,9 +10,9 @@ the Ancients get more text over several pages. Pages here:
   star lines), the celestial triangle sun -> moon -> star inside, each also
   beating one terrestrial element (dotted spokes); energy dots travel along
   every arrow, the badges shimmer in turn, the outer ring turns a step;
-- an Ancient over two spreads (Sylvaroth): profile, the approved tier-1
-  folk-belief lines (a line not found yet stays in runes), traces, the
-  sealed avatar bond (abilities locked).
+- an Ancient (every entry of AncientRegistry): profile, the approved
+  folk-belief lines (a line not found yet stays in runes) and, where its
+  entry file has them, traces and the sealed avatar bond (abilities locked).
 Relations and colours come from the game scripts (page_kit).
 """
 from __future__ import annotations
@@ -26,6 +26,8 @@ from page_kit import (ALL, BEATS, BORDER, CARD, DIM, ELEMENT_NAMES, ELEMENTS, IC
                       PAGE_W, PANEL, SPEC, STRONG, TEXT, WEAK, backdrop, icon, label, new_page, title, wrap)
 from textures import PAL
 
+import codex_data
+
 INK, INK_SOFT, INK_TEAL = PAL["ink"], PAL["ink_soft"], PAL["ink_teal"]
 MATRIX_FRAMES = 8
 MATRIX_MS = 200
@@ -38,6 +40,9 @@ LINE_DIM = 0.42
 ANCIENT_BORDER, ANCIENT_BEVEL = (120, 84, 44), (214, 166, 88)
 HEADING = 2                # pixel-font scale of headings
 TOC_TOP, TOC_PITCH = 40, 17
+PORTRAIT = 86              # Ancient portrait height
+VALUE_X = 52               # value column on the Ancient profile
+EYE_LIFT = 90              # eyes: the force colour lifted
 
 
 def blank():
@@ -85,15 +90,19 @@ def title_page(owner: str, found: int, total: int) -> Image.Image:
     centred(d, y0 + 166, f"Einträge {found} / {total}", INK_SOFT)
     bx0, bx1 = x0 + 30, x1 - 30
     d.rectangle((bx0, y0 + 178, bx1, y0 + 182), outline=INK)
-    d.rectangle((bx0 + 1, y0 + 179, bx0 + 1 + (bx1 - bx0 - 2) * found // total, y0 + 181), fill=INK_TEAL)
+    if total:
+        d.rectangle((bx0 + 1, y0 + 179, bx0 + 1 + (bx1 - bx0 - 2) * found // total, y0 + 181), fill=INK_TEAL)
     rule(d, y1 - 10, x0 + 6, x1 - 6)
     return page
 
 
-def contents_page(start_page: list[int]) -> Image.Image:
-    """Ten chapters: tab-coloured mark with the chapter icon, name, dotted leader, page."""
+def contents_page(start_page: list) -> Image.Image:
+    """Every chapter: tab-coloured mark with the chapter icon, name, dotted leader, page
+    (none for a chapter without entries yet)."""
     page, d = blank()
-    x0, y0, x1, _ = CARD
+    x0, y0, x1, y1 = CARD
+    if y0 + TOC_TOP + len(SPEC["chapters"]) * TOC_PITCH > y1:
+        raise ValueError(f"{len(SPEC['chapters'])} chapters do not fit the contents page: reduce TOC_PITCH")
     centred(d, y0 + 8, "Inhalt", INK, HEADING)
     rule(d, y0 + 28, x0 + 6, x1 - 6)
     for i, chapter in enumerate(SPEC["chapters"]):
@@ -105,7 +114,7 @@ def contents_page(start_page: list[int]) -> Image.Image:
                     d.point((x0 + 6 + k, y + 2 + j), fill=PAL["tab_mark"])
         name = chapter["de"]
         pixelfont.draw(d, (x0 + 19, y + 2), name, INK)
-        num = str(start_page[i])
+        num = "–" if start_page[i] is None else str(start_page[i])
         nx = x1 - 4 - pixelfont.length(num)
         pixelfont.draw(d, (nx, y + 2), num, INK)
         for x in range(x0 + 21 + pixelfont.length(name), nx - 3, 3):
@@ -205,14 +214,14 @@ def _ancient_frame(d) -> None:
         d.rectangle((cx - 1, cy - 1, cx + 1, cy + 1), fill=ANCIENT_BEVEL)
 
 
-def _colossus(d, box) -> None:
+def _colossus(d, box, element: str | None) -> None:
     """The unseen Ancient: a dark colossus against the forest, only its antler crown lit."""
     x0, y0, x1, y1 = box
     cx = (x0 + x1) // 2
     body = (16, 30, 26)
     d.ellipse((cx - 11, y0 + 42, cx + 11, y0 + 64), fill=body)
     d.polygon([(cx - 30, y1), (cx - 18, y0 + 62), (cx + 18, y0 + 62), (cx + 30, y1)], fill=body)
-    lit = ELEMENTS["nature"]
+    lit = ELEMENTS[element] if element else BORDER
     for side in (-1, 1):
         x, y = cx + side * 6, y0 + 44
         for step in range(22):
@@ -222,75 +231,87 @@ def _colossus(d, box) -> None:
             if step in (6, 12, 17):
                 for k in range(1, 6):
                     d.point((x + side * k, y - k // 2), fill=lit)
-    for dx in (-4, 3):
-        d.point((cx + dx, y0 + 52), fill=(214, 255, 190))
+    for dx in (-4, 3) if element else ():   # eyes only on a discovered Ancient
+        d.point((cx + dx, y0 + 52), fill=tuple(min(255, c + EYE_LIFT) for c in lit))
 
 
-def ancient_profile(entry: dict) -> Image.Image:
+def ancient_view(entry: dict, found: dict) -> dict:
+    t = codex_data.text
+    return {"id": entry["id"], "no": entry["order"], "element": entry["element"], "name": t(entry["name"]),
+            "epithet": t(entry.get("epithet", "")), "unknown": not found.get("discovered", False),
+            "traces": f"{found.get('traces', 0)} von {found.get('traces_total', '?')}",
+            "seen": found.get("seen", 0), "resonance": found.get("resonance", 0.0),
+            "fragments": [f.capitalize() for f in entry.get("fragments", [])]}
+
+
+def ancient_profile(view: dict) -> Image.Image:
     page, d = new_page()
     _ancient_frame(d)
     x0, _, x1, y1 = CARD
-    y = title(d, entry, entry["name"])
-    label(d, (x0 + INSET + 2, y), entry["epithet"], DIM)
+    unknown = view["unknown"]
+    y = title(d, view, view["name"], runes=unknown)
+    label(d, (x0 + INSET + 2, y), "???" if unknown else view["epithet"], DIM)
     y += LINE + 2
-    pbox = (x0 + INSET, y, x1 - INSET, y + 86)
+    pbox = (x0 + INSET, y, x1 - INSET, y + PORTRAIT)
     d.rectangle((pbox[0] - 1, pbox[1] - 1, pbox[2], pbox[3]), fill=OUTLINE)
-    backdrop(d, pbox, "nature", entry["id"])
-    _colossus(d, pbox)
+    backdrop(d, pbox, "unknown" if unknown else view["element"], view["id"])
+    _colossus(d, pbox, None if unknown else view["element"])
     y = pbox[3] + 5
-    rows = [("Kraft", "Natur · Leben"), ("Gesehen", "Nie"), ("Spuren", entry["traces"]), ("Fragment", "Moosling")]
-    for name, value in rows:
+    rows = [("Kraft", "???" if unknown else ELEMENT_NAMES[view["element"]]), ("Gesehen", str(view["seen"] or "Nie")),
+            ("Spuren", view["traces"]), ("Fragment", ", ".join(view["fragments"]) or "-")]
+    for name, value in rows[:len(rows) if not unknown else 3]:
         label(d, (x0 + INSET + 2, y), name, DIM)
-        label(d, (x0 + INSET + 52, y), value, TEXT)
+        label(d, (x0 + INSET + VALUE_X, y), value, TEXT)
         y += LINE
     label(d, (x0 + INSET + 2, y + 2), "Resonanz", DIM)
-    d.rectangle((x0 + INSET + 52, y + 5, x1 - INSET - 4, y + 9), fill=OUTLINE)
-    d.rectangle((x0 + INSET + 53, y + 6, x0 + INSET + 53 + 14, y + 8), fill=ELEMENTS["nature"])
-    label(d, (x0 + INSET + 2, y1 - INSET - LINE - 2), "Uralter · Hüter", DIM)
+    bx0, bx1 = x0 + INSET + VALUE_X, x1 - INSET - 4
+    d.rectangle((bx0, y + 5, bx1, y + 9), fill=OUTLINE)
+    fill = round((bx1 - bx0 - 2) * min(1.0, view["resonance"]))
+    if not unknown and fill:
+        d.rectangle((bx0 + 1, y + 6, bx0 + fill, y + 8), fill=ELEMENTS[view["element"]])
+    label(d, (x0 + INSET + 2, y1 - INSET - LINE - 2), "Uralter", DIM)
     return page
 
 
-def ancient_text(entry: dict, heading: str, blocks: list) -> Image.Image:
+def ancient_text(view: dict, heading: str, blocks: list) -> Image.Image:
     """Long text page: blocks of (text, found); lines not found yet stay in runes."""
     page, d = new_page()
     _ancient_frame(d)
     x0, _, x1, y1 = CARD
-    y = title(d, entry, heading)
+    y = title(d, view, heading)
     width = x1 - x0 - 2 * INSET - 10
     for text, found in blocks:
         lines = wrap(text, width, runes=not found)
         box = (x0 + INSET, y + 1, x1 - INSET - 1, y + 5 + LINE * len(lines))
         if box[3] > y1 - INSET - LINE - 4:
-            raise ValueError(f"{entry['id']} {heading}: text does not fit the page, shorten it or add a page")
+            raise ValueError(f"{view['id']} {heading}: text does not fit the page, shorten it or add a page")
         d.rectangle(box, fill=PANEL)
-        d.line((box[0], box[1], box[0], box[3]), fill=ELEMENTS["nature"] if found else BORDER)
+        d.line((box[0], box[1], box[0], box[3]), fill=ELEMENTS[view["element"]] if found else BORDER)
         for k, line in enumerate(lines):
             label(d, (x0 + INSET + 5, box[1] + 2 + LINE * k), line, TEXT if found else DIM, runes=not found)
         y = box[3] + 5
     return page
 
 
-def ancient_pages(entry: dict) -> list[Image.Image]:
-    lines = [(text, k < entry["lines_found"]) for k, text in enumerate(entry["belief"])]
-    missing = len(lines) - entry["lines_found"]
-    beliefs = lines + ([(f"Noch {missing} Zeile zu finden.", True)] if missing else [])
-    return [ancient_profile(entry),
-            ancient_text(entry, "Volksglaube", beliefs),
-            ancient_text(entry, "Spuren", entry["traces_text"]),
-            ancient_text(entry, "Avatar-Bund", entry["bond"])]
+def ancient_pages(entry: dict, found: dict, _player: dict) -> list[list[Image.Image]]:
+    """Discovered: profile, folk belief (unfound lines in runes), and when the entry has them
+    its traces and the avatar bond; undiscovered: profile in runes and a hint."""
+    t = codex_data.text
+    view = ancient_view(entry, found)
+    if view["unknown"]:
+        hint = SPEC["ancient_hint"].format(element=ELEMENT_NAMES[entry["element"]])
+        return [[ancient_profile(view)], [ancient_text(view, "Hinweis", [(hint, True)])]]
+    seen = found.get("lines_found", 0)
+    lines = [(t(line), k < seen) for k, line in enumerate(entry.get("belief", []))]
+    missing = len(lines) - seen
+    pages = [[ancient_profile(view)],
+             [ancient_text(view, "Volksglaube", lines + ([(f"Noch {missing} Zeile(n) zu finden.", True)] if missing > 0 else []))]]
+    for key, heading, count in (("traces_text", "Spuren", "traces"), ("bond", "Avatar-Bund", "bond_open")):
+        if entry.get(key):
+            pages.append([ancient_text(view, heading, [(t(x), k < found.get(count, 0)) for k, x in enumerate(entry[key])])])
+    return pages
 
 
-SYLVAROTH = {
-    "id": "sylvaroth", "no": 1, "name": "Sylvaroth", "epithet": "Der Hüter der Wurzeln", "element": "nature",
-    "traces": "2 von 5", "lines_found": 2,
-    # Approved tier-1 lines (Documentation/domains/narrative-and-cultures/ancient-teaser-lines.md).
-    "belief": ["„Die Alten sagen, jeder Baum im Wald ist nur ein Finger derselben Hand.“",
-               "„Wer im Wald ein Grab gräbt, findet am nächsten Morgen Wurzeln darin - nie Knochen.“",
-               "„Man erzählt, der Hüter sei gestorben. Aber warum wächst das Moos dann immer nach Norden?“"],
-    "traces_text": [("Riesenwurzel im Wald nördlich der Heimat. Sie ist warm, als fließe noch etwas in ihr.", True),
-                    ("Ein Moosling blieb vor ihr stehen und sah lange nach oben.", True),
-                    ("Unter dem Hain hallt es, wenn man mit dem Riss-Werkzeug gräbt.", False)],
-    "bond": [("Verbindung: verschlossen. Noch spricht nichts zurück.", True),
-             ("Fähigkeit I: Wurzelgriff", False), ("Fähigkeit II: Nachwachsen", False),
-             ("Fähigkeit III: Stimme des Waldes", False)],
-}
+def element_pages(_entry: dict, _found: dict, player: dict) -> list[list[Image.Image]]:
+    """The elements chapter: legend (the player's element marked) and the animated circle."""
+    return [[element_legend(player.get("element", "flame"))], [element_matrix(f) for f in range(MATRIX_FRAMES)]]
