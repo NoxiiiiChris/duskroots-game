@@ -176,9 +176,12 @@ func _process(_delta: float) -> void:
 func _run_jobs(since: int) -> Array:
 	var budget := FRAME_BUDGET_USEC if status=="READY" else LOADING_BUDGET_USEC
 	var slowest := ["",0.0]
-	# Ground cover builds only run in frames without other jobs (terrain,
-	# collision and props settle first).
-	while not _jobs.is_empty() or cover.has_queued():
+	# Ground cover builds only run once the world is READY (measured
+	# 2026-09-29: ~0.4 s of a 3.4 s start, quadrants built twice while the
+	# neighbours load) and then only in frames without other jobs (terrain,
+	# collision and props settle first); the nearest quadrant comes first.
+	var covers := status=="READY"
+	while not _jobs.is_empty() or (covers and cover.has_queued()):
 		var job: Callable
 		var name := "cover"
 		if not _jobs.is_empty():

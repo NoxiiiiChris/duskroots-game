@@ -10,7 +10,9 @@ extends Node3D
 ## It also owns the build queue: one GroundCover build per chunk quadrant,
 ## queued after a chunk's props (and after every edit swap), merged (a
 ## quadrant queued again before it is built is built once) and run by
-## GeneratedWorld only in frames without other jobs. Each new cover replaces
+## GeneratedWorld once the world is READY, only in frames without other jobs,
+## nearest quadrant to the focus first (the grass grows in right after the
+## start, user 2026-09-29). Each new cover replaces
 ## the quadrant's old one in the same job, so the grass never blinks out
 ## (user 2026-09-28: no visible reloading).
 
@@ -41,6 +43,7 @@ var _next_trail := 0
 var _last_stamp: Dictionary = {}     # instance id -> Vector2
 var _emitters: Dictionary = {}       # instance id -> CPUParticles3D
 var _queued: Dictionary = {}         # "chunk key|quadrant" -> [body, origin, quadrant]
+var _centres: Dictionary = {}        # "chunk key|quadrant" -> quadrant centre (x, z)
 static var _bit_mesh: QuadMesh
 
 func configure(owner_world: GeneratedWorld) -> void:
@@ -104,7 +107,9 @@ func queue(body: StaticBody3D, coord: ChunkCoord, quadrants: Array = [0,1,2,3]) 
 	var key: String = body.get_meta("chunk_key")
 	for quadrant: int in quadrants:
 		var origin := Vector2((coord.x*2+quadrant%2)*QUADRANT_METRES,(coord.y*2+quadrant/2)*QUADRANT_METRES)
-		_queued["%s|%d" % [key,quadrant]] = [body,origin,quadrant]
+		var id := "%s|%d" % [key,quadrant]
+		_queued[id] = [body,origin,quadrant]
+		_centres[id] = origin+Vector2.ONE*QUADRANT_METRES*0.5
 
 ## A chunk's new props shape the cover next door too (stands cross chunk
 ## borders): the resident neighbours' quadrants along the shared border are
@@ -129,15 +134,24 @@ func queue_neighbours(coord: ChunkCoord) -> void:
 func has_queued() -> bool:
 	return not _queued.is_empty()
 
-## The oldest queued build as a job (removed from the queue).
+## The queued build nearest to the world focus as a job (removed from the queue).
 func next_build() -> Callable:
+	var focus := Vector2(world.focus.x,world.focus.z)
 	var id: String = _queued.keys()[0]
+	var best := INF
+	for key: String in _queued:
+		var distance := (_centres[key] as Vector2).distance_squared_to(focus)
+		if distance<best:
+			best = distance
+			id = key
 	var job := _build.bindv(_queued[id])
 	_queued.erase(id)
+	_centres.erase(id)
 	return job
 
 func clear_queue() -> void:
 	_queued.clear()
+	_centres.clear()
 
 func _build(body: StaticBody3D, origin: Vector2, quadrant: int) -> void:
 	if not is_instance_valid(body) or world.terrain.get(str(body.get_meta("chunk_key")))!=body: return
