@@ -18,10 +18,13 @@ const CRACK_SHADER := preload("res://art/shaders/character/dr_creature_crack_glo
 const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const ACCELERATION := 10.0
-## Walk-type clips play at the rate that keeps the feet planted
-## (library.json ground_cycle_m), within these bounds.
+## Ground clips play at the rate that keeps the feet planted (library.json
+## ground_cycle_m), from MIN_ANIMATION_RATE up to their cap: walks at most
+## 12 fps on the 10 fps grid (like the player's walk), sprints coupled to the
+## speed (like the player's run, user 2026-09-29).
 const MIN_ANIMATION_RATE := 0.5
-const MAX_ANIMATION_RATE := 4.0
+const WALK_MAX_RATE := 1.2
+const RUN_MAX_RATE := 4.0
 ## Seconds a corpse stays before the spawner removes it.
 const CORPSE_SECONDS := 2.4
 ## Hit reaction: the body is shoved this far from the attacker (m).
@@ -50,8 +53,8 @@ var push_radius := 0.3
 ## character.json bands.glow (sRGB 0..255) and the glow strength in the game.
 var glow_colour := Vector3.ZERO
 var glow_strength := 1.4
-## Clips whose playback follows the ground speed.
-var ground_clips: Array[String] = []
+## Clips whose playback follows the ground speed -> their rate cap.
+var ground_clips: Dictionary = {}
 ## library.json and SpriteFrames per creature, shared by every individual.
 static var _libraries: Dictionary = {}
 
@@ -339,10 +342,10 @@ func _apply_pivot() -> void:
 ## clips to the ground speed.
 func play_loop(clip: String, ground_speed: float = -1.0) -> void:
 	if _clip!=clip or not visual.is_playing(): _start(clip)
-	if ground_speed>=0.0 and clip in ground_clips:
+	if ground_speed>=0.0 and ground_clips.has(clip):
 		var cycle_seconds := float(_library(data_root).cycle_seconds.get(clip,0.0))
 		var metres := float(data.get("ground_cycle_m",{}).get(clip,0.0))
-		visual.speed_scale = clampf(ground_speed/(metres/maxf(MIN_CYCLE_SECONDS,cycle_seconds)),MIN_ANIMATION_RATE,MAX_ANIMATION_RATE) if metres>0.0 else 1.0
+		visual.speed_scale = clampf(ground_speed/(metres/maxf(MIN_CYCLE_SECONDS,cycle_seconds)),MIN_ANIMATION_RATE,float(ground_clips[clip])) if metres>0.0 else 1.0
 	else:
 		visual.speed_scale = 1.0
 
@@ -383,7 +386,9 @@ func clip_weight() -> float:
 	return float(weights[visual.frame]) if visual.frame<weights.size() else 0.0
 
 func _process(_delta: float) -> void:
-	if data.is_empty() or visual.sprite_frames==null or _clip.is_empty(): return
+	# Follows the shown animation (also before the first state tick started a
+	# clip), so the glow shaders never sample an unset frame.
+	if data.is_empty() or visual.sprite_frames==null or not visual.sprite_frames.has_animation(visual.animation): return
 	var heights: Array = data.get("height_px",{}).get(_clip,[])
 	var frame := visual.frame
 	var lift := CardinalFacing.upright_metres(float(heights[frame]),visual.pixel_size) if frame<heights.size() else 0.0

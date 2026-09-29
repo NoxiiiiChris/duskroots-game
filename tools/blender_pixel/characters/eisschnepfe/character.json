@@ -128,6 +128,7 @@
   }
  },
  "canonical_reference": "art/blender/creatures/eisschnepfe/reference/frame320/south.png",
+ "canonical_reference_sha256": "205fc42521e0800246f296f63324c55a71271bd2c559a559d2e9d1bf1deb8456",
  "reference_dir": "art/blender/creatures/eisschnepfe/reference/frame320",
  "compare": {
   "title": "Eisschnepfe",

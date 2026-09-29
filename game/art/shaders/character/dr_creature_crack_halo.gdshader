@@ -8,7 +8,8 @@ render_mode blend_add, unshaded, cull_disabled, depth_draw_never, specular_disab
 #include "res://art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc"
 #include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
 
-uniform sampler2D frame_texture : source_color, filter_nearest;
+// Unset (before the first frame is handed over) it draws nothing, never a white quad.
+uniform sampler2D frame_texture : source_color, filter_nearest, hint_default_transparent;
 uniform vec4 element_tint = vec4(1.0);
 uniform vec3 crack_colour = vec3(238.0, 182.0, 116.0);   // sRGB 0..255
 uniform vec2 texel_size = vec2(0.008928571);   // 1 / 112, set from library.json frame_size

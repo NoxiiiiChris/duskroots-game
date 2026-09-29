@@ -19,7 +19,8 @@ const GLOW_COLOUR := Vector3(236.0,176.0,84.0)
 const GLOW_STRENGTH := 0.6
 const MAX_HEALTH := 156.0
 const WALK_SPEED := 0.5
-const RAM_SPEED := 4.5
+## The ram sprint (user 2026-09-29: 2 m/s, feet planted, coupled playback).
+const RAM_SPEED := 2.0
 const WANDER_RADIUS := 5.0
 ## Calm spells (s, min..max) and the chance of the rock pose.
 const CALM_SECONDS := Vector2(4.0,10.0)
@@ -71,7 +72,7 @@ func _init() -> void:
 	push_radius = PUSH_RADIUS
 	glow_colour = GLOW_COLOUR
 	glow_strength = GLOW_STRENGTH
-	ground_clips = ["walk","ram"]
+	ground_clips = {"walk":WALK_MAX_RATE,"ram":RUN_MAX_RATE}
 
 func _first_state() -> String:
 	return "calm"

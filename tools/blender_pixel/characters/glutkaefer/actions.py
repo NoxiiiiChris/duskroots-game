@@ -81,7 +81,8 @@ IDLE_POSES = [
 # --- WALK: tripod gait (F.L + M.R + H.L alternate with F.R + M.L + H.R), 8 poses x 100 ms, in place.
 # A stance foot slides from +A to -A over four poses (planted when the playback follows
 # ground_cycle_m), then swings forward over four lifted poses. The body rocks toward the stance side.
-A = 0.06
+# Doubled 2026-09-29 (user): the walk carries the patrol at 0.3 m/s and the chase at ~12 fps.
+A = 0.12
 LIFT = 0.05
 TRIPODS = (["IK_LEG_F.L", "IK_LEG_M.R", "IK_LEG_H.L"], ["IK_LEG_F.R", "IK_LEG_M.L", "IK_LEG_H.R"])
 _STANCE = [A, A / 3, -A / 3, -A]

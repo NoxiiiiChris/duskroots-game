@@ -21,8 +21,10 @@ const PUSH_RADIUS := 0.45
 const GLOW_COLOUR := Vector3(255.0,148.0,52.0)
 const GLOW_STRENGTH := 1.6
 const MAX_HEALTH := 104.0
-const PATROL_SPEED := 1.2
-const CHASE_SPEED := 3.4
+## Walk pace (user 2026-09-29): the walk clip carries both with planted feet,
+## the chase at about its 12 fps cap.
+const PATROL_SPEED := 0.3
+const CHASE_SPEED := 0.43
 ## Zigzag patrol inside the territory: leg length and turn (deg) per leg.
 const TERRITORY_RADIUS := 6.0
 const ZIGZAG_LEG := 2.5
@@ -68,7 +70,7 @@ func _init() -> void:
 	push_radius = PUSH_RADIUS
 	glow_colour = GLOW_COLOUR
 	glow_strength = GLOW_STRENGTH
-	ground_clips = ["walk"]
+	ground_clips = {"walk":WALK_MAX_RATE}
 
 func _first_state() -> String:
 	heading = roll()*TAU

@@ -88,7 +88,8 @@ IDLE_POSES = [
 
 # --- WALK: diagonal sequence (FL + HR, then FR + HL), 8 poses x 100 ms, in place; the spine snakes
 # (chest and hips turn against each other) and the tail swings with it.
-A = 0.07
+# Doubled 2026-09-29 (user): 0.5 m/s at ~12 fps with planted feet.
+A = 0.14
 LIFT = 0.04
 _STANCE = [A, A / 3, -A / 3, -A]
 _SWING = [(-A / 2, LIFT * 0.6), (0.0, LIFT), (A / 2, LIFT * 0.6), (A, LIFT * 0.15)]

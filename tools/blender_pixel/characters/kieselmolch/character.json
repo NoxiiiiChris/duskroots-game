@@ -121,6 +121,7 @@
   }
  },
  "canonical_reference": "art/blender/creatures/kieselmolch/reference/frame192/south.png",
+ "canonical_reference_sha256": "9ae349d48ad855e832bdb780c00fa621c68f2ef34f46848d5c63ffe0bc296059",
  "reference_dir": "art/blender/creatures/kieselmolch/reference/frame192",
  "compare": {
   "title": "Kiesel-Molch",
@@ -276,8 +277,8 @@
      1
     ]
    },
-   "ground_cycle_m": 0.1659,
-   "ground_cycle_note": "game metres per loop: 0.280 master m x 0.5925 (neutral stride; rescaled with the chosen stride)"
+   "ground_cycle_m": 0.3318,
+   "ground_cycle_note": "game metres per loop: 0.560 master m x 0.5925 (stride doubled, user 2026-09-29)"
   },
   "graze": {
    "action": "KIESELMOLCH_GRAZE",

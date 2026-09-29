@@ -44,8 +44,9 @@ const EXPECTED_M := {"bed":[0.8,1.2],"table":[0.7,0.8],"chair":[0.85,1.05],"lamp
 ## 2026-09-29); checked instead of the model factor.
 const TARGET_READS_M := {"slime small":0.5,"slime":0.7,"slime large":1.0,"moosling":0.9,
 	"fadenfuchs":0.9,"fadenfuchs juvenile":0.63,
-	# Fragment mobs (user 2026-09-29): height + ground depth x tan(25 deg) of the chosen metric sizes.
-	"glutkaefer":0.93,"eisschnepfe":0.95,"kieselmolch":1.08}
+	# Fragment mobs (user 2026-09-29): the chosen metric sizes (beetle 0.54 m high / 0.84 m long, bird
+	# 0.55 m perched, molch 1.3 m long with its tail up) projected at 25 deg, the highest point at mid-body.
+	"glutkaefer":0.76,"eisschnepfe":0.77,"kieselmolch":0.97}
 ## Reference person for the size check (an upright box of this height and depth).
 const PERSON_M := 1.75
 const PERSON_DEPTH_M := 0.3
@@ -229,6 +230,8 @@ func _creature(kind: String, variant: String) -> Dictionary:
 			node = fox
 		"glutkaefer","eisschnepfe","kieselmolch":
 			var mob: FragmentMob = {"glutkaefer":Glutkaefer,"eisschnepfe":Eisschnepfe,"kieselmolch":Kieselmolch}[kind].new()
+			# Glows in its Ancient's force, as spawned in the game.
+			entity.primary_element = AncientRegistry.fragment_element(kind)
 			mob.configure(entity,reference,ground,1)
 			stage.add_child(mob)
 			node = mob

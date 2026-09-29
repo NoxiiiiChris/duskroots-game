@@ -87,7 +87,7 @@ func _init() -> void:
 	push_radius = PUSH_RADIUS
 	glow_colour = GLOW_COLOUR
 	glow_strength = GLOW_STRENGTH
-	ground_clips = ["hop"]
+	ground_clips = {"hop":WALK_MAX_RATE}
 
 func _first_state() -> String:
 	return "perch"

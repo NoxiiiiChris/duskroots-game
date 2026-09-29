@@ -1,0 +1,425 @@
+{
+ "schema_version": 2,
+ "character": "eisschnepfe",
+ "version": "v1",
+ "source": "duskroot_blender_pixel_pipeline",
+ "profile": "duskroot_pixel_creature_320",
+ "frame_size": [
+  320,
+  320
+ ],
+ "pivot": [
+  160,
+  236
+ ],
+ "directions": [
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+  "north",
+  "north-east",
+  "east",
+  "south-east"
+ ],
+ "loop": {
+  "perch": true,
+  "hop": true,
+  "takeoff": false,
+  "flap": true,
+  "glide": true,
+  "dive": false,
+  "frostfieder": false,
+  "land": false,
+  "hurt": false,
+  "death": false
+ },
+ "timing_ms": {
+  "perch": [
+   300,
+   300,
+   300,
+   300,
+   300,
+   300
+  ],
+  "hop": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "takeoff": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "flap": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "glide": [
+   200,
+   200,
+   200,
+   200
+  ],
+  "dive": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   200
+  ],
+  "frostfieder": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "land": [
+   100,
+   100,
+   100,
+   200,
+   200
+  ],
+  "hurt": [
+   100,
+   100,
+   100
+  ],
+  "death": [
+   100,
+   100,
+   100,
+   100,
+   200,
+   200,
+   300,
+   300
+  ]
+ },
+ "height_px": {
+  "perch": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hop": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "takeoff": [
+   0,
+   0,
+   -7,
+   -14,
+   -20,
+   -24
+  ],
+  "flap": [
+   -24,
+   -24,
+   -24,
+   -24,
+   -24,
+   -24
+  ],
+  "glide": [
+   -24,
+   -24,
+   -24,
+   -24
+  ],
+  "dive": [
+   -24,
+   -31,
+   -37,
+   -34,
+   -31,
+   -27,
+   -24
+  ],
+  "frostfieder": [
+   -24,
+   -24,
+   -24,
+   -24,
+   -24,
+   -24,
+   -24,
+   -24
+  ],
+  "land": [
+   -24,
+   -14,
+   0,
+   0,
+   0
+  ],
+  "hurt": [
+   0,
+   0,
+   0
+  ],
+  "death": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "movement_weights": {
+  "perch": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hop": [
+   0,
+   1,
+   1,
+   1,
+   0,
+   0
+  ],
+  "takeoff": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "flap": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "glide": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "dive": [
+   0,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0
+  ],
+  "frostfieder": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "land": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hurt": [
+   0,
+   0,
+   0
+  ],
+  "death": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "events": {
+  "dive": {
+   "active_ms": [
+    300,
+    500
+   ],
+   "impact_ms": 300,
+   "recovery_ms": 800
+  },
+  "frostfieder": {
+   "active_ms": [
+    300,
+    500
+   ],
+   "impact_ms": 300,
+   "recovery_ms": 800
+  }
+ },
+ "frame_semantics": {
+  "perch": [
+   "still",
+   "crest_shiver",
+   "look",
+   "hold",
+   "look_back",
+   "settle"
+  ],
+  "hop": [
+   "crouch",
+   "push",
+   "air",
+   "reach",
+   "land",
+   "recover"
+  ],
+  "takeoff": [
+   "crouch",
+   "spring",
+   "down_1",
+   "up",
+   "down_2",
+   "level"
+  ],
+  "flap": [
+   "top",
+   "early_down",
+   "level",
+   "bottom",
+   "recovery",
+   "up"
+  ],
+  "glide": [
+   "level",
+   "flex_down",
+   "level",
+   "flex_up"
+  ],
+  "dive": [
+   "level",
+   "sweep_back",
+   "steep",
+   "strike",
+   "impact",
+   "pull_up",
+   "level"
+  ],
+  "frostfieder": [
+   "hover",
+   "rear",
+   "wings_back",
+   "sweep",
+   "follow",
+   "hold",
+   "recover",
+   "hover"
+  ],
+  "land": [
+   "approach",
+   "flare",
+   "touch",
+   "fold",
+   "perched"
+  ],
+  "hurt": [
+   "jolt",
+   "flinch",
+   "recover"
+  ],
+  "death": [
+   "crack",
+   "flail",
+   "tip",
+   "fall",
+   "crumple",
+   "limp",
+   "still",
+   "still"
+  ]
+ },
+ "pose_style": {
+  "perch": "neutral",
+  "hop": "neutral",
+  "takeoff": "neutral",
+  "flap": "neutral",
+  "glide": "neutral",
+  "dive": "neutral",
+  "frostfieder": "neutral",
+  "land": "neutral",
+  "hurt": "neutral",
+  "death": "neutral"
+ },
+ "pivot_by_direction": {
+  "south": [
+   160,
+   234
+  ],
+  "south-west": [
+   160,
+   238
+  ],
+  "west": [
+   160,
+   239
+  ],
+  "north-west": [
+   160,
+   243
+  ],
+  "north": [
+   160,
+   258
+  ],
+  "north-east": [
+   160,
+   260
+  ],
+  "east": [
+   160,
+   248
+  ],
+  "south-east": [
+   160,
+   236
+  ]
+ }
+}

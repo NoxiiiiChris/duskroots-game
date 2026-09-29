@@ -135,6 +135,7 @@
   }
  },
  "canonical_reference": "art/blender/creatures/glutkaefer/reference/frame160/south.png",
+ "canonical_reference_sha256": "d07c73f151ad736933b3281fcef361fd8070d3d80c66628237c5ee5b0b2e3891",
  "reference_dir": "art/blender/creatures/glutkaefer/reference/frame160",
  "compare": {
   "title": "Glutkäfer",
@@ -290,8 +291,8 @@
      1
     ]
    },
-   "ground_cycle_m": 0.1422,
-   "ground_cycle_note": "game metres per loop: 0.240 master m x 0.5925 (neutral stride; rescaled with the chosen stride)"
+   "ground_cycle_m": 0.2844,
+   "ground_cycle_note": "game metres per loop: 0.480 master m x 0.5925 (stride doubled, user 2026-09-29)"
   },
   "scratch": {
    "action": "GLUTKAEFER_SCRATCH",
