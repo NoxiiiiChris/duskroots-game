@@ -349,6 +349,18 @@ approved the same day):
   is **not released** but stored, later parked in the base. Juveniles are
   catchable and grow up later. Details: `docs/pipeline/README.md` "Fadenfuchs".
 
+### 8.1 Fragment mobs (user 2026-09-29)
+
+Three fragment creatures come into the Alpha **now, as an own package** on
+their own branch (like the Fadenfuchs): **Glutkäfer** (flame · Pyrathos,
+hostile, new ash fields in the stone mountains), **Eisschnepfe** (frost ·
+Iskariel, hostile flier, dive ambush on snow ridges) and **Kiesel-Molch**
+(earth · Gaiathyr, neutral, curls up and rams). Blender pixel pipeline from
+the user's Meshy models (eight directions, C+), state machine now (brain B
+with A7), drops as matter plus a rare element ingredient, status effects as
+briefed with a general **buff / debuff system**. Brief, decisions and open
+points: [domains/entities/fragment-mobs-brief.md](domains/entities/fragment-mobs-brief.md).
+
 ## 9. Audio
 
 - Style: **calm, magical** music (soft ambient/folk, lots of space, dreamy at
@@ -558,7 +570,8 @@ values, no dungeons.
 4. **Dungeons** as resonance remnants (caves layer): growing root network,
    living mountain, shifting waterways, heating/cooling chambers, preserved
    ruin, night-changing rooms, non-euclidean star rooms.
-5. **Fragment creatures** for further forces (never mini-bosses).
+5. **Fragment creatures** for further forces (never mini-bosses); Glutkäfer,
+   Eisschnepfe and Kiesel-Molch moved into the Alpha (user 2026-09-29, §8.1).
 6. **Consequences**: supporting one force can harm another (floods, blocked
    paths); no morality system.
 7. **Three-tier lore** content; tier 3 stays open.
