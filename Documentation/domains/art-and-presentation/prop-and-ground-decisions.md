@@ -42,3 +42,61 @@ choice, strength as shown): ground patches on the tufts, cool root band, warm
 blade tips, per-tuft variation with drier tufts, travelling gust bands.
 Implementation and check:
 `docs/pipeline/README.md` "Standing ground cover and ground contact".
+
+## 2026-09-29 — Sizes and projection, checked against the player (user decision)
+
+Found with the new prop stage (`game/tests/capture_prop_stage.gd`): props
+looked only 0.5–0.6x as large beside the player as beside a real 1.75 m
+person. Two causes, both fixed (before/after approved by the user):
+
+- **Props show at their rendered size.** The Blender props are rendered at
+  the game camera's elevation, 24 px per metre in the view plane; their
+  upright quads showed that height foreshortened once more (x0.82, texels
+  not square on screen). Binding now: a prop quad's texel rows stand
+  `pixel_size / cos(elevation)` tall (`WorldPropScatter.row_metres`), so
+  texels are square on screen; the true-depth maths of
+  `world_prop_wind.gdshader`, the grass nests and rim tufts use the same
+  rows (check: `capture_grass_props.gd` 59/59 after the change).
+- **The Rifthollow reads as a ~1.75 m figure.** One 192 px frame is 3.4 m in
+  the game (`player.gd` VISUAL_LOGICAL_HEIGHT, `godot_export.py`
+  GAME_FRAME_METRES; it was 4.2 m and read as 2.2 m). The locomotion cycle
+  metres scale with it (registry 0.707 / 0.903 m). The camera zoom scales
+  too, so the player keeps its screen size: default 21 (range 14.5–24, step
+  1.2; was 26, 18–30, 1.5).
+
+Rule for every new prop, piece or creature: model it at real metric size
+and check it on the prop stage against the player (report
+`artifacts/prop-stage/<tag>_sizes.txt`: model height against a plausible
+real height, on-screen factor within 1 ± 0.15).
+
+Furniture (A4.5, same day): the bed stands on its four posts (frame,
+headboard and footboard 0.2 m above the floor, mattress top 0.35 m for the
+approved sleep clips); the lamp is a floor lamp of 1.5 m.
+
+Creatures (user decisions, same day; prop stage preset `creatures`):
+- **Sizes**: fox ~0.9 m (juvenile 0.63 m), moosling ~0.9 m, slimes 0.5 /
+  0.7 / 1.0 m (small / normal / large) beside the player. Their sprites stand
+  square like props (row scale on the sprite; the world-sprite vertex macro
+  keeps node scale), jump lifts use the same rows.
+- **Wander slower**: only the calm pace follows the size (fox 0.75 → 0.3 m/s,
+  moosling 1.1 → 0.58 m/s); the walk cycles were rescaled so the feet stay
+  planted, and a wander leg still ends after its old distance. The curious
+  approaches use the calm pace and slow down with it (user: keep). Flee (fox
+  2.6, moosling 1.65 m/s), pounce 3.0, catch-up 4.4, the companion's follow
+  speed (1.1 m/s) and the slime hops stay; the moosling flee and follow walk
+  play at the 3.5x animation cap (feet slide ~6 % / ~12 %) until the A7
+  re-render lengthens the strides.
+- **Body follows size**: collision capsules, sprite depth radius, grass push
+  and trail (`GroundCoverField.PUSH_RADIUS_META`), contact shadows, ledge
+  guard and the taming prompt; each slime class has its own body.
+- **Contact follows body**: a slime lunge touches at both body radii plus
+  0.27 m (normal ~0.86 m instead of 1.05 m); attack start, sensing, leash and
+  follow distances stay, so a lunge from the very edge of the attack range
+  may fall short by up to ~0.14 m (user: keep). The fox's hop heights (rises
+  of 0.4–1.3 m) stay.
+- **Player attacks reach from the target's edge** (user): the punch reaches
+  1.04 m and the rift slash 1.94 m beyond a slime's body, the old reach
+  against the old normal slime; smaller slimes are hit from closer.
+- **Pixel density**: the creatures keep their finer texels (about 2x the
+  player's for fox and moosling) until A7, which re-renders them at the
+  player's density with longer walk/flee strides.

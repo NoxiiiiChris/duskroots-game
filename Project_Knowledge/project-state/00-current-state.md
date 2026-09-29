@@ -1,11 +1,14 @@
 # Current state — 2026-09-29
 
-The binding plan is [alpha-plan.md](../../Documentation/alpha-plan.md). A1–A4
-are merged into `main`. **A4.5 (ledges, floors, furnishing + the A4.5 QOL
-items)** is built on `feature/a4.5-ledges-floors-furnishing` (worktree
-`.claude/worktrees/relaxed-dhawan-05b9c6`), with `main` and the props queue 4
-branch merged in, and waits for the user's review and merge approval. Build
-state, decisions and verification: [alpha-a45.md](../../Documentation/progress/alpha-a45.md).
+The binding plan is [alpha-plan.md](../../Documentation/alpha-plan.md). A1–A4.5
+are merged into `main` (A4.5 on 2026-09-29 at `7e7a56f5`). The A4.5
+follow-ups continue on `claude/inspiring-sammet-6288ba`: cutaway corner
+columns, ground cover after `READY`, furniture batch 1 in C+, the prop stage
+(`game/tests/capture_prop_stage.gd`) with the binding size rule (props at
+rendered size, Rifthollow frame 3.4 m, camera 21) and the creature sizes
+(alpha-plan §7.2). Next: phase A4.7 terrain v6 (alpha-plan §3.2,
+[alpha-a47-terrain.md](../../Documentation/progress/alpha-a47-terrain.md)).
+Build state, decisions and verification: [alpha-a45.md](../../Documentation/progress/alpha-a45.md).
 All test suites under `game/tests/test_*.gd` were deleted on 2026-09-29 by
 the user's decision (partly outdated); review captures and fixtures stay.
 The sections below the next heading are the 2026-09-23 baseline and are

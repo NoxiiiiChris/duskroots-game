@@ -181,8 +181,8 @@ User decisions 2026-09-26, each asked with options (full list in
 | Model | User GLB (`art/blender/creatures/moosling/source/moosling_source.glb`), UniRig armature and stray Icosphere dropped, height 81 px (reference South), centred on the ground contact |
 | Look | Full colour: baked base colour x toon light steps, snapped to a 32-colour palette derived from the reference (`derive_palette.py`, `style.prequantize` in pixelpost); large white flower patches reduced to small groups; cracks = GLB cracks (local-contrast mask, not on saturated moss/antler highlights) + the South reference Y crack projected onto the belly |
 | Rig | Own rig: COG, BODY, HEAD, ANTLER.L/R, THIGH/SHIN/FOOT.L/R with foot IK, MOSS.L/R/B; procedural spatial weights (the GLB is a patchwork of ~3200 loose shells, so weights must be smooth functions of position) |
-| Frame | 112x112, profile `duskroot_pixel_creature_112` (pipeline pixel density), game PIXEL_SIZE 0.02, pivot per direction from the rest frame (`library.json` `pivot_by_direction`, 102 S .. 107 E/W) |
-| Clips | idle 6x300 ms (neutral), walk waddle 8x100 ms (deutlich, 0.42 m/loop), tame one-shot joy jump 7 poses 1.0 s (neutral, game lifts 0/3/10/12 px), flee crouched run 6x100 ms (deutlich, 0.50 m/loop), curious head-tilt loop 8x200 ms (neutral); 8 directions, OctantFacing; CONSTANT keys checked per fcurve |
+| Frame | 112x112, profile `duskroot_pixel_creature_112` (pipeline pixel density), game PIXEL_SIZE 0.0105 (0.02 until the 2026-09-29 size check), pivot per direction from the rest frame (`library.json` `pivot_by_direction`, 102 S .. 107 E/W) |
+| Clips | idle 6x300 ms (neutral), walk waddle 8x100 ms (deutlich, 0.2205 m/loop at the 0.9 m size), tame one-shot joy jump 7 poses 1.0 s (neutral, game lifts 0/3/10/12 px), flee crouched run 6x100 ms (deutlich, 0.2646 m/loop), curious head-tilt loop 8x200 ms (neutral); 8 directions, OctantFacing; CONSTANT keys checked per fcurve |
 | Game | Runtime v3 overwritten in place; `moosling.gd` picks idle/walk/flee (WARY)/curious (CURIOUS, standing)/tame; walk and flee playback coupled to ground speed; cracks glow in the element tint (`dr_creature_crack_glow` lit pass + additive pixel halo `dr_creature_crack_halo`); Mooslings are always nature (element palette v2 on main) |
 
 Commands:
@@ -217,10 +217,10 @@ User decisions 2026-09-26, each asked with options (full list in
 | Model | User GLB unchanged (`art/blender/creatures/fadenfuchs/source/fox_source.glb`, upright tail), South height 104 px = ears to paws 83 px; UniRig and Icosphere dropped (J-tail reshapes stay documented candidates) |
 | Threads | Missing from the GLB texture; transferred part-wise from the user's 8-view reference (`reference/`): flank line torso-relative, tail line on the inner tail edge, painted in 3D near the ray hits, only on dark fur. Band `thread` [250,242,214] |
 | Rig | Hybrid: own named rig (COG, spine, neck, head, ears, 4 three-bone legs with paw IK + poles, tail chain); leg weights = UniRig leg share sharpened by smoothstep [0.15,0.5], the rest inverse-distance to the body segments |
-| Frame | 128x128, profile `duskroot_pixel_creature_128` (pipeline pixel density), game PIXEL_SIZE 0.02, pivot per direction from the rest frame |
+| Frame | 128x128, profile `duskroot_pixel_creature_128` (pipeline pixel density), game PIXEL_SIZE 0.0079 (0.02 until the 2026-09-29 size check), pivot per direction from the rest frame |
 | Pixel look | "pixeliger" (user 2026-09-27, variant B): the six near-equal dark fur tones read as a 3D render, so `pixelpost.cel_tones` (character.json `style.cel`) maps the fur to three hard tones by fixed luma thresholds, removes lone pixels and adds a 1-px rim light on the silhouette top |
 | Sizes | Adult + juvenile (70 %, the same master rendered smaller: `build_master.py --target=juvenile`, own sprite set `v1_juvenile`); 30 % of the spawns are juveniles; they grow up later (A7) |
-| Clips | idle 6x300 (neutral), walk lateral sequence 8x100 (deutlich, 0.378 m/loop), flee gallop 6x100 (stark, 1.98 m/loop), curious 8x200 (neutral), sit 4+4 and sleep 6+4 (enter + loop, deutlich), jump 7 and fall 6 (physics phases like the player), pounce 9 (mouse jump, deutlich), attack 6 (active/impact events), tame 7 (deutlich) |
+| Clips | idle 6x300 (neutral), walk lateral sequence 8x100 (deutlich, 0.1493 m/loop at the 0.9 m size), flee gallop 6x100 (stark, 0.7821 m/loop), curious 8x200 (neutral), sit 4+4 and sleep 6+4 (enter + loop, deutlich), jump 7 and fall 6 (physics phases like the player), pounce 9 (mouse jump, deutlich), attack 6 (active/impact events), tame 7 (deutlich) |
 | Game | `game/scripts/entities/mobs/fadenfuchs.gd`, spawned by `MobDirector` in ~8 % of the chunks (`fadenfuchs_for`, domain `fadenfuchs`). Idle, wander, curious, flee (WARY), sit/sleep at rest (enter, loop, stand up = enter backwards; a hectic player startles it at once), occasional pounce, jump up 0.4-1.3 m rises and fall off drops (body stays grounded, the sprite follows the jump/fall phases). Threads glow via `dr_creature_crack_glow` + halo with `crack_colour` = the thread band |
 
 Later (user decision 2026-09-26, keep for the taming mechanic): taming comes as its own
@@ -291,6 +291,62 @@ Known review points: the magic biome is built but not generated yet, so its
 trees and most crystals are not seen in normal play; there are no flowers or
 ferns as ground cover and no wood props (logs, stumps) until they get a
 3D source; the unregistered folders `game/assets/runtime/world/props/{barrels_crates_a,fence_a,fence_post_a,lantern_post_a,log_mossy_a,log_mossy_b,signpost_a,stump_*}` are not used by the catalogue (kept, user to decide).
+
+### Furniture (A4.5, batch 1 built 2026-09-29)
+
+`tools/blender_pixel/props/furniture_props.py` models the furniture in
+Blender (boxes, prisms, octahedra, box-projected UVs) at the game's sizes and
+the approved mockup look B, writes its 16 px patterns (MaterialLooks planks
+palettes with 0.25 m boards and 2 px seams, flat linen/blanket/brass), exports
+`art/blender/props/furniture/source/furniture_split.glb` (+ `.json`, always
+every piece; `--only` limits the renders) and renders each piece in its four
+placement rotations through `world_props.py`'s Blender pass (per-job
+`source`, `render_name`, `yaw_deg`, `pivot`; the pivot is the footprint
+centre). Post: `world_props.stylise` in category `furniture`
+(FURNITURE_CLUSTERS 10, FURNITURE_HIGHPASS 30, FURNITURE_LIGHT_MARGIN 0.02 so
+evenly lit cloth and table tops do not speckle), outline and crop, glow masks
+for the rift crystal and the lamp shade (glow zones `rift`, `warm`).
+
+Outputs: `game/assets/runtime/structures/furniture/<piece>_r<rot>.png`
+(+ `_n.png`, `_glow.png`) and `furniture.json` (anchor, size, true depth,
+model height per rotation), read by `FurnitureSprites`; `StructurePieces`
+draws them through `WorldPropScatter.sprite` (pieces without sprites keep
+their block look). Review sheet: `build/props/furniture/sheet_furniture.png`.
+
+Batch 1 (user-approved 2026-09-29): bed (look B, stands on its four posts,
+mattress top 0.35 m for the sleep clips), table, chair, floor lamp 1.5 m.
+Batch 2 follows: shelf, rug, plant, picture, lantern, crystal lamp, rift
+shelf, and a chest after the user's references (`art/references/inspo/`).
+
+```text
+python3 tools/blender_pixel/props/furniture_props.py build [--post-only] [--only bed,chair]
+Godot --path game --script res://tests/capture_prop_stage.gd -- furniture   # ~3 s: props beside the player, day/night, size report
+```
+
+### Prop sizes against the player (binding, 2026-09-29)
+
+Prop quads stand `pixel_size / cos(elevation)` per texel row
+(`WorldPropScatter.row_metres`): square texels on screen, props at their
+rendered size (before: x0.82). The Rifthollow frame is 3.4 m in the game
+(`godot_export.py` GAME_FRAME_METRES = `player.gd` VISUAL_LOGICAL_HEIGHT;
+before 4.2 m, read as a 2.2 m figure); the registry's locomotion cycle metres
+were scaled with it (0.707 / 0.903 m) — a new Rifthollow export writes them
+from GAME_FRAME_METRES. Check every new prop on the prop stage
+(`capture_prop_stage.gd`, report `artifacts/prop-stage/<tag>_sizes.txt`).
+
+Creatures (user, same day; stage preset `creatures`, checked on target
+heights `TARGET_READS_M`): fox 0.9 m (juvenile 0.63 m), moosling 0.9 m,
+slimes 0.5 / 0.7 / 1.0 m. Game PIXEL_SIZE slime 0.0144 (x0.74 / 1 / 1.45 per
+class), moosling 0.0105, fox 0.0079; creature sprites stand
+`UPRIGHT_ROW_SCALE` tall on Y like props (the shared
+`DR_SPRITE_WORLD_VERTEX` macro keeps the node scale) and their jump lifts use
+the same rows. `ground_cycle_m` in `character.json` is in game metres at the
+game PIXEL_SIZE (fox x0.5925, moosling x0.7875 per master metre now); a new
+PIXEL_SIZE that changes the visible size rescales it, a re-render at another
+density with the same visible size does not. Bodies, depth radii, contact
+shadows and the slime contact reach follow the visible size (values in the
+mob scripts). Until A7 the creature texels are finer than the player's; A7
+re-renders them at the player's density (user decision).
 
 ### Standing ground cover and ground contact (2026-09-28, grass first)
 

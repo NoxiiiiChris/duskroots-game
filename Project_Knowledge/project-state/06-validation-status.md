@@ -8,6 +8,11 @@
   world_props 46/46, terrain_edits 67/67, matter_memory 97/97.
 - Since 2026-09-29 there are no test suites; `tools/check.py` is not a valid
   gate until it is rebuilt at the end of the next phase.
+- A4.5 follow-ups (2026-09-29): prop stage `capture_prop_stage.gd` presets
+  `furniture` and `world` on factor 1 ± 0.15, `creatures` on the target
+  heights (0.51 / 0.69 / 1.00 / 0.89 / 0.90 / 0.61 m);
+  `capture_grass_props.gd` 59/59 after the row-scale change; world start
+  measured 3.2–4.0 s (deadline 10 s).
 
 # Validation — 2026-09-23 (historical below)
 

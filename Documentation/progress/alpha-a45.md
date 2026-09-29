@@ -135,6 +135,7 @@ crystal sits centred over the selected cell.
 ## Open (ask when reached, do not decide)
 
 - Final UI art for the placeholder icons (GPT sheet 2).
+- Balancing of comfort bonuses and furniture costs (start values in place).
 
 Decided 2026-09-29 (alpha-plan §7.2 follow-ups; built on
 `claude/inspiring-sammet-6288ba`): merge into `main` approved; furniture C+
@@ -143,5 +144,36 @@ approval) then the rest; world start: measure the cover builds during loading
 first, defer them until `READY` if confirmed (deadline stays 10 s); cutaway
 corner column is cut with the camera-side wall.
 
+Follow-ups built 2026-09-29 (on `claude/inspiring-sammet-6288ba`, after the
+A4.5 merge into `main` at `7e7a56f5`):
 
-- Balancing of comfort bonuses and furniture costs (start values in place).
+- Cutaway: the far corner columns are cut with the camera-side wall
+  (`bc967c27`).
+- World start: measured; ground-cover builds start at `READY`, nearest first
+  (`337395d1`). The start stays worker-bound (contour mesher ~340 ms per
+  chunk, not faster with more workers); the mesher speed-up moves to A4.7.
+- Furniture batch 1 in C+ (bed on four posts, table, chair, 1.5 m floor
+  lamp), `furniture_props.py` + `FurnitureSprites`; batch 2 and the chest
+  (user references) are next.
+- Prop stage `game/tests/capture_prop_stage.gd` (~3 s, size report) and the
+  binding size rule: props at their rendered size (square texels), the
+  Rifthollow frame 3.4 m, camera zoom 21 (14.5–24). Verified: prop stage
+  factors 0.91–0.98 (before ~0.6), `capture_grass_props.gd` 59/59, one
+  house capture (`artifacts/a45-review/final_*`).
+- Creature sizes (user decisions, alpha-plan §7.2): fox ~0.9 m (juvenile
+  0.63 m), moosling ~0.9 m, slimes 0.5 / 0.7 / 1.0 m, sprites square like
+  props; wander pace, walk cycles, bodies, depth radii, contact shadows and
+  the slime contact reach follow the size, flee/pounce/catch-up speeds and AI
+  radii stay; finer creature texels until the A7 re-render; player attacks
+  reach from the target's body edge. Verified: prop stage preset
+  `creatures`, all six on target (0.51 / 0.69 / 1.00 / 0.89 / 0.90 /
+  0.61 m); a world smoke run (9 slimes, 3 mooslings, a hop across 12
+  chunks) without script errors.
+- Ground cover: builds queued for a chunk are dropped when the chunk is
+  evicted (they raised "previously freed" script errors after fast moves).
+- Frame time (prop quads 1/cos(e) taller, measured 2026-09-29 in a forest at
+  zoom 21, 1280x800, vsync off, A/B inside one run): ~12 ms per frame either
+  way (difference < 0.1 ms, noise); ground cover ~0.7 ms, props ~0.3 ms; the
+  rest is terrain, shadows and lighting. Scripts take ~0.7 ms: the frame is
+  GPU-bound. Note for measurements on macOS: the app turns vsync back on
+  from the settings, and a window in the background stops drawing.
