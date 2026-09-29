@@ -5,8 +5,9 @@ extends RefCounted
 ## beds and surfaces) comes from TerrainContourMesher, normally built on the
 ## generation worker; this class turns it into meshes, materials, collision
 ## and the rounded ponds and puddles. Tops use hand-drawn 256 px pixel-art
-## tiles over 8 m (tools/tile_pack/terrain_art.py); walls use the cleaned pack
-## cube sides; water surfaces are pixel-art shaders.
+## tiles over 8 m (tools/tile_pack/terrain_art.py); natural walls from 0.5 m
+## are rock (TerrainCliffRelief), lower steps use the cleaned pack cube sides;
+## water surfaces are pixel-art shaders.
 ## Does not decide semantic traversal.
 
 const PACK_DIR := "res://assets/runtime/world/pack/terrain/"
@@ -53,6 +54,7 @@ const LEVEL_BIAS := 64
 ## Shared material for "side:<set>" pack textures (tops use blend_material).
 static func material(key: String) -> Material:
 	if key.begins_with("mtop:") or key.begins_with("mside:"): return MaterialLooks.material(key)
+	if key==TerrainCliffRelief.KEY: return TerrainCliffRelief.material()
 	if _materials.has(key): return _materials[key]
 	var parts := key.split(":")
 	var path := PACK_DIR+parts[1]+"_"+parts[0]+".png"

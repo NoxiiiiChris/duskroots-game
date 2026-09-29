@@ -33,6 +33,10 @@ extends RefCounted
 ## Tops whose column is built up to exactly that level take the material
 ## look ("mtop:<id>"); walls are split per layer ("mside:<id>"), natural
 ## ground below keeps the biome look (MaterialLooks).
+##
+## Natural walls from 0.5 m are rock (A4.7, TerrainCliffRelief, "cliff"),
+## pushed out along the field-gradient normals; lower steps keep the pack's
+## side look ("side:<set>").
 
 const CELL := 2.0
 const STEP := 0.25
@@ -113,6 +117,8 @@ var cx := 0
 var cy := 0
 var noise: FastNoiseLite
 var water_noise: FastNoiseLite
+## The natural cliff rock of this build (TerrainCliffRelief), memoized.
+var rock: TerrainCliffRock
 var _low := Vector2i.ZERO
 var _high := Vector2i.ZERO
 var _samples := {}
@@ -137,6 +143,7 @@ static func create(source: Dictionary, seed: int, edits: Dictionary = {}) -> Ter
 	mesher.columns = edits
 	mesher.noise = _noise(seed)
 	mesher.water_noise = _noise(seed+7919)
+	mesher.rock = TerrainCliffRock.new(seed)
 	mesher._bounds()
 	mesher._index_edits()
 	return mesher
@@ -710,7 +717,7 @@ func _bands(corners: Array) -> void:
 				_top_split(piece,y,shelf,own,up,int(levels[band]),own_above+1)
 			else:
 				_top_polygon(points,int(levels[band]),rims,feet,int(levels[band])<flood_level)
-		if band>0: _wall(polygon,2+band,float(levels[band-1]),float(levels[band]),float(low))
+		if band>0: _wall(polygon,2+band,float(levels[band-1]),float(levels[band]),float(low),corners)
 
 ## One top band split by the flood-water field at `wet`: covered part with
 ## the lake-bed look, the rest as normal ground.
@@ -813,8 +820,10 @@ static func _clip(polygon: Array, index: int, keep_positive: bool) -> Array:
 ## from `bottom` to `top` (levels). Cliffs (>= CLIFF_LEVELS) get rails.
 ## `ground`: lowest level in this triangle. A cliff is judged by the whole
 ## drop from there, so a thin ledge inside a cliff never makes it climbable.
-func _wall(polygon: Array, index: int, bottom: float, top: float, ground: float = -INF) -> void:
+## `corners`: the triangle's samples (the field normals of natural rock).
+func _wall(polygon: Array, index: int, bottom: float, top: float, ground: float, corners: Array) -> void:
 	var crossing := []
+	var edges := []
 	var high_side := Vector2.ZERO
 	var count := polygon.size()
 	for i in range(count):
@@ -826,6 +835,7 @@ func _wall(polygon: Array, index: int, bottom: float, top: float, ground: float 
 		if (va>=0.0)!=(vb>=0.0):
 			var t := va/(va-vb)
 			crossing.append(Vector2(lerpf(a[0],b[0],t),lerpf(a[1],b[1],t)))
+			edges.append([i,t])
 	if crossing.size()!=2 or crossing[0].distance_to(crossing[1])<0.001: return
 	var along: Vector2 = crossing[1]-crossing[0]
 	var normal := Vector2(-along.y,along.x).normalized()
@@ -853,8 +863,16 @@ func _wall(polygon: Array, index: int, bottom: float, top: float, ground: float 
 	var height := y1-y0
 	var built_tone := Color.WHITE.darkened(0.08)
 	var built_foot := built_tone.darkened(WALL_FOOT_SHADE)
-	# Built layers of the column above split the wall per material (A3).
-	for segment: Array in _wall_segments(mid,normal,int(bottom),int(top),key):
+	# Built layers of the column above split the wall per material (A3);
+	# natural cliffs get real rock relief (A4.7, TerrainCliffRelief).
+	var segments := _wall_segments(mid,normal,int(bottom),int(top),key)
+	if segments.size()==1 and segments[0][2]==key and TerrainCliffRelief.applies(bottom,top):
+		var gradients := []
+		for corner: Dictionary in corners: gradients.append(_gradient(corner,int(top)))
+		TerrainCliffRelief.emit(self,p0,p1,_edge_normal(gradients,edges[0],normal),_edge_normal(gradients,edges[1],normal),
+			y0,y1,str(info.get("biome","grass")))
+		segments = []
+	for segment: Array in segments:
 		var s0 := float(segment[0])*STEP
 		var s1 := float(segment[1])*STEP
 		var part := [Vector3(p0.x,s1,p0.y),Vector3(p1.x,s1,p1.y),Vector3(p1.x,s0,p1.y),Vector3(p0.x,s0,p0.y)]
@@ -874,6 +892,22 @@ func _wall(polygon: Array, index: int, bottom: float, top: float, ground: float 
 		_piece.walls.append_array(PackedVector3Array([quad[3],rail[0],rail[1],quad[3],rail[1],quad[2]]))
 	else:
 		_piece.steps.append_array(faces)
+
+## Outward normal where a threshold field crosses a triangle edge ([i, t]:
+## from corner i toward the next): minus the field gradients at both corners
+## (`gradients`, per corner), blended. Both triangles of an edge get the
+## same, so rock walls meet without cracks; `fallback` if it vanishes.
+static func _edge_normal(gradients: Array, edge: Array, fallback: Vector2) -> Vector2:
+	var i: int = edge[0]
+	var gradient := (gradients[i] as Vector2).lerp(gradients[(i+1)%gradients.size()],float(edge[1]))
+	return -gradient.normalized() if gradient.length_squared()>EPSILON*EPSILON else fallback
+
+## Gradient of threshold field `level` at a sample (central differences).
+func _gradient(sample: Dictionary, level: int) -> Vector2:
+	var point: Vector2 = sample.point
+	var index := Vector2i(roundi(point.x*FINE/CELL),roundi(point.y*FINE/CELL))
+	return Vector2(_g(_sample(index+Vector2i(1,0)),level)-_g(_sample(index-Vector2i(1,0)),level),
+		_g(_sample(index+Vector2i(0,1)),level)-_g(_sample(index-Vector2i(0,1)),level))
 
 ## [[from step, to step, surface key], ...] of a wall from `bottom` to `top`
 ## at `mid`: the built column on either side that reaches the wall's top
@@ -967,12 +1001,13 @@ func _water_polygon(kind: String, points: Array, distances: Array) -> void:
 		for k: int in order: extra.append(Vector2(0.0,float(distances[k])))
 		_emit_full(kind,tri,Vector3.UP,Color.WHITE,[],extra,TerrainPresenter.TOP_TILE_METRES)
 
+## One triangle with per-vertex UV, UV2 and colours (TerrainCliffRelief).
+func emit_triangle(key: String, tri: Array, normal: Vector3, uvs: Array, uv2s: Array, colors: Array) -> void:
+	_emit_full(key,tri,normal,Color.WHITE,uvs,uv2s,TerrainPresenter.TOP_TILE_METRES,false,colors)
+
 func _emit(key: String, tri: Array, normal: Vector3, color: Color, uv2: Vector2, tile: float, geometric: bool) -> void:
 	var extra := [uv2,uv2,uv2]
 	_emit_full(key,tri,normal,color,[],extra,tile,geometric)
-
-func _emit_uv(key: String, tri: Array, normal: Vector3, color: Color, uvs: Array) -> void:
-	_emit_full(key,tri,normal,color,uvs,[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO],TerrainPresenter.TOP_TILE_METRES)
 
 ## Appends one triangle, wound front-facing along its normal.
 func _emit_full(key: String, tri: Array, normal: Vector3, color: Color, uvs: Array, uv2s: Array, tile: float, geometric: bool = false, colors: Array = []) -> void:

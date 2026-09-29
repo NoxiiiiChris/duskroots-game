@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://scripts/world/terrain_texel.gdshaderinc"
 // Terrace tops with blended biomes (v2, 2026-09-23). Every biome has a
 // seamless 256 px pixel-art base tile (8 m) plus a motif overlay that each
 // 8 m block shows rotated, mirrored or not at all, and large stepped
@@ -29,14 +30,7 @@ uniform float cell_metres = 2.0;
 uniform int set_of[12];
 uniform vec3 tint_of[12];
 uniform float tile_metres = 8.0;
-uniform float px_per_metre = 32.0;
-// Ground depth per screen row relative to width: the iso view shows depth at
-// sin(35.26 deg) and the props' vertical metres at cos(35.26 deg), so a
-// ground texel is 1/0.7071 as deep as wide to match the props' pixel aspect.
-uniform float screen_squash = 0.70710678;
 uniform float overlay_chance = 0.7;
-uniform float macro_metres = 24.0;
-uniform float macro_strength = 0.07;
 // Kernel reach beyond a cell edge (m) and the jitter that roughens it.
 uniform float blend_metres = 0.9;
 uniform float jitter = 0.32;
@@ -61,35 +55,18 @@ uniform int bed_biome = 9;
 varying float edge_metres;
 varying float foot_metres_left;
 
-float hash(vec2 p) {
-	uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u);
-	uint n = (q.x ^ q.y) * 1597334673u;
-	return float(n) * (1.0 / 4294967295.0);
-}
-
-float value_noise(vec2 x) {
-	vec2 i = floor(x);
-	vec2 f = fract(x);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-
 float bayer4(vec2 px) {
 	int index = int(mod(px.x, 4.0)) + int(mod(px.y, 4.0)) * 4;
 	int m[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
 	return (float(m[index]) + 0.5) / 16.0;
 }
 
-vec2 atlas_uv(int set, vec2 uv) {
-	return vec2((float(set) + fract(uv.x)) / atlas_slots, fract(uv.y));
-}
-
 vec3 base_color(int set, vec2 uv) {
-	return texture(base_atlas, atlas_uv(set, uv)).rgb;
+	return texture(base_atlas, terrain_atlas_uv(set, uv, atlas_slots)).rgb;
 }
 
 vec4 overlay_color(int set, vec2 uv) {
-	return texture(over_atlas, atlas_uv(set, uv));
+	return texture(over_atlas, terrain_atlas_uv(set, uv, atlas_slots));
 }
 
 void vertex() {
@@ -101,16 +78,11 @@ void vertex() {
 
 void fragment() {
 	if (cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
-	// Screen-aligned texel grid (user 2026-09-28): u runs along the screen's
-	// x axis, v down the screen, squashed so a texel shows with the props'
-	// pixel aspect; drawn motifs (grass blades) stand upright on screen.
-	vec2 screen = vec2(world_pos.x - world_pos.z, (world_pos.x + world_pos.z) * screen_squash) * 0.70710678;
-	vec2 px = floor(screen * px_per_metre);
-	vec2 sp = (px + 0.5) / px_per_metre;
-	// The texel centre back in world metres (biomes, edges, noise).
-	float along = sp.x * 1.41421356;
-	float toward = sp.y * 1.41421356 / screen_squash;
-	vec2 p = vec2(along + toward, toward - along) * 0.5;
+	// Screen-aligned texel grid (terrain_texel.gdshaderinc); drawn motifs
+	// (grass blades) stand upright on screen.
+	vec2 sp;
+	vec2 p;
+	vec2 px = terrain_texel(world_pos.xz, sp, p);
 	vec2 cell = floor(p / cell_metres);
 	vec2 local_cell = cell - floor(chunk_origin / cell_metres) + 1.0;
 	vec4 own = texelFetch(biome_map, ivec2(clamp(local_cell, vec2(0.0), vec2(9.0))), 0);
@@ -150,7 +122,7 @@ void fragment() {
 	float dither = bayer4(px) - 0.5;
 	for (int k = 0; k < 9; k++) {
 		if (k >= count) break;
-		float organic = value_noise(p * 1.1 + vec2(float(ids[k]) * 7.31, float(ids[k]) * 3.17)) - 0.5;
+		float organic = terrain_value_noise(p * 1.1 + vec2(float(ids[k]) * 7.31, float(ids[k]) * 3.17)) - 0.5;
 		float score = scores[k] + organic * jitter + dither * 0.12;
 		if (score > best) { best = score; biome = ids[k]; }
 	}
@@ -161,17 +133,15 @@ void fragment() {
 	// screen, so they are never turned).
 	vec2 block = floor(sp / tile_metres);
 	vec2 local = fract(sp / tile_metres);
-	float pick = hash(block + vec2(17.0, 3.0));
+	float pick = terrain_hash(block + vec2(17.0, 3.0));
 	if (pick < overlay_chance) {
-		if (hash(block + vec2(9.0, 29.0)) < 0.5) local.x = 1.0 - local.x;
+		if (terrain_hash(block + vec2(9.0, 29.0)) < 0.5) local.x = 1.0 - local.x;
 		vec4 over = overlay_color(set, local);
 		if (over.a > 0.5) color = over.rgb;
 	}
-	// Macro patches: bilinear value noise over 24 m, cut into three steps.
-	float n = value_noise(p / macro_metres);
-	float macro = n < 0.33 ? 1.0 - macro_strength : (n > 0.67 ? 1.0 + macro_strength : 1.0);
+	float macro = terrain_macro(p);
 	// Edges on whole texels: the outline and lip read as pixel lines.
-	float edge = floor(edge_metres * px_per_metre + 0.5) / px_per_metre;
+	float edge = floor(edge_metres * TERRAIN_TEXELS + 0.5) / TERRAIN_TEXELS;
 	float shade = 1.0;
 	// Flooded ground keeps no outline/lip: it would shine through the water.
 	if (bed) shade = 1.0;

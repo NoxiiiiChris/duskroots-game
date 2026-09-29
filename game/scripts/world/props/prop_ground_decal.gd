@@ -15,8 +15,8 @@ const TRUNK_FACTOR := 3.6
 ## The flat decal sits this share of its size toward the camera, where the
 ## sprite does not cover it.
 const FORWARD := 0.15
-## terrain_top.gdshader screen_squash: ground texels are this share as deep
-## as wide in screen rows.
+## terrain_texel.gdshaderinc TERRAIN_SQUASH: ground texels are this share as
+## deep as wide in screen rows.
 const SCREEN_SQUASH := 0.70710678
 
 static var _index: Dictionary = {}

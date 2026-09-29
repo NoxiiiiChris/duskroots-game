@@ -479,6 +479,8 @@ func apply_atmosphere(night_factor: float) -> void:
 	sun.light_color = MOON_COLOR.lerp(Color("ffd8ad"),daylight)
 	sun.rotation_degrees.x = -lerpf(LIGHT_MIN_ELEVATION,LIGHT_MAX_ELEVATION,daylight)
 	SpriteSunShadow.light_travel = -sun.basis.z
+	# Cliff rock shades its faces against the sun in steps (terrain_cliff.gdshader).
+	RenderingServer.global_shader_parameter_set("sun_direction",sun.basis.z)
 	if player != null:
 		player.set_night_glow_factor(night_factor)
 	if flashlight != null:
