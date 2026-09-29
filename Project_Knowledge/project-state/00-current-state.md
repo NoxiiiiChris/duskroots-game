@@ -15,11 +15,6 @@ top's texels over the rim; review stage `capture_cliff_stage.gd`). The open
 A4.7 points (digging on the new terrain without glitches, rock and bare
 ground, streams and waterfalls, ledges, landmarks, mesher speed-up)
 continue in a fresh session.
-Standing ground cover (queue 4): grass, grove and forest in `main`; the
-swamp (sedge + cattail reeds, free wet spots, ponds free, tussocks round
-props) is built on `claude/frosty-swirles-dd4173` and awaits the merge
-approval; magic, snow, desert and stone follow
-([prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md)).
 Build state, decisions and verification: [alpha-a45.md](../../Documentation/progress/alpha-a45.md).
 All test suites under `game/tests/test_*.gd` were deleted on 2026-09-29 by
 the user's decision (partly outdated); review captures and fixtures stay.

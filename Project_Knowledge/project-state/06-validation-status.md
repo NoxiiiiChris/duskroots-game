@@ -23,13 +23,6 @@
   `capture_grass_props.gd` 59/59 after the row-scale change; world start
   measured 3.2–4.0 s (deadline 10 s).
 
-- Swamp ground cover (2026-09-29, branch `claude/frosty-swirles-dd4173`):
-  `capture_cover_props.gd` swamp 15/15 (foot ≥ 82 %, through 0 %), grass,
-  grove, forest 59/59 (foot ≥ 85 %) after the per-set refactor; in-game
-  look and pond shots (`capture_cover_looks.gd`) reviewed by the user;
-  swamp frame time cover on/off 16.7/16.8 ms (noise ±2 ms, machine under
-  load). Sonnet code review done, findings fixed.
-
 # Validation — 2026-09-23 (historical below)
 
 ## 2026-09-23 — Item-8 direction-batch correction
