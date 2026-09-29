@@ -37,6 +37,19 @@ The user asked to research proven techniques where the approach is unclear
 (e.g. how to render tall heightfield cliffs in this look without visible
 stacking) before the spike.
 
+## World start measurement (2026-09-29, carried over from A4.5)
+
+Headless and windowed probes (a temporary script, removed afterwards):
+start 3.2–4.0 s; worker time per chunk ~380 ms, of which the contour mesher
+~340 ms (87 %); generate, borders, pools, ring, snapshot/hash and the
+admission check together ~1 s for all 25 chunks. Only 3 chunks ran at once
+(Godot's WorkerThreadPool gives low-priority tasks ~30 % of its threads); 8
+high-priority workers kept the same throughput (~7–8 chunks/s, ~1.1 s per
+chunk) and cost the main thread time, so the mesher does not scale across
+threads (lock or allocation contention suspected; profile first). The first
+~5 windowed frames take ~1.5 s together (shader compilation and first loads
+suspected). Ground-cover builds now start at `READY` (`337395d1`).
+
 ## Open (ask when reached, do not decide)
 
 - Relief numbers from the spike captures (cliff frequency, mountain share,
