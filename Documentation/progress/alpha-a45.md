@@ -4,7 +4,7 @@ Branch `feature/a4.5-ledges-floors-furnishing` (from `main` @ `813d2a8e`).
 Decisions: [alpha-plan §7.2](../alpha-plan.md#72-a45-decisions-user-2026-09-28);
 scope and exit criteria: alpha-plan §11. Mockups: `artifacts/a45-mockups/`
 (Blender scene script kept in the session scratchpad, same pixel post as A4).
-Status (2026-09-29): **built on the branch, not merged into `main`**
+Status (2026-09-29): **built; merge into `main` approved by the user**
 (awaiting the user's review and merge approval). WP1–WP11 committed; `main`
 and the props queue 4 branch (`claude/objective-jemison-7dd5ee`) merged in.
 State and verification: [Build state](#build-state-2026-09-29) below.
@@ -134,12 +134,14 @@ crystal sits centred over the selected cell.
 
 ## Open (ask when reached, do not decide)
 
-- Merge into `main` (user approval).
-- Furniture in the C+ prop look now that queue 4 is merged.
 - Final UI art for the placeholder icons (GPT sheet 2).
-- World start time after the ground cover (near the 10 s deadline under load).
-- Lone full-height corner column where a far wall meets a cut camera-side
-  wall (A4 cutaway rule, visible in the ground-floor shots).
+
+Decided 2026-09-29 (alpha-plan §7.2 follow-ups; built on
+`claude/inspiring-sammet-6288ba`): merge into `main` approved; furniture C+
+first batch (bed, table, chair, lamp, four rotations, native-size stills for
+approval) then the rest; world start: measure the cover builds during loading
+first, defer them until `READY` if confirmed (deadline stays 10 s); cutaway
+corner column is cut with the camera-side wall.
 
 
 - Balancing of comfort bonuses and furniture costs (start values in place).

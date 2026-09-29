@@ -93,6 +93,27 @@ captures `artifacts/a1-spike/` (`sheet_relief.png`, `sheet_edits.png`).
 | Decoration props | Non-solid cover plants on edited columns are hidden (not blocking); trees, rocks and bushes block edits |
 | A1 input | **Dev brush** (dev mode only): B toggles, LMB raises / RMB lowers 0.25 m under the cursor (hold to paint), `[`/`]` size 1–8 columns, H soft/hard. Replaced by the rift tool in A2 |
 
+### 3.2 Terrain v6 decisions (user, 2026-09-29) — phase A4.7
+
+Starting point: v5 relief is almost only 0.25–0.5 m steps (80k samples, max
+edge 1.25 m); natural rock forms are separate outcrops of natural plates
+(A4.5, §7.2). The user wants more relief, real cliffs and a more varied
+ground. Progress log: [progress/alpha-a47-terrain.md](progress/alpha-a47-terrain.md);
+user references in `artifacts/a47-references/`.
+
+| Topic | Decision |
+|---|---|
+| Timing | **Own phase A4.7 before A5** (after the A4.5 merge), so the A5 co-op core replicates the final generator (seed + deltas) and no world migration is needed |
+| Old worlds | Terrain **v6**; v5 worlds are deleted, **no compatibility** (as v4 → v5) |
+| Relief | **Per biome**: grass, grove and forest stay gently rolling with occasional 1.5–3 m cliff edges; stone and snow become mountainous (plateaus, 4–8 m cliffs, gorges); swamp and desert stay flat (dunes, hollows). Supersedes the "rare cliffs, no ramps" line of §3.1 for v6 |
+| Cliff look (references) | Like `ref_cliff_forest` / `ref_cliff_plateau`: a clean grass top with a light, softly scalloped rock lip, below it rounded rock bands and pillars in few tones, a dark foot shade and a cast shadow on the ground. **Clean texture transitions, nothing visibly stacked** (no repeated slabs or cube seams). Research proven techniques first where the approach is unclear |
+| Climbing | **Natural ways up**: every cliff zone has a way up somewhere (rock steps, switchback path or ramp); the rift tool can always build one too. Jump height (1 m) and movement stay unchanged |
+| Ledges/overhangs | **On cliffs + outcrops**: ledges, overhanging edges and arches grow on real cliff edges (look-B plates attached to the wall); the free-standing A4.5 outcrops stay but become rarer; floating islands stay (magic) |
+| Bare ground | Earth/rock without grass (what lies under the grass), **never at props**, with natural edges, structure and highlights: **at edges and cliffs** (erosion), **patches in open ground**, **paths/trodden trails** and **per biome** (forest: earth with leaves and roots; grass: earth; stone: rock and scree; snow: rock showing through the snow). The grass edge blends into the ground cover |
+| Water | **Streams/rivers** drawn by the generator from the mountains to the lakes (fixed water level, flow shader; no real flow, the A1 flooding rule stays) and **waterfalls** where a stream crosses a real cliff, with a pool below. Look after `ref_waterfall_bridge` / `ref_waterfall_stonecircle`, adapted to Duskroot: stepped cascades over rock ledges, bright teal water with light foam bands, glints, lily pads/stones in the pool |
+| Landmarks | **Rock needles and mesas** (mesa with a path up, large arches), **rift sites** (larger rift remnants with finds/splinters, builds on the A3 remnants; the Ancients stay teased only, §14), **ancient giant trees** (C+ prop, larger than the rest), **stone circles/ruins** (look after `ref_ruins` and the round plaza in `ref_waterfall_stonecircle`: broken grey stone walls, arched window openings, lone pillars, scattered blocks, stepped paving) |
+| Approach | **Spike + mockups**: a generator v6 spike in the game with captures of three seeds (relief, cliffs, ways up, ledges) plus Blender mockups for the looks (tall cliff walls, bare ground, waterfall, ruins); approval before the build |
+
 ## 4. The rift tool
 
 - **One tool with modes** (proposal: Shape/build, Dissolve/dig, Fight,
@@ -283,6 +304,15 @@ Build-session decisions (user, 2026-09-28, asked while building):
 | Lights | Hostile mobs keep **4 m** from every lamp/lantern; the **8 lights nearest the player** are real lights, the others glow only in their sprite |
 | Shape splinters (3A + 3B) | Rift remnants carry a splinter while a special piece is still unknown, **and** rare splinter finds of their own lie in the world; dissolving one teaches the piece (+ discovery XP, note) |
 
+Follow-up decisions after the A4.5 build (user, 2026-09-29; merge into `main`
+approved the same day):
+
+| Topic | Decision |
+|---|---|
+| Furniture C+ build | **First batch + approval**: bed (look B), table, chair and lamp in the C+ prop look through `world_props.py`, four rotations each, shown as stills at native size for approval; after that the rest (shelf, rug, plant, picture, lantern, crystal lamp, rift shelf) in one go |
+| World start time | **Measure first**: the cost of the ground-cover builds during loading (they share the 12 ms loading budget in `GeneratedWorld._run_jobs`). If the suspicion holds, cover builds start only after `READY` (grass grows in within the first seconds, nearest chunks first). `START_DEADLINE_USEC` stays 10 s |
+| Cutaway corner column | **Cut with the near wall**: the corner column where a far wall meets a cut camera-side wall belongs to the camera-side wall and is cut at floor + 1 m (with a cut cap); the far wall ends one column before it, so no lone full-height column remains (`structure_cutaway.gd`) |
+
 ## 8. Creatures
 
 - Catching like **Pokémon Ranger, plus element**: draw loops around a creature
@@ -359,6 +389,7 @@ docs; ask the user where §13 lists open points before building them.
 | **A3 Matter memory + discovery** | Material registry, amounts in the tool, HUD meters, combination, shape discovery, world finds, resource ADR; element ingredients from palette v2, Ancient teaser hooks in world finds (§14.3) | No inventory revival; discovery persists per player |
 | **A4 Structures + base** | Structure layer (blocks, pieces, special objects), rift core, plot, protection, respawn, housing | Protection holds in co-op; save/load exact |
 | **A4.5 Ledges, floors, furnishing** (§7.2) | **Plate overhangs** in look B (stepped rock nose): plates with terrain look and material layers, dissolvable; generator ledges, overhanging cliffs, arches, floating islands (magic); support 6 m. **Building on higher levels**: auto target under the cursor (terrain + plates), level lock Q / R3, Shape/Dissolve/templates on plates, pieces on plates. **Floors**: stairs piece, ladder (+ climb clip), rooms per floor (home when connected to a door room), cellar, no floor limit; cutaway 3A per floor, cellar with half-transparent terrain. **Furnishing**: own ring (G / L3, own plot only), bed (+ sleep clip, sleep to morning, respawn), warm lamps/lanterns + element crystal lamp (light repels mobs), decoration with comfort; C+ prop look via the Blender pipeline; basic pieces open, special ones from shape splinters. **QOL (§15)**: undo/redo of own strokes, pipette, material swap, lasso dimensions + grid + range ring, plot chests feed building and fusion, quick-store, real pause in single player | Overhangs, arches and islands look like the mockup at native scale and cost ≤ ~100 ms per edit (stable 60 fps); building and dissolving on roofs, upper floors and ledges works without mis-targeting; a two-storey house with cellar is recognised floor by floor and cut away per floor without holes or leftovers; bed/sleep/respawn and light work (clips approved by the user, else fail closed); save/load exact; protection and authority checks hold (headless tests); `test_no_inventory` green; the §15 A4.5 QOL items work with mouse and controller and keep the authority model (undo is an intent) |
+| **A4.7 Terrain v6** (§3.2, user 2026-09-29: before A5) | Generator v6: relief per biome (gentle grass/forest with 1.5–3 m cliffs, stone/snow mountains with 4–8 m cliffs, plateaus, gorges), natural ways up, cliff look after the user references (clean transitions), ledges/overhangs on real cliffs + rarer outcrops, bare ground (edges, patches, trails, per biome, never at props), streams + waterfalls, landmarks (rock needles/mesas, rift sites, giant trees, stone circles/ruins); v5 worlds dropped | Spike captures of three seeds and look mockups approved before the build; stable 60 fps (no frame > 16.7 ms from streaming); an edit visible in ≤ 150 ms; natural ways up exist for every cliff zone; world start inside the deadline |
 | **A5 Co-op core** (user 2026-09-28: before A6/A7) | Host authority over the network, Steam invites, replication of terrain, structures, matter memory, players and day/night, join-in-progress; server foundations of §10.1 (transport interface Steam relay + ENet, one server core for listen and headless mode, Steam-ID auth, protocol version, player data per world, movement plausibility, chat + commands with permissions and console log, `server.toml`); **QOL (§15)**: undo co-op safe over the network, co-op sleep rule, other players on the map data | 2–4 players (designed for 16); stale/duplicate intents rejected over the network; join-in-progress sees the same world; the headless server starts from `server.toml` and chat/commands work in chat and console. Server packaging and hardening move to A9 (§10.1) |
 | **A5.5 Map + compass** (§15, user 2026-09-28: own small package after the A5 core) | Full map of explored chunks with core, echo, own pins and co-op players; compass arrow to the own core and the own matter echo | Map readable at native scale, markers persist per player, co-op players shown; no frame > 16.7 ms from map rendering |
 | **A4.6 Caves** (after the A5 core) | Own cave layer (3D volume under the heightfield, entrances as holes), deep cave systems, horizontal digging/building, perspective transition if needed; network-aware from the start | Own question round and mockups first |
@@ -373,8 +404,9 @@ the remaining open points in [progress/alpha-a1-a3-followup.md](progress/alpha-a
 A4 (merged into `main` 2026-09-28, `813d2a8e`): state and verification in
 [progress/alpha-a4.md](progress/alpha-a4.md).
 
-Order after A4 (user decision 2026-09-28): **A4.5 → A5 co-op core → A5.5 map +
-compass → A4.6 caves → A6 → A7**; A8 stays parallel, A9 last.
+Order after A4 (user decision 2026-09-28, A4.7 added 2026-09-29): **A4.5 →
+A4.7 terrain v6 → A5 co-op core → A5.5 map + compass → A4.6 caves → A6 →
+A7**; A8 stays parallel, A9 last. A4.7 decisions: §3.2.
 
 **Visual finish** (§16, user 2026-09-28): atmosphere, lighting and
 post-processing come last, once the game stands and only the visual finish is
@@ -382,7 +414,7 @@ missing, as the final phase **before the A9 Playtest release**.
 
 ## 12. Mapping to M0–M8
 
-A1/A4/A4.5/A4.6 → M2/M3; A5.5 → M8 (QOL) (world basis, world building); A2/A6 → M1/M6 (rift tool,
+A1/A4/A4.5/A4.6/A4.7 → M2/M3; A5.5 → M8 (QOL) (world basis, world building); A2/A6 → M1/M6 (rift tool,
 energy tree, magic); A3 → M3 (resource ownership); A5 → M7 (co-op); A7 →
 M4/M6 (entities, Slime); A8/A9 → M8. R3/R4 visual debts (e.g. `render_spike`
 27 failures, `ART-009`) are tracked but do not block the Alpha unless they
