@@ -17,8 +17,15 @@ extends RefCounted
 ## same flat 2 m meadow.
 ## Climate fields pick biomes; lakes keep the cell grid as their shore (frozen
 ## in snow); rounded ponds and puddles are placed per chunk; streams run from
-## springs down to the lakes in a bed one step deep (TerrainStreams); the stone mountains hold ash fields.
+## springs down to the lakes in a bed one step deep (TerrainStreams). The
+## stone mountains hold ash fields of uneven ground whose lava runs on the
+## same traces into lava lakes (TerrainStreams, a second liquid).
 ## Pure data: no scene, asset or global RNG owner. Noise objects live per call.
+
+## Distance (m) of a ground point from the world's spawn (landmarks and lava
+## keep clear of it).
+static func from_spawn(point: Vector2) -> float:
+	return point.distance_to(Vector2(SPAWN.x,SPAWN.z))
 
 ## Rules version (WorldDescriptor.GENERATOR_VERSION counts the world format
 ## it belongs to: v6 relief = descriptor 2; 7 = v6 with massifs, passes,
@@ -93,29 +100,28 @@ const STONE_MASK := 0.45
 const STONE_METRES := 9.0
 const SNOW_METRES := 17.0
 const COLD := -0.42
-## Ash fields (fragment mobs, user 2026-09-29): small volcanic patches inside
-## the stone mountains where the "ash" noise peaks above ASH_THRESHOLD; the
-## Glutkaefer lives there.
-const ASH_THRESHOLD := 0.34
 ## Flat climates (fraction of the hills removed): desert and swamp tendencies.
 const DESERT_HEAT := Vector2(0.12,0.28)
 const DESERT_DRY := Vector2(-0.15,0.0)
 const SWAMP_WET := Vector2(0.2,0.35)
 ## Noise domain offsets per seed lie within this many metres of the origin.
 const DOMAIN_SPAN := 50000
-const LAYERS := ["continent","detail","temperature","moisture","grove","mountain_mask","mountain","massif","cliff_zone","passes","stairs","micro","ash"]
+const LAYERS := ["continent","detail","temperature","moisture","grove","mountain_mask","mountain","massif","cliff_zone","passes","stairs","micro","ash","ash_relief"]
 ## Noise per layer: wavelength (m) and fBm octaves.
 const LAYER_NOISE := {"continent":Vector2(800,3),"detail":Vector2(160,5),"temperature":Vector2(700,3),"moisture":Vector2(550,3),
 	"grove":Vector2(100,2),"mountain_mask":Vector2(750,2),"mountain":Vector2(350,4),"massif":Vector2(900,1),
-	"cliff_zone":Vector2(420,2),"passes":Vector2(100,2),"stairs":Vector2(60,1),"micro":Vector2(40,2),"ash":Vector2(90,2)}
+	"cliff_zone":Vector2(420,2),"passes":Vector2(100,2),"stairs":Vector2(60,1),"micro":Vector2(40,2),"ash":Vector2(90,2),
+	"ash_relief":Vector2(14,2)}
 ## Continuous height (m) below which lakes form; lake surfaces sit at step 0.
 const WATER_METRES := 0.0
 const DEEP_METRES := 1.4
 ## Biomes generated in the world ("magic" is built but not generated yet).
-const BIOMES := ["grass","grove","forest","stone","snow","desert","swamp","ash"]
+const BIOMES := ["grass","grove","forest","stone","snow","desert","swamp",TerrainAsh.BIOME]
 const DIRS := {"n":Vector2i(0,-1),"e":Vector2i(1,0),"s":Vector2i(0,1),"w":Vector2i(-1,0)}
-## Stream bed depth (steps).
+## Stream bed depth (steps): water one step, lava two (sunk between its
+## banks, user 2026-09-29).
 const BED_STEPS := 1
+const LAVA_BED_STEPS := 2
 ## Salt of the stream springs and meanders (with the world's micro seed).
 const STREAM_SALT := 0x7a3d
 
@@ -187,6 +193,7 @@ class Field:
 	var metres := 2.0
 	var offset := Vector2.ZERO
 	var ash: FastNoiseLite
+	var ash_relief: FastNoiseLite
 	var shapes := {}
 	var reliefs := {}
 	var smooths := {}
@@ -260,6 +267,10 @@ class Field:
 		var result := Vector4(h,mask,cliffs,ground)
 		shapes[key] = result
 		return result
+
+	## The cell's centre in the noise domain (climate and the ash relief).
+	func _centre(x: int, y: int) -> Vector2:
+		return Vector2((x+0.5)*metres+offset.x,(y+0.5)*metres+offset.y)
 
 	## The cell's sample point in the noise domain.
 	func _point(x: int, y: int) -> Vector2:
@@ -344,7 +355,11 @@ class Field:
 	## Height in whole 0.25 m steps before landmarks (the natural ground of
 	## shape).
 	func natural_steps(x: int, y: int) -> int:
-		return floori(clampf(shape(x,y).w,WATER_METRES,PEAK_METRES)/STEP_METRES)
+		var ground := shape(x,y).w
+		if climate(x,y)==TerrainAsh.BIOME:
+			var at := _centre(x,y)
+			ground += TerrainAsh.relief(ash.get_noise_2d(at.x,at.y),ash_relief.get_noise_2d(at.x,at.y))
+		return floori(clampf(ground,WATER_METRES,PEAK_METRES)/STEP_METRES)
 
 	static func _despeckle(own: int, a: int, b: int) -> int:
 		return maxi(a,b) if own>maxi(a,b) else (mini(a,b) if own<mini(a,b) else own)
@@ -371,11 +386,12 @@ class Field:
 		beds[key] = own
 		return own
 
-	## The bed of a stream cell (steps): one step below its terrain, basins
-	## sunk to their centre's. At or below lake level it holds the lake's water
-	## (holds_lake); level() never cuts below lake level.
+	## The bed of a stream cell (steps): BED_STEPS (lava: LAVA_BED_STEPS)
+	## below its terrain, basins sunk to their centre's. Water at or below lake
+	## level is the lake's (holds_lake); level() never cuts below lake level.
 	func _bed(x: int, y: int) -> int:
-		return int(stream_info(x,y).get("bed",terrain_level(x,y)-BED_STEPS))
+		var info := stream_info(x,y)
+		return int(info.get("bed",terrain_level(x,y)-(LAVA_BED_STEPS if info.has("lava") else BED_STEPS)))
 
 	## Traces through a cell (0: no stream); in a lake only a stream's mouth
 	## cell (TerrainStreams.region_cells).
@@ -424,7 +440,8 @@ class Field:
 		var key := Vector2i(x,y)
 		var cached: Variant = lakes.get(key)
 		if cached!=null: return cached
-		var result := is_water(x,y) or (not stream_info(x,y).is_empty() and _bed(x,y)<=0)
+		var info := stream_info(x,y)
+		var result := is_water(x,y) or (not info.is_empty() and not info.has("lava") and _bed(x,y)<=0)
 		lakes[key] = result
 		return result
 
@@ -448,15 +465,16 @@ class Field:
 	func climate(x: int, y: int) -> String:
 		var key := Vector2i(x,y)
 		if biomes.has(key): return biomes[key]
-		var wx := (x+0.5)*metres+offset.x
-		var wz := (y+0.5)*metres+offset.y
+		var at := _centre(x,y)
+		var wx := at.x
+		var wz := at.y
 		var h := height(x,y)
 		var t := temperature.get_noise_2d(wx,wz)-h*0.03
 		var m := moisture.get_noise_2d(wx,wz)
 		var result := "grass"
 		var rocky := shape(x,y).y>STONE_MASK or h>STONE_METRES
 		if h>SNOW_METRES or (rocky and t<COLD): result = "snow"
-		elif rocky: result = "ash" if ash.get_noise_2d(wx,wz)>ASH_THRESHOLD else "stone"
+		elif rocky: result = TerrainAsh.BIOME if TerrainAsh.is_ash(ash.get_noise_2d(wx,wz)) else "stone"
 		elif t>0.22 and m<-0.05: result = "desert"
 		elif m>0.3 and h<2.0: result = "swamp"
 		elif m>0.08: result = "forest"
@@ -496,6 +514,8 @@ class Field:
 			result["in"] = info.in
 			result["out"] = info.out
 			if info.has("pour"): result["pour"] = info.pour
+			# Lava (TerrainStreams): the same bed and surfaces, its own look.
+			if info.has("lava"): result["lava"] = true
 		return result
 
 func cell(x: int, y: int) -> Dictionary:

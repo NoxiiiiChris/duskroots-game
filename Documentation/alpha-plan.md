@@ -385,13 +385,12 @@ stored in the matter memory with one fusion recipe each, three ash-field
 mockup variants, effect icons + figure feedback in the HUD, Eisklang becomes
 the Eisschnepfe's codex entry, effects host-authoritative **and saved**.
 
-Status (2026-09-30): WP1–WP7 are built and committed on `feature/fragment-mobs`
+Status (2026-09-30): WP1–WP8 are built and committed on `feature/fragment-mobs`
 (shared creature builder, all 29 clips, buff/debuff system, ash fields, AIs and
-spawner, Basalt and ingredients, v1 runtime export, individual sizes), not yet
-merged into `main`. Build state, verification and open points:
-[progress/fragment-mobs.md](progress/fragment-mobs.md). The lava is still
-decal pools; real terrain lava is built on the A4.7 water system after that
-branch is in `main`.
+spawner, Basalt and ingredients, v1 runtime export, individual sizes, and the
+lava as a second liquid of the A4.7 stream system, approved by the user), with
+`main` merged in; not yet merged into `main`. Build state, verification and
+open points: [progress/fragment-mobs.md](progress/fragment-mobs.md).
 
 ## 9. Audio
 

@@ -72,3 +72,11 @@ int terrain_column(vec2 point) {
 	vec2 ground;
 	return int(terrain_texel(point, centre, ground).x);
 }
+
+// 4x4 ordered (Bayer) dither threshold of a texel, in (0, 1): the tops', the
+// lakes', the streams' and the lava's dithered borders share it.
+float bayer4(vec2 px) {
+	int index = int(mod(px.x, 4.0)) + int(mod(px.y, 4.0)) * 4;
+	int m[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+	return (float(m[index]) + 0.5) / 16.0;
+}

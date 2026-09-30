@@ -57,13 +57,6 @@ varying float bank;
 varying float sheet;
 varying float height;
 
-float bayer4(vec2 px) {
-	int x = int(mod(px.x, 4.0));
-	int y = int(mod(px.y, 4.0));
-	int m[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
-	return (float(m[x + y * 4]) + 0.5) / 16.0;
-}
-
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	flow = COLOR.rg * 2.0 - 1.0;

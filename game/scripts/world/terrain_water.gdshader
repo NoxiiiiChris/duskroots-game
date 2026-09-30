@@ -51,14 +51,6 @@ varying vec3 world_pos;
 // Distance to the contoured shoreline (metres, from the mesh; 2 = open water).
 varying float shore_distance;
 
-float bayer4(vec2 px) {
-	int x = int(mod(px.x, 4.0));
-	int y = int(mod(px.y, 4.0));
-	int index = x + y * 4;
-	int m[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
-	return (float(m[index]) + 0.5) / 16.0;
-}
-
 // 0 below the transition, 1 above; dithered across blend_metres.
 float dithered(float d, float start, float threshold) {
 	return step(threshold, clamp((d - start) / blend_metres + 0.5, 0.0, 1.0));

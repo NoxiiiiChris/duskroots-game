@@ -89,7 +89,7 @@ func site(generator: TerracedWorldGenerator, region: Vector2i) -> Dictionary:
 		var kind := NEEDLE if roll<NEEDLE_SHARE else (MESA if roll<NEEDLE_SHARE+MESA_SHARE else RUIN)
 		# Own field: a site reads the natural ground only.
 		if kind!=RUIN: result = _shape(TerracedWorldGenerator.Field.new(generator),region,kind,centre,at,salt)
-		if int(result.kind)!=NONE and centre.distance_to(Vector2(TerracedWorldGenerator.SPAWN.x,TerracedWorldGenerator.SPAWN.z))-float(result.reach)<SPAWN_CLEAR: result = {"kind":NONE}
+		if int(result.kind)!=NONE and TerracedWorldGenerator.from_spawn(centre)-float(result.reach)<SPAWN_CLEAR: result = {"kind":NONE}
 	result.make_read_only()
 	_lock.lock()
 	_sites[region] = result

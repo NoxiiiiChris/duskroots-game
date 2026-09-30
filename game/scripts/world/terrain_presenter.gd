@@ -35,7 +35,7 @@ const CLEAR_POND := {"mud_color":Color(0.886,0.949,0.918),"rim_color":Color(0.18
 	"shore_alpha":0.9,"rim_alpha":0.75,"shallow_alpha":0.62,"deep_alpha":0.8,"algae_share":0.0,"bed_opacity":0.95}
 const SHADERS := {"water":"res://scripts/world/terrain_water.gdshader","ice":"res://scripts/world/terrain_ice.gdshader",
 	"pond":"res://scripts/world/terrain_pond.gdshader","puddle":"res://scripts/world/terrain_puddle.gdshader",
-	"stream":"res://scripts/world/terrain_stream.gdshader"}
+	"stream":"res://scripts/world/terrain_stream.gdshader","lava":"res://scripts/world/terrain_lava.gdshader"}
 ## Surface biome -> pack texture set and a tone multiplied over it.
 const SURFACES := {
 	"grass":["grass",Color.WHITE],"grove":["grass",Color(1.0,0.9,0.72)],"forest":["grass",Color(0.78,0.88,0.8)],
@@ -61,9 +61,11 @@ const STONE_MOSS := [Color("2f4522"),Color("4d6b2c"),Color("6b8a3a"),Color("8aa8
 const BIOME_INDEX := ["grass","grove","forest","stone","snow","desert","swamp","magic","beach","water","ice","ash"]
 ## Entries of the top shader's per-biome arrays (BIOME_INDEX fits).
 const BIOME_SLOTS := 12
-## Biome map B: a stream cell with its own water, and one whose water is the
+## Biome map B: a stream cell with its own water, one holding lava (read as
+## its own bed; the ash beside it cracks densely) and one whose water is the
 ## lake's (TerracedWorldGenerator.Field.holds_lake).
 const STREAM_OWN := 0.5
+const STREAM_LAVA := 0.625
 const STREAM_LAKE := 1.0
 const STEP := {"n":Vector2i(0,-1),"e":Vector2i(1,0),"s":Vector2i(0,1),"w":Vector2i(-1,0)}
 
@@ -162,7 +164,8 @@ static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMateria
 			var index := maxi(0,BIOME_INDEX.find(str(cell.get("biome","grass"))))
 			var climate := maxi(0,BIOME_INDEX.find(str(cell.get("climate",cell.get("biome","grass")))))
 			var stream := 0.0
-			if cell.has("stream"): stream = STREAM_LAKE if TerrainContourStream.lake_water(cell) else STREAM_OWN
+			if cell.has("lava"): stream = STREAM_LAVA
+			elif cell.has("stream"): stream = STREAM_LAKE if TerrainContourStream.lake_water(cell) else STREAM_OWN
 			image.set_pixel(x,y,Color(index/255.0,clampi(int(cell.get("level",0))+LEVEL_BIAS,0,255)/255.0,stream,climate/255.0))
 	result.set_shader_parameter("biome_map",ImageTexture.create_from_image(image))
 	result.set_shader_parameter("chunk_origin",Vector2(cx,cy)*CELL_METRES)
@@ -465,7 +468,7 @@ static func array_mesh(data: Dictionary, cells: Dictionary, depths: PackedFloat3
 		var index := mesh.get_surface_count()-1
 		if key=="top:blend":
 			mesh.surface_set_material(index,blend_material(cells,cx,cy))
-		elif key==TerrainContourStream.KEY:
+		elif key in [TerrainContourStream.KEY,TerrainContourStream.LAVA_KEY]:
 			mesh.surface_set_material(index,pool_material(key))
 		elif key in ["water","ice"]:
 			mesh.surface_set_material(index,lake_material(key,depths,Vector2(cx,cy)*CELL_METRES))

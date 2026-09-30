@@ -29,9 +29,6 @@ const BIOME_CLEAR_STEPS := 1
 ## Wading speed factor on shallow water cells.
 const SHALLOW_SPEED := 0.55
 const POND_SPEED := 0.7
-## Lava burns only a body at most this high above the lake surface (m): a
-## floor or plate built over it stays safe.
-const LAVA_HEAT_HEIGHT := 0.25
 ## Main-thread job budget per frame while playing / while loading.
 const FRAME_BUDGET_USEC := 3000
 const LOADING_BUDGET_USEC := 12000
@@ -337,7 +334,8 @@ func is_open_ground(x: float, z: float) -> bool:
 	var cells := _chunk_cells(x,z)
 	var at := Vector2i(floori(x/2.0),floori(z/2.0))
 	var cell: Dictionary = cells.get(at,{})
-	if cell.is_empty() or cell.kind!="ground" or cell.biome=="beach": return false
+	# Stream beds (water or lava) are no open ground either.
+	if cell.is_empty() or cell.kind!="ground" or cell.biome=="beach" or cell.has("stream"): return false
 	if _edited_cells.has(at): return false
 	if not pool_at(x,z,0.4).is_empty(): return false
 	for step: Vector2i in [Vector2i(-1,0),Vector2i(1,0),Vector2i(0,-1),Vector2i(0,1)]:
@@ -378,17 +376,17 @@ func speed_scale_at(position: Vector3) -> float:
 	# (it never slowed; Field.holds_lake).
 	var cell := cell_at(position.x,position.z)
 	if cell.get("kind","")=="water_shallow" and not (cell.has("stream") and str(cell.get("biome",""))!="water"): return SHALLOW_SPEED
-	# Wading through a pond slows a little less than a lake shore.
+	# Wading through lava or a pond slows a little less than a lake shore.
+	if TerrainAsh.live_lava(self,cell): return POND_SPEED
 	return POND_SPEED if pool_at(position.x,position.z).get("kind","")=="pond" else 1.0
 
-## Inside lava (fragment mobs): none until the lava rebuild on the stream
-## system lands (the decal lava lakes left with the A4.7 merge).
-func lava_at(_position: Vector3) -> bool:
-	return false
+## Inside lava (fragment mobs, TerrainAsh.burns).
+func lava_at(position: Vector3) -> bool:
+	return TerrainAsh.burns(self,cell_at(position.x,position.z),position.y)
 
 ## Lava ground at x, z at any height (creatures that burn keep out of it).
-func lava_cell(_x: float, _z: float) -> bool:
-	return false
+func lava_cell(x: float, z: float) -> bool:
+	return TerrainAsh.live_lava(self,cell_at(x,z))
 
 ## Resident ground under a world position (streaming may lag behind sprinting).
 func has_ground(position: Vector3) -> bool:

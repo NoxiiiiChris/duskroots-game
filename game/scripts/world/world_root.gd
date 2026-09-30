@@ -43,7 +43,7 @@ func has_ground(_position: Vector3) -> bool:
 func speed_scale_at(_position: Vector3) -> float:
 	return 1.0
 
-## Inside a lava lake (GeneratedWorld has them; a plain world has none).
+## Inside lava (GeneratedWorld has it; a plain world has none).
 func lava_at(_position: Vector3) -> bool:
 	return false
 
