@@ -1,8 +1,10 @@
 # Alpha A1–A3 follow-up — 2026-09-26
 
-Kept in its own file because `issues/open-issues.md` and
-`progress/validation-log.md` carry uncommitted work in the main checkout;
-fold these sections into them when that work is committed.
+Kept in its own file: every alpha phase keeps its own log here. The
+Codex-era validation log has no entries after 2026-09-23; the main checkout's
+old uncommitted register and log edits were discarded on 2026-09-30 by the
+user's decision (backup:
+`~/Desktop/Duskroot_Archive/2026-09-30_main_local_changes_before_cleanup`).
 
 ## Register reconciliation
 
@@ -31,7 +33,7 @@ ID is closed here, the user owns acceptance):
   placeholders (A6/A7); A3 Ancient trace props wait for their art (Meshy
   prompt `Documentation/prompts/meshy-ancient-trace-props.md`) and the
   trace interaction question (dissolvable / E line / scenery).
-- Suite baseline: see the validation log entry of 2026-09-26 (30/30).
+- Suite baseline: see [Full suite baseline](#full-suite-baseline-after-the-a3-merge) below (30/30).
 
 ## Full suite baseline (after the A3 merge)
 

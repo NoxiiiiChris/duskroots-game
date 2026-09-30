@@ -81,7 +81,7 @@ collision-bearing `WorldRoot`, then add deterministic globally sampled Perlin
 hierarchical semantic terrain with bounded chunk streaming and origin rebasing.
 Perlin fields are only environmental inputs. The current player, approved quality_v5 motion,
 body-rift glow, camera/presentation and HQ-v3 HUD are the preservation baseline.
-See [the canonical transition plan](../../../../Documentation/rebaseline-clean-world-plan.md).
+See [the canonical transition plan](../../../../Documentation/archive/rebaseline-clean-world-plan.md).
 
 R1 source removal is recorded above; no world generation exists yet.
 Legacy saves remain untouched; the future save path must

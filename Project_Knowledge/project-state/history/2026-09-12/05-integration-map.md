@@ -18,7 +18,7 @@ main-world non-player placements and removes inventory/storage across every
 layer. R3/R4 then add
 `world_root -> chunk_manager -> world_generator -> chunk_presenter` with pure
 global-coordinate Perlin data and bounded lifecycle. Exact gates are in
-[`Documentation/rebaseline-clean-world-plan.md`](../../../../Documentation/rebaseline-clean-world-plan.md).
+[`Documentation/rebaseline-clean-world-plan.md`](../../../../Documentation/archive/rebaseline-clean-world-plan.md).
 
 Architecture-v2 target:
 `WorldSeed -> hierarchical generator -> surfaces/connectors -> semantic tile resolver -> feature-flagged presenter`.

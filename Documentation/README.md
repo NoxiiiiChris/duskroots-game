@@ -1,83 +1,77 @@
-# Duskroots documentation conductor
+# Duskroots documentation
 
-The supplied [Sprite-Fusion migration specification](sprite-fusion-migration.md)
-is persisted canonically in this existing documentation tree. Ordered execution
-remains in the [clean-world plan](rebaseline-clean-world-plan.md): items 1–3 are
-complete and the evidence-backed
-[KEEP/MIGRATE/REPAIR/DELETE inventory](rebaseline/sprite-fusion-migration-inventory-2026-09-20.md)
-completes item 4. Item 5 repaired the classified core/domain contradictions and
-standardized active presentation terminology. Item 6 maps the migration into
-the existing M0–M8, R4 and W0–W3 plan/status surfaces without replacing data,
-admission, streaming, collision, save or acceptance contracts. Item 7 migrates
-the existing skill contracts and future world-asset skill specification; item 8
-is `NEXT`. Item 3 records the binding
-[sprite-driven presentation architecture](architecture.md#binding-sprite-driven-presentation-architecture--2026-09-20)
-in the existing global and domain decision hierarchy. It is a documentation
-decision only; items 4–6 classified, repaired and mapped documentation. Item 7
-changed reusable skill contracts only; none of these items changed runtime,
-assets, provider adapter, imports or
-registries. No R3/R4 or M-/W-milestone status is promoted.
-Future directional visible output is bindingly limited to `N/S/E/W` with
-normalized diagonal movement and stable cardinal facing. The active
-`quality_v5` eight-direction package remains unchanged current-state evidence;
-item 7 completed skill-contract migration only.
+Start with [AGENTS.md](../AGENTS.md) (project facts and binding decisions) and
+[CLAUDE.md](../CLAUDE.md) (working rules), then the roadmap. Load only the
+documents the current work needs.
 
-2026-09-12 R4 remains `Partially Implemented`: isolated immutable
-`r4-chunk-generation-request-envelope-v1` binds only Ledger.started tickets to
-public Generator-v1 identity, with complete Ledger and generator snapshots.
-Focused2 and sole aggregate PASS. All17 prior R4 contracts/sources/UIDs/goldens frozen.
-Accepted private Ledger validation is LOCAL, never historical authenticity or wire/save authority.
-No generator execution, workers, Manager or production effect.
-[Current contract and evidence](rebaseline/R4-chunk-generation-request-envelope-v1.md).
+## Plan
 
-2026-09-12 user-authorized exception: the R3 checker and Compatibility receiver
-risks are deferred and remain unaccepted. Independent content-free R4 data
-engineering may proceed; R3 remains Partially Implemented and R4 is Partially Implemented.
-No further checker investigation in this path; no production renderer/art
-activation. [Decision and exact R4 entry/exit](rebaseline/R3-render-deferral-R4-data-entry.md).
+- [alpha-plan.md](alpha-plan.md): the roadmap with the order, status, exit
+  criteria and open questions of every phase. Generated from
+  [roadmap/roadmap.json](roadmap/roadmap.json) by
+  `tools/roadmap/build_roadmap.py`; never edit it by hand.
+- [plan/](plan/): the decisions and specifications behind the roadmap, one
+  file per area; the section numbers of the former single-file plan are kept:
+  [world](plan/world.md) §3, [rift tool](plan/rift-tool.md) §4,
+  [resources](plan/resources.md) §5, [progression](plan/progression.md) §6,
+  [base and housing](plan/base-and-housing.md) §7,
+  [creatures](plan/creatures.md) §8, [audio](plan/audio.md) §9,
+  [co-op and servers](plan/coop-and-servers.md) §10,
+  [Ancients](plan/ancients.md) §14, [QOL](plan/qol.md) §15,
+  [visual finish](plan/visual-finish.md) §16, [avatars](plan/avatars.md) §17.
 
+## Reference
 
-Status: `Implemented` as the documentation entrypoint.
+- [architecture.md](architecture.md): the binding sprite-driven 2.5D
+  presentation decision (2026-09-20) and the risk register; parts still
+  describe the Codex-era runtime.
+- [art-direction.md](art-direction.md): art and UI direction.
+- [domains/](domains/README.md): purpose, boundaries, current state, known
+  issues and decisions per domain.
+- [audio/](audio/sfx-master-plan.md): the sound plan, the
+  [backlog](audio/sfx-backlog.md) and the provenance of every take.
+- [progress/](progress/README.md): the phase logs and the development log.
+- [issues/](issues/README.md): the issue register.
+- [../docs/pipeline/](../docs/pipeline/README.md): the Blender pixel pipeline
+  for characters, creatures and props.
+- [asset-pipeline/](asset-pipeline/README.md): the asset registry and import
+  contracts (written in the PixelLab era; the registry is still read at
+  runtime).
+- Prompts of the alpha phases: [rift-tool UI](prompts/gpt-image-2-rift-tool-ui.md),
+  [Ancient trace props](prompts/meshy-ancient-trace-props.md).
 
-Read in this order before changing the project:
+## Codex era
 
-1. repository `AGENTS.md` and root `README.md`;
-2. `Farming_Game_Master_Prompt.md`;
-3. `Duskroots_Technical_Design_Paper.md`;
-4. `Documentation/ai-development-contract.md`;
-5. `Documentation/rebaseline-clean-world-plan.md`;
-6. `Documentation/architecture-v2-migration-matrix.md`;
-7. `Documentation/milestones.md`, `Documentation/architecture.md` and
-   `Project_Knowledge/project-state/README.md`;
-8. current issues/progress/validation and only the affected domain folders.
+Kept in place, not maintained since 2026-09-23. They never override
+AGENTS.md, CLAUDE.md or the roadmap.
 
-The mandatory transition sequence is R0-R4. R0/R1/R2 now have implemented
-preservation, clean-shell and inventory-removal gates. R3 world/surface data
-and renderer diagnostics remain partial; R4 is Partially Implemented: implement a
-deterministic persistent semantic world with bounded streaming as one visible
-Seed-to-safe-player-start slice. Do not create further autonomous R4 micro-
-contracts. Perlin fields
-are inputs, not the complete generator. Product milestones M0-M8 continue only
-under the gates defined by those documents.
+- [Technical design paper](../Duskroots_Technical_Design_Paper.md): product
+  vision.
+- [Master prompt](../Farming_Game_Master_Prompt.md): the original agent
+  brief.
+- [AI development contract](ai-development-contract.md): agent workflow and
+  the status vocabulary below.
+- [Architecture v2 migration matrix](architecture-v2-migration-matrix.md):
+  traceability and acceptance IDs of the external Architecture v2 package.
+- [rebaseline/](rebaseline/): R0-R4 evidence.
+- [Source-quality audit](audits/2026-09-12-code-quality.md) of 2026-09-12.
+- Codex prompts: [full development goal](prompts/duskroots-full-development-goal.md),
+  [session retrieval](prompts/session-retrieval-clean-world-rebaseline.md).
+- Also from that time: the [test strategy](../Tests/README.md), the
+  [MCP setup](../MCPs/README.md), the [art layout](../game/art/README.md),
+  the [concept art](../concept-art/README.md) and the
+  [light and isolation ideas](../Project_Knowledge/ideas/duskroot-light-isolation/README.md).
 
-Canonical operational artifacts:
+## Archive
 
-- `prompts/duskroots-full-development-goal.md`: executable full-development
-  Goal for the next Codex session;
-- `session-rotation-protocol.md`: mandatory single-writer handoff and autonomous
-  fresh-task cadence for long-running development;
-- `domains/entities/`: canonical Entity, element, progression and Mob contracts;
-- `prompts/session-retrieval-clean-world-rebaseline.md`: exact read-only lookup
-  of the specification session;
-- `architecture-v2-migration-matrix.md`: v2 source provenance, conflict
-  resolutions, package mapping and stable acceptance IDs;
-- `domains/`: detailed domain truth;
-- `issues/`: open/resolved/regression records;
-- `progress/`: changelog, milestone, development and validation history.
-- [Source-quality audit](audits/2026-09-12-code-quality.md): scoped static
-  findings and remediation backlog, separate from runtime/release evidence.
+[archive/](archive/README.md): retired plans, specifications and prompts,
+including the former single-file alpha plan.
+
+## Status vocabulary
 
 Historical statements remain historical evidence. They never override a newer
-current-state file, explicit `Deprecated` classification or live source/runtime
-evidence. Only `Implemented`, `Partially Implemented`, `Planned`, `Blocked`,
-`Unknown` and `Deprecated` are valid active status values.
+current-state file, explicit `Deprecated` classification or live
+source/runtime evidence. Only `Implemented`, `Partially Implemented`,
+`Planned`, `Blocked`, `Unknown` and `Deprecated` are valid active status
+values in the domain and state documents; the roadmap's phases use their own
+statuses (done, in progress, next, planned, absorbed).

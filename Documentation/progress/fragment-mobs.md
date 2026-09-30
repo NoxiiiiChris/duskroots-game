@@ -1,7 +1,7 @@
 # Fragment mobs — Glutkäfer, Eisschnepfe, Kiesel-Molch (2026-09-29/30)
 
 Branch `feature/fragment-mobs` (worktree `.claude/worktrees/fragment-mobs`).
-Decisions: [alpha-plan §8.1](../alpha-plan.md#81-fragment-mobs-user-2026-09-29);
+Decisions: [alpha-plan §8.1](../plan/creatures.md#81-fragment-mobs-user-2026-09-29);
 brief with all user decisions (question rounds, build session, review):
 [domains/entities/fragment-mobs-brief.md](../domains/entities/fragment-mobs-brief.md).
 

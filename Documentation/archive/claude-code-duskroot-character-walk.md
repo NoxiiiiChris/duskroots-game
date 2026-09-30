@@ -1,5 +1,9 @@
 # Claude-Code-Arbeitsauftrag: Duskroot Character Walk
 
+> **Archived 2026-09-30.** Historical evidence only; it binds nothing. The
+> roadmap [alpha-plan.md](../alpha-plan.md), [AGENTS.md](../../AGENTS.md) and
+> [CLAUDE.md](../../CLAUDE.md) win; index: [archive/README.md](README.md).
+
 > **Deprecated seit 2026-09-08. Nicht erneut ausführen.** Dieser Auftrag zielte
 > auf den alten Manifestpfad. Neue Charaktere und Animationen werden über
 > `Documentation/prompts/duskroots-asset-generation-masterprompt.md`,

@@ -22,9 +22,9 @@ Lies vor der ersten Änderung vollständig:
 2. `Farming_Game_Master_Prompt.md`;
 3. `Duskroots_Technical_Design_Paper.md`;
 4. `Documentation/ai-development-contract.md`;
-5. `Documentation/rebaseline-clean-world-plan.md`;
+5. `Documentation/archive/rebaseline-clean-world-plan.md`;
 6. `Documentation/architecture-v2-migration-matrix.md`;
-7. `Documentation/milestones.md` und `Documentation/architecture.md`;
+7. `Documentation/archive/milestones.md` und `Documentation/architecture.md`;
 8. `Project_Knowledge/project-state/README.md`, `00-current-state.md`,
    `01-module-map.md`, `03-open-work.md`, `04-known-risks.md`,
    `06-validation-status.md`, `07-milestone-status.md` und
@@ -252,7 +252,7 @@ Traversal Safety sowie gemessene Frame-/Memory-Budgets.
 
 ## 6. Produktmeilensteine M0-M8
 
-Nach R4 arbeite die aktuelle Fassung von `Documentation/milestones.md` ab:
+Nach R4 arbeite die aktuelle Fassung von `Documentation/archive/milestones.md` ab:
 
 - M0: Rifthollow-Historie, Mond-/Stern-/Rissmythologie, Kulturen,
   Story-Grenzen, EarthBound-Abgrenzung und Nicht-Ziele vervollständigen.

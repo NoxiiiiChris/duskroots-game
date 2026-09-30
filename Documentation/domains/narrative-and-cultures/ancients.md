@@ -4,7 +4,7 @@ Status: `Accepted as canonical concept` (user, 2026-09-26). Implemented so far:
 the element palette v2 (the eight forces as element ids) and the static
 `AncientRegistry` (`game/scripts/entities/ancient_registry.gd`) with the
 Moosling as Sylvaroth's fragment. The Alpha only **teases** the Ancients;
-everything else is planned in [alpha-plan.md §14](../../alpha-plan.md#14-the-ancients-user-decisions-2026-09-26).
+everything else is planned in [alpha-plan.md §14](../../plan/ancients.md#14-the-ancients-user-decisions-2026-09-26).
 Source: the user's concept "DUSKROOT — DIE URALTEN" (long form) and its task
 summary, both supplied in chat 2026-09-26. The principles below are canon; the
 concrete appearances, history and final truths may be extended later.
@@ -68,8 +68,9 @@ preserves objects, moon fragment is fully visible only at night. Essence can
 also appear as plants, crystals, resources, special monsters, rare NPCs,
 artefacts and phenomena.
 
-Fragment creature names from the user's avatar briefing (2026-09-29, built
-after the Playtest): nature Moosling (passive), earth **Kiesel-Molch**
+Fragment creature names from the user's avatar briefing (2026-09-29; the
+Kiesel-Molch, Glutkäfer and Eisschnepfe are built since 2026-09-30, the others
+come after the alpha release): nature Moosling (passive), earth **Kiesel-Molch**
 (neutral, defensive), water **Gezeiten-Fragment**, flame **Glutkäfer**
 (hostile, aggressive), frost **Eisschnepfe** (hostile, lurking hunter), sun
 **Solar-Fragment**, moon **Mond-Fragment**, star **Stern-Fragment**.
@@ -77,7 +78,7 @@ after the Playtest): nature Moosling (passive), earth **Kiesel-Molch**
 **Avatars**: the player's temporary resonance form of an Ancient (crack
 colour, costume, aura, signature skill), unlocked by the bond with the
 Ancient plus its energy-tree node; decisions in
-[alpha-plan §17](../../alpha-plan.md#17-avatars--resonance-forms-of-the-ancients-user-briefing-2026-09-29).
+[alpha-plan §17](../../plan/avatars.md#17-avatars--resonance-forms-of-the-ancients-user-briefing-2026-09-29).
 
 ## 4. Not element bosses — the resonance loop
 
@@ -161,7 +162,7 @@ moon-energy rifts.
 | Earth, Water | **Added** as base elements; base (terrestrial) = nature, earth, water, flame, frost |
 | Sun, Moon, Star | Stay evolutions; **all three extremely rare**, availability bound to lore (supersedes "moon energy is common") |
 | Strength matrix | **Rebuilt** (ElementMatrix v2): flame > frost, nature · frost > water, nature · earth > flame, frost · nature > earth, water · water > flame, earth; sun > moon > star > sun, plus sun > frost, moon > water, star > earth. First pass, balanced in A6 |
-| Resonance in the Alpha | **Teaser only**; the full system is documented and built after the Playtest |
+| Resonance in the Alpha | **Teaser only**; the full system is documented and built after the alpha release (user 2026-09-30) |
 | Models | Git LFS; rebuilt **last** in the Blender queue |
 
 Ids stay `flame` and `frost` (display "Flamme"/"Frost"); the lore names

@@ -1,7 +1,7 @@
 # Alpha A4.5 — Ledges, floors, furnishing (plan, 2026-09-28)
 
 Branch `feature/a4.5-ledges-floors-furnishing` (from `main` @ `813d2a8e`).
-Decisions: [alpha-plan §7.2](../alpha-plan.md#72-a45-decisions-user-2026-09-28);
+Decisions: [alpha-plan §7.2](../plan/base-and-housing.md#72-a45-decisions-user-2026-09-28);
 scope and exit criteria: alpha-plan §11. Mockups: `artifacts/a45-mockups/`
 (Blender scene script kept in the session scratchpad, same pixel post as A4).
 Status (2026-09-29): **built; merge into `main` approved by the user**

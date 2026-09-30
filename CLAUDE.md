@@ -53,7 +53,7 @@ Hard rules for every change, whoever writes it:
    2026-09-30): no 60 fps floor, no frame-time, edit-latency or world-start
    measurements. The targets (stable 60 fps, an edit visible in ≤150 ms, the
    world start inside 10 s) are measured and met in a final test between the
-   closed Playtest of A9 and the alpha release (alpha-plan §11); the 10 s
+   closed Playtest of A9 and the alpha release (see the roadmap); the 10 s
    start fail-safe in the code (`START_DEADLINE_USEC`) stays active.
    Optimisations never lower image quality.
 6. **Multiplayer-ready.** Design new systems so they could run
@@ -69,10 +69,20 @@ above. Opus decides which findings to fix, fixes them, then commits.
 ## 5. Documentation upkeep
 
 At the end of each phase (or work package that changes status), update:
-`Documentation/alpha-plan.md` status, `Project_Knowledge/project-state/`
-(current state, open work, validation), the relevant `Documentation/progress/`
-logs, and the Claude memory entry for the phase. Opus states what changed;
-the edit itself may be delegated (§6).
+the roadmap source `Documentation/roadmap/roadmap.json` (status, next steps,
+open questions) and run `python3 tools/roadmap/build_roadmap.py`, which
+rewrites `Documentation/alpha-plan.md` (generated, never edited by hand);
+new decisions in the matching `Documentation/plan/*.md` file;
+`Project_Knowledge/project-state/` (current state, open work, validation), the
+relevant `Documentation/progress/` logs, and the Claude memory entry for the
+phase. After a merge into `main`, refresh the user's Desktop page with
+`python3 tools/roadmap/build_roadmap.py --desktop` (it keeps the user's
+notes). Opus states what changed; the edit itself may be delegated (§6).
+
+**User notes:** the user writes notes in the Desktop roadmap
+(`~/Desktop/Duskroot-Roadmap.html`). Read them at the start of a session with
+`python3 tools/roadmap/build_roadmap.py --notes` and raise what concerns the
+current work with the user; a note is not an approval.
 
 **Audio check per phase:** at the end of every phase (and whenever a feature
 that should make a sound lands) run the `duskroot-audio` skill's per-phase

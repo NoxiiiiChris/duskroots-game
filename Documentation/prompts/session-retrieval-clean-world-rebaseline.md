@@ -27,7 +27,7 @@ Fasse danach auf Deutsch kompakt und technisch zusammen:
 9. die final aktualisierten kanonischen Dateien, insbesondere
    `Duskroots_Technical_Design_Paper.md`, `Farming_Game_Master_Prompt.md`,
    `Documentation/architecture-v2-migration-matrix.md`,
-   `Documentation/rebaseline-clean-world-plan.md` und
+   `Documentation/archive/rebaseline-clean-world-plan.md` und
    `Documentation/prompts/duskroots-full-development-goal.md`.
 
 Trenne strikt `Implemented`, `Partially Implemented`, `Planned`, `Blocked`,

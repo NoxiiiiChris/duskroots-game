@@ -1,5 +1,9 @@
 # Claude Code Goal: 3D-Asset-Pipeline für Duskroot
 
+> **Archived 2026-09-30.** Historical evidence only; it binds nothing. The
+> roadmap [alpha-plan.md](../alpha-plan.md), [AGENTS.md](../../AGENTS.md) and
+> [CLAUDE.md](../../CLAUDE.md) win; index: [archive/README.md](README.md).
+
 > **Rebaseline-Override 2026-09-10:** Dieser historische Asset-Auftrag darf
 > während R1-R4 keine Gebäude oder Props in der aktiven Welt platzieren. Exporte
 > bleiben Bibliotheks-/Quellassets. Laufzeitplatzierung beginnt erst nach dem

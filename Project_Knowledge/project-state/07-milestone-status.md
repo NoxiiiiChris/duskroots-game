@@ -15,7 +15,7 @@
 - Sprite-Fusion migration items 1–8 — complete: repository/writer truth
   and active asset/reference hashes are frozen in the
   [baseline](../../Documentation/rebaseline/sprite-fusion-migration-baseline-2026-09-20.md),
-  and the supplied [migration specification](../../Documentation/sprite-fusion-migration.md)
+  and the supplied [migration specification](../../Documentation/archive/sprite-fusion-migration.md)
   is persisted and routed. Item 3 adds the accepted documentation-only
   [presentation decision](../../Documentation/architecture.md#binding-sprite-driven-presentation-architecture--2026-09-20).
   Item 4 adds the evidence-backed
@@ -58,7 +58,7 @@ remove deprecated populated-world and inventory paths, create the clean chunk
 surface/render substrate and implement deterministic hierarchical semantic
 terrain with bounded streaming before normal
 milestone expansion. See the
-[transition plan](../../Documentation/rebaseline-clean-world-plan.md).
+[transition plan](../../Documentation/archive/rebaseline-clean-world-plan.md).
 
 Item 6 mapping boundary: R4 retains seed/configuration, semantic generation,
 request admission, lifecycle, bounded streaming, collision, traversal,

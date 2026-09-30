@@ -47,7 +47,7 @@ Populated-world constructors/fixtures and legacy inventory/farming are removed.
 Remaining transition work is R3 typed substrate/render spike and R4 terrain/streaming.
 
 R0-R4 in
-[`Documentation/rebaseline-clean-world-plan.md`](../../../../Documentation/rebaseline-clean-world-plan.md)
+[`Documentation/rebaseline-clean-world-plan.md`](../../../../Documentation/archive/rebaseline-clean-world-plan.md)
 now precede normal product work. Required outcomes: preserve quality_v5 player,
 body-rift glow and HQ-v3 HUD; remove populated valley structures/signs/plots/
 props and all main-world non-player fixtures; completely remove the current

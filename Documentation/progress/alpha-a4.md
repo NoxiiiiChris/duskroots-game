@@ -1,10 +1,8 @@
 # Alpha A4 — Structures + base (2026-09-27)
 
 Branch `claude/elegant-davinci-15e1f0`; decisions in
-[alpha-plan §7.1](../alpha-plan.md#71-a4-decisions-user-2026-09-27). Kept
-in its own file because `issues/open-issues.md` and
-`progress/validation-log.md` carry uncommitted work in the main checkout;
-fold it in when that work is committed. Not accepted yet: the user owns the
+[alpha-plan §7.1](../plan/base-and-housing.md#71-a4-decisions-user-2026-09-27). Kept
+in its own file: every alpha phase keeps its own log here. Not accepted yet: the user owns the
 visual review and the merge.
 
 ## What exists

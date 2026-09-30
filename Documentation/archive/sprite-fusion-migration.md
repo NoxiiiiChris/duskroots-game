@@ -1,5 +1,9 @@
 # Duskroot — Sprite Fusion Migration & Autonomous Project Refactor
 
+> **Archived 2026-09-30.** Historical evidence only; it binds nothing. The
+> roadmap [alpha-plan.md](../alpha-plan.md), [AGENTS.md](../../AGENTS.md) and
+> [CLAUDE.md](../../CLAUDE.md) win; index: [archive/README.md](README.md).
+
 ## Purpose
 
 This file is the authoritative migration specification for converting Duskroot to a **2D-sprite-driven 2.5D presentation** using Sprite Fusion as the central sprite-generation workflow.

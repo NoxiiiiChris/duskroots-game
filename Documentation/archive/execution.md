@@ -1,5 +1,9 @@
 # Execution record — 2026-09-05
 
+> **Archived 2026-09-30.** Historical evidence only; it binds nothing. The
+> roadmap [alpha-plan.md](../alpha-plan.md), [AGENTS.md](../../AGENTS.md) and
+> [CLAUDE.md](../../CLAUDE.md) win; index: [archive/README.md](README.md).
+
 Current override (2026-09-10): this file is historical execution evidence.
 Inventory, populated-valley and main-world fixture accomplishments below are
 now `Deprecated`; removal is specified in `rebaseline-clean-world-plan.md`.

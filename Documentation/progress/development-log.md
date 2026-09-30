@@ -1,5 +1,29 @@
 # Development log
 
+## 2026-09-30 — Plan restructure: roadmap, plan files, archive
+
+User decisions in four question rounds (branch `claude/keen-margulis-6512f6`):
+
+- The single-file alpha plan became the roadmap `Documentation/alpha-plan.md`,
+  generated from `Documentation/roadmap/roadmap.json` by
+  `tools/roadmap/build_roadmap.py` (its `--check` runs in `tools/check.py`).
+  The decisions and specifications moved into `Documentation/plan/*.md` with
+  their section numbers; the old plan is
+  `Documentation/archive/alpha-plan-2026-09-30.md`.
+- `~/Desktop/Duskroot-Roadmap.html` shows the roadmap to the user and keeps
+  the user's notes, saved into the file itself; `--notes` prints them.
+- Order: A4.8 (with the former A4.6 caves as part 4), A4.9 magic and ash,
+  A5, A5.5, A6, A7, A7.5, A8.5 visual finish, A9 closed Playtest (private
+  builds, Spring 2027), the final performance test, the alpha release (Steam
+  Playtest app, store page, AI disclosure, Valve review). The resonance
+  system and the avatars follow the alpha release; the tracks run as lanes.
+- Clean-up: eleven retired Codex-era, Sprite-Fusion and prompt documents
+  moved to `Documentation/archive/` (index `archive/README.md`, relative
+  links rebased); M0-M8 is no longer used; the routers were rewritten; the
+  three Codex-era documents that `tools/check.py` requires carry a precedence
+  banner; the archive is outside the naming audit; the project-state pages
+  were split into current pages and `history/2026-09-23/`.
+
 ## 2026-09-30 — Terrain job queue: evicted chunks drop their waiting jobs
 
 Bug fix on `fix/terrain-job-eviction` (from `main` `6d7c8a5e`; the merge

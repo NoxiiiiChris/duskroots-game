@@ -143,4 +143,4 @@ assets or population. The R3 visual deferral remains binding.
 
 Successor must verify completed predecessor FINAL, terminal bounded Goal, no
 operation and coordinator-confirmed external archival before any mutation/test.
-Follow Documentation/session-rotation-protocol.md and set its own Goal.
+Follow Documentation/archive/session-rotation-protocol.md and set its own Goal.

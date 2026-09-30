@@ -1,6 +1,10 @@
 # Copy-Paste-Masterprompt: Wiederverwendbare Charakteranimationen
 
-Current local Default revisions use [the reviewed eight-frame integration contract](domains/characters/animation-integration.md).
+> **Archived 2026-09-30.** Historical evidence only; it binds nothing. The
+> roadmap [alpha-plan.md](../alpha-plan.md), [AGENTS.md](../../AGENTS.md) and
+> [CLAUDE.md](../../CLAUDE.md) win; index: [archive/README.md](README.md).
+
+Current local Default revisions use [the reviewed eight-frame integration contract](../domains/characters/animation-integration.md).
 The older frame counts and generation restrictions below remain historical;
 do not use them to overwrite approved quality_v5 sources.
 
@@ -173,6 +177,6 @@ Manifeständerungen, Tests, Screenshots und offenen Risiken nennen.
 ```
 Binding game typography: **Rubik** (SIL OFL), Regular 400 / Bold 700 for all screen UI; **Pixelify Sans** (SIL OFL), Regular 400 / Bold 700 for lore, dialogue and Label3D world text.
 All game text and future instructions must follow the two-role
-[typography contract](../Documentation/domains/ui-and-input/typography.md).
+[typography contract](../domains/ui-and-input/typography.md).
 
-Animation authoring/QA now uses the project-local [Duskroot animation skills](../docs/animation-pipeline/README.md). See that index for source-backed references, candidate-only tests and explicit remaining limits. Older generic production prompt instructions are superseded for the body-part workflow; historical records remain evidence.
+Animation authoring/QA now uses the project-local [Duskroot animation skills](../../docs/animation-pipeline/README.md). See that index for source-backed references, candidate-only tests and explicit remaining limits. Older generic production prompt instructions are superseded for the body-part workflow; historical records remain evidence.

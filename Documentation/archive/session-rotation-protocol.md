@@ -1,5 +1,9 @@
 # Codex session-rotation protocol
 
+> **Archived 2026-09-30.** Historical evidence only; it binds nothing. The
+> roadmap [alpha-plan.md](../alpha-plan.md), [AGENTS.md](../../AGENTS.md) and
+> [CLAUDE.md](../../CLAUDE.md) win; index: [archive/README.md](README.md).
+
 Status: `Implemented` as a development-process contract. It does not imply any
 gameplay milestone completion.
 
@@ -68,7 +72,7 @@ not guess or run it repeatedly.
 
 Before rotation, update the affected domain documents and the project-state,
 issue, milestone, development and validation records. Append one entry to
-[`progress/session-handoffs.md`](progress/session-handoffs.md) containing:
+[`progress/session-handoffs.md`](../progress/session-handoffs.md) containing:
 
 - predecessor task ID and successor task ID when known;
 - active Goal and exact phase/milestone;

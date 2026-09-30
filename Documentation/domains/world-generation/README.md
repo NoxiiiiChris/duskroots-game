@@ -26,8 +26,9 @@ input, not the complete topology model.
 `game/scripts/world/world_root.gd` is the neutral bounded R1 bootstrap.
 The Valley constructor was removed. `game/data/valley.json` remains only as a
 legacy palette reference for `game/art/3d/tools/dr/spec.py`, not live content.
-The binding transition and target interfaces are in
-[`../../rebaseline-clean-world-plan.md`](../../rebaseline-clean-world-plan.md).
+The former transition plan and its target interfaces are archived in
+[`rebaseline-clean-world-plan.md`](../../archive/rebaseline-clean-world-plan.md);
+the current order is the roadmap [alpha-plan.md](../../alpha-plan.md).
 
 After accepted R4, this domain supplies immutable seed and generator-version
 input to the local-world `WorldDescriptor`; the selection UI never owns or

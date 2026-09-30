@@ -29,7 +29,7 @@ export type Lang = "en" | "de";
 /** Every clip renders portrait 1080x1920 at 60 fps. */
 export const VIDEO = { width: 1080, height: 1920, fps: 60 };
 
-/** The end card shows only the logo and the planned alpha, localised (user 2026-09-29). */
+/** The end card shows only the logo and the closed Playtest date, localised (user 2026-09-29; 2026-09-30: Spring 2027 is the closed Playtest). */
 export const RELEASE: Record<Lang, string> = {
   en: "Spring 2027",
   de: "Frühjahr 2027",

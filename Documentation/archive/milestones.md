@@ -1,6 +1,10 @@
 # Duskroots production milestones
 
-**2026-09-24:** the binding product order is the [Alpha plan](alpha-plan.md)
+> **Archived 2026-09-30.** Historical evidence only; it binds nothing. The
+> roadmap [alpha-plan.md](../alpha-plan.md), [AGENTS.md](../../AGENTS.md) and
+> [CLAUDE.md](../../CLAUDE.md) win; index: [archive/README.md](README.md).
+
+**2026-09-24:** the binding product order is the [Alpha plan](alpha-plan-2026-09-30.md)
 (first Steam Playtest, phases A1-A9, mapped onto M0-M8 in its §12). The
 Sprite-Fusion migration items 12-20 are shelved (user decision). Status rows
 below lag behind the runtime; see the latest session handoff.
@@ -19,7 +23,7 @@ public Generator-v1 identity, with complete Ledger and generator snapshots.
 Focused2 and sole aggregate PASS. All17 prior R4 contracts/sources/UIDs/goldens frozen.
 Accepted private Ledger validation is LOCAL, never historical authenticity or wire/save authority.
 No generator execution, workers, Manager or production effect.
-[Current contract and evidence](rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Current contract and evidence](../rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 The new product direction is tracked from M0. The executable project currently
 contains the clean local Duskroot foundation; R2 removes legacy farming pending M3,
@@ -97,7 +101,7 @@ cultures, story boundaries, EarthBound separation, system contracts and this
 documentation workflow.
 
 Application-shell specification is integrated in
-[UI/input decisions](domains/ui-and-input/decisions.md#2026-09-12--application-shell-contract).
+[UI/input decisions](../domains/ui-and-input/decisions.md#2026-09-12--application-shell-contract).
 This scoped documentation result does not complete M0 or implement the shell.
 
 ## M1 – character and rift core
@@ -141,7 +145,7 @@ Settings core; no early entry without a future explicit user decision.
 Ordered work: Settings core/persistence -> real input/display/audio adapters ->
 existing-menu Settings UI -> bootstrap/application state -> local catalogue ->
 bounded world-load/readiness. Use the
-[canonical slice table and DoD](domains/ui-and-input/decisions.md#ordered-implementation-slices).
+[canonical slice table and DoD](../domains/ui-and-input/decisions.md#ordered-implementation-slices).
 No menu redesign, new root/global manager, fake settings/progress or save migration.
 This follow-up neither delays nor replaces R4 acceptance.
 
@@ -207,4 +211,4 @@ migration evidence, not target-provider acceptance.
 Application-shell acceptance is staged: M2 runs each local behavior/device gate;
 M7 adds real authority/reconnect; M8 completes macOS/Retina and other target-device,
 performance/accessibility/crash/export qualification. See the
-[test matrix](../Tests/README.md#application-shell-acceptance).
+[test matrix](../../Tests/README.md#application-shell-acceptance).

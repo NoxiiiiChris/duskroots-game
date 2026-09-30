@@ -52,8 +52,11 @@ def check_typography() -> None:
         'Documentation/ai-development-contract.md',
         'Documentation/domains/ui-and-input/README.md',
         'Project_Knowledge/project-state/README.md')]
-    # New active prompts/instructions automatically join this audit.
+    # New active prompts/instructions automatically join this audit; the
+    # archive holds retired documents only.
     for path in (root / 'Documentation').rglob('*.md'):
+        if root / 'Documentation/archive' in path.parents:
+            continue
         if any(word in path.name.lower() for word in ('prompt', 'instruction')):
             required_docs.append(path)
     for path in required_docs:
@@ -129,7 +132,7 @@ def check_duskroot_naming() -> None:
     )
     excluded_parts = {'snapshots', '__pycache__'}
     excluded_files = {
-        root / 'Documentation/execution.md',
+        root / 'Documentation/archive/execution.md',
         root / 'Documentation/progress/CHANGELOG.md',
         root / 'Documentation/issues/open-issues.md',
         root / 'Project_Knowledge/project-state/07-milestone-status.md',
@@ -153,6 +156,16 @@ def check_duskroot_naming() -> None:
         raise SystemExit('DUSKROOT NAMING AUDIT FAILED:\n' + '\n'.join(findings))
     print('DUSKROOT NAMING AUDIT: no active legacy branding references')
 
+
+def check_roadmap() -> None:
+    """The generated roadmap matches its source and every link resolves."""
+    result = subprocess.run([sys.executable, str(root / 'tools/roadmap/build_roadmap.py'), '--check'],
+                            capture_output=True, text=True)
+    print(result.stdout.strip())
+    if result.returncode:
+        raise SystemExit(result.stderr.strip() or 'Roadmap check failed')
+
+
 root = Path(__file__).resolve().parent.parent
 engine = os.environ.get('GODOT_BIN', str(root / '.tools/Godot.app/Contents/MacOS/Godot'))
 commands = [
@@ -162,6 +175,7 @@ commands = [
     ('terrain-v6-tests', ['--headless', '--script', 'res://tests/test_terrain_v6.gd']),
 ]
 check_duskroot_naming()
+check_roadmap()
 check_typography()
 check_hud_assets()
 check_surface_textures()

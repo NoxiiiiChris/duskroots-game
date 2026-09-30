@@ -166,7 +166,7 @@ terminal own operations and coordinator-confirmed external archival after FINAL
 and fresh sole-writer release. Then verify current baseline and set its own Goal.
 A foreign mutation reinstates read-only waiting; independent animation work is
 never contacted, interrupted or attributed to R4. Follow the unchanged
-[rotation protocol](../session-rotation-protocol.md).
+[rotation protocol](../archive/session-rotation-protocol.md).
 
 ## Final static checkpoint
 

@@ -1,5 +1,13 @@
 # AI development contract
 
+> **Codex-era document, not maintained since 2026-09-23.** The domain
+> documents still use its status vocabulary. Where it conflicts with
+> [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md) or the roadmap
+> [alpha-plan.md](alpha-plan.md), those win. Its R0-R4 and M0-M8 steps, the
+> clean-world plan, the session rotation and the Sprite-Fusion/PixelLab route
+> are retired; the retired documents are in
+> [Documentation/archive/](archive/README.md).
+
 For side-view revisions, measure complete near/far arm and leg widths at
 homologous bone cross-sections, outline runs, shading/detail pixels and
 frame stability. Measure occluded and visible areas separately. Compare gait
@@ -22,7 +30,7 @@ bounded as recorded in `docs/animation-pipeline/validation.md` and issue
 `ANIM-TOOL-001`.
 
 The clean-world transition is governed by
-[the rebaseline plan](rebaseline-clean-world-plan.md). During that transition,
+[the rebaseline plan](archive/rebaseline-clean-world-plan.md). During that transition,
 sprite-pixel repairs are out of scope; preserve approved quality_v5 and record
 artistic residuals without attempting regeneration.
 
@@ -40,7 +48,7 @@ production workflow where applicable; the ordered migration plan owns when its
 skills, adapter, credentials and asset programmes change.
 
 Long-running Codex work additionally follows the mandatory
-[session-rotation protocol](session-rotation-protocol.md). Exactly one task may
+[session-rotation protocol](archive/session-rotation-protocol.md). Exactly one task may
 write to this non-Git checkout; every successor sets a new explicit Goal and
 boots from current repository evidence plus the latest documented handoff.
 Never create one session per micro-contract. Rotate at visible slice boundaries,
@@ -54,8 +62,9 @@ continue the same session's planned slice afterward.
 1. Read repository instructions and `README.md`.
 2. Read `Farming_Game_Master_Prompt.md` and
    `Duskroots_Technical_Design_Paper.md`.
-3. Read `Documentation/sprite-fusion-migration.md` and the active item in
-   `Documentation/rebaseline-clean-world-plan.md`.
+3. Read the roadmap `Documentation/alpha-plan.md` and the matching
+   `Documentation/plan/*.md` file (the Sprite-Fusion migration and the
+   clean-world plan are archived).
 4. Read `Project_Knowledge/project-state/README.md` and the relevant status
    files.
 5. Read the affected domain's `README.md`, `current-state.md`,

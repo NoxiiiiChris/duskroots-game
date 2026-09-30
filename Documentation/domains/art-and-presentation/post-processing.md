@@ -6,7 +6,7 @@ Nothing may reintroduce a screen overlay filter as a stopgap.
 
 The full rebuild plan (atmosphere, lighting and post-processing in three tiers;
 weather and thunderstorms, reflections, terrain surfaces, transitions and UI
-motion; renderer support, exit criteria) is [alpha-plan §16 Visual finish](../../alpha-plan.md#16-visual-finish-user-decision-2026-09-28),
+motion; renderer support, exit criteria) is [alpha-plan §16 Visual finish](../../plan/visual-finish.md#16-visual-finish-user-decision-2026-09-28),
 scheduled last by the user (2026-09-28).
 
 ## What was removed

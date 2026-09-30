@@ -5,7 +5,7 @@ Status: `Implemented` for chronological migration item 1 only.
 This checkpoint reconciles repository reality before the Sprite-Fusion
 migration changes architecture, providers, assets or runtime behavior. It is
 evidence for the existing
-[clean-world plan](../rebaseline-clean-world-plan.md), not a second roadmap.
+[clean-world plan](../archive/rebaseline-clean-world-plan.md), not a second roadmap.
 
 ## Writer and task state
 

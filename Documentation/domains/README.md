@@ -1,12 +1,15 @@
 # Domain documentation index
 
 Each domain owns its purpose, boundaries, current implementation state,
-milestones, known issues and decisions. Read the affected domain before
-editing its code or assets.
+known issues and decisions. Read the affected domain before editing its code
+or assets. The per-domain `milestones.md` files use the Codex-era M0-M8
+vocabulary, which is no longer used (user 2026-09-30).
 
-R0-R4 work must also read the cross-domain
-[clean-world rebaseline plan](../rebaseline-clean-world-plan.md) and the
-previous phase's progress/validation records.
+The order of all work is the roadmap [alpha-plan.md](../alpha-plan.md); the
+decisions behind it are in [plan/](../plan/). Read the previous phase's log in
+[progress/](../progress/README.md). The former R0-R4
+[clean-world rebaseline plan](../archive/rebaseline-clean-world-plan.md) is
+archived.
 
 | Domain | Documentation |
 |---|---|

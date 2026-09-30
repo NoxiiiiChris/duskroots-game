@@ -93,7 +93,7 @@ No generator execution, workers, Manager or production effect.
 
 ## Amendment — terrain v5 (user, 2026-09-24)
 
-Binding source: [alpha-plan §3.1](../../alpha-plan.md). The natural generator uses 0.25 m
+Binding source: [plan/world.md §3.1](../../plan/world.md#31-a1-decisions-user-2026-09-24-after-the-a1-spike). The natural generator uses 0.25 m
 steps (`TerracedWorldGenerator` v5, contract `r5-terrace-v5`, 8 steps per 2 m band, plateau
 3.5, ramps 1.0–1.5 m); v4 worlds are not supported (the user deletes them). Every seed
 samples its noise at its own domain offset: Simplex is 0 at the origin for every seed, so
@@ -103,7 +103,7 @@ fields as CSG, so untouched terrain is exactly the generator's. Golden fixture:
 
 ## Amendment — terrain v6 (user, 2026-09-29)
 
-Binding source: [alpha-plan §3.2](../../alpha-plan.md) (phase A4.7). Supersedes the v5
+Binding source: [plan/world.md §3.2](../../plan/world.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47) (phase A4.7). Supersedes the v5
 relief above: `TerracedWorldGenerator` v6 (contract `r6-terrain-v6`) builds a continuous
 height from continent, hills (flattened in desert and swamp climates) and mountains
 inside a low-frequency mask; cliff zones snap it down to whole bands (6 m in mountains,

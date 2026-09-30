@@ -52,7 +52,7 @@ travel edges or mutate any Surface, WorldChunkState or geometry.
 
 ## Amendment — A1 terrain edits (user, 2026-09-24)
 
-Binding source: [alpha-plan §3/§3.1](../../alpha-plan.md). Terrain is player-editable on
+Binding source: [plan/world.md §3/§3.1](../../plan/world.md#31-a1-decisions-user-2026-09-24-after-the-a1-spike). Terrain is player-editable on
 0.5 m columns in 0.25 m height steps (limits −8 m / +32 m). Edits are sparse per-chunk
 deltas (`TerrainEdits`, binary region files under `worlds/<id>/edits/`, written with every
 save and the 5-minute autosave). Every change is an intent validated by the headless

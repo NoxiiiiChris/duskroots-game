@@ -1,5 +1,13 @@
 # Duskroots – Master Prompt
 
+> **Codex-era document, not maintained since 2026-09-23.** It is kept as the
+> original agent brief. Where it conflicts with [AGENTS.md](AGENTS.md),
+> [CLAUDE.md](CLAUDE.md) or the roadmap
+> [alpha-plan.md](Documentation/alpha-plan.md), those win. Its R0-R4 and M0-M8
+> steps, the clean-world plan, the session rotation and the
+> Sprite-Fusion/PixelLab route are retired; the retired documents are in
+> [Documentation/archive/](Documentation/archive/README.md).
+
 2026-09-12 R4 remains `Partially Implemented`: isolated immutable
 `r4-chunk-generation-request-envelope-v1` binds only Ledger.started tickets to
 public Generator-v1 identity, with complete Ledger and generator snapshots.
@@ -99,7 +107,7 @@ directional `idle`, `walk`, `run`, `jump`, `sprint_jump`, `sleep`,
 `punch_left` and `punch_right` clips, plus retained one-frame `sit`; do not
 regress or misclassify those implemented runtime states. Other asset categories remain
 planned until their category-specific contracts exist. Use
-`Documentation/prompts/duskroots-asset-generation-masterprompt.md` only as
+`Documentation/archive/duskroots-asset-generation-masterprompt.md` only as
 retained PixelLab evidence; item 7 establishes the future four-cardinal skill
 contract. Preserve stable save/gameplay/network IDs throughout migration.
 
@@ -167,7 +175,7 @@ recovery are `Planned` M1 work.
 ## Mandatory first target: clean-world rebaseline
 
 Before continuing M1-M8, execute
-[`Documentation/rebaseline-clean-world-plan.md`](Documentation/rebaseline-clean-world-plan.md)
+[`Documentation/archive/rebaseline-clean-world-plan.md`](Documentation/archive/rebaseline-clean-world-plan.md)
 in order:
 
 1. R0 evidence baseline and preservation hashes;
@@ -428,7 +436,7 @@ search after every phase across definitions, preloads/imports, scenes, signals,
 input actions, serialized fields, data and tests. Delete only proven dead code;
 record ambiguous consumers instead of guessing.
 
-Long work follows `Documentation/session-rotation-protocol.md`. Rotate one
+Long work follows `Documentation/archive/session-rotation-protocol.md`. Rotate one
 writer at a visible slice boundary, not for every helper/schema/contract. The
 predecessor must finish its operation and handoff, stop its scoped Goal
 truthfully, disable automatic continuation and be externally archived before

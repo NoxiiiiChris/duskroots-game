@@ -1,5 +1,9 @@
 # Codex integration status — 2026-09-06
 
+> **Archived 2026-09-30.** Historical evidence only; it binds nothing. The
+> roadmap [alpha-plan.md](../alpha-plan.md), [AGENTS.md](../../AGENTS.md) and
+> [CLAUDE.md](../../CLAUDE.md) win; index: [archive/README.md](README.md).
+
 Current architecture override (2026-09-20): this file retains evidence from the
 former 3D environment workstream; it is not an active production route. Visible
 characters, creatures, buildings, trees, props, terrain and effects use 2D

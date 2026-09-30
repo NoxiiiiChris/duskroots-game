@@ -3,7 +3,7 @@
 Status: `Implemented` for chronological migration item 4 only.
 
 This is the evidence record for the existing
-[clean-world migration sequence](../rebaseline-clean-world-plan.md), not a
+[clean-world migration sequence](../archive/rebaseline-clean-world-plan.md), not a
 second roadmap or decision log. Classification did not repair, migrate, delete,
 rename, promote, reimport or activate any listed material. In particular,
 `DELETE` means **candidate for item 20 after zero-reference proof and verified

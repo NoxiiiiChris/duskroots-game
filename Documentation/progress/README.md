@@ -1,15 +1,29 @@
 # Progress documentation
 
-- [Changelog](CHANGELOG.md) – dated meaningful changes.
-- [Milestone log](milestone-log.md) – milestone status and evidence.
-- [Development log](development-log.md) – important implementation decisions,
-  attempts and outcomes.
-- [Validation log](validation-log.md) – checks, builds, manual review and open
-  validation limits.
-- [Session handoffs](session-handoffs.md) – append-only predecessor/successor
-  checkpoints for controlled fresh-task rotation.
-- [Generated asset pipeline](../asset-pipeline/README.md) – current registry,
-  style, import and PixelLab operations contract.
+Every alpha phase keeps its own log here; the order and status of the phases
+are in the roadmap [alpha-plan.md](../alpha-plan.md). Every meaningful
+implementation change updates the affected domain and the matching log
+(CLAUDE.md §5).
 
-Every meaningful implementation change must update the affected domain and
-the appropriate progress record.
+## Current logs
+
+- [Development log](development-log.md): dated implementation decisions,
+  attempts and outcomes across all phases, newest first.
+- [Performance](performance.md): findings and method for the final
+  performance test before the alpha release.
+- [Fragment mobs](fragment-mobs.md): Glutkäfer, Eisschnepfe and Kiesel-Molch
+  (2026-09-29/30).
+- [A4.7 terrain v6](alpha-a47-terrain.md).
+- [A4.5 ledges, floors, furnishing](alpha-a45.md).
+- [A4 structures and base](alpha-a4.md).
+- [A1-A3 follow-up](alpha-a1-a3-followup.md).
+
+## Codex-era logs
+
+No entries after the dates given; historical evidence only.
+
+- [Changelog](CHANGELOG.md): up to 2026-09-12.
+- [Milestone log](milestone-log.md): M0-M8 status up to 2026-09-23.
+- [Validation log](validation-log.md): up to 2026-09-23.
+- [Session handoffs](session-handoffs.md): Codex and Claude handoffs up to
+  2026-09-25.

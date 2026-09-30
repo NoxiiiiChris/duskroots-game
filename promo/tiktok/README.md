@@ -11,8 +11,10 @@ the project with their scripts once posted (`~/Desktop/Duskroot_Archive/`:
   language.
 - No HUD, no world UI labels, flashlight off, rift tool away; mobs only when a
   clip is about one (the capture enforces all of it).
-- End card: only the logo and the localised alpha date ("Spring 2027" /
-  "Frühjahr 2027").
+- End card: only the logo and the localised date of the closed Playtest
+  ("Spring 2027" / "Frühjahr 2027"; user 2026-09-30: Spring 2027 is the
+  private closed Playtest, the alpha release follows it; the profile is to read
+  "Closed Playtest: Spring 2027").
 - Videos ship **silent**: sound is made outside. Every clip folder gets a
   music prompt, ElevenLabs sound-effect prompts, a description and hashtags.
 - Delivered clips are never edited again.

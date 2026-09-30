@@ -1,5 +1,13 @@
 # Duskroots – Technical Design Paper
 
+> **Codex-era document, not maintained since 2026-09-23.** It is kept for its
+> product vision. Where it conflicts with [AGENTS.md](AGENTS.md),
+> [CLAUDE.md](CLAUDE.md) or the roadmap
+> [alpha-plan.md](Documentation/alpha-plan.md), those win. Its R0-R4 and M0-M8
+> steps, the clean-world plan, the session rotation and the
+> Sprite-Fusion/PixelLab route are retired; the retired documents are in
+> [Documentation/archive/](Documentation/archive/README.md).
+
 2026-09-12 R4 remains `Partially Implemented`: isolated immutable
 `r4-chunk-generation-request-envelope-v1` binds only Ledger.started tickets to
 public Generator-v1 identity, with complete Ledger and generator snapshots.
@@ -32,7 +40,7 @@ navigation, lighting, cameras and invisible proxies remain valid technical
 infrastructure. Retained meshes and bakes are diagnostic/reference evidence,
 not production alternatives. Sprite Fusion is the central target production
 workflow where applicable; provider migration remains planned in the ordered
-[migration sequence](Documentation/rebaseline-clean-world-plan.md).
+[migration sequence](Documentation/archive/rebaseline-clean-world-plan.md).
 
 The binding 2026-09-21 direction decision limits every future directional
 visual contract to North, South, East and West. Movement remains fully diagonal
@@ -566,7 +574,7 @@ explicit developer overlay.
 | M8 | Performance, accessibility, migration and release QA | Planned |
 
 Before product milestones advance, the mandatory R0-R4 transition in
-`Documentation/rebaseline-clean-world-plan.md` removes the deprecated populated
+`Documentation/archive/rebaseline-clean-world-plan.md` removes the deprecated populated
 valley, fixture actors and inventory stack (R0–R2 gates now Implemented).
 The repository runtime is a clean shell with minimal schema-3 persistence. Its verified character
 animation, body-rift shader and HUD framework count as M1 foundations, but M1 remains `Partially Implemented` until the
@@ -608,7 +616,7 @@ development, milestone and validation entries and perform a scoped dead-code
 audit before it may advance.
 
 Long work rotates exactly one writer at visible slice boundaries under
-`Documentation/session-rotation-protocol.md`; never one session per helper
+`Documentation/archive/session-rotation-protocol.md`; never one session per helper
 contract. The predecessor closes its scoped Goal, stops all continuation and is
 archived before the successor sets a fresh Goal. Every 8–10 completed writer
 sessions, run one bounded plan-health audit against source/status/milestones/

@@ -1,5 +1,9 @@
 # Duskroots asset-generation masterprompt
 
+> **Archived 2026-09-30.** Historical evidence only; it binds nothing. The
+> roadmap [alpha-plan.md](../alpha-plan.md), [AGENTS.md](../../AGENTS.md) and
+> [CLAUDE.md](../../CLAUDE.md) win; index: [archive/README.md](README.md).
+
 Status: `SUPERSEDED AS FUTURE PRODUCTION PROMPT` on 2026-09-21. The PixelLab
 instructions below remain implementation/history evidence and must not be used
 as a new eight-direction requirement. Future Sprite-Fusion production uses only
@@ -141,4 +145,4 @@ Aktivierungsstatus und offene Risiken. Ein Staging-Kandidat ist kein fertiges
 Produktionsasset.
 Binding game typography: **Rubik** (SIL OFL), Regular 400 / Bold 700 for all screen UI; **Pixelify Sans** (SIL OFL), Regular 400 / Bold 700 for lore, dialogue and Label3D world text.
 All game text and future instructions must follow the two-role
-[typography contract](../../Documentation/domains/ui-and-input/typography.md).
+[typography contract](../domains/ui-and-input/typography.md).

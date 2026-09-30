@@ -1,12 +1,12 @@
 # Duskroots project guidance
 
-Godot project: `game/project.godot`; project scope is this Farming directory (currently no Git repository). Follow the user's supplied Global Codex Operating Base. Load only relevant domain documentation. Do not modify unrelated active work. Root `README.md`, `Documentation/domains/`, and `Project_Knowledge/project-state/README.md` provide navigation; historical statuses are not fresh runtime evidence.
+Godot project: `game/project.godot`; project scope is this Farming directory (a Git repository; work happens on branches and worktrees, merged into `main` only with the user's OK). Follow the user's supplied Global Codex Operating Base. Load only relevant domain documentation. Do not modify unrelated active work. Root `README.md`, `Documentation/domains/`, and `Project_Knowledge/project-state/README.md` provide navigation; historical statuses are not fresh runtime evidence.
 
-**Binding product plan (2026-09-24): [Documentation/alpha-plan.md](Documentation/alpha-plan.md)** — first Steam Playtest, phases A1-A9, many points still to be asked of the user (§13). Sprite-Fusion items 12-20 are shelved.
+**Binding product plan: the roadmap [Documentation/alpha-plan.md](Documentation/alpha-plan.md)** (restructured with the user on 2026-09-30; generated from `Documentation/roadmap/roadmap.json` by `tools/roadmap/build_roadmap.py`, never edited by hand; decisions and specifications in `Documentation/plan/`; the user's page with notes is `~/Desktop/Duskroot-Roadmap.html`). Phases up to the closed Playtest A9 (Spring 2027), then the final performance test and the alpha release; open points are asked, not decided.
 
 Sprite-Fusion, PixelLab and the 2D part-based animation pipeline are archived (2026-09-24, external backup `~/Desktop/Duskroot_Archive/2026-09-24_old_player_character_and_pipelines.zip`, sha256 `f335bb89…`); their documents are historical evidence only.
 
-Binding presentation decision: [Documentation/architecture.md](Documentation/architecture.md#binding-sprite-driven-presentation-architecture--2026-09-20) with domain consequences in [art and presentation decisions](Documentation/domains/art-and-presentation/decisions.md). Duskroots targets 2D-sprite-driven spatial 2.5D presentation; this accepted documentation decision is not runtime or asset implementation. The clean-world plan owns the remaining ordered migration.
+Binding presentation decision: [Documentation/architecture.md](Documentation/architecture.md#binding-sprite-driven-presentation-architecture--2026-09-20) with domain consequences in [art and presentation decisions](Documentation/domains/art-and-presentation/decisions.md). Duskroots targets 2D-sprite-driven spatial 2.5D presentation; this accepted documentation decision is not runtime or asset implementation.
 
 ## Character pipeline (binding, 2026-09-24)
 

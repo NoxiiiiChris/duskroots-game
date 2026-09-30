@@ -5,7 +5,7 @@ building beyond terrain exists — a structure layer (pieces and plates on
 the 0.5 m column grid, own region files), a headless structure authority
 (costs, support, plots with trust protection, echo, respawn), room
 recognition for homes and the rift-core / chest / fusion artefact panels.
-Decisions: [alpha-plan §7.1](../../alpha-plan.md#71-a4-decisions-user-2026-09-27);
+Decisions: [alpha-plan §7.1](../../plan/base-and-housing.md#71-a4-decisions-user-2026-09-27);
 state and evidence: [progress/alpha-a4.md](../../progress/alpha-a4.md).
 
 2026-09-12 R4 remains `Partially Implemented`: isolated immutable
