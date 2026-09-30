@@ -9,7 +9,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-from master_common import WEIGHT_EPS, assign_weights, calibrate_pole, segment_distance
+from master_common import WEIGHT_EPS, assign_weights, calibrate_pole, finish_rig, segment_distance, smoothstep
 
 CONTROL_BONE_LENGTH = 0.08  # IK and pole control bones (m)
 ROOT_BONE_LENGTH = 0.2
@@ -78,12 +78,7 @@ def build_rig(char: dict, joints: dict, col, root_obj) -> bpy.types.Object:
         c.pole_target = rig; c.pole_subtarget = leg["pole"]
         c.chain_count = len(leg["chain"])
         c.pole_angle = calibrate_pole(rig, c, leg["chain"])
-    for p in pb:
-        p.rotation_mode = "XYZ"
-    ctrl = arm.collections.new("CONTROLS")
-    dfm = arm.collections.new("DEFORM")
-    for b in arm.bones:
-        (dfm if b.use_deform else ctrl).assign(b)
+    finish_rig(rig)
     return rig
 
 
@@ -92,8 +87,7 @@ def _smooth_box(co: np.ndarray, box: list[float], falloff: float) -> np.ndarray:
     """1 inside the box, smoothstep to 0 within `falloff` outside it."""
     lo, hi = np.array(box[:3]), np.array(box[3:])
     outside = np.maximum(np.maximum(lo - co, co - hi), 0.0)
-    t = np.clip(1.0 - np.linalg.norm(outside, axis=1) / max(falloff, 1e-6), 0.0, 1.0)
-    return t * t * (3.0 - 2.0 * t)
+    return smoothstep(0.0, 1.0, 1.0 - np.linalg.norm(outside, axis=1) / max(falloff, 1e-6))
 
 
 def bind(char: dict, body, rig) -> dict:

@@ -9,7 +9,7 @@ from __future__ import annotations
 import bpy
 import numpy as np
 
-from master_common import hsv, srgb_to_linear
+from master_common import band_rgba, constant_ramp, hsv
 
 LIGHT_MAX = 1.25  # ramp colours hold multiplier / LIGHT_MAX (a ramp stop cannot exceed 1)
 UV_EDGE_TOLERANCE = 0.05   # barycentric slack so glow texels along UV seams are not lost
@@ -105,17 +105,9 @@ def build_material(char: dict, base: bpy.types.Image, glow: bpy.types.Image | No
     L(diff.outputs[0], d2rgb.inputs[0])
     bw = nt.nodes.new("ShaderNodeRGBToBW"); bw.location = (-520, -100)
     L(d2rgb.outputs["Color"], bw.inputs[0])
-    ramp_node = nt.nodes.new("ShaderNodeValToRGB"); ramp_node.location = (-340, -100)
+    grey = [(pos, (mult / LIGHT_MAX,) * 3 + (1.0,)) for pos, mult in char["light"]["steps"]]
+    ramp_node = constant_ramp(nt, grey, -340, -100)
     ramp_node.name = f"{prefix}_light_steps"
-    ramp = ramp_node.color_ramp
-    ramp.interpolation = "CONSTANT"
-    while len(ramp.elements) > 1:
-        ramp.elements.remove(ramp.elements[-1])
-    for i, (pos, mult) in enumerate(char["light"]["steps"]):
-        e = ramp.elements[0] if i == 0 else ramp.elements.new(pos)
-        e.position = pos
-        g = mult / LIGHT_MAX
-        e.color = (g, g, g, 1.0)
     L(bw.outputs[0], ramp_node.inputs[0])
     sep = nt.nodes.new("ShaderNodeRGBToBW"); sep.location = (-60, -100)
     L(ramp_node.outputs["Color"], sep.inputs[0])
@@ -137,8 +129,7 @@ def build_material(char: dict, base: bpy.types.Image, glow: bpy.types.Image | No
         mix.data_type = "RGBA"; mix.name = f"{prefix}_glow_mix"
         L(gsep.outputs["Red"], mix.inputs["Factor"])
         L(lit.outputs[0], mix.inputs[6])
-        r, g, b = char["bands"][char["style"]["energy_band"]]
-        mix.inputs[7].default_value = (srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b), 1.0)
+        mix.inputs[7].default_value = band_rgba(char["bands"], char["style"]["energy_band"])
         colour_out = mix.outputs[2]
     emit = nt.nodes.new("ShaderNodeEmission"); emit.location = (900, 0)
     L(colour_out, emit.inputs["Color"])

@@ -1,6 +1,7 @@
 """Helpers shared by every Blender master builder (runs inside Blender): scene setup, texture I/O, colour
-maths, IK pole calibration and vertex-weight assignment. Used by creature_master.py (fragment mobs),
-creature_material.py, creature_rig.py and the Fadenfuchs and Moosling builders."""
+maths, toon ramps, IK pole calibration, rig finishing and vertex-weight assignment. Used by creature_master.py
+(fragment mobs), creature_material.py, creature_rig.py and the Fadenfuchs, Moosling, Slime and Rifthollow
+builders."""
 from __future__ import annotations
 
 import math
@@ -91,6 +92,28 @@ def srgb_to_linear(c: float) -> float:
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
 
+def band_rgba(bands: dict, key: str) -> tuple[float, float, float, float]:
+    """Linear RGBA of a character.json sRGB 0-255 band (for node default values)."""
+    r, g, b = bands[key]
+    return (srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b), 1.0)
+
+
+def constant_ramp(nt, stops: list, x: float, y: float) -> bpy.types.Node:
+    """ColorRamp node with CONSTANT steps: stops [(position, rgba), ...] from position 0."""
+    node = nt.nodes.new("ShaderNodeValToRGB")
+    node.location = (x, y)
+    ramp = node.color_ramp
+    ramp.interpolation = "CONSTANT"
+    while len(ramp.elements) > 1:
+        ramp.elements.remove(ramp.elements[-1])
+    ramp.elements[0].position = stops[0][0]
+    ramp.elements[0].color = stops[0][1]
+    for pos, col in stops[1:]:
+        e = ramp.elements.new(pos)
+        e.color = col
+    return node
+
+
 def save_png(pixels: np.ndarray, path: Path, non_color: bool) -> bpy.types.Image:
     h, w = pixels.shape[:2]
     img = bpy.data.images.new(path.stem, w, h, alpha=True)
@@ -132,7 +155,7 @@ def drop_glb_images(source_tex: bpy.types.Image) -> None:
 
 
 # ---------------------------------------------------------------- rig and weights
-def smoothstep(a: float, b: float, x: np.ndarray) -> np.ndarray:
+def smoothstep(a: float, b: float, x: np.ndarray | float) -> np.ndarray | np.float64:
     """Smoothstep from 0 at a to 1 at b."""
     t = np.clip((x - a) / (b - a), 0.0, 1.0)
     return t * t * (3 - 2 * t)
@@ -158,6 +181,18 @@ def calibrate_pole(rig, con, chain: list[str]) -> float:
         if err < best[1]:
             best = (con.pole_angle, err)
     return best[0]
+
+
+def finish_rig(rig) -> None:
+    """Euler XYZ on every pose bone (the actions key rotation_euler) and the CONTROLS / DEFORM bone
+    collections."""
+    for p in rig.pose.bones:
+        p.rotation_mode = "XYZ"
+    arm = rig.data
+    ctrl = arm.collections.new("CONTROLS")
+    dfm = arm.collections.new("DEFORM")
+    for b in arm.bones:
+        (dfm if b.use_deform else ctrl).assign(b)
 
 
 def assign_weights(body, rig, weights: dict[str, np.ndarray], eps: float = WEIGHT_EPS) -> dict:

@@ -44,7 +44,7 @@ for _module in (actions, blender_render_rig, master_common, creature_material):
     importlib.reload(_module)
 from creature_material import build_material  # noqa: E402
 from master_common import (TIMELINE_FPS, assign_weights, base_texture, calibrate_pole, drop_glb_images,  # noqa: E402
-                           hsv, image_pixels, luma, move_to_collection, new_scene, save_blend_copy, save_png,
+                           finish_rig, hsv, image_pixels, luma, move_to_collection, new_scene, save_blend_copy, save_png,
                            smoothstep)
 
 build_render_rig = blender_render_rig.build_render_rig
@@ -316,12 +316,7 @@ def build_rig(col, root_obj) -> bpy.types.Object:
         c.pole_target = rig; c.pole_subtarget = f"POLE_KNEE.{s}"
         c.chain_count = 2
         c.pole_angle = calibrate_pole(rig, c, [f"THIGH.{s}", f"SHIN.{s}"])
-    for p in pb:
-        p.rotation_mode = "XYZ"
-    ctrl = arm.collections.new("CONTROLS")
-    dfm = arm.collections.new("DEFORM")
-    for b in arm.bones:
-        (dfm if b.use_deform else ctrl).assign(b)
+    finish_rig(rig)
     return rig
 
 

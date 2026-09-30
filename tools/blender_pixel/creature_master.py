@@ -44,7 +44,7 @@ for _module in (blender_render_rig, master_common, creature_material, creature_r
 from creature_material import build_material, glow_mask  # noqa: E402
 from creature_rig import bind, build_rig  # noqa: E402
 from master_common import (TIMELINE_FPS, base_texture, drop_glb_images, move_to_collection,  # noqa: E402
-                           new_scene, save_png)
+                           new_scene, save_blend_copy, save_png)
 
 
 # ---------------------------------------------------------------- import
@@ -163,13 +163,7 @@ def build(char_dir: Path, save: bool = False, pose_style: dict | None = None, sa
 
     result = {"objects": sorted(o.name for o in bpy.data.objects), "body": info}
     if save_copy is not None:  # a variant (e.g. a pose-style comparison) with its textures packed in
-        Path(save_copy).parent.mkdir(parents=True, exist_ok=True)
-        images = [img for img in bpy.data.images if img.filepath]
-        for img in images:
-            img.pack()
-        bpy.ops.wm.save_as_mainfile(filepath=str(save_copy), copy=True, compress=True)
-        for img in images:
-            img.unpack(method="REMOVE")
+        save_blend_copy(Path(save_copy), [img for img in bpy.data.images if img.filepath])
         result["saved_copy"] = str(save_copy)
     if save:
         path = REPO / char["blend"]

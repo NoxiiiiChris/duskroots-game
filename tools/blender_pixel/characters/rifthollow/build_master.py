@@ -16,7 +16,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
@@ -27,12 +27,15 @@ import importlib  # noqa: E402
 
 import actions  # noqa: E402
 import blender_render_rig  # noqa: E402
+import master_common  # noqa: E402
 import reference_bake  # noqa: E402
 
 # live MCP sessions keep modules cached between runs
-importlib.reload(actions)
-importlib.reload(reference_bake)
-importlib.reload(blender_render_rig)
+for _module in (actions, reference_bake, blender_render_rig, master_common):
+    importlib.reload(_module)
+from master_common import (TIMELINE_FPS, band_rgba, calibrate_pole, constant_ramp, finish_rig,  # noqa: E402
+                           new_scene, save_blend_copy)
+
 build_render_rig = blender_render_rig.build_render_rig
 load_profile = blender_render_rig.load_profile
 
@@ -42,7 +45,8 @@ MARKS_PATH = ASSET_DIR / "textures" / "rifthollow_marks.png"
 
 # Palette bands (sRGB 0-255, sampled from the approved South reference) live in
 # character.json "bands" (single source for material and post-processing).
-BANDS = {k: tuple(v) for k, v in json.loads((HERE / "character.json").read_text())["bands"].items()}
+CHAR = json.loads((HERE / "character.json").read_text())
+BANDS = {k: tuple(v) for k, v in CHAR["bands"].items()}
 
 # ---------------------------------------------------------------- skeleton
 # Joint positions in rest pose (metres, character faces -Y = South).
@@ -107,32 +111,6 @@ HEAD_RADII = tuple(c * CHAR_SCALE for c in HEAD_RADII)
 
 
 # ---------------------------------------------------------------- helpers
-def _collection(name: str, parent=None) -> bpy.types.Collection:
-    col = bpy.data.collections.get(name) or bpy.data.collections.new(name)
-    parent = parent or bpy.context.scene.collection
-    if col.name not in parent.children:
-        parent.children.link(col)
-    return col
-
-
-def _link(obj, col):
-    for c in list(obj.users_collection):
-        c.objects.unlink(obj)
-    col.objects.link(obj)
-
-
-def reset_scene() -> None:
-    """Remove all scene content so the build is reproducible in a live session too."""
-    if bpy.context.object and bpy.context.object.mode != "OBJECT":
-        bpy.ops.object.mode_set(mode="OBJECT")
-    for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.armatures, bpy.data.materials, bpy.data.cameras,
-                 bpy.data.lights, bpy.data.actions, bpy.data.images, bpy.data.worlds):
-        for block in list(coll):
-            coll.remove(block)
-    for col in list(bpy.data.collections):
-        bpy.data.collections.remove(col)
-
-
 def _apply_modifiers(obj):
     dg = bpy.context.evaluated_depsgraph_get()
     mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(dg))
@@ -251,31 +229,6 @@ def box_uv(obj) -> None:
 
 
 # ---------------------------------------------------------------- material
-def _srgb_to_linear(c: float) -> float:
-    c = c / 255.0
-    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-
-
-def _rgba(key: str):
-    r, g, b = BANDS[key]
-    return (_srgb_to_linear(r), _srgb_to_linear(g), _srgb_to_linear(b), 1.0)
-
-
-def _ramp(nt, stops, x, y):
-    node = nt.nodes.new("ShaderNodeValToRGB")
-    node.location = (x, y)
-    ramp = node.color_ramp
-    ramp.interpolation = "CONSTANT"
-    while len(ramp.elements) > 1:
-        ramp.elements.remove(ramp.elements[-1])
-    ramp.elements[0].position = stops[0][0]
-    ramp.elements[0].color = stops[0][1]
-    for pos, col in stops[1:]:
-        e = ramp.elements.new(pos)
-        e.color = col
-    return node
-
-
 def build_material(marks_img) -> bpy.types.Material:
     """Toon/NPR: diffuse -> Shader to RGB -> constant bands, lit-edge sheen, markings -> flat emission."""
     mat = bpy.data.materials.get("RH_MAT_skin") or bpy.data.materials.new("RH_MAT_skin")
@@ -292,7 +245,7 @@ def build_material(marks_img) -> bpy.types.Material:
     dbw = nt.nodes.new("ShaderNodeRGBToBW"); dbw.location = (-220, 200)
     L(d2rgb.outputs["Color"], dbw.inputs[0])
     # key energy = pi, so lit == cos(angle to key) (+ rim contribution)
-    body = _ramp(nt, [(0.0, _rgba("deep")), (0.08, _rgba("shadow")), (0.30, _rgba("base")), (0.90, _rgba("light"))], -40, 200)
+    body = constant_ramp(nt, [(0.0, band_rgba(BANDS, "deep")), (0.08, band_rgba(BANDS, "shadow")), (0.30, band_rgba(BANDS, "base")), (0.90, band_rgba(BANDS, "light"))], -40, 200)
     body.name = "RH_body_bands"
     L(dbw.outputs[0], body.inputs[0])
 
@@ -308,7 +261,7 @@ def build_material(marks_img) -> bpy.types.Material:
     L(fpow.outputs[0], gmul.inputs[0])
     L(dbw.outputs[0], gmul.inputs[1])
     black = (0, 0, 0, 1)
-    edge = _ramp(nt, [(0.0, black), (0.20, _rgba("sheen_dim")), (0.34, _rgba("sheen"))], -40, -150)
+    edge = constant_ramp(nt, [(0.0, black), (0.20, band_rgba(BANDS, "sheen_dim")), (0.34, band_rgba(BANDS, "sheen"))], -40, -150)
     edge.name = "RH_edge_sheen"
     L(gmul.outputs[0], edge.inputs[0])
 
@@ -331,12 +284,12 @@ def build_material(marks_img) -> bpy.types.Material:
     energy.data_type = "RGBA"; energy.name = "RH_energy"
     L(sep.outputs["Red"], energy.inputs["Factor"])
     L(lighten.outputs[2], energy.inputs[6])
-    energy.inputs[7].default_value = _rgba("energy")
+    energy.inputs[7].default_value = band_rgba(BANDS, "energy")
     face = nt.nodes.new("ShaderNodeMix"); face.location = (750, 0)
     face.data_type = "RGBA"; face.name = "RH_face"
     L(sep.outputs["Green"], face.inputs["Factor"])
     L(energy.outputs[2], face.inputs[6])
-    face.inputs[7].default_value = _rgba("face")
+    face.inputs[7].default_value = band_rgba(BANDS, "face")
     marks = face
 
     emit = nt.nodes.new("ShaderNodeEmission"); emit.location = (900, 0)
@@ -392,21 +345,6 @@ for _s in "LR":
     ]
 
 
-def _calibrate_pole(rig, con, side: str) -> float:
-    """Pole angle that keeps the rest pose unchanged (searched, so it holds for any proportions)."""
-    best = (0.0, 1e9)
-    for tenth in range(-1800, 1800, 5):
-        con.pole_angle = math.radians(tenth / 10)
-        bpy.context.view_layer.update()
-        err = 0.0
-        for n in (f"THIGH.{side}", f"SHIN.{side}"):
-            q = rig.pose.bones[n].matrix.to_quaternion()
-            err += q.rotation_difference(rig.data.bones[n].matrix_local.to_quaternion()).angle
-        if err < best[1]:
-            best = (con.pole_angle, err)
-    return best[0]
-
-
 def build_rig(col, root_obj):
     arm = bpy.data.armatures.new("RIFTHOLLOW_rig_data")
     arm.display_type = "OCTAHEDRAL"
@@ -454,14 +392,8 @@ def build_rig(col, root_obj):
         c.target = rig; c.subtarget = f"IK_FOOT.{s}"
         c.pole_target = rig; c.pole_subtarget = f"POLE_KNEE.{s}"
         c.chain_count = 2
-        c.pole_angle = _calibrate_pole(rig, c, s)
-    for p in pb:
-        p.rotation_mode = "XYZ"
-    # bone collections: controls vs deform
-    ctrl = arm.collections.new("CONTROLS")
-    dfm = arm.collections.new("DEFORM")
-    for b in arm.bones:
-        (dfm if b.use_deform else ctrl).assign(b)
+        c.pole_angle = calibrate_pole(rig, c, [f"THIGH.{s}", f"SHIN.{s}"])
+    finish_rig(rig)
     return rig
 
 
@@ -489,18 +421,7 @@ def build(save: bool = False, face_offset_px: float | None = None, save_copy: Pa
           pose_style: dict | None = None) -> dict:
     """save: write the canonical master. save_copy: write a variant .blend (e.g. face-offset
     candidates) without touching the canonical file; its marks texture is packed into it."""
-    reset_scene()
-    scene = bpy.context.scene
-    scene.name = "RIFTHOLLOW"
-    char = _collection("RIFTHOLLOW")
-    geo_col = _collection("RIFTHOLLOW_GEO", char)
-    rig_col = _collection("RIFTHOLLOW_RIG", char)
-
-    root = bpy.data.objects.new("RIFTHOLLOW_ROOT", None)  # direction root: rotated per facing
-    root.empty_display_type = "ARROWS"
-    root.empty_display_size = 0.3
-    rig_col.objects.link(root)
-
+    scene, geo_col, rig_col, root = new_scene(CHAR)
     body = build_body(geo_col)
     head = build_head(geo_col)
     meshes = [body, head]
@@ -517,17 +438,14 @@ def build(save: bool = False, face_offset_px: float | None = None, save_copy: Pa
     mat = build_material(load_marks_image())
     for o in meshes:
         o.data.materials.append(mat)
-    scene.render.fps = 24
+    scene.render.fps = TIMELINE_FPS
     info_actions = actions.build_all(rig, pose_style)
 
     info = {"objects": sorted(o.name for o in bpy.data.objects),
             "body_faces": len(body.data.polygons), "head_faces": len(head.data.polygons),
             "actions": info_actions, "marks_bake": bake_stats}
     if save_copy is not None:
-        Path(save_copy).parent.mkdir(parents=True, exist_ok=True)
-        bpy.data.images[MARKS_PATH.name].pack()
-        bpy.ops.wm.save_as_mainfile(filepath=str(save_copy), copy=True, compress=True)
-        bpy.data.images[MARKS_PATH.name].unpack(method="REMOVE")
+        save_blend_copy(Path(save_copy), [bpy.data.images[MARKS_PATH.name]])
         load_marks_image()
         info["saved_copy"] = str(save_copy)
     if save:

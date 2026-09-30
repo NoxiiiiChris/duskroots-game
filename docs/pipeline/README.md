@@ -37,7 +37,7 @@ from the brief. It does not replace the brief.
 
 ### Known technical issues
 - Colours: `character.json` `bands` is the single colour source for the material and the post-processing. The frames contain exactly those 7 colours.
-- The Blender MCP sandbox forbids `read_factory_settings`; `build_master.reset_scene()` clears datablocks instead.
+- The Blender MCP sandbox forbids `read_factory_settings`; `master_common.reset_scene()` clears datablocks instead.
 - A save fails with "Unable to change object mode while transforming" if a transform is active in the Blender UI. Retry after the UI is idle.
 
 ### Parallel-integration concerns
@@ -67,7 +67,7 @@ build.py (Pillow)       raw (2× supersampled) → alpha {0,255} → pixelize (m
 | `compare.py` | `build/sprites/compare.html`: resolution variants (128/160/192/256) × face offsets side by side with the reference; synchronised playback, directions, zoom, backgrounds. Glow = the game shader `dr_character_white_glow.gdshader` translated to WebGL2 at page-build time (defaults from `player.gd`, element palettes from `element_matrix.gd`). Serve `build/sprites/` (launch config `sprite-compare`, port 8765) |
 | `dev_iterate.py`, `preview_static.py` | MCP authoring loop (rebuild, then static turnaround and clay) |
 
-Phase 2 reuse: add `characters/<name>/{character.json, build_master.py, actions.py}`. The profile, render rig, post-processing, sheets and QA stay unchanged.
+Phase 2 reuse: add `characters/<name>/{character.json, build_master.py, actions.py}` (a GLB creature uses the shared creature kit below). The profile, render rig, post-processing, sheets and QA stay unchanged.
 
 ## RIFTHOLLOW_MASTER
 
@@ -249,15 +249,16 @@ user's Meshy GLBs (generic UniRig auto-rig, ~20 k faces, 4096² textures, no ani
 `art/blender/creatures/<id>/source/`) and their 8-view reference sheets.
 
 **Shared creature kit** (the fragment mobs build entirely from it; the Fadenfuchs and Moosling keep their own
-body import, texture masks and weights but use its helpers, material and (fox) rig, checked pixel-identical
-against their runtime frames on 2026-09-29/30):
+body import, texture masks and weights but use its helpers, material and (fox) rig; the Slime and Rifthollow
+builders use `master_common.py`. Every approved character was checked structurally and pixel-identical against
+its runtime frames after the move, 2026-09-29/30):
 
 | Tool | Role |
 |---|---|
 | `tools/blender_pixel/creature_master.py` | master scene from character.json: GLB import (sha256 and drop list checked), real-size scaling at the game texel density (`real_scale` m per GLB unit, `game_pixel_size`), centre on the feet / the body / named joints, textures, actions; `--save`, `--save-copy`, `--style` |
 | `tools/blender_pixel/creature_material.py` | toon material (light steps x base colour, glow texels in the exact energy band) and the glow mask from colour rules limited by UniRig weights (`glow`) |
 | `tools/blender_pixel/creature_rig.py` | own named rig from UniRig joints (`rig_setup`: bones, leg IK with poles at `pole_offset`), `bind` (`weight_map` incl. `_idw` body weights, `weight_regions`) |
-| `tools/blender_pixel/master_common.py` | helpers for every master builder: scene and direction root (`new_scene`), `save_blend_copy`, texture I/O, `luma`/`hsv`/`srgb_to_linear`, `smoothstep`, `segment_distance`, `calibrate_pole`, `assign_weights` |
+| `tools/blender_pixel/master_common.py` | helpers for every master builder: scene (`reset_scene`, `ensure_collection`, `move_to_collection`) and direction root (`new_scene`, needs character.json `prefix` and `direction_root`), `save_blend_copy`, texture I/O (`save_png`, `image_pixels`, GLB `base_texture`, `drop_glb_images`), `luma`/`hsv`/`srgb_to_linear`/`band_rgba`, `constant_ramp`, `smoothstep`, `segment_distance`, `calibrate_pole`, `finish_rig`, `assign_weights` |
 | `tools/blender_pixel/creature_actions.py` | stepped CONSTANT keying, pose styles, loop keys; poses may carry an unscaled `_add` (flight lift) |
 | `tools/blender_pixel/creature_reference.py` | cuts an 8-view sheet (magenta key or flood fill, `cuts_x`; transparent sheets by `search_boxes`, Fadenfuchs), frames the views at the render's South height, derives the palette (also from a pre-cut `reference_dir`, Moosling) |
 | `tools/blender_pixel/model_gate.py` | clay / pixel / reference sheet (`--looks`: look variants) |
