@@ -45,7 +45,8 @@ const MOMENTUM_METRES := 0.5
 const SPRING_SALT := 0x51
 ## Basins: the cells around a basin's centre (Chebyshev BASIN_CELLS) whose
 ## terrain lies from the centre's up to BASIN_RISE steps above it sink to the
-## centre's bed; a drop of FALL_BASIN_STEPS or more gets one at its foot.
+## centre's bed (stream cells only at the centre's level); a drop of
+## FALL_BASIN_STEPS or more gets one at its foot.
 const BASIN_CELLS := 1
 const BASIN_RISE := 2
 const FALL_BASIN_STEPS := 4
@@ -133,6 +134,10 @@ func _basin(field: TerracedWorldGenerator.Field, centre: Vector2i, pour: Vector2
 			var level := field.terrain_level(at.x,at.y)
 			if level<floor or level>floor+BASIN_RISE: continue
 			var info: Dictionary = result.get(at,{"count":1,"out":{},"in":{}})
+			# A trace above the floor keeps its own bed, so it never runs
+			# uphill out of the basin; it falls into it instead.
+			var traced := not ((info.in as Dictionary).is_empty() and (info.out as Dictionary).is_empty())
+			if traced and level>floor: continue
 			info.bed = mini(int(info.get("bed",bed)),bed)
 			if pour!=Vector2i.ZERO: info.pour = pour
 			result[at] = info
@@ -184,7 +189,7 @@ func _trace(generator: TerracedWorldGenerator, region: Vector2i) -> Dictionary:
 ## on along `heading` is favoured.
 func _next(field: TerracedWorldGenerator.Field, at: Vector2i, visited: Dictionary, heading: Vector2i) -> Vector2i:
 	var best := NONE
-	var best_level := field.terrain_level(at.x,at.y)+1
+	var best_level := field.terrain_level(at.x,at.y)
 	var best_height := INF
 	for dir: Vector2i in TerracedWorldGenerator.DIRS.values():
 		var other := at+dir

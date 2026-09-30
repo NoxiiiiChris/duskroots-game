@@ -21,8 +21,11 @@ extends RefCounted
 ## Pure data: no scene, asset or global RNG owner. Noise objects live per call.
 
 ## Rules version (WorldDescriptor.GENERATOR_VERSION counts the world format
-## it belongs to: v6 relief = descriptor 2).
-const VERSION := 6
+## it belongs to: v6 relief = descriptor 2; 7 = v6 with massifs, passes,
+## rock stairs, landmarks and basins = descriptor 3). CONTRACT names the v6
+## relief and seeds its noise, so a seed keeps its landscape across rules
+## versions.
+const VERSION := 7
 const CONTRACT := "r6-terrain-v6"
 const STEP_MM := 250
 ## The world's spawn point (WorldRoot.SPAWN; landmarks keep clear of it).

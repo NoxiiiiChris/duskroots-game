@@ -157,43 +157,9 @@ root = Path(__file__).resolve().parent.parent
 engine = os.environ.get('GODOT_BIN', str(root / '.tools/Godot.app/Contents/MacOS/Godot'))
 commands = [
     ('import', ['--headless', '--editor', '--import', '--quit']),
-    ('tests', ['--headless', '--script', 'res://tests/test_foundation.gd']),
-    ('clean-world-tests', ['--headless', '--script', 'res://tests/test_clean_world.gd']),
-    ('world-substrate-tests', ['--headless', '--script', 'res://tests/test_world_substrate.gd']),
-    ('hierarchical-world-generator-tests', ['--headless', '--script', 'res://tests/test_hierarchical_world_generator.gd']),
-    ('chunk-streaming-plan-tests', ['--headless', '--script', 'res://tests/test_chunk_streaming_plan.gd']),
-    ('chunk-request-batch-plan-tests', ['--headless', '--script', 'res://tests/test_chunk_request_batch_plan.gd']),
-    ('chunk-request-ledger-tests', ['--headless', '--script', 'res://tests/test_chunk_request_ledger.gd']),
-    ('chunk-generation-request-envelope-tests', ['--headless', '--script', 'res://tests/test_chunk_generation_request_envelope.gd']),
-    # Headless: a real window stalls when macOS throttles it (user decision
-    # 2026-09-28). The graphical 60 s walk with captures runs by hand:
-    # Godot --path game --script res://tests/test_generated_world.gd -- --world-visible --world-output=<dir>
-    ('generated-world-tests', ['--headless', '--script', 'res://tests/test_generated_world.gd']),
-    ('session-state-tests', ['--headless', '--script', 'res://tests/test_session_state.gd']),
-    ('save-system-tests', ['--headless', '--script', 'res://tests/test_save_system.gd']),
-    ('playable-duskroot-tests', ['--headless', '--script', 'res://tests/test_playable_duskroot.gd']),
-    ('hud-tests', ['--headless', '--script', 'res://tests/test_hud.gd']),
-    ('art-ui-tests', ['--headless', '--script', 'res://tests/test_art_ui.gd']),
-    ('sprite-contract-tests', ['--headless', '--script', 'res://tests/test_sprite_contract.gd']),
-    ('motion-integration-tests', ['--headless', '--script', 'res://tests/test_motion_integration.gd']),
-    ('asset-pipeline-tests', ['--headless', '--script', 'res://tests/test_asset_pipeline.gd']),
-    ('no-inventory-tests', ['--headless', '--script', 'res://tests/test_no_inventory.gd']),
-    ('transport-tests', ['--headless', '--script', 'res://tests/test_duskroot_transport.gd']),
-    # World presentation, mobs and entities (previously run only by hand).
-    ('world-props-tests', ['--headless', '--script', 'res://tests/test_world_props.gd']),
-    ('terrain-v2-tests', ['--headless', '--script', 'res://tests/test_terrain_v2.gd']),
-    ('moosling-companion-tests', ['--headless', '--script', 'res://tests/test_moosling_companion.gd']),
-    ('fadenfuchs-tests', ['--headless', '--script', 'res://tests/test_fadenfuchs.gd']),
-    ('structures-tests', ['--headless', '--script', 'res://tests/test_structures.gd']),
-    ('mob-structures-tests', ['--headless', '--script', 'res://tests/test_mob_structures.gd']),
-    ('entity-foundation-tests', ['--headless', '--script', 'res://tests/test_entity_foundation.gd']),
-    ('settings-tests', ['--headless', '--script', 'res://tests/test_settings.gd']),
-    ('world-catalogue-tests', ['--headless', '--script', 'res://tests/test_world_catalogue.gd']),
-    # Terrain edits, matter memory and structures (A1-A4) and the 60 s soak.
-    ('terrain-edit-tests', ['--headless', '--script', 'res://tests/test_terrain_edits.gd']),
-    ('matter-memory-tests', ['--headless', '--script', 'res://tests/test_matter_memory.gd']),
-    ('structure-tests', ['--headless', '--script', 'res://tests/test_structures.gd']),
-    ('runtime-stability-tests', ['--headless', '--script', 'res://tests/test_runtime_stability.gd']),
+    # Rebuilt lean at the A4.7 phase end (user 2026-09-30): the old suites
+    # were deleted on 2026-09-29; each phase adds the tests that guard it.
+    ('terrain-v6-tests', ['--headless', '--script', 'res://tests/test_terrain_v6.gd']),
 ]
 check_duskroot_naming()
 check_typography()
@@ -205,7 +171,7 @@ for name, args in commands:
     command = [engine, '--path', str(root / 'game'), *args]
     print('RUN:', repr(command), flush=True)
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=240)  # hop-distance sweep alone takes ~130 s
+        result = subprocess.run(command, capture_output=True, text=True, timeout=240)
     except (OSError, subprocess.TimeoutExpired) as error:
         print(f'FAILED: {error}', file=sys.stderr)
         sys.exit(1)
@@ -220,4 +186,4 @@ for name, args in commands:
             sys.exit(f'Missing, ambiguous or failing completion summary: {name}')
         godot_counts[name] = int(summaries[0][0])
 print('GODOT CHECK TOTAL:', sum(godot_counts.values()), '(fresh named suites only; not graphics acceptance)')
-print('Godot import and foundation checks passed.')
+print('Godot import and terrain checks passed.')
