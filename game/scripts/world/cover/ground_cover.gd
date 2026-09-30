@@ -369,7 +369,7 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 				if x>=origin.x+size or z>=origin.y+size: continue
 				var cell: Variant = _cell_at(cells,origin,size,x,z)
 				if cell==null or cell[0]!=texture_set: continue
-				if GroundCoverClear.hides_pool(pools,x,z,hidden): continue
+				if GroundCoverClear.in_pool(pools,x,z): continue
 				if not edited.is_empty() and edited.has(TerrainEdits.column_at(x,z)-edited_base): continue
 				var y := height_at(grid,n,x-from.x,z-from.y)
 				if is_nan(y): continue
@@ -382,10 +382,11 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 				if GroundCoverProps.inside_solid(bucket[0],local): continue
 				# The tops' texel under the tuft (tile masks, the world moss).
 				var px := TerrainTexel.texel(x,z) if texels else Vector2.ZERO
-				# Free ground, the tops' bare ground and clearings stay bare,
-				# except in a prop's tussock.
+				# Free ground, the tops' bare ground, clearings and the ground in
+				# front of a pool stay bare, except in a prop's tussock.
 				var bare := GroundCoverMasks.at(free_mask,px) or (clearing>0.0 and _noise(x,z,CLEARING_METRES,CLEARING_SALT,clearings)<clearing+CLEARING_FADE*_hash(seed_x+i,seed_z+j,CLEARING_JITTER_SALT)) \
-					or (density<1.0 and _hash(seed_x+i,seed_z+j,DENSITY_SALT)>=density) or GroundCoverClear.shows_bare(world,_cell_at(bare_cells,origin,size,x,z),x,z)
+					or (density<1.0 and _hash(seed_x+i,seed_z+j,DENSITY_SALT)>=density) or GroundCoverClear.shows_bare(world,_cell_at(bare_cells,origin,size,x,z),x,z) \
+					or GroundCoverClear.hides_pool(pools,x,z,hidden)
 				var tussock := GroundCoverProps.in_tussock(bucket[1],local)
 				if bare and not tussock: continue
 				var tall := tall_share>0.0 and _noise(x,z,PATCH_METRES,PATCH_SALT,patches)>1.0-tall_share
@@ -422,7 +423,7 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 			if not area.has_point(Vector2(world_at.x,world_at.z)): continue
 			var cell: Variant = _cell_at(cells,origin,size,world_at.x,world_at.z)
 			# The rim is part of the prop's tussock: it grows on free ground too.
-			if cell==null or not has_tufts(cell[0]) or GroundCoverClear.hides_pool(pools,world_at.x,world_at.z,GroundCoverClear.hidden(cover_height(cell[0]))): continue
+			if cell==null or not has_tufts(cell[0]) or GroundCoverClear.in_pool(pools,world_at.x,world_at.z): continue
 			if not edited.is_empty() and edited.has(TerrainEdits.column_at(world_at.x,world_at.z)-edited_base): continue
 			var y := height_at(grid,n,world_at.x-from.x,world_at.z-from.y)
 			if is_nan(y): continue

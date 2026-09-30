@@ -3,8 +3,9 @@ extends RefCounted
 ## Where the standing ground cover keeps clear (A4.7, user 2026-09-30):
 ## the tops' bare ground (TerrainBare patches and the eroded band along real
 ## edges), the ponds and puddles, and the ground a tuft's sprite would hide
-## in front of them. Split out of GroundCover; static helpers on its
-## per-quadrant data.
+## in front of them. A prop's tussock (stand and rim) grows there all the
+## same, except inside a pool (user 2026-09-29, binding). Split out of
+## GroundCover; static helpers on its per-quadrant data.
 
 ## A tuft of height h hides h over the ground's screen squash behind it
 ## (on its far side, screen up), read at POOL_VIEW_SAMPLES points.
