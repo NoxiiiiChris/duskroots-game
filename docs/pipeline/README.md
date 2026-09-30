@@ -257,9 +257,9 @@ its runtime frames after the move, 2026-09-29/30):
 |---|---|
 | `tools/blender_pixel/creature_master.py` | master scene from character.json: GLB import (sha256 and drop list checked), real-size scaling at the game texel density (`real_scale` m per GLB unit, `game_pixel_size`), centre on the feet / the body / named joints, textures, actions; `--save`, `--save-copy`, `--style` |
 | `tools/blender_pixel/creature_material.py` | toon material (light steps x base colour, glow texels in the exact energy band) and the glow mask from colour rules limited by UniRig weights (`glow`) |
-| `tools/blender_pixel/creature_rig.py` | own named rig from UniRig joints (`rig_setup`: bones, leg IK with poles at `pole_offset`), `bind` (`weight_map` incl. `_idw` body weights, `weight_regions`) |
+| `tools/blender_pixel/creature_rig.py` | own named rig from UniRig joints and `guide_points` (`rig_setup`: `root_bone`, bones, leg IK with poles at `pole_offset`), `bind` (`weight_map` incl. `_idw` body weights, `weight_regions` to one `bone` or split by inverse distance among `bones`) |
 | `tools/blender_pixel/master_common.py` | helpers for every master builder: scene (`reset_scene`, `ensure_collection`, `move_to_collection`) and direction root (`new_scene`, needs character.json `prefix` and `direction_root`), `save_blend_copy`, texture I/O (`save_png`, `image_pixels`, GLB `base_texture`, `drop_glb_images`), `luma`/`hsv`/`srgb_to_linear`/`band_rgba`, `constant_ramp`, `smoothstep`, `segment_distance`, `calibrate_pole`, `finish_rig`, `assign_weights` |
-| `tools/blender_pixel/creature_actions.py` | stepped CONSTANT keying, pose styles, loop keys; poses may carry an unscaled `_add` (flight lift) |
+| `tools/blender_pixel/creature_actions.py` | stepped CONSTANT keying, pose styles, loop keys; poses may carry an unscaled `_add` (flight lift); procedural helpers `sampled` (a motion function sampled at each key pose's start time), `wave`, `envelope`, `ring` (Ancients) |
 | `tools/blender_pixel/creature_reference.py` | cuts an 8-view sheet (magenta key or flood fill, `cuts_x`; transparent sheets by `search_boxes`, Fadenfuchs), frames the views at the render's South height, derives the palette (also from a pre-cut `reference_dir`, Moosling) |
 | `tools/blender_pixel/model_gate.py` | clay / pixel / reference sheet (`--looks`: look variants) |
 | `tools/blender_pixel/style_variants.py` | every clip in neutral / deutlich / stark for the user's choice (compare page `compare.py --creature <id>`, "alle Clips" view) |
@@ -288,6 +288,23 @@ python3 tools/blender_pixel/style_variants.py <id> <clip> ...   # neutral / deut
 python3 tools/blender_pixel/compare.py --creature <id>           # build/sprites/compare_<id>.html
 python3 tools/blender_pixel/creature_export.py <id> --version v1
 ```
+
+## Ancients pilot: Sylvaroth (branch `feature/ancients-pilot`, 2026-09-30, Blender master only)
+
+User decisions 2026-09-30 (the user's "rig and animate the 8 Ancients" briefing, reshaped in two question
+rounds): **Blender masters, sprites later** (no GLB export to Godot: the 2.5D sprite rule stands); **pilot
+first** (Sylvaroth built completely, not integrated; the other seven after the user's review); **new rigs
+after the briefing** (its bone names and archetypes); **procedural motion, then stepped** (harmonics, eased
+phase envelopes, lagged follow-through and damped springs, sampled at each key pose and keyed CONSTANT);
+Sylvaroth **~6 m** tall; **cracks + chest crystal glow**.
+
+| Item | State |
+|---|---|
+| Files | `tools/blender_pixel/characters/sylvaroth/` (character.json, build_master.py, actions.py), master `art/blender/ancients/sylvaroth/sylvaroth_master.blend` + `textures/` |
+| Rig | 38 bones: Root, Hips, Spine_01..03, Chest, Neck, Head, Antler_L/R_01..03, Clavicle/Shoulder/Elbow/Wrist/Fingers_L/R, Thigh/Knee/Ankle_L/R with foot IK Root_Foot_L/R and Knee_Pole_L/R, Dangle_Cape_L/R, Dangle_Tabard_01/02. Limbs weighted from the UniRig groups, the body by inverse distance, antlers / cape / tabard by weight regions |
+| Clips | Idle_Ambient 8 x 500 ms (4.0 s loop), Walk_Heavy 8 x 400 ms (3.2 s loop, in place), Resonance_Awaken 10 poses (5.0 s), Attack_Primordial ground slam 9 poses (4.0 s); rationale per clip in character.json |
+| Review | clay rig-stress sheet (`clay_poses.py`), raw toon renders S / SE / E as stepped GIFs; no pixel post yet (no palette) |
+| Open for the sprite phase | sprite density (`game_pixel_size` 0.030 is a placeholder that fits 6 m into the 320 frame; the player density would need ~760 px), palette, pose_style per clip, `ground_cycle_m` |
 
 ## World props (Phase 2 queue 4, built 2026-09-27, review pending)
 

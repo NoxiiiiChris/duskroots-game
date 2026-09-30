@@ -1,0 +1,834 @@
+{
+  "character": "sylvaroth",
+  "profile": "duskroot_pixel_creature_320",
+  "blend": "art/blender/ancients/sylvaroth/sylvaroth_master.blend",
+  "direction_root": "SYLVAROTH_ROOT",
+  "rig": "SYLVAROTH_RIG",
+  "prefix": "SYLVAROTH",
+  "decisions": {
+    "note": "Ancients pilot (user decisions 2026-09-30, question rounds in the build session)",
+    "scope": "Blender master only (rig + actions); the 8-direction sprite render and any game integration come later. Pilot first: Sylvaroth, then the other seven after the user's review",
+    "technique": "creature_master pipeline: the Meshy GLB is the source, its UniRig skeleton only a guide; our own rig after the user's Ancients briefing (bone names Root, Hips, Spine_01..03, Chest, Neck, Head, Antler_L/R_01..03, Clavicle/Shoulder/Elbow/Wrist/Fingers_L/R, Thigh/Knee/Ankle_L/R with foot IK Root_Foot_L/R, 4 dangle bones)",
+    "motion": "procedural motion (harmonics, lagged secondary sway, damped springs) sampled at each key pose's start time, then keyed CONSTANT (stepped) like every pipeline clip",
+    "size": "about 6 m tall in the world (user 2026-09-30)",
+    "glow": "the white-mint crack lines and the chest crystal glow (user 2026-09-30)",
+    "clips": "Idle_Ambient, Resonance_Awaken, Attack_Primordial (ground slam + shockwave), Walk_Heavy, from the user's Ancients briefing"
+  },
+  "source_model": {
+    "file": "art/blender/ancients/sylvaroth/source/sylvaroth_source.glb",
+    "sha256": "a122c83acb3f7ac24d19a453fce6af86aa48ac263282cf12c71cd0e9a44374c9",
+    "origin": "User-supplied Meshy model 2026-09-26, see art/blender/ancients/README.md",
+    "object": "Mesh0",
+    "drop_objects": [
+      "Icosphere",
+      "UniRigArmature"
+    ],
+    "facing": "the GLB faces -Y (South): face and chest crystal at -Y, moss cape at +Y; its left side at +X",
+    "real_scale": 3.529,
+    "scale_note": "metres per GLB unit: 6 m (user) / 1.70 GLB units (antler tips)",
+    "game_pixel_size": 0.03,
+    "game_pixel_size_note": "PROVISIONAL: fits the 6 m figure at ~200 px into the 320 frame (236 px above the anchor) for the master's review renders; the sprite density is an open question for the sprite phase (player density 0.0079 would need ~760 px)",
+    "ground_band": 0.05,
+    "texture_size": 1024
+  },
+  "light": {
+    "note": "Toon light steps (Kiesel-Molch values as the start)",
+    "steps": [
+      [
+        0.0,
+        0.62
+      ],
+      [
+        0.18,
+        0.82
+      ],
+      [
+        0.5,
+        1.0
+      ],
+      [
+        0.85,
+        1.12
+      ]
+    ]
+  },
+  "bands": {
+    "outline": [
+      10,
+      8,
+      10
+    ],
+    "glow": [
+      196,
+      240,
+      214
+    ],
+    "no_face": [
+      255,
+      0,
+      255
+    ]
+  },
+  "style": {
+    "energy_band": "glow",
+    "face_band": "no_face",
+    "outline_band": "outline",
+    "prequantize": true,
+    "energy_mode": "thin",
+    "note": "glow = pale mint of the crack lines and the chest crystal (texture mean of the bright cyan-green texels)"
+  },
+  "glow": {
+    "note": "user 2026-09-30: cracks + chest crystal; the pale-green moss highlights (hue 40-80) stay unlit",
+    "rules": [
+      {
+        "name": "cracks_and_crystal",
+        "hue": [
+          95,
+          210
+        ],
+        "max_sat": 0.45,
+        "min_value": 0.78
+      }
+    ]
+  },
+  "rig_setup": {
+    "note": "Pilot rig 2026-09-30 after the user's briefing: spine Hips > Spine_01..03 > Chest > Neck > Head, antler chains of three per side, arms Clavicle > Shoulder > Elbow > Wrist > Fingers, legs Thigh > Knee > Ankle with foot IK (Root_Foot_L/R, knee poles in front), 4 dangle bones (moss cape L/R, front moss tabard in two). Body weights by inverse distance along the spine, limbs mapped from the UniRig groups, antlers / cape / tabard by weight regions. _L = +X (the model's left).",
+    "root_bone": "Root",
+    "guide_points": {
+      "hips": [
+        0,
+        -0.03,
+        0.6
+      ],
+      "spine_01": [
+        0,
+        -0.04,
+        0.72
+      ],
+      "spine_02": [
+        0,
+        -0.02,
+        0.83
+      ],
+      "spine_03": [
+        0,
+        0.0,
+        0.95
+      ],
+      "chest": [
+        0,
+        0.01,
+        1.05
+      ],
+      "neck": [
+        0,
+        -0.03,
+        1.2
+      ],
+      "head": [
+        0,
+        -0.02,
+        1.3
+      ],
+      "head_top": [
+        0,
+        0.0,
+        1.45
+      ],
+      "knee_L": [
+        0.14,
+        -0.085,
+        0.36
+      ],
+      "knee_R": [
+        -0.14,
+        -0.085,
+        0.36
+      ],
+      "ankle_L": [
+        0.21,
+        -0.02,
+        0.09
+      ],
+      "ankle_R": [
+        -0.17,
+        -0.02,
+        0.09
+      ],
+      "toe_L": [
+        0.23,
+        -0.19,
+        0.03
+      ],
+      "toe_R": [
+        -0.18,
+        -0.19,
+        0.03
+      ],
+      "fingertip_L": [
+        0.84,
+        -0.2,
+        0.66
+      ],
+      "fingertip_R": [
+        -0.84,
+        -0.2,
+        0.66
+      ],
+      "antler_L_0": [
+        0.06,
+        0.0,
+        1.43
+      ],
+      "antler_L_1": [
+        0.15,
+        0.03,
+        1.51
+      ],
+      "antler_L_2": [
+        0.2,
+        0.1,
+        1.6
+      ],
+      "antler_L_3": [
+        0.18,
+        0.2,
+        1.7
+      ],
+      "antler_R_0": [
+        -0.06,
+        0.0,
+        1.43
+      ],
+      "antler_R_1": [
+        -0.16,
+        0.03,
+        1.51
+      ],
+      "antler_R_2": [
+        -0.22,
+        0.09,
+        1.6
+      ],
+      "antler_R_3": [
+        -0.17,
+        0.15,
+        1.68
+      ],
+      "cape_L_top": [
+        0.14,
+        0.24,
+        1.0
+      ],
+      "cape_L_tip": [
+        0.15,
+        0.2,
+        0.58
+      ],
+      "cape_R_top": [
+        -0.14,
+        0.24,
+        1.0
+      ],
+      "cape_R_tip": [
+        -0.15,
+        0.2,
+        0.58
+      ],
+      "tabard_top": [
+        0.0,
+        -0.17,
+        0.74
+      ],
+      "tabard_mid": [
+        0.0,
+        -0.2,
+        0.6
+      ],
+      "tabard_tip": [
+        0.0,
+        -0.2,
+        0.45
+      ]
+    },
+    "bones": [
+      [
+        "Hips",
+        "hips",
+        "spine_01",
+        "Root",
+        true
+      ],
+      [
+        "Spine_01",
+        "spine_01",
+        "spine_02",
+        "Hips",
+        true
+      ],
+      [
+        "Spine_02",
+        "spine_02",
+        "spine_03",
+        "Spine_01",
+        true
+      ],
+      [
+        "Spine_03",
+        "spine_03",
+        "chest",
+        "Spine_02",
+        true
+      ],
+      [
+        "Chest",
+        "chest",
+        "neck",
+        "Spine_03",
+        true
+      ],
+      [
+        "Neck",
+        "neck",
+        "head",
+        "Chest",
+        true
+      ],
+      [
+        "Head",
+        "head",
+        "head_top",
+        "Neck",
+        true
+      ],
+      [
+        "Antler_L_01",
+        "antler_L_0",
+        "antler_L_1",
+        "Head",
+        true
+      ],
+      [
+        "Antler_L_02",
+        "antler_L_1",
+        "antler_L_2",
+        "Antler_L_01",
+        true
+      ],
+      [
+        "Antler_L_03",
+        "antler_L_2",
+        "antler_L_3",
+        "Antler_L_02",
+        true
+      ],
+      [
+        "Antler_R_01",
+        "antler_R_0",
+        "antler_R_1",
+        "Head",
+        true
+      ],
+      [
+        "Antler_R_02",
+        "antler_R_1",
+        "antler_R_2",
+        "Antler_R_01",
+        true
+      ],
+      [
+        "Antler_R_03",
+        "antler_R_2",
+        "antler_R_3",
+        "Antler_R_02",
+        true
+      ],
+      [
+        "Clavicle_L",
+        "Bone_021.head",
+        "Bone_021.tail",
+        "Chest",
+        true
+      ],
+      [
+        "Shoulder_L",
+        "Bone_020.head",
+        "Bone_020.tail",
+        "Clavicle_L",
+        true
+      ],
+      [
+        "Elbow_L",
+        "Bone_019.head",
+        "Bone_019.tail",
+        "Shoulder_L",
+        true
+      ],
+      [
+        "Wrist_L",
+        "Bone_018.head",
+        "Bone_018.tail",
+        "Elbow_L",
+        true
+      ],
+      [
+        "Fingers_L",
+        "Bone_018.tail",
+        "fingertip_L",
+        "Wrist_L",
+        true
+      ],
+      [
+        "Clavicle_R",
+        "Bone_016.head",
+        "Bone_016.tail",
+        "Chest",
+        true
+      ],
+      [
+        "Shoulder_R",
+        "Bone_015.head",
+        "Bone_015.tail",
+        "Clavicle_R",
+        true
+      ],
+      [
+        "Elbow_R",
+        "Bone_014.head",
+        "Bone_014.tail",
+        "Shoulder_R",
+        true
+      ],
+      [
+        "Wrist_R",
+        "Bone_013.head",
+        "Bone_013.tail",
+        "Elbow_R",
+        true
+      ],
+      [
+        "Fingers_R",
+        "Bone_013.tail",
+        "fingertip_R",
+        "Wrist_R",
+        true
+      ],
+      [
+        "Thigh_L",
+        "Bone_009.head",
+        "knee_L",
+        "Hips",
+        true
+      ],
+      [
+        "Knee_L",
+        "knee_L",
+        "ankle_L",
+        "Thigh_L",
+        true
+      ],
+      [
+        "Ankle_L",
+        "ankle_L",
+        "toe_L",
+        "Knee_L",
+        true
+      ],
+      [
+        "Thigh_R",
+        "Bone_006.head",
+        "knee_R",
+        "Hips",
+        true
+      ],
+      [
+        "Knee_R",
+        "knee_R",
+        "ankle_R",
+        "Thigh_R",
+        true
+      ],
+      [
+        "Ankle_R",
+        "ankle_R",
+        "toe_R",
+        "Knee_R",
+        true
+      ],
+      [
+        "Dangle_Cape_L",
+        "cape_L_top",
+        "cape_L_tip",
+        "Chest",
+        true
+      ],
+      [
+        "Dangle_Cape_R",
+        "cape_R_top",
+        "cape_R_tip",
+        "Chest",
+        true
+      ],
+      [
+        "Dangle_Tabard_01",
+        "tabard_top",
+        "tabard_mid",
+        "Hips",
+        true
+      ],
+      [
+        "Dangle_Tabard_02",
+        "tabard_mid",
+        "tabard_tip",
+        "Dangle_Tabard_01",
+        true
+      ]
+    ],
+    "legs": [
+      {
+        "chain": [
+          "Thigh_L",
+          "Knee_L"
+        ],
+        "foot": "Ankle_L",
+        "ik": "Root_Foot_L",
+        "pole": "Knee_Pole_L",
+        "pole_offset": [
+          0.0,
+          -0.8,
+          0.0
+        ]
+      },
+      {
+        "chain": [
+          "Thigh_R",
+          "Knee_R"
+        ],
+        "foot": "Ankle_R",
+        "ik": "Root_Foot_R",
+        "pole": "Knee_Pole_R",
+        "pole_offset": [
+          0.0,
+          -0.8,
+          0.0
+        ]
+      }
+    ],
+    "weight_map": {
+      "Bone_000": "_idw",
+      "Bone_001": "_idw",
+      "Bone_002": "_idw",
+      "Bone_003": "_idw",
+      "Bone_011": "_idw",
+      "Bone_010": "Head",
+      "Bone_021": "Clavicle_L",
+      "Bone_020": "Shoulder_L",
+      "Bone_019": "Elbow_L",
+      "Bone_018": "Wrist_L",
+      "Bone_017": "Wrist_L",
+      "Bone_029": "Fingers_L",
+      "Bone_028": "Fingers_L",
+      "Bone_031": "Fingers_L",
+      "Bone_030": "Fingers_L",
+      "Bone_033": "Fingers_L",
+      "Bone_032": "Fingers_L",
+      "Bone_016": "Clavicle_R",
+      "Bone_015": "Shoulder_R",
+      "Bone_014": "Elbow_R",
+      "Bone_013": "Wrist_R",
+      "Bone_012": "Wrist_R",
+      "Bone_023": "Fingers_R",
+      "Bone_022": "Fingers_R",
+      "Bone_025": "Fingers_R",
+      "Bone_024": "Fingers_R",
+      "Bone_027": "Fingers_R",
+      "Bone_026": "Fingers_R",
+      "Bone_009": "Thigh_L",
+      "Bone_008": "Knee_L",
+      "Bone_007": "Ankle_L",
+      "Bone_006": "Thigh_R",
+      "Bone_005": "Knee_R",
+      "Bone_004": "Ankle_R"
+    },
+    "weight_default": "Chest",
+    "idw_bones": [
+      "Hips",
+      "Spine_01",
+      "Spine_02",
+      "Spine_03",
+      "Chest",
+      "Neck",
+      "Head"
+    ],
+    "idw_power": 3.0,
+    "weight_regions": [
+      {
+        "bones": [
+          "Antler_L_01",
+          "Antler_L_02",
+          "Antler_L_03"
+        ],
+        "box": [
+          0.019,
+          -0.173,
+          2.259,
+          0.67,
+          0.565,
+          2.823
+        ],
+        "falloff": 0.047
+      },
+      {
+        "bones": [
+          "Antler_R_01",
+          "Antler_R_02",
+          "Antler_R_03"
+        ],
+        "box": [
+          -0.741,
+          -0.173,
+          2.259,
+          -0.09,
+          0.565,
+          2.823
+        ],
+        "falloff": 0.047
+      },
+      {
+        "bones": [
+          "Dangle_Cape_L",
+          "Dangle_Cape_R"
+        ],
+        "box": [
+          -0.537,
+          0.157,
+          0.784,
+          0.466,
+          0.643,
+          1.49
+        ],
+        "falloff": 0.094
+      },
+      {
+        "bones": [
+          "Dangle_Tabard_01",
+          "Dangle_Tabard_02"
+        ],
+        "box": [
+          -0.192,
+          -0.533,
+          0.659,
+          0.121,
+          -0.188,
+          1.129
+        ],
+        "falloff": 0.063
+      }
+    ],
+    "weight_regions_note": "boxes in master metres (GLB box - ground centre (0.0226, -0.01, 0)) x master_scale 1.56844: antlers above the head top, the moss cape below the shoulders, the front moss tabard"
+  },
+  "animations": {
+    "rig_stress": {
+      "action": "Rig_Stress",
+      "frame_start": 1,
+      "frame_end": 36,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33
+      ],
+      "fps": 2,
+      "loop": true,
+      "frame_durations_ms": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+      ],
+      "frame_semantics": [
+        "rest",
+        "arms_up",
+        "arms_forward",
+        "crouch_stride",
+        "look_up_turn",
+        "antlers_fold_sweep",
+        "moss_flare",
+        "twist_lean",
+        "slam_impact"
+      ],
+      "frame_count_rationale": "rig gate only (never a clip)"
+    },
+    "idle_ambient": {
+      "action": "Idle_Ambient",
+      "frame_start": 1,
+      "frame_end": 32,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+      ],
+      "frame_semantics": [
+        "exhale_low",
+        "inhale_begin",
+        "inhale_rise",
+        "full_breath",
+        "exhale_begin",
+        "exhale_sink",
+        "settle",
+        "weight_shift"
+      ],
+      "frame_count_rationale": "one slow breath per 4.0 s loop (briefing 3-5 s): 8 held poses x 500 ms, the stone weight shifts foot to foot, antlers and moss follow late"
+    },
+    "walk_heavy": {
+      "action": "Walk_Heavy",
+      "frame_start": 1,
+      "frame_end": 32,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+      ],
+      "frame_semantics": [
+        "strike_L",
+        "roll_over_L",
+        "pass_R",
+        "push_off_L",
+        "strike_R",
+        "roll_over_R",
+        "pass_L",
+        "push_off_R"
+      ],
+      "frame_count_rationale": "two heavy strides in 3.2 s (briefing 2-4 s): 8 poses x 400 ms, in place (the game moves the body); strike, roll-over, passing and push-off per foot. ground_cycle_m follows the sprite density (open)"
+    },
+    "resonance_awaken": {
+      "action": "Resonance_Awaken",
+      "frame_start": 1,
+      "frame_end": 40,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        600,
+        400,
+        400,
+        500,
+        300,
+        300,
+        600,
+        500,
+        700,
+        700
+      ],
+      "frame_semantics": [
+        "dormant",
+        "stir",
+        "rear_begin",
+        "rear_peak",
+        "open_hold",
+        "pulse",
+        "pulse_follow",
+        "settle",
+        "alert_overshoot",
+        "alert"
+      ],
+      "frame_count_rationale": "one-shot 5.0 s (briefing 4-6 s): 10 poses from the motion phases (dormant, stir, rear back, open wide, pulse, settle, alert); long holds on the peak and the final alert stance"
+    },
+    "attack_primordial": {
+      "action": "Attack_Primordial",
+      "frame_start": 1,
+      "frame_end": 36,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        500,
+        400,
+        300,
+        700,
+        200,
+        200,
+        600,
+        500,
+        600
+      ],
+      "frame_semantics": [
+        "ready",
+        "gather",
+        "overhead",
+        "telegraph_hold",
+        "fall",
+        "impact",
+        "shockwave_hold",
+        "recover",
+        "settle"
+      ],
+      "frame_count_rationale": "one-shot 4.0 s (briefing 3-5 s): ground slam, 9 poses; the 700 ms overhead hold is the telegraph, fall and impact are short (200 ms) for weight, the 600 ms hold carries the shockwave"
+    }
+  }
+}

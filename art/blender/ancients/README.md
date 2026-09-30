@@ -36,6 +36,16 @@ Header inspection (glTF JSON, 2026-09-26): each file has one mesh, one skin
 one `BakedMaterial` with three images (base colour, metallic/roughness,
 normal). Not yet opened in Blender (orientation, scale, stray objects unknown).
 
+## Pilot rebuild: Sylvaroth (2026-09-30, branch `feature/ancients-pilot`)
+
+Sylvaroth is rebuilt first as the pilot (user decision 2026-09-30): an own rig after the user's Ancients
+briefing, four procedural-then-stepped clips (Idle_Ambient, Walk_Heavy, Resonance_Awaken,
+Attack_Primordial), master `sylvaroth/sylvaroth_master.blend`, built by
+`tools/blender_pixel/characters/sylvaroth/build_master.py`. Blender master only: no sprites, no game
+integration yet; the other seven follow after the user's review. Details: `docs/pipeline/README.md`
+("Ancients pilot"). Archetype note from the briefing to settle before Gaiathyr: the briefing asks for a
+four-armed brute, the canon (`ancients.md`) says quadruped mountain colossus, no humanoid golem.
+
 ## Known fixes before the rebuild
 
 - **Nerevyth: the back side is too flat** (user note 2026-09-26) — must be

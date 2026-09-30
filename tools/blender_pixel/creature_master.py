@@ -13,8 +13,9 @@ characters/<id>/character.json and the creature's actions.py:
 - "light": flat toon light steps on the baked base colour; pixelpost snaps the render to the palette.
 - "glow" (optional): texel rules (colour limits, optionally limited to body parts by UniRig weight) whose
   texels render in the exact glow band colour, the game's glow source (dr_creature_crack_glow).
-- "rig_setup" (optional until the rig gate): our own named bones from UniRig joints, leg IK with poles,
-  weights mapped from the UniRig groups (weight_map), see build_rig / bind.
+- "rig_setup" (optional until the rig gate): our own named bones from UniRig joints and "guide_points"
+  (extra joints in GLB world units, for parts the UniRig guide lacks), leg IK with poles, weights mapped
+  from the UniRig groups (weight_map), see build_rig / bind.
 
     Blender --background --factory-startup --python tools/blender_pixel/characters/<id>/build_master.py -- --save
 """
@@ -115,6 +116,13 @@ def import_body(char: dict, col, profile: dict) -> tuple[bpy.types.Object, bpy.t
     off = Vector((cx, cy, z0))
     to_master = Matrix.Diagonal((s, s, s, 1.0)) @ Matrix.Translation(-off)
     mesh.transform(to_master)
+    # rig_setup "guide_points": extra named rig joints in GLB world units, for parts the UniRig guide lacks
+    # (added after the pivot, so "centre" cannot use them)
+    guide = char.get("rig_setup", {}).get("guide_points", {})
+    clash = sorted(set(guide) & set(joints_src))
+    if clash:
+        raise ValueError(f"guide_points shadow UniRig joints: {clash}")
+    joints_src.update({k: Vector(v) for k, v in guide.items()})
     joints = {k: to_master @ v for k, v in joints_src.items()}
     for p in mesh.polygons:
         p.use_smooth = True
