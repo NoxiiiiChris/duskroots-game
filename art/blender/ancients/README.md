@@ -36,6 +36,18 @@ Header inspection (glTF JSON, 2026-09-26): each file has one mesh, one skin
 one `BakedMaterial` with three images (base colour, metallic/roughness,
 normal). Not yet opened in Blender (orientation, scale, stray objects unknown).
 
+## Pilot rebuild: Sylvaroth (2026-09-30, branch `feature/ancients-pilot`)
+
+Sylvaroth is rebuilt first as the pilot (user decision 2026-09-30): an own rig after the user's Ancients
+briefing, 17 procedural-then-stepped clips on a natural stance (movement, combat, calming) with
+self-modelled environment effects as their own FX layer, master `sylvaroth/sylvaroth_master.blend`, built
+by `tools/blender_pixel/characters/sylvaroth/build_master.py`. Its frames are posted into Duskroot pixel
+sprites (user 2026-09-30): the FX layer in the binding prop look C+, the body in C+ too (the user's pick from
+three looks); no game integration yet; the other seven follow after the user's review. Details: `docs/pipeline/README.md`
+("Ancients pilot", "Environment attacks"). User decisions 2026-09-30: the briefing's rigs apply to every
+Ancient (Gaiathyr is a golem with the four-armed rig); every Ancient gets combat clips with environment
+attacks and FX; boss fights end in calming, never death.
+
 ## Known fixes before the rebuild
 
 - **Nerevyth: the back side is too flat** (user note 2026-09-26) — must be

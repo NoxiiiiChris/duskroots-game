@@ -20,34 +20,13 @@ import bpy
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import blender_render_rig as br  # noqa: E402
+from master_common import emission_override, math_node, view_depth  # noqa: E402
 
 SPEC = json.loads((HERE / "codex.json").read_text())
 PX = SPEC["px_m"]
 KEY_STEP = SPEC["key_step"]
 DEPTH_SPAN_M = 6.0   # view depths stored: camera_distance -/+ 3 m (the book spans < 2 m)
 CLAY = 0.8
-
-
-def emission_override(name: str):
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    nt = mat.node_tree
-    nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    emit = nt.nodes.new("ShaderNodeEmission")
-    nt.links.new(emit.outputs["Emission"], out.inputs["Surface"])
-    return mat, nt, emit
-
-
-def math_node(nt, op, a=None, b=None):
-    n = nt.nodes.new("ShaderNodeMath")
-    n.operation = op
-    for i, v in enumerate((a, b)):
-        if isinstance(v, (int, float)):
-            n.inputs[i].default_value = v
-        elif v is not None:
-            nt.links.new(v, n.inputs[i])
-    return n.outputs[0]
 
 
 def overrides(profile: dict) -> dict:
@@ -59,10 +38,7 @@ def overrides(profile: dict) -> dict:
     bsdf.inputs["Specular IOR Level"].default_value = 0.0
 
     depth, nt, emit = emission_override("BOOK_PASS_depth")
-    cam = nt.nodes.new("ShaderNodeCameraData")
-    near = profile["camera_distance"] - DEPTH_SPAN_M / 2
-    v = math_node(nt, "DIVIDE", math_node(nt, "SUBTRACT", cam.outputs["View Z Depth"], near), DEPTH_SPAN_M)
-    nt.links.new(v, emit.inputs["Color"])
+    nt.links.new(view_depth(nt, profile["camera_distance"] - DEPTH_SPAN_M / 2, DEPTH_SPAN_M), emit.inputs["Color"])
 
     uvm, nt, emit = emission_override("BOOK_PASS_uv")
     uv = nt.nodes.new("ShaderNodeUVMap")

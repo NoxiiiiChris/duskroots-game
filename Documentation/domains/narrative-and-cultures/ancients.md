@@ -34,7 +34,7 @@ exceptionally rare.
 | # | Force | Ancient | Title | Principle | Body plan (silhouette first) | Core |
 |---|---|---|---|---|---|---|
 | 1 | Nature / life | **Sylvaroth** | The Warden of Roots | growth → decay → return → new growth | humanoid nature colossus of ancient wood, stone, roots, moss; branch antlers like tree crowns | living green life core |
-| 2 | Earth / stone | **Gaiathyr** | The Buried Colossus | permanence, depth, matter (counterpart of water) | quadruped mountain colossus (no humanoid golem); basalt, granite, strata, mineral veins; its back may be a mountain | mineral condensation |
+| 2 | Earth / stone | **Gaiathyr** | The Buried Colossus | permanence, depth, matter (counterpart of water) | golem colossus with the briefing's four-armed rig (user 2026-09-30, replaces the earlier "quadruped, no humanoid golem"); basalt, granite, strata, mineral veins | mineral condensation |
 | 3 | Water / change | **Nerevyth** | The Everflowing One | everything changes; flow, adaptation | serpentine, body dissolves into moving water | flowing sphere / water heart |
 | 4 | Fire / transformation | **Pyrathos** | The Ember Sovereign | transformation (wood → ash, ore → metal, old land → new soil) | low, heavy, many-limbed volcanic organism (salamander/insect); obsidian shell, fire only inside the cracks | white-hot ember |
 | 5 | Ice / preservation | **Iskariel** | The Silent Frost | preservation, stillness, memory | elegant quadruped (stag/wolf/spirit/crystal), long legs, crystal antlers | perfectly preserved crystal heart |
@@ -109,6 +109,11 @@ relationship runs
   belongs to the cycle, Nerevyth moves a river and floods a settlement).
   Supporting one force can hurt another — real consequences without a morality
   system.
+- **Boss fights end in calming, never in death** (user 2026-09-30): an Ancient
+  can be fought in phases, but the fight ends when it calms (sinks down, bows,
+  withdraws into its element); it is never killed. Every Ancient therefore has
+  combat clips with environment attacks and a calming clip, and body-plan rigs
+  follow the user's Ancients briefing (2026-09-30).
 
 ## 5. World generation and dungeons
 

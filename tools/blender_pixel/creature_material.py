@@ -9,10 +9,11 @@ from __future__ import annotations
 import bpy
 import numpy as np
 
-from master_common import band_rgba, constant_ramp, hsv
+from master_common import band_rgba, constant_ramp, hsv, srgb_to_linear
 
 LIGHT_MAX = 1.25  # ramp colours hold multiplier / LIGHT_MAX (a ramp stop cannot exceed 1)
 UV_EDGE_TOLERANCE = 0.05   # barycentric slack so glow texels along UV seams are not lost
+TOON_ALBEDO = 0.8          # grey of the toon light's diffuse (the Diffuse BSDF default the light steps were tuned on)
 
 
 # ---------------------------------------------------------------- glow mask
@@ -84,10 +85,23 @@ def glow_mask(char: dict, body, px: np.ndarray) -> tuple[np.ndarray, dict]:
 
 
 # ---------------------------------------------------------------- material
-def build_material(char: dict, base: bpy.types.Image, glow: bpy.types.Image | None = None) -> bpy.types.Material:
-    """Flat toon light: diffuse -> Shader to RGB -> constant ramp of multipliers on the texture colour.
-    Glow texels (the mask's red channel: glow rules, Fadenfuchs threads, Moosling cracks) are emitted in the
-    exact style "energy_band" colour (the game's glow source)."""
+def toon_light(nt, x: float, y: float):
+    """The light the toon steps read: TOON_ALBEDO grey diffuse -> Shader to RGB -> luminance (the data pass reads
+    the same)."""
+    diff = nt.nodes.new("ShaderNodeBsdfDiffuse"); diff.location = (x, y)
+    diff.inputs["Color"].default_value = (TOON_ALBEDO, TOON_ALBEDO, TOON_ALBEDO, 1.0)
+    d2rgb = nt.nodes.new("ShaderNodeShaderToRGB"); d2rgb.location = (x + 200, y)
+    nt.links.new(diff.outputs[0], d2rgb.inputs[0])
+    bw = nt.nodes.new("ShaderNodeRGBToBW"); bw.location = (x + 380, y)
+    nt.links.new(d2rgb.outputs["Color"], bw.inputs[0])
+    return bw.outputs[0]
+
+
+def build_material(char: dict, base, glow: bpy.types.Image | None = None) -> bpy.types.Material:
+    """Flat toon light: diffuse -> Shader to RGB -> constant ramp of multipliers on the base colour: an image
+    texture, one flat sRGB 0-255 colour (an FX mesh) or base(node_tree) -> colour socket (a node graph, e.g. the
+    FX ground texture). Glow texels (the mask's red channel: glow rules, Fadenfuchs threads, Moosling cracks)
+    are emitted in the exact style "energy_band" colour (the game's glow source)."""
     prefix = char["prefix"]
     mat = bpy.data.materials.new(f"{prefix}_MAT_toon")
     mat.use_nodes = True
@@ -95,20 +109,26 @@ def build_material(char: dict, base: bpy.types.Image, glow: bpy.types.Image | No
     nt.nodes.clear()
     L = nt.links.new
     out = nt.nodes.new("ShaderNodeOutputMaterial"); out.location = (1200, 0)
-    uv = nt.nodes.new("ShaderNodeUVMap"); uv.location = (-900, 200)
-    uv.uv_map = char.get("uv_map", "UVMap")
-    tex = nt.nodes.new("ShaderNodeTexImage"); tex.location = (-650, 250)
-    tex.image = base; tex.interpolation = "Linear"; tex.name = f"{prefix}_base"
-    L(uv.outputs[0], tex.inputs["Vector"])
-    diff = nt.nodes.new("ShaderNodeBsdfDiffuse"); diff.location = (-900, -100)
-    d2rgb = nt.nodes.new("ShaderNodeShaderToRGB"); d2rgb.location = (-700, -100)
-    L(diff.outputs[0], d2rgb.inputs[0])
-    bw = nt.nodes.new("ShaderNodeRGBToBW"); bw.location = (-520, -100)
-    L(d2rgb.outputs["Color"], bw.inputs[0])
+    uv = None
+    if isinstance(base, bpy.types.Image) or glow is not None:  # texture lookups need the UV map
+        uv = nt.nodes.new("ShaderNodeUVMap"); uv.location = (-900, 200)
+        uv.uv_map = char.get("uv_map", "UVMap")
+    if isinstance(base, bpy.types.Image):
+        tex = nt.nodes.new("ShaderNodeTexImage"); tex.location = (-650, 250)
+        tex.image = base; tex.interpolation = "Linear"; tex.name = f"{prefix}_base"
+        L(uv.outputs[0], tex.inputs["Vector"])
+        colour = tex.outputs[0]
+    elif callable(base):
+        colour = base(nt)
+    else:
+        tex = nt.nodes.new("ShaderNodeRGB"); tex.location = (-650, 250)
+        tex.outputs[0].default_value = tuple(srgb_to_linear(c) for c in base) + (1.0,)
+        colour = tex.outputs[0]
+    light = toon_light(nt, -900, -100)
     grey = [(pos, (mult / LIGHT_MAX,) * 3 + (1.0,)) for pos, mult in char["light"]["steps"]]
     ramp_node = constant_ramp(nt, grey, -340, -100)
     ramp_node.name = f"{prefix}_light_steps"
-    L(bw.outputs[0], ramp_node.inputs[0])
+    L(light, ramp_node.inputs[0])
     sep = nt.nodes.new("ShaderNodeRGBToBW"); sep.location = (-60, -100)
     L(ramp_node.outputs["Color"], sep.inputs[0])
     gain = nt.nodes.new("ShaderNodeMath"); gain.location = (120, -100)
@@ -116,7 +136,7 @@ def build_material(char: dict, base: bpy.types.Image, glow: bpy.types.Image | No
     L(sep.outputs[0], gain.inputs[0])
     lit = nt.nodes.new("ShaderNodeVectorMath"); lit.location = (320, 150)
     lit.operation = "SCALE"
-    L(tex.outputs["Color"], lit.inputs[0])
+    L(colour, lit.inputs[0])
     L(gain.outputs[0], lit.inputs["Scale"])
     colour_out = lit.outputs[0]
     if glow is not None:

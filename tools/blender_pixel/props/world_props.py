@@ -499,6 +499,13 @@ def stone_ramp(colour) -> list[tuple]:
             shift(colour, SHADOW_HUE, 0.12, 0.74, 0.08), tuple(colour), shift(colour, LIGHT_HUE, 0.2, 1.32, 0.02)]
 
 
+def material_base(colour) -> tuple:
+    """A material cluster's median colour as its ramp base: greens lean towards the pack's teal foliage, every
+    material a touch darker and less saturated."""
+    h, _, _ = colorsys.rgb_to_hsv(*(c / 255.0 for c in colour))
+    return shift(colour, TEAL_HUE, 0.3 if 0.17 <= h <= 0.5 else 0.0, 0.96, -0.02)
+
+
 def normalised(colour) -> tuple:
     """Brightness compressed, not dropped: brown (dark orange) and orange
     stay apart, light levels of one material mostly fall together."""
@@ -558,6 +565,31 @@ def fold_lone(art, pixels, locked=frozenset()):
     return art
 
 
+def fold_lone_steps(step: dict, material: dict) -> dict:
+    """Animated C+ (Dämmerkodex, creature_cplus): a tone step no 8-neighbour of the same material shares takes
+    their majority, so single tone pixels fold in while material details stay."""
+    folded = dict(step)
+    for (x, y), st in step.items():
+        near = [step[q] for q in ((x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy)
+                if q in step and material[q] == material[x, y]]
+        if near and st not in near:
+            folded[x, y] = Counter(near).most_common(1)[0][0]
+    return folded
+
+
+def inner_lines(depth: dict, line: float, deep: float, skip=None) -> dict:
+    """Animated C+ inner lines: {pixel: 0 (line) or 1 (deep shadow)} for pixels under or beside a nearer
+    surface (the pixel above, left or right is nearer by more than `line`; by more than `deep`: the line tone).
+    skip(p, q) excludes a neighbour."""
+    lines = {}
+    for (x, y), d in depth.items():
+        for q in ((x, y - 1), (x - 1, y), (x + 1, y)):
+            if q in depth and not (skip and skip((x, y), q)) and d - depth[q] > line:
+                lines[x, y] = 0 if d - depth[q] > deep else 1
+                break
+    return lines
+
+
 def bark(px: dict) -> None:
     """Dull greens on the lower trunk and roots become bark brown; the warm
     bark tones there share one hue, so the trunk clusters apart from olive
@@ -612,9 +644,7 @@ def stylise(px: dict, size: int, depth_m: float, cap: str | None, salt: str, cat
     bases = {}
     for i in set(index):
         members = sorted((px[p]["albedo"] for p, k in zip(pixels, index) if k == i), key=luma)
-        base = members[len(members) // 2]
-        h, _, _ = colorsys.rgb_to_hsv(*(c / 255.0 for c in base))
-        bases[i] = shift(base, TEAL_HUE, 0.3 if 0.17 <= h <= 0.5 else 0.0, 0.96, -0.02)
+        bases[i] = material_base(members[len(members) // 2])
     ramps = {k: stone_ramp(c) if stone else ramp(c) for k, c in bases.items()}
     values = sorted(px[p]["light"] for p in pixels)
     cut = [values[int(len(values) * q)] for q in (STONE_CUTS if stone else CUTS)]

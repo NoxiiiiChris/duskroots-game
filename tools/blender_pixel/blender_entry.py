@@ -3,7 +3,8 @@
     Blender --background <master.blend> --python tools/blender_pixel/blender_entry.py -- \
         --character rifthollow --animation idle --out build/sprites/rifthollow/renders/raw
 
---animation static renders the rest pose. Writes <out>/<animation>/manifest.json.
+--animation static renders the rest pose. Writes <out>/<animation>/manifest.json; --fx-ground <set> re-renders
+only the FX layer with its ground parts in that terrain set (<out>/<animation>_ground_<set>/).
 """
 import argparse
 import json
@@ -21,11 +22,15 @@ def main() -> None:
     ap.add_argument("--animation", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--profile", default=None)
+    ap.add_argument("--fx-ground", default=None, help="re-render only the FX layer with its ground parts in this "
+                                                       "terrain set (creature_fx.set_ground)")
     args = ap.parse_args(argv)
     char = br.load_character(args.character)
     anim = None if args.animation == "static" else args.animation
-    manifest = br.render_character(args.character, anim, Path(args.out), args.profile or char["profile"])
+    manifest = br.render_character(args.character, anim, Path(args.out), args.profile or char["profile"],
+                                   fx_ground=args.fx_ground)
     path = Path(args.out) / manifest["animation"] / "manifest.json"
+    path.parent.mkdir(parents=True, exist_ok=True)  # an FX-only ground variant renders no character frames
     path.write_text(json.dumps(manifest, indent=2))
     print("DUSKROOT_MANIFEST", path)
 
