@@ -82,7 +82,9 @@ func _finish_close() -> void:
 func _lid(open_it: bool) -> void:
 	var view: StructurePresenter = app.world_root.structure_view if app.world_root is GeneratedWorld else null
 	var node := view.chest_node(chest_id) if view!=null else null
-	if node!=null and node.has_node("Lid"): StructurePresenter.swing(node.get_node("Lid"),-1.1 if open_it else 0.0)
+	if node!=null and node.has_node("Lid"):
+		StructurePresenter.swing(node.get_node("Lid"),-1.1 if open_it else 0.0)
+		if app.audio!=null: app.audio.play(&"sfx_bld_chest_open" if open_it else &"sfx_bld_chest_close",node.global_position)
 
 func _chest() -> Dictionary:
 	if app==null or app.world_root==null or not app.world_root is GeneratedWorld: return {}
@@ -233,6 +235,8 @@ static func _short(value: int) -> String:
 
 # --- Moving matter --------------------------------------------------------------------
 
+func _sound_prefix() -> String: return "sfx_ui_chest"
+
 func _activate(entry: Dictionary) -> void:
 	if entry.kind=="stash":
 		_stash(entry)
@@ -245,6 +249,7 @@ func _activate(entry: Dictionary) -> void:
 func _stash(entry: Dictionary) -> void:
 	if app.base==null: return
 	var result: Dictionary = app.base.submit("stash",{"id":chest_id,"keep":QUICK_KEEP,"nearby":bool(entry.nearby)})
+	sfx(&"sfx_ui_quick_store" if result.ok else &"sfx_ui_error")
 	if not result.ok:
 		_note = DuskrootLocale.t("CHEST_STORE_NOTHING") % QUICK_KEEP
 	else:
@@ -258,7 +263,9 @@ func _move(entry: Dictionary, count: int) -> bool:
 	if app.base==null or not entry.has("id"): return false
 	var amount := count if entry.kind=="store" else -count
 	var result: Dictionary = app.base.submit("chest",{"id":chest_id,"material":entry.id,"amount":amount})
-	if result.ok: burst((entry.rect as Rect2).get_center(),6,["mote_spark","mote_bronze"])
+	if result.ok:
+		burst((entry.rect as Rect2).get_center(),6,["mote_spark","mote_bronze"])
+		sfx(&"sfx_ui_store" if amount>0 else &"sfx_ui_take")
 	return result.ok
 
 func _input(event: InputEvent) -> void:

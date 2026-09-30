@@ -32,7 +32,7 @@ sys.path.insert(0, str(HERE.parents[1] / "props"))
 import world_props  # noqa: E402
 import codex_data  # noqa: E402
 import codex_pages  # noqa: E402
-from page_kit import (ALL, BACKDROPS, BARS, BIG, BORDER, CARD, DIM, ELEMENT_NAMES, ELEMENTS, HEART, HEART_LIGHT, HEART_OFF,  # noqa: E402
+from page_kit import (ALL, BACKDROPS, BARS, BIG, BORDER, CARD, DIM, ELEMENTS, HEART, HEART_LIGHT, HEART_OFF,  # noqa: E402
                       HEART_ON, HEART_STEP, ICON, ICON_PITCH, INSET, LABEL_W, LINE, MAX_STAT, OUTLINE, PANEL,
                       PORTRAIT_H, REPO, ROW, SPEC, TEXT, THUMB, THUMB_GAP, THUMBS, TRACK, backdrop, icon, label, new_page,
                       sprite, thumbnail, title, wrap)
@@ -40,14 +40,14 @@ import pixelfont  # noqa: E402
 from codes import BASE_TONE, TONE_INDEX  # noqa: E402
 
 OUT = REPO / "build/codex/cards"
-TALLY = {"caught": "Gefangen", "defeated": "Besiegt"}
+TALLY = {"caught": "TALLY_CAUGHT", "defeated": "TALLY_DEFEATED"}
 
 def being_view(entry: dict, found: dict) -> dict:
     """What a being's cards show: its definition with resolved texts, plus the player's findings."""
     t = codex_data.text
     view = {"id": entry["id"], "no": entry["order"], "element": entry["element"], "name": t(entry["name"]),
             "unknown": not found.get("discovered", False), "traces": found.get("traces", 0),
-            "seen": found.get("seen", 0), "guess": ELEMENT_NAMES[entry["element"]] + "?",
+            "seen": found.get("seen", 0), "guess": codex_data.element_name(entry["element"]) + "?",
             "hint": t(entry.get("hint", ""))}
     if view["unknown"]:
         return view
@@ -92,13 +92,13 @@ def profile_card(entry: dict) -> Image.Image:
                 if ch != ".":
                     d.point((x0 + INSET + 2 + HEART_STEP * k + i, hy + j),
                             fill=(HEART_LIGHT if ch == "H" else HEART_ON) if on else HEART_OFF)
-    level = "STUFE ?" if unknown else f"STUFE {entry['level']}"
+    level = codex_data.ui("LEVEL", level="?" if unknown else entry["level"])
     label(d, (x1 - INSET - 2 - pixelfont.length(level), hy - 2), level, DIM)
     by = hy + LINE
     for k, (name, colour) in enumerate(BARS):
         y = by + ROW * k
         value = 0 if unknown else entry["stats"][k]
-        label(d, (x0 + INSET + 2, y), name, DIM)
+        label(d, (x0 + INSET + 2, y), codex_data.ui(name), DIM)
         bx0, bx1 = x0 + INSET + 40, x1 - INSET - 14
         d.rectangle((bx0 - 1, y + 3, bx1 + 1, y + 9), fill=OUTLINE)
         d.rectangle((bx0, y + 4, bx1, y + 8), fill=TRACK)
@@ -107,7 +107,7 @@ def profile_card(entry: dict) -> Image.Image:
             d.rectangle((bx0, y + 4, fill_x, y + 8), fill=colour)
             d.line((bx0, y + 4, fill_x, y + 4), fill=tuple(min(255, c + 40) for c in colour))
         label(d, (bx1 + 4, y), str(value) if value else "?", TEXT)
-    label(d, (x0 + INSET + 2, by + ROW * len(BARS)), "Noch nicht entdeckt" if unknown else entry["kind"], DIM,
+    label(d, (x0 + INSET + 2, by + ROW * len(BARS)), codex_data.ui("UNDISCOVERED") if unknown else entry["kind"], DIM,
           x1 - x0 - 2 * INSET - 4)
     return page
 
@@ -115,7 +115,7 @@ def profile_card(entry: dict) -> Image.Image:
 def variants(page, d, items: list, y: int) -> int:
     """One row of variant boxes (framed in the variant's element); returns the next free row."""
     x0 = CARD[0]
-    label(d, (x0 + INSET + 2, y), "Varianten", DIM)
+    label(d, (x0 + INSET + 2, y), codex_data.ui("VARIANTS"), DIM)
     y += LINE
     for k, (path, element, hidden) in enumerate(items[:THUMBS]):
         bx = x0 + INSET + k * (THUMB[0] + THUMB_GAP) + 1
@@ -134,7 +134,7 @@ def detail_card(entry: dict) -> Image.Image:
     page, d = new_page()
     x0, _, x1, y1 = CARD
     unknown = entry.get("unknown", False)
-    y = title(d, entry, "Hinweis" if unknown else "Arten & Wissen")
+    y = title(d, entry, codex_data.ui("HINT") if unknown else codex_data.ui("KINDS_LORE"))
     lx = x0 + INSET + 2
     width = x1 - x0 - 2 * INSET - 4
     if unknown:
@@ -144,18 +144,19 @@ def detail_card(entry: dict) -> Image.Image:
         for k, line in enumerate(lines):
             label(d, (lx + 2, box[1] + 3 + LINE * k), line, TEXT)
         y = box[3] + 6
-        label(d, (lx, y), "Vermutung", DIM)
-        gx = lx + pixelfont.length("VERMUTUNG") + 5
+        guess = codex_data.ui("GUESS")
+        label(d, (lx, y), guess, DIM)
+        gx = lx + pixelfont.length(guess.upper()) + 5
         icon(d, gx, y + 2, entry["element"], True)
         label(d, (gx + ICON + 4, y), entry["guess"], TEXT)
         y = variants(page, d, [(None, None, True)] * THUMBS, y + LINE + 4)
-        label(d, (lx, y), f"Spuren gefunden: {entry['traces']}", DIM)
-        label(d, (lx, y + LINE), f"Gesichtet: {entry['seen'] or 'nie'}", DIM)
+        label(d, (lx, y), codex_data.ui("TRACES_FOUND", count=entry["traces"]), DIM)
+        label(d, (lx, y + LINE), codex_data.ui("SIGHTED", count=entry["seen"] or codex_data.ui("NEVER")), DIM)
         return page
     y = variants(page, d, entry["variants"], y)
-    for name, value in (("Heimat", entry["home"]), ("Größe", entry["size"]), ("Wesen", entry["nature"]),
-                        ("Element", entry["rule"])):
-        label(d, (lx, y), name, DIM)
+    for key, value in (("HOME", entry["home"]), ("SIZE", entry["size"]), ("NATURE", entry["nature"]),
+                       ("ELEMENT", entry["rule"])):
+        label(d, (lx, y), codex_data.ui(key), DIM)
         label(d, (lx + LABEL_W, y), value, TEXT, width - LABEL_W)
         y += LINE
     tally_y = y1 - INSET - LINE - 2
@@ -164,7 +165,8 @@ def detail_card(entry: dict) -> Image.Image:
     d.rectangle(box, fill=PANEL)
     for k, line in enumerate(lines):
         label(d, (lx + 2, box[1] + 2 + LINE * k), line, TEXT)
-    tally = f"Gesichtet {entry['seen']}  " + "  ".join(f"{TALLY[k]} {v}" for k, v in entry["tally"].items())
+    tally = codex_data.ui("TALLY_SEEN", count=entry["seen"]) + "  " + "  ".join(
+        f"{codex_data.ui(TALLY[k])} {v}" for k, v in entry["tally"].items())
     label(d, (lx, tally_y), tally, DIM, width)
     return page
 

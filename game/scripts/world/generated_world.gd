@@ -17,6 +17,15 @@ signal terrain_edited(result: Dictionary)
 signal structures_changed(result: Dictionary)
 const START_DEADLINE_USEC := 10000000
 const SPAWN_CLEARING_METRES := 5.0
+## biome_point: search rings, open neighbourhood and view line (cells).
+const BIOME_SEARCH_CELLS := 250
+const BIOME_FINE_RINGS := 24
+const BIOME_COARSE_STEP := 4
+const BIOME_CLEAR_CELLS := 3
+const BIOME_VIEW_CELLS := 10
+## Steps the open neighbourhood may rise or fall (terrain v6 swamps have no
+## wholly level 7x7 patch).
+const BIOME_CLEAR_STEPS := 1
 ## Wading speed factor on shallow water cells.
 const SHALLOW_SPEED := 0.55
 const POND_SPEED := 0.7
@@ -33,6 +42,9 @@ var runtime: ChunkRuntimeCoordinator
 var seed_text := "1"
 ## World folder's edit directory; empty: edits are not persisted (test worlds).
 var edits_folder := ""
+## Developer/test start (App --spawn-biome=<biome>): spawn on the nearest
+## open ground of this biome that the camera sees; "" = the normal spawn.
+var spawn_biome := ""
 var terrain: Dictionary = {}
 var status := "LOADING"
 var failure := ""
@@ -96,17 +108,18 @@ func _ready() -> void:
 	builds = StructureAuthority.create(structures,authority)
 	builds.prop_blocked = prop_field.blocks
 	undo = WorldUndo.create(builds)
-	# A4.5 natural overhangs: generated per structure chunk from the seed.
-	var natural := authority.natural
-	var seed: int = runtime.generator.edge_seed()
-	structures.natural_source = func(chunk: Vector2i) -> Dictionary: return NaturalPlates.chunk(natural,seed,chunk,Vector2(spawn_anchor.x,spawn_anchor.z))
 	authority.locked = builds.terrain_locked
 	authority.ceiling = builds.terrain_ceiling
 	structure_view = StructurePresenter.new()
 	structure_view.name = "Structures"
 	add_child(structure_view)
 	structure_view.configure(self)
-	spawn_anchor = runtime.generator.open_point_near(SPAWN)
+	spawn_anchor = TerrainSpots.near(runtime.generator,SPAWN)
+	if not spawn_biome.is_empty():
+		var anchor: Variant = biome_point(spawn_biome,spawn_anchor)
+		if anchor!=null: spawn_anchor = anchor
+		# The dev search is not part of the start's deadline.
+		started_usec = Time.get_ticks_usec()
 	focus = spawn_anchor
 	wind = WindParticles.new()
 	wind.name = "WindParticles"
@@ -285,6 +298,40 @@ func _chunk_cells(x: float, z: float) -> Dictionary:
 	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0,z)))
 	return terrain[key].get_meta("cells",{}) if terrain.has(key) else {}
 
+## Nearest cell of `biome` (ring search from `around`: every ring up to
+## BIOME_FINE_RINGS, then every BIOME_COARSE_STEP-th, BIOME_SEARCH_CELLS
+## rings) whose BIOME_CLEAR_CELLS neighbourhood is the same biome's ground on
+## one level and that no higher ground hides from the camera
+## (BIOME_VIEW_CELLS toward the screen's bottom): its centre, or null (also
+## for a biome the generator does not make). Cheap tests first: the cached
+## climate and level, the full cell only for a candidate.
+func biome_point(biome: String, around: Vector3) -> Variant:
+	if not biome in TerracedWorldGenerator.BIOMES: return null
+	var field := TerracedWorldGenerator.Field.new(runtime.generator)
+	var cell_metres := TerrainPresenter.CELL_METRES
+	var centre := Vector2i(floori(around.x/cell_metres),floori(around.z/cell_metres))
+	var toward := CardinalFacing.screen_to_world(Vector2.DOWN)
+	var ring := 0
+	while ring<BIOME_SEARCH_CELLS:
+		for dy in range(-ring,ring+1):
+			for dx in range(-ring,ring+1):
+				if maxi(absi(dx),absi(dy))!=ring: continue
+				var at := centre+Vector2i(dx,dy)
+				if field.climate(at.x,at.y)!=biome: continue
+				if _biome_spot(field,at,biome,toward): return Vector3((at.x+0.5)*cell_metres,float(field.level(at.x,at.y))*TerracedWorldGenerator.STEP_METRES,(at.y+0.5)*cell_metres)
+		ring += 1 if ring<BIOME_FINE_RINGS else BIOME_COARSE_STEP
+	return null
+
+func _biome_spot(field: TerracedWorldGenerator.Field, at: Vector2i, biome: String, toward: Vector3) -> bool:
+	var level := field.level(at.x,at.y)
+	for j in range(-BIOME_CLEAR_CELLS,BIOME_CLEAR_CELLS+1):
+		for i in range(-BIOME_CLEAR_CELLS,BIOME_CLEAR_CELLS+1):
+			if field.climate(at.x+i,at.y+j)!=biome or absi(field.level(at.x+i,at.y+j)-level)>BIOME_CLEAR_STEPS: return false
+	for k in range(1,BIOME_VIEW_CELLS+1):
+		if field.level(at.x+roundi(toward.x*k),at.y+roundi(toward.z*k))>level: return false
+	var info := field.cell(at.x,at.y)
+	return info.kind=="ground" and str(info.biome)==biome
+
 ## Dry, flat, unedited ground away from cliff edges and water (props, mob spawns).
 func is_open_ground(x: float, z: float) -> bool:
 	var cells := _chunk_cells(x,z)
@@ -292,7 +339,7 @@ func is_open_ground(x: float, z: float) -> bool:
 	var cell: Dictionary = cells.get(at,{})
 	if cell.is_empty() or cell.kind!="ground" or cell.biome=="beach": return false
 	if _edited_cells.has(at): return false
-	if not _pool_at(x,z,0.4).is_empty(): return false
+	if not pool_at(x,z,0.4).is_empty(): return false
 	for step: Vector2i in [Vector2i(-1,0),Vector2i(1,0),Vector2i(0,-1),Vector2i(0,1)]:
 		var other: Dictionary = cells.get(at+step,{})
 		if other.is_empty() or other.kind!="ground" or other.level!=cell.level: return false
@@ -314,11 +361,11 @@ func open_spot_near(x: float, z: float, rings: int = 3) -> Dictionary:
 	return {}
 
 ## Pond or puddle whose rounded outline (plus margin, in metres) covers x, z.
-func _pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
+func pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
 	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0,z)))
 	if not terrain.has(key): return {}
 	for pool: Dictionary in terrain[key].get_meta("pools",[]):
-		if TerracedWorldGenerator.pool_distance(pool,x,z)*float(pool.radius)<margin: return pool
+		if TerrainPools.distance(pool,x,z)*float(pool.radius)<margin: return pool
 	return {}
 
 func speed_scale_at(position: Vector3) -> float:
@@ -327,28 +374,21 @@ func speed_scale_at(position: Vector3) -> float:
 		# Edited ground: flooded columns wade like a shallow shore.
 		var value := edits.column(column)
 		return SHALLOW_SPEED if value.z!=TerrainEdits.NO_WATER and value.z>value.x else 1.0
-	if cell_at(position.x,position.z).get("kind","")=="water_shallow": return SHALLOW_SPEED
-	# Wading through a pond (or a lava lake) slows a little less than a lake shore.
-	return POND_SPEED if _pool_at(position.x,position.z).get("kind","") in ["pond","lava"] else 1.0
+	# A stream at lake level holds the lake's water but wades like a stream
+	# (it never slowed; Field.holds_lake).
+	var cell := cell_at(position.x,position.z)
+	if cell.get("kind","")=="water_shallow" and not (cell.has("stream") and str(cell.get("biome",""))!="water"): return SHALLOW_SPEED
+	# Wading through a pond slows a little less than a lake shore.
+	return POND_SPEED if pool_at(position.x,position.z).get("kind","")=="pond" else 1.0
 
-## Inside a lava lake of the ash fields (fragment mobs 2026-09-29): the same
-## rounded outline the lava shader draws, not filled or dug away (an edit
-## removes the lake, TerracedWorldGenerator.pool_touched) and not from a floor
-## or plate built above it.
-func lava_at(position: Vector3) -> bool:
-	var pool := _lava_pool(position.x,position.z)
-	return not pool.is_empty() and position.y<=float(pool.level)*TerrainPresenter.STEP_METRES+LAVA_HEAT_HEIGHT
+## Inside lava (fragment mobs): none until the lava rebuild on the stream
+## system lands (the decal lava lakes left with the A4.7 merge).
+func lava_at(_position: Vector3) -> bool:
+	return false
 
 ## Lava ground at x, z at any height (creatures that burn keep out of it).
-func lava_cell(x: float, z: float) -> bool:
-	return not _lava_pool(x,z).is_empty()
-
-## The untouched lava lake covering x, z, or {}.
-func _lava_pool(x: float, z: float) -> Dictionary:
-	var pool := _pool_at(x,z)
-	if pool.get("kind","")!="lava": return {}
-	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0.0,z)))
-	return {} if TerracedWorldGenerator.pool_touched(pool,terrain[key].get_meta("edits",{})) else pool
+func lava_cell(_x: float, _z: float) -> bool:
+	return false
 
 ## Resident ground under a world position (streaming may lag behind sprinting).
 func has_ground(position: Vector3) -> bool:

@@ -15,6 +15,8 @@ render_mode cull_disabled, shadows_disabled;
 //           and cracks, a darker foot
 //   cap     the rock's cap tone; many carry the ground above (grass, snow,
 //           sand, moss in the tops' base texels)
+//   ledge   a wide cap or one on the rim: the terrace's own ground carried
+//           out (TerrainCliffRelief.GROUND), its front row shaded
 //   fringe  the top's base texels continued over the rim and hanging down
 //           in blades or lumps, so top and rim meet without a line (the
 //           tops' overlay motifs and biome blends are not continued)
@@ -29,12 +31,15 @@ render_mode cull_disabled, shadows_disabled;
 // SET_CODE * cover set (TerrainCliffRelief ROCK_CODE, COVER_CODE).
 #include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
+#include "res://scripts/world/terrain_moss.gdshaderinc"
+#include "res://scripts/world/terrain_stone_moss.gdshaderinc"
 
 // Face kinds (TerrainCliffRelief enum) and the code layout.
 const int KIND_CAP = 0;
 const int KIND_FACE = 1;
 const int KIND_FRINGE = 2;
 const int KIND_BACKING = 3;
+const int KIND_LEDGE = 4;
 const float CODE = 256.0;
 const int KIND_CODE = 8;
 const int SET_CODE = 64;
@@ -72,10 +77,10 @@ uniform vec3 rock_tones[30];
 uniform sampler2D base_atlas : source_color, filter_nearest, repeat_disable;
 uniform float atlas_slots = 7.0;
 uniform float tile_metres = 8.0;
-uniform int cover_slot[7];
-uniform float cover_shade[7];
-uniform float cover_chance[7];
-uniform int fringe_style[7];
+uniform int cover_slot[9];
+uniform float cover_shade[9];
+uniform float cover_chance[9];
+uniform int fringe_style[9];
 // Sun tones: facing = the normal's horizontal part against the sun's azimuth
 // plus tilt_gain times its tilt toward the sky; lit above lit_from, mid
 // above mid_from, else dark.
@@ -132,12 +137,14 @@ float cliff_unit(int a, int b) {
 	return terrain_hash(vec2(float(a), float(b)));
 }
 
-// The top's own base colour at ground point `point` in cover set `cover`.
+// The top's own base colour at ground point `point` in cover set `cover`
+// (with the stone moss, as the top paints it).
 vec3 top_colour(vec2 point, int cover, vec3 tint) {
 	vec2 centre;
 	vec2 ground;
-	terrain_texel(point, centre, ground);
+	vec2 px = terrain_texel(point, centre, ground);
 	vec3 base = texture(base_atlas, terrain_atlas_uv(cover_slot[cover], centre / tile_metres, atlas_slots)).rgb;
+	if (cover_slot[cover] == moss_slot) base = terrain_stone_moss(base, px, ground);
 	return base * tint * cover_shade[cover] * terrain_macro(ground);
 }
 
@@ -177,6 +184,11 @@ void fragment() {
 		if (below >= reach) discard;
 		colour = top_colour(world_pos.xz + vec2(lift), cover, COLOR.rgb);
 		if (below >= 0.0 && below >= reach - 1.0) colour *= tip_shade;
+	} else if (kind == KIND_LEDGE) {
+		// The ground of the terrace above, carried out onto the ledge; its
+		// front edge row is shaded like a fringe tip.
+		colour = top_colour(world_pos.xz, cover, COLOR.rgb);
+		if (row < 1.0) colour *= tip_shade;
 	} else if (kind == KIND_BACKING) {
 		colour = rock_tones[rock * TONES + TONE_DEEP];
 	} else {

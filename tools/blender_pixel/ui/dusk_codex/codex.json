@@ -1167,6 +1167,5 @@
     "life": 3
   },
   "language": "de",
-  "entries_notes": "Entries are data: entries/<chapter id>/<entry id>.json (codex_data.py documents the format); a chapter's 'layout' is the default page layout of its entries, 'source' takes entries from the game (ancient_registry). Player findings live apart (entries/_progress.json for the preview, the save later).",
-  "ancient_hint": "Rissreste tragen ein fremdes Zeichen. Etwas Uraltes der Kraft {element} schläft darin."
+  "entries_notes": "Entries are data: entries/<chapter id>/<entry id>.json (codex_data.py documents the format); a chapter's 'layout' is the default page layout of its entries, 'source' takes entries from the game (ancient_registry). Player findings live apart (entries/_progress.json for the preview, the save later)."
 }

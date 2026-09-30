@@ -57,8 +57,8 @@ func _plate_body(boxes: StructureBoxes, layer: StructureLayer, key: Vector3i, va
 	# The drawn top: the plate's own, or the cutaway's cut through it.
 	var top := span.y
 	var soft := StructureLayer.is_soft(value)
-	# Natural plates (ledges, arches, islands) wear the terrain of their
-	# biome: its pack top and cliff side (A4.5, like the mockup forms).
+	# Natural plates (from the removed A4.5 generator forms, still in saves)
+	# wear the terrain of their biome: its pack top and cliff side.
 	var top_key := "top:"+id
 	var side_key := "side:"+id
 	if StructureLayer.is_natural(value):

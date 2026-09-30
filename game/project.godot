@@ -56,6 +56,10 @@ lights_and_shadows/positional_shadow/soft_shadow_filter_quality=0
 
 [shader_globals]
 
+night_factor={
+"type": "float",
+"value": 0.0
+}
 cutaway_rect={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

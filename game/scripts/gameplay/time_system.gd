@@ -3,7 +3,9 @@ extends RefCounted
 const DAWN := 360
 const END_OF_DAY := 1440
 const SLEEP_FROM := 1080
-const MINUTES_PER_SECOND := 4.0
+## A game day lasts 20 real minutes (user decision 2026-09-30; was 6).
+const DAY_REAL_SECONDS := 1200.0
+const MINUTES_PER_SECOND := 1440.0/DAY_REAL_SECONDS
 const DAWN_FADE_END := 420
 const NIGHT_FADE_START := 1020
 const NIGHT_FULL := 1140

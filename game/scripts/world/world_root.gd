@@ -2,7 +2,7 @@ class_name WorldRoot
 extends Node3D
 ## Explicit bounded bootstrap; no content or generation is implied.
 
-const SPAWN := Vector3(0, 0.1, 5)
+const SPAWN := TerracedWorldGenerator.SPAWN
 const BOUNDS := Vector4(-24, 24, -22, 20)
 const SURFACE_SIZE := Vector3(52, 1, 48)
 var generation_config := WorldGenerationConfig.new()

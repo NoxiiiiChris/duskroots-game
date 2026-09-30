@@ -177,3 +177,108 @@ A4.5 merge into `main` at `7e7a56f5`):
   rest is terrain, shadows and lighting. Scripts take ~0.7 ms: the frame is
   GPU-bound. Note for measurements on macOS: the app turns vsync back on
   from the settings, and a window in the background stops drawing.
+
+## Swamp ground cover (2026-09-29, queue 4 continued)
+
+Branch `claude/frosty-swirles-dd4173`. User decisions (asked one by one):
+look B from three in-game mockups (sedge + cattail clumps), free spots where
+water lies grown naturally (ponds/puddles free in every biome, the swamp's
+wet texels free, 12 % clearings), reeds to the water's edge, liveliness
+"sumpfig", reed bits plus drops, a tussock round every prop's foot on free
+ground. Code: `GroundCover.STYLES` per texture set, `GroundCoverAtlas`
+(painters), `GroundCoverProps` (stands, rims, tussocks), per-set materials
+and particles in `GroundCoverField`; the cover shader uses the shared
+`terrain_texel.gdshaderinc`. Tools: `capture_grass_props.gd` became
+`capture_cover_props.gd` (`COVER_BIOMES`), new `capture_cover_looks.gd` and
+`cover_spot.gd`. Verified: swamp 15/15, grass 59/59; frame time cover
+on/off within noise. Details: `docs/pipeline/README.md` "Standing ground
+cover and ground contact".
+
+## Magic ground cover (2026-09-29, queue 4 continued)
+
+User decisions: build now and review on a stage (the magic biome is not
+generated yet), look C (free rift joints, pale violet glowing tips), a
+little taller than the grass, blade bits plus glowing sparks. Code: magic
+entry in `GroundCover.STYLES`, glow uniforms in `ground_cover.gdshader`,
+`GroundCoverField.PARTICLES` table (bits, drops, sparks), review stand-in
+`GroundCover.try_biome_as` + `cover_spot.gd show_as`. Verified: magic 18/18
+on the stage (foot ≥ 97 %); Sonnet review, nits fixed. Next: snow, desert,
+stone, volcano (new biome).
+
+## Snow ground cover (2026-09-29, queue 4 continued)
+
+User decisions: natural continuous snow instead of humps, hills via fBm
+(look C), tracks that drift shut in 30 s, bursts on landing; the see-through
+silhouette must not show feet through any cover; review tests start right
+in the biome. Code: `GroundCoverLayer` (layer mesh, grid fBm), `ground_layer.gdshader`,
+`GroundCoverTrail` (print map), prints/craters/bursts in `GroundCoverField`,
+shared `ground_cover_actors.gdshaderinc`, silhouette floor in
+`dr_character_occluded.gdshader` + `Player.set_cover_height`,
+`GeneratedWorld.biome_point` / `App.developer_spawn_biome`. Verified: snow
+34/34 props, swamp/grass regression runs, burst spawns on a 1.6 m drop,
+frame time with/without snow within noise; build 18 → ~3–7 ms per
+quadrant after optimising (machine under load). Sonnet review, findings
+fixed (seams, false landings, time wrap, byte rounding, render pass kept
+opaque to protect transparent effects). Open: cover inside player-built
+structures (floors on covered ground) is not handled yet.
+
+## Desert ground cover (2026-09-29, queue 4 continued)
+
+User decisions: look A (thin sand ~5 cm with low waves, sparse dry straw
+tufts in loose groups), tracks drift shut in 30 s. Code: a style may carry a
+layer and tufts (`GroundCoverSnow` renamed `GroundCoverLayer`, surface and
+mesh split, tufts rooted on the layer via `depth_at`; `ground_snow.gdshader`
+renamed `ground_layer.gdshader`); tuft and layer materials split
+(`material` / `layer_material` / `materials_of`); style keys `density`,
+`tones`, `layer_shader`; particle kind `grains`; separate tuft trail and
+layer print bookkeeping in `GroundCoverField`; stream cells carry no cover
+(terrain session request). Verified: desert 31/31 and snow 34/34 props
+(`capture_cover_props.gd`), three looks captured in the desert via
+`capture_cover_looks.gd` (landing shot now timed). Open: cover inside
+player-built structures (user: binding for all cover, next package).
+
+## Cover and structures (2026-09-29, queue 4 continued)
+
+User decision (binding for all cover): no cover through player-built
+pieces, floors or rugs; it grows up to their edge, layers run down to the
+ground against a structure ("Passt" on in-game shots). Code:
+`StructureLayer.covers_ground` (solid pieces, plates, flat rug/echo),
+`GroundCover.built_over` (the cover's reach above the ground, flush tops),
+blocked layer vertices get depth 0, `GroundCoverField` treats actors on a
+structure as outside the cover and regrows only the quadrants around
+touched columns on structures_changed (`StructureLayer.touched_columns` /
+`touched_chunks`, shared with the presenter; data-only changes regrow
+nothing). `structure_layer.gd` grew past 600 lines: its region file format
+moved to `StructureRegionCodec` (round-trip checked). Quadrant build
+time without / with the test structures (machine under load from other
+sessions): grass 4.1 / 4.2 ms, snow 8.7 / 9.1 ms, desert ~12 / ~15 ms;
+structures are looked up only on the columns they stand on, the layer
+samples per column instead of per vertex. Verified: `tests/capture_cover_structures.gd` in grass, snow and
+desert (built / removed).
+
+## Stone ground cover (2026-09-29, queue 4 continued)
+
+User decisions: look A (moss cushions on the moss, gravel in the joints,
+rare single pebbles), stiff + grey grains. Code: painters `moss` and
+`gravel` (`GroundCoverAtlas`, per-kind `tones`), per-kind `on_tones` and
+style `stray` (tile tone masks moved to `GroundCoverMasks`), `stiff` kinds
+(instance custom w, `ground_cover.gdshader`). Natural pattern (user): world
+moss field `terrain_moss.gdshaderinc` / `TerrainMoss` on the tops' texel
+grid (`TerrainTexel`, the GDScript twin of `terrain_texel.gdshaderinc`),
+a shared contract with the A4.7 terrain session, which paints the moss in
+terrain_top.gdshader on a moss-free stone tile; moss cushions `on_moss`,
+gravel `patch`; low props keep only the low moss cushions in their stand.
+Verified: three looks captured in the stone biome; stone props via
+`capture_cover_props.gd`, 48 of 50 pass (the foot band there is now capped
+at the short cover's mean height, pebbles are lower than grass; bush 44 and
+rock 20 keep a visible but patchy pebble ring); `capture_cover_structures.gd`
+in stone (floor, fence, rug free; quadrant build about 3 ms, as grass).
+
+After the A4.7 merge (2026-09-30): gravel on the natural rock tile's crack
+tone `5f5d69`, moss cushions in the painted moss tones
+(`TerrainPresenter.STONE_MOSS`, `GroundCoverAtlas` takes Colors as tones);
+`GeneratedWorld.biome_point` allows one step of rise in its open
+neighbourhood (v6 swamps have no level 7x7 patch, so the review tools fell
+back to a grass stage). Verified on the real biomes: swamp 15/15 (mud banks
+with reeds to the lake), grass 42/42, snow 34/34, desert 31/31, magic 18/18
+(stage), stone 47/50 (patchy pebble rings as before).

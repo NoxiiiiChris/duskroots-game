@@ -22,7 +22,7 @@ import math
 from PIL import Image, ImageDraw
 
 import pixelfont
-from page_kit import (ALL, BEATS, BORDER, CARD, DIM, ELEMENT_NAMES, ELEMENTS, ICON, INSET, LINE, OUTLINE, PAGE_H,
+from page_kit import (ALL, BACKDROPS, BEATS, BIG, BORDER, CARD, DIM, ELEMENTS, ICON, INSET, LINE, OUTLINE, PAGE_H,
                       PAGE_W, PANEL, SPEC, STRONG, TEXT, WEAK, backdrop, icon, label, new_page, title, wrap)
 from textures import PAL
 
@@ -38,6 +38,8 @@ BADGE_R, SMALL_R = 9, 7
 DASH = 3
 LINE_DIM = 0.42
 ANCIENT_BORDER, ANCIENT_BEVEL = (120, 84, 44), (214, 166, 88)
+# The concealed portrait's "?" sits this far above the portrait's middle (px).
+CONCEALED_MARK_LIFT = 26
 HEADING = 2                # pixel-font scale of headings
 TOC_TOP, TOC_PITCH = 40, 17
 PORTRAIT = 86              # Ancient portrait height
@@ -81,13 +83,13 @@ def title_page(owner: str, found: int, total: int) -> Image.Image:
     page, d = blank()
     x0, y0, x1, y1 = CARD
     rule(d, y0 + 8, x0 + 6, x1 - 6)
-    centred(d, y0 + 20, "Dämmerkodex", INK, HEADING)
-    centred(d, y0 + 42, "Wesen · Wissen · Welt", INK_SOFT)
+    centred(d, y0 + 20, codex_data.ui("BOOK_TITLE"), INK, HEADING)
+    centred(d, y0 + 42, codex_data.ui("BOOK_SUBTITLE"), INK_SOFT)
     emblem(d, (x0 + x1) // 2, y0 + 92)
-    centred(d, y0 + 132, "Dieses Buch gehört", INK_SOFT)
+    centred(d, y0 + 132, codex_data.ui("OWNED_BY"), INK_SOFT)
     centred(d, y0 + 144, owner, INK)
     d.line((x0 + 30, y0 + 154, x1 - 30, y0 + 154), fill=INK_SOFT)
-    centred(d, y0 + 166, f"Einträge {found} / {total}", INK_SOFT)
+    centred(d, y0 + 166, codex_data.ui("ENTRIES", found=found, total=total), INK_SOFT)
     bx0, bx1 = x0 + 30, x1 - 30
     d.rectangle((bx0, y0 + 178, bx1, y0 + 182), outline=INK)
     if total:
@@ -103,7 +105,7 @@ def contents_page(start_page: list) -> Image.Image:
     x0, y0, x1, y1 = CARD
     if y0 + TOC_TOP + len(SPEC["chapters"]) * TOC_PITCH > y1:
         raise ValueError(f"{len(SPEC['chapters'])} chapters do not fit the contents page: reduce TOC_PITCH")
-    centred(d, y0 + 8, "Inhalt", INK, HEADING)
+    centred(d, y0 + 8, codex_data.ui("CONTENTS"), INK, HEADING)
     rule(d, y0 + 28, x0 + 6, x1 - 6)
     for i, chapter in enumerate(SPEC["chapters"]):
         y = y0 + TOC_TOP + i * TOC_PITCH
@@ -112,7 +114,7 @@ def contents_page(start_page: list) -> Image.Image:
             for k, ch in enumerate(row):
                 if ch == "X":
                     d.point((x0 + 6 + k, y + 2 + j), fill=PAL["tab_mark"])
-        name = chapter["de"]
+        name = chapter[codex_data.LANG]
         pixelfont.draw(d, (x0 + 19, y + 2), name, INK)
         num = "–" if start_page[i] is None else str(start_page[i])
         nx = x1 - 4 - pixelfont.length(num)
@@ -125,12 +127,13 @@ def contents_page(start_page: list) -> Image.Image:
 def element_legend(own: str) -> Image.Image:
     page, d = new_page()
     x0, _, x1, y1 = CARD
-    y = title(d, {"no": 0, "element": own}, "Elemente", number=False)
-    label(d, (x0 + INSET + 2, y), "Dein Element", DIM)
+    y = title(d, {"no": 0, "element": own}, codex_data.ui("ELEMENTS"), number=False)
+    label(d, (x0 + INSET + 2, y), codex_data.ui("YOUR_ELEMENT"), DIM)
     icon(d, x1 - INSET - 60, y + 2, own, True)
-    label(d, (x1 - INSET - 50, y), ELEMENT_NAMES[own], TEXT)
+    label(d, (x1 - INSET - 50, y), codex_data.element_name(own), TEXT)
     y += LINE + 4
-    label(d, (x1 - INSET - 4 - pixelfont.length("Schlägt"), y), "Schlägt", DIM)
+    beats = codex_data.ui("BEATS")
+    label(d, (x1 - INSET - 4 - pixelfont.length(beats.upper()), y), beats, DIM)
     y += LINE
     for k, element in enumerate(ALL):
         ry = y + k * 19
@@ -138,11 +141,11 @@ def element_legend(own: str) -> Image.Image:
             d.line((x0 + INSET + 2, ry - 3, x1 - INSET - 3, ry - 3), fill=BORDER)
         d.rectangle((x0 + INSET, ry, x1 - INSET - 1, ry + 14), fill=PANEL if element == own else (34, 37, 48))
         icon(d, x0 + INSET + 3, ry + 4, element, True)
-        label(d, (x0 + INSET + 14, ry + 2), ELEMENT_NAMES[element], TEXT)
+        label(d, (x0 + INSET + 14, ry + 2), codex_data.element_name(element), TEXT)
         for j, target in enumerate(BEATS[element]):
             icon(d, x1 - INSET - 30 + 12 * j, ry + 4, target, True)
-    factor = lambda v: f"x{v:g}".replace(".", ",")  # noqa: E731
-    label(d, (x0 + INSET + 2, y1 - INSET - LINE - 2), f"Stark {factor(STRONG)} · schwach {factor(WEAK)}", DIM)
+    factor = lambda v: f"x{v:g}".replace(".", codex_data.ui("DECIMAL"))  # noqa: E731
+    label(d, (x0 + INSET + 2, y1 - INSET - LINE - 2), codex_data.ui("STRONG_WEAK", strong=factor(STRONG), weak=factor(WEAK)), DIM)
     return page
 
 
@@ -163,7 +166,7 @@ def _edge(a, b, r_a, r_b):
 def element_matrix(frame: int) -> Image.Image:
     page, d = new_page()
     x0, y0, x1, y1 = CARD
-    y = title(d, {"no": 0, "element": "star"}, "Kreis der Kräfte", number=False)
+    y = title(d, {"no": 0, "element": "star"}, codex_data.ui("CIRCLE"), number=False)
     cx, cy = (x0 + x1) // 2, y + (y1 - y) // 2 - 6
     pos = {e: (cx + OUTER_R * math.cos(math.radians(-90 + 72 * i)), cy + OUTER_R * math.sin(math.radians(-90 + 72 * i)))
            for i, e in enumerate(RING_ORDER)}
@@ -202,7 +205,7 @@ def element_matrix(frame: int) -> Image.Image:
         _badge(d, (round(pos[e][0]), round(pos[e][1])), BADGE_R, e, i == frame % len(RING_ORDER))
     for i, e in enumerate(CELESTIAL):
         _badge(d, (round(pos[e][0]), round(pos[e][1])), SMALL_R, e, i == frame % len(CELESTIAL))
-    label(d, (x0 + INSET + 2, y1 - INSET - LINE - 2), "Pfeil: schlägt", DIM)
+    label(d, (x0 + INSET + 2, y1 - INSET - LINE - 2), codex_data.ui("ARROW_BEATS"), DIM)
     return page
 
 
@@ -214,14 +217,15 @@ def _ancient_frame(d) -> None:
         d.rectangle((cx - 1, cy - 1, cx + 1, cy + 1), fill=ANCIENT_BEVEL)
 
 
-def _colossus(d, box, element: str | None) -> None:
-    """The unseen Ancient: a dark colossus against the forest, only its antler crown lit."""
+def _colossus(d, box, element: str) -> None:
+    """A discovered Ancient's stand-in portrait: a dark colossus against the forest, its
+    antler crown and eyes lit in its force."""
     x0, y0, x1, y1 = box
     cx = (x0 + x1) // 2
     body = (16, 30, 26)
     d.ellipse((cx - 11, y0 + 42, cx + 11, y0 + 64), fill=body)
     d.polygon([(cx - 30, y1), (cx - 18, y0 + 62), (cx + 18, y0 + 62), (cx + 30, y1)], fill=body)
-    lit = ELEMENTS[element] if element else BORDER
+    lit = ELEMENTS[element]
     for side in (-1, 1):
         x, y = cx + side * 6, y0 + 44
         for step in range(22):
@@ -231,45 +235,65 @@ def _colossus(d, box, element: str | None) -> None:
             if step in (6, 12, 17):
                 for k in range(1, 6):
                     d.point((x + side * k, y - k // 2), fill=lit)
-    for dx in (-4, 3) if element else ():   # eyes only on a discovered Ancient
+    for dx in (-4, 3):
         d.point((cx + dx, y0 + 52), fill=tuple(min(255, c + EYE_LIFT) for c in lit))
 
 
 def ancient_view(entry: dict, found: dict) -> dict:
+    """What an Ancient's cards show. Its fragments are named once the player has
+    discovered that being (the one readable clue on a concealed card)."""
     t = codex_data.text
+    progress = codex_data.progress()
+    names = {e["id"]: t(e["name"]) for _, entries in codex_data.book_entries() for e in entries if "name" in e}
     return {"id": entry["id"], "no": entry["order"], "element": entry["element"], "name": t(entry["name"]),
             "epithet": t(entry.get("epithet", "")), "unknown": not found.get("discovered", False),
-            "traces": f"{found.get('traces', 0)} von {found.get('traces_total', '?')}",
+            "traces": codex_data.ui("TRACES_OF", found=found.get("traces", 0), total=found.get("traces_total", "?")),
             "seen": found.get("seen", 0), "resonance": found.get("resonance", 0.0),
-            "fragments": [f.capitalize() for f in entry.get("fragments", [])]}
+            "fragments": [names.get(f, f.capitalize()) for f in entry.get("fragments", [])],
+            "known_fragments": [names.get(f, f.capitalize()) for f in entry.get("fragments", [])
+                                if progress.get(f, {}).get("discovered", False)]}
 
 
 def ancient_profile(view: dict) -> Image.Image:
+    """Discovered: the Ancient's profile. Undiscovered (user 2026-09-29): concealed, only
+    runes and question marks, no portrait; a fragment the player knows stays readable."""
     page, d = new_page()
     _ancient_frame(d)
     x0, _, x1, y1 = CARD
     unknown = view["unknown"]
     y = title(d, view, view["name"], runes=unknown)
-    label(d, (x0 + INSET + 2, y), "???" if unknown else view["epithet"], DIM)
+    label(d, (x0 + INSET + 2, y), view["epithet"] or "???", DIM, runes=unknown)
     y += LINE + 2
     pbox = (x0 + INSET, y, x1 - INSET, y + PORTRAIT)
     d.rectangle((pbox[0] - 1, pbox[1] - 1, pbox[2], pbox[3]), fill=OUTLINE)
     backdrop(d, pbox, "unknown" if unknown else view["element"], view["id"])
-    _colossus(d, pbox, None if unknown else view["element"])
+    if unknown:
+        w = BIG.getlength("?")
+        d.text(((pbox[0] + pbox[2] - w) // 2, (pbox[1] + pbox[3]) // 2 - CONCEALED_MARK_LIFT), "?", font=BIG,
+               fill=BACKDROPS["unknown"][0])
+    else:
+        _colossus(d, pbox, view["element"])
     y = pbox[3] + 5
-    rows = [("Kraft", "???" if unknown else ELEMENT_NAMES[view["element"]]), ("Gesehen", str(view["seen"] or "Nie")),
-            ("Spuren", view["traces"]), ("Fragment", ", ".join(view["fragments"]) or "-")]
-    for name, value in rows[:len(rows) if not unknown else 3]:
-        label(d, (x0 + INSET + 2, y), name, DIM)
+    if unknown:
+        rows = [(codex_data.ui(k), "???", True) for k in ("POWER", "SEEN", "TRACES")]
+        if view["known_fragments"]:
+            rows.append((codex_data.ui("FRAGMENT"), ", ".join(view["known_fragments"]), False))
+    else:
+        rows = [(codex_data.ui("POWER"), codex_data.element_name(view["element"]), False),
+                (codex_data.ui("SEEN"), str(view["seen"] or codex_data.ui("SEEN_NEVER")), False),
+                (codex_data.ui("TRACES"), view["traces"], False),
+                (codex_data.ui("FRAGMENT"), ", ".join(view["fragments"]) or "-", False)]
+    for name, value, runes in rows:
+        label(d, (x0 + INSET + 2, y), name, DIM, runes=runes)
         label(d, (x0 + INSET + VALUE_X, y), value, TEXT)
         y += LINE
-    label(d, (x0 + INSET + 2, y + 2), "Resonanz", DIM)
+    label(d, (x0 + INSET + 2, y + 2), codex_data.ui("RESONANCE"), DIM, runes=unknown)
     bx0, bx1 = x0 + INSET + VALUE_X, x1 - INSET - 4
     d.rectangle((bx0, y + 5, bx1, y + 9), fill=OUTLINE)
     fill = round((bx1 - bx0 - 2) * min(1.0, view["resonance"]))
     if not unknown and fill:
         d.rectangle((bx0 + 1, y + 6, bx0 + fill, y + 8), fill=ELEMENTS[view["element"]])
-    label(d, (x0 + INSET + 2, y1 - INSET - LINE - 2), "Uralter", DIM)
+    label(d, (x0 + INSET + 2, y1 - INSET - LINE - 2), codex_data.ui("ANCIENT"), DIM, runes=unknown)
     return page
 
 
@@ -299,16 +323,17 @@ def ancient_pages(entry: dict, found: dict, _player: dict) -> list[list[Image.Im
     t = codex_data.text
     view = ancient_view(entry, found)
     if view["unknown"]:
-        hint = SPEC["ancient_hint"].format(element=ELEMENT_NAMES[entry["element"]])
-        return [[ancient_profile(view)], [ancient_text(view, "Hinweis", [(hint, True)])]]
+        hint = codex_data.ui("ANCIENT_HINT", element=codex_data.element_name(entry["element"]))
+        return [[ancient_profile(view)], [ancient_text(view, codex_data.ui("HINT"), [(hint, True)])]]
     seen = found.get("lines_found", 0)
     lines = [(t(line), k < seen) for k, line in enumerate(entry.get("belief", []))]
     missing = len(lines) - seen
     pages = [[ancient_profile(view)],
-             [ancient_text(view, "Volksglaube", lines + ([(f"Noch {missing} Zeile(n) zu finden.", True)] if missing > 0 else []))]]
-    for key, heading, count in (("traces_text", "Spuren", "traces"), ("bond", "Avatar-Bund", "bond_open")):
+             [ancient_text(view, codex_data.ui("FOLK_BELIEF"),
+                           lines + ([(codex_data.ui("LINES_LEFT", count=missing), True)] if missing > 0 else []))]]
+    for key, heading, count in (("traces_text", "TRACES", "traces"), ("bond", "BOND", "bond_open")):
         if entry.get(key):
-            pages.append([ancient_text(view, heading, [(t(x), k < found.get(count, 0)) for k, x in enumerate(entry[key])])])
+            pages.append([ancient_text(view, codex_data.ui(heading), [(t(x), k < found.get(count, 0)) for k, x in enumerate(entry[key])])])
     return pages
 
 

@@ -1,4 +1,4 @@
-# Validation — 2026-09-29
+# Validation — 2026-09-30
 
 - A4.5 review captures (`game/tests/capture_a45_review.gd`, 17 shots in
   `artifacts/a45-review/`) checked at native and zoomed scale on 2026-09-29.
@@ -6,8 +6,11 @@
   one by one with a 240 s watchdog): no_inventory 33/33, a45_structures
   72/72, world_undo 35/35, structures 73/73, mob_structures 17/17,
   world_props 46/46, terrain_edits 67/67, matter_memory 97/97.
-- Since 2026-09-29 there are no test suites; `tools/check.py` is not a valid
-  gate until it is rebuilt at the end of the next phase.
+- The old test suites were deleted on 2026-09-29. At the A4.7 phase end
+  (2026-09-30, `98b7122d`, branch `claude/intelligent-rhodes-d40d41`)
+  `tools/check.py` was rebuilt lean: Godot import, the file audits and the
+  new `game/tests/test_terrain_v6.gd`; it guards the terrain only, each later
+  phase adds its own tests.
 - A4.7 (2026-09-29): generator v6 maps for seeds 1-3
   (`capture_terrain_overview.gd`), in-game cliff shots for seeds 1-2
   (`capture_terrain_spots.gd`, no script errors after the float64 fix) and
@@ -16,7 +19,29 @@
   207 -> 224 ms per chunk (worst 344 -> 440 ms), lowland 175 -> 181 ms;
   generator v6 6 ms per chunk state. Sonnet code review done, findings
   fixed or listed as follow-ups.
-  Digging on the new terrain is not verified yet (open, next session).
+  Digging on the new terrain was not verified yet at that point (verified
+  later, see alpha-a47-terrain.md "Digging on the new terrain").
+- A4.7 connected water (2026-09-29, `eeb117e9`): stage dig verify 91 cells /
+  0 differences; world start 7.5-8.5 s against the 10 s deadline (machine
+  loaded by other sessions' renders); captures of a waterfall on seed 1 by
+  day and at night. Mountains/landmarks (`d6b4b362`): reachability survey on
+  seeds 1-3 (41 / 55 / 67 % within 30 m), `capture_landmarks.gd`; user
+  approved the landmark look. Both packages had a Sonnet review, findings
+  fixed. Performance check without foreign load still open.
+- A4.7 phase end, stone moss and water rework (2026-09-30, `98b7122d`,
+  `9bb5c66b`, `de0b88f9`, `12c50c40`): `test_terrain_v6` 41/41 checks green
+  (headless, seeds 1-3: determinism, edit limit, open spawn, streams
+  downhill with plunge pools and end basins, no dry cell level with a
+  neighbouring bed, mouths kept, streams reach lakes); world start ~4.1 s
+  (deadline 10 s); mesher near mouths and falls 113-223 ms per chunk (debug
+  build, the usual range); ground-cover cost of the new clearing about +1-2
+  ms per 8 m quadrant (mean grass 2.7 -> 4.5 ms, mountain 2.9 -> 3.9, mouth
+  4.6 -> 5.2); captures of mouths in desert, forest and swamp, a stone
+  channel at lake level, the waterfall, puddles and grass. The user approved
+  the water ("Sieht gut aus") and the stone moss ("Passt so"). Still open:
+  the performance check on a quiet machine (the user signals when; it also
+  covers the stone moss shader's cost). Details:
+  [alpha-a47-terrain.md](../../Documentation/progress/alpha-a47-terrain.md).
 - A4.5 follow-ups (2026-09-29): prop stage `capture_prop_stage.gd` presets
   `furniture` and `world` on factor 1 ± 0.15, `creatures` on the target
   heights (0.51 / 0.69 / 1.00 / 0.89 / 0.90 / 0.61 m);
@@ -1307,3 +1332,14 @@ opened, copied or changed. Historical graphics archives remain separate.
   regression. No unrequested asset repair or promotion occurred.
 
 The existing 37 acceptance IDs are unchanged. R3/M2 and release are not complete.
+- 2026-09-30 A4.7 phase-end performance check (quiet machine, merged with
+  main):
+  - World start 3.1-3.8 s.
+  - Mesher 212-478 ms per chunk (editor build, worker threads).
+  - Cover 2.4-5.4 ms per quadrant.
+  - **Frame time 18-21 ms at 1280x800**, so the 60 fps floor is missed.
+    Shadows cost ~8 ms and the 3D view renders ~7 M pixels. A dedicated
+    performance session follows (user decision). Details:
+    Documentation/progress/alpha-a47-terrain.md, "Phase-end performance
+    check".
+

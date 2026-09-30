@@ -1,0 +1,60 @@
+{
+  "layout": "being",
+  "order": 4,
+  "name": {
+    "de": "Eisschnepfe",
+    "en": "Frost Snipe"
+  },
+  "kind": {
+    "de": "Frostsegler · Fragment",
+    "en": "Frost glider · Fragment"
+  },
+  "level": 7,
+  "element": "frost",
+  "elements": [
+    "frost"
+  ],
+  "sprite": "eisschnepfe/v1",
+  "hearts": 2,
+  "stats": [
+    4,
+    5,
+    3
+  ],
+  "variants": [
+    {
+      "sprite": "eisschnepfe/v1",
+      "element": "frost",
+      "hidden": false
+    },
+    {
+      "sprite": "eisschnepfe/v1",
+      "element": null,
+      "hidden": true
+    }
+  ],
+  "home": {
+    "de": "Schneegrate",
+    "en": "Snow ridges"
+  },
+  "size": {
+    "de": "1,4 m Spannweite",
+    "en": "1.4 m wingspan"
+  },
+  "nature": {
+    "de": "Lauernd",
+    "en": "Lurking"
+  },
+  "rule": {
+    "de": "Immer Frost",
+    "en": "Always frost"
+  },
+  "lore": {
+    "de": "Ein Splitter Iskariels. Sie sitzt still wie ein Eiszapfen, bis jemand die Frostruhe bricht. Dann stürzt sie herab.",
+    "en": "A splinter of Iskariel. It sits as still as an icicle until someone breaks the frost's calm. Then it dives."
+  },
+  "hint": {
+    "de": "Man hört es nur bei Frost, hoch oben zwischen den Felsen. Ein Klirren, dann Stille.",
+    "en": "You only hear it when it freezes, high up between the rocks. A clink, then silence."
+  }
+}

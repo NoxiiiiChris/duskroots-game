@@ -143,6 +143,7 @@ func begin(clip: String) -> void:
 func play_hurt() -> bool:
 	if dead or not state in ["idle","walk","hurt"] or height_px>0.001 or not data.timing_ms.has("hurt"): return false
 	begin("hurt")
+	_sfx(&"sfx_cr_slime_hurt")
 	return true
 
 ## Emerges from the ground; locomotion and attacks wait until it has finished.
@@ -182,6 +183,7 @@ func kill() -> void:
 	hit_ids.clear()
 	falling_after_death = height_px>0.001
 	fall_speed = 0.0
+	_sfx(&"sfx_cr_slime_death")
 	if not falling_after_death: begin("death")
 
 func hit_window(t: float) -> bool:
@@ -262,11 +264,19 @@ func advance(delta: float) -> void:
 		if state=="attack" and not dead:
 			for key: String in data.events.attack:
 				if is_equal_approx(time_ms,float(data.events.attack[key])): emit_marker(key)
+		var airborne := height_px>0.001
 		height_px = sample_height(time_ms)
+		if not airborne and height_px>0.001: _sfx(&"sfx_cr_slime_hop")
+		elif airborne and height_px<=0.001: _sfx(&"sfx_cr_slime_land")
 		if attack_pending and state=="walk" and height_px<=0.001:
 			update_facing(desired_direction)
 			begin("attack")
 	render_pose()
+
+## Positional creature sound (A8); silent outside a scene with an AudioDirector.
+func _sfx(id: StringName) -> void:
+	var audio := AudioDirector.of(self)
+	if audio!=null: audio.play(id,global_position)
 
 func render_pose() -> void:
 	if data.is_empty(): return

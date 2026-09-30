@@ -3,7 +3,7 @@ extends SceneTree
 ## generator's cells around a point as a top-down relief map per seed, plus
 ## relief statistics. Headless, no world, a few seconds per seed.
 ##   biome colour x hillshade; cliff edges dark (>= 1.5 m drop to a
-##   neighbour), tall cliffs darker (>= 4 m); ramp cells orange; water blue.
+##   neighbour), tall cliffs darker (>= 4 m); water blue.
 ## Usage: Godot --headless --path game --script res://tests/capture_terrain_overview.gd -- [seed,seed,...] [--cells=<n>] [--at=<x>,<z>]
 ## Writes artifacts/terrain-overview/seed_<seed>.png (2 px per 2 m cell) and
 ## seed_<seed>.txt.
@@ -15,7 +15,6 @@ const COLOURS := {"grass":Color("6f9a4a"),"grove":Color("a3a24c"),"forest":Color
 	"snow":Color("e8eef0"),"desert":Color("d8c48a"),"swamp":Color("5f6e3e"),"beach":Color("e2d3a0"),
 	"water":Color("3c7fb0"),"ice":Color("b9dcea")}
 const DEEP_WATER := Color("27587e")
-const RAMP := Color("e0873a")
 const CLIFF := Color("2a2622")
 const TALL_CLIFF := Color("120e0c")
 ## Level drops (0.25 m steps) that count as a cliff and a tall cliff.
@@ -55,7 +54,6 @@ func run() -> void:
 		var counts := {}
 		var cliff_cells := 0
 		var tall_cells := 0
-		var ramp_cells := 0
 		var top := 0
 		for y in range(cells):
 			for x in range(cells):
@@ -70,10 +68,7 @@ func run() -> void:
 				var drop := 0
 				for side: Vector2i in [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:
 					drop = maxi(drop,level-int(levels[at+side]))
-				if info.kind=="ramp":
-					colour = RAMP
-					ramp_cells += 1
-				elif drop>=TALL_STEPS:
+				if drop>=TALL_STEPS:
 					colour = TALL_CLIFF
 					tall_cells += 1
 				elif drop>=CLIFF_STEPS:
@@ -84,8 +79,8 @@ func run() -> void:
 		image.save_png(base+".png")
 		var total := float(cells*cells)
 		var lines := ["Terrain v6 overview seed %s: %d x %d cells (%d m) around cell %s" % [seed_text,cells,cells,cells*2,centre],
-			"highest %.2f m; cliff edge cells %.1f %% (tall >= 4 m %.1f %%); ramp cells %.2f %%" % [top*TerracedWorldGenerator.STEP_METRES,
-				100.0*cliff_cells/total,100.0*tall_cells/total,100.0*ramp_cells/total]]
+			"highest %.2f m; cliff edge cells %.1f %% (tall >= 4 m %.1f %%)" % [top*TerracedWorldGenerator.STEP_METRES,
+				100.0*cliff_cells/total,100.0*tall_cells/total]]
 		var biomes := counts.keys()
 		biomes.sort()
 		for biome: String in biomes: lines.append("  %-7s %5.1f %%" % [biome,100.0*int(counts[biome])/total])

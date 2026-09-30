@@ -1,20 +1,36 @@
-# Open work — 2026-09-29
+# Open work — 2026-09-30
 
 - A4.5 furnishing still open: furniture batch 2 + the new chest look,
   batches 3–4 and world props (alpha-plan §7.2), final UI art for the
   placeholder icons.
-- A4.7 terrain v6, open points (fresh session, list in
-  [alpha-a47-terrain.md](../../Documentation/progress/alpha-a47-terrain.md#open-handed-to-a-fresh-session-user-2026-09-29-ask-when-reached-do-not-decide)):
-  **digging and shaping on mountains, cliffs and rock walls must work
-  cleanly without glitches or wrong behaviour** (user 2026-09-29); natural
-  rock ground and bare ground (mockups first); streams and waterfalls
-  (ask the approach); ledges and overhangs on real cliffs; landmarks; the
-  contour mesher speed-up and file split.
+- A4.7 terrain v6 (branch `claude/intelligent-rhodes-d40d41`, list in
+  [alpha-a47-terrain.md](../../Documentation/progress/alpha-a47-terrain.md#open-state-2026-09-30-ask-when-reached-do-not-decide)):
+  digging, mesher speed-up, rock and bare ground, streams and waterfalls,
+  mountains/ways up/ledges/landmarks (`d6b4b362`), connected water
+  (`eeb117e9`), the phase-end package (generator version 7, streams never
+  climb, `test_terrain_v6.gd`, lean `tools/check.py`; `98b7122d`), stone moss
+  (`9bb5c66b`), the merge of `main` (`5ac3ebde`) and the water review and
+  rework (`de0b88f9`, `12c50c40`) are done on the branch. Remaining: the
+  performance check on a quiet machine (the user signals when; include the
+  ground-cover cost of about +1-2 ms per 8 m quadrant and the idea to feed
+  the cover the mesher's real-edge values instead of computing them), then
+  the user's merge approval. Also open: ruins as Blender props (mockups
+  first), material warm-up at world start, starter reachability for A7.
+- Planned after the A4.7 merge (user interviews 2026-09-30, alpha-plan §3.2 /
+  §11; their place against A5 is not set in the plan yet): the phase
+  **A4.8 Depth and water**, one phase in three parts (user 2026-09-30):
+  the water model (digging diverts streams, dug pits fill, no damming;
+  deterministic settled state per edit, server-authoritative, plus a 1-2 s
+  fill animation), the depth forms on it (gorges, craters and sinkholes,
+  mountain lakes, stepped lake beds, depth up to 16 m; spike and captures
+  first) and visibility (wider gorges, cutaway); then one package for the
+  **magic and ash biomes** (mockups first).
 - Then per alpha-plan §11: A5 co-op core, A5.5 map, A4.6 caves, A6, A7
   (includes the creature re-render at the player's texel density), A7.5
   villages and NPCs.
-- End of the next phase: one new test (at most two runs) and a clean
-  rebuilt `tools/check.py` (it still names the deleted suites).
+- `tools/check.py` was rebuilt lean at the A4.7 phase end (`98b7122d`:
+  import, file audits, `test_terrain_v6.gd`); each later phase adds the
+  tests that guard it.
 
 # Open work — 2026-09-23 (historical below)
 

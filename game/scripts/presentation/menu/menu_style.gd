@@ -6,6 +6,8 @@ extends RefCounted
 ## front of it. Colours and pixel pieces come from the accepted HUD (hq_v3).
 
 const Typography = preload("res://scripts/presentation/duskroot_typography.gd")
+## Slider sound: at most one tick per this many milliseconds while dragging.
+const SLIDER_TICK_MS := 80
 const GEM := preload("res://art/2d/ui/hq_v3/cap_left.png")
 const GEM_BACK := preload("res://art/2d/ui/hq_v3/cap_right.png")
 const BAR_FRAME := preload("res://art/2d/ui/hq_v3/bar_frame.png")
@@ -122,6 +124,13 @@ static func slider(value: float, low: float, high: float, step: float) -> HSlide
 	slide.add_theme_icon_override("grabber",gem)
 	slide.add_theme_icon_override("grabber_highlight",gem)
 	slide.mouse_entered.connect(func() -> void: if slide.is_visible_in_tree(): slide.grab_focus())
+	slide.value_changed.connect(func(_value: float) -> void:
+		# A drag steps many times a second; tick at most every SLIDER_TICK_MS.
+		var now := Time.get_ticks_msec()
+		if now-int(slide.get_meta(&"sfx_tick",0))<SLIDER_TICK_MS: return
+		slide.set_meta(&"sfx_tick",now)
+		var audio := AudioDirector.of(slide)
+		if audio!=null: audio.play(&"sfx_ui_slider"))
 	return slide
 
 static var _scaled_cache := {}
