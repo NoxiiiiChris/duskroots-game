@@ -50,7 +50,7 @@ Profile `profiles/duskroot_pixel_192.json`: native 192×192 frame, anchor (96,14
 
 ### B. New character, mob or animal (Phase 2)
 1. Ask first: reference images (South is canonical), size, directions (player 8; mobs so far 4, see Moosling), clip list, frame counts, style level, gameplay role.
-2. Copy the structure of `characters/rifthollow/`: `character.json`, `build_master.py` (geometry, UV, bake, material, rig, actions), `actions.py`. Keep the shared modules unchanged (`blender_render_rig`, `pixelpost`, `sheets`, `qa`, `build`, `compare`).
+2. A GLB creature uses the shared creature kit (`creature_master.py` + `creature_material.py` + `creature_rig.py`, see `docs/pipeline/README.md`): `character.json`, a thin `build_master.py` that calls `creature_master.main`, `actions.py` (copy `characters/glutkaefer/`). A hand-built body copies the structure of `characters/rifthollow/`. Every builder takes scene, texture, colour, ramp, IK-pole, rig-finishing and weight helpers from `master_common.py` instead of copying them. Keep the shared modules unchanged (`blender_render_rig`, `pixelpost`, `sheets`, `qa`, `build`, `compare`); a change to `master_common` or the creature kit needs a pixel-identity check of every approved character that uses it.
 3. Gates in this order, each shown to the user: clay and pixel turnaround next to the reference (model gate), rig stress poses, static 8-direction sheet, then each animation.
 
 ## 5. Game integration
@@ -67,7 +67,7 @@ Profile `profiles/duskroot_pixel_192.json`: native 192×192 frame, anchor (96,14
 
 ## 7. Gotchas
 
-- MCP forbids `read_factory_settings`; `build_master.reset_scene()` clears data instead. MCP saves fail while a transform is active in the UI; use the CLI build.
+- MCP forbids `read_factory_settings`; `master_common.reset_scene()` clears data instead. MCP saves fail while a transform is active in the UI; use the CLI build.
 - Build outputs live in `build/` (git-ignored). `build.py` clears the stale frames of each animation; `--post-only` reuses raw renders.
 - IK_FOOT local +Y points forward; bone rolls are aligned (local Z forward on limbs).
 - Never duplicate constants: colours in `character.json` `bands`, render values in the profile, phases in `character.json`.

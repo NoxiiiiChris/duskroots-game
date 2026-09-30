@@ -1,6 +1,6 @@
 """Kiesel-Molch Blender Actions (key poses only; keying in tools/blender_pixel/creature_actions.py).
 
-Bone axes (creature_master aligns rolls):
+Bone axes (creature_rig.py aligns rolls):
 - COG stands on the ground (local Y = up): loc Y lifts/lowers the body, rot X leans, scale squashes.
 - CHEST / NECK point forward (local Z = up): rot X + lifts the front, rot Z turns. HEAD points down to
   the snout (a steep bone, local Z forward): rot X pitches it. HIPS points back: rot X + lifts the rump.

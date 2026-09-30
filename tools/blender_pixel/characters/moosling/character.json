@@ -4,6 +4,7 @@
  "blend": "art/blender/creatures/moosling/moosling_master.blend",
  "direction_root": "MOOSLING_ROOT",
  "rig": "MOOSLING_RIG",
+ "prefix": "MOOSLING",
  "game_pivot_by_direction": "static",
  "decisions": {
   "note": "User decisions 2026-09-26, each asked with options",
@@ -665,7 +666,7 @@
    255
   ]
  ],
- "palette_note": "derive_palette.py --colours 32: frequency-weighted median cut of the moosling_v3 reference views + the reserved bands (outline, crack, no_face)",
+ "palette_note": "creature_reference.py moosling --palette 32 (formerly derive_palette.py --colours 32): frequency-weighted median cut of the moosling_v3 reference views + the reserved bands (outline, crack, no_face)",
  "compare": {
   "crop": [
    8,

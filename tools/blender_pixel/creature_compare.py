@@ -19,11 +19,11 @@ import re
 import shutil
 from pathlib import Path
 
+from creature_reference import NAMES
+
 TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
 SPRITES = REPO / "build" / "sprites"
-REF_FILES = {"N": "north", "NE": "northeast", "E": "east", "SE": "southeast",
-             "S": "south", "SW": "southwest", "W": "west", "NW": "northwest"}
 
 # Palette ramp (user decision 2026-09-25, constants pending review): grey value g of a
 # band -> t in [0,1] between `lo` and `hi`; t=0 -> tint*dark, t=mid -> tint,
@@ -64,7 +64,7 @@ def _creature_data(creature: str, with_refs: bool) -> dict:
     ref_out = SPRITES / f"_reference_{creature}"
     ref_out.mkdir(parents=True, exist_ok=True)
     refs = {}
-    for d, name in REF_FILES.items() if with_refs else ():
+    for d, name in NAMES.items() if with_refs else ():
         src = REPO / char["reference_dir"] / f"{name}.png"
         if src.exists():
             shutil.copyfile(src, ref_out / f"{name}.png")
