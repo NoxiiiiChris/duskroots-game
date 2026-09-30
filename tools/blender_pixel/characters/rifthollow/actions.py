@@ -6,17 +6,26 @@ character.json "animations" so metadata has a single source. Authoring rate is
 """
 from __future__ import annotations
 
+import importlib
 import json
 import math
+import sys
 from pathlib import Path
 
 import bpy
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 
+import actions_life  # noqa: E402
+import actions_moves  # noqa: E402
+import actions_sit  # noqa: E402
+import pose_kit  # noqa: E402
 
-def _pose(**bones):
-    return bones
+# Live MCP authoring re-runs build_master in one Blender session: pick up edits.
+for _module in (pose_kit, actions_moves, actions_life, actions_sit):
+    importlib.reload(_module)
+from pose_kit import PELVIS, _arm, _feet, _limb, _pose, _run_phase, _walk_phase, spaced_keys  # noqa: E402
 
 
 # Pixel-art animation style (user 2026-09-25): every exported frame is its own
@@ -40,76 +49,10 @@ IDLE_POSES = [
     _idle(0.002, -1, 1, 5, 1),     # falling
     _idle(-0.010, 2, -1, 3, 3),    # falling
 ]
-IDLE_KEYS = {1 + 3 * i: pose for i, pose in enumerate(IDLE_POSES)}
-
-# --- WALK (in place): 8 stepped poses, per leg contact / down / passing / up.
-STRIDE = 0.095  # IK_FOOT local +Y = forward (the bone points toward -Y world = facing)
-LIFT = 0.075     # >= 3 logical px so the step reads from the front (S/N) views too
-ARM = 24
-SWAY = 0.014     # hip shift toward the planted foot (COG local X = world X)
-
-
-def _walk_phase(plant: str, swing: str, i: int):
-    """Half cycle: `plant` travels +STRIDE -> -STRIDE on the ground, `swing` passes forward."""
-    side = 1.0 if plant == "L" else -1.0
-    y_plant = STRIDE * (1.0 - 0.5 * i)
-    y_swing = -STRIDE + 0.5 * STRIDE * i
-    z_swing = (0.0, 0.6, 1.0, 0.5)[i] * LIFT
-    bob = (-0.014, -0.020, 0.006, 0.012)[i]
-    arm_phase = (1.0, 0.5, 0.0, -0.5)[i]
-    out_plant = 4 if plant == "L" else -4
-    out_swing = 4 if swing == "L" else -4
-    return _pose(**{
-        "COG": {"loc": (SWAY * side * (0.0, 0.6, 1.0, 0.6)[i], bob, 0.0)},
-        "SPINE": {"rot": (4, 5 * side * arm_phase, -3 * side * (0.0, 0.6, 1.0, 0.6)[i])},
-        "HEAD": {"rot": (-3, -4 * side * arm_phase, 2 * side * (0.0, 0.6, 1.0, 0.6)[i])},
-        f"IK_FOOT.{plant}": {"loc": (0.0, y_plant, 0.0), "rot": ((12, 0, -4, -10)[i], 0, 0)},
-        f"IK_FOOT.{swing}": {"loc": (0.0, y_swing, z_swing), "rot": ((-18, -10, -4, 8)[i], 0, 0)},
-        f"UPPERARM.{plant}": {"rot": (-ARM * arm_phase, 0, out_plant)},
-        f"UPPERARM.{swing}": {"rot": (ARM * arm_phase, 0, out_swing)},
-        f"FOREARM.{plant}": {"rot": (6 + 8 * max(0.0, -arm_phase), 0, 0)},
-        f"FOREARM.{swing}": {"rot": (6 + 14 * max(0.0, arm_phase), 0, 0)},
-    })
-
+IDLE_KEYS = spaced_keys(IDLE_POSES)
 
 WALK_KEYS = {1 + 2 * i: _walk_phase("L", "R", i) for i in range(4)}
 WALK_KEYS.update({9 + 2 * i: _walk_phase("R", "L", i) for i in range(4)})
-
-# --- RUN (in place): pixel-art 6-frame sprint (user 2026-09-24: 8 frames at
-# ground speed read as frantic). Longer stride, calmer upper body; per leg:
-# contact, passing (high knee), flight. Game contract: loop, scaled to speed.
-R_STRIDE = 0.17
-R_LIFT = 0.14
-R_ARM = 30
-
-
-def _arm(side: str, swing: float, bend: float, out: float = 4.0):
-    return {f"UPPERARM.{side}": {"rot": (swing, 0, out if side == "L" else -out)},
-            f"FOREARM.{side}": {"rot": (bend, 0, 0)}}
-
-
-def _run_phase(a: str, b: str, phase: int):
-    """a = leg that lands at phase 0; b = the other one. Arms swing opposite to the legs."""
-    sign = 1 if a == "L" else -1
-    cog = {0: (0.0, -0.022, 0.0), 1: (0.0, -0.006, 0.0), 2: (0.0, 0.016, 0.0)}[phase]
-    feet = {
-        0: ({"loc": (0, R_STRIDE, 0.0), "rot": (10, 0, 0)}, {"loc": (0, -R_STRIDE, 0.05), "rot": (-30, 0, 0)}),
-        1: ({"loc": (0, 0.0, 0.0)}, {"loc": (0, 0.0, R_LIFT), "rot": (-10, 0, 0)}),
-        2: ({"loc": (0, -0.9 * R_STRIDE, 0.04), "rot": (-32, 0, 0)}, {"loc": (0, 0.9 * R_STRIDE, 0.06), "rot": (8, 0, 0)}),
-    }[phase]
-    swing = {0: 1.0, 1: 0.0, 2: -0.8}[phase]
-    pose = {
-        "COG": {"loc": cog},
-        "SPINE": {"rot": (13, 4 * sign * swing, 0)},
-        "CHEST": {"rot": (3, 0, 0)},
-        "HEAD": {"rot": (-10, -3 * sign * swing, 0)},
-        f"IK_FOOT.{a}": feet[0],
-        f"IK_FOOT.{b}": feet[1],
-    }
-    pose.update(_arm(a, -R_ARM * swing, 70))  # arm on the landing-leg side swings back
-    pose.update(_arm(b, R_ARM * swing, 78))
-    return pose
-
 
 RUN_KEYS = {1 + 2 * i: _run_phase("L", "R", i) for i in range(3)}
 RUN_KEYS.update({7 + 2 * i: _run_phase("R", "L", i) for i in range(3)})
@@ -117,12 +60,6 @@ RUN_KEYS.update({7 + 2 * i: _run_phase("R", "L", i) for i in range(3)})
 # --- JUMP (in place; player.gd moves the body). 12 calm key poses with small
 # pose deltas; held phases (rise, apex, fall) are driven by the game's physics.
 # Frame meaning lives in character.json "jump" -> "phases".
-def _feet(z, y=0.0, rot=0.0, zr=None, yr=None, rotr=None):
-    return {"IK_FOOT.L": {"loc": (0, y, z), "rot": (rot, 0, 0)},
-            "IK_FOOT.R": {"loc": (0, y if yr is None else yr, z if zr is None else zr),
-                          "rot": (rot if rotr is None else rotr, 0, 0)}}
-
-
 # Pixel-art timing (user 2026-09-24: "too fluid"): few, clearly different key
 # poses that are HELD, no soft in-betweens. Squash/stretch 2-3 px so the pose
 # change reads as a deliberate step, like hand-keyed sprite jumps.
@@ -154,7 +91,7 @@ JUMP_POSES = [
     # 8 recovery
     {"COG": {"loc": (0, -0.01, 0)}, "SPINE": {"rot": (2, 0, 0)}, **_arm("L", 2, 6, 3), **_arm("R", 2, 6, 3)},
 ]
-JUMP_KEYS = {1 + 3 * i: pose for i, pose in enumerate(JUMP_POSES)}
+JUMP_KEYS = spaced_keys(JUMP_POSES)
 
 # --- FALL (walking off an edge): subtle; landing strength chosen by drop height.
 FALL_POSES = [
@@ -174,7 +111,7 @@ FALL_POSES = [
     {"COG": {"loc": (0, -0.045, 0), "scale": (1.03, 0.97, 1.03)}, "SPINE": {"rot": (9, 0, 0)},
      **_arm("L", 12, 18, 14), **_arm("R", 12, 18, 14)},
 ]
-FALL_KEYS = {1 + 3 * i: pose for i, pose in enumerate(FALL_POSES)}
+FALL_KEYS = spaced_keys(FALL_POSES)
 
 # --- SPRINT JUMP (from a sprint): running leap, no ground crouch (keeps momentum).
 # Same held-pose pixel timing; stride split instead of a tuck.
@@ -206,7 +143,7 @@ SPRINT_JUMP_POSES = [
     {"COG": {"loc": (0, -0.025, 0)}, "SPINE": {"rot": (12, 0, 0)}, "HEAD": {"rot": (-9, 0, 0)},
      **_leap(0.0, 0.10, 0.04, -0.10, 8, -28), **_arm("L", 30, 70), **_arm("R", -34, 80)},
 ]
-SPRINT_JUMP_KEYS = {1 + 3 * i: pose for i, pose in enumerate(SPRINT_JUMP_POSES)}
+SPRINT_JUMP_KEYS = spaced_keys(SPRINT_JUMP_POSES)
 
 # --- CLIMB (A4.5, rope ladder; in place, the game moves the body up/down;
 # down plays the loop backwards, holding on the ladder shows one pose).
@@ -214,13 +151,6 @@ SPRINT_JUMP_KEYS = {1 + 3 * i: pose for i, pose in enumerate(SPRINT_JUMP_POSES)}
 # The Rifthollow's head (centre 0.94 m, radius 0.34 m) is wider than its arm
 # reach: a raised hand vanishes in the head silhouette. Readable grips are
 # out sideways just below the head (hand about 0.44 m out, 0.70 m high).
-def _limb(side: str, upper: tuple, fore: tuple):
-    """Upper arm and forearm rotations for the .L side; .R is mirrored (Z)."""
-    m = 1 if side == "L" else -1
-    return {f"UPPERARM.{side}": {"rot": (upper[0], 0, upper[2] * m)},
-            f"FOREARM.{side}": {"rot": (fore[0], 0, fore[2] * m)}}
-
-
 def _climb(reach: str, hold: str, pull: bool):
     s = 1 if reach == "L" else -1
     if not pull:
@@ -235,7 +165,7 @@ def _climb(reach: str, hold: str, pull: bool):
 
 
 CLIMB_POSES = [_climb("L", "R", False), _climb("L", "R", True), _climb("R", "L", False), _climb("R", "L", True)]
-CLIMB_KEYS = {1 + 3 * i: pose for i, pose in enumerate(CLIMB_POSES)}
+CLIMB_KEYS = spaced_keys(CLIMB_POSES)
 
 # --- CLIMB EXIT (top of the ladder): hands on the edge, knee up, standing.
 CLIMB_EXIT_POSES = [
@@ -253,7 +183,7 @@ CLIMB_EXIT_POSES = [
     {"COG": {"loc": (0, -0.01, 0)}, "SPINE": {"rot": (4, 0, 0)}, **_arm("L", 10, 8, 6), **_arm("R", 10, 8, 6),
      "IK_FOOT.L": {"loc": (0, 0.08, 0.0)}, "IK_FOOT.R": {"loc": (0, -0.05, 0.0)}},
 ]
-CLIMB_EXIT_KEYS = {1 + 3 * i: pose for i, pose in enumerate(CLIMB_EXIT_POSES)}
+CLIMB_EXIT_KEYS = spaced_keys(CLIMB_EXIT_POSES)
 
 # --- SLEEP (A4.5, bed). The ROOT bone lays the whole character down: the
 # mattress top is BED_TOP over the floor, the lying body is centred on the
@@ -262,7 +192,6 @@ CLIMB_EXIT_KEYS = {1 + 3 * i: pose for i, pose in enumerate(CLIMB_EXIT_POSES)}
 BED_TOP = 0.35
 BACK = 0.18       # back surface behind the ROOT pivot
 HALF = 0.62       # half the lying length
-PELVIS = 0.37 * 1.13
 
 
 def _lying(chest: float, bob: float):
@@ -312,9 +241,9 @@ LIE_DOWN_POSES = [
     _sitting(-6, -60, 20, back=-60, lift=0.05),              # half lying, propped on the elbows
     _lying(0, 0.0),                                          # lying
 ]
-LIE_DOWN_KEYS = {1 + 3 * i: pose for i, pose in enumerate(LIE_DOWN_POSES)}
+LIE_DOWN_KEYS = spaced_keys(LIE_DOWN_POSES)
 SLEEP_POSES = [_lying(-3, 0.012), _lying(3, -0.004)]  # breathing in / out
-SLEEP_KEYS = {1 + 3 * i: pose for i, pose in enumerate(SLEEP_POSES)}
+SLEEP_KEYS = spaced_keys(SLEEP_POSES)
 GET_UP_POSES = [
     _sitting(-6, -60, 20, back=-55, lift=0.05),              # rising onto the elbows
     _sitting(22, 45, 36),                                    # sitting up
@@ -324,13 +253,14 @@ GET_UP_POSES = [
     _standing_at_foot(COG={"loc": (0, 0.03, 0), "scale": (0.95, 1.07, 0.95)}, SPINE={"rot": (-6, 0, 0)},
                       HEAD={"rot": (8, 0, 0)}, **_limb("L", (0, 0, 80), (0, 0, 30)), **_limb("R", (0, 0, 80), (0, 0, 30))),  # stretch
 ]
-GET_UP_KEYS = {1 + 3 * i: pose for i, pose in enumerate(GET_UP_POSES)}
+GET_UP_KEYS = spaced_keys(GET_UP_POSES)
 
 ACTION_KEYS = {"RIFTHOLLOW_CLIMB": CLIMB_KEYS, "RIFTHOLLOW_CLIMB_EXIT": CLIMB_EXIT_KEYS,
                "RIFTHOLLOW_LIE_DOWN": LIE_DOWN_KEYS, "RIFTHOLLOW_SLEEP": SLEEP_KEYS, "RIFTHOLLOW_GET_UP": GET_UP_KEYS,
                "RIFTHOLLOW_IDLE": IDLE_KEYS, "RIFTHOLLOW_WALK": WALK_KEYS,
                "RIFTHOLLOW_RUN": RUN_KEYS, "RIFTHOLLOW_JUMP": JUMP_KEYS, "RIFTHOLLOW_FALL": FALL_KEYS,
-               "RIFTHOLLOW_SPRINT_JUMP": SPRINT_JUMP_KEYS}
+               "RIFTHOLLOW_SPRINT_JUMP": SPRINT_JUMP_KEYS,
+               **actions_moves.KEYS, **actions_life.KEYS, **actions_sit.KEYS}
 
 CHANNELS = ("location", "rotation_euler", "scale")
 

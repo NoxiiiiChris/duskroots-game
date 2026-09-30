@@ -4,6 +4,7 @@
  "blend": "art/blender/creatures/fadenfuchs/fadenfuchs_master.blend",
  "direction_root": "FADENFUCHS_ROOT",
  "rig": "FADENFUCHS_RIG",
+ "prefix": "FADENFUCHS",
  "game_pivot_by_direction": "static",
  "decisions": {
   "note": "User decisions 2026-09-26, each asked with options",
@@ -519,7 +520,7 @@
    255
   ]
  ],
- "palette_note": "derive_palette.py --colours 16: frequency-weighted median cut of the 8 cut reference views + the reserved bands (outline, thread, no_face)",
+ "palette_note": "creature_reference.py fadenfuchs --palette 16 (formerly derive_palette.py --colours 16): frequency-weighted median cut of the 8 cut reference views + the reserved bands (outline, thread, no_face)",
  "rig_setup": {
   "note": "Hybrid rig (user decision 2026-09-26). Joints from the GLB's UniRig guide (\"Bone_NNN.head/.tail\" in master metres after scaling; {\"ground\": ref} = the point on z 0 below). .L = +X (UniRig chains 011-007 hind, 033-029 front), .R = -X (006-002, 028-024). COG stands on the ground below the body centre (scale = squash about the ground). Each leg: 3-bone IK chain (chain) ending at the paw, which the IK control owns (planted paws); pole in front (hind knee) or behind (front elbow), pole angle auto-calibrated. Tail Bone_016+015 merge into TAIL.5.",
   "bones": [
@@ -729,10 +730,14 @@
      "HIND_SHIN.L",
      "HIND_HOCK.L"
     ],
-    "paw": "HIND_PAW.L",
     "ik": "IK_HIND.L",
     "pole": "POLE_HIND.L",
-    "pole_y": -0.3
+    "foot": "HIND_PAW.L",
+    "pole_offset": [
+     0.0,
+     -0.3,
+     0.0
+    ]
    },
    {
     "chain": [
@@ -740,10 +745,14 @@
      "FRONT_FOREARM.L",
      "FRONT_WRIST.L"
     ],
-    "paw": "FRONT_PAW.L",
     "ik": "IK_FRONT.L",
     "pole": "POLE_FRONT.L",
-    "pole_y": 0.3
+    "foot": "FRONT_PAW.L",
+    "pole_offset": [
+     0.0,
+     0.3,
+     0.0
+    ]
    },
    {
     "chain": [
@@ -751,10 +760,14 @@
      "HIND_SHIN.R",
      "HIND_HOCK.R"
     ],
-    "paw": "HIND_PAW.R",
     "ik": "IK_HIND.R",
     "pole": "POLE_HIND.R",
-    "pole_y": -0.3
+    "foot": "HIND_PAW.R",
+    "pole_offset": [
+     0.0,
+     -0.3,
+     0.0
+    ]
    },
    {
     "chain": [
@@ -762,10 +775,14 @@
      "FRONT_FOREARM.R",
      "FRONT_WRIST.R"
     ],
-    "paw": "FRONT_PAW.R",
     "ik": "IK_FRONT.R",
     "pole": "POLE_FRONT.R",
-    "pole_y": 0.3
+    "foot": "FRONT_PAW.R",
+    "pole_offset": [
+     0.0,
+     0.3,
+     0.0
+    ]
    }
   ],
   "weights": {

@@ -19,8 +19,13 @@ target Spring 2027), then the only performance test, then the alpha release
   ([alpha-a47-terrain.md](../../Documentation/progress/alpha-a47-terrain.md)).
   Also in `main`: the fragment mobs with lava on the stream system
   (`8ae9bd6d`, [fragment-mobs.md](../../Documentation/progress/fragment-mobs.md)),
-  their A8 sounds, the audio system, the Dämmerkodex review build and the
-  terrain job-queue fix (evicted chunks drop their waiting jobs, `aea234f1`).
+  their A8 sounds, the audio system, the Dämmerkodex review build, the
+  terrain job-queue fix (evicted chunks drop their waiting jobs, `aea234f1`),
+  the shared Blender master-builder modules (`ac8787c1`) and the Rifthollow
+  animation package: 31 clips (turn, transitions, strike combo, idle
+  variants, gestures, sits) with `PlayerClips`, `PlayerSeat`, `PlayerStrike`
+  and 32 sound events, approved by the user and merged on 2026-09-30
+  (`6fc8e782`, [docs/pipeline/README.md](../../docs/pipeline/README.md#rifthollow-clips-2026-09-30-integrated)).
 - In progress: A4.8 depth, water and caves (the former A4.6 is its part 4),
   branch `claude/jovial-lamarr-218ce6`.
 - Next: A4.9, the rest of the magic and ash biomes (mockups first).

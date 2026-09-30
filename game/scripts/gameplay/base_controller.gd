@@ -14,6 +14,8 @@ extends Node
 ## on: W/S or the stick climb at CLIMB_SPEED, the top climbs out onto the
 ## edge, the bottom steps off, jump or E lets go. Rooms get a comfort step
 ## from the variety of their decoration, which strengthens the home bonus.
+## E at a chair sits down on it (user 2026-09-30): down, a held sit, and up
+## again with E or movement; the body stands in front of the chair after it.
 
 const INTERACT_RADIUS := 1.5
 const CORE_RADIUS := 2.0
@@ -35,6 +37,8 @@ const RUNG_METRES := 0.35
 const CLIMB_REACH := 0.85
 ## Ladder and bed facing per rotation (the world-axis diagonals on screen).
 const FACINGS := ["south-east","south-west","north-west","north-east"]
+## Where the body stands after getting up: this far in front of the chair.
+const CHAIR_STAND_OFF := 0.6
 
 var app: Node
 var world: GeneratedWorld
@@ -55,6 +59,8 @@ var _respawn_on_floor := false
 ## climb {id, centre, bottom, top, edge, facing, phase, step, timer}.
 var _bed := {}
 var _ladder := {}
+## The chair sit {id, phase, stand}.
+var _chair := {}
 var _fade: ColorRect
 ## Set right before a slept-through morning: the new day keeps the player at
 ## the bed (DuskrootSession.day_transition).
@@ -116,6 +122,7 @@ func _process(delta: float) -> void:
 		return
 	if not _bed.is_empty(): _update_bed(delta)
 	elif not _ladder.is_empty(): _update_ladder(delta)
+	elif not _chair.is_empty(): _update_chair()
 	_focus_nearest()
 	_update_home(delta)
 	_prune += delta
@@ -139,12 +146,12 @@ func _focus_nearest() -> void:
 	for dy in range(-4,5):
 		for dx in range(-4,5):
 			for value: Dictionary in world.structures.pieces_at(home+Vector2i(dx,dy)):
-				if seen.has(value.id) or not value.kind in ["door","core","chest","bed","ladder"]: continue
+				if seen.has(value.id) or not value.kind in ["door","core","chest","bed","ladder","chair"]: continue
 				seen[value.id] = true
 				var ground := StructureLayer.centre_of(value)
 				var centre := Vector3(ground.x,int(value.level)*TerrainEdits.STEP_METRES,ground.y)
 				var entry := {"kind":value.kind,"id":value.id}
-				if value.kind=="bed": centre = bed_centre(value)
+				if value.kind=="bed": centre = floor_centre(value)
 				if value.kind=="ladder":
 					# From the bottom, or from the edge at its top.
 					var top := float(int(value.level)+int(value.data.rise))*TerrainEdits.STEP_METRES
@@ -160,9 +167,9 @@ func _focus_nearest() -> void:
 				entry["position"] = centre
 				best = entry
 	focus = best
-	prompt.visible = not focus.is_empty() and not _panel_open() and _bed.is_empty() and _ladder.is_empty()
+	prompt.visible = not focus.is_empty() and not _panel_open() and _bed.is_empty() and _ladder.is_empty() and _chair.is_empty()
 	if prompt.visible:
-		var lift: float = {"door":2.3,"core":2.2,"chest":0.75,"bed":0.9,"ladder":1.9}[focus.kind]
+		var lift: float = {"door":2.3,"core":2.2,"chest":0.75,"bed":0.9,"ladder":1.9,"chair":1.1}[focus.kind]
 		prompt.global_position = (focus.position as Vector3)+Vector3.UP*lift
 
 func _panel_open() -> bool:
@@ -179,12 +186,19 @@ func interact() -> bool:
 	if not _ladder.is_empty():
 		_let_go()
 		return true
+	if not _chair.is_empty():
+		_rise_from_chair()
+		return true
 	if focus.is_empty() or _panel_open(): return false
+	# Doors, cores and chests are reached for (the interact gesture).
+	if str(focus.kind) in ["door","core","chest"]: app.player.clips.play_gesture("interact")
 	match str(focus.kind):
 		"bed":
 			_use_bed(str(focus.id))
 		"ladder":
 			_grab_ladder(str(focus.id),bool(focus.get("top",false)))
+		"chair":
+			_sit_on_chair(str(focus.id))
 		"door":
 			submit("door",{"id":focus.id})
 		"core":
@@ -220,6 +234,7 @@ func defeated() -> void:
 	var bed := world.structures.bed_of("local")
 	_bed = {}
 	_ladder = {}
+	_chair = {}
 	_fade.color.a = 0.0
 	if not bed.is_empty():
 		var foot := bed_foot(bed)+Vector3.UP*0.1
@@ -298,18 +313,19 @@ static func comfort_of(builds: StructureAuthority, room: Dictionary) -> int:
 
 # --- A4.5 bed ------------------------------------------------------------------------
 
-## The middle of a bed's 2 x 3 columns (floor level) and where its sleeper
-## stands after getting up (the get_up clip ends 0.92 m toward the foot).
-static func bed_centre(bed: Dictionary) -> Vector3:
+## The middle of a piece's columns at its floor level (a bed's 2 x 3, a
+## chair's one) and where a bed's sleeper stands after getting up (the
+## get_up clip ends 0.92 m toward the foot).
+static func floor_centre(piece: Dictionary) -> Vector3:
 	var sum := Vector2.ZERO
-	var columns := StructureLayer.piece_footprint(bed)
+	var columns := StructureLayer.piece_footprint(piece)
 	for column: Vector2i in columns: sum += (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
 	sum /= float(columns.size())
-	return Vector3(sum.x,int(bed.level)*TerrainEdits.STEP_METRES,sum.y)
+	return Vector3(sum.x,int(piece.level)*TerrainEdits.STEP_METRES,sum.y)
 
 static func bed_foot(bed: Dictionary) -> Vector3:
 	var dir: Vector2i = StructureLayer.DIRS[int(bed.rot)%4]
-	return bed_centre(bed)+Vector3(dir.x,0,dir.y)*0.92
+	return floor_centre(bed)+Vector3(dir.x,0,dir.y)*0.92
 
 func _use_bed(id: String) -> void:
 	var bed := world.structures.piece(id)
@@ -320,7 +336,7 @@ func _use_bed(id: String) -> void:
 	if int(app.session.world.state.minute)<EVENING:
 		if made.ok: say(DuskrootLocale.t("BASE_BED_SET"))
 		return
-	app.player.begin_scripted(bed_centre(bed),FACINGS[int(bed.rot)%4])
+	app.player.begin_scripted(floor_centre(bed),FACINGS[int(bed.rot)%4])
 	app.player.set_depth_radius(BED_DEPTH_RADIUS)
 	app.player.play_scripted("lie_down")
 	_bed = {"id":id,"phase":"lie","timer":0.0,"foot":bed_foot(bed)}
@@ -383,6 +399,41 @@ func _wake(rested: bool) -> void:
 	app.player.play_scripted("get_up")
 	_bed.phase = "wake"
 	_bed.rested = rested
+
+# --- Chair ----------------------------------------------------------------------------
+
+func _sit_on_chair(id: String) -> void:
+	var chair := world.structures.piece(id)
+	if chair.is_empty(): return
+	var facing: String = FACINGS[int(chair.rot)%4]
+	if not app.player.visual.sprite_frames.has_animation("sit_chair_down_"+facing): return
+	var seat := floor_centre(chair)
+	app.player.begin_scripted(seat,facing)
+	app.player.play_scripted("sit_chair_down")
+	_sfx(&"sfx_bld_chair_sit")
+	var ahead := OctantFacing.screen_vector(facing)
+	var forward: Vector3 = app.player.movement_vector(ahead,false).normalized()
+	_chair = {"id":id,"phase":"down","stand":seat+forward*CHAIR_STAND_OFF}
+
+func _update_chair() -> void:
+	var moving := Input.get_vector("move_left","move_right","move_up","move_down").length()>0.3
+	match str(_chair.phase):
+		"down":
+			if app.player.scripted_clip_done():
+				app.player.play_scripted("sit_chair")
+				_chair.phase = "sit"
+		"sit":
+			if moving: _rise_from_chair()
+		"up":
+			if app.player.scripted_clip_done():
+				app.player.end_scripted(_chair.stand)
+				_chair = {}
+
+func _rise_from_chair() -> void:
+	if str(_chair.get("phase",""))=="up": return
+	app.player.play_scripted("sit_chair_up")
+	_chair.phase = "up"
+	_sfx(&"sfx_bld_chair_rise")
 
 # --- A4.5 rope ladder ----------------------------------------------------------------
 

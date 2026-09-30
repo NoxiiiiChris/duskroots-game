@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import base64
 import json
 from pathlib import Path
 
@@ -82,6 +83,24 @@ def sheet_metadata(character: str, animation: str, spec: dict, profile: dict, di
         "sheet": sheet_path.name,
         "sheet_sha256": sha256(sheet_path),
     }
+
+
+def load_animation_metas(exports: Path, prefix: str = "") -> list[dict]:
+    """Every exported animation below `exports` (metadata/*.json without the
+    QA reports): {"meta", "sheet_path", "qa_ok"}, sorted by file name."""
+    out = []
+    for meta_path in sorted((exports / "metadata").glob(f"{prefix}*.json")):
+        if meta_path.stem.endswith("_qa"):
+            continue
+        meta = json.loads(meta_path.read_text())
+        qa_path = meta_path.with_name(meta_path.stem + "_qa.json")
+        qa_ok = json.loads(qa_path.read_text())["ok"] if qa_path.exists() else True
+        out.append({"meta": meta, "sheet_path": exports / "sheets" / meta["sheet"], "qa_ok": qa_ok})
+    return out
+
+
+def data_uri(png: Path) -> str:
+    return "data:image/png;base64," + base64.b64encode(png.read_bytes()).decode()
 
 
 def write_json(path: Path, data: dict) -> None:

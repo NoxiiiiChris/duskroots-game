@@ -13,7 +13,7 @@ Status:
 - **new**: needs a new master-plan row (prompt), generation, review, import and a hook.
 - **todo**: a technical task, no new audio.
 
-Last check: 2026-09-30 (fragment mobs phase end: mob, status-effect, lava and water sounds wired).
+Last check: 2026-09-30 (Rifthollow animation package: sit, rise, skid, chair, stretch and shiver sounds generated and wired; strike uses the punch sounds).
 
 ## 1. Waiting for their feature
 
@@ -35,9 +35,8 @@ Last check: 2026-09-30 (fragment mobs phase end: mob, status-effect, lava and wa
 | Crafting stations (workbench, furnace, cauldron) | `sfx_cft_*` | gen | Prio L rows exist; furnace/cauldron as anchored loops |
 | Ancients sun / moon / star (§14, teased later) | `sfx_mys_ancient_sun/moon/star` | gen | Prio L |
 | Avatars (§17) | transform in / out per Ancient (8), avatar idle aura loop | new | After the Playtest |
-| Rifthollow punch / sit / sleep clips | `sfx_act_punch_*` for the real punch, sit down / stand up | wire + new | Punch hooks via `Player.attack_started`; today the fight slash uses the punch sounds |
 | Lamps switchable | `sfx_bld_lamp_on/off`, `sfx_bld_crystal_lamp_on`; lantern crackle loop at night | wire + new | Only once lamps can be toggled |
-| Furniture batch 3/4 | fireplace/stove crackle loop, well bucket, wheelbarrow, chair sit | new | Anchored loops for fireplaces |
+| Furniture batch 3/4 | fireplace/stove crackle loop, well bucket, wheelbarrow | new | Anchored loops for fireplaces |
 | Rift spots, remnants (A3 world) | `sfx_mys_rift_pulse`, `sfx_mys_remnant` | wire | Positional emitters for the nearest remnants/rift sites |
 | Fireflies / butterflies / world props (queue 4) | soft night insect shimmer near fireflies, tree creak in wind | new | Only if the props arrive |
 | U1–U3 transitions (§16.8) | one rift-transition cue (open / close), respawn rift pull | new | One shared cue for every transition (plan: one rift style) |
@@ -64,3 +63,4 @@ Last check: 2026-09-30 (fragment mobs phase end: mob, status-effect, lava and wa
 | 2026-09-30 | 638 Playtest takes generated, reviewed and imported; AudioDirector, AmbienceDirector, WorldSounds, footsteps, rift tool, fusion, panels, building, player feedback, menus, Slime/Moosling/Fadenfuchs; time-of-day music; warm UI rework |
 | 2026-09-30 | Fragment mobs phase: Glutkäfer, Eisschnepfe and Kiesel-Molch (`FragmentMob` state, impact, strike, hurt and death sounds via `CreatureVoice`), slag puddle loop, ingredient drop; status effects (start sounds, buff/debuff cues, burn loop in `StatusFeedback`); `LiquidSounds`: nearest stream, lake shore, waterfall and lava loops plus lava bubble bursts; volcano ambience runs through the ash biome |
 | 2026-09-30 | User answers: liquid loops muffled at home like the outdoor ambience; the Eisschnepfe's dive rush starts with the dive |
+| 2026-09-30 | Rifthollow clips (strike combo, sits, transitions, idles): the former "punch / sit / sleep clips" row is done. The strike plays `sfx_act_punch_swing` / `sfx_act_punch_hit_body` at the contact frame via `RiftTool._release_slash` (no `Player.attack_started` any more). 32 events / 96 takes generated (ElevenLabs, user sign-off 2026-09-30): `sfx_ply_sit_<surface>` and `sfx_ply_rise_<surface>` for grass, earth, stone, gravel, sand, snow, mud, wood, ash (water uses mud); `sfx_ply_skid_<surface>` for the same nine plus water (run_stop, run_turn); `sfx_bld_chair_sit` / `sfx_bld_chair_rise`; `sfx_vox_stretch`, `sfx_vox_shiver`; `idle_yawn` plays the existing `sfx_vox_yawn`. Hook: `Player.body_sound(kind)` -> `FootstepDust` plays by `GroundSurface` (`GroundSurface.body_id`) |

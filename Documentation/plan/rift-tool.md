@@ -34,7 +34,7 @@ open details are asked, not decided.
 | Modes (§13.4) | All five exist as a framework (Shape, Dissolve, Fight, Element, Bind); **Shape, Dissolve and Fight work in A2**, Element (A6) and Bind (A7) dock in later |
 | Names | DE **Formen / Auflösen** (EN Shape / Dissolve); Kampf / Fight |
 | Tool look | **Floating focus**: a small glowing crystal/core hovers beside the player's hand and draws an energy beam to the target; no change to the character sprite |
-| Fight | **Replaces the punch** (the punch animation is dead): an energy slash with effects in a **2D pixel-art look** — built as real geometry with a pixel-quantised shader (keeps the rift-energy "3D + shader" rule) |
+| Fight | **Replaces the punch** (the punch animation is dead): an energy slash with effects in a **2D pixel-art look** — built as real geometry with a pixel-quantised shader (keeps the rift-energy "3D + shader" rule) 2026-09-30: the body strikes with a two-hit combo (strike_right/strike_left); the slash and hit leave the hand in the contact frame. |
 | Drawing | **Line** (hold and drag: paint along the path), **Area** (drag a rectangle/ellipse, applied on release), **Body** (area plus height: mouse wheel / shoulder buttons pick 0.25 m steps before release) |
 | Controller | Right stick moves a reticle within tool reach around the player; without input it rests in front |
 | Costs in A2 | Shaping is free until the matter memory (A3) hooks into the cost check; Dissolve and Fight cost rift energy: a full pool ≈ 150 dissolved column steps or ≈ 40 hits, full regeneration in ≈ 60 s; empty = the tool stops |

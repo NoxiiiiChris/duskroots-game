@@ -1,6 +1,6 @@
 """Glutkaefer Blender Actions (key poses only; keying in tools/blender_pixel/creature_actions.py).
 
-Bone axes (creature_master aligns rolls):
+Bone axes (creature_rig.py aligns rolls):
 - COG stands on the ground (local Y = up): loc Y lifts/lowers the body, rot X leans, scale squashes.
 - Flat bones (local Z = up): BODY points back (rot X + lifts the abdomen), THORAX / HEAD point forward
   (rot X + lifts the front), rot Z turns. MANDIBLE.* / FORECLAW.* point forward-down: rot X + lifts the

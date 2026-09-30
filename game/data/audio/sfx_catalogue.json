@@ -318,6 +318,26 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_bld_chair_rise": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_bld_chair_rise/sfx_bld_chair_rise_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_bld_chair_rise/sfx_bld_chair_rise_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_bld_chair_rise/sfx_bld_chair_rise_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_bld_chair_sit": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_bld_chair_sit/sfx_bld_chair_sit_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_bld_chair_sit/sfx_bld_chair_sit_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_bld_chair_sit/sfx_bld_chair_sit_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_bld_chest_close": {
   "bus": "SFX",
   "files": [
@@ -1425,6 +1445,286 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_ply_rise_ash": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_ash/sfx_ply_rise_ash_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_ash/sfx_ply_rise_ash_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_ash/sfx_ply_rise_ash_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_rise_earth": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_earth/sfx_ply_rise_earth_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_earth/sfx_ply_rise_earth_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_earth/sfx_ply_rise_earth_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_rise_grass": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_grass/sfx_ply_rise_grass_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_grass/sfx_ply_rise_grass_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_grass/sfx_ply_rise_grass_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_rise_gravel": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_gravel/sfx_ply_rise_gravel_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_gravel/sfx_ply_rise_gravel_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_gravel/sfx_ply_rise_gravel_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_rise_mud": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_mud/sfx_ply_rise_mud_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_mud/sfx_ply_rise_mud_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_mud/sfx_ply_rise_mud_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_rise_sand": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_sand/sfx_ply_rise_sand_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_sand/sfx_ply_rise_sand_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_sand/sfx_ply_rise_sand_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_rise_snow": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_snow/sfx_ply_rise_snow_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_snow/sfx_ply_rise_snow_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_snow/sfx_ply_rise_snow_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_rise_stone": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_stone/sfx_ply_rise_stone_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_stone/sfx_ply_rise_stone_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_stone/sfx_ply_rise_stone_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_rise_wood": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_wood/sfx_ply_rise_wood_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_wood/sfx_ply_rise_wood_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_rise_wood/sfx_ply_rise_wood_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_sit_ash": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_ash/sfx_ply_sit_ash_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_ash/sfx_ply_sit_ash_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_ash/sfx_ply_sit_ash_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_sit_earth": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_earth/sfx_ply_sit_earth_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_earth/sfx_ply_sit_earth_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_earth/sfx_ply_sit_earth_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_sit_grass": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_grass/sfx_ply_sit_grass_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_grass/sfx_ply_sit_grass_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_grass/sfx_ply_sit_grass_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_sit_gravel": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_gravel/sfx_ply_sit_gravel_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_gravel/sfx_ply_sit_gravel_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_gravel/sfx_ply_sit_gravel_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_sit_mud": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_mud/sfx_ply_sit_mud_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_mud/sfx_ply_sit_mud_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_mud/sfx_ply_sit_mud_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_sit_sand": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_sand/sfx_ply_sit_sand_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_sand/sfx_ply_sit_sand_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_sand/sfx_ply_sit_sand_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_sit_snow": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_snow/sfx_ply_sit_snow_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_snow/sfx_ply_sit_snow_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_snow/sfx_ply_sit_snow_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_sit_stone": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_stone/sfx_ply_sit_stone_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_stone/sfx_ply_sit_stone_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_stone/sfx_ply_sit_stone_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_sit_wood": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_wood/sfx_ply_sit_wood_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_wood/sfx_ply_sit_wood_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_sit_wood/sfx_ply_sit_wood_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_skid_ash": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_ash/sfx_ply_skid_ash_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_ash/sfx_ply_skid_ash_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_ash/sfx_ply_skid_ash_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_skid_earth": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_earth/sfx_ply_skid_earth_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_earth/sfx_ply_skid_earth_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_earth/sfx_ply_skid_earth_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_skid_grass": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_grass/sfx_ply_skid_grass_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_grass/sfx_ply_skid_grass_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_grass/sfx_ply_skid_grass_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_skid_gravel": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_gravel/sfx_ply_skid_gravel_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_gravel/sfx_ply_skid_gravel_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_gravel/sfx_ply_skid_gravel_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_skid_mud": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_mud/sfx_ply_skid_mud_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_mud/sfx_ply_skid_mud_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_mud/sfx_ply_skid_mud_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_skid_sand": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_sand/sfx_ply_skid_sand_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_sand/sfx_ply_skid_sand_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_sand/sfx_ply_skid_sand_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_skid_snow": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_snow/sfx_ply_skid_snow_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_snow/sfx_ply_skid_snow_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_snow/sfx_ply_skid_snow_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_skid_stone": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_stone/sfx_ply_skid_stone_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_stone/sfx_ply_skid_stone_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_stone/sfx_ply_skid_stone_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_skid_water": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_water/sfx_ply_skid_water_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_water/sfx_ply_skid_water_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_water/sfx_ply_skid_water_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_skid_wood": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_wood/sfx_ply_skid_wood_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_wood/sfx_ply_skid_wood_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_skid_wood/sfx_ply_skid_wood_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_ply_stagger": {
   "bus": "SFX",
   "files": [
@@ -1968,12 +2268,32 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_vox_shiver": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_vox_shiver/sfx_vox_shiver_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_vox_shiver/sfx_vox_shiver_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_vox_shiver/sfx_vox_shiver_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_vox_sigh": {
   "bus": "SFX",
   "files": [
    "res://assets/runtime/audio/sfx/sfx_vox_sigh/sfx_vox_sigh_01.ogg",
    "res://assets/runtime/audio/sfx/sfx_vox_sigh/sfx_vox_sigh_02.ogg",
    "res://assets/runtime/audio/sfx/sfx_vox_sigh/sfx_vox_sigh_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_vox_stretch": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_vox_stretch/sfx_vox_stretch_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_vox_stretch/sfx_vox_stretch_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_vox_stretch/sfx_vox_stretch_03.ogg"
   ],
   "loop": false,
   "prio": "P"

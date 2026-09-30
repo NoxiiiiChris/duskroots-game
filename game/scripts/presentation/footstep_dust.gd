@@ -6,7 +6,9 @@ extends Node
 ## stride, alternating left/right, coloured like the ground: the top built
 ## material of the column, else the biome surface; lake water splashes.
 ## Each puff also plays the step sound of the surface (A8, GroundSurface),
-## and landing or wading into water get their own sound.
+## and landing or wading into water get their own sound. The player's body
+## sounds (sitting down, rising, skidding, stretch/shiver/yawn voice; user
+## 2026-09-30) arrive through Player.body_sound and are played here by surface.
 
 const STRIDE := 0.62
 const SPRINT_STRIDE := 0.9
@@ -35,10 +37,20 @@ var _air_time := 0.0
 var _in_water := false
 var _splash_wait := 0.0
 
+## Voice sounds of Player.body_sound kinds (the rest are surface foley).
+const BODY_VOICES := {&"stretch":&"sfx_vox_stretch",&"shiver":&"sfx_vox_shiver",&"yawn":&"sfx_vox_yawn"}
+
 func configure(owner_app: Node, pool: PixelParticles) -> void:
 	app = owner_app
 	particles = pool
 	name = "FootstepDust"
+	if app.player!=null: app.player.body_sound.connect(_on_body_sound)
+
+func _on_body_sound(kind: StringName) -> void:
+	if app.audio==null or not is_instance_valid(app.player): return
+	var feet: Vector3 = app.player.global_position
+	if BODY_VOICES.has(kind): app.audio.play(BODY_VOICES[kind],feet)
+	else: app.audio.play(GroundSurface.body_id(kind,GroundSurface.at(app.world_root as GeneratedWorld,feet)),feet)
 
 func _physics_process(delta: float) -> void:
 	if app==null or particles==null or not app.started or app.player==null or not is_instance_valid(app.player): return

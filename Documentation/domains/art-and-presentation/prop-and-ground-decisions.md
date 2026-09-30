@@ -126,6 +126,18 @@ After A4.7 the stone ground is the natural rock tile: gravel follows its
 cracks, and the moss cushions take the painted moss's own tones (same
 colour as the ground).
 
+## 2026-09-30 — Every mob in the cover (user decisions, binding)
+
+All mobs, not only slime, fox and moosling, leave prints in snow and sand
+and push the cover like the player; this binds every future mob too.
+Creatures keep their body on the ground and lift only their sprite, which
+the cover reads generically. In deep snow small mobs vanished (up to 0.65 m
+of snow on hills against a 0.67 m slime): of "sink fully", "stand on top"
+and "sink a share", the user chose **sink a share**: every creature sinks at
+most a quarter of its height (the slime a tenth, its eyes sit low), the
+snow round and in front of it dips into a bowl. The slime's real sun shadow
+falls into that hollow (user chose the real shadow over none).
+
 ## 2026-09-29 — No cover through structures (user decision, binding)
 
 Ground cover, snow and sand never grow through player-built pieces, floors

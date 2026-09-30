@@ -4,6 +4,7 @@
   "blend": "art/blender/characters/rifthollow/rifthollow_master.blend",
   "direction_root": "RIFTHOLLOW_ROOT",
   "rig": "RIFTHOLLOW_RIG",
+  "prefix": "RIFTHOLLOW",
   "bands": {
     "deep": [
       5,
@@ -484,6 +485,936 @@
         "NW"
       ],
       "frame_count_rationale": "A4.5 waking, 5 held poses (user 2026-09-28, review 4): onto the elbows, sitting up, legs off the bed on the foot edge, standing at the foot end, a stretch; the game places the body at the foot end."
+    },
+    "turn": {
+      "action": "RIFTHOLLOW_TURN",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "phases": {
+        "left": [
+          0,
+          1
+        ],
+        "right": [
+          2,
+          3
+        ]
+      },
+      "frame_semantics": [
+        "turning left: head leads, inner foot steps out",
+        "turning left: torso follows, outer foot catches up",
+        "turning right: head leads, inner foot steps out",
+        "turning right: torso follows, outer foot catches up"
+      ],
+      "frame_count_rationale": "two steps per turn side: one head-led step and one catch-up step read as a weight shift at 100 ms per octant",
+      "pose_style_level": "neutral (user 2026-09-30)"
+    },
+    "run_turn": {
+      "action": "RIFTHOLLOW_RUN_TURN",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "brake, still facing the old way",
+        "side-on pivot",
+        "push-off into the new facing",
+        "run contact"
+      ],
+      "frame_count_rationale": "brake, pivot, push-off, contact: the physics reverse the velocity in ~0.56 s, the clip covers the first 0.4 s",
+      "pose_style_level": "neutral (user 2026-09-30)"
+    },
+    "walk_start": {
+      "action": "RIFTHOLLOW_WALK_START",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "weight forward, back foot peels off",
+        "first stride (walk contact follows)"
+      ],
+      "frame_count_rationale": "the body reaches walk speed in ~0.14 s; two poses cover it without sliding feet",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "walk_stop": {
+      "action": "RIFTHOLLOW_WALK_STOP",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "back foot closes up",
+        "settle (small squash), then idle"
+      ],
+      "frame_count_rationale": "the body stops in ~0.1 s; one closing step plus a held settle",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "run_start": {
+      "action": "RIFTHOLLOW_RUN_START",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "low push-off",
+        "knee drive (run contact follows)"
+      ],
+      "frame_count_rationale": "push-off and drive: the two beats of a sprint start",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "run_stop": {
+      "action": "RIFTHOLLOW_RUN_STOP",
+      "frame_start": 1,
+      "frame_end": 7,
+      "sample_frames": [
+        1,
+        4,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "braking skid, heel forward, leaning back",
+        "catch (squash)",
+        "upright, then idle"
+      ],
+      "frame_count_rationale": "the body stops in ~0.2 s (skid frames 0-1), the held upright pose blends into idle",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "run_to_walk": {
+      "action": "RIFTHOLLOW_RUN_TO_WALK",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "straightening, long stride",
+        "arms drop out of the pump (walk follows)"
+      ],
+      "frame_count_rationale": "the body slows to walk speed in ~0.1 s; two poses bridge lean and gait",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "strike_right": {
+      "action": "RIFTHOLLOW_STRIKE_RIGHT",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "phases": {
+        "contact": 1,
+        "cancel": 3
+      },
+      "frame_semantics": [
+        "wind-up: torso twisted away, arm cocked",
+        "contact: lunge, arm out in front (element slash leaves the hand)",
+        "follow-through across the body",
+        "recover (cancellable)"
+      ],
+      "frame_count_rationale": "wind-up, contact, follow-through, recover at 100 ms: 0.4 s against the rift tool's 0.35 s cooldown so the combo chains from the recover frame",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "strike_left": {
+      "action": "RIFTHOLLOW_STRIKE_LEFT",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "phases": {
+        "contact": 1,
+        "cancel": 3
+      },
+      "frame_semantics": [
+        "wind-up: torso twisted away, arm cocked",
+        "contact: lunge, arm out in front (element slash leaves the hand)",
+        "follow-through across the body",
+        "recover (cancellable)"
+      ],
+      "frame_count_rationale": "wind-up, contact, follow-through, recover at 100 ms: 0.4 s against the rift tool's 0.35 s cooldown so the combo chains from the recover frame",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "idle_look": {
+      "action": "RIFTHOLLOW_IDLE_LOOK",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        300,
+        500,
+        200,
+        300,
+        500,
+        300
+      ],
+      "frame_semantics": [
+        "glance left",
+        "look further, head tilted (held)",
+        "back to the front",
+        "glance right",
+        "over the shoulder (held)",
+        "settle"
+      ],
+      "frame_count_rationale": "two looks with a held beat each; the holds carry it, not in-betweens",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "idle_stretch": {
+      "action": "RIFTHOLLOW_IDLE_STRETCH",
+      "frame_start": 1,
+      "frame_end": 13,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        400,
+        300,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "arms rise sideways",
+        "full stretch on the toes (held)",
+        "lean to one side",
+        "arms drop",
+        "shake out"
+      ],
+      "frame_count_rationale": "rise, peak, lean, release, shake: the five beats of a stretch",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "idle_yawn": {
+      "action": "RIFTHOLLOW_IDLE_YAWN",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        300,
+        600,
+        400,
+        300
+      ],
+      "frame_semantics": [
+        "shoulders up, head back",
+        "the yawn, hand beside the head (held)",
+        "slump",
+        "head shake"
+      ],
+      "frame_count_rationale": "evening/night variant of the stretch: long hold on the yawn, a slump after",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "idle_hand": {
+      "action": "RIFTHOLLOW_IDLE_HAND",
+      "frame_start": 1,
+      "frame_end": 13,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        400,
+        400,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "hand comes up",
+        "held and looked at (glow)",
+        "closer, the lines flare (glow)",
+        "closing and lowering",
+        "down"
+      ],
+      "frame_count_rationale": "the game pulses the energy-line glow during frames 1-2",
+      "phases": {
+        "glow": [
+          1,
+          2
+        ]
+      },
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "idle_shiver": {
+      "action": "RIFTHOLLOW_IDLE_SHIVER",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "shake left",
+        "shake right",
+        "shake left",
+        "shake right, deepest hunch"
+      ],
+      "frame_count_rationale": "fast 100 ms shake; the game repeats it a few times in snow and on cold nights",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "idle_wipe": {
+      "action": "RIFTHOLLOW_IDLE_WIPE",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        300,
+        200,
+        400
+      ],
+      "frame_semantics": [
+        "hand up beside the head",
+        "sweep across the brow line",
+        "flick to the side",
+        "tired slump"
+      ],
+      "frame_count_rationale": "desert heat: sweep, flick and slump read at 4 poses",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "idle_shake": {
+      "action": "RIFTHOLLOW_IDLE_SHAKE",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "twist left",
+        "twist right",
+        "twist left",
+        "settle"
+      ],
+      "frame_count_rationale": "a quick shiver-shake in rain; 100 ms twists",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "channel": {
+      "action": "RIFTHOLLOW_CHANNEL",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "hand reaching up toward the focus",
+        "pulse"
+      ],
+      "frame_count_rationale": "held while a Shape/Dissolve stroke is drawn and the body stands; two poses pulse",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "hurt": {
+      "action": "RIFTHOLLOW_HURT",
+      "frame_start": 1,
+      "frame_end": 7,
+      "sample_frames": [
+        1,
+        4,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "recoil",
+        "hunch",
+        "recover"
+      ],
+      "frame_count_rationale": "a hit reads in 0.4 s without taking control away",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "interact": {
+      "action": "RIFTHOLLOW_INTERACT",
+      "frame_start": 1,
+      "frame_end": 7,
+      "sample_frames": [
+        1,
+        4,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "reach",
+        "touch (held)",
+        "retract"
+      ],
+      "frame_count_rationale": "E at doors, chests, the core and Ancient traces",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "wave": {
+      "action": "RIFTHOLLOW_WAVE",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "arm comes up",
+        "wave out",
+        "wave in",
+        "wave out",
+        "wave in",
+        "lower"
+      ],
+      "frame_count_rationale": "co-op emote: two waves beside the head",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-09-30)"
+    },
+    "sit_down": {
+      "action": "RIFTHOLLOW_SIT_DOWN",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "squat",
+        "hips to the ground, hands behind"
+      ],
+      "frame_count_rationale": "into the ground sit (key Y); the loop follows",
+      "pose_style_level": "neutral (user 2026-09-30)"
+    },
+    "sit": {
+      "action": "RIFTHOLLOW_SIT",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        800,
+        800
+      ],
+      "frame_semantics": [
+        "leaning back on the hands, breathing in",
+        "breathing out"
+      ],
+      "frame_count_rationale": "slow breathing hold",
+      "pose_style_level": "neutral (user 2026-09-30)"
+    },
+    "sit_up": {
+      "action": "RIFTHOLLOW_SIT_UP",
+      "frame_start": 1,
+      "frame_end": 7,
+      "sample_frames": [
+        1,
+        4,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "feet drawn in, push off",
+        "rising out of the squat",
+        "standing"
+      ],
+      "frame_count_rationale": "out of the ground sit and the rest",
+      "pose_style_level": "neutral (user 2026-09-30)"
+    },
+    "rest_down": {
+      "action": "RIFTHOLLOW_REST_DOWN",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "squat",
+        "onto the ground, knees up"
+      ],
+      "frame_count_rationale": "into the rest (key Y at night or after a long sprint)",
+      "pose_style_level": "neutral (user 2026-09-30)"
+    },
+    "rest": {
+      "action": "RIFTHOLLOW_REST",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        900,
+        900
+      ],
+      "frame_semantics": [
+        "knees hugged, looking up, breathing in",
+        "breathing out"
+      ],
+      "frame_count_rationale": "slow breathing hold",
+      "pose_style_level": "neutral (user 2026-09-30)"
+    },
+    "sit_edge_down": {
+      "action": "RIFTHOLLOW_SIT_EDGE_DOWN",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "squat at the edge",
+        "onto the edge, legs slide over"
+      ],
+      "frame_count_rationale": "into the edge sit (key Y at a drop)",
+      "pose_style_level": "neutral (user 2026-09-30)"
+    },
+    "sit_edge": {
+      "action": "RIFTHOLLOW_SIT_EDGE",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        300,
+        300,
+        300,
+        300
+      ],
+      "frame_semantics": [
+        "left leg forward",
+        "legs hang",
+        "right leg forward",
+        "legs hang"
+      ],
+      "frame_count_rationale": "alternating leg swing, 4 poses",
+      "pose_style_level": "neutral (user 2026-09-30)"
+    },
+    "sit_edge_up": {
+      "action": "RIFTHOLLOW_SIT_EDGE_UP",
+      "frame_start": 1,
+      "frame_end": 7,
+      "sample_frames": [
+        1,
+        4,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "push up, knee onto the edge",
+        "rising out of the squat",
+        "standing"
+      ],
+      "frame_count_rationale": "out of the edge sit",
+      "pose_style_level": "neutral (user 2026-09-30)"
+    },
+    "sit_chair_down": {
+      "action": "RIFTHOLLOW_SIT_CHAIR_DOWN",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "bending over the seat",
+        "sitting down"
+      ],
+      "frame_count_rationale": "E at a chair",
+      "directions": [
+        "NE",
+        "SE",
+        "SW",
+        "NW"
+      ],
+      "pose_style_level": "neutral (user 2026-09-30)"
+    },
+    "sit_chair": {
+      "action": "RIFTHOLLOW_SIT_CHAIR",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        800,
+        800
+      ],
+      "frame_semantics": [
+        "upright, breathing in",
+        "breathing out"
+      ],
+      "frame_count_rationale": "slow breathing hold",
+      "directions": [
+        "NE",
+        "SE",
+        "SW",
+        "NW"
+      ],
+      "pose_style_level": "neutral (user 2026-09-30)"
+    },
+    "sit_chair_up": {
+      "action": "RIFTHOLLOW_SIT_CHAIR_UP",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "leaning forward to rise",
+        "standing"
+      ],
+      "frame_count_rationale": "E again or movement",
+      "directions": [
+        "NE",
+        "SE",
+        "SW",
+        "NW"
+      ],
+      "pose_style_level": "neutral (user 2026-09-30)"
     }
   },
   "pose_styles_note": "Per-animation pose exaggeration (user decision 2026-09-25): walk and idle 'deutlich', everything else neutral (no pose_style = neutral)."

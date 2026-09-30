@@ -24,11 +24,22 @@ GAME = REPO / "game"
 REGISTRY = GAME / "assets" / "registry" / "assets.json"
 DIR_NAMES = {"N": "north", "NE": "north-east", "E": "east", "SE": "south-east",
              "S": "south", "SW": "south-west", "W": "west", "NW": "north-west"}
+# Turn, transitions, strike combo, idle variants, gestures and sits (user
+# request 2026-09-30; styles picked per clip in the clip review page).
+CLIPS_2026_09_30 = ["turn", "run_turn", "walk_start", "walk_stop", "run_start", "run_stop", "run_to_walk",
+                    "strike_right", "strike_left", "idle_look", "idle_stretch", "idle_yawn", "idle_hand", "idle_shiver", "idle_wipe", "idle_shake",
+                    "channel", "hurt", "interact", "wave", "sit_down", "sit", "sit_up", "rest_down", "rest",
+                    "sit_edge_down", "sit_edge", "sit_edge_up", "sit_chair_down", "sit_chair", "sit_chair_up"]
 EXPORT_ANIMATIONS = ["idle", "walk", "run", "jump", "sprint_jump", "fall",
                      # A4.5 (user pose approval 2026-09-28, review round 5): four directions each
-                     "climb", "climb_exit", "lie_down", "sleep", "get_up"]
+                     "climb", "climb_exit", "lie_down", "sleep", "get_up", *CLIPS_2026_09_30]
 CLIP_APPROVALS = {name: "User pose approval 2026-09-28 (A4.5 review round 5, style neutral)"
                   for name in ("climb", "climb_exit", "lie_down", "sleep", "get_up")}
+# Style per clip picked by the user in the clip review page (2026-09-30);
+# the level is recorded in character.json.
+_SPECS = json.loads((TOOLS / "characters" / "rifthollow" / "character.json").read_text())["animations"]
+CLIP_APPROVALS.update({name: f"User style pick 2026-09-30 (clip review page, style {_SPECS[name]['pose_style_level'].split()[0]})"
+                       for name in CLIPS_2026_09_30})
 # Game world height of one frame (player.gd VISUAL_LOGICAL_HEIGHT) vs the
 # pipeline camera's world height of one frame (profile ortho_scale). 3.4 m
 # since the size check of 2026-09-29 (was 4.2: the player read as 2.2 m).

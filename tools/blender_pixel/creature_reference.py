@@ -1,10 +1,15 @@
 """Cut a creature design reference sheet into per-direction views and derive the sprite palette
-(plain Python + Pillow). Shared by the fragment mobs; the Fadenfuchs keeps its own scripts.
+(plain Python + Pillow). Shared by the fragment mobs, the Fadenfuchs and the Moosling.
 
     python3 tools/blender_pixel/creature_reference.py <creature> [--frame] [--palette N [--write]]
 
-character.json "reference":
+character.json "reference" (creatures without one, e.g. the Moosling, only derive the palette from their
+already cut "reference_dir"):
 - sheet / sheet_sha256: the sheet in the repo (checked, never edited).
+- search_boxes: {direction: [x0, y0, x1, y1]} for a sheet with a transparent background (Fadenfuchs): each
+  view is the tight box of the pixels with alpha >= alpha_min inside its search box; fainter fringe pixels
+  become transparent. Otherwise the views are the connected parts of the region (background, region,
+  layout, rows, cuts_x below).
 - background: {"mode": "magenta", "min_excess": d} (magenta key incl. its anti-aliased fringe: red and
   blue both at least d above green)
   or {"mode": "flood", "min_luma": l, "max_sat": s}: the background is every pixel reachable from the
@@ -18,8 +23,9 @@ character.json "reference":
 Views go to <dir>/views/<direction name>.png with provenance.json (sha256 of every file).
 --frame writes <dir>/frame<N>/<direction name>.png: each view scaled like South to the render's South
 height ("frame_fit") and stood on the frame's ground row (comparison page only, not pixel-exact).
---palette N: frequency-weighted median cut over all cut views plus the reserved bands; --write stores it
-as character.json "palette".
+--palette N: frequency-weighted median cut over all cut views plus the reserved bands (outline, energy and
+face band: rendered exactly, kept out of the quantisation; a derived colour equal to one is dropped so the
+glow band stays unique); --write stores it as character.json "palette".
 """
 from __future__ import annotations
 
@@ -119,13 +125,29 @@ def _reading_order(parts: list, rows: int) -> list:
     return ordered
 
 
-def cut(creature: str) -> dict:
-    char = json.loads(_char_path(creature).read_text())
-    ref = char["reference"]
-    src = REPO / ref["sheet"]
-    if _sha(src) != ref["sheet_sha256"]:
-        raise SystemExit("reference sheet changed: " + ref["sheet"])
-    sheet = Image.open(src).convert("RGBA")
+def _box_views(sheet: Image.Image, ref: dict) -> dict[str, tuple[Image.Image, list[int]]]:
+    """Views of a transparent sheet: the alpha >= alpha_min box inside each search box, plus margin."""
+    px = sheet.load()
+    m, alpha_min = ref["margin"], ref["alpha_min"]
+    views = {}
+    for d, (sx0, sy0, sx1, sy1) in ref["search_boxes"].items():
+        pts = [(x, y) for y in range(sy0, sy1) for x in range(sx0, sx1) if px[x, y][3] >= alpha_min]
+        if not pts:
+            raise SystemExit(f"search box {d}: no pixel with alpha >= {alpha_min}")
+        x0, y0 = min(x for x, _ in pts), min(y for _, y in pts)
+        x1, y1 = max(x for x, _ in pts) + 1, max(y for _, y in pts) + 1
+        view = sheet.crop((x0 - m, y0 - m, x1 + m, y1 + m))
+        vp = view.load()
+        for y in range(view.height):
+            for x in range(view.width):
+                if vp[x, y][3] < alpha_min:
+                    vp[x, y] = (0, 0, 0, 0)
+        views[d] = (view, [x0, y0, x1, y1])
+    return views
+
+
+def _part_views(creature: str, sheet: Image.Image, ref: dict) -> dict[str, tuple[Image.Image, list[int]]]:
+    """Views of a sheet with a backdrop: the connected foreground parts of the region in layout order."""
     region = ref["region"]
     bg = background_mask(sheet, ref["background"], region)
     for x in ref.get("cuts_x", []):  # separates views that touch on the sheet (region px)
@@ -137,10 +159,8 @@ def cut(creature: str) -> dict:
         raise SystemExit(f"{creature}: found {len(parts)} parts >= {MIN_VIEW_AREA} px, layout needs "
                          f"{len(layout)}: {sorted(parts, reverse=True)}")
     parts = _reading_order(parts, ref["rows"])
-    out_dir = REPO / ref["dir"] / "views"
-    out_dir.mkdir(parents=True, exist_ok=True)
     m = ref["margin"]
-    prov = {"sheet": ref["sheet"], "sheet_sha256": ref["sheet_sha256"], "layout": layout, "views": {}}
+    views = {}
     for d, (_area, bx0, by0, bx1, by1) in zip(layout, parts):
         if d == "_":
             continue
@@ -150,16 +170,32 @@ def cut(creature: str) -> dict:
             for x in range(bx0, bx1):
                 if not bg[y][x]:
                     vp[x - bx0 + m, y - by0 + m] = sp[region[0] + x, region[1] + y]
+        views[d] = (view, [region[0] + bx0, region[1] + by0, region[0] + bx1, region[1] + by1])
+    return views
+
+
+def cut(creature: str) -> dict:
+    char = json.loads(_char_path(creature).read_text())
+    ref = char["reference"]
+    src = REPO / ref["sheet"]
+    if _sha(src) != ref["sheet_sha256"]:
+        raise SystemExit("reference sheet changed: " + ref["sheet"])
+    sheet = Image.open(src).convert("RGBA")
+    views = _box_views(sheet, ref) if "search_boxes" in ref else _part_views(creature, sheet, ref)
+    out_dir = REPO / ref["dir"] / "views"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    prov = {"sheet": ref["sheet"], "sheet_sha256": ref["sheet_sha256"], "layout": ref.get("layout"), "views": {}}
+    for d, (view, (x0, y0, x1, y1)) in views.items():
         p = out_dir / f"{NAMES[d]}.png"
         view.save(p)
-        prov["views"][d] = {"file": str(p.relative_to(REPO)),
-                            "sheet_box": [region[0] + bx0, region[1] + by0, region[0] + bx1, region[1] + by1],
-                            "size": [bx1 - bx0, by1 - by0], "sha256": _sha(p)}
+        prov["views"][d] = {"file": str(p.relative_to(REPO)), "sheet_box": [x0, y0, x1, y1],
+                            "size": [x1 - x0, y1 - y0], "sha256": _sha(p)}
     (REPO / ref["dir"] / "provenance.json").write_text(json.dumps(prov, indent=1) + "\n")
     return prov
 
 
 def frame_views(creature: str, prov: dict) -> None:
+    """Scale every view like South to the render's South height and stand it on the ground row."""
     char = json.loads(_char_path(creature).read_text())
     ref = char["reference"]
     fit = ref["frame_fit"]
@@ -187,10 +223,12 @@ def frame_views(creature: str, prov: dict) -> None:
 
 
 def derive_palette(creature: str, colours: int) -> list[list[int]]:
-    """Frequency-weighted median cut of the cut views; reserved bands appended unchanged."""
+    """Frequency-weighted median cut of the cut views (reference "dir"/views, else "reference_dir"), so the
+    dominant body colours keep several steps; reserved bands appended unchanged."""
     char = json.loads(_char_path(creature).read_text())
+    views = REPO / char["reference"]["dir"] / "views" if "reference" in char else REPO / char["reference_dir"]
     pixels = []
-    for view in sorted((REPO / char["reference"]["dir"] / "views").glob("*.png")):
+    for view in sorted(views.glob("*.png")):
         pixels += [p[:3] for p in Image.open(view).convert("RGBA").get_flattened_data() if p[3] >= 128]
     strip = Image.new("RGB", (len(pixels), 1))
     strip.putdata(pixels)
@@ -209,20 +247,25 @@ def main() -> None:
     ap.add_argument("--palette", type=int)
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
-    prov = cut(a.creature)
-    print(json.dumps({d: v["size"] for d, v in prov["views"].items()}))
-    if a.frame:
-        frame_views(a.creature, prov)
+    if "reference" in json.loads(_char_path(a.creature).read_text()):
+        prov = cut(a.creature)
+        print(json.dumps({d: v["size"] for d, v in prov["views"].items()}))
+        if a.frame:
+            frame_views(a.creature, prov)
+    elif a.frame:
+        raise SystemExit(f"{a.creature}: --frame needs a character.json \"reference\" sheet")
     if a.palette:
         palette = derive_palette(a.creature, a.palette)
         print(json.dumps(palette))
         if a.write:
             path = _char_path(a.creature)
-            char = json.loads(path.read_text())
+            raw = path.read_text()
+            char = json.loads(raw)
             char["palette"] = palette
             char["palette_note"] = (f"creature_reference.py --palette {a.palette}: frequency-weighted median cut of "
                                     "the cut reference views + the reserved bands")
-            path.write_text(json.dumps(char, indent=1, ensure_ascii=False) + "\n")
+            # keep the file's own encoding style (escaped or literal non-ASCII) so a rewrite stays a small diff
+            path.write_text(json.dumps(char, indent=1, ensure_ascii=raw.isascii()) + "\n")
 
 
 if __name__ == "__main__":

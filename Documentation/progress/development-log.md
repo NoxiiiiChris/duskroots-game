@@ -24,6 +24,33 @@ User decisions in four question rounds (branch `claude/keen-margulis-6512f6`):
   banner; the archive is outside the naming audit; the project-state pages
   were split into current pages and `history/2026-09-23/`.
 
+## 2026-09-30 — Rifthollow animation package: 31 clips and their integration
+
+Built on `feature/rifthollow-anims` (commits `5d691fd7`, `0404b5fe`,
+`caaefa11`, `44cdd840`, merge `9ec6b35c`), merged into `main` 2026-09-30.
+Blender pixel pipeline: 31 new Rifthollow clips (turn, run turn, walk/run
+start and stop, run-to-walk, strike right/left, six idle variants, channel,
+hurt, interact, wave, ground/rest/edge/chair sits) in
+`tools/blender_pixel/characters/rifthollow/` (`actions_moves.py`,
+`actions_life.py`, `actions_sit.py` on the shared `pose_kit.py`); the user
+picked the style per group on the clip review page (`clip_review.py`): turn,
+run turn and all sits neutral, everything else deutlich. 304 directional
+clips, 1184 frames; the 11 older clips stayed bit-identical; backup
+`~/Desktop/Duskroot_Archive/2026-09-30_rifthollow_before_new_clips.zip`.
+Game: `PlayerClips` (turn, transitions, idle variants with rain, snow/night,
+desert and evening context, gestures, channel pose), `PlayerSeat` (sit key
+C / pad Y, rest, edge sit, chair at E), `PlayerStrike` (two-hit combo;
+the rift tool's slash and hit fire at the contact frame). The dead punch path
+(`start_punch`, `attack_started`/`attack_ended`, the `MobDirector` punch hit)
+and the dead player `sleeping` state were removed;
+`SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` went from 128 to 512. Sounds: 32
+events / 96 takes (sit, rise and skid per surface, chair, stretch, shiver;
+yawn reuses `sfx_vox_yawn`), hook `Player.body_sound(kind)`. User test fixes:
+stopping after a walk no longer keeps a slow walk clip, the wave hand sits
+beside the head, the edge sit works on mountain cliffs. Wave has key V only
+(pad binding later). Physics, movement and input are unchanged. Details:
+[docs/pipeline/README.md](../../docs/pipeline/README.md#rifthollow-clips-2026-09-30-integrated).
+
 ## 2026-09-30 — Terrain job queue: evicted chunks drop their waiting jobs
 
 Bug fix on `fix/terrain-job-eviction` (from `main` `6d7c8a5e`; the merge

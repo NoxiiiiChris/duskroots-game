@@ -23,14 +23,30 @@ const ACTOR_GROUP := "ground_cover_actors"
 ## in front of it, so the feet stand in the grass.
 const DEPTH_RADIUS_META := "sprite_depth_radius"
 const DEFAULT_DEPTH_RADIUS := 0.35
+## Creatures keep their body on the ground and lift only their sprite
+## (`visual`) to hop or fly (slime, fox, moosling, fragment mobs; binding
+## for every new mob, user 2026-09-30: all mobs leave prints): above
+## LIFT_METRES they are in the air, falling as fast as the sprite sinks. The
+## player moves by physics (is_on_floor, velocity).
+const LIFT_METRES := 0.01
+## Share of its body height (collision capsule) an actor sinks into a layer
+## at most (user 2026-09-30: small mobs never vanish in deep snow); SINK_META
+## overrides it in metres, 0 = as deep as the layer (the player: only its
+## feet sink anyway).
+const SINK_SHARE := 0.25
+const SINK_META := "cover_sink_metres"
 const MAX_ACTORS := 16
 const MAX_TRAIL := 48
 const ACTIVE_METRES := 30.0
 ## An actor's push radius round its feet (bends and flattens the grass; also
 ## the sideways reach of its depth window); actors without it push
-## PUSH_METRES, the player's. Creatures scale theirs with their body (user
-## 2026-09-29); their trail scales alike.
+## PUSH_METRES, the player's; the depth window scales with it.
+## Creatures scale theirs with their body (user 2026-09-29); their trail
+## scales alike.
 const PUSH_RADIUS_META := "cover_push_radius"
+## A sprite's half width over the larger of its push radius and footprint
+## (contact shadow): the depth window's half width.
+const SPRITE_WIDTH_SHARE := 1.5
 ## Default push radius round a foot, trail stamp spacing and radius.
 const PUSH_METRES := 0.5
 const TRAIL_STEP := 0.35
@@ -83,6 +99,7 @@ var _next_trail := 0
 var _last_stamp: Dictionary = {}     # instance id -> Vector2 (last trail stamp)
 var _last_print: Dictionary = {}     # instance id -> Vector2 (last print in a layer)
 var _airborne: Dictionary = {}       # instance id -> fastest fall (m/s) while in the air
+var _lifts: Dictionary = {}          # instance id -> sprite lift last frame (m)
 var _print_side: Dictionary = {}     # instance id -> 0 left foot next, 1 right
 var _emitters: Dictionary = {}       # instance id -> {PARTICLES kind -> CPUParticles3D}
 var _queued: Dictionary = {}         # "chunk key|quadrant" -> [body, origin, quadrant]
@@ -97,7 +114,7 @@ func configure(owner_world: GeneratedWorld) -> void:
 	_trail.resize(MAX_TRAIL)
 	_trail.fill(Vector4.ZERO)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if world==null: return
 	var now := Time.get_ticks_msec()/1000.0
 	var focus: Vector3 = world.focus
@@ -114,21 +131,38 @@ func _process(_delta: float) -> void:
 	shadows.resize(MAX_ACTORS)
 	var radii := PackedFloat32Array()
 	radii.resize(MAX_ACTORS)
+	var widths := PackedFloat32Array()
+	widths.resize(MAX_ACTORS)
+	var sinks := PackedFloat32Array()
+	sinks.resize(MAX_ACTORS)
 	var seen := {}
 	for index in range(mini(actors.size(),MAX_ACTORS)):
 		var actor: Node3D = actors[index]
 		var feet := actor.global_position
 		var push := float(actor.get_meta(PUSH_RADIUS_META,PUSH_METRES))
-		slots[index] = Vector4(feet.x,feet.y,feet.z,push)
+		var id := actor.get_instance_id()
+		seen[id] = true
+		# In the air by physics (the player) or by its lifted sprite (creatures).
+		var body := actor as CharacterBody3D
+		var standing := body!=null and body.is_on_floor()
+		var physical := body!=null and not standing and body.velocity.y!=0.0
+		var lift := 0.0 if physical else _sprite_lift(actor)
+		var falling := -body.velocity.y if physical else 0.0
+		if not physical and delta>0.0: falling = maxf(0.0,(float(_lifts.get(id,lift))-lift)/delta)
+		_lifts[id] = lift
+		var in_air := physical or lift>LIFT_METRES
+		# A flying creature pushes no grass far below it.
+		slots[index] = Vector4(feet.x,feet.y+lift,feet.z,push)
 		radii[index] = float(actor.get_meta(DEPTH_RADIUS_META,DEFAULT_DEPTH_RADIUS))
+		widths[index] = push*SPRITE_WIDTH_SHARE
+		sinks[index] = float(actor.get_meta(SINK_META)) if actor.has_meta(SINK_META) else _body_height(actor)*SINK_SHARE
 		# Its contact shadow (shrinks while airborne) falls on the grass.
 		var shadow := actor.get("contact_shadow") as Node3D
 		if shadow!=null and shadow.is_inside_tree() and shadow.visible:
 			var at := shadow.global_position
 			var scale := shadow.global_transform.basis.get_scale()
 			shadows[index] = Vector4(at.x,at.z,scale.x*0.5,scale.z*0.5)
-		var id := actor.get_instance_id()
-		seen[id] = true
+			widths[index] = maxf(push,scale.x*0.5)*SPRITE_WIDTH_SHARE
 		var sets := ground_sets(feet)
 		var covered := not sets[1].is_empty()
 		# The player's see-through silhouette starts above the cover.
@@ -136,12 +170,12 @@ func _process(_delta: float) -> void:
 		var here := Vector2(feet.x,feet.z)
 		# Stamps scale with the push, so a small creature's trail stays closed.
 		var ratio := push/PUSH_METRES
-		if covered and GroundCover.has_layer(sets[1]): _press(actor,id,sets[1],ratio,now)
+		if covered and GroundCover.has_layer(sets[1]): _press(actor,id,sets[1],ratio,now,in_air,falling)
 		else:
 			# A fall only counts while it ends in a layer.
 			_airborne.erase(id)
 			_last_print.erase(id)
-		if covered and GroundCover.has_tufts(sets[1]) and (not _last_stamp.has(id) or (_last_stamp[id] as Vector2).distance_to(here)>=TRAIL_STEP*ratio):
+		if covered and not in_air and GroundCover.has_tufts(sets[1]) and (not _last_stamp.has(id) or (_last_stamp[id] as Vector2).distance_to(here)>=TRAIL_STEP*ratio):
 			_last_stamp[id] = here
 			_trail[_next_trail] = Vector4(feet.x,feet.z,now,TRAIL_METRES*ratio)
 			_next_trail = (_next_trail+1)%MAX_TRAIL
@@ -150,7 +184,7 @@ func _process(_delta: float) -> void:
 		if not seen.has(id):
 			for emitter: Node in (_emitters[id] as Dictionary).values(): emitter.queue_free()
 			_emitters.erase(id)
-	for per_actor: Dictionary in [_last_stamp,_last_print,_airborne,_print_side]:
+	for per_actor: Dictionary in [_last_stamp,_last_print,_airborne,_print_side,_lifts]:
 		for id: int in per_actor.keys():
 			if not seen.has(id): per_actor.erase(id)
 	GroundCover.trail().flush(now,GroundCover.slowest_drift())
@@ -165,6 +199,8 @@ func _process(_delta: float) -> void:
 			material.set_shader_parameter("actors",slots)
 			material.set_shader_parameter("actor_shadows",shadows)
 			material.set_shader_parameter("actor_depth_radius",radii)
+			material.set_shader_parameter("actor_depth_width",widths)
+	for material: ShaderMaterial in layers: material.set_shader_parameter("actor_sink",sinks)
 	for material: ShaderMaterial in layers: material.set_shader_parameter("now_ticks",ticks)
 	for material: ShaderMaterial in tufts:
 		material.set_shader_parameter("trail",trail)
@@ -330,16 +366,14 @@ func _particles(actor: Node3D, id: int, ground: String, covered: String) -> void
 
 ## Presses an actor's prints into a layer set (see PRINT_*) and, when it
 ## lands hard, a crater and a burst.
-func _press(actor: Node3D, id: int, texture_set: String, ratio: float, now: float) -> void:
+func _press(actor: Node3D, id: int, texture_set: String, ratio: float, now: float, in_air: bool, falling: float) -> void:
 	var style := GroundCover.style_of(texture_set)
 	var trail := GroundCover.trail()
 	var drift := float(style.drift_seconds)
 	var feet := actor.global_position
 	var here := Vector2(feet.x,feet.z)
-	var body := actor as CharacterBody3D
-	var grounded := body==null or body.is_on_floor()
-	if not grounded:
-		_airborne[id] = maxf(float(_airborne.get(id,0.0)),-body.velocity.y)
+	if in_air:
+		_airborne[id] = maxf(float(_airborne.get(id,0.0)),falling)
 		return
 	if float(_airborne.get(id,0.0))>LAND_SPEED:
 		trail.stamp(feet.x,feet.z,LAND_RADIUS*ratio,LAND_RADIUS*ratio,Vector2.ZERO,1.0,now,drift)
@@ -356,6 +390,19 @@ func _press(actor: Node3D, id: int, texture_set: String, ratio: float, now: floa
 	var aside := Vector2(-step.y,step.x).normalized()*PRINT_OFFSET*ratio*side
 	trail.stamp(feet.x+aside.x,feet.z+aside.y,PRINT_ACROSS*ratio,PRINT_ALONG*ratio,step,float(style.print_depth),now,drift)
 	_last_print[id] = here
+
+## An actor's body height: its collision capsule's (every actor stands in
+## one), 0 without.
+static func _body_height(actor: Node3D) -> float:
+	for child: Node in actor.get_children():
+		var shape := child as CollisionShape3D
+		if shape!=null and shape.shape is CapsuleShape3D: return (shape.shape as CapsuleShape3D).height
+	return 0.0
+
+## How high a creature lifts its sprite above its feet (m).
+static func _sprite_lift(actor: Node3D) -> float:
+	var visual := actor.get("visual") as Node3D
+	return visual.position.y if visual!=null else 0.0
 
 ## One burst of a set's "burst" tones thrown aside
 ## at `at`; the emitter frees itself when done.

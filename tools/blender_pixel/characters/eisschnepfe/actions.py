@@ -1,6 +1,6 @@
 """Eisschnepfe Blender Actions (key poses only; keying in tools/blender_pixel/creature_actions.py).
 
-Bone axes (creature_master aligns rolls):
+Bone axes (creature_rig.py aligns rolls):
 - COG stands on the ground (local Y = up): loc Y lifts/lowers the body, rot X leans, scale squashes.
 - BODY / NECK / HEAD point forward (local Z = up): rot X + lifts the front, rot Z turns.
 - TAIL.1-2 and TAIL_LOW point back: rot X + lifts the tip, rot Z swings it sideways.

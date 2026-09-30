@@ -17,8 +17,9 @@ what is open right now.
     icons), basalt and slag props for A4.9, the replacement of the remaining
     tile-pack assets with own art before A9, ruins as Blender props;
   - ground cover: the ash-field cover (A4.9);
-  - creatures and animation: the Rifthollow punch, sit and sleep clips; the
-    merge of the creature_master split branch;
+  - creatures and animation: a gamepad binding for the wave emote (key V
+    today; later an emote wheel), whether a sleep clip comes (the dead
+    sleeping state was removed), the creature re-render for A7;
   - audio: the check at every phase end; more music from the user;
   - Ancients: the teasers, models last;
   - promo: clip 03 waits for the user's capture release.
