@@ -285,6 +285,12 @@ func sync_occlusion() -> void:
 		sprite_material.set_shader_parameter("sprite_texture",frame_texture)
 		occluded_material.set_shader_parameter("sprite_texture",frame_texture)
 
+## The see-through silhouette starts this high above the feet: the ground
+## cover's height where the player stands (GroundCoverField), so feet in
+## grass, reeds or snow never shine through it.
+func set_cover_height(metres: float) -> void:
+	if occluded_material!=null: occluded_material.set_shader_parameter("floor_metres",metres)
+
 func build_white_glow_overlay() -> void:
 	sprite_glow_material = ShaderMaterial.new()
 	sprite_glow_material.shader = WHITE_GLOW_SHADER

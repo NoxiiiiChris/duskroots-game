@@ -157,6 +157,9 @@ var _far := false
 const PAD_HEAD := 1.9
 ## Pad LB was held for a chord (undo/redo, a stroke): no rotation on release.
 var _chorded := false
+## Game-time clock of the crystal's bob and spin (frame-exact under a fixed
+## frame rate, e.g. promo captures; wall-clock time would stutter there).
+var _clock := 0.0
 
 func configure(owner_app: Node) -> void:
 	app = owner_app
@@ -587,7 +590,8 @@ func _process(delta: float) -> void:
 	var feet: Vector3 = app.player.global_position
 	var right: Vector3 = app.camera.global_transform.basis.x
 	right = Vector3(right.x,0.0,right.z).normalized()
-	var time := Time.get_ticks_msec()/1000.0
+	_clock += delta
+	var time := _clock
 	var hand := feet+right*0.75+Vector3.UP*(1.05+0.06*sin(time*2.2))
 	if terrain_mode() and target_column!=null:
 		# The crystal floats centred over the selected cell (user 2026-09-28:

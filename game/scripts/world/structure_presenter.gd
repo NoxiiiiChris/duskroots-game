@@ -76,17 +76,7 @@ func _on_changed(result: Dictionary) -> void:
 			var chunk := StructureLayer.chunk_of(door.column)
 			get_tree().create_timer(SWING_SECONDS+0.02).timeout.connect(func() -> void: rebuild_if_resident(chunk))
 			return
-	var touched := {}
-	var layer := world.structures
-	for id: String in result.get("placed",[]):
-		var value := layer.piece(id)
-		if not value.is_empty(): touched[StructureLayer.chunk_of(value.column)] = true
-	for value: Dictionary in result.get("removed_pieces",[]): touched[StructureLayer.chunk_of(value.column)] = true
-	for key: Vector3i in result.get("plates",[]): touched[StructureLayer.chunk_of(Vector2i(key.x,key.z))] = true
-	var changed: Dictionary = result.get("piece",{})
-	if not changed.is_empty() and changed.has("column"): touched[StructureLayer.chunk_of(changed.column)] = true
-	for extra: Vector2i in result.get("chunks",[]): touched[extra] = true
-	for chunk: Vector2i in touched:
+	for chunk: Vector2i in world.structures.touched_chunks(result):
 		# Fences join their neighbours across a chunk edge: rebuild around.
 		for dy in range(-1,2):
 			for dx in range(-1,2): rebuild_if_resident(chunk+Vector2i(dx,dy))

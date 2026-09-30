@@ -1,0 +1,30 @@
+{
+  "_notes": "Preview stand-in for the save: what the player has found per entry id. Entries missing here are undiscovered.",
+  "_player": {
+    "name": "Rifthollow",
+    "element": "flame"
+  },
+  "slime": {
+    "discovered": true,
+    "seen": 23,
+    "defeated": 7
+  },
+  "moosling": {
+    "discovered": true,
+    "seen": 4,
+    "caught": 1
+  },
+  "fadenfuchs": {
+    "discovered": true,
+    "seen": 2,
+    "caught": 0
+  },
+  "sylvaroth": {
+    "discovered": true,
+    "lines_found": 2,
+    "traces": 2,
+    "traces_total": 5,
+    "bond_open": 1,
+    "resonance": 0.175
+  }
+}

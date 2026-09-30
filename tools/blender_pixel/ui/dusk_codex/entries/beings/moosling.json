@@ -1,0 +1,60 @@
+{
+  "layout": "being",
+  "order": 2,
+  "name": {
+    "de": "Moosling",
+    "en": "Moosling"
+  },
+  "kind": {
+    "de": "Gefährte · Fragment",
+    "en": "Companion · Fragment"
+  },
+  "level": 4,
+  "element": "nature",
+  "elements": [
+    "nature"
+  ],
+  "sprite": "moosling/v3",
+  "hearts": 3,
+  "stats": [
+    2,
+    3,
+    4
+  ],
+  "variants": [
+    {
+      "sprite": "moosling/v3",
+      "element": "nature",
+      "hidden": false
+    },
+    {
+      "sprite": "moosling/v3",
+      "element": null,
+      "hidden": true
+    }
+  ],
+  "home": {
+    "de": "Hain, Wald",
+    "en": "Grove, forest"
+  },
+  "size": {
+    "de": "0,9 m",
+    "en": "0.9 m"
+  },
+  "nature": {
+    "de": "Neugierig",
+    "en": "Curious"
+  },
+  "rule": {
+    "de": "Immer Natur",
+    "en": "Always nature"
+  },
+  "lore": {
+    "de": "Ein Splitter Sylvaroths. Er hebt den Kopf und hält inne, wenn uralte Spuren nahe sind.",
+    "en": "A splinter of Sylvaroth. It raises its head and freezes when ancient traces are near."
+  },
+  "hint": {
+    "de": "Zwischen alten Wurzeln raschelt Moos, obwohl kein Wind geht.",
+    "en": "Moss rustles between old roots, though there is no wind."
+  }
+}

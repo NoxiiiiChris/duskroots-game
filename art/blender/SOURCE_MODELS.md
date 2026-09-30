@@ -10,6 +10,7 @@ asset's `character.json`.
 
 **Immutable originals** (all files, read-only, with `SHA256SUMS`):
 `~/Desktop/Duskroot_Archive/source_models/2026-09-25_user_attachments/`
+(the 2026-09-29 fragment mobs, with their reference images and the briefing: `…/2026-09-29_user_attachments/`)
 
 | Original file | sha256 | Size | In the repo | Used for |
 |---|---|---|---|---|
@@ -20,6 +21,9 @@ asset's `character.json`.
 | `Rocks+Bushes.glb` | `513d56dfabd2ed8c3d097374bd2a9d3f9a02c1bc1e37192f21a11b5cb23671c6` | 52 MB | archive; split per object in `art/blender/props/rocks_bushes/source/rocks_bushes_split.glb` (LFS, 57 objects, 20 k faces each) | bushes, rocks, crystal rocks (queue 4, built 2026-09-27) |
 | `Meshy_AI_pixelart_relic_model_0926164928_image-to-3d-texture.glb` (2026-09-26) | `3b85258c81ddcc2763475737d9b85b189908eace036319a8ab89a0354298ee88` | 49 MB | `art/blender/props/ancient_traces/source/ancient_traces_source.glb` (LFS) | the six Ancient trace props; split per trace into `ancient_traces_split.glb` (LFS, `split_sources.py`), rendered by `tools/blender_pixel/props/world_props.py` (C+, 2026-09-27) |
 | `Trees.glb` | `d452303e8ef5a6e0898d8cda525620ec8433cc856fbf69f613575e341877dfc8` | 241 MB | archive; split per object in `art/blender/props/trees/source/trees_split.glb` (LFS, 20 trees, 60 k faces each) | trees (queue 4, built 2026-09-27) |
+| `Meshy_AI_Character_output-3.glb` (2026-09-29) | `977829b5de1ebe9df232718bd3be1d6d55dd284dbffb7490667422c80a5c9603` | 49 MB | `art/blender/creatures/glutkaefer/source/glutkaefer_source.glb` (LFS) | Glutkäfer (fragment mobs, `Documentation/domains/entities/fragment-mobs-brief.md`) |
+| `Meshy_AI_Character_output-2.glb` (2026-09-29) | `31e9ae44fc4b22edd280a6b0f0fa365627fdf64e6d0e7ef8034fe234c2a70680` | 49 MB | `art/blender/creatures/eisschnepfe/source/eisschnepfe_source.glb` (LFS) | Eisschnepfe (fragment mobs) |
+| `Meshy_AI_Character_output.glb` (2026-09-29) | `6bd1c79612ec48714e1083994911cd38f817ad6190096a6a99241490b142aa62` | 52 MB | `art/blender/creatures/kieselmolch/source/kieselmolch_source.glb` (LFS) | Kiesel-Molch (fragment mobs) |
 
 Trees and Rocks+Bushes originals stay outside Git (Trees exceeds 100 MB). User
 decision 2026-09-27: split per object, decimated, committed via Git LFS

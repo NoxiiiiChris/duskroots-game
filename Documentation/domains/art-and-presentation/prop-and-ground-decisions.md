@@ -43,6 +43,94 @@ blade tips, per-tuft variation with drier tufts, travelling gust bands.
 Implementation and check:
 `docs/pipeline/README.md` "Standing ground cover and ground contact".
 
+## 2026-09-29 — Swamp ground cover: cattail reeds, free water spots (user decision)
+
+Second biome under the standing-cover rule, chosen from three in-game
+mockups (tall common reed with plumes / cattail clumps over sedge / low
+mix): **look B**, olive sedge tufts everywhere with cattail clumps
+(0.8–1.0 m, brown heads) in the tall patches. The user added a binding
+rule for every biome: **there must be free spots where water lies, grown
+naturally**. So ponds and puddles carry no cover in any biome (grass too,
+where it used to grow through them), the reeds reach right to their edge;
+the swamp ground's wet patches (its painted wet tones, about a third of the
+ground) stay free to the pixel, plus about 12 % natural clearings with
+frayed edges. A prop standing on free ground keeps a **tussock** round its
+foot (sedge and reeds on its rim and stand), so nothing ever stands pasted
+on bare ground. Liveliness "sumpfig": a wet, darker root band, more dead
+brown stalks, warmer tips. Particles: reed bits plus the odd water or mud
+drop, also when wading through a pond. Check: all 15 swamp props stand in
+the cover (`capture_cover_props.gd`, foot ≥ 82 %, through 0 %).
+Implementation: `docs/pipeline/README.md` "Standing ground cover and ground
+contact".
+
+## 2026-09-29 — Magic ground cover: violet grass, pale glowing tips (user decision)
+
+Third biome under the standing-cover rule. The world does not generate the
+magic biome yet; the user chose to build its cover now and review it on a
+stage (grass ground shown as magic ground); it grows in the game as soon as
+the generator makes magic ground. Chosen from three looks (free joints with
+cyan tips / dense meadow over the joints / free joints with pale violet
+tips): **look C**, violet grass on the flagstones with the glowing rift
+joints kept free (the free-spots rule), pale violet glowing tips on about
+one tuft in eight, **a little taller than the grass** (~0.4 m, patches
+~0.8 m); particles: blade bits plus slowly rising glowing sparks. Check: all
+18 magic props stand in the cover (foot ≥ 97 %). Order of the remaining
+biomes (user): snow, desert, stone, then **volcano** (a new biome still to
+build; reference: the ash beetle being built and the fantasy biome style
+sheet for the ash fields). Swamp lake banks become mud with reeds instead
+of beach sand (user approved; built by the A4.7 terrain session in its
+generator package).
+
+## 2026-09-29 — Snow: a continuous layer with hills, tracks and bursts (user decision)
+
+The first snow mockups (single snow humps packed side by side) read "like
+pimples on the ground, not natural snow" (user). Snow is therefore one
+continuous layer resting on the ground, natural by construction: small
+hills from fractal noise (the user asked for Perlin/Gaussian-like variation;
+**look C**, hills up to ~0.4 m, ~2 m across, over a 0.14 m base), thinning
+out at its edges, feet and bases standing in it. Tracks stay for a while
+and drift shut (**30 s**), footprints alternate left and right, a landing
+presses a crater and throws snow aside, snow dust while walking. Checked:
+34 snow props stand in the snow. With it (user, same day): the player's
+see-through silhouette no longer shows the feet through grass, reeds or
+snow (it starts above the cover's height), and the review tools start the
+world right in the tested biome to save time.
+
+## 2026-09-29 — Desert: thin sand, shallow prints, sparse dry tufts (user decision)
+
+Of three in-game mockups (light waves, flat and very sparse, deeper drifts)
+the user chose **look A**: a thin sand layer (~5 cm, low waves up to ~12 cm
+over 4 m) the feet sink into a little, shallow footprints that drift shut
+in **30 s** (like snow), sparse dry straw tufts in loose groups, straw
+tussocks round every prop's foot, sand grains while walking and a burst of
+sand on landing. Deeper drifts were not taken: the body walks on the
+terrain, so higher sand would bury the feet on every crest. Checked: 31
+desert props stand in the sand. Stream beds stay free of every cover
+(terrain session, A4.7).
+
+## 2026-09-29 — Stone: moss on the moss, gravel in the joints (user decision)
+
+A first try scattered gravel evenly over the flagstones and read as noise.
+The cover now follows the ground tile: low moss cushions grow only on the
+tile's painted moss, small gravel collects in the dark joints between the
+flagstones, and a rare single pebble lies on bare stone. Of three densities
+the user chose **look A** (medium) and **stiff + grains**: nothing sways,
+walking kicks up a few grey grains; hard ground, no sinking, no prints.
+Tussocks of gravel and moss round every prop's foot. The user then asked
+for a much more naturally generated pattern (both the ground and the
+cover): moss is a world-noise field instead of the tile's repeating
+stripes, creeps along the joints, and leaves the flagstones readable under
+it; gravel lies in irregular scree patches. Checked on an in-game preview
+("Passt"); the terrain session paints the ground moss on a moss-free tile.
+
+## 2026-09-29 — No cover through structures (user decision, binding)
+
+Ground cover, snow and sand never grow through player-built pieces, floors
+or rugs, for every current and future cover (user). They grow right up to a
+structure's edge; a floor or rug laid on the ground in deep snow or sand
+lies lower than the layer beside it, as if sunk in (user: "Passt", checked
+in grass, snow and desert). Removing a structure lets the cover grow back.
+
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 
 Found with the new prop stage (`game/tests/capture_prop_stage.gd`): props

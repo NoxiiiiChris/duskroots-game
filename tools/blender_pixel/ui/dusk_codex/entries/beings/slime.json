@@ -1,0 +1,68 @@
+{
+  "layout": "being",
+  "order": 1,
+  "name": {
+    "de": "Schleim",
+    "en": "Slime"
+  },
+  "kind": {
+    "de": "Gallertwesen · Gegner",
+    "en": "Jelly being · Foe"
+  },
+  "level": 2,
+  "element": "water",
+  "elements": "all",
+  "sprite": "slime/v3",
+  "hearts": 2,
+  "stats": [
+    3,
+    2,
+    1
+  ],
+  "variants": [
+    {
+      "sprite": "slime/v3",
+      "element": "nature",
+      "hidden": false
+    },
+    {
+      "sprite": "slime/v3",
+      "element": "water",
+      "hidden": false
+    },
+    {
+      "sprite": "slime/v3",
+      "element": "flame",
+      "hidden": false
+    },
+    {
+      "sprite": "slime/v3",
+      "element": "sun",
+      "hidden": false
+    }
+  ],
+  "home": {
+    "de": "Überall",
+    "en": "Everywhere"
+  },
+  "size": {
+    "de": "0,5 - 1,0 m",
+    "en": "0.5 - 1.0 m"
+  },
+  "nature": {
+    "de": "Hüpft, beißt",
+    "en": "Hops, bites"
+  },
+  "rule": {
+    "de": "Zufällig",
+    "en": "Random"
+  },
+  "lore": {
+    "de": "Gallert aus Rissmaterie. Jeder trägt das Element des Bodens in sich, auf dem er entstand.",
+    "en": "Jelly made of rift matter. Each one carries the element of the ground it was born on."
+  },
+  "hint": {
+    "de": "Am Waldrand glänzt etwas Feuchtes im Gras, das sich von selbst bewegt.",
+    "en": "At the forest edge something damp glistens in the grass and moves on its own."
+  }
+}

@@ -1,0 +1,1171 @@
+{
+  "id": "dusk_codex",
+  "schema_version": 1,
+  "status": "review (user 2026-09-29: fine-tune first, not integrated into the game)",
+  "profile": "duskroot_pixel_codex",
+  "blend": "art/blender/ui/dusk_codex/dusk_codex_master.blend",
+  "textures": "art/blender/ui/dusk_codex/textures",
+  "px_m": 0.01,
+  "decisions": {
+    "2026-09-29 view": "orthographic from the South, elevation 70 deg (slightly tilted like the reference)",
+    "2026-09-29 size": "open book ~380x256 native px, shown at 2x like the artefact panels; the codex is its own full menu, everything else hidden",
+    "2026-09-29 clips": "open + close, turn forward + back, fast flip, idle",
+    "2026-09-29 look": "rift artefact: navy leather, bronze corner fittings and clasp, teal rift crystal on the cover, thin glowing rune lines; parchment pages with corner ornaments; Duskroot palette, navy outline",
+    "2026-09-29 review 1": "turns: variant sanft; timing ok; a spread per being, important beings (Ancients) may take several spreads of text; idle a bit livelier; cover more detailed in the Duskroot style (glowing, energy-charged rift cracks, ...); a table of contents; rebrand: Dämmerkodex (EN Dusk Codex); coloured chapter tabs",
+    "2026-09-29 chapters": "plan: beings, materials & fusions, shapes, Ancients & lore; added: places & traces, elements, chronicle, companions; later (user): spells, avatars (bonds with the Ancients) and their abilities",
+    "2026-09-29 element matrix": "an element-matrix page after the user's circle reference, subtly animated",
+    "2026-09-29 review 2": "a tab travels visibly with the turning page when a turn crosses its chapter; the closed book always shows all ten tabs; Avatare is the last chapter; the cover's shadow on the contents while opening stays; fast flips use the sanft curl"
+  },
+  "layout_notes": "All lengths in px units (1 unit = 1 output px across, 0.01 m in Blender). Flat parts are placed so every flat texel lands on one output pixel: depths are screen rows / sin(el), heights are screen rows / cos(el).",
+  "layout": {
+    "page_w": 172,
+    "page_h": 228,
+    "fore_round": 8,
+    "cover_over_x": 8,
+    "cover_over_y": 12,
+    "cover_band": 2,
+    "block_band": 6,
+    "corner_cap": 12,
+    "cap_proud": 1.0,
+    "medallion_r": 24,
+    "medallion_inner_r": 18,
+    "medallion_h": 2.5,
+    "crystal_half_w": 11,
+    "crystal_half_d": 14,
+    "crystal_h": 8,
+    "stud_inset": 12,
+    "strap_w": 18,
+    "strap_len": 10,
+    "clasp_len": 10,
+    "ribbon_x": 3,
+    "ribbon_w": 6,
+    "ribbon_hang": 30,
+    "bead_r": 3.5,
+    "sheet_segments": [
+      64,
+      24
+    ],
+    "sheet_gap": 0.1,
+    "tab_out": 12,
+    "tab_h": 16,
+    "tab_first_row": 6,
+    "tab_pitch": 20,
+    "rivet": 2,
+    "prong": 2,
+    "shard_r": 3,
+    "tab_split_gap": 20,
+    "medallion_bevel": 2.0,
+    "tab_root": 1,
+    "tab_thick": 3.4
+  },
+  "light": {
+    "notes": "Render rig key light, rotated steeper for the book (60 deg high, from the upper left front) so a lifted page throws a short shadow; the rim light is off; a white ambient keeps cast shadows at the shadow tone instead of deep. Tone step = light / flat-page light, cut at `cuts` into deep, shadow, base, light. Flat pages stay exactly the authored texture colours.",
+    "key_rotation_deg": [
+      30,
+      0,
+      -35
+    ],
+    "rim_energy": 0.0,
+    "ambient": 0.3,
+    "cuts": [
+      0.25,
+      0.7,
+      1.12
+    ]
+  },
+  "post": {
+    "line_jump": 4.0,
+    "deep_jump": 10.0,
+    "outline": [
+      5,
+      9,
+      24
+    ]
+  },
+  "slots": {
+    "notes": "UV/slot map (frames/<clip>/uv_NNN.png, opaque): R = page texel x, G = page texel y (0..page_w-1, 0..page_h-1, y from the top), B = slot | (tone index + 1) << 4 (tone 0 deep, 1 shadow, 2 base, 3 light), A = 255 where page content may be drawn, 0 elsewhere (inner lines included). Slot 0 left block page, 1 right block page, 2+2i front and 3+2i back of sheet i (A..D). A sheet's front is the side facing up while it lies on the right.",
+    "sheets": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ]
+  },
+  "palette": {
+    "notes": "Authored base colours. Every diffuse colour gets the C+ five-tone ramp (line, deep, shadow, base, light) from world_props.ramp(); a flat lit surface shows the base tone, so the textures are the art. glow colours stay unshaded and go into the glow mask; crystal colours are shaded with their own bright ramp and glow.",
+    "paper": {
+      "rgb": [
+        228,
+        208,
+        164
+      ],
+      "kind": "diffuse"
+    },
+    "paper_aged": {
+      "rgb": [
+        218,
+        196,
+        150
+      ],
+      "kind": "diffuse"
+    },
+    "paper_edge": {
+      "rgb": [
+        205,
+        181,
+        135
+      ],
+      "kind": "diffuse"
+    },
+    "paper_gutter": {
+      "rgb": [
+        186,
+        160,
+        116
+      ],
+      "kind": "diffuse"
+    },
+    "paper_gutter_deep": {
+      "rgb": [
+        160,
+        134,
+        96
+      ],
+      "kind": "diffuse"
+    },
+    "ink": {
+      "rgb": [
+        150,
+        108,
+        70
+      ],
+      "kind": "diffuse"
+    },
+    "ink_soft": {
+      "rgb": [
+        184,
+        146,
+        102
+      ],
+      "kind": "diffuse"
+    },
+    "ink_teal": {
+      "rgb": [
+        78,
+        132,
+        124
+      ],
+      "kind": "diffuse"
+    },
+    "leather": {
+      "rgb": [
+        42,
+        60,
+        104
+      ],
+      "kind": "diffuse"
+    },
+    "leather_grain": {
+      "rgb": [
+        37,
+        53,
+        94
+      ],
+      "kind": "diffuse"
+    },
+    "leather_light": {
+      "rgb": [
+        58,
+        80,
+        130
+      ],
+      "kind": "diffuse"
+    },
+    "leather_groove": {
+      "rgb": [
+        27,
+        38,
+        72
+      ],
+      "kind": "diffuse"
+    },
+    "leather_edge": {
+      "rgb": [
+        34,
+        49,
+        88
+      ],
+      "kind": "diffuse"
+    },
+    "strap": {
+      "rgb": [
+        33,
+        46,
+        82
+      ],
+      "kind": "diffuse"
+    },
+    "strap_edge": {
+      "rgb": [
+        24,
+        34,
+        64
+      ],
+      "kind": "diffuse"
+    },
+    "bronze": {
+      "rgb": [
+        200,
+        138,
+        74
+      ],
+      "kind": "diffuse"
+    },
+    "bronze_dark": {
+      "rgb": [
+        142,
+        90,
+        46
+      ],
+      "kind": "diffuse"
+    },
+    "bronze_light": {
+      "rgb": [
+        232,
+        180,
+        90
+      ],
+      "kind": "diffuse"
+    },
+    "gilt": {
+      "rgb": [
+        206,
+        152,
+        82
+      ],
+      "kind": "diffuse"
+    },
+    "gilt_light": {
+      "rgb": [
+        230,
+        188,
+        112
+      ],
+      "kind": "diffuse"
+    },
+    "gilt_dark": {
+      "rgb": [
+        166,
+        114,
+        62
+      ],
+      "kind": "diffuse"
+    },
+    "ribbon": {
+      "rgb": [
+        34,
+        124,
+        120
+      ],
+      "kind": "diffuse"
+    },
+    "ribbon_edge": {
+      "rgb": [
+        24,
+        92,
+        94
+      ],
+      "kind": "diffuse"
+    },
+    "rune": {
+      "rgb": [
+        63,
+        201,
+        184
+      ],
+      "kind": "glow",
+      "levels": [
+        [
+          44,
+          150,
+          146
+        ],
+        [
+          63,
+          201,
+          184
+        ],
+        [
+          143,
+          240,
+          224
+        ]
+      ]
+    },
+    "rune_bright": {
+      "rgb": [
+        143,
+        240,
+        225
+      ],
+      "kind": "glow",
+      "levels": [
+        [
+          63,
+          201,
+          184
+        ],
+        [
+          143,
+          240,
+          225
+        ],
+        [
+          214,
+          255,
+          246
+        ]
+      ]
+    },
+    "crystal": {
+      "rgb": [
+        52,
+        188,
+        176
+      ],
+      "kind": "crystal",
+      "ramp": [
+        [
+          10,
+          44,
+          54
+        ],
+        [
+          22,
+          98,
+          108
+        ],
+        [
+          38,
+          152,
+          150
+        ],
+        [
+          52,
+          188,
+          176
+        ],
+        [
+          143,
+          240,
+          224
+        ]
+      ],
+      "flash": [
+        [
+          22,
+          98,
+          108
+        ],
+        [
+          38,
+          152,
+          150
+        ],
+        [
+          63,
+          201,
+          184
+        ],
+        [
+          143,
+          240,
+          224
+        ],
+        [
+          226,
+          255,
+          248
+        ]
+      ]
+    },
+    "tab_mark": {
+      "rgb": [
+        236,
+        226,
+        196
+      ],
+      "kind": "diffuse"
+    },
+    "tab_seam": {
+      "rgb": [
+        20,
+        24,
+        40
+      ],
+      "kind": "diffuse"
+    },
+    "stitch": {
+      "rgb": [
+        150,
+        128,
+        92
+      ],
+      "kind": "diffuse"
+    },
+    "leather_burn": {
+      "rgb": [
+        21,
+        30,
+        58
+      ],
+      "kind": "diffuse"
+    }
+  },
+  "clips": {
+    "static_open": {
+      "notes": "Rest pose: the open spread every clip starts or ends on.",
+      "frames": [
+        {}
+      ],
+      "durations_ms": [
+        100
+      ],
+      "loop": false,
+      "slot_roles": {
+        "0": "left",
+        "1": "right"
+      }
+    },
+    "static_closed": {
+      "frames": [
+        {
+          "hinge": 180,
+          "strap": "latched"
+        }
+      ],
+      "durations_ms": [
+        100
+      ],
+      "loop": false,
+      "slot_roles": {}
+    },
+    "open": {
+      "rationale": "7 poses: the rift crystal flashes and the clasp springs off (held 200 ms), the strap swings out, the front half arcs over in four poses (150/108/62/22 deg), the spread settles (held). The closed book slides so it stays centred.",
+      "frames": [
+        {
+          "hinge": 180,
+          "strap": "lifted",
+          "crystal": 2
+        },
+        {
+          "hinge": 180,
+          "strap": "swing"
+        },
+        {
+          "hinge": 150
+        },
+        {
+          "hinge": 108
+        },
+        {
+          "hinge": 62
+        },
+        {
+          "hinge": 22
+        },
+        {}
+      ],
+      "durations_ms": [
+        200,
+        100,
+        100,
+        100,
+        100,
+        100,
+        200
+      ],
+      "loop": false,
+      "slot_roles": {
+        "0": "left",
+        "1": "right"
+      }
+    },
+    "close": {
+      "rationale": "7 poses: the front half arcs back in four poses (26/72/120/162 deg), the strap swings over and lifts, the clasp locks with a crystal glint (held 300 ms).",
+      "frames": [
+        {
+          "hinge": 26
+        },
+        {
+          "hinge": 72
+        },
+        {
+          "hinge": 120
+        },
+        {
+          "hinge": 162
+        },
+        {
+          "hinge": 180,
+          "strap": "swing"
+        },
+        {
+          "hinge": 180,
+          "strap": "lifted"
+        },
+        {
+          "hinge": 180,
+          "strap": "latched",
+          "crystal": 2
+        }
+      ],
+      "durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        300
+      ],
+      "loop": false,
+      "slot_roles": {
+        "0": "left",
+        "1": "right"
+      }
+    },
+    "flip_fwd": {
+      "rationale": "8 poses: four sheets riffle over one pose apart (pull, rise, over, fall each), so up to four pages are in the air; all land flat.",
+      "turn": "fwd",
+      "frames": [
+        {
+          "sheets": {
+            "A": "pull",
+            "B": "flat",
+            "C": "flat",
+            "D": "flat"
+          }
+        },
+        {
+          "sheets": {
+            "A": "rise",
+            "B": "pull",
+            "C": "flat",
+            "D": "flat"
+          }
+        },
+        {
+          "sheets": {
+            "A": "over",
+            "B": "rise",
+            "C": "pull",
+            "D": "flat"
+          }
+        },
+        {
+          "sheets": {
+            "A": "fall",
+            "B": "over",
+            "C": "rise",
+            "D": "pull"
+          }
+        },
+        {
+          "sheets": {
+            "A": "flat_done",
+            "B": "fall",
+            "C": "over",
+            "D": "rise"
+          }
+        },
+        {
+          "sheets": {
+            "A": "flat_done",
+            "B": "flat_done",
+            "C": "fall",
+            "D": "over"
+          }
+        },
+        {
+          "sheets": {
+            "A": "flat_done",
+            "B": "flat_done",
+            "C": "flat_done",
+            "D": "fall"
+          }
+        },
+        {
+          "sheets": {
+            "A": "flat_done",
+            "B": "flat_done",
+            "C": "flat_done",
+            "D": "flat_done"
+          }
+        }
+      ],
+      "durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "shapes": "sanft",
+      "loop": false,
+      "slot_roles": {
+        "0": "left_old",
+        "1": "right_new",
+        "2": "right_old",
+        "3": "between_1",
+        "4": "between_2",
+        "5": "between_3",
+        "6": "between_4",
+        "7": "between_5",
+        "8": "between_6",
+        "9": "left_new"
+      }
+    },
+    "flip_back": {
+      "turn": "back",
+      "frames": [
+        {
+          "sheets": {
+            "A": "pull",
+            "B": "flat",
+            "C": "flat",
+            "D": "flat"
+          }
+        },
+        {
+          "sheets": {
+            "A": "rise",
+            "B": "pull",
+            "C": "flat",
+            "D": "flat"
+          }
+        },
+        {
+          "sheets": {
+            "A": "over",
+            "B": "rise",
+            "C": "pull",
+            "D": "flat"
+          }
+        },
+        {
+          "sheets": {
+            "A": "fall",
+            "B": "over",
+            "C": "rise",
+            "D": "pull"
+          }
+        },
+        {
+          "sheets": {
+            "A": "flat_done",
+            "B": "fall",
+            "C": "over",
+            "D": "rise"
+          }
+        },
+        {
+          "sheets": {
+            "A": "flat_done",
+            "B": "flat_done",
+            "C": "fall",
+            "D": "over"
+          }
+        },
+        {
+          "sheets": {
+            "A": "flat_done",
+            "B": "flat_done",
+            "C": "flat_done",
+            "D": "fall"
+          }
+        },
+        {
+          "sheets": {
+            "A": "flat_done",
+            "B": "flat_done",
+            "C": "flat_done",
+            "D": "flat_done"
+          }
+        }
+      ],
+      "durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "shapes": "sanft",
+      "loop": false,
+      "slot_roles": {
+        "0": "left_new",
+        "1": "right_old",
+        "3": "left_old",
+        "2": "between_1",
+        "5": "between_2",
+        "4": "between_3",
+        "7": "between_4",
+        "6": "between_5",
+        "9": "between_6",
+        "8": "right_new"
+      }
+    },
+    "idle": {
+      "rationale": "6 poses x 300 ms loop (user: a bit livelier): the rift cracks and rune lines breathe (dim, normal, bright), energy pixels rise from the cracks, the ribbon's crystal bead sways, the top right page corner lifts and settles. Frame 1 is the rest pose.",
+      "turn": "fwd",
+      "frames": [
+        {
+          "sheets": {
+            "A": "flat"
+          }
+        },
+        {
+          "sheets": {
+            "A": "breath_1"
+          },
+          "ribbon": 3.0,
+          "motes": 1
+        },
+        {
+          "sheets": {
+            "A": "breath_2"
+          },
+          "ribbon": 3.0,
+          "glow": 2,
+          "motes": 2
+        },
+        {
+          "sheets": {
+            "A": "breath_1"
+          },
+          "glow": 2,
+          "motes": 3
+        },
+        {
+          "sheets": {
+            "A": "flat"
+          },
+          "ribbon": -3.0,
+          "motes": 4
+        },
+        {
+          "sheets": {
+            "A": "flat"
+          },
+          "ribbon": -3.0,
+          "glow": 0,
+          "motes": 5
+        }
+      ],
+      "durations_ms": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "shapes": "sanft",
+      "loop": true,
+      "slot_roles": {
+        "0": "left",
+        "1": "right",
+        "2": "right"
+      }
+    },
+    "turn_fwd": {
+      "rationale": "7 poses: the bottom corner lifts, the page bends over, stands, passes the spine with its edge trailing, falls, lands with the edge still up, lies flat (the sheet stays so the slot roles hold for the whole clip).",
+      "turn": "fwd",
+      "frames": [
+        {
+          "sheets": {
+            "A": "lift"
+          }
+        },
+        {
+          "sheets": {
+            "A": "pull"
+          }
+        },
+        {
+          "sheets": {
+            "A": "rise"
+          }
+        },
+        {
+          "sheets": {
+            "A": "over"
+          }
+        },
+        {
+          "sheets": {
+            "A": "fall"
+          }
+        },
+        {
+          "sheets": {
+            "A": "land"
+          }
+        },
+        {
+          "sheets": {
+            "A": "flat_done"
+          }
+        }
+      ],
+      "durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "shapes": "sanft",
+      "loop": false,
+      "slot_roles": {
+        "0": "left_old",
+        "1": "right_new",
+        "2": "right_old",
+        "3": "left_new"
+      }
+    },
+    "turn_back": {
+      "rationale": "The forward turn from the left page, rendered on its own (no mirrored frames).",
+      "turn": "back",
+      "frames": [
+        {
+          "sheets": {
+            "A": "lift"
+          }
+        },
+        {
+          "sheets": {
+            "A": "pull"
+          }
+        },
+        {
+          "sheets": {
+            "A": "rise"
+          }
+        },
+        {
+          "sheets": {
+            "A": "over"
+          }
+        },
+        {
+          "sheets": {
+            "A": "fall"
+          }
+        },
+        {
+          "sheets": {
+            "A": "land"
+          }
+        },
+        {
+          "sheets": {
+            "A": "flat_done"
+          }
+        }
+      ],
+      "durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "shapes": "sanft",
+      "loop": false,
+      "slot_roles": {
+        "0": "left_new",
+        "1": "right_old",
+        "2": "right_new",
+        "3": "left_old"
+      }
+    }
+  },
+  "shapes": {
+    "notes": "Sheet curl per row: tangent angle phi(t) = angle + bend * t^power along the page (t = 0 at the spine), bend scaled by (1 + lead * (1 - 2 v)) per row (v = 0 front row), so a positive lead lifts the bottom corner first. phi is clamped to 0..180 deg (never into a page block).",
+    "sanft": {
+      "flat": {
+        "angle": 0,
+        "bend": 0
+      },
+      "lift": {
+        "angle": 0,
+        "bend": 34,
+        "lead": 0.45,
+        "power": 2.2
+      },
+      "pull": {
+        "angle": 26,
+        "bend": 52,
+        "lead": 0.35,
+        "power": 1.6
+      },
+      "rise": {
+        "angle": 72,
+        "bend": 28,
+        "lead": 0.2,
+        "power": 1.3
+      },
+      "over": {
+        "angle": 112,
+        "bend": -26,
+        "lead": 0.1,
+        "power": 1.2
+      },
+      "fall": {
+        "angle": 152,
+        "bend": -30,
+        "lead": 0.0,
+        "power": 1.5
+      },
+      "land": {
+        "angle": 176,
+        "bend": -7,
+        "lead": 0.0,
+        "power": 2.0
+      },
+      "flat_done": {
+        "angle": 180,
+        "bend": 0
+      },
+      "breath_1": {
+        "angle": 0,
+        "bend": 8,
+        "lead": 1.0,
+        "power": 3.0
+      },
+      "breath_2": {
+        "angle": 0,
+        "bend": 15,
+        "lead": 1.0,
+        "power": 3.0
+      }
+    }
+  },
+  "key_step": 2,
+  "chapters": [
+    {
+      "id": "chronicle",
+      "de": "Chronik",
+      "en": "Chronicle",
+      "rgb": [
+        150,
+        52,
+        58
+      ],
+      "icon": [
+        "....XX.",
+        "...XXX.",
+        "..XXX..",
+        ".XXX...",
+        "XXX....",
+        "X......",
+        "X......"
+      ]
+    },
+    {
+      "id": "beings",
+      "de": "Wesen",
+      "en": "Beings",
+      "rgb": [
+        40,
+        128,
+        122
+      ],
+      "icon": [
+        ".X...X.",
+        ".X...X.",
+        "...X...",
+        "X.XXX.X",
+        ".XXXXX.",
+        ".XXXXX.",
+        "..X.X.."
+      ],
+      "layout": "being"
+    },
+    {
+      "id": "companions",
+      "de": "Gefährten",
+      "en": "Companions",
+      "rgb": [
+        176,
+        84,
+        110
+      ],
+      "icon": [
+        ".XX.XX.",
+        "XXXXXXX",
+        "XXXXXXX",
+        ".XXXXX.",
+        "..XXX..",
+        "...X...",
+        "......."
+      ]
+    },
+    {
+      "id": "materials",
+      "de": "Materialien & Fusionen",
+      "en": "Materials & Fusions",
+      "rgb": [
+        196,
+        140,
+        52
+      ],
+      "icon": [
+        "...X...",
+        "..XXX..",
+        ".XX.XX.",
+        "XX...XX",
+        ".XX.XX.",
+        "..XXX..",
+        "...X..."
+      ]
+    },
+    {
+      "id": "shapes",
+      "de": "Bauformen",
+      "en": "Shapes",
+      "rgb": [
+        160,
+        90,
+        60
+      ],
+      "icon": [
+        "XXX.XXX",
+        "XXX.XXX",
+        ".......",
+        "XX.XXX.",
+        "XX.XXX.",
+        ".......",
+        "XXX.XXX"
+      ]
+    },
+    {
+      "id": "elements",
+      "de": "Elemente",
+      "en": "Elements",
+      "rgb": [
+        58,
+        108,
+        176
+      ],
+      "icon": [
+        "...X...",
+        "..X.X..",
+        ".X...X.",
+        "X..X..X",
+        ".X...X.",
+        "..X.X..",
+        "...X..."
+      ],
+      "layout": "elements"
+    },
+    {
+      "id": "spells",
+      "de": "Zauber",
+      "en": "Spells",
+      "rgb": [
+        120,
+        80,
+        170
+      ],
+      "icon": [
+        "X..X..X",
+        ".X.X.X.",
+        "..XXX..",
+        "XXX.XXX",
+        "..XXX..",
+        ".X.X.X.",
+        "X..X..X"
+      ]
+    },
+    {
+      "id": "places",
+      "de": "Orte & Spuren",
+      "en": "Places & Traces",
+      "rgb": [
+        78,
+        130,
+        70
+      ],
+      "icon": [
+        ".XX....",
+        ".XXX...",
+        "..XX...",
+        ".......",
+        "....XX.",
+        "...XXX.",
+        "....XX."
+      ]
+    },
+    {
+      "id": "ancients",
+      "de": "Uralte & Lore",
+      "en": "Ancients & Lore",
+      "rgb": [
+        44,
+        96,
+        104
+      ],
+      "icon": [
+        "X.X.X.X",
+        ".XXXXX.",
+        "..XXX..",
+        "...X...",
+        "..XXX..",
+        ".X.X.X.",
+        "X..X..X"
+      ],
+      "layout": "ancient",
+      "source": "ancient_registry"
+    },
+    {
+      "id": "avatars",
+      "de": "Avatare",
+      "en": "Avatars",
+      "rgb": [
+        184,
+        156,
+        66
+      ],
+      "icon": [
+        "X.X.X.X",
+        "XXXXXXX",
+        ".......",
+        "..XXX..",
+        ".X...X.",
+        "..XXX..",
+        "......."
+      ]
+    }
+  ],
+  "tab_notes": "Chapter tabs: one per chapter on each board (tab map values: right 1..N, left N+1..2N), a thin tongue whose top is flush with the board top (so its texels land on output pixels), tab_thick deep, sticking out tab_out px past the cover edge, so a tab never overlaps the book on screen and hiding it only frees background. Tab i sits at page texel row tab_first_row + i * tab_pitch, plus tab_split_gap for the lower half (the clasp sits between the halves); geometry.py stops the build when the chapters no longer fit the page height. The front half's tabs exist only while the book lies open. frames/<clip>/tabs_NNN.png marks their pixels so the game shows each tab on the side its chapter lies on. Each clip.json carries tab_path (tab_format 2, tab_motion.py): per frame and moving sheet (and the front half while the cover turns) the screen parallelogram of every tab (origin, along, across and front-edge vectors, face tones), or {rest: side} where the rendered tab is exact; a tab whose chapter the page carries is warped from the tab atlas into it.",
+  "motes": {
+    "notes": "Idle: single energy pixels rise from the margin rift cracks (textures cover_marks.json) on both open boards: rise px per frame, alive `life` of every 6 frames.",
+    "rise": 2,
+    "life": 3
+  },
+  "language": "de",
+  "entries_notes": "Entries are data: entries/<chapter id>/<entry id>.json (codex_data.py documents the format); a chapter's 'layout' is the default page layout of its entries, 'source' takes entries from the game (ancient_registry). Player findings live apart (entries/_progress.json for the preview, the save later)."
+}
