@@ -54,7 +54,6 @@ Last check: 2026-09-30 (fragment mobs phase end: mob, status-effect, lava and wa
 | Equal-power ambience crossfade | todo | Linear weights dip ~6 dB mid-fade; switch to sqrt weights if audible |
 | Export smoke test of the JSON catalogue | todo | One test export (A9 at the latest) to confirm `sfx_catalogue.json` ships on Windows/Linux/macOS |
 | Level pass after longer play sessions | todo | Tune `SfxCatalogue.CATEGORY_MIX` with the user |
-| Liquid loops indoors | todo | Ask the user: muffle `LiquidSounds` like the outdoor ambience layers (`AmbienceDirector` INDOOR_OUTSIDE_WEIGHT) while at home? |
 | Creature hurt/death/strike sounds for co-op (A5) | todo | `FragmentMob` plays them in its authority methods; remote puppets need them from state or the `struck`/`defeated` signals |
 | Liquid sounds after edits (A4.8 water model) | todo | `LiquidSounds` reads the generator's stream/lava cells, the chunks' "falls" and `TerrainAsh.live_lava`; when A4.8 lets water and lava follow edits, switch it to the A4.8 liquid query (the A4.8 session sends the API) |
 
@@ -64,3 +63,4 @@ Last check: 2026-09-30 (fragment mobs phase end: mob, status-effect, lava and wa
 |---|---|
 | 2026-09-30 | 638 Playtest takes generated, reviewed and imported; AudioDirector, AmbienceDirector, WorldSounds, footsteps, rift tool, fusion, panels, building, player feedback, menus, Slime/Moosling/Fadenfuchs; time-of-day music; warm UI rework |
 | 2026-09-30 | Fragment mobs phase: Glutkäfer, Eisschnepfe and Kiesel-Molch (`FragmentMob` state, impact, strike, hurt and death sounds via `CreatureVoice`), slag puddle loop, ingredient drop; status effects (start sounds, buff/debuff cues, burn loop in `StatusFeedback`); `LiquidSounds`: nearest stream, lake shore, waterfall and lava loops plus lava bubble bursts; volcano ambience runs through the ash biome |
+| 2026-09-30 | User answers: liquid loops muffled at home like the outdoor ambience; the Eisschnepfe's dive rush starts with the dive |

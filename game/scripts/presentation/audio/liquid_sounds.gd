@@ -10,7 +10,9 @@ extends Node
 ## SCAN_SECONDS and the loops' anchors glide to their new spots, so a loop
 ## never jumps. Presentation only: it reads GeneratedWorld, never changes it.
 ## Loops stop with the world (AudioDirector.stop_all_loops) and when this
-## node leaves the tree.
+## node leaves the tree. At home they sound muffled like the other outdoor
+## ambience (AmbienceDirector.INDOOR_OUTSIDE_WEIGHT, user 2026-09-30): a
+## change restarts them at the other level.
 
 const SCAN_SECONDS := 0.5
 ## Cells (2 m) scanned around the player, as a radius.
@@ -43,6 +45,7 @@ var _anchors := {}
 var _targets := {}
 var _sounding := {}
 var _scan := 0.0
+var _indoors := false
 var _plop := 0.0
 var _random := RandomNumberGenerator.new()
 
@@ -55,6 +58,12 @@ func _process(delta: float) -> void:
 	var audio: AudioDirector = app.audio
 	# Nothing sounds over the loading screen (the world start stops all loops).
 	if audio==null or not app.world_ready or app.player==null or not is_instance_valid(app.player): return
+	var indoors: bool = app.base!=null and app.base.at_home
+	if indoors!=_indoors:
+		_indoors = indoors
+		for key: String in _sounding: audio.stop_loop(StringName(LOOP_PREFIX+key))
+		_sounding.clear()
+		_scan = 0.0
 	_scan -= delta
 	if _scan<=0.0:
 		_scan = SCAN_SECONDS
@@ -85,7 +94,7 @@ func _rescan(audio: AudioDirector, at: Vector3) -> void:
 				# A silent anchor moves straight to its spot; a sounding one glides.
 				if not audio.is_looping(loop_key):
 					(_anchors[key] as Node3D).global_position = chosen[slot]
-					audio.start_loop(loop_key,KINDS[kind].id,_anchors[key])
+					audio.start_loop(loop_key,KINDS[kind].id,_anchors[key],linear_to_db(AmbienceDirector.INDOOR_OUTSIDE_WEIGHT) if _indoors else 0.0)
 				_sounding[key] = true
 			elif _sounding.has(key):
 				audio.stop_loop(loop_key)
