@@ -18,7 +18,9 @@ extends RefCounted
 ## Heights come from a 1 m ray grid over the chunk; tufts skip water, ponds
 ## and puddles, edited columns (they show the biome's bare material), steep
 ## spots (terrace edges), a style's free ground texels (the swamp's wet
-## patches) and its clearings (user 2026-09-29: free spots, grown naturally).
+## patches), its clearings (user 2026-09-29: free spots, grown naturally),
+## the tops' bare ground and the ground in front of a pool a tuft would hide
+## (GroundCoverClear, user 2026-09-30).
 ## No cover (tufts, rims, layers) grows through player-built pieces, floors
 ## or rugs (user 2026-09-29, binding for all current and future cover).
 
@@ -103,9 +105,8 @@ const FREE_MARGIN := 1
 ## Ponds and puddles (the chunk's pools) are free too; cover grows right up
 ## to their outline (user 2026-09-29: reeds to the water's edge).
 const POOL_MARGIN := 0.05
-## A pool's outline reaches at most this many radii from its centre
-## (TerrainPools.distance: 1 + 0.16 + 0.09 + 0.06).
-const POOL_LOBES := 1.31
+## Tufts also keep clear the ground they would hide in front of a pool
+## (GroundCoverClear).
 const CLEARING_METRES := 6.0
 const CLEARING_FADE := 0.1
 ## Tall patches: value noise over PATCH_METRES cells.
@@ -305,7 +306,6 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 	var chunk := TerrainEdits.chunk_of(TerrainEdits.column_at(origin.x,origin.y))
 	var edited: Dictionary = (world.edits.chunks.get(chunk,{}) as Dictionary).get("columns",{})
 	var edited_base := chunk*TerrainEdits.CHUNK_COLUMNS
-	var pools := _pools_near(body,origin,size)
 	# Structures are looked up only on the columns they stand on in the
 	# padded area (both neighbours see the same edge).
 	var structures := world.structures
@@ -313,8 +313,13 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 	var patches := {}
 	var spots := {}   # texture set -> [[local, variant, mirror, depth bias, colour]]
 	var present := {}
+	var view := 0.0
 	for cell: Variant in cells:
-		if cell!=null: present[cell[0]] = true
+		if cell==null: continue
+		present[cell[0]] = true
+		view = maxf(view,cover_height(cell[0])*GroundCoverClear.POOL_VIEW)
+	var pools := GroundCoverClear.pools_near(world,origin,size,view)
+	var bare_cells := GroundCoverClear.bare_cells(world,origin,size)
 	var node := Node3D.new()
 	node.name = NAME
 	var layers := {}   # texture set -> GroundCoverLayer surface
@@ -349,6 +354,7 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 		var stray := float(style.get("stray",0.0))
 		var low_tall := _low_tall(style)
 		var clearings := {}
+		var hidden := GroundCoverClear.hidden(reach)
 		# The last row and column may start inside and jitter out: kept only
 		# while the tuft stays in the quadrant (no sparse seam at its edge).
 		var steps := ceili(size/spacing)
@@ -363,7 +369,7 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 				if x>=origin.x+size or z>=origin.y+size: continue
 				var cell: Variant = _cell_at(cells,origin,size,x,z)
 				if cell==null or cell[0]!=texture_set: continue
-				if in_pool(pools,x,z): continue
+				if GroundCoverClear.hides_pool(pools,x,z,hidden): continue
 				if not edited.is_empty() and edited.has(TerrainEdits.column_at(x,z)-edited_base): continue
 				var y := height_at(grid,n,x-from.x,z-from.y)
 				if is_nan(y): continue
@@ -376,9 +382,10 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 				if GroundCoverProps.inside_solid(bucket[0],local): continue
 				# The tops' texel under the tuft (tile masks, the world moss).
 				var px := TerrainTexel.texel(x,z) if texels else Vector2.ZERO
-				# Free ground and clearings stay bare, except in a prop's tussock.
+				# Free ground, the tops' bare ground and clearings stay bare,
+				# except in a prop's tussock.
 				var bare := GroundCoverMasks.at(free_mask,px) or (clearing>0.0 and _noise(x,z,CLEARING_METRES,CLEARING_SALT,clearings)<clearing+CLEARING_FADE*_hash(seed_x+i,seed_z+j,CLEARING_JITTER_SALT)) \
-					or (density<1.0 and _hash(seed_x+i,seed_z+j,DENSITY_SALT)>=density)
+					or (density<1.0 and _hash(seed_x+i,seed_z+j,DENSITY_SALT)>=density) or GroundCoverClear.shows_bare(world,_cell_at(bare_cells,origin,size,x,z),x,z)
 				var tussock := GroundCoverProps.in_tussock(bucket[1],local)
 				if bare and not tussock: continue
 				var tall := tall_share>0.0 and _noise(x,z,PATCH_METRES,PATCH_SALT,patches)>1.0-tall_share
@@ -415,7 +422,7 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 			if not area.has_point(Vector2(world_at.x,world_at.z)): continue
 			var cell: Variant = _cell_at(cells,origin,size,world_at.x,world_at.z)
 			# The rim is part of the prop's tussock: it grows on free ground too.
-			if cell==null or not has_tufts(cell[0]) or in_pool(pools,world_at.x,world_at.z): continue
+			if cell==null or not has_tufts(cell[0]) or GroundCoverClear.hides_pool(pools,world_at.x,world_at.z,GroundCoverClear.hidden(cover_height(cell[0]))): continue
 			if not edited.is_empty() and edited.has(TerrainEdits.column_at(world_at.x,world_at.z)-edited_base): continue
 			var y := height_at(grid,n,world_at.x-from.x,world_at.z-from.y)
 			if is_nan(y): continue
@@ -483,7 +490,7 @@ static func _ground_cells(world: GeneratedWorld, origin: Vector2, size: float) -
 	return result
 
 ## [covered set, tint] of a world cell, null without standing cover
-## (stream cells stay free: their carved gravel bed, A4.7 streams).
+## (stream cells stay free: their carved bed, A4.7 streams).
 static func cover_of(cell: Dictionary) -> Variant:
 	if cell.is_empty() or str(cell.get("kind",""))!="ground" or cell.has(STREAM_KEY): return null
 	var biome := str(cell.get("biome",""))
@@ -586,20 +593,3 @@ static func _structure_columns(structures: StructureLayer, from: Vector2, span: 
 				var column := Vector2i(key.x,key.z)
 				if area.has_point(column): result[column] = true
 	return result
-
-## The chunk's pools that reach into the area (a pool lies inside its
-## chunk: TerracedWorldGenerator.pools).
-static func _pools_near(body: Node, origin: Vector2, size: float) -> Array:
-	var result: Array = []
-	var area := Rect2(origin,Vector2(size,size))
-	for pool: Dictionary in body.get_meta("pools",[]):
-		var reach := float(pool.radius)*POOL_LOBES+POOL_MARGIN
-		if area.grow(reach).has_point(Vector2(float(pool.x),float(pool.z))): result.append(pool)
-	return result
-
-## True inside a pool's rounded outline (plus POOL_MARGIN).
-static func in_pool(pools: Array, x: float, z: float) -> bool:
-	for pool: Dictionary in pools:
-		if TerrainPools.distance(pool,x,z)*float(pool.radius)<POOL_MARGIN: return true
-	return false
-

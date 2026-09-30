@@ -101,7 +101,7 @@ static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationC
 		borders[side] = source.border(coord,side)
 	out["chunk"] = chunk
 	out["borders"] = borders
-	out["water"] = source.shore_distances(coord)
+	out["water"] = TerrainShore.distances(source,coord)
 	out["pools"] = TerrainPools.of(source,coord)
 	# Contoured terrace/shore geometry is pure data: build it off the main thread.
 	var size := 8

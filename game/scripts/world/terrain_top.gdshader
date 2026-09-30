@@ -43,12 +43,27 @@ uniform float bare_edge_gaps = 0.5;
 uniform float bare_edge_gap_metres = 3.0;
 uniform vec2 bare_gap_shift = vec2(0.0);
 uniform float bare_dither = 0.05;
-// Bare slot of the stream bed (TerrainBare.STREAM_BED).
-uniform int stream_bed = 2;
+// Beds under water (TerrainBare.stream_bed / lake_bed; user 2026-09-30: no
+// gravel in sand, no sand in the stone biome): bare slots per biome under
+// stream water and per climate under lake water; -1 the lakes' sand.
+uniform int stream_bed_of[12];
+uniform int lake_bed_of[12];
+// Under a lake the bed's climate is read bed_wobble cells off, bent by
+// value noise over bed_wobble_metres, so beds of two climates meet along an
+// organic line, not a cell edge.
+uniform float bed_wobble = 0.6;
+uniform float bed_wobble_metres = 1.3;
 // This chunk's cells plus the border ring (10x10): R = biome index / 255,
 // G = terrace level (0.25 m steps) + 48 (/ 255); TerrainPresenter.LEVEL_BIAS;
-// B = 1 on stream cells (their cut bed shows the stream-bed tile).
+// B = 0.5 on stream cells with their own water, 1 on stream cells whose
+// water is the lake's (TerrainPresenter.STREAM_OWN / STREAM_LAKE; read
+// against STREAM_FLAG / LAKE_FLAG), A = the cell's climate index (it picks
+// the bed under lake water).
 uniform sampler2D biome_map : filter_nearest, repeat_disable;
+const float STREAM_FLAG = 0.25;
+const float LAKE_FLAG = 0.75;
+// A bed slot meaning: no bed under water here (the ground as drawn).
+const int NO_BED = -2;
 uniform vec2 chunk_origin = vec2(0.0);
 uniform float cell_metres = 2.0;
 // Per biome index: texture set (0..6) and tint.
@@ -159,22 +174,41 @@ void fragment() {
 	vec3 color = base_color(set, sp / tile_metres);
 	int bare_slot = bed ? -1 : bare_of[biome];
 	bool bare = false;
-	// A stream's cut bed (a stream cell's own, lowered level, also where it
-	// reaches over into a higher neighbour or a stream cell of another
-	// level): gravel under water, the same rule as TerrainContourStream.bed_at.
-	bool on_bed = own.b > 0.5 && abs(own.g - own_level) < 0.001;
-	if (!on_bed && (own.b > 0.5 || own.g > own_level + 0.001)) {
+	// A stream's cut bed: a stream cell's own, lowered level, also where it
+	// reaches over into a higher neighbour or a stream cell of another level
+	// (the rule of TerrainContourStream.bed_at). Its water may be the lake's.
+	bool on_bed = own.b > STREAM_FLAG && abs(own.g - own_level) < 0.001;
+	bool lake_water = own.b > LAKE_FLAG;
+	if (!on_bed && (own.b > STREAM_FLAG || own.g > own_level + 0.001)) {
 		for (int k = 0; k < 4; k++) {
 			vec2 at = local_cell + vec2(k == 1 ? 1.0 : (k == 3 ? -1.0 : 0.0), k == 0 ? -1.0 : (k == 2 ? 1.0 : 0.0));
 			vec4 side = texelFetch(biome_map, ivec2(clamp(at, vec2(0.0), vec2(9.0))), 0);
-			if (side.b > 0.5 && abs(side.g - own_level) < 0.001) on_bed = true;
+			if (side.b > STREAM_FLAG && abs(side.g - own_level) < 0.001) { on_bed = true; lake_water = side.b > LAKE_FLAG; }
 		}
 	}
-	if (!bed && on_bed) {
+	// The bed under water: under the lake's (lake cells, streams at lake
+	// level) its climate's, under a stream's its biome's; -1 the lakes' sand
+	// with their motifs, NO_BED the ground as drawn.
+	int bed_slot = NO_BED;
+	int climate = 0;
+	if (!bed && (on_bed || biome == bed_biome)) {
+		vec2 bent = vec2(terrain_value_noise(p / bed_wobble_metres + vec2(3.1, 7.7)), terrain_value_noise(p / bed_wobble_metres + vec2(11.3, 1.9))) - 0.5;
+		vec2 there = floor(p / cell_metres + bent * bed_wobble) - floor(chunk_origin / cell_metres) + 1.0;
+		climate = int(round(texelFetch(biome_map, ivec2(clamp(there, vec2(0.0), vec2(9.0))), 0).a * 255.0));
+		if (on_bed) bed_slot = lake_water || own_biome == bed_biome ? lake_bed_of[climate] : stream_bed_of[biome];
+		else if (lake_bed_of[climate] >= 0) bed_slot = lake_bed_of[climate];
+	}
+	if (bed_slot >= 0) {
 		bare = true;
-		color = texture(bare_atlas, terrain_atlas_uv(stream_bed, sp / tile_metres, bare_slots)).rgb;
+		color = texture(bare_atlas, terrain_atlas_uv(bed_slot, sp / tile_metres, bare_slots)).rgb;
+		// A lake's rock or mud bed takes its climate's tint, not the sand's.
+		if (biome == bed_biome) biome = climate;
+	} else if (bed_slot != NO_BED) {
+		biome = bed_biome;
+		set = set_of[bed_biome];
+		color = base_color(set, sp / tile_metres);
 	} else if (bare_slot >= 0) {
-		// TerrainBare.patch without the dither.
+		// TerrainBare.bare_at without the dither.
 		float wobble = terrain_value_noise(p / bare_detail_metres + bare_detail_shift) - 0.5;
 		float bare_field = terrain_value_noise(p / bare_patch_metres + bare_patch_shift) + wobble * bare_detail;
 		float bare_jitter = dither * bare_dither;
@@ -200,7 +234,9 @@ void fragment() {
 	float edge = floor(edge_metres * TERRAIN_TEXELS + 0.5) / TERRAIN_TEXELS;
 	float shade = 1.0;
 	// Flooded ground keeps no outline/lip: it would shine through the water.
-	if (bed) shade = 1.0;
+	// Neither does the lake's own bed, nor a stream's where the lake holds
+	// its water.
+	if (bed || (own_biome == bed_biome && abs(own.g - own_level) < 0.001) || (on_bed && lake_water)) shade = 1.0;
 	else if (edge < outline_metres) shade = outline_dark;
 	else if (edge < lip_metres) shade = lip_light;
 	// Two-step contact shade toward the foot of a higher wall.

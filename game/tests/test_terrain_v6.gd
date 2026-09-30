@@ -5,7 +5,8 @@ extends SceneTree
 ## open and not boxed in, and the water is connected: every stream runs
 ## downhill into a lake, a basin or its length limit, every tall fall has a
 ## plunge pool, and no dry cell lies level with a neighbouring bed (so no
-## water spills flat onto another terrace).
+## water spills flat onto another terrace); a stream reaching a lake keeps
+## its mouth cell there (user 2026-09-30: one surface where they meet).
 
 const SEEDS := ["1","2","3"]
 ## Cells checked per seed: a square of AREA_CELLS around the spawn; the
@@ -19,6 +20,9 @@ const OPEN_CELLS := 1000
 
 var checks := 0
 var failures := 0
+## Streams reaching a lake over all seeds (the mouth check must not pass
+## vacuously).
+var mouths_total := 0
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -41,6 +45,7 @@ func run() -> void:
 		_streams(seed_text,generator,field,area)
 		_banks(seed_text,field,area)
 	check(_generator("1").identity()!=_generator("2").identity(),"Different seeds give different generator identities")
+	check(mouths_total>0,"Streams reach lakes on the test seeds (%d mouths)" % mouths_total)
 	print("TERRAIN V6 TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
 
@@ -97,9 +102,10 @@ func _spawn(seed_text: String, generator: TerracedWorldGenerator, field: Terrace
 			queue.append(next)
 	check(open.size()>=OPEN_CELLS,"Seed %s: the spawn opens onto %d walkable cells (at least %d)" % [seed_text,open.size(),OPEN_CELLS])
 
-## Every trace springing in the area's regions runs downhill (terrain and bed), ends in a
-## lake, a basin in a hollow or at a limit, and has a plunge pool below every
-## fall of TerrainStreams.FALL_BASIN_STEPS or more.
+## Every trace springing in the area's regions runs downhill (terrain and
+## bed), ends in a lake (its last cell there part of the stream: the mouth),
+## a basin in a hollow or at a limit, and has a plunge pool below every fall
+## of TerrainStreams.FALL_BASIN_STEPS or more.
 func _streams(seed_text: String, generator: TerracedWorldGenerator, field: TerracedWorldGenerator.Field, area: Rect2i) -> void:
 	var network := generator.stream_network()
 	var first := Vector2i(floori(float(area.position.x)/TerrainStreams.REGION_CELLS),floori(float(area.position.y)/TerrainStreams.REGION_CELLS))
@@ -109,6 +115,8 @@ func _streams(seed_text: String, generator: TerracedWorldGenerator, field: Terra
 	var unpooled := 0
 	var dry_ends := 0
 	var pools := 0
+	var mouths := 0
+	var cut_mouths := 0
 	for ry in range(first.y,last.y+1):
 		for rx in range(first.x,last.x+1):
 			var cells := network.trace(generator,Vector2i(rx,ry))
@@ -125,11 +133,16 @@ func _streams(seed_text: String, generator: TerracedWorldGenerator, field: Terra
 					if field.stream_info(at.x,at.y).has("bed"): pools += 1
 					else: unpooled += 1
 			var end: Vector2i = cells[-1]
+			if field.is_water(end.x,end.y):
+				mouths += 1
+				if field.stream(end.x,end.y)==0: cut_mouths += 1
 			if not field.is_water(end.x,end.y) and cells.size()<TerrainStreams.MAX_CELLS and _hollow(field,end,visited) and not field.stream_info(end.x,end.y).has("bed"): dry_ends += 1
 	check(traces>0,"Seed %s: streams run through the area (%d traces)" % [seed_text,traces])
 	check(uphill==0,"Seed %s: streams never run uphill (%d steps up)" % [seed_text,uphill])
 	check(unpooled==0,"Seed %s: every tall fall has a plunge pool (%d with, %d without)" % [seed_text,pools,unpooled])
 	check(dry_ends==0,"Seed %s: every stream ending in a hollow ends in a basin (%d without)" % [seed_text,dry_ends])
+	check(cut_mouths==0,"Seed %s: every stream reaching a lake keeps its mouth cell (%d of %d cut)" % [seed_text,cut_mouths,mouths])
+	mouths_total += mouths
 
 ## Whether a trace's last cell is a hollow: no neighbour off the trace lies at
 ## or below it.
@@ -147,9 +160,9 @@ func _banks(seed_text: String, field: TerracedWorldGenerator.Field, area: Rect2i
 	var example := ""
 	for y in range(area.position.y,area.end.y):
 		for x in range(area.position.x,area.end.x):
-			if field.stream(x,y)>0 or field.is_water(x,y): continue
+			if field.stream(x,y)>0 or field.holds_lake(x,y): continue
 			for dir: Vector2i in TerracedWorldGenerator.DIRS.values():
-				if field.stream(x+dir.x,y+dir.y)>0 and field.level(x+dir.x,y+dir.y)==field.level(x,y):
+				if field.stream(x+dir.x,y+dir.y)>0 and not field.is_water(x+dir.x,y+dir.y) and field.level(x+dir.x,y+dir.y)==field.level(x,y):
 					flat += 1
 					if example=="": example = " e.g. (%d, %d)" % [x,y]
 	check(flat==0,"Seed %s: no dry cell lies level with a neighbouring bed (%d%s)" % [seed_text,flat,example])

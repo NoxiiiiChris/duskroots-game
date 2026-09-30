@@ -2,14 +2,25 @@ class_name TerrainNaturalField
 extends RefCounted
 ## Natural (unedited) height and lake level of 0.5 m columns, straight from
 ## the generator and the contour field the mesher draws: Vector2i(height in
-## 0.25 m steps, water level or NO_WATER). Headless, cached, main-thread
-## owned (the edit authority's view of untouched ground).
+## 0.25 m steps, water level or NO_WATER); and the distance to the nearest
+## real edge the tops' bare ground follows (real_edge, for the ground
+## cover). Headless, cached, main-thread owned (the edit authority's view of
+## untouched ground).
 
+## Most cached values (columns, sample levels, edge distances) before all
+## caches start over.
 const CACHE_LIMIT := 262144
 
 var generator: TerracedWorldGenerator
 var _mesher: TerrainContourMesher
 var _cache := {}
+## 0.25 m sample -> natural level, and Vector3i(sample, level) -> distance
+## (m) to the real edge below that level.
+var _levels := {}
+var _edges := {}
+## The last fresh sample (real_edge reads its nearest sample twice).
+var _last_index := Vector2i.MAX
+var _last_sample := {}
 
 static func create(source: TerracedWorldGenerator) -> TerrainNaturalField:
 	if source==null or not source.valid(): return null
@@ -20,6 +31,9 @@ static func create(source: TerracedWorldGenerator) -> TerrainNaturalField:
 
 func _reset() -> void:
 	_cache.clear()
+	_levels.clear()
+	_edges.clear()
+	_last_index = Vector2i.MAX
 	_mesher = TerrainContourMesher.create({},generator.edge_seed())
 	_mesher.fields.field = TerracedWorldGenerator.Field.new(generator)
 
@@ -33,3 +47,40 @@ func column(at: Vector2i) -> Vector2i:
 ## Surface biome of the 2 m generator cell a column lies in (A3 yields).
 func biome(at: Vector2i) -> String:
 	return _mesher.fields.field.biome(floori(at.x/4.0),floori(at.y/4.0))
+
+## Distance (m) from ground point `point` to the nearest real edge below its
+## terrace (a drop of two steps or more): the distance the mesher gives the
+## tops for the bare ground's eroded band (TerrainBare), bilinear over the
+## 0.25 m samples. Natural ground only.
+func real_edge(point: Vector2) -> float:
+	var at := point*float(TerrainContourMesher.FINE)/TerrainContourMesher.CELL
+	var low := Vector2i(at.floor())
+	var f := at-Vector2(low)
+	var level := _level(Vector2i(at.round()))
+	return lerpf(lerpf(_edge(low,level),_edge(low+Vector2i(1,0),level),f.x),
+		lerpf(_edge(low+Vector2i(0,1),level),_edge(low+Vector2i(1,1),level),f.x),f.y)
+
+func _level(index: Vector2i) -> int:
+	var cached: Variant = _levels.get(index)
+	if cached!=null: return cached
+	var result := int(_natural(index).level)
+	_levels[index] = result
+	return result
+
+func _edge(index: Vector2i, level: int) -> float:
+	var key := Vector3i(index.x,index.y,level)
+	var cached: Variant = _edges.get(key)
+	if cached!=null: return cached
+	var field := _mesher.fields.g(_natural(index),level-1)
+	var result := clampf(field*TerrainContourMesher.FIELD_METRES,0.0,TerrainContourMesher.FAR)
+	_edges[key] = result
+	return result
+
+## A fresh natural sample (only the last is kept: the caches above hold
+## what is needed).
+func _natural(index: Vector2i) -> Dictionary:
+	if index==_last_index: return _last_sample
+	if _levels.size()+_edges.size()>=CACHE_LIMIT: _reset()
+	_last_index = index
+	_last_sample = _mesher.fields.natural_at(Vector2(index)*(TerrainContourMesher.CELL/float(TerrainContourMesher.FINE)))
+	return _last_sample

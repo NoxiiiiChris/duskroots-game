@@ -53,7 +53,7 @@ const FALL_BASIN_STEPS := 4
 const NONE := Vector2i(2147483647,2147483647)
 
 var _salt := 0
-## region -> {cells, lake (ends in a lake cell), hollow (ends in a hollow)}.
+## region -> {cells, hollow (ends in a hollow)}.
 var _traces := {}
 var _regions := {}
 var _lock := Mutex.new()
@@ -68,9 +68,11 @@ static func create(salt: int) -> TerrainStreams:
 ## Stream cells of the region holding `at`: Vector2i -> {count (traces
 ## through it; basin cells count as one), out / in: {neighbour: traces along
 ## that edge}, and in basins bed (the absolute bed level, steps) and pour (the
-## direction a fall pours in, Vector2i; absent in a still basin)} (lake cells
-## never count, but an edge into a lake is an out). Memoised and read-only:
-## shared by every worker.
+## direction a fall pours in, Vector2i; absent in a still basin)}. A trace's
+## last cell in a lake counts too (the mouth, user 2026-09-30: the stream
+## reaches the lake's water instead of stopping at a sand strip): its bed
+## lies below the lake's surface. Memoised and read-only: shared by every
+## worker.
 func region_cells(generator: TerracedWorldGenerator, at: Vector2i) -> Dictionary:
 	var region := Vector2i(floori(float(at.x)/REGION_CELLS),floori(float(at.y)/REGION_CELLS))
 	_lock.lock()
@@ -87,7 +89,7 @@ func region_cells(generator: TerracedWorldGenerator, at: Vector2i) -> Dictionary
 			for i in range(cells.size()):
 				var cell: Vector2i = cells[i]
 				var last := i==cells.size()-1
-				if not area.has_point(cell) or (last and bool(record.lake)): continue
+				if not area.has_point(cell): continue
 				var info: Dictionary = result.get(cell,{"count":0,"out":{},"in":{}})
 				info.count += 1
 				if i>0: info.in[cells[i-1]] = int(info.in.get(cells[i-1],0))+1
@@ -156,7 +158,6 @@ func _trace(generator: TerracedWorldGenerator, region: Vector2i) -> Dictionary:
 	var field := TerracedWorldGenerator.Field.new(generator)
 	var cells := []
 	var spring := _spring(field,region)
-	var lake := false
 	var hollow := false
 	if spring!=NONE:
 		var at := spring
@@ -174,11 +175,9 @@ func _trace(generator: TerracedWorldGenerator, region: Vector2i) -> Dictionary:
 			cells.append(next)
 			visited[next] = true
 			at = next
-			if field.is_water(at.x,at.y):
-				lake = true
-				break
+			if field.is_water(at.x,at.y): break
 		if cells.size()<MIN_CELLS: cells = []
-	var record := {"cells":cells,"lake":lake,"hollow":hollow}
+	var record := {"cells":cells,"hollow":hollow}
 	record.make_read_only()
 	_lock.lock()
 	_traces[region] = record

@@ -56,6 +56,12 @@ const STONE_CRACK := Color("5f5d69")
 const STONE_MOSS_SPLIT := Color("8a8794")
 const STONE_MOSS := [Color("2f4522"),Color("4d6b2c"),Color("6b8a3a"),Color("8aa84a"),Color("a6c35e")]
 const BIOME_INDEX := ["grass","grove","forest","stone","snow","desert","swamp","magic","beach","water","ice"]
+## Entries of the top shader's per-biome arrays (BIOME_INDEX fits).
+const BIOME_SLOTS := 12
+## Biome map B: a stream cell with its own water, and one whose water is the
+## lake's (TerracedWorldGenerator.Field.holds_lake).
+const STREAM_OWN := 0.5
+const STREAM_LAKE := 1.0
 const STEP := {"n":Vector2i(0,-1),"e":Vector2i(1,0),"s":Vector2i(0,1),"w":Vector2i(-1,0)}
 
 static var _materials: Dictionary = {}
@@ -125,25 +131,34 @@ static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMateria
 	var tints := PackedVector3Array()
 	var bare_of := PackedInt32Array()
 	var bare_share := PackedFloat32Array()
-	for index in range(12):
+	var stream_beds := PackedInt32Array()
+	var lake_beds := PackedInt32Array()
+	for index in range(BIOME_SLOTS):
 		var biome: String = BIOME_INDEX[mini(index,BIOME_INDEX.size()-1)]
 		var surface := _surface(biome)
 		bare_of.append(TerrainBare.slot(biome))
 		bare_share.append(TerrainBare.share(biome))
+		stream_beds.append(TerrainBare.stream_bed(biome))
+		lake_beds.append(TerrainBare.lake_bed(biome))
 		sets.append(maxi(0,TOP_SETS.find(str(surface[0]))))
 		var tint: Color = surface[1]
 		tints.append(Vector3(tint.r,tint.g,tint.b))
 	result.set_shader_parameter("set_of",sets)
 	result.set_shader_parameter("bare_of",bare_of)
 	result.set_shader_parameter("bare_share",bare_share)
+	result.set_shader_parameter("stream_bed_of",stream_beds)
+	result.set_shader_parameter("lake_bed_of",lake_beds)
 	result.set_shader_parameter("tint_of",tints)
 	result.set_shader_parameter("tile_metres",TOP_TILE_METRES)
-	var image := Image.create(10,10,false,Image.FORMAT_RGB8)
+	var image := Image.create(10,10,false,Image.FORMAT_RGBA8)
 	for y in range(10):
 		for x in range(10):
 			var cell: Dictionary = cells.get(Vector2i(cx-1+x,cy-1+y),cells.get(Vector2i(cx+clampi(x-1,0,7),cy+clampi(y-1,0,7)),{}))
 			var index := maxi(0,BIOME_INDEX.find(str(cell.get("biome","grass"))))
-			image.set_pixel(x,y,Color(index/255.0,clampi(int(cell.get("level",0))+LEVEL_BIAS,0,255)/255.0,1.0 if cell.has("stream") else 0.0))
+			var climate := maxi(0,BIOME_INDEX.find(str(cell.get("climate",cell.get("biome","grass")))))
+			var stream := 0.0
+			if cell.has("stream"): stream = STREAM_LAKE if TerrainContourStream.lake_water(cell) else STREAM_OWN
+			image.set_pixel(x,y,Color(index/255.0,clampi(int(cell.get("level",0))+LEVEL_BIAS,0,255)/255.0,stream,climate/255.0))
 	result.set_shader_parameter("biome_map",ImageTexture.create_from_image(image))
 	result.set_shader_parameter("chunk_origin",Vector2(cx,cy)*CELL_METRES)
 	return result
@@ -176,7 +191,6 @@ static func _bare_parameters(result: ShaderMaterial) -> void:
 	result.set_shader_parameter("bare_edge_gap_metres",TerrainBare.EDGE_GAP_METRES)
 	result.set_shader_parameter("bare_gap_shift",TerrainBare.GAP_SHIFT)
 	result.set_shader_parameter("bare_dither",TerrainBare.DITHER)
-	result.set_shader_parameter("stream_bed",TerrainBare.SETS.find(TerrainBare.STREAM_BED))
 
 static var _atlases: Dictionary = {}
 ## One texture holding a 256 px tile per set side by side (`sets` order,
@@ -233,9 +247,10 @@ static func _cells(row: Dictionary) -> Dictionary:
 		if tile.is_empty(): return {}
 		cells[Vector2i(cx,cy)+local] = {"level":int(surface.elevation_mm)/TerracedWorldGenerator.STEP_MM,
 			"kind":tile.terrain_id,"biome":surface.material_id}
-		# Stream cells keep their stream data (no ground cover, the bed look).
+		# Stream cells keep their stream data (no ground cover, the bed look),
+		# water cells their climate (the bed under the water).
 		var generated: Dictionary = ring.get(Vector2i(cx,cy)+local,{})
-		if generated.has("stream"): cells[Vector2i(cx,cy)+local] = generated
+		if generated.has("stream") or generated.has("climate"): cells[Vector2i(cx,cy)+local] = generated
 	for side: String in ["west","east","north","south"]:
 		for cell: Dictionary in row.borders.get(side,[]):
 			cells[Vector2i(int(cell.x),int(cell.y))] = cell

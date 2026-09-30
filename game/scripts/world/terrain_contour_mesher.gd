@@ -92,6 +92,9 @@ var rock: TerrainCliffRock
 ## Cells on or beside a stream (TerrainContourStream.zone): their beds get
 ## water; `wet`: the cell being built is one of them.
 var stream_zone := {}
+## Cells on or beside a stream bed at lake level (the lake fills it,
+## TerrainContourWater.wet).
+var lake_zone := {}
 var wet := false
 
 ## `cells`: Vector2i -> generator cell dictionary covering this chunk plus at
@@ -113,6 +116,7 @@ static func create(source: Dictionary, seed: int, edits: Dictionary = {}) -> Ter
 	mesher.fields = TerrainContourField.create(source,seed,edits)
 	mesher.rock = TerrainCliffRock.new(seed)
 	mesher.stream_zone = TerrainContourStream.zone(source)
+	mesher.lake_zone = TerrainContourStream.zone(source,true)
 	return mesher
 
 ## Concatenates per-cell pieces in a fixed (row-major) cell order.
@@ -156,17 +160,21 @@ func _build(only: Array = []) -> void:
 			elif not _uniform(at,info):
 				_contour_cell(at)
 
+## Whether a cell kind is a lake's water or ice.
+static func lake_kind(kind: String) -> bool:
+	return kind in WATER_KINDS or kind=="ice"
+
 ## Cells whose whole 5x5 neighbourhood is flat ground on one level (or one
 ## lake on one level) need no contouring: one quad, exact and cheap.
 func _uniform(at: Vector2i, info: Dictionary) -> bool:
 	var kind := str(info.get("kind",""))
-	var lake := kind in WATER_KINDS or kind=="ice"
+	var lake := lake_kind(kind)
 	for dy in range(-TerrainContourField.REACH,TerrainContourField.REACH+1):
 		for dx in range(-TerrainContourField.REACH,TerrainContourField.REACH+1):
 			var other := fields.cell(at+Vector2i(dx,dy))
 			var other_kind := str(other.get("kind",""))
 			if int(other.level)!=int(info.level): return false
-			var other_lake := other_kind in WATER_KINDS or other_kind=="ice"
+			var other_lake := lake_kind(other_kind)
 			if other_lake!=lake: return false
 			if lake and (other_kind=="ice")!=(kind=="ice"): return false
 	var y := float(info.level)*STEP
@@ -207,7 +215,7 @@ func _flat_interior(at: Vector2i, info: Dictionary) -> bool:
 	for dy in range(-TerrainContourField.REACH,TerrainContourField.REACH+1):
 		for dx in range(-TerrainContourField.REACH,TerrainContourField.REACH+1):
 			var kind := str(fields.cell(at+Vector2i(dx,dy)).get("kind",""))
-			if kind in WATER_KINDS or kind=="ice": return false
+			if lake_kind(kind): return false
 	var y := float(height)*STEP
 	var origin := Vector2(at)*CELL
 	var step := CELL/FINE

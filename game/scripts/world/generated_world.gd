@@ -368,7 +368,10 @@ func speed_scale_at(position: Vector3) -> float:
 		# Edited ground: flooded columns wade like a shallow shore.
 		var value := edits.column(column)
 		return SHALLOW_SPEED if value.z!=TerrainEdits.NO_WATER and value.z>value.x else 1.0
-	if cell_at(position.x,position.z).get("kind","")=="water_shallow": return SHALLOW_SPEED
+	# A stream at lake level holds the lake's water but wades like a stream
+	# (it never slowed; Field.holds_lake).
+	var cell := cell_at(position.x,position.z)
+	if cell.get("kind","")=="water_shallow" and not (cell.has("stream") and str(cell.get("biome",""))!="water"): return SHALLOW_SPEED
 	# Wading through a pond slows a little less than a lake shore.
 	return POND_SPEED if pool_at(position.x,position.z).get("kind","")=="pond" else 1.0
 

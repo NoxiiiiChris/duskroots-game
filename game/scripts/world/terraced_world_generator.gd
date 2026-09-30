@@ -193,6 +193,7 @@ class Field:
 	var levels := {}
 	var beds := {}
 	var water := {}
+	var lakes := {}
 	var biomes := {}
 
 	func _init(generator: TerracedWorldGenerator) -> void:
@@ -350,28 +351,29 @@ class Field:
 		if cached!=null: return cached
 		var own := terrain_level(x,y)
 		var cells := _stream_cells(x,y)
-		if cells.has(key): own = _bed(x,y)
+		# A bed below lake level is none: the lake fills the cell (holds_lake).
+		if cells.has(key): own = maxi(_bed(x,y),0)
 		elif (not cells.is_empty() or _region_edge(x,y)) and not is_water(x,y):
 			# Banks: dry ground level with a neighbouring bed rises a step, so
 			# stream water never runs out flat to a cell border (user
-			# 2026-09-29: angular overflow). Inside a region without streams no
-			# neighbour holds a bed.
+			# 2026-09-29: angular overflow); a mouth's bed is at lake level.
+			# Inside a region without streams no neighbour holds a bed.
 			var raised := false
 			for dy in range(-1,2):
 				for dx in range(-1,2):
-					if not raised and (dx!=0 or dy!=0) and not stream_info(x+dx,y+dy).is_empty() and _bed(x+dx,y+dy)==own: raised = true
+					if not raised and (dx!=0 or dy!=0) and not stream_info(x+dx,y+dy).is_empty() and not is_water(x+dx,y+dy) and maxi(_bed(x+dx,y+dy),0)==own: raised = true
 			if raised: own += BED_STEPS
 		beds[key] = own
 		return own
 
-	## The bed of a stream cell (steps): one step below its terrain; it may cut
-	## below lake level (its water meets the lake flush); basins sink to their
-	## centre's bed.
+	## The bed of a stream cell (steps): one step below its terrain, basins
+	## sunk to their centre's. At or below lake level it holds the lake's water
+	## (holds_lake); level() never cuts below lake level.
 	func _bed(x: int, y: int) -> int:
 		return int(stream_info(x,y).get("bed",terrain_level(x,y)-BED_STEPS))
 
-	## Traces through a cell (0: no stream); lakes carry none (the stream
-	## regions never hold a lake cell).
+	## Traces through a cell (0: no stream); in a lake only a stream's mouth
+	## cell (TerrainStreams.region_cells).
 	func stream(x: int, y: int) -> int:
 		return int(stream_info(x,y).get("count",0))
 
@@ -406,6 +408,19 @@ class Field:
 			own = _despeckle(own,raw_steps(x+1,y),raw_steps(x-1,y))
 		var result := maxi(own,0)
 		levels[key] = result
+		return result
+
+	## Whether the lake's water fills a cell: a lake cell, or a stream cell
+	## whose bed lies at or would lie below lake level (a mouth, a channel or
+	## basin at lake level). All water at lake level is the lake's (user
+	## 2026-09-30: one surface, no two waters meeting flush); a stream reaches
+	## it over a step, as a cascade. Its ground keeps its biome.
+	func holds_lake(x: int, y: int) -> bool:
+		var key := Vector2i(x,y)
+		var cached: Variant = lakes.get(key)
+		if cached!=null: return cached
+		var result := is_water(x,y) or (not stream_info(x,y).is_empty() and _bed(x,y)<=0)
+		lakes[key] = result
 		return result
 
 	func is_water(x: int, y: int) -> bool:
@@ -464,8 +479,10 @@ class Field:
 		var surface := biome(x,y)
 		if surface=="ice": kind = "ice"
 		elif is_deep(x,y): kind = "water_deep"
-		elif is_water(x,y): kind = "water_shallow"
+		elif holds_lake(x,y): kind = "ice" if climate(x,y)=="snow" else "water_shallow"
 		var result := {"x":x,"y":y,"level":level(x,y),"kind":kind,"biome":surface}
+		# The climate picks the bed under the water (TerrainBare.LAKE_BEDS).
+		if kind!="ground": result["climate"] = climate(x,y)
 		if stream(x,y)>0:
 			# Traces through the cell and along its edges (TerrainContourStream;
 			# the rock walls stay flat where it falls, TerrainContourWalls).
@@ -532,37 +549,6 @@ func generate(coord: ChunkCoord) -> WorldChunkState:
 			tile.material_id = info.biome
 			chunk.tiles.append(tile)
 	return chunk if chunk.valid(_config) else null
-
-## Distance (m) from each of the chunk's 9x9 cell corners to the nearest
-## dry cell, capped at SHORE_REACH cells. Lakes keep the cell grid as their
-## outline; the water and ice shaders band by this distance. Shared corners
-## match the neighbour chunk exactly. Empty when the chunk has no lake.
-const SHORE_REACH := 4
-
-func shore_distances(coord: ChunkCoord) -> PackedFloat32Array:
-	var result := PackedFloat32Array()
-	if not valid() or coord==null or not coord.valid(): return result
-	var size: int = _config.get_value("chunk_cells")
-	var field := Field.new(self)
-	var wet := false
-	for y in range(size):
-		for x in range(size):
-			wet = wet or field.is_water(coord.x*size+x,coord.y*size+y)
-	if not wet: return result
-	for j in range(size+1):
-		for i in range(size+1):
-			var vx := coord.x*size+i
-			var vy := coord.y*size+j
-			var best := float(SHORE_REACH)*_metres
-			for cy in range(vy-SHORE_REACH,vy+SHORE_REACH):
-				for cx in range(vx-SHORE_REACH,vx+SHORE_REACH):
-					if field.is_water(cx,cy): continue
-					# Distance from the vertex to the dry cell's square.
-					var dx := maxf(maxf(float(cx-vx),0.0),float(vx-cx-1))*_metres
-					var dy := maxf(maxf(float(cy-vy),0.0),float(vy-cy-1))*_metres
-					best = minf(best,sqrt(dx*dx+dy*dy))
-			result.append(best)
-	return result
 
 ## The world's stream network (traces per region; review tools).
 func stream_network() -> TerrainStreams:
