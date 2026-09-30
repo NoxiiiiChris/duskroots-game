@@ -347,6 +347,7 @@ See: [Promo README](../promo/tiktok/README.md).
 - Phase IDs stay (user 2026-09-30); new packages get an ID by their place (A4.9 magic and ash, A8.5 visual finish); A4.6 lives on as part 4 of A4.8.
 - Keep the roadmap current: edit Documentation/roadmap/roadmap.json and run `python3 tools/roadmap/build_roadmap.py`; after a merge into main also `--desktop`, which refreshes the user's page on the Desktop and keeps the notes.
 - The user writes notes in the Desktop page; read them at the start of a session with `python3 tools/roadmap/build_roadmap.py --notes`.
+- Domain pages (Documentation/domains/) are refreshed when a phase touches them (user 2026-09-30); until then their Codex-era status paragraphs and their links into the archive are historical.
 
 ## Where the former sections went
 
