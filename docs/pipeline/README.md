@@ -248,14 +248,18 @@ User brief and decisions: `Documentation/domains/entities/fragment-mobs-brief.md
 user's Meshy GLBs (generic UniRig auto-rig, ~20 k faces, 4096² textures, no animations; LFS in
 `art/blender/creatures/<id>/source/`) and their 8-view reference sheets.
 
-**Shared creature kit** (new creatures only; Slime, Moosling and Fadenfuchs keep their approved
-builders, a follow-up moves the fox onto the kit with a pixel-identity check):
+**Shared creature kit** (the fragment mobs build entirely from it; the Fadenfuchs and Moosling keep their own
+body import, texture masks and weights but use its helpers, material and (fox) rig, checked pixel-identical
+against their runtime frames on 2026-09-29/30):
 
 | Tool | Role |
 |---|---|
-| `tools/blender_pixel/creature_master.py` | master scene from character.json: GLB import (sha256 and drop list checked), real-size scaling at the game texel density (`real_scale` m per GLB unit, `game_pixel_size`), centre on the feet / the body / named joints, toon material, glow mask from colour rules limited by UniRig weights (`glow`), own named rig from UniRig joints (`rig_setup`: bones, leg IK with poles, `weight_map` incl. `_idw` body weights, `weight_regions`), actions; `--save`, `--save-copy`, `--style` |
+| `tools/blender_pixel/creature_master.py` | master scene from character.json: GLB import (sha256 and drop list checked), real-size scaling at the game texel density (`real_scale` m per GLB unit, `game_pixel_size`), centre on the feet / the body / named joints, textures, actions; `--save`, `--save-copy`, `--style` |
+| `tools/blender_pixel/creature_material.py` | toon material (light steps x base colour, glow texels in the exact energy band) and the glow mask from colour rules limited by UniRig weights (`glow`) |
+| `tools/blender_pixel/creature_rig.py` | own named rig from UniRig joints (`rig_setup`: bones, leg IK with poles at `pole_offset`), `bind` (`weight_map` incl. `_idw` body weights, `weight_regions`) |
+| `tools/blender_pixel/master_common.py` | helpers for every master builder: scene and direction root (`new_scene`), `save_blend_copy`, texture I/O, `luma`/`hsv`/`srgb_to_linear`, `smoothstep`, `segment_distance`, `calibrate_pole`, `assign_weights` |
 | `tools/blender_pixel/creature_actions.py` | stepped CONSTANT keying, pose styles, loop keys; poses may carry an unscaled `_add` (flight lift) |
-| `tools/blender_pixel/creature_reference.py` | cuts an 8-view sheet (magenta key or flood fill, `cuts_x`), frames the views at the render's South height, derives the palette |
+| `tools/blender_pixel/creature_reference.py` | cuts an 8-view sheet (magenta key or flood fill, `cuts_x`; transparent sheets by `search_boxes`, Fadenfuchs), frames the views at the render's South height, derives the palette (also from a pre-cut `reference_dir`, Moosling) |
 | `tools/blender_pixel/model_gate.py` | clay / pixel / reference sheet (`--looks`: look variants) |
 | `tools/blender_pixel/style_variants.py` | every clip in neutral / deutlich / stark for the user's choice (compare page `compare.py --creature <id>`, "alle Clips" view) |
 | `pixelpost` style keys | `grade`, `chunky`, `outline_mode: outer`, `energy_mode: area` (absent = unchanged output; the fox idle stays pixel-identical) |

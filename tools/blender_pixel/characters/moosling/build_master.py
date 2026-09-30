@@ -11,7 +11,7 @@ The rig is the Moosling's own (user decision 2026-09-26): named bones placed fro
 character.json "rig_setup", procedural spatial weights (the GLB is a patchwork of
 thousands of loose shells, so weights must be a smooth function of position,
 never per shell). Scene, texture, toon material and IK helpers are shared with the fragment mobs
-(creature_master.py).
+(master_common.py, creature_material.py).
 
     Blender --background --factory-startup --python build_master.py -- --save
     Blender ... --python build_master.py -- --target=breite --save-copy=build/variants/moosling_breite.blend
@@ -36,15 +36,16 @@ import importlib  # noqa: E402
 
 import actions  # noqa: E402
 import blender_render_rig  # noqa: E402
-import creature_master  # noqa: E402
+import creature_material  # noqa: E402
+import master_common  # noqa: E402
 
-# live MCP sessions keep modules cached between runs
-importlib.reload(actions)
-importlib.reload(blender_render_rig)
-importlib.reload(creature_master)
-from creature_master import (TIMELINE_FPS, assign_weights, base_texture, build_material,  # noqa: E402
-                             calibrate_pole, drop_glb_images, hsv, image_pixels, luma, move_to_collection,
-                             new_scene, save_blend_copy, save_png, smoothstep)
+# live MCP sessions keep modules cached between runs (master_common first: creature_material imports it)
+for _module in (actions, blender_render_rig, master_common, creature_material):
+    importlib.reload(_module)
+from creature_material import build_material  # noqa: E402
+from master_common import (TIMELINE_FPS, assign_weights, base_texture, calibrate_pole, drop_glb_images,  # noqa: E402
+                           hsv, image_pixels, luma, move_to_collection, new_scene, save_blend_copy, save_png,
+                           smoothstep)
 
 build_render_rig = blender_render_rig.build_render_rig
 load_profile = blender_render_rig.load_profile

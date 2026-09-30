@@ -8,7 +8,8 @@ baked base colour and adds flat toon light steps; the cream thread lines (missin
 from the GLB texture) are projected from the user's 8-view reference onto the rest
 mesh (character.json "threads") and painted in the exact thread band (the game glow
 source). pixelpost snaps everything else to the palette. Scene, texture, toon material and rig helpers
-are shared with the fragment mobs (creature_master.py); body import, threads and weights stay here.
+are shared with the fragment mobs (master_common.py, creature_material.py, creature_rig.py); body import,
+threads and weights stay here.
 
     Blender --background --factory-startup --python build_master.py -- --save
     Blender ... --python build_master.py -- --reshape=j_tail --no-threads --save-copy=build/variants/fadenfuchs_j_tail.blend
@@ -33,14 +34,17 @@ import importlib  # noqa: E402
 
 import actions  # noqa: E402
 import blender_render_rig  # noqa: E402
-import creature_master  # noqa: E402
+import creature_material  # noqa: E402
+import creature_rig  # noqa: E402
+import master_common  # noqa: E402
 
-importlib.reload(actions)
-importlib.reload(blender_render_rig)  # live MCP sessions keep modules cached between runs
-importlib.reload(creature_master)
-from creature_master import (TIMELINE_FPS, assign_weights, base_texture, build_material, build_rig,  # noqa: E402
-                             drop_glb_images, luma, move_to_collection, new_scene, save_blend_copy, save_png,
-                             segment_distance, smoothstep)
+# live MCP sessions keep modules cached between runs (master_common first: the creature modules import it)
+for _module in (actions, blender_render_rig, master_common, creature_material, creature_rig):
+    importlib.reload(_module)
+from creature_material import build_material  # noqa: E402
+from creature_rig import build_rig  # noqa: E402
+from master_common import (TIMELINE_FPS, assign_weights, base_texture, drop_glb_images, luma,  # noqa: E402
+                           move_to_collection, new_scene, save_blend_copy, save_png, segment_distance, smoothstep)
 
 build_render_rig = blender_render_rig.build_render_rig
 load_profile = blender_render_rig.load_profile
