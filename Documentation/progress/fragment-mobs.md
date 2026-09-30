@@ -77,3 +77,7 @@ code:
   as one package (user 2026-09-30: no rejected lava look in `main`).
 - Remove the old worktree `strange-mirzakhani-e6e4ff` (already in `main`) at
   the phase end, after the merge (user 2026-09-30).
+- Merge order (user 2026-09-30): A4.7 → this branch → `claude/gracious-chatterjee-b048ef`
+  (creature_master split, built on this branch). Tell that session before any
+  change to `creature_master.py`, `creature_actions.py` or the three
+  `characters/` folders, and send it a note once this branch is in `main`.
