@@ -377,6 +377,14 @@ points: [domains/entities/fragment-mobs-brief.md](domains/entities/fragment-mobs
   world: subtle, first after 3–6 min, then every 10–20 min, 10 dB below the
   title, 8 s fade-in; fades out on world start (`MusicDirector`). Own music
   volume slider in the audio settings.
+- **Time-of-day music** (user, 2026-09-30, both composed by the user): in
+  the world the piece follows the clock: morning 06:00–10:00 "Sun Dappled
+  Glade", day 10:00–17:00 "Midday at the Hollow Creek", dusk and night the
+  title theme. Crossing dusk or dawn while a piece plays crossfades (8 s)
+  into the next phase's piece; morning → day lets the morning piece finish.
+  Frequency and level as above. More pieces from the user later.
+- Volume sliders for Master (with mute), Music, Ambience, Effects and
+  Interface.
 - **Codex (CLI) as second implementer** (e.g. synthesis tools or the audio
   system), Claude reviews; bus layout Master/Music/Ambience/SFX/UI behind the
   existing audio settings.

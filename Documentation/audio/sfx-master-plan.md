@@ -173,7 +173,7 @@ length) · **Loop** · **Infl** (prompt influence) · **Bus** · **Prio** ·
 | `sfx_rift_energy_empty` | rift energy empty | 2 | 0.8 | no | 0.5 | SFX | P | Magical power fizzling out, a crystal tone dropping in pitch and choking to a dull sputter, dry |
 | `sfx_rift_place_soft` | placing earth, sand, snow, clay | 4 | 0.6 | no | 0.6 | SFX | P | Packed block of soil pressed firmly into place, soft thick thud with a grainy settle, close-mic, dry, isolated |
 | `sfx_rift_place_hard` | placing stone, brick, cobble | 4 | 0.6 | no | 0.6 | SFX | P | Heavy stone block set down onto stone, solid knock with gritty scrape, close-mic, dry, isolated |
-| `sfx_rift_place_wood` | placing wood, planks | 4 | 0.6 | no | 0.6 | SFX | P | Wooden block laid onto a wooden surface, hollow knock, close-mic, dry, isolated |
+| `sfx_rift_place_wood` | placing wood, planks | 4 | 0.6 | no | 0.6 | SFX | P | Wooden block dropped firmly onto wooden planks, clear loud hollow knock with a short rattle, close-mic, dry, isolated |
 | `sfx_rift_place_glass` | placing glass, ice, crystal | 4 | 0.6 | no | 0.6 | SFX | P | Thick glass block set down carefully, clear glassy clink with a soft ring, close-mic, dry, isolated |
 | `sfx_fus_crucible_fill` | ingredient into a crucible | 3 | 0.7 | no | 0.5 | UI | P | Small handful of material dropped into a stone crucible, grainy pour with a soft crystal ping, dry |
 | `sfx_fus_ready_breath` | both crucibles filled | 1 | 2 | no | 0.3 | UI | P | A slow soft magical breath rising from an ancient stone altar, low warm hum swelling and settling, dry |
@@ -358,7 +358,7 @@ base pitch; the player uses the neutral set.
 | `sfx_mys_rift_pulse` | rift spot pulse (3D) | 3 | 3 | no | 0.3 | Ambience | P | Deep slow magical pulse from a tear in the world, low throbbing resonance with a warped glassy shimmer, eerie |
 | `sfx_mys_trace_hush` | near a trace (silence cue) | 2 | 4 | no | 0.3 | Ambience | P | Nature sounds abruptly dampening into a hush, then a clearly audible high thin ringing tone and a soft low hum, uncanny stillness |
 | `sfx_mys_remnant` | remnant crackle | 3 | 1.5 | no | 0.4 | SFX | P | Faint crackling of residual magic, tiny electric-like crystal sparks fizzing and fading, dry |
-| `sfx_mys_distant_voice` | distant voice (night / rift) | 6 | 3 | no | 0.3 | Ambience | P | A distant human voice whispering far away in the forest, unintelligible, carried by the wind, eerie and faint |
+| `sfx_mys_distant_voice` | distant voice (night / rift) | 6 | 3 | no | 0.3 | Ambience | P | A clearly audible human voice whispering unintelligible words, sounding far away across a forest, carried and smeared by the wind, eerie |
 | `sfx_mys_night_branch` | night stinger: branch snaps | 4 | 1 | no | 0.5 | Ambience | P | A single dry branch snapping somewhere in a dark forest, distant, followed by silence |
 | `sfx_mys_night_call` | night stinger: far call | 3 | 3 | no | 0.3 | Ambience | P | A strange lonely animal call far away in the night, hollow and unidentifiable, eerie |
 | `sfx_mys_ancient_nature` | Ancient resonance: nature | 2 | 5 | no | 0.3 | Ambience | P | Ancient nature spirit resonance, deep wooden hum with rustling leaves and slow breathing wind, vast and mysterious |
