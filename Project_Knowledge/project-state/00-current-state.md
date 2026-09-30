@@ -33,6 +33,12 @@ interviews 2026-09-30): the phase A4.8 Depth and water (water behaviour when
 editing and depth variation together), and one package for the magic and
 ash biomes
 ([alpha-plan §3.2](../../Documentation/alpha-plan.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47)).
+Rifthollow animation package (31 new clips: turn, transitions, strike combo,
+idle variants, gestures, sits, plus their game integration `PlayerClips`,
+`PlayerSeat`, `PlayerStrike`, 32 sound events) is done, tested and approved by
+the user on 2026-09-30 and merged into `main` 2026-09-30
+(branch `feature/rifthollow-anims`, merge `9ec6b35c`); details in
+[docs/pipeline/README.md](../../docs/pipeline/README.md#rifthollow-clips-2026-09-30-integrated).
 Build state, decisions and verification: [alpha-a45.md](../../Documentation/progress/alpha-a45.md).
 All test suites under `game/tests/test_*.gd` were deleted on 2026-09-29 by
 the user's decision (partly outdated); review captures and fixtures stay.

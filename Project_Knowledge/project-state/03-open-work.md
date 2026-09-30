@@ -22,6 +22,9 @@
   timestamp wait, render thread, internal resolution for large windows,
   ground-cover build):
   [performance.md](../../Documentation/progress/performance.md).
+- Rifthollow animation package (merged into `main` 2026-09-30): done. Open:
+  a gamepad binding for the wave emote (key V today, no pad binding yet;
+  later an emote wheel).
 - Next (user interviews 2026-09-30, alpha-plan §3.2 / §11; their place
   against A5 is not set in the plan yet): the phase
   **A4.8 Depth and water**, one phase in three parts (user 2026-09-30):
