@@ -1,0 +1,138 @@
+"""Own named rig from UniRig guide joints and its weights (runs inside Blender).
+
+build_rig: character.json "rig_setup" bones and leg IK with calibrated poles (fragment mobs, Fadenfuchs).
+bind: weights mapped from the GLB's UniRig groups (fragment mobs).
+"""
+from __future__ import annotations
+
+import bpy
+import numpy as np
+from mathutils import Vector
+
+from master_common import WEIGHT_EPS, assign_weights, calibrate_pole, finish_rig, segment_distance, smoothstep
+
+CONTROL_BONE_LENGTH = 0.08  # IK and pole control bones (m)
+ROOT_BONE_LENGTH = 0.2
+STEEP_BONE_Z = 0.7         # |direction.z| above this: a limb bone (roll local Z forward)
+IDW = "_idw"  # weight_map target: share the weight among rig_setup "idw_bones" by inverse distance
+
+
+# ---------------------------------------------------------------- rig
+def _joint(joints: dict, ref) -> Vector:
+    """A rig_setup joint: "Bone_NNN.head" / ".tail" of the UniRig guide, [x, y, z] master metres,
+    {"ground": ref} (the point on z = 0 below ref) or {"mix": [ref_a, ref_b, t]}."""
+    if isinstance(ref, dict):
+        if "ground" in ref:
+            v = _joint(joints, ref["ground"])
+            return Vector((v.x, v.y, 0.0))
+        a, b, t = ref["mix"]
+        return _joint(joints, a).lerp(_joint(joints, b), t)
+    if isinstance(ref, list):
+        return Vector(ref)
+    return joints[ref].copy()
+
+
+def build_rig(char: dict, joints: dict, col, root_obj) -> bpy.types.Object:
+    """Own named rig from character.json "rig_setup": bones [name, head, tail, parent, deform] and legs
+    {chain, foot, ik, pole, pole_offset} (foot IK with a pole at the knee + pole_offset, pole angle
+    auto-calibrated)."""
+    cfg = char["rig_setup"]
+    prefix = char["prefix"]
+    arm = bpy.data.armatures.new(f"{prefix}_rig_data")
+    arm.display_type = "OCTAHEDRAL"
+    rig = bpy.data.objects.new(char["rig"], arm)
+    col.objects.link(rig)
+    rig.parent = root_obj
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm.edit_bones
+    root = eb.new("ROOT"); root.head = (0, 0, 0); root.tail = (0, ROOT_BONE_LENGTH, 0); root.use_deform = False
+    for name, head, tail, parent, deform in cfg["bones"]:
+        b = eb.new(name)
+        b.head, b.tail = _joint(joints, head), _joint(joints, tail)
+        b.parent = eb[parent]
+        b.use_deform = deform
+        b.use_connect = False
+    for leg in cfg.get("legs", []):
+        foot = eb[leg["foot"]]
+        ik = eb.new(leg["ik"])
+        ik.head = foot.head.copy(); ik.tail = foot.head + Vector((0.0, -CONTROL_BONE_LENGTH, 0.0))
+        ik.parent = eb["ROOT"]; ik.use_deform = False
+        foot.parent = ik
+        mid = eb[leg["chain"][1]].head if len(leg["chain"]) > 1 else eb[leg["chain"][0]].tail
+        pole = eb.new(leg["pole"])
+        off = Vector(leg["pole_offset"])
+        pole.head = mid + off; pole.tail = mid + off + Vector((0.0, 0.0, CONTROL_BONE_LENGTH))
+        pole.parent = eb["ROOT"]; pole.use_deform = False
+    # rolls: steep bones local Z forward (-Y): rot X = pitch, rot Z = side swing;
+    # flat bones local Z up: rot X = pitch, rot Z = turn; controls Z up
+    for b in eb:
+        d = (b.tail - b.head).normalized()
+        steep = abs(d.z) > STEEP_BONE_Z and not b.name.startswith(("IK_", "POLE_"))
+        b.align_roll(Vector((0.0, -1.0, 0.0)) if steep else Vector((0.0, 0.0, 1.0)))
+    bpy.ops.object.mode_set(mode="OBJECT")
+    pb = rig.pose.bones
+    for leg in cfg.get("legs", []):
+        c = pb[leg["chain"][-1]].constraints.new("IK")
+        c.target = rig; c.subtarget = leg["ik"]
+        c.pole_target = rig; c.pole_subtarget = leg["pole"]
+        c.chain_count = len(leg["chain"])
+        c.pole_angle = calibrate_pole(rig, c, leg["chain"])
+    finish_rig(rig)
+    return rig
+
+
+# ---------------------------------------------------------------- weights
+def _smooth_box(co: np.ndarray, box: list[float], falloff: float) -> np.ndarray:
+    """1 inside the box, smoothstep to 0 within `falloff` outside it."""
+    lo, hi = np.array(box[:3]), np.array(box[3:])
+    outside = np.maximum(np.maximum(lo - co, co - hi), 0.0)
+    return smoothstep(0.0, 1.0, 1.0 - np.linalg.norm(outside, axis=1) / max(falloff, 1e-6))
+
+
+def bind(char: dict, body, rig) -> dict:
+    """Weights from the GLB's UniRig groups (rig_setup "weight_map": UniRig bone -> own bone or "_idw"; every
+    unmapped group and every vertex without UniRig weight goes to "weight_default"). "_idw" shares go to
+    "idw_bones" by inverse distance to the bone segments (power "idw_power"): the UniRig body bones rarely
+    match our body split, and a smooth function of position keeps the Meshy mesh's loose shells together.
+    "weight_regions" [{bone, box [x0,y0,z0,x1,y1,z1] master m, falloff m}] then hand the vertices inside a
+    box to one bone (e.g. wing cases without a UniRig bone). Weights below WEIGHT_EPS are dropped and the
+    rest renormalised per vertex."""
+    cfg = char["rig_setup"]
+    wmap, default = cfg["weight_map"], cfg["weight_default"]
+    deform = {b.name for b in rig.data.bones if b.use_deform}
+    named = {*wmap.values(), default, *cfg.get("idw_bones", []), *(r["bone"] for r in cfg.get("weight_regions", []))}
+    unknown = sorted(named - deform - {IDW})
+    if unknown:
+        raise ValueError(f"rig_setup names no deform bone: {unknown}")
+    mesh = body.data
+    n = len(mesh.vertices)
+    co = np.empty(n * 3)
+    mesh.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    groups = {g.index: g.name for g in body.vertex_groups}
+    out: dict[str, np.ndarray] = {default: np.zeros(n)}
+    for v in mesh.vertices:
+        for g in v.groups:
+            own = wmap.get(groups[g.group], default)
+            out.setdefault(own, np.zeros(n))[v.index] += g.weight
+    out[default][sum(out.values()) < WEIGHT_EPS] = 1.0
+    if IDW in out:
+        share = out.pop(IDW)
+        bones = {b.name: b for b in rig.data.bones}
+        inv = {name: 1.0 / np.maximum(segment_distance(co, bones[name].head_local, bones[name].tail_local), WEIGHT_EPS)
+               ** cfg["idw_power"] for name in cfg["idw_bones"]}
+        isum = sum(inv.values())
+        for name, w in inv.items():
+            out.setdefault(name, np.zeros(n))[:] += share * w / isum
+    for region in cfg.get("weight_regions", []):
+        k = _smooth_box(co, region["box"], region["falloff"])
+        total = sum(out.values())
+        for name in out:
+            out[name] *= 1.0 - k
+        out.setdefault(region["bone"], np.zeros(n))[:] += k * total
+    for w in out.values():
+        w[w < WEIGHT_EPS] = 0.0
+    total = np.maximum(sum(out.values()), WEIGHT_EPS)
+    # already thresholded before the renormalisation: keep every remaining weight
+    return assign_weights(body, rig, {name: w / total for name, w in out.items()}, eps=0.0)

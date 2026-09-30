@@ -25,6 +25,8 @@ const MAX_HEALTH := 104.0
 ## the chase at about its 12 fps cap.
 const PATROL_SPEED := 0.3
 const CHASE_SPEED := 0.43
+## A skitter sound per this many metres walked (A8).
+const SKITTER_STRIDE := 0.5
 ## Zigzag patrol inside the territory: leg length and turn (deg) per leg.
 const TERRITORY_RADIUS := 6.0
 const ZIGZAG_LEG := 2.5
@@ -71,6 +73,12 @@ func _init() -> void:
 	glow_colour = GLOW_COLOUR
 	glow_strength = GLOW_STRENGTH
 	ground_clips = {"walk":WALK_MAX_RATE}
+	voice = CreatureVoice.new({"scratch":&"sfx_cr_glut_scratch","hiss":&"sfx_cr_glut_aggro","spit":&"sfx_cr_glut_spit"},
+		&"sfx_cr_glut_skitter",SKITTER_STRIDE,&"",PackedStringArray(),0.0,0.0)
+	step_states = PackedStringArray(["patrol","chase","home"])
+	impact_sounds = {"bite":&"sfx_cr_glut_stab"}
+	hurt_sound = &"sfx_cr_glut_hurt"
+	death_sound = &"sfx_cr_glut_death"
 
 func _first_state() -> String:
 	heading = roll()*TAU

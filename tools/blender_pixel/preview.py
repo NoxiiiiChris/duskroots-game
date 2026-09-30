@@ -4,10 +4,11 @@
 """
 from __future__ import annotations
 
-import base64
 import json
 import sys
 from pathlib import Path
+
+import sheets
 
 TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
@@ -42,13 +43,8 @@ requestAnimationFrame(tick);
 def build_preview(character: str, out_root: Path | None = None) -> Path:
     out_root = out_root or REPO / "build" / "sprites" / character
     exp = out_root / "exports"
-    data = {}
-    for meta_path in sorted((exp / "metadata").glob(f"{character}_*.json")):
-        if meta_path.stem.endswith("_qa"):
-            continue
-        meta = json.loads(meta_path.read_text())
-        png = (exp / "sheets" / meta["sheet"]).read_bytes()
-        data[meta["animation"]] = {"meta": meta, "src": "data:image/png;base64," + base64.b64encode(png).decode()}
+    data = {entry["meta"]["animation"]: {"meta": entry["meta"], "src": sheets.data_uri(entry["sheet_path"])}
+            for entry in sheets.load_animation_metas(exp, f"{character}_")}
     out = out_root / "preview.html"
     out.write_text(PAGE.replace("__CHAR__", character).replace("__DATA__", json.dumps(data)))
     return out

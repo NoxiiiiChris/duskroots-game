@@ -28,10 +28,14 @@ import importlib  # noqa: E402
 
 import actions  # noqa: E402
 import blender_render_rig  # noqa: E402
+import master_common  # noqa: E402
 
 # live MCP sessions keep modules cached between runs
-importlib.reload(actions)
-importlib.reload(blender_render_rig)
+for _module in (actions, blender_render_rig, master_common):
+    importlib.reload(_module)
+from master_common import (TIMELINE_FPS, band_rgba, constant_ramp, finish_rig,  # noqa: E402
+                           move_to_collection, new_scene, save_blend_copy, smoothstep)
+
 build_render_rig = blender_render_rig.build_render_rig
 load_profile = blender_render_rig.load_profile
 
@@ -40,33 +44,6 @@ BLEND_PATH = REPO / CHAR["blend"]
 BANDS = {k: tuple(v) for k, v in CHAR["bands"].items()}
 EYE_ATTR = "slime_eye"
 EYE_MASK_PATH = BLEND_PATH.parent / "textures" / "slime_eyes_ref.png"
-
-
-# ---------------------------------------------------------------- scene helpers
-def _collection(name: str, parent=None) -> bpy.types.Collection:
-    col = bpy.data.collections.get(name) or bpy.data.collections.new(name)
-    parent = parent or bpy.context.scene.collection
-    if col.name not in parent.children:
-        parent.children.link(col)
-    return col
-
-
-def _link(obj, col):
-    for c in list(obj.users_collection):
-        c.objects.unlink(obj)
-    col.objects.link(obj)
-
-
-def reset_scene() -> None:
-    """Remove all scene content so the build is reproducible in a live session too."""
-    if bpy.context.object and bpy.context.object.mode != "OBJECT":
-        bpy.ops.object.mode_set(mode="OBJECT")
-    for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.armatures, bpy.data.materials, bpy.data.cameras,
-                 bpy.data.lights, bpy.data.actions, bpy.data.images, bpy.data.worlds):
-        for block in list(coll):
-            coll.remove(block)
-    for col in list(bpy.data.collections):
-        bpy.data.collections.remove(col)
 
 
 # ---------------------------------------------------------------- geometry
@@ -107,7 +84,7 @@ def import_body(col, profile: dict, shape: dict | None = None) -> bpy.types.Obje
             bpy.data.objects.remove(o)
     body.name = "SLIME_GEO_body"
     body.data.name = "SLIME_body_mesh"
-    _link(body, col)
+    move_to_collection(body, col)
     mesh = body.data
     mesh.transform(body.matrix_world)
     body.matrix_world = Matrix.Identity(4)
@@ -202,11 +179,6 @@ LOBES = {"F": (0.0, -1.0), "B": (0.0, 1.0), "L": (1.0, 0.0), "R": (-1.0, 0.0)}  
 LOBE_T, LOBE_WIDTH, LOBE_MAX = 0.30, 0.50, 0.50  # broad and soft: a narrow lobe pinched a nose with a crease
 
 
-def _smooth(a: float, b: float, x: float) -> float:
-    t = min(max((x - a) / (b - a), 0.0), 1.0)
-    return t * t * (3 - 2 * t)
-
-
 def build_rig(col, root_obj, body) -> bpy.types.Object:
     zs = [v.co.z for v in body.data.vertices]
     xs = [v.co.x for v in body.data.vertices]
@@ -238,20 +210,15 @@ def build_rig(col, root_obj, body) -> bpy.types.Object:
     for b in eb:  # rolls: spine local Z forward (-Y), lobes local Z up
         b.align_roll(Vector((0.0, 0.0, 1.0)) if b.name.startswith("LOBE") else Vector((0.0, -1.0, 0.0)))
     bpy.ops.object.mode_set(mode="OBJECT")
-    for pb in rig.pose.bones:
-        pb.rotation_mode = "XYZ"
-    ctrl = arm.collections.new("CONTROLS")
-    dfm = arm.collections.new("DEFORM")
-    for b in arm.bones:
-        (dfm if b.use_deform else ctrl).assign(b)
+    finish_rig(rig)
 
     # procedural weights
     groups = {n: body.vertex_groups.new(name=n) for n in ["BASE", "BODY", "TOP"] + [f"LOBE.{k}" for k in LOBES]}
     for v in body.data.vertices:
         t = v.co.z / h
         rad = math.hypot(v.co.x, v.co.y)
-        w_top = _smooth(BAND["top_start"], 0.95, t)
-        w_base = 1.0 - _smooth(0.15, BAND["base_top"], t)
+        w_top = smoothstep(BAND["top_start"], 0.95, t)
+        w_base = 1.0 - smoothstep(0.15, BAND["base_top"], t)
         w_body = max(0.0, 1.0 - w_top - w_base)
         lobes = {}
         if rad > 1e-6:
@@ -273,31 +240,6 @@ def build_rig(col, root_obj, body) -> bpy.types.Object:
 
 
 # ---------------------------------------------------------------- material
-def _srgb_to_linear(c: float) -> float:
-    c = c / 255.0
-    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-
-
-def _rgba(key: str):
-    r, g, b = BANDS[key]
-    return (_srgb_to_linear(r), _srgb_to_linear(g), _srgb_to_linear(b), 1.0)
-
-
-def _ramp(nt, stops, x, y):
-    node = nt.nodes.new("ShaderNodeValToRGB")
-    node.location = (x, y)
-    ramp = node.color_ramp
-    ramp.interpolation = "CONSTANT"
-    while len(ramp.elements) > 1:
-        ramp.elements.remove(ramp.elements[-1])
-    ramp.elements[0].position = stops[0][0]
-    ramp.elements[0].color = stops[0][1]
-    for pos, col in stops[1:]:
-        e = ramp.elements.new(pos)
-        e.color = col
-    return node
-
-
 # Gel look of the reference: dark core, lighter rim toward the silhouette,
 # hard gloss highlights where the key light reflects, white eyes.
 RIM_STOPS = [(0.0, "core"), (0.26, "shadow"), (0.40, "base"), (0.52, "mid"), (0.64, "rim"), (0.80, "rim_hi")]
@@ -337,7 +279,7 @@ def build_material(profile: dict, eye_mask: bpy.types.Image | None = None) -> bp
     add.operation = "ADD"; add.use_clamp = True
     L(lw.outputs["Facing"], add.inputs[0])
     L(shade.outputs[0], add.inputs[1])
-    body = _ramp(nt, [(p, _rgba(k)) for p, k in RIM_STOPS], 20, 200)
+    body = constant_ramp(nt, [(p, band_rgba(BANDS, k)) for p, k in RIM_STOPS], 20, 200)
     body.name = "SLIME_rim_bands"
     L(add.outputs[0], body.inputs[0])
     # unlit core: a darker band where the light does not reach and the surface faces the camera
@@ -348,7 +290,7 @@ def build_material(profile: dict, eye_mask: bpy.types.Image | None = None) -> bp
     deep_mix.data_type = "RGBA"; deep_mix.name = "SLIME_core_deep"
     L(deep.outputs[0], deep_mix.inputs["Factor"])
     L(body.outputs["Color"], deep_mix.inputs[6])
-    deep_mix.inputs[7].default_value = _rgba("core_deep")
+    deep_mix.inputs[7].default_value = band_rgba(BANDS, "core_deep")
 
     # gloss: camera-space highlight spots (the reference keeps them at the same screen
     # place in every direction): dot(camera normal, spot direction) -> constant bands
@@ -363,7 +305,7 @@ def build_material(profile: dict, eye_mask: bpy.types.Image | None = None) -> bp
         dot.operation = "DOT_PRODUCT"
         L(geo.outputs["Normal"], dot.inputs[0])
         dot.inputs[1].default_value = cam_rot @ Vector(direction).normalized()
-        gloss = _ramp(nt, [(0.0, black)] + [(p, _rgba(k)) for p, k in stops], -480, -300 - 220 * i)
+        gloss = constant_ramp(nt, [(0.0, black)] + [(p, band_rgba(BANDS, k)) for p, k in stops], -480, -300 - 220 * i)
         gloss.name = f"SLIME_gloss_{i}"
         L(dot.outputs["Value"], gloss.inputs[0])
         lighten = nt.nodes.new("ShaderNodeMix"); lighten.location = (320 + 120 * i, 50 - 60 * i)
@@ -390,7 +332,7 @@ def build_material(profile: dict, eye_mask: bpy.types.Image | None = None) -> bp
         eye_fac = mx.outputs[0]
     L(eye_fac, eye.inputs["Factor"])
     L(prev, eye.inputs[6])
-    eye.inputs[7].default_value = _rgba("eye")
+    eye.inputs[7].default_value = band_rgba(BANDS, "eye")
 
     emit = nt.nodes.new("ShaderNodeEmission"); emit.location = (1000, 0)
     L(eye.outputs[2], emit.inputs["Color"])
@@ -404,25 +346,14 @@ def build(save: bool = False, save_copy: Path | None = None, eye_source: str | N
           shape: dict | None = None, pose_style: dict | None = None) -> dict:
     """eye_source: "model" (grooves of the source model) or "reference" (projected from the
     South reference); default character.json "eye_source"."""
-    reset_scene()
-    scene = bpy.context.scene
-    scene.name = "SLIME"
-    char = _collection("SLIME")
-    geo_col = _collection("SLIME_GEO", char)
-    rig_col = _collection("SLIME_RIG", char)
-
-    root = bpy.data.objects.new("SLIME_ROOT", None)  # direction root: rotated per facing
-    root.empty_display_type = "ARROWS"
-    root.empty_display_size = 0.3
-    rig_col.objects.link(root)
-
+    scene, geo_col, rig_col, root = new_scene(CHAR)
     profile = load_profile(CHAR["profile"])
     shape = shape if shape is not None else CHAR["source_model"].get("shape")
     body, body_info = import_body(geo_col, profile, shape)
     body_info["shape"] = shape
     body.parent = root
     build_render_rig(scene, profile, target=root)
-    scene.render.fps = 24
+    scene.render.fps = TIMELINE_FPS
 
     eye_source = eye_source or CHAR.get("eye_source", "model")
     eye_mask = None
@@ -439,12 +370,7 @@ def build(save: bool = False, save_copy: Path | None = None, eye_source: str | N
 
     info = {"objects": sorted(o.name for o in bpy.data.objects), "body": body_info, "actions": info_actions}
     if save_copy is not None:
-        Path(save_copy).parent.mkdir(parents=True, exist_ok=True)
-        if eye_mask is not None:
-            eye_mask.pack()
-        bpy.ops.wm.save_as_mainfile(filepath=str(save_copy), copy=True, compress=True)
-        if eye_mask is not None:
-            eye_mask.unpack(method="REMOVE")
+        save_blend_copy(Path(save_copy), [eye_mask] if eye_mask is not None else [])
         info["saved_copy"] = str(save_copy)
     if save:
         BLEND_PATH.parent.mkdir(parents=True, exist_ok=True)

@@ -42,8 +42,8 @@ cardinal names remain unchanged. All eight directions use their own references.
 | jump | jump | 8 | 50,60,60,80,90,60,90,110 | 600 ms | false |
 | sprint_jump | sprint_jump | 8 | 30,40,50,70,70,40,70,80 | 450 ms | false |
 | sleep | sleep | 8 | 450 × 8 | 3600 ms | true |
-| fight/left | punch_left | 8 | 60,60,40,40,50,60,70,80 | 460 ms | false |
-| fight/right | punch_right | 8 | 60,60,40,40,50,60,70,80 | 460 ms | false |
+| strike_left | strike_left | 4 | see `character.json` | see `character.json` | false |
+| strike_right | strike_right | 4 | see `character.json` | see `character.json` | false |
 
 Each PNG is transparent RGBA, 256 × 256, hard alpha, with anchor (128,192).
 Sheets are 2048 × 256, eight columns without gaps. Canvas offset from idle is
@@ -147,26 +147,38 @@ own durations. Initial compression overlaps the beginning of world ascent
 because the existing jump input is immediate. A grounded anticipation delay
 would be a separate gameplay change, not an implicit physics adjustment.
 
-## One click, one anatomical hand
+## Strike combo, PlayerClips and PlayerSeat (2026-09-30)
 
-`punch` is the existing named Input Action, default left mouse button. The app
-handles the pressed edge in `_unhandled_input`, after GUI consumption, and
-projects the cursor onto the player ground plane/world. The existing inverse
-isometric facing conversion selects the direction before starting the strike.
+The old one-click punch (`punch_left`/`punch_right`, `start_punch`,
+`attack_started`/`attack_ended`, the `MobDirector` punch hit) and the dead
+player `sleeping` state were removed. The binding clips, their specs and the
+integration backup are in
+[docs/pipeline/README.md](../../../docs/pipeline/README.md#rifthollow-clips-2026-09-30-integrated).
 
-`player.start_punch(direction)` returns whether a real eight-frame non-looping
-clip started. It alternates left → right only after acceptance. Busy clicks
-are dropped, never queued or counted; holding the button does not repeat.
-Facing and movement stay locked during that single 460 ms strike. Jump,
-landing, sit, sleep, disabled controls and the lab block starting an attack.
-The existing state machine resumes idle/walk/run after animation completion.
+**Strike combo.** `strike_right` and `strike_left` (4 poses each: wind-up,
+contact, follow-through, recover; phases `contact` 1 and `cancel` 3) are
+driven by `PlayerStrike` (`game/scripts/gameplay/player_strike.gd`). The click
+calls `start_strike(world_direction, release)`; the two hands alternate as a
+two-hit combo. The rift tool's element slash and the hit leave the hand at the
+contact frame (`release` callback, about 120 ms after the click, sounds via
+`RiftTool._release_slash`). The body stops for the strike; from the `cancel`
+frame on, movement or the next strike cuts it. A staggered player cannot
+strike. Busy clicks are dropped, never queued.
 
-Hooks: `attack_started(hand, direction)` and
-`attack_ended(hand, direction, cancelled)`. End fires once on the matching
-animation's completion, or with `cancelled=true` on reset/lab interruption.
-There are no hitboxes, damage, stamina costs, authoritative networking or weapon
-rigs yet. These hooks are the bounded extension point, not a second state
-machine.
+**PlayerClips** (`game/scripts/gameplay/player_clips.gd`) owns the
+presentation clips around locomotion: turn steps (one pose per intermediate
+octant), the sprint turn, walk/run start, stop and run-to-walk transitions,
+idle variants after 8-14 s (context: rain shakes, snow or night shivers,
+desert wipes, evening yawns instead of stretching), the gestures hurt,
+interact and wave (key V, action `emote_wave`), and the channel pose while a
+Shape/Dissolve stroke is drawn.
+
+**PlayerSeat** (`game/scripts/gameplay/player_seat.gd`) owns the seated
+states: ground sit (key C / pad Y), rest (at night or after a sprint of 6 s
+or more), edge sit (a drop of 0.75 m or more within 1 m ahead, including the
+two neighbouring octants; the sprite sits on the lip, the body stays) and the
+chair (E at a chair, scripted like the bed, four diagonals only).
+`SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` is 512.
 
 ## Backup and restore
 

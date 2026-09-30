@@ -474,6 +474,8 @@ func _begin() -> void:
 		"shape","dissolve":
 			if target_column==null: return
 			using = true
+			# Standing, the body turns to the focus and channels (user 2026-09-30).
+			app.player.face_toward(target_point-app.player.global_position)
 			path.clear()
 			path.append(target_column)
 			# The stroke starts on the aimed surface (terrain, a plate top or
@@ -555,25 +557,34 @@ func read_trace(actor: String, ancient: String) -> bool:
 	return true
 
 func _slash() -> void:
-	# A staggered player cannot strike (user 2026-09-29).
-	if _cooldown>0.0 or app.player.status.staggered: return
+	# A staggered player cannot strike (user 2026-09-29); a strike still in its
+	# wind-up/contact holds the next one (no double slash).
+	if _cooldown>0.0 or app.player.status.staggered or app.player.strike.locked(): return
 	var vitals: PlayerVitalsState = app.session.world.player_vitals("local")
 	if vitals==null or not app.session.world.spend_rift_energy("local",vitals.rift_energy_max/SLASHES_PER_POOL):
 		say(DuskrootLocale.t("TOOL_NO_ENERGY"))
 		if app.audio!=null: app.audio.play(&"sfx_rift_energy_empty")
 		return
-	var feet: Vector3 = app.player.global_position
-	var toward := target_point-feet
+	var toward: Vector3 = target_point-app.player.global_position
 	toward.y = 0.0
 	if toward.length_squared()<0.01: toward = Vector3(1,0,0)
-	var slash := RiftFx.make_slash(element,feet+Vector3.UP*0.55,toward)
+	_cooldown = FIGHT_COOLDOWN
+	# The body strikes (user 2026-09-30); the slash leaves the hand in the
+	# strike's contact frame. Without a strike (mid-air, no clip) it fires now.
+	if not app.player.start_strike(toward,_release_slash.bind(toward)):
+		_release_slash("",toward)
+
+## The element slash and its hit. A forehand of the right hand sweeps from the
+## body's right to its left, the left hand's the other way.
+func _release_slash(hand: String, toward: Vector3) -> void:
+	var feet: Vector3 = app.player.global_position
+	var slash := RiftFx.make_slash(element,feet+Vector3.UP*0.55,toward,-1.0 if hand=="right" else 1.0)
 	slash.top_level = true
 	world.add_child(slash)
 	var hits: int = app.mobs.hit_arc(feet,toward,FIGHT_REACH,FIGHT_ARC_COS,FIGHT_DAMAGE) if app.mobs!=null else 0
 	if app.audio!=null:
 		app.audio.play(&"sfx_act_punch_swing",feet)
 		if hits>0: app.audio.play(&"sfx_act_punch_hit_body",feet+toward.normalized()*FIGHT_REACH*0.5)
-	_cooldown = FIGHT_COOLDOWN
 
 func say(text: String) -> void:
 	if text.is_empty(): return
@@ -584,6 +595,7 @@ func _process(delta: float) -> void:
 	if app==null or world==null: return
 	var active := _active()
 	visible = active
+	if app.player!=null: app.player.clips.set_channeling(active and using)
 	# The lore card also shows without the tool (Ancient traces, E).
 	if not lore_card.is_empty():
 		lore_card.time = float(lore_card.time)-delta

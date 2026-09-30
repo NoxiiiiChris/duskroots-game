@@ -3,27 +3,28 @@
 - A4.5 furnishing still open: furniture batch 2 + the new chest look,
   batches 3–4 and world props (alpha-plan §7.2), final UI art for the
   placeholder icons.
-- A4.7 terrain v6 (merged into `main` 2026-09-30 at `c68c8cdc`, list in
+- A4.7 terrain v6 (merged into `main` 2026-09-30 at `c68c8cdc` and closed by
+  the user the same day; list in
   [alpha-a47-terrain.md](../../Documentation/progress/alpha-a47-terrain.md#open-state-2026-09-30-ask-when-reached-do-not-decide)):
   digging, mesher speed-up, rock and bare ground, streams and waterfalls,
   mountains/ways up/ledges/landmarks (`d6b4b362`), connected water
   (`eeb117e9`), the phase-end package (generator version 7, streams never
   climb, `test_terrain_v6.gd`, lean `tools/check.py`; `98b7122d`), stone moss
   (`9bb5c66b`), the merge of `main` (`5ac3ebde`) and the water review and
-  rework (`de0b88f9`, `12c50c40`) are done. Still open: ruins as Blender
-  props (mockups first), material warm-up at world start, starter
-  reachability for A7.
-- Performance: deferred to a final test before the alpha release (user
-  2026-09-30: no performance checks during development, whether frame rate,
-  edit latency or world start; the 10 s start fail-safe stays).
+  rework (`de0b88f9`, `12c50c40`) are done. Still open, not decided (carried
+  over): ruins as Blender props (mockups first), material warm-up at world
+  start, starter reachability for A7.
+- Performance: deferred to a final test between the closed Playtest of A9
+  and the alpha release (user 2026-09-30: no performance checks during
+  development, whether frame rate, edit latency or world start; the 10 s
+  start fail-safe stays).
   First measurements, method and levers (shadow atlas and casters, the GL
   timestamp wait, render thread, internal resolution for large windows,
   ground-cover build):
   [performance.md](../../Documentation/progress/performance.md).
-- Bug seen 2026-09-30 while measuring (not fixed): after fast hops a queued
-  floor job of an evicted chunk gets a freed body (`generated_world.gd`
-  floor lambda, `terrain.get(key)==body` with both null) and
-  `TerrainPresenter.attach_floor(null)` raises a script error.
+- Rifthollow animation package (merged into `main` 2026-09-30): done. Open:
+  a gamepad binding for the wave emote (key V today, no pad binding yet;
+  later an emote wheel).
 - Next (user interviews 2026-09-30, alpha-plan §3.2 / §11; their place
   against A5 is not set in the plan yet): the phase
   **A4.8 Depth and water**, one phase in three parts (user 2026-09-30):

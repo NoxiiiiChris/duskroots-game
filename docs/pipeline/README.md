@@ -9,7 +9,7 @@ from the brief. It does not replace the brief.
 
 | Item | Value |
 |---|---|
-| Phase | 1 complete for locomotion: the Rifthollow is **integrated as the binding player** (merged into `main` 2026-09-25). Phase 2 started: **Slime v3 integrated** (2026-09-26, see "Slime v3" below); **Moosling rebuilt and integrated** into runtime v3 (2026-09-26, branch `feature/moosling-rebuild`, see "Moosling" below). Rifthollow punch/sit are off the queue for now (user 2026-09-25); the A4.5 **ladder and bed clips** (climb, climb exit, lie down, sleep, get up) are integrated (2026-09-28, see "Rifthollow A4.5 clips" below) |
+| Phase | 1 complete for locomotion: the Rifthollow is **integrated as the binding player** (merged into `main` 2026-09-25). Phase 2 started: **Slime v3 integrated** (2026-09-26, see "Slime v3" below); **Moosling rebuilt and integrated** into runtime v3 (2026-09-26, branch `feature/moosling-rebuild`, see "Moosling" below). the Rifthollow strike combo, sits, turn, transitions, idle variants and gestures were **built and integrated 2026-09-30** (see "Rifthollow clips 2026-09-30" below); the A4.5 **ladder and bed clips** (climb, climb exit, lie down, sleep, get up) are integrated (2026-09-28, see "Rifthollow A4.5 clips" below) |
 | Branch / worktree | Developed on `feature/blender-pixel-pipeline` (worktree `../Farming-BlenderPipeline`); **merged into `main` on 2026-09-25** (fast-forward to 75211879). The main checkout's uncommitted Sprite-Fusion/PixelLab edits from 2026-09-23 were saved before the merge as `~/Desktop/Duskroot_Archive/2026-09-25_main_uncommitted_before_blender_merge.patch` |
 | Last milestone | Game integration 2026-09-24: `game/assets/runtime/characters/rifthollow/v1/` (352 frames, 6 clips × 8 directions, provenance with sha256), registry `characters:rifthollow` active, `player.gd` `CHARACTER_ID = "rifthollow"`, eight-direction `OctantFacing`, jump ground crouch, ledge fall, glow radii rift 1 / outline 3; the old player and old pipelines are archived |
 | Master file | `art/blender/characters/rifthollow/rifthollow_master.blend` (rebuilt by `tools/blender_pixel/characters/rifthollow/build_master.py`) |
@@ -37,7 +37,7 @@ from the brief. It does not replace the brief.
 
 ### Known technical issues
 - Colours: `character.json` `bands` is the single colour source for the material and the post-processing. The frames contain exactly those 7 colours.
-- The Blender MCP sandbox forbids `read_factory_settings`; `build_master.reset_scene()` clears datablocks instead.
+- The Blender MCP sandbox forbids `read_factory_settings`; `master_common.reset_scene()` clears datablocks instead.
 - A save fails with "Unable to change object mode while transforming" if a transform is active in the Blender UI. Retry after the UI is idle.
 
 ### Parallel-integration concerns
@@ -67,7 +67,7 @@ build.py (Pillow)       raw (2× supersampled) → alpha {0,255} → pixelize (m
 | `compare.py` | `build/sprites/compare.html`: resolution variants (128/160/192/256) × face offsets side by side with the reference; synchronised playback, directions, zoom, backgrounds. Glow = the game shader `dr_character_white_glow.gdshader` translated to WebGL2 at page-build time (defaults from `player.gd`, element palettes from `element_matrix.gd`). Serve `build/sprites/` (launch config `sprite-compare`, port 8765) |
 | `dev_iterate.py`, `preview_static.py` | MCP authoring loop (rebuild, then static turnaround and clay) |
 
-Phase 2 reuse: add `characters/<name>/{character.json, build_master.py, actions.py}`. The profile, render rig, post-processing, sheets and QA stay unchanged.
+Phase 2 reuse: add `characters/<name>/{character.json, build_master.py, actions.py}` (a GLB creature uses the shared creature kit below). The profile, render rig, post-processing, sheets and QA stay unchanged.
 
 ## RIFTHOLLOW_MASTER
 
@@ -107,6 +107,60 @@ and the bed (alpha-plan §7.2), approved by the user in pose review round 5
 - Game: scripted player states (`Player.begin_scripted`, `play_scripted`,
   `scripted_clip_done`, `end_scripted`, `set_depth_radius`) keep physics and
   input untouched while the ladder or bed owns the body.
+
+## Rifthollow clips 2026-09-30 (integrated)
+
+Built and integrated on branch `feature/rifthollow-anims` (commits `5d691fd7`,
+`0404b5fe`, `caaefa11`, `44cdd840`, merge `9ec6b35c`); tested and approved by
+the user on 2026-09-30. 31 new clips; style levels picked per group in the
+clip review page (neutral / deutlich).
+
+| Clip | Poses | Loop | Style | Use in the game |
+|---|---|---|---|---|
+| `turn` | 4 (2 left, 2 right) | no | neutral | shown per intermediate octant when the facing changes, 100 ms each |
+| `run_turn` | 4 | no | neutral | 180° turn from a sprint (skid sound) |
+| `walk_start`, `walk_stop` | 2 each | no | deutlich | walking transitions |
+| `run_start` | 2 | no | deutlich | sprint start |
+| `run_stop` | 3 | no | deutlich | sprint stop (skid sound) |
+| `run_to_walk` | 2 | no | deutlich | sprint released into a walk |
+| `strike_right`, `strike_left` | 4 each (wind-up, contact, follow-through, recover; phases contact 1, cancel 3) | no | deutlich | two-hit combo (`PlayerStrike`), slash and hit leave the hand at the contact frame |
+| `idle_look` | 6 | no | deutlich | idle variant |
+| `idle_stretch` | 5 | no | deutlich | idle variant (evening: yawn instead) |
+| `idle_yawn` | 4 | no | deutlich | idle variant in the evening |
+| `idle_hand` | 5 (glow phase 1-2) | no | deutlich | idle variant |
+| `idle_shiver` | 4 | loop x3 | deutlich | idle variant in snow or at night |
+| `idle_wipe` | 4 | no | deutlich | idle variant in the desert |
+| `idle_shake` | 4 | no | deutlich | idle variant in rain |
+| `channel` | 2 | yes | deutlich | pose while a Shape/Dissolve stroke is drawn |
+| `hurt` | 3 | no | deutlich | gesture on damage |
+| `interact` | 3 | no | deutlich | gesture on interaction |
+| `wave` | 6 | no | deutlich | emote, key V (`emote_wave`, rebindable) |
+| `sit_down`, `sit`, `sit_up` | ground sit | sit only | neutral | key C / pad Y (`PlayerSeat`) |
+| `rest_down`, `rest` | lying rest, stand up via `sit_up` | rest only | neutral | rest at night or after a sprint of 6 s or more |
+| `sit_edge_down`, `sit_edge`, `sit_edge_up` | edge sit | sit only | neutral | drop of 0.75 m or more within 1 m ahead; the sprite sits on the lip, the body stays |
+| `sit_chair_down`, `sit_chair`, `sit_chair_up` | chair sit | sit only | neutral | E at a chair (`BaseController`, scripted like the bed); **4 diagonals only** |
+
+- Modules: the shared `tools/blender_pixel/pose_kit.py` plus three clip
+  modules in `tools/blender_pixel/characters/rifthollow/`: `actions_moves.py`
+  (turn, transitions, strikes), `actions_life.py` (idles, gestures) and
+  `actions_sit.py` (sits). Specs live in `character.json`
+  (`pose_style_level` per clip).
+- `tools/blender_pixel/clip_review.py` builds the clip review page the user
+  picked the styles from.
+- Directions: all eight, except the chair clips (four diagonals). 304
+  directional clips, 1184 frames in total; the 11 older clips stayed
+  bit-identical.
+- Backup before integration:
+  `~/Desktop/Duskroot_Archive/2026-09-30_rifthollow_before_new_clips.zip`
+  (sha256 `a358c47b4090c66aabdf145a0c2796c59625dfe1d62eaaa389483e931b08c380`).
+- Export: `godot_export.py` `CLIPS_2026_09_30`; the provenance approvals come
+  from `pose_style_level` in `character.json`.
+- Game: `PlayerClips` (turn, run turn, transitions, idle variants after 8-14 s
+  with context, gestures, channel), `PlayerSeat` (sit, rest, edge sit, chair),
+  `PlayerStrike` (combo); details in
+  [animation-integration](../../Documentation/domains/characters/animation-integration.md).
+  `SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` is 512. Review capture:
+  `game/tests/capture_rifthollow_clips.gd`.
 
 ## PIXEL_RENDER_PROFILE
 
@@ -179,7 +233,7 @@ User decisions 2026-09-26, each asked with options (full list in
 | Topic | Decision |
 |---|---|
 | Model | User GLB (`art/blender/creatures/moosling/source/moosling_source.glb`), UniRig armature and stray Icosphere dropped, height 81 px (reference South), centred on the ground contact |
-| Look | Full colour: baked base colour x toon light steps, snapped to a 32-colour palette derived from the reference (`derive_palette.py`, `style.prequantize` in pixelpost); large white flower patches reduced to small groups; cracks = GLB cracks (local-contrast mask, not on saturated moss/antler highlights) + the South reference Y crack projected onto the belly |
+| Look | Full colour: baked base colour x toon light steps, snapped to a 32-colour palette derived from the reference (`creature_reference.py moosling --palette 32`, `style.prequantize` in pixelpost); large white flower patches reduced to small groups; cracks = GLB cracks (local-contrast mask, not on saturated moss/antler highlights) + the South reference Y crack projected onto the belly |
 | Rig | Own rig: COG, BODY, HEAD, ANTLER.L/R, THIGH/SHIN/FOOT.L/R with foot IK, MOSS.L/R/B; procedural spatial weights (the GLB is a patchwork of ~3200 loose shells, so weights must be smooth functions of position) |
 | Frame | 112x112, profile `duskroot_pixel_creature_112` (pipeline pixel density), game PIXEL_SIZE 0.0105 (0.02 until the 2026-09-29 size check), pivot per direction from the rest frame (`library.json` `pivot_by_direction`, 102 S .. 107 E/W) |
 | Clips | idle 6x300 ms (neutral), walk waddle 8x100 ms (deutlich, 0.2205 m/loop at the 0.9 m size), tame one-shot joy jump 7 poses 1.0 s (neutral, game lifts 0/3/10/12 px), flee crouched run 6x100 ms (deutlich, 0.2646 m/loop), curious head-tilt loop 8x200 ms (neutral); 8 directions, OctantFacing; CONSTANT keys checked per fcurve |
@@ -248,14 +302,19 @@ User brief and decisions: `Documentation/domains/entities/fragment-mobs-brief.md
 user's Meshy GLBs (generic UniRig auto-rig, ~20 k faces, 4096² textures, no animations; LFS in
 `art/blender/creatures/<id>/source/`) and their 8-view reference sheets.
 
-**Shared creature kit** (new creatures only; Slime, Moosling and Fadenfuchs keep their approved
-builders, a follow-up moves the fox onto the kit with a pixel-identity check):
+**Shared creature kit** (the fragment mobs build entirely from it; the Fadenfuchs and Moosling keep their own
+body import, texture masks and weights but use its helpers, material and (fox) rig; the Slime and Rifthollow
+builders use `master_common.py`. Every approved character was checked structurally and pixel-identical against
+its runtime frames after the move, 2026-09-29/30):
 
 | Tool | Role |
 |---|---|
-| `tools/blender_pixel/creature_master.py` | master scene from character.json: GLB import (sha256 and drop list checked), real-size scaling at the game texel density (`real_scale` m per GLB unit, `game_pixel_size`), centre on the feet / the body / named joints, toon material, glow mask from colour rules limited by UniRig weights (`glow`), own named rig from UniRig joints (`rig_setup`: bones, leg IK with poles, `weight_map` incl. `_idw` body weights, `weight_regions`), actions; `--save`, `--save-copy`, `--style` |
+| `tools/blender_pixel/creature_master.py` | master scene from character.json: GLB import (sha256 and drop list checked), real-size scaling at the game texel density (`real_scale` m per GLB unit, `game_pixel_size`), centre on the feet / the body / named joints, textures, actions; `--save`, `--save-copy`, `--style` |
+| `tools/blender_pixel/creature_material.py` | toon material (light steps x base colour, glow texels in the exact energy band) and the glow mask from colour rules limited by UniRig weights (`glow`) |
+| `tools/blender_pixel/creature_rig.py` | own named rig from UniRig joints (`rig_setup`: bones, leg IK with poles at `pole_offset`), `bind` (`weight_map` incl. `_idw` body weights, `weight_regions`) |
+| `tools/blender_pixel/master_common.py` | helpers for every master builder: scene (`reset_scene`, `ensure_collection`, `move_to_collection`) and direction root (`new_scene`, needs character.json `prefix` and `direction_root`), `save_blend_copy`, texture I/O (`save_png`, `image_pixels`, GLB `base_texture`, `drop_glb_images`), `luma`/`hsv`/`srgb_to_linear`/`band_rgba`, `constant_ramp`, `smoothstep`, `segment_distance`, `calibrate_pole`, `finish_rig`, `assign_weights` |
 | `tools/blender_pixel/creature_actions.py` | stepped CONSTANT keying, pose styles, loop keys; poses may carry an unscaled `_add` (flight lift) |
-| `tools/blender_pixel/creature_reference.py` | cuts an 8-view sheet (magenta key or flood fill, `cuts_x`), frames the views at the render's South height, derives the palette |
+| `tools/blender_pixel/creature_reference.py` | cuts an 8-view sheet (magenta key or flood fill, `cuts_x`; transparent sheets by `search_boxes`, Fadenfuchs), frames the views at the render's South height, derives the palette (also from a pre-cut `reference_dir`, Moosling) |
 | `tools/blender_pixel/model_gate.py` | clay / pixel / reference sheet (`--looks`: look variants) |
 | `tools/blender_pixel/style_variants.py` | every clip in neutral / deutlich / stark for the user's choice (compare page `compare.py --creature <id>`, "alle Clips" view) |
 | `pixelpost` style keys | `grade`, `chunky`, `outline_mode: outer`, `energy_mode: area` (absent = unchanged output; the fox idle stays pixel-identical) |

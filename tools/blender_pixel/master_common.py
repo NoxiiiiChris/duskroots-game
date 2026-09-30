@@ -1,0 +1,212 @@
+"""Helpers shared by every Blender master builder (runs inside Blender): scene setup, texture I/O, colour
+maths, toon ramps, IK pole calibration, rig finishing and vertex-weight assignment. Used by creature_master.py
+(fragment mobs), creature_material.py, creature_rig.py and the Fadenfuchs, Moosling, Slime and Rifthollow
+builders."""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Vector
+
+TIMELINE_FPS = 24          # action timeline (keys >= 2 frames apart, pipeline style rule)
+ROOT_DISPLAY_SIZE = 0.3    # direction-root empty, viewport only
+POLE_SEARCH_TENTHS = (-1800, 1800, 5)  # pole-angle search range and step in 0.1 degrees
+WEIGHT_EPS = 1e-4          # vertex weights below this are not stored
+
+
+# ---------------------------------------------------------------- scene
+def ensure_collection(name: str, parent=None) -> bpy.types.Collection:
+    col = bpy.data.collections.get(name) or bpy.data.collections.new(name)
+    parent = parent or bpy.context.scene.collection
+    if col.name not in parent.children:
+        parent.children.link(col)
+    return col
+
+
+def move_to_collection(obj, col) -> None:
+    for c in list(obj.users_collection):
+        c.objects.unlink(obj)
+    col.objects.link(obj)
+
+
+def reset_scene() -> None:
+    """Remove all scene content so the build is reproducible in a live session too."""
+    if bpy.context.object and bpy.context.object.mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")
+    for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.armatures, bpy.data.materials, bpy.data.cameras,
+                 bpy.data.lights, bpy.data.actions, bpy.data.images, bpy.data.worlds):
+        for block in list(coll):
+            coll.remove(block)
+    for col in list(bpy.data.collections):
+        bpy.data.collections.remove(col)
+
+
+def new_scene(char: dict) -> tuple[bpy.types.Scene, bpy.types.Collection, bpy.types.Collection, bpy.types.Object]:
+    """Empty scene with the <prefix>, _GEO and _RIG collections and the direction root (rotated per facing).
+    Returns (scene, geo collection, rig collection, root)."""
+    prefix = char["prefix"]
+    reset_scene()
+    scene = bpy.context.scene
+    scene.name = prefix
+    top = ensure_collection(prefix)
+    geo_col = ensure_collection(f"{prefix}_GEO", top)
+    rig_col = ensure_collection(f"{prefix}_RIG", top)
+    root = bpy.data.objects.new(char["direction_root"], None)
+    root.empty_display_type = "ARROWS"
+    root.empty_display_size = ROOT_DISPLAY_SIZE
+    rig_col.objects.link(root)
+    return scene, geo_col, rig_col, root
+
+
+def save_blend_copy(path: Path, images: list[bpy.types.Image]) -> None:
+    """Save a self-contained copy (variants and checks): the textures packed, the master untouched."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for img in images:
+        img.pack()
+    bpy.ops.wm.save_as_mainfile(filepath=str(path), copy=True, compress=True)
+    for img in images:
+        img.unpack(method="REMOVE")
+
+
+# ---------------------------------------------------------------- textures and colour
+def luma(rgb: np.ndarray) -> np.ndarray:
+    return rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114
+
+
+def hsv(px: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    rgb = px[..., :3]
+    mx, mn = rgb.max(-1), rgb.min(-1)
+    d = mx - mn
+    sat = np.where(mx > 1e-6, d / np.maximum(mx, 1e-6), 0.0)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    safe = np.maximum(d, 1e-6)
+    hue = np.where(mx == r, ((g - b) / safe) % 6.0, np.where(mx == g, (b - r) / safe + 2.0, (r - g) / safe + 4.0))
+    return hue * 60.0, sat, mx
+
+
+def srgb_to_linear(c: float) -> float:
+    c = c / 255.0
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def band_rgba(bands: dict, key: str) -> tuple[float, float, float, float]:
+    """Linear RGBA of a character.json sRGB 0-255 band (for node default values)."""
+    r, g, b = bands[key]
+    return (srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b), 1.0)
+
+
+def constant_ramp(nt, stops: list, x: float, y: float) -> bpy.types.Node:
+    """ColorRamp node with CONSTANT steps: stops [(position, rgba), ...] from position 0."""
+    node = nt.nodes.new("ShaderNodeValToRGB")
+    node.location = (x, y)
+    ramp = node.color_ramp
+    ramp.interpolation = "CONSTANT"
+    while len(ramp.elements) > 1:
+        ramp.elements.remove(ramp.elements[-1])
+    ramp.elements[0].position = stops[0][0]
+    ramp.elements[0].color = stops[0][1]
+    for pos, col in stops[1:]:
+        e = ramp.elements.new(pos)
+        e.color = col
+    return node
+
+
+def save_png(pixels: np.ndarray, path: Path, non_color: bool) -> bpy.types.Image:
+    h, w = pixels.shape[:2]
+    img = bpy.data.images.new(path.stem, w, h, alpha=True)
+    img.pixels.foreach_set(pixels.astype(np.float32).ravel())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.filepath_raw = str(path)
+    img.file_format = "PNG"
+    img.save()
+    bpy.data.images.remove(img)
+    out = bpy.data.images.load(str(path), check_existing=False)
+    out.colorspace_settings.name = "Non-Color" if non_color else "sRGB"
+    return out
+
+
+def image_pixels(img: bpy.types.Image) -> np.ndarray:
+    w, h = img.size
+    px = np.empty(w * h * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)  # stored (sRGB-encoded) values, rows bottom-up
+    return px.reshape(h, w, 4)
+
+
+def base_texture(char: dict, src: bpy.types.Image) -> np.ndarray:
+    """The GLB base colour at source_model "texture_size", opaque (rows bottom-up like the image)."""
+    size = char["source_model"]["texture_size"]
+    img = src.copy()
+    img.scale(size, size)
+    px = image_pixels(img)
+    bpy.data.images.remove(img)
+    px[..., 3] = 1.0
+    return px
+
+
+def drop_glb_images(source_tex: bpy.types.Image) -> None:
+    """Remove the GLB's source base colour and its unused metallic/roughness and normal maps."""
+    bpy.data.images.remove(source_tex)
+    for img in list(bpy.data.images):
+        if img.users == 0:
+            bpy.data.images.remove(img)
+
+
+# ---------------------------------------------------------------- rig and weights
+def smoothstep(a: float, b: float, x: np.ndarray | float) -> np.ndarray | np.float64:
+    """Smoothstep from 0 at a to 1 at b."""
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def segment_distance(co: np.ndarray, a: Vector, b: Vector) -> np.ndarray:
+    a, b = np.array(a), np.array(b)
+    ab = b - a
+    t = np.clip(((co - a) @ ab) / max(ab @ ab, 1e-12), 0.0, 1.0)
+    return np.linalg.norm(co - (a + t[:, None] * ab), axis=1)
+
+
+def calibrate_pole(rig, con, chain: list[str]) -> float:
+    """Pole angle that keeps the rest pose unchanged (searched, so it holds for any proportions)."""
+    best = (0.0, 1e9)
+    for tenth in range(*POLE_SEARCH_TENTHS):
+        con.pole_angle = math.radians(tenth / 10)
+        bpy.context.view_layer.update()
+        err = 0.0
+        for n in chain:
+            q = rig.pose.bones[n].matrix.to_quaternion()
+            err += q.rotation_difference(rig.data.bones[n].matrix_local.to_quaternion()).angle
+        if err < best[1]:
+            best = (con.pole_angle, err)
+    return best[0]
+
+
+def finish_rig(rig) -> None:
+    """Euler XYZ on every pose bone (the actions key rotation_euler) and the CONTROLS / DEFORM bone
+    collections."""
+    for p in rig.pose.bones:
+        p.rotation_mode = "XYZ"
+    arm = rig.data
+    ctrl = arm.collections.new("CONTROLS")
+    dfm = arm.collections.new("DEFORM")
+    for b in arm.bones:
+        (dfm if b.use_deform else ctrl).assign(b)
+
+
+def assign_weights(body, rig, weights: dict[str, np.ndarray], eps: float = WEIGHT_EPS) -> dict:
+    """Replace the vertex groups by `weights` (bone -> per-vertex weight, weights <= eps dropped; 0.0 keeps every
+    positive weight) and deform the body with the rig. Returns the vertex count per bone."""
+    body.vertex_groups.clear()
+    stats = {}
+    for name, w in weights.items():
+        vg = body.vertex_groups.new(name=name)
+        idx = np.nonzero(w > eps)[0]
+        for i in idx:
+            vg.add([int(i)], float(w[i]), "REPLACE")
+        stats[name] = int(len(idx))
+    body.parent = rig
+    mod = body.modifiers.new("rig", "ARMATURE")
+    mod.object = rig
+    return stats

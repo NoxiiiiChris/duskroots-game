@@ -43,3 +43,10 @@ static func is_water(world: GeneratedWorld, position: Vector3) -> bool:
 ## Footstep event id for `surface`.
 static func step_id(surface: String) -> StringName:
 	return StringName("sfx_step_"+surface)
+
+## Body sound of the player on `surface` (A8, user 2026-09-30): sitting down,
+## rising and skidding have takes per surface; water only has the skid (a sit
+## at the water line uses the mud takes).
+static func body_id(kind: String, surface: String) -> StringName:
+	if surface=="water" and kind!="skid": surface = "mud"
+	return StringName("sfx_ply_"+kind+"_"+surface)

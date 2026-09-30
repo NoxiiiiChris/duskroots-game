@@ -13,20 +13,16 @@ Status:
 - **new**: needs a new master-plan row (prompt), generation, review, import and a hook.
 - **todo**: a technical task, no new audio.
 
-Last check: 2026-09-30 (A8 audio system merged, 005edcd2).
+Last check: 2026-09-30 (Rifthollow animation package: sit, rise, skid, chair, stretch and shiver sounds generated and wired; strike uses the punch sounds).
 
 ## 1. Waiting for their feature
 
 | Feature / phase | Sounds | Status | Notes |
 |---|---|---|---|
-| Fragment mobs (`feature/fragment-mobs`) | `sfx_cr_glut_*`, `sfx_cr_snipe_*`, `sfx_cr_newt_*`, `sfx_cr_drop_ingredient` | wire | Hook like the Slime (motion markers, hurt/death) or `CreatureVoice`; slag puddle as an anchored loop |
-| Status effects + buff/debuff system (with the fragment mobs) | `sfx_ply_burn_loop`, `sfx_ply_chilled`, `sfx_ply_stagger`, `sfx_ply_knockback`, `sfx_ply_buff_on/off`, `sfx_ply_debuff_on` | wire | Burn as a named loop; the others on effect start/end |
 | Weather W1–W5, W8 (§16.5) | `sfx_wx_thunder_near/far`, `sfx_wx_rain_heavy`, `sfx_wx_wind_gust`, `sfx_wx_snow_drift` | wire | Storm state → heavy rain; thunder delayed by distance (343 m/s, W4); gusts with the shared wind; snow and fog states in `AmbienceDirector.WEATHER_OUTDOOR` |
 | W3/W7 lightning strikes | lightning strike on terrain/tree, charring crackle, fulgurite find | new | Strike through the edit authority → `WorldSounds` on `terrain_edited` |
 | W8 fog | fog morning layer (muffled, damp stillness) | new | Ambience layer; maybe a low-pass on the Ambience bus while foggy |
 | W5/W6 rain details | rain rings on water, drips from roofs after rain | new | Positional near water / houses |
-| Streams, waterfalls (A4.7) | `sfx_wx_stream`, `sfx_wx_waterfall`, `sfx_wx_lake_shore` | wire | Positional emitters from generator water data (stream cells, waterfall positions, lake edges) with a budget of nearest N |
-| Lava / ash fields (fragment mobs, volcano biome) | `sfx_wx_lava_loop`, `sfx_wx_lava_plop`, `sfx_amb_volcano_*` | wire | Biome id for ash fields → `AmbienceDirector.BIOME_FAMILY` ("ash"/"volcano" already mapped) |
 | A4.6 caves | `sfx_cave_shallow/deep/drip/trickle/rumble/breath` | wire | Cave depth → ambience family; reverb bus effect in caves; footsteps get the cave reverb |
 | A4.8 depth (gorges, sinkholes, craters) | gorge wind loop, sinkhole collapse, deep echo | new | Collapse through `terrain_edited`; gorge wind as an ambience layer by terrain depth |
 | A5 co-op | player joined / left, chat message, command feedback, invite accepted | new | UI bus, warm style (§UI rule); remote players reuse footsteps/vox via replicated events; `WorldSounds` needs the edit position in results (today: local player position) |
@@ -39,9 +35,8 @@ Last check: 2026-09-30 (A8 audio system merged, 005edcd2).
 | Crafting stations (workbench, furnace, cauldron) | `sfx_cft_*` | gen | Prio L rows exist; furnace/cauldron as anchored loops |
 | Ancients sun / moon / star (§14, teased later) | `sfx_mys_ancient_sun/moon/star` | gen | Prio L |
 | Avatars (§17) | transform in / out per Ancient (8), avatar idle aura loop | new | After the Playtest |
-| Rifthollow punch / sit / sleep clips | `sfx_act_punch_*` for the real punch, sit down / stand up | wire + new | Punch hooks via `Player.attack_started`; today the fight slash uses the punch sounds |
 | Lamps switchable | `sfx_bld_lamp_on/off`, `sfx_bld_crystal_lamp_on`; lantern crackle loop at night | wire + new | Only once lamps can be toggled |
-| Furniture batch 3/4 | fireplace/stove crackle loop, well bucket, wheelbarrow, chair sit | new | Anchored loops for fireplaces |
+| Furniture batch 3/4 | fireplace/stove crackle loop, well bucket, wheelbarrow | new | Anchored loops for fireplaces |
 | Rift spots, remnants (A3 world) | `sfx_mys_rift_pulse`, `sfx_mys_remnant` | wire | Positional emitters for the nearest remnants/rift sites |
 | Fireflies / butterflies / world props (queue 4) | soft night insect shimmer near fireflies, tree creak in wind | new | Only if the props arrive |
 | U1–U3 transitions (§16.8) | one rift-transition cue (open / close), respawn rift pull | new | One shared cue for every transition (plan: one rift style) |
@@ -58,9 +53,14 @@ Last check: 2026-09-30 (A8 audio system merged, 005edcd2).
 | Equal-power ambience crossfade | todo | Linear weights dip ~6 dB mid-fade; switch to sqrt weights if audible |
 | Export smoke test of the JSON catalogue | todo | One test export (A9 at the latest) to confirm `sfx_catalogue.json` ships on Windows/Linux/macOS |
 | Level pass after longer play sessions | todo | Tune `SfxCatalogue.CATEGORY_MIX` with the user |
+| Creature hurt/death/strike sounds for co-op (A5) | todo | `FragmentMob` plays them in its authority methods; remote puppets need them from state or the `struck`/`defeated` signals |
+| Liquid sounds after edits (A4.8 water model) | todo | `LiquidSounds` reads the generator's stream/lava cells, the chunks' "falls" and `TerrainAsh.live_lava`; when A4.8 lets water and lava follow edits, switch it to the A4.8 liquid query (the A4.8 session sends the API) |
 
 ## 3. Done
 
 | Date | What |
 |---|---|
 | 2026-09-30 | 638 Playtest takes generated, reviewed and imported; AudioDirector, AmbienceDirector, WorldSounds, footsteps, rift tool, fusion, panels, building, player feedback, menus, Slime/Moosling/Fadenfuchs; time-of-day music; warm UI rework |
+| 2026-09-30 | Fragment mobs phase: Glutkäfer, Eisschnepfe and Kiesel-Molch (`FragmentMob` state, impact, strike, hurt and death sounds via `CreatureVoice`), slag puddle loop, ingredient drop; status effects (start sounds, buff/debuff cues, burn loop in `StatusFeedback`); `LiquidSounds`: nearest stream, lake shore, waterfall and lava loops plus lava bubble bursts; volcano ambience runs through the ash biome |
+| 2026-09-30 | User answers: liquid loops muffled at home like the outdoor ambience; the Eisschnepfe's dive rush starts with the dive |
+| 2026-09-30 | Rifthollow clips (strike combo, sits, transitions, idles): the former "punch / sit / sleep clips" row is done. The strike plays `sfx_act_punch_swing` / `sfx_act_punch_hit_body` at the contact frame via `RiftTool._release_slash` (no `Player.attack_started` any more). 32 events / 96 takes generated (ElevenLabs, user sign-off 2026-09-30): `sfx_ply_sit_<surface>` and `sfx_ply_rise_<surface>` for grass, earth, stone, gravel, sand, snow, mud, wood, ash (water uses mud); `sfx_ply_skid_<surface>` for the same nine plus water (run_stop, run_turn); `sfx_bld_chair_sit` / `sfx_bld_chair_rise`; `sfx_vox_stretch`, `sfx_vox_shiver`; `idle_yawn` plays the existing `sfx_vox_yawn`. Hook: `Player.body_sound(kind)` -> `FootstepDust` plays by `GroundSurface` (`GroundSurface.body_id`) |

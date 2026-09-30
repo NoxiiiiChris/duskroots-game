@@ -1,6 +1,6 @@
 # Duskroots Alpha plan — first Steam Playtest
 
-Status: `In progress` (plan accepted by the user 2026-09-24). **State 2026-09-30: A4.5 and A4.7 terrain v6 merged into `main` (A4.7 at `c68c8cdc`); performance checks deferred to a final test before the alpha release (§11); next: A4.8 Depth and water.** Earlier: **A4 merged 2026-09-28; A4.5 built on `feature/a4.5-ledges-floors-furnishing` (2026-09-29, incl. the A4.5 QOL items of §15; awaiting the user's review and merge approval, log [alpha-a45.md](progress/alpha-a45.md)); test suites deleted 2026-09-29 (a new test and a clean `tools/check.py` at the end of the next phase); order A4.5 → A5 core → A5.5 map → A4.6 caves → A6 → A7 (§11); QOL package decided 2026-09-28 (§15); Dämmerkodex (A7 book) built for review on `feature/dusk-codex` 2026-09-29 (§15.2); avatars decided 2026-09-29, built after the Playtest (§17); merged into `main` 2026-09-29.** A1 done (2026-09-25); A2 done and revised after the user's test (2026-09-26, merged into `main` at `59c92ef2`); **A3 implemented on branch `claude/keen-mclean-95618b`, awaiting the user's review** (matter memory + discovery; decisions in §5.1, 2026-09-26; ADR [adr-resource-ownership.md](domains/persistence/adr-resource-ownership.md)).
+Status: `In progress` (plan accepted by the user 2026-09-24). **State 2026-09-30: A4.5 merged; A4.7 terrain v6 merged (`c68c8cdc`) and closed; fragment mobs merged (`8ae9bd6d`, §8); performance checks deferred to a final test between the closed Playtest of A9 and the alpha release (§11); next: A4.8 Depth and water.** Earlier: **A4 merged 2026-09-28; A4.5 built on `feature/a4.5-ledges-floors-furnishing` (2026-09-29, incl. the A4.5 QOL items of §15; awaiting the user's review and merge approval, log [alpha-a45.md](progress/alpha-a45.md)); test suites deleted 2026-09-29 (a new test and a clean `tools/check.py` at the end of the next phase); order A4.5 → A5 core → A5.5 map → A4.6 caves → A6 → A7 (§11); QOL package decided 2026-09-28 (§15); Dämmerkodex (A7 book) built for review on `feature/dusk-codex` 2026-09-29 (§15.2); avatars decided 2026-09-29, built after the Playtest (§17); merged into `main` 2026-09-29.** A1 done (2026-09-25); A2 done and revised after the user's test (2026-09-26, merged into `main` at `59c92ef2`); **A3 implemented on branch `claude/keen-mclean-95618b`, awaiting the user's review** (matter memory + discovery; decisions in §5.1, 2026-09-26; ADR [adr-resource-ownership.md](domains/persistence/adr-resource-ownership.md)).
 This plan **replaces the "Binding post-R4 execution order"** in
 [rebaseline-clean-world-plan.md](rebaseline-clean-world-plan.md) (user
 decision 2026-09-24). The M0–M8 milestone system stays as a status vocabulary;
@@ -17,11 +17,11 @@ must be asked, not decided.
 
 | Topic | Decision |
 |---|---|
-| Release form | **Steam Playtest** (free, sign-up, controlled access) |
+| Release form | **Steam Playtest** (free, sign-up, controlled access): a **closed Playtest in a private setting** (A9); the **alpha release** follows it (user 2026-09-30, §11) |
 | Platforms | **Windows and macOS** (macOS needs signing + notarization) |
 | Co-op | **In the Alpha** (2–4 players). Join via **Steam invites**; a standalone **dedicated server with IP/port** (Minecraft/Terraria style) comes later, so the simulation must run headless from the start |
 | Farming | **Not in the Alpha** (later on the player's plot) |
-| Timeline | **Target: Spring 2027** for the Alpha (Steam Playtest), communicated publicly as "Spring 2027" / "Frühjahr 2027" (TikTok end cards, profile) (user 2026-09-30); quality still comes first |
+| Timeline | **Target: Spring 2027** for the closed Steam Playtest (A9; user 2026-09-30), communicated publicly as "Spring 2027" / "Frühjahr 2027" (TikTok end cards, profile) (user 2026-09-30); the alpha release follows, date open; quality still comes first |
 | Tutorial | Last, once everything else fits |
 | Alpha content | Build/dig, base + housing, level + tree + element, creatures (catching + Slime combat test) |
 
@@ -88,7 +88,7 @@ captures `artifacts/a1-spike/` (`sheet_relief.png`, `sheet_edits.png`).
 | Edit rules | Same climb thresholds as nature (digging into a deep pit means building out). Edits under a prop are **blocked**. Limits **absolute −8 m / +32 m** |
 | Flooding | Only generator lakes are water sources (ponds/puddles are decals; digging removes the decal there). Connecting a dry pit to a lake fills the **whole connected region** at or below the water level (capped) |
 | Persistence | Edits live in memory and are written **atomically with every save** (manual, day change) plus a new **autosave every 5 minutes and on leaving/quitting**; "load last save" also rolls back terrain. Format: **binary region files** (8×8 chunks) under `worlds/<id>/edits/`, versioned |
-| Performance | **Checks deferred (user 2026-09-30):** no performance checks during development (frame rate, edit latency, world start); the final performance test runs before the alpha release (§11, A9). A1 decision, the targets of that test: stable 60 fps, no frame over 16.7 ms from streaming or edits; meshing, collision and props spread over workers/frames; an edit is visible after ≤150 ms. The current chunk-load stutter is fixed in A1 |
+| Performance | **Checks deferred (user 2026-09-30):** no performance checks during development (frame rate, edit latency, world start); the final performance test runs between the closed Playtest of A9 and the alpha release (§11). A1 decision, the targets of that test: stable 60 fps, no frame over 16.7 ms from streaming or edits; meshing, collision and props spread over workers/frames; an edit is visible after ≤150 ms. The current chunk-load stutter is fixed in A1 |
 | v5 relief (2026-09-25) | Accepted as measured: nearly all relief is fine walkable 0.25–0.5 m steps; natural ≥1.5 m cliffs are rare and ramps are no longer generated. Cliff/ledge rules are tested on edited terrain |
 | Decoration props | Non-solid cover plants on edited columns are hidden (not blocking); trees, rocks and bushes block edits |
 | A1 input | **Dev brush** (dev mode only): B toggles, LMB raises / RMB lowers 0.25 m under the cursor (hold to paint), `[`/`]` size 1–8 columns, H soft/hard. Replaced by the rift tool in A2 |
@@ -165,7 +165,7 @@ user references in `artifacts/a47-references/`.
 | Modes (§13.4) | All five exist as a framework (Shape, Dissolve, Fight, Element, Bind); **Shape, Dissolve and Fight work in A2**, Element (A6) and Bind (A7) dock in later |
 | Names | DE **Formen / Auflösen** (EN Shape / Dissolve); Kampf / Fight |
 | Tool look | **Floating focus**: a small glowing crystal/core hovers beside the player's hand and draws an energy beam to the target; no change to the character sprite |
-| Fight | **Replaces the punch** (the punch animation is dead): an energy slash with effects in a **2D pixel-art look** — built as real geometry with a pixel-quantised shader (keeps the rift-energy "3D + shader" rule) |
+| Fight | **Replaces the punch** (the punch animation is dead): an energy slash with effects in a **2D pixel-art look** — built as real geometry with a pixel-quantised shader (keeps the rift-energy "3D + shader" rule) 2026-09-30: the body strikes with a two-hit combo (strike_right/strike_left); the slash and hit leave the hand in the contact frame. |
 | Drawing | **Line** (hold and drag: paint along the path), **Area** (drag a rectangle/ellipse, applied on release), **Body** (area plus height: mouse wheel / shoulder buttons pick 0.25 m steps before release) |
 | Controller | Right stick moves a reticle within tool reach around the player; without input it rests in front |
 | Costs in A2 | Shaping is free until the matter memory (A3) hooks into the cost check; Dissolve and Fight cost rift energy: a full pool ≈ 150 dissolved column steps or ≈ 40 hits, full regeneration in ≈ 60 s; empty = the tool stops |
@@ -480,7 +480,7 @@ docs; ask the user where §13 lists open points before building them.
 | **A7 Creatures** | Ranger-style catching (+element), companion, field abilities, collection (Moosling as Sylvaroth fragment), Slime combat test; **Dämmerkodex** integration (§15.2: the animated book as its own menu, pages drawn from the entry data, findings in the save); **creature re-render at the player's texel density** (one Blender pass for slime, moosling, fox + juvenile, with longer walk/flee strides so flee and catch-up keep the feet planted; user 2026-09-29) | Catch works with mouse/controller; Slime tests fight mode; the Dämmerkodex opens, turns, flips and jumps by tab with mouse and controller, shows the player's real findings (save/load exact, personal in co-op) and takes a new being from one entry file |
 | **A7.5 Villages and NPCs** (user 2026-09-29: after A7) | Generated villages with NPCs: houses and market stalls in C+ after the user's references, NPC behaviour, dialogue/trade; network-aware (A5) | Own question round and mockups first |
 | **A8 Audio** (parallel from A2) | Music, ambience, UI, effects; license register | Settings buses drive real audio |
-| **A9 Playtest release** | Server package and co-op hardening (§10.1): Docker image, native binary + systemd, PufferPanel template, RCON, web panel, backups/restore, scheduled restarts, metrics, world upload/download, server list with favourites, reconnect, full adversarial suite; Windows/macOS exports, signing/notarization, Steamworks/Playtest app, store assets, AI disclosure, licenses (tile-pack commercial licence check!), crash logs, tutorial; **QOL (§15)**: bug-report key, UI scale + text size, colour-independent element cues, toggle instead of hold, screen shake/flash off, controller rebinding, separate volume sliders | Valve review passed; smoke tests on exported builds; the **final performance test** (the deferred targets: stable 60 fps and an edit visible in ≤150 ms (§3.1), the world start inside 10 s (§7.2); measured on the target hardware (§13.8) in the densest scenes; fixes without image-quality loss) |
+| **A9 Playtest release** | Server package and co-op hardening (§10.1): Docker image, native binary + systemd, PufferPanel template, RCON, web panel, backups/restore, scheduled restarts, metrics, world upload/download, server list with favourites, reconnect, full adversarial suite; Windows/macOS exports, signing/notarization, Steamworks/Playtest app, store assets, AI disclosure, licenses (tile-pack commercial licence check!), crash logs, tutorial; **QOL (§15)**: bug-report key, UI scale + text size, colour-independent element cues, toggle instead of hold, screen shake/flash off, controller rebinding, separate volume sliders | Valve review passed; smoke tests on exported builds |
 
 A1–A3 follow-up (2026-09-26): suite baseline, register reconciliation and
 the remaining open points in [progress/alpha-a1-a3-followup.md](progress/alpha-a1-a3-followup.md).
@@ -490,7 +490,8 @@ A4 (merged into `main` 2026-09-28, `813d2a8e`): state and verification in
 
 Order after A4 (user decision 2026-09-28, A4.7 and A7.5 added 2026-09-29):
 **A4.5 → A4.7 terrain v6 → A5 co-op core → A5.5 map + compass → A4.6 caves →
-A6 → A7 → A7.5 villages and NPCs**; A8 stays parallel, A9 last. A4.7
+A6 → A7 → A7.5 villages and NPCs**; A8 stays parallel, A9 (the closed
+Playtest) last, then the final performance test and the alpha release. A4.7
 decisions: §3.2; A7.5: §7.2 follow-ups. Planned after the A4.7 merge (user
 2026-09-30, §3.2): the phase **A4.8 Depth and water** (water behaviour when
 editing and depth variation together, table above) and one package for the
@@ -502,16 +503,22 @@ not set here yet.
 post-processing come last, once the game stands and only the visual finish is
 missing, as the final phase **before the A9 Playtest release**.
 
+**Alpha release** (user 2026-09-30): the A9 Playtest is a closed Playtest in
+a private setting (target Spring 2027, §1); the alpha release follows it,
+date open.
+
 **Performance** (user decision 2026-09-30): no performance checks during
 development (frame rate, edit latency, world start); the dedicated
 performance session planned after the A4.7 merge is shelved and A4.8
 follows directly. The final performance test and its optimisations run
-before the alpha release (the A9 Playtest release: A9 exit, after the
-visual finish, whose effects it includes). The deferral covers the frame
-rate (60 fps, 16.7 ms frames), the edit latency (≤150 ms, §3.1) and the
-world start (inside 10 s, §7.2), also where the exit criteria of phases
-name them (A1, A4.5, A4.7). The targets stay those of the final test, and
-the 10 s start fail-safe in the code (`START_DEADLINE_USEC`) stays active.
+between the closed Playtest (A9) and the alpha release (user 2026-09-30),
+so they include the effects of the visual finish. The test measures on the
+target hardware (§13.8) in the densest scenes, and fixes never cost image
+quality. The deferral covers the frame rate (60 fps, 16.7 ms frames), the
+edit latency (≤150 ms, §3.1) and the world start (inside 10 s, §7.2), also
+where the exit criteria of phases name them (A1, A4.5, A4.7). The targets
+stay those of the final test, and the 10 s start fail-safe in the code
+(`START_DEADLINE_USEC`) stays active.
 Findings and the measurement method of the first session (2026-09-30):
 [progress/performance.md](progress/performance.md).
 
@@ -581,6 +588,10 @@ affect the phases above.
     cooldown, key, shrines and barriers, balance, invisibility in co-op.
 18. Dämmerkodex integration (§15.2), ask at A7 start: the key that opens
     the book; pausing in single player; page sounds (A8); English texts.
+19. Work planned "after the Playtest" (the full resonance system §14.4,
+    the avatars §17): between the closed Playtest and the alpha release, or
+    after the alpha release (user 2026-09-30: the alpha release follows the
+    closed Playtest)? Ask when it is reached.
 
 ## 14. The Ancients (user decisions 2026-09-26)
 
@@ -991,8 +1002,8 @@ exists) → final grade; tier-3 items as the user picks them.
 Exit: captures of every biome at dawn, day, golden hour, blue hour and night,
 plus a storm, reviewed by the user; `compare.py` palette check before/after
 for every pipeline asset; HUD crisp above every effect; the densest scene
-(lights, particles, mist, storm) goes into the final performance test (§11,
-A9); lightning
+(lights, particles, mist, storm) goes into the final performance test (§11);
+lightning
 never exceeds three flashes per second and honours "flash off";
 multiplayer-safe (presentation only reads authoritative time and weather; the
 same strike on every co-op client); lightning edits (W7) are host-decided,
