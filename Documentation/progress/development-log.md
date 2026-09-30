@@ -1,5 +1,20 @@
 # Development log
 
+## 2026-09-30 — Performance deferred to the final test before the alpha release
+
+A4.7 was merged into `main` on 2026-09-30 (`c68c8cdc`); its phase-end check
+read 18-21 ms per frame (60 fps missed). A performance session then measured
+the frame (no game change): a 1280x800 window renders 1280x800 pixels on both
+screens (the A4.7 figure of ~7 M pixels came from an enlarged window), the
+frame time does not depend on the resolution, the shadow atlas size dominates
+the shadow cost, and the main thread waits most of each frame in the GL
+renderer's timestamp query. The user then deferred performance: no performance
+checks during development (frame rate, edit latency, world start), one final
+performance test between the closed Playtest of A9 and the alpha release
+(CLAUDE.md §4 rule 5, alpha-plan §11); the 10 s start fail-safe in the code
+stays active. With that the user closed A4.7; A4.8 Depth and water follows
+directly. Findings, method and levers: [performance.md](performance.md).
+
 ## 2026-09-30 — A4.7 phase end, stone moss and water rework
 
 Work packages on `claude/intelligent-rhodes-d40d41` (not merged; `main` merged
