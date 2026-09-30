@@ -194,6 +194,7 @@ func _build_graphics(body: VBoxContainer) -> void:
 
 func _build_audio(body: VBoxContainer) -> void:
 	_slider(body,"audio/master_volume",0.0,1.0,0.01,func(v: float) -> String: return "%d%%" % roundi(v*100.0))
+	_slider(body,"audio/music_volume",0.0,1.0,0.01,func(v: float) -> String: return "%d%%" % roundi(v*100.0))
 	_toggle(body,"audio/master_mute").name = "Mute"
 	var note := MenuStyle.note(_t("SET_AUDIO_NOTE"),MenuStyle.NOTE_SIZE,MenuStyle.DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

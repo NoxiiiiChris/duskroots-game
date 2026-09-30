@@ -49,6 +49,7 @@ var menu_open := true
 var diagnostic_time := 0.0
 var focus := Vector3.ZERO
 var session: DuskrootSession
+var music: MusicDirector
 var sun: DirectionalLight3D
 var zoom_target := CAMERA_DEFAULT_SIZE
 var animation_showcase
@@ -154,11 +155,14 @@ func _ready() -> void:
 	add_child(animation_showcase)
 	animation_showcase.configure(self)
 	get_tree().auto_accept_quit = false
+	music = MusicDirector.new()
+	add_child(music)
 	app_state = "title"
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--seed="): developer_seed = WorldDescriptor.seed_from_input(argument.trim_prefix("--seed="))
 		if argument.begins_with("--spawn-biome="): developer_spawn_biome = argument.trim_prefix("--spawn-biome=")
 	show_menu()
+	music.play_title()
 	if "--play" in OS.get_cmdline_user_args():
 		begin()
 	if "--capture" in OS.get_cmdline_user_args():
@@ -263,6 +267,7 @@ func close_world(save: bool) -> bool:
 	descriptor = null
 	app_state = "title"
 	backdrop.show()
+	music.play_title()
 	return true
 
 ## The local host feeds the terrain edit authority its actor and occupants.
@@ -313,6 +318,7 @@ func _world_ready_reached(epoch: int) -> void:
 	app_state = "playing"
 	backdrop.hide()
 	world_menu.close()
+	music.enter_world()
 	begin()
 
 func exit_to_title() -> void:

@@ -632,8 +632,8 @@
   "de": "Übernehmen"
  },
  "SET_AUDIO_NOTE": {
-  "en": "Duskroot plays no sounds yet; this volume will apply to all of them.",
-  "de": "Duskroot spielt noch keine Klänge; diese Lautstärke gilt später für alle."
+  "en": "Master volume applies to all sounds; music volume only to the title theme and music in the world.",
+  "de": "Die Gesamtlautstärke gilt für alle Klänge, die Musiklautstärke nur für das Titelthema und die Musik in der Welt."
  },
  "SET_BIND_REFUSED": {
   "en": "Cannot bind that: another action would have no input left.",
@@ -1414,5 +1414,9 @@
  "CHEST_STORED": {
   "en": "Stored %d into %d chest(s)",
   "de": "%d eingelagert in %d Truhe(n)"
+ },
+ "SET_MUSIC_VOLUME": {
+  "en": "Music volume",
+  "de": "Musiklautstärke"
  }
 }

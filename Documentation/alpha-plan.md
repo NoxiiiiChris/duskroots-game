@@ -366,8 +366,17 @@ points: [domains/entities/fragment-mobs-brief.md](domains/entities/fragment-mobs
 
 - Style: **calm, magical** music (soft ambient/folk, lots of space, dreamy at
   night) plus UI, ambience and effect sounds.
-- Sources: **CC0 libraries** (license proof per file) and **code-synthesised
-  sounds**; no AI music service for now.
+- Sources: **sound effects from the ElevenLabs Sound Effects API** (user
+  decision 2026-09-30; catalogue, prompts and generator in
+  [audio/sfx-master-plan.md](audio/sfx-master-plan.md), per-take manifest as
+  license proof); **CC0 libraries** (license proof per file) and
+  **code-synthesised sounds** remain allowed; no AI music service for now.
+- **Title theme** (user, 2026-09-30): "A Chapter Of Cold Ink", composed by
+  the user (full rights; `game/assets/runtime/audio/music/a_chapter_of_cold_ink.mp3`,
+  sha256 `286c0c68…`). Title menu: plays, rests 12 s, plays again. In the
+  world: subtle, first after 3–6 min, then every 10–20 min, 10 dB below the
+  title, 8 s fade-in; fades out on world start (`MusicDirector`). Own music
+  volume slider in the audio settings.
 - **Codex (CLI) as second implementer** (e.g. synthesis tools or the audio
   system), Claude reviews; bus layout Master/Music/Ambience/SFX/UI behind the
   existing audio settings.

@@ -8,3 +8,6 @@ build/
 artifacts/
 __pycache__/
 *.pyc
+
+# Generated SFX takes awaiting review (tools/audio/elevenlabs_sfx.py)
+audio_review/
