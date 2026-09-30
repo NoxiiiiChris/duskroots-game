@@ -1,6 +1,8 @@
 # Duskroots SFX master plan (v1, 2026-09-30)
 
-Single source of truth for every sound effect of Duskroots. The generator
+Single source of truth for every sound effect of Duskroots. Open sounds per
+feature live in [sfx-backlog.md](sfx-backlog.md); the reproducible workflow
+is the `duskroot-audio` skill (`.claude/skills/duskroot-audio/SKILL.md`). The generator
 `tools/audio/elevenlabs_sfx.py` reads the tables below directly (one row = one
 event, `Var` = number of generations), so prompts are edited here only.
 
@@ -385,8 +387,10 @@ base pitch; the player uses the neutral set.
 3. Pilot batch for sound review, e.g. `--only sfx_step_grass,sfx_ui_click,sfx_cr_moos_idle`.
 4. Full batch by priority: `--prio P`, later `--prio L`. Existing files are
    skipped, so runs resume safely.
-5. Review in `audio_review/sfx_v1/`; rejected takes are deleted by hand and
-   regenerated, prompts are tuned here first.
+5. Review: `python3 tools/audio/review_page.py [--only …]` writes the
+   listening page `audio_review/sfx_v1/index.html` and flags silent and
+   bright takes; rejected takes are deleted and regenerated, prompts are
+   tuned here first.
 6. Import into `game/` only after the user's sign-off (all 638 Playtest
    takes approved 2026-09-30): `python3 tools/audio/import_sfx.py`
    (needs `brew install vorbis-tools`). One-shots: silence trimmed, 5 ms
