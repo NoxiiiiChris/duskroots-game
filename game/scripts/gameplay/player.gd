@@ -163,6 +163,8 @@ func _ready() -> void:
 	# Stands in the ground cover (pushes and tramples it).
 	add_to_group(GroundCoverField.ACTOR_GROUP)
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,SPRITE_DEPTH_RADIUS)
+	# Sinks as deep as a layer is (only its feet, user 2026-09-29).
+	set_meta(GroundCoverField.SINK_META,0.0)
 	collision_layer = PhysicsLayers.PLAYER
 	collision_mask = PhysicsLayers.GROUND|PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.MOBS|PhysicsLayers.STRUCTURES
 	var shape := CollisionShape3D.new()

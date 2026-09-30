@@ -21,6 +21,9 @@ const BODY_RADIUS := 0.27
 const BODY_HEIGHT := 0.67
 const CONTACT_SHADOW_SIZE := Vector2(0.46,0.23)
 const PUSH_RADIUS := 0.29
+## Share of its height the slime sinks into snow or sand at most: its eyes
+## sit low on the body and stay free (GroundCoverField.SINK_META).
+const COVER_SINK_SHARE := 0.1
 ## A lunge touches the player when the centres come within both body radii
 ## plus CONTACT_MARGIN (bodies collide, so the reach must exceed their sum).
 const CONTACT_MARGIN := 0.27
@@ -110,6 +113,7 @@ func _apply_body() -> void:
 	eye_material.set_shader_parameter("depth_radius",body_radius)
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,body_radius)
 	set_meta(GroundCoverField.PUSH_RADIUS_META,PUSH_RADIUS*body_scale)
+	set_meta(GroundCoverField.SINK_META,capsule.height*COVER_SINK_SHARE)
 
 ## Centre distance at which a lunge touches the player.
 func contact_reach() -> float:

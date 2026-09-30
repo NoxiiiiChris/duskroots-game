@@ -520,6 +520,26 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   with the presenter's `touched_chunks`), door swings and chest moves
   regrow nothing. Review tool:
   `tests/capture_cover_structures.gd` (COVER_BIOME, before/built/removed).
+- Creatures in the cover (A4.8 part 4, user 2026-09-30, binding for every
+  current and future mob): every mob leaves prints in snow and sand and
+  pushes and tramples the cover like the player. Creatures keep their body
+  on the ground and lift only their `visual` sprite to hop or fly;
+  `GroundCoverField` reads that lift generically (above `LIFT_METRES` in
+  the air, falling as fast as the sprite sinks, so landings press a crater),
+  a flying creature pushes no grass below it and leaves no grass trail. The
+  depth window in front of the feet spans the sprite's width
+  (`SPRITE_WIDTH_SHARE` x the larger of push radius and contact shadow), so
+  legs beside a wide body stand in the cover too. In a layer every creature
+  sinks at most a share of its body height (collision capsule,
+  `SINK_SHARE` 0.25, user choice "anteilig einsinken"; the slime 0.1 so its
+  low eyes stay free; the player sinks as deep as the layer): the layer
+  shader caps its surface round and in front of it (`actor_cap`: a bowl
+  across the window, rising with the view slope in front, keeping
+  `cap_keep_metres` of snow so the ground never shows). Its real sun shadow
+  still falls into that hollow (user choice). Snow in front of the feet
+  that covers the body takes no contact shadow. Review tool:
+  `tests/capture_cover_mobs.gd` (COVER_BIOME, optional COVER_KINDS for a
+  close-up of one creature).
 - See-through silhouette (user 2026-09-29): the player's occluded outline
   (`dr_character_occluded.gdshader`) starts at the cover's height where the
   player stands (`GroundCover.cover_height`, set by `GroundCoverField`), so

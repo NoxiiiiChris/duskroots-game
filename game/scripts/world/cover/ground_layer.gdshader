@@ -42,6 +42,9 @@ uniform vec3 dent_tint : source_color = vec3(0.86, 0.9, 1.0);
 uniform float edge_metres = 0.035;
 uniform float edge_fray = 0.03;
 uniform float edge_fray_metres = 0.6;
+// A hollow round a sinking actor (actor_cap) keeps at least this much of
+// the layer (m, above the frayed edge), so its floor never shows the ground.
+uniform float cap_keep_metres = 0.08;
 // Test aid (tests/capture_cover_props.gd): the layer flat magenta.
 uniform bool debug_flat = false;
 
@@ -50,6 +53,8 @@ varying float depth;
 varying float baked;
 // The layer's smooth slope (per-vertex normals from GroundCoverLayer, world).
 varying vec3 slope;
+// How far the layer is lowered round sinking actors (actor_cap, m).
+varying float capped;
 
 // The trail map texel under world texel w: remaining depth share (0..1).
 float print_at(vec2 w) {
@@ -77,14 +82,15 @@ void vertex() {
 	baked = COLOR.r;
 	slope = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float dent = min(dent_at(world_pos.xz), depth);
-	VERTEX.y -= dent;
-	world_pos.y -= dent;
+	capped = clamp(world_pos.y - dent - actor_cap(world_pos.xz, view_yaw), 0.0, max(depth - dent - cap_keep_metres, 0.0));
+	VERTEX.y -= dent + capped;
+	world_pos.y -= dent + capped;
 }
 
 void fragment() {
 	vec2 p = world_pos.xz;
 	float dent = dent_at(p);
-	float left = depth - dent;
+	float left = depth - dent - capped;
 	float fray = terrain_value_noise(p / edge_fray_metres) * edge_fray;
 	if (left < edge_metres + fray) discard;
 	// Slope of the layer's hills plus the print's own slope.
@@ -104,14 +110,17 @@ void fragment() {
 	terrain_texel(p, sp, ground);
 	vec3 colour = texture(ground_tile, fract(sp / tile_metres)).rgb;
 	float fresh = clamp(dent / dent_metres * 2.0, 0.0, 1.0);
-	ALBEDO = colour * terrain_macro(ground) * step_shade * baked * actor_shade(p, view_yaw) * mix(vec3(1.0), dent_tint, step(0.5, fresh));
+	// The layer drawn in front of an actor's feet (bias below) lies against
+	// its body, in the light: no contact shadow on it.
+	float bias = actor_depth_bias(world_pos, view_yaw);
+	float shade = bias > 0.0 ? 1.0 : actor_shade(p, view_yaw);
+	ALBEDO = colour * terrain_macro(ground) * step_shade * baked * shade * mix(vec3(1.0), dent_tint, step(0.5, fresh));
 	if (debug_flat) {
 		ALBEDO = vec3(0.0);
 		EMISSION = vec3(1.0, 0.0, 1.0);
 	}
 	// The layer in front of an actor's feet (between them and its sprite plane)
 	// is drawn nearer, so the feet sink into it (as the standing cover).
-	float bias = actor_depth_bias(world_pos, view_yaw);
 	if (bias > 0.0) {
 		vec4 clip_position = PROJECTION_MATRIX * vec4(VERTEX + vec3(0.0, 0.0, bias), 1.0);
 		float projected_depth = clip_position.z / clip_position.w;
