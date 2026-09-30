@@ -11,7 +11,6 @@ import math
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
 
 TOOLS = Path(__file__).resolve().parent
 PROFILES = TOOLS / "profiles"
@@ -66,7 +65,6 @@ def build_render_rig(scene, profile: dict, target=None) -> dict:
     # --- camera: fixed, orthographic, looking at the world origin from the South
     cam_data = bpy.data.cameras.get(profile["camera_name"]) or bpy.data.cameras.new(profile["camera_name"])
     cam_data.type = "ORTHO"
-    cam_data.ortho_scale = profile["ortho_scale"]
     cam_data.clip_start = 0.1
     cam_data.clip_end = 100.0
     cam = bpy.data.objects.get(profile["camera_name"]) or bpy.data.objects.new(profile["camera_name"], cam_data)
@@ -76,11 +74,7 @@ def build_render_rig(scene, profile: dict, target=None) -> dict:
     d = profile["camera_distance"]
     cam.location = (0.0, -d * math.cos(el), d * math.sin(el))
     cam.rotation_euler = (math.pi / 2 - el, 0.0, 0.0)
-    # anchor: world origin (feet contact) must land on frame_anchor in the output canvas
-    ax, ay = profile["frame_anchor"]
-    ow, oh = profile["output_width"], profile["output_height"]
-    cam_data.shift_x = -(ax - ow / 2) / ow
-    cam_data.shift_y = (ay - oh / 2) / ow  # shift is relative to the larger dimension
+    aim_camera(cam_data, profile)
     scene.camera = cam
 
     # --- world: black, no ambient (bands are fully light-rig controlled)
@@ -112,6 +106,16 @@ def build_render_rig(scene, profile: dict, target=None) -> dict:
     return {"camera": cam.name, "lights": list(lights)}
 
 
+def aim_camera(cam_data, profile: dict, scale: int = 1) -> None:
+    """World origin (feet contact) on frame_anchor. scale > 1: a canvas `scale` times the frame at the same
+    texel density with the frame centred in it (the FX layer, creature_fx.py)."""
+    ax, ay = profile["frame_anchor"]
+    ow, oh = profile["output_width"], profile["output_height"]
+    cam_data.ortho_scale = profile["ortho_scale"] * scale
+    cam_data.shift_x = -(ax - ow / 2) / (ow * scale)
+    cam_data.shift_y = (ay - oh / 2) / (ow * scale)  # shift is relative to the larger dimension
+
+
 def set_direction(root, profile: dict, direction: str) -> None:
     root.rotation_mode = "XYZ"
     root.rotation_euler = (0.0, 0.0, math.radians(profile["direction_angles_deg"][direction]))
@@ -125,10 +129,11 @@ def render_raw(scene, path: Path) -> Path:
 
 
 def render_character(character: str, animation: str | None, out_dir: Path, profile_name: str = "duskroot_pixel",
-                     directions: list[str] | None = None) -> dict:
+                     directions: list[str] | None = None, fx_ground: str | None = None) -> dict:
     """Render raw logical frames for one animation (or the static rest pose) in all directions.
 
-    Returns a manifest {direction: [raw frame paths]} plus the resolved sampling.
+    Returns a manifest {direction: [raw frame paths]} plus the resolved sampling. fx_ground: render only the FX
+    layer again with its ground parts in that terrain set (creature_fx.set_ground), as "<animation>_ground_<set>".
     """
     profile = load_profile(profile_name)
     char = load_character(character)
@@ -158,19 +163,48 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
     # with the character (e.g. the sleep clip's blanket).
     directions = spec.get("directions") or directions
     extras = spawn_extras(spec.get("extras", []), root)
-    manifest = {}
+    # self-modelled effects (creature_fx.py): a second pass per frame on the enlarged FX canvas
+    fx_mod = fx_used = None
+    if spec.get("fx") or spec.get("ground_mask"):
+        import creature_fx as fx_mod
+        import fx_materials
+        fx_used = fx_mod.attach(char, spec)
+        if fx_ground:
+            fx_materials.set_ground(char, fx_ground)
+            name = f"{name}_ground_{fx_ground}"
+    elif fx_ground:
+        raise ValueError(f"{name}: fx_ground needs a clip with FX")
+    manifest, fx_manifest = {}, {}
     for d in directions:
         set_direction(root, profile, d)
         tok = profile["direction_file_tokens"][d]
-        frames = []
+        frames, fx_frames = [], []
         for i, f in enumerate(spec["sample_frames"]):
             scene.frame_set(f)
-            frames.append(str(render_raw(scene, out_dir / name / tok / f"{character}_{name}_{tok}_{i:03d}.png")))
+            if not fx_ground:  # a ground variant re-renders the FX layer only
+                frames.append(str(render_raw(scene, out_dir / name / tok / f"{character}_{name}_{tok}_{i:03d}.png")))
+            if fx_used:
+                with fx_mod.fx_pass(scene, char, fx_used, profile, extras):
+                    fx_frames.append(str(render_raw(
+                        scene, out_dir / f"{name}_fx" / tok / f"{character}_{name}_fx_{tok}_{i:03d}.png")))
         manifest[d] = frames
+        if fx_frames:
+            fx_manifest[d] = fx_frames
     set_direction(root, profile, "S")
     for obj in extras:
         bpy.data.objects.remove(obj, do_unlink=True)
-    return {"character": character, "animation": name, "spec": spec, "frames": manifest}
+    result = {"character": character, "animation": name, "spec": spec, "frames": manifest}
+    if fx_ground:
+        result["ground"] = fx_ground
+    if fx_mod:
+        fx_mod.detach(char)
+        if fx_ground:
+            fx_materials.set_ground(char, char["fx_ground"]["default"])
+        if fx_manifest:
+            k = char.get("fx_canvas_scale", 1)
+            result["fx"] = {"frames": fx_manifest, "canvas_scale": k,
+                            "frame_offset": list(fx_mod.fx_canvas_offset(profile, k))}
+    return result
 
 
 def spawn_extras(extras: list, root) -> list:

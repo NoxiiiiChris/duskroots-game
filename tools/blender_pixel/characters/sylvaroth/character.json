@@ -12,7 +12,11 @@
     "motion": "procedural motion (harmonics, lagged secondary sway, damped springs) sampled at each key pose's start time, then keyed CONSTANT (stepped) like every pipeline clip",
     "size": "about 6 m tall in the world (user 2026-09-30)",
     "glow": "the white-mint crack lines and the chest crystal glow (user 2026-09-30)",
-    "clips": "Idle_Ambient, Resonance_Awaken, Attack_Primordial (ground slam + shockwave), Walk_Heavy, from the user's Ancients briefing"
+    "clips": "Idle_Ambient, Walk_Heavy, Charge, Turn_Left/Right_90, Emerge, Submerge, Stagger, Calm; combat: Resonance_Awaken, Attack_Primordial (slam), Swipe_Combo, Root_Spikes, Thorn_Volley, Roar, Hit_React (user 2026-09-30)",
+    "stance": "clips stand on a natural stance (arms hanging), never on the rig's A-pose (user 2026-09-30)",
+    "combat_role": "boss fight that ends with calming (Calm, then Submerge), never death (user 2026-09-30)",
+    "fx": "self-modelled Blender FX meshes from triangles (5-10k per effect group), rigged where the motion needs it, rendered as their own layer (user 2026-09-30)",
+    "fx_ground": "attack props torn from the ground wear the ground's texture, top and side correctly (user 2026-09-30); shading and detail stay, the Duskroot pixel style comes later"
   },
   "source_model": {
     "file": "art/blender/ancients/sylvaroth/source/sylvaroth_source.glb",
@@ -669,6 +673,23 @@
       ],
       "frame_count_rationale": "rig gate only (never a clip)"
     },
+    "stance": {
+      "action": "Stance",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        500
+      ],
+      "frame_semantics": [
+        "stance"
+      ],
+      "frame_count_rationale": "the natural standing pose every clip starts from: arms hanging beside the body, elbows forward (the rig rest is the model's A-pose for rigging); the review page's rest pose"
+    },
     "idle_ambient": {
       "action": "Idle_Ambient",
       "frame_start": 1,
@@ -745,6 +766,307 @@
       ],
       "frame_count_rationale": "two heavy strides in 3.2 s (briefing 2-4 s): 8 poses x 400 ms, in place (the game moves the body); strike, roll-over, passing and push-off per foot. ground_cycle_m follows the sprite density (open)"
     },
+    "charge": {
+      "action": "Charge",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "strike_L",
+        "drive_L",
+        "pass_R",
+        "strike_R",
+        "drive_R",
+        "pass_L"
+      ],
+      "frame_count_rationale": "heavy run loop 1.2 s: 6 poses x 200 ms (strike, drive, passing per foot), antlers lowered, soil kicked up behind each strike (FX)",
+      "fx": [
+        "Debris_1",
+        "Debris_2",
+        "Debris_3",
+        "Debris_4"
+      ],
+      "fx_ground": true
+    },
+    "turn_left_90": {
+      "action": "Turn_Left_90",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "frame_semantics": [
+        "start",
+        "lead",
+        "step_1",
+        "plant_1",
+        "step_2",
+        "settle"
+      ],
+      "frame_count_rationale": "quarter turn to the left in two steps, 1.8 s: chest and head lead, hips follow, then each foot steps round; ends facing 90 deg left"
+    },
+    "turn_right_90": {
+      "action": "Turn_Right_90",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "frame_semantics": [
+        "start",
+        "lead",
+        "step_1",
+        "plant_1",
+        "step_2",
+        "settle"
+      ],
+      "frame_count_rationale": "the mirrored quarter turn (rendered from 3D, never mirrored), 1.8 s"
+    },
+    "emerge": {
+      "action": "Emerge",
+      "frame_start": 1,
+      "frame_end": 40,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        400,
+        300,
+        300,
+        300,
+        300,
+        300,
+        400,
+        400,
+        500,
+        600
+      ],
+      "frame_semantics": [
+        "mound",
+        "antlers_break",
+        "head_out",
+        "arms_free",
+        "shoulders",
+        "push_up",
+        "waist",
+        "step_out",
+        "stand",
+        "settle"
+      ],
+      "frame_count_rationale": "3.8 s: grows out of the forest floor under the ground mask; mound, soil chunks and a leaf swirl as FX",
+      "fx": [
+        "Mound",
+        "Debris_1",
+        "Debris_2",
+        "Debris_3",
+        "Debris_4",
+        "Debris_5",
+        "Debris_6",
+        "Debris_7",
+        "Debris_8",
+        "Leaf_1",
+        "Leaf_2",
+        "Leaf_3",
+        "Leaf_4",
+        "Leaf_5",
+        "Leaf_6",
+        "Leaf_7",
+        "Leaf_8"
+      ],
+      "ground_mask": true,
+      "fx_ground": true
+    },
+    "submerge": {
+      "action": "Submerge",
+      "frame_start": 1,
+      "frame_end": 32,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        400,
+        300,
+        300,
+        300,
+        300,
+        400,
+        400,
+        600
+      ],
+      "frame_semantics": [
+        "crouch",
+        "fold",
+        "sink_legs",
+        "sink_waist",
+        "sink_chest",
+        "sink_head",
+        "antler_tips",
+        "gone"
+      ],
+      "frame_count_rationale": "3.0 s: withdraws into the roots; the mound rises, chunks fly, leaves spiral down after him",
+      "fx": [
+        "Mound",
+        "Debris_1",
+        "Debris_2",
+        "Debris_3",
+        "Debris_4",
+        "Debris_5",
+        "Debris_6",
+        "Leaf_1",
+        "Leaf_2",
+        "Leaf_3",
+        "Leaf_4",
+        "Leaf_5",
+        "Leaf_6"
+      ],
+      "ground_mask": true,
+      "fx_ground": true
+    },
+    "stagger": {
+      "action": "Stagger",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        300,
+        300,
+        400,
+        500
+      ],
+      "frame_semantics": [
+        "hit",
+        "reel",
+        "braced",
+        "recover",
+        "lean_in",
+        "stance"
+      ],
+      "frame_count_rationale": "1.9 s: rocks back onto a braced rear foot and recovers; fast first poses (200 ms) for the impact"
+    },
+    "calm": {
+      "action": "Calm",
+      "frame_start": 1,
+      "frame_end": 32,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        500,
+        400,
+        400,
+        500,
+        500,
+        600,
+        700,
+        800
+      ],
+      "frame_semantics": [
+        "sway",
+        "waver",
+        "buckle",
+        "kneel",
+        "hand_down",
+        "bow",
+        "still",
+        "rest"
+      ],
+      "frame_count_rationale": "4.4 s, the end of a boss fight (user 2026-09-30: fights end with calming, not death): sinks onto one knee and bows; long holds, leaves settle (FX)",
+      "fx": [
+        "Leaf_1",
+        "Leaf_2",
+        "Leaf_3",
+        "Leaf_4",
+        "Leaf_5",
+        "Leaf_6"
+      ]
+    },
     "resonance_awaken": {
       "action": "Resonance_Awaken",
       "frame_start": 1,
@@ -787,7 +1109,16 @@
         "alert_overshoot",
         "alert"
       ],
-      "frame_count_rationale": "one-shot 5.0 s (briefing 4-6 s): 10 poses from the motion phases (dormant, stir, rear back, open wide, pulse, settle, alert); long holds on the peak and the final alert stance"
+      "frame_count_rationale": "one-shot 5.0 s (briefing 4-6 s): 10 poses from the motion phases (dormant, stir, rear back, open wide, pulse, settle, alert); long holds on the peak and the final alert stance",
+      "fx": [
+        "Pulse",
+        "Leaf_1",
+        "Leaf_2",
+        "Leaf_3",
+        "Leaf_4",
+        "Leaf_5",
+        "Leaf_6"
+      ]
     },
     "attack_primordial": {
       "action": "Attack_Primordial",
@@ -828,12 +1159,312 @@
         "recover",
         "settle"
       ],
-      "frame_count_rationale": "one-shot 4.0 s (briefing 3-5 s): ground slam, 9 poses; the 700 ms overhead hold is the telegraph, fall and impact are short (200 ms) for weight, the 600 ms hold carries the shockwave"
+      "frame_count_rationale": "one-shot 4.0 s (briefing 3-5 s): ground slam, 9 poses; the 700 ms overhead hold is the telegraph, fall and impact are short (200 ms) for weight, the 600 ms hold carries the shockwave",
+      "fx": [
+        "Shockwave",
+        "Debris_1",
+        "Debris_2",
+        "Debris_3",
+        "Debris_4",
+        "Debris_5",
+        "Debris_6",
+        "Debris_7",
+        "Debris_8"
+      ],
+      "fx_ground": true
+    },
+    "swipe_combo": {
+      "action": "Swipe_Combo",
+      "frame_start": 1,
+      "frame_end": 40,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        400,
+        200,
+        100,
+        300,
+        300,
+        200,
+        100,
+        300,
+        400,
+        500
+      ],
+      "frame_semantics": [
+        "windup_R",
+        "swing_R",
+        "cross_R",
+        "follow_R",
+        "windup_L",
+        "swing_L",
+        "cross_L",
+        "follow_L",
+        "recover",
+        "stance"
+      ],
+      "frame_count_rationale": "light attack, 2.8 s: two wide paw swipes (right, then left); the crossing poses last only 100 ms, a glowing trail marks each sweep (FX)",
+      "fx": [
+        "Arc_L",
+        "Arc_R",
+        "Leaf_1",
+        "Leaf_2",
+        "Leaf_3",
+        "Leaf_4"
+      ]
+    },
+    "root_spikes": {
+      "action": "Root_Spikes",
+      "frame_start": 1,
+      "frame_end": 40,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        500,
+        400,
+        300,
+        200,
+        200,
+        300,
+        300,
+        300,
+        500,
+        600
+      ],
+      "frame_semantics": [
+        "ready",
+        "lift_foot",
+        "foot_high",
+        "stomp",
+        "spikes_1_2",
+        "spikes_3_4",
+        "spike_5",
+        "hold",
+        "spikes_sink",
+        "recover"
+      ],
+      "frame_count_rationale": "special, 3.6 s: a stomp sends a line of five root spikes out of the ground in front of him, one after another (FX under the ground mask)",
+      "fx": [
+        "Spike_1",
+        "Spike_2",
+        "Spike_3",
+        "Spike_4",
+        "Spike_5",
+        "Shockwave",
+        "Debris_1",
+        "Debris_2",
+        "Debris_3",
+        "Debris_4",
+        "Debris_5",
+        "Debris_6",
+        "Debris_7",
+        "Debris_8"
+      ],
+      "ground_mask": true,
+      "fx_ground": true
+    },
+    "thorn_volley": {
+      "action": "Thorn_Volley",
+      "frame_start": 1,
+      "frame_end": 36,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        500,
+        400,
+        300,
+        200,
+        200,
+        200,
+        300,
+        400,
+        500
+      ],
+      "frame_semantics": [
+        "ready",
+        "inhale",
+        "open",
+        "fire",
+        "thorns_near",
+        "thorns_mid",
+        "thorns_far",
+        "spores_drift",
+        "recover"
+      ],
+      "frame_count_rationale": "ranged special, 3.0 s: arms wide, chest thrust forward, a fan of eight thorns and a drifting spore cloud (FX)",
+      "fx": [
+        "Thorn_1",
+        "Thorn_2",
+        "Thorn_3",
+        "Thorn_4",
+        "Thorn_5",
+        "Thorn_6",
+        "Thorn_7",
+        "Thorn_8",
+        "Spore_1",
+        "Spore_2",
+        "Spore_3",
+        "Spore_4",
+        "Spore_5",
+        "Spore_6",
+        "Spore_7",
+        "Spore_8"
+      ]
+    },
+    "roar": {
+      "action": "Roar",
+      "frame_start": 1,
+      "frame_end": 32,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        400,
+        400,
+        300,
+        600,
+        500,
+        400,
+        400,
+        500
+      ],
+      "frame_semantics": [
+        "ready",
+        "inhale",
+        "rear",
+        "roar",
+        "roar_hold",
+        "roar_fade",
+        "lower",
+        "stance"
+      ],
+      "frame_count_rationale": "3.5 s: rears, then roars forward with a 600 ms hold; a wind ring rolls out and leaves whirl around him (FX)",
+      "fx": [
+        "Shockwave",
+        "Leaf_1",
+        "Leaf_2",
+        "Leaf_3",
+        "Leaf_4",
+        "Leaf_5",
+        "Leaf_6",
+        "Leaf_7",
+        "Leaf_8",
+        "Leaf_9",
+        "Leaf_10",
+        "Leaf_11",
+        "Leaf_12"
+      ],
+      "fx_ground": true
+    },
+    "hit_react": {
+      "action": "Hit_React",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        5,
+        9
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        200,
+        300
+      ],
+      "frame_semantics": [
+        "jolt",
+        "flinch",
+        "recover"
+      ],
+      "frame_count_rationale": "0.6 s: a short flinch, fast (100 ms) jolt; a few leaves shake loose (FX)",
+      "fx": [
+        "Leaf_1",
+        "Leaf_2",
+        "Leaf_3"
+      ]
     }
   },
   "clay_framing": {
     "ortho": 3.6,
     "centre_z": 1.3,
     "note": "clay_poses.py camera for the rig-stress sheet (master metres; the figure is ~2.67 m in the master)"
+  },
+  "fx_bands": {
+    "bark": [
+      96,
+      66,
+      44
+    ],
+    "leaf": [
+      118,
+      150,
+      58
+    ],
+    "note": "flat sRGB colours of Sylvaroth's own FX meshes (roots, thorns, leaves, trails; toon-lit like the body); glowing parts use the energy band, parts torn from the ground wear the ground (fx_ground)"
+  },
+  "fx_canvas_scale": 2,
+  "fx_canvas_note": "the FX layer renders on a canvas twice the frame (640 x 640 at the same texel density, the 320 frame centred), so spikes, rings and thorns may leave the character frame",
+  "fx_triangles": {
+    "per_group": [
+      5000,
+      10000
+    ],
+    "note": "user 2026-09-30: effect models built from triangles, 5-10k triangles per effect group (all root spikes together, all debris together, ...); creature_fx.check_budget fails the build outside"
+  },
+  "fx_ground": {
+    "default": "grass",
+    "preview_sets": [
+      "grass",
+      "stone",
+      "snow",
+      "desert",
+      "swamp"
+    ],
+    "note": "user 2026-09-30: attack props torn from the ground wear the texture of the ground they happen on. The master renders them with the game's terrain textures (default set); the review renders each preview set; the game samples the real ground under the attack (sprite phase)"
   }
 }

@@ -47,6 +47,15 @@ def sampled(pose_at, durations_ms: list[int]) -> list[dict]:
     return [pose_at(s) for s in starts]
 
 
+FX_KEY = "_fx"  # a pose's effect-object part (creature_fx.py), keyed on the FX objects, not the rig
+
+
+def split_fx(keys: dict[int, dict]) -> tuple[dict[int, dict], dict[int, dict]]:
+    """{frame: pose} -> (rig poses, FX object poses)."""
+    rig = {f: {b: ch for b, ch in p.items() if b != FX_KEY} for f, p in keys.items()}
+    return rig, {f: p.get(FX_KEY, {}) for f, p in keys.items()}
+
+
 def wave(t: float, period: float, lag: float = 0.0) -> float:
     """sin over `period` seconds, delayed by `lag` periods (follow-through down a chain)."""
     return math.sin(2.0 * math.pi * (t / period - lag))
@@ -100,17 +109,18 @@ def _stylize(pose: dict, style: dict, stride_bones: frozenset[str]) -> dict:
     return out
 
 
-def _set(pb, ch: dict) -> None:
-    pb.location = ch.get("loc", (0, 0, 0))
-    pb.rotation_euler = tuple(math.radians(a) for a in ch.get("rot", (0, 0, 0)))
-    pb.scale = ch.get("scale", (1, 1, 1))
+def set_channels(target, ch: dict) -> None:
+    """A pose bone (or object) from channels: "loc" m, "rot" degrees (XYZ), "scale"; missing = rest."""
+    target.location = ch.get("loc", (0, 0, 0))
+    target.rotation_euler = tuple(math.radians(a) for a in ch.get("rot", (0, 0, 0)))
+    target.scale = ch.get("scale", (1, 1, 1))
 
 
 def _key_all(rig, frame: int, pose: dict, bones: list[str]) -> None:
     for name in bones:
         pb = rig.pose.bones[name]
         pb.rotation_mode = "XYZ"
-        _set(pb, pose.get(name, {}))
+        set_channels(pb, pose.get(name, {}))
         for c in CHANNELS:
             pb.keyframe_insert(c, frame=frame)
 
@@ -124,6 +134,38 @@ def fcurves(action):
                     yield from bag.fcurves
     else:
         yield from action.fcurves
+
+
+def finish_action(action, name: str, spec: dict):
+    """Name a freshly keyed action, make every key CONSTANT (checked), keep it (fake user) and set the clip's
+    frame range."""
+    action.name = name
+    for fc in fcurves(action):
+        for kp in fc.keyframe_points:
+            kp.interpolation = "CONSTANT"
+    bad = [fc.data_path for fc in fcurves(action) if any(kp.interpolation != "CONSTANT" for kp in fc.keyframe_points)]
+    if bad:
+        raise ValueError(f"{name}: non-CONSTANT keys on {bad[:3]}")
+    action.use_fake_user = True
+    action.frame_range = (spec["frame_start"], spec["frame_end"])
+    action.use_frame_range = True
+    return action
+
+
+def local_modules(here: Path, names: list[str]) -> list:
+    """Import a character's own helper modules (e.g. poses, fx) fresh from its folder: a live session or a
+    multi-character build may hold another character's module of the same name, or a stale copy."""
+    import importlib
+    import sys
+    if str(here) not in sys.path:
+        sys.path.insert(0, str(here))
+    mods = []
+    for name in names:
+        cached = sys.modules.get(name)
+        if cached is not None and Path(getattr(cached, "__file__", "") or "").parent != here:
+            del sys.modules[name]
+        mods.append(importlib.reload(importlib.import_module(name)))
+    return mods
 
 
 def build_action(rig, name: str, keys: dict[int, dict], spec: dict, style: dict | None = None) -> bpy.types.Action:
@@ -147,20 +189,10 @@ def build_action(rig, name: str, keys: dict[int, dict], spec: dict, style: dict 
         _key_all(rig, f, keys[f], bones)
     if spec.get("loop"):
         _key_all(rig, spec["frame_end"] + 1, keys[frames[0]], bones)  # seamless loop
-    action = rig.animation_data.action
-    action.name = name
-    for fc in fcurves(action):
-        for kp in fc.keyframe_points:
-            kp.interpolation = "CONSTANT"
-    bad = [fc.data_path for fc in fcurves(action) if any(kp.interpolation != "CONSTANT" for kp in fc.keyframe_points)]
-    if bad:
-        raise ValueError(f"{name}: non-CONSTANT keys on {bad[:3]}")
-    action.use_fake_user = True
-    action.frame_range = (spec["frame_start"], spec["frame_end"])
-    action.use_frame_range = True
+    action = finish_action(rig.animation_data.action, name, spec)
     rig.animation_data.action = None
     for pb in rig.pose.bones:
-        _set(pb, {})
+        set_channels(pb, {})
     return action
 
 

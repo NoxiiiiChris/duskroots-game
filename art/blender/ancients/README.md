@@ -39,12 +39,13 @@ normal). Not yet opened in Blender (orientation, scale, stray objects unknown).
 ## Pilot rebuild: Sylvaroth (2026-09-30, branch `feature/ancients-pilot`)
 
 Sylvaroth is rebuilt first as the pilot (user decision 2026-09-30): an own rig after the user's Ancients
-briefing, four procedural-then-stepped clips (Idle_Ambient, Walk_Heavy, Resonance_Awaken,
-Attack_Primordial), master `sylvaroth/sylvaroth_master.blend`, built by
-`tools/blender_pixel/characters/sylvaroth/build_master.py`. Blender master only: no sprites, no game
+briefing, 17 procedural-then-stepped clips on a natural stance (movement, combat, calming) with
+self-modelled environment effects as their own FX layer, master `sylvaroth/sylvaroth_master.blend`, built
+by `tools/blender_pixel/characters/sylvaroth/build_master.py`. Blender master only: no sprites, no game
 integration yet; the other seven follow after the user's review. Details: `docs/pipeline/README.md`
-("Ancients pilot"). Archetype note from the briefing to settle before Gaiathyr: the briefing asks for a
-four-armed brute, the canon (`ancients.md`) says quadruped mountain colossus, no humanoid golem.
+("Ancients pilot", "Environment attacks"). User decisions 2026-09-30: the briefing's rigs apply to every
+Ancient (Gaiathyr is a golem with the four-armed rig); every Ancient gets combat clips with environment
+attacks and FX; boss fights end in calming, never death.
 
 ## Known fixes before the rebuild
 

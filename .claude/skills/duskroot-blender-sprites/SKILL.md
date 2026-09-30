@@ -17,7 +17,7 @@ Tools: `tools/blender_pixel/`. Reference implementation: `characters/rifthollow/
 
 ## 1. The user decides, you ask
 
-The user wants questions, not autonomous decisions, on anything visual or gameplay-relevant: pose style level, frame counts, directions, speeds, timing, which clips, integration scope, archiving. Use AskUserQuestion with concrete options (plus a recommendation). Show results in the comparison page and the running game before calling anything done.
+The user wants questions, not autonomous decisions, on anything visual or gameplay-relevant: pose style level, frame counts, directions, speeds, timing, which clips, environment attacks and their effects (section 4C), integration scope, archiving. Use AskUserQuestion with concrete options (plus a recommendation). Show results in the comparison page and the running game before calling anything done.
 
 ## 2. Binding animation style (user, 2026-09-25)
 
@@ -26,6 +26,7 @@ The user wants questions, not autonomous decisions, on anything visual or gamepl
 - Exaggerated, readable silhouettes with negative space. The exaggeration comes from a per-animation `pose_style` in `character.json`, applied by `actions.stylize` (`arms`, `arm_out`, `stride`, `body`, `squash`). The Rifthollow uses "deutlich" (`arms` 1.5, `arm_out` 8, `stride` 1.4, `body` 1.3, `squash` 1.3) for walk and idle; everything else is neutral. When in doubt, render neutral, deutlich and stark and let the user pick (`build/variants/styles.json`).
 - Few, clearly different, held poses beat smooth motion (jump: 9 poses; fall: 6; run: 6; walk: 8; idle: 6). Squash and stretch stay at 2–3 px.
 - Airborne or held states are driven by game physics through `phases` metadata (jump: `ground`, `takeoff`, `rise_hold`, `apex`, `fall_hold`, `landing`, `step`; fall: `enter`, `hold`, `land_light`, `land_heavy`, `min_height`, `heavy_height`). Animate in place; the game moves the body.
+- Clips stand on a natural **stance**, never on the rig's rest pose: a GLB's T- or A-pose exists for rigging only (user 2026-09-30, "a permanent T-pose looks ridiculous"). Pose helpers add the stance, so clip values are offsets from it; keep a one-pose `stance` clip as the review rest pose.
 - Game playback: walk is capped at 12 fps (`player.gd` `MAX_LOCOMOTION_FPS`, `FPS_CAPPED_LOCOMOTION`); run stays coupled to ground speed. Landings plant the feet (no slide); steps are hopped, not teleported.
 
 ## 3. Look (fixed by the user)
@@ -40,6 +41,7 @@ Profile `profiles/duskroot_pixel_192.json`: native 192×192 frame, anchor (96,14
 3. Rebuild the master: `Blender --background --python-expr "import runpy; ns=runpy.run_path('tools/blender_pixel/characters/<char>/build_master.py', run_name='x'); ns['build'](save=True)"`.
 4. Render and QA: `python3 tools/blender_pixel/build.py <char> <anim> ...` (QA must pass). Review in `python3 tools/blender_pixel/compare.py` (launch config `sprite-compare`, port 8765).
 5. Ask the user for approval, then integrate (section 5).
+If the new clip is an attack, a special or any action that reaches into the surroundings, ask whether it gets an environment attack with effects (section 4C) before building it (mandatory for Ancients).
 
 ### B0. Queued rebuilds: Slime (done 2026-09-26) and Moosling (user decision 2026-09-25)
 - **Slime v3 is the worked example for mobs**: `characters/slime/` (GLB import, blob rig, `actions.py` with `_p()` poses, `character.json` `game` blocks and `palette_ramp`), `creature_compare.py` (`compare.py --creature <id>`, launch config `sprite-compare-slime` on port 8766 serves the worktree), `creature_export.py` (library.json schema 2), `dr_creature_palette_ramp.gdshader`. Details in docs/pipeline/README.md "Slime v3".
@@ -49,9 +51,18 @@ Profile `profiles/duskroot_pixel_192.json`: native 192×192 frame, anchor (96,14
 - Ask first: directions (Slime 8 today, Moosling 4), frame size and pivot (keep the current values or move to the pipeline standard), clip list per mob (Slime: idle, walk, attack, death; Moosling: idle, walk), style level per clip, and whether the Slime keeps its tint shader (`body_tint`, eye glow).
 
 ### B. New character, mob or animal (Phase 2)
-1. Ask first: reference images (South is canonical), size, directions (player 8; mobs so far 4, see Moosling), clip list, frame counts, style level, gameplay role.
+1. Ask first: reference images (South is canonical), size, directions (player 8; mobs so far 4, see Moosling), clip list, frame counts, style level, gameplay role, and **environment attacks with effects** (section 4C): always part of an Ancient; for the player, mobs and animals ask which clips get them.
 2. A GLB creature uses the shared creature kit (`creature_master.py` + `creature_material.py` + `creature_rig.py`, see `docs/pipeline/README.md`): `character.json`, a thin `build_master.py` that calls `creature_master.main`, `actions.py` (copy `characters/glutkaefer/`). A hand-built body copies the structure of `characters/rifthollow/`. Every builder takes scene, texture, colour, ramp, IK-pole, rig-finishing and weight helpers from `master_common.py` instead of copying them. Keep the shared modules unchanged (`blender_render_rig`, `pixelpost`, `sheets`, `qa`, `build`, `compare`); a change to `master_common` or the creature kit needs a pixel-identity check of every approved character that uses it.
 3. Gates in this order, each shown to the user: clay and pixel turnaround next to the reference (model gate), rig stress poses, static 8-direction sheet, then each animation.
+
+### C. Environment attacks with self-modelled effects (FX layer, user 2026-09-30)
+A fixed, optional pipeline component: **mandatory for every Ancient**, and for the player, mobs and animals the workflow asks (sections 4A/4B) which clips get one. Worked example: `characters/sylvaroth/` (root spikes, shockwave, thorn and spore volley, swipe trails, leaf swirls, emerge mound).
+1. Effects are **modelled in Blender**, never painted or AI-generated, and designed in detail from **triangles** (user 2026-09-30): the creature's `fx.py` builds `FxModel`s with the generators in `fx_meshes.py` (materials in `fx_materials.py`) (`root_spike`, `shock_ring`, `energy_ring`, `earth_mound`, `faceted_rock`, `thorn`, `spore`, `leaf`, `slash_blade`, plus `tube` and `icosphere`), toon-lit on flat `character.json` `fx_bands` colours or in the exact energy band (the game's glow source), in the `<prefix>_FX` collection parented to the direction root. Look for references first (stylized game VFX) and keep **5–10k triangles per effect group** (`fx_triangles`; `creature_fx.check_budget` fails the build outside).
+2. **What is torn out of the ground wears the ground** (user 2026-09-30, "sensibly and correctly"): soil clumps, slabs, crack rings, mounds and debris use `creature_fx.ground_material` — the game's terrain textures (`<set>_top.png` on faces that faced up at rest, `<set>_side.png` on the others), sampled like `terrain_texel.gdshaderinc` (32 texels per game metre, screen-aligned, depth squashed): torn-out chunks at their own rest position (the texture sticks to them as they move), ground that stays in place (`FxModel.live_parts`, e.g. a widening crack ring or a heaving mound) where it is. The creature's own parts (bark, leaves, glow) keep their materials. Clips with such parts set `fx_ground: true`; the review renders every `fx_ground.preview_sets` set; in the game the ground under the attack is sampled (sprite phase). Shading and detail matter; the Duskroot pixel look is applied later.
+3. **Rig an effect when its motion needs it** (user 2026-09-30): give the `FxModel` bones (a chain for spikes, roots, leaves and swipe trails, one bone per piece for slabs); each bone owns its geometry part, bones sharing a part split it by inverse distance. The armature is the animated object, its mesh follows. Rigid chunks (rocks, thorns, spores) stay unrigged.
+4. Clip poses carry an `_fx` part (`{object: {"loc", "rot", "scale", "bones": {bone: channels}}}`, direction-root space, scale 0 = hidden); `creature_actions.split_fx` separates it and `creature_fx.build_fx_actions` keys one stepped action per object (`<Action>__<object>`, bones included). List a clip's objects in its `character.json` spec `fx`; `ground_mask: true` holds out everything below the ground (bodies emerging, spikes rising).
+5. `blender_render_rig.render_character` renders a second **FX pass** per frame into `<anim>_fx/` on a canvas `fx_canvas_scale` times the frame (same texel density, the character frame centred), every body mesh as holdout, so the figure still covers what is behind it. The manifest carries `fx` (`frames`, `canvas_scale`, `frame_offset`).
+6. Review with the character composited under its FX layer (`ancients_preview.py` for the Ancients). Open for the sprite phase: pixel post of the FX layer, its sheets and the game shader (glow, element tint).
 
 ## 5. Game integration
 
@@ -70,5 +81,6 @@ Profile `profiles/duskroot_pixel_192.json`: native 192×192 frame, anchor (96,14
 - MCP forbids `read_factory_settings`; `master_common.reset_scene()` clears data instead. MCP saves fail while a transform is active in the UI; use the CLI build.
 - Build outputs live in `build/` (git-ignored). `build.py` clears the stale frames of each animation; `--post-only` reuses raw renders.
 - IK_FOOT local +Y points forward; bone rolls are aligned (local Z forward on limbs).
+- FX need the body meshes in the `<prefix>_GEO` collection (the holdout pass finds them there) and every FX object keyed in a clip listed in that clip's `fx` (build_fx_actions fails otherwise).
 - Never duplicate constants: colours in `character.json` `bands`, render values in the profile, phases in `character.json`.
 - Before every commit: `git status`, stage only your paths, and check that nothing from `../Farming` leaks in.

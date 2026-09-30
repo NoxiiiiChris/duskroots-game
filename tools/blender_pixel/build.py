@@ -50,19 +50,25 @@ def _clear_generated(path: Path) -> None:
         shutil.rmtree(path)
 
 
-def render_raw(character: str, animation: str, raw_root: Path) -> Path:
+def render_raw(character: str, animation: str, raw_root: Path, fx_ground: str | None = None) -> Path:
+    """Raw frames of one animation; fx_ground re-renders only its FX layer in that terrain set
+    ("<animation>_ground_<set>")."""
     char, _ = load(character)
-    _clear_generated(raw_root / animation)
+    out_name = f"{animation}_ground_{fx_ground}" if fx_ground else animation
+    for stale in (out_name, f"{out_name}_fx"):  # frames and FX layer of an earlier render
+        _clear_generated(raw_root / stale)
     blend = BLEND_OVERRIDE or REPO / char["blend"]
     cmd = [BLENDER, "--background", str(blend), "--python", str(TOOLS / "blender_entry.py"), "--",
            "--character", character, "--animation", animation, "--out", str(raw_root)]
     if PROFILE_OVERRIDE:
         cmd += ["--profile", PROFILE_OVERRIDE]
+    if fx_ground:
+        cmd += ["--fx-ground", fx_ground]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0 or "DUSKROOT_MANIFEST" not in proc.stdout:
         sys.stderr.write(proc.stdout[-4000:] + proc.stderr[-4000:])
         raise RuntimeError(f"Blender render failed for {character}/{animation}")
-    return raw_root / animation / "manifest.json"
+    return raw_root / out_name / "manifest.json"
 
 
 def export_animation(character: str, animation: str, out_root: Path, raw_root: Path | None = None) -> dict:

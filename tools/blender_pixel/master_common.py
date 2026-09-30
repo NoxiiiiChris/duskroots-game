@@ -161,6 +161,20 @@ def smoothstep(a: float, b: float, x: np.ndarray | float) -> np.ndarray | np.flo
     return t * t * (3 - 2 * t)
 
 
+def master_m_per_game_m(char: dict, profile: dict) -> float:
+    """Master metres per game metre: the profile's master metres per pixel over the game's pixel size."""
+    return (profile["ortho_scale"] / profile["logical_width"]) / char["source_model"]["game_pixel_size"]
+
+
+def inverse_distance_weights(co: np.ndarray, segments: dict[str, tuple], power: float) -> dict[str, np.ndarray]:
+    """Per bone name the share of every point, 1 / distance to its segment (head, tail) ^ power, normalised
+    over the given bones (the shares sum to 1 per point)."""
+    inv = {name: 1.0 / np.maximum(segment_distance(co, head, tail), WEIGHT_EPS) ** power
+           for name, (head, tail) in segments.items()}
+    total = sum(inv.values())
+    return {name: w / total for name, w in inv.items()}
+
+
 def segment_distance(co: np.ndarray, a: Vector, b: Vector) -> np.ndarray:
     a, b = np.array(a), np.array(b)
     ab = b - a

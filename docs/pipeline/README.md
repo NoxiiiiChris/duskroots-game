@@ -256,10 +256,13 @@ its runtime frames after the move, 2026-09-29/30):
 | Tool | Role |
 |---|---|
 | `tools/blender_pixel/creature_master.py` | master scene from character.json: GLB import (sha256 and drop list checked), real-size scaling at the game texel density (`real_scale` m per GLB unit, `game_pixel_size`), centre on the feet / the body / named joints, textures, actions; `--save`, `--save-copy`, `--style` |
-| `tools/blender_pixel/creature_material.py` | toon material (light steps x base colour, glow texels in the exact energy band) and the glow mask from colour rules limited by UniRig weights (`glow`) |
+| `tools/blender_pixel/creature_material.py` | toon material (light steps x base colour or a flat sRGB colour, glow texels in the exact energy band) and the glow mask from colour rules limited by UniRig weights (`glow`) |
 | `tools/blender_pixel/creature_rig.py` | own named rig from UniRig joints and `guide_points` (`rig_setup`: `root_bone`, bones, leg IK with poles at `pole_offset`), `bind` (`weight_map` incl. `_idw` body weights, `weight_regions` to one `bone` or split by inverse distance among `bones`) |
 | `tools/blender_pixel/master_common.py` | helpers for every master builder: scene (`reset_scene`, `ensure_collection`, `move_to_collection`) and direction root (`new_scene`, needs character.json `prefix` and `direction_root`), `save_blend_copy`, texture I/O (`save_png`, `image_pixels`, GLB `base_texture`, `drop_glb_images`), `luma`/`hsv`/`srgb_to_linear`/`band_rgba`, `constant_ramp`, `smoothstep`, `segment_distance`, `calibrate_pole`, `finish_rig`, `assign_weights` |
-| `tools/blender_pixel/creature_actions.py` | stepped CONSTANT keying, pose styles, loop keys; poses may carry an unscaled `_add` (flight lift); procedural helpers `sampled` (a motion function sampled at each key pose's start time), `wave`, `envelope`, `ring` (Ancients) |
+| `tools/blender_pixel/creature_actions.py` | stepped CONSTANT keying, pose styles (stride on the rig's IK targets), loop keys; poses may carry an unscaled `_add` (flight lift) and an `_fx` part (`split_fx`); procedural helpers `sampled` (a motion function sampled at each key pose's start time), `wave`, `envelope`, `ring` (Ancients) |
+| `tools/blender_pixel/creature_fx.py` | environment attacks with self-modelled effects (below): FX models, rigs and weights, the triangle budget, the ground-mask holdout, stepped FX actions, the FX render pass |
+| `tools/blender_pixel/fx_materials.py` | FX materials: toon on a flat colour, the exact glow band, and the ground material (the game's terrain textures, top/side, stuck to chunks or live in place) with `set_ground` |
+| `tools/blender_pixel/fx_meshes.py` | pure-geometry effect generators built from triangles (numpy, no bpy) |
 | `tools/blender_pixel/creature_reference.py` | cuts an 8-view sheet (magenta key or flood fill, `cuts_x`; transparent sheets by `search_boxes`, Fadenfuchs), frames the views at the render's South height, derives the palette (also from a pre-cut `reference_dir`, Moosling) |
 | `tools/blender_pixel/model_gate.py` | clay / pixel / reference sheet (`--looks`: look variants) |
 | `tools/blender_pixel/style_variants.py` | every clip in neutral / deutlich / stark for the user's choice (compare page `compare.py --creature <id>`, "alle Clips" view) |
@@ -300,11 +303,25 @@ Sylvaroth **~6 m** tall; **cracks + chest crystal glow**.
 
 | Item | State |
 |---|---|
-| Files | `tools/blender_pixel/characters/sylvaroth/` (character.json, build_master.py, actions.py), master `art/blender/ancients/sylvaroth/sylvaroth_master.blend` + `textures/` |
+| Files | `tools/blender_pixel/characters/sylvaroth/`: character.json, build_master.py, actions.py (registry, rig stress), poses.py (pose parts, stance, FX motion), clips_move.py, clips_combat.py, fx.py (effect models); master `art/blender/ancients/sylvaroth/sylvaroth_master.blend` + `textures/` |
 | Rig | 38 bones: Root, Hips, Spine_01..03, Chest, Neck, Head, Antler_L/R_01..03, Clavicle/Shoulder/Elbow/Wrist/Fingers_L/R, Thigh/Knee/Ankle_L/R with foot IK Root_Foot_L/R and Knee_Pole_L/R, Dangle_Cape_L/R, Dangle_Tabard_01/02. Limbs weighted from the UniRig groups, the body by inverse distance, antlers / cape / tabard by weight regions |
-| Clips | Idle_Ambient 8 x 500 ms (4.0 s loop), Walk_Heavy 8 x 400 ms (3.2 s loop, in place), Resonance_Awaken 10 poses (5.0 s), Attack_Primordial ground slam 9 poses (4.0 s); rationale per clip in character.json |
+| Clips | on a natural stance (user 2026-09-30: never the A-pose), 17 clips: Stance; movement Idle_Ambient (4.0 s loop), Walk_Heavy (3.2 s loop), Charge (1.2 s loop), Turn_Left/Right_90, Emerge, Submerge, Stagger, Calm (the end of a boss fight: calming, not death); combat Resonance_Awaken, Attack_Primordial (slam), Swipe_Combo, Root_Spikes, Thorn_Volley, Roar, Hit_React; FX layer on 11 of them; rationale per clip in character.json |
 | Review | `python3 tools/blender_pixel/ancients_preview.py [--render] [--only <id>,...]` -> `build/sprites/ancients_preview.html` (serve `build/sprites/` over http, e.g. a local launch config on port 8770): all eight Ancients from `AncientRegistry` as tabs, built ones with every clip in 8 directions (stepped at `frame_durations_ms`, pose strip with the semantics), rest pose, rig bones and the clay rig-stress sheet (`clay_framing` in character.json); unbuilt ones with their source reference. Raw toon renders, no pixel post yet (no palette) |
 | Open for the sprite phase | sprite density (`game_pixel_size` 0.030 is a placeholder that fits 6 m into the 320 frame; the player density would need ~760 px), palette, pose_style per clip, `ground_cycle_m` |
+
+## Environment attacks with self-modelled effects (FX layer, user 2026-09-30)
+
+A fixed, optional pipeline component (user decision 2026-09-30): **mandatory for every Ancient**; for the
+player, mobs and animals the workflow asks which clips get one (skill `duskroot-blender-sprites` §4C).
+
+| Part | How |
+|---|---|
+| Modelling | designed from references and built from triangles (user 2026-09-30) with `fx_meshes.py` (pure geometry: `root_spike`, `shock_ring`, `energy_ring`, `earth_mound`, `faceted_rock`, `thorn`, `spore`, `leaf`, `slash_blade`, `tube`, `icosphere`); **5–10k triangles per effect group** (`character.json` `fx_triangles`, checked on every build); flat `fx_bands` colours toon-lit like the body, glowing parts in the exact energy band; collection `<prefix>_FX`, parented to the direction root |
+| Ground | what is torn out of the ground wears the ground (user 2026-09-30): `creature_fx.ground_material` samples the game's terrain textures (`game/assets/runtime/world/pack/terrain/<set>_top.png` on faces that faced up at rest, `<set>_side.png` on the others; beach uses the desert side) with the terrain shader's mapping (32 texels per game metre, screen-aligned, depth x 0.7071): torn-out chunks sample their own rest position (attribute `fx_rest`, plus a per-object patch offset) so the texture sticks to them as they tip or fly, ground that stays in place (`FxModel.live_parts`, face flag `fx_ground_live`: the crack ring, the mound) samples where it is; top flag `fx_ground_top`; `character.json` `fx_ground` (`default`, `preview_sets`), clips with ground parts set `fx_ground: true`; `blender_entry.py --fx-ground <set>` / `build.render_raw(..., fx_ground=)` re-render only the FX layer per set (`<anim>_ground_<set>`). Sprite phase: the game samples the real ground under the attack (a ground layer with the rest-position data) instead of a baked set |
+| Rigs | where the motion needs it (user 2026-09-30): `FxModel` bones, each owning a geometry part (chains split it by inverse distance); the armature is the animated object. Sylvaroth: spike chains (curl, sway), a ring bone plus one bone per soil slab (widen, burst up, tip over), mound root chains (writhe), leaf stem/tip (flutter), swipe-trail chains from the head (the tail unrolls) |
+| Animation | a clip pose's `_fx` part (loc, rot deg, scale, `bones`; scale 0 = hidden), one stepped action per object `<Action>__<object>`; the clip lists its objects in `character.json` `fx`; `ground_mask: true` adds a holdout plane below the ground |
+| Render | `blender_render_rig.render_character`: character pass (FX hidden) plus FX pass per frame into `<anim>_fx/` on a canvas `fx_canvas_scale` x the frame (same texel density, frame centred), body meshes (`<prefix>_GEO`) as holdout; the manifest's `fx` block holds `frames`, `canvas_scale`, `frame_offset` |
+| Open (sprite phase) | pixel post of the FX layer, its sheets and export, the game shader (glow, element tint), its draw order against the world |
 
 ## World props (Phase 2 queue 4, built 2026-09-27, review pending)
 
