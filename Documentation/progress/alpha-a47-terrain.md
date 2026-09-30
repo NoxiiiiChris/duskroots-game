@@ -11,13 +11,15 @@ merged into `main` (2026-09-29); the open points went to a fresh session
 The digging, mesher split/speed-up, natural rock ground + bare ground,
 streams/waterfalls (`76ad027d`), mountains/ways up/ledges/landmarks
 (`d6b4b362`) and connected water (`eeb117e9`) packages are done on branch
-`claude/intelligent-rhodes-d40d41` (not merged into `main`), and since
+`claude/intelligent-rhodes-d40d41` (merged into `main` on 2026-09-30, see
+below), and since
 2026-09-30 also the phase-end package (generator version 7, streams never
 climb, terrain test, lean `check.py`; `98b7122d`), the stone moss
 (`9bb5c66b`), the merge of `main` into the branch (`5ac3ebde`) and the water
-review and rework (`de0b88f9`, `12c50c40`). Remaining: the performance check
-on a quiet machine (the user signals when), then the user's merge approval
-(see "Open" at the bottom). Planned after the merge (user interviews
+review and rework (`de0b88f9`, `12c50c40`). The phase-end performance check
+followed; the branch was **merged into `main` on 2026-09-30 (`c68c8cdc`)**.
+Performance work is deferred to the final test before the alpha release
+(user 2026-09-30, [performance.md](performance.md)). Next (user interviews
 2026-09-30): phase A4.8 Depth and water (water behaviour when editing and
 depth variation together, cleanly structured), and the magic and ash biomes.
 
@@ -341,7 +343,7 @@ after the first prototype and the user's reviews are in alpha-plan §3.2
   build, machine loaded). World start with vs without streams identical
   (~6.5 s editor, seed 1), but the world start is now 6.5-8.3 s under the
   current machine load against 3.7-4.8 s earlier: **open** for the phase-end
-  performance check (deadline 10 s).
+  performance check (deadline 10 s; measured there: 3.1-3.8 s).
 - Open from this package: once during rapid-hop captures the world failed
   with "Stale collision completion" (not reproducible; a streaming race under
   teleport hops, not stream-related as far as known). The generator
@@ -426,7 +428,8 @@ after the first prototype and the user's reviews are in alpha-plan §3.2
 
 ## Stone moss, water review and rework (2026-09-30)
 
-Commits on `claude/intelligent-rhodes-d40d41` (not merged into `main`), in
+Commits on `claude/intelligent-rhodes-d40d41` (merged into `main` on
+2026-09-30, `c68c8cdc`), in
 order: `98b7122d` (phase-end package), `9bb5c66b` (stone moss), `5ac3ebde`
 (merge of `main`), `de0b88f9` (water rework) and `12c50c40` (tussock rule for
 the pool-front clearing). Decisions: alpha-plan §3.2, rows "Generator
@@ -466,8 +469,8 @@ version 7 and phase end", "Stone moss" and "Water at lake level and beds".
   below, five tones (`2f4522`, `4d6b2c`, `6b8a3a`, `8aa84a`, `a6c35e`); the
   tile's cracks show in the deepest tone (the moss creeps a little further
   along them) and darker rock under the moss darkens it one step.
-- The moss shader's cost on stone tops and rims belongs to the open
-  performance check (see "Open").
+- The moss shader's cost on stone tops and rims belongs to the final
+  performance test before the alpha release ([performance.md](performance.md)).
 
 ### Merge of `main` (`5ac3ebde`)
 
@@ -626,7 +629,9 @@ Editor build, M4, seed 1 unless noted:
     shadows 13.4 ms; all meshes hidden ~2.5 ms.
   - The directional shadow max distance (80 or 50 m) made no difference.
   - The 3D view renders at 3366x2104 pixels (~7 M per frame) for a 1280x800
-    window.
+    window. (Corrected 2026-09-30: that reading came from an enlarged window;
+    a 1280x800 window renders 1280x800 pixels, see
+    [performance.md](performance.md).)
   - Single, non-interleaved readings varied up to 2x (GPU clock states):
     compare only interleaved runs.
 - User decision 2026-09-30: merge A4.7 now; a fresh, focused **performance
@@ -636,6 +641,11 @@ Editor build, M4, seed 1 unless noted:
   - the terrain top shader cost;
   - the ground cover (feed it the mesher's real-edge values).
   Target: stable 60 fps, before/after shots for every change.
+- Superseded the same day (user 2026-09-30): the performance session is
+  shelved after its first measurements; no performance checks during
+  development (frame rate, edit latency, world start); the final performance
+  test runs before the alpha release. Findings, method and levers:
+  [performance.md](performance.md). A4.8 follows directly.
 
 ## Open (state 2026-09-30; ask when reached, do not decide)
 
@@ -649,24 +659,12 @@ CONTRACT/VERSION question, the new terrain test and the lean `tools/check.py`
 `GroundCover.cover_of` stream exclusion (`5ac3ebde`), the water review and
 rework (`de0b88f9`, `12c50c40`), docs and project state (2026-09-30).
 
-Remaining in the A4.7 phase end:
-
-- **Performance check on a quiet machine** (the user signals when; some
-  earlier numbers were taken while other sessions loaded the machine):
-  - world start (~4.1 s measured 2026-09-30; 6.5-8.5 s under foreign load
-    before, 3.7-4.8 s at the start of A4.7; deadline 10 s);
-  - the mesher (the bare-ground edge distance costs one extra `g(level-1)`
-    per top vertex; near mouths and falls 113-223 ms per chunk in a debug
-    build);
-  - the shader cost of the bare atlas (+3 value noises per top fragment in
-    biomes with a bare set) and of the stone moss (stone tops and cliff
-    rims);
-  - the ground-cover cost of the clearing (mean per 8 m quadrant: grass 2.7
-    -> 4.5 ms, mountain 2.9 -> 3.9 ms, mouth 4.6 -> 5.2 ms). Idea to test
-    there: the cover computes the real-edge distance itself
-    (`GroundCoverClear.shows_bare`, `TerrainNaturalField.real_edge`); feed it
-    the mesher's real-edge values instead.
-- The user's merge approval (ask before the merge into `main`).
+The A4.7 phase end is complete: the performance check ran (see above) and
+the branch was merged into `main` on 2026-09-30 (`c68c8cdc`). World start
+(3.1-3.8 s) and the mesher were measured there; the frame-time items (the
+bare atlas and stone moss shader cost, the ground-cover clearing) moved to
+the final test before the alpha release ([performance.md](performance.md),
+user 2026-09-30).
 
 Planned after the merge (user interviews 2026-09-30; see "Decisions for
 later phases" above and alpha-plan §3.2 / §11): phase A4.8 Depth and water

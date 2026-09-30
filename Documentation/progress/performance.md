@@ -1,0 +1,113 @@
+# Performance — deferred to the final test before the alpha release
+
+User decision 2026-09-30: during development there are no performance
+checks per change or phase: no 60 fps floor, no frame-time, edit-latency or
+world-start measurements. The targets (stable 60 fps and an edit visible in
+≤150 ms, alpha-plan §3.1; the world start inside 10 s, §7.2) are measured
+and met in a final test before the alpha release (the A9 Playtest release;
+alpha-plan §11 and the A9 exit, after the visual finish of §16, whose
+effects it includes). The 10 s start fail-safe in the code
+(`START_DEADLINE_USEC`) stays active. The
+performance session planned after the A4.7 merge was stopped after its first
+measurements; this log keeps them so the final test starts from them.
+Nothing was changed in the game.
+
+## Starting point
+
+A4.7 phase end (2026-09-30, details in
+[alpha-a47-terrain.md](alpha-a47-terrain.md#phase-end-performance-check-2026-09-30-quiet-machine-after-merging-main)):
+frame 18-21 ms at six spots (seed 1, zoom 21), shadows with 4 splits the
+largest single cost, world start 3.1-3.8 s, mesher 212-478 ms per chunk on
+worker threads (means; worst 836 ms), ground cover 2.4-5.4 ms per 8 m
+quadrant on the main thread (means; worst 12.5 ms).
+
+## Measurement method (Mac, GL Compatibility)
+
+- Engine: the local `.tools` Godot 4.5.2 editor build (the project declares
+  4.6); repeat the key readings with the release engine in the final test.
+- Vsync off after `app.begin()` (the settings turn it back on), window always
+  on top.
+- Render size: the root viewport renders at the window size in Godot pixels,
+  which macOS counts at the largest screen scale (2 with the built-in Retina
+  display), so the external 1080p screen reports 3840x2160. A 1280x800 window
+  renders 1280x800 pixels on either screen. The A4.7 reading of 3366x2104
+  came from a run with an enlarged window. Fullscreen on the 1x external
+  screen would render 3840x2160, four times the pixels it shows.
+- Readings are bimodal (samples of ~9-11 ms and ~17-19 ms in the same run;
+  GPU clock states on the fanless MacBook Air M4). Compare only interleaved
+  A/B rounds with alternating order, 8 or more rounds, the median frame of
+  each sample and the median of the samples.
+- Discard samples whose frames were not all drawn (a covered window idles at
+  6.9 ms per frame). Do not measure while another Godot process runs: other
+  sessions' captures load the GPU, and their always-on-top windows cover
+  this one. Detect them by the executable (`ps -Ao pid=,comm=`), not with
+  `pgrep -f`, which also matches the shell that launched the game.
+- The harness was a scratch SceneTree script outside the repo (not kept;
+  rebuild it from this description): it opens seed 1, hops to the spots,
+  applies named variants (shadow mode, atlas size, casters, window size,
+  hidden layers, extra CPU load) and prints the medians.
+
+## Findings (seed 1, grass spot (81, 0.3, 245), zoom 21, noon, M4 MacBook Air)
+
+- Not fill-bound at 1280x800: windows of 640x400, 1280x800 and 2560x1600
+  measured 16.8 / 17.0 / 17.4 ms in one interleaved run. A lower internal 3D
+  resolution would only help large windows and fullscreen. (The A4.7
+  isolation read 21.3 ms at the same spot; single runs differ with the GPU
+  clock state, see the method.)
+- Sun shadows: off saved 3-6 ms across three runs (the A4.7 isolation: 21.3
+  -> 13.4 ms, ~8 ms). The directional shadow
+  atlas size dominates: 8192 cost +12 ms over the default 4096; 2048 was
+  inconclusive in one run and would coarsen the shadows (a look decision).
+  Terrain chunks without shadow casting measured ~12 against ~17 ms in one
+  run; terraces then cast no terrain shadows (a look decision). Two splits
+  saved ~2.5 ms at A4.7 without a visible difference.
+- The main thread waits 68-76 % of each frame in the GL renderer's per-frame
+  timestamp query (`capture_timestamps_end` -> `glQueryCounter`, where
+  Apple's GL driver flushes and waits on a semaphore; in the 4.5.2 build
+  used here this happens without any profiling flag). CPU and GPU partly
+  serialise: in some
+  rounds 5 ms of extra CPU work per frame added 5.5 ms to the frame.
+- Main-thread CPU work per frame is ~5-6 ms: physics scripts ~1.8 ms,
+  process scripts ~1.1 ms, rendering ~2.5 ms (3D ~1.2, canvas ~0.6, swap
+  ~0.4).
+- One frame at the spot: main pass 263 draw calls and ~193 k primitives,
+  shadow pass ~330 k primitives; 33 terrain chunks, 182 visible meshes (69
+  cast shadows), 137 ground-cover multimeshes, 42 animated sprites (20 cast
+  shadows), 18 CPU particle emitters.
+- ANGLE (`--rendering-driver opengl3_angle`) was slower (43 against ~18 ms)
+  and its first start missed the 10 s start deadline (shader compilation):
+  not a lever.
+
+## Levers for the final test
+
+Measure first; every look change goes to the user with before/after shots.
+
+1. Shadows: atlas size, casters (terrain, props, sprite twins), splits.
+2. The separate render thread (`--render-thread separate`, overlaps the
+   timestamp wait with the scripts) and fewer draw calls (terrain surfaces
+   and per-chunk materials).
+3. A fixed internal 3D resolution with a nearest upscale for large windows
+   and fullscreen (the pixel look must stay crisp).
+4. Fragment cost of `terrain_top.gdshader` (the bare atlas adds three value
+   noises per top fragment in biomes with a bare set; the stone moss paints
+   stone tops and cliff rims), the cliff and the water shaders (not dominant
+   at 1280x800).
+5. The ground-cover build per quadrant (main thread; the A4.7 clearing added
+   about 1-2 ms, e.g. grass 2.7 -> 4.5 ms; idea: feed it the mesher's
+   real-edge values instead of `GroundCoverClear.shows_bare` computing
+   `TerrainNaturalField.real_edge`).
+6. The mesher's worker cost (212-478 ms per chunk in the editor build): it
+   limits the frame if streaming is the bottleneck and it bounds the world
+   start (3.1-3.8 s at A4.7; target inside 10 s).
+7. The edit latency (target ≤150 ms from submit to the swapped mesh; the
+   A4.7 phase end read a per-cell rebuild of 13-16 ms on the worker, worst
+   49 ms; in the game the mesher speed-up read 50-80 ms, the first stroke of
+   a session ~200 ms).
+
+## Seen while measuring
+
+- Fast hops across the world: a queued floor job of a chunk that was evicted
+  meanwhile received a freed body (the floor lambda in `generated_world.gd`
+  compares `terrain.get(key)==body` with both null), so
+  `TerrainPresenter.attach_floor(null)` raised a script error
+  (`terrain_presenter.gd:340`). Not fixed here; listed in the open work.

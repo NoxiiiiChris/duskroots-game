@@ -48,9 +48,14 @@ Hard rules for every change, whoever writes it:
 3. **File size.** GDScript files beyond ~600 lines get split by responsibility
    instead of growing further.
 4. **No magic numbers.** Tuning values become named constants or `@export`s.
-5. **Performance without visual cost.** Optimise as far as possible (60 fps is
-   the floor), but never by lowering image quality. Measure performance-relevant
-   changes.
+5. **Performance: final test before the alpha release.** During development
+   there are no performance checks per change or phase (user decision
+   2026-09-30): no 60 fps floor, no frame-time, edit-latency or world-start
+   measurements. The targets (stable 60 fps, an edit visible in ≤150 ms, the
+   world start inside 10 s) are measured and met in a final test before the
+   alpha release (alpha-plan §11, A9); the 10 s start fail-safe in the code
+   (`START_DEADLINE_USEC`) stays active. Optimisations never lower image
+   quality.
 6. **Multiplayer-ready.** Design new systems so they could run
    server-authoritative: state is serialisable, simulation is separate from
    presentation, and there is no hidden local-only global state (co-op and
