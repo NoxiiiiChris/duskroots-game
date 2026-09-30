@@ -38,9 +38,11 @@ const SURFACES := {
 	"ash":["stone",Color(0.36,0.34,0.4)],
 	"water":["desert",Color(0.78,0.74,0.66)],"ice":["snow",Color.WHITE],
 }
-## Blended tops: texture sets in shader slot order, and biome -> map index.
+## Blended tops: texture sets in shader slot order, and biome -> map index
+## (at most BIOME_SLOTS, the size of the top shader's per-biome arrays).
 const TOP_SETS := ["grass","stone","snow","desert","swamp","magic","beach"]
 const BIOME_INDEX := ["grass","grove","forest","stone","snow","desert","swamp","magic","beach","water","ice","ash"]
+const BIOME_SLOTS := 16
 ## Ramps: subdivisions per axis and how much the slope eases in/out at the
 ## top and bottom (0 = straight wedge, 1 = smoothstep; 0.5 keeps the
 ## steepest point under the player's 45 degree floor limit at 1.5 m rise).
@@ -110,7 +112,7 @@ static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMateria
 	result.set_shader_parameter("atlas_slots",float(TOP_SETS.size()))
 	var sets := PackedInt32Array()
 	var tints := PackedVector3Array()
-	for index in range(12):
+	for index in range(BIOME_SLOTS):
 		var biome: String = BIOME_INDEX[mini(index,BIOME_INDEX.size()-1)]
 		var surface := _surface(biome)
 		sets.append(maxi(0,TOP_SETS.find(str(surface[0]))))
@@ -118,6 +120,8 @@ static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMateria
 		tints.append(Vector3(tint.r,tint.g,tint.b))
 	result.set_shader_parameter("set_of",sets)
 	result.set_shader_parameter("tint_of",tints)
+	result.set_shader_parameter("bed_biome",BIOME_INDEX.find("water"))
+	result.set_shader_parameter("ash_biome",BIOME_INDEX.find("ash"))
 	result.set_shader_parameter("tile_metres",TOP_TILE_METRES)
 	var image := Image.create(10,10,false,Image.FORMAT_RG8)
 	for y in range(10):

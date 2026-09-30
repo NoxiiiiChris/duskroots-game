@@ -336,11 +336,19 @@ func speed_scale_at(position: Vector3) -> float:
 ## removes the lake, TerracedWorldGenerator.pool_touched) and not from a floor
 ## or plate built above it.
 func lava_at(position: Vector3) -> bool:
-	var pool := _pool_at(position.x,position.z)
-	if pool.get("kind","")!="lava": return false
-	if position.y>float(pool.level)*TerrainPresenter.STEP_METRES+LAVA_HEAT_HEIGHT: return false
-	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(position))
-	return not TerracedWorldGenerator.pool_touched(pool,terrain[key].get_meta("edits",{}))
+	var pool := _lava_pool(position.x,position.z)
+	return not pool.is_empty() and position.y<=float(pool.level)*TerrainPresenter.STEP_METRES+LAVA_HEAT_HEIGHT
+
+## Lava ground at x, z at any height (creatures that burn keep out of it).
+func lava_cell(x: float, z: float) -> bool:
+	return not _lava_pool(x,z).is_empty()
+
+## The untouched lava lake covering x, z, or {}.
+func _lava_pool(x: float, z: float) -> Dictionary:
+	var pool := _pool_at(x,z)
+	if pool.get("kind","")!="lava": return {}
+	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0.0,z)))
+	return {} if TerracedWorldGenerator.pool_touched(pool,terrain[key].get_meta("edits",{})) else pool
 
 ## Resident ground under a world position (streaming may lag behind sprinting).
 func has_ground(position: Vector3) -> bool:

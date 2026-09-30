@@ -82,11 +82,16 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> void:
 		_: mob = Kieselmolch.new()
 	var generation: int = director.spawn_generation.get(id,0)
 	var rule: Dictionary = KINDS[kind]
-	# Fragments carry their Ancient's force (AncientRegistry.fragment_element).
-	var record := Entity.create(id+"#"+str(generation),kind,1,AncientRegistry.fragment_element(kind),str(rule.faction),float(rule.health))
+	# Fragments carry their Ancient's force (AncientRegistry.fragment_element);
+	# each individual its own size, and the health grows with it.
+	var entity_id := id+"#"+str(generation)
+	var size := FragmentMob.individual_size(entity_id)
+	var record := Entity.create(entity_id,kind,1,AncientRegistry.fragment_element(kind),str(rule.faction),
+		float(rule.health)*pow(size,FragmentMob.HEALTH_EXPONENT))
 	mob.name = kind.capitalize()+"_"+id.get_slice("@",1).replace(",","_").replace("-","n").replace(":","_")
-	mob.configure(record,director.player,director.ground,int(spawn.rng))
+	mob.configure(record,director.player,director.ground,int(spawn.rng),size)
 	mob.lava_probe = world.lava_at
+	mob.lava_ground = world.lava_cell
 	if str(rule.faction)=="hostile":
 		mob.avoid = func(point: Vector3) -> bool: return director.on_plot(point) or world.builds.near_light(point)
 	add_child(mob)
@@ -162,16 +167,17 @@ func _on_defeated(mob: FragmentMob, id: String, kind: String) -> void:
 	var roll_seed := hash(mob.entity.entity_id)
 	director.record_defeat(id)
 	if director.authority!=null:
-		director.authority.credit_matter("local",drops(kind,roll_seed))
+		director.authority.credit_matter("local",drops(kind,roll_seed,mob.size_factor))
 	mob.queue_free()
 
 ## Scarce drops (user 2026-09-29): 2-5 of the matter, an 8 % chance of one
-## element ingredient; `roll_seed` (the entity id) makes it deterministic per
-## individual, on any host.
-static func drops(kind: String, roll_seed: int) -> Dictionary:
+## element ingredient, both growing with the individual's `size`; `roll_seed`
+## (the entity id) makes it deterministic per individual, on any host.
+static func drops(kind: String, roll_seed: int, size: float = 1.0) -> Dictionary:
 	var rule: Dictionary = KINDS[kind]
 	var random := RandomNumberGenerator.new()
 	random.seed = roll_seed
-	var gains := {str(rule.matter):random.randi_range(int(MaterialRegistry.DROP_AMOUNT[0]),int(MaterialRegistry.DROP_AMOUNT[1]))}
-	if random.randf()<MaterialRegistry.DROP_INGREDIENT_CHANCE: gains[str(rule.ingredient)] = 1
+	var amount := random.randi_range(int(MaterialRegistry.DROP_AMOUNT[0]),int(MaterialRegistry.DROP_AMOUNT[1]))
+	var gains := {str(rule.matter):maxi(1,roundi(float(amount)*size))}
+	if random.randf()<MaterialRegistry.DROP_INGREDIENT_CHANCE*size: gains[str(rule.ingredient)] = 1
 	return gains

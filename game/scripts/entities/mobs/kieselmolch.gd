@@ -46,8 +46,11 @@ const STOMP_COOLDOWN := 2.5
 const CURL_HEALTH := 0.4
 const CURL_SECONDS := 5.0
 const CURLED_FACTOR := 0.2
-## A wander ends this close to its point (m).
+## A wander ends this close to its point (m), or when it has stalled (a rock,
+## the lava edge) below WANDER_STALL_SPEED after WANDER_STALL_SECONDS.
 const ARRIVE_DISTANCE := 0.3
+const WANDER_STALL_SPEED := 0.05
+const WANDER_STALL_SECONDS := 1.0
 ## The ram hits inside this frontal arc (cosine) and gives up when it stalls
 ## (below RAM_STALL_SPEED after RAM_STALL_SECONDS).
 const RAM_ARC_COS := 0.3
@@ -109,7 +112,9 @@ func _tick_calm(delta: float) -> void:
 	var to := wander_to-global_position
 	to.y = 0.0
 	if to.length()>ARRIVE_DISTANCE and state_time<dwell:
-		play_loop("walk",drive(to,WALK_SPEED,delta))
+		var speed := drive(to,WALK_SPEED,delta)
+		play_loop("walk",speed)
+		if speed<WANDER_STALL_SPEED and state_time>WANDER_STALL_SECONDS: wander_to = global_position
 		return
 	drive(Vector3.ZERO,0.0,delta)
 	if state_time<dwell:
@@ -146,9 +151,10 @@ func _tick_fight(delta: float) -> void:
 	face(to_player())
 	drive(Vector3.ZERO,0.0,delta)
 	play_loop("idle")
-	if distance<=STOMP_RADIUS and stomp_cooldown<=0.0:
+	var stomp_reach := STOMP_RADIUS*size_factor
+	if player_near(STOMP_RADIUS) and stomp_cooldown<=0.0:
 		set_state("stomp")
-	elif distance>STOMP_RADIUS and distance<CALM_DISTANCE and ram_cooldown<=0.0:
+	elif distance>stomp_reach and distance<CALM_DISTANCE and ram_cooldown<=0.0:
 		set_state("windup")
 
 func _enter_windup() -> void:
@@ -188,7 +194,7 @@ func _enter_stomp() -> void:
 
 func _tick_stomp(delta: float) -> void:
 	drive(Vector3.ZERO,0.0,delta)
-	if event_now("impact_ms") and player_distance()<=STOMP_RADIUS:
+	if event_now("impact_ms") and player_near(STOMP_RADIUS):
 		strike(STOMP_DAMAGE,[{"id":"stagger","duration":STAGGER_SECONDS,"magnitude":1.0}])
 	if clip_done("stomp"):
 		stomp_cooldown = STOMP_COOLDOWN

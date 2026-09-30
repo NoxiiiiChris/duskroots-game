@@ -42,6 +42,22 @@ const ROLL_STEPS := 10000
 const MIN_CYCLE_SECONDS := 0.05
 ## Shortest physics step the travelled speed divides by (s).
 const MIN_DELTA := 0.0001
+## How far beyond its body a creature that burns looks for lava ahead (m).
+const LAVA_LOOKAHEAD := 0.3
+## Individual size (user 2026-09-29): every creature has its own, fixed by its
+## entity id (the same on every host). Most lie between SIZE_MIN and SIZE_MAX,
+## weighted to the middle; an old animal (ELDER_CHANCE) up to ELDER_MAX. The
+## size scales the sprite and body, the attack reach and damage (and the
+## strength of burns and knockbacks) linearly, the health by
+## size^HEALTH_EXPONENT (like the slime classes) and the drops (the spawner).
+## Speeds stay; the walk clips play slower so the feet stay planted.
+const SIZE_MIN := 0.85
+const SIZE_MAX := 1.2
+const ELDER_CHANCE := 0.05
+const ELDER_MAX := 1.3
+const HEALTH_EXPONENT := 1.5
+## Effect kinds whose magnitude is a strength (StatusEffects.DEFS kind).
+const SCALED_EFFECT_KINDS := ["dot","push"]
 
 ## Set by the subclass in _init (constants of that creature).
 var data_root := ""
@@ -63,12 +79,17 @@ var player: CharacterBody3D
 var home := Vector3.ZERO
 ## (x, z, from_y) -> Dictionary: MobFooting ground (MobDirector.ground).
 var ground_probe: Callable
-## (position) -> bool: inside a lava lake (GeneratedWorld.lava_at); unset = none.
+## (position) -> bool: in the lava (GeneratedWorld.lava_at); unset = none.
 var lava_probe: Callable
+## (x, z) -> bool: lava ground at any height (GeneratedWorld.lava_cell): a
+## creature that burns in it does not walk in; unset = none.
+var lava_ground: Callable
 ## (point) -> bool: ground a hostile creature keeps out of (A4.5: plots and
 ## 4 m around lights, as MobDirector gives the slimes); unset = none.
 var avoid: Callable
 var rng_state := 1
+## This individual's size (individual_size), 1 = the modelled size.
+var size_factor := 1.0
 var data: Dictionary
 var visual := AnimatedSprite3D.new()
 var crack_material := ShaderMaterial.new()
@@ -94,11 +115,19 @@ var _reported := false
 var _shown_texture: Texture2D
 var _shown_tint := Color.TRANSPARENT
 
-func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int) -> void:
+func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int, size: float = 1.0) -> void:
 	entity = record
 	player = local_player
 	ground_probe = ground
 	rng_state = seed_value|1
+	size_factor = size
+
+## The size of the individual with this entity id (deterministic).
+static func individual_size(entity_id: String) -> float:
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(entity_id+"/size")
+	if random.randf()<ELDER_CHANCE: return random.randf_range(SIZE_MAX,ELDER_MAX)
+	return SIZE_MIN+(SIZE_MAX-SIZE_MIN)*(random.randf()+random.randf())*0.5
 
 func _ready() -> void:
 	add_to_group(GroundCoverField.ACTOR_GROUP)
@@ -113,6 +142,11 @@ func _ready() -> void:
 		set_process(false)
 		return
 	visual.sprite_frames = library.frames
+	pixel_size *= size_factor
+	body_radius *= size_factor
+	body_height *= size_factor
+	contact_shadow_size *= size_factor
+	push_radius *= size_factor
 	visual.pixel_size = pixel_size
 	visual.scale = CardinalFacing.UPRIGHT_SCALE
 	visual.centered = false
@@ -258,14 +292,28 @@ func _die() -> void:
 ## (cosine), measured on the ground plane, on the same level (a player on a
 ## floor, roof or ledge above is out of reach, as for the Moosling).
 func player_in_reach(reach: float, arc_cos: float = -1.0) -> bool:
-	if not is_instance_valid(player) or absf(player.global_position.y-global_position.y)>MobFooting.CLIMB: return false
+	if not _player_level(): return false
 	var to := player.global_position-global_position
 	to.y = 0.0
-	if to.length()>reach+body_radius+PlayerScript.BODY_RADIUS: return false
+	if to.length()>reach*size_factor+body_radius+PlayerScript.BODY_RADIUS: return false
 	return arc_cos<=-1.0 or to.normalized().dot(CardinalFacing.screen_to_world(OctantFacing.screen_vector(facing)).normalized())>=arc_cos
 
+## The player on the same level within `radius` (m, centres, grows with the size).
+func player_near(radius: float) -> bool:
+	return _player_level() and player_distance()<=radius*size_factor
+
+func _player_level() -> bool:
+	return is_instance_valid(player) and absf(player.global_position.y-global_position.y)<=MobFooting.CLIMB
+
+## Damage and the strength of burns and pushes grow with the size.
 func strike(damage: float, effects: Array = []) -> void:
-	struck.emit(self,damage,effects)
+	var scaled := []
+	for effect: Dictionary in effects:
+		var copy := effect.duplicate()
+		if StatusEffects.kind(str(effect.id)) in SCALED_EFFECT_KINDS:
+			copy.magnitude = float(effect.magnitude)*size_factor
+		scaled.append(copy)
+	struck.emit(self,damage*size_factor,scaled)
 
 ## A hostile creature ignores a player inside ground it keeps out of, and
 ## gives up a chase that would lead in (the slime rule, A4.5).
@@ -299,9 +347,13 @@ func player_distance() -> float:
 func drive(direction: Vector3, speed: float, delta: float, accel: float = ACCELERATION) -> float:
 	var target := Vector2(direction.x,direction.z).normalized()*speed if direction.length_squared()>0.0 else Vector2.ZERO
 	var eased := Vector2(velocity.x,velocity.z).move_toward(target,accel*delta)
+	var aloft := altitude>=FLIGHT_CLEARANCE
+	# A creature that burns in lava stops at its edge (the Glutkaefer wades in).
+	if not aloft and not eased.is_zero_approx() and lava_ground.is_valid() and damage_factor("flame")>0.0:
+		var ahead := Vector2(global_position.x,global_position.z)+eased.normalized()*(body_radius+LAVA_LOOKAHEAD)
+		if lava_ground.call(ahead.x,ahead.y): eased = Vector2.ZERO
 	velocity = Vector3(eased.x,0.0,eased.y)
 	var before := global_position
-	var aloft := altitude>=FLIGHT_CLEARANCE
 	collision_mask = 0 if aloft else PhysicsLayers.MOB_MASK
 	move_and_slide()
 	global_position.y = before.y
@@ -344,7 +396,7 @@ func play_loop(clip: String, ground_speed: float = -1.0) -> void:
 	if _clip!=clip or not visual.is_playing(): _start(clip)
 	if ground_speed>=0.0 and ground_clips.has(clip):
 		var cycle_seconds := float(_library(data_root).cycle_seconds.get(clip,0.0))
-		var metres := float(data.get("ground_cycle_m",{}).get(clip,0.0))
+		var metres := float(data.get("ground_cycle_m",{}).get(clip,0.0))*size_factor
 		visual.speed_scale = clampf(ground_speed/(metres/maxf(MIN_CYCLE_SECONDS,cycle_seconds)),MIN_ANIMATION_RATE,float(ground_clips[clip])) if metres>0.0 else 1.0
 	else:
 		visual.speed_scale = 1.0
