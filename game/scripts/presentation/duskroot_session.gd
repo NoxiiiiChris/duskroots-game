@@ -80,6 +80,7 @@ func open(target: WorldDescriptor, catalogue: WorldCatalogue, element: String = 
 
 func close() -> void:
 	world = null
+	status_feedback.reset()
 	saver = null
 	save_enabled = false
 	save_failed = false

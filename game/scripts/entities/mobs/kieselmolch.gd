@@ -19,6 +19,8 @@ const GLOW_COLOUR := Vector3(236.0,176.0,84.0)
 const GLOW_STRENGTH := 0.6
 const MAX_HEALTH := 156.0
 const WALK_SPEED := 0.5
+## A creep sound per this many metres walked (A8).
+const CREEP_STRIDE := 0.6
 ## The ram sprint (user 2026-09-29: 2 m/s, feet planted, coupled playback).
 const RAM_SPEED := 2.0
 const WANDER_RADIUS := 5.0
@@ -76,6 +78,13 @@ func _init() -> void:
 	glow_colour = GLOW_COLOUR
 	glow_strength = GLOW_STRENGTH
 	ground_clips = {"walk":WALK_MAX_RATE,"ram":RUN_MAX_RATE}
+	voice = CreatureVoice.new({"graze":&"sfx_cr_newt_graze","curl":&"sfx_cr_newt_curl","uncurl":&"sfx_cr_newt_uncurl",
+		"windup":&"sfx_cr_newt_charge"},&"sfx_cr_newt_creep",CREEP_STRIDE,&"",PackedStringArray(),0.0,0.0)
+	step_states = PackedStringArray(["calm"])
+	impact_sounds = {"stomp":&"sfx_cr_newt_stomp"}
+	strike_sounds = {"ram":&"sfx_cr_newt_ram"}
+	hurt_sound = &"sfx_cr_newt_hurt"
+	death_sound = &"sfx_cr_newt_death"
 
 func _first_state() -> String:
 	return "calm"

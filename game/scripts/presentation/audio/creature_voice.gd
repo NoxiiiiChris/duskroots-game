@@ -2,8 +2,8 @@ class_name CreatureVoice
 extends RefCounted
 ## Sounds of a wandering creature (A8), driven from its animation update:
 ## a sound when its behaviour state changes (startle, curiosity, …), paw
-## steps by distance travelled and an occasional idle call. The creature
-## keeps its AI; this only listens.
+## steps by distance travelled and an occasional idle call (an empty step or
+## idle id: none). The creature keeps its AI; this only listens.
 
 ## state name -> sound id on entering that state.
 var state_sounds: Dictionary
@@ -34,11 +34,11 @@ func update(body: Node3D, state: String, ground_speed: float, delta: float) -> v
 	if state!=_state:
 		if not _state.is_empty() and state_sounds.has(state): audio.play(state_sounds[state],body.global_position)
 		_state = state
-	_travel += ground_speed*delta
-	if _travel>=stride_m:
+	if not step_id.is_empty(): _travel += ground_speed*delta
+	if not step_id.is_empty() and stride_m>0.0 and _travel>=stride_m:
 		_travel = 0.0
 		audio.play(step_id,body.global_position)
-	if state in idle_states:
+	if not idle_id.is_empty() and state in idle_states:
 		_idle_wait -= delta
 		if _idle_wait<=0.0:
 			_idle_wait = randf_range(idle_min_s,idle_max_s)
