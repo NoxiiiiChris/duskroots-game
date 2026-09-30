@@ -1,4 +1,4 @@
-# Current state — 2026-09-29
+# Current state — 2026-09-30
 
 The binding plan is [alpha-plan.md](../../Documentation/alpha-plan.md). A1–A4.5
 are merged into `main` (A4.5 on 2026-09-29 at `7e7a56f5`). Merged on
@@ -15,12 +15,24 @@ top's texels over the rim; review stage `capture_cliff_stage.gd`). The open
 A4.7 points continue on `claude/intelligent-rhodes-d40d41` (not merged):
 digging, mesher speed-up, rock and bare ground, streams and waterfalls,
 mountains with ways up, ledges, landmarks (`d6b4b362`) and connected water
-(`eeb117e9`) are done there; remaining is the phase end (test, `check.py`,
-performance check, CONTRACT/VERSION question, review, sync with `main`, ask
-before the merge).
+(`eeb117e9`) are done there. On 2026-09-30 came the phase-end package
+(generator version 7 / world descriptor 3, streams never climb, the new
+terrain test, a lean `tools/check.py`; `98b7122d`), the stone moss as stepped
+mounds on a moss-free rock tile (`9bb5c66b`), the merge of `main`
+(`5ac3ebde`) and the water review and rework (water at lake level is the
+lake's, beds per biome, full-width falls, lakes in the streams' style, cover
+off bare ground and pool fronts; `de0b88f9`, `12c50c40`). Remaining: the
+performance check on a quiet machine (the user signals when), then the
+user's merge approval. Planned after the merge (user interviews 2026-09-30):
+the phase A4.8 Depth and water (water behaviour when editing and depth
+variation together), and one package for the magic and ash biomes
+([alpha-plan §3.2](../../Documentation/alpha-plan.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47)).
 Build state, decisions and verification: [alpha-a45.md](../../Documentation/progress/alpha-a45.md).
 All test suites under `game/tests/test_*.gd` were deleted on 2026-09-29 by
-the user's decision (partly outdated); review captures and fixtures stay.
+the user's decision (partly outdated); review captures and fixtures stay. On
+the A4.7 branch one new test, `game/tests/test_terrain_v6.gd` (41 checks), and
+a lean `tools/check.py` (import, file audits, that test) guard the terrain
+since 2026-09-30.
 The sections below the next heading are the 2026-09-23 baseline and are
 historical.
 

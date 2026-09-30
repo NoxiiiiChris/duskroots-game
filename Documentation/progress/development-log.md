@@ -1,5 +1,26 @@
 # Development log
 
+## 2026-09-30 — A4.7 phase end, stone moss and water rework
+
+Work packages on `claude/intelligent-rhodes-d40d41` (not merged; `main` merged
+into it as `5ac3ebde`): `98b7122d` (generator version 7 / world descriptor 3,
+stream traces never climb out of hollows, new headless test
+`test_terrain_v6.gd`, `tools/check.py` rebuilt lean), `9bb5c66b` (stone moss:
+the ground-cover session's world moss field unchanged, painted as low stepped
+mounds on a moss-free rock tile), `de0b88f9` (after the user's water review:
+all water at lake level is the lake's and streams fall into it, beds under
+the water per biome, falls as wide as their water, lakes in the streams'
+style, ground cover off bare ground and pool fronts) and `12c50c40` (the prop
+tussock rule kept for the pool-front clearing). Verified: `test_terrain_v6`
+41/41, world start ~4.1 s, mesher near mouths and falls 113-223 ms per chunk
+(debug build), cover cost about +1-2 ms per 8 m quadrant; the user approved the
+moss ("Passt so") and the water ("Sieht gut aus"). Decided in user interviews
+for later phases (none built, all after the A4.7 merge): water behaviour when
+editing, A4.8 Depth (gorges, craters, mountain lakes, depth up to 16 m) and
+one package for the magic and ash biomes. Remaining: the performance check on
+a quiet machine, then the user's merge approval. Details:
+[alpha-a47-terrain.md](alpha-a47-terrain.md).
+
 ## 2026-09-29 — A4.7 mountains, ledges, landmarks and connected water
 
 Two work packages on `claude/intelligent-rhodes-d40d41` (not merged):

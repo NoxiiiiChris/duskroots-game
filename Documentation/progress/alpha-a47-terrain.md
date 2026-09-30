@@ -4,16 +4,22 @@ Decisions: [alpha-plan §3.2](../alpha-plan.md#32-terrain-v6-decisions-user-2026
 scope and exit criteria: alpha-plan §11. A4.5 follow-ups decided in the same
 session: alpha-plan §7.2 ("Follow-up decisions after the A4.5 build").
 
-Status (2026-09-29): **generator v6 spike and natural rock walls done** on
+Status (2026-09-30): **generator v6 spike and natural rock walls done** on
 `claude/inspiring-sammet-6288ba` (A4.5 follow-ups committed first), then
-merged into `main`; the open points below go to a fresh session (user
-2026-09-29). Relief approved; bare ground and rock ground, streams,
-landmarks, ledges and the mesher speed-up follow.
+merged into `main` (2026-09-29); the open points went to a fresh session
+(user 2026-09-29). Relief approved.
 The digging, mesher split/speed-up, natural rock ground + bare ground,
 streams/waterfalls (`76ad027d`), mountains/ways up/ledges/landmarks
 (`d6b4b362`) and connected water (`eeb117e9`) packages are done on branch
-`claude/intelligent-rhodes-d40d41` (not merged into `main`). Remaining: the
-phase end (see "Open" at the bottom).
+`claude/intelligent-rhodes-d40d41` (not merged into `main`), and since
+2026-09-30 also the phase-end package (generator version 7, streams never
+climb, terrain test, lean `check.py`; `98b7122d`), the stone moss
+(`9bb5c66b`), the merge of `main` into the branch (`5ac3ebde`) and the water
+review and rework (`de0b88f9`, `12c50c40`). Remaining: the performance check
+on a quiet machine (the user signals when), then the user's merge approval
+(see "Open" at the bottom). Planned after the merge (user interviews
+2026-09-30): phase A4.8 Depth and water (water behaviour when editing and
+depth variation together, cleanly structured), and the magic and ash biomes.
 
 ## Starting point in the code (checked 2026-09-29)
 
@@ -254,7 +260,9 @@ band "only at real edges", patches "leave as is", tiles "refine".
 
 - Mountain (stone) ground: calm rock mass, soft broken cracks, moss and loose
   stones instead of the pack's cobbles (`tools/tile_pack/bare_art.py` `rock`,
-  written as `stone_top.png` by `terrain_art.py`).
+  written as `stone_top.png` by `terrain_art.py`). The moss left the tile on
+  2026-09-30 (moss-free tile, moss painted by the world moss field; see
+  "Stone moss, water review and rework").
 - Bare ground: a second atlas in `terrain_top.gdshader` (tiles
   `<set>_bare.png`: earth, forest floor, scree, snowrock, hardpan, mud;
   generator `tools/tile_pack/bare_art.py --runtime`). It shows in noise
@@ -302,12 +310,16 @@ after the first prototype and the user's reviews are in alpha-plan §3.2
   Traces are at most 64 cells, merge into wider streams and end at lakes, in
   hollows or at the length limit (the first build ended them in end ponds; superseded by dug basins in `eeb117e9`, see "Connected water"). Flat
   terraces are crossed with a straight-on bias.
-- The generator cuts stream cells one step (below lake level at mouths, so
-  the water lies flush with the lake). Gravel bed (scree tile) in the top
-  shader. Falls/cascades are sheets at steps between beds or into a lake,
-  with foam below; frozen streams are ice; natural rock flattens at falls.
-- Edits: water hides in stream cells whose edit column changed; the A1
-  flooding rule stays.
+- The generator cuts stream cells one step. The first build cut them below
+  lake level at mouths, so the water lay flush with the lake (replaced
+  2026-09-30: water at lake level is the lake's, see "Stone moss, water
+  review and rework"), and drew one gravel bed (scree tile) in the top shader
+  (replaced 2026-09-30 by beds per biome, same section). Falls/cascades are
+  sheets at steps between beds or into a lake, with foam below; frozen
+  streams are ice; natural rock flattens at falls.
+- Edits (first build, still the built behaviour): water hides in stream
+  cells whose edit column changed; the A1 flooding rule stays. The planned
+  phase "Water behaviour when editing" replaces this (see "Open").
 - Unified water look (user chose "lakes as the model"): streams, clear ponds
   (all ponds outside the swamp; the streams' end ponds no longer exist, see
   "Connected water") and puddles use
@@ -317,8 +329,9 @@ after the first prototype and the user's reviews are in alpha-plan §3.2
 - No ground cover on puddles and streams (user: "grass stays out"). The
   ground-cover session implements it on its branch (`GroundCover.cover_of`:
   no cover where `cell.has("stream")`; puddles/ponds are already free in
-  `main` since `6d45b64f`). This branch carries a one-line equivalent in
-  `ground_cover.gd`; take the cover session's version at the merge.
+  `main` since `6d45b64f`). This branch carried a one-line equivalent in
+  `ground_cover.gd`; settled by the merge of `main` on 2026-09-30
+  (`5ac3ebde`): `main`'s `GroundCover.cover_of` with `STREAM_KEY` is in use.
 - Verification: in-game captures on seeds 1 and 3 (`capture_streams.gd`:
   waterfall, cascade, mouth, frozen, pond, puddle); stage dig verify 91 cells,
   0 differences. Two Sonnet reviews; findings fixed (thread safety, ring
@@ -332,8 +345,9 @@ after the first prototype and the user's reviews are in alpha-plan §3.2
 - Open from this package: once during rapid-hop captures the world failed
   with "Stale collision completion" (not reproducible; a streaming race under
   teleport hops, not stream-related as far as known). The generator
-  CONTRACT/VERSION is unchanged although streams change cell levels (v6
-  worlds are pre-release; decide at the phase end with the user). (Note
+  CONTRACT/VERSION was unchanged although streams change cell levels;
+  decided at the phase end (2026-09-30): version 7 / descriptor 3, CONTRACT
+  kept (`98b7122d`, see "Stone moss, water review and rework"). (Note
   on end ponds reaching ~0.9 m over a chunk edge: superseded, end ponds were
   removed in `eeb117e9`.)
 
@@ -384,7 +398,7 @@ after the first prototype and the user's reviews are in alpha-plan §3.2
   (Chebyshev 1 around the centre, up to 2 steps above it) sink to the bed, so
   stream and basin are one water surface (`TerrainStreams._basins`, keys
   "bed" and "pour"). The separate end ponds are removed; this also fixes the
-  puddle inside a lake (an end pond overlapping stream water).
+  puddle inside a lake (the removed end pond overlapped stream water).
 - Banks: dry cells level with a neighbouring bed rise one step. Water
   reaching into a neighbour cell is joined to it at bed level
   (`TerrainContourStream._joined`), which fixes the angular overflow.
@@ -406,6 +420,147 @@ after the first prototype and the user's reviews are in alpha-plan §3.2
   ponds did; several stacked falls that exceed 1 m only together get no
   plunge pool.
 - Sonnet code review before the commit; findings fixed.
+- Stream mouths at lakes, the beds under the water and the width of falls
+  were reworked after the user's review on 2026-09-30: see "Stone moss,
+  water review and rework".
+
+## Stone moss, water review and rework (2026-09-30)
+
+Commits on `claude/intelligent-rhodes-d40d41` (not merged into `main`), in
+order: `98b7122d` (phase-end package), `9bb5c66b` (stone moss), `5ac3ebde`
+(merge of `main`), `de0b88f9` (water rework) and `12c50c40` (tussock rule for
+the pool-front clearing). Decisions: alpha-plan §3.2, rows "Generator
+version 7 and phase end", "Stone moss" and "Water at lake level and beds".
+
+### Phase-end package (`98b7122d`)
+
+- `TerracedWorldGenerator.VERSION` 7 and `WorldDescriptor.GENERATOR_VERSION`
+  3 (user 2026-09-30; the CONTRACT/VERSION question open since the streams
+  package): worlds from before the massif, pass and basin changes are
+  unsupported (listed as such, left untouched). `CONTRACT` stays
+  `r6-terrain-v6` and seeds the noise, so a seed keeps its landscape.
+- Stream traces no longer climb out of hollows: a trace does not step one
+  level up any more (it ends in a basin there), and a basin leaves other
+  traces above its floor at their own bed, so no stream runs uphill
+  (`TerrainStreams._next`, `_basin`).
+- New headless test `game/tests/test_terrain_v6.gd` (seeds 1-3):
+  determinism, edit limit, open spawn, streams downhill with plunge pools and
+  end basins, no dry cell level with a neighbouring bed. `tools/check.py`
+  rebuilt lean: Godot import, the file audits and that test (the old suites
+  were deleted 2026-09-29).
+
+### Stone moss (`9bb5c66b`)
+
+- User approved the result ("Passt so"); brief: texture and organic height,
+  no pimply grain.
+- The ground-cover session's world moss field is taken unchanged
+  (`terrain_moss.gdshaderinc`, `TerrainMoss`, `TerrainTexel`; contract in
+  [alpha-a45.md](alpha-a45.md), "Stone ground cover"), so the terrain's moss
+  and the cover's moss cushions follow one field.
+- The rock tile (`tools/tile_pack/bare_art.py` `rock()`) is moss-free; its
+  cracks have their own tone `5f5d69`, the joint for the moss and the cover's
+  gravel. The stone overlay lost its repeating moss blobs.
+- `terrain_stone_moss.gdshaderinc` paints the moss on tops and cliff rims
+  alike (the same texels, `terrain_texel_ground` helper): a warped height
+  field cut into three calm steps with a lit upper-left rim and a shade
+  below, five tones (`2f4522`, `4d6b2c`, `6b8a3a`, `8aa84a`, `a6c35e`); the
+  tile's cracks show in the deepest tone (the moss creeps a little further
+  along them) and darker rock under the moss darkens it one step.
+- The moss shader's cost on stone tops and rims belongs to the open
+  performance check (see "Open").
+
+### Merge of `main` (`5ac3ebde`)
+
+`main` was merged into the branch (conflicts in `ground_cover.gd`,
+`generated_world.gd` and `structure_layer.gd` resolved): the ground-cover
+session's biomes and its `TerrainTexel` / `TerrainMoss` came in. `main`'s
+`GroundCover.cover_of` (stream cells stay free, `STREAM_KEY`) is the one in
+use, which settles the earlier merge note.
+
+### Water review and rework (`de0b88f9`, `12c50c40`)
+
+User review (2026-09-30): angular overlap and a foam line at stream mouths,
+gravel in sand, sand in the stone biome, falls narrower than their stream,
+overgrown puddles, grass on bare earth, and the lake shader liked less than
+the streams'. Reworked:
+
+- **All water at lake level is the lake's.** `Field.holds_lake`: lake cells
+  and stream beds at or below lake level become lake cells and keep their own
+  biome. The lake fills such channels up to their banks' feet
+  (`TerrainContourWater._channel`); the stream, one step higher, falls into it
+  as a cascade. Stream and lake water never meet flush: no angular overlap,
+  no dry strip, no foam line across a mouth. A stream's last cell in a lake
+  counts as its mouth. Streams at lake level keep their old wading speed (no
+  slowdown).
+- **Beds under the water per biome and climate** (`TerrainBare.STREAM_BEDS`,
+  `LAKE_BEDS`): under streams sand in desert and beach, mud in swamp, scree
+  elsewhere; under lakes sand, but scree in stone and snow and mud in swamp.
+  The borders between bed materials are organic (noise-bent), not cell edges.
+- **Falls as wide as the water pouring over the edge**
+  (`TerrainContourStream.pours`, shared with the flat rock beside falls);
+  where no water lies below, the sheet lands on the ground.
+- **Lakes in the streams' style**: shared glints
+  (`terrain_water_glint.gdshaderinc`) and the night shimmer; the lake and ice
+  deep tones are smoothed (no 2 m diamonds; `terrain_shore.gdshaderinc`); the
+  shore field moved to `TerrainShore`.
+- **Ground cover keeps off** the tops' bare ground (patches and the eroded
+  edge band) and off the ground a tuft would hide in front of a pond or
+  puddle, also across chunk seams (`GroundCoverClear`, new
+  `cover/ground_cover_clear.gd`). `12c50c40`: the binding tussock rule (a
+  prop's stand and rim always grow, also next to water) is kept for the
+  pool-front clearing; only tufts inside a pool drop unconditionally.
+
+### Verification and measurements (2026-09-30)
+
+- `test_terrain_v6`: 41/41 checks green (the rework added: mouths kept,
+  streams reach lakes).
+- World start ~4.1 s (deadline 10 s).
+- Mesher near mouths and falls: 113-223 ms per chunk (debug build, the usual
+  range).
+- Ground-cover cost of the clearing, measured against the state before the
+  rework: about +1-2 ms per 8 m quadrant; mean per quadrant grass 2.7 -> 4.5
+  ms, mountain 2.9 -> 3.9 ms, mouth 4.6 -> 5.2 ms.
+- Captures: mouths in desert, forest and swamp, a stone channel at lake level,
+  the waterfall, puddles and grass. The user approved ("Sieht gut aus").
+
+### Decisions for later phases (user interviews 2026-09-30)
+
+None is built; all three come after the A4.7 merge. Details: alpha-plan §3.2
+(rows "Water behaviour when editing", "Depth variation A4.8", "Magic and ash
+biomes") and §11.
+
+Water behaviour when editing and depth variation form one phase, **A4.8
+Depth and water** (user 2026-09-30: "beides in die gleiche Phase, sauber
+strukturiert"): part 1 the water model, part 2 the depth forms on it, part
+3 visibility, part 4 a check at the end (user 2026-09-30): every mob against
+every ground cover (snow and sand layers, grass, reeds, gravel) renders
+correctly and acts on it like the player (slimes and foxes were drawn wrong
+in deep snow and left no trace, probably in every cover), and no generator
+ramps or old stacked rock forms remain (gone on this branch since
+`d6b4b362`; `main` still has them until this merge). A4.8 starts in a fresh
+session (user 2026-09-30).
+
+- **Water behaviour when editing** (A4.8 part 1): digging diverts streams (the
+  old bed below dries); dug pits fill from a stream or fall up to the rim,
+  then the water flows on; channels dug from a lake carry water downhill as a
+  stream; no damming (filling a stream bed makes the water take the next way
+  around, no pond). Model: a deterministic settled state per edit
+  (server-authoritative) plus a short 1-2 s visual fill animation; sources
+  unlimited, lakes stay full; reach like generator streams (to a lake, a
+  hollow with a basin, or ~128 m); always recomputed from the current terrain
+  (reversible). Replaces the first build's rule "edited stream cells hide
+  their water".
+- **Depth variation** (A4.8 part 2, spike + captures first): gorges and passages
+  (mountains, desert canyons, sunken lanes in forest and grass, half-flooded
+  channels in the swamp), craters and sinkholes (stone, desert, forest;
+  volcano craters reserved for the ash biome), mountain lakes on higher
+  terraces (mixed: with and without an outflow), real stepped lake beds
+  visible through the water. Depth up to 16 m: ground below lake level fills
+  with water and the lower dig limit goes from -8 m to -16 m; deeper gorges
+  get wider (~0.7 m per metre) plus a camera cutaway of the near wall; medium
+  frequency (~one form per 150-250 m); landscape only for now.
+- **Magic biome and ash/volcano biome**: one package, mockups first (the
+  volcano after the merge was decided earlier the same day).
 
 ## Research (2026-09-29, Sonnet, sources in the session log)
 
@@ -450,55 +605,53 @@ after the first prototype and the user's reviews are in alpha-plan §3.2
   masses, 0.7-1.4 m columns, 0.1-0.3 m chamfers); foot rubble and rim tufts
   as scattered modules are an option for later.
 
-## Open (handed to a fresh session, user 2026-09-29; ask when reached, do not decide)
+## Open (state 2026-09-30; ask when reached, do not decide)
 
 Order decided by the user 2026-09-29 (alpha-plan §3.2).
 
-- ~~Digging must work cleanly on the new terrain~~ — done, see "Digging on
-  the new terrain" above.
-- ~~Contour mesher split and speed-up~~ — done, see "Mesher split and
-  speed-up" above.
-- **Warm up the terrain/dig materials at world start** (first dig ~200 ms,
-  first use of new materials: texture loads, shader compile).
-- ~~Natural rock ground instead of the cobble texture on stone tops, bare
-  ground (edges, patches, per biome, never at props)~~ — done, see "Natural
-  rock ground and bare ground" above. Trails deferred to A5.5/A7 (user
-  2026-09-29).
-- ~~Streams and waterfalls~~ — done (`76ad027d`), see "Streams and
-  waterfalls" above.
-- ~~Ledges and overhangs on real cliffs, landmarks (needles and mesas, rift
-  sites, giant trees, stone circles/ruins)~~ — ledges, needles and mesas
-  done (`d6b4b362`), see "Mountains, ways up, ledges and landmarks". Still
-  open: rift sites and giant trees, and stone circles/ruins as Blender props
-  (mockups first for the user's approval).
-- ~~Connected water~~ — done (`eeb117e9`), see "Connected water and waterfall
-  look".
-- Ruins as Blender props (mockups first); stone moss part 2 with the
-  ground-cover session.
+Done (see the sections above): digging, mesher split and speed-up, natural
+rock ground and bare ground, streams and waterfalls (`76ad027d`), mountains,
+ways up, ledges and landmarks (`d6b4b362`), connected water (`eeb117e9`), the
+CONTRACT/VERSION question, the new terrain test and the lean `tools/check.py`
+(`98b7122d`), stone moss (`9bb5c66b`), the merge of `main` with the cover's
+`GroundCover.cover_of` stream exclusion (`5ac3ebde`), the water review and
+rework (`de0b88f9`, `12c50c40`), docs and project state (2026-09-30).
+
+Remaining in the A4.7 phase end:
+
+- **Performance check on a quiet machine** (the user signals when; some
+  earlier numbers were taken while other sessions loaded the machine):
+  - world start (~4.1 s measured 2026-09-30; 6.5-8.5 s under foreign load
+    before, 3.7-4.8 s at the start of A4.7; deadline 10 s);
+  - the mesher (the bare-ground edge distance costs one extra `g(level-1)`
+    per top vertex; near mouths and falls 113-223 ms per chunk in a debug
+    build);
+  - the shader cost of the bare atlas (+3 value noises per top fragment in
+    biomes with a bare set) and of the stone moss (stone tops and cliff
+    rims);
+  - the ground-cover cost of the clearing (mean per 8 m quadrant: grass 2.7
+    -> 4.5 ms, mountain 2.9 -> 3.9 ms, mouth 4.6 -> 5.2 ms). Idea to test
+    there: the cover computes the real-edge distance itself
+    (`GroundCoverClear.shows_bare`, `TerrainNaturalField.real_edge`); feed it
+    the mesher's real-edge values instead.
+- The user's merge approval (ask before the merge into `main`).
+
+Planned after the merge (user interviews 2026-09-30; see "Decisions for
+later phases" above and alpha-plan §3.2 / §11): phase A4.8 Depth and water
+(water behaviour when editing and depth variation together, spike +
+captures first); the magic and ash biomes as one package (mockups first).
+
+Still open, not decided (carried over):
+
+- Warm up the terrain/dig materials at world start (first dig ~200 ms, first
+  use of new materials: texture loads, shader compile).
+- Ruins as Blender props (mockups first); rift sites and giant trees stay
+  later.
 - Optional later: foot rubble and rim tufts as scattered modules; a
   depth-only outline pass in the post-processing phase.
-- Biome variety (magic biome in the generator, grass variants) was not
-  chosen this round; ground cover for the other biomes stays on the queue 4
-  list.
-- Open measurements for the phase-end performance check: mesher cost of the
-  bare-ground edge distance and shader cost of the bare atlas (see above);
-  world start 6.5-8.3 s under the current machine load vs 3.7-4.8 s earlier
-  (deadline 10 s; streams add no measurable start time).
-- Open from streams: "Stale collision completion" once under rapid teleport
-  hops (not reproducible); generator CONTRACT/VERSION unchanged although
-  streams change cell levels (decide with the user at the phase end); the
-  end-pond note is superseded (end ponds were removed in `eeb117e9`).
-- Merge note: take the ground-cover session's `GroundCover.cover_of` stream
-  exclusion instead of this branch's one-line equivalent in `ground_cover.gd`.
-- Starter reachability for A7 (from the spawn check) stays open.
-- Ask the user about a generator CONTRACT/VERSION bump (terrain changed
-  heavily within v6).
-- Performance check without foreign machine load: world start (7.5-8.5 s
-  under load against the 10 s deadline), mesher, bare-ground shader.
-- Open decisions on connected water: basins in desert and snow, no slow-down
-  in stream water, no plunge pool for stacked falls that exceed 1 m only
-  together.
-- Sync with `main` (take the ground-cover session's `GroundCover.cover_of`).
-- End of the phase: one new test (at most two runs) and a rebuilt
-  `tools/check.py`, docs, project state, memory, a Sonnet review, then ask
-  before the merge into `main`.
+- "Stale collision completion" once under rapid teleport hops (not
+  reproducible).
+- Starter reachability for A7 (from the spawn check).
+- Connected water: basins in desert and snow, no slow-down in stream water
+  (streams at lake level keep their old wading since 2026-09-30), no plunge
+  pool for stacked falls that exceed 1 m only together.
