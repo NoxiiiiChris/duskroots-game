@@ -230,6 +230,12 @@ def derive_palette(creature: str, colours: int) -> list[list[int]]:
     pixels = []
     for view in sorted(views.glob("*.png")):
         pixels += [p[:3] for p in Image.open(view).convert("RGBA").get_flattened_data() if p[3] >= 128]
+    return palette_from_pixels(char, pixels, colours)
+
+
+def palette_from_pixels(char: dict, pixels: list[tuple[int, int, int]], colours: int) -> list[list[int]]:
+    """Frequency-weighted median cut of the pixels plus the reserved bands (outline, energy, face) unchanged;
+    a derived colour equal to a band is dropped, so the bands stay unique."""
     strip = Image.new("RGB", (len(pixels), 1))
     strip.putdata(pixels)
     q = strip.quantize(colors=colours, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)

@@ -1,0 +1,118 @@
+"""Pixel post of a creature's raw layers into logical frames (plain Python + Pillow, one process per core).
+
+For every rendered clip (blender_render_rig.render_character manifests under build/sprites/<id>/renders/raw/):
+- the body in each character.json "style_variants" look (its "post": "cplus" = creature_cplus.Look,
+  "pixelpost" = the creature post, pixelpost.process_frames with the character palette and the variant's
+  "style" keys on top of "style");
+- the FX layer, always in look C+ (the binding prop look), in the default ground set and in every rendered
+  ground variant (<clip>_ground_<set>); its outline and contour are drawn against the body of the same pose.
+
+Writes build/sprites/<id>/pixel/<look>/<clip>/<dir>/*.png and build/sprites/<id>/pixel/fx/<layer>/<dir>/*.png
+(layer = the clip or <clip>_ground_<set>; pixel_frame maps a raw frame to its logical frame). The FX frames sit
+on the FX canvas (manifest "fx" canvas_scale, frame_offset).
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+from PIL import Image
+
+import creature_cplus
+import pixelpost
+
+TOOLS = Path(__file__).resolve().parent
+REPO = TOOLS.parents[1]   # manifest paths may be repo-relative; REPO / an absolute path is that path
+SPRITES = REPO / "build" / "sprites"
+FX_DIR = "fx"
+POST_CPLUS, POST_CREATURE = "cplus", "pixelpost"
+GROUND_INFIX = "_ground_"
+
+
+def looks(char: dict) -> dict:
+    """The body looks to post: character.json "style_variants", each with a known "post"."""
+    variants = char["style_variants"]
+    for key, variant in variants.items():
+        if variant.get("post") not in (POST_CPLUS, POST_CREATURE):
+            raise ValueError(f"{char['character']}: style_variants.{key}.post must be {POST_CPLUS} or {POST_CREATURE}")
+    return variants
+
+_looks: dict = {}   # per worker process: (character, ground set) -> creature_cplus.Look
+
+
+def _look(char: dict, ground: str | None) -> creature_cplus.Look:
+    key = (char["character"], ground)
+    if key not in _looks:
+        _looks[key] = creature_cplus.Look(char, ground)
+    return _looks[key]
+
+
+def pixel_frame(character: str, layer: str, raw_path: str | Path) -> Path:
+    """The logical frame of a raw frame: pixel/<layer>/<dir token>/<raw file name> (layer = "<look>/<clip>" or
+    "fx/<clip>[_ground_<set>]")."""
+    raw = Path(raw_path)
+    return SPRITES / character / "pixel" / layer / raw.parent.name / raw.name
+
+
+def _save(img: Image.Image, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)
+
+
+def _post_direction(task: dict) -> None:
+    """Every pose of one clip in one direction."""
+    char, profile, man, d, clip = task["char"], task["profile"], task["man"], task["dir"], task["clip"]
+    who = char["character"]
+    frame = creature_cplus.Frame(char, profile, man["data"])
+    anchor_y = profile["frame_anchor"][1]
+    size = (profile["output_width"], profile["output_height"])
+    for i, toon in enumerate(man["frames"][d]):
+        body = frame.reduce(REPO / toon, REPO / man["data"]["frames"][d][i], anchor_y)
+        for look, variant in looks(char).items():
+            if variant["post"] == POST_CPLUS:
+                img = _look(char, None).stylise(body, size, frame.m_px, effect=False)
+            else:
+                style = {**char["style"], **variant.get("style", {}), "bands": char["bands"]}
+                img = pixelpost.process_frames([REPO / toon], profile, char["palette"], style)[0][0]
+            _save(img, pixel_frame(who, f"{look}/{clip}", toon))
+        shifted = None
+        for layer, fx in task["fx"].items():
+            ox, oy = fx["frame_offset"]
+            k = fx["canvas_scale"]
+            px = frame.reduce(REPO / fx["frames"][d][i], REPO / fx["data"][d][i], anchor_y + oy)
+            shifted = shifted or {(x + ox, y + oy): v for (x, y), v in body.items()}  # every layer shares it
+            img = _look(char, fx["ground"]).stylise(px, (size[0] * k, size[1] * k), frame.m_px, effect=True,
+                                                    body=shifted)
+            _save(img, pixel_frame(who, f"{FX_DIR}/{layer}", fx["frames"][d][i]))
+
+
+def post_character(character: str, char: dict, profile: dict, clips: list[str]) -> None:
+    """Post every listed clip that has a raw render with its data pass (see the module notes)."""
+    raw = SPRITES / character / "renders" / "raw"
+    pixel = SPRITES / character / "pixel"
+    tasks = []
+    for clip in clips:
+        path = raw / clip / "manifest.json"
+        if not path.exists():
+            continue
+        man = json.loads(path.read_text())
+        if "data" not in man:
+            raise ValueError(f"{character}/{clip}: rendered without the data pass (character.json data_pass); "
+                             "render again (ancients_preview.py --render)")
+        for old in [*(pixel / look / clip for look in looks(char)), *pixel.glob(f"{FX_DIR}/{clip}"),
+                    *pixel.glob(f"{FX_DIR}/{clip}{GROUND_INFIX}*")]:
+            shutil.rmtree(old, ignore_errors=True)  # no stale frames of this clip linger
+        fx = {}
+        if "fx" in man:
+            default = char["fx_ground"]["default"] if "fx_ground" in char else None
+            fx[clip] = {**man["fx"], "ground": default}
+            for var in sorted(raw.glob(f"{clip}{GROUND_INFIX}*/manifest.json")):
+                vman = json.loads(var.read_text())
+                fx[var.parent.name] = {**vman["fx"], "ground": vman["ground"]}
+        for d in man["frames"]:
+            tasks.append({"char": char, "profile": profile, "man": man, "dir": d, "clip": clip, "fx": fx})
+    with ProcessPoolExecutor(max_workers=os.cpu_count()) as pool:
+        list(pool.map(_post_direction, tasks))  # surfaces a worker's exception

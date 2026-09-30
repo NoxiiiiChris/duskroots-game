@@ -1,17 +1,18 @@
 """Review page for the eight Ancients' Blender masters (plain Python; renders through Blender on demand).
 
-    python3 tools/blender_pixel/ancients_preview.py [--render] [--only sylvaroth,...]
+    python3 tools/blender_pixel/ancients_preview.py [--render | --post] [--only sylvaroth,...]
     -> build/sprites/ancients_preview.html (open directly or serve build/sprites/ over http)
 
 The canon (name, force, title, principle) comes from game/scripts/entities/ancient_registry.gd, the force
 colours from entity.gd ELEMENT_TINTS. An Ancient counts as built once tools/blender_pixel/characters/<id>/
 character.json exists: the page then shows its clips (every direction, stepped at frame_durations_ms, with the
-pose semantics), the static turnaround, the rig (bones, clay stress sheet) and its decisions. The frames are
-the raw toon renders of blender_entry.py (no pixel post: the Ancients have no sprite palette yet); --render
-renders every clip, the static pose and the clay sheet again, otherwise only what is missing. Unbuilt Ancients
-show their source reference image, if any. Every layer (the character, its FX layer, each ground variant) is
-cropped to the union of its visible pixels and stored as one strip per direction (columns = poses, at the
-profile's logical size); the page loads only the strips it shows, so even the large FX canvases stay light.
+pose semantics), the rest pose, the rig (bones, clay stress sheet) and its decisions. The frames are the pixel
+sprites of creature_layers.py: the body in every character.json style variant (the user picks one), the FX
+layer in look C+; --render renders every clip, the rest pose and the clay sheet again and posts them, --post
+only posts the existing renders again, otherwise only what is missing is rendered and posted. Unbuilt Ancients
+show their source reference image, if any. Every layer (a body look, the FX layer, each ground variant) is
+cropped to the union of its visible pixels and stored as one strip per direction (columns = poses, logical
+pixels); the page loads only the strips it shows and draws them unsmoothed at whole-number zoom.
 """
 from __future__ import annotations
 
@@ -26,6 +27,8 @@ from PIL import Image
 
 from build import BLENDER, render_raw
 from creature_compare import parse_element_tints
+import creature_layers
+from creature_layers import FX_DIR, GROUND_INFIX, pixel_frame, post_character
 from model_gate import ORDER
 
 TOOLS = Path(__file__).resolve().parent
@@ -52,17 +55,25 @@ def registry() -> dict[str, dict]:
     return found
 
 
-def render(ancient: str, char: dict, force: bool) -> None:
-    """Raw frames (and FX layers) of every clip, the rest pose (the stance clip, else the static rig rest) and
-    the clay rig-stress sheet (only missing ones unless force)."""
-    raw = SPRITES / ancient / "renders" / "raw"
+def _clips(char: dict) -> list[str]:
+    """The rest pose (the stance clip, else the static rig rest) and every clip but the rig gate."""
     rest = [] if STANCE in char["animations"] else [STATIC]
-    for anim in [*rest, *(a for a in char["animations"] if a != RIG_GATE)]:
+    return [*rest, *(a for a in char["animations"] if a != RIG_GATE)]
+
+
+def render(ancient: str, char: dict, force: bool) -> bool:
+    """Raw frames (and FX layers) of every clip and the clay rig-stress sheet (only missing ones unless force);
+    True when anything was rendered."""
+    raw = SPRITES / ancient / "renders" / "raw"
+    rendered = False
+    for anim in _clips(char):
         if force or not (raw / anim / "manifest.json").exists():
             render_raw(ancient, anim, raw)
+            rendered = True
         for ground in _ground_variants(char, anim):
-            if force or not (raw / f"{anim}_ground_{ground}" / "manifest.json").exists():
+            if force or not (raw / f"{anim}{GROUND_INFIX}{ground}" / "manifest.json").exists():
                 render_raw(ancient, anim, raw, fx_ground=ground)
+                rendered = True
     clay = SPRITES / ancient / f"clay_{RIG_GATE}.png"
     if RIG_GATE in char["animations"] and (force or not clay.exists()):
         if "clay_framing" not in char:  # clay_poses.py's defaults frame a small creature, not a colossus
@@ -74,6 +85,7 @@ def render(ancient: str, char: dict, force: bool) -> None:
         proc = subprocess.run(cmd, capture_output=True, text=True)
         if proc.returncode != 0 or "CLAY_POSES" not in proc.stdout:
             raise RuntimeError(f"clay sheet failed for {ancient}:\n{(proc.stdout + proc.stderr)[-3000:]}")
+    return rendered
 
 
 def _ground_variants(char: dict, anim: str) -> list[str]:
@@ -84,12 +96,11 @@ def _ground_variants(char: dict, anim: str) -> list[str]:
     return [g for g in cfg["preview_sets"] if g != cfg["default"]]
 
 
-def strips(frames: dict[str, list[str]], size: int, out_dir: Path, stem: str) -> dict:
-    """A layer as per-direction strips: each raw frame reduced to size x size, cropped to the union of the
-    visible pixels over every direction and pose. Returns {"size", "box": [x, y, w, h], "strips": {dir: url}}."""
+def strips(frames: dict[str, list[Path]], out_dir: Path, stem: str) -> dict:
+    """A layer as per-direction strips of its logical frames, cropped to the union of the visible pixels over
+    every direction and pose. Returns {"box": [x, y, w, h], "strips": {dir: url}}."""
     frames = {d: frames[d] for d in ORDER if d in frames}
-    imgs = {d: [Image.open(p if Path(p).is_absolute() else REPO / p).convert("RGBA").resize((size, size), Image.LANCZOS)
-                for p in ps] for d, ps in frames.items()}
+    imgs = {d: [Image.open(p).convert("RGBA") for p in ps] for d, ps in frames.items()}
     boxes = [b for ims in imgs.values() for im in ims if (b := im.getbbox())]
     x0, y0 = min((b[0] for b in boxes), default=0), min((b[1] for b in boxes), default=0)
     x1, y1 = max((b[2] for b in boxes), default=1), max((b[3] for b in boxes), default=1)
@@ -103,7 +114,7 @@ def strips(frames: dict[str, list[str]], size: int, out_dir: Path, stem: str) ->
         path = out_dir / f"{stem}_{d.lower()}.png"
         strip.save(path, optimize=True)
         urls[d] = _rel(path)
-    return {"size": size, "box": [x0, y0, w, h], "strips": urls}
+    return {"box": [x0, y0, w, h], "strips": urls}
 
 
 def _rel(path: str | Path) -> str:
@@ -121,11 +132,16 @@ def _bones(char: dict) -> list[str]:
     return names
 
 
+def _pixel(ancient: str, layer: str, frames: dict[str, list[str]]) -> dict[str, list[Path]]:
+    """The logical frames of a layer's raw frames (creature_layers.pixel_frame)."""
+    return {d: [pixel_frame(ancient, layer, p) for p in ps] for d, ps in frames.items()}
+
+
 def built(ancient: str, char: dict) -> dict:
     raw = SPRITES / ancient / "renders" / "raw"
-    size = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())["logical_width"]  # square
     pages = SPRITES / ancient / "preview"
     shutil.rmtree(pages, ignore_errors=True)  # no strips of renamed or removed clips linger
+    looks = creature_layers.looks(char)
     clips = []
     for anim, spec in char["animations"].items():
         if anim in (RIG_GATE, STANCE) or not (raw / anim / "manifest.json").exists():
@@ -138,33 +154,38 @@ def built(ancient: str, char: dict) -> dict:
                              "run ancients_preview.py --render")
         clip = {"id": anim, "action": spec["action"], "loop": spec["loop"],
                 "durations": spec["frame_durations_ms"], "semantics": spec.get("frame_semantics", []),
-                "rationale": spec.get("frame_count_rationale", ""), "char": strips(frames, size, pages, anim)}
-        if "fx" in manifest:  # the FX layer: its own canvas, the character frame centred in it
-            layer = manifest["fx"]
-            fx_size = size * layer["canvas_scale"]
-            clip["fx"] = {**strips(layer["frames"], fx_size, pages, f"{anim}_fx"), "offset": layer["frame_offset"]}
+                "rationale": spec.get("frame_count_rationale", ""),
+                "looks": {k: strips(_pixel(ancient, f"{k}/{anim}", frames), pages, f"{anim}_{k}") for k in looks}}
+        if "fx" in manifest:  # the FX layer: its own canvas, the character frame placed at "offset" in it
+            offset = manifest["fx"]["frame_offset"]
+            clip["fx"] = {**strips(_pixel(ancient, f"{FX_DIR}/{anim}", manifest["fx"]["frames"]), pages,
+                                   f"{anim}_fx"), "offset": offset}
             if spec.get("fx_ground"):
                 grounds = {char["fx_ground"]["default"]: clip["fx"]}
                 for ground in _ground_variants(char, anim):
-                    var = raw / f"{anim}_ground_{ground}" / "manifest.json"
+                    layer = f"{anim}{GROUND_INFIX}{ground}"
+                    var = raw / layer / "manifest.json"
                     if var.exists():
-                        grounds[ground] = {**strips(json.loads(var.read_text())["fx"]["frames"], fx_size, pages,
-                                                    f"{anim}_fx_{ground}"), "offset": layer["frame_offset"]}
+                        vframes = json.loads(var.read_text())["fx"]["frames"]
+                        grounds[ground] = {**strips(_pixel(ancient, f"{FX_DIR}/{layer}", vframes), pages,
+                                                    f"{anim}_fx_{ground}"), "offset": offset}
                 clip["grounds"] = grounds
         clips.append(clip)
     rest = STANCE if (raw / STANCE / "manifest.json").exists() else STATIC
     static = raw / rest / "manifest.json"
     still = {}
     if static.exists():
-        frames = json.loads(static.read_text())["frames"]
-        still = strips({d: ps[:1] for d, ps in frames.items()}, size, pages, rest)
+        first = {d: ps[:1] for d, ps in json.loads(static.read_text())["frames"].items()}
+        still = {k: strips(_pixel(ancient, f"{k}/{rest}", first), pages, f"{rest}_{k}") for k in looks}
     clay = SPRITES / ancient / f"clay_{RIG_GATE}.png"
     return {"clips": clips, "static": still,
+            "looks": [{"id": k, "label": v["label"], "note": v["note"]} for k, v in looks.items()],
+            "look": char["look"], "ground": char.get("fx_ground", {}).get("default", ""),
             "clay": _rel(clay) if clay.exists() else "",
             "stress": char["animations"].get(RIG_GATE, {}).get("frame_semantics", []),
             "bones": _bones(char), "rig_note": char.get("rig_setup", {}).get("note", ""),
             "decisions": {k: v for k, v in char.get("decisions", {}).items() if k != "note"},
-            "frame": size, "clay_angles": CLAY_ANGLES.split(",")}
+            "clay_angles": CLAY_ANGLES.split(",")}
 
 
 def reference(ancient: str) -> str:
@@ -177,7 +198,7 @@ def reference(ancient: str) -> str:
     return _rel(out)
 
 
-def build_page(render_all: bool = False, only: set[str] | None = None) -> Path:
+def build_page(render_all: bool = False, only: set[str] | None = None, post: bool = False) -> Path:
     tints = parse_element_tints((GAME / "scripts" / "entities" / "entity.gd").read_text())
     ancients = []
     for aid, canon in registry().items():
@@ -186,7 +207,10 @@ def build_page(render_all: bool = False, only: set[str] | None = None) -> Path:
         if char_file.exists():
             char = json.loads(char_file.read_text())
             if only is None or aid in only:
-                render(aid, char, render_all)
+                rendered = render(aid, char, render_all)
+                if rendered or post or not (SPRITES / aid / "pixel").exists():
+                    profile = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
+                    post_character(aid, char, profile, _clips(char))
             entry["master"] = built(aid, char)
         else:
             entry["reference"] = reference(aid)
@@ -227,8 +251,8 @@ p.note{margin:2px 0 8px;color:var(--muted);max-width:980px}
 .profile{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 18px}
 .profile div b{display:block;color:var(--muted);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-figure{margin:0}figcaption{color:var(--muted);font-size:11px;text-align:center}
-canvas{display:block;border-radius:6px}
+figure{margin:0;max-width:100%;overflow-x:auto}figcaption{color:var(--muted);font-size:11px;text-align:center}
+canvas{display:block;border-radius:6px;image-rendering:pixelated}
 .strip{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0 8px}
 .pose{border:1px solid var(--line);border-radius:5px;padding:2px 6px;font-size:11px;color:var(--muted);cursor:pointer}
 .pose.on{border-color:var(--accent);color:var(--accent)}
@@ -244,7 +268,8 @@ img.sheet{max-width:min(100%,1024px);border-radius:6px;background:#000}
   <span class="grp"><label>Clip</label><select id="clip"></select></span>
   <span class="grp"><label>Richtung</label><select id="dir"><option value="all">alle 8</option></select></span>
   <span class="grp"><button class="b on" id="play">Pause</button><button class="b" id="step">Pose +1</button><button class="b on" id="fxon" title="Die selbst modellierten Effekte als eigene Ebene (doppelte Leinwand) über der Figur">FX-Ebene</button></span>
-  <span class="grp"><label>Größe</label><select id="zoom"><option value="0.5">klein</option><option value="0.75" selected>mittel</option><option value="1">groß</option><option value="1.5">sehr groß</option></select></span>
+  <span class="grp" id="lookgrp"><label>Look</label><select id="look" title="Pixel-Look der Figur (die FX tragen immer C+, den verbindlichen Prop-Look)"></select></span>
+  <span class="grp"><label>Zoom</label><select id="zoom"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="4">4×</option></select></span>
   <span class="grp" id="groundgrp"><label>Boden</label><select id="ground" title="Die Boden-Textur, die herausgerissene FX-Teile (Schollen, Brocken, Hügel) tragen"></select></span>
   <span class="grp"><label>Hintergrund</label><select id="bg"><option value="#586c58">Gras</option><option value="#1c2330">Nacht</option><option value="#c8c2b0">Hell</option></select></span>
  </div>
@@ -253,7 +278,7 @@ img.sheet{max-width:min(100%,1024px);border-radius:6px;background:#000}
 <script>
 const DATA=__DATA__;
 const ONE_SHOT_HOLD_MS=1200;  // a one-shot holds its last pose this long before it restarts
-const STATIC_SCALE=0.6;       // the rest-pose row is drawn smaller than the clips
+const LOOK_KEY="ancients_look"; // the picked body look survives a reload
 const REFERENCE_MAX_PX=520;   // source reference image width of an unbuilt Ancient
 const OVERVIEW_DIR="S";       // "alle Clips" shows one direction: all eight of every clip would load too much
 const ORDER=DATA.order;
@@ -267,10 +292,16 @@ function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">
 let A=DATA.ancients.find(a=>a.master)||DATA.ancients[0];
 try{const k=localStorage.getItem("ancients_tab");const f=DATA.ancients.find(a=>a.id===k);if(f)A=f}catch(e){}
 for(const d of ORDER){const o=document.createElement("option");o.value=d;o.textContent=d;$("dir").append(o)}
+function lookOptions(){$("look").innerHTML="";if(!A.master)return;
+ for(const l of A.master.looks){const o=document.createElement("option");o.value=l.id;o.textContent=l.label;o.title=l.note;$("look").append(o)}
+ let v=A.master.look;try{const k=localStorage.getItem(LOOK_KEY);if(A.master.looks.some(l=>l.id===k))v=k}catch(e){}
+ $("look").value=v}
+function look(){return A.master.looks.find(l=>l.id===$("look").value)}
+function groundDefault(){if(A.master&&DATA.grounds.includes(A.master.ground))$("ground").value=A.master.ground}
 function tabs(){$("tabs").innerHTML="";for(const a of DATA.ancients){const b=document.createElement("button");
  b.className="tab"+(a===A?" on":"")+(a.master?"":" off");
  b.innerHTML=`<span class="dot" style="background:${a.tint}"></span>${esc(a.name)}<small>${a.master?"Master":"offen"}</small>`;
- b.onclick=()=>{A=a;try{localStorage.setItem("ancients_tab",a.id)}catch(e){}tabs();clipOptions();build()};$("tabs").append(b)}}
+ b.onclick=()=>{A=a;try{localStorage.setItem("ancients_tab",a.id)}catch(e){}tabs();clipOptions();lookOptions();groundDefault();build()};$("tabs").append(b)}}
 function clipOptions(){$("clip").innerHTML="";if(!A.master){$("ctl").style.visibility="hidden";return}
  $("ctl").style.visibility="visible";
  for(const c of A.master.clips){const o=document.createElement("option");o.value=c.id;o.textContent=c.action;$("clip").append(o)}
@@ -286,15 +317,16 @@ $("step").onclick=()=>{pause();const c=cells.find(k=>k.clip);if(!c)return;const 
 for(const g of DATA.grounds){const o=document.createElement("option");o.value=g;o.textContent=g;$("ground").append(o)}
 if(!DATA.grounds.length)$("groundgrp").hidden=true;
 for(const id of ["clip","dir","zoom","bg","ground"])$(id).onchange=build;
+$("look").onchange=()=>{try{localStorage.setItem(LOOK_KEY,$("look").value)}catch(e){}build()};
 $("fxon").onclick=()=>{fxOn=!fxOn;$("fxon").classList.toggle("on",fxOn);build()};
 function sec(title,sub,note){const s=document.createElement("section");
  s.innerHTML=`<h2>${esc(title)}${sub?`<span>${esc(sub)}</span>`:""}</h2>${note?`<p class="note">${esc(note)}</p>`:""}`;$("main").append(s);return s}
 function profile(){const a=A,s=sec(a.name,`${a.title} · ${a.force} · ${a.category==="celestial"?"himmlisch":"irdisch"}`);
  const g=document.createElement("div");g.className="profile";
- const rows=[["Prinzip",a.principle],["Status",a.master?"Blender-Master gebaut (Rohrender, noch keine Sprites)":"noch nicht gebaut"]];
- if(a.master)for(const [k,v] of Object.entries(a.master.decisions))rows.push([k,v]);
+ const rows=[["Prinzip",a.principle],["Status",a.master?"Blender-Master mit Pixel-Look (Sprites, nicht im Spiel)":"noch nicht gebaut"]];
+ if(a.master){const l=look();rows.push(["Look",`${l.label}: ${l.note}`]);for(const [k,v] of Object.entries(a.master.decisions))rows.push([k,v])}
  g.innerHTML=rows.map(([k,v])=>`<div><b>${esc(k)}</b>${esc(v)}</div>`).join("");s.append(g)}
-function figure(row,size,caption){const f=document.createElement("figure"),cv=document.createElement("canvas");cv.width=cv.height=size;
+function figure(row,w,h,caption){const f=document.createElement("figure"),cv=document.createElement("canvas");cv.width=w;cv.height=h;
  f.append(cv);const cap=document.createElement("figcaption");cap.textContent=caption;f.append(cap);row.append(f);return cv}
 function clipSection(c,dirs){const total=c.durations.reduce((a,b)=>a+b,0);
  const s=sec(c.action,`${c.durations.length} Posen · ${(total/1000).toFixed(1)} s · ${c.loop?"Loop":"einmalig"}`,c.rationale);
@@ -304,15 +336,18 @@ function clipSection(c,dirs){const total=c.durations.reduce((a,b)=>a+b,0);
   p.onclick=()=>{pause();let t=0;for(let k=0;k<i;k++)t+=c.durations[k];clock=t;draw(true)};
   strip.append(p)});s.append(strip);poseStrips.push({clip:c,el:strip});
  const row=document.createElement("div");row.className="row";s.append(row);
- const ground=c.grounds&&c.grounds[$("ground").value];
- for(const d of dirs){if(!c.char.strips[d])continue;
-  const fx=fxOn&&c.fx&&c.fx.strips[d]?(ground&&ground.strips[d]?ground:c.fx):null;
-  const cv=figure(row,Math.round((fx?fx.size:c.char.size)*+$("zoom").value),fx?d+" · mit FX":d);
-  cells.push({cv,clip:c,dir:d,char:c.char,fx,last:-1})}}
-function staticSection(){const m=A.master;if(!m.static.strips)return;
- const s=sec("Ruhepose","natürliche Grundhaltung (Stance), 8 Richtungen, Toon-Rohrender");const row=document.createElement("div");row.className="row";s.append(row);
- for(const d of ORDER){if(!m.static.strips[d])continue;
-  cells.push({cv:figure(row,Math.round(m.static.size*+$("zoom").value*STATIC_SCALE),d),dir:d,char:m.static,col:0,last:-1})}}
+ const ground=c.grounds&&c.grounds[$("ground").value],char=c.looks[$("look").value],z=+$("zoom").value;
+ for(const d of dirs){if(!char.strips[d])continue;
+  const fx=fxOn&&c.fx&&c.fx.strips[d]?(ground&&ground.strips[d]?ground:c.fx):null,view=viewBox(char,fx);
+  cells.push({cv:figure(row,view[2]*z,view[3]*z,fx?d+" · mit FX":d),clip:c,dir:d,char,fx,view,z,last:-1})}}
+// the drawn area: the body strip's box, with an FX layer the union with the FX box (the body sits at fx.offset)
+function viewBox(char,fx){const [x,y,w,h]=char.box;if(!fx)return [x,y,w,h];const [ox,oy]=fx.offset,[fx0,fy0,fw,fh]=fx.box;
+ const x0=Math.min(fx0,x+ox),y0=Math.min(fy0,y+oy);return [x0,y0,Math.max(fx0+fw,x+ox+w)-x0,Math.max(fy0+fh,y+oy+h)-y0]}
+function staticSection(){const still=A.master.static[$("look").value];if(!still)return;
+ const s=sec("Ruhepose","natürliche Grundhaltung (Stance), 8 Richtungen, Pixel-Look");const row=document.createElement("div");row.className="row";s.append(row);
+ const z=+$("zoom").value,view=viewBox(still,null);
+ for(const d of ORDER){if(!still.strips[d])continue;
+  cells.push({cv:figure(row,view[2]*z,view[3]*z,d),dir:d,char:still,view,z,col:0,last:-1})}}
 function rigSection(){const m=A.master,s=sec("Rig",`${m.bones.length} Bones`,m.rig_note);
  const b=document.createElement("div");b.className="bones";b.innerHTML=m.bones.map(esc).join("<br>");s.append(b);
  if(m.clay){const t=document.createElement("p");t.className="note";
@@ -328,28 +363,28 @@ function build(){$("main").innerHTML="";cells=[];poseStrips=[];
  for(const c of A.master.clips)if(pick==="*"||pick===c.id)clipSection(c,dirs);
  staticSection();rigSection();draw(true)}
 // a layer strip holds the poses side by side, cropped to layer.box ([x, y, w, h] in its canvas); off = where
-// its canvas sits in the drawn canvas (the character frame inside the FX canvas)
-function drawLayer(x,layer,dir,col,z,off){const im=img(layer.strips[dir]);if(!ready(im))return false;
- const [bx,by,bw,bh]=layer.box;x.drawImage(im,col*bw,0,bw,bh,(off[0]+bx)*z,(off[1]+by)*z,bw*z,bh*z);return true}
+// its canvas sits in the FX canvas (the character frame), view = the drawn part of that canvas
+function drawLayer(x,layer,dir,col,z,off,view){const im=img(layer.strips[dir]);if(!ready(im))return false;
+ const [bx,by,bw,bh]=layer.box;x.drawImage(im,col*bw,0,bw,bh,(off[0]+bx-view[0])*z,(off[1]+by-view[1])*z,bw*z,bh*z);return true}
 function draw(force){const bg=$("bg").value;
  for(const k of cells){const col=k.clip?poseAt(k.clip):k.col;if(!force&&col===k.last)continue;
-  const x=k.cv.getContext("2d");x.imageSmoothingQuality="high";x.fillStyle=bg;x.fillRect(0,0,k.cv.width,k.cv.height);
-  const z=k.cv.width/(k.fx?k.fx.size:k.char.size);
-  let ok=drawLayer(x,k.char,k.dir,col,z,k.fx?k.fx.offset:[0,0]);
-  if(k.fx)ok=drawLayer(x,k.fx,k.dir,col,z,[0,0])&&ok;  // the FX layer already holds out the body
+  const x=k.cv.getContext("2d");x.imageSmoothingEnabled=false;x.fillStyle=bg;x.fillRect(0,0,k.cv.width,k.cv.height);
+  let ok=drawLayer(x,k.char,k.dir,col,k.z,k.fx?k.fx.offset:[0,0],k.view);
+  if(k.fx)ok=drawLayer(x,k.fx,k.dir,col,k.z,[0,0],k.view)&&ok;  // the FX layer already holds out the body
   if(ok)k.last=col}
  for(const s of poseStrips){const i=poseAt(s.clip);[...s.el.children].forEach((p,j)=>p.classList.toggle("on",i===j))}}
 function tick(ts){if(playing)clock+=ts-last;last=ts;draw(false);requestAnimationFrame(tick)}
-tabs();clipOptions();build();requestAnimationFrame(tick);
+tabs();clipOptions();lookOptions();groundDefault();build();requestAnimationFrame(tick);
 </script></body></html>"""
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--render", action="store_true", help="render every built Ancient's frames and clay sheet again")
+    ap.add_argument("--post", action="store_true", help="post the existing renders into pixel frames again")
     ap.add_argument("--only", help="comma-separated Ancient ids to (re)render; the page always lists all eight")
     a = ap.parse_args()
-    print(build_page(a.render, set(a.only.split(",")) if a.only else None))
+    print(build_page(a.render, set(a.only.split(",")) if a.only else None, a.post))
 
 
 if __name__ == "__main__":

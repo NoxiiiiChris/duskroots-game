@@ -30,6 +30,8 @@ import qa  # noqa: E402
 import sheets  # noqa: E402
 
 BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
+# raw folders of one render (blender_render_rig.render_character): frames, FX layer, their data passes
+RAW_LAYERS = ("", "_fx", "_data", "_fx_data")
 
 
 PROFILE_OVERRIDE: str | None = None  # set by --profile (e.g. duskroot_pixel_256 alternative)
@@ -55,8 +57,8 @@ def render_raw(character: str, animation: str, raw_root: Path, fx_ground: str | 
     ("<animation>_ground_<set>")."""
     char, _ = load(character)
     out_name = f"{animation}_ground_{fx_ground}" if fx_ground else animation
-    for stale in (out_name, f"{out_name}_fx"):  # frames and FX layer of an earlier render
-        _clear_generated(raw_root / stale)
+    for suffix in RAW_LAYERS:  # frames, FX layer and data passes of an earlier render
+        _clear_generated(raw_root / f"{out_name}{suffix}")
     blend = BLEND_OVERRIDE or REPO / char["blend"]
     cmd = [BLENDER, "--background", str(blend), "--python", str(TOOLS / "blender_entry.py"), "--",
            "--character", character, "--animation", animation, "--out", str(raw_root)]
@@ -82,6 +84,8 @@ def export_animation(character: str, animation: str, out_root: Path, raw_root: P
         variants = char.get("style_variants", {})
         if STYLE_VARIANT not in variants:
             raise SystemExit(f"unknown style variant {STYLE_VARIANT!r}; available: {sorted(variants)}")
+        if variants[STYLE_VARIANT].get("post", "pixelpost") != "pixelpost":
+            raise SystemExit(f"style variant {STYLE_VARIANT!r} posts through creature_layers.py, not the sheets")
         style.update(variants[STYLE_VARIANT]["style"])
     logical, final, palette = pixelpost.process_frames(raw_paths, prof, char.get("palette"), style)
     n = len(manifest["frames"][order[0]])

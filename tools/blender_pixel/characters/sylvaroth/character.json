@@ -81,6 +81,170 @@
     "energy_mode": "thin",
     "note": "glow = pale mint of the crack lines and the chest crystal (texture mean of the bright cyan-green texels)"
   },
+  "data_pass": true,
+  "data_pass_note": "every frame (and FX frame) also renders the data pass (toon light input, view depth) for the C+ look of creature_cplus.py",
+  "look": "b",
+  "look_note": "the body look shown by default until the user picks one of style_variants (user 2026-09-30: the pixel texturing like the Duskroot style); the FX layer always wears C+ (the binding prop look)",
+  "style_variants": {
+    "a": {
+      "label": "A Kreatur-Standard",
+      "note": "Palette, 1-px Glutlinien, dunkle Innenkontur (wie Eisschnepfe, Kiesel-Molch)",
+      "post": "pixelpost",
+      "style": {}
+    },
+    "b": {
+      "label": "B C+ wie Props",
+      "note": "Materialfarben mit harten Fünf-Ton-Rampen, navy Schatten, warme Lichter, Tiefenlinien, navy Outline (wie Bäume, Felsen und seine FX)",
+      "post": "cplus"
+    },
+    "c": {
+      "label": "C Chunky + Kontur",
+      "note": "Kontrast, Einzelpixel entfernt, Lichtkante oben, dunkle Außenkontur (wie der Glutkäfer)",
+      "post": "pixelpost",
+      "style": {
+        "grade": {
+          "contrast": 1.25,
+          "saturation": 1.3,
+          "gain": 1.05
+        },
+        "chunky": {
+          "iterations": 2,
+          "min_same": 2,
+          "rim_gain": 1.35
+        },
+        "outline_mode": "outer"
+      }
+    }
+  },
+  "cplus": {
+    "note": "creature_cplus.py: materials and cuts derived from the stance (creature_cplus.py derive sylvaroth --write); cuts are light / flat-ground light at the world_props.CUTS quantiles, ground_cuts the Dämmerkodex cuts (flat ground stays the base tone); jumps and feet in logical px",
+    "clusters": 9,
+    "ground_cuts": [
+      0.25,
+      0.7,
+      1.12
+    ],
+    "line_jump_px": 4,
+    "deep_jump_px": 10,
+    "foot_px": 3,
+    "ground_px": 1,
+    "ground_part_px": 6,
+    "materials": [
+      {
+        "key": [
+          129,
+          138,
+          67
+        ],
+        "base": [
+          118,
+          124,
+          114
+        ]
+      },
+      {
+        "key": [
+          118,
+          126,
+          47
+        ],
+        "base": [
+          61,
+          96,
+          37
+        ]
+      },
+      {
+        "key": [
+          117,
+          122,
+          48
+        ],
+        "base": [
+          48,
+          84,
+          28
+        ]
+      },
+      {
+        "key": [
+          122,
+          114,
+          60
+        ],
+        "base": [
+          84,
+          80,
+          45
+        ]
+      },
+      {
+        "key": [
+          108,
+          111,
+          83
+        ],
+        "base": [
+          57,
+          71,
+          49
+        ]
+      },
+      {
+        "key": [
+          123,
+          102,
+          70
+        ],
+        "base": [
+          95,
+          76,
+          57
+        ]
+      },
+      {
+        "key": [
+          103,
+          102,
+          94
+        ],
+        "base": [
+          56,
+          56,
+          55
+        ]
+      },
+      {
+        "key": [
+          120,
+          93,
+          66
+        ],
+        "base": [
+          81,
+          62,
+          47
+        ]
+      },
+      {
+        "key": [
+          105,
+          89,
+          71
+        ],
+        "base": [
+          53,
+          47,
+          38
+        ]
+      }
+    ],
+    "cuts": [
+      0.438,
+      0.96,
+      1.342
+    ]
+  },
   "glow": {
     "note": "user 2026-09-30: cracks + chest crystal; the pale-green moss highlights (hue 40-80) stay unlit",
     "rules": [
@@ -1466,5 +1630,142 @@
       "swamp"
     ],
     "note": "user 2026-09-30: attack props torn from the ground wear the texture of the ground they happen on. The master renders them with the game's terrain textures (default set); the review renders each preview set; the game samples the real ground under the attack (sprite phase)"
-  }
+  },
+  "palette": [
+    [
+      38,
+      35,
+      32
+    ],
+    [
+      44,
+      44,
+      42
+    ],
+    [
+      53,
+      52,
+      47
+    ],
+    [
+      54,
+      46,
+      37
+    ],
+    [
+      61,
+      61,
+      49
+    ],
+    [
+      66,
+      54,
+      39
+    ],
+    [
+      67,
+      63,
+      46
+    ],
+    [
+      69,
+      69,
+      52
+    ],
+    [
+      75,
+      75,
+      41
+    ],
+    [
+      77,
+      63,
+      43
+    ],
+    [
+      77,
+      82,
+      34
+    ],
+    [
+      83,
+      85,
+      35
+    ],
+    [
+      84,
+      66,
+      47
+    ],
+    [
+      87,
+      94,
+      35
+    ],
+    [
+      88,
+      69,
+      49
+    ],
+    [
+      90,
+      82,
+      45
+    ],
+    [
+      92,
+      73,
+      52
+    ],
+    [
+      92,
+      97,
+      36
+    ],
+    [
+      98,
+      79,
+      55
+    ],
+    [
+      99,
+      104,
+      43
+    ],
+    [
+      104,
+      110,
+      45
+    ],
+    [
+      105,
+      84,
+      60
+    ],
+    [
+      107,
+      95,
+      56
+    ],
+    [
+      149,
+      155,
+      103
+    ],
+    [
+      10,
+      8,
+      10
+    ],
+    [
+      196,
+      240,
+      214
+    ],
+    [
+      255,
+      0,
+      255
+    ]
+  ]
 }

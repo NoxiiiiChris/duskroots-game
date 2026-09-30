@@ -11,11 +11,20 @@ import math
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
 
 TOOLS = Path(__file__).resolve().parent
 PROFILES = TOOLS / "profiles"
 CHARACTERS = TOOLS / "characters"
 REPO = TOOLS.parents[1]
+# Data pass (character.json "data_pass", the C+ look: creature_cplus.py): one Raw render per frame after the
+# toon frame, R = the toon light input / DATA_LIGHT_SPAN, G and B = the view depth over DATA_DEPTH_SPAN_M
+# round the camera distance, 16 bits split into a high (G) and a low (B) byte.
+DATA_SUFFIX = "_data"
+DATA_MATERIAL = "DUSKROOT_PASS_data"
+DATA_LIGHT_SPAN = 1.25     # key + rim light on the toon albedo reach ~1.16
+DATA_DEPTH_SPAN_M = 24.0   # camera distance -/+ 12 m: the FX canvas sees ground from ~7 m before to ~11 m behind
+BYTE = 255.0
 
 
 def load_profile(name: str = "duskroot_pixel") -> dict:
@@ -128,6 +137,53 @@ def render_raw(scene, path: Path) -> Path:
     return path
 
 
+def data_material(profile: dict) -> bpy.types.Material:
+    """The data pass override (see DATA_SUFFIX): the same light input as the toon steps, the view depth."""
+    mat = bpy.data.materials.get(DATA_MATERIAL)
+    if mat:
+        return mat
+    # imported here: builders reload this module before master_common in live sessions
+    from creature_material import toon_light
+    from master_common import emission_override, math_node, view_depth
+    mat, nt, emit = emission_override(DATA_MATERIAL)
+    light = math_node(nt, "DIVIDE", toon_light(nt, -900, 200), DATA_LIGHT_SPAN)
+    near = profile["camera_distance"] - DATA_DEPTH_SPAN_M / 2
+    depth = math_node(nt, "MULTIPLY", view_depth(nt, near, DATA_DEPTH_SPAN_M), BYTE)
+    rgb = nt.nodes.new("ShaderNodeCombineColor")
+    for i, sock in enumerate((light, math_node(nt, "DIVIDE", math_node(nt, "FLOOR", depth), BYTE),
+                              math_node(nt, "FRACT", depth))):
+        nt.links.new(sock, rgb.inputs[i])
+    nt.links.new(rgb.outputs["Color"], emit.inputs["Color"])
+    return mat
+
+
+def render_data(scene, profile: dict, path: Path) -> Path:
+    """The data pass of the current frame: every surface with the data override, the Raw view transform."""
+    vl = bpy.context.view_layer
+    saved = (vl.material_override, scene.view_settings.view_transform)
+    vl.material_override = data_material(profile)
+    scene.view_settings.view_transform = "Raw"
+    try:
+        return render_raw(scene, path)
+    finally:
+        vl.material_override, scene.view_settings.view_transform = saved
+
+
+def flat_light(scene) -> float:
+    """The toon light input of an unshadowed face looking straight up (the flat ground): the C+ base-tone
+    reference. A diffuse face of albedo a under a white sun of strength E reads a * E / pi times the cosine."""
+    from creature_material import TOON_ALBEDO
+    total = 0.0
+    for ob in scene.objects:
+        if ob.type != "LIGHT" or ob.hide_render:
+            continue
+        if ob.data.type != "SUN" or tuple(ob.data.color) != (1.0, 1.0, 1.0):
+            raise ValueError(f"{ob.name}: flat_light expects white sun lights only")
+        travel = ob.matrix_world.to_3x3() @ Vector((0.0, 0.0, -1.0))
+        total += TOON_ALBEDO * ob.data.energy * ob.data.diffuse_factor / math.pi * max(0.0, -travel.z)
+    return total
+
+
 def render_character(character: str, animation: str | None, out_dir: Path, profile_name: str = "duskroot_pixel",
                      directions: list[str] | None = None, fx_ground: str | None = None) -> dict:
     """Render raw logical frames for one animation (or the static rest pose) in all directions.
@@ -174,26 +230,36 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
             name = f"{name}_ground_{fx_ground}"
     elif fx_ground:
         raise ValueError(f"{name}: fx_ground needs a clip with FX")
-    manifest, fx_manifest = {}, {}
+    data = char.get("data_pass", False)
+    flat = flat_light(scene) if data else None  # before the renders: an unsupported light fails at once
+    layers = {"": {}, "_fx": {}, DATA_SUFFIX: {}, f"_fx{DATA_SUFFIX}": {}}  # layer suffix -> {direction: paths}
+
+    def render_layer(suffix: str, direction: str, i: int) -> None:
+        tok = profile["direction_file_tokens"][direction]
+        path = out_dir / f"{name}{suffix}" / tok / f"{character}_{name}{suffix}_{tok}_{i:03d}.png"
+        render = render_data(scene, profile, path) if suffix.endswith(DATA_SUFFIX) else render_raw(scene, path)
+        layers[suffix].setdefault(direction, []).append(str(render))
+
     for d in directions:
         set_direction(root, profile, d)
-        tok = profile["direction_file_tokens"][d]
-        frames, fx_frames = [], []
         for i, f in enumerate(spec["sample_frames"]):
             scene.frame_set(f)
             if not fx_ground:  # a ground variant re-renders the FX layer only
-                frames.append(str(render_raw(scene, out_dir / name / tok / f"{character}_{name}_{tok}_{i:03d}.png")))
+                for suffix in ("", DATA_SUFFIX) if data else ("",):
+                    render_layer(suffix, d, i)
             if fx_used:
                 with fx_mod.fx_pass(scene, char, fx_used, profile, extras):
-                    fx_frames.append(str(render_raw(
-                        scene, out_dir / f"{name}_fx" / tok / f"{character}_{name}_fx_{tok}_{i:03d}.png")))
-        manifest[d] = frames
-        if fx_frames:
-            fx_manifest[d] = fx_frames
+                    for suffix in ("_fx", f"_fx{DATA_SUFFIX}") if data else ("_fx",):
+                        render_layer(suffix, d, i)
+    manifest, fx_manifest = layers[""], layers["_fx"]
     set_direction(root, profile, "S")
     for obj in extras:
         bpy.data.objects.remove(obj, do_unlink=True)
     result = {"character": character, "animation": name, "spec": spec, "frames": manifest}
+    if data:
+        result["data"] = {"frames": layers[DATA_SUFFIX], "profile": profile_name, "light_span": DATA_LIGHT_SPAN,
+                          "depth_near_m": profile["camera_distance"] - DATA_DEPTH_SPAN_M / 2,
+                          "depth_span_m": DATA_DEPTH_SPAN_M, "flat_light": flat}
     if fx_ground:
         result["ground"] = fx_ground
     if fx_mod:
@@ -204,6 +270,8 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
             k = char.get("fx_canvas_scale", 1)
             result["fx"] = {"frames": fx_manifest, "canvas_scale": k,
                             "frame_offset": list(fx_mod.fx_canvas_offset(profile, k))}
+            if data:
+                result["fx"]["data"] = layers[f"_fx{DATA_SUFFIX}"]
     return result
 
 

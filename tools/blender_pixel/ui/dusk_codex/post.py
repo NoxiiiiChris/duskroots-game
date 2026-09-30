@@ -143,12 +143,7 @@ def frame(paths: dict, man: dict, flat: float, glow_level: int, crystal_level: i
             if uv[x, y][2] >= geometry.TAB_SLOT1:
                 tab[x, y] = uv[x, y][2] - geometry.TAB_SLOT1
     # Lone tone steps fold into their neighbours (material details stay: only steps change).
-    folded = dict(step)
-    for (x, y), st in step.items():
-        near = [step[q] for q in ((x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy)
-                if q in step and mat[q] == mat[x, y]]
-        if near and st not in near:
-            folded[x, y] = Counter(near).most_common(1)[0][0]
+    folded = world_props.fold_lone_steps(step, mat)
     art = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     glow = Image.new("L", (W, H), 0)
     uvmap = Image.new("RGBA", (W, H), (0, 0, NONE, 0))
@@ -169,16 +164,15 @@ def frame(paths: dict, man: dict, flat: float, glow_level: int, crystal_level: i
         if 0 < b < geometry.TAB_SLOT1:
             um[p] = (r, g, (b - 1) | (TONE_INDEX[st] + 1) << SLOT_BITS, 255)
     # C+ inner lines: a pixel under or beside a clearly nearer surface.
-    for (x, y), d in depth.items():
-        name = mat[x, y]
+    lines = world_props.inner_lines(depth, POST["line_jump"], POST["deep_jump"],
+                                    skip=lambda p, q: q in tab and p not in tab)
+    for p, tone in lines.items():
+        name = mat[p]
         if PALETTE[name]["kind"] != "diffuse":
             continue
-        for q in ((x, y - 1), (x - 1, y), (x + 1, y)):
-            if q in depth and (q not in tab or (x, y) in tab) and d - depth[q] > POST["line_jump"]:
-                out[x, y] = TONES[name][0 if d - depth[q] > POST["deep_jump"] else 1] + (255,)
-                r, g, b, _ = um[x, y]
-                um[x, y] = (r, g, b, 0)
-                break
+        out[p] = TONES[name][tone] + (255,)
+        r, g, b, _ = um[p]
+        um[p] = (r, g, b, 0)
     # Navy outline round the book without its tabs, so a hidden tab leaves the
     # outline whole; tabs keep only their pixels outside the book and its outline.
     book = {p for p in mat if p not in tab}

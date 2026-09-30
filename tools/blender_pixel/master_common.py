@@ -114,6 +114,44 @@ def constant_ramp(nt, stops: list, x: float, y: float) -> bpy.types.Node:
     return node
 
 
+def new_node(nt, kind: str, **props) -> bpy.types.Node:
+    """A node of `kind` with the given attributes set."""
+    n = nt.nodes.new(kind)
+    for k, v in props.items():
+        setattr(n, k, v)
+    return n
+
+
+def math_node(nt, op: str, a=None, b=None):
+    """ShaderNodeMath output: numbers become input values, sockets are linked, None stays unset."""
+    n = nt.nodes.new("ShaderNodeMath")
+    n.operation = op
+    for i, v in enumerate((a, b)):
+        if isinstance(v, (int, float)):
+            n.inputs[i].default_value = v
+        elif v is not None:
+            nt.links.new(v, n.inputs[i])
+    return n.outputs[0]
+
+
+def view_depth(nt, near: float, span: float):
+    """Socket: the camera view depth mapped to 0..1 over near .. near + span (data passes, Raw)."""
+    cam = nt.nodes.new("ShaderNodeCameraData")
+    return math_node(nt, "DIVIDE", math_node(nt, "SUBTRACT", cam.outputs["View Z Depth"], near), span)
+
+
+def emission_override(name: str) -> tuple[bpy.types.Material, bpy.types.NodeTree, bpy.types.Node]:
+    """A new material whose surface is one Emission node (data passes rendered with the Raw view transform)."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    emit = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(emit.outputs["Emission"], out.inputs["Surface"])
+    return mat, nt, emit
+
+
 def save_png(pixels: np.ndarray, path: Path, non_color: bool) -> bpy.types.Image:
     h, w = pixels.shape[:2]
     img = bpy.data.images.new(path.stem, w, h, alpha=True)
