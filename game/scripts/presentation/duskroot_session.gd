@@ -108,7 +108,13 @@ func _process(delta: float) -> void:
 	app.apply_atmosphere(Clock.night_factor(minute))
 	app.music.set_day_minute(minute)
 	_watch_health()
-	app.ambience.update_state(_biome_here(),Clock.night_factor(minute),str(world.state.weather),app.base!=null and app.base.at_home,app.player.global_position,delta)
+	var biome := _biome_here()
+	var night := Clock.night_factor(minute)
+	var sheltered: bool = app.base!=null and app.base.at_home
+	app.ambience.update_state(biome,night,str(world.state.weather),sheltered,app.player.global_position,delta)
+	# Idle variants and the rest follow the weather, biome and time (user 2026-09-30).
+	app.player.clips.set_surroundings(biome,night,str(world.state.weather),sheltered)
+	app.player.seat.night = night
 	weather_particles.position = app.player.position+Vector3(0,7,0)
 	# No rain inside a home (A4).
 	weather_particles.emitting = app.started and world.state.weather=="rain" and not (app.base!=null and app.base.at_home)
@@ -159,7 +165,6 @@ func day_transition() -> void:
 		return
 	day_seen = int(world.state.day)
 	world.rest("local")
-	app.player.stop_sleep()
 	# A4.5: a morning slept through in a bed keeps the player there.
 	if app.base!=null and app.base.woke_in_bed: app.base.woke_in_bed = false
 	else: app.reset_position()

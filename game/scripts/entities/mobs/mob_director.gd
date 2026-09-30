@@ -13,13 +13,6 @@ const START_CLEARING := 14.0
 ## Two real minutes, whatever the day length.
 const RESPAWN_REAL_SECONDS := 120.0
 const RESPAWN_MINUTES := int(RESPAWN_REAL_SECONDS*Clock.MINUTES_PER_SECOND)
-const PUNCH_DAMAGE := 22.0
-## Player attacks reach this far beyond a slime's body edge (user
-## 2026-09-29: reach counts from the target's edge, so smaller slimes are hit
-## from closer). 1.04 m keeps the old 1.5 m centre reach against a normal
-## slime of the old 0.46 m body.
-const PUNCH_REACH := 1.04
-const PUNCH_HIT_DELAY := 0.18
 const MOOSLING_CHANCE := 0.12
 ## A calm Moosling always lives close to the start so the first loop has one.
 const STARTER_MOOSLING := Vector3(7.0,0.0,-3.0)
@@ -56,7 +49,6 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 	world.chunk_resident.connect(_on_chunk_resident)
 	world.chunk_evicted.connect(_on_chunk_evicted)
 	world.fallback_activated.connect(clear)
-	player.attack_started.connect(_on_player_attack)
 	world.chunk_resident.connect(func(_key: String, _coord: ChunkCoord) -> void: restore_companion(),CONNECT_ONE_SHOT)
 	sync_from_authority()
 
@@ -269,19 +261,6 @@ func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
 	if target==player and brain.state!=SlimeBrain.State.DEAD:
 		if authority.damage_player("local",SlimeBrain.CONTACT_DAMAGE*brain.reach()) and player.has_method("show_hurt"):
 			player.show_hurt(brain.motion.global_position)
-
-func _on_player_attack(_hand: String, direction: String) -> void:
-	await get_tree().create_timer(PUNCH_HIT_DELAY).timeout
-	if not is_instance_valid(player): return
-	# The player faces eight directions; OctantFacing also resolves the four cardinals.
-	var forward: Vector3 = player.movement_vector(OctantFacing.screen_vector(direction),false).normalized()
-	for brain: SlimeBrain in brains.values():
-		if not is_instance_valid(brain) or brain.state==SlimeBrain.State.DEAD: continue
-		var offset := brain.motion.global_position-player.global_position
-		offset.y = 0.0
-		var distance := offset.length()
-		if distance<=PUNCH_REACH+brain.motion.body_radius and (distance<0.3 or offset.normalized().dot(forward)>0.3):
-			brain.take_hit(PUNCH_DAMAGE,player.global_position)
 
 ## Rift-tool slash (A2): hits every live slime whose body edge lies within
 ## `reach` metres of `origin` inside the arc around `forward` (cosine of the

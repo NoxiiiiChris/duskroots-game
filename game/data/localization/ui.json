@@ -31,6 +31,10 @@
   "en": "Sit",
   "de": "Sitzen"
  },
+ "ACTION_WAVE": {
+  "en": "Wave",
+  "de": "Winken"
+ },
  "ACTION_SPRINT": {
   "en": "Run",
   "de": "Rennen"

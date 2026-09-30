@@ -4,6 +4,12 @@ extends RefCounted
 ## Builds deterministic AtlasTexture clips for AnimatedSprite3D/AnimatedSprite2D.
 ## The atlas layout is intentionally data-driven so art replacements keep the
 ## runtime animation contract stable.
+
+## Upper bound of image-sequence clips per asset (a sanity guard against
+## broken registry data): the Rifthollow ships 304 (42 states, mostly in 8
+## directions).
+const MAX_SEQUENCE_CLIPS := 512
+
 static func build_atlas(texture: Texture2D, frame_size: Vector2, clips: Dictionary, atlas_scale: float = 1.0) -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	if frames.has_animation("default"):
@@ -87,7 +93,7 @@ static func validation_errors(texture: Texture2D, frame_size: Vector2, clips: Di
 static func sequence_validation_errors(clips: Dictionary, paths_by_animation: Dictionary, frame_size: Vector2) -> PackedStringArray:
 	if not frame_size.is_finite() or frame_size.x<=0 or frame_size.y<=0:
 		return PackedStringArray(["Invalid sequence frame dimensions."])
-	if clips.is_empty() or clips.size()>128:
+	if clips.is_empty() or clips.size()>MAX_SEQUENCE_CLIPS:
 		return PackedStringArray(["Missing or excessive sequence clips."])
 	for animation_name: String in clips:
 		if not animation_name is String or animation_name.is_empty() or not clips[animation_name] is Dictionary:
