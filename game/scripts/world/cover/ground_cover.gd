@@ -86,7 +86,8 @@ const STYLES := {
 	"stone":{"cell":Vector2i(18,10),"spacing":0.33,"tall_share":0.0,"density":0.6,"stray":0.02,
 		"short":{"painter":"gravel","stiff":true,"px":[2,2,3,4],"on_tones":["5f5d69"],"patch":[5.0,0.4]},
 		"tall":{"painter":"moss","stiff":true,"px":[3,4,5,6],"on_moss":true,
-			"tones":{"outline":"2f4522","shade":"4d6b2c","base":"5f7d34","light":"6b8a3a","high":"86a64a"}},
+			# The painted moss's own tones (cover in the ground's colour).
+			"tones":{"outline":TerrainPresenter.STONE_MOSS[0],"shade":TerrainPresenter.STONE_MOSS[1],"base":TerrainPresenter.STONE_MOSS[2],"light":TerrainPresenter.STONE_MOSS[3],"high":TerrainPresenter.STONE_MOSS[4]}},
 		"grains":["96949f","5f5d69"],
 		"shader":{"dry_share":0.0,"root_px":0.0,"tip_light":Vector3(1.06,1.06,1.08)}},
 }

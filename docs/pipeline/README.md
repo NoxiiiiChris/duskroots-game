@@ -450,7 +450,7 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   (`"on_tones"`, `GroundCoverMasks`) or the world moss: low moss
   cushions (painter `moss`, 3–6 px, `"on_moss"`) only where the tops show
   moss, small gravel clusters (painter `gravel`, 2–3 px) in the
-  flagstones' dark joints inside value-noise scree patches (`"patch"`), and on bare
+  rock ground's cracks (tone `5f5d69`, since A4.7's natural rock tile) inside value-noise scree patches (`"patch"`), and on bare
   stone a `"stray"` 2 % share carries the largest short variant, a single
   larger pebble. All stone kinds are `"stiff"` (INSTANCE_CUSTOM.w: no
   bend, sway, gust or flattening); tussocks of gravel and moss round prop
@@ -462,7 +462,8 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   value-noise fBm over the tops' texel centres (`TerrainTexel`, twin of
   `terrain_texel.gdshaderinc`), 5 m, threshold 0.58,
   per-texel dither, creeping into the joints); the terrain session paints
-  it on a moss-free stone tile (terrain_top.gdshader, A4.7 branch).
+  it on a moss-free stone tile (`terrain_stone_moss.gdshaderinc`, in main
+  since A4.7) and the cushions take its tones (`TerrainPresenter.STONE_MOSS`).
 - Streams (A4.7, terrain session): generator cells with a `"stream"` key
   carry no cover (`GroundCover.cover_of`), their gravel bed stays free.
 - Structures (user 2026-09-29, binding for all current and future cover):

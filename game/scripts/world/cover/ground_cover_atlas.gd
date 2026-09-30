@@ -91,7 +91,7 @@ static func build(texture_set: String, style: Dictionary) -> Image:
 		var own := tones
 		if kind.has("tones"):
 			own = tones.duplicate()
-			for key: String in kind.tones: own[key] = Color.html(str(kind.tones[key]))
+			for key: String in kind.tones: own[key] = _colour(kind.tones[key])
 		match str(kind.painter):
 			"reed": _reed(image,index*cell.x,cell,height,index,own,str(kind.get("head","")))
 			"moss": _moss(image,index*cell.x,cell,height,index,own)
@@ -101,13 +101,17 @@ static func build(texture_set: String, style: Dictionary) -> Image:
 
 ## The set's nest tones as Colors (ground_decals.json), grass defaults for
 ## missing keys; a style's "tones" win (the desert's dry straw on sand,
-## whose sand tones would hide the tufts).
+## whose sand tones would hide the tufts), as hex strings or Colors.
 static func _tones(texture_set: String, style: Dictionary) -> Dictionary:
 	var nest: Dictionary = PropGroundDecal.index().get("sets",{}).get(texture_set,{}).get("nest",{})
 	var own: Dictionary = style.get("tones",{})
 	var tones := {}
-	for key: String in DEFAULT_TONES: tones[key] = Color.html(str(own.get(key,nest.get("tones",{}).get(key,DEFAULT_TONES[key]))))
+	for key: String in DEFAULT_TONES: tones[key] = _colour(own.get(key,nest.get("tones",{}).get(key,DEFAULT_TONES[key])))
 	return tones
+
+## A tone given as a hex string or a Color.
+static func _colour(tone: Variant) -> Color:
+	return tone if tone is Color else Color.html(str(tone))
 
 ## One tuft: a fan of blades from a shared root, back blades darker, tips
 ## light with the odd bright one (the ground texture's clumps, upright).

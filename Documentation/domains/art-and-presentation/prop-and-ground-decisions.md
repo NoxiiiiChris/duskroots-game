@@ -122,6 +122,9 @@ cover): moss is a world-noise field instead of the tile's repeating
 stripes, creeps along the joints, and leaves the flagstones readable under
 it; gravel lies in irregular scree patches. Checked on an in-game preview
 ("Passt"); the terrain session paints the ground moss on a moss-free tile.
+After A4.7 the stone ground is the natural rock tile: gravel follows its
+cracks, and the moss cushions take the painted moss's own tones (same
+colour as the ground).
 
 ## 2026-09-29 — No cover through structures (user decision, binding)
 

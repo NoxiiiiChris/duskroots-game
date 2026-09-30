@@ -23,6 +23,9 @@ const BIOME_FINE_RINGS := 24
 const BIOME_COARSE_STEP := 4
 const BIOME_CLEAR_CELLS := 3
 const BIOME_VIEW_CELLS := 10
+## Steps the open neighbourhood may rise or fall (terrain v6 swamps have no
+## wholly level 7x7 patch).
+const BIOME_CLEAR_STEPS := 1
 ## Wading speed factor on shallow water cells.
 const SHALLOW_SPEED := 0.55
 const POND_SPEED := 0.7
@@ -320,7 +323,7 @@ func _biome_spot(field: TerracedWorldGenerator.Field, at: Vector2i, biome: Strin
 	var level := field.level(at.x,at.y)
 	for j in range(-BIOME_CLEAR_CELLS,BIOME_CLEAR_CELLS+1):
 		for i in range(-BIOME_CLEAR_CELLS,BIOME_CLEAR_CELLS+1):
-			if field.climate(at.x+i,at.y+j)!=biome or field.level(at.x+i,at.y+j)!=level: return false
+			if field.climate(at.x+i,at.y+j)!=biome or absi(field.level(at.x+i,at.y+j)-level)>BIOME_CLEAR_STEPS: return false
 	for k in range(1,BIOME_VIEW_CELLS+1):
 		if field.level(at.x+roundi(toward.x*k),at.y+roundi(toward.z*k))>level: return false
 	var info := field.cell(at.x,at.y)

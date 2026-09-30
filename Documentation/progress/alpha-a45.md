@@ -273,3 +273,12 @@ Verified: three looks captured in the stone biome; stone props via
 at the short cover's mean height, pebbles are lower than grass; bush 44 and
 rock 20 keep a visible but patchy pebble ring); `capture_cover_structures.gd`
 in stone (floor, fence, rug free; quadrant build about 3 ms, as grass).
+
+After the A4.7 merge (2026-09-30): gravel on the natural rock tile's crack
+tone `5f5d69`, moss cushions in the painted moss tones
+(`TerrainPresenter.STONE_MOSS`, `GroundCoverAtlas` takes Colors as tones);
+`GeneratedWorld.biome_point` allows one step of rise in its open
+neighbourhood (v6 swamps have no level 7x7 patch, so the review tools fell
+back to a grass stage). Verified on the real biomes: swamp 15/15 (mud banks
+with reeds to the lake), grass 42/42, snow 34/34, desert 31/31, magic 18/18
+(stage), stone 47/50 (patchy pebble rings as before).
