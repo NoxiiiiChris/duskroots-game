@@ -19,7 +19,7 @@ generated with the **ElevenLabs Sound Effects API** (user decision
 | Actions | **Full list**: digging, hoe, sowing, watering, harvesting, chopping, mining, pickup, punch; **placing** per material group; **fusion** is the current crafting (altar panel); workbench/furnace/cauldron are planned (later) |
 | Rift tool | **Hybrid**: lasso glassy-magical, reshaping earthy with a short eerie tail |
 | Building | **Per material** (wood / stone / metal) |
-| UI character | **Stone + crystal**: soft stone scrapes and bronze clicks, crystal shimmer on important actions (panels are rift artefacts) |
+| UI character | **Warm and muffled** (user 2026-09-30, crystal/glass version hurt the ears): wood, felt, leather, soft stone, low-mid tones; no glass, metal or high frequencies; import adds a low-pass |
 | UI scope | Base UI, artefact panels (core stele, rune chest, fusion altar), Dämmerkodex, map + compass |
 | Notifications | **Two families**: warm for progress, cold/foreign for mystery, and mystery carries a **distant voice** |
 | Unease | **Place + night**: almost never by day, noticeable at night, stronger at rift spots, in the magic biome and in caves |
@@ -218,29 +218,29 @@ length) · **Loop** · **Infl** (prompt influence) · **Bus** · **Prio** ·
 
 | ID | Trigger | Var | Sec | Loop | Infl | Bus | Prio | Prompt |
 |---|---|---|---|---|---|---|---|---|
-| `sfx_ui_hover` | hover | 3 | 0.5 | no | 0.6 | UI | P | Very soft tiny bronze tick with a faint crystal glint, subtle user interface hover, very short, dry |
-| `sfx_ui_click` | confirm / click | 3 | 0.5 | no | 0.6 | UI | P | Small bronze button click on stone, crisp and satisfying, short crystal ping tail, user interface, dry |
-| `sfx_ui_back` | back / cancel | 2 | 0.5 | no | 0.6 | UI | P | Soft low stone tap with a downward bronze click, user interface cancel, very short, dry |
-| `sfx_ui_menu_open` | menu opens | 2 | 0.8 | no | 0.5 | UI | P | Stone tablet sliding open with a soft scrape and a rising crystal shimmer, user interface, dry |
-| `sfx_ui_menu_close` | menu closes | 2 | 0.7 | no | 0.5 | UI | P | Stone tablet sliding shut with a soft scrape and a falling crystal shimmer, user interface, dry |
-| `sfx_ui_tab` | tab switch | 3 | 0.5 | no | 0.6 | UI | P | Quick light stone slide and bronze detent click, user interface tab switch, very short, dry |
-| `sfx_ui_radial_open` | radial menu opens | 2 | 0.6 | no | 0.5 | UI | P | Short circular crystal whirl opening outward, soft airy magical swish, user interface, dry |
-| `sfx_ui_radial_select` | radial entry selected | 3 | 0.5 | no | 0.6 | UI | P | Small crystal notch clicking into place, bright but soft, user interface, very short, dry |
-| `sfx_ui_slider` | slider step | 2 | 0.5 | no | 0.6 | UI | P | Tiny bronze ratchet tick, user interface slider step, very short, dry |
-| `sfx_ui_error` | error / not possible | 2 | 0.5 | no | 0.6 | UI | P | Two muted low stone knocks, gentle negative user interface feedback, dry |
-| `sfx_ui_pause` | pause in / out | 2 | 1 | no | 0.4 | UI | P | World sound muffling into stillness, a soft low crystal tone holding in time, user interface pause, dry |
-| `sfx_ui_save` | game saved | 2 | 1.2 | no | 0.5 | UI | P | Soft rune being engraved in stone followed by a calm warm crystal chime, user interface save, dry |
-| `sfx_ui_core_open` | core stele unfolds | 2 | 1 | no | 0.4 | UI | P | Ancient slate stele unfolding, stone plates shifting and crystal rings turning with a sapphire hum, dry |
-| `sfx_ui_core_close` | core stele folds | 2 | 0.8 | no | 0.4 | UI | P | Stone plates folding back together, crystal rings settling with a fading hum, dry |
-| `sfx_ui_core_upgrade` | core stage ring upgraded | 2 | 2 | no | 0.4 | UI | P | Stone ring locking into a higher stage, heavy grind then a bright rising crystal bloom, rewarding, dry |
-| `sfx_ui_chest_open` | rune chest panel opens | 2 | 0.8 | no | 0.5 | UI | P | Rune casket opening with a stone lid lift and glowing rune shimmer, user interface, dry |
-| `sfx_ui_chest_close` | rune chest panel closes | 2 | 0.7 | no | 0.5 | UI | P | Rune casket lid closing with a soft stone clack and a dimming shimmer, user interface, dry |
-| `sfx_ui_store` | store into a chest | 3 | 0.5 | no | 0.6 | UI | P | Small object placed into a stone grid slot, soft click with a faint crystal glint, very short, dry |
-| `sfx_ui_take` | take from a chest | 3 | 0.5 | no | 0.6 | UI | P | Small object lifted out of a stone slot, soft slide and light pop, very short, dry |
-| `sfx_ui_quick_store` | quick-store all | 2 | 1 | no | 0.5 | UI | P | Rapid cascade of small objects clicking into stone slots, ending in a soft crystal chime, dry |
-| `sfx_ui_fusion_open` | fusion altar opens | 2 | 1 | no | 0.4 | UI | P | Ancient altar awakening, two stone crucibles grinding into place and faint channels glowing with a warm hum, dry |
-| `sfx_ui_fusion_close` | fusion altar closes | 2 | 0.8 | no | 0.4 | UI | P | Stone altar going dormant, crucibles settling and a warm hum fading out, dry |
-| `sfx_ui_count_tick` | numbers count up | 2 | 0.5 | no | 0.6 | UI | P | Tiny bright crystal counting tick, very short, dry |
+| `sfx_ui_hover` | hover | 3 | 0.5 | no | 0.6 | UI | P | Very short soft tap of a fingertip on a felt-covered wooden board, gentle muffled tick, clearly audible, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_click` | confirm / click | 3 | 0.5 | no | 0.6 | UI | P | Short soft click of a small wooden button pressed into leather, muffled round thock, clearly audible, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_back` | back / cancel | 2 | 0.5 | no | 0.6 | UI | P | Short soft low knock of a wooden block set down on cloth, slightly lower and duller than a click, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_menu_open` | menu opens | 2 | 0.8 | no | 0.5 | UI | P | Heavy book-like stone tablet opening, soft low slide with a warm muffled wooden thump at the end, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_menu_close` | menu closes | 2 | 0.7 | no | 0.5 | UI | P | Soft low slide of a stone tablet closing with a gentle muffled thump on felt, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_tab` | tab switch | 3 | 0.5 | no | 0.6 | UI | P | Quick soft page-like shuffle of thick paper and a tiny wooden tap, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_radial_open` | radial menu opens | 2 | 0.6 | no | 0.5 | UI | P | Soft airy low whoosh of cloth swept in a circle, gentle and round, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_radial_select` | radial entry selected | 3 | 0.5 | no | 0.6 | UI | P | Single low wooden knock on a thick oak table top, short and soft, clearly audible, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_slider` | slider step | 2 | 0.5 | no | 0.6 | UI | P | Deep soft tick of a wooden peg pressed into a padded board, very short low tock, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_error` | error / not possible | 2 | 0.5 | no | 0.6 | UI | P | Two soft low dull knocks on a wooden table, gentle negative feedback, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_pause` | pause in / out | 2 | 1 | no | 0.4 | UI | P | Soft low warm breath of air settling into stillness with a deep muffled wooden tone, calm, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_save` | game saved | 2 | 1.2 | no | 0.5 | UI | P | Calm warm low tone of a soft wooden mallet on a padded frame drum, gentle and reassuring, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_core_open` | core stele unfolds | 2 | 1 | no | 0.4 | UI | P | Ancient slate stele unfolding, soft low stone plates shifting and a warm deep hum, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_core_close` | core stele folds | 2 | 0.8 | no | 0.4 | UI | P | Stone plates softly folding back together with a warm deep hum fading out, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_core_upgrade` | core stage ring upgraded | 2 | 2 | no | 0.4 | UI | P | Stone ring locking into place with a deep soft grind, then a warm low rising hum like a soft wooden flute swell, rewarding, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_chest_open` | rune chest panel opens | 2 | 0.8 | no | 0.5 | UI | P | Soft wooden casket lid lifting on leather hinges, low creak and gentle thump, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_chest_close` | rune chest panel closes | 2 | 0.7 | no | 0.5 | UI | P | Soft wooden casket lid closing onto felt, gentle low thump, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_store` | store into a chest | 3 | 0.5 | no | 0.6 | UI | P | Small soft object placed into a cloth-lined wooden slot, short muffled pat, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_take` | take from a chest | 3 | 0.5 | no | 0.6 | UI | P | Small soft object lifted out of a cloth-lined wooden slot, short muffled slide and pat, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_quick_store` | quick-store all | 2 | 1 | no | 0.5 | UI | P | Quick soft cascade of small objects dropping into cloth-lined wooden slots, muffled pats ending in a low wooden tap, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_fusion_open` | fusion altar opens | 2 | 1 | no | 0.4 | UI | P | Ancient stone altar awakening, two stone bowls grinding softly into place and a warm low hum rising, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_fusion_close` | fusion altar closes | 2 | 0.8 | no | 0.4 | UI | P | Stone altar going dormant, bowls settling softly and a warm low hum fading, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_count_tick` | numbers count up | 2 | 0.5 | no | 0.6 | UI | P | Tiny soft muffled wooden tick, very short, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_codex_open` | Dämmerkodex opens | 2 | 1.5 | no | 0.5 | UI | P | Heavy old leather-bound book opening, thick cover creak and pages fanning, close-mic, dry |
 | `sfx_codex_close` | Dämmerkodex closes | 2 | 1 | no | 0.5 | UI | P | Heavy old book closing with a soft leather thump, close-mic, dry |
 | `sfx_codex_page` | page turn | 6 | 0.7 | no | 0.6 | UI | P | Single thick parchment page turning in an old book, crisp paper flip, close-mic, dry |

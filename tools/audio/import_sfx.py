@@ -42,6 +42,9 @@ LOOP_LUFS = -24.0
 SILENCE_DB = -50
 FADE_S = 0.005
 OGG_QUALITY = "6"
+## Id prefix -> low-pass cutoff (Hz): the menu sounds stay warm and never
+## sharp (user 2026-09-30).
+LOWPASS_HZ = {"sfx_ui_": 5000}
 
 
 def run(cmd: list[str]) -> str:
@@ -60,7 +63,14 @@ def measure(path: Path) -> tuple[float, float]:
     return as_float(lufs[-1]) if lufs else -120.0, as_float(peak[-1]) if peak else -120.0
 
 
-def process(source: Path, target: Path, loop: bool) -> None:
+def lowpass_for(event_id: str) -> str:
+    for prefix, cutoff in LOWPASS_HZ.items():
+        if event_id.startswith(prefix):
+            return f"lowpass=f={cutoff}:p=2,"
+    return ""
+
+
+def process(source: Path, target: Path, loop: bool, event_id: str) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp) / "stage.wav"
         if loop:
@@ -68,7 +78,7 @@ def process(source: Path, target: Path, loop: bool) -> None:
             lufs, peak = measure(stage)
             gain = min(LOOP_LUFS - lufs, PEAK_DBFS - peak)
         else:
-            trim = (f"silenceremove=start_periods=1:start_threshold={SILENCE_DB}dB,areverse,"
+            trim = (lowpass_for(event_id) + f"silenceremove=start_periods=1:start_threshold={SILENCE_DB}dB,areverse,"
                     f"silenceremove=start_periods=1:start_threshold={SILENCE_DB}dB,"
                     f"afade=t=in:d={FADE_S},areverse,afade=t=in:d={FADE_S}")
             run(["ffmpeg", "-y", "-hide_banner", "-i", str(source), "-af", trim, "-ac", "1", "-ar", str(SAMPLE_RATE), str(stage)])
@@ -108,7 +118,7 @@ def main() -> None:
             source = REVIEW_DIR / key
             target = SFX_DIR / event["id"] / (Path(key).stem + ".ogg")
             if args.force or not target.exists() or target.stat().st_mtime < source.stat().st_mtime:
-                process(source, target, event["loop"])
+                process(source, target, event["loop"], event["id"])
                 encoded += 1
             res_path = "res://" + target.relative_to(GAME_DIR).as_posix()
             files.append(res_path)
