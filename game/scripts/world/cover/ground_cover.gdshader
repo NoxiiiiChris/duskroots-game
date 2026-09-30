@@ -99,8 +99,11 @@ void vertex() {
 	float fray = terrain_value_noise(vec2(dot(origin.xz, vec2(-along.y, along.x)), stepped * 0.3) / 3.0) * 0.35;
 	gust = step(1.0 - gust_width, fract(dot(origin.xz, along) / gust_metres - stepped * gust_speed / gust_metres + fray)) * min(wind_px, 1.0);
 	float with_wind = dot(along, right) >= 0.0 ? 1.0 : -1.0;
-	shift_px = clamp(dot(push, right), -1.0, 1.0) * bend_px + wave * wind_px + gust * with_wind;
-	squash = floor(clamp(flat_amount, 0.0, 1.0) * flatten_most * 4.0 + 0.5) / 4.0;
+	// Stiff kinds (INSTANCE_CUSTOM.w: moss, gravel) neither bend nor sway.
+	float sway = 1.0 - INSTANCE_CUSTOM.w;
+	gust *= sway;
+	shift_px = (clamp(dot(push, right), -1.0, 1.0) * bend_px + wave * wind_px + gust * with_wind) * sway;
+	squash = floor(clamp(flat_amount, 0.0, 1.0) * flatten_most * 4.0 + 0.5) / 4.0 * sway;
 	variant = INSTANCE_CUSTOM.x;
 	mirrored = INSTANCE_CUSTOM.y;
 	depth_bias = max(INSTANCE_CUSTOM.z, actor_depth_bias(origin, view_yaw));

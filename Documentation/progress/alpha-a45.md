@@ -256,3 +256,20 @@ structures are looked up only on the columns they stand on, the layer
 samples per column instead of per vertex. Verified: `tests/capture_cover_structures.gd` in grass, snow and
 desert (built / removed).
 
+## Stone ground cover (2026-09-29, queue 4 continued)
+
+User decisions: look A (moss cushions on the moss, gravel in the joints,
+rare single pebbles), stiff + grey grains. Code: painters `moss` and
+`gravel` (`GroundCoverAtlas`, per-kind `tones`), per-kind `on_tones` and
+style `stray` (tile tone masks moved to `GroundCoverMasks`), `stiff` kinds
+(instance custom w, `ground_cover.gdshader`). Natural pattern (user): world
+moss field `terrain_moss.gdshaderinc` / `TerrainMoss` on the tops' texel
+grid (`TerrainTexel`, the GDScript twin of `terrain_texel.gdshaderinc`),
+a shared contract with the A4.7 terrain session, which paints the moss in
+terrain_top.gdshader on a moss-free stone tile; moss cushions `on_moss`,
+gravel `patch`; low props keep only the low moss cushions in their stand.
+Verified: three looks captured in the stone biome; stone props via
+`capture_cover_props.gd`, 48 of 50 pass (the foot band there is now capped
+at the short cover's mean height, pebbles are lower than grass; bush 44 and
+rock 20 keep a visible but patchy pebble ring); `capture_cover_structures.gd`
+in stone (floor, fence, rug free; quadrant build about 3 ms, as grass).

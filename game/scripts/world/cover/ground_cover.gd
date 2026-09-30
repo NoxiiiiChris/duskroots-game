@@ -75,13 +75,30 @@ const STYLES := {
 		"tones":{"outline":"6e5832","shade":"927a44","base":"ad9150","light":"c6a860","high":"dcc27e"},
 		"grains":["f2cf93","c28a4a"],"burst":["f8e2b0","b77e40"],"particle_lift":0.08,
 		"shader":{"dry_share":0.5,"root_px":1.0}},
+	# Stone (user 2026-09-29, look A, "starr + Körnchen", grown naturally):
+	# hard ground, no layer; low moss cushions on the tops' world moss
+	# (TerrainMoss, not the tile's repeating stripes), gravel in the
+	# flagstones' joints inside irregular scree patches, the odd larger
+	# pebble on bare stone, all stiff (no bend, no sway); grey grains while
+	# walking.
+	"stone":{"cell":Vector2i(18,10),"spacing":0.33,"tall_share":0.0,"density":0.6,"stray":0.02,
+		"short":{"painter":"gravel","stiff":true,"px":[2,2,3,4],"on_tones":["34323c"],"patch":[5.0,0.4]},
+		"tall":{"painter":"moss","stiff":true,"px":[3,4,5,6],"on_moss":true,
+			"tones":{"outline":"2f4522","shade":"4d6b2c","base":"5f7d34","light":"6b8a3a","high":"86a64a"}},
+		"grains":["96949f","5f5d69"],
+		"shader":{"dry_share":0.0,"root_px":0.0,"tip_light":Vector3(1.06,1.06,1.08)}},
 }
 ## Free ground (user 2026-09-29: free spots where water lies, grown
 ## naturally): texels of a set's ground tile in its "free_tones" (the
 ## swamp's wet patches), grown by FREE_MARGIN texels, carry no cover; a
 ## clearing noise opens bare patches on a style's "clearing" share of the
 ## ground, thinning out over CLEARING_FADE at their edges. Outside them a
-## style's "density" share of the tufts grows (sparse cover: desert).
+## style's "density" share of the tufts grows (sparse cover: desert). A
+## variant kind with "on_tones" grows only on those texels of the ground
+## tile (stone: gravel in the joints), a short kind's "patch" [metres,
+## share] only inside value-noise patches of that share (scree), a tall
+## kind "on_moss" only on the tops' world moss (TerrainMoss); off them a
+## style's "stray" share carries its largest short variant (the odd pebble).
 const FREE_MARGIN := 1
 ## Ponds and puddles (the chunk's pools) are free too; cover grows right up
 ## to their outline (user 2026-09-29: reeds to the water's edge).
@@ -89,19 +106,21 @@ const POOL_MARGIN := 0.05
 ## A pool's outline reaches at most this many radii from its centre
 ## (TerracedWorldGenerator.pool_distance: 1 + 0.16 + 0.09 + 0.06).
 const POOL_LOBES := 1.31
-## cos of the tops' fixed 45 degree screen yaw (terrain_texel) and the
-## texels across one ground tile.
-const YAW_COS := 0.70710678
-const TILE_TEXELS := roundi(TerrainPresenter.TOP_TILE_METRES*TerrainCliffRelief.TEXELS)
 const CLEARING_METRES := 6.0
 const CLEARING_FADE := 0.1
 ## Tall patches: value noise over PATCH_METRES cells.
 const PATCH_METRES := 5.0
-## Hash salts of the patch and clearing noises and the clearing edge jitter.
+## Hash salts of the patch and clearing noises, the clearing edge jitter,
+## the density thinning, the stray pebbles and the short kind's patches.
 const PATCH_SALT := 31
 const CLEARING_SALT := 53
 const CLEARING_JITTER_SALT := 59
 const DENSITY_SALT := 61
+const STRAY_SALT := 67
+## The variant a stray lies as: the last (largest) short one, the stone's
+## lone pebble (GroundCoverAtlas PEBBLE_ALONE_PX).
+const STRAY_VARIANT := SHORT_VARIANTS-1
+const SHORT_PATCH_SALT := 73
 ## The height grid's margin round a quadrant (m).
 const GRID_PAD := 1.0
 ## A 1 m height cell steeper than this carries no tufts (terrace edges).
@@ -121,7 +140,6 @@ static var _tuft_list: Array[ShaderMaterial] = []
 static var _layer_list: Array[ShaderMaterial] = []
 static var _slowest_drift := -1.0
 static var _meshes: Dictionary = {}      # texture set -> QuadMesh
-static var _free: Dictionary = {}        # texture set -> PackedByteArray (tile texels, 1 = free)
 ## The prints of the layer sets (snow, desert): one map, fed by GroundCoverField
 ## (client-side presentation state, like the materials).
 static var _trail: GroundCoverTrail
@@ -170,7 +188,7 @@ static func try_look(texture_set: String, style: Dictionary) -> void:
 	_layer_list.clear()
 	_slowest_drift = -1.0
 	_meshes.erase(texture_set)
-	_free.erase(texture_set)
+	GroundCoverMasks.forget(texture_set)
 
 ## The shared tuft material of a covered set with tufts (GroundCoverField
 ## updates the actor/trail uniforms of all of them).
@@ -320,7 +338,16 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 		var tall_share: float = style.tall_share
 		var clearing := float(style.get("clearing",0.0))
 		var density := float(style.get("density",1.0))
-		var free_mask := _free_mask(texture_set)
+		var free_mask := GroundCoverMasks.tone_mask(texture_set,GroundCoverMasks.FREE,style.get("free_tones",[]),FREE_MARGIN)
+		var short_on := GroundCoverMasks.tone_mask(texture_set,GroundCoverMasks.SHORT,style.short.get("on_tones",[]),0)
+		var tall_on := GroundCoverMasks.tone_mask(texture_set,GroundCoverMasks.TALL,style.tall.get("on_tones",[]),0)
+		var tall_moss := bool(style.tall.get("on_moss",false))
+		var short_patch: Array = style.short.get("patch",[])
+		var short_patches := {}
+		var bound := not short_on.is_empty() or not tall_on.is_empty() or tall_moss
+		var texels := bound or not free_mask.is_empty()
+		var stray := float(style.get("stray",0.0))
+		var low_tall := _low_tall(style)
 		var clearings := {}
 		# The last row and column may start inside and jitter out: kept only
 		# while the tuft stays in the quadrant (no sparse seam at its edge).
@@ -347,13 +374,33 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 				var local := Vector3(x-offset.x,y-offset.y,z-offset.z)
 				var bucket: Array = buckets[GroundCoverProps.bucket_of(origin,size,x,z)]
 				if GroundCoverProps.inside_solid(bucket[0],local): continue
+				# The tops' texel under the tuft (tile masks, the world moss).
+				var px := TerrainTexel.texel(x,z) if texels else Vector2.ZERO
 				# Free ground and clearings stay bare, except in a prop's tussock.
-				var bare := free_at(free_mask,x,z) or (clearing>0.0 and _noise(x,z,CLEARING_METRES,CLEARING_SALT,clearings)<clearing+CLEARING_FADE*_hash(seed_x+i,seed_z+j,CLEARING_JITTER_SALT)) \
+				var bare := GroundCoverMasks.at(free_mask,px) or (clearing>0.0 and _noise(x,z,CLEARING_METRES,CLEARING_SALT,clearings)<clearing+CLEARING_FADE*_hash(seed_x+i,seed_z+j,CLEARING_JITTER_SALT)) \
 					or (density<1.0 and _hash(seed_x+i,seed_z+j,DENSITY_SALT)>=density)
-				if bare and not GroundCoverProps.in_tussock(bucket[1],local): continue
-				var tall: bool = _noise(x,z,PATCH_METRES,PATCH_SALT,patches)>1.0-tall_share and not GroundCoverProps.in_low_stand(bucket[1],local)
+				var tussock := GroundCoverProps.in_tussock(bucket[1],local)
+				if bare and not tussock: continue
+				var tall := tall_share>0.0 and _noise(x,z,PATCH_METRES,PATCH_SALT,patches)>1.0-tall_share
 				var pick := float((bits >> 16) & 0x7F)/128.0
-				var variant := SHORT_VARIANTS+int(pick*TALL_VARIANTS) if tall else int(pick*SHORT_VARIANTS)
+				var stray_pebble := false
+				var low := GroundCoverProps.in_low_stand(bucket[1],local)
+				var tall_count := TALL_VARIANTS
+				if bound:
+					# Kinds bound to the ground (stone: moss cushions on the
+					# world moss, gravel in the joints of its scree patches);
+					# elsewhere only the odd stray pebble and the tussock.
+					if (tall_moss and TerrainMoss.at(px)) or GroundCoverMasks.at(tall_on,px):
+						# Moss in a low stand: only the low cushions (never
+						# gravel on the moss).
+						if low: tall_count = low_tall
+						if tall_count==0: continue
+						tall = true
+					elif tussock or (GroundCoverMasks.at(short_on,px) and (short_patch.is_empty() or _noise(x,z,float(short_patch[0]),SHORT_PATCH_SALT,short_patches)<float(short_patch[1]))): tall = false
+					elif _hash(seed_x+i,seed_z+j,STRAY_SALT)<stray: stray_pebble = true
+					else: continue
+				elif low: tall = false
+				var variant := SHORT_VARIANTS+int(pick*tall_count) if tall else (STRAY_VARIANT if stray_pebble else int(pick*SHORT_VARIANTS))
 				# Field tufts stand where they grow; only the rim (below) grows
 				# over a prop's base.
 				_add(spots,texture_set,[local,variant,float((bits >> 23) & 1),0.0,(cell[1] as Color)*GroundCoverProps.contact_shade(bucket[2],local)])
@@ -395,13 +442,30 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 			var spot: Array = list[index]
 			multimesh.set_instance_transform(index,Transform3D(basis,spot[0]))
 			multimesh.set_instance_color(index,spot[4])
-			multimesh.set_instance_custom_data(index,Color(float(spot[1]),float(spot[2]),float(spot[3]),0.0))
+			multimesh.set_instance_custom_data(index,Color(float(spot[1]),float(spot[2]),float(spot[3]),_stiffness(texture_set,int(spot[1]))))
 		var instance := MultiMeshInstance3D.new()
 		instance.name = texture_set
 		instance.multimesh = multimesh
 		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(instance)
 	return node
+
+## Tall variants a low prop's stand keeps: the leading ones no taller than
+## the tallest short one (stone's small moss cushions; none for grass).
+static func _low_tall(style: Dictionary) -> int:
+	var limit: int = (style.short.px as Array).max()
+	var result := 0
+	for height: int in style.tall.px:
+		if height>limit: break
+		result += 1
+	return result
+
+## 1 for a variant of a stiff kind (moss, gravel: no bend, no sway in the
+## shader), else 0.
+static func _stiffness(texture_set: String, variant: int) -> float:
+	var style := style_of(texture_set)
+	var kind: Dictionary = style.tall if variant>=SHORT_VARIANTS else style.short
+	return 1.0 if bool(kind.get("stiff",false)) else 0.0
 
 static func _add(spots: Dictionary, texture_set: String, spot: Array) -> void:
 	if not spots.has(texture_set): spots[texture_set] = []
@@ -539,41 +603,3 @@ static func in_pool(pools: Array, x: float, z: float) -> bool:
 		if TerracedWorldGenerator.pool_distance(pool,x,z)*float(pool.radius)<POOL_MARGIN: return true
 	return false
 
-## A set's free texels over its ground tile (TerrainPresenter PACK_DIR
-## "<set>_top.png"): its free tones, grown by FREE_MARGIN; empty without.
-static func _free_mask(texture_set: String) -> PackedByteArray:
-	if _free.has(texture_set): return _free[texture_set]
-	var mask := PackedByteArray()
-	var tones := {}
-	for tone: String in style_of(texture_set).get("free_tones",[]): tones[tone] = true
-	var path := top_tile_path(texture_set)
-	if not tones.is_empty() and ResourceLoader.exists(path):
-		var image := (load(path) as Texture2D).get_image()
-		if image.is_compressed(): image.decompress()
-		image.convert(Image.FORMAT_RGB8)
-		var size := TILE_TEXELS
-		if image.get_size()!=Vector2i(size,size): image.resize(size,size,Image.INTERPOLATE_NEAREST)
-		# Tones as packed 0xRRGGBB, compared on the raw bytes.
-		var wanted := {}
-		for tone: String in tones: wanted[tone.hex_to_int()] = true
-		var data := image.get_data()
-		mask.resize(size*size)
-		for y in range(size):
-			for x in range(size):
-				var at := (y*size+x)*3
-				if not wanted.has((data[at] << 16) | (data[at+1] << 8) | data[at+2]): continue
-				for dy in range(-FREE_MARGIN,FREE_MARGIN+1):
-					for dx in range(-FREE_MARGIN,FREE_MARGIN+1):
-						mask[posmod(y+dy,size)*size+posmod(x+dx,size)] = 1
-	_free[texture_set] = mask
-	return mask
-
-## True where the ground tile shows a free texel at (x, z): the tops'
-## screen-aligned texel grid (terrain_texel.gdshaderinc), one tile per
-## TOP_TILE_METRES of screen metres.
-static func free_at(mask: PackedByteArray, x: float, z: float) -> bool:
-	if mask.is_empty(): return false
-	var size := TILE_TEXELS
-	var column := floori((x-z)*YAW_COS*TerrainCliffRelief.TEXELS)
-	var row := floori((x+z)*TerrainCliffRelief.GROUND_ROWS*YAW_COS*TerrainCliffRelief.TEXELS)
-	return mask[posmod(row,size)*size+posmod(column,size)]==1

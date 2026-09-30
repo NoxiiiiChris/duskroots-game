@@ -348,7 +348,7 @@ shadows and the slime contact reach follow the visible size (values in the
 mob scripts). Until A7 the creature texels are finer than the player's; A7
 re-renders them at the player's density (user decision).
 
-### Standing ground cover and ground contact (2026-09-28, grass first; swamp, magic, snow and desert 2026-09-29)
+### Standing ground cover and ground contact (2026-09-28, grass first; swamp, magic, snow, desert and stone 2026-09-29)
 
 User rule (binding): the grass is higher and everything standing in it,
 creatures and props, stands IN it (feet and bases covered, no second decal or
@@ -445,6 +445,24 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   prop's foot; sand grains while walking (`PARTICLES` kind `grains`) and a
   sand burst on landing. The desert already has footstep dust puffs
   (`FootstepDust`). Checked: 31 desert props stand in the sand.
+- Stone (user 2026-09-29, look A of three, "starr + Körnchen"): hard
+  ground without a layer. Variant kinds bound to the ground tile's tones
+  (`"on_tones"`, `GroundCoverMasks`) or the world moss: low moss
+  cushions (painter `moss`, 3–6 px, `"on_moss"`) only where the tops show
+  moss, small gravel clusters (painter `gravel`, 2–3 px) in the
+  flagstones' dark joints inside value-noise scree patches (`"patch"`), and on bare
+  stone a `"stray"` 2 % share carries the largest short variant, a single
+  larger pebble. All stone kinds are `"stiff"` (INSTANCE_CUSTOM.w: no
+  bend, sway, gust or flattening); tussocks of gravel and moss round prop
+  feet (in a low prop's stand only the moss cushions no taller than the
+  gravel); grey grains while walking (`grains`), no prints. The user asked for
+  a much more naturally generated pattern: the stone tile's painted moss
+  repeated every 8 m as stripes, so moss is now a **world moss field**
+  (`terrain_moss.gdshaderinc` + its exact GDScript twin `TerrainMoss`:
+  value-noise fBm over the tops' texel centres (`TerrainTexel`, twin of
+  `terrain_texel.gdshaderinc`), 5 m, threshold 0.58,
+  per-texel dither, creeping into the joints); the terrain session paints
+  it on a moss-free stone tile (terrain_top.gdshader, A4.7 branch).
 - Streams (A4.7, terrain session): generator cells with a `"stream"` key
   carry no cover (`GroundCover.cover_of`), their gravel bed stays free.
 - Structures (user 2026-09-29, binding for all current and future cover):

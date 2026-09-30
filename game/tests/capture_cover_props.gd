@@ -11,7 +11,8 @@ extends SceneTree
 ##   flagged - every tuft flat magenta
 ##   heights - the prop's pixels by the true height of their 3D point
 ##             (world_prop_wind.gdshader debug_ground, twice)
-## foot: share of the lowest FOOT_METRES of every mask column standing on
+## foot: share of the lowest FOOT_METRES (or the short cover's mean height,
+## if lower: stone's pebbles) of every mask column standing on
 ## the ground (true point at most GroundCoverProps.RIM_FLOAT high) that grass
 ## covers; through: share of the prop's pixels higher than the tallest tuft
 ## plus THROUGH_MARGIN (so no tuft can be in front of them) that the cover
@@ -35,6 +36,7 @@ var directory := ""
 var biomes: PackedStringArray
 var texture_set := ""
 var through_metres := 0.0
+var foot_metres := FOOT_METRES
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -57,6 +59,9 @@ func run() -> void:
 	texture_set = TerrainPresenter.SURFACES[biomes[0]][0]
 	# Above the cover's highest point nothing of it can stand in front.
 	through_metres = GroundCover.cover_height(texture_set)+THROUGH_MARGIN
+	if GroundCover.has_tufts(texture_set):
+		var short_px: Array = GroundCover.style_of(texture_set).short.px
+		foot_metres = minf(FOOT_METRES,float(short_px.reduce(func(sum: int, px: int) -> int: return sum+px,0))/short_px.size()/GroundCover.PX_PER_METRE)
 	directory = ProjectSettings.globalize_path("res://../artifacts/cover-props/"+biomes[0])
 	DirAccess.make_dir_recursive_absolute(directory)
 	app.session.time_frozen = true
@@ -208,7 +213,7 @@ func measure(ground: Image, bare: Image, flagged: Image, on_ground: Image, below
 	var w := bare.get_width()
 	var h := bare.get_height()
 	var per_metre := h/size*0.8165
-	var foot_px := maxi(2,roundi(FOOT_METRES*per_metre))
+	var foot_px := maxi(2,roundi(foot_metres*per_metre))
 	var lowest_of := PackedInt32Array()
 	lowest_of.resize(w)
 	for x in range(w):

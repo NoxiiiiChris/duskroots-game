@@ -108,6 +108,21 @@ terrain, so higher sand would bury the feet on every crest. Checked: 31
 desert props stand in the sand. Stream beds stay free of every cover
 (terrain session, A4.7).
 
+## 2026-09-29 — Stone: moss on the moss, gravel in the joints (user decision)
+
+A first try scattered gravel evenly over the flagstones and read as noise.
+The cover now follows the ground tile: low moss cushions grow only on the
+tile's painted moss, small gravel collects in the dark joints between the
+flagstones, and a rare single pebble lies on bare stone. Of three densities
+the user chose **look A** (medium) and **stiff + grains**: nothing sways,
+walking kicks up a few grey grains; hard ground, no sinking, no prints.
+Tussocks of gravel and moss round every prop's foot. The user then asked
+for a much more naturally generated pattern (both the ground and the
+cover): moss is a world-noise field instead of the tile's repeating
+stripes, creeps along the joints, and leaves the flagstones readable under
+it; gravel lies in irregular scree patches. Checked on an in-game preview
+("Passt"); the terrain session paints the ground moss on a moss-free tile.
+
 ## 2026-09-29 — No cover through structures (user decision, binding)
 
 Ground cover, snow and sand never grow through player-built pieces, floors
