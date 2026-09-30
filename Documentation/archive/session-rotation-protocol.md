@@ -72,7 +72,7 @@ not guess or run it repeatedly.
 
 Before rotation, update the affected domain documents and the project-state,
 issue, milestone, development and validation records. Append one entry to
-[`progress/session-handoffs.md`](../progress/session-handoffs.md) containing:
+[`progress/session-handoffs.md`](progress/session-handoffs.md) containing:
 
 - predecessor task ID and successor task ID when known;
 - active Goal and exact phase/milestone;

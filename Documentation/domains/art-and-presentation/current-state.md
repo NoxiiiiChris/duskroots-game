@@ -16,8 +16,8 @@ while the upstream GPU precision stage remains Unknown. Final opt-in diagnostics
 532 / original 3 FAIL on each of Forward+ and Compatibility, 155 verified files
 each. The separate 24 Compatibility receiver failures remain. No further pixel
 investigation; R3 Partially Implemented, full ART-03 NOT_RUN. Independent R4 data
-work is authorized by [this decision](../../rebaseline/R3-render-deferral-R4-data-entry.md).
-[Exact evidence](../../rebaseline/R3-checker-cause-isolation.md).
+work is authorized by [this decision](../../archive/rebaseline/R3-render-deferral-R4-data-entry.md).
+[Exact evidence](../../archive/rebaseline/R3-checker-cause-isolation.md).
 
 
 Combined moving raster/subtle-curve fixture: **FAIL**, 136 checks / 3 raster
@@ -25,11 +25,11 @@ failures on both Forward+ and Compatibility. Full Forward+ spike: 558 checks /
 those same 3 failures, no additional errors. Fixed marker, negative-control,
 near-field collision and exact restoration checks pass; four checker pixels
 violate the unchanged raster contract. No production activation or full ART-03
-closure. [Exact attempts and next diagnostic](../../rebaseline/R3-combined-curve-raster.md).
+closure. [Exact attempts and next diagnostic](../../archive/rebaseline/R3-combined-curve-raster.md).
 
 Successor subtle-profile full spikes: Forward+ 422 PASS; Compatibility 422
 checks / same 24 receiver failures. Each has 107 verified capture hashes.
-[2026-09-12 qualification](../../rebaseline/R3-successor-qualification-2026-09-12.md).
+[2026-09-12 qualification](../../archive/rebaseline/R3-successor-qualification-2026-09-12.md).
 
 Status: `Partially Implemented`.
 
@@ -49,7 +49,7 @@ effects need N/S/E/W, with individual motion-derived timing.
 Local curve presentation now has a validated profile, actual terrain vertex
 deformation, synchronized rigid sprite/reference offsets and GPU
 projection/restoration/collision probes. This is test-only, not a curved
-production world or accepted art. [Latest evidence and failed attempts](../../rebaseline/R3-curve-presentation.md).
+production world or accepted art. [Latest evidence and failed attempts](../../archive/rebaseline/R3-curve-presentation.md).
 
 Counts in the older raster/shadow slices below are historical checkpoints;
 use the linked curve record for the latest complete spike results.
@@ -58,13 +58,13 @@ An explicit local raster candidate now passes 209 math/negative checks and
 isolated 32-PPM 1×/2× diagonal GPU comparisons. Final Mobile/Forward+ spike
 338 PASS; Compatibility still has 24 receiver failures. The candidate is not
 used by the production camera, and full smooth-zoom/light/post-process/curve
-pixel qualification remains NOT_RUN. [Evidence](../../rebaseline/R3-render-backend-decision.md).
+pixel qualification remains NOT_RUN. [Evidence](../../archive/rebaseline/R3-render-backend-decision.md).
 
 R3 LIGHT-02/03/04 now have measured GPU caster/roof evidence on an isolated
 neutral receiver, including shadow-disabled controls. The expanded spike passes
 249 checks on Mobile/Forward+; Compatibility retains its 24 depth-mapped
 receiver failures. No production camera/shader/art changes or full pixel-art
-approval. [Scope](../../rebaseline/R3-render-backend-decision.md).
+approval. [Scope](../../archive/rebaseline/R3-render-backend-decision.md).
 
 The current sprite-driven spatial 2.5D runtime, orthographic camera, filter and
 flashlight exist. A new versioned asset registry, binding Rifthollow style
@@ -95,7 +95,7 @@ aura, night gating, pulse, colour tuning and a local rift light. The
 sprite-driven energy-tool system remains `Planned`. Curve presentation
 is `Partially Implemented` as an isolated local diagnostic; production-world
 integration remains `Planned`. Neither is implied by the body shader.
-[Curve scope](../../rebaseline/R3-curve-presentation.md).
+[Curve scope](../../archive/rebaseline/R3-curve-presentation.md).
 
 The `Deprecated` populated valley and sprite fixture paths were removed in R1.
 R2 removed inventory UI and unused item-icon adapters. Both full gates preserve
@@ -116,9 +116,9 @@ Full local Mobile and Forward+ preservation suites now each pass 606 checks
 with 136 fresh hash-verified files. Sampled images show preserved player/HUD
 presentation; this does not constitute exhaustive visual or backend approval.
 Its simple blockout bakes are not approved pixel art. See
-[backend evidence](../../rebaseline/R3-render-backend-decision.md).
+[backend evidence](../../archive/rebaseline/R3-render-backend-decision.md).
 Reference 3D is not a selectable production alternative. See the
-[R3 handoff](../../rebaseline/R3-world-substrate.md) for remaining gates.
+[R3 handoff](../../archive/rebaseline/R3-world-substrate.md) for remaining gates.
 
 Seed-derived shader globe previews are `Planned` post-R4 only. Any upstream
 PixelPlanets component must be commit-pinned, isolated from world rendering,

@@ -251,6 +251,7 @@ The private build for invited players. Server package and co-op hardening: Docke
 Exit criteria:
 
 - Smoke tests on exported builds.
+- Every exported build ships the Godot licence and the third-party notices (the in-game credits name Godot and MIT already; carried over from the archived execution record, user 2026-09-30).
 
 Open questions (ask the user):
 

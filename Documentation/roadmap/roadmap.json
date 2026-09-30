@@ -416,7 +416,8 @@
       "when": "target Spring 2027",
       "summary": "The private build for invited players. Server package and co-op hardening: Docker image, native binary and systemd, PufferPanel template, RCON, web panel, backups and restore, scheduled restarts, metrics, world upload and download, server list with favourites, reconnect, the full adversarial suite. Windows and macOS exports with signing and notarization, crash logs, the tutorial, licences (the tile pack is replaced by own art before, see the props and world-art track). QOL: bug-report key, UI scale and text size, colour-independent element cues, toggle instead of hold, screen shake and flash off, controller rebinding, separate volume sliders. The Steam Playtest app, store assets, the AI disclosure and the Valve review moved to the alpha release.",
       "exit": [
-        "Smoke tests on exported builds."
+        "Smoke tests on exported builds.",
+        "Every exported build ships the Godot licence and the third-party notices (the in-game credits name Godot and MIT already; carried over from the archived execution record, user 2026-09-30)."
       ],
       "open": [
         "Minimum target hardware for Windows and macOS (also the basis of the final performance test).",

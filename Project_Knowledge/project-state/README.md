@@ -13,22 +13,24 @@ Updated at every phase end (CLAUDE.md §5):
 - [03 Open work](03-open-work.md)
 - [06 Validation status](06-validation-status.md)
 
-## Codex-era pages
+## Codex-era pages (archived)
 
-Not maintained since 2026-09-23; historical evidence only:
-[01 Module map](01-module-map.md),
-[02 Implemented capabilities](02-implemented-capabilities.md),
-[04 Known risks](04-known-risks.md),
-[05 Integration map](05-integration-map.md),
-[07 Milestone status](07-milestone-status.md) (M0-M8, no longer used),
-[08 Global issue overview](08-issue-overview.md).
+Not maintained since 2026-09-23 and moved to `history/2026-09-23/` on
+2026-09-30; historical evidence only:
+[01 Module map](history/2026-09-23/01-module-map.md),
+[02 Implemented capabilities](history/2026-09-23/02-implemented-capabilities.md),
+[04 Known risks](history/2026-09-23/04-known-risks.md),
+[05 Integration map](history/2026-09-23/05-integration-map.md),
+[07 Milestone status](history/2026-09-23/07-milestone-status.md) (M0-M8, no longer used),
+[08 Global issue overview](history/2026-09-23/08-issue-overview.md).
 
 ## History
 
 - 2026-09-23: the former [current state](history/2026-09-23/00-current-state.md),
   [open work](history/2026-09-23/03-open-work.md) and
   [validation status](history/2026-09-23/06-validation-status.md) before the
-  plan restructure of 2026-09-30.
+  plan restructure of 2026-09-30, with the Codex-era pages above
+  ([index of all nine pages](history/2026-09-23/README.md)).
 - 2026-09-12: [deprecated state pages](history/2026-09-12/README.md).
 - [Snapshots policy](snapshots/README.md).
 

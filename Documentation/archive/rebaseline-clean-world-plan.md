@@ -16,7 +16,7 @@ below permits separate candidate work without concurrent shared-file writes.
 
 1. [x] Reconcile repository truth and writer state; keep R3/R4 partial and
    freeze active assets/reference hashes. Evidence:
-   [migration baseline](../rebaseline/sprite-fusion-migration-baseline-2026-09-20.md).
+   [migration baseline](rebaseline/sprite-fusion-migration-baseline-2026-09-20.md).
 2. [x] Persist the supplied
    [Sprite-Fusion migration specification](sprite-fusion-migration.md) and
    link it from the existing project/agent routers.
@@ -24,7 +24,7 @@ below permits separate candidate work without concurrent shared-file writes.
    existing decision sources.
 4. [x] Complete the repository-wide KEEP/MIGRATE/REPAIR/DELETE inventory with
    concrete call sites, imports and UIDs. Evidence:
-   [migration inventory](../rebaseline/sprite-fusion-migration-inventory-2026-09-20.md).
+   [migration inventory](rebaseline/sprite-fusion-migration-inventory-2026-09-20.md).
 5. [x] Repair contradictory core and domain documentation and standardize the
    presentation terminology. Repaired inventory rows `DOC-04`, `DOC-05`,
    `DOC-06`, `DOC-10` and `DOC-13` without runtime/provider/asset mutation.
@@ -141,20 +141,20 @@ public Generator-v1 identity, with complete Ledger and generator snapshots.
 Focused2 and sole aggregate PASS. All17 prior R4 contracts/sources/UIDs/goldens frozen.
 Accepted private Ledger validation is LOCAL, never historical authenticity or wire/save authority.
 No generator execution, workers, Manager or production effect.
-[Current contract and evidence](../rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Current contract and evidence](rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 2026-09-12 user-authorized exception: the R3 checker and Compatibility receiver
 risks are deferred and remain unaccepted. Independent content-free R4 data
 engineering may proceed; R3 remains Partially Implemented and R4 is Partially Implemented.
 No further checker investigation in this path; no production renderer/art
-activation. [Decision and exact R4 entry/exit](../rebaseline/R3-render-deferral-R4-data-entry.md).
+activation. [Decision and exact R4 entry/exit](rebaseline/R3-render-deferral-R4-data-entry.md).
 
 
 Status: `Partially Implemented`. R0/R1/R2 are `Implemented`; R3 is `Partially Implemented`; R4 is `Partially Implemented`.
 Architecture-v2 specification synchronized 2026-09-11.
 Fresh baseline, dependency map, tested recovery and carried risks:
-[R0 handoff](../rebaseline/R0-baseline.md).
-Clean-world removal, initial-HUD fix and full gate: [R1 handoff](../rebaseline/R1-clean-shell.md).
+[R0 handoff](rebaseline/R0-baseline.md).
+Clean-world removal, initial-HUD fix and full gate: [R1 handoff](rebaseline/R1-clean-shell.md).
 
 This is the canonical transition plan from the current populated local farming
 prototype to the clean Duskroots runtime foundation. It does not claim that the
