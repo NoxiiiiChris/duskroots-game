@@ -17,7 +17,8 @@ below), and since
 climb, terrain test, lean `check.py`; `98b7122d`), the stone moss
 (`9bb5c66b`), the merge of `main` into the branch (`5ac3ebde`) and the water
 review and rework (`de0b88f9`, `12c50c40`). The phase-end performance check
-followed; the branch was **merged into `main` on 2026-09-30 (`c68c8cdc`)**.
+followed; the branch was **merged into `main` on 2026-09-30 (`c68c8cdc`)**,
+and the user closed the phase the same day.
 Performance work is deferred to the final test before the alpha release
 (user 2026-09-30, [performance.md](performance.md)). Next (user interviews
 2026-09-30): phase A4.8 Depth and water (water behaviour when editing and
