@@ -1,9 +1,9 @@
 # Duskroot TikTok clips (Remotion)
 
 Portrait promo clips (1080x1920, 60 fps), one composition per clip and language:
-`Waterfall-EN/DE` (clip 03, cozy night) and `Moosling-EN/DE` (clip 04, meet the
-Moosling). Clips 01 and 02 are archived outside the project
-(`~/Desktop/Duskroot_Archive/2026-09-29_tiktok_promo_clips_01_02.zip`).
+`Waterfall-EN/DE` (clip 03, cozy night). Delivered clips are archived outside
+the project with their scripts once posted (`~/Desktop/Duskroot_Archive/`:
+`2026-09-29_tiktok_promo_clips_01_02.zip`, `2026-09-30_tiktok_promo_clip_04.zip`).
 
 ## Binding rules (user 2026-09-29)
 
@@ -30,28 +30,23 @@ track). Close the Godot editor on the same checkout first:
 
 ```bash
 /Applications/Godot.app/Contents/MacOS/Godot --path game --fixed-fps 60 \
-  --script res://tests/capture_promo_clip.gd -- moosling
+  --script res://tests/capture_promo_clip.gd -- waterfall
 ```
 
 Frames land in `artifacts/promo/<clip>/`; copy the folder to
 `public/footage/<clip>/`. Add `stride=30` for a quick framing check. The
-waterfall clip needs the A4.7 stream network (capture from a checkout of that
-branch).
+waterfall clip needs the A4.7 connected water (commit `eeb117e9` or later,
+seed 1): capture from a checkout of that state.
 
-The Moosling clip's concealed Dämmerkodex card is rendered per language with
-the clip's findings:
-
-```bash
-DUSK_CODEX_LANG=en DUSK_CODEX_PROGRESS=$PWD/promo/tiktok/tools/codex_progress_moosling.json \
-  python3 tools/blender_pixel/ui/dusk_codex/cards.py
-cp build/codex/cards/ancients_sylvaroth_0.png promo/tiktok/public/footage/moosling/sylvaroth_card_en.png
-```
+Book pages or cards (Dämmerkodex) for a clip are rendered per language with
+`DUSK_CODEX_LANG=en|de` and the clip's findings in `DUSK_CODEX_PROGRESS`
+(`tools/blender_pixel/ui/dusk_codex/cards.py`).
 
 ## Preview and render
 
 ```bash
 npx remotion studio
-npx remotion render Moosling-EN out/Duskroot_Moosling_EN.mp4
+npx remotion render Waterfall-EN out/Duskroot_Waterfall_EN.mp4
 ```
 
 Captions and camera moves follow the beats in `events.json`, so a recapture

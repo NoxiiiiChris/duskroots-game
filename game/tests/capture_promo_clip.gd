@@ -5,13 +5,12 @@ extends SceneTree
 ## frame rate so game time advances exactly one frame per saved image.
 ## Usage: Godot --path game --fixed-fps 60 --script res://tests/capture_promo_clip.gd -- <clip> [seed=1] [minute=<clip default>] [stride=1]
 ## Clips (their choreography in tests/promo/promo_<clip>.gd):
-## waterfall (a quiet night beside the tallest nearby waterfall that faces the
-## camera; needs the A4.7 stream network, generator.stream_network());
-## moosling (the starter Moosling grows curious, comes close, trusts, is tamed,
-## follows a few steps, then the light turns to dusk).
+## waterfall (a quiet night beside a waterfall in the stone country; needs
+## the A4.7 connected water and seed 1).
 ## Binding for every clip (user 2026-09-29): no HUD, no world UI labels, the
 ## flashlight off, the rift tool away; mobs off unless the clip is about one.
-## Clips 01/02 (terraform, Dämmerkodex) are archived outside the project.
+## Clips 01, 02 and 04 (terraform, Dämmerkodex, Moosling) are archived
+## outside the project.
 ## Writes artifacts/promo/<clip>/f_00000.png ... and events.json (frame of each
 ## beat, and an optional per-frame screen track, for the edit); ffmpeg /
 ## Remotion take over from there.
@@ -20,11 +19,10 @@ const SIZE := Vector2i(1080,1920)
 ## The game window keeps the same 9:16 frustum at half size (fits any screen).
 const WINDOW := Vector2i(540,960)
 ## Per clip: choreography, time of day (minutes), ortho height (m) and whether
-## it keeps mobs. Rifthollow's 192 px frame (3.4 m) lands on exactly 3x texels
-## at 11.33 m (1920 px); the Moosling (0.0105 m texels) on exactly 3x at 6.74 m.
+## it keeps mobs ("mobs": true). The waterfall at 14 m keeps fall and player
+## clear of the portrait edges (TikTok's buttons sit on the right).
 const CLIPS := {
-	"waterfall":{"script":preload("res://tests/promo/promo_waterfall.gd"),"minute":1350,"zoom":11.33},
-	"moosling":{"script":preload("res://tests/promo/promo_moosling.gd"),"minute":960,"zoom":6.74,"mobs":true},
+	"waterfall":{"script":preload("res://tests/promo/promo_waterfall.gd"),"minute":1380,"zoom":14.0},
 }
 ## World UI (Label3D prompts, tags) moves to this render layer, which the
 ## portrait camera does not draw; swept every UI_SWEEP_FRAMES frames.

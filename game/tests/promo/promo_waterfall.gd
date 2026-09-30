@@ -1,24 +1,25 @@
 extends RefCounted
-## Promo clip "waterfall" (tests/capture_promo_clip.gd): a quiet night by the
-## tallest fall in the flat stone mountains near the spawn whose drop faces the
-## camera, the player beside its pool in profile. One "start" beat.
+## Promo clip "waterfall" (tests/capture_promo_clip.gd): a quiet night by a
+## waterfall in the flat stone mountains, the player beside its plunge pool
+## in profile. One "start" beat. Needs the A4.7 connected water (plunge
+## pools, curtain and spray, commit eeb117e9) and seed 1.
 
-## Waterfall: search regions around the spawn, the smallest drop (0.25 m
-## steps), how much a step outweighs a metre of distance, where the player
-## stands (m out from the foot, m to screen right), how far the frame leans
-## from the fall toward the player (0..1), and the clip length (13 s).
-const FALL_REGIONS := 6
-const FALL_BIOMES := ["stone","mountain"]
-const FALL_MIN_STEPS := 4
-const FALL_STEP_SCORE := 25.0
-const FALL_STAND_OUT := 2.5
-const FALL_STAND_SIDE := 1.5
-const FALL_DRY_TRIES := 8
-const FALL_FRAME_PLAYER := 0.35
+## The fall the terrain session built and checked for this clip (seed 1,
+## stone country): the foot of its 3.75 m drop, its low side toward the camera.
+const FALL_FOOT := Vector3(-283.0,2.0,37.0)
+const FALL_HEIGHT := 3.75
+## Where the player stands: screen metres beside the foot (tried outward
+## until dry ground at the pool's level), a little toward the camera.
+const FALL_STAND_SIDE := 2.5
+const FALL_STAND_OUT := 0.5
+const FALL_STAND_STEP := 0.5
+const FALL_STAND_TRIES := 10
+## Ground the player may stand on: at most this many 0.25 m steps off the foot.
+const FALL_STAND_LEVELS := 2
+## How far the frame leans from the fall toward the player (0..1), and the
+## clip length (13 s).
+const FALL_FRAME_PLAYER := 0.42
 const FALL_FRAMES := 780
-## The fall lies screen-left of the player (FALL_STAND_SIDE): face it in profile.
-const FALL_FACING := "west"
-
 
 ## The capture (tests/capture_promo_clip.gd): frames, beats, camera and helpers.
 var cap
@@ -29,61 +30,41 @@ func _init(capture: Object) -> void:
 	app = capture.app
 
 func run() -> bool:
-	var fall: Variant = _find_fall()
-	if fall==null:
-		push_error("No waterfall facing the camera near the spawn")
+	var stand: Variant = _stand()
+	if stand==null:
+		push_error("No dry ground beside the waterfall at %s (seed 1, commit eeb117e9?)" % FALL_FOOT)
 		return false
-	var top: Vector3 = fall.top
-	var foot: Vector3 = fall.foot
-	var down: Vector3 = fall.down
-	# Beside the pool, toward the camera and a little to screen right.
-	var right := Vector3(1,0,0) if absf(down.x)<0.5 else Vector3(0,0,-1)
-	var authority: TerrainEditAuthority = app.world_root.authority
-	var stand := foot+down*FALL_STAND_OUT+right*FALL_STAND_SIDE
-	for i in range(FALL_DRY_TRIES):
-		if authority.water(TerrainEdits.column_at(stand.x,stand.z))==TerrainEdits.NO_WATER: break
-		stand += right*TerrainEdits.COLUMN_METRES
 	await cap.go(stand)
 	await cap.land()
 	# In profile toward the fall (a back view read as a keyhole shape).
-	app.player.facing = FALL_FACING
-	cap.frame_on = (top+foot)*0.5+(app.player.global_position-foot)*FALL_FRAME_PLAYER
+	var side := CardinalFacing.world_to_screen(FALL_FOOT-app.player.global_position).x
+	app.player.facing = "east" if side>0.0 else "west"
+	var top := FALL_FOOT+Vector3.UP*FALL_HEIGHT
+	cap.frame_on = (top+FALL_FOOT)*0.5+(app.player.global_position-FALL_FOOT)*FALL_FRAME_PLAYER
 	for i in range(cap.SETTLE_FRAMES): await cap.step()
-	print("Waterfall: drop %d steps, top %s foot %s, player %s" % [fall.drop,top,foot,app.player.global_position])
+	print("Waterfall: foot %s, player %s facing %s" % [FALL_FOOT,app.player.global_position,app.player.facing])
 	cap.recording = true
 	cap.mark("start")
 	for i in range(FALL_FRAMES): await cap.step()
 	cap.recording = false
 	return true
 
-## The tallest stream drop in the stone country near the spawn (user: the
-## flat stone mountains) with its low side east or south (facing the
-## camera): {top, foot, down} or null.
-func _find_fall() -> Variant:
+## A dry spot at the pool's level beside the foot, screen right first:
+## the player's position or null.
+func _stand() -> Variant:
 	var generator: TerracedWorldGenerator = app.world_root.runtime.generator
-	if not generator.has_method("stream_network"):
-		push_error("This build has no stream network (A4.7 streams)")
-		return null
-	var streams: Object = generator.call("stream_network")
-	var region_cells: int = streams.get_script().get_script_constant_map()["REGION_CELLS"]
 	var field := TerracedWorldGenerator.Field.new(generator)
+	var authority: TerrainEditAuthority = app.world_root.authority
 	var cell := TerrainPresenter.CELL_METRES
-	var spawn: Vector3 = app.player.position
-	var home := Vector2i(floori(spawn.x/cell/region_cells),floori(spawn.z/cell/region_cells))
-	var best: Variant = null
-	for dy in range(-FALL_REGIONS,FALL_REGIONS+1):
-		for dx in range(-FALL_REGIONS,FALL_REGIONS+1):
-			var trace: Array = streams.call("trace",generator,home+Vector2i(dx,dy))
-			for i in range(trace.size()-1):
-				var a: Vector2i = trace[i]
-				var b: Vector2i = trace[i+1]
-				var drop := field.level(a.x,a.y)-field.level(b.x,b.y)
-				if drop<FALL_MIN_STEPS or not (b-a) in [Vector2i(1,0),Vector2i(0,1)]: continue
-				if not FALL_BIOMES.has(field.biome(a.x,a.y)) and not FALL_BIOMES.has(field.biome(b.x,b.y)): continue
-				var foot := Vector3((a.x+b.x+1)*cell*0.5,field.level(b.x,b.y)*TerracedWorldGenerator.STEP_METRES,(a.y+b.y+1)*cell*0.5)
-				var distance := Vector2(foot.x-spawn.x,foot.z-spawn.z).length()
-				var score := drop*FALL_STEP_SCORE-distance
-				if best==null or score>float(best.score):
-					best = {"score":score,"drop":drop,"foot":foot,"top":foot+Vector3.UP*drop*TerracedWorldGenerator.STEP_METRES,
-						"down":Vector3(b.x-a.x,0,b.y-a.y)}
-	return best
+	var foot_level := roundi(FALL_FOOT.y/TerracedWorldGenerator.STEP_METRES)
+	var out := CardinalFacing.screen_to_world(Vector2(0,1))*FALL_STAND_OUT
+	for sign: float in [1.0,-1.0]:
+		var side := CardinalFacing.screen_to_world(Vector2(sign,0))
+		for i in range(FALL_STAND_TRIES):
+			var at := FALL_FOOT+out+side*(FALL_STAND_SIDE+i*FALL_STAND_STEP)
+			var column := TerrainEdits.column_at(at.x,at.z)
+			if authority.water(column)!=TerrainEdits.NO_WATER or field.stream(floori(at.x/cell),floori(at.z/cell))!=0: continue
+			var level := authority.height(column)
+			if absi(level-foot_level)<=FALL_STAND_LEVELS:
+				return Vector3(at.x,level*TerracedWorldGenerator.STEP_METRES,at.z)
+	return null

@@ -1,5 +1,4 @@
 import { Composition } from "remotion";
-import { Moosling, mooslingMetadata } from "./clips/Moosling";
 import { Waterfall, waterfallMetadata } from "./clips/Waterfall";
 import { VIDEO } from "./brand";
 
@@ -20,19 +19,6 @@ export const RemotionRoot: React.FC = () => (
         durationInFrames={FPS}
         defaultProps={{ lang, sourceFrames: FPS }}
         calculateMetadata={waterfallMetadata}
-      />
-    ))}
-    {LANGS.map((lang) => (
-      <Composition
-        key={`moosling-${lang}`}
-        id={`Moosling-${lang.toUpperCase()}`}
-        component={Moosling}
-        width={WIDTH}
-        height={HEIGHT}
-        fps={FPS}
-        durationInFrames={FPS}
-        defaultProps={{ lang, beats: [], track: [], sourceFrames: FPS }}
-        calculateMetadata={mooslingMetadata}
       />
     ))}
   </>

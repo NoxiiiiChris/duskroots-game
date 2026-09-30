@@ -26,13 +26,5 @@
     "traces_total": 5,
     "bond_open": 1,
     "resonance": 0.175
-  },
-  "eisklang": {
-    "discovered": false,
-    "traces": 1
-  },
-  "sandecho": {
-    "discovered": false,
-    "traces": 1
   }
 }
