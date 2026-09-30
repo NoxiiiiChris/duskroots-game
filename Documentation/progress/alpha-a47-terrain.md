@@ -605,6 +605,38 @@ session (user 2026-09-30).
   masses, 0.7-1.4 m columns, 0.1-0.3 m chamfers); foot rubble and rim tufts
   as scattered modules are an option for later.
 
+## Phase-end performance check (2026-09-30, quiet machine, after merging main)
+
+Editor build, M4, seed 1 unless noted:
+- World start: seeds 2 / 3 / 1: 3.8 / 3.4 / 3.1 s (deadline 10 s; earlier
+  3.7-4.8 s).
+- Mesher (`bench_terrain_mesher.gd -- 1,2`, headless, per chunk):
+  - seed 1: tall 261 ms (worst 449), lowland 212 ms (worst 412);
+  - seed 2: tall 478 ms (worst 836), lowland 350 ms (worst 622; the taller
+    massifs since `d6b4b362`);
+  - per-cell pit rebuild 13-16 ms (worst 49).
+  Worker-thread time.
+- Ground cover per 8 m quadrant, main thread: 2.4-5.4 ms mean, worst 12.5 ms
+  (vs 2.7-4.6 ms before the bare-ground and pool rules).
+- Frame time (1280x800 window, vsync off, window on top, zoom 21): 18-21 ms
+  at every spot (forest, grass, stone, mountain fall, mouth, swamp).
+  **The 60 fps floor is missed.**
+  - Isolation (interleaved, median of three, grass): sun shadows with 4
+    splits 21.3 ms; with 2 splits 18.9 ms (no visible difference); without
+    shadows 13.4 ms; all meshes hidden ~2.5 ms.
+  - The directional shadow max distance (80 or 50 m) made no difference.
+  - The 3D view renders at 3366x2104 pixels (~7 M per frame) for a 1280x800
+    window.
+  - Single, non-interleaved readings varied up to 2x (GPU clock states):
+    compare only interleaved runs.
+- User decision 2026-09-30: merge A4.7 now; a fresh, focused **performance
+  session** before the A4.8 build. Its levers:
+  - the internal 3D render resolution (to the pixel look);
+  - shadows (2 splits, fewer casters);
+  - the terrain top shader cost;
+  - the ground cover (feed it the mesher's real-edge values).
+  Target: stable 60 fps, before/after shots for every change.
+
 ## Open (state 2026-09-30; ask when reached, do not decide)
 
 Order decided by the user 2026-09-29 (alpha-plan §3.2).

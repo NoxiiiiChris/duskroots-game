@@ -1332,3 +1332,14 @@ opened, copied or changed. Historical graphics archives remain separate.
   regression. No unrequested asset repair or promotion occurred.
 
 The existing 37 acceptance IDs are unchanged. R3/M2 and release are not complete.
+- 2026-09-30 A4.7 phase-end performance check (quiet machine, merged with
+  main):
+  - World start 3.1-3.8 s.
+  - Mesher 212-478 ms per chunk (editor build, worker threads).
+  - Cover 2.4-5.4 ms per quadrant.
+  - **Frame time 18-21 ms at 1280x800**, so the 60 fps floor is missed.
+    Shadows cost ~8 ms and the 3D view renders ~7 M pixels. A dedicated
+    performance session follows (user decision). Details:
+    Documentation/progress/alpha-a47-terrain.md, "Phase-end performance
+    check".
+
