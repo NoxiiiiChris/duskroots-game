@@ -14,7 +14,8 @@ extends RefCounted
 ## 0 at the origin for any seed, so without it every world spawned on the
 ## same flat 2 m meadow.
 ## Climate fields pick biomes; lakes keep the cell grid as their shore (frozen
-## in snow); rounded ponds and puddles are placed per chunk.
+## in snow); rounded ponds and puddles are placed per chunk, lava lakes in the
+## ash fields of the stone mountains.
 ## Pure data: no scene, asset or global RNG owner. Noise objects live per call.
 
 ## Rules version (WorldDescriptor.GENERATOR_VERSION counts the world format
@@ -58,6 +59,10 @@ const STONE_MASK := 0.45
 const STONE_METRES := 9.0
 const SNOW_METRES := 17.0
 const COLD := -0.42
+## Ash fields (fragment mobs, user 2026-09-29): small volcanic patches inside
+## the stone mountains where the "ash" noise peaks above ASH_THRESHOLD; the
+## Glutkaefer lives there, lava lakes lie in them (pools "lava").
+const ASH_THRESHOLD := 0.34
 ## Flat climates (fraction of the hills removed): desert and swamp tendencies.
 const DESERT_HEAT := Vector2(0.12,0.28)
 const DESERT_DRY := Vector2(-0.15,0.0)
@@ -67,21 +72,30 @@ const MIN_RAMP_RISE := 4
 const MAX_RAMP_RISE := 6
 ## Noise domain offsets per seed lie within this many metres of the origin.
 const DOMAIN_SPAN := 50000
-const LAYERS := ["continent","detail","temperature","moisture","grove","mountain_mask","mountain","cliff_zone","ramp_zone","micro"]
+const LAYERS := ["continent","detail","temperature","moisture","grove","mountain_mask","mountain","cliff_zone","ramp_zone","micro","ash"]
 ## Noise per layer: wavelength (m) and fBm octaves.
 const LAYER_NOISE := {"continent":Vector2(800,3),"detail":Vector2(160,5),"temperature":Vector2(700,3),"moisture":Vector2(550,3),
 	"grove":Vector2(100,2),"mountain_mask":Vector2(1400,2),"mountain":Vector2(350,4),"cliff_zone":Vector2(420,2),
-	"ramp_zone":Vector2(110,2),"micro":Vector2(40,2)}
+	"ramp_zone":Vector2(110,2),"micro":Vector2(40,2),"ash":Vector2(90,2)}
 ## Continuous height (m) below which lakes form; lake surfaces sit at step 0.
 const WATER_METRES := 0.0
 const DEEP_METRES := 1.4
 const RAMP_ODDS := 4
 ## Biomes generated in the world ("magic" is built but not generated yet).
-const BIOMES := ["grass","grove","forest","stone","snow","desert","swamp"]
+const BIOMES := ["grass","grove","forest","stone","snow","desert","swamp","ash"]
 const DIRS := {"n":Vector2i(0,-1),"e":Vector2i(1,0),"s":Vector2i(0,1),"w":Vector2i(-1,0)}
 const OPPOSITE := {"n":"s","e":"w","s":"n","w":"e"}
 const SIDES := {"n":["e","w"],"s":["e","w"],"e":["n","s"],"w":["n","s"]}
-const POOL_SPECS := {"pond":{"min":1.4,"max":3.2},"puddle":{"min":0.4,"max":1.1}}
+## "reach": how far (radius units) the pool and its decal extend; it must lie
+## on flat, level ground that far. Lava's cracks run into the ash beyond the
+## outline (terrain_lava.gdshader crack_reach), so it needs more.
+const POOL_SPECS := {"pond":{"min":1.4,"max":3.2,"reach":1.3},"puddle":{"min":0.4,"max":1.1,"reach":1.3},
+	"lava":{"min":1.8,"max":3.6,"reach":1.65}}
+## An edit this close to a pool outline (radius units) removes the pool.
+const POOL_EDIT_REACH := 0.35
+## Ash chunks hold a lava lake (the first pool slot) with this chance and no
+## water pools (user 2026-09-29: lava lakes in the ash fields).
+const LAVA_CHANCE := 0.55
 
 var _seed: WorldSeed
 var _world := ""
@@ -136,6 +150,7 @@ class Field:
 	var cliff_zone: FastNoiseLite
 	var ramp_zone: FastNoiseLite
 	var micro: FastNoiseLite
+	var ash: FastNoiseLite
 	var shapes := {}
 	var raw := {}
 	var levels := {}
@@ -231,7 +246,7 @@ class Field:
 		var result := "grass"
 		var rocky := shape(x,y).y>STONE_MASK or h>STONE_METRES
 		if h>SNOW_METRES or (rocky and t<COLD): result = "snow"
-		elif rocky: result = "stone"
+		elif rocky: result = "ash" if ash.get_noise_2d(wx,wz)>ASH_THRESHOLD else "stone"
 		elif t>0.22 and m<-0.05: result = "desert"
 		elif m>0.3 and h<2.0: result = "swamp"
 		elif m>0.08: result = "forest"
@@ -400,31 +415,44 @@ func pools(coord: ChunkCoord) -> Array[Dictionary]:
 		# No pools in deserts; snow freezes open ground, so none there either.
 		if biome=="desert" or biome=="snow": continue
 		var chance := (0.45 if biome=="swamp" else 0.16) if kind=="pond" else (0.2 if biome=="swamp" else 0.3)
+		if biome=="ash":
+			if index!=0: continue
+			kind = "lava"
+			chance = LAVA_CHANCE
 		if roll>=chance: continue
 		var spec: Dictionary = POOL_SPECS[kind]
 		var radius: float = spec.min+digest.substr(4,4).hex_to_int()/65536.0*(spec.max-spec.min)
-		var margin := radius*1.3+0.5
+		var reach: float = spec.reach
+		var margin := radius*reach+0.5
 		var x: float = coord.x*chunk_m+margin+digest.substr(8,4).hex_to_int()/65536.0*(chunk_m-2.0*margin)
 		var z: float = coord.y*chunk_m+margin+digest.substr(12,4).hex_to_int()/65536.0*(chunk_m-2.0*margin)
 		var level := -1
 		var fits := true
-		for gy in range(floori((z-radius*1.3)/_metres),floori((z+radius*1.3)/_metres)+1):
-			for gx in range(floori((x-radius*1.3)/_metres),floori((x+radius*1.3)/_metres)+1):
+		for gy in range(floori((z-radius*reach)/_metres),floori((z+radius*reach)/_metres)+1):
+			for gx in range(floori((x-radius*reach)/_metres),floori((x+radius*reach)/_metres)+1):
 				var info := field.cell(gx,gy)
 				if info.kind!="ground" or info.biome=="beach" or (level>=0 and info.level!=level): fits = false
 				level = int(info.level)
 		if not fits: continue
 		var overlaps := false
 		for other: Dictionary in result:
-			if Vector2(x-other.x,z-other.z).length()<radius*1.3+float(other.radius)*1.3+0.4: overlaps = true
+			if Vector2(x-other.x,z-other.z).length()<radius*reach+float(other.radius)*float(other.reach)+0.4: overlaps = true
 		if overlaps: continue
-		result.append({"x":x,"z":z,"radius":radius,"kind":kind,"level":level,
+		result.append({"x":x,"z":z,"radius":radius,"reach":reach,"kind":kind,"level":level,
 			"phase":Vector3(digest.substr(16,4).hex_to_int()/65536.0,digest.substr(20,4).hex_to_int()/65536.0,
 				digest.substr(24,4).hex_to_int()/65536.0)*TAU})
 	return result
 
 ## Rounded, lobed pool outline shared by the pool shaders and gameplay:
 ## negative inside, positive outside (in radius units).
+## Whether a terrain edit (columns of TerrainEdits) touches the pool outline:
+## such a pool is gone, for the look and for gameplay alike.
+static func pool_touched(pool: Dictionary, edit_columns: Dictionary) -> bool:
+	for column: Vector2i in edit_columns:
+		var centre := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+		if pool_distance(pool,centre.x,centre.y)<POOL_EDIT_REACH: return true
+	return false
+
 static func pool_distance(pool: Dictionary, x: float, z: float) -> float:
 	var offset := Vector2(x-float(pool.x),z-float(pool.z))
 	var angle := offset.angle()

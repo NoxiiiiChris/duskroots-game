@@ -1,6 +1,6 @@
 {
  "character": "eisschnepfe",
- "profile": "duskroot_pixel_creature_224",
+ "profile": "duskroot_pixel_creature_320",
  "blend": "art/blender/creatures/eisschnepfe/eisschnepfe_master.blend",
  "direction_root": "EISSCHNEPFE_ROOT",
  "rig": "EISSCHNEPFE_RIG",
@@ -19,7 +19,8 @@
   "codex": "takes over the teaser entry eisklang",
   "model_gate_2026_09_29": "GLB unchanged (user); size as fitted in source_model",
   "look_2026_09_29": "look A Standard chosen from A (standard) / B (chunky: lone pixels removed, 1-px top rim light) / C (B + contrast 1.25, saturation 1.3, gain 1.05)",
-  "glow_2026_09_29": "user 2026-09-29: eyes, chest crystal and a faint rime on the wing tips glow"
+  "glow_2026_09_29": "user 2026-09-29: eyes, chest crystal and a faint rime on the wing tips glow",
+  "rig_gate_2026_09_29": "rig approved by the user from the clay stress sheet"
  },
  "source_model": {
   "file": "art/blender/creatures/eisschnepfe/source/eisschnepfe_source.glb",
@@ -36,7 +37,14 @@
   "game_pixel_size": 0.0079,
   "game_pixel_size_note": "game AnimatedSprite3D pixel_size; master metres = real metres x (profile metres per px / game_pixel_size)",
   "ground_band": 0.03,
-  "texture_size": 1024
+  "texture_size": 1024,
+  "centre": {
+   "joints": [
+    "Bone_007.head",
+    "Bone_011.head"
+   ]
+  },
+  "centre_note": "between the two feet: the lower tail touches the ground behind the bird, so the ground-contact centre sat off the body (rig gate 2026-09-29)"
  },
  "light": {
   "note": "Toon light: diffuse (key + rim of the render rig) -> Shader to RGB -> constant ramp of multipliers on the texture colour; pixelpost then snaps every colour to the palette (Moosling values as the start)",
@@ -113,27 +121,626 @@
   "layout_note": "labelled on the sheet: S SW W NW (top), E SE N NE (bottom)",
   "margin": 4,
   "frame_fit": {
-   "frame": 224,
-   "ground_row": 184,
+   "frame": 320,
+   "ground_row": 236,
    "south_height_px": 127,
    "note": "South height of the static render (model gate 2026-09-29)"
   }
  },
- "canonical_reference": "art/blender/creatures/eisschnepfe/reference/frame224/south.png",
- "reference_dir": "art/blender/creatures/eisschnepfe/reference/frame224",
+ "canonical_reference": "art/blender/creatures/eisschnepfe/reference/frame320/south.png",
+ "canonical_reference_sha256": "205fc42521e0800246f296f63324c55a71271bd2c559a559d2e9d1bf1deb8456",
+ "reference_dir": "art/blender/creatures/eisschnepfe/reference/frame320",
  "compare": {
+  "title": "Eisschnepfe",
   "crop": [
    0,
    0,
-   224,
-   224
+   320,
+   320
   ],
-  "ground_row": 184,
+  "ground_row": 236,
   "colour_mode": "glow",
   "reference_title": "Referenz (Nutzerbild 8 Ansichten, auf Render-Höhe skaliert)",
   "reference_note": "Konzeptbild, auf die South-Höhe des Renders skaliert und auf die Bodenlinie gestellt: Proportionen vergleichen, nicht Pixel."
  },
- "animations": {},
+ "animations": {
+  "rig_stress": {
+   "action": "EISSCHNEPFE_RIG_STRESS",
+   "game": false,
+   "frame_start": 1,
+   "frame_end": 18,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17
+   ],
+   "fps": 2,
+   "loop": true,
+   "frame_durations_ms": [
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "note": "Rig gate only (never exported to the game)"
+  },
+  "perch": {
+   "action": "EISSCHNEPFE_PERCH",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    300,
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "frame_semantics": [
+    "still",
+    "crest_shiver",
+    "look",
+    "hold",
+    "look_back",
+    "settle"
+   ],
+   "frame_count_rationale": "icicle disguise loop, 6 x 300 ms = 1.8 s: wings folded down, only the head moves",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "hop": {
+   "action": "EISSCHNEPFE_HOP",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "crouch",
+    "push",
+    "air",
+    "reach",
+    "land",
+    "recover"
+   ],
+   "frame_count_rationale": "two-footed ground hop with half-open wings, 6 x 100 ms loop",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  "takeoff": {
+   "action": "EISSCHNEPFE_TAKEOFF",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "crouch",
+    "spring",
+    "down_1",
+    "up",
+    "down_2",
+    "level"
+   ],
+   "frame_count_rationale": "crouch, spring with the wings high, two beats up to the flight lift = 0.6 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     -7,
+     -14,
+     -20,
+     -24
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "flight_lift_m": [
+    0.0,
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "flap": {
+   "action": "EISSCHNEPFE_FLAP",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "top",
+    "early_down",
+    "level",
+    "bottom",
+    "recovery",
+    "up"
+   ],
+   "frame_count_rationale": "wing-beat loop 6 x 100 ms",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "glide": {
+   "action": "EISSCHNEPFE_GLIDE",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "frame_semantics": [
+    "level",
+    "flex_down",
+    "level",
+    "flex_up"
+   ],
+   "frame_count_rationale": "silent glide loop, 4 x 200 ms, the hands flex, a slow bank",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "dive": {
+   "action": "EISSCHNEPFE_DIVE",
+   "frame_start": 1,
+   "frame_end": 14,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    200
+   ],
+   "frame_semantics": [
+    "level",
+    "sweep_back",
+    "steep",
+    "strike",
+    "impact",
+    "pull_up",
+    "level"
+   ],
+   "frame_count_rationale": "Sturzflug-Stoss: sweep back, 45 deg nose down, claws forward for the strike = 0.8 s",
+   "game": {
+    "height_px": [
+     -24,
+     -31,
+     -37,
+     -34,
+     -31,
+     -27,
+     -24
+    ],
+    "movement_weights": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "active_ms": [
+      300,
+      500
+     ],
+     "impact_ms": 300,
+     "recovery_ms": 800
+    }
+   },
+   "flight_lift_m": [
+    0.35,
+    0.45,
+    0.55,
+    0.5,
+    0.45,
+    0.4,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude; the dive holds the body higher (the steep nose-down frames stay inside the frame)"
+  },
+  "frostfieder": {
+   "action": "EISSCHNEPFE_FROSTFIEDER",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "hover",
+    "rear",
+    "wings_back",
+    "sweep",
+    "follow",
+    "hold",
+    "recover",
+    "hover"
+   ],
+   "frame_count_rationale": "Frostfieder-Hieb: rear back, both wings forward in one beat fanning the shards = 0.8 s",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "active_ms": [
+      300,
+      500
+     ],
+     "impact_ms": 300,
+     "recovery_ms": 800
+    }
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "land": {
+   "action": "EISSCHNEPFE_LAND",
+   "frame_start": 1,
+   "frame_end": 20,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13,
+    17
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    200,
+    200
+   ],
+   "frame_semantics": [
+    "approach",
+    "flare",
+    "touch",
+    "fold",
+    "perched"
+   ],
+   "frame_count_rationale": "approach, flare, touch down, fold = 0.7 s",
+   "game": {
+    "height_px": [
+     -24,
+     -14,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.2,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "hurt": {
+   "action": "EISSCHNEPFE_HURT",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "jolt",
+    "flinch",
+    "recover"
+   ],
+   "frame_count_rationale": "hit reaction, 3 x 100 ms (ground-anchored)",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "death": {
+   "action": "EISSCHNEPFE_DEATH",
+   "frame_start": 1,
+   "frame_end": 32,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21,
+    25,
+    29
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    200,
+    200,
+    300,
+    300
+   ],
+   "frame_semantics": [
+    "crack",
+    "flail",
+    "tip",
+    "fall",
+    "crumple",
+    "limp",
+    "still",
+    "still"
+   ],
+   "frame_count_rationale": "ice cracks, wings flail, the body crumples, wings spread limp = 1.4 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ },
  "palette": [
   [
    9,
@@ -354,5 +961,240 @@
     "min_value": 0.92
    }
   ]
+ },
+ "rig_setup": {
+  "note": "Rig gate 2026-09-29. Own named bird rig from the UniRig joints: BODY, NECK, HEAD (crest + beak), upper tail (TAIL.1-2) and the lower tail that reaches the ground (TAIL_LOW), wings of three segments (upper, fore, hand; the hand carries every crystal feather bone), short legs of thigh + shin + foot (toes on the foot) with foot IK, knee pole in front. .L = +X.",
+  "bones": [
+   [
+    "COG",
+    {
+     "ground": "Bone_000.head"
+    },
+    "Bone_000.head",
+    "ROOT",
+    false
+   ],
+   [
+    "BODY",
+    "Bone_006.head",
+    "Bone_003.tail",
+    "COG",
+    true
+   ],
+   [
+    "NECK",
+    "Bone_002.head",
+    "Bone_020.tail",
+    "BODY",
+    true
+   ],
+   [
+    "HEAD",
+    "Bone_020.tail",
+    "Bone_043.tail",
+    "NECK",
+    true
+   ],
+   [
+    "TAIL.1",
+    "Bone_017.head",
+    "Bone_016.head",
+    "BODY",
+    true
+   ],
+   [
+    "TAIL.2",
+    "Bone_016.head",
+    "Bone_015.tail",
+    "TAIL.1",
+    true
+   ],
+   [
+    "TAIL_LOW",
+    "Bone_005.head",
+    "Bone_004.tail",
+    "BODY",
+    true
+   ],
+   [
+    "WING_UPPER.L",
+    "Bone_024.head",
+    "Bone_023.tail",
+    "BODY",
+    true
+   ],
+   [
+    "WING_FORE.L",
+    "Bone_022.head",
+    "Bone_022.tail",
+    "WING_UPPER.L",
+    true
+   ],
+   [
+    "WING_HAND.L",
+    "Bone_021.head",
+    "Bone_052.tail",
+    "WING_FORE.L",
+    true
+   ],
+   [
+    "WING_UPPER.R",
+    "Bone_028.head",
+    "Bone_027.tail",
+    "BODY",
+    true
+   ],
+   [
+    "WING_FORE.R",
+    "Bone_026.head",
+    "Bone_026.tail",
+    "WING_UPPER.R",
+    true
+   ],
+   [
+    "WING_HAND.R",
+    "Bone_025.head",
+    "Bone_060.tail",
+    "WING_FORE.R",
+    true
+   ],
+   [
+    "LEG_UPPER.L",
+    "Bone_014.head",
+    "Bone_014.tail",
+    "BODY",
+    true
+   ],
+   [
+    "LEG_LOWER.L",
+    "Bone_013.head",
+    "Bone_013.tail",
+    "LEG_UPPER.L",
+    true
+   ],
+   [
+    "LEG_FOOT.L",
+    "Bone_012.head",
+    "Bone_011.tail",
+    "LEG_LOWER.L",
+    true
+   ],
+   [
+    "LEG_UPPER.R",
+    "Bone_010.head",
+    "Bone_010.tail",
+    "BODY",
+    true
+   ],
+   [
+    "LEG_LOWER.R",
+    "Bone_009.head",
+    "Bone_009.tail",
+    "LEG_UPPER.R",
+    true
+   ],
+   [
+    "LEG_FOOT.R",
+    "Bone_008.head",
+    "Bone_007.tail",
+    "LEG_LOWER.R",
+    true
+   ]
+  ],
+  "legs": [
+   {
+    "chain": [
+     "LEG_UPPER.L",
+     "LEG_LOWER.L"
+    ],
+    "foot": "LEG_FOOT.L",
+    "ik": "IK_LEG.L",
+    "pole": "POLE_LEG.L",
+    "pole_offset": [
+     0.0,
+     -0.25,
+     0.0
+    ]
+   },
+   {
+    "chain": [
+     "LEG_UPPER.R",
+     "LEG_LOWER.R"
+    ],
+    "foot": "LEG_FOOT.R",
+    "ik": "IK_LEG.R",
+    "pole": "POLE_LEG.R",
+    "pole_offset": [
+     -0.0,
+     -0.25,
+     0.0
+    ]
+   }
+  ],
+  "weight_map": {
+   "Bone_000": "BODY",
+   "Bone_001": "BODY",
+   "Bone_003": "BODY",
+   "Bone_006": "BODY",
+   "Bone_002": "NECK",
+   "Bone_020": "NECK",
+   "Bone_017": "TAIL.1",
+   "Bone_016": "TAIL.2",
+   "Bone_015": "TAIL.2",
+   "Bone_005": "TAIL_LOW",
+   "Bone_004": "TAIL_LOW",
+   "Bone_024": "WING_UPPER.L",
+   "Bone_023": "WING_UPPER.L",
+   "Bone_022": "WING_FORE.L",
+   "Bone_028": "WING_UPPER.R",
+   "Bone_027": "WING_UPPER.R",
+   "Bone_026": "WING_FORE.R",
+   "Bone_019": "HEAD",
+   "Bone_018": "HEAD",
+   "Bone_041": "HEAD",
+   "Bone_042": "HEAD",
+   "Bone_043": "HEAD",
+   "Bone_044": "HEAD",
+   "Bone_045": "HEAD",
+   "Bone_021": "WING_HAND.L",
+   "Bone_046": "WING_HAND.L",
+   "Bone_047": "WING_HAND.L",
+   "Bone_048": "WING_HAND.L",
+   "Bone_049": "WING_HAND.L",
+   "Bone_050": "WING_HAND.L",
+   "Bone_051": "WING_HAND.L",
+   "Bone_052": "WING_HAND.L",
+   "Bone_053": "WING_HAND.L",
+   "Bone_025": "WING_HAND.R",
+   "Bone_054": "WING_HAND.R",
+   "Bone_055": "WING_HAND.R",
+   "Bone_056": "WING_HAND.R",
+   "Bone_057": "WING_HAND.R",
+   "Bone_058": "WING_HAND.R",
+   "Bone_059": "WING_HAND.R",
+   "Bone_060": "WING_HAND.R",
+   "Bone_061": "WING_HAND.R",
+   "Bone_014": "LEG_UPPER.L",
+   "Bone_013": "LEG_LOWER.L",
+   "Bone_012": "LEG_FOOT.L",
+   "Bone_011": "LEG_FOOT.L",
+   "Bone_035": "LEG_FOOT.L",
+   "Bone_036": "LEG_FOOT.L",
+   "Bone_037": "LEG_FOOT.L",
+   "Bone_038": "LEG_FOOT.L",
+   "Bone_039": "LEG_FOOT.L",
+   "Bone_040": "LEG_FOOT.L",
+   "Bone_010": "LEG_UPPER.R",
+   "Bone_009": "LEG_LOWER.R",
+   "Bone_008": "LEG_FOOT.R",
+   "Bone_007": "LEG_FOOT.R",
+   "Bone_029": "LEG_FOOT.R",
+   "Bone_030": "LEG_FOOT.R",
+   "Bone_031": "LEG_FOOT.R",
+   "Bone_032": "LEG_FOOT.R",
+   "Bone_033": "LEG_FOOT.R",
+   "Bone_034": "LEG_FOOT.R"
+  },
+  "weight_default": "BODY"
  }
 }

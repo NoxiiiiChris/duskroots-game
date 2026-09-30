@@ -1,0 +1,380 @@
+{
+ "schema_version": 2,
+ "character": "glutkaefer",
+ "version": "v1",
+ "source": "duskroot_blender_pixel_pipeline",
+ "profile": "duskroot_pixel_creature_160",
+ "frame_size": [
+  160,
+  160
+ ],
+ "pivot": [
+  80,
+  116
+ ],
+ "directions": [
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+  "north",
+  "north-east",
+  "east",
+  "south-east"
+ ],
+ "loop": {
+  "idle": true,
+  "walk": true,
+  "scratch": false,
+  "hiss": false,
+  "glutsporn": false,
+  "magma_spit": false,
+  "hurt": false,
+  "death": false
+ },
+ "timing_ms": {
+  "idle": [
+   200,
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "walk": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "scratch": [
+   200,
+   100,
+   100,
+   100,
+   100,
+   200
+  ],
+  "hiss": [
+   100,
+   200,
+   300,
+   300
+  ],
+  "glutsporn": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   200
+  ],
+  "magma_spit": [
+   200,
+   200,
+   200,
+   200,
+   200,
+   100,
+   100,
+   200,
+   100,
+   200
+  ],
+  "hurt": [
+   100,
+   100,
+   100
+  ],
+  "death": [
+   100,
+   100,
+   100,
+   100,
+   200,
+   200,
+   300,
+   400
+  ]
+ },
+ "height_px": {
+  "idle": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "walk": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "scratch": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hiss": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "glutsporn": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "magma_spit": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hurt": [
+   0,
+   0,
+   0
+  ],
+  "death": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "movement_weights": {
+  "idle": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "walk": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "scratch": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hiss": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "glutsporn": [
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   0
+  ],
+  "magma_spit": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hurt": [
+   0,
+   0,
+   0
+  ],
+  "death": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "events": {
+  "glutsporn": {
+   "active_ms": [
+    200,
+    400
+   ],
+   "impact_ms": 300,
+   "recovery_ms": 800
+  },
+  "magma_spit": {
+   "telegraph_ms": [
+    0,
+    1000
+   ],
+   "impact_ms": 1100,
+   "recovery_ms": 1700
+  }
+ },
+ "frame_semantics": {
+  "idle": [
+   "settle",
+   "rise",
+   "full_breath_twitch",
+   "hold",
+   "fall",
+   "settle"
+  ],
+  "walk": [
+   "A_contact",
+   "A_push",
+   "A_pass",
+   "A_end",
+   "B_contact",
+   "B_push",
+   "B_pass",
+   "B_end"
+  ],
+  "scratch": [
+   "lean_in",
+   "left_reach",
+   "left_rake",
+   "right_reach",
+   "right_rake",
+   "rise"
+  ],
+  "hiss": [
+   "gather",
+   "rear",
+   "hiss_wide",
+   "hiss_hold"
+  ],
+  "glutsporn": [
+   "crouch",
+   "coil",
+   "lunge",
+   "snap_stab",
+   "hold",
+   "recoil",
+   "settle"
+  ],
+  "magma_spit": [
+   "plant",
+   "cases_1",
+   "cases_2",
+   "cases_3",
+   "swell",
+   "rear",
+   "spit",
+   "spit_hold",
+   "settle",
+   "rest"
+  ],
+  "hurt": [
+   "knocked",
+   "flinch",
+   "recover"
+  ],
+  "death": [
+   "last_hiss",
+   "buckle",
+   "tip",
+   "legs_fold",
+   "side",
+   "curl",
+   "still",
+   "still"
+  ]
+ },
+ "pose_style": {
+  "idle": "neutral",
+  "walk": "neutral",
+  "scratch": "neutral",
+  "hiss": "neutral",
+  "glutsporn": "neutral",
+  "magma_spit": "neutral",
+  "hurt": "neutral",
+  "death": "neutral"
+ },
+ "pivot_by_direction": {
+  "south": [
+   80,
+   131
+  ],
+  "south-west": [
+   80,
+   136
+  ],
+  "west": [
+   80,
+   140
+  ],
+  "north-west": [
+   80,
+   144
+  ],
+  "north": [
+   80,
+   132
+  ],
+  "north-east": [
+   80,
+   143
+  ],
+  "east": [
+   80,
+   141
+  ],
+  "south-east": [
+   80,
+   136
+  ]
+ },
+ "ground_cycle_m": {
+  "walk": 0.2844
+ }
+}

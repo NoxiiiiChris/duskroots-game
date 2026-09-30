@@ -24,18 +24,25 @@ const DEEP_BLOCK_METRES := 2.0
 const WATER_BED_METRES := 0.35
 const WATER_SURFACE_METRES := 0.02
 const POOL_SURFACE_METRES := 0.015
+## The pool decal extends this far (radius units) beyond the pool's reach.
+const POOL_DECAL_SLACK := 0.05
 const SHADERS := {"water":"res://scripts/world/terrain_water.gdshader","ice":"res://scripts/world/terrain_ice.gdshader",
-	"pond":"res://scripts/world/terrain_pond.gdshader","puddle":"res://scripts/world/terrain_puddle.gdshader"}
+	"pond":"res://scripts/world/terrain_pond.gdshader","puddle":"res://scripts/world/terrain_puddle.gdshader",
+	"lava":"res://scripts/world/terrain_lava.gdshader"}
 ## Surface biome -> pack texture set and a tone multiplied over it.
 const SURFACES := {
 	"grass":["grass",Color.WHITE],"grove":["grass",Color(1.0,0.9,0.72)],"forest":["grass",Color(0.78,0.88,0.8)],
 	"stone":["stone",Color.WHITE],"snow":["snow",Color.WHITE],"desert":["desert",Color.WHITE],
 	"swamp":["swamp",Color.WHITE],"magic":["magic",Color.WHITE],"beach":["beach",Color.WHITE],
+	# Ash fields (fragment mobs 2026-09-29): the stone set darkened to obsidian ash.
+	"ash":["stone",Color(0.36,0.34,0.4)],
 	"water":["desert",Color(0.78,0.74,0.66)],"ice":["snow",Color.WHITE],
 }
-## Blended tops: texture sets in shader slot order, and biome -> map index.
+## Blended tops: texture sets in shader slot order, and biome -> map index
+## (at most BIOME_SLOTS, the size of the top shader's per-biome arrays).
 const TOP_SETS := ["grass","stone","snow","desert","swamp","magic","beach"]
-const BIOME_INDEX := ["grass","grove","forest","stone","snow","desert","swamp","magic","beach","water","ice"]
+const BIOME_INDEX := ["grass","grove","forest","stone","snow","desert","swamp","magic","beach","water","ice","ash"]
+const BIOME_SLOTS := 16
 ## Ramps: subdivisions per axis and how much the slope eases in/out at the
 ## top and bottom (0 = straight wedge, 1 = smoothstep; 0.5 keeps the
 ## steepest point under the player's 45 degree floor limit at 1.5 m rise).
@@ -105,7 +112,7 @@ static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMateria
 	result.set_shader_parameter("atlas_slots",float(TOP_SETS.size()))
 	var sets := PackedInt32Array()
 	var tints := PackedVector3Array()
-	for index in range(12):
+	for index in range(BIOME_SLOTS):
 		var biome: String = BIOME_INDEX[mini(index,BIOME_INDEX.size()-1)]
 		var surface := _surface(biome)
 		sets.append(maxi(0,TOP_SETS.find(str(surface[0]))))
@@ -113,6 +120,8 @@ static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMateria
 		tints.append(Vector3(tint.r,tint.g,tint.b))
 	result.set_shader_parameter("set_of",sets)
 	result.set_shader_parameter("tint_of",tints)
+	result.set_shader_parameter("bed_biome",BIOME_INDEX.find("water"))
+	result.set_shader_parameter("ash_biome",BIOME_INDEX.find("ash"))
 	result.set_shader_parameter("tile_metres",TOP_TILE_METRES)
 	var image := Image.create(10,10,false,Image.FORMAT_RG8)
 	for y in range(10):
@@ -326,14 +335,7 @@ static func update_pools(body: StaticBody3D, edits: Dictionary) -> void:
 	for index in range(pools.size()):
 		var pool: Dictionary = pools[index]
 		var node := body.get_node_or_null("Pool%d_%s" % [index,pool.kind])
-		if node==null: continue
-		var touched := false
-		for column: Vector2i in edits:
-			var centre := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
-			if TerracedWorldGenerator.pool_distance(pool,centre.x,centre.y)<0.35:
-				touched = true
-				break
-		node.visible = not touched
+		if node!=null: node.visible = not TerracedWorldGenerator.pool_touched(pool,edits)
 
 ## Deep water stays unwadeable: invisible lids along its cell edges.
 static func _deep_lids(cells: Dictionary, cx: int, cy: int) -> PackedVector3Array:
@@ -392,7 +394,7 @@ static func _edge(at: Vector2i, side: String) -> Array:
 ## Flat decal for a pond or puddle; the shader cuts the rounded outline.
 static func _pool(pool: Dictionary, index: int) -> MeshInstance3D:
 	var plane := PlaneMesh.new()
-	var extent := float(pool.radius)*2.7
+	var extent := float(pool.radius)*2.0*(float(pool.reach)+POOL_DECAL_SLACK)
 	plane.size = Vector2(extent,extent)
 	var instance := MeshInstance3D.new()
 	instance.name = "Pool%d_%s" % [index,pool.kind]

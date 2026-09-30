@@ -22,9 +22,12 @@ const KINDS := ["shape","recipe","cache"]
 const CACHE_MIN := 10
 const CACHE_MAX := 30
 const MARGIN := 2.0
+## Remnant materials: the BUILDABLE entries up to obsidian. Later buildables
+## (basalt, 2026-09-29) stay out, so remnants of existing worlds keep theirs.
+const REMNANT_MATERIALS := 19
 ## Biome -> force of the Ancient whose signature a remnant carries.
 const BIOME_FORCE := {"grass":"nature","grove":"nature","forest":"nature","swamp":"nature","magic":"nature",
-	"stone":"earth","beach":"water","desert":"flame","snow":"frost"}
+	"stone":"earth","beach":"water","desert":"flame","snow":"frost","ash":"flame"}
 ## About one trace site per this many chunks; the meteorite is celestial
 ## decoration only (no signature) and rarer still.
 const CHUNKS_PER_TRACE := 64
@@ -60,7 +63,7 @@ static func candidate(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 	var x := coord.x*16.0+MARGIN+digest.substr(7,7).hex_to_int()/float(0x10000000)*span
 	var z := coord.y*16.0+MARGIN+digest.substr(14,7).hex_to_int()/float(0x10000000)*span
 	var kind: String = KINDS[digest.substr(21,4).hex_to_int()%KINDS.size()]
-	var material: String = MaterialRegistry.BUILDABLE[digest.substr(25,4).hex_to_int()%MaterialRegistry.BUILDABLE.size()]
+	var material: String = MaterialRegistry.BUILDABLE[digest.substr(25,4).hex_to_int()%REMNANT_MATERIALS]
 	var amount := CACHE_MIN+digest.substr(29,4).hex_to_int()%(CACHE_MAX-CACHE_MIN+1)
 	var seed_value := digest.substr(33,7).hex_to_int()
 	return {"key":"rift:"+coord.key(),"x":x,"z":z,"kind":kind,"material":material,"amount":amount,

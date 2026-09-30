@@ -18,6 +18,8 @@ var save_failed := false
 const AUTOSAVE_SECONDS := 300.0
 var autosave_elapsed := 0.0
 var weather_particles: CPUParticles3D
+## Burn embers, rime and slag flecks on the player figure (fragment mobs).
+var status_feedback := StatusFeedback.new()
 
 func configure(owner_app: Node3D) -> void:
 	app = owner_app
@@ -103,6 +105,7 @@ func _process(delta: float) -> void:
 	if record!=null and app.player!=null: app.player.apply_element(record.primary_element)
 	if app.hud != null:
 		app.hud.refresh(world,self)
+	status_feedback.update(world.player_effects("local"),app.player,app.particles,delta)
 	# Authority clock drives presentation. Neither lighting nor UI owns time.
 	app.apply_atmosphere(Clock.night_factor(int(world.state.minute)))
 	weather_particles.position = app.player.position+Vector3(0,7,0)
@@ -116,6 +119,12 @@ func _physics_process(delta: float) -> void:
 		app.player.stamina_spender = func(cost: float) -> bool: return world.spend_stamina("local",cost)
 	var wants: bool = app.started and app.world_ready and not app.menu_open and app.player.wants_sprint()
 	app.player.sprint_allowed = world.exert("local",delta,wants)
+	# Status effects (fragment mobs): the authority ticks them (damage over
+	# time), the player body reads movement factor, stagger and shove.
+	if app.started:
+		world.tick_effects("local",delta)
+		if app.world_root!=null and app.player.grounded() and app.world_root.lava_at(app.player.global_position): world.lava_tick("local",delta)
+	app.player.status.read(world.player_effects("local"))
 	var vitals: PlayerVitalsState = world.player_vitals("local")
 	if vitals!=null and not vitals.alive():
 		# A4: an echo stays behind, the player respawns at their core.
@@ -160,6 +169,7 @@ func save_session() -> bool:
 			save_failed = true
 			save_status = flushed.message
 			return false
+	world.sync_effects()
 	var response: Dictionary = saver.save_game(world.state)
 	save_failed = not response.ok
 	save_status = response.message

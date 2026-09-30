@@ -36,6 +36,8 @@ var spawn_generation: Dictionary = {} # spawn_id -> int (new entity id per respa
 var mooslings: Dictionary = {}   # spawn_id -> Moosling (wild)
 var companion: Moosling
 var foxes: Dictionary = {}       # spawn_id -> Fadenfuchs (wild)
+## Glutkaefer, Eisschnepfe, Kiesel-Molch (fragment mobs, 2026-09-29).
+var fragments := FragmentSpawner.new()
 ## (x, z, from_y) -> Dictionary: MobFooting ground on terrain and plates.
 var ground: Callable
 
@@ -44,6 +46,9 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 	world.prop_field.clearings.append([starter_position(),3.5])
 	player = local_player
 	authority = world_authority
+	fragments.name = "Fragments"
+	fragments.configure(self)
+	add_child(fragments)
 	var exclude: Array[RID] = [world.get_node("BootstrapSurface").get_rid()]
 	var space := world.get_world_3d()
 	ground = func(x: float, z: float, from_y: float) -> Dictionary:
@@ -142,6 +147,7 @@ func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 	_spawn_moosling(key,coord)
 	_spawn_fadenfuchs(key,coord)
 	_spawn_slime(key,coord)
+	fragments.on_resident(key,coord)
 
 ## A4: no wild mob spawns on a rift-core plot, hostile ones keep out of it.
 func on_plot(point: Vector3) -> bool:
@@ -244,52 +250,76 @@ func _on_chunk_evicted(key: String) -> void:
 			fox.queue_free()
 			foxes.erase(spawn_id)
 	chunk_spawns.erase(key)
+	fragments.on_evicted(key)
 
 func _on_defeated(_brain: SlimeBrain, spawn_id: String) -> void:
 	brains.erase(spawn_id)
+	record_defeat(spawn_id)
+	if authority!=null:
+		# A defeated Slime leaves a little rift essence (A4); the local player
+		# is the only one who fights until co-op attribution (A5).
+		authority.credit_matter("local",{"essence":MaterialRegistry.ESSENCE_SLIME})
+
+## Every defeated spawn (slimes, fragments) waits RESPAWN_MINUTES and comes
+## back as a new entity (generation); the authority keeps both. Returns the
+## new generation.
+func record_defeat(spawn_id: String) -> int:
 	defeated_until[spawn_id] = (authority.total_minutes() if authority!=null else 0)+RESPAWN_MINUTES
 	spawn_generation[spawn_id] = int(spawn_generation.get(spawn_id,0))+1
 	if authority!=null:
 		authority.mark_defeated(spawn_id,defeated_until[spawn_id],spawn_generation[spawn_id])
-		# A defeated Slime leaves a little rift essence (A4); the local player
-		# is the only one who fights until co-op attribution (A5).
-		authority.credit_matter("local",{"essence":MaterialRegistry.ESSENCE_SLIME})
+	return spawn_generation[spawn_id]
+
+## Whether a body at `offset` from the attacker (ground plane) is hit: its
+## edge within `reach`, inside the arc around `forward` (cosine) or closer
+## than `near` (any direction).
+static func in_arc(offset: Vector3, body_radius: float, reach: float, forward: Vector3, arc_cos: float, near: float) -> bool:
+	var flat := Vector3(offset.x,0.0,offset.z)
+	var distance := flat.length()
+	return distance<=reach+body_radius and (distance<near or flat.normalized().dot(forward)>=arc_cos)
 
 func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
 	if target==player and brain.state!=SlimeBrain.State.DEAD:
 		if authority.damage_player("local",SlimeBrain.CONTACT_DAMAGE*brain.reach()) and player.has_method("show_hurt"):
 			player.show_hurt(brain.motion.global_position)
 
+## Punch arc and the distance inside which any direction hits (m).
+const PUNCH_ARC_COS := 0.3
+const PUNCH_NEAR := 0.3
+const SLASH_NEAR := 0.4
+
 func _on_player_attack(_hand: String, direction: String) -> void:
 	await get_tree().create_timer(PUNCH_HIT_DELAY).timeout
 	if not is_instance_valid(player): return
 	# The player faces eight directions; OctantFacing also resolves the four cardinals.
 	var forward: Vector3 = player.movement_vector(OctantFacing.screen_vector(direction),false).normalized()
-	for brain: SlimeBrain in brains.values():
-		if not is_instance_valid(brain) or brain.state==SlimeBrain.State.DEAD: continue
-		var offset := brain.motion.global_position-player.global_position
-		offset.y = 0.0
-		var distance := offset.length()
-		if distance<=PUNCH_REACH+brain.motion.body_radius and (distance<0.3 or offset.normalized().dot(forward)>0.3):
-			brain.take_hit(PUNCH_DAMAGE,player.global_position)
+	_hit_all(player.global_position,forward,PUNCH_REACH,PUNCH_ARC_COS,PUNCH_NEAR,PUNCH_DAMAGE)
 
-## Rift-tool slash (A2): hits every live slime whose body edge lies within
+## Rift-tool slash (A2): hits every live mob whose body edge lies within
 ## `reach` metres of `origin` inside the arc around `forward` (cosine of the
 ## half angle). Returns how many were hit.
 func hit_arc(origin: Vector3, forward: Vector3, reach: float, half_angle_cos: float, damage: float) -> int:
+	return _hit_all(origin,forward,reach,half_angle_cos,SLASH_NEAR,damage)
+
+## Slimes and fragment creatures alike; the player's element meets the
+## fragments' resistances (the Glutkaefer ignores flame).
+func _hit_all(origin: Vector3, forward: Vector3, reach: float, arc_cos: float, near: float, damage: float) -> int:
 	var hits := 0
 	var flat := Vector3(forward.x,0.0,forward.z).normalized()
 	for brain: SlimeBrain in brains.values():
 		if not is_instance_valid(brain) or brain.state==SlimeBrain.State.DEAD: continue
-		var offset := brain.motion.global_position-origin
-		offset.y = 0.0
-		var distance := offset.length()
-		if distance<=reach+brain.motion.body_radius and (distance<0.4 or offset.normalized().dot(flat)>=half_angle_cos):
+		if in_arc(brain.motion.global_position-origin,brain.motion.body_radius,reach,flat,arc_cos,near):
 			brain.take_hit(damage,origin)
 			hits += 1
-	return hits
+	var record: Entity = authority.player_entity("local") if authority!=null else null
+	return hits+fragments.hit_arc(origin,flat,reach,arc_cos,near,damage,record.primary_element if record!=null else "")
+
+## Mining noise (the rift tool dissolved `materials` at `at`).
+func noise(at: Vector3, materials: Array) -> void:
+	fragments.noise(at,materials)
 
 func clear() -> void:
+	fragments.clear()
 	for brain: SlimeBrain in brains.values():
 		if is_instance_valid(brain): brain.motion.queue_free()
 	brains.clear()

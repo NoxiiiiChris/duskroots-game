@@ -20,7 +20,7 @@ extends RefCounted
 const GRID := 8
 ## Chance per anchor cell: one form per ~120 x 120 columns (60 m).
 const FORM_CHANCE := 64.0/14400.0
-const ROCKY := ["stone","snow"]
+const ROCKY := ["stone","snow","ash"]
 ## Islands per magic anchor cell (about one per 120 x 120 m of magic ground).
 const ISLAND_CHANCE := 64.0/57600.0
 ## Room a hanging part keeps above the ground under it (steps).

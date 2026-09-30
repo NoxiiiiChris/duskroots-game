@@ -33,6 +33,8 @@ const PALETTES := {
 	"crystal_stone":[Color8(70,74,92),Color8(112,118,138),Color8(146,152,172),Color8(110,230,226)],
 	"ember_stone":[Color8(44,36,38),Color8(78,66,66),Color8(104,90,88),Color8(240,120,40)],
 	"obsidian":[Color8(18,14,28),Color8(38,30,56),Color8(66,54,96),Color8(170,150,240)],
+	# Fragment mobs (2026-09-29): basalt, the Glutkaefer's matter; column tops, columns on the walls.
+	"basalt":[Color8(34,35,42),Color8(58,60,70),Color8(86,90,102)],
 }
 ## Glass lets a little of the world through (user: "not overdone").
 const OPACITY := {"glass":0.8}
@@ -159,6 +161,17 @@ static func pattern(id: String, face: String) -> ImageTexture:
 					if x==y or x==y+1: image.set_pixel(x,y,light)
 					elif (x+y)==20: image.set_pixel(x,y,accent)
 					elif random.randf()<0.1: image.set_pixel(x,y,dark)
+				"basalt":
+					if face=="top":
+						# Offset rows of column tops: dark joints, a lit upper edge.
+						var shift := 4 if (y/4)%2==1 else 0
+						if y%4==3 or (x+shift)%8==7: image.set_pixel(x,y,dark)
+						elif y%4==0: image.set_pixel(x,y,light)
+					else:
+						# Vertical columns 4 px wide with a lit left edge and rare cross cracks.
+						if x%4==3: image.set_pixel(x,y,dark)
+						elif x%4==0: image.set_pixel(x,y,light)
+						elif posmod(hash(Vector2i(x/4,y)),13)==0: image.set_pixel(x,y,dark)
 	var texture := ImageTexture.create_from_image(image)
 	_cache[key] = texture
 	return texture

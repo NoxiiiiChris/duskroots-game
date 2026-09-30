@@ -119,8 +119,26 @@ def wrap(text: str, width: int, runes: bool = False) -> list[str]:
     return lines + [line]
 
 
+## The portrait: the first frame of the first of these clips (south) a creature has (the Eisschnepfe
+## rests in "perch"). Before a creature's runtime export the review falls back to its pipeline build.
+PORTRAIT_CLIPS = ("idle", "perch")
+
+
+def _portrait(path: str) -> Path:
+    for clip in PORTRAIT_CLIPS:
+        runtime = REPO / "game/assets/runtime/creatures" / path / clip / "south/frame_00.png"
+        if runtime.exists():
+            return runtime
+    creature = path.split("/")[0]
+    for clip in PORTRAIT_CLIPS:
+        build = REPO / "build/sprites" / creature / "exports/frames" / clip / "s" / f"{creature}_{clip}_s_000.png"
+        if build.exists():
+            return build
+    raise FileNotFoundError(f"no portrait for {path} (runtime export or build/sprites)")
+
+
 def sprite(path: str, element: str | None, silhouette: bool) -> Image.Image:
-    img = Image.open(REPO / "game/assets/runtime/creatures" / path / "idle/south/frame_00.png").convert("RGBA")
+    img = Image.open(_portrait(path)).convert("RGBA")
     img = img.crop(img.getbbox())
     px = img.load()
     tint = ELEMENTS.get(element) if element else None

@@ -59,6 +59,11 @@ func charge(intent: Dictionary, planned: Dictionary, summary: Dictionary) -> Str
 	for info: Dictionary in summary.props:
 		if not (info.find as Dictionary).is_empty(): notes.append(_take_find(actor,info.find,gains))
 	var learned: Array = authority.credit_matter(actor,gains).learned
+	# Dissolving is loud: fragment creatures near the site hear it (Glutkaefer,
+	# Eisschnepfe); building and swapping without gains are not.
+	if not gains.is_empty() and intent.has("center") and tool.app!=null and tool.app.mobs!=null:
+		var site := (Vector2(float(intent.center[0]),float(intent.center[1]))+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+		tool.app.mobs.noise(Vector3(site.x,0.0,site.y),gains.keys())
 	for learned_id: String in learned:
 		notes.append(DuskrootLocale.t("TOOL_LEARNED_MATERIAL") % DuskrootLocale.t("MAT_"+learned_id.to_upper()))
 	if trimmed or (int(summary.raised_steps)>0 and planned.size()>0 and _short(intent,planned)):

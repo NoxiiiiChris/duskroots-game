@@ -59,8 +59,8 @@ const ROCK_CODE := 8
 const COVER_CODE := 64
 const TEXEL_LIMIT := 254.0
 ## Biome above the wall -> rock set and cover set.
-const ROCK := {"grass":0,"grove":0,"forest":0,"stone":1,"snow":2,"ice":2,"desert":3,"beach":3,"water":3,"swamp":4,"magic":5}
-const COVER := {"grass":1,"grove":1,"forest":1,"stone":6,"snow":2,"ice":2,"desert":3,"beach":3,"water":0,"swamp":4,"magic":5}
+const ROCK := {"grass":0,"grove":0,"forest":0,"stone":1,"snow":2,"ice":2,"desert":3,"beach":3,"water":3,"swamp":4,"magic":5,"ash":1}
+const COVER := {"grass":1,"grove":1,"forest":1,"stone":6,"snow":2,"ice":2,"desert":3,"beach":3,"water":0,"swamp":4,"magic":5,"ash":0}
 ## Rock sets (earth under grass, mountain stone, frost, sandstone, bog,
 ## arcane): cap, lit, mid, dark, deep (terrain_cliff.gdshader TONES per set).
 const ROCK_TONES := [
