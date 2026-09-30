@@ -69,6 +69,11 @@ At the end of each phase (or work package that changes status), update:
 logs, and the Claude memory entry for the phase. Opus states what changed;
 the edit itself may be delegated (§6).
 
+**Audio check per phase:** at the end of every phase (and whenever a feature
+that should make a sound lands) run the `duskroot-audio` skill's per-phase
+check against `Documentation/audio/sfx-backlog.md`; open sounds are asked,
+not decided.
+
 ## 6. Subagent orchestration
 
 Opus 5.5 is the orchestrator: it plans, writes every subagent briefing, makes
