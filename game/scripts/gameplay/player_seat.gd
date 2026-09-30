@@ -15,11 +15,15 @@ const TIRED_SPRINT_SECONDS := 6.0
 const TIRED_SECONDS := 20.0
 ## A drop at least this deep counts as an edge to sit on.
 const EDGE_MIN_DROP := 0.75
-## The edge may lie this far ahead of the feet.
-const EDGE_REACH := 0.55
+## The edge may lie this far ahead of the feet (cliff rims step down before
+## the drop: measured 0.4-0.7 m on mountain cliffs, 2026-09-30).
+const EDGE_REACH := 1.0
 const EDGE_PROBE_STEP := 0.1
 const EDGE_PROBE_LIFT := 0.5
-## Deep enough for the deepest dig (A4.8: 16 m); no hit at all is no edge.
+## Rim steps down to this depth still carry the seat (the lip before the drop).
+const EDGE_LIP_STEP := 0.3
+## Ground rising more than this ahead is a slope or wall, no edge.
+const EDGE_WALL_RISE := 0.25
 const EDGE_PROBE_DEPTH := 17.0
 const UP_CLIPS := {"sit":"sit_up","rest":"sit_up","sit_edge":"sit_edge_up"}
 enum Phase {NONE,DOWN,HOLD,UP}
@@ -51,7 +55,7 @@ func track_sprint(delta: float, sprinting: bool) -> void:
 ## Chooses the variant and starts sitting down; false when no clip fits.
 func begin() -> bool:
 	var edge := _edge_ahead()
-	var wanted := "sit_edge" if edge>=0.0 else ("rest" if night>=REST_NIGHT_FROM or _tired>0.0 else "sit")
+	var wanted := "sit_edge" if not edge.is_empty() else ("rest" if night>=REST_NIGHT_FROM or _tired>0.0 else "sit")
 	if not _has(wanted+"_down") or not _has(wanted) or not _has(UP_CLIPS[wanted]):
 		return false
 	variant = wanted
@@ -59,7 +63,8 @@ func begin() -> bool:
 	_elapsed = 0.0
 	_stand_queued = false
 	player.body_sound.emit(&"sit")
-	player.visual.position = player.movement_vector(OctantFacing.screen_vector(player.facing),false).normalized()*edge if edge>0.0 else Vector3.ZERO
+	# The hips sit on the lip: the sprite moves there, the body stays.
+	player.visual.position = _forward(player.facing)*float(edge[0])+Vector3.UP*float(edge[1]) if not edge.is_empty() else Vector3.ZERO
 	return true
 
 ## Starts standing up (movement input or the sit key again).
@@ -109,27 +114,44 @@ func _play_once(state: String) -> bool:
 		remaining -= seconds
 	return false
 
-## Distance to a drop straight ahead within EDGE_REACH, or -1 without one.
-func _edge_ahead() -> float:
+## The seat on a drop ahead: [distance, lip height relative to the feet], or
+## [] without one. The facing is tried first, then its two neighbouring
+## octants (the sitter turns to the drop found).
+func _edge_ahead() -> Array:
+	var index := OctantFacing.DIRECTIONS.find(player.facing)
+	for turn: int in [0,-1,1]:
+		var facing: String = OctantFacing.DIRECTIONS[posmod(index+turn,8)]
+		var edge := _edge_along(facing)
+		if not edge.is_empty():
+			player.facing = facing
+			return edge
+	return []
+
+func _edge_along(facing: String) -> Array:
 	var space: PhysicsDirectSpaceState3D = player.get_world_3d().direct_space_state
-	var forward: Vector3 = player.movement_vector(OctantFacing.screen_vector(player.facing),false).normalized()
+	var forward := _forward(facing)
 	var feet: Vector3 = player.global_position
-	var last_solid := 0.0
-	var distance := EDGE_PROBE_STEP
+	var seat := [0.0,0.0]
+	var distance := 0.0
 	while distance<=EDGE_REACH+0.001:
 		var probe := feet+forward*distance
 		var query := PhysicsRayQueryParameters3D.create(probe+Vector3.UP*EDGE_PROBE_LIFT,probe+Vector3.DOWN*EDGE_PROBE_DEPTH,
 			PhysicsLayers.GROUND|PhysicsLayers.CLIFFS|PhysicsLayers.STRUCTURES,[player.get_rid()])
 		var hit := space.intersect_ray(query)
 		if hit.is_empty():
-			return -1.0   # nothing below (not resident): no edge
-		if (hit.position as Vector3).y<feet.y-EDGE_MIN_DROP:
-			return last_solid
-		if (hit.position as Vector3).y>feet.y+EDGE_PROBE_LIFT*0.5:
-			return -1.0   # a wall ahead, no drop
-		last_solid = distance
+			return []   # nothing below (not resident): no edge
+		var rise := (hit.position as Vector3).y-feet.y
+		if rise>EDGE_WALL_RISE:
+			return []   # a slope or wall ahead
+		if rise<=-EDGE_MIN_DROP:
+			return seat
+		if rise>=-EDGE_LIP_STEP:
+			seat = [distance,rise]
 		distance += EDGE_PROBE_STEP
-	return -1.0
+	return []
+
+func _forward(facing: String) -> Vector3:
+	return player.movement_vector(OctantFacing.screen_vector(facing),false).normalized()
 
 func _has(state: String) -> bool:
 	return player.visual.sprite_frames.has_animation(state+"_"+player.facing)

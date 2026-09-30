@@ -145,14 +145,17 @@ INTERACT_POSES = [
 ]
 
 
-# --- WAVE (co-op emote): the right arm out sideways just below the head,
-# the forearm swinging up and down so the hand waves beside the head.
+# --- WAVE (co-op emote): the right arm out sideways, the forearm swinging
+# up-out and back so the hand waves BESIDE the head (user review 2026-09-30:
+# the first version's hand went up into the head). Checked against the head
+# silhouette at the "deutlich" style (arms x1.5 + 8 deg spread): the upper arm
+# ends near horizontal, the hand stays >= 0.13 m outside the head's width.
 def _wave(upper: float, fore: float):
-    return {"SPINE": {"rot": (0, 0, 4)}, "HEAD": {"rot": (-2, 0, -4)},
-            **_limb("R", (10, 0, upper), (0, 0, fore)), **_arm("L", 0, 10, 8)}
+    return {"SPINE": {"rot": (0, 0, 4)}, "HEAD": {"rot": (-2, 0, -6)},
+            **_limb("R", (20, 0, upper), (0, 0, fore)), **_arm("L", 0, 10, 8)}
 
 
-WAVE_POSES = [_wave(70, 30), _wave(95, 75), _wave(95, 30), _wave(95, 75), _wave(95, 30), _wave(50, 15)]
+WAVE_POSES = [_wave(35, 15), _wave(50, 20), _wave(50, 55), _wave(50, 20), _wave(50, 55), _wave(30, 10)]
 
 KEYS = {
     "RIFTHOLLOW_IDLE_LOOK": spaced_keys(IDLE_LOOK_POSES),

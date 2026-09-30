@@ -142,7 +142,7 @@ func present(state: String, delta: float) -> bool:
 func _tracked_state(previous: String, state: String) -> String:
 	_stalled = _stalled+1 if state=="idle" and player.move_input else 0
 	# A reversal crosses zero speed for a few frames; a wall stops the body for good.
-	if state=="idle" and previous in ["walk","run"] and _stalled<=REVERSAL_FRAMES: return previous
+	if state=="idle" and player.move_input and previous in ["walk","run"] and _stalled<=REVERSAL_FRAMES: return previous
 	if state=="walk" and previous=="run" and player.sprinting(): return "run"
 	return state
 

@@ -23216,7 +23216,7 @@
         "provider": "duskroot_blender_pixel_pipeline",
         "manifest": "res://assets/runtime/characters/rifthollow/v1/provenance.json",
         "source_blend": "art/blender/characters/rifthollow/rifthollow_master.blend",
-        "pipeline_commit": "5d691fd7d7e214912547c5bfd5bea007863e18b3"
+        "pipeline_commit": "0404b5fee7950e742e6bcc90947572dbef225daa"
       },
       "sheet": "res://assets/runtime/characters/rifthollow/v1/animations/idle/south/frame_00.png",
       "motion_revision": "rifthollow_v1"
