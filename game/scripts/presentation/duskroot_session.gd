@@ -104,7 +104,9 @@ func _process(delta: float) -> void:
 	if app.hud != null:
 		app.hud.refresh(world,self)
 	# Authority clock drives presentation. Neither lighting nor UI owns time.
-	app.apply_atmosphere(Clock.night_factor(int(world.state.minute)))
+	var minute := int(world.state.minute)
+	app.apply_atmosphere(Clock.night_factor(minute))
+	app.music.set_day_minute(minute)
 	weather_particles.position = app.player.position+Vector3(0,7,0)
 	# No rain inside a home (A4).
 	weather_particles.emitting = app.started and world.state.weather=="rain" and not (app.base!=null and app.base.at_home)
