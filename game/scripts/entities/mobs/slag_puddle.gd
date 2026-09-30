@@ -4,9 +4,11 @@ extends Node3D
 ## 2026-09-29, values "haerter"): lies SECONDS on the ground; a player inside
 ## burns (BURN_DPS) and is slowed (SLOW) through the authority's status effects,
 ## refreshed while they stand in it. The look is a flat pixel sprite
-## generated here (dark slag rim, glowing cracks that pulse in steps).
+## generated here (dark slag rim, glowing cracks that pulse in steps); it
+## sizzles while it lies (A8, a loop anchored to it).
 
 const SECONDS := 4.0
+const SOUND := &"sfx_cr_glut_puddle_loop"
 const RADIUS := 1.1
 const BURN_DPS := 6.5
 const SLOW := 0.4
@@ -58,6 +60,15 @@ func _ready() -> void:
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 	sprite.shaded = false
 	add_child(sprite)
+	var audio := AudioDirector.of(self)
+	if audio!=null: audio.start_loop(_sound_key(),SOUND,self)
+
+func _exit_tree() -> void:
+	var audio := AudioDirector.of(self)
+	if audio!=null: audio.stop_loop(_sound_key())
+
+func _sound_key() -> StringName:
+	return StringName("slag_puddle_%d" % get_instance_id())
 
 ## Round puddle: slag body, ember ring, forked glowing cracks and a hot core.
 func _image() -> Image:
@@ -89,6 +100,10 @@ func _physics_process(delta: float) -> void:
 	if age>=SECONDS:
 		queue_free()
 		return
+	# The sizzle fades out with the sprite (FADE_SECONDS).
+	if age>=SECONDS-FADE_SECONDS:
+		var audio := AudioDirector.of(self)
+		if audio!=null and audio.is_looping(_sound_key()): audio.stop_loop(_sound_key())
 	refresh_in -= delta
 	if authority==null or not is_instance_valid(player) or refresh_in>0.0: return
 	# On the same level only (a jump over it or a floor above stays safe);

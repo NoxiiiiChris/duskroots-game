@@ -23,9 +23,10 @@ mounds on a moss-free rock tile (`9bb5c66b`), the merge of `main`
 (`5ac3ebde`) and the water review and rework (water at lake level is the
 lake's, beds per biome, full-width falls, lakes in the streams' style, cover
 off bare ground and pool fronts; `de0b88f9`, `12c50c40`), then the
-phase-end performance check (frame 18-21 ms). Performance is deferred (user
-2026-09-30): no performance checks during development (frame rate, edit
-latency, world start), a final performance test before the alpha release;
+phase-end performance check (frame 18-21 ms); the user closed A4.7 on
+2026-09-30. Performance is deferred (user 2026-09-30): no performance checks
+during development (frame rate, edit latency, world start), a final
+performance test between the closed Playtest of A9 and the alpha release;
 the first measurements and levers are in
 [performance.md](../../Documentation/progress/performance.md). Next (user
 interviews 2026-09-30): the phase A4.8 Depth and water (water behaviour when

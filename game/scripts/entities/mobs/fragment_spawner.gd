@@ -167,7 +167,10 @@ func _on_defeated(mob: FragmentMob, id: String, kind: String) -> void:
 	var roll_seed := hash(mob.entity.entity_id)
 	director.record_defeat(id)
 	if director.authority!=null:
-		director.authority.credit_matter("local",drops(kind,roll_seed,mob.size_factor))
+		var gains := drops(kind,roll_seed,mob.size_factor)
+		director.authority.credit_matter("local",gains)
+		var audio := AudioDirector.of(self)
+		if audio!=null and gains.has(str(KINDS[kind].ingredient)): audio.play(&"sfx_cr_drop_ingredient",mob.global_position)
 	mob.queue_free()
 
 ## Scarce drops (user 2026-09-29): 2-5 of the matter, an 8 % chance of one

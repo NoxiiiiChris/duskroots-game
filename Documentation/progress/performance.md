@@ -1,16 +1,15 @@
 # Performance — deferred to the final test before the alpha release
 
-User decision 2026-09-30: during development there are no performance
-checks per change or phase: no 60 fps floor, no frame-time, edit-latency or
+User decision 2026-09-30: during development there are no performance checks
+per change or phase: no 60 fps floor, no frame-time, edit-latency or
 world-start measurements. The targets (stable 60 fps and an edit visible in
-≤150 ms, alpha-plan §3.1; the world start inside 10 s, §7.2) are measured
-and met in a final test before the alpha release (the A9 Playtest release;
-alpha-plan §11 and the A9 exit, after the visual finish of §16, whose
-effects it includes). The 10 s start fail-safe in the code
-(`START_DEADLINE_USEC`) stays active. The
-performance session planned after the A4.7 merge was stopped after its first
-measurements; this log keeps them so the final test starts from them.
-Nothing was changed in the game.
+≤150 ms, alpha-plan §3.1; the world start inside 10 s, §7.2) are measured and
+met in a final test between the closed Playtest of A9 (a private setting,
+target Spring 2027) and the alpha release (alpha-plan §11), so it includes the
+effects of the visual finish of §16. The 10 s start fail-safe in the code
+(`START_DEADLINE_USEC`) stays active. The performance session planned after
+the A4.7 merge was stopped after its first measurements; this log keeps them
+so the final test starts from them. Nothing was changed in the game.
 
 ## Starting point
 
