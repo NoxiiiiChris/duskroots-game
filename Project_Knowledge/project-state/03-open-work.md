@@ -3,13 +3,16 @@
 - A4.5 furnishing still open: furniture batch 2 + the new chest look,
   batches 3–4 and world props (alpha-plan §7.2), final UI art for the
   placeholder icons.
-- A4.7 terrain v6, open points (fresh session, list in
+- A4.7 terrain v6 (branch `claude/intelligent-rhodes-d40d41`, list in
   [alpha-a47-terrain.md](../../Documentation/progress/alpha-a47-terrain.md#open-handed-to-a-fresh-session-user-2026-09-29-ask-when-reached-do-not-decide)):
-  **digging and shaping on mountains, cliffs and rock walls must work
-  cleanly without glitches or wrong behaviour** (user 2026-09-29); natural
-  rock ground and bare ground (mockups first); streams and waterfalls
-  (ask the approach); ledges and overhangs on real cliffs; landmarks; the
-  contour mesher speed-up and file split.
+  digging, mesher speed-up, rock and bare ground, streams and waterfalls,
+  mountains/ways up/ledges/landmarks (`d6b4b362`) and connected water
+  (`eeb117e9`) are done on the branch. Remaining: phase end (one new test,
+  rebuilt `tools/check.py`, performance check without foreign load,
+  CONTRACT/VERSION question, Sonnet review, sync with `main`, ask before the
+  merge); also open: ruins as Blender props (mockups first), stone moss part
+  2 with the ground-cover session, material warm-up at world start, starter
+  reachability for A7.
 - Then per alpha-plan §11: A5 co-op core, A5.5 map, A4.6 caves, A6, A7
   (includes the creature re-render at the player's texel density), A7.5
   villages and NPCs.

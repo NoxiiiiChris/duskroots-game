@@ -17,6 +17,13 @@
   generator v6 6 ms per chunk state. Sonnet code review done, findings
   fixed or listed as follow-ups.
   Digging on the new terrain is not verified yet (open, next session).
+- A4.7 connected water (2026-09-29, `eeb117e9`): stage dig verify 91 cells /
+  0 differences; world start 7.5-8.5 s against the 10 s deadline (machine
+  loaded by other sessions' renders); captures of a waterfall on seed 1 by
+  day and at night. Mountains/landmarks (`d6b4b362`): reachability survey on
+  seeds 1-3 (41 / 55 / 67 % within 30 m), `capture_landmarks.gd`; user
+  approved the landmark look. Both packages had a Sonnet review, findings
+  fixed. Performance check without foreign load still open.
 - A4.5 follow-ups (2026-09-29): prop stage `capture_prop_stage.gd` presets
   `furniture` and `world` on factor 1 ± 0.15, `creatures` on the target
   heights (0.51 / 0.69 / 1.00 / 0.89 / 0.90 / 0.61 m);

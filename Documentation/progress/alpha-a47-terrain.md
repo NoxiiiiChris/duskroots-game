@@ -9,10 +9,11 @@ Status (2026-09-29): **generator v6 spike and natural rock walls done** on
 merged into `main`; the open points below go to a fresh session (user
 2026-09-29). Relief approved; bare ground and rock ground, streams,
 landmarks, ledges and the mesher speed-up follow.
-The digging, mesher split/speed-up, natural rock ground + bare ground and
-streams/waterfalls packages are done on branch `claude/intelligent-rhodes-d40d41`
-(streams: `76ad027d`); next: ledges/overhangs on real cliffs and landmarks (ask
-the frequency), then the phase end.
+The digging, mesher split/speed-up, natural rock ground + bare ground,
+streams/waterfalls (`76ad027d`), mountains/ways up/ledges/landmarks
+(`d6b4b362`) and connected water (`eeb117e9`) packages are done on branch
+`claude/intelligent-rhodes-d40d41` (not merged into `main`). Remaining: the
+phase end (see "Open" at the bottom).
 
 ## Starting point in the code (checked 2026-09-29)
 
@@ -299,7 +300,7 @@ after the first prototype and the user's reviews are in alpha-plan §3.2
   this replaced an earlier fixed-width ribbon prototype.
 - Frequency medium: 80 % of the 64 m regions get a spring (none in deserts).
   Traces are at most 64 cells, merge into wider streams and end at lakes, in
-  hollows (end pond, not in desert/snow) or at the length limit. Flat
+  hollows or at the length limit (the first build ended them in end ponds; superseded by dug basins in `eeb117e9`, see "Connected water"). Flat
   terraces are crossed with a straight-on bias.
 - The generator cuts stream cells one step (below lake level at mouths, so
   the water lies flush with the lake). Gravel bed (scree tile) in the top
@@ -308,7 +309,8 @@ after the first prototype and the user's reviews are in alpha-plan §3.2
 - Edits: water hides in stream cells whose edit column changed; the A1
   flooding rule stays.
 - Unified water look (user chose "lakes as the model"): streams, clear ponds
-  (all ponds outside the swamp and the streams' end ponds) and puddles use
+  (all ponds outside the swamp; the streams' end ponds no longer exist, see
+  "Connected water") and puddles use
   the lake palette (foam, rim, shallow/mid tones, glint dashes; clear ponds
   over a sandy bed like the lakes'). Swamp ponds stay murky as the biome
   variant.
@@ -331,8 +333,79 @@ after the first prototype and the user's reviews are in alpha-plan §3.2
   with "Stale collision completion" (not reproducible; a streaming race under
   teleport hops, not stream-related as far as known). The generator
   CONTRACT/VERSION is unchanged although streams change cell levels (v6
-  worlds are pre-release; decide at the phase end with the user). End ponds
-  may reach ~0.9 m over a chunk edge (owned by the end cell's chunk).
+  worlds are pre-release; decide at the phase end with the user). (Note
+  on end ponds reaching ~0.9 m over a chunk edge: superseded, end ponds were
+  removed in `eeb117e9`.)
+
+## Mountains, ways up, ledges and landmarks (2026-09-29, `d6b4b362`)
+
+- User request: big mountains more frequent and with more height variation,
+  usually climbable (a mountain you cannot get up is fine now and then, not
+  the rule). Decisions: ways up = "passes + stairs"; mountain frequency about
+  every 600-800 m; natural peaks about 8-40 m, edit limit raised to 48 m.
+- Relief: mountain mask wavelength 750 m; a "massif" noise (900 m) gives each
+  massif its own height (6-40 m relief); measured peaks per 128 m block
+  3-44 m. `TerrainEdits.MAX_HEIGHT` 192 steps (48 m), biome map level bias
+  `TerrainPresenter.LEVEL_BIAS` 48. Terrace bands follow the smoothed relief
+  (first two octaves), so there are no band-deep pits; mountain tiers stand
+  on the lowland bands.
+- Passes: corridors along the zero lines of a "passes" noise (~100 m) keep a
+  gentler slope with 0.5 m rock steps inside mountains. Rock stairs: 0.5 m
+  steps climb to each wall every few dozen metres (stair noise, grade 0.35);
+  hollows always get stairs.
+- Reachability survey (share of cliff spots with a way up within 30 m walk):
+  seed 1 ~35 % -> 41 %, seed 2 ~36 % -> 55 %, seed 3 ~30 % -> 67 %; within
+  100 m 68-86 %.
+- Wall features on tall rock walls: ledges, overhangs and noses, seeded per
+  world. User complaint "ledge tops look glued on, not the real surface
+  texture" fixed: wide caps and rim caps show the terrace's own ground
+  texture (new cliff kind LEDGE in `terrain_cliff_relief.gd` /
+  `terrain_cliff.gdshader`), no bare rock plates.
+- Landmarks (`TerrainLandmarks`, new `terrain_landmarks.gd`): rock needles in
+  three forms (spire, cluster, tower) and mesas with a walkable tongue (the
+  way up), about one per 128 m region, dry ground only, clear of the spawn,
+  capped below the edit limit. User approved the look ("Sieht gut aus").
+  Capture tool `game/tests/capture_landmarks.gd`.
+- Removed: the `NaturalPlates` generator (`natural_plates.gd`) and the
+  generator ramp cells (stored natural plates still load). Ponds/puddles
+  moved from the generator to the new `TerrainPools` (`terrain_pools.gd`).
+- Stone circles/ruins are NOT built: they will be Blender props, mockups
+  first for the user's approval. Rift sites and giant trees stay later.
+- Sonnet code review before the commit; findings fixed.
+
+## Connected water and waterfall look (2026-09-29, `eeb117e9`)
+
+- User request: "the waters must finally be connected properly"; bug reports
+  "a puddle inside a lake" (seed 1) and "angular overflowing water parts".
+  Decisions: stream ends = "dig basins"; waterfall = "curtain + spray +
+  plunge pool"; night = "foam shimmers faintly".
+- Streams end in dug basins where a trace ends in a hollow, and every fall of
+  4 steps (1 m) or more gets a plunge pool at its foot. Basin cells
+  (Chebyshev 1 around the centre, up to 2 steps above it) sink to the bed, so
+  stream and basin are one water surface (`TerrainStreams._basins`, keys
+  "bed" and "pour"). The separate end ponds are removed; this also fixes the
+  puddle inside a lake (an end pond overlapping stream water).
+- Banks: dry cells level with a neighbouring bed rise one step. Water
+  reaching into a neighbour cell is joined to it at bed level
+  (`TerrainContourStream._joined`), which fixes the angular overflow.
+- Waterfall curtain (`terrain_stream.gdshader`): lanes of streaks, a bright
+  lip, a foam foot. `WaterfallSpray` (new `waterfall_spray.gd`,
+  CPUParticles3D) emits pixel droplets at each foot of a fall of 0.6 m or
+  more; `WindParticles.update_local_emitters` switches emitters on near the
+  view focus. Foam, glints and spray shimmer faintly at night via the new
+  shader global `night_factor` (set in `App.apply_atmosphere`, declared in
+  project.godot).
+- No wall features (ledges/overhangs) beside streams, because they hid the
+  falls. Open-spot search moved to `TerrainSpots.near` (`terrain_spots.gd`).
+- Verified: stage dig verify 91 cells / 0 differences; world start 7.5-8.5 s
+  against the 10 s deadline (machine loaded by other sessions' renders);
+  captures of a waterfall on seed 1 by day and at night. The TikTok clip
+  session got the waterfall spot (seed 1, foot (-283, 2.0, 37)).
+- Notes for the user (open, not decided): basins also form in desert and
+  snow (ice in snow); stream water does not slow the player as the old
+  ponds did; several stacked falls that exceed 1 m only together get no
+  plunge pool.
+- Sonnet code review before the commit; findings fixed.
 
 ## Research (2026-09-29, Sonnet, sources in the session log)
 
@@ -393,8 +466,15 @@ Order decided by the user 2026-09-29 (alpha-plan §3.2).
   2026-09-29).
 - ~~Streams and waterfalls~~ — done (`76ad027d`), see "Streams and
   waterfalls" above.
-- Ledges and overhangs on real cliffs, landmarks (needles and mesas, rift
-  sites, giant trees, stone circles/ruins; ask the frequency).
+- ~~Ledges and overhangs on real cliffs, landmarks (needles and mesas, rift
+  sites, giant trees, stone circles/ruins)~~ — ledges, needles and mesas
+  done (`d6b4b362`), see "Mountains, ways up, ledges and landmarks". Still
+  open: rift sites and giant trees, and stone circles/ruins as Blender props
+  (mockups first for the user's approval).
+- ~~Connected water~~ — done (`eeb117e9`), see "Connected water and waterfall
+  look".
+- Ruins as Blender props (mockups first); stone moss part 2 with the
+  ground-cover session.
 - Optional later: foot rubble and rim tufts as scattered modules; a
   depth-only outline pass in the post-processing phase.
 - Biome variety (magic biome in the generator, grass variants) was not
@@ -406,11 +486,19 @@ Order decided by the user 2026-09-29 (alpha-plan §3.2).
   (deadline 10 s; streams add no measurable start time).
 - Open from streams: "Stale collision completion" once under rapid teleport
   hops (not reproducible); generator CONTRACT/VERSION unchanged although
-  streams change cell levels (decide with the user at the phase end); end
-  ponds may reach ~0.9 m over a chunk edge.
+  streams change cell levels (decide with the user at the phase end); the
+  end-pond note is superseded (end ponds were removed in `eeb117e9`).
 - Merge note: take the ground-cover session's `GroundCover.cover_of` stream
   exclusion instead of this branch's one-line equivalent in `ground_cover.gd`.
 - Starter reachability for A7 (from the spawn check) stays open.
+- Ask the user about a generator CONTRACT/VERSION bump (terrain changed
+  heavily within v6).
+- Performance check without foreign machine load: world start (7.5-8.5 s
+  under load against the 10 s deadline), mesher, bare-ground shader.
+- Open decisions on connected water: basins in desert and snow, no slow-down
+  in stream water, no plunge pool for stacked falls that exceed 1 m only
+  together.
+- Sync with `main` (take the ground-cover session's `GroundCover.cover_of`).
 - End of the phase: one new test (at most two runs) and a rebuilt
   `tools/check.py`, docs, project state, memory, a Sonnet review, then ask
   before the merge into `main`.

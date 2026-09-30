@@ -1,5 +1,15 @@
 # Development log
 
+## 2026-09-29 — A4.7 mountains, ledges, landmarks and connected water
+
+Two work packages on `claude/intelligent-rhodes-d40d41` (not merged):
+`d6b4b362` (taller, more frequent and varied mountains with passes and rock
+stairs, ledges/overhangs, rock needles and mesas; edit limit 48 m) and
+`eeb117e9` (streams end in dug basins, plunge pools, waterfall curtain and
+spray, faint night shimmer; end ponds removed). Details:
+[alpha-a47-terrain.md](alpha-a47-terrain.md). Both had a Sonnet review;
+phase-end items (test, `check.py`, performance check, merge) remain open.
+
 ## 2026-09-23 — Item-8 direction-batch correction
 
 The user clarified the provider workflow: generate the complete native

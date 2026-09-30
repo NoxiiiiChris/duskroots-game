@@ -12,9 +12,12 @@ generator v6 (mountains with 6 m cliff tiers, lowland cliffs, ramp zones as
 ways up; world generator version 2) and natural rock cliff walls from 0.5 m
 (`TerrainCliffRelief`, `terrain_cliff.gdshader`, tones against the sun, the
 top's texels over the rim; review stage `capture_cliff_stage.gd`). The open
-A4.7 points (digging on the new terrain without glitches, rock and bare
-ground, streams and waterfalls, ledges, landmarks, mesher speed-up)
-continue in a fresh session.
+A4.7 points continue on `claude/intelligent-rhodes-d40d41` (not merged):
+digging, mesher speed-up, rock and bare ground, streams and waterfalls,
+mountains with ways up, ledges, landmarks (`d6b4b362`) and connected water
+(`eeb117e9`) are done there; remaining is the phase end (test, `check.py`,
+performance check, CONTRACT/VERSION question, review, sync with `main`, ask
+before the merge).
 Build state, decisions and verification: [alpha-a45.md](../../Documentation/progress/alpha-a45.md).
 All test suites under `game/tests/test_*.gd` were deleted on 2026-09-29 by
 the user's decision (partly outdated); review captures and fixtures stay.
