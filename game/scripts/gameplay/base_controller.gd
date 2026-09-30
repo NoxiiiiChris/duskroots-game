@@ -29,6 +29,8 @@ const BED_DEPTH_RADIUS := 0.9
 const FADE_STEPS := 6
 const FADE_STEP_SECONDS := 0.1
 const CLIMB_SPEED := 1.0
+## One rung sound per this much climbed (A8).
+const RUNG_METRES := 0.35
 ## Hands reach the edge this far below the ladder top: the climb ends there.
 const CLIMB_REACH := 0.85
 ## Ladder and bed facing per rotation (the world-axis diagonals on screen).
@@ -257,6 +259,7 @@ func _wait_for_respawn_ground() -> void:
 	_respawn_on_floor = false
 	app.player.set_physics_process(true)
 	_respawn_at = null
+	_sfx(&"sfx_ply_respawn")
 
 # --- Home ----------------------------------------------------------------------------------
 
@@ -313,6 +316,7 @@ func _use_bed(id: String) -> void:
 	if bed.is_empty(): return
 	# Sleeping there also makes it the respawn point.
 	var made := submit("bed",{"id":id})
+	_sfx(&"sfx_bld_bed_use")
 	if int(app.session.world.state.minute)<EVENING:
 		if made.ok: say(DuskrootLocale.t("BASE_BED_SET"))
 		return
@@ -329,6 +333,7 @@ func _update_bed(delta: float) -> void:
 			if moving: _wake(false)
 			elif app.player.scripted_clip_done():
 				app.player.play_scripted("sleep")
+				_sfx(&"sfx_vox_yawn")
 				_bed.phase = "asleep"
 				_bed.timer = 0.0
 		"asleep":
@@ -354,7 +359,9 @@ func _update_bed(delta: float) -> void:
 		"wake":
 			if app.player.scripted_clip_done():
 				app.player.end_scripted(_bed.foot)
-				if bool(_bed.get("rested",false)): say(DuskrootLocale.t("BASE_RESTED"))
+				if bool(_bed.get("rested",false)):
+					say(DuskrootLocale.t("BASE_RESTED"))
+					_sfx(&"sfx_ply_rested")
 				_bed = {}
 
 ## Every player of the world lies in a bed (single player: only "local").
@@ -427,10 +434,18 @@ func _update_ladder(delta: float) -> void:
 		app.player.end_scripted(Vector3(centre.x,bottom+0.05,centre.z))
 		_ladder = {}
 		return
-	player.position.y = clampf(y,bottom,top-CLIMB_REACH)
+	var climbed := clampf(y,bottom,top-CLIMB_REACH)
+	_ladder.travel = float(_ladder.get("travel",0.0))+absf(climbed-player.position.y)
+	if float(_ladder.travel)>=RUNG_METRES:
+		_ladder.travel = 0.0
+		if app.audio!=null: app.audio.play(&"sfx_step_ladder",player.global_position)
+	player.position.y = climbed
 	# Up plays the loop forward, down backwards; holding still keeps the pose.
 	if absf(axis)>0.2: app.player.play_scripted("climb",1.0,axis<0.0)
 	else: app.player.play_scripted("climb",0.0)
+
+func _sfx(id: StringName) -> void:
+	if app.audio!=null: app.audio.play(id)
 
 func _let_go() -> void:
 	if _ladder.is_empty(): return

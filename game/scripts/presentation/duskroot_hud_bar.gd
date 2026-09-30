@@ -1,5 +1,7 @@
 class_name DuskrootHudBar
 extends Control
+## A bar at or below this fraction pulses (and low health plays a heartbeat).
+const LOW_FRACTION := 0.25
 
 const FLUID_SHADER = preload("res://art/shaders/ui/dr_ui_fluid_bar.gdshader")
 const FRAME = preload("res://art/2d/ui/hq_v3/bar_frame.png")
@@ -62,4 +64,4 @@ func set_value(next_value: float) -> void:
 	value = clampf(next_value,0.0,1.0) if is_finite(next_value) else 0.0
 	if bar_material != null:
 		bar_material.set_shader_parameter("fill_level",value)
-		bar_material.set_shader_parameter("enable_pulse",value > 0.0 and value <= 0.25)
+		bar_material.set_shader_parameter("enable_pulse",value > 0.0 and value <= LOW_FRACTION)

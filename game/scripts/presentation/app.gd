@@ -50,6 +50,8 @@ var diagnostic_time := 0.0
 var focus := Vector3.ZERO
 var session: DuskrootSession
 var music: MusicDirector
+var audio: AudioDirector
+var ambience: AmbienceDirector
 var sun: DirectionalLight3D
 var zoom_target := CAMERA_DEFAULT_SIZE
 var animation_showcase
@@ -157,6 +159,11 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	music = MusicDirector.new()
 	add_child(music)
+	audio = AudioDirector.new()
+	add_child(audio)
+	ambience = AmbienceDirector.new()
+	add_child(ambience)
+	ambience.configure(audio)
 	app_state = "title"
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--seed="): developer_seed = WorldDescriptor.seed_from_input(argument.trim_prefix("--seed="))
@@ -262,12 +269,16 @@ func close_world(save: bool) -> bool:
 	player = null
 	world_root = null
 	hud.player = null
+	hud.forget_progress()
 	hud.hide()
 	session.close()
 	descriptor = null
 	app_state = "title"
 	backdrop.show()
 	music.play_title()
+	audio.follow(null,null)
+	audio.stop_all_loops()
+	ambience.clear()
 	return true
 
 ## The local host feeds the terrain edit authority its actor and occupants.
@@ -292,6 +303,10 @@ func _configure_edit_authority() -> void:
 	var footsteps := FootstepDust.new()
 	footsteps.configure(self,particles)
 	world_root.add_child(footsteps)
+	if world_root is GeneratedWorld:
+		var world_sounds := WorldSounds.new()
+		world_sounds.configure(self,world_root)
+		world_root.add_child(world_sounds)
 	tool.configure(self)
 	tool_hud.configure(tool)
 	base = BaseController.new()
@@ -307,6 +322,7 @@ func cancel_load() -> void:
 func _fail_load(message: String) -> void:
 	var failed := descriptor
 	load_error = message
+	audio.play(&"sfx_ui_error")
 	close_world(false)
 	menu_open = true
 	menu_scrim.show()
@@ -319,6 +335,8 @@ func _world_ready_reached(epoch: int) -> void:
 	backdrop.hide()
 	world_menu.close()
 	music.enter_world()
+	audio.stop_all_loops()
+	audio.follow(player,camera)
 	begin()
 
 func exit_to_title() -> void:
@@ -376,7 +394,10 @@ func _process(delta: float) -> void:
 		focus = focus.lerp(player.position+Vector3(0,0,-1),1.0-exp(-4.5*delta))
 		camera.size = lerpf(camera.size,zoom_target,1.0-exp(-CAMERA_ZOOM_SMOOTHING*delta))
 		place_camera()
-		near_trace = AncientTrace.nearest(get_tree(),player.global_position)
+		var trace := AncientTrace.nearest(get_tree(),player.global_position)
+		# Approaching a trace hushes the world for a moment (A8).
+		if trace!=null and near_trace==null: audio.play(&"sfx_mys_trace_hush")
+		near_trace = trace
 	diagnostic_time += delta
 	if diagnostic_time > 0.5:
 		diagnostic_time = 0
@@ -432,6 +453,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	if event.is_action_pressed("menu") and started:
+		audio.play(&"sfx_ui_menu_close" if menu_open else &"sfx_ui_menu_open")
 		if menu_open:
 			resume()
 		else:
@@ -700,7 +722,7 @@ func _heading_centered(text: String) -> Label:
 	return heading
 
 func _save_from_menu() -> void:
-	session.save_session()
+	audio.play(&"sfx_ui_save" if session.save_session() else &"sfx_ui_error")
 	show_menu()
 
 func show_worlds() -> void:

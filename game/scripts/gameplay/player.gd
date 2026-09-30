@@ -547,6 +547,10 @@ func spend_stamina(cost: float) -> bool:
 
 ## Brief hit feedback; health itself is owned by the vitals authority.
 func show_hurt(_from: Vector3) -> void:
+	var audio := AudioDirector.of(self)
+	if audio!=null:
+		audio.play(&"sfx_ply_hurt_hit")
+		audio.play(&"sfx_vox_hurt")
 	if visual==null: return
 	var tween := create_tween()
 	visual.modulate = Color(1.0,0.35,0.35)
