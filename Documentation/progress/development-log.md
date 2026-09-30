@@ -1,5 +1,99 @@
 # Development log
 
+## 2026-09-30 — Rifthollow animation package: 31 clips and their integration
+
+Built on `feature/rifthollow-anims` (commits `5d691fd7`, `0404b5fe`,
+`caaefa11`, `44cdd840`, merge `9ec6b35c`), merged into `main` 2026-09-30.
+Blender pixel pipeline: 31 new Rifthollow clips (turn, run turn, walk/run
+start and stop, run-to-walk, strike right/left, six idle variants, channel,
+hurt, interact, wave, ground/rest/edge/chair sits) in
+`tools/blender_pixel/characters/rifthollow/` (`actions_moves.py`,
+`actions_life.py`, `actions_sit.py` on the shared `pose_kit.py`); the user
+picked the style per group on the clip review page (`clip_review.py`): turn,
+run turn and all sits neutral, everything else deutlich. 304 directional
+clips, 1184 frames; the 11 older clips stayed bit-identical; backup
+`~/Desktop/Duskroot_Archive/2026-09-30_rifthollow_before_new_clips.zip`.
+Game: `PlayerClips` (turn, transitions, idle variants with rain, snow/night,
+desert and evening context, gestures, channel pose), `PlayerSeat` (sit key
+C / pad Y, rest, edge sit, chair at E), `PlayerStrike` (two-hit combo;
+the rift tool's slash and hit fire at the contact frame). The dead punch path
+(`start_punch`, `attack_started`/`attack_ended`, the `MobDirector` punch hit)
+and the dead player `sleeping` state were removed;
+`SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` went from 128 to 512. Sounds: 32
+events / 96 takes (sit, rise and skid per surface, chair, stretch, shiver;
+yawn reuses `sfx_vox_yawn`), hook `Player.body_sound(kind)`. User test fixes:
+stopping after a walk no longer keeps a slow walk clip, the wave hand sits
+beside the head, the edge sit works on mountain cliffs. Wave has key V only
+(pad binding later). Physics, movement and input are unchanged. Details:
+[docs/pipeline/README.md](../../docs/pipeline/README.md#rifthollow-clips-2026-09-30-integrated).
+
+## 2026-09-30 — Terrain job queue: evicted chunks drop their waiting jobs
+
+Bug fix on `fix/terrain-job-eviction` (from `main` `6d7c8a5e`; the merge
+awaits the user's approval). The main-thread job queue of `GeneratedWorld`
+kept a chunk's waiting jobs after the chunk was evicted. When the queue
+lagged behind fast hops, a later floor, sides or prop job received the
+freed chunk body ("Lambda capture ... was freed", then script errors in
+`TerrainPresenter.attach_floor`/`attach_sides`), and a waiting "visual" job
+built a body for a chunk the streaming runtime no longer tracked; when that
+chunk was requested again, the stale body failed the token check and the
+world fell back to the bootstrap floor with "Stale collision completion"
+(the unexplained A4.7 note). Now every queued job names its chunk
+(`queue_job(name, chunk, job, first)`) and `_detach` drops the evicted
+chunk's waiting jobs together with the state of a dropped edit swap
+(`_swapping`, `_edit_started`), the pattern `GroundCoverField.forget`
+already used for cover builds. The body guards in the staging, swap and
+prop jobs went as dead code; `_collect_rebuilds` checks that the body still
+exists before it uses it. Staging order, collision readiness, physics,
+movement and input are unchanged. Verification:
+[validation status](../../Project_Knowledge/project-state/06-validation-status.md).
+
+## 2026-09-30 — Performance deferred to the final test before the alpha release
+
+A4.7 was merged into `main` on 2026-09-30 (`c68c8cdc`); its phase-end check
+read 18-21 ms per frame (60 fps missed). A performance session then measured
+the frame (no game change): a 1280x800 window renders 1280x800 pixels on both
+screens (the A4.7 figure of ~7 M pixels came from an enlarged window), the
+frame time does not depend on the resolution, the shadow atlas size dominates
+the shadow cost, and the main thread waits most of each frame in the GL
+renderer's timestamp query. The user then deferred performance: no performance
+checks during development (frame rate, edit latency, world start), one final
+performance test between the closed Playtest of A9 and the alpha release
+(CLAUDE.md §4 rule 5, alpha-plan §11); the 10 s start fail-safe in the code
+stays active. With that the user closed A4.7; A4.8 Depth and water follows
+directly. Findings, method and levers: [performance.md](performance.md).
+
+## 2026-09-30 — A4.7 phase end, stone moss and water rework
+
+Work packages on `claude/intelligent-rhodes-d40d41` (not merged; `main` merged
+into it as `5ac3ebde`): `98b7122d` (generator version 7 / world descriptor 3,
+stream traces never climb out of hollows, new headless test
+`test_terrain_v6.gd`, `tools/check.py` rebuilt lean), `9bb5c66b` (stone moss:
+the ground-cover session's world moss field unchanged, painted as low stepped
+mounds on a moss-free rock tile), `de0b88f9` (after the user's water review:
+all water at lake level is the lake's and streams fall into it, beds under
+the water per biome, falls as wide as their water, lakes in the streams'
+style, ground cover off bare ground and pool fronts) and `12c50c40` (the prop
+tussock rule kept for the pool-front clearing). Verified: `test_terrain_v6`
+41/41, world start ~4.1 s, mesher near mouths and falls 113-223 ms per chunk
+(debug build), cover cost about +1-2 ms per 8 m quadrant; the user approved the
+moss ("Passt so") and the water ("Sieht gut aus"). Decided in user interviews
+for later phases (none built, all after the A4.7 merge): water behaviour when
+editing, A4.8 Depth (gorges, craters, mountain lakes, depth up to 16 m) and
+one package for the magic and ash biomes. Remaining: the performance check on
+a quiet machine, then the user's merge approval. Details:
+[alpha-a47-terrain.md](alpha-a47-terrain.md).
+
+## 2026-09-29 — A4.7 mountains, ledges, landmarks and connected water
+
+Two work packages on `claude/intelligent-rhodes-d40d41` (not merged):
+`d6b4b362` (taller, more frequent and varied mountains with passes and rock
+stairs, ledges/overhangs, rock needles and mesas; edit limit 48 m) and
+`eeb117e9` (streams end in dug basins, plunge pools, waterfall curtain and
+spray, faint night shimmer; end ponds removed). Details:
+[alpha-a47-terrain.md](alpha-a47-terrain.md). Both had a Sonnet review;
+phase-end items (test, `check.py`, performance check, merge) remain open.
+
 ## 2026-09-23 — Item-8 direction-batch correction
 
 The user clarified the provider workflow: generate the complete native

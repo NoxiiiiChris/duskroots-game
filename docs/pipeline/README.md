@@ -9,7 +9,7 @@ from the brief. It does not replace the brief.
 
 | Item | Value |
 |---|---|
-| Phase | 1 complete for locomotion: the Rifthollow is **integrated as the binding player** (merged into `main` 2026-09-25). Phase 2 started: **Slime v3 integrated** (2026-09-26, see "Slime v3" below); **Moosling rebuilt and integrated** into runtime v3 (2026-09-26, branch `feature/moosling-rebuild`, see "Moosling" below). Rifthollow punch/sit are off the queue for now (user 2026-09-25); the A4.5 **ladder and bed clips** (climb, climb exit, lie down, sleep, get up) are integrated (2026-09-28, see "Rifthollow A4.5 clips" below) |
+| Phase | 1 complete for locomotion: the Rifthollow is **integrated as the binding player** (merged into `main` 2026-09-25). Phase 2 started: **Slime v3 integrated** (2026-09-26, see "Slime v3" below); **Moosling rebuilt and integrated** into runtime v3 (2026-09-26, branch `feature/moosling-rebuild`, see "Moosling" below). the Rifthollow strike combo, sits, turn, transitions, idle variants and gestures were **built and integrated 2026-09-30** (see "Rifthollow clips 2026-09-30" below); the A4.5 **ladder and bed clips** (climb, climb exit, lie down, sleep, get up) are integrated (2026-09-28, see "Rifthollow A4.5 clips" below) |
 | Branch / worktree | Developed on `feature/blender-pixel-pipeline` (worktree `../Farming-BlenderPipeline`); **merged into `main` on 2026-09-25** (fast-forward to 75211879). The main checkout's uncommitted Sprite-Fusion/PixelLab edits from 2026-09-23 were saved before the merge as `~/Desktop/Duskroot_Archive/2026-09-25_main_uncommitted_before_blender_merge.patch` |
 | Last milestone | Game integration 2026-09-24: `game/assets/runtime/characters/rifthollow/v1/` (352 frames, 6 clips × 8 directions, provenance with sha256), registry `characters:rifthollow` active, `player.gd` `CHARACTER_ID = "rifthollow"`, eight-direction `OctantFacing`, jump ground crouch, ledge fall, glow radii rift 1 / outline 3; the old player and old pipelines are archived |
 | Master file | `art/blender/characters/rifthollow/rifthollow_master.blend` (rebuilt by `tools/blender_pixel/characters/rifthollow/build_master.py`) |
@@ -107,6 +107,60 @@ and the bed (alpha-plan §7.2), approved by the user in pose review round 5
 - Game: scripted player states (`Player.begin_scripted`, `play_scripted`,
   `scripted_clip_done`, `end_scripted`, `set_depth_radius`) keep physics and
   input untouched while the ladder or bed owns the body.
+
+## Rifthollow clips 2026-09-30 (integrated)
+
+Built and integrated on branch `feature/rifthollow-anims` (commits `5d691fd7`,
+`0404b5fe`, `caaefa11`, `44cdd840`, merge `9ec6b35c`); tested and approved by
+the user on 2026-09-30. 31 new clips; style levels picked per group in the
+clip review page (neutral / deutlich).
+
+| Clip | Poses | Loop | Style | Use in the game |
+|---|---|---|---|---|
+| `turn` | 4 (2 left, 2 right) | no | neutral | shown per intermediate octant when the facing changes, 100 ms each |
+| `run_turn` | 4 | no | neutral | 180° turn from a sprint (skid sound) |
+| `walk_start`, `walk_stop` | 2 each | no | deutlich | walking transitions |
+| `run_start` | 2 | no | deutlich | sprint start |
+| `run_stop` | 3 | no | deutlich | sprint stop (skid sound) |
+| `run_to_walk` | 2 | no | deutlich | sprint released into a walk |
+| `strike_right`, `strike_left` | 4 each (wind-up, contact, follow-through, recover; phases contact 1, cancel 3) | no | deutlich | two-hit combo (`PlayerStrike`), slash and hit leave the hand at the contact frame |
+| `idle_look` | 6 | no | deutlich | idle variant |
+| `idle_stretch` | 5 | no | deutlich | idle variant (evening: yawn instead) |
+| `idle_yawn` | 4 | no | deutlich | idle variant in the evening |
+| `idle_hand` | 5 (glow phase 1-2) | no | deutlich | idle variant |
+| `idle_shiver` | 4 | loop x3 | deutlich | idle variant in snow or at night |
+| `idle_wipe` | 4 | no | deutlich | idle variant in the desert |
+| `idle_shake` | 4 | no | deutlich | idle variant in rain |
+| `channel` | 2 | yes | deutlich | pose while a Shape/Dissolve stroke is drawn |
+| `hurt` | 3 | no | deutlich | gesture on damage |
+| `interact` | 3 | no | deutlich | gesture on interaction |
+| `wave` | 6 | no | deutlich | emote, key V (`emote_wave`, rebindable) |
+| `sit_down`, `sit`, `sit_up` | ground sit | sit only | neutral | key C / pad Y (`PlayerSeat`) |
+| `rest_down`, `rest` | lying rest, stand up via `sit_up` | rest only | neutral | rest at night or after a sprint of 6 s or more |
+| `sit_edge_down`, `sit_edge`, `sit_edge_up` | edge sit | sit only | neutral | drop of 0.75 m or more within 1 m ahead; the sprite sits on the lip, the body stays |
+| `sit_chair_down`, `sit_chair`, `sit_chair_up` | chair sit | sit only | neutral | E at a chair (`BaseController`, scripted like the bed); **4 diagonals only** |
+
+- Modules: the shared `tools/blender_pixel/pose_kit.py` plus three clip
+  modules in `tools/blender_pixel/characters/rifthollow/`: `actions_moves.py`
+  (turn, transitions, strikes), `actions_life.py` (idles, gestures) and
+  `actions_sit.py` (sits). Specs live in `character.json`
+  (`pose_style_level` per clip).
+- `tools/blender_pixel/clip_review.py` builds the clip review page the user
+  picked the styles from.
+- Directions: all eight, except the chair clips (four diagonals). 304
+  directional clips, 1184 frames in total; the 11 older clips stayed
+  bit-identical.
+- Backup before integration:
+  `~/Desktop/Duskroot_Archive/2026-09-30_rifthollow_before_new_clips.zip`
+  (sha256 `a358c47b4090c66aabdf145a0c2796c59625dfe1d62eaaa389483e931b08c380`).
+- Export: `godot_export.py` `CLIPS_2026_09_30`; the provenance approvals come
+  from `pose_style_level` in `character.json`.
+- Game: `PlayerClips` (turn, run turn, transitions, idle variants after 8-14 s
+  with context, gestures, channel), `PlayerSeat` (sit, rest, edge sit, chair),
+  `PlayerStrike` (combo); details in
+  [animation-integration](../../Documentation/domains/characters/animation-integration.md).
+  `SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` is 512. Review capture:
+  `game/tests/capture_rifthollow_clips.gd`.
 
 ## PIXEL_RENDER_PROFILE
 
@@ -432,7 +486,7 @@ shadows and the slime contact reach follow the visible size (values in the
 mob scripts). Until A7 the creature texels are finer than the player's; A7
 re-renders them at the player's density (user decision).
 
-### Standing ground cover and ground contact (2026-09-28, grass first; swamp 2026-09-29)
+### Standing ground cover and ground contact (2026-09-28, grass first; swamp, magic, snow, desert and stone 2026-09-29)
 
 User rule (binding): the grass is higher and everything standing in it,
 creatures and props, stands IN it (feet and bases covered, no second decal or
@@ -492,6 +546,107 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   clearings; liveliness "sumpfig": a wet, darker root band, 16 % dead brown
   stalks, warmer tips, bend 4 px, wind 1.5 px; particles: reed bits plus the
   odd water/mud drop (also when wading through a pond).
+- Magic (user 2026-09-29, look "C" of three): violet grass a little taller
+  than the grass (short 8–11 px, patches 16–20 px, ~0.4 / ~0.8 m) on the
+  violet flagstones; the tile's glowing rift joints (`2bb8ee`, `7ff4ff`)
+  stay free; about one tuft in eight has pale violet glowing tips (shader
+  `glow_share` / `glow_strength` / `tip_glow`, real emission: glow only for
+  magic, alpha-plan §16); no dry tufts; particles: violet blade bits plus
+  slowly rising glowing sparks (`GroundCoverField.PARTICLES`: bits, drops,
+  sparks, each fed by the style key of its name). The world does not
+  generate the magic biome yet: the review tools show it on grass ground
+  (`GroundCover.try_biome_as`, `cover_spot.gd show_as`); in the game it
+  grows as soon as the generator makes magic ground.
+- Snow (user 2026-09-29): single humps read as "pimples", so snow is a
+  **continuous layer** (`GroundCoverLayer`, a style with `"layer"`): a grid
+  mesh per quadrant (0.25 m) lifts the ground by a base of 0.14 m plus small
+  hills of up to 0.38 m (fBm of the cover's value noise, largest scale
+  2.2 m; look C), thinning to nothing toward other ground, edited columns
+  and terrace edges; `ground_layer.gdshader` shows the snow ground's own
+  texels on the tops' screen grid and shades hills and prints in whole
+  steps. **Prints** (`GroundCoverTrail`, a 512² world map at 16 px/m that
+  wraps with a tile code): alternating left/right footprints every 0.4 m,
+  a crater on a landing faster than 2 m/s plus a burst of snow thrown
+  aside; each texel keeps its stamp time, so prints drift shut on their own
+  in 30 s. Feet and bases stand in the snow through the same actor depth
+  window as the tufts (`ground_cover_actors.gdshaderinc`). Snow dust and the
+  burst start above the layer (`particle_lift`). Build ~3–7 ms per quadrant
+  (grid fBm, one lookup per vertex).
+- Desert (user 2026-09-29, look A of three; tracks 30 s): a style with a
+  layer **and** tufts. A thin sand layer (0.05 m base, waves up to 0.12 m
+  over 4 m) the feet sink into a little, shallow prints (3 cm, shaded by
+  their slope, `layer_shader` overrides) and a crater on landing; sparse
+  dry straw tufts (5–12 px, style `"tones"` overrides the sand nest tones
+  that would hide them) in loose groups (`clearing` 0.6 plus `density`
+  0.3: the share of tufts kept outside the clearings), rooted on the sand's
+  surface (`GroundCoverLayer.depth_at`); tussocks of straw round every
+  prop's foot; sand grains while walking (`PARTICLES` kind `grains`) and a
+  sand burst on landing. The desert already has footstep dust puffs
+  (`FootstepDust`). Checked: 31 desert props stand in the sand.
+- Stone (user 2026-09-29, look A of three, "starr + Körnchen"): hard
+  ground without a layer. Variant kinds bound to the ground tile's tones
+  (`"on_tones"`, `GroundCoverMasks`) or the world moss: low moss
+  cushions (painter `moss`, 3–6 px, `"on_moss"`) only where the tops show
+  moss, small gravel clusters (painter `gravel`, 2–3 px) in the
+  rock ground's cracks (tone `5f5d69`, since A4.7's natural rock tile) inside value-noise scree patches (`"patch"`), and on bare
+  stone a `"stray"` 2 % share carries the largest short variant, a single
+  larger pebble. All stone kinds are `"stiff"` (INSTANCE_CUSTOM.w: no
+  bend, sway, gust or flattening); tussocks of gravel and moss round prop
+  feet (in a low prop's stand only the moss cushions no taller than the
+  gravel); grey grains while walking (`grains`), no prints. The user asked for
+  a much more naturally generated pattern: the stone tile's painted moss
+  repeated every 8 m as stripes, so moss is now a **world moss field**
+  (`terrain_moss.gdshaderinc` + its exact GDScript twin `TerrainMoss`:
+  value-noise fBm over the tops' texel centres (`TerrainTexel`, twin of
+  `terrain_texel.gdshaderinc`), 5 m, threshold 0.58,
+  per-texel dither, creeping into the joints); the terrain session paints
+  it on a moss-free stone tile (`terrain_stone_moss.gdshaderinc`, in main
+  since A4.7) and the cushions take its tones (`TerrainPresenter.STONE_MOSS`).
+- Streams (A4.7, terrain session): generator cells with a `"stream"` key
+  carry no cover (`GroundCover.cover_of`), their gravel bed stays free.
+- Structures (user 2026-09-29, binding for all current and future cover):
+  no tuft, rim or layer grows where a piece, plate (floor, natural ledge)
+  or flat piece (rug, echo) lies within the cover's reach above the ground
+  or flush with it (`StructureLayer.covers_ground`,
+  `GroundCover.built_over`); a layer runs down to the ground against the
+  structure's side (depth 0 on blocked vertices). Actors on a structure are
+  not in the cover (no particles, prints or silhouette floor); a built or
+  removed piece or plate regrows only the quadrants whose padded build
+  area holds a touched column (`StructureLayer.touched_columns`, shared
+  with the presenter's `touched_chunks`), door swings and chest moves
+  regrow nothing. Review tool:
+  `tests/capture_cover_structures.gd` (COVER_BIOME, before/built/removed).
+- Creatures in the cover (A4.8 part 4, user 2026-09-30, binding for every
+  current and future mob): every mob leaves prints in snow and sand and
+  pushes and tramples the cover like the player. Creatures keep their body
+  on the ground and lift only their `visual` sprite to hop or fly;
+  `GroundCoverField` reads that lift generically (above `LIFT_METRES` in
+  the air, falling as fast as the sprite sinks, so landings press a crater),
+  a flying creature pushes no grass below it and leaves no grass trail. The
+  depth window in front of the feet spans the sprite's width
+  (`SPRITE_WIDTH_SHARE` x the larger of push radius and contact shadow), so
+  legs beside a wide body stand in the cover too. In a layer every creature
+  sinks at most a share of its body height (collision capsule,
+  `SINK_SHARE` 0.25, user choice "anteilig einsinken"; the slime 0.1 so its
+  low eyes stay free; the player sinks as deep as the layer): the layer
+  shader caps its surface round and in front of it (`actor_cap`: a bowl
+  across the window, rising with the view slope in front, keeping
+  `cap_keep_metres` of snow so the ground never shows). Its real sun shadow
+  still falls into that hollow (user choice). Snow in front of the feet
+  that covers the body takes no contact shadow. Review tool:
+  `tests/capture_cover_mobs.gd` (COVER_BIOME, optional COVER_KINDS for a
+  close-up of one creature).
+- See-through silhouette (user 2026-09-29): the player's occluded outline
+  (`dr_character_occluded.gdshader`) starts at the cover's height where the
+  player stands (`GroundCover.cover_height`, set by `GroundCoverField`), so
+  feet in grass, reeds or snow never shine through; walls, roofs and trees
+  still show the body.
+- Review tools start the world right in the tested biome
+  (`App.developer_spawn_biome`, command line `--spawn-biome=<biome>`,
+  `GeneratedWorld.biome_point`: nearest open ground of the biome that the
+  camera sees): `cover_spot.gd start_in` (timed ready wait), no hop across
+  the world; a biome the world does not generate (magic) falls back to the
+  normal spawn and is shown as a review stage.
 - Check: `capture_cover_props.gd` renders every prop of a biome group
   (`COVER_BIOMES`, default grass,grove,forest; on the first biome's open
   ground, found by `tests/cover_spot.gd`) and measures the foot (lowest
@@ -499,7 +654,9 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   share ≥ 50 %) and the through (prop pixels higher than the tallest tuft
   that the cover covers: ≤ 8 %). 2026-09-28 grass: 59/59, foot ≥ 86 %,
   through 0 %; 2026-09-29 swamp 15/15 (foot ≥ 82 %) and grass again 59/59
-  (foot ≥ 85 %). Frame time in the swamp (zoom 21, vsync off, three A/B
+  (foot ≥ 85 %); magic 18/18 on the grass review stage (foot ≥ 97 %);
+  snow 34/34 (foot ≥ 69 %, started right in the snow: 51 s).
+  Frame time in the swamp (zoom 21, vsync off, three A/B
   rounds, machine under browser GPU load): cover on 16.7 ms, off 16.8 ms,
   its cost below the ±2 ms noise. Looks under review:
   `capture_cover_looks.gd` (biome, looks JSON, `COVER_POND=1` beside a pond).
@@ -544,4 +701,14 @@ player composites all 832 clip frame × spread combinations without error.
 ```text
 python3 tools/blender_pixel/ui/dusk_codex/build.py             # all (≈1 min)
 python3 tools/blender_pixel/ui/dusk_codex/build.py --post-only # post + pages + review only
+DUSK_CODEX_LANG=en python3 tools/blender_pixel/ui/dusk_codex/build.py --post-only  # English pages
 ```
+
+Localization (user 2026-09-29, alpha-plan §15.2): the book exists in German
+and English. `DUSK_CODEX_LANG` (`de` default, from codex.json "language")
+picks the language of one build; labels come from `strings.json`, entry
+texts from the entries' `{"de", "en"}` values, and the build fails when any
+entry of any layout lacks a language. `DUSK_CODEX_PROGRESS` points a build
+at other findings than `entries/_progress.json` (a promo clip's state).
+Undiscovered Ancients are concealed: runes and question marks only, no
+portrait; a fragment the player already knows stays readable.

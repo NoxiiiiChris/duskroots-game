@@ -27,15 +27,6 @@
     "bond_open": 1,
     "resonance": 0.175
   },
-  "eisklang": {
-    "discovered": true,
-    "seen": 3,
-    "defeated": 1
-  },
-  "sandecho": {
-    "discovered": false,
-    "traces": 1
-  },
   "glutkaefer": {
     "discovered": true,
     "seen": 6,
@@ -45,5 +36,10 @@
     "discovered": true,
     "seen": 2,
     "defeated": 0
+  },
+  "eisschnepfe": {
+    "discovered": true,
+    "seen": 3,
+    "defeated": 1
   }
 }

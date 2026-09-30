@@ -5,12 +5,12 @@ The pack's iso cube tops are soft and flat once un-warped. These tiles keep
 the pack's colours but are drawn as real pixel art: limited palette (<= 16),
 hard edges, no anti-aliasing, tone patches with a darker lower-right rim
 (light from the upper left), plus biome detail stamps (grass tufts, flowers,
-pebbles, sand ripples, flagstones with mortar, snow drifts, moss, magic
-cracks). Every noise and Voronoi lookup wraps at 256 px, so tiles repeat
+pebbles, sand ripples, flagstones with mortar (magic), natural rock ground
+(stone, bare_art.rock), snow drifts, magic cracks). Every noise and Voronoi lookup wraps at 256 px, so tiles repeat
 without seams. One tile covers 8 m (32 px per metre).
 
 A second, mostly transparent 256 px overlay per biome carries larger, rarer
-motifs (flower groups, clover, dirt patches with pebbles, moss, cracks,
+motifs (flower groups, clover, dirt patches with pebbles, cracks,
 reeds, ice sheets, crystals), kept away from the tile edge. The terrain
 shader rotates, mirrors or hides it per 8 m block, so repeats stop lining up.
 
@@ -249,7 +249,8 @@ def voronoi(x: int, y: int, cells: int, salt: int) -> tuple[float, float, tuple[
     return best, second, owner
 
 
-def flagstones(palette: dict, salt: int, cells: int, accents: list[str], glow: bool) -> Canvas:
+def flagstones(palette: dict, salt: int, cells: int, glow: list[str]) -> Canvas:
+    """Magic flagstones: Voronoi slabs, mortar glowing in places, sparkles."""
     canvas = Canvas(rgb(palette["base"]))
     owners = [[(0, 0)] * SIZE for _ in range(SIZE)]
     mortar = [[False] * SIZE for _ in range(SIZE)]
@@ -263,8 +264,8 @@ def flagstones(palette: dict, salt: int, cells: int, accents: list[str], glow: b
         for x in range(SIZE):
             if mortar[y][x]:
                 colour = rgb(palette["outline"])
-                if glow and hashed(*owners[y][x], salt + 7) < 0.35:
-                    colour = rgb(accents[1] if (x + y) % 7 == 0 else accents[0])
+                if hashed(*owners[y][x], salt + 7) < 0.35:
+                    colour = rgb(glow[1] if (x + y) % 7 == 0 else glow[0])
                 canvas.set(x, y, colour)
                 continue
             tone = tones[int(hashed(*owners[y][x], salt + 3) * 3)]
@@ -278,17 +279,9 @@ def flagstones(palette: dict, salt: int, cells: int, accents: list[str], glow: b
             elif fbm(x, y, salt + 11, 8, 2) > 0.66:
                 colour = tones[max(0, tones.index(tone) - 1)] if tone in tones else tone
             canvas.set(x, y, colour)
-    if not glow:
-        moss = [rgb(c) for c in accents]
-        for y in range(SIZE):
-            for x in range(SIZE):
-                n = fbm(x, y, salt + 21, 3, 3)
-                if n > 0.7 and not mortar[y][x]:
-                    canvas.set(x, y, moss[1] if n > 0.74 else moss[0])
-    else:
-        sparkle = rgb(accents[1])
-        for index in range(26):
-            canvas.set(int(hashed(index, 1, salt + 9) * SIZE), int(hashed(index, 2, salt + 9) * SIZE), sparkle)
+    sparkle = rgb(glow[1])
+    for index in range(26):
+        canvas.set(int(hashed(index, 1, salt + 9) * SIZE), int(hashed(index, 2, salt + 9) * SIZE), sparkle)
     return canvas
 
 
@@ -384,9 +377,8 @@ def overlay(biome: str, palette: dict, salt: int) -> Overlay:
         for x, y, r in spots[5:10]:   # rock tips
             stamp(canvas, x, y, [".OO.", "OLBO", "OBBO"], pebble)
     elif biome == "stone":
-        moss = [rgb(c) for c in palette["moss"]]
-        for x, y, r in spots[:5]:
-            blob(canvas, x, y, 4 + r * 4, salt + x, moss[1], moss[0], None)
+        # No moss blobs: they repeated with the tile; the tops paint the world
+        # moss field instead (terrain_moss.gdshaderinc).
         for x, y, r in spots[5:11]:
             for k in range(10):
                 canvas.set(x + k, y + (k // 3), out)
@@ -407,15 +399,17 @@ def overlay(biome: str, palette: dict, salt: int) -> Overlay:
 
 
 def main() -> None:
+    import bare_art  # bare_art imports this module's helpers
     OUT.mkdir(parents=True, exist_ok=True)
     builders = {
         "grass": lambda p: grass(p, 101),
         "beach": lambda p: desert(p, 707),
         "desert": lambda p: desert(p, 202),
         "snow": lambda p: snow(p, 303),
-        "stone": lambda p: flagstones(p, 404, 9, p["moss"], False),
+        # Natural rock ground instead of the cobbles (user 2026-09-29).
+        "stone": lambda p: bare_art.rock(bare_art.BARE_PALETTES["rock"], 811),
         "swamp": lambda p: swamp(p, 505),
-        "magic": lambda p: flagstones(p, 606, 8, p["glow"], True),
+        "magic": lambda p: flagstones(p, 606, 8, p["glow"]),
     }
     for biome, build in builders.items():
         image = build(PALETTES[biome]).image()

@@ -19,10 +19,10 @@ const FPS_CAPS := [0,30,60,90,120,144,165,240]
 ## "menu" stays on Escape so a bad binding can never lock the player out;
 ## the rift tool keeps its cursor-aimed mouse buttons (left use, right
 ## radial); the animation lab is a developer context.
-const REBINDABLE := ["move_up","move_down","move_left","move_right","sprint","jump","interact","sit","zoom_in","zoom_out","save_session"]
+const REBINDABLE := ["move_up","move_down","move_left","move_right","sprint","jump","interact","sit","emote_wave","zoom_in","zoom_out","save_session"]
 ## Translation keys (data/localization/ui.json) of the rebindable actions.
 const ACTION_LABELS := {"move_up":"ACTION_MOVE_UP","move_down":"ACTION_MOVE_DOWN","move_left":"ACTION_MOVE_LEFT","move_right":"ACTION_MOVE_RIGHT",
-	"sprint":"ACTION_SPRINT","jump":"ACTION_JUMP","interact":"ACTION_INTERACT","sit":"ACTION_SIT","zoom_in":"ACTION_ZOOM_IN","zoom_out":"ACTION_ZOOM_OUT","save_session":"ACTION_QUICK_SAVE"}
+	"sprint":"ACTION_SPRINT","jump":"ACTION_JUMP","interact":"ACTION_INTERACT","sit":"ACTION_SIT","emote_wave":"ACTION_WAVE","zoom_in":"ACTION_ZOOM_IN","zoom_out":"ACTION_ZOOM_OUT","save_session":"ACTION_QUICK_SAVE"}
 ## Inputs that can never be bound: Escape opens the menu and cancels capture;
 ## the left mouse button is the attack.
 const RESERVED := ["key:%d" % KEY_ESCAPE,"mouse:%d" % MOUSE_BUTTON_LEFT]
@@ -43,6 +43,10 @@ static func definitions() -> Array[Dictionary]:
 	result.append({"id":"graphics/vsync","category":"graphics","type":"bool","default":true,"label":"SET_VSYNC"})
 	result.append({"id":"graphics/fps_cap","category":"graphics","type":"enum","default":0,"options":FPS_CAPS,"label":"SET_FPS_CAP"})
 	result.append({"id":"audio/master_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_VOLUME"})
+	result.append({"id":"audio/music_volume","category":"audio","type":"float","default":0.7,"min":0.0,"max":1.0,"label":"SET_MUSIC_VOLUME"})
+	result.append({"id":"audio/ambience_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_AMBIENCE_VOLUME"})
+	result.append({"id":"audio/sfx_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_SFX_VOLUME"})
+	result.append({"id":"audio/ui_volume","category":"audio","type":"float","default":0.7,"min":0.0,"max":1.0,"label":"SET_UI_VOLUME"})
 	result.append({"id":"audio/master_mute","category":"audio","type":"bool","default":false,"label":"SET_MUTE"})
 	_definitions = result
 	return _definitions

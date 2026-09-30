@@ -88,6 +88,13 @@ func _init() -> void:
 	glow_colour = GLOW_COLOUR
 	glow_strength = GLOW_STRENGTH
 	ground_clips = {"hop":WALK_MAX_RATE}
+	# The dive's air rush runs through the approach and ends in its icy strike
+	# (user 2026-09-30), so it starts with the dive, beside the cry.
+	voice = CreatureVoice.new({"circle":&"sfx_cr_snipe_glide","dive":[&"sfx_cr_snipe_shriek",&"sfx_cr_snipe_dive"]},
+		&"",0.0,&"sfx_cr_snipe_perch",PackedStringArray(["perch"]),PERCH_SECONDS.x,PERCH_SECONDS.y)
+	impact_sounds = {"frostfieder":&"sfx_cr_snipe_wing"}
+	hurt_sound = &"sfx_cr_snipe_hurt"
+	death_sound = &"sfx_cr_snipe_death"
 
 func _first_state() -> String:
 	return "perch"

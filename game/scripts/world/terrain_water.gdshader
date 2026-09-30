@@ -1,5 +1,8 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
+#include "res://scripts/world/terrain_texel.gdshaderinc"
+#include "res://scripts/world/terrain_water_glint.gdshaderinc"
+#include "res://scripts/world/terrain_shore.gdshaderinc"
 // Clear pixel-art lake water, styled after the tile pack (v2, 2026-09-23).
 // Lakes keep the 2 m cell grid as their outline. Three tones (shallow, mid,
 // deep) follow the distance to the bank (per-chunk 9x9 corner field,
@@ -8,9 +11,9 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
 // translucent: the sand bed shows through the shallows and stays faintly
 // visible in the deep. A thin, continuous foam line with a one-pixel dark rim
 // follows the natural, contoured shoreline (distance carried by the mesh),
-// like the pack's cube outlines. Sparse glints are
-// screen-horizontal dashes (isometric screen rows run along world pixel
-// diagonals) on slow steps.
+// like the pack's cube outlines. Glints in the streams' style (user
+// 2026-09-30, terrain_water_glint.gdshaderinc), drifting slowly along
+// drift_dir; at night foam and glints shimmer faintly (global night_factor).
 
 uniform sampler2D shore_field : filter_linear, repeat_disable;
 uniform vec2 chunk_origin = vec2(0.0);
@@ -32,25 +35,21 @@ uniform float mid_start = 0.9;
 uniform float deep_start = 2.4;
 // Width of each dithered tone transition, in metres.
 uniform float blend_metres = 0.22;
+// The mid and deep water edges wander by up to +-tone_wobble/2 m (value
+// noise over wobble_metres), so they follow no cell staircase.
+uniform float tone_wobble = 2.4;
+uniform float wobble_metres = 3.0;
 uniform float step_fps = 4.0;
+// Glint drift: direction on the world texel grid and texels per step.
+uniform vec2 drift_dir = vec2(0.8, 0.6);
+uniform float drift_texels = 0.5;
+// Emission of foam and glints at full night (share of their tone).
+uniform float shimmer = 0.35;
+global uniform float night_factor;
 
 varying vec3 world_pos;
 // Distance to the contoured shoreline (metres, from the mesh; 2 = open water).
 varying float shore_distance;
-
-float hash(vec2 p) {
-	uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u);
-	uint n = (q.x ^ q.y) * 1597334673u;
-	return float(n) * (1.0 / 4294967295.0);
-}
-
-float bayer4(vec2 px) {
-	int x = int(mod(px.x, 4.0));
-	int y = int(mod(px.y, 4.0));
-	int index = x + y * 4;
-	int m[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
-	return (float(m[index]) + 0.5) / 16.0;
-}
 
 // 0 below the transition, 1 above; dithered across blend_metres.
 float dithered(float d, float start, float threshold) {
@@ -67,34 +66,27 @@ void fragment() {
 	vec2 snapped = (px + 0.5) / px_per_metre;
 	vec2 corner = (snapped - chunk_origin) / cell_metres;
 	float edge = shore_distance;
-	float field = texture(shore_field, (corner + 0.5) / 9.0).r;
+	float field = terrain_shore_field(shore_field, corner);
 	// Near the bank the exact cell-edge distance draws a clean shoreline; the
 	// coarse corner field only shapes the deep water further out.
 	float d = edge < cell_metres ? edge : max(field, cell_metres);
 	float t = floor(TIME * step_fps);
 	float threshold = bayer4(px);
-	float to_mid = dithered(d, mid_start, threshold);
-	float to_deep = dithered(d, deep_start, threshold);
+	float tones = d + (terrain_value_noise(snapped / wobble_metres) - 0.5) * tone_wobble;
+	float to_mid = dithered(tones, mid_start, threshold);
+	float to_deep = dithered(tones, deep_start, threshold);
 	vec3 color = mix(shallow_color, mid_color, to_mid);
 	color = mix(color, deep_color, to_deep);
 	float alpha = mix(shallow_alpha, mid_alpha, to_mid);
 	alpha = mix(alpha, deep_alpha, to_deep);
 	// Clean, continuous shoreline: a light foam line and a dark rim inside it.
-	if (d < foam_depth) { color = foam_color; alpha = 0.9; }
+	bool bright = false;
+	if (d < foam_depth) { color = foam_color; alpha = 0.9; bright = true; }
 	else if (d < rim_depth) { color = rim_color; alpha = 0.6; }
-	// Glints: sparse screen-horizontal dashes on every 10th diagonal row,
-	// drifting a pixel every other step and blinking on their own phase.
-	float row = px.x + px.y - mod(px.x + px.y, 2.0);
-	if (d >= rim_depth + 0.4 && mod(row, 10.0) == 0.0) {
-		float dir = mod(row, 20.0) == 0.0 ? 1.0 : -1.0;
-		float x = px.x - px.y + mod(px.x + px.y, 2.0) + dir * 2.0 * floor(t * 0.5);
-		float h = hash(vec2(floor(x / 40.0), row));
-		float len = 4.0 + 2.0 * mod(floor(h * 1000.0), 3.0);
-		float life = fract(h * 13.0 + t / 48.0);
-		if (h < 0.1 && mod(x, 40.0) < len && life < 0.5) { color = glint_color; alpha = 0.95; }
-	}
+	else if (water_glint(px, normalize(drift_dir) * t * drift_texels)) { color = glint_color; alpha = 0.95; bright = true; }
 	ALBEDO = color;
 	ALPHA = alpha;
+	if (bright) EMISSION = color * shimmer * night_factor;
 	ROUGHNESS = 0.8;
 	SPECULAR = 0.2;
 }

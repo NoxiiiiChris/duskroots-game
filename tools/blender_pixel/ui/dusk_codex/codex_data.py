@@ -10,7 +10,9 @@ plug in without code. An entry is one JSON file
   fields (LAYOUT_FIELDS); `order` sorts entries inside their chapter and is
   the number shown on the card.
 - Text values are a plain string, a {"de", "en"} dict or {"loc": KEY} for a
-  key of the game's localization (game/data/localization/ui.json).
+  key of the game's localization (game/data/localization/ui.json). Every text
+  a reader sees needs both languages (DUSK_CODEX_LANG picks one per build);
+  the book's own labels live in strings.json.
 - A chapter may also take entries from the game itself (codex.json chapter
   "source"): "ancient_registry" makes one entry per Ancient in
   AncientRegistry (force, fragments, title and folk-belief lines from
@@ -23,6 +25,7 @@ progress, or with "discovered": false, shows its undiscovered pages.
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -30,9 +33,16 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 SPEC = json.loads((HERE / "codex.json").read_text())
 ENTRIES = HERE / "entries"
-PROGRESS = ENTRIES / "_progress.json"
+# The preview's stand-in for the save; DUSK_CODEX_PROGRESS points a build at another
+# one (e.g. a promo clip's findings).
+PROGRESS = Path(os.environ.get("DUSK_CODEX_PROGRESS", ENTRIES / "_progress.json"))
 UI = json.loads((REPO / "game/data/localization/ui.json").read_text())
-LANG = SPEC.get("language", "de")
+STRINGS = json.loads((HERE / "strings.json").read_text())
+LANGUAGES = ("de", "en")
+# The book's language: codex.json "language", or DUSK_CODEX_LANG for one build.
+LANG = os.environ.get("DUSK_CODEX_LANG", SPEC.get("language", "de"))
+if LANG not in LANGUAGES:
+    raise ValueError(f"Dämmerkodex language {LANG!r}: expected one of {LANGUAGES}")
 # Required fields per layout: (always, once the player has discovered the entry). A being
 # may be defined as a teaser only (name, element, hint) until its full card is written.
 LAYOUT_FIELDS = {
@@ -55,6 +65,18 @@ def text(value) -> str:
             return entry.get(LANG) or entry["en"]
         return value.get(LANG) or next(iter(value.values()))
     return str(value)
+
+
+def ui(key: str, **fields) -> str:
+    """A book UI text (strings.json) in the book's language, with its {fields} filled."""
+    entry = STRINGS.get(key)
+    if entry is None:
+        raise KeyError(f"Dämmerkodex text {key} missing in strings.json")
+    return entry[LANG].format(**fields)
+
+
+def element_name(element: str) -> str:
+    return ui(f"ELEMENT_{element.upper()}")
 
 
 def ancient_registry() -> list[dict]:
@@ -92,6 +114,33 @@ def _files(chapter: str) -> dict[str, dict]:
     return out
 
 
+# Entry fields a reader sees as text (any layout). Each must exist in every book
+# language (scalability, user 2026-09-29): a new entry of any kind is localized
+# or the build stops, so no language can fall behind silently.
+TEXT_FIELDS = ("name", "epithet", "kind", "home", "size", "nature", "rule", "lore", "hint", "belief", "traces_text",
+               "bond")
+
+
+def _localized(entry: dict) -> None:
+    """Every reader-facing text of the entry in every book language ({"de", "en"} or a
+    game localization key that has them); plain strings only for proper names."""
+    for field in TEXT_FIELDS:
+        values = entry.get(field)
+        for value in values if isinstance(values, list) else [values]:
+            if value in (None, "") or (field == "name" and isinstance(value, str)):
+                continue
+            if isinstance(value, dict) and "loc" in value:
+                have = UI.get(value["loc"], {})
+            elif isinstance(value, dict):
+                have = value
+            else:
+                have = {}
+            lacking = [lang for lang in LANGUAGES if not have.get(lang)]
+            if lacking:
+                raise ValueError(f"{entry['chapter']}/{entry['id']}: {field} lacks {lacking} "
+                                 "(every text needs all book languages, e.g. {\"de\": …, \"en\": …})")
+
+
 def _missing(entry: dict, fields: list) -> None:
     missing = [f for f in fields if f not in entry]
     if missing:
@@ -113,6 +162,7 @@ def chapter_entries(chapter: dict) -> list[dict]:
         if entry["layout"] not in LAYOUT_FIELDS:
             raise ValueError(f"{chapter['id']}/{entry['id']}: unknown layout {entry['layout']!r}")
         _missing(entry, LAYOUT_FIELDS[entry["layout"]][0])
+        _localized(entry)
         if not isinstance(entry["order"], int):
             raise ValueError(f"{chapter['id']}/{entry['id']}: order must be a whole number")
     orders = [e["order"] for e in entries]

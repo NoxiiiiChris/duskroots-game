@@ -1,7 +1,8 @@
 extends SceneTree
 ## Every main prop that spawns in a group of biomes stands in their standing
-## cover (user 2026-09-28): real app, noon, on open ground of the first
-## biome (the spawn's, or the nearest found; tests/cover_spot.gd). Each prop
+## cover (user 2026-09-28): real app, noon, the world started right on open
+## ground of the first biome (App.developer_spawn_biome; a biome the world
+## does not generate yet is shown on the spawn's ground). Each prop
 ## is placed on one open spot, the chunk's cover is rebuilt round it, and the
 ## renders measure it pixel-exactly (sun shadows off):
 ##   ground  - no prop, no cover
@@ -10,7 +11,8 @@ extends SceneTree
 ##   flagged - every tuft flat magenta
 ##   heights - the prop's pixels by the true height of their 3D point
 ##             (world_prop_wind.gdshader debug_ground, twice)
-## foot: share of the lowest FOOT_METRES of every mask column standing on
+## foot: share of the lowest FOOT_METRES (or the short cover's mean height,
+## if lower: stone's pebbles) of every mask column standing on
 ## the ground (true point at most GroundCoverProps.RIM_FLOAT high) that grass
 ## covers; through: share of the prop's pixels higher than the tallest tuft
 ## plus THROUGH_MARGIN (so no tuft can be in front of them) that the cover
@@ -27,8 +29,6 @@ const THROUGH_MARGIN := 0.075
 const MIN_FOOT := 0.5
 const MAX_THROUGH := 0.08
 const FRAMES := 12
-## Frames to wait for the world to become ready (fast frames: on top).
-const READY_FRAMES := 3000
 
 var app: Node
 var world: GeneratedWorld
@@ -36,6 +36,7 @@ var directory := ""
 var biomes: PackedStringArray
 var texture_set := ""
 var through_metres := 0.0
+var foot_metres := FOOT_METRES
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -44,20 +45,23 @@ func run() -> void:
 	root.size = Vector2i(1280,720)
 	# A background window stops drawing on macOS: keep this one on top.
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
+	var wanted := OS.get_environment("COVER_BIOMES")
+	biomes = (DEFAULT_BIOMES if wanted.is_empty() else wanted).split(",")
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
-	app.begin()
-	for i in range(READY_FRAMES):
-		await process_frame
-		if app.world_ready: break
-	while not app.world_root.jobs_idle(): await process_frame
+	# The world starts right in the biome (no hop across the world).
+	if not await CoverSpot.start_in(self,app,biomes[0]):
+		push_error("The world did not get ready")
+		quit(1)
+		return
 	world = app.world_root
-	var wanted := OS.get_environment("COVER_BIOMES")
-	biomes = (DEFAULT_BIOMES if wanted.is_empty() else wanted).split(",")
 	texture_set = TerrainPresenter.SURFACES[biomes[0]][0]
-	var style := GroundCover.style_of(texture_set)
-	through_metres = float((style.tall.px as Array).max())/GroundCover.PX_PER_METRE+THROUGH_MARGIN
+	# Above the cover's highest point nothing of it can stand in front.
+	through_metres = GroundCover.cover_height(texture_set)+THROUGH_MARGIN
+	if GroundCover.has_tufts(texture_set):
+		var short_px: Array = GroundCover.style_of(texture_set).short.px
+		foot_metres = minf(FOOT_METRES,float(short_px.reduce(func(sum: int, px: int) -> int: return sum+px,0))/short_px.size()/GroundCover.PX_PER_METRE)
 	directory = ProjectSettings.globalize_path("res://../artifacts/cover-props/"+biomes[0])
 	DirAccess.make_dir_recursive_absolute(directory)
 	app.session.time_frozen = true
@@ -72,14 +76,13 @@ func run() -> void:
 	# Nothing else may change between the three renders: no HUD, no other
 	# creatures, no wind (prop sway, grass sway).
 	for layer: Node in root.find_children("*","CanvasLayer",true,false): (layer as CanvasLayer).visible = false
-	GroundCover.material(texture_set).set_shader_parameter("wind_px",0.0)
+	set_cover_parameter("wind_px",0.0)
 	if world.cover.cover_set(app.player.position)!=texture_set:
-		var ground: Variant = CoverSpot.find(world.runtime.generator,app.player.position,biomes[0])
-		if ground==null:
-			push_error("No open %s ground near spawn" % biomes[0])
-			quit(1)
-			return
-		await CoverSpot.go(self,app,ground)
+		# Not generated (magic): a review stage on the spawn's ground shown
+		# as the tested set.
+		var own := world.cover.cover_set(app.player.position)
+		print("No %s ground generated: review stage on %s" % [biomes[0],own])
+		CoverSpot.show_as(root,own,texture_set)
 	var spot := open_spot()
 	if spot==Vector3.INF:
 		push_error("No open %s spot" % biomes[0])
@@ -125,9 +128,9 @@ func run() -> void:
 		var bare := await render()
 		show_cover(true)
 		var covered := await render()
-		GroundCover.material(texture_set).set_shader_parameter("debug_flat",true)
+		set_cover_parameter("debug_flat",true)
 		var flagged := await render()
-		GroundCover.material(texture_set).set_shader_parameter("debug_flat",false)
+		set_cover_parameter("debug_flat",false)
 		# Which prop pixels stand on the ground (true depth): only those are
 		# its foot; fronds and crowns hanging above the grass are not.
 		show_cover(false)
@@ -172,10 +175,9 @@ func open_spot() -> Vector3:
 			var angle := TAU*i/(radius*6)
 			var x := from.x+cos(angle)*radius
 			var z := from.z+sin(angle)*radius
-			if not world.is_open_ground(x,z) or world.cover.cover_set(Vector3(x,0,z))!=texture_set: continue
-			if prop_near(x,z,5.0): continue
+			if not world.is_open_ground(x,z) or prop_near(x,z,5.0): continue
 			var hit := world.terrain_ray(x,z)
-			if not hit.is_empty(): return hit.position
+			if not hit.is_empty() and world.cover.cover_set(hit.position)==texture_set: return hit.position
 	return Vector3.INF
 
 func prop_near(x: float, z: float, radius: float) -> bool:
@@ -211,7 +213,7 @@ func measure(ground: Image, bare: Image, flagged: Image, on_ground: Image, below
 	var w := bare.get_width()
 	var h := bare.get_height()
 	var per_metre := h/size*0.8165
-	var foot_px := maxi(2,roundi(FOOT_METRES*per_metre))
+	var foot_px := maxi(2,roundi(foot_metres*per_metre))
 	var lowest_of := PackedInt32Array()
 	lowest_of.resize(w)
 	for x in range(w):
@@ -265,3 +267,7 @@ func crop(image: Image, row: Dictionary) -> Image:
 	var box: Rect2i = row.box
 	box = box.grow(24).intersection(Rect2i(Vector2i.ZERO,image.get_size()))
 	return image.get_region(box)
+
+## Sets a uniform on the tested set's cover materials (tufts and layer).
+func set_cover_parameter(name: String, value: Variant) -> void:
+	for material: ShaderMaterial in GroundCover.materials_of(texture_set): material.set_shader_parameter(name,value)

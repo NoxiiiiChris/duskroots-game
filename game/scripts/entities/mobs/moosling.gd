@@ -7,6 +7,7 @@ extends CharacterBody3D
 signal tamed(moosling: Moosling)
 
 enum State { IDLE, WANDER, CURIOUS, WARY, FOLLOW }
+const STATE_NAMES := ["IDLE","WANDER","CURIOUS","WARY","FOLLOW"]
 const Typography = preload("res://scripts/presentation/duskroot_typography.gd")
 ## Blender-pipeline rebuild (user decisions 2026-09-26): eight directions
 ## (OctantFacing), clips idle/walk/flee/curious/tame, library.json schema 2
@@ -60,6 +61,9 @@ var data: Dictionary
 var visual := AnimatedSprite3D.new()
 var prompt: Label3D
 var state := State.IDLE
+## A8 sounds: startle, curiosity and joy on state changes, soft steps, murmurs.
+var _voice := CreatureVoice.new({"WARY": &"sfx_cr_moos_startle", "CURIOUS": &"sfx_cr_moos_idle", "FOLLOW": &"sfx_cr_moos_happy"},
+	&"sfx_cr_moos_walk",0.3,&"sfx_cr_moos_idle",PackedStringArray(["IDLE","WANDER"]),8.0,18.0)
 var facing := "south"
 var player: CharacterBody3D
 var home := Vector3.ZERO
@@ -282,6 +286,7 @@ func _clip_base(moving: bool) -> String:
 	return "idle"
 
 func _animate(moving: bool, speed: float) -> void:
+	_voice.update(self,STATE_NAMES[state],speed if moving else 0.0,get_physics_process_delta_time())
 	var base := _clip_base(moving)
 	var clip := base+"_"+facing
 	if visual.animation!=clip:

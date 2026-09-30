@@ -3,7 +3,7 @@ extends SceneTree
 ## game at noon beside the nearest tall mountain cliff and the nearest
 ## lowland cliff whose face looks at the camera (the low side lies east or
 ## south), found in the generator's cells around the spawn.
-## Usage: Godot --path game --script res://tests/capture_terrain_spots.gd -- [seed,seed,...]
+## Usage: Godot --path game --script res://tests/capture_terrain_spots.gd -- [seed,seed,...] [--ground]
 ## Writes artifacts/terrain-spots/seed_<seed>_<spot>.png (1280x800).
 
 const DEFAULT_SEEDS := ["1","2","3"]
@@ -23,6 +23,12 @@ const HOP_FRAMES := 30
 const READY_FRAMES := 1200
 const SETTLE_FRAMES := 360
 const SHOTS := [{"name":"tall","zoom":21.0},{"name":"tall_wide","zoom":24.0},{"name":"lowland","zoom":21.0}]
+## `--ground`: shots of bare ground in open land (A4.7): the nearest large
+## patch of a biome (its centre and the cells around it share it), and a
+## swamp bank on open water.
+const GROUND_SHOTS := [{"name":"forest","zoom":21.0},{"name":"grass","zoom":21.0},{"name":"snow","zoom":21.0},
+	{"name":"stone","zoom":21.0},{"name":"desert","zoom":21.0},{"name":"swamp","zoom":21.0}]
+const PATCH_CELLS := 3
 const NOON := 720
 
 func _initialize() -> void:
@@ -30,8 +36,10 @@ func _initialize() -> void:
 
 func run() -> void:
 	var seeds: Array = DEFAULT_SEEDS
+	var ground := false
 	for argument: String in OS.get_cmdline_user_args():
-		if not argument.begins_with("--"): seeds = argument.split(",")
+		if argument=="--ground": ground = true
+		elif not argument.begins_with("--"): seeds = argument.split(",")
 	root.size = Vector2i(1280,800)
 	# A background window stops drawing on macOS: keep this one on top.
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
@@ -52,8 +60,12 @@ func run() -> void:
 		app.player.controls_enabled = false
 		var generator: TerracedWorldGenerator = app.world_root.runtime.generator
 		var spawn: Vector3 = app.player.position
-		var spots := {"tall":_find(generator,spawn,true),"lowland":_find(generator,spawn,false)}
-		for shot: Dictionary in SHOTS:
+		var spots := {}
+		if ground:
+			for shot: Dictionary in GROUND_SHOTS: spots[shot.name] = _find_biome(generator,spawn,str(shot.name))
+		else:
+			spots = {"tall":_find(generator,spawn,true),"lowland":_find(generator,spawn,false)}
+		for shot: Dictionary in (GROUND_SHOTS if ground else SHOTS):
 			var spot: Variant = spots.get(str(shot.name).get_slice("_",0))
 			if spot==null:
 				print("seed %s: no %s spot within %d m" % [seed_text,shot.name,roundi(SEARCH_CELLS*TerrainPresenter.CELL_METRES)])
@@ -91,6 +103,30 @@ func _find(generator: TerracedWorldGenerator, around: Vector3, tall: bool) -> Va
 					var toward := CardinalFacing.screen_to_world(Vector2.DOWN)
 					var stand := wall+Vector2(toward.x,toward.z)*STAND_OFF
 					return Vector3(stand.x,float(low.level)*TerracedWorldGenerator.STEP_METRES,stand.y)
+	return null
+
+## Nearest cell (ring search) inside a patch of `biome` (PATCH_CELLS around
+## it the same biome and level; the swamp one beside open water); or null.
+func _find_biome(generator: TerracedWorldGenerator, around: Vector3, biome: String) -> Variant:
+	var field := TerracedWorldGenerator.Field.new(generator)
+	var cell_metres := TerrainPresenter.CELL_METRES
+	var centre := Vector2i(floori(around.x/cell_metres),floori(around.z/cell_metres))
+	for ring in range(2,SEARCH_CELLS):
+		for dy in range(-ring,ring+1):
+			for dx in range(-ring,ring+1):
+				if maxi(absi(dx),absi(dy))!=ring: continue
+				var at := centre+Vector2i(dx,dy)
+				var info := field.cell(at.x,at.y)
+				if info.kind!="ground" or info.biome!=biome: continue
+				if biome=="swamp":
+					if field.bank(at.x,at.y): return Vector3((at.x+0.5)*cell_metres,float(info.level)*TerracedWorldGenerator.STEP_METRES,(at.y+0.5)*cell_metres)
+					continue
+				var patch := true
+				for py in range(-PATCH_CELLS,PATCH_CELLS+1):
+					for px in range(-PATCH_CELLS,PATCH_CELLS+1):
+						var other := field.cell(at.x+px,at.y+py)
+						if other.biome!=biome or other.level!=info.level: patch = false
+				if patch: return Vector3((at.x+0.5)*cell_metres,float(info.level)*TerracedWorldGenerator.STEP_METRES,(at.y+0.5)*cell_metres)
 	return null
 
 ## Hops the player there in steps so streaming keeps the ground resident.

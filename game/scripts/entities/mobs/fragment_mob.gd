@@ -99,6 +99,16 @@ var sun_shadow: SpriteSunShadow
 var facing := "south"
 ## Sprite lift above the body (m), for fliers (the body stays on the ground).
 var altitude := 0.0
+## Sounds (A8), set by the subclass in _init: state sounds, steps and idle
+## calls through a CreatureVoice (steps count only in `step_states`); per
+## state a sound at the clip's impact event (hit or miss) and one when a
+## strike lands; hurt and death.
+var voice: CreatureVoice
+var step_states: PackedStringArray = []
+var impact_sounds: Dictionary = {}
+var strike_sounds: Dictionary = {}
+var hurt_sound := &""
+var death_sound := &""
 
 ## State machine: the subclass implements _tick_<state>(delta) and optionally
 ## _enter_<state>(); `state_time` counts seconds in the current state.
@@ -249,6 +259,8 @@ func _physics_process(delta: float) -> void:
 	_clip_ms_before = clip_ms
 	clip_ms += delta*1000.0*visual.speed_scale
 	if _tick.is_valid(): _tick.call(delta)
+	if voice!=null: voice.update(self,state,Vector2(velocity.x,velocity.z).length() if state in step_states else 0.0,delta)
+	if impact_sounds.has(state) and event_now("impact_ms"): _sound(impact_sounds[state])
 
 func alive() -> bool:
 	return entity!=null and entity.alive()
@@ -273,6 +285,7 @@ func take_hit(amount: float, from: Vector3, element: String = "") -> float:
 	if entity.damage(dealt):
 		_die()
 	else:
+		_sound(hurt_sound)
 		_on_hurt(from)
 	return dealt
 
@@ -284,6 +297,7 @@ func _lava(delta: float) -> void:
 	if factor>0.0 and lava_probe.call(global_position) and entity.damage(DuskrootWorld.LAVA_DPS*factor*delta): _die()
 
 func _die() -> void:
+	_sound(death_sound)
 	set_state("dead")
 	velocity = Vector3.ZERO
 	play_once("death")
@@ -313,7 +327,14 @@ func strike(damage: float, effects: Array = []) -> void:
 		if StatusEffects.kind(str(effect.id)) in SCALED_EFFECT_KINDS:
 			copy.magnitude = float(effect.magnitude)*size_factor
 		scaled.append(copy)
+	_sound(strike_sounds.get(state,&""))
 	struck.emit(self,damage*size_factor,scaled)
+
+## Plays a sound at the body (presentation only; none outside the game).
+func _sound(id: StringName) -> void:
+	if id.is_empty(): return
+	var audio := AudioDirector.of(self)
+	if audio!=null: audio.play(id,global_position)
 
 ## A hostile creature ignores a player inside ground it keeps out of, and
 ## gives up a chase that would lead in (the slime rule, A4.5).

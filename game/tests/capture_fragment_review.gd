@@ -1,8 +1,9 @@
 extends SceneTree
 ## Fragment mobs in-game review (not a test): the real app and streamed world.
-## Finds the nearest lava lake of the ash fields, a snow chunk planned for an
-## Eisschnepfe and a stone chunk planned for a Kiesel-Molch, stands the player
-## there and photographs noon and night; at the lava it checks the systems:
+## Finds the nearest lava lake and lava fall of the ash fields (lava traces
+## of TerrainStreams), a snow chunk planned for an Eisschnepfe and a stone
+## chunk planned for a Kiesel-Molch, stands the player there and photographs
+## noon and night; at the lava lake it checks the systems:
 ## fragment spawns, lava damage + burn (HUD row), flame immunity and the drop
 ## of a defeated Glutkaefer. Prints REPORT lines.
 ## Usage: Godot --path game --script res://tests/capture_fragment_review.gd -- [seed] [--only=ash]
@@ -21,9 +22,14 @@ const SHOT_FRAMES := 45
 ## The player hovers this high while the target chunks stream in (m).
 const HOVER_METRES := 60.0
 const LAVA_SECONDS := 1.0
-## The stand point lies this many lake radii south of the lake centre
-## (down-screen, so the lava lies above the player, not behind the HUD).
-const SHORE_RADII := 1.8
+## Lava search: stream regions searched around the spawn, the rings (cells)
+## south of a site where a dry stand point may lie (down-screen, so the lava
+## lies above the player, not behind the HUD), and the level drop (steps) of
+## a lava fall worth a shot (one that flows south, toward the camera, so its
+## curtain faces it).
+const SEARCH_REGIONS := 12
+const SHORE_CELLS := Vector2i(2,6)
+const FALL_STEPS := 8
 const NEAR_METRES := 40.0
 const SHOTS := {"noon":720,"night":1380}
 
@@ -64,14 +70,14 @@ func run() -> void:
 	var world_seed: WorldSeed = world.runtime.seed
 	var start := ChunkRuntimeCoordinator.coord_for_position(world.spawn_anchor)
 	print("REPORT seed=",world.seed_text," spawn=",world.spawn_anchor)
-	var lava := _find(start,func(coord: ChunkCoord) -> Dictionary:
-		for pool: Dictionary in generator.pools(coord):
-			if pool.kind=="lava":
-				var centre := Vector3(float(pool.x),0.0,float(pool.z))
-				return {"centre":centre,"shore":centre+Vector3(0.0,0.0,float(pool.radius)*SHORE_RADII)}
-		return {})
-	if lava.is_empty(): print("REPORT no lava within ",SEARCH_CHUNKS," chunks")
-	else: await _lava_site(lava)
+	var sites := _lava_sites(generator)
+	if not sites.has("lake"): print("REPORT no lava lake within ",SEARCH_REGIONS," stream regions")
+	else: await _lava_site(sites.lake)
+	if not sites.has("fall"): print("REPORT no lava fall within ",SEARCH_REGIONS," stream regions")
+	else:
+		print("REPORT lava fall at ",sites.fall.centre," drop ",sites.fall.drop," steps")
+		await _go(sites.fall.shore)
+		for shot: String in SHOTS: await _shot("lavafall_"+shot,SHOTS[shot])
 	for kind: String in ([] if only=="ash" else ["eisschnepfe","kieselmolch"]):
 		var biome: String = FragmentSpawner.KINDS[kind].biome
 		var spot := _find(start,func(coord: ChunkCoord) -> Dictionary:
@@ -97,6 +103,43 @@ func _find(start: ChunkCoord, probe: Callable) -> Dictionary:
 				if maxi(absi(dx),absi(dy))!=ring: continue
 				var found: Dictionary = probe.call(ChunkCoord.create(start.x+dx,start.y+dy))
 				if not found.is_empty(): return found
+	return {}
+
+## The nearest lava lake (a lava trace's end) and lava fall (a drop of
+## FALL_STEPS along a lava trace), each {centre, shore, drop}, by rings of
+## stream regions around the spawn.
+func _lava_sites(generator: TerracedWorldGenerator) -> Dictionary:
+	var streams := generator.stream_network()
+	var field := TerracedWorldGenerator.Field.new(generator)
+	var metres := TerrainPresenter.CELL_METRES
+	var home := Vector2i(floori(world.spawn_anchor.x/metres/TerrainStreams.REGION_CELLS),floori(world.spawn_anchor.z/metres/TerrainStreams.REGION_CELLS))
+	var result := {}
+	for ring in range(SEARCH_REGIONS+1):
+		for dy in range(-ring,ring+1):
+			for dx in range(-ring,ring+1):
+				if maxi(absi(dx),absi(dy))!=ring: continue
+				var cells := streams.trace(generator,home+Vector2i(dx,dy),true)
+				if cells.is_empty(): continue
+				if not result.has("lake"):
+					var lake := _site(field,cells[-1],0)
+					if not lake.is_empty(): result.lake = lake
+				for i in range(1,cells.size()):
+					if result.has("fall"): break
+					var drop := field.terrain_level(cells[i-1].x,cells[i-1].y)-field.terrain_level(cells[i].x,cells[i].y)
+					if drop>=FALL_STEPS and cells[i].y>cells[i-1].y:
+						var fall := _site(field,cells[i],drop)
+						if not fall.is_empty(): result.fall = fall
+				if result.has("lake") and result.has("fall"): return result
+	return result
+
+## A site at cell `at` with a dry, streamless stand point south of it, or {}.
+func _site(field: TerracedWorldGenerator.Field, at: Vector2i, drop: int) -> Dictionary:
+	var metres := TerrainPresenter.CELL_METRES
+	for ring in range(SHORE_CELLS.x,SHORE_CELLS.y+1):
+		for dx in range(-ring,ring+1):
+			var cell := field.cell(at.x+dx,at.y+ring)
+			if str(cell.kind)!="ground" or cell.has("stream"): continue
+			return {"centre":Vector3((at.x+0.5)*metres,0.0,(at.y+0.5)*metres),"shore":Vector3((at.x+dx+0.5)*metres,0.0,(at.y+ring+0.5)*metres),"drop":drop}
 	return {}
 
 func _lava_site(site: Dictionary) -> void:

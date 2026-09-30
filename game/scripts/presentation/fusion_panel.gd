@@ -84,6 +84,12 @@ func pick(id: String) -> void:
 	var index := 0 if slots[0].is_empty() else 1
 	slots[index] = id
 	burst(CRUCIBLES[index],4,["mote_glint","mote_essence"])
+	_filled_sound()
+
+## Crucible pour, plus the altar's breath once both are filled.
+func _filled_sound() -> void:
+	sfx(&"sfx_fus_crucible_fill")
+	if not slots[0].is_empty() and not slots[1].is_empty(): sfx(&"sfx_fus_ready_breath")
 
 ## One fusion step with the current slots. Returns the world result.
 func fuse_once() -> Dictionary:
@@ -93,9 +99,11 @@ func fuse_once() -> Dictionary:
 		func(shortfall: Dictionary) -> bool: return builds.supply.draw_to_memory("local",shortfall))
 	if result.ok:
 		_stream = STREAM_SECONDS
+		sfx(&"sfx_fus_discovery" if result.discovered else &"sfx_fus_result")
 		if result.discovered: burst(SOCKET,8,MOTES,15.0)
 		if result.discovered: _say(DuskrootLocale.t("FUSION_NEW") % _name(MaterialRegistry.result_of(result.recipe)))
 	else:
+		sfx({"nothing":&"sfx_fus_wrong_pair","energy":&"sfx_rift_energy_empty"}.get(result.reason,&"sfx_ui_error"))
 		_say(DuskrootLocale.t({"nothing":"FUSION_NOTHING","energy":"TOOL_NO_ENERGY"}.get(result.reason,"FUSION_MATTER")))
 	return result
 
@@ -120,6 +128,8 @@ func _input(event: InputEvent) -> void:
 		fusing = false
 	super._input(event)
 
+func _sound_prefix() -> String: return "sfx_ui_fusion"
+
 func _activate(entry: Dictionary) -> void:
 	match str(entry.kind):
 		"ingredient": pick(entry.id)
@@ -127,6 +137,7 @@ func _activate(entry: Dictionary) -> void:
 		"recipe":
 			slots.assign(MaterialRegistry.RECIPES[entry.id].pair)
 			for crucible: Vector2 in CRUCIBLES: burst(crucible,3,["mote_glint","mote_essence"])
+			_filled_sound()
 		"fuse":
 			fusing = true
 			_fuse_timer = 0.0
@@ -141,7 +152,15 @@ func _process(delta: float) -> void:
 			if _fuse_timer<=0.0:
 				_fuse_timer += 1.0/FUSE_RATE
 				if not fuse_once().ok: fusing = false
+	_sync_hold_loop()
 	super._process(delta)
+
+## The altar hums while a hold-fuse runs.
+func _sync_hold_loop() -> void:
+	if app==null or app.audio==null: return
+	var humming := fusing and visible
+	if humming and not app.audio.is_looping(&"fusion_hold"): app.audio.start_loop(&"fusion_hold",&"sfx_fus_hold_loop")
+	elif not humming and app.audio.is_looping(&"fusion_hold"): app.audio.stop_loop(&"fusion_hold")
 
 # --- Drawing ----------------------------------------------------------------------
 

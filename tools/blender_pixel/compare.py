@@ -19,6 +19,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import sheets  # noqa: E402
+
 TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
 SPRITES = REPO / "build" / "sprites"
@@ -309,10 +311,8 @@ def build_compare() -> Path:
 
     def read_anims(vdir):
         anims = {}
-        for mp in sorted((vdir / "exports" / "metadata").glob("*.json")):
-            if mp.stem.endswith("_qa"):
-                continue
-            meta = json.loads(mp.read_text())
+        for entry in sheets.load_animation_metas(vdir / "exports"):
+            meta = entry["meta"]
             anims[meta["animation"]] = {"meta": meta, "sheet": f"{vdir.name}/exports/sheets/{meta['sheet']}"}
             if meta["animation"] not in animations:
                 animations.append(meta["animation"])

@@ -28,6 +28,15 @@ float terrain_value_noise(vec2 x) {
 	return mix(mix(terrain_hash(i), terrain_hash(i + vec2(1.0, 0.0)), f.x), mix(terrain_hash(i + vec2(0.0, 1.0)), terrain_hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+// A texel's centre (index `px`) back in world metres (terrain_texel's
+// `ground`).
+vec2 terrain_texel_ground(vec2 px) {
+	vec2 centre = (px + 0.5) / TERRAIN_TEXELS;
+	float along = centre.x * 1.41421356;
+	float toward = centre.y * 1.41421356 / TERRAIN_SQUASH;
+	return vec2(along + toward, toward - along) * 0.5;
+}
+
 // Screen-aligned texel of a ground point (x, z) (user 2026-09-28): u runs
 // along the screen's x axis, v down the screen, squashed so a texel shows with
 // the props' pixel aspect. Returns the texel index; `centre` is the texel
@@ -37,9 +46,7 @@ vec2 terrain_texel(vec2 point, out vec2 centre, out vec2 ground) {
 	vec2 screen = vec2(point.x - point.y, (point.x + point.y) * TERRAIN_SQUASH) * 0.70710678;
 	vec2 px = floor(screen * TERRAIN_TEXELS);
 	centre = (px + 0.5) / TERRAIN_TEXELS;
-	float along = centre.x * 1.41421356;
-	float toward = centre.y * 1.41421356 / TERRAIN_SQUASH;
-	ground = vec2(along + toward, toward - along) * 0.5;
+	ground = terrain_texel_ground(px);
 	return px;
 }
 
@@ -64,4 +71,12 @@ int terrain_column(vec2 point) {
 	vec2 centre;
 	vec2 ground;
 	return int(terrain_texel(point, centre, ground).x);
+}
+
+// 4x4 ordered (Bayer) dither threshold of a texel, in (0, 1): the tops', the
+// lakes', the streams' and the lava's dithered borders share it.
+float bayer4(vec2 px) {
+	int index = int(mod(px.x, 4.0)) + int(mod(px.y, 4.0)) * 4;
+	int m[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+	return (float(m[index]) + 0.5) / 16.0;
 }

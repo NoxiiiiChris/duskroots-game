@@ -1,8 +1,12 @@
 class_name DuskrootAnimationShowcase
 extends CanvasLayer
 
-# Clips of the Rifthollow (Blender pixel pipeline); sit, sleep and punch follow later.
-const TYPES := ["idle","walk","run","jump","sprint_jump","fall"]
+# Clips of the Rifthollow (Blender pixel pipeline). The chair clips exist for
+# the four diagonals only; other directions simply do not open.
+const TYPES := ["idle","walk","run","jump","sprint_jump","fall",
+	"turn","run_turn","walk_start","walk_stop","run_start","run_stop","run_to_walk","strike_right","strike_left","idle_look",
+	"idle_stretch","idle_yawn","idle_hand","idle_shiver","idle_wipe","idle_shake","channel","hurt","interact","wave",
+	"sit_down","sit","sit_up","rest_down","rest","sit_edge_down","sit_edge","sit_edge_up","sit_chair_down","sit_chair","sit_chair_up"]
 const DIRECTIONS := ["north","north-east","east","south-east","south","south-west","west","north-west"]
 
 const Clock := preload("res://scripts/gameplay/time_system.gd")

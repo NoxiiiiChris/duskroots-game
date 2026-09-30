@@ -1,23 +1,36 @@
 extends SceneTree
 ## Standing ground cover looks of one biome (review tool, not a test): the
-## real game at noon on the nearest open ground of that biome, the player
+## real game at noon, started right on open ground of that biome
+## (App.developer_spawn_biome), the player
 ## having just walked a few metres through the cover (trail) and standing in
 ## it; one shot at the default zoom and one close-up per look. Looks come
 ## from a JSON file ({"name": style}, GroundCover.STYLES entries with the
 ## cell as [w, h]); "current" (the set's STYLES entry) is always shot first.
 ## COVER_POND=1 stands beside the nearest pond of the biome instead.
+## COVER_AS=<set> shows the biome (and the biomes sharing its set) as
+## another covered set, ground tiles included (a biome the world does not
+## generate yet, e.g. magic on grass). COVER_NIGHT=1 adds a close-up at night,
+## COVER_DROP=1 a shot just after the player lands from a fall.
 ## Usage: COVER_BIOME=swamp [COVER_LOOKS=/path/looks.json] [COVER_POND=1]
+##   [COVER_AS=magic] [COVER_NIGHT=1] [COVER_DROP=1]
 ##   Godot --path game --script res://tests/capture_cover_looks.gd
-## Writes artifacts/cover-looks/<biome>_<look>_<zoom>.png (1280x800).
+## Writes artifacts/cover-looks/<set>[_pond]_<look>_<zoom|night>.png
+## (1280x800; <set> is the stand-in when COVER_AS is given).
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
-const READY_FRAMES := 1200
 const SETTLE_FRAMES := 90
 ## The walk before each shot: length (m) and frames.
 const WALK_METRES := 3.0
 const WALK_FRAMES := 60
 const ZOOMS := [21.0,12.0]
+## COVER_DROP=1: the player falls this far onto the cover, the shot follows
+## this long after the landing (s; frames run fast in a window kept on
+## top), after at most DROP_FRAMES of falling.
+const DROP_METRES := 1.6
+const DROP_FRAMES := 120
+const LANDED_SECONDS := 0.15
 const NOON := 720
+const NIGHT := 1380
 
 var app: Node
 var world: GeneratedWorld
@@ -28,7 +41,9 @@ func _initialize() -> void:
 func run() -> void:
 	var biome := OS.get_environment("COVER_BIOME")
 	if biome.is_empty(): biome = "swamp"
-	var texture_set: String = TerrainPresenter.SURFACES[biome][0]
+	var own_set: String = TerrainPresenter.SURFACES[biome][0]
+	var stand_in := OS.get_environment("COVER_AS")
+	var texture_set := own_set if stand_in.is_empty() else stand_in
 	var looks := {"current":{}}
 	var path := OS.get_environment("COVER_LOOKS")
 	if not path.is_empty():
@@ -41,10 +56,11 @@ func run() -> void:
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
-	app.begin()
-	for i in range(READY_FRAMES):
-		await process_frame
-		if app.world_ready: break
+	# The world starts right in the biome (no hop across the world).
+	if not await CoverSpot.start_in(self,app,biome):
+		push_error("The world did not get ready")
+		quit(1)
+		return
 	world = app.world_root
 	app.session.time_frozen = true
 	app.session.world.state.minute = NOON
@@ -52,12 +68,14 @@ func run() -> void:
 	for layer: Node in root.find_children("*","CanvasLayer",true,false): (layer as CanvasLayer).visible = false
 	var generator: TerracedWorldGenerator = app.world_root.runtime.generator
 	var pond := OS.get_environment("COVER_POND")=="1"
-	var spot: Variant = CoverSpot.find_pond(generator,app.player.position,biome) if pond else CoverSpot.find(generator,app.player.position,biome)
+	var spot: Variant = CoverSpot.find_pond(generator,app.player.position,biome) if pond else app.player.position
 	if spot==null:
-		push_error("No open %s ground within %d cells" % [biome,CoverSpot.SEARCH_CELLS])
+		push_error("No %s pond within %d chunks" % [biome,CoverSpot.POND_CHUNKS])
 		quit(1)
 		return
-	await CoverSpot.go(self,app,spot)
+	if pond: await CoverSpot.go(self,app,spot)
+	while not world.jobs_idle(): await process_frame
+	if not stand_in.is_empty(): CoverSpot.show_as(root,own_set,stand_in)
 	for look: String in looks:
 		# Creatures stand still in the cover (and never hunt the player away).
 		for actor: Node in get_nodes_in_group(GroundCoverField.ACTOR_GROUP):
@@ -75,23 +93,48 @@ func run() -> void:
 			app.player.position = Vector3(from.x+right.x*WALK_METRES*(float(i)/WALK_FRAMES-1.0),app.player.position.y,from.z+right.z*WALK_METRES*(float(i)/WALK_FRAMES-1.0))
 			app.player.velocity = Vector3.ZERO
 			await physics_frame
+		if OS.get_environment("COVER_DROP")=="1":
+			# A fall onto the cover: shot just after the landing (burst).
+			app.zoom_target = ZOOMS[-1]
+			app.camera.size = ZOOMS[-1]
+			app.player.position.y += DROP_METRES
+			var body := app.player as CharacterBody3D
+			var left_ground := false
+			for i in range(DROP_FRAMES):
+				await physics_frame
+				if not body.is_on_floor(): left_ground = true
+				elif left_ground: break
+			await create_timer(LANDED_SECONDS).timeout
+			await RenderingServer.frame_post_draw
+			var landing := "%s/%s_%s_landing.png" % [directory,texture_set,look]
+			root.get_texture().get_image().save_png(landing)
+			print("Captured ",landing)
 		for zoom: float in ZOOMS:
 			app.zoom_target = zoom
 			app.camera.size = zoom
 			for i in range(SETTLE_FRAMES): await process_frame
 			await RenderingServer.frame_post_draw
-			var file := "%s/%s%s_%s_%d.png" % [directory,biome,"_pond" if pond else "",look,roundi(zoom)]
+			var file := "%s/%s%s_%s_%d.png" % [directory,texture_set,"_pond" if pond else "",look,roundi(zoom)]
 			root.get_texture().get_image().save_png(file)
 			print("Captured ",file)
+		if OS.get_environment("COVER_NIGHT")=="1":
+			app.session.world.state.minute = NIGHT
+			for i in range(SETTLE_FRAMES): await process_frame
+			await RenderingServer.frame_post_draw
+			var night := "%s/%s_%s_night.png" % [directory,texture_set,look]
+			root.get_texture().get_image().save_png(night)
+			print("Captured ",night)
+			app.session.world.state.minute = NOON
 	GroundCover.try_look(texture_set,{})
 	quit(0)
 
 ## A look from JSON: the cell back to a Vector2i, shader lists to vectors.
 func _style(entry: Dictionary) -> Dictionary:
 	var style := entry.duplicate(true)
-	style.cell = Vector2i(int(entry.cell[0]),int(entry.cell[1]))
+	if entry.has("cell"): style.cell = Vector2i(int(entry.cell[0]),int(entry.cell[1]))
 	# Shader colours/vectors as [r, g, b].
-	for key: String in style.get("shader",{}):
-		var value: Variant = style.shader[key]
-		if value is Array: style.shader[key] = Vector3(value[0],value[1],value[2])
+	for group: String in ["shader","layer_shader"]:
+		var overrides: Dictionary = style.get(group,{})
+		for key: String in overrides:
+			if overrides[key] is Array: overrides[key] = Vector3(overrides[key][0],overrides[key][1],overrides[key][2])
 	return style

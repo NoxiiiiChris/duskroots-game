@@ -157,6 +157,9 @@ var _far := false
 const PAD_HEAD := 1.9
 ## Pad LB was held for a chord (undo/redo, a stroke): no rotation on release.
 var _chorded := false
+## Game-time clock of the crystal's bob and spin (frame-exact under a fixed
+## frame rate, e.g. promo captures; wall-clock time would stutter there).
+var _clock := 0.0
 
 func configure(owner_app: Node) -> void:
 	app = owner_app
@@ -221,9 +224,13 @@ func _input(event: InputEvent) -> void:
 		say(DuskrootLocale.t("TOOL_CANCELLED"))
 	elif event.is_action_pressed("tool_radial"):
 		radial_open = true
+		if app.audio!=null: app.audio.play(&"sfx_ui_radial_open")
 	elif event.is_action_released("tool_radial"):
 		radial_open = false
-		if app.tool_hud!=null: apply_radial(app.tool_hud.radial_choice())
+		if app.tool_hud!=null:
+			var choice: String = app.tool_hud.radial_choice()
+			if app.audio!=null and not choice.is_empty(): app.audio.play(&"sfx_ui_radial_select")
+			apply_radial(choice)
 	elif event.is_action_pressed("tool_use"):
 		_chorded = _chorded or Input.is_action_pressed("tool_chord")
 		_begin()
@@ -311,6 +318,9 @@ func step_back(back: bool) -> void:
 	if using or world.undo==null: return
 	var result := world.submit_undo({"intent_id":intent_id("undo"),"actor":"local",
 		"op":"undo" if back else "redo"})
+	if app.audio!=null:
+		var id: StringName = (&"sfx_ui_back" if back else &"sfx_ui_click") if result.ok else &"sfx_ui_error"
+		app.audio.play(id)
 	if result.ok:
 		say(DuskrootLocale.t("TOOL_UNDONE" if back else "TOOL_REDONE"))
 		return
@@ -455,6 +465,7 @@ func _cancel() -> void:
 	using = false
 	path.clear()
 	removing = {}
+	if app!=null and app.audio!=null: app.audio.stop_loop(&"rift_lasso")
 
 func _begin() -> void:
 	match current_mode():
@@ -463,21 +474,34 @@ func _begin() -> void:
 		"shape","dissolve":
 			if target_column==null: return
 			using = true
+			# Standing, the body turns to the focus and channels (user 2026-09-30).
+			app.player.face_toward(target_point-app.player.global_position)
 			path.clear()
 			path.append(target_column)
 			# The stroke starts on the aimed surface (terrain, a plate top or
 			# the locked level, A4.5).
 			base_level = target_level
 			if current_mode()=="dissolve" and not target_structure.is_empty(): removing = target_structure.duplicate()
+			if app.audio!=null: app.audio.start_loop(&"rift_lasso",&"sfx_rift_lasso_loop")
 		_:
 			say(DuskrootLocale.t("TOOL_LOCKED") % LOCKED_PHASE.get(current_mode(),""))
 
 func _end() -> void:
 	if using:
+		last_result = {}
 		world.undo.begin("local")
 		_finish()
 		world.undo.end()
+		_result_sound()
 	_cancel()
+
+## Confirm chime for an accepted stroke, a refusal knock otherwise (the
+## edit itself sounds through WorldSounds).
+func _result_sound() -> void:
+	if app.audio==null or last_result.is_empty(): return
+	if last_result.get("ok",false): app.audio.play(&"sfx_rift_lasso_close")
+	elif str(last_result.get("reason",""))=="energy": app.audio.play(&"sfx_rift_energy_empty")
+	else: app.audio.play(&"sfx_bld_invalid")
 
 ## Submits the drawn stroke, placement or removal (one undo step).
 func _finish() -> void:
@@ -529,24 +553,38 @@ func read_trace(actor: String, ancient: String) -> bool:
 	if ancient.is_empty() or app==null or app.session==null: return false
 	var line: int = app.session.world.learn_lore(actor,ancient)
 	lore_card = {"ancient":ancient,"line":line if line>0 else MatterMemory.LORE_LINES,"time":LORE_SECONDS}
+	if app.audio!=null: app.audio.play(&"sfx_note_ancient_teaser")
 	return true
 
 func _slash() -> void:
-	# A staggered player cannot strike (user 2026-09-29).
-	if _cooldown>0.0 or app.player.status.staggered: return
+	# A staggered player cannot strike (user 2026-09-29); a strike still in its
+	# wind-up/contact holds the next one (no double slash).
+	if _cooldown>0.0 or app.player.status.staggered or app.player.strike.locked(): return
 	var vitals: PlayerVitalsState = app.session.world.player_vitals("local")
 	if vitals==null or not app.session.world.spend_rift_energy("local",vitals.rift_energy_max/SLASHES_PER_POOL):
 		say(DuskrootLocale.t("TOOL_NO_ENERGY"))
+		if app.audio!=null: app.audio.play(&"sfx_rift_energy_empty")
 		return
-	var feet: Vector3 = app.player.global_position
-	var toward := target_point-feet
+	var toward: Vector3 = target_point-app.player.global_position
 	toward.y = 0.0
 	if toward.length_squared()<0.01: toward = Vector3(1,0,0)
-	var slash := RiftFx.make_slash(element,feet+Vector3.UP*0.55,toward)
+	_cooldown = FIGHT_COOLDOWN
+	# The body strikes (user 2026-09-30); the slash leaves the hand in the
+	# strike's contact frame. Without a strike (mid-air, no clip) it fires now.
+	if not app.player.start_strike(toward,_release_slash.bind(toward)):
+		_release_slash("",toward)
+
+## The element slash and its hit. A forehand of the right hand sweeps from the
+## body's right to its left, the left hand's the other way.
+func _release_slash(hand: String, toward: Vector3) -> void:
+	var feet: Vector3 = app.player.global_position
+	var slash := RiftFx.make_slash(element,feet+Vector3.UP*0.55,toward,-1.0 if hand=="right" else 1.0)
 	slash.top_level = true
 	world.add_child(slash)
-	if app.mobs!=null: app.mobs.hit_arc(feet,toward,FIGHT_REACH,FIGHT_ARC_COS,FIGHT_DAMAGE)
-	_cooldown = FIGHT_COOLDOWN
+	var hits: int = app.mobs.hit_arc(feet,toward,FIGHT_REACH,FIGHT_ARC_COS,FIGHT_DAMAGE) if app.mobs!=null else 0
+	if app.audio!=null:
+		app.audio.play(&"sfx_act_punch_swing",feet)
+		if hits>0: app.audio.play(&"sfx_act_punch_hit_body",feet+toward.normalized()*FIGHT_REACH*0.5)
 
 func say(text: String) -> void:
 	if text.is_empty(): return
@@ -557,6 +595,7 @@ func _process(delta: float) -> void:
 	if app==null or world==null: return
 	var active := _active()
 	visible = active
+	if app.player!=null: app.player.clips.set_channeling(active and using)
 	# The lore card also shows without the tool (Ancient traces, E).
 	if not lore_card.is_empty():
 		lore_card.time = float(lore_card.time)-delta
@@ -588,7 +627,8 @@ func _process(delta: float) -> void:
 	var feet: Vector3 = app.player.global_position
 	var right: Vector3 = app.camera.global_transform.basis.x
 	right = Vector3(right.x,0.0,right.z).normalized()
-	var time := Time.get_ticks_msec()/1000.0
+	_clock += delta
+	var time := _clock
 	var hand := feet+right*0.75+Vector3.UP*(1.05+0.06*sin(time*2.2))
 	if terrain_mode() and target_column!=null:
 		# The crystal floats centred over the selected cell (user 2026-09-28:

@@ -1,4 +1,4 @@
-# Current state — 2026-09-29
+# Current state — 2026-09-30
 
 The binding plan is [alpha-plan.md](../../Documentation/alpha-plan.md). A1–A4.5
 are merged into `main` (A4.5 on 2026-09-29 at `7e7a56f5`). Merged on
@@ -12,12 +12,39 @@ generator v6 (mountains with 6 m cliff tiers, lowland cliffs, ramp zones as
 ways up; world generator version 2) and natural rock cliff walls from 0.5 m
 (`TerrainCliffRelief`, `terrain_cliff.gdshader`, tones against the sun, the
 top's texels over the rim; review stage `capture_cliff_stage.gd`). The open
-A4.7 points (digging on the new terrain without glitches, rock and bare
-ground, streams and waterfalls, ledges, landmarks, mesher speed-up)
-continue in a fresh session.
+A4.7 points continued on `claude/intelligent-rhodes-d40d41`, merged into
+`main` on 2026-09-30 (`c68c8cdc`):
+digging, mesher speed-up, rock and bare ground, streams and waterfalls,
+mountains with ways up, ledges, landmarks (`d6b4b362`) and connected water
+(`eeb117e9`) are done there. On 2026-09-30 came the phase-end package
+(generator version 7 / world descriptor 3, streams never climb, the new
+terrain test, a lean `tools/check.py`; `98b7122d`), the stone moss as stepped
+mounds on a moss-free rock tile (`9bb5c66b`), the merge of `main`
+(`5ac3ebde`) and the water review and rework (water at lake level is the
+lake's, beds per biome, full-width falls, lakes in the streams' style, cover
+off bare ground and pool fronts; `de0b88f9`, `12c50c40`), then the
+phase-end performance check (frame 18-21 ms); the user closed A4.7 on
+2026-09-30. Performance is deferred (user 2026-09-30): no performance checks
+during development (frame rate, edit latency, world start), a final
+performance test between the closed Playtest of A9 and the alpha release;
+the first measurements and levers are in
+[performance.md](../../Documentation/progress/performance.md). Next (user
+interviews 2026-09-30): the phase A4.8 Depth and water (water behaviour when
+editing and depth variation together), and one package for the magic and
+ash biomes
+([alpha-plan §3.2](../../Documentation/alpha-plan.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47)).
+Rifthollow animation package (31 new clips: turn, transitions, strike combo,
+idle variants, gestures, sits, plus their game integration `PlayerClips`,
+`PlayerSeat`, `PlayerStrike`, 32 sound events) is done, tested and approved by
+the user on 2026-09-30 and merged into `main` 2026-09-30
+(branch `feature/rifthollow-anims`, merge `9ec6b35c`); details in
+[docs/pipeline/README.md](../../docs/pipeline/README.md#rifthollow-clips-2026-09-30-integrated).
 Build state, decisions and verification: [alpha-a45.md](../../Documentation/progress/alpha-a45.md).
 All test suites under `game/tests/test_*.gd` were deleted on 2026-09-29 by
 the user's decision (partly outdated); review captures and fixtures stay.
+Since the A4.7 merge one new test, `game/tests/test_terrain_v6.gd` (41
+checks), and a lean `tools/check.py` (import, file audits, that test) guard
+the terrain in `main`.
 The sections below the next heading are the 2026-09-23 baseline and are
 historical.
 
