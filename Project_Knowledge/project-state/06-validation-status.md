@@ -1351,4 +1351,24 @@ The existing 37 acceptance IDs are unchanged. R3/M2 and release are not complete
     alpha release (no performance checks during development: frame rate,
     edit latency, world start). Details:
     Documentation/progress/performance.md.
+- 2026-09-30 terrain job queue fix (`fix/terrain-job-eviction`): a scratch
+  SceneTree script outside the repo (real app, seed 1; the player hopped
+  10 m every 30 physics frames to (277, 6.25, 343) and back, 2-3 rounds,
+  160-240 hops; optional extra main-thread load per frame lets the job
+  queue lag as on a busy machine).
+  - Before the fix: no errors without extra load (queue peak 14-31 jobs).
+    With 40 ms extra load per frame: 17 freed lambda captures and 7 script
+    errors (`attach_floor(null)`, `attach_sides(null)`). With 80 ms: 142-249
+    freed captures, 155-260 script errors, 4 terrain bodies the runtime no
+    longer tracked, and the world fell back with "Stale collision
+    completion" (2 of 2 runs).
+  - After the fix, same script: 0 freed captures, 0 script errors, 0
+    untracked bodies, world READY in every run (headless and windowed
+    without extra load, headless with 40 and 80 ms extra load).
+  - The one error line left in these runs ("16 resources still in use at
+    exit") comes from the scratch script quitting with the world open; it
+    appears before and after the fix. Under other sessions' machine load
+    (load average ~15 on 10 cores) the 10 s start fail-safe tripped on some
+    first attempts, before and after the fix alike; those runs were
+    repeated.
 

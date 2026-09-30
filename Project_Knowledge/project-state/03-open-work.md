@@ -20,10 +20,6 @@
   timestamp wait, render thread, internal resolution for large windows,
   ground-cover build):
   [performance.md](../../Documentation/progress/performance.md).
-- Bug seen 2026-09-30 while measuring (not fixed): after fast hops a queued
-  floor job of an evicted chunk gets a freed body (`generated_world.gd`
-  floor lambda, `terrain.get(key)==body` with both null) and
-  `TerrainPresenter.attach_floor(null)` raises a script error.
 - Next (user interviews 2026-09-30, alpha-plan §3.2 / §11; their place
   against A5 is not set in the plan yet): the phase
   **A4.8 Depth and water**, one phase in three parts (user 2026-09-30):

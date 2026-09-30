@@ -110,4 +110,6 @@ Measure first; every look change goes to the user with before/after shots.
   meanwhile received a freed body (the floor lambda in `generated_world.gd`
   compares `terrain.get(key)==body` with both null), so
   `TerrainPresenter.attach_floor(null)` raised a script error
-  (`terrain_presenter.gd:340`). Not fixed here; listed in the open work.
+  (`terrain_presenter.gd:340`). Not fixed in this session; fixed on
+  2026-09-30 on `fix/terrain-job-eviction` (evicting a chunk now drops its
+  waiting jobs; see the development log).

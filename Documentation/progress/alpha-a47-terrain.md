@@ -345,13 +345,15 @@ after the first prototype and the user's reviews are in alpha-plan §3.2
   current machine load against 3.7-4.8 s earlier: **open** for the phase-end
   performance check (deadline 10 s; measured there: 3.1-3.8 s).
 - Open from this package: once during rapid-hop captures the world failed
-  with "Stale collision completion" (not reproducible; a streaming race under
-  teleport hops, not stream-related as far as known). The generator
-  CONTRACT/VERSION was unchanged although streams change cell levels;
-  decided at the phase end (2026-09-30): version 7 / descriptor 3, CONTRACT
-  kept (`98b7122d`, see "Stone moss, water review and rework"). (Note
-  on end ponds reaching ~0.9 m over a chunk edge: superseded, end ponds were
-  removed in `eeb117e9`.)
+  with "Stale collision completion" (not reproducible then; a streaming race
+  under teleport hops, not stream-related). Cause found and fixed on
+  2026-09-30 (`fix/terrain-job-eviction`): a chunk's waiting "visual" job
+  ran after the chunk's eviction and left a body the runtime no longer
+  tracked; see the development log. The generator CONTRACT/VERSION was
+  unchanged although streams change cell levels; decided at the phase end
+  (2026-09-30): version 7 / descriptor 3, CONTRACT kept (`98b7122d`, see
+  "Stone moss, water review and rework"). (Note on end ponds reaching ~0.9 m
+  over a chunk edge: superseded, end ponds were removed in `eeb117e9`.)
 
 ## Mountains, ways up, ledges and landmarks (2026-09-29, `d6b4b362`)
 
@@ -679,8 +681,6 @@ Still open, not decided (carried over):
   later.
 - Optional later: foot rubble and rim tufts as scattered modules; a
   depth-only outline pass in the post-processing phase.
-- "Stale collision completion" once under rapid teleport hops (not
-  reproducible).
 - Starter reachability for A7 (from the spawn check).
 - Connected water: basins in desert and snow, no slow-down in stream water
   (streams at lake level keep their old wading since 2026-09-30), no plunge

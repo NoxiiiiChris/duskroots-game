@@ -1,5 +1,26 @@
 # Development log
 
+## 2026-09-30 — Terrain job queue: evicted chunks drop their waiting jobs
+
+Bug fix on `fix/terrain-job-eviction` (from `main` `6d7c8a5e`; the merge
+awaits the user's approval). The main-thread job queue of `GeneratedWorld`
+kept a chunk's waiting jobs after the chunk was evicted. When the queue
+lagged behind fast hops, a later floor, sides or prop job received the
+freed chunk body ("Lambda capture ... was freed", then script errors in
+`TerrainPresenter.attach_floor`/`attach_sides`), and a waiting "visual" job
+built a body for a chunk the streaming runtime no longer tracked; when that
+chunk was requested again, the stale body failed the token check and the
+world fell back to the bootstrap floor with "Stale collision completion"
+(the unexplained A4.7 note). Now every queued job names its chunk
+(`queue_job(name, chunk, job, first)`) and `_detach` drops the evicted
+chunk's waiting jobs together with the state of a dropped edit swap
+(`_swapping`, `_edit_started`), the pattern `GroundCoverField.forget`
+already used for cover builds. The body guards in the staging, swap and
+prop jobs went as dead code; `_collect_rebuilds` checks that the body still
+exists before it uses it. Staging order, collision readiness, physics,
+movement and input are unchanged. Verification:
+[validation status](../../Project_Knowledge/project-state/06-validation-status.md).
+
 ## 2026-09-30 — Performance deferred to the final test before the alpha release
 
 A4.7 was merged into `main` on 2026-09-30 (`c68c8cdc`); its phase-end check
