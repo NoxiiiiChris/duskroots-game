@@ -21,8 +21,12 @@ User decisions in four question rounds (branch `claude/keen-margulis-6512f6`):
   moved to `Documentation/archive/` (index `archive/README.md`, relative
   links rebased); M0-M8 is no longer used; the routers were rewritten; the
   three Codex-era documents that `tools/check.py` requires carry a precedence
-  banner; the archive is outside the naming audit; the project-state pages
-  were split into current pages and `history/2026-09-23/`.
+  banner; archived prompts leave the typography filename rule and the
+  archived execution record stays excluded from the naming audit; the
+  project-state pages were split into current pages and `history/2026-09-23/`.
+  The A5.5 decisions came from their planning branch into `plan/qol.md` §15.3.
+  The Desktop page refuses to save over a newer rebuild (build stamp) and
+  shows notes whose stage, phase or track is gone.
 
 ## 2026-09-30 — Rifthollow animation package: 31 clips and their integration
 
