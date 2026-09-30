@@ -387,5 +387,42 @@ base pitch; the player uses the neutral set.
    skipped, so runs resume safely.
 5. Review in `audio_review/sfx_v1/`; rejected takes are deleted by hand and
    regenerated, prompts are tuned here first.
-6. Import into `game/` (trim, normalise, randomizers, buses) only after the
-   user's sign-off in A8.
+6. Import into `game/` only after the user's sign-off (all 638 Playtest
+   takes approved 2026-09-30): `python3 tools/audio/import_sfx.py`
+   (needs `brew install vorbis-tools`). One-shots: silence trimmed, 5 ms
+   fades, mono, peak −1 dBFS; loops: untouched length, stereo, −24 LUFS.
+   OGG Vorbis q6 to `game/assets/runtime/audio/sfx/<id>/`, runtime
+   catalogue `game/data/audio/sfx_catalogue.json`, license register
+   `Documentation/audio/sfx-provenance.json` (prompt, model, date, source
+   and game hashes per file).
+
+## 6. Runtime system (A8, 2026-09-30)
+
+All in `game/scripts/presentation/audio/`, presentation only (no saved or
+synced state; a server never needs it). Formats and paths are identical on
+Windows, Linux and macOS (OGG/MP3, lower-case names, JSON loaded through the
+resource system).
+
+| Part | Role |
+|---|---|
+| `SfxCatalogue` | Reads the catalogue; one `AudioStreamRandomizer` per event (no-repeat) with per-category gain, pitch and volume jitter (`CATEGORY_MIX`); loops play their take with `loop = true` |
+| `AudioDirector` (`app.audio`) | `play(id)` non-positional, `play(id, position)` positional; `start_loop(key, id, anchor)` / `stop_loop(key)`; pooled players (12 flat, 24 positional), max 4 voices and 40 ms repeat guard per event; listener on the player, turned with the camera; unknown ids warn once. Nodes without an app reference use `AudioDirector.of(node)` |
+| `AmbienceDirector` (`app.ambience`) | Target weights per loop from biome family, night factor (day/night crossfade, dusk layer peaking mid-fade), weather (cloudy → wind, rain → rain or snow drift, rain on the roof indoors), indoors (room tone, outside at 25 %); eased at 0.5/s; night and magic-biome stingers 14–22 m away |
+| `MusicDirector` (`app.music`) | Title theme and time-of-day music (alpha-plan §9) |
+| `WorldSounds` | Listens to `terrain_edited` / `structures_changed`: raise + placement family, dissolve, swap, water scoop, dissolved props, pieces, plates, removal, doors |
+| `GroundSurface` | Surface under a position (water, plate/floor, built material, biome) → `sfx_step_<surface>` |
+| `CreatureVoice` | State-change, step and idle sounds for wandering creatures (Moosling, Fadenfuchs) |
+
+Hooks: footsteps, landing and wading (`FootstepDust`), rift tool (lasso
+loop, confirm/refusal, energy, slash and hits, undo/redo, radial,
+discoveries, lore), artefact panels (open/close per artefact, store/take/
+quick-store, core upgrade), fusion (crucibles, ready breath, hold loop,
+results, discovery, wrong pair), bed/sleep/wake, respawn, ladder rungs,
+hurt/death, low-health heartbeat, XP/level-up (HUD), menus (hover, click,
+back, options, sliders, pause, save, load error), trace hush, Slime
+(hop/land/hurt/death).
+
+Not wired yet (no game system on this branch): status effects, crafting
+stations, fragment mobs (sounds exist, mobs live on `feature/fragment-mobs`),
+thunder, streams/waterfalls/lava, caves, codex/map UI, quests, lamps on/off,
+rift-spot pulse loops.

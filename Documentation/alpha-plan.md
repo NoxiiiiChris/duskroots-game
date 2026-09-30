@@ -385,6 +385,12 @@ points: [domains/entities/fragment-mobs-brief.md](domains/entities/fragment-mobs
   Frequency and level as above. More pieces from the user later.
 - Volume sliders for Master (with mute), Music, Ambience, Effects and
   Interface.
+- **Sound effects in the game** (user sign-off 2026-09-30: all 638 Playtest
+  takes): import pipeline, `AudioDirector`, `AmbienceDirector`, world and
+  creature hooks; architecture and open hooks in
+  [audio/sfx-master-plan.md §6](audio/sfx-master-plan.md).
+- **Day length** (user 2026-09-30): a game day lasts **20 real minutes**
+  (was 6); mob respawn stays 2 real minutes.
 - **Codex (CLI) as second implementer** (e.g. synthesis tools or the audio
   system), Claude reviews; bus layout Master/Music/Ambience/SFX/UI behind the
   existing audio settings.

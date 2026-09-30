@@ -11,6 +11,7 @@ var index := 0
 
 func _init(values: Array = [], selected: int = 0, size: int = MenuStyle.SMALL_SIZE+1) -> void:
 	super._init("",size)
+	press_sound = &""
 	labels = values
 	index = clampi(selected,0,maxi(0,labels.size()-1))
 	alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -22,6 +23,7 @@ func step(direction: int) -> void:
 	if disabled or labels.size()<2: return
 	index = posmod(index+direction,labels.size())
 	_refresh()
+	_sfx(&"sfx_ui_slider")
 	value_changed.emit(index)
 
 func _refresh() -> void:

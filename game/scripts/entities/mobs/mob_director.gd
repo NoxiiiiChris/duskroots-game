@@ -6,10 +6,13 @@ extends Node3D
 ## Cooldowns and the tamed companion persist through the DuskrootWorld
 ## authority (DuskrootWorld.state.mobs), measured in game minutes.
 
+const Clock = preload("res://scripts/gameplay/time_system.gd")
+
 const SLIME_CHANCE := 0.3
 const START_CLEARING := 14.0
-## Two real minutes at 4 game minutes per second.
-const RESPAWN_MINUTES := 480
+## Two real minutes, whatever the day length.
+const RESPAWN_REAL_SECONDS := 120.0
+const RESPAWN_MINUTES := int(RESPAWN_REAL_SECONDS*Clock.MINUTES_PER_SECOND)
 const PUNCH_DAMAGE := 22.0
 ## Player attacks reach this far beyond a slime's body edge (user
 ## 2026-09-29: reach counts from the target's edge, so smaller slimes are hit

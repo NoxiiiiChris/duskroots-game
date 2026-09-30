@@ -52,6 +52,8 @@ const XP_WIDTH := 104.0
 var level_label: Label
 var xp_back: ColorRect
 var xp_fill: ColorRect
+var _seen_level := -1
+var _seen_xp := -1
 var entity_revision_seen := -1
 var element_seen := ""
 var layout_updates := 0
@@ -287,6 +289,7 @@ func refresh(world: RefCounted, session: Node) -> void:
 ## Level, XP and the element accent (portrait ring, level text, XP bar).
 func apply_entity_projection(view: Dictionary) -> void:
 	if view.is_empty() or level_label==null: return
+	_progress_sound(int(view.level),int(view.xp))
 	var accent: Color = view.palette.get("hud",Color("f3ead2"))
 	level_label.text = "LV %d" % int(view.level)
 	level_label.add_theme_color_override("font_color",accent)
@@ -294,6 +297,20 @@ func apply_entity_projection(view: Dictionary) -> void:
 	xp_fill.size.x = XP_WIDTH if next<=0 else roundf(XP_WIDTH*float(view.xp)/float(next))
 	xp_fill.color = accent
 	if avatar_ring!=null: avatar_ring.modulate = Color.WHITE.lerp(accent,0.35)
+
+## A closed world forgets its progress, so the next one starts silent.
+func forget_progress() -> void:
+	_seen_level = -1
+	_seen_xp = -1
+
+## Level-up and XP chimes; the first projection of a session stays silent.
+func _progress_sound(level: int, xp: int) -> void:
+	var audio: AudioDirector = owner_app.audio if owner_app!=null else null
+	if audio!=null and _seen_level>=0:
+		if level>_seen_level: audio.play(&"sfx_note_level_up")
+		elif xp>_seen_xp: audio.play(&"sfx_note_xp")
+	_seen_level = level
+	_seen_xp = xp
 
 func sync_portrait_texture() -> void:
 	if player == null or player.visual == null or avatar == null:
