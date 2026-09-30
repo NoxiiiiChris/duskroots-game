@@ -64,12 +64,16 @@ code:
 ## Open points
 
 - **Lava rebuild** on the A4.7 water system. Needs A4.7 in `main`, then
-  `git merge main` into this branch.
+  `git merge main` into this branch. The terrain session merges A4.7 itself
+  (user 2026-09-30); this branch waits for it.
 - **Dämmerkodex DE+EN rule** arrives with that merge of `main`: the entry
   `entries/beings/eisklang.json` becomes `eisschnepfe.json`; the English texts
   come from the TikTok session (names Frost Snipe, Ember Beetle, Pebble Newt;
   user-confirmed 2026-09-30); placeholders are removed on `main`.
-- The user still has to approve the German codex texts.
+- German codex texts approved by the user (2026-09-30).
 - Basalt and slag boulders come with the props queue (volcano/ash props).
 - Uneven ash ground (mounds, hollows) comes with the lava rebuild.
-- Merge into `main` only on the user's word.
+- Merge into `main` only on the user's word, and only after the lava rebuild,
+  as one package (user 2026-09-30: no rejected lava look in `main`).
+- Remove the old worktree `strange-mirzakhani-e6e4ff` (already in `main`) at
+  the phase end, after the merge (user 2026-09-30).
