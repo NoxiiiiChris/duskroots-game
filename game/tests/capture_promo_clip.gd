@@ -3,10 +3,11 @@ extends SceneTree
 ## the real game, rendered offscreen in portrait 1080x1920 by a second camera
 ## that mirrors the game camera, saved frame by frame. Run it with a fixed
 ## frame rate so game time advances exactly one frame per saved image.
-## Usage: Godot --path game --fixed-fps 60 --script res://tests/capture_promo_clip.gd -- <clip> [seed=1] [minute=<clip default>] [stride=1]
+## Usage: Godot --path game --fixed-fps 60 --script res://tests/capture_promo_clip.gd -- <clip> [shot=<name>] [seed=1] [minute=<clip default>] [stride=1]
 ## Clips (their choreography in tests/promo/promo_<clip>.gd):
 ## waterfall (a quiet night beside a waterfall in the stone country; needs
-## the A4.7 connected water and seed 1).
+## the A4.7 connected water and seed 1); rifthollow (clip 05 trailer, one
+## shot per run: shot=<name>, see promo_rifthollow.gd SHOTS); scout.
 ## Binding for every clip (user 2026-09-29): no HUD, no world UI labels, the
 ## flashlight off, the rift tool away; mobs off unless the clip is about one.
 ## Clips 01, 02 and 04 (terraform, Dämmerkodex, Moosling) are archived
@@ -23,6 +24,10 @@ const WINDOW := Vector2i(540,960)
 ## clear of the portrait edges (TikTok's buttons sit on the right).
 const CLIPS := {
 	"waterfall":{"script":preload("res://tests/promo/promo_waterfall.gd"),"minute":1380,"zoom":14.0},
+	# Location scout: one wide still per candidate spot (tests/promo/promo_scout.gd).
+	"scout":{"script":preload("res://tests/promo/promo_scout.gd"),"minute":600,"zoom":18.0},
+	# Clip 05 trailer: each shot sets its own time and zoom (promo_rifthollow.gd).
+	"rifthollow":{"script":preload("res://tests/promo/promo_rifthollow.gd"),"minute":600,"zoom":11.33},
 }
 ## World UI (Label3D prompts, tags) moves to this render layer, which the
 ## portrait camera does not draw; swept every UI_SWEEP_FRAMES frames.
@@ -50,6 +55,8 @@ var sub: SubViewport
 var eye: Camera3D
 var directory := ""
 var clip := ""
+## A shot of a multi-shot clip (frames in artifacts/promo/<clip>_<shot>/).
+var shot := ""
 var seed_text := "1"
 var minute := -1
 var stride := 1
@@ -76,6 +83,7 @@ func run() -> void:
 	var positional := 0
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("seed="): seed_text = argument.trim_prefix("seed=")
+		elif argument.begins_with("shot="): shot = argument.trim_prefix("shot=")
 		elif argument.begins_with("minute="): minute = int(argument.trim_prefix("minute="))
 		elif argument.begins_with("stride="): stride = maxi(1,int(argument.trim_prefix("stride=")))
 		elif not argument.begins_with("--") and positional==0:
@@ -88,7 +96,7 @@ func run() -> void:
 	root.size = WINDOW
 	# A background window stops drawing on macOS: keep this one on top.
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
-	directory = ProjectSettings.globalize_path("res://../artifacts/promo/"+clip)
+	directory = ProjectSettings.globalize_path("res://../artifacts/promo/"+clip+("_"+shot if shot!="" else ""))
 	DirAccess.make_dir_recursive_absolute(directory)
 	for file: String in DirAccess.get_files_at(directory):
 		if file.ends_with(".png"): DirAccess.remove_absolute(directory+"/"+file)
@@ -136,7 +144,7 @@ func run() -> void:
 		quit(1)
 		return
 	var file := FileAccess.open(directory+"/events.json",FileAccess.WRITE)
-	file.store_string(JSON.stringify({"clip":clip,"fps":FPS,"frames":frame,"stride":stride,"events":events,"track":track},"\t"))
+	file.store_string(JSON.stringify({"clip":clip,"shot":shot,"fps":FPS,"frames":frame,"stride":stride,"events":events,"track":track},"\t"))
 	file.close()
 	print("Promo clip %s: %d frames in %s" % [clip,frame,directory])
 	quit(0)

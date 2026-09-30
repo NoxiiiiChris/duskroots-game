@@ -1,4 +1,5 @@
 import { Composition } from "remotion";
+import { Rifthollow, rifthollowMetadata } from "./clips/rifthollow/Rifthollow";
 import { Waterfall, waterfallMetadata } from "./clips/Waterfall";
 import { VIDEO } from "./brand";
 
@@ -19,6 +20,19 @@ export const RemotionRoot: React.FC = () => (
         durationInFrames={FPS}
         defaultProps={{ lang, sourceFrames: FPS }}
         calculateMetadata={waterfallMetadata}
+      />
+    ))}
+    {LANGS.map((lang) => (
+      <Composition
+        key={`rifthollow-${lang}`}
+        id={`Rifthollow-${lang.toUpperCase()}`}
+        component={Rifthollow}
+        width={WIDTH}
+        height={HEIGHT}
+        fps={FPS}
+        durationInFrames={FPS}
+        defaultProps={{ lang, timing: null, shots: {} }}
+        calculateMetadata={rifthollowMetadata}
       />
     ))}
   </>

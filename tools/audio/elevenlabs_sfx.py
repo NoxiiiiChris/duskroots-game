@@ -16,40 +16,26 @@ import argparse
 import datetime as dt
 import hashlib
 import json
-import os
 import re
 import sys
-import time
-import urllib.error
-import urllib.request
 from pathlib import Path
+
+from elevenlabs_api import DEFAULT_FORMAT, STOP_CODES, ApiError, read_key, request_audio, write_manifest
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN = ROOT / "Documentation" / "audio" / "sfx-master-plan.md"
 OUT_DIR = ROOT / "audio_review" / "sfx_v1"
-KEY_FILE = Path.home() / ".config" / "duskroot" / "elevenlabs.key"
 
-API_URL = "https://api.elevenlabs.io/v1/sound-generation"
+API_PATH = "/v1/sound-generation"
 MODEL_ID = "eleven_text_to_sound_v2"
-DEFAULT_FORMAT = "mp3_44100_128"
 MIN_SECONDS = 0.5
 MAX_SECONDS = 30.0
-MAX_RETRIES = 3
-RETRY_BACKOFF_S = 5.0
-REQUEST_TIMEOUT_S = 120
 
 ROW = re.compile(r"^\|\s*`(sfx_[a-z0-9_]+)`\s*\|(.+)\|\s*$")
 COLUMNS = ("trigger", "var", "sec", "loop", "infl", "bus", "prio", "prompt")
 LOOP_VALUES = {"yes": True, "no": False}
 PRIOS = {"P", "L"}
 BUSES = {"Ambience", "SFX", "UI"}
-STOP_CODES = {401, 402, 403}
-
-
-class ApiError(RuntimeError):
-    def __init__(self, message: str, code: int | None = None):
-        super().__init__(message)
-        self.code = code
 
 
 def parse_plan(path: Path) -> list[dict]:
@@ -87,49 +73,14 @@ def parse_plan(path: Path) -> list[dict]:
     return events
 
 
-def read_key() -> str:
-    key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
-    if not key and KEY_FILE.exists():
-        key = KEY_FILE.read_text(encoding="utf-8").strip()
-    if not key:
-        sys.exit(f"no API key: set ELEVENLABS_API_KEY or create {KEY_FILE}")
-    return key
-
-
 def generate(key: str, event: dict, output_format: str) -> bytes:
-    body = json.dumps({
+    return request_audio(key, API_PATH, {
         "text": event["prompt"],
         "model_id": MODEL_ID,
         "duration_seconds": event["seconds"],
         "prompt_influence": event["prompt_influence"],
         "loop": event["loop"],
-    }).encode("utf-8")
-    request = urllib.request.Request(
-        f"{API_URL}?output_format={output_format}",
-        data=body,
-        headers={"xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/*"},
-        method="POST",
-    )
-    for attempt in range(1, MAX_RETRIES + 1):
-        try:
-            with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_S) as response:
-                return response.read()
-        except urllib.error.HTTPError as error:
-            detail = error.read().decode("utf-8", "replace")[:300]
-            retryable = error.code == 429 or error.code >= 500
-            if not retryable or attempt == MAX_RETRIES:
-                raise ApiError(f"HTTP {error.code}: {detail}", error.code) from None
-        except urllib.error.URLError as error:
-            if attempt == MAX_RETRIES:
-                raise ApiError(f"network error: {error.reason}") from None
-        time.sleep(RETRY_BACKOFF_S * attempt)
-    raise AssertionError("unreachable")
-
-
-def write_manifest(path: Path, manifest: dict) -> None:
-    temp = path.with_suffix(".json.tmp")
-    temp.write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
-    temp.replace(path)
+    }, output_format)
 
 
 def select(events: list[dict], args: argparse.Namespace) -> list[dict]:
@@ -149,15 +100,18 @@ def main() -> None:
     parser.add_argument("--max-takes", type=int, help="cap variations per event (pilot runs)")
     parser.add_argument("--format", default=DEFAULT_FORMAT, help=f"API output_format (default {DEFAULT_FORMAT})")
     parser.add_argument("--dry-run", action="store_true", help="list what would be generated, call nothing")
+    parser.add_argument("--plan", type=Path, default=PLAN, help="catalogue to read (default: the game's master plan)")
+    parser.add_argument("--out", type=Path, default=OUT_DIR, help="take folder (default audio_review/sfx_v1)")
     args = parser.parse_args()
+    out_dir = args.out.resolve()
 
-    events = select(parse_plan(PLAN), args)
+    events = select(parse_plan(args.plan), args)
     extension = args.format.split("_", 1)[0]
     todo = []
     for event in events:
         takes = event["variations"] if args.max_takes is None else min(event["variations"], args.max_takes)
         for n in range(1, takes + 1):
-            target = OUT_DIR / event["id"] / f"{event['id']}_{n:02d}.{extension}"
+            target = out_dir / event["id"] / f"{event['id']}_{n:02d}.{extension}"
             if not target.exists():
                 todo.append((event, target))
 
@@ -165,11 +119,11 @@ def main() -> None:
     print(f"{len(events)} events selected, {len(todo)} takes to generate, {seconds:.1f} s of audio")
     if args.dry_run or not todo:
         for event, target in todo:
-            print(f"  {target.relative_to(ROOT)}  ({event['seconds']} s, loop={event['loop']})")
+            print(f"  {target}  ({event['seconds']} s, loop={event['loop']})")
         return
 
     key = read_key()
-    manifest_path = OUT_DIR / "manifest.json"
+    manifest_path = out_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     failures = 0
     for index, (event, target) in enumerate(todo, 1):
@@ -183,7 +137,7 @@ def main() -> None:
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         # Provenance first, then the take: a take never exists without its entry.
-        manifest[str(target.relative_to(OUT_DIR))] = {
+        manifest[str(target.relative_to(out_dir))] = {
             "id": event["id"],
             "prompt": event["prompt"],
             "model_id": MODEL_ID,
@@ -197,7 +151,7 @@ def main() -> None:
         }
         write_manifest(manifest_path, manifest)
         target.write_bytes(audio)
-        print(f"[{index}/{len(todo)}] ok {target.relative_to(ROOT)}")
+        print(f"[{index}/{len(todo)}] ok {target}")
     if failures:
         sys.exit(f"{failures} takes failed")
 

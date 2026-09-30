@@ -5,7 +5,8 @@
 Own species history, moon/stars mythology, mystical cultures, discoveries,
 rituals, dialogue and story state.
 
-Canonical mythology: [ancients.md](ancients.md) (the eight Ancients, 2026-09-26).
+Canonical mythology: [ancients.md](ancients.md) (the eight Ancients, 2026-09-26);
+the Rifthollow's origin saga: [rifthollow-origin.md](rifthollow-origin.md) (2026-09-30).
 
 ## Boundaries
 
