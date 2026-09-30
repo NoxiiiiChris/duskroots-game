@@ -54,7 +54,8 @@ TEXT = (232, 226, 210)
 DIM = (150, 146, 136)
 TRACK = (22, 24, 32)
 HEART_ON, HEART_LIGHT, HEART_OFF = (214, 72, 72), (250, 150, 146), (70, 44, 54)
-BARS = [("KRAFT", (232, 180, 90)), ("TEMPO", (206, 84, 72)), ("MAGIE", (63, 201, 184))]
+# Stat bars: strings.json key and colour.
+BARS = [("BAR_POWER", (232, 180, 90)), ("BAR_SPEED", (206, 84, 72)), ("BAR_MAGIC", (63, 201, 184))]
 HEART = [".XX.XX.", "XHXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."]
 
 
@@ -74,8 +75,6 @@ STRONG, WEAK = (float(re.search(rf"const {n} := ([0-9.]+)", (REPO / "game/script
                            .group(1)) for n in ("STRONG", "WEAK"))
 if len(ELEMENTS) != 8 or len(BEATS) != 8:
     raise ValueError("element tints or matrix not found in the game scripts (format changed?)")
-ELEMENT_NAMES = {"nature": "Natur", "earth": "Erde", "water": "Wasser", "flame": "Flamme", "frost": "Frost",
-                 "sun": "Sonne", "moon": "Mond", "star": "Stern"}
 ICONS = {  # 7x7, X = element colour, o = light
     "nature": ["...X...", "..XXX..", ".XXoXX.", ".XXoXX.", "..XoX..", "...X...", "...X..."],
     "earth": ["...X...", "..XXX..", ".XXXXX.", "XXoXXXX", "XXXXXoX", ".XXXXX.", "......."],

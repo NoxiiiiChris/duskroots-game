@@ -1,8 +1,14 @@
 {
   "layout": "being",
   "order": 3,
-  "name": "Fadenfuchs",
-  "kind": "Wildtier · selten",
+  "name": {
+    "de": "Fadenfuchs",
+    "en": "Threadfox"
+  },
+  "kind": {
+    "de": "Wildtier · selten",
+    "en": "Wild animal · rare"
+  },
   "level": 5,
   "element": "flame",
   "elements": "all",
@@ -35,10 +41,28 @@
       "hidden": true
     }
   ],
-  "home": "Wald, Wiese",
-  "size": "0,9 · jung 0,6 m",
-  "nature": "Scheu, jagt",
-  "rule": "Zufällig",
-  "lore": "Seine hellen Fäden glühen in der Farbe seines Elements. Wer ihn fangen will, braucht Geduld.",
-  "hint": "Nachts leuchten im Unterholz zwei Augen, am Morgen hängt nur ein Faden im Dornbusch."
+  "home": {
+    "de": "Wald, Wiese",
+    "en": "Forest, meadow"
+  },
+  "size": {
+    "de": "0,9 · jung 0,6 m",
+    "en": "0.9 · young 0.6 m"
+  },
+  "nature": {
+    "de": "Scheu, jagt",
+    "en": "Shy, hunts"
+  },
+  "rule": {
+    "de": "Zufällig",
+    "en": "Random"
+  },
+  "lore": {
+    "de": "Seine hellen Fäden glühen in der Farbe seines Elements. Wer ihn fangen will, braucht Geduld.",
+    "en": "Its bright threads glow in the colour of its element. Catching it takes patience."
+  },
+  "hint": {
+    "de": "Nachts leuchten im Unterholz zwei Augen, am Morgen hängt nur ein Faden im Dornbusch.",
+    "en": "At night two eyes shine in the undergrowth; by morning only a thread hangs in the thornbush."
+  }
 }
