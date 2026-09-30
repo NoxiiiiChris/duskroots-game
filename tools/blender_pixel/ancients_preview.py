@@ -180,7 +180,7 @@ def built(ancient: str, char: dict) -> dict:
     clay = SPRITES / ancient / f"clay_{RIG_GATE}.png"
     return {"clips": clips, "static": still,
             "looks": [{"id": k, "label": v["label"], "note": v["note"]} for k, v in looks.items()],
-            "look": char["look"], "ground": char.get("fx_ground", {}).get("default", ""),
+            "look": next(iter(looks)), "ground": char.get("fx_ground", {}).get("default", ""),
             "clay": _rel(clay) if clay.exists() else "",
             "stress": char["animations"].get(RIG_GATE, {}).get("frame_semantics", []),
             "bones": _bones(char), "rig_note": char.get("rig_setup", {}).get("note", ""),
@@ -292,7 +292,7 @@ function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">
 let A=DATA.ancients.find(a=>a.master)||DATA.ancients[0];
 try{const k=localStorage.getItem("ancients_tab");const f=DATA.ancients.find(a=>a.id===k);if(f)A=f}catch(e){}
 for(const d of ORDER){const o=document.createElement("option");o.value=d;o.textContent=d;$("dir").append(o)}
-function lookOptions(){$("look").innerHTML="";if(!A.master)return;
+function lookOptions(){$("look").innerHTML="";if(!A.master)return;$("lookgrp").hidden=A.master.looks.length<2;
  for(const l of A.master.looks){const o=document.createElement("option");o.value=l.id;o.textContent=l.label;o.title=l.note;$("look").append(o)}
  let v=A.master.look;try{const k=localStorage.getItem(LOOK_KEY);if(A.master.looks.some(l=>l.id===k))v=k}catch(e){}
  $("look").value=v}

@@ -1,9 +1,9 @@
 """Pixel post of a creature's raw layers into logical frames (plain Python + Pillow, one process per core).
 
 For every rendered clip (blender_render_rig.render_character manifests under build/sprites/<id>/renders/raw/):
-- the body in each character.json "style_variants" look (its "post": "cplus" = creature_cplus.Look,
-  "pixelpost" = the creature post, pixelpost.process_frames with the character palette and the variant's
-  "style" keys on top of "style");
+- the body in its look: the chosen one ("style" "post") or, while the user compares, each character.json
+  "style_variants" entry ("post": "cplus" = creature_cplus.Look, "pixelpost" = the creature post,
+  pixelpost.process_frames with the character palette and the variant's "style" keys on top of "style");
 - the FX layer, always in look C+ (the binding prop look), in the default ground set and in every rendered
   ground variant (<clip>_ground_<set>); its outline and contour are drawn against the body of the same pose.
 
@@ -32,9 +32,16 @@ POST_CPLUS, POST_CREATURE = "cplus", "pixelpost"
 GROUND_INFIX = "_ground_"
 
 
+MAIN_LOOK = "main"   # the folder of the chosen look
+
+
 def looks(char: dict) -> dict:
-    """The body looks to post: character.json "style_variants", each with a known "post"."""
-    variants = char["style_variants"]
+    """The body looks to post: character.json "style_variants" while the user compares, else the chosen look
+    ("style" "post", "label"); each with a known "post"."""
+    style = char["style"]
+    variants = char.get("style_variants") or {MAIN_LOOK: {
+        "post": style.get("post", POST_CREATURE), "style": {}, "label": style.get("label", MAIN_LOOK),
+        "note": char.get("decisions", {}).get("look", "")}}
     for key, variant in variants.items():
         if variant.get("post") not in (POST_CPLUS, POST_CREATURE):
             raise ValueError(f"{char['character']}: style_variants.{key}.post must be {POST_CPLUS} or {POST_CREATURE}")

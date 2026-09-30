@@ -16,7 +16,9 @@
     "stance": "clips stand on a natural stance (arms hanging), never on the rig's A-pose (user 2026-09-30)",
     "combat_role": "boss fight that ends with calming (Calm, then Submerge), never death (user 2026-09-30)",
     "fx": "self-modelled Blender FX meshes from triangles (5-10k per effect group), rigged where the motion needs it, rendered as their own layer (user 2026-09-30)",
-    "fx_ground": "attack props torn from the ground wear the ground's texture, top and side correctly (user 2026-09-30); shading and detail stay, the Duskroot pixel style comes later"
+    "fx_ground": "attack props torn from the ground wear the ground's texture, top and side correctly (user 2026-09-30); shading and detail stay, the Duskroot pixel style comes later",
+    "look": "Duskroot pixel look (user 2026-09-30): the body in C+ like the props (picked from A creature standard / B C+ / C chunky), the FX layer in C+ (binding prop look), ground-torn parts keep the exact terrain texels",
+    "density": "game_pixel_size 0.030 kept (user 2026-09-30): the 6 m figure ~200 px, one sprite pixel about one ground texel"
   },
   "source_model": {
     "file": "art/blender/ancients/sylvaroth/source/sylvaroth_source.glb",
@@ -79,43 +81,13 @@
     "outline_band": "outline",
     "prequantize": true,
     "energy_mode": "thin",
-    "note": "glow = pale mint of the crack lines and the chest crystal (texture mean of the bright cyan-green texels)"
+    "note": "glow = pale mint of the crack lines and the chest crystal (texture mean of the bright cyan-green texels)",
+    "post": "cplus",
+    "label": "C+ wie Props",
+    "post_note": "body post: creature_cplus.py (look B, user 2026-09-30); the FX layer wears C+ as the binding prop look"
   },
   "data_pass": true,
   "data_pass_note": "every frame (and FX frame) also renders the data pass (toon light input, view depth) for the C+ look of creature_cplus.py",
-  "look": "b",
-  "look_note": "the body look shown by default until the user picks one of style_variants (user 2026-09-30: the pixel texturing like the Duskroot style); the FX layer always wears C+ (the binding prop look)",
-  "style_variants": {
-    "a": {
-      "label": "A Kreatur-Standard",
-      "note": "Palette, 1-px Glutlinien, dunkle Innenkontur (wie Eisschnepfe, Kiesel-Molch)",
-      "post": "pixelpost",
-      "style": {}
-    },
-    "b": {
-      "label": "B C+ wie Props",
-      "note": "Materialfarben mit harten Fünf-Ton-Rampen, navy Schatten, warme Lichter, Tiefenlinien, navy Outline (wie Bäume, Felsen und seine FX)",
-      "post": "cplus"
-    },
-    "c": {
-      "label": "C Chunky + Kontur",
-      "note": "Kontrast, Einzelpixel entfernt, Lichtkante oben, dunkle Außenkontur (wie der Glutkäfer)",
-      "post": "pixelpost",
-      "style": {
-        "grade": {
-          "contrast": 1.25,
-          "saturation": 1.3,
-          "gain": 1.05
-        },
-        "chunky": {
-          "iterations": 2,
-          "min_same": 2,
-          "rim_gain": 1.35
-        },
-        "outline_mode": "outer"
-      }
-    }
-  },
   "cplus": {
     "note": "creature_cplus.py: materials and cuts derived from the stance (creature_cplus.py derive sylvaroth --write); cuts are light / flat-ground light at the world_props.CUTS quantiles, ground_cuts the Dämmerkodex cuts (flat ground stays the base tone); jumps and feet in logical px",
     "clusters": 9,
@@ -1630,142 +1602,5 @@
       "swamp"
     ],
     "note": "user 2026-09-30: attack props torn from the ground wear the texture of the ground they happen on. The master renders them with the game's terrain textures (default set); the review renders each preview set; the game samples the real ground under the attack (sprite phase)"
-  },
-  "palette": [
-    [
-      38,
-      35,
-      32
-    ],
-    [
-      44,
-      44,
-      42
-    ],
-    [
-      53,
-      52,
-      47
-    ],
-    [
-      54,
-      46,
-      37
-    ],
-    [
-      61,
-      61,
-      49
-    ],
-    [
-      66,
-      54,
-      39
-    ],
-    [
-      67,
-      63,
-      46
-    ],
-    [
-      69,
-      69,
-      52
-    ],
-    [
-      75,
-      75,
-      41
-    ],
-    [
-      77,
-      63,
-      43
-    ],
-    [
-      77,
-      82,
-      34
-    ],
-    [
-      83,
-      85,
-      35
-    ],
-    [
-      84,
-      66,
-      47
-    ],
-    [
-      87,
-      94,
-      35
-    ],
-    [
-      88,
-      69,
-      49
-    ],
-    [
-      90,
-      82,
-      45
-    ],
-    [
-      92,
-      73,
-      52
-    ],
-    [
-      92,
-      97,
-      36
-    ],
-    [
-      98,
-      79,
-      55
-    ],
-    [
-      99,
-      104,
-      43
-    ],
-    [
-      104,
-      110,
-      45
-    ],
-    [
-      105,
-      84,
-      60
-    ],
-    [
-      107,
-      95,
-      56
-    ],
-    [
-      149,
-      155,
-      103
-    ],
-    [
-      10,
-      8,
-      10
-    ],
-    [
-      196,
-      240,
-      214
-    ],
-    [
-      255,
-      0,
-      255
-    ]
-  ]
+  }
 }

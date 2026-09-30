@@ -255,8 +255,8 @@ def _terrain_colours(ground_set: str) -> list[tuple]:
 def derive(character: str) -> dict:
     """From the rest pose (all directions): the body materials (median cut of the normalised albedo into
     "clusters" materials, base = the median-luma member leaned like a C+ prop material), the body cuts (light
-    quantiles at world_props.CUTS, fixed from then on) and the creature-look palette (median cut of the toon
-    frames plus the bands)."""
+    quantiles at world_props.CUTS, fixed from then on) and, when a look uses the creature post, its palette
+    (median cut of the toon frames plus the bands)."""
     path = TOOLS / "characters" / character / "character.json"
     char = json.loads(path.read_text())
     profile = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
@@ -284,7 +284,11 @@ def derive(character: str) -> dict:
         materials.append({"key": list(pal[k * 3:k * 3 + 3]), "base": list(cp.material_base(ms[len(ms) // 2]))})
     light.sort()
     cuts = [round(light[int(len(light) * q)], 3) for q in cp.CUTS]
-    return {"materials": materials, "cuts": cuts, "palette": palette_from_pixels(char, toon, profile["palette_limit"])}
+    import creature_layers  # here: creature_layers imports this module
+    result = {"materials": materials, "cuts": cuts}
+    if any(v["post"] == creature_layers.POST_CREATURE for v in creature_layers.looks(char).values()):
+        result["palette"] = palette_from_pixels(char, toon, profile["palette_limit"])  # the creature looks' palette
+    return result
 
 
 def main() -> None:
@@ -295,13 +299,14 @@ def main() -> None:
     a = ap.parse_args()
     result = derive(a.character)
     print(json.dumps({"materials": len(result["materials"]), "cuts": result["cuts"],
-                      "palette": len(result["palette"])}))
+                      "palette": len(result.get("palette", []))}))
     if a.write:
         path = TOOLS / "characters" / a.character / "character.json"
         raw = path.read_text()
         char = json.loads(raw)
         char["cplus"]["materials"], char["cplus"]["cuts"] = result["materials"], result["cuts"]
-        char["palette"] = result["palette"]
+        if "palette" in result:
+            char["palette"] = result["palette"]
         path.write_text(json.dumps(char, indent=2, ensure_ascii=raw.isascii()) + "\n")
 
 

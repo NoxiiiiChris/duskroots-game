@@ -80,6 +80,8 @@ def export_animation(character: str, animation: str, out_root: Path, raw_root: P
     order = [d for d in prof["direction_order"] if d in manifest["frames"]]
     raw_paths = [Path(p) for d in order for p in manifest["frames"][d]]
     style = {**char["style"], "bands": char["bands"]}
+    if style.get("post", "pixelpost") != "pixelpost":
+        raise SystemExit(f"{character}: the {style['post']} look posts through creature_layers.py, not the sheets")
     if STYLE_VARIANT:
         variants = char.get("style_variants", {})
         if STYLE_VARIANT not in variants:
