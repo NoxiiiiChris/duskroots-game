@@ -21,7 +21,7 @@ must be asked, not decided.
 | Platforms | **Windows and macOS** (macOS needs signing + notarization) |
 | Co-op | **In the Alpha** (2–4 players). Join via **Steam invites**; a standalone **dedicated server with IP/port** (Minecraft/Terraria style) comes later, so the simulation must run headless from the start |
 | Farming | **Not in the Alpha** (later on the player's plot) |
-| Timeline | **No date — quality first** |
+| Timeline | **Target: Spring 2027** for the Alpha (Steam Playtest), communicated publicly as "Spring 2027" / "Frühjahr 2027" (TikTok end cards, profile) (user 2026-09-30); quality still comes first |
 | Tutorial | Last, once everything else fits |
 | Alpha content | Build/dig, base + housing, level + tree + element, creatures (catching + Slime combat test) |
 
@@ -640,6 +640,8 @@ references `art/references/inspo/codex/`.
 | Script | everything readable in an own 5×7 pixel font; **runes only for the undiscovered** (names, unfound lines) as a gimmick, with a hint |
 | Elements | an element-matrix page after the user's circle reference, **subtly animated**; relations and colours read from `ElementMatrix` / `Entity` |
 | Scaling | **data-driven, no hardcoding**: an entry is one JSON file (`entries/<chapter>/<id>.json`), the Ancients come from `AncientRegistry` and `ui.json`, the player's findings live apart (the save); contents, page numbers, chapter starts and tabs follow by themselves |
+| Localization (user 2026-09-29) | **the whole book in German and English**, and it must localize **automatically for every kind of entry** (scalability): every reader-facing text is `{"de", "en"}` or a `ui.json` key, the book's own labels live in `strings.json`, and the build **fails** when any entry of any layout lacks a language (`codex_data._localized`). One build per language (`DUSK_CODEX_LANG`) |
+| Concealed Ancients (user 2026-09-29) | an undiscovered Ancient's card shows **only runes and question marks**, no placeholder portrait; the one readable line is a fragment the player already knows (e.g. "Fragment: Moosling") |
 
 **Integration in A7** (ask the open points at phase start):
 
@@ -654,12 +656,22 @@ references `art/references/inspo/codex/`.
    per-player save (personal in co-op, serialisable, host-validated like the
    A3 lore cards); hooks: A3 lore cards and shape / material discovery, A7
    seen / caught / defeated, Ancient lines and traces, the element circle.
+   **Localization is automatic for every kind of entry** (user 2026-09-29):
+   the runtime page renderer resolves every text through the game's language
+   setting, new entry kinds and layouts get their texts in all languages by
+   the same rule, and the export/import check rejects an entry that lacks a
+   language, so the book scales without per-entry localization work.
 4. Input: open / close, turn, fast flip, chapter jump by tab, with mouse and
    controller.
 
 Open for A7 (§13.18): the key that opens the book; whether it pauses single
-player (co-op never pauses); page sounds (A8); English texts; how strong the
-hints are (§13.15).
+player (co-op never pauses); page sounds (A8); how strong the hints are
+(§13.15).
+
+English creature names (user 2026-09-30): Slime, Moosling, Threadfox
+(Fadenfuchs), Frost Snipe (Eisschnepfe), Ember Beetle (Glutkäfer), Pebble Newt
+(Kiesel-Molch). The invented teaser placeholders "Eisklang" and "Sandecho" are
+removed (the Eisschnepfe is the real frost being).
 
 ## 16. Visual finish (user decision 2026-09-28)
 

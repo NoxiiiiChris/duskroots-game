@@ -1,14 +1,35 @@
 {
   "_notes": "Adds to the AncientRegistry entry (codex_data source ancient_registry): trace notes and the avatar bond; how many are found comes from the progress (traces, bond_open).",
   "traces_text": [
-    "Riesenwurzel im Wald nördlich der Heimat. Sie ist warm, als fließe noch etwas in ihr.",
-    "Ein Moosling blieb vor ihr stehen und sah lange nach oben.",
-    "Unter dem Hain hallt es, wenn man mit dem Riss-Werkzeug gräbt."
+    {
+      "de": "Riesenwurzel im Wald nördlich der Heimat. Sie ist warm, als fließe noch etwas in ihr.",
+      "en": "A giant root in the forest north of home. It is warm, as if something still flows through it."
+    },
+    {
+      "de": "Ein Moosling blieb vor ihr stehen und sah lange nach oben.",
+      "en": "A Moosling stopped in front of it and looked up for a long time."
+    },
+    {
+      "de": "Unter dem Hain hallt es, wenn man mit dem Riss-Werkzeug gräbt.",
+      "en": "Beneath the grove it echoes when you dig with the rift tool."
+    }
   ],
   "bond": [
-    "Verbindung: verschlossen. Noch spricht nichts zurück.",
-    "Fähigkeit I: Wurzelgriff",
-    "Fähigkeit II: Nachwachsen",
-    "Fähigkeit III: Stimme des Waldes"
+    {
+      "de": "Verbindung: verschlossen. Noch spricht nichts zurück.",
+      "en": "Bond: sealed. Nothing answers yet."
+    },
+    {
+      "de": "Fähigkeit I: Wurzelgriff",
+      "en": "Ability I: Root Grip"
+    },
+    {
+      "de": "Fähigkeit II: Nachwachsen",
+      "en": "Ability II: Regrowth"
+    },
+    {
+      "de": "Fähigkeit III: Stimme des Waldes",
+      "en": "Ability III: Voice of the Forest"
+    }
   ]
 }

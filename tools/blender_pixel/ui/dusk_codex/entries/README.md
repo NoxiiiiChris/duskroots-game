@@ -20,23 +20,28 @@ player's findings (the save), so a companion form of a being gets its own id.
   "name": {"de": "Moorlicht", "en": "Bog Light"},
   "element": "water",
   "elements": ["water", "moon"],
-  "kind": "Irrlicht · selten",
+  "kind": {"de": "Irrlicht · selten", "en": "Wisp · rare"},
   "level": 3,
   "sprite": "moorlicht/v1",
   "hearts": 2,
   "stats": [1, 4, 5],
   "variants": [{"sprite": "moorlicht/v1", "element": "water"}, {"hidden": true}],
-  "home": "Sumpf",
-  "size": "0,4 m",
-  "nature": "Lockt, flieht",
-  "rule": "Wasser, selten Mond",
-  "lore": "…",
-  "hint": "Über dem Moor tanzt nachts ein Licht, das vor dir zurückweicht."
+  "home": {"de": "Sumpf", "en": "Swamp"},
+  "size": {"de": "0,4 m", "en": "0.4 m"},
+  "nature": {"de": "Lockt, flieht", "en": "Lures, flees"},
+  "rule": {"de": "Wasser, selten Mond", "en": "Water, rarely moon"},
+  "lore": {"de": "…", "en": "…"},
+  "hint": {"de": "Über dem Moor tanzt nachts ein Licht, das vor dir zurückweicht.",
+           "en": "At night a light dances over the bog and backs away from you."}
 }
 ```
 
-- Text values: a string, `{"de": …, "en": …}`, or `{"loc": "KEY"}` for the
-  game's `game/data/localization/ui.json`.
+- Text values: `{"de": …, "en": …}` or `{"loc": "KEY"}` for the game's
+  `game/data/localization/ui.json`. **Every text a reader sees needs every
+  book language** (user 2026-09-29, alpha-plan §15.2): the build stops on a
+  missing one, for any layout (`codex_data.TEXT_FIELDS`, `_localized`). A
+  plain string is only allowed for a proper `name` that is the same in all
+  languages. The book's own labels live in `../strings.json`.
 - `sprite`: a runtime creature folder under `game/assets/runtime/creatures/`
   (its `idle/south/frame_00.png` is the portrait); `elements`: a list or `"all"`.
 - Required fields per layout: `codex_data.LAYOUT_FIELDS`, split into always

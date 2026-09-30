@@ -542,4 +542,14 @@ player composites all 832 clip frame × spread combinations without error.
 ```text
 python3 tools/blender_pixel/ui/dusk_codex/build.py             # all (≈1 min)
 python3 tools/blender_pixel/ui/dusk_codex/build.py --post-only # post + pages + review only
+DUSK_CODEX_LANG=en python3 tools/blender_pixel/ui/dusk_codex/build.py --post-only  # English pages
 ```
+
+Localization (user 2026-09-29, alpha-plan §15.2): the book exists in German
+and English. `DUSK_CODEX_LANG` (`de` default, from codex.json "language")
+picks the language of one build; labels come from `strings.json`, entry
+texts from the entries' `{"de", "en"}` values, and the build fails when any
+entry of any layout lacks a language. `DUSK_CODEX_PROGRESS` points a build
+at other findings than `entries/_progress.json` (a promo clip's state).
+Undiscovered Ancients are concealed: runes and question marks only, no
+portrait; a fragment the player already knows stays readable.
