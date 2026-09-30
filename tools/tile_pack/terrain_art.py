@@ -6,11 +6,11 @@ the pack's colours but are drawn as real pixel art: limited palette (<= 16),
 hard edges, no anti-aliasing, tone patches with a darker lower-right rim
 (light from the upper left), plus biome detail stamps (grass tufts, flowers,
 pebbles, sand ripples, flagstones with mortar (magic), natural rock ground
-(stone, bare_art.rock), snow drifts, moss, magic cracks). Every noise and Voronoi lookup wraps at 256 px, so tiles repeat
+(stone, bare_art.rock), snow drifts, magic cracks). Every noise and Voronoi lookup wraps at 256 px, so tiles repeat
 without seams. One tile covers 8 m (32 px per metre).
 
 A second, mostly transparent 256 px overlay per biome carries larger, rarer
-motifs (flower groups, clover, dirt patches with pebbles, moss, cracks,
+motifs (flower groups, clover, dirt patches with pebbles, cracks,
 reeds, ice sheets, crystals), kept away from the tile edge. The terrain
 shader rotates, mirrors or hides it per 8 m block, so repeats stop lining up.
 
@@ -377,9 +377,8 @@ def overlay(biome: str, palette: dict, salt: int) -> Overlay:
         for x, y, r in spots[5:10]:   # rock tips
             stamp(canvas, x, y, [".OO.", "OLBO", "OBBO"], pebble)
     elif biome == "stone":
-        moss = [rgb(c) for c in palette["moss"]]
-        for x, y, r in spots[:5]:
-            blob(canvas, x, y, 4 + r * 4, salt + x, moss[1], moss[0], None)
+        # No moss blobs: they repeated with the tile; the tops paint the world
+        # moss field instead (terrain_moss.gdshaderinc).
         for x, y, r in spots[5:11]:
             for k in range(10):
                 canvas.set(x + k, y + (k // 3), out)

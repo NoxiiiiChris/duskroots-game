@@ -6,7 +6,8 @@ palette, hard edges, light from the upper left): what lies under the cover.
 
   rock      mountain ground instead of the pack's cobbles (terrain_art.py
             writes it as stone_top.png): calm tone patches of one rock mass,
-            soft broken cracks, moss along some of them, loose stones
+            soft broken cracks in their own tone, loose stones; moss-free
+            (the tops paint the world moss field over it)
   scree     loose rock and gravel (stone bare ground: edges, trails)
   earth     bare soil under grass: tone patches, pebbles, root threads,
             a few stray blades
@@ -43,8 +44,11 @@ RUNTIME = ROOT / "game/assets/runtime/world/pack/terrain"
 
 BARE_PALETTES = {
     # Mountain rock: the cliff rock's cool greys (TerrainCliffRelief stone set).
+    # Cracks take a tone of their own, next to the shade and used nowhere
+    # else; it must equal TerrainPresenter.STONE_CRACK (the tops' moss finds
+    # the cracks by it) and GroundCover's stone gravel on_tones.
     "rock": {"outline": "32303c", "shade": "625f6c", "base": "8a8794", "light": "adaab6", "high": "d3d0d8",
-             "moss": ["4d6b2c", "6b8a3a"],
+             "crack": "5f5d69",
              "stones": [["32303c", "625f6c", "8a8794", "adaab6", "d3d0d8"],
                         ["35302c", "6b6259", "918675", "b5aa97", "d6cdbb"]]},
     "earth": {"outline": "3b2a1c", "shade": "5e4430", "base": "7a5a3c", "light": "94714c", "high": "b08c62",
@@ -303,12 +307,11 @@ def flat_patches(palette: dict, salt: int, tone_cuts: tuple[float, float]) -> Ca
 
 def rock(palette: dict, salt: int) -> Canvas:
     """Mountain rock ground after the user's rock-top reference: calm tone
-    patches of one rock mass, a few soft cracks (a shade line with a light
-    line below it, broken, never closed plates), moss along some cracks,
-    loose stones."""
+    patches of one rock mass, a few soft cracks (a crack-tone line with a
+    light line below it, broken, never closed plates), loose stones. No moss:
+    the tops paint the world moss field (terrain_moss.gdshaderinc)."""
     canvas = flat_patches(palette, salt, ROCK_TONE_CUTS)
-    shade, light = rgb(palette["shade"]), rgb(palette["high"])
-    moss = [rgb(c) for c in palette["moss"]]
+    crack_tone, light = rgb(palette["crack"]), rgb(palette["high"])
     crack = [[False] * SIZE for _ in range(SIZE)]
     for y in range(SIZE):
         for x in range(SIZE):
@@ -319,15 +322,9 @@ def rock(palette: dict, salt: int) -> Canvas:
     for y in range(SIZE):
         for x in range(SIZE):
             if crack[y][x]:
-                canvas.set(x, y, shade)
+                canvas.set(x, y, crack_tone)
             elif crack[(y - 1) % SIZE][x] and not crack[(y + 1) % SIZE][x]:
                 canvas.set(x, y, light)
-    # Moss clings to the cracks in places.
-    for y in range(SIZE):
-        for x in range(SIZE):
-            near = crack[y][x] or crack[(y + 1) % SIZE][x] or crack[y][(x + 1) % SIZE] or crack[(y - 2) % SIZE][x]
-            if near and fbm(x, y, salt + 31, 4, 2) > 0.62:
-                canvas.set(x, y, moss[1] if hashed(x, y, salt) < 0.4 else moss[0])
     pebbles = [rgb(palette["outline"]), rgb(palette["shade"]), rgb(palette["light"])]
     scatter(canvas, 18, salt + 7, lambda x, y, r: stamp(canvas, x, y, PEBBLE if r > 0.5 else [".O.", "OBL", ".O."],
             {"O": pebbles[0], "B": pebbles[1], "L": pebbles[2]}))

@@ -45,6 +45,16 @@ const SURFACES := {
 }
 ## Blended tops: texture sets in shader slot order, and biome -> map index.
 const TOP_SETS := ["grass","stone","snow","desert","swamp","magic","beach"]
+## Stone moss (A4.7 with the ground-cover session, user 2026-09-29/30): the
+## stone set's tops and rims paint the world moss field (TerrainMoss) over
+## the moss-free rock tile as low stepped mounds (terrain_stone_moss
+## .gdshaderinc); its cracks (STONE_CRACK, tools/tile_pack/bare_art.py rock)
+## take the deep tone, rock darker than STONE_MOSS_SPLIT darkens the moss a
+## step. STONE_MOSS: deep, dark, mid, light, high.
+const STONE_MOSS_SET := "stone"
+const STONE_CRACK := Color("5f5d69")
+const STONE_MOSS_SPLIT := Color("8a8794")
+const STONE_MOSS := [Color("2f4522"),Color("4d6b2c"),Color("6b8a3a"),Color("8aa84a"),Color("a6c35e")]
 const BIOME_INDEX := ["grass","grove","forest","stone","snow","desert","swamp","magic","beach","water","ice"]
 const STEP := {"n":Vector2i(0,-1),"e":Vector2i(1,0),"s":Vector2i(0,1),"w":Vector2i(-1,0)}
 
@@ -110,6 +120,7 @@ static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMateria
 	result.set_shader_parameter("over_atlas",_atlas("overlay"))
 	result.set_shader_parameter("atlas_slots",float(TOP_SETS.size()))
 	_bare_parameters(result)
+	moss_parameters(result)
 	var sets := PackedInt32Array()
 	var tints := PackedVector3Array()
 	var bare_of := PackedInt32Array()
@@ -136,6 +147,19 @@ static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMateria
 	result.set_shader_parameter("biome_map",ImageTexture.create_from_image(image))
 	result.set_shader_parameter("chunk_origin",Vector2(cx,cy)*CELL_METRES)
 	return result
+
+## Stone moss of the tops and cliff rims (terrain_stone_moss.gdshaderinc),
+## in the tile's own colour values (as the tops sample the atlas).
+static func moss_parameters(result: ShaderMaterial) -> void:
+	var tones := PackedVector3Array()
+	for tone: Color in STONE_MOSS: tones.append(_tone(tone))
+	result.set_shader_parameter("moss_slot",TOP_SETS.find(STONE_MOSS_SET))
+	result.set_shader_parameter("moss_crack",_tone(STONE_CRACK))
+	result.set_shader_parameter("moss_split",_tone(STONE_MOSS_SPLIT))
+	result.set_shader_parameter("moss_tones",tones)
+
+static func _tone(tone: Color) -> Vector3:
+	return Vector3(tone.r,tone.g,tone.b)
 
 ## Bare ground tuning of the top shader (TerrainBare).
 static func _bare_parameters(result: ShaderMaterial) -> void:

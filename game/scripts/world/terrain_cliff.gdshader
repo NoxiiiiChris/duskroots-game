@@ -31,6 +31,8 @@ render_mode cull_disabled, shadows_disabled;
 // SET_CODE * cover set (TerrainCliffRelief ROCK_CODE, COVER_CODE).
 #include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
+#include "res://scripts/world/terrain_moss.gdshaderinc"
+#include "res://scripts/world/terrain_stone_moss.gdshaderinc"
 
 // Face kinds (TerrainCliffRelief enum) and the code layout.
 const int KIND_CAP = 0;
@@ -135,12 +137,14 @@ float cliff_unit(int a, int b) {
 	return terrain_hash(vec2(float(a), float(b)));
 }
 
-// The top's own base colour at ground point `point` in cover set `cover`.
+// The top's own base colour at ground point `point` in cover set `cover`
+// (with the stone moss, as the top paints it).
 vec3 top_colour(vec2 point, int cover, vec3 tint) {
 	vec2 centre;
 	vec2 ground;
-	terrain_texel(point, centre, ground);
+	vec2 px = terrain_texel(point, centre, ground);
 	vec3 base = texture(base_atlas, terrain_atlas_uv(cover_slot[cover], centre / tile_metres, atlas_slots)).rgb;
+	if (cover_slot[cover] == moss_slot) base = terrain_stone_moss(base, px, ground);
 	return base * tint * cover_shade[cover] * terrain_macro(ground);
 }
 

@@ -164,6 +164,7 @@ static func material() -> ShaderMaterial:
 	result.set_shader_parameter("atlas_slots",float(TerrainPresenter.TOP_SETS.size()))
 	result.set_shader_parameter("tile_metres",TerrainPresenter.TOP_TILE_METRES)
 	result.set_shader_parameter("cover_slot",slots)
+	TerrainPresenter.moss_parameters(result)
 	result.set_shader_parameter("cover_shade",PackedFloat32Array(COVER_SHADE))
 	result.set_shader_parameter("cover_chance",PackedFloat32Array(COVER_CHANCE))
 	result.set_shader_parameter("fringe_style",PackedInt32Array(FRINGE_STYLE))

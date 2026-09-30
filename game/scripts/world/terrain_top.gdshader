@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode cull_disabled;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
+#include "res://scripts/world/terrain_moss.gdshaderinc"
+#include "res://scripts/world/terrain_stone_moss.gdshaderinc"
 // Terrace tops with blended biomes (v2, 2026-09-23). Every biome has a
 // seamless 256 px pixel-art base tile (8 m) plus a motif overlay that each
 // 8 m block shows rotated, mirrored or not at all, and large stepped
@@ -182,6 +184,7 @@ void fragment() {
 			bare = terrain_value_noise(p / bare_edge_gap_metres + bare_gap_shift) > bare_edge_gaps;
 		if (bare) color = texture(bare_atlas, terrain_atlas_uv(bare_slot, sp / tile_metres, bare_slots)).rgb;
 	}
+	if (!bare && set == moss_slot) color = terrain_stone_moss(color, px, p);
 	// Overlay: per-block mirror or hidden (motifs are drawn upright on
 	// screen, so they are never turned).
 	vec2 block = floor(sp / tile_metres);
