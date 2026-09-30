@@ -5,10 +5,9 @@ Decisions: [alpha-plan §8.1](../alpha-plan.md#81-fragment-mobs-user-2026-09-29)
 brief with all user decisions (question rounds, build session, review):
 [domains/entities/fragment-mobs-brief.md](../domains/entities/fragment-mobs-brief.md).
 
-Status (2026-09-30): **WP1–WP8 built and committed on the branch; not merged
-into `main`.** `main` (A4.7 terrain v6, A8 audio) is merged in; the lava runs on
-the A4.7 water system and the user approved it. Merge into `main` only on the
-user's word (see [Open points](#open-points)).
+Status (2026-09-30): **WP1–WP8 merged into `main`** (fast-forward to
+`8ae9bd6d`, on the user's word). The lava runs on the A4.7 water system; the
+user approved it. Remaining work: [Open points](#open-points).
 
 ## Build state (2026-09-30)
 
@@ -100,11 +99,20 @@ code:
 - Basalt and slag boulders come with the props queue (volcano/ash props).
 - Ash cliffs show the mountain stone rock (no basalt rock set yet); ask with
   the props queue.
-- Merge into `main` only on the user's word, as one package with the lava
-  rebuild.
-- Remove the old worktree `strange-mirzakhani-e6e4ff` (already in `main`) at
-  the phase end, after the merge (user 2026-09-30).
-- Merge order (user 2026-09-30): A4.7 → this branch → `claude/gracious-chatterjee-b048ef`
-  (creature_master split, built on this branch). Tell that session before any
-  change to `creature_master.py`, `creature_actions.py` or the three
-  `characters/` folders, and send it a note once this branch is in `main`.
+- Remove the old worktree `strange-mirzakhani-e6e4ff` (already in `main`),
+  now that this branch is merged (user 2026-09-30). A worktree-isolated
+  session cannot do it: the user runs `git worktree remove`.
+- Merge order (user 2026-09-30): A4.7 → this branch (done) →
+  `claude/gracious-chatterjee-b048ef` (creature_master split, built on this
+  branch). That session was not running at the merge; tell it when it
+  resumes: merge `main` in, pipeline files unchanged since its base `7d8c974d`.
+- Wire the existing sounds (audio phase check, `Documentation/audio/sfx-backlog.md`):
+  `sfx_cr_glut_*`, `sfx_cr_snipe_*`, `sfx_cr_newt_*`, `sfx_cr_drop_ingredient`,
+  the status-effect sounds (`sfx_ply_burn_loop` and others) and the lava and
+  volcano sounds (`sfx_wx_lava_*`, `sfx_amb_volcano_*`).
+- `generated_world.gd` is 610 lines (600 on `main` before): split it with the
+  A4.8 terrain session, which reworks it anyway.
+- Performance: the lava traces cost about 175 ms for 441 regions (headless);
+  world start and frame time with lava go into the one final performance test
+  before the alpha release (user 2026-09-30: no performance checks during
+  development).
