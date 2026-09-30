@@ -10,6 +10,7 @@ extends CharacterBody3D
 ## clips are exported already and stay unused until then.
 
 enum State { IDLE, WANDER, CURIOUS, WARY, REST, POUNCE }
+const STATE_NAMES := ["IDLE","WANDER","CURIOUS","WARY","REST","POUNCE"]
 const DATA_ROOT := "res://assets/runtime/creatures/fadenfuchs/v1/"
 ## Uniformly smaller render of the same master (70 %, user decision).
 const JUVENILE_DATA_ROOT := "res://assets/runtime/creatures/fadenfuchs/v1_juvenile/"
@@ -65,6 +66,10 @@ var juvenile := false
 var data: Dictionary
 var visual := AnimatedSprite3D.new()
 var state := State.IDLE
+## A8 sounds: sniffing, flight and the pounce yip on state changes, paw
+## steps, an occasional call.
+var _voice := CreatureVoice.new({"WARY": &"sfx_cr_fox_flee", "CURIOUS": &"sfx_cr_fox_sniff", "POUNCE": &"sfx_cr_fox_idle"},
+	&"sfx_cr_fox_step",0.45,&"sfx_cr_fox_idle",PackedStringArray(["IDLE","WANDER"]),14.0,30.0)
 var facing := "south"
 var player: CharacterBody3D
 var home := Vector3.ZERO
@@ -402,6 +407,7 @@ func _play(part: String, keep_frame: bool = false, restart: bool = false) -> voi
 	visual.frame = frame
 
 func _animate(moving: bool, speed: float) -> void:
+	_voice.update(self,STATE_NAMES[state],speed if moving and air=="" else 0.0,get_physics_process_delta_time())
 	if air!="": return
 	var part := "idle"
 	match state:

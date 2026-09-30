@@ -43,6 +43,10 @@ static func definitions() -> Array[Dictionary]:
 	result.append({"id":"graphics/vsync","category":"graphics","type":"bool","default":true,"label":"SET_VSYNC"})
 	result.append({"id":"graphics/fps_cap","category":"graphics","type":"enum","default":0,"options":FPS_CAPS,"label":"SET_FPS_CAP"})
 	result.append({"id":"audio/master_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_VOLUME"})
+	result.append({"id":"audio/music_volume","category":"audio","type":"float","default":0.7,"min":0.0,"max":1.0,"label":"SET_MUSIC_VOLUME"})
+	result.append({"id":"audio/ambience_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_AMBIENCE_VOLUME"})
+	result.append({"id":"audio/sfx_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_SFX_VOLUME"})
+	result.append({"id":"audio/ui_volume","category":"audio","type":"float","default":0.7,"min":0.0,"max":1.0,"label":"SET_UI_VOLUME"})
 	result.append({"id":"audio/master_mute","category":"audio","type":"bool","default":false,"label":"SET_MUTE"})
 	_definitions = result
 	return _definitions

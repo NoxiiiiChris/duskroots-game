@@ -104,10 +104,27 @@ func _process(delta: float) -> void:
 	if app.hud != null:
 		app.hud.refresh(world,self)
 	# Authority clock drives presentation. Neither lighting nor UI owns time.
-	app.apply_atmosphere(Clock.night_factor(int(world.state.minute)))
+	var minute := int(world.state.minute)
+	app.apply_atmosphere(Clock.night_factor(minute))
+	app.music.set_day_minute(minute)
+	_watch_health()
+	app.ambience.update_state(_biome_here(),Clock.night_factor(minute),str(world.state.weather),app.base!=null and app.base.at_home,app.player.global_position,delta)
 	weather_particles.position = app.player.position+Vector3(0,7,0)
 	# No rain inside a home (A4).
 	weather_particles.emitting = app.started and world.state.weather=="rain" and not (app.base!=null and app.base.at_home)
+
+## Heartbeat loop while health is low (the HUD bar pulses from the same line).
+func _watch_health() -> void:
+	var vitals: PlayerVitalsState = world.player_vitals("local")
+	var low := vitals!=null and vitals.alive() and vitals.health<=vitals.health_max*DuskrootHudBar.LOW_FRACTION
+	if low and not app.audio.is_looping(&"low_health"): app.audio.start_loop(&"low_health",&"sfx_ply_low_hp_loop")
+	elif not low and app.audio.is_looping(&"low_health"): app.audio.stop_loop(&"low_health")
+
+## Surface biome at the local player ("" while its chunk is not resident).
+func _biome_here() -> String:
+	if not app.world_root is GeneratedWorld: return ""
+	var feet: Vector3 = app.player.global_position
+	return str(app.world_root.cell_at(feet.x,feet.z).get("biome",""))
 
 func _physics_process(delta: float) -> void:
 	if app==null or app.player==null or world==null:
@@ -118,12 +135,15 @@ func _physics_process(delta: float) -> void:
 	app.player.sprint_allowed = world.exert("local",delta,wants)
 	var vitals: PlayerVitalsState = world.player_vitals("local")
 	if vitals!=null and not vitals.alive():
+		app.audio.play(&"sfx_ply_death")
+		app.audio.play(&"sfx_vox_death")
 		# A4: an echo stays behind, the player respawns at their core.
 		if app.base!=null:
 			app.base.defeated()
 		else:
 			world.rest("local")
 			app.reset_position()
+			app.audio.play(&"sfx_ply_respawn")
 		save_status = DuskrootLocale.t("MSG_COLLAPSED")
 
 func handle_input(event: InputEvent) -> bool:

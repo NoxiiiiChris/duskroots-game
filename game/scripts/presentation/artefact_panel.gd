@@ -96,11 +96,13 @@ func open_at(point: Variant) -> void:
 	_counts.clear()
 	show()
 	if app.player!=null and is_instance_valid(app.player): app.player.controls_enabled = false
+	if not _sound_prefix().is_empty(): sfx(StringName(_sound_prefix()+"_open"))
 	_opened()
 
 func close() -> void:
 	if not visible or _closing: return
 	_closing = true
+	if not _sound_prefix().is_empty(): sfx(StringName(_sound_prefix()+"_close"))
 	_frame = OPEN_SCALE.size()-1
 	_frame_time = 0.0
 	# The controls return at once; the fold-away frames play on their own.
@@ -113,6 +115,12 @@ func _finish_close() -> void:
 
 ## Subclass hooks.
 func _opened() -> void: pass
+## Sound id prefix of this artefact ("sfx_ui_core", …); "" stays silent.
+func _sound_prefix() -> String: return ""
+
+## Plays a UI sound through the app's AudioDirector (silent without one).
+func sfx(id: StringName) -> void:
+	if app!=null and app.audio!=null: app.audio.play(id)
 func _panel_size() -> Vector2: return Vector2(100,100)
 func _draw_panel(_at: Vector2) -> void: pass
 func _activate(_target: Dictionary) -> void: pass

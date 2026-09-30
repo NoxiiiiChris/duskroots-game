@@ -224,9 +224,13 @@ func _input(event: InputEvent) -> void:
 		say(DuskrootLocale.t("TOOL_CANCELLED"))
 	elif event.is_action_pressed("tool_radial"):
 		radial_open = true
+		if app.audio!=null: app.audio.play(&"sfx_ui_radial_open")
 	elif event.is_action_released("tool_radial"):
 		radial_open = false
-		if app.tool_hud!=null: apply_radial(app.tool_hud.radial_choice())
+		if app.tool_hud!=null:
+			var choice: String = app.tool_hud.radial_choice()
+			if app.audio!=null and not choice.is_empty(): app.audio.play(&"sfx_ui_radial_select")
+			apply_radial(choice)
 	elif event.is_action_pressed("tool_use"):
 		_chorded = _chorded or Input.is_action_pressed("tool_chord")
 		_begin()
@@ -314,6 +318,9 @@ func step_back(back: bool) -> void:
 	if using or world.undo==null: return
 	var result := world.submit_undo({"intent_id":intent_id("undo"),"actor":"local",
 		"op":"undo" if back else "redo"})
+	if app.audio!=null:
+		var id: StringName = (&"sfx_ui_back" if back else &"sfx_ui_click") if result.ok else &"sfx_ui_error"
+		app.audio.play(id)
 	if result.ok:
 		say(DuskrootLocale.t("TOOL_UNDONE" if back else "TOOL_REDONE"))
 		return
@@ -458,6 +465,7 @@ func _cancel() -> void:
 	using = false
 	path.clear()
 	removing = {}
+	if app!=null and app.audio!=null: app.audio.stop_loop(&"rift_lasso")
 
 func _begin() -> void:
 	match current_mode():
@@ -472,15 +480,26 @@ func _begin() -> void:
 			# the locked level, A4.5).
 			base_level = target_level
 			if current_mode()=="dissolve" and not target_structure.is_empty(): removing = target_structure.duplicate()
+			if app.audio!=null: app.audio.start_loop(&"rift_lasso",&"sfx_rift_lasso_loop")
 		_:
 			say(DuskrootLocale.t("TOOL_LOCKED") % LOCKED_PHASE.get(current_mode(),""))
 
 func _end() -> void:
 	if using:
+		last_result = {}
 		world.undo.begin("local")
 		_finish()
 		world.undo.end()
+		_result_sound()
 	_cancel()
+
+## Confirm chime for an accepted stroke, a refusal knock otherwise (the
+## edit itself sounds through WorldSounds).
+func _result_sound() -> void:
+	if app.audio==null or last_result.is_empty(): return
+	if last_result.get("ok",false): app.audio.play(&"sfx_rift_lasso_close")
+	elif str(last_result.get("reason",""))=="energy": app.audio.play(&"sfx_rift_energy_empty")
+	else: app.audio.play(&"sfx_bld_invalid")
 
 ## Submits the drawn stroke, placement or removal (one undo step).
 func _finish() -> void:
@@ -532,6 +551,7 @@ func read_trace(actor: String, ancient: String) -> bool:
 	if ancient.is_empty() or app==null or app.session==null: return false
 	var line: int = app.session.world.learn_lore(actor,ancient)
 	lore_card = {"ancient":ancient,"line":line if line>0 else MatterMemory.LORE_LINES,"time":LORE_SECONDS}
+	if app.audio!=null: app.audio.play(&"sfx_note_ancient_teaser")
 	return true
 
 func _slash() -> void:
@@ -539,6 +559,7 @@ func _slash() -> void:
 	var vitals: PlayerVitalsState = app.session.world.player_vitals("local")
 	if vitals==null or not app.session.world.spend_rift_energy("local",vitals.rift_energy_max/SLASHES_PER_POOL):
 		say(DuskrootLocale.t("TOOL_NO_ENERGY"))
+		if app.audio!=null: app.audio.play(&"sfx_rift_energy_empty")
 		return
 	var feet: Vector3 = app.player.global_position
 	var toward := target_point-feet
@@ -547,7 +568,10 @@ func _slash() -> void:
 	var slash := RiftFx.make_slash(element,feet+Vector3.UP*0.55,toward)
 	slash.top_level = true
 	world.add_child(slash)
-	if app.mobs!=null: app.mobs.hit_arc(feet,toward,FIGHT_REACH,FIGHT_ARC_COS,FIGHT_DAMAGE)
+	var hits: int = app.mobs.hit_arc(feet,toward,FIGHT_REACH,FIGHT_ARC_COS,FIGHT_DAMAGE) if app.mobs!=null else 0
+	if app.audio!=null:
+		app.audio.play(&"sfx_act_punch_swing",feet)
+		if hits>0: app.audio.play(&"sfx_act_punch_hit_body",feet+toward.normalized()*FIGHT_REACH*0.5)
 	_cooldown = FIGHT_COOLDOWN
 
 func say(text: String) -> void:
