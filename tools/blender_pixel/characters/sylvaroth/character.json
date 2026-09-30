@@ -830,5 +830,10 @@
       ],
       "frame_count_rationale": "one-shot 4.0 s (briefing 3-5 s): ground slam, 9 poses; the 700 ms overhead hold is the telegraph, fall and impact are short (200 ms) for weight, the 600 ms hold carries the shockwave"
     }
+  },
+  "clay_framing": {
+    "ortho": 3.6,
+    "centre_z": 1.3,
+    "note": "clay_poses.py camera for the rig-stress sheet (master metres; the figure is ~2.67 m in the master)"
   }
 }

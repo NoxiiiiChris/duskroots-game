@@ -303,7 +303,7 @@ Sylvaroth **~6 m** tall; **cracks + chest crystal glow**.
 | Files | `tools/blender_pixel/characters/sylvaroth/` (character.json, build_master.py, actions.py), master `art/blender/ancients/sylvaroth/sylvaroth_master.blend` + `textures/` |
 | Rig | 38 bones: Root, Hips, Spine_01..03, Chest, Neck, Head, Antler_L/R_01..03, Clavicle/Shoulder/Elbow/Wrist/Fingers_L/R, Thigh/Knee/Ankle_L/R with foot IK Root_Foot_L/R and Knee_Pole_L/R, Dangle_Cape_L/R, Dangle_Tabard_01/02. Limbs weighted from the UniRig groups, the body by inverse distance, antlers / cape / tabard by weight regions |
 | Clips | Idle_Ambient 8 x 500 ms (4.0 s loop), Walk_Heavy 8 x 400 ms (3.2 s loop, in place), Resonance_Awaken 10 poses (5.0 s), Attack_Primordial ground slam 9 poses (4.0 s); rationale per clip in character.json |
-| Review | clay rig-stress sheet (`clay_poses.py`), raw toon renders S / SE / E as stepped GIFs; no pixel post yet (no palette) |
+| Review | `python3 tools/blender_pixel/ancients_preview.py [--render] [--only <id>,...]` -> `build/sprites/ancients_preview.html` (serve `build/sprites/` over http, e.g. a local launch config on port 8770): all eight Ancients from `AncientRegistry` as tabs, built ones with every clip in 8 directions (stepped at `frame_durations_ms`, pose strip with the semantics), rest pose, rig bones and the clay rig-stress sheet (`clay_framing` in character.json); unbuilt ones with their source reference. Raw toon renders, no pixel post yet (no palette) |
 | Open for the sprite phase | sprite density (`game_pixel_size` 0.030 is a placeholder that fits 6 m into the 320 frame; the player density would need ~760 px), palette, pose_style per clip, `ground_cycle_m` |
 
 ## World props (Phase 2 queue 4, built 2026-09-27, review pending)
