@@ -632,8 +632,8 @@
   "de": "Übernehmen"
  },
  "SET_AUDIO_NOTE": {
-  "en": "Master volume applies to all sounds; music volume only to the title theme and music in the world.",
-  "de": "Die Gesamtlautstärke gilt für alle Klänge, die Musiklautstärke nur für das Titelthema und die Musik in der Welt."
+  "en": "Master volume applies to all sounds; the other sliders to their own group.",
+  "de": "Die Gesamtlautstärke gilt für alle Klänge, die anderen Regler nur für ihre Gruppe."
  },
  "SET_BIND_REFUSED": {
   "en": "Cannot bind that: another action would have no input left.",
@@ -1418,5 +1418,17 @@
  "SET_MUSIC_VOLUME": {
   "en": "Music volume",
   "de": "Musiklautstärke"
+ },
+ "SET_AMBIENCE_VOLUME": {
+  "en": "Ambience volume",
+  "de": "Umgebungslautstärke"
+ },
+ "SET_SFX_VOLUME": {
+  "en": "Effects volume",
+  "de": "Effektlautstärke"
+ },
+ "SET_UI_VOLUME": {
+  "en": "Interface volume",
+  "de": "Menülautstärke"
  }
 }
