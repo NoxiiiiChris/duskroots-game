@@ -24,7 +24,7 @@
       "name": "Final performance test",
       "when": "after the closed Playtest",
       "status": "planned",
-      "text": "The only performance check (user 2026-09-30): stable 60 fps (no frame over 16.7 ms), an edit visible in 150 ms or less and the world start inside 10 s, measured on the target hardware in the densest scenes (with the visual finish, lava and weather); fixes never cost image quality. Start from Documentation/progress/performance.md and the material warm-up at world start carried over from A4.7 (the first dig takes about 200 ms while textures load and shaders compile)."
+      "text": "The only performance check (user 2026-09-30): stable 60 fps (no frame over 16.7 ms), an edit visible in 150 ms or less and the world start inside 10 s, measured on the target hardware in the densest scenes (with the visual finish, lava and weather); fixes never cost image quality. Start from Documentation/progress/performance.md. Also open there, carried over from A4.7 and not decided: a material warm-up at world start (the first dig takes about 200 ms while textures load and shaders compile)."
     },
     {
       "id": "alpha-release",
@@ -288,11 +288,15 @@
       "status": "planned",
       "when": "after A5 (decided and planned 2026-09-28, not built)",
       "branch": "feature/a5.5-map-compass",
-      "summary": "Terrain pixel map in the iso orientation as a darkened overlay over the running world, exploration in a personal 40 m radius, a map table that merges maps, pins with eight symbols (private or shared, one waypoint), K1 edge arrows to the own core, the own echo, the waypoint, co-op players and the last bed. Decided on 2026-09-28 (plan/qol.md §15.3, ported from the planning branch, whose edits of the former single-file plan it supersedes); build plan `Documentation/progress/alpha-a55.md` on that branch.",
+      "summary": "Terrain pixel map in the iso orientation as a darkened overlay over the running world, exploration in a personal 40 m radius, a map table that merges maps, pins with eight symbols (private or shared, one waypoint), K1 edge arrows to the own core, the own echo, the waypoint, co-op players and the last bed. Decided on 2026-09-28 (plan/qol.md §15.3, ported from the planning branch, whose edits of the former single-file plan it supersedes); the build plan is on that branch.",
       "exit": [
-        "Map readable at native scale; markers persist per player; co-op players shown."
+        "Map readable at native scale and matches the world.",
+        "Exploration revealed by the host from authoritative positions and persisted per player; the table merge is exact.",
+        "Edge arrows correct in all eight screen directions and never over HUD panels; co-op players and shared pins replicate.",
+        "Save and load exact."
       ],
       "open": [
+        "Pad Back: A4.5 uses a short press for the fusion panel and a 0.5 s hold for the grid toggle, the A5.5 decision gives tap to the map and hold to the fusion altar; which button takes the grid toggle?",
         "Map table cost and look; pixel art of the eight pin symbols and the markers.",
         "Exact zoom steps (proposal: 1 map pixel = 1 m at 3x, 2x and 1x HUD pixels).",
         "Whether a taken remnant keeps a faded marker or leaves the map.",
@@ -307,6 +311,11 @@
         {
           "label": "QOL decisions (§15)",
           "path": "Documentation/plan/qol.md#15-quality-of-life-features-user-decisions-2026-09-28"
+        },
+        {
+          "label": "A5.5 build plan (on its branch until merged)",
+          "path": "Documentation/progress/alpha-a55.md",
+          "pending": true
         }
       ]
     },
@@ -443,7 +452,7 @@
       "id": "cover",
       "name": "Ground cover",
       "session": "Ground cover for the next biome (swamp reeds first)",
-      "status": "Standing grass, swamp reeds, magic grass, snow and sand layers with tracks, stone moss cushions are built.",
+      "status": "Standing grass, swamp reeds, magic grass, snow and sand layers with tracks, stone moss cushions are built. Every mob leaves prints in snow and sand, pushes the cover like the player and sinks at most a quarter of its height (binding for all mobs, user 2026-09-30; check with capture_cover_mobs.gd).",
       "queue": [
         "A4.9: the ash-field ground cover.",
         "A4.8 part 5: every mob in every cover (with the A4.8 session)."
@@ -485,8 +494,9 @@
       "id": "ancients",
       "name": "Ancients",
       "session": "Duskroot Ancients rigging pipeline",
-      "status": "Palette v2 and the teasers of A3 are in; the models are rigged in their own session and built last.",
+      "status": "Palette v2 and the teasers of A3 are in. The Sylvaroth pilot is in main (2026-09-30): its own rig after the briefing, 17 clips and the environment-attack effect layer, a Blender master only, not integrated.",
       "queue": [
+        "The other seven Ancients after the user's review of the Sylvaroth pilot (Blender masters; sprites later).",
         "Teasers per §14.3: the element-core name (A6), the Moosling hint (A7), the ambience cue (audio); the store text comes with the store page at the alpha release.",
         "Full resonance system and avatars after the alpha release."
       ],
@@ -575,7 +585,7 @@
       "place": "Documentation/plan/ancients.md"
     },
     {
-      "old": "§15 Quality-of-life features (§15.2 Dämmerkodex)",
+      "old": "§15 Quality-of-life features (§15.1 A4.5 QOL details, §15.2 Dämmerkodex, §15.3 A5.5 map and compass)",
       "place": "Documentation/plan/qol.md"
     },
     {

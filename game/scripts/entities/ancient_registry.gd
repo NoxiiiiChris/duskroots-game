@@ -4,7 +4,7 @@ extends RefCounted
 ## Documentation/domains/narrative-and-cultures/ancients.md). Data only: the
 ## Ancients are systemic presences, never enemy Entities with health. The
 ## Alpha only teases them (traces, the Moosling as Sylvaroth's fragment);
-## resonance, manifestations and dungeons follow after the Playtest.
+## resonance, manifestations and dungeons follow after the alpha release.
 
 const VERSION := 1
 const TERRESTRIAL := "terrestrial"

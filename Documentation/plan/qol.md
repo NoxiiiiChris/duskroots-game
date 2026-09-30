@@ -24,8 +24,8 @@ Details are asked when an item is built (§13.15).
 | Quick-store | "Store all except a minimum" in the chest panel; store into nearby chests | A4.5 |
 | Real pause | Single player: the world (clock, mobs, echo decay) stops while the menu is open; in co-op it keeps running | A4.5 |
 | Sleep skips the night | Already decided in §7.2 (bed, co-op: all players) | A4.5 (co-op rule verified in A5) |
-| Map + markers | Explored chunks, core, echo, own pins, co-op players | A5.5 |
-| Compass | Arrow to the own core and to the own matter echo (it decays after a day) | A5.5 |
+| Map + markers | Explored area, core, echo, own pins, co-op players (details §15.3) | A5.5 |
+| Compass | Edge arrows to the own core and the own matter echo (it decays after a day), plus waypoint, co-op players, last bed (§15.3) | A5.5 |
 | Discovery book | Found materials, recipes, shapes and lore cards with hints towards the undiscovered; **combined with the bestiary** (user). Named **Dämmerkodex** (EN "Dusk Codex", user 2026-09-29): an animated book as its own menu with contents and coloured chapter tabs; decisions, review state and the A7 integration in §15.2 | A7 |
 | Bug-report key | Screenshot + log + save + short text for the closed Playtest | A9 |
 | Accessibility | UI scale and text size as settings; elements readable without colour (symbols/patterns, colour-blind mode); toggle instead of hold (radial, fusion); screen shake/flash off; controller rebinding; separate volume sliders (with the A8 buses) | A9 (volume sliders with A8) |
@@ -126,3 +126,7 @@ branch's edits of the former single-file plan.
 | Pins | **8 symbols** (star, house, cave, question mark, crystal, tree, danger, heart) + an optional **short name** (pad: Steam on-screen keyboard); **private or shared per pin** (chosen when placing; a shared pin appears **live** for every player); **100 pins per player** (start value); one pin can be the **waypoint** |
 | Compass | **K1 edge arrows**: arrow + icon + distance at the screen edge while a target is off screen, hidden when it is on screen. Targets: **own core, own echo (with its time left), waypoint pin, co-op players (name + distance), last bed** |
 | Not chosen | Map style B (cartographer) and C (rift artefact); north-up; compass band, ring or round compass; chunk-wise reveal; whole map visible |
+
+Open (found on 2026-09-30, asked at the A5.5 start): the pad Back button.
+A4.5 (§15.1) gives a short press to the fusion panel and a 0.5 s hold to the
+grid toggle; this section gives tap to the map and hold to the fusion altar.

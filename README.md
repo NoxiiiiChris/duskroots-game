@@ -33,8 +33,8 @@ identifiers and the `duskroot` asset paths stay stable.
 ## Run
 
 ```sh
-tools/godot.sh
-tools/godot.sh --editor
+sh tools/godot.sh
+sh tools/godot.sh --editor
 ```
 
 The first line starts the game, the second opens the Godot editor.

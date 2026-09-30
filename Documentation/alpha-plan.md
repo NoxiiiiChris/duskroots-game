@@ -9,7 +9,7 @@ Binding product plan (restructured with the user on 2026-09-30). This roadmap ho
 
 - **Now** (2026-09-30): A1 to A4.7 are done (A4.7 closed on 2026-09-30); the fragment mobs, the audio system, the Dämmerkodex review build and the Rifthollow animation package are in main. A4.8 (depth, water and caves) is being built.
 - **Closed Playtest (A9)** (Spring 2027): A private setting: private builds or keys for invited players (for example a beta branch), no public sign-up (user 2026-09-30). Every phase up to A9 comes before it; nothing moves behind it (user 2026-09-30).
-- **Final performance test** (after the closed Playtest): The only performance check (user 2026-09-30): stable 60 fps (no frame over 16.7 ms), an edit visible in 150 ms or less and the world start inside 10 s, measured on the target hardware in the densest scenes (with the visual finish, lava and weather); fixes never cost image quality. Start from Documentation/progress/performance.md and the material warm-up at world start carried over from A4.7 (the first dig takes about 200 ms while textures load and shaders compile).
+- **Final performance test** (after the closed Playtest): The only performance check (user 2026-09-30): stable 60 fps (no frame over 16.7 ms), an edit visible in 150 ms or less and the world start inside 10 s, measured on the target hardware in the densest scenes (with the visual finish, lava and weather); fixes never cost image quality. Start from Documentation/progress/performance.md. Also open there, carried over from A4.7 and not decided: a material warm-up at world start (the first dig takes about 200 ms while textures load and shaders compile).
 - **Alpha release** (date open): Follows the closed Playtest. Via the Steam Playtest app (free, sign-up, controlled access) with the store page and assets, the AI disclosure and the Valve review, all moved here from A9 with the private-build decision (user 2026-09-30).
 - **After the alpha release** (later): The full resonance system of the Ancients (plan/ancients.md §14.4) and the avatars (plan/avatars.md §17), both moved after the alpha release (user 2026-09-30); farming on the player's plot. Open for the avatars at build time: duration, cooldown, key, shrines and barriers, balance, invisibility in co-op.
 
@@ -165,23 +165,27 @@ See: [Co-op and server decisions (§10.1)](plan/coop-and-servers.md#101-co-op-an
 
 ### A5.5 Map and compass (planned)
 
-Terrain pixel map in the iso orientation as a darkened overlay over the running world, exploration in a personal 40 m radius, a map table that merges maps, pins with eight symbols (private or shared, one waypoint), K1 edge arrows to the own core, the own echo, the waypoint, co-op players and the last bed. Decided on 2026-09-28 (plan/qol.md §15.3, ported from the planning branch, whose edits of the former single-file plan it supersedes); build plan `Documentation/progress/alpha-a55.md` on that branch.
+Terrain pixel map in the iso orientation as a darkened overlay over the running world, exploration in a personal 40 m radius, a map table that merges maps, pins with eight symbols (private or shared, one waypoint), K1 edge arrows to the own core, the own echo, the waypoint, co-op players and the last bed. Decided on 2026-09-28 (plan/qol.md §15.3, ported from the planning branch, whose edits of the former single-file plan it supersedes); the build plan is on that branch.
 
 Branch: `feature/a5.5-map-compass`.
 
 Exit criteria:
 
-- Map readable at native scale; markers persist per player; co-op players shown.
+- Map readable at native scale and matches the world.
+- Exploration revealed by the host from authoritative positions and persisted per player; the table merge is exact.
+- Edge arrows correct in all eight screen directions and never over HUD panels; co-op players and shared pins replicate.
+- Save and load exact.
 
 Open questions (ask the user):
 
+- Pad Back: A4.5 uses a short press for the fusion panel and a 0.5 s hold for the grid toggle, the A5.5 decision gives tap to the map and hold to the fusion altar; which button takes the grid toggle?
 - Map table cost and look; pixel art of the eight pin symbols and the markers.
 - Exact zoom steps (proposal: 1 map pixel = 1 m at 3x, 2x and 1x HUD pixels).
 - Whether a taken remnant keeps a faded marker or leaves the map.
 - How far the edge arrows show co-op players and whether a very distant echo still gets an arrow.
 - How the A4.8 caves show on the map.
 
-See: [Map and compass decisions (§15.3)](plan/qol.md#153-a55-map--compass-decisions-user-2026-09-28); [QOL decisions (§15)](plan/qol.md#15-quality-of-life-features-user-decisions-2026-09-28).
+See: [Map and compass decisions (§15.3)](plan/qol.md#153-a55-map--compass-decisions-user-2026-09-28); [QOL decisions (§15)](plan/qol.md#15-quality-of-life-features-user-decisions-2026-09-28); A5.5 build plan (on its branch until merged): `Documentation/progress/alpha-a55.md` (not merged yet).
 
 ### A6 Progression (planned)
 
@@ -277,7 +281,7 @@ Queue:
 
 Session: Ground cover for the next biome (swamp reeds first).
 
-Status: Standing grass, swamp reeds, magic grass, snow and sand layers with tracks, stone moss cushions are built.
+Status: Standing grass, swamp reeds, magic grass, snow and sand layers with tracks, stone moss cushions are built. Every mob leaves prints in snow and sand, pushes the cover like the player and sinks at most a quarter of its height (binding for all mobs, user 2026-09-30; check with capture_cover_mobs.gd).
 
 Queue:
 
@@ -314,10 +318,11 @@ See: [Audio (§9)](plan/audio.md#9-audio); [Sound backlog](audio/sfx-backlog.md)
 
 Session: Duskroot Ancients rigging pipeline.
 
-Status: Palette v2 and the teasers of A3 are in; the models are rigged in their own session and built last.
+Status: Palette v2 and the teasers of A3 are in. The Sylvaroth pilot is in main (2026-09-30): its own rig after the briefing, 17 clips and the environment-attack effect layer, a Blender master only, not integrated.
 
 Queue:
 
+- The other seven Ancients after the user's review of the Sylvaroth pilot (Blender masters; sprites later).
 - Teasers per §14.3: the element-core name (A6), the Moosling hint (A7), the ambience cue (audio); the store text comes with the store page at the alpha release.
 - Full resonance system and avatars after the alpha release.
 
@@ -361,7 +366,7 @@ those section numbers.
 | §11 Phases, §13 Open questions | this roadmap (Phases, open questions per phase) |
 | §12 Mapping to M0-M8 | dropped with the M0-M8 vocabulary (user 2026-09-30); see the archive |
 | §14 The Ancients | Documentation/plan/ancients.md |
-| §15 Quality-of-life features (§15.2 Dämmerkodex) | Documentation/plan/qol.md |
+| §15 Quality-of-life features (§15.1 A4.5 QOL details, §15.2 Dämmerkodex, §15.3 A5.5 map and compass) | Documentation/plan/qol.md |
 | §16 Visual finish | Documentation/plan/visual-finish.md |
 | §17 Avatars | Documentation/plan/avatars.md |
 
