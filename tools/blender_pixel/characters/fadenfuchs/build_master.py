@@ -38,8 +38,9 @@ import creature_master  # noqa: E402
 importlib.reload(actions)
 importlib.reload(blender_render_rig)  # live MCP sessions keep modules cached between runs
 importlib.reload(creature_master)
-from creature_master import (TIMELINE_FPS, _link, _luma, _save_png, _smooth, assign_weights,  # noqa: E402
-                             base_texture, build_material, build_rig, drop_glb_images, new_scene, save_blend_copy)
+from creature_master import (TIMELINE_FPS, assign_weights, base_texture, build_material, build_rig,  # noqa: E402
+                             drop_glb_images, luma, move_to_collection, new_scene, save_blend_copy, save_png,
+                             segment_distance, smoothstep)
 
 build_render_rig = blender_render_rig.build_render_rig
 load_profile = blender_render_rig.load_profile
@@ -99,7 +100,7 @@ def project_reference_threads(scene, root, body, base_px: np.ndarray) -> tuple[n
     cfg = CHAR["threads"]
     size = base_px.shape[0]
     mask = np.zeros((size, size), dtype=bool)
-    body_luma = _luma(base_px[..., :3])
+    body_luma = luma(base_px[..., :3])
     mesh = body.data
     uv = mesh.uv_layers[CHAR.get("uv_map", "UVMap")].data
     ow = CHAR_PROFILE["output_width"]
@@ -180,11 +181,11 @@ def paint_near_points(mesh, uv, points: list[Vector], radius: float, mask: np.nd
 
 def save_textures(px: np.ndarray, threads: np.ndarray, tex_dir: Path) -> tuple[bpy.types.Image, bpy.types.Image]:
     """tex_dir: the master's textures/, or a variant's own folder (variants never touch the master's)."""
-    base = _save_png(px, tex_dir / "fadenfuchs_base.png", non_color=False)
+    base = save_png(px, tex_dir / "fadenfuchs_base.png", non_color=False)
     mask = np.zeros(px.shape, dtype=np.float32)
     mask[..., 0] = threads
     mask[..., 3] = 1.0
-    return base, _save_png(mask, tex_dir / "fadenfuchs_threads.png", non_color=True)
+    return base, save_png(mask, tex_dir / "fadenfuchs_threads.png", non_color=True)
 
 
 # ---------------------------------------------------------------- geometry
@@ -245,7 +246,7 @@ def import_body(col, profile: dict, target: dict, reshape: dict | None = None
         body.modifiers.remove(m)
     body.name = "FADENFUCHS_GEO_body"
     mesh.name = "FADENFUCHS_body_mesh"
-    _link(body, col)
+    move_to_collection(body, col)
     mesh.transform(mw)
     body.matrix_world = Matrix.Identity(4)
     tex = next(n.image for m in mesh.materials if m and m.node_tree for n in m.node_tree.nodes
@@ -282,13 +283,6 @@ def import_body(col, profile: dict, target: dict, reshape: dict | None = None
 
 
 # ---------------------------------------------------------------- rig
-def _seg_dist(co: np.ndarray, a: Vector, b: Vector) -> np.ndarray:
-    a, b = np.array(a), np.array(b)
-    ab = b - a
-    t = np.clip(((co - a) @ ab) / max(ab @ ab, 1e-12), 0.0, 1.0)
-    return np.linalg.norm(co - (a + t[:, None] * ab), axis=1)
-
-
 def rig_weights(body, rig) -> dict[str, np.ndarray]:
     """Hybrid weights (user decision 2026-09-26, character.json "rig_setup" "weights"):
     legs take the GLB's UniRig leg weights (they swing cleanly), summed per own leg bone;
@@ -314,7 +308,7 @@ def rig_weights(body, rig) -> dict[str, np.ndarray]:
     for leg in CHAR["rig_setup"]["legs"]:
         bones = leg["chain"] + [leg["foot"]]
         share = sum(raw[b] for b in bones)
-        sharp = _smooth(*W["leg_share"], share)
+        sharp = smoothstep(*W["leg_share"], share)
         for b in bones:
             out[b] = sharp * raw[b] / np.maximum(share, 1e-9)
     legs = np.clip(sum(out.values()), 0.0, 1.0)
@@ -323,7 +317,7 @@ def rig_weights(body, rig) -> dict[str, np.ndarray]:
     inv = {}
     for name in W["idw_bones"]:
         b = bones[name]
-        d = _seg_dist(co, b.head_local, b.tail_local)
+        d = segment_distance(co, b.head_local, b.tail_local)
         inv[name] = 1.0 / np.maximum(d, 1e-4) ** W["idw_power"]
     isum = sum(inv.values())
     for name, v in inv.items():

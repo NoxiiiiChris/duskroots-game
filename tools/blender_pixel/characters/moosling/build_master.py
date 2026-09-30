@@ -42,9 +42,9 @@ import creature_master  # noqa: E402
 importlib.reload(actions)
 importlib.reload(blender_render_rig)
 importlib.reload(creature_master)
-from creature_master import (TIMELINE_FPS, _calibrate_pole, _hsv, _link, _luma, _pixels, _save_png, _smooth,  # noqa: E402
-                             assign_weights, base_texture, build_material, drop_glb_images, new_scene,
-                             save_blend_copy)
+from creature_master import (TIMELINE_FPS, assign_weights, base_texture, build_material,  # noqa: E402
+                             calibrate_pole, drop_glb_images, hsv, image_pixels, luma, move_to_collection,
+                             new_scene, save_blend_copy, save_png, smoothstep)
 
 build_render_rig = blender_render_rig.build_render_rig
 load_profile = blender_render_rig.load_profile
@@ -70,18 +70,18 @@ def crack_mask(px: np.ndarray, cfg: dict) -> np.ndarray:
     (a ridge, also inside the glow halo), away from large bright areas (the face mask and its edge)
     and from moss (the flowers)."""
     rgb = px[..., :3]
-    luma = _luma(rgb)
-    hue, sat, val = _hsv(rgb)
+    lum = luma(rgb)
+    hue, sat, val = hsv(rgb)
     moss = ((hue >= 35) & (hue <= 100) & (sat >= 0.35) & (val > 0.08)).astype(np.float64)
 
     def mean(a, r):
         return _box_sum(a, r) / _box_sum(np.ones(a.shape), r)
-    ridge = luma - mean(luma, cfg["ridge_radius"]) >= cfg["ridge_delta"]
-    area = mean((luma >= cfg["area_luma"]).astype(np.float64), cfg["area_radius"]) > cfg["max_area_share"]
+    ridge = lum - mean(lum, cfg["ridge_radius"]) >= cfg["ridge_delta"]
+    area = mean((lum >= cfg["area_luma"]).astype(np.float64), cfg["area_radius"]) > cfg["max_area_share"]
     # cracks run through the dark, unsaturated body: highlights on saturated moss or antler
     # brown (sat >= colour_sat, luma above the body) are not cracks
-    coloured = ((sat >= cfg["colour_sat"]) & (luma >= 0.12)).astype(np.float64)
-    return (ridge & (luma >= cfg["min_luma"]) & ~area
+    coloured = ((sat >= cfg["colour_sat"]) & (lum >= 0.12)).astype(np.float64)
+    return (ridge & (lum >= cfg["min_luma"]) & ~area
             & (mean(moss, cfg["ridge_radius"]) <= cfg["max_moss_share"])
             & (mean(coloured, cfg["colour_radius"]) <= cfg["max_colour_share"]))
 
@@ -90,11 +90,11 @@ def reduce_flowers(px: np.ndarray, cfg: dict) -> tuple[np.ndarray, dict]:
     """Large white flower patches on the moss become moss; small groups and a sparse dot grid stay
     (user decision 2026-09-26, character.json "flowers"). Works at texture_size."""
     rgb = px[..., :3]
-    hue, sat, val = _hsv(rgb)
+    hue, sat, val = hsv(rgb)
     moss = (hue >= cfg["moss_hue"][0]) & (hue <= cfg["moss_hue"][1]) & (sat >= cfg["moss_min_sat"]) & (val > 0.08)
     r = cfg["radius"]
     n = _box_sum(np.ones(moss.shape), r)
-    flower = (_luma(rgb) >= cfg["min_luma"]) & (_box_sum(moss.astype(np.float64), r) / n >= cfg["min_moss_share"])
+    flower = (luma(rgb) >= cfg["min_luma"]) & (_box_sum(moss.astype(np.float64), r) / n >= cfg["min_moss_share"])
     density = _box_sum(flower.astype(np.float64), cfg["group_radius"]) / _box_sum(np.ones(moss.shape), cfg["group_radius"])
     h, w = flower.shape
     yy, xx = np.mgrid[0:h, 0:w]
@@ -118,7 +118,7 @@ def derive_texture_arrays(src: bpy.types.Image, flowers: str) -> tuple[np.ndarra
     flowers: "reduce" (character.json "flowers") or "keep" (the GLB texture)."""
     size = CHAR["source_model"]["texture_size"]
     cfg = CHAR["cracks"]
-    full = crack_mask(_pixels(src), cfg)
+    full = crack_mask(image_pixels(src), cfg)
     f = full.shape[0] // size
     crack = full[:size * f, :size * f].reshape(size, f, size, f).any(axis=(1, 3))
     d = cfg.get("dilate", 0)
@@ -143,7 +143,7 @@ def project_reference_cracks(scene, body, crack: np.ndarray) -> int:
     cfg = CHAR["reference_cracks"]
     ref = bpy.data.images.load(str(REPO / CHAR["canonical_reference"]), check_existing=False)
     w, h = ref.size
-    rp = _pixels(ref)
+    rp = image_pixels(ref)
     bpy.data.images.remove(ref)
     x0, y0, x1, y1 = cfg["box"]
     tx0, ty0, tx1, ty1 = cfg.get("target_box", cfg["box"])  # where the box lands on the render (proportions differ)
@@ -187,11 +187,11 @@ def project_reference_cracks(scene, body, crack: np.ndarray) -> int:
 
 
 def save_textures(px: np.ndarray, crack: np.ndarray) -> tuple[bpy.types.Image, bpy.types.Image]:
-    base = _save_png(px, BASE_PATH, non_color=False)
+    base = save_png(px, BASE_PATH, non_color=False)
     mask = np.zeros(px.shape, dtype=np.float32)
     mask[..., 0] = crack
     mask[..., 3] = 1.0
-    return base, _save_png(mask, CRACK_PATH, non_color=True)
+    return base, save_png(mask, CRACK_PATH, non_color=True)
 
 
 # ---------------------------------------------------------------- geometry
@@ -213,7 +213,7 @@ def import_body(col, profile: dict, target: dict) -> tuple[bpy.types.Object, bpy
     body.vertex_groups.clear()
     body.name = "MOOSLING_GEO_body"
     mesh.name = "MOOSLING_body_mesh"
-    _link(body, col)
+    move_to_collection(body, col)
     mesh.transform(mw)
     body.matrix_world = Matrix.Identity(4)
     tex = next(n.image for m in mesh.materials if m and m.node_tree for n in m.node_tree.nodes
@@ -314,7 +314,7 @@ def build_rig(col, root_obj) -> bpy.types.Object:
         c.target = rig; c.subtarget = f"IK_FOOT.{s}"
         c.pole_target = rig; c.pole_subtarget = f"POLE_KNEE.{s}"
         c.chain_count = 2
-        c.pole_angle = _calibrate_pole(rig, c, [f"THIGH.{s}", f"SHIN.{s}"])
+        c.pole_angle = calibrate_pole(rig, c, [f"THIGH.{s}", f"SHIN.{s}"])
     for p in pb:
         p.rotation_mode = "XYZ"
     ctrl = arm.collections.new("CONTROLS")
@@ -334,20 +334,20 @@ def rig_weights(co: np.ndarray) -> dict[str, np.ndarray]:
     # antlers + hanging leaves: above antler_z, outside the head sphere
     hc, hr = np.array(W["head_centre"]), W["head_radius"]
     d_head = np.linalg.norm(co - hc, axis=1)
-    antler = _smooth(*W["antler_z"], z) * _smooth(hr + W["antler_out"][0], hr + W["antler_out"][1], d_head)
-    antler = np.maximum(antler, _smooth(*W["leaf_x"], np.abs(x)) * _smooth(*W["leaf_z"], z))
+    antler = smoothstep(*W["antler_z"], z) * smoothstep(hr + W["antler_out"][0], hr + W["antler_out"][1], d_head)
+    antler = np.maximum(antler, smoothstep(*W["leaf_x"], np.abs(x)) * smoothstep(*W["leaf_z"], z))
     # legs: a cylinder around each foot centre, below the belly
-    leg_low = 1.0 - _smooth(*W["leg_top_z"], z)
+    leg_low = 1.0 - smoothstep(*W["leg_top_z"], z)
     legs = {}
     for s in "LR":
         fx = J[f"ankle.{s}"].x
         rad = np.hypot(x - fx, y - J[f"ankle.{s}"].y)
-        legs[s] = leg_low * (1.0 - _smooth(*W["leg_radius"], rad))
+        legs[s] = leg_low * (1.0 - smoothstep(*W["leg_radius"], rad))
     # moss skirt: outside the belly cylinder, hanging below moss_attach_z
     bc = np.array(W["belly_centre"])
     rxy = np.hypot(x - bc[0], y - bc[1])
-    moss = (_smooth(W["belly_radius"] + W["moss_out"][0], W["belly_radius"] + W["moss_out"][1], rxy)
-            * _smooth(W["moss_attach_z"][0], W["moss_attach_z"][1], z) * W["moss_max"])
+    moss = (smoothstep(W["belly_radius"] + W["moss_out"][0], W["belly_radius"] + W["moss_out"][1], rxy)
+            * smoothstep(W["moss_attach_z"][0], W["moss_attach_z"][1], z) * W["moss_max"])
     moss = moss * (1.0 - antler)
     safe = np.maximum(rxy, 1e-6)
     dirs = {"L": np.maximum(0, (x - bc[0]) / safe), "R": np.maximum(0, -(x - bc[0]) / safe),
@@ -355,15 +355,15 @@ def rig_weights(co: np.ndarray) -> dict[str, np.ndarray]:
     dirs = {k: v ** 1.5 for k, v in dirs.items()}
     dsum = np.maximum(sum(dirs.values()), 1e-6)
     for s in "LR":
-        out[f"ANTLER.{s}"] = antler * _smooth(-0.02, 0.02, x if s == "L" else -x)
+        out[f"ANTLER.{s}"] = antler * smoothstep(-0.02, 0.02, x if s == "L" else -x)
         leg = legs[s] * (1.0 - antler) * (1.0 - moss)
-        foot = leg * (1.0 - _smooth(*W["foot_top_z"], z))
-        shin = leg * _smooth(*W["foot_top_z"], z) * (1.0 - _smooth(*W["shin_top_z"], z))
+        foot = leg * (1.0 - smoothstep(*W["foot_top_z"], z))
+        shin = leg * smoothstep(*W["foot_top_z"], z) * (1.0 - smoothstep(*W["shin_top_z"], z))
         out[f"FOOT.{s}"], out[f"SHIN.{s}"], out[f"THIGH.{s}"] = foot, shin, leg - foot - shin
     for k in "LRB":
         out[f"MOSS.{k}"] = moss * dirs[k] / dsum
     rest = np.clip(1.0 - sum(out.values()), 0.0, 1.0)
-    head = _smooth(*W["neck_z"], z)
+    head = smoothstep(*W["neck_z"], z)
     out["HEAD"] = rest * head
     out["BODY"] = rest * (1.0 - head)
     return out

@@ -49,7 +49,7 @@ UV_EDGE_TOLERANCE = 0.05   # barycentric slack so glow texels along UV seams are
 
 
 # ---------------------------------------------------------------- scene helpers
-def _collection(name: str, parent=None) -> bpy.types.Collection:
+def ensure_collection(name: str, parent=None) -> bpy.types.Collection:
     col = bpy.data.collections.get(name) or bpy.data.collections.new(name)
     parent = parent or bpy.context.scene.collection
     if col.name not in parent.children:
@@ -57,7 +57,7 @@ def _collection(name: str, parent=None) -> bpy.types.Collection:
     return col
 
 
-def _link(obj, col) -> None:
+def move_to_collection(obj, col) -> None:
     for c in list(obj.users_collection):
         c.objects.unlink(obj)
     col.objects.link(obj)
@@ -82,9 +82,9 @@ def new_scene(char: dict) -> tuple[bpy.types.Scene, bpy.types.Collection, bpy.ty
     reset_scene()
     scene = bpy.context.scene
     scene.name = prefix
-    top = _collection(prefix)
-    geo_col = _collection(f"{prefix}_GEO", top)
-    rig_col = _collection(f"{prefix}_RIG", top)
+    top = ensure_collection(prefix)
+    geo_col = ensure_collection(f"{prefix}_GEO", top)
+    rig_col = ensure_collection(f"{prefix}_RIG", top)
     root = bpy.data.objects.new(char["direction_root"], None)
     root.empty_display_type = "ARROWS"
     root.empty_display_size = ROOT_DISPLAY_SIZE
@@ -103,11 +103,11 @@ def save_blend_copy(path: Path, images: list[bpy.types.Image]) -> None:
 
 
 # ---------------------------------------------------------------- textures
-def _luma(rgb: np.ndarray) -> np.ndarray:
+def luma(rgb: np.ndarray) -> np.ndarray:
     return rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114
 
 
-def _save_png(pixels: np.ndarray, path: Path, non_color: bool) -> bpy.types.Image:
+def save_png(pixels: np.ndarray, path: Path, non_color: bool) -> bpy.types.Image:
     h, w = pixels.shape[:2]
     img = bpy.data.images.new(path.stem, w, h, alpha=True)
     img.pixels.foreach_set(pixels.astype(np.float32).ravel())
@@ -121,7 +121,7 @@ def _save_png(pixels: np.ndarray, path: Path, non_color: bool) -> bpy.types.Imag
     return out
 
 
-def _pixels(img: bpy.types.Image) -> np.ndarray:
+def image_pixels(img: bpy.types.Image) -> np.ndarray:
     w, h = img.size
     px = np.empty(w * h * 4, dtype=np.float32)
     img.pixels.foreach_get(px)  # stored (sRGB-encoded) values, rows bottom-up
@@ -167,7 +167,7 @@ def import_body(char: dict, col, profile: dict) -> tuple[bpy.types.Object, bpy.t
     mesh = body.data
     body.name = f"{prefix}_GEO_body"
     mesh.name = f"{prefix}_body_mesh"
-    _link(body, col)
+    move_to_collection(body, col)
     mesh.transform(mw)
     body.matrix_world = Matrix.Identity(4)
     tex = next(n.image for m in mesh.materials if m and m.node_tree for n in m.node_tree.nodes
@@ -213,7 +213,7 @@ def base_texture(char: dict, src: bpy.types.Image) -> np.ndarray:
     size = char["source_model"]["texture_size"]
     img = src.copy()
     img.scale(size, size)
-    px = _pixels(img)
+    px = image_pixels(img)
     bpy.data.images.remove(img)
     px[..., 3] = 1.0
     return px
@@ -227,13 +227,13 @@ def drop_glb_images(source_tex: bpy.types.Image) -> None:
             bpy.data.images.remove(img)
 
 
-def _srgb_to_linear(c: float) -> float:
+def srgb_to_linear(c: float) -> float:
     c = c / 255.0
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
 
 # ---------------------------------------------------------------- glow mask
-def _hsv(px: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def hsv(px: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     rgb = px[..., :3]
     mx, mn = rgb.max(-1), rgb.min(-1)
     d = mx - mn
@@ -296,7 +296,7 @@ def glow_mask(char: dict, body, px: np.ndarray) -> tuple[np.ndarray, dict]:
     stats = {}
     if not cfg:
         return mask, stats
-    hue, sat, val = _hsv(px)
+    hue, sat, val = hsv(px)
     for rule in cfg["rules"]:
         lo, hi = rule.get("hue", [0.0, 360.0])
         colour = ((hue >= lo) & (hue <= hi) if lo <= hi else (hue >= lo) | (hue <= hi))
@@ -366,7 +366,7 @@ def build_material(char: dict, base: bpy.types.Image, glow: bpy.types.Image | No
         L(gsep.outputs["Red"], mix.inputs["Factor"])
         L(lit.outputs[0], mix.inputs[6])
         r, g, b = char["bands"][char["style"]["energy_band"]]
-        mix.inputs[7].default_value = (_srgb_to_linear(r), _srgb_to_linear(g), _srgb_to_linear(b), 1.0)
+        mix.inputs[7].default_value = (srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b), 1.0)
         colour_out = mix.outputs[2]
     emit = nt.nodes.new("ShaderNodeEmission"); emit.location = (900, 0)
     L(colour_out, emit.inputs["Color"])
@@ -376,7 +376,7 @@ def build_material(char: dict, base: bpy.types.Image, glow: bpy.types.Image | No
 
 
 # ---------------------------------------------------------------- rig
-def _smooth(a: float, b: float, x: np.ndarray) -> np.ndarray:
+def smoothstep(a: float, b: float, x: np.ndarray) -> np.ndarray:
     """Smoothstep from 0 at a to 1 at b."""
     t = np.clip((x - a) / (b - a), 0.0, 1.0)
     return t * t * (3 - 2 * t)
@@ -396,7 +396,7 @@ def _joint(joints: dict, ref) -> Vector:
     return joints[ref].copy()
 
 
-def _calibrate_pole(rig, con, chain: list[str]) -> float:
+def calibrate_pole(rig, con, chain: list[str]) -> float:
     """Pole angle that keeps the rest pose unchanged (searched, so it holds for any proportions)."""
     best = (0.0, 1e9)
     for tenth in range(*POLE_SEARCH_TENTHS):
@@ -456,7 +456,7 @@ def build_rig(char: dict, joints: dict, col, root_obj) -> bpy.types.Object:
         c.target = rig; c.subtarget = leg["ik"]
         c.pole_target = rig; c.pole_subtarget = leg["pole"]
         c.chain_count = len(leg["chain"])
-        c.pole_angle = _calibrate_pole(rig, c, leg["chain"])
+        c.pole_angle = calibrate_pole(rig, c, leg["chain"])
     for p in pb:
         p.rotation_mode = "XYZ"
     ctrl = arm.collections.new("CONTROLS")
@@ -466,14 +466,15 @@ def build_rig(char: dict, joints: dict, col, root_obj) -> bpy.types.Object:
     return rig
 
 
-def assign_weights(body, rig, weights: dict[str, np.ndarray]) -> dict:
-    """Replace the vertex groups by `weights` (bone -> per-vertex weight, weights <= WEIGHT_EPS dropped) and
+def assign_weights(body, rig, weights: dict[str, np.ndarray], eps: float = WEIGHT_EPS) -> dict:
+    """Replace the vertex groups by `weights` (bone -> per-vertex weight, weights <= eps dropped; 0.0 keeps every
+    positive weight) and
     deform the body with the rig. Returns the vertex count per bone."""
     body.vertex_groups.clear()
     stats = {}
     for name, w in weights.items():
         vg = body.vertex_groups.new(name=name)
-        idx = np.nonzero(w > WEIGHT_EPS)[0]
+        idx = np.nonzero(w > eps)[0]
         for i in idx:
             vg.add([int(i)], float(w[i]), "REPLACE")
         stats[name] = int(len(idx))
@@ -486,7 +487,7 @@ def assign_weights(body, rig, weights: dict[str, np.ndarray]) -> dict:
 IDW = "_idw"  # weight_map target: share the weight among rig_setup "idw_bones" by inverse distance
 
 
-def _seg_dist(co: np.ndarray, a: Vector, b: Vector) -> np.ndarray:
+def segment_distance(co: np.ndarray, a: Vector, b: Vector) -> np.ndarray:
     a, b = np.array(a), np.array(b)
     ab = b - a
     t = np.clip(((co - a) @ ab) / max(ab @ ab, 1e-12), 0.0, 1.0)
@@ -531,7 +532,7 @@ def bind(char: dict, body, rig) -> dict:
     if IDW in out:
         share = out.pop(IDW)
         bones = {b.name: b for b in rig.data.bones}
-        inv = {name: 1.0 / np.maximum(_seg_dist(co, bones[name].head_local, bones[name].tail_local), WEIGHT_EPS)
+        inv = {name: 1.0 / np.maximum(segment_distance(co, bones[name].head_local, bones[name].tail_local), WEIGHT_EPS)
                ** cfg["idw_power"] for name in cfg["idw_bones"]}
         isum = sum(inv.values())
         for name, w in inv.items():
@@ -545,19 +546,8 @@ def bind(char: dict, body, rig) -> dict:
     for w in out.values():
         w[w < WEIGHT_EPS] = 0.0
     total = np.maximum(sum(out.values()), WEIGHT_EPS)
-    body.vertex_groups.clear()
-    stats = {}
-    for name, w in out.items():
-        w = w / total
-        vg = body.vertex_groups.new(name=name)
-        idx = np.nonzero(w > 0.0)[0]
-        for i in idx:
-            vg.add([int(i)], float(w[i]), "REPLACE")
-        stats[name] = int(len(idx))
-    body.parent = rig
-    mod = body.modifiers.new("rig", "ARMATURE")
-    mod.object = rig
-    return stats
+    # already thresholded before the renormalisation: keep every remaining weight
+    return assign_weights(body, rig, {name: w / total for name, w in out.items()}, eps=0.0)
 
 
 # ---------------------------------------------------------------- main
@@ -572,14 +562,14 @@ def build(char_dir: Path, save: bool = False, pose_style: dict | None = None, sa
 
     tex_dir = (REPO / char["blend"]).parent / "textures"
     px = base_texture(char, source_tex)
-    base = _save_png(px, tex_dir / f"{char['character']}_base.png", non_color=False)
+    base = save_png(px, tex_dir / f"{char['character']}_base.png", non_color=False)
     glow_img = None
     if char.get("glow"):
         mask, info["glow_texels"] = glow_mask(char, body, px)
         gpx = np.zeros(px.shape, dtype=np.float32)
         gpx[..., 0] = mask
         gpx[..., 3] = 1.0
-        glow_img = _save_png(gpx, tex_dir / f"{char['character']}_glow.png", non_color=True)
+        glow_img = save_png(gpx, tex_dir / f"{char['character']}_glow.png", non_color=True)
     body.data.materials.append(build_material(char, base, glow_img))
     drop_glb_images(source_tex)
 
