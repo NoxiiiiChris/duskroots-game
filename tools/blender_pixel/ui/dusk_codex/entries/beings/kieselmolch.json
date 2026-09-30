@@ -1,8 +1,14 @@
 {
   "layout": "being",
-  "order": 7,
-  "name": "Kiesel-Molch",
-  "kind": "Granitläufer · Fragment",
+  "order": 6,
+  "name": {
+    "de": "Kiesel-Molch",
+    "en": "Pebble Newt"
+  },
+  "kind": {
+    "de": "Granitläufer · Fragment",
+    "en": "Granite runner · Fragment"
+  },
   "level": 5,
   "element": "earth",
   "elements": [
@@ -27,10 +33,28 @@
       "hidden": true
     }
   ],
-  "home": "Geröll, Höhlen",
-  "size": "1,3 m lang",
-  "nature": "Wehrhaft",
-  "rule": "Immer Erde",
-  "lore": "Ein Splitter Gaiathyrs, geduldig wie der Berg. Er rührt sich erst, wenn man ihn trifft, und rollt sich dann zu einem Felsen ein.",
-  "hint": "Am Geröllhang liegt ein Stein, der nicht immer am selben Platz liegt."
+  "home": {
+    "de": "Geröll, Höhlen",
+    "en": "Scree, caves"
+  },
+  "size": {
+    "de": "1,3 m lang",
+    "en": "1.3 m long"
+  },
+  "nature": {
+    "de": "Wehrhaft",
+    "en": "Defensive"
+  },
+  "rule": {
+    "de": "Immer Erde",
+    "en": "Always earth"
+  },
+  "lore": {
+    "de": "Ein Splitter Gaiathyrs, geduldig wie der Berg. Er rührt sich erst, wenn man ihn trifft, und rollt sich dann zu einem Felsen ein.",
+    "en": "A splinter of Gaiathyr, as patient as the mountain. It only stirs when struck, then curls up into a boulder."
+  },
+  "hint": {
+    "de": "Am Geröllhang liegt ein Stein, der nicht immer am selben Platz liegt.",
+    "en": "On the scree slope lies a stone that is not always in the same place."
+  }
 }

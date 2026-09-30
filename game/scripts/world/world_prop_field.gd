@@ -27,8 +27,9 @@ var _chunk_keys := {}
 ## chunk's ground is re-meshed.
 var _regrowing := {}
 
-## Props go through the job queue one by one (ray + node per prop). `only`
-## (prop keys) places just those again (undo) and keeps the chunk's others.
+## Props go through the job queue one by one (ray + node per prop), as jobs
+## of their chunk (evicting it drops the waiting ones). `only` (prop keys)
+## places just those again (undo) and keeps the chunk's others.
 func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void:
 	var key: String = body.get_meta("chunk_key")
 	if only.is_empty():
@@ -37,12 +38,11 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 	var chunk := Vector2i(coord.x,coord.y)
 	for candidate: Dictionary in WorldPropScatter.candidates(world.runtime.seed,world.props,coord,world.spawn_anchor,GeneratedWorld.SPAWN_CLEARING_METRES,_prop_biome,_spacing_biome):
 		if not only.is_empty() and not only.has(str(candidate.key)): continue
-		world.queue_job("prop",func() -> void:
-			if world.terrain.get(key)!=body: return
+		world.queue_job("prop",key,func() -> void:
 			# Dissolved props never regrow (A3).
 			if world.edits.is_removed(chunk,str(candidate.key)): return
 			if in_clearing(candidate.x,candidate.z) or not world.is_open_ground(candidate.x,candidate.z): return
-			# Nothing grows under a plate (natural ledges, A4.5).
+			# Nothing grows under a plate.
 			if not world.structures.plate_levels(TerrainEdits.column_at(candidate.x,candidate.z)).is_empty(): return
 			var hit := world.terrain_ray(candidate.x,candidate.z)
 			if hit.is_empty() or hit.collider!=body: return
@@ -57,8 +57,7 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 				_register_prop(key,{"key":str(candidate.key),"node":prop,"prop":candidate.prop,"chunk":chunk,"columns":claimed,"remnant":{}}))
 	var remnant := WorldRemnants.candidate(world.runtime.seed,coord)
 	if not remnant.is_empty() and (only.is_empty() or only.has(remnant.key)) and not world.edits.is_removed(chunk,remnant.key):
-		world.queue_job("remnant",func() -> void:
-			if world.terrain.get(key)!=body: return
+		world.queue_job("remnant",key,func() -> void:
 			if in_clearing(remnant.x,remnant.z) or not world.is_open_ground(remnant.x,remnant.z): return
 			if not world.structures.plate_levels(TerrainEdits.column_at(remnant.x,remnant.z)).is_empty(): return
 			var hit := world.terrain_ray(remnant.x,remnant.z)
@@ -73,8 +72,7 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 	# A4.5 shape splinters of their own (rare).
 	var splinter := WorldRemnants.splinter_candidate(world.runtime.seed,coord)
 	if not splinter.is_empty() and (only.is_empty() or only.has(splinter.key)) and not world.edits.is_removed(chunk,splinter.key):
-		world.queue_job("splinter",func() -> void:
-			if world.terrain.get(key)!=body: return
+		world.queue_job("splinter",key,func() -> void:
 			if in_clearing(splinter.x,splinter.z) or not world.is_open_ground(splinter.x,splinter.z): return
 			var hit := world.terrain_ray(splinter.x,splinter.z)
 			if hit.is_empty() or hit.collider!=body: return
@@ -88,8 +86,7 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 	# Ancient trace sites: only once their pipeline art is in the catalogue.
 	var trace := WorldRemnants.trace_candidate(world.runtime.seed,coord,_spacing_biome)
 	if only.is_empty() and not trace.is_empty() and not world.props.by_id(trace.prop_id).is_empty() and not world.edits.is_removed(chunk,trace.key):
-		world.queue_job("trace",func() -> void:
-			if world.terrain.get(key)!=body: return
+		world.queue_job("trace",key,func() -> void:
 			if in_clearing(trace.x,trace.z) or not world.is_open_ground(trace.x,trace.z): return
 			var hit := world.terrain_ray(trace.x,trace.z)
 			if hit.is_empty() or hit.collider!=body: return
@@ -179,9 +176,12 @@ func prop_info(key: String) -> Dictionary:
 func blocks(column: Vector2i) -> bool:
 	return _prop_columns.has(column)
 
-## Biome for prop scatter; empty (skip) where props must not stand.
+## Biome of open ground for props, "" where none may stand: bare patches
+## stay free of props (TerrainBare, "never at props").
 func _prop_biome(x: float, z: float) -> String:
-	return str(world.cell_at(x,z).get("biome","")) if world.is_open_ground(x,z) else ""
+	if not world.is_open_ground(x,z): return ""
+	var biome := str(world.cell_at(x,z).get("biome",""))
+	return "" if TerrainBare.bare_at(biome,x,z) else biome
 
 ## Biome from the deterministic terrain field alone (no chunk residency), so
 ## prop spacing against neighbouring chunks never depends on load order.
@@ -189,10 +189,12 @@ var _spacing_field: TerracedWorldGenerator.Field
 
 func _spacing_biome(x: float, z: float) -> String:
 	# One cached field (noise setup is costly); dropped when its memo grows large.
-	if _spacing_field==null or _spacing_field.shapes.size()>60000:
+	if _spacing_field==null or _spacing_field.shapes.size()+_spacing_field.smooths.size()>60000:
 		_spacing_field = TerracedWorldGenerator.Field.new(world.runtime.generator)
-	var cell: Dictionary = _spacing_field.cell(floori(x/2.0),floori(z/2.0))
-	return str(cell.get("biome","")) if cell.get("kind","")=="ground" and cell.get("biome","")!="beach" else ""
+	# Climate only: no levels, streams or landmarks are needed for the biome.
+	var cx := floori(x/_spacing_field.metres)
+	var cy := floori(z/_spacing_field.metres)
+	return "" if _spacing_field.is_water(cx,cy) or _spacing_field.bank(cx,cy) else _spacing_field.climate(cx,cy)
 
 func in_clearing(x: float, z: float) -> bool:
 	for clearing: Array in clearings:

@@ -2,7 +2,7 @@ class_name WorldRoot
 extends Node3D
 ## Explicit bounded bootstrap; no content or generation is implied.
 
-const SPAWN := Vector3(0, 0.1, 5)
+const SPAWN := TerracedWorldGenerator.SPAWN
 const BOUNDS := Vector4(-24, 24, -22, 20)
 const SURFACE_SIZE := Vector3(52, 1, 48)
 var generation_config := WorldGenerationConfig.new()
@@ -43,7 +43,7 @@ func has_ground(_position: Vector3) -> bool:
 func speed_scale_at(_position: Vector3) -> float:
 	return 1.0
 
-## Inside a lava lake (GeneratedWorld has them; a plain world has none).
+## Inside lava (GeneratedWorld has it; a plain world has none).
 func lava_at(_position: Vector3) -> bool:
 	return false
 

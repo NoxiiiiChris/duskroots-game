@@ -12,6 +12,10 @@ var gem: TextureRect
 var glow: TextureRect
 static var _glow_texture: GradientTexture2D
 var accent := MenuStyle.ACCENT
+## Sound on press: a click, the softer back knock for Back entries, none for
+## entries that sound on their own (MenuOption steps).
+var press_sound := &"sfx_ui_click"
+const NAV_ACTIONS := ["ui_up","ui_down","ui_left","ui_right","ui_focus_next","ui_focus_prev"]
 var idle := MenuStyle.IDLE
 var _pulse := 0.0
 
@@ -45,10 +49,26 @@ func _init(label_text: String = "", size: int = MenuStyle.ENTRY_SIZE) -> void:
 	glow.visible = false
 	add_child(glow)
 	mouse_entered.connect(func() -> void: if not disabled and is_visible_in_tree(): grab_focus())
+	mouse_entered.connect(func() -> void: if not disabled: _sfx(&"sfx_ui_hover"))
+	focus_entered.connect(_on_focus_sound)
+	pressed.connect(func() -> void: _sfx(&"sfx_ui_back" if name.ends_with("Back") else press_sound))
 	focus_entered.connect(_restyle)
 	focus_exited.connect(_restyle)
 	resized.connect(_place_gem)
 	_restyle()
+
+## Keyboard/controller navigation ticks; focus set by code (menu rebuilds)
+## and by the pointer (it already ticked on mouse_entered) stays silent.
+func _on_focus_sound() -> void:
+	for action: String in NAV_ACTIONS:
+		if Input.is_action_pressed(action):
+			_sfx(&"sfx_ui_hover")
+			return
+
+func _sfx(id: StringName) -> void:
+	if id==&"": return
+	var audio := AudioDirector.of(self)
+	if audio!=null: audio.play(id)
 
 ## Entry colour (element choice uses element tints for idle and accent).
 func tint(idle_colour: Color, accent_colour: Color) -> void:

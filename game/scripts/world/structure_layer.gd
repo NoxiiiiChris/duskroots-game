@@ -28,20 +28,12 @@ extends RefCounted
 ## Vector4i(material index, thickness, group, flags). Plates stack: building
 ## on a plate adds a plate on its top, a partial dissolve trims or splits one.
 ##
-## Persistence: region files `s.<rx>.<ry>.dkst` (8x8 chunks, next to the
-## terrain edit regions), written atomically with every save: MAGIC, VERSION
-## (u16), rx, ry (s32), the payload as a Godot Variant (never objects), then
-## the SHA-256 of all of it. Decoding validates every field. VERSION 2
-## (A4.5) stores Vector4i plates and per chunk whether its natural plates
-## live in the file; VERSION 1 files (Vector3i plates, all hard and built by
-## players) still load.
+## Persistence: region files of 8x8 chunks next to the terrain edit
+## regions, written atomically with every save; the file format and its
+## versions live in StructureRegionCodec.
 
 const CHUNK_COLUMNS := TerrainEdits.CHUNK_COLUMNS
 const REGION_CHUNKS := TerrainEdits.REGION_CHUNKS
-const MAGIC := "DKST"
-const VERSION := 2
-const VERSIONS := [1,2]
-const MAX_FILE_BYTES := 16777216
 ## Solid height (steps), footprint radius (columns) and width along the
 ## wall (columns, default 1) per piece kind. Doors are two columns (1 m)
 ## wide so players and mobs fit through (user decision 2026-09-28).
@@ -51,7 +43,7 @@ const KINDS := {
 	"window":{"height":3,"radius":0,"solid":true},
 	"fence":{"height":3,"radius":0,"solid":true},
 	"chest":{"height":2,"radius":0,"solid":true},
-	"echo":{"height":0,"radius":0,"solid":false},
+	"echo":{"height":0,"radius":0,"solid":false,"flat":true},
 	"stairs":{"height":2,"radius":0,"solid":true},
 	"ladder":{"height":0,"radius":0,"solid":false},
 	# A4.5 furniture: size = Vector2i(across, along DIRS[rot]).
@@ -59,7 +51,7 @@ const KINDS := {
 	"table":{"height":3,"radius":0,"solid":true,"size":Vector2i(2,2)},
 	"chair":{"height":2,"radius":0,"solid":true},
 	"shelf":{"height":6,"radius":0,"solid":true,"size":Vector2i(2,1)},
-	"rug":{"height":0,"radius":0,"solid":false,"size":Vector2i(2,3)},
+	"rug":{"height":0,"radius":0,"solid":false,"flat":true,"size":Vector2i(2,3)},
 	"plant":{"height":2,"radius":0,"solid":true},
 	"picture":{"height":0,"radius":0,"solid":false},
 	# A floor lamp of 1.5 m (user 2026-09-29).
@@ -88,18 +80,14 @@ const MAX_TRUST := 64
 const MAX_AMOUNT := 2147483647
 
 var revision := 0
-## A4.5 natural plates: (chunk: Vector2i) -> {Vector3i: Vector4i} from the
-## world generator (NaturalPlates); empty = none. A chunk takes them in the
-## first time it is asked for; they reach the file only once the chunk is
-## changed (its "natural" mark then says the file holds them).
-var natural_source := func(_chunk: Vector2i) -> Dictionary: return {}
 ## A4.5 undo journal (WorldUndo): while a Dictionary {plates: {}, pieces: {}},
 ## the first change of every plate key / piece id records its previous value
 ## (null / {} when it did not exist); null = not recording.
 var journal: Variant = null
-var _generated := {}
 ## Vector2i chunk -> {"revision": int, "pieces": {id: piece}, "plates": {Vector3i: Vector4i},
-##   "natural": bool (the chunk's generator plates were taken into the file)}
+##   "natural": bool (the chunk's generator plates were taken into the file;
+##   no generator makes plates since 2026-09-29, kept for the file format
+##   until its next version)}
 var chunks := {}
 var _dirty_regions := {}
 ## Indexes (rebuilt on load): id -> chunk, column -> [ids], column -> [bottom steps], core ids.
@@ -144,8 +132,8 @@ static func along(rot: int) -> Vector2i:
 	return Vector2i(1,0) if rot%2==0 else Vector2i(0,1)
 
 ## A plate value (A4.5 v2).
-static func make_plate(material: int, thickness: int, group: int, soft: bool = false, natural: bool = false) -> Vector4i:
-	return Vector4i(material,thickness,group,(FLAG_SOFT if soft else 0)|(FLAG_NATURAL if natural else 0))
+static func make_plate(material: int, thickness: int, group: int, soft: bool = false) -> Vector4i:
+	return Vector4i(material,thickness,group,FLAG_SOFT if soft else 0)
 
 static func is_soft(value: Vector4i) -> bool:
 	return value.w&FLAG_SOFT!=0
@@ -209,12 +197,10 @@ func pieces_in(chunk: Vector2i) -> Array[Dictionary]:
 
 ## Plates of `chunk`: {Vector3i(x, bottom, z): Vector4i(material, thickness, group, flags)}.
 func plates_in(chunk: Vector2i) -> Dictionary:
-	_ensure(chunk)
 	return chunks.get(chunk,{}).get("plates",{})
 
 ## Bottom steps of the plates on a column.
 func plate_levels(column: Vector2i) -> Array:
-	_ensure(chunk_of(column))
 	return _column_plates.get(column,[])
 
 func plate(column: Vector2i, bottom: int) -> Vector4i:
@@ -296,6 +282,49 @@ func occupied(column: Vector2i, low: int, high: int, ignore: String = "") -> boo
 		if low<bottom+slab.y and high>bottom: return true
 	return false
 
+## True when steps [low, high) on `column` hold anything ground cover may
+## not grow through (user 2026-09-29, binding for all cover): a solid piece
+## or a plate (occupied), or a flat piece lying there (rug, echo: one step
+## thick, KINDS "flat"); hanging ladders and wall pictures leave the ground
+## free.
+func covers_ground(column: Vector2i, low: int, high: int) -> bool:
+	if occupied(column,low,high): return true
+	for id: String in _column_pieces.get(column,[]):
+		var other := piece(id)
+		if not bool(KINDS[other.kind].get("flat",false)): continue
+		var level := int(other.level)
+		if low<=level and level<high: return true
+	return false
+
+## The columns a structures_changed result (StructureAuthority) built on or
+## cleared: the footprints of placed and removed pieces and the plates;
+## `with_data` adds a piece whose data only changed (a door swung, a chest
+## filled), which changes nothing on the ground.
+func touched_columns(result: Dictionary, with_data: bool) -> Array[Vector2i]:
+	var touched := {}
+	for id: String in result.get("placed",[]):
+		var value := piece(id)
+		if not value.is_empty():
+			for column: Vector2i in piece_footprint(value): touched[column] = true
+	for value: Dictionary in result.get("removed_pieces",[]):
+		for column: Vector2i in piece_footprint(value): touched[column] = true
+	for key: Vector3i in result.get("plates",[]): touched[Vector2i(key.x,key.z)] = true
+	var changed: Dictionary = result.get("piece",{})
+	if with_data and changed.has("column"): touched[changed.column] = true
+	var result_columns: Array[Vector2i] = []
+	result_columns.assign(touched.keys())
+	return result_columns
+
+## The chunks a structures_changed result touched (touched_columns with data
+## changes, plus the whole chunks of an undo).
+func touched_chunks(result: Dictionary) -> Array[Vector2i]:
+	var touched := {}
+	for column: Vector2i in touched_columns(result,true): touched[chunk_of(column)] = true
+	for extra: Vector2i in result.get("chunks",[]): touched[extra] = true
+	var chunks_touched: Array[Vector2i] = []
+	chunks_touched.assign(touched.keys())
+	return chunks_touched
+
 ## Lowest structure step standing on a column above `from` (terrain may not
 ## rise into it), or MAX: TerrainEdits.MAX_HEIGHT+1 when nothing is there.
 func lowest_above(column: Vector2i, from: int) -> int:
@@ -368,10 +397,7 @@ func remove_plate(column: Vector2i, bottom: int, at_revision: int) -> Vector4i:
 	return value
 
 func _touch(owner: Vector2i, at_revision: int) -> void:
-	_ensure(owner)
 	if not chunks.has(owner): chunks[owner] = {"revision":0,"pieces":{},"plates":{},"natural":false}
-	# From its first change on, the chunk's natural plates live in the file.
-	chunks[owner].natural = true
 	chunks[owner].revision = at_revision
 	revision = maxi(revision,at_revision)
 	_dirty_regions[region_of(owner)] = true
@@ -398,27 +424,6 @@ func _unindex_piece(value: Dictionary) -> void:
 		ids.erase(value.id)
 		if ids.is_empty(): _column_pieces.erase(column)
 
-## Takes in the natural plates of a chunk once (never over a stored plate).
-func _ensure(owner: Vector2i) -> void:
-	if _generated.has(owner): return
-	_generated[owner] = true
-	if chunks.has(owner) and bool(chunks[owner].get("natural",false)): return
-	var cells: Dictionary = natural_source.call(owner)
-	if cells.is_empty(): return
-	if not chunks.has(owner): chunks[owner] = {"revision":0,"pieces":{},"plates":{},"natural":false}
-	var plates: Dictionary = chunks[owner].plates
-	for key: Vector3i in cells:
-		var column := Vector2i(key.x,key.z)
-		var value: Vector4i = cells[key]
-		var free := true
-		for bottom: int in _column_plates.get(column,[]):
-			if key.y<bottom+plate(column,bottom).y and key.y+value.y>bottom: free = false
-		if not free: continue
-		plates[key] = value
-		var levels: Array = _column_plates.get(column,[])
-		levels.append(key.y)
-		_column_plates[column] = levels
-
 func _reindex() -> void:
 	_piece_chunk.clear()
 	_column_pieces.clear()
@@ -437,28 +442,18 @@ func _reindex() -> void:
 
 # --- Persistence ----------------------------------------------------------------
 
-static func region_name(region: Vector2i) -> String:
-	return "s.%d.%d.dkst" % [region.x,region.y]
-
-static func region_from_name(file: String) -> Vector2i:
-	var parts := file.split(".")
-	if parts.size()!=4 or parts[0]!="s" or parts[3]!="dkst" or not parts[1].is_valid_int() or not parts[2].is_valid_int():
-		return Vector2i(2147483647,0)
-	return Vector2i(int(parts[1]),int(parts[2]))
-
 ## Loads every structure region of `folder` (missing folder: none). A
 ## damaged file fails the whole load. Returns {ok, message}.
 func load_folder(folder: String) -> Dictionary:
 	chunks.clear()
-	_generated.clear()
 	_dirty_regions.clear()
 	revision = 0
 	if DirAccess.dir_exists_absolute(folder):
 		for file: String in DirAccess.get_files_at(folder):
 			if not file.ends_with(".dkst"): continue
-			var region := region_from_name(file)
+			var region := StructureRegionCodec.region_from_name(file)
 			if region.x==2147483647: return _fail("Unexpected structure file "+file)
-			var decoded := decode(FileAccess.get_file_as_bytes(folder+"/"+file))
+			var decoded := StructureRegionCodec.decode(FileAccess.get_file_as_bytes(folder+"/"+file))
 			if decoded.is_empty() or decoded.region!=region: return _fail("Damaged structure file "+file)
 			for owner: Vector2i in decoded.chunks:
 				chunks[owner] = decoded.chunks[owner]
@@ -468,7 +463,6 @@ func load_folder(folder: String) -> Dictionary:
 
 func _fail(message: String) -> Dictionary:
 	chunks.clear()
-	_generated.clear()
 	_reindex()
 	return {"ok":false,"message":message}
 
@@ -479,7 +473,7 @@ func flush(folder: String) -> Dictionary:
 	var error := DirAccess.make_dir_recursive_absolute(folder)
 	if error!=OK: return {"ok":false,"message":"Structure folder: "+error_string(error)}
 	for region: Vector2i in _dirty_regions.keys():
-		var path := folder+"/"+region_name(region)
+		var path := folder+"/"+StructureRegionCodec.region_name(region)
 		var owned := {}
 		for owner: Vector2i in chunks:
 			# Emptied chunks are kept: their revision keeps the world revision
@@ -490,7 +484,7 @@ func flush(folder: String) -> Dictionary:
 			if FileAccess.file_exists(path) and DirAccess.remove_absolute(path)!=OK: return {"ok":false,"message":"Cannot remove "+path}
 			_dirty_regions.erase(region)
 			continue
-		var bytes := encode(region,owned)
+		var bytes := StructureRegionCodec.encode(region,owned)
 		var temp := path+".tmp"
 		var file := FileAccess.open(temp,FileAccess.WRITE)
 		if file==null: return {"ok":false,"message":"Cannot write "+temp}
@@ -503,117 +497,3 @@ func flush(folder: String) -> Dictionary:
 		if error!=OK: return {"ok":false,"message":"Structure file rename: "+error_string(error)}
 		_dirty_regions.erase(region)
 	return {"ok":true,"message":""}
-
-static func encode(region: Vector2i, owned: Dictionary) -> PackedByteArray:
-	var buffer := StreamPeerBuffer.new()
-	buffer.big_endian = false
-	buffer.put_data(MAGIC.to_ascii_buffer())
-	buffer.put_u16(VERSION)
-	buffer.put_32(region.x)
-	buffer.put_32(region.y)
-	# Deterministic bytes: chunks, pieces and plates in sorted order.
-	var payload := []
-	var keys := owned.keys()
-	keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y<b.y or (a.y==b.y and a.x<b.x))
-	for owner: Vector2i in keys:
-		var chunk: Dictionary = owned[owner]
-		var ids: Array = chunk.pieces.keys()
-		ids.sort()
-		var pieces := []
-		for id: String in ids: pieces.append(chunk.pieces[id])
-		var cells: Array = chunk.plates.keys()
-		cells.sort_custom(func(a: Vector3i, b: Vector3i) -> bool: return a.z<b.z or (a.z==b.z and (a.x<b.x or (a.x==b.x and a.y<b.y))))
-		var plates := []
-		for key: Vector3i in cells: plates.append([key,chunk.plates[key]])
-		payload.append([owner,int(chunk.revision),pieces,plates,bool(chunk.get("natural",false))])
-	buffer.put_data(var_to_bytes(payload))
-	var data := buffer.data_array
-	var hashing := HashingContext.new()
-	hashing.start(HashingContext.HASH_SHA256)
-	hashing.update(data)
-	data.append_array(hashing.finish())
-	return data
-
-## {region, chunks} or {} when the bytes are not a valid structure region.
-static func decode(bytes: PackedByteArray) -> Dictionary:
-	if bytes.size()<46 or bytes.size()>MAX_FILE_BYTES: return {}
-	var data := bytes.slice(0,bytes.size()-32)
-	var hashing := HashingContext.new()
-	hashing.start(HashingContext.HASH_SHA256)
-	hashing.update(data)
-	if hashing.finish()!=bytes.slice(bytes.size()-32): return {}
-	if data.slice(0,4).get_string_from_ascii()!=MAGIC: return {}
-	var buffer := StreamPeerBuffer.new()
-	buffer.big_endian = false
-	buffer.data_array = data
-	buffer.seek(4)
-	var version := buffer.get_u16()
-	if not version in VERSIONS: return {}
-	var region := Vector2i(buffer.get_32(),buffer.get_32())
-	var payload: Variant = bytes_to_var(data.slice(buffer.get_position()))
-	if not payload is Array: return {}
-	var result := {}
-	for entry: Variant in payload:
-		if not entry is Array or (entry as Array).size()!=(4 if version==1 else 5): return {}
-		var owner: Variant = entry[0]
-		if not owner is Vector2i or region_of(owner)!=region or result.has(owner): return {}
-		if not entry[1] is int or int(entry[1])<0 or not entry[2] is Array or not entry[3] is Array: return {}
-		if version>1 and not entry[4] is bool: return {}
-		var chunk := {"revision":int(entry[1]),"pieces":{},"plates":{},"natural":version>1 and bool(entry[4])}
-		for value: Variant in entry[2]:
-			if not valid_piece(value) or chunk_of(value.column)!=owner or chunk.pieces.has(value.id): return {}
-			chunk.pieces[value.id] = value
-		for cell: Variant in entry[3]:
-			if not cell is Array or (cell as Array).size()!=2 or not cell[0] is Vector3i: return {}
-			if not (cell[1] is Vector3i if version==1 else cell[1] is Vector4i): return {}
-			var key: Vector3i = cell[0]
-			# Version 1 plates are hard and built by players.
-			var slab: Vector4i = Vector4i(cell[1].x,cell[1].y,cell[1].z,0) if version==1 else cell[1]
-			if slab.w<0 or slab.w&~FLAGS!=0: return {}
-			if chunk_of(Vector2i(key.x,key.z))!=owner or chunk.plates.has(key): return {}
-			if key.y<TerrainEdits.MIN_HEIGHT or key.y>TerrainEdits.MAX_HEIGHT or not MaterialRegistry.buildable(MaterialRegistry.id_of(slab.x)): return {}
-			if slab.y<1 or slab.y>MAX_THICKNESS or key.y+slab.y>TerrainEdits.MAX_HEIGHT: return {}
-			chunk.plates[key] = slab
-		result[owner] = chunk
-	return {"region":region,"chunks":result}
-
-## Strict piece schema (also used for decoded files).
-static func valid_piece(value: Variant) -> bool:
-	if not value is Dictionary or value.size()!=7 or not value.has_all(["id","kind","column","level","rot","owner","data"]): return false
-	if not value.id is String or (value.id as String).is_empty() or (value.id as String).length()>MAX_ID: return false
-	if not KINDS.has(value.kind) or not value.column is Vector2i or not value.level is int or not value.rot is int: return false
-	if int(value.level)<TerrainEdits.MIN_HEIGHT or int(value.level)>TerrainEdits.MAX_HEIGHT or int(value.rot)<0 or int(value.rot)>3: return false
-	if not value.owner is String or (value.owner as String).length()>64 or not value.data is Dictionary: return false
-	var data: Dictionary = value.data
-	match str(value.kind):
-		"core":
-			if data.size()!=3 or not data.get("stage") is int or int(data.stage)<1 or int(data.stage)>3: return false
-			if not _valid_matter(data.get("paid")) or not data.get("distrust") is Array or (data.distrust as Array).size()>MAX_TRUST: return false
-			for actor: Variant in data.distrust:
-				if not actor is String or (actor as String).is_empty() or (actor as String).length()>64: return false
-		"door":
-			if data.size()!=1 or not data.get("open") is bool: return false
-		"chest":
-			if data.size()!=1 or not _valid_matter(data.get("matter")): return false
-		"echo":
-			if data.size()!=2 or not _valid_matter(data.get("matter")) or not data.get("expires") is int: return false
-		"bed":
-			if data.size()!=1 or not data.get("respawn") is Array or (data.respawn as Array).size()>MAX_TRUST: return false
-			for actor: Variant in data.respawn:
-				if not actor is String or (actor as String).is_empty() or (actor as String).length()>64: return false
-		"crystal_lamp":
-			if data.size()!=1 or not data.get("element") is String or not data.element in Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS: return false
-		"stairs","ladder":
-			var limit := MAX_STAIRS_RISE if value.kind=="stairs" else MAX_LADDER_RISE
-			if data.size()!=1 or not data.get("rise") is int or int(data.rise)<1 or int(data.rise)>limit: return false
-		_:
-			if not data.is_empty(): return false
-	return true
-
-static func _valid_matter(value: Variant) -> bool:
-	if not value is Dictionary: return false
-	for id: Variant in value:
-		if not id is String or not MaterialRegistry.valid(id): return false
-		var amount: Variant = value[id]
-		if not amount is int or int(amount)<0 or int(amount)>MAX_AMOUNT: return false
-	return true

@@ -17,12 +17,18 @@ signal terrain_edited(result: Dictionary)
 signal structures_changed(result: Dictionary)
 const START_DEADLINE_USEC := 10000000
 const SPAWN_CLEARING_METRES := 5.0
+## biome_point: search rings, open neighbourhood and view line (cells).
+const BIOME_SEARCH_CELLS := 250
+const BIOME_FINE_RINGS := 24
+const BIOME_COARSE_STEP := 4
+const BIOME_CLEAR_CELLS := 3
+const BIOME_VIEW_CELLS := 10
+## Steps the open neighbourhood may rise or fall (terrain v6 swamps have no
+## wholly level 7x7 patch).
+const BIOME_CLEAR_STEPS := 1
 ## Wading speed factor on shallow water cells.
 const SHALLOW_SPEED := 0.55
 const POND_SPEED := 0.7
-## Lava burns only a body at most this high above the lake surface (m): a
-## floor or plate built over it stays safe.
-const LAVA_HEAT_HEIGHT := 0.25
 ## Main-thread job budget per frame while playing / while loading.
 const FRAME_BUDGET_USEC := 3000
 const LOADING_BUDGET_USEC := 12000
@@ -33,6 +39,9 @@ var runtime: ChunkRuntimeCoordinator
 var seed_text := "1"
 ## World folder's edit directory; empty: edits are not persisted (test worlds).
 var edits_folder := ""
+## Developer/test start (App --spawn-biome=<biome>): spawn on the nearest
+## open ground of this biome that the camera sees; "" = the normal spawn.
+var spawn_biome := ""
 var terrain: Dictionary = {}
 var status := "LOADING"
 var failure := ""
@@ -62,8 +71,8 @@ var last_rebuild_ms := 0.0
 var last_edit_latency_ms := 0.0
 ## Split of the slowest frame so far: update/collect/jobs ms and slowest job.
 var peak_parts := {}
-var _job_names: Array[String] = []
-var _jobs: Array[Callable] = []
+## Waiting main-thread jobs in run order: {name, chunk, job} (queue_job).
+var _jobs: Array[Dictionary] = []
 var _dirty := {}
 var _rebuilds := {}
 var _edited_cells := {}
@@ -96,17 +105,18 @@ func _ready() -> void:
 	builds = StructureAuthority.create(structures,authority)
 	builds.prop_blocked = prop_field.blocks
 	undo = WorldUndo.create(builds)
-	# A4.5 natural overhangs: generated per structure chunk from the seed.
-	var natural := authority.natural
-	var seed: int = runtime.generator.edge_seed()
-	structures.natural_source = func(chunk: Vector2i) -> Dictionary: return NaturalPlates.chunk(natural,seed,chunk,Vector2(spawn_anchor.x,spawn_anchor.z))
 	authority.locked = builds.terrain_locked
 	authority.ceiling = builds.terrain_ceiling
 	structure_view = StructurePresenter.new()
 	structure_view.name = "Structures"
 	add_child(structure_view)
 	structure_view.configure(self)
-	spawn_anchor = runtime.generator.open_point_near(SPAWN)
+	spawn_anchor = TerrainSpots.near(runtime.generator,SPAWN)
+	if not spawn_biome.is_empty():
+		var anchor: Variant = biome_point(spawn_biome,spawn_anchor)
+		if anchor!=null: spawn_anchor = anchor
+		# The dev search is not part of the start's deadline.
+		started_usec = Time.get_ticks_usec()
 	focus = spawn_anchor
 	wind = WindParticles.new()
 	wind.name = "WindParticles"
@@ -185,17 +195,12 @@ func _run_jobs(since: int) -> Array:
 	# collision and props settle first); the nearest quadrant comes first.
 	var covers := status=="READY"
 	while not _jobs.is_empty() or (covers and cover.has_queued()):
-		var job: Callable
-		var name := "cover"
-		if not _jobs.is_empty():
-			job = _jobs.pop_front()
-			name = _job_names.pop_front()
-		else:
-			job = cover.next_build()
+		var entry: Dictionary = _jobs.pop_front() if not _jobs.is_empty() else {"name":"cover","job":cover.next_build()}
+		var job: Callable = entry.job
 		var started := Time.get_ticks_usec()
 		job.call()
 		var ms := (Time.get_ticks_usec()-started)/1000.0
-		if ms>float(slowest[1]): slowest = [name,ms]
+		if ms>float(slowest[1]): slowest = [entry.name,ms]
 		if status=="FAILED_FALLBACK" or Time.get_ticks_usec()-since>=budget: break
 	return slowest
 
@@ -203,20 +208,18 @@ func _run_jobs(since: int) -> Array:
 func jobs_idle() -> bool:
 	return _jobs.is_empty() and not cover.has_queued()
 
-func queue_job(name: String, job: Callable, first: bool = false) -> void:
-	if first:
-		_jobs.push_front(job)
-		_job_names.push_front(name)
-	else:
-		_jobs.append(job)
-		_job_names.append(name)
+## Queues a job of the chunk `chunk` (its key); `first` runs it before the
+## waiting ones (edit swaps). Evicting the chunk drops its waiting jobs
+## (_detach), so a job only ever runs while its chunk is still admitted.
+func queue_job(name: String, chunk: String, job: Callable, first: bool = false) -> void:
+	_jobs.insert(0 if first else _jobs.size(),{"name":name,"chunk":chunk,"job":job})
 
 ## Chunk admission in stages over separate jobs: visual, floor collision
 ## (one per quadrant), step/cliff collision. Only a fully staged body takes part in
 ## the collision-ready check.
 func _admit(row: Dictionary) -> void:
 	var key: String = row.request.chunk_key
-	queue_job("visual",func() -> void:
+	queue_job("visual",key,func() -> void:
 		var body := TerrainPresenter.build_visual(row)
 		if body==null:
 			fail("Terrain border or geometry mismatch")
@@ -227,10 +230,8 @@ func _admit(row: Dictionary) -> void:
 		add_child(body)
 		terrain[key] = body
 		for part in range(TerrainPresenter.FLOOR_PARTS):
-			queue_job("floor",func() -> void:
-				if terrain.get(key)==body: TerrainPresenter.attach_floor(body,part))
-		queue_job("sides",func() -> void:
-			if terrain.get(key)!=body: return
+			queue_job("floor",key,func() -> void: TerrainPresenter.attach_floor(body,part))
+		queue_job("sides",key,func() -> void:
 			TerrainPresenter.attach_sides(body)
 			body.set_meta("staging",false)
 			body.set_meta("attached_frame",Engine.get_physics_frames())
@@ -240,6 +241,12 @@ func _admit(row: Dictionary) -> void:
 				_mark_dirty(key,_all_cells(coord))))
 
 func _detach(key: String) -> void:
+	# The chunk's waiting jobs go with it, plus what a dropped swap would have
+	# cleared: run later they would get a freed body, and a "visual" job would
+	# rebuild the gone chunk (then "Stale collision completion").
+	_jobs = _jobs.filter(func(entry: Dictionary) -> bool: return entry.chunk!=key)
+	_swapping.erase(key)
+	_edit_started.erase(key)
 	_dirty.erase(key)
 	prop_field.detach(key)
 	cover.forget(key)
@@ -285,12 +292,47 @@ func _chunk_cells(x: float, z: float) -> Dictionary:
 	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0,z)))
 	return terrain[key].get_meta("cells",{}) if terrain.has(key) else {}
 
+## Nearest cell of `biome` (ring search from `around`: every ring up to
+## BIOME_FINE_RINGS, then every BIOME_COARSE_STEP-th, BIOME_SEARCH_CELLS
+## rings) whose BIOME_CLEAR_CELLS neighbourhood is the same biome's ground on
+## one level and that no higher ground hides from the camera
+## (BIOME_VIEW_CELLS toward the screen's bottom): its centre, or null (also
+## for a biome the generator does not make). Cheap tests first: the cached
+## climate and level, the full cell only for a candidate.
+func biome_point(biome: String, around: Vector3) -> Variant:
+	if not biome in TerracedWorldGenerator.BIOMES: return null
+	var field := TerracedWorldGenerator.Field.new(runtime.generator)
+	var cell_metres := TerrainPresenter.CELL_METRES
+	var centre := Vector2i(floori(around.x/cell_metres),floori(around.z/cell_metres))
+	var toward := CardinalFacing.screen_to_world(Vector2.DOWN)
+	var ring := 0
+	while ring<BIOME_SEARCH_CELLS:
+		for dy in range(-ring,ring+1):
+			for dx in range(-ring,ring+1):
+				if maxi(absi(dx),absi(dy))!=ring: continue
+				var at := centre+Vector2i(dx,dy)
+				if field.climate(at.x,at.y)!=biome: continue
+				if _biome_spot(field,at,biome,toward): return Vector3((at.x+0.5)*cell_metres,float(field.level(at.x,at.y))*TerracedWorldGenerator.STEP_METRES,(at.y+0.5)*cell_metres)
+		ring += 1 if ring<BIOME_FINE_RINGS else BIOME_COARSE_STEP
+	return null
+
+func _biome_spot(field: TerracedWorldGenerator.Field, at: Vector2i, biome: String, toward: Vector3) -> bool:
+	var level := field.level(at.x,at.y)
+	for j in range(-BIOME_CLEAR_CELLS,BIOME_CLEAR_CELLS+1):
+		for i in range(-BIOME_CLEAR_CELLS,BIOME_CLEAR_CELLS+1):
+			if field.climate(at.x+i,at.y+j)!=biome or absi(field.level(at.x+i,at.y+j)-level)>BIOME_CLEAR_STEPS: return false
+	for k in range(1,BIOME_VIEW_CELLS+1):
+		if field.level(at.x+roundi(toward.x*k),at.y+roundi(toward.z*k))>level: return false
+	var info := field.cell(at.x,at.y)
+	return info.kind=="ground" and str(info.biome)==biome
+
 ## Dry, flat, unedited ground away from cliff edges and water (props, mob spawns).
 func is_open_ground(x: float, z: float) -> bool:
 	var cells := _chunk_cells(x,z)
 	var at := Vector2i(floori(x/2.0),floori(z/2.0))
 	var cell: Dictionary = cells.get(at,{})
-	if cell.is_empty() or cell.kind!="ground" or cell.biome=="beach": return false
+	# Stream beds (water or lava) are no open ground either.
+	if cell.is_empty() or cell.kind!="ground" or cell.biome=="beach" or cell.has("stream"): return false
 	if _edited_cells.has(at): return false
 	if not pool_at(x,z,0.4).is_empty(): return false
 	for step: Vector2i in [Vector2i(-1,0),Vector2i(1,0),Vector2i(0,-1),Vector2i(0,1)]:
@@ -318,7 +360,7 @@ func pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
 	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0,z)))
 	if not terrain.has(key): return {}
 	for pool: Dictionary in terrain[key].get_meta("pools",[]):
-		if TerracedWorldGenerator.pool_distance(pool,x,z)*float(pool.radius)<margin: return pool
+		if TerrainPools.distance(pool,x,z)*float(pool.radius)<margin: return pool
 	return {}
 
 func speed_scale_at(position: Vector3) -> float:
@@ -327,28 +369,21 @@ func speed_scale_at(position: Vector3) -> float:
 		# Edited ground: flooded columns wade like a shallow shore.
 		var value := edits.column(column)
 		return SHALLOW_SPEED if value.z!=TerrainEdits.NO_WATER and value.z>value.x else 1.0
-	if cell_at(position.x,position.z).get("kind","")=="water_shallow": return SHALLOW_SPEED
-	# Wading through a pond (or a lava lake) slows a little less than a lake shore.
-	return POND_SPEED if pool_at(position.x,position.z).get("kind","") in ["pond","lava"] else 1.0
+	# A stream at lake level holds the lake's water but wades like a stream
+	# (it never slowed; Field.holds_lake).
+	var cell := cell_at(position.x,position.z)
+	if cell.get("kind","")=="water_shallow" and not (cell.has("stream") and str(cell.get("biome",""))!="water"): return SHALLOW_SPEED
+	# Wading through lava or a pond slows a little less than a lake shore.
+	if TerrainAsh.live_lava(self,cell): return POND_SPEED
+	return POND_SPEED if pool_at(position.x,position.z).get("kind","")=="pond" else 1.0
 
-## Inside a lava lake of the ash fields (fragment mobs 2026-09-29): the same
-## rounded outline the lava shader draws, not filled or dug away (an edit
-## removes the lake, TerracedWorldGenerator.pool_touched) and not from a floor
-## or plate built above it.
+## Inside lava (fragment mobs, TerrainAsh.burns).
 func lava_at(position: Vector3) -> bool:
-	var pool := _lava_pool(position.x,position.z)
-	return not pool.is_empty() and position.y<=float(pool.level)*TerrainPresenter.STEP_METRES+LAVA_HEAT_HEIGHT
+	return TerrainAsh.burns(self,cell_at(position.x,position.z),position.y)
 
 ## Lava ground at x, z at any height (creatures that burn keep out of it).
 func lava_cell(x: float, z: float) -> bool:
-	return not _lava_pool(x,z).is_empty()
-
-## The untouched lava lake covering x, z, or {}.
-func _lava_pool(x: float, z: float) -> Dictionary:
-	var pool := pool_at(x,z)
-	if pool.get("kind","")!="lava": return {}
-	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0.0,z)))
-	return {} if TerracedWorldGenerator.pool_touched(pool,terrain[key].get_meta("edits",{})) else pool
+	return TerrainAsh.live_lava(self,cell_at(x,z))
 
 ## Resident ground under a world position (streaming may lag behind sprinting).
 func has_ground(position: Vector3) -> bool:
@@ -423,8 +458,9 @@ func _collect_rebuilds() -> void:
 			if not WorkerThreadPool.is_task_completed(job.task): continue
 			WorkerThreadPool.wait_for_task_completion(job.task)
 		_rebuilds.erase(key)
+		# The chunk was evicted while its worker ran (its body may be freed).
+		if not is_instance_valid(job.body) or terrain.get(key)!=job.body: continue
 		var body: StaticBody3D = job.body
-		if terrain.get(key)!=body: continue
 		last_rebuild_ms = (Time.get_ticks_usec()-int(job.started))/1000.0
 		if job.group:
 			var pieces: Dictionary = (job.previous as Dictionary).duplicate()
@@ -434,9 +470,8 @@ func _collect_rebuilds() -> void:
 			merged["ring"] = job.ring
 			job["out"] = {"mesh":merged}
 		_swapping[key] = true
-		queue_job("swap",func() -> void:
+		queue_job("swap",key,func() -> void:
 			_swapping.erase(key)
-			if terrain.get(key)!=body: return
 			TerrainPresenter.swap(body,job.out.mesh,job.window,job.only)
 			body.set_meta("edits",job.window)
 			prop_field.hide_cover(body)
@@ -545,8 +580,8 @@ func fail(reason: String) -> void:
 	_rebuilds.clear()
 	_dirty.clear()
 	_swapping.clear()
+	_edit_started.clear()
 	_jobs.clear()
-	_job_names.clear()
 	cover.clear_queue()
 	for body: StaticBody3D in terrain.values():
 		body.collision_layer = 0

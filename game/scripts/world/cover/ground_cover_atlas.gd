@@ -7,9 +7,12 @@ extends RefCounted
 ## terrain_art PALETTES the ground is painted with), so cover and ground are
 ## one colour; the instance colour tints it per biome.
 ##
-## Painters: "tuft" (a fan of blades from a shared root: grass, swamp sedge)
-## and "reed" (upright stems with arching leaves, optionally a cattail head
-## on top: swamp).
+## Painters: "tuft" (a fan of blades from a shared root: grass, swamp sedge,
+## magic), "reed" (upright stems with arching leaves, optionally a cattail
+## head on top: swamp), "moss" (a low domed cushion: stone) and "gravel" (a
+## few small pebbles, or one larger pebble: stone). A variant kind's own
+## "tones" override the set's (the stone's moss). Snow and sand lie as a
+## continuous layer (GroundCoverLayer).
 
 ## Pad on both sides of a cell, room for the bend (GroundCover shader).
 const PAD := 3
@@ -45,10 +48,39 @@ const SALT_LEAF := 9
 const SALT_LEAF_FROM := 11
 const SALT_LEAF_SIDE := 13
 const SALT_LEAF_SPAN := 17
+## Moss cushion: width in px per px of height (plus MOSS_WIDTH_MIN), the
+## share of its dome kept per column (min + random extra) and the share of
+## body texels speckled light or dark.
+const MOSS_WIDTH_MIN := 3
+const MOSS_WIDTH_PER_PX := 1.4
+const MOSS_DOME := Vector2(0.75,0.25)
+const MOSS_SPECKLE := 0.3
+## Lit from the upper left: columns right of MOSS_SHADE_SIDE (share of the
+## half width) are shaded, the top row lit left of MOSS_LIGHT_SIDE, bright
+## speckles only left of MOSS_HIGH_SIDE; MOSS_ROW_STRIDE spreads the
+## speckle hash over rows.
+const MOSS_SHADE_SIDE := 0.35
+const MOSS_LIGHT_SIDE := 0.2
+const MOSS_HIGH_SIDE := 0.5
+const MOSS_ROW_STRIDE := 31
+## Gravel: pebbles of this height or taller lie alone (the odd pebble), one
+## px wider than tall plus the random extra; smaller ones lie in clusters
+## of GRAVEL_CLUSTER pebbles (min, extra) spread over GRAVEL_SPREAD px.
+const PEBBLE_ALONE_PX := 4
+## A lone pebble is this many px wider than tall (plus the random extra).
+const PEBBLE_ALONE_WIDER := 1
+const PEBBLE_EXTRA_WIDTH := 2
+const GRAVEL_CLUSTER := Vector2i(2,3)
+const GRAVEL_SPREAD := 9
+## Hash salts: moss columns and speckles, pebble places and widths.
+const SALT_MOSS := 19
+const SALT_SPECKLE := 23
+const SALT_PEBBLE := 29
+const SALT_PEBBLE_WIDTH := 37
 
 ## The atlas of one style (GroundCover.STYLES entry).
 static func build(texture_set: String, style: Dictionary) -> Image:
-	var tones := _tones(texture_set)
+	var tones := _tones(texture_set,style)
 	var cell: Vector2i = style.cell
 	var count := GroundCover.SHORT_VARIANTS+GroundCover.TALL_VARIANTS
 	var image := Image.create(cell.x*count,cell.y,false,Image.FORMAT_RGBA8)
@@ -56,18 +88,30 @@ static func build(texture_set: String, style: Dictionary) -> Image:
 		var tall := index>=GroundCover.SHORT_VARIANTS
 		var kind: Dictionary = style.tall if tall else style.short
 		var height: int = (kind.px as Array)[index-GroundCover.SHORT_VARIANTS if tall else index]
+		var own := tones
+		if kind.has("tones"):
+			own = tones.duplicate()
+			for key: String in kind.tones: own[key] = _colour(kind.tones[key])
 		match str(kind.painter):
-			"reed": _reed(image,index*cell.x,cell,height,index,tones,str(kind.get("head","")))
-			_: _tuft(image,index*cell.x,cell,height,index,tones)
+			"reed": _reed(image,index*cell.x,cell,height,index,own,str(kind.get("head","")))
+			"moss": _moss(image,index*cell.x,cell,height,index,own)
+			"gravel": _gravel(image,index*cell.x,cell,height,index,own)
+			_: _tuft(image,index*cell.x,cell,height,index,own)
 	return image
 
 ## The set's nest tones as Colors (ground_decals.json), grass defaults for
-## missing keys.
-static func _tones(texture_set: String) -> Dictionary:
-	var style: Dictionary = PropGroundDecal.index().get("sets",{}).get(texture_set,{}).get("nest",{})
+## missing keys; a style's "tones" win (the desert's dry straw on sand,
+## whose sand tones would hide the tufts), as hex strings or Colors.
+static func _tones(texture_set: String, style: Dictionary) -> Dictionary:
+	var nest: Dictionary = PropGroundDecal.index().get("sets",{}).get(texture_set,{}).get("nest",{})
+	var own: Dictionary = style.get("tones",{})
 	var tones := {}
-	for key: String in DEFAULT_TONES: tones[key] = Color.html(str(style.get("tones",{}).get(key,DEFAULT_TONES[key])))
+	for key: String in DEFAULT_TONES: tones[key] = _colour(own.get(key,nest.get("tones",{}).get(key,DEFAULT_TONES[key])))
 	return tones
+
+## A tone given as a hex string or a Color.
+static func _colour(tone: Variant) -> Color:
+	return tone if tone is Color else Color.html(str(tone))
 
 ## One tuft: a fan of blades from a shared root, back blades darker, tips
 ## light with the odd bright one (the ground texture's clumps, upright).
@@ -127,6 +171,52 @@ static func _reed(image: Image, left: int, cell: Vector2i, height: int, salt: in
 				var y := bottom-length+REED_HEAD_BELOW+k
 				_put(image,left,cell,top,y,Color.html(CATTAIL.light if k==0 else CATTAIL.base))
 				_put(image,left,cell,top+1,y,Color.html(CATTAIL.dark))
+
+## One moss cushion: a low dome, its bottom row dark, the body speckled,
+## lit from the upper left (lighter left top, shaded right side).
+static func _moss(image: Image, left: int, cell: Vector2i, height: int, salt: int, tones: Dictionary) -> void:
+	var half := (MOSS_WIDTH_MIN+roundi(height*MOSS_WIDTH_PER_PX))/2
+	var centre := left+cell.x/2
+	var bottom := cell.y-1
+	for dx in range(-half,half+1):
+		var side := float(dx)/(half+0.5)
+		var dome := sqrt(maxf(0.0,1.0-side*side))*(MOSS_DOME.x+MOSS_DOME.y*GroundCover._hash(dx,salt,SALT_MOSS))
+		var rows := maxi(1,roundi(height*dome))
+		for k in range(rows):
+			var colour: Color = tones.outline if k==0 else (tones.shade if side>MOSS_SHADE_SIDE else tones.base)
+			if k==rows-1 and k>0: colour = tones.light if side<MOSS_LIGHT_SIDE else tones.base
+			# Half the speckles dark, half bright.
+			var speckle := GroundCover._hash(dx*MOSS_ROW_STRIDE+k,salt,SALT_SPECKLE)
+			if k>0 and speckle<MOSS_SPECKLE*0.5: colour = tones.shade
+			elif k>0 and speckle>1.0-MOSS_SPECKLE*0.5 and side<MOSS_HIGH_SIDE: colour = tones.high
+			_put(image,left,cell,centre+dx,bottom-k,colour)
+
+## Gravel: a cluster of small pebbles, or one larger pebble when `height` is
+## PEBBLE_ALONE_PX or more.
+static func _gravel(image: Image, left: int, cell: Vector2i, height: int, salt: int, tones: Dictionary) -> void:
+	var centre := left+cell.x/2
+	if height>=PEBBLE_ALONE_PX:
+		_pebble(image,left,cell,centre,height+PEBBLE_ALONE_WIDER+int(GroundCover._hash(salt,0,SALT_PEBBLE_WIDTH)*PEBBLE_EXTRA_WIDTH),height,tones)
+		return
+	var count := GRAVEL_CLUSTER.x+salt%GRAVEL_CLUSTER.y
+	for p in range(count):
+		var x := centre+roundi((GroundCover._hash(p,salt,SALT_PEBBLE)-0.5)*GRAVEL_SPREAD)
+		_pebble(image,left,cell,x,height+int(GroundCover._hash(p,salt,SALT_PEBBLE_WIDTH)*PEBBLE_EXTRA_WIDTH),height,tones)
+
+## One pebble `width` x `height` px resting on the cell's bottom row round
+## x: rounded top corners, outlined ends, lit top row, shaded bottom.
+static func _pebble(image: Image, left: int, cell: Vector2i, x: int, width: int, height: int, tones: Dictionary) -> void:
+	var bottom := cell.y-1
+	var from := x-width/2
+	for k in range(height):
+		var inset := 1 if k==height-1 and width>2 else 0
+		for dx in range(inset,width-inset):
+			var edge := dx==inset or dx==width-inset-1
+			var colour: Color = tones.base
+			if k==0: colour = tones.shade
+			elif k==height-1: colour = tones.high if dx==inset+1 else tones.light
+			if edge and k<height-1: colour = tones.outline
+			_put(image,left,cell,from+dx,bottom-k,colour)
 
 ## Sets a texel inside the cell's drawable width (the pad stays free).
 static func _put(image: Image, left: int, cell: Vector2i, x: int, y: int, colour: Color) -> void:

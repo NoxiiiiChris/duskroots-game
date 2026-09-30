@@ -114,6 +114,8 @@ func _draw_needs(stage: int) -> void:
 		star(Vector2(at.x+12,y+5),TEAL)
 		text(Vector2(at.x+20,y+8),"A6",HORIZONTAL_ALIGNMENT_LEFT,0,7,DIM)
 
+func _sound_prefix() -> String: return "sfx_ui_core"
+
 func _activate(entry: Dictionary) -> void:
 	var core := _core()
 	if core.is_empty() or app.base==null: return
@@ -123,6 +125,7 @@ func _activate(entry: Dictionary) -> void:
 		"upgrade":
 			var result: Dictionary = app.base.submit("upgrade",{"id":core_id})
 			if result.ok: burst(RINGS,16)
+			sfx(&"sfx_ui_core_upgrade" if result.ok else &"sfx_ui_error")
 		"dissolve":
 			if _confirm<=0.0:
 				_confirm = CONFIRM_SECONDS

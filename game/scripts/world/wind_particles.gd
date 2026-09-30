@@ -3,7 +3,8 @@ extends Node3D
 ## Subtle ambient particles around the view focus. The biome under the focus
 ## picks the particle groups from the biome registry (seeds, snow, dust;
 ## fireflies or wisps at night). Leaves fall from tree crowns instead
-## (TreeLeafEmitter); this node only switches those on near the focus.
+## (TreeLeafEmitter) and spray rises at waterfalls (WaterfallSpray); this
+## node only switches those on near the focus.
 ## The box emitter stays world-anchored and jumps in whole SNAP_METRES steps,
 ## so live particles are never dragged along with the view; emitters are
 ## rebuilt only when the biome's group set changes. Few particles,
@@ -15,6 +16,8 @@ const PX_PER_METRE := 24.0
 const EXTENT := Vector3(15.0,4.0,15.0)
 const TEXTURES_PER_GROUP := 3
 const WIND := Vector3(1.0,0.0,0.35)
+## Emitter groups switched on near the focus -> their radius (m).
+const LOCAL_EMITTERS := {TreeLeafEmitter.GROUP:TreeLeafEmitter.ACTIVE_METRES,WaterfallSpray.GROUP:WaterfallSpray.ACTIVE_METRES}
 ## Motion per group: [amount per texture, gravity y, speed, spin, glows].
 const MOTION := {
 	"leaf_green":[3,-0.35,1.3,1.6,false],"leaf_orange":[3,-0.35,1.3,1.6,false],"leaf_red":[3,-0.35,1.3,1.6,false],
@@ -55,7 +58,7 @@ func _process(delta: float) -> void:
 	_timer -= delta
 	if _timer>0.0: return
 	_timer = FOLLOW_SECONDS
-	update_leaf_emitters()
+	update_local_emitters()
 	var cell := world.cell_at(world.focus.x,world.focus.z)
 	var wanted := groups_for(str(cell.get("biome","")))
 	if wanted==active: return
@@ -66,15 +69,17 @@ func _process(delta: float) -> void:
 		if not _emitters.has(group): _emitters[group] = _build(group)
 		for emitter: CPUParticles3D in _emitters[group]: emitter.emitting = true
 
-## Tree crowns near the focus shed leaves; distant ones stay idle.
-func update_leaf_emitters() -> void:
+## Tree crowns and waterfalls near the focus shed leaves and spray; distant
+## ones stay idle.
+func update_local_emitters() -> void:
 	if not is_inside_tree(): return
-	var limit := TreeLeafEmitter.ACTIVE_METRES*TreeLeafEmitter.ACTIVE_METRES
-	for node: Node in get_tree().get_nodes_in_group(TreeLeafEmitter.GROUP):
-		var emitter := node as TreeLeafEmitter
-		if emitter==null: continue
-		var offset := emitter.global_position-world.focus
-		emitter.emitting = offset.x*offset.x+offset.z*offset.z<limit
+	for group: String in LOCAL_EMITTERS:
+		var limit := float(LOCAL_EMITTERS[group])*float(LOCAL_EMITTERS[group])
+		for node: Node in get_tree().get_nodes_in_group(group):
+			var emitter := node as CPUParticles3D
+			if emitter==null: continue
+			var offset := emitter.global_position-world.focus
+			emitter.emitting = offset.x*offset.x+offset.z*offset.z<limit
 
 func _build(group: String) -> Array[CPUParticles3D]:
 	var result: Array[CPUParticles3D] = []

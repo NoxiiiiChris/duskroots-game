@@ -90,7 +90,7 @@ const PULSE_LIGHT_GAIN := 1.35
 const PULSE_LIGHT_LAG := 0.12
 var controls_enabled := false
 var bounds := Vector4(-24, 24, -22, 20)
-var safe_spawn := Vector3(0, 0.1, 5)
+var safe_spawn := WorldRoot.SPAWN
 ## Ground speed factor supplied by the world (e.g. wading in shallow water).
 var terrain_speed_scale := 1.0
 ## Set each physics step by the vitals authority; without one, sprint is free.
@@ -287,6 +287,12 @@ func sync_occlusion() -> void:
 		var frame_texture := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame)
 		sprite_material.set_shader_parameter("sprite_texture",frame_texture)
 		occluded_material.set_shader_parameter("sprite_texture",frame_texture)
+
+## The see-through silhouette starts this high above the feet: the ground
+## cover's height where the player stands (GroundCoverField), so feet in
+## grass, reeds or snow never shine through it.
+func set_cover_height(metres: float) -> void:
+	if occluded_material!=null: occluded_material.set_shader_parameter("floor_metres",metres)
 
 func build_white_glow_overlay() -> void:
 	sprite_glow_material = ShaderMaterial.new()
@@ -545,6 +551,10 @@ func spend_stamina(cost: float) -> bool:
 
 ## Brief hit feedback; health itself is owned by the vitals authority.
 func show_hurt(_from: Vector3) -> void:
+	var audio := AudioDirector.of(self)
+	if audio!=null:
+		audio.play(&"sfx_ply_hurt_hit")
+		audio.play(&"sfx_vox_hurt")
 	if visual==null: return
 	var tween := create_tween()
 	visual.modulate = Color(1.0,0.35,0.35)

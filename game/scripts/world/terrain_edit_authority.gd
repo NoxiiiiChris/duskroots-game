@@ -13,7 +13,7 @@ extends RefCounted
 ## and fit: "fill" (only raise to the target), "cut" (only lower) or "level"
 ## (both); every target column must lie within reach.
 ## and is validated for schema, duplicates, rate, actor range, staleness,
-## bounds (-8 m .. +32 m), props (edits under a prop are blocked) and
+## bounds (-8 m .. +48 m), props (edits under a prop are blocked) and
 ## occupancy (never raise ground into a player or creature). A duplicate or
 ## stale intent changes nothing. Accepted edits bump the world revision; dug
 ## columns next to lake water flood their connected dry region once.

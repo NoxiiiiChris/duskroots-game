@@ -64,6 +64,8 @@ func charge(intent: Dictionary, planned: Dictionary, summary: Dictionary) -> Str
 	if not gains.is_empty() and intent.has("center") and tool.app!=null and tool.app.mobs!=null:
 		var site := (Vector2(float(intent.center[0]),float(intent.center[1]))+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
 		tool.app.mobs.noise(Vector3(site.x,0.0,site.y),gains.keys())
+	var discovered := not learned.is_empty() or notes.any(func(n: String) -> bool: return not n.is_empty())
+	if discovered and tool.app.audio!=null: tool.app.audio.play(&"sfx_note_discovery")
 	for learned_id: String in learned:
 		notes.append(DuskrootLocale.t("TOOL_LEARNED_MATERIAL") % DuskrootLocale.t("MAT_"+learned_id.to_upper()))
 	if trimmed or (int(summary.raised_steps)>0 and planned.size()>0 and _short(intent,planned)):
@@ -135,6 +137,7 @@ func _take_find(actor: String, find: Dictionary, gains: Dictionary) -> String:
 		# The newest unseen line, else the last one again (all three known).
 		var line := authority.learn_lore(actor,ancient)
 		tool.lore_card = {"ancient":ancient,"line":line if line>0 else MatterMemory.LORE_LINES,"time":RiftTool.LORE_SECONDS}
+		if tool.app.audio!=null: tool.app.audio.play(&"sfx_note_ancient_teaser")
 	# A4.5 shape splinters: a remnant that holds one, or a splinter find,
 	# teaches the next unknown special furniture piece.
 	var taught := ""
@@ -194,6 +197,7 @@ func discover(cells: Array[Vector2i]) -> void:
 	if not notes.is_empty():
 		tool.say(" · ".join(notes))
 		tool.changed.emit()
+		if tool.app.audio!=null: tool.app.audio.play(&"sfx_note_discovery")
 
 ## True when two cell sets touch side by side without overlapping.
 static func _touches(a: Dictionary, b: Dictionary) -> bool:

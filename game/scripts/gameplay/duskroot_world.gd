@@ -312,7 +312,7 @@ func sync_effects() -> void:
 
 # --- Lava (ash fields, user 2026-09-29) ---------------------------------------------
 
-## Inside a lava lake: damage per second plus a burn that lingers after
+## Inside lava: damage per second plus a burn that lingers after
 ## leaving. A flame-element player takes FLAME_LAVA_FACTOR of it, a fire-ward
 ## buff blocks its share (a full ward: nothing).
 const LAVA_DPS := 25.0
