@@ -130,7 +130,8 @@ static func update_beam(beam: MeshInstance3D, from: Vector3, to: Vector3) -> voi
 
 ## The element slash: a crescent swept around `centre` toward `facing`,
 ## animated once and freed. Storm zigzags like lightning.
-static func make_slash(element: String, centre: Vector3, facing: Vector3) -> Node3D:
+## `sweep` 1 runs the crescent from the body's left to its right, -1 back.
+static func make_slash(element: String, centre: Vector3, facing: Vector3, sweep: float = 1.0) -> Node3D:
 	var look := style(element)
 	var flat := Vector3(facing.x,0.0,facing.z).normalized()
 	var base := atan2(flat.z,flat.x)
@@ -139,7 +140,7 @@ static func make_slash(element: String, centre: Vector3, facing: Vector3) -> Nod
 	var count := 25
 	for i in range(count):
 		var t := float(i)/(count-1)
-		var angle := base+deg_to_rad(-75.0+150.0*t)
+		var angle := base+deg_to_rad(-75.0+150.0*t)*sweep
 		var radius := SLASH_RADIUS*(1.0+(0.12 if i%2==1 else -0.08)*jagged)
 		points.append(centre+Vector3(cos(angle),0.1*sin(t*PI),sin(angle))*radius)
 	var node := MeshInstance3D.new()

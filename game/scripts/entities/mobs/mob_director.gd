@@ -13,13 +13,6 @@ const START_CLEARING := 14.0
 ## Two real minutes, whatever the day length.
 const RESPAWN_REAL_SECONDS := 120.0
 const RESPAWN_MINUTES := int(RESPAWN_REAL_SECONDS*Clock.MINUTES_PER_SECOND)
-const PUNCH_DAMAGE := 22.0
-## Player attacks reach this far beyond a slime's body edge (user
-## 2026-09-29: reach counts from the target's edge, so smaller slimes are hit
-## from closer). 1.04 m keeps the old 1.5 m centre reach against a normal
-## slime of the old 0.46 m body.
-const PUNCH_REACH := 1.04
-const PUNCH_HIT_DELAY := 0.18
 const MOOSLING_CHANCE := 0.12
 ## A calm Moosling always lives close to the start so the first loop has one.
 const STARTER_MOOSLING := Vector3(7.0,0.0,-3.0)
@@ -61,7 +54,6 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 	world.chunk_resident.connect(_on_chunk_resident)
 	world.chunk_evicted.connect(_on_chunk_evicted)
 	world.fallback_activated.connect(clear)
-	player.attack_started.connect(_on_player_attack)
 	world.chunk_resident.connect(func(_key: String, _coord: ChunkCoord) -> void: restore_companion(),CONNECT_ONE_SHOT)
 	sync_from_authority()
 
@@ -293,17 +285,8 @@ func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
 		if authority.damage_player("local",SlimeBrain.CONTACT_DAMAGE*brain.reach()) and player.has_method("show_hurt"):
 			player.show_hurt(brain.motion.global_position)
 
-## Punch arc and the distance inside which any direction hits (m).
-const PUNCH_ARC_COS := 0.3
-const PUNCH_NEAR := 0.3
+## Distance inside which the slash hits in any direction (m).
 const SLASH_NEAR := 0.4
-
-func _on_player_attack(_hand: String, direction: String) -> void:
-	await get_tree().create_timer(PUNCH_HIT_DELAY).timeout
-	if not is_instance_valid(player): return
-	# The player faces eight directions; OctantFacing also resolves the four cardinals.
-	var forward: Vector3 = player.movement_vector(OctantFacing.screen_vector(direction),false).normalized()
-	_hit_all(player.global_position,forward,PUNCH_REACH,PUNCH_ARC_COS,PUNCH_NEAR,PUNCH_DAMAGE)
 
 ## Rift-tool slash (A2): hits every live mob whose body edge lies within
 ## `reach` metres of `origin` inside the arc around `forward` (cosine of the

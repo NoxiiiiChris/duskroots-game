@@ -9,7 +9,7 @@ from the brief. It does not replace the brief.
 
 | Item | Value |
 |---|---|
-| Phase | 1 complete for locomotion: the Rifthollow is **integrated as the binding player** (merged into `main` 2026-09-25). Phase 2 started: **Slime v3 integrated** (2026-09-26, see "Slime v3" below); **Moosling rebuilt and integrated** into runtime v3 (2026-09-26, branch `feature/moosling-rebuild`, see "Moosling" below). Rifthollow punch/sit are off the queue for now (user 2026-09-25); the A4.5 **ladder and bed clips** (climb, climb exit, lie down, sleep, get up) are integrated (2026-09-28, see "Rifthollow A4.5 clips" below) |
+| Phase | 1 complete for locomotion: the Rifthollow is **integrated as the binding player** (merged into `main` 2026-09-25). Phase 2 started: **Slime v3 integrated** (2026-09-26, see "Slime v3" below); **Moosling rebuilt and integrated** into runtime v3 (2026-09-26, branch `feature/moosling-rebuild`, see "Moosling" below). the Rifthollow strike combo, sits, turn, transitions, idle variants and gestures were **built and integrated 2026-09-30** (see "Rifthollow clips 2026-09-30" below); the A4.5 **ladder and bed clips** (climb, climb exit, lie down, sleep, get up) are integrated (2026-09-28, see "Rifthollow A4.5 clips" below) |
 | Branch / worktree | Developed on `feature/blender-pixel-pipeline` (worktree `../Farming-BlenderPipeline`); **merged into `main` on 2026-09-25** (fast-forward to 75211879). The main checkout's uncommitted Sprite-Fusion/PixelLab edits from 2026-09-23 were saved before the merge as `~/Desktop/Duskroot_Archive/2026-09-25_main_uncommitted_before_blender_merge.patch` |
 | Last milestone | Game integration 2026-09-24: `game/assets/runtime/characters/rifthollow/v1/` (352 frames, 6 clips × 8 directions, provenance with sha256), registry `characters:rifthollow` active, `player.gd` `CHARACTER_ID = "rifthollow"`, eight-direction `OctantFacing`, jump ground crouch, ledge fall, glow radii rift 1 / outline 3; the old player and old pipelines are archived |
 | Master file | `art/blender/characters/rifthollow/rifthollow_master.blend` (rebuilt by `tools/blender_pixel/characters/rifthollow/build_master.py`) |
@@ -107,6 +107,60 @@ and the bed (alpha-plan §7.2), approved by the user in pose review round 5
 - Game: scripted player states (`Player.begin_scripted`, `play_scripted`,
   `scripted_clip_done`, `end_scripted`, `set_depth_radius`) keep physics and
   input untouched while the ladder or bed owns the body.
+
+## Rifthollow clips 2026-09-30 (integrated)
+
+Built and integrated on branch `feature/rifthollow-anims` (commits `5d691fd7`,
+`0404b5fe`, `caaefa11`, `44cdd840`, merge `9ec6b35c`); tested and approved by
+the user on 2026-09-30. 31 new clips; style levels picked per group in the
+clip review page (neutral / deutlich).
+
+| Clip | Poses | Loop | Style | Use in the game |
+|---|---|---|---|---|
+| `turn` | 4 (2 left, 2 right) | no | neutral | shown per intermediate octant when the facing changes, 100 ms each |
+| `run_turn` | 4 | no | neutral | 180° turn from a sprint (skid sound) |
+| `walk_start`, `walk_stop` | 2 each | no | deutlich | walking transitions |
+| `run_start` | 2 | no | deutlich | sprint start |
+| `run_stop` | 3 | no | deutlich | sprint stop (skid sound) |
+| `run_to_walk` | 2 | no | deutlich | sprint released into a walk |
+| `strike_right`, `strike_left` | 4 each (wind-up, contact, follow-through, recover; phases contact 1, cancel 3) | no | deutlich | two-hit combo (`PlayerStrike`), slash and hit leave the hand at the contact frame |
+| `idle_look` | 6 | no | deutlich | idle variant |
+| `idle_stretch` | 5 | no | deutlich | idle variant (evening: yawn instead) |
+| `idle_yawn` | 4 | no | deutlich | idle variant in the evening |
+| `idle_hand` | 5 (glow phase 1-2) | no | deutlich | idle variant |
+| `idle_shiver` | 4 | loop x3 | deutlich | idle variant in snow or at night |
+| `idle_wipe` | 4 | no | deutlich | idle variant in the desert |
+| `idle_shake` | 4 | no | deutlich | idle variant in rain |
+| `channel` | 2 | yes | deutlich | pose while a Shape/Dissolve stroke is drawn |
+| `hurt` | 3 | no | deutlich | gesture on damage |
+| `interact` | 3 | no | deutlich | gesture on interaction |
+| `wave` | 6 | no | deutlich | emote, key V (`emote_wave`, rebindable) |
+| `sit_down`, `sit`, `sit_up` | ground sit | sit only | neutral | key C / pad Y (`PlayerSeat`) |
+| `rest_down`, `rest` | lying rest, stand up via `sit_up` | rest only | neutral | rest at night or after a sprint of 6 s or more |
+| `sit_edge_down`, `sit_edge`, `sit_edge_up` | edge sit | sit only | neutral | drop of 0.75 m or more within 1 m ahead; the sprite sits on the lip, the body stays |
+| `sit_chair_down`, `sit_chair`, `sit_chair_up` | chair sit | sit only | neutral | E at a chair (`BaseController`, scripted like the bed); **4 diagonals only** |
+
+- Modules: the shared `tools/blender_pixel/pose_kit.py` plus three clip
+  modules in `tools/blender_pixel/characters/rifthollow/`: `actions_moves.py`
+  (turn, transitions, strikes), `actions_life.py` (idles, gestures) and
+  `actions_sit.py` (sits). Specs live in `character.json`
+  (`pose_style_level` per clip).
+- `tools/blender_pixel/clip_review.py` builds the clip review page the user
+  picked the styles from.
+- Directions: all eight, except the chair clips (four diagonals). 304
+  directional clips, 1184 frames in total; the 11 older clips stayed
+  bit-identical.
+- Backup before integration:
+  `~/Desktop/Duskroot_Archive/2026-09-30_rifthollow_before_new_clips.zip`
+  (sha256 `a358c47b4090c66aabdf145a0c2796c59625dfe1d62eaaa389483e931b08c380`).
+- Export: `godot_export.py` `CLIPS_2026_09_30`; the provenance approvals come
+  from `pose_style_level` in `character.json`.
+- Game: `PlayerClips` (turn, run turn, transitions, idle variants after 8-14 s
+  with context, gestures, channel), `PlayerSeat` (sit, rest, edge sit, chair),
+  `PlayerStrike` (combo); details in
+  [animation-integration](../../Documentation/domains/characters/animation-integration.md).
+  `SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` is 512. Review capture:
+  `game/tests/capture_rifthollow_clips.gd`.
 
 ## PIXEL_RENDER_PROFILE
 

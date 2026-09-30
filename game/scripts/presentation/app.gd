@@ -443,10 +443,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if event.is_action_pressed("interact") and near_trace!=null and is_instance_valid(near_trace) and tool!=null \
 				and tool.read_trace("local",str(near_trace.get_meta("ancient",""))):
+			player.clips.play_gesture("interact")
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("sit"):
 			player.toggle_sit()
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("emote_wave"):
+			player.clips.play_gesture("wave")
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("zoom_in"):
