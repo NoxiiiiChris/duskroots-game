@@ -5,7 +5,7 @@ extends RefCounted
 ## steps by distance travelled and an occasional idle call (an empty step or
 ## idle id: none). The creature keeps its AI; this only listens.
 
-## state name -> sound id on entering that state.
+## state name -> sound id (or an Array of ids) on entering that state.
 var state_sounds: Dictionary
 var step_id: StringName
 var stride_m: float
@@ -32,7 +32,9 @@ func update(body: Node3D, state: String, ground_speed: float, delta: float) -> v
 	var audio := AudioDirector.of(body)
 	if audio==null: return
 	if state!=_state:
-		if not _state.is_empty() and state_sounds.has(state): audio.play(state_sounds[state],body.global_position)
+		if not _state.is_empty() and state_sounds.has(state):
+			var sounds: Variant = state_sounds[state]
+			for id: StringName in (sounds if sounds is Array else [sounds]): audio.play(id,body.global_position)
 		_state = state
 	if not step_id.is_empty(): _travel += ground_speed*delta
 	if not step_id.is_empty() and stride_m>0.0 and _travel>=stride_m:
