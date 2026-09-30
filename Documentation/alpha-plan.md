@@ -282,12 +282,14 @@ Queue:
 
 Session: Ground cover for the next biome (swamp reeds first).
 
-Status: Standing grass, swamp reeds, magic grass, snow and sand layers with tracks, stone moss cushions are built. Every mob leaves prints in snow and sand, pushes the cover like the player and sinks at most a quarter of its height (binding for all mobs, user 2026-09-30; check with capture_cover_mobs.gd).
+Status: Standing grass, swamp reeds, magic grass, snow and sand layers with tracks, stone moss cushions are in main. Every mob leaves prints in snow and sand, pushes the cover like the player and sinks at most a quarter of its height, the slime a tenth so its eyes stay free (binding for all mobs, user 2026-09-30; in main since b3d323aa; check with capture_cover_mobs.gd).
 
 Queue:
 
-- A4.9: the ash-field ground cover.
+- A4.9: the ash-field ground cover (after the ash ground, mockups first).
+- A4.8: no cover on water moved by edits (the A4.8 session's TerrainWater query), touched quadrants regrow.
 - A4.8 part 5: every mob in every cover (with the A4.8 session).
+- Check the magic cover in the real biome once the generator makes magic ground.
 
 ### Creatures and animation
 
