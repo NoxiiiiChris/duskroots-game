@@ -71,8 +71,8 @@ var last_rebuild_ms := 0.0
 var last_edit_latency_ms := 0.0
 ## Split of the slowest frame so far: update/collect/jobs ms and slowest job.
 var peak_parts := {}
-var _job_names: Array[String] = []
-var _jobs: Array[Callable] = []
+## Waiting main-thread jobs in run order: {name, chunk, job} (queue_job).
+var _jobs: Array[Dictionary] = []
 var _dirty := {}
 var _rebuilds := {}
 var _edited_cells := {}
@@ -195,17 +195,12 @@ func _run_jobs(since: int) -> Array:
 	# collision and props settle first); the nearest quadrant comes first.
 	var covers := status=="READY"
 	while not _jobs.is_empty() or (covers and cover.has_queued()):
-		var job: Callable
-		var name := "cover"
-		if not _jobs.is_empty():
-			job = _jobs.pop_front()
-			name = _job_names.pop_front()
-		else:
-			job = cover.next_build()
+		var entry: Dictionary = _jobs.pop_front() if not _jobs.is_empty() else {"name":"cover","job":cover.next_build()}
+		var job: Callable = entry.job
 		var started := Time.get_ticks_usec()
 		job.call()
 		var ms := (Time.get_ticks_usec()-started)/1000.0
-		if ms>float(slowest[1]): slowest = [name,ms]
+		if ms>float(slowest[1]): slowest = [entry.name,ms]
 		if status=="FAILED_FALLBACK" or Time.get_ticks_usec()-since>=budget: break
 	return slowest
 
@@ -213,20 +208,18 @@ func _run_jobs(since: int) -> Array:
 func jobs_idle() -> bool:
 	return _jobs.is_empty() and not cover.has_queued()
 
-func queue_job(name: String, job: Callable, first: bool = false) -> void:
-	if first:
-		_jobs.push_front(job)
-		_job_names.push_front(name)
-	else:
-		_jobs.append(job)
-		_job_names.append(name)
+## Queues a job of the chunk `chunk` (its key); `first` runs it before the
+## waiting ones (edit swaps). Evicting the chunk drops its waiting jobs
+## (_detach), so a job only ever runs while its chunk is still admitted.
+func queue_job(name: String, chunk: String, job: Callable, first: bool = false) -> void:
+	_jobs.insert(0 if first else _jobs.size(),{"name":name,"chunk":chunk,"job":job})
 
 ## Chunk admission in stages over separate jobs: visual, floor collision
 ## (one per quadrant), step/cliff collision. Only a fully staged body takes part in
 ## the collision-ready check.
 func _admit(row: Dictionary) -> void:
 	var key: String = row.request.chunk_key
-	queue_job("visual",func() -> void:
+	queue_job("visual",key,func() -> void:
 		var body := TerrainPresenter.build_visual(row)
 		if body==null:
 			fail("Terrain border or geometry mismatch")
@@ -237,10 +230,8 @@ func _admit(row: Dictionary) -> void:
 		add_child(body)
 		terrain[key] = body
 		for part in range(TerrainPresenter.FLOOR_PARTS):
-			queue_job("floor",func() -> void:
-				if terrain.get(key)==body: TerrainPresenter.attach_floor(body,part))
-		queue_job("sides",func() -> void:
-			if terrain.get(key)!=body: return
+			queue_job("floor",key,func() -> void: TerrainPresenter.attach_floor(body,part))
+		queue_job("sides",key,func() -> void:
 			TerrainPresenter.attach_sides(body)
 			body.set_meta("staging",false)
 			body.set_meta("attached_frame",Engine.get_physics_frames())
@@ -250,6 +241,12 @@ func _admit(row: Dictionary) -> void:
 				_mark_dirty(key,_all_cells(coord))))
 
 func _detach(key: String) -> void:
+	# The chunk's waiting jobs go with it, plus what a dropped swap would have
+	# cleared: run later they would get a freed body, and a "visual" job would
+	# rebuild the gone chunk (then "Stale collision completion").
+	_jobs = _jobs.filter(func(entry: Dictionary) -> bool: return entry.chunk!=key)
+	_swapping.erase(key)
+	_edit_started.erase(key)
 	_dirty.erase(key)
 	prop_field.detach(key)
 	cover.forget(key)
@@ -334,7 +331,8 @@ func is_open_ground(x: float, z: float) -> bool:
 	var cells := _chunk_cells(x,z)
 	var at := Vector2i(floori(x/2.0),floori(z/2.0))
 	var cell: Dictionary = cells.get(at,{})
-	if cell.is_empty() or cell.kind!="ground" or cell.biome=="beach": return false
+	# Stream beds (water or lava) are no open ground either.
+	if cell.is_empty() or cell.kind!="ground" or cell.biome=="beach" or cell.has("stream"): return false
 	if _edited_cells.has(at): return false
 	if not pool_at(x,z,0.4).is_empty(): return false
 	for step: Vector2i in [Vector2i(-1,0),Vector2i(1,0),Vector2i(0,-1),Vector2i(0,1)]:
@@ -375,8 +373,17 @@ func speed_scale_at(position: Vector3) -> float:
 	# (it never slowed; Field.holds_lake).
 	var cell := cell_at(position.x,position.z)
 	if cell.get("kind","")=="water_shallow" and not (cell.has("stream") and str(cell.get("biome",""))!="water"): return SHALLOW_SPEED
-	# Wading through a pond slows a little less than a lake shore.
+	# Wading through lava or a pond slows a little less than a lake shore.
+	if TerrainAsh.live_lava(self,cell): return POND_SPEED
 	return POND_SPEED if pool_at(position.x,position.z).get("kind","")=="pond" else 1.0
+
+## Inside lava (fragment mobs, TerrainAsh.burns).
+func lava_at(position: Vector3) -> bool:
+	return TerrainAsh.burns(self,cell_at(position.x,position.z),position.y)
+
+## Lava ground at x, z at any height (creatures that burn keep out of it).
+func lava_cell(x: float, z: float) -> bool:
+	return TerrainAsh.live_lava(self,cell_at(x,z))
 
 ## Resident ground under a world position (streaming may lag behind sprinting).
 func has_ground(position: Vector3) -> bool:
@@ -451,8 +458,9 @@ func _collect_rebuilds() -> void:
 			if not WorkerThreadPool.is_task_completed(job.task): continue
 			WorkerThreadPool.wait_for_task_completion(job.task)
 		_rebuilds.erase(key)
+		# The chunk was evicted while its worker ran (its body may be freed).
+		if not is_instance_valid(job.body) or terrain.get(key)!=job.body: continue
 		var body: StaticBody3D = job.body
-		if terrain.get(key)!=body: continue
 		last_rebuild_ms = (Time.get_ticks_usec()-int(job.started))/1000.0
 		if job.group:
 			var pieces: Dictionary = (job.previous as Dictionary).duplicate()
@@ -462,9 +470,8 @@ func _collect_rebuilds() -> void:
 			merged["ring"] = job.ring
 			job["out"] = {"mesh":merged}
 		_swapping[key] = true
-		queue_job("swap",func() -> void:
+		queue_job("swap",key,func() -> void:
 			_swapping.erase(key)
-			if terrain.get(key)!=body: return
 			TerrainPresenter.swap(body,job.out.mesh,job.window,job.only)
 			body.set_meta("edits",job.window)
 			prop_field.hide_cover(body)
@@ -573,8 +580,8 @@ func fail(reason: String) -> void:
 	_rebuilds.clear()
 	_dirty.clear()
 	_swapping.clear()
+	_edit_started.clear()
 	_jobs.clear()
-	_job_names.clear()
 	cover.clear_queue()
 	for body: StaticBody3D in terrain.values():
 		body.collision_layer = 0

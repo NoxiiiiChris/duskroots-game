@@ -23,13 +23,17 @@ extends RefCounted
 ## frozen; UV2.x 1 on falling sheets, UV2.y their height above the water
 ## below (m). Every open (unfrozen) sheet of SPRAY_DROP or more is also noted
 ## in the piece's "falls" for its spray (WaterfallSpray): {at: foot centre,
-## normal (out over the water below), width, drop (m)}. Static helpers on a
-## mesher; pure data.
+## normal (out over the water below), width, drop (m), lava}. Lava cells
+## (TerrainStreams, fragment mobs) draw the same surfaces, falls and pools
+## into surface "lava" (terrain_lava.gdshader, same vertex data); a lava
+## trace's end pours over an edge only onto lava below, never onto bare
+## ground. Static helpers on a mesher; pure data.
 
 const CELL := TerrainContourMesher.CELL
 const STEP := TerrainContourMesher.STEP
 const FINE := TerrainContourMesher.FINE
 const KEY := "stream"
+const LAVA_KEY := "lava"
 ## Water surface above the bed (m), below the banks one step up.
 const LIFT := 0.12
 ## How far (m) upstream a fall is looked for (in steps of the sample grid),
@@ -98,6 +102,10 @@ static func lake_water(info: Dictionary) -> bool:
 static func _frozen(info: Dictionary) -> bool:
 	return str(info.get("biome",""))=="snow"
 
+## Surface key of a stream cell's liquid: water or lava.
+static func key_of(info: Dictionary) -> String:
+	return LAVA_KEY if info.has("lava") else KEY
+
 ## The water over a flat top triangle (`feet`: its corners' distances to
 ## the bank's foot), when it lies on a stream bed; sloped tops get none.
 ## Nothing is allocated before the triangle is known to be wet.
@@ -113,7 +121,7 @@ static func water(m: TerrainContourMesher, p0: Vector3, p1: Vector3, p2: Vector3
 	var tri := [Vector3(p0.x,y,p0.z),Vector3(p1.x,y,p1.z),Vector3(p2.x,y,p2.z)]
 	var colours := []
 	for corner: Vector3 in tri: colours.append(_colour(direction,_foam(m,Vector2(corner.x,corner.z),level,direction),frozen))
-	m.emit_full(KEY,tri,Vector3.UP,Color.WHITE,[Vector2(feet.x,0.0),Vector2(feet.y,0.0),Vector2(feet.z,0.0)],
+	m.emit_full(key_of(info),tri,Vector3.UP,Color.WHITE,[Vector2(feet.x,0.0),Vector2(feet.y,0.0),Vector2(feet.z,0.0)],
 		[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO],1.0,false,colours)
 
 ## Flow direction of a stream cell: from its main inflow to its main outflow;
@@ -154,11 +162,16 @@ static func _pour_source(m: TerrainContourMesher, point: Vector2, normal: Vector
 	if high==TerrainStreams.NONE: return high
 	var info := m.fields.cell(high)
 	if lake_water(info): return TerrainStreams.NONE
-	if flow(info,high).dot(normal)>=FALL_ACROSS: return high
+	# Lava stops at the end of its trace (its lake at an edge) unless lava
+	# lies below.
+	var ends := info.has("lava") and (info.get("out",{}) as Dictionary).is_empty()
+	if not ends and flow(info,high).dot(normal)>=FALL_ACROSS: return high
 	var below := point+normal*SIDE_PROBE
-	if _in_lake(m,below): return high
+	if _in_lake(m,below): return TerrainStreams.NONE if info.has("lava") else high
 	var level := int(m.fields.sample_at(_index(below)).level)
-	return high if level<top and bed_at(m,below,level)!=TerrainStreams.NONE else TerrainStreams.NONE
+	var low := bed_at(m,below,level) if level<top else TerrainStreams.NONE
+	# A liquid pours only onto its own kind below.
+	return high if low!=TerrainStreams.NONE and m.fields.cell(low).has("lava")==info.has("lava") else TerrainStreams.NONE
 
 ## A falling sheet in front of a step where water pours over (pours): onto
 ## the lake's water, a lower stream's or else the ground. `line` from
@@ -182,12 +195,14 @@ static func fall(m: TerrainContourMesher, line: Dictionary, bottom: int, top: in
 	var frozen := _frozen(info)
 	var colour := _colour(flow(info,high),0.0,frozen)
 	if not frozen and drop>=SPRAY_DROP:
-		(m.piece.falls as Array).append({"at":Vector3(mid.x,y0,mid.y),"normal":normal,"width":(line.p0 as Vector2).distance_to(line.p1),"drop":drop})
+		(m.piece.falls as Array).append({"at":Vector3(mid.x,y0,mid.y),"normal":normal,"width":(line.p0 as Vector2).distance_to(line.p1),"drop":drop,
+			"lava":info.has("lava")})
 	var quad := [Vector3(p0.x,y1,p0.y),Vector3(p1.x,y1,p1.y),Vector3(p1.x,y0,p1.y),Vector3(p0.x,y0,p0.y)]
 	var heights := [Vector2(1.0,drop),Vector2(1.0,drop),Vector2(1.0,0.0),Vector2(1.0,0.0)]
 	var facing := Vector3(normal.x,0.0,normal.y)
+	var key := key_of(info)
 	for tri: Array in [[0,1,2],[0,2,3]]:
-		m.emit_full(KEY,[quad[tri[0]],quad[tri[1]],quad[tri[2]]],facing,Color.WHITE,[Vector2(drop,0.0),Vector2(drop,0.0),Vector2(drop,0.0)],
+		m.emit_full(key,[quad[tri[0]],quad[tri[1]],quad[tri[2]]],facing,Color.WHITE,[Vector2(drop,0.0),Vector2(drop,0.0),Vector2(drop,0.0)],
 			[heights[tri[0]],heights[tri[1]],heights[tri[2]]],1.0,false,[colour,colour,colour])
 
 ## Whether the ground from `point` straight to cell `at` stays at or below

@@ -27,7 +27,7 @@
   day and at night. Mountains/landmarks (`d6b4b362`): reachability survey on
   seeds 1-3 (41 / 55 / 67 % within 30 m), `capture_landmarks.gd`; user
   approved the landmark look. Both packages had a Sonnet review, findings
-  fixed. Performance check without foreign load still open.
+  fixed. The performance check followed at the phase end (see below).
 - A4.7 phase end, stone moss and water rework (2026-09-30, `98b7122d`,
   `9bb5c66b`, `de0b88f9`, `12c50c40`): `test_terrain_v6` 41/41 checks green
   (headless, seeds 1-3: determinism, edit limit, open spawn, streams
@@ -38,9 +38,9 @@
   ms per 8 m quadrant (mean grass 2.7 -> 4.5 ms, mountain 2.9 -> 3.9, mouth
   4.6 -> 5.2); captures of mouths in desert, forest and swamp, a stone
   channel at lake level, the waterfall, puddles and grass. The user approved
-  the water ("Sieht gut aus") and the stone moss ("Passt so"). Still open:
-  the performance check on a quiet machine (the user signals when; it also
-  covers the stone moss shader's cost). Details:
+  the water ("Sieht gut aus") and the stone moss ("Passt so"). The
+  performance check followed (below); the stone moss shader's cost moved to
+  the final test before the alpha release. Details:
   [alpha-a47-terrain.md](../../Documentation/progress/alpha-a47-terrain.md).
 - A4.5 follow-ups (2026-09-29): prop stage `capture_prop_stage.gd` presets
   `furniture` and `world` on factor 1 ± 0.15, `creatures` on the target
@@ -1342,4 +1342,33 @@ The existing 37 acceptance IDs are unchanged. R3/M2 and release are not complete
     performance session follows (user decision). Details:
     Documentation/progress/alpha-a47-terrain.md, "Phase-end performance
     check".
+  - Same day, first measurements of the performance session (no game
+    change): a 1280x800 window renders 1280x800 pixels (the ~7 M came from an
+    enlarged window); frame time is resolution-independent (640x400 to
+    2560x1600: 16.8-17.4 ms); the shadow atlas size dominates the shadow
+    cost; the main thread waits 68-76 % of a frame in the GL timestamp
+    query. Then the user deferred performance to a final test before the
+    alpha release (no performance checks during development: frame rate,
+    edit latency, world start). Details:
+    Documentation/progress/performance.md.
+- 2026-09-30 terrain job queue fix (`fix/terrain-job-eviction`): a scratch
+  SceneTree script outside the repo (real app, seed 1; the player hopped
+  10 m every 30 physics frames to (277, 6.25, 343) and back, 2-3 rounds,
+  160-240 hops; optional extra main-thread load per frame lets the job
+  queue lag as on a busy machine).
+  - Before the fix: no errors without extra load (queue peak 14-31 jobs).
+    With 40 ms extra load per frame: 17 freed lambda captures and 7 script
+    errors (`attach_floor(null)`, `attach_sides(null)`). With 80 ms: 142-249
+    freed captures, 155-260 script errors, 4 terrain bodies the runtime no
+    longer tracked, and the world fell back with "Stale collision
+    completion" (2 of 2 runs).
+  - After the fix, same script: 0 freed captures, 0 script errors, 0
+    untracked bodies, world READY in every run (headless and windowed
+    without extra load, headless with 40 and 80 ms extra load).
+  - The one error line left in these runs ("16 resources still in use at
+    exit") comes from the scratch script quitting with the world open; it
+    appears before and after the fix. Under other sessions' machine load
+    (load average ~15 on 10 cores) the 10 s start fail-safe tripped on some
+    first attempts, before and after the fix alike; those runs were
+    repeated.
 

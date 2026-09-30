@@ -1,0 +1,128 @@
+{
+ "sheet": "art/blender/creatures/glutkaefer/reference/glutkaefer_sheet_8dir.webp",
+ "sheet_sha256": "e400c13b13fef594df055abd4c2129c1584b849a6ecda6cb6945a27bd9048b31",
+ "layout": [
+  "S",
+  "SW",
+  "W",
+  "NW",
+  "E",
+  "SE",
+  "N",
+  "NE"
+ ],
+ "views": {
+  "S": {
+   "file": "art/blender/creatures/glutkaefer/reference/views/south.png",
+   "sheet_box": [
+    644,
+    325,
+    818,
+    492
+   ],
+   "size": [
+    174,
+    167
+   ],
+   "sha256": "880b45f987de05e3dba1e3a36c06d81a543efd96e730566e5dccbe0ac833f85b"
+  },
+  "SW": {
+   "file": "art/blender/creatures/glutkaefer/reference/views/southwest.png",
+   "sheet_box": [
+    846,
+    317,
+    1039,
+    487
+   ],
+   "size": [
+    193,
+    170
+   ],
+   "sha256": "5c539c1fc601127b2a541dc10af40bd0b225dc500351cf2dde5383fab0c238b1"
+  },
+  "W": {
+   "file": "art/blender/creatures/glutkaefer/reference/views/west.png",
+   "sheet_box": [
+    1068,
+    317,
+    1241,
+    492
+   ],
+   "size": [
+    173,
+    175
+   ],
+   "sha256": "fbac037a75e30d4d140b47380983c7e9caa34da6489eb86dd67ed9330b4228c2"
+  },
+  "NW": {
+   "file": "art/blender/creatures/glutkaefer/reference/views/northwest.png",
+   "sheet_box": [
+    1275,
+    317,
+    1472,
+    487
+   ],
+   "size": [
+    197,
+    170
+   ],
+   "sha256": "da5bf4e141bfb3b9a2223a7c87859c842349ac0674c35c53ec3b39b85081ab10"
+  },
+  "E": {
+   "file": "art/blender/creatures/glutkaefer/reference/views/east.png",
+   "sheet_box": [
+    657,
+    615,
+    840,
+    768
+   ],
+   "size": [
+    183,
+    153
+   ],
+   "sha256": "ffc8a6ae55e673b2309180defb559439c209da4c9992eaaa219717a2609dc492"
+  },
+  "SE": {
+   "file": "art/blender/creatures/glutkaefer/reference/views/southeast.png",
+   "sheet_box": [
+    863,
+    606,
+    1033,
+    772
+   ],
+   "size": [
+    170,
+    166
+   ],
+   "sha256": "abbef421f5780dafe9bd3c9d5a6f223a5356e46704e5d10bb2494407ac6f5343"
+  },
+  "N": {
+   "file": "art/blender/creatures/glutkaefer/reference/views/north.png",
+   "sheet_box": [
+    1067,
+    599,
+    1240,
+    773
+   ],
+   "size": [
+    173,
+    174
+   ],
+   "sha256": "df9bb32ff5d750a41e1b3d84339f8ea4d6a173166e35dc3c441122fbd48fbf99"
+  },
+  "NE": {
+   "file": "art/blender/creatures/glutkaefer/reference/views/northeast.png",
+   "sheet_box": [
+    1275,
+    607,
+    1474,
+    774
+   ],
+   "size": [
+    199,
+    167
+   ],
+   "sha256": "f43c3a0fc4694bc3bed8448b645ae911b8208f37e0618f56a1f7f912e48722c7"
+  }
+ }
+}

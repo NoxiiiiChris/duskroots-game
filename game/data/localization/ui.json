@@ -1247,6 +1247,22 @@
   "en": "Fibre",
   "de": "Fasern"
  },
+ "MAT_BASALT": {
+  "en": "Basalt",
+  "de": "Basalt"
+ },
+ "MAT_GLIMMER_SHARD": {
+  "en": "Glimmering Shard",
+  "de": "Glimmender Splitter"
+ },
+ "MAT_FROST_DOWN": {
+  "en": "Frost Down",
+  "de": "Frostdaune"
+ },
+ "MAT_SEDIMENT_CORE": {
+  "en": "Sediment Core",
+  "de": "Sedimentkern"
+ },
  "BUILD_STAIRS": {
   "en": "Stairs",
   "de": "Treppe"

@@ -1,0 +1,481 @@
+class_name FragmentMob
+extends CharacterBody3D
+## Shared body of the fragment creatures (Glutkaefer, Eisschnepfe, Kiesel-Molch;
+## user decisions 2026-09-29, Documentation/domains/entities/fragment-mobs-brief.md).
+## Blender-pipeline sprite set (library.json, eight OctantFacing directions),
+## lit like the ground with a glowing band (dr_creature_crack_glow + halo in
+## the fixed element tint), ground footing, health through the Entity record,
+## a small state machine and clip events. The subclasses hold only their AI.
+##
+## Authority: a mob never touches the world state. It emits `struck` (damage +
+## status effects on the player) and `defeated`; MobDirector applies them
+## through DuskrootWorld, so the same mob code can run on a host.
+
+signal struck(mob: FragmentMob, damage: float, effects: Array)
+signal defeated(mob: FragmentMob)
+
+const CRACK_SHADER := preload("res://art/shaders/character/dr_creature_crack_glow.gdshader")
+const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
+const PlayerScript := preload("res://scripts/gameplay/player.gd")
+const ACCELERATION := 10.0
+## Ground clips play at the rate that keeps the feet planted (library.json
+## ground_cycle_m), from MIN_ANIMATION_RATE up to their cap: walks at most
+## 12 fps on the 10 fps grid (like the player's walk), sprints coupled to the
+## speed (like the player's run, user 2026-09-29).
+const MIN_ANIMATION_RATE := 0.5
+const WALK_MAX_RATE := 1.2
+const RUN_MAX_RATE := 4.0
+## Seconds a corpse stays before the spawner removes it.
+const CORPSE_SECONDS := 2.4
+## Hit reaction: the body is shoved this far from the attacker (m).
+const HIT_SHOVE := 0.25
+## A flier this high passes over cliffs, does not block terrain edits and is
+## out of reach of fists and the rift tool (m).
+const FLIGHT_CLEARANCE := 1.0
+## Nominal clip rate; library.json timing_ms holds the real frame durations.
+const CLIP_FPS := 10.0
+## Pixel halo of the glow band (texels).
+const HALO_RADIUS := 1.0
+## roll() resolution.
+const ROLL_STEPS := 10000
+## Shortest walk cycle the ground coupling divides by (s).
+const MIN_CYCLE_SECONDS := 0.05
+## Shortest physics step the travelled speed divides by (s).
+const MIN_DELTA := 0.0001
+## How far beyond its body a creature that burns looks for lava ahead (m).
+const LAVA_LOOKAHEAD := 0.3
+## Individual size (user 2026-09-29): every creature has its own, fixed by its
+## entity id (the same on every host). Most lie between SIZE_MIN and SIZE_MAX,
+## weighted to the middle; an old animal (ELDER_CHANCE) up to ELDER_MAX. The
+## size scales the sprite and body, the attack reach and damage (and the
+## strength of burns and knockbacks) linearly, the health by
+## size^HEALTH_EXPONENT (like the slime classes) and the drops (the spawner).
+## Speeds stay; the walk clips play slower so the feet stay planted.
+const SIZE_MIN := 0.85
+const SIZE_MAX := 1.2
+const ELDER_CHANCE := 0.05
+const ELDER_MAX := 1.3
+const HEALTH_EXPONENT := 1.5
+## Effect kinds whose magnitude is a strength (StatusEffects.DEFS kind).
+const SCALED_EFFECT_KINDS := ["dot","push"]
+
+## Set by the subclass in _init (constants of that creature).
+var data_root := ""
+var pixel_size := 0.0079
+var body_radius := 0.2
+var body_height := 0.4
+var contact_shadow_size := Vector2(0.4,0.2)
+var push_radius := 0.3
+## character.json bands.glow (sRGB 0..255) and the glow strength in the game.
+var glow_colour := Vector3.ZERO
+var glow_strength := 1.4
+## Clips whose playback follows the ground speed -> their rate cap.
+var ground_clips: Dictionary = {}
+## library.json and SpriteFrames per creature, shared by every individual.
+static var _libraries: Dictionary = {}
+
+var entity: Entity
+var player: CharacterBody3D
+var home := Vector3.ZERO
+## (x, z, from_y) -> Dictionary: MobFooting ground (MobDirector.ground).
+var ground_probe: Callable
+## (position) -> bool: in the lava (GeneratedWorld.lava_at); unset = none.
+var lava_probe: Callable
+## (x, z) -> bool: lava ground at any height (GeneratedWorld.lava_cell): a
+## creature that burns in it does not walk in; unset = none.
+var lava_ground: Callable
+## (point) -> bool: ground a hostile creature keeps out of (A4.5: plots and
+## 4 m around lights, as MobDirector gives the slimes); unset = none.
+var avoid: Callable
+var rng_state := 1
+## This individual's size (individual_size), 1 = the modelled size.
+var size_factor := 1.0
+var data: Dictionary
+var visual := AnimatedSprite3D.new()
+var crack_material := ShaderMaterial.new()
+var halo_material := ShaderMaterial.new()
+var contact_shadow: ContactShadow
+var sun_shadow: SpriteSunShadow
+var facing := "south"
+## Sprite lift above the body (m), for fliers (the body stays on the ground).
+var altitude := 0.0
+## Sounds (A8), set by the subclass in _init: state sounds, steps and idle
+## calls through a CreatureVoice (steps count only in `step_states`); per
+## state a sound at the clip's impact event (hit or miss) and one when a
+## strike lands; hurt and death.
+var voice: CreatureVoice
+var step_states: PackedStringArray = []
+var impact_sounds: Dictionary = {}
+var strike_sounds: Dictionary = {}
+var hurt_sound := &""
+var death_sound := &""
+
+## State machine: the subclass implements _tick_<state>(delta) and optionally
+## _enter_<state>(); `state_time` counts seconds in the current state.
+var state := ""
+var state_time := 0.0
+## Clip clock (ms since the current clip started, speed scaled) for events.
+var clip_ms := 0.0
+var _clip_ms_before := 0.0
+var _clip := ""
+var _backwards := false
+var _tick := Callable()
+## The corpse reported `defeated` (once; queue_free lands at the frame end).
+var _reported := false
+var _shown_texture: Texture2D
+var _shown_tint := Color.TRANSPARENT
+
+func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int, size: float = 1.0) -> void:
+	entity = record
+	player = local_player
+	ground_probe = ground
+	rng_state = seed_value|1
+	size_factor = size
+
+## The size of the individual with this entity id (deterministic).
+static func individual_size(entity_id: String) -> float:
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(entity_id+"/size")
+	if random.randf()<ELDER_CHANCE: return random.randf_range(SIZE_MAX,ELDER_MAX)
+	return SIZE_MIN+(SIZE_MAX-SIZE_MIN)*(random.randf()+random.randf())*0.5
+
+func _ready() -> void:
+	add_to_group(GroundCoverField.ACTOR_GROUP)
+	collision_layer = PhysicsLayers.MOBS
+	collision_mask = PhysicsLayers.MOB_MASK
+	var library := _library(data_root)
+	data = library.data
+	if data.is_empty():
+		# Fails closed without its runtime export (the spawner checks first).
+		push_warning("FragmentMob: no library.json in %s" % data_root)
+		set_physics_process(false)
+		set_process(false)
+		return
+	visual.sprite_frames = library.frames
+	pixel_size *= size_factor
+	body_radius *= size_factor
+	body_height *= size_factor
+	contact_shadow_size *= size_factor
+	push_radius *= size_factor
+	visual.pixel_size = pixel_size
+	visual.scale = CardinalFacing.UPRIGHT_SCALE
+	visual.centered = false
+	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	# Lit like the ground it stands on; only the glow band shines, in the
+	# creature's element tint (lit pass + additive pixel halo).
+	crack_material.shader = CRACK_SHADER
+	halo_material.shader = HALO_SHADER
+	for material: ShaderMaterial in [crack_material,halo_material]:
+		material.set_shader_parameter("crack_colour",glow_colour)
+		material.set_shader_parameter("depth_radius",body_radius)
+	crack_material.set_shader_parameter("crack_glow",glow_strength)
+	halo_material.set_shader_parameter("texel_size",Vector2(1.0/float(data.frame_size[0]),1.0/float(data.frame_size[1])))
+	halo_material.set_shader_parameter("halo_radius",HALO_RADIUS)
+	crack_material.next_pass = halo_material
+	visual.material_override = crack_material
+	add_child(visual)
+	sun_shadow = SpriteSunShadow.attach(visual)
+	contact_shadow = ContactShadow.create(contact_shadow_size)
+	add_child(contact_shadow)
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = body_radius
+	capsule.height = maxf(body_radius*2.0,body_height)
+	shape.shape = capsule
+	shape.position.y = capsule.height*0.5
+	add_child(shape)
+	set_meta(GroundCoverField.DEPTH_RADIUS_META,body_radius)
+	set_meta(GroundCoverField.PUSH_RADIUS_META,push_radius)
+	_apply_pivot()
+	set_state(_first_state())
+
+## Whether the runtime export of a creature exists (the spawner fails closed).
+static func library_exists(root: String) -> bool:
+	return FileAccess.file_exists(root+"library.json")
+
+static func _library(root: String) -> Dictionary:
+	if not _libraries.has(root):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json")) if library_exists(root) else null
+		var loaded: Dictionary = parsed if parsed is Dictionary else {}
+		var entry := {"data":loaded,"frames":null,"cycle_seconds":{}}
+		if not loaded.is_empty():
+			var clips := {}
+			var paths := {}
+			for clip: String in loaded.timing_ms:
+				var durations: Array = loaded.timing_ms[clip]
+				entry.cycle_seconds[clip] = durations.reduce(func(sum: float, ms: Variant) -> float: return sum+float(ms)/1000.0,0.0)
+				for direction: String in loaded.directions:
+					var key := clip+"_"+direction
+					clips[key] = {"fps":CLIP_FPS,"loop":bool(loaded.loop.get(clip,true)),"frame_durations_ms":durations}
+					paths[key] = range(durations.size()).map(func(i: int) -> String: return root+clip+"/"+direction+"/frame_%02d.png" % i)
+			entry.frames = SpriteAnimationSystem.build_image_sequences(clips,paths,Vector2(loaded.frame_size[0],loaded.frame_size[1]))
+		_libraries[root] = entry
+	return _libraries[root]
+
+# --- to override -----------------------------------------------------------------
+
+func _first_state() -> String:
+	return "idle"
+
+## Damage factor for a hit carrying `element` (resistances, immunities).
+func damage_factor(_element: String) -> float:
+	return 1.0
+
+## Hit while not dead: interrupts everything with the hurt clip ("recoil"),
+## then continues in _after_recoil(); the subclass may react differently.
+func _on_hurt(_from: Vector3) -> void:
+	set_state("recoil")
+
+func _after_recoil() -> String:
+	return _first_state()
+
+func _enter_recoil() -> void:
+	play_once("hurt")
+
+func _tick_recoil(delta: float) -> void:
+	drive(Vector3.ZERO,0.0,delta)
+	if clip_done("hurt"): set_state(_after_recoil())
+
+## Whether the body blocks terrain edits under it (fliers aloft do not).
+func blocks_edits() -> bool:
+	return altitude<FLIGHT_CLEARANCE
+
+# --- state machine ---------------------------------------------------------------
+
+func set_state(next: String) -> void:
+	state = next
+	state_time = 0.0
+	var tick := "_tick_"+next
+	_tick = Callable(self,tick) if has_method(tick) else Callable()
+	var enter := "_enter_"+next
+	if has_method(enter): call(enter)
+
+func _physics_process(delta: float) -> void:
+	if entity==null or data.is_empty(): return
+	_lava(delta)
+	state_time += delta
+	_clip_ms_before = clip_ms
+	clip_ms += delta*1000.0*visual.speed_scale
+	if _tick.is_valid(): _tick.call(delta)
+	if voice!=null: voice.update(self,state,Vector2(velocity.x,velocity.z).length() if state in step_states else 0.0,delta)
+	if impact_sounds.has(state) and event_now("impact_ms"): _sound(impact_sounds[state])
+
+func alive() -> bool:
+	return entity!=null and entity.alive()
+
+func _tick_dead(_delta: float) -> void:
+	velocity = Vector3.ZERO
+	if state_time>=CORPSE_SECONDS and not _reported:
+		_reported = true
+		defeated.emit(self)
+
+# --- hits ------------------------------------------------------------------------
+
+## A hit from the player (fist or rift tool). Returns the damage dealt.
+func take_hit(amount: float, from: Vector3, element: String = "") -> float:
+	if not alive(): return 0.0
+	var dealt := amount*damage_factor(element)
+	# An immune creature shrugs it off: no shove, no hurt reaction.
+	if dealt<=0.0: return 0.0
+	var away := global_position-from
+	away.y = 0.0
+	if not away.is_zero_approx(): move_and_collide(away.normalized()*HIT_SHOVE)
+	if entity.damage(dealt):
+		_die()
+	else:
+		_sound(hurt_sound)
+		_on_hurt(from)
+	return dealt
+
+## Lava burns a mob on the ground like the player (DuskrootWorld.LAVA_DPS),
+## scaled by its flame factor (the Glutkaefer is immune).
+func _lava(delta: float) -> void:
+	if not alive() or altitude>=FLIGHT_CLEARANCE or not lava_probe.is_valid(): return
+	var factor := damage_factor("flame")
+	if factor>0.0 and lava_probe.call(global_position) and entity.damage(DuskrootWorld.LAVA_DPS*factor*delta): _die()
+
+func _die() -> void:
+	_sound(death_sound)
+	set_state("dead")
+	velocity = Vector3.ZERO
+	play_once("death")
+
+## The player within `reach` (m, body edges) and inside a frontal arc
+## (cosine), measured on the ground plane, on the same level (a player on a
+## floor, roof or ledge above is out of reach, as for the Moosling).
+func player_in_reach(reach: float, arc_cos: float = -1.0) -> bool:
+	if not _player_level(): return false
+	var to := player.global_position-global_position
+	to.y = 0.0
+	if to.length()>reach*size_factor+body_radius+PlayerScript.BODY_RADIUS: return false
+	return arc_cos<=-1.0 or to.normalized().dot(CardinalFacing.screen_to_world(OctantFacing.screen_vector(facing)).normalized())>=arc_cos
+
+## The player on the same level within `radius` (m, centres, grows with the size).
+func player_near(radius: float) -> bool:
+	return _player_level() and player_distance()<=radius*size_factor
+
+func _player_level() -> bool:
+	return is_instance_valid(player) and absf(player.global_position.y-global_position.y)<=MobFooting.CLIMB
+
+## Damage and the strength of burns and pushes grow with the size.
+func strike(damage: float, effects: Array = []) -> void:
+	var scaled := []
+	for effect: Dictionary in effects:
+		var copy := effect.duplicate()
+		if StatusEffects.kind(str(effect.id)) in SCALED_EFFECT_KINDS:
+			copy.magnitude = float(effect.magnitude)*size_factor
+		scaled.append(copy)
+	_sound(strike_sounds.get(state,&""))
+	struck.emit(self,damage*size_factor,scaled)
+
+## Plays a sound at the body (presentation only; none outside the game).
+func _sound(id: StringName) -> void:
+	if id.is_empty(): return
+	var audio := AudioDirector.of(self)
+	if audio!=null: audio.play(id,global_position)
+
+## A hostile creature ignores a player inside ground it keeps out of, and
+## gives up a chase that would lead in (the slime rule, A4.5).
+func player_guarded() -> bool:
+	if not avoid.is_valid() or not is_instance_valid(player): return false
+	var to := to_player()
+	var ahead := global_position+to.normalized()*body_radius*2.0 if not to.is_zero_approx() else global_position
+	return avoid.call(player.global_position) or avoid.call(ahead)
+
+# --- motion ----------------------------------------------------------------------
+
+func roll() -> float:
+	rng_state ^= rng_state<<13
+	rng_state ^= rng_state>>7
+	rng_state ^= rng_state<<17
+	return float((rng_state&0x7fffffff)%ROLL_STEPS)/float(ROLL_STEPS)
+
+func to_player() -> Vector3:
+	if not is_instance_valid(player): return Vector3.ZERO
+	var to := player.global_position-global_position
+	to.y = 0.0
+	return to
+
+func player_distance() -> float:
+	return to_player().length() if is_instance_valid(player) else INF
+
+## Eases toward `direction` * speed, slides, keeps the footing and snaps to
+## the ground. Returns the ground speed actually travelled (m/s). Aloft
+## (altitude >= FLIGHT_CLEARANCE) a flier passes over cliffs and plate edges:
+## no collision, no footing guard; the body follows the ground below.
+func drive(direction: Vector3, speed: float, delta: float, accel: float = ACCELERATION) -> float:
+	var target := Vector2(direction.x,direction.z).normalized()*speed if direction.length_squared()>0.0 else Vector2.ZERO
+	var eased := Vector2(velocity.x,velocity.z).move_toward(target,accel*delta)
+	var aloft := altitude>=FLIGHT_CLEARANCE
+	# A creature that burns in lava stops at its edge (the Glutkaefer wades in).
+	if not aloft and not eased.is_zero_approx() and lava_ground.is_valid() and damage_factor("flame")>0.0:
+		var ahead := Vector2(global_position.x,global_position.z)+eased.normalized()*(body_radius+LAVA_LOOKAHEAD)
+		if lava_ground.call(ahead.x,ahead.y): eased = Vector2.ZERO
+	velocity = Vector3(eased.x,0.0,eased.y)
+	var before := global_position
+	collision_mask = 0 if aloft else PhysicsLayers.MOB_MASK
+	move_and_slide()
+	global_position.y = before.y
+	var travel := (global_position-before) if aloft else MobFooting.guard(self,before,body_radius,ground_probe)
+	travel /= maxf(delta,MIN_DELTA)
+	global_position.y = ground_y(global_position.x,global_position.z)
+	if direction.length_squared()>0.0: face(direction)
+	return Vector2(travel.x,travel.z).length()
+
+func ground_y(x: float, z: float) -> float:
+	if not ground_probe.is_valid(): return global_position.y
+	var hit: Dictionary = ground_probe.call(x,z,global_position.y)
+	return float(hit.position.y) if hit.has("position") else global_position.y
+
+func face(direction: Vector3) -> void:
+	var before := facing
+	facing = OctantFacing.from_world(direction,facing)
+	if facing!=before:
+		_apply_pivot()
+		if not _clip.is_empty() and visual.animation!=_clip+"_"+facing:
+			# Same clip, same frame, new direction; a finished clip stays finished.
+			var frame := visual.frame
+			var playing := visual.is_playing()
+			visual.animation = _clip+"_"+facing
+			visual.frame = frame
+			if playing:
+				if _backwards: visual.play_backwards()
+				else: visual.play()
+
+## The feet stand on the ground in every direction (library.json pivot_by_direction).
+func _apply_pivot() -> void:
+	var pivot: Array = data.get("pivot_by_direction",{}).get(facing,data.pivot)
+	visual.offset = Vector2(-float(pivot[0]),-(float(data.frame_size[1])-float(pivot[1])))
+
+# --- clips -----------------------------------------------------------------------
+
+## Plays a looping clip (kept if already playing); `speed` couples walk-type
+## clips to the ground speed.
+func play_loop(clip: String, ground_speed: float = -1.0) -> void:
+	if _clip!=clip or not visual.is_playing(): _start(clip)
+	if ground_speed>=0.0 and ground_clips.has(clip):
+		var cycle_seconds := float(_library(data_root).cycle_seconds.get(clip,0.0))
+		var metres := float(data.get("ground_cycle_m",{}).get(clip,0.0))*size_factor
+		visual.speed_scale = clampf(ground_speed/(metres/maxf(MIN_CYCLE_SECONDS,cycle_seconds)),MIN_ANIMATION_RATE,float(ground_clips[clip])) if metres>0.0 else 1.0
+	else:
+		visual.speed_scale = 1.0
+
+## Plays a clip once from the start (attacks, hurt, death), also when it is
+## already playing; `backwards` plays it reversed (uncurl = curl backwards).
+func play_once(clip: String, backwards: bool = false) -> void:
+	visual.speed_scale = 1.0
+	_start(clip,backwards)
+
+## A clip missing from the export counts as finished at once, so no state
+## waits on it forever.
+func _start(clip: String, backwards: bool = false) -> void:
+	_clip = clip
+	_backwards = backwards
+	clip_ms = 0.0
+	_clip_ms_before = 0.0
+	visual.stop()
+	if not data.timing_ms.has(clip): return
+	if backwards: visual.play_backwards(clip+"_"+facing)
+	else: visual.play(clip+"_"+facing)
+
+func clip_done(clip: String) -> bool:
+	return _clip==clip and not visual.is_playing()
+
+## Clip events (library.json events.<clip>.<key>, ms): true once in the step
+## where the clip clock crosses the event time.
+func event_now(key: String) -> bool:
+	var ms := event_ms(key)
+	return ms>=0.0 and _clip_ms_before<ms and clip_ms>=ms
+
+## Time of a clip event of the current clip (ms), -1 when it has none.
+func event_ms(key: String) -> float:
+	return float(data.get("events",{}).get(_clip,{}).get(key,-1.0))
+
+## library.json movement weight of the current clip frame (0 without one).
+func clip_weight() -> float:
+	var weights: Array = data.get("movement_weights",{}).get(_clip,[])
+	return float(weights[visual.frame]) if visual.frame<weights.size() else 0.0
+
+func _process(_delta: float) -> void:
+	# Follows the shown animation (also before the first state tick started a
+	# clip), so the glow shaders never sample an unset frame.
+	if data.is_empty() or visual.sprite_frames==null or not visual.sprite_frames.has_animation(visual.animation): return
+	var heights: Array = data.get("height_px",{}).get(_clip,[])
+	var frame := visual.frame
+	var lift := CardinalFacing.upright_metres(float(heights[frame]),visual.pixel_size) if frame<heights.size() else 0.0
+	visual.position.y = lift+altitude
+	if sun_shadow!=null: sun_shadow.sync()
+	if contact_shadow!=null: contact_shadow.follow(maxf(0.0,visual.position.y))
+	# The glow shaders read the current frame; parameters change only on change.
+	var texture := visual.sprite_frames.get_frame_texture(visual.animation,frame)
+	if texture!=_shown_texture:
+		_shown_texture = texture
+		crack_material.set_shader_parameter("frame_texture",texture)
+		halo_material.set_shader_parameter("frame_texture",texture)
+	var tint: Color = Entity.ELEMENT_TINTS.get(entity.primary_element if entity!=null else "",Color.WHITE)
+	if tint!=_shown_tint:
+		_shown_tint = tint
+		crack_material.set_shader_parameter("element_tint",tint)
+		halo_material.set_shader_parameter("element_tint",tint)

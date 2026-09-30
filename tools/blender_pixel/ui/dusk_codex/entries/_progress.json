@@ -26,5 +26,20 @@
     "traces_total": 5,
     "bond_open": 1,
     "resonance": 0.175
+  },
+  "glutkaefer": {
+    "discovered": true,
+    "seen": 6,
+    "defeated": 2
+  },
+  "kieselmolch": {
+    "discovered": true,
+    "seen": 2,
+    "defeated": 0
+  },
+  "eisschnepfe": {
+    "discovered": true,
+    "seen": 3,
+    "defeated": 1
   }
 }

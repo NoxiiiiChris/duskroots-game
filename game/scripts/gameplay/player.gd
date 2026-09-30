@@ -95,6 +95,9 @@ var safe_spawn := WorldRoot.SPAWN
 var terrain_speed_scale := 1.0
 ## Set each physics step by the vitals authority; without one, sprint is free.
 var sprint_allowed := true
+## Status effects (fragment mobs, user go 2026-09-29 for movement changes by
+## effects): speed factor, stagger lock, shove and sway (PlayerStatusBody).
+var status := PlayerStatusBody.new()
 ## Optional authority hook for strenuous actions: func(cost: float) -> bool.
 var stamina_spender: Callable
 var visual: AnimatedSprite3D
@@ -568,7 +571,7 @@ func _update_wedged() -> void:
 	wedged = contacts>=2 and sum.length()>0.01 and sum.normalized().y>=cos(floor_max_angle)
 
 func start_jump() -> bool:
-	if not controls_enabled or action_locked or sitting or showcase_active or jump_active or jump_landing or jump_cooldown>0.0 or not grounded() or not has_directional_clip("jump"):
+	if not controls_enabled or action_locked or sitting or showcase_active or status.staggered or jump_active or jump_landing or jump_cooldown>0.0 or not grounded() or not has_directional_clip("jump"):
 		return false
 	jump_active = true
 	jump_landing = false
@@ -576,7 +579,8 @@ func start_jump() -> bool:
 	jump_state = "sprint_jump" if sprinting() and Vector2(velocity.x,velocity.z).length()>walk_speed() and has_directional_clip("sprint_jump") and spend_stamina(PlayerVitalsState.SPRINT_JUMP_COST) else "jump"
 	# Take off along the intended direction: a player pressed against a step
 	# (eased velocity ~0) still jumps up onto it instead of straight up.
-	var current := Vector3(velocity.x,0,velocity.z)
+	var eased := status.without_push(Vector2(velocity.x,velocity.z))
+	var current := Vector3(eased.x,0,eased.y)
 	jump_motion = desired_motion if desired_motion.length()>current.length() else current
 	# A clip with a ground phase crouches first; the impulse follows in
 	# _physics_process once that crouch has played (or the ground vanishes).
@@ -863,8 +867,8 @@ func _physics_process(delta: float) -> void:
 	move_input = controls_enabled and direction.length_squared()>0.0001
 	seat.track_sprint(delta,sprinting())
 	strike.update(delta,move_input)
-	var movement_blocked := action_locked or sitting or showcase_active
-	var motion := Vector3.ZERO if movement_blocked else movement_vector(direction, sprinting())*terrain_speed_scale
+	var movement_blocked := action_locked or sitting or showcase_active or status.staggered
+	var motion := Vector3.ZERO if movement_blocked else movement_vector(direction, sprinting())*terrain_speed_scale*status.speed_scale
 	# The arc is committed at take-off: input during the jump steers neither the
 	# sprite nor the body, so a jump cannot be turned mid-air.
 	if jump_active:
@@ -874,8 +878,9 @@ func _physics_process(delta: float) -> void:
 		velocity.x = motion.x
 		velocity.z = motion.z
 	else:
-		# Ease toward the target speed: starts, stops and walk<->run blend.
-		var current := Vector2(velocity.x,velocity.z)
+		# Ease toward the target speed: starts, stops and walk<->run blend
+		# (without last step's shove, which is added again below).
+		var current := status.without_push(Vector2(velocity.x,velocity.z))
 		var target := Vector2(motion.x,motion.z)
 		var rate := ACCELERATION if target.length()>=current.length() else DECELERATION
 		current = current.move_toward(target,rate*delta)
@@ -886,6 +891,10 @@ func _physics_process(delta: float) -> void:
 	if (jump_landing or fall_landing) and not move_input:
 		velocity.x = 0.0
 		velocity.z = 0.0
+	# A shove adds on top of the eased motion, so the easing cannot eat it.
+	var shove := status.step_push(jump_active)
+	velocity.x += shove.x
+	velocity.z += shove.z
 	if jump_windup:
 		jump_windup_elapsed += delta
 		if jump_windup_elapsed>=jump_ground_seconds() or not grounded():
@@ -966,6 +975,8 @@ func _physics_process(delta: float) -> void:
 			visual.speed_scale = 1.0
 	apply_idle_breathing(delta,not action_locked and not moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not step_hop_active and not step_land_active and not sitting and not showcase_active)
 	visual.rotation = Vector3.ZERO
+	# Staggered, the figure sways sideways in whole texels (billboards ignore rotation).
+	visual.position = status.sway(delta,visual.pixel_size,CardinalFacing.screen_to_world(Vector2.RIGHT).normalized())
 	sync_occlusion()
 	occluded_outline.flip_h = false
 	occluded_outline.rotation = Vector3.ZERO

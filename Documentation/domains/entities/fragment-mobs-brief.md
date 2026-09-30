@@ -99,10 +99,43 @@ with IK, head). Clips the briefing names: idle, walk, attack, hurt, death,
 plus the special ones above (magma spit, dive, glide, perch, curl up, ram,
 stomp).
 
-## Still to ask in the build session
+## Build-session decisions (user, 2026-09-29, question rounds 3 and 4)
 
-Sizes beside the player (size rule, prop stage), clip list and frame counts
-per clip, health / damage / speed values, spawn rates and group sizes, the
-ash-field look (mockup), how the buff / debuff system shows effects in the
-HUD, drop amounts, the Dämmerkodex entries (texts, hints), and co-op authority
-for status effects.
+Asked at the start of the build session (branch `feature/fragment-mobs`).
+Reference values for the numbers: player 100 health, walk 1.9 / run 3.9 m/s,
+rift slash 22 damage; slime 60 health, 12 contact damage.
+
+| Topic | Decision |
+|---|---|
+| Sizes | **Medium**: Glutkäfer 0.5 m high / 0.9 m long; Eisschnepfe 0.6 m perched / 1.4 m wingspan; Kiesel-Molch 0.45 m high / 1.3 m long. Checked on the prop stage like fox and moosling |
+| Clips | **Complete list** (frame counts from the motion phases; style level per clip chosen later on neutral / deutlich / stark renders). Glutkäfer (8): idle 6, walk 8 (tripod gait), scratch 6, hiss 4, glutsporn 7, magma_spit 10 (1 s telegraph + spit), hurt 3, death 8. Eisschnepfe (10): perch 6 (icicle disguise), hop 6 (ground), takeoff 6, flap 6 (loop), glide 4 (loop), dive 7 (45° dive + strike), frostfieder 8, land 5, hurt 3, death 8. Kiesel-Molch (10): idle 6, walk 8, graze 6, still (rock pose), curl 5 + curled 2 (loop; uncurl = curl backwards), ram_windup 4 (scrape), ram 4 (sprint loop), stomp 8, hurt 3, death 8 |
+| Values | **"Härter"**: health and damage +30 % over the balanced proposal, chase speeds near the player's run. Glutkäfer 104 health, patrol 1.2, chase 3.4 m/s; Glutsporn 18 + burn 4/s for 3 s; magma puddle (below 50 % health) 4 s, 6.5/s, slows 40 %; immune to flame, +25 % damage from water and frost. Eisschnepfe 72 health, glide 3.0, dive 10 m/s; Sturzflug-Stoß 29 (not interruptible); Frostfieder-Hieb 13 + chilled (−35 % speed, 2 s); retreats after 1–2 attacks for 4 s out of reach. Kiesel-Molch 156 health, walk 0.5, ram 4.5 m/s; Granit-Rammstoß 26 + 3 m knockback; Bodenerdbeben 10 + stagger 0.8 s within 2 m; Kiesel-Panzer below 40 % health: −80 % damage for 5 s |
+| Spawns | **As proposed**: Glutkäfer only in ash fields, 60 % of the ash chunks, groups of 2–3; Eisschnepfe on snow ridges, 10 % of the snow chunks, single or a pair; Kiesel-Molch in the stone biome (caves later), 15 % of the stone chunks, single. Respawn like the slime (defeated cooldown) |
+| Drops | **Scarce**: 2–5 units of the material and an 8 % chance of 1 element ingredient |
+| Basalt | **New material Basalt** (buildable, dark grey columnar look, pixel icon, C hybrid look like the other materials); also the ground material of the ash fields |
+| Ingredients | **Stored + one recipe each**: Glimmender Splitter, Frostdaune and Sedimentkern are stored in the matter memory (HUD, fusion list). Discoverable recipes (2 → 1 rule, free trying, +XP): Splitter + Basalt → Obsidian; Frostdaune + Water → Crystal stone; Sedimentkern + Sand → Sandstone. One ingredient yields 4 results (they are rare). Resonance use comes later |
+| Ash fields | **All three variants as a mockup** first: obsidian ash (dark ash, black slag, fine slowly pulsing cracks), ember field (small lava pools, sparks, strong red cracks), cooled (grey ash dunes, cracks glow only at night); the user picks. Style reference `art/references/inspo/biomes/fantasy_biomes_24_tiles.jpg` |
+| Effect HUD | **Icons + figure**: small pixel icons in HUD artefact style below the bars with a stepped duration ring, plus feedback on the player figure itself (embers while burning, rime while chilled, a sway while staggered). No screen filter (post-processing rule) |
+| Dämmerkodex | **Eisklang = Eisschnepfe**: the existing teaser `eisklang` becomes the Eisschnepfe's entry (rune name until discovered). Claude drafts all three cards (kind, home, nature, lore, hint) in German, the user reviews them. Since the merge of `main` (2026-09-30) the entry is `eisschnepfe.json` (the teasers left `main`), every text in German and English |
+| Co-op authority | **Host + saved**: effects live on the host in the world authority next to the vitals (serialisable, in snapshots); the client shows a slow at once and the host corrects it. Running effects are **saved** with the game (save-schema change), which the long avatar buffs (§17) need later |
+| Ash fields (mockup round) | **Mix of A and B** (`artifacts/ash-mockup/ash_fields_mockup.png`): the dark obsidian-ash ground of A, near the lava lakes more glowing cracks and sparks like B |
+| Lava lakes (user addition) | The ash fields get **lava lakes** rendered by a **shader**. Lava **hurts players and mobs** unless they resist (element, buff): inside a lake **25 damage/s plus burn** that lingers; a flame-element player takes 50 % less; a fire-ward buff (the buff system, later the avatars) protects fully; the Glutkäfer is immune. Walking in is allowed but costly |
+| Creature texel density | Rendered at the current creature density (as fox and moosling); A7 re-renders all creatures at the player's density (size rule, 2026-09-29) |
+
+## Review decisions (user, 2026-09-29, clip review and code check)
+
+| Topic | Decision |
+|---|---|
+| Looks and glow | Glutkäfer look C (contrast, clear outer outline like the reference), Eisschnepfe and Kiesel-Molch look A; glow: beetle magma cracks + eyes, bird eyes + chest crystal + wing tips, molch eyes (subtle) |
+| Pose style | **Neutral for all 29 clips** (all three levels rendered side by side in one preview page, `compare.py --creatures`) |
+| Eisschnepfe feet | Flight feet follow the flight lift and move: tucked and lagging the beat in flap and glide, pressed back in the stoop and striking forward in the dive; the death poses lie flat on the ground and are not exaggerated |
+| Walk speeds | The walk clips were too short for the brief's speeds. **Strides doubled**; walks play at most 12 fps, sprints are coupled to the speed (like the player's walk and run). Glutkäfer patrol **0.3 m/s**, chase **0.43 m/s** (the player walks away from it); Kiesel-Molch walk 0.5 m/s, ram **2 m/s** (was 4.5). The values row above is superseded for these speeds |
+| Stagger | Blocks moving, jumping **and attacking** (fist and rift-tool slash) |
+| Natural plates | Ledges and arches wear the **tone of their biome** in all biomes (dark in the ash fields; grove and forest slightly warmer/greener) |
+| Old worlds | No generator version bump: old worlds get ash fields (they are deleted later anyway) |
+| Code-check consequences | Hostile fragments keep out of plots and 4 m around lights (the A4.5 slime rule); a flier aloft is out of reach of fists and the rift tool; reach and the slag puddle count only on the same level; lava removed by an edit or covered by a floor does not burn; drops are seeded per individual |
+| Sizes (checked) | Prop stage `-- fragments`: all three read on the projection of the chosen metric sizes (beetle 0.54 m high / 0.84 m long, bird 0.55 m perched, molch 1.3 m long) |
+| Ash look (in-game review) | The stone set's moss is greyed to ash; fine glowing cracks lie **spread evenly** over the whole ash ground (terrain_top shader, cellular edges warped by noise, patches pulsing in steps); a dense glowing net only right at the lava edge (about 1 m, with the lava rebuild). Basalt and slag boulders come with the props queue |
+| Lava (in-game review) | The round lava decals look unnatural. Wanted (user 2026-09-29/30): **real lava in the terrain**, lakes in **sunk basins** with rock banks, **lava streams** that fall down terrace walls, **uneven ash ground** (mounds and hollows), a **liquid, darker and calmer** surface (red/orange melt, yellow only in thin veins and the shore seam, some drifting crust plates); small steps inside a stream are fine. **Built on the water system of the A4.7 terrain branch** (streams, waterfalls, plunge pools and basins) as a second liquid, after that branch is merged into main (user 2026-09-30); a first lava-cell prototype on the old mesher is kept as a patch for reference. Until then the calmer decal pools stay. Lava keeps hurting at the surface only; creatures that burn keep out of it |
+| Individual size | **Every creature its own size**, fixed by its entity id (the same on every host, new after a respawn): 0.85–1.2 weighted to the middle, an old animal (5 %) up to 1.3. It scales sprite and body, attack reach, damage and the strength of burns and knockbacks (linear), health (size^1.5, like the slime classes) and the drops (matter amount and ingredient chance). Speeds stay; walks play slower so the feet stay planted (`FragmentMob.individual_size`) |
+| Lava rebuild (2026-09-30) | Built on the A4.7 water system and **approved**: lava springs in the ash fields, lava traces on inner ash (a cracked ash rim all round), every trace ending in a rounded lava lake, falls with a glowing curtain and embers, plunge pools, lava beds 2 steps deep, uneven ash ground. Frequency **as built** (nearly every ash field has a lava stream with a lake); **no lava within 48 m of the spawn**; water streams **end before the ash in a small basin** |

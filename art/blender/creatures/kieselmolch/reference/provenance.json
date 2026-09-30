@@ -1,0 +1,114 @@
+{
+ "sheet": "art/blender/creatures/kieselmolch/reference/kieselmolch_sheet_8dir.webp",
+ "sheet_sha256": "1c0340ee39f4913a1e6f9fad70ff19bce2e5b0924dcae94830430064d2ad596a",
+ "layout": [
+  "S",
+  "SE",
+  "E",
+  "_",
+  "N",
+  "NE",
+  "W",
+  "SW"
+ ],
+ "views": {
+  "S": {
+   "file": "art/blender/creatures/kieselmolch/reference/views/south.png",
+   "sheet_box": [
+    23,
+    170,
+    200,
+    434
+   ],
+   "size": [
+    177,
+    264
+   ],
+   "sha256": "02bdeb7e8f72adb2c68e6faed42b286779a668ea5e45a1c195ceff5e99870258"
+  },
+  "SE": {
+   "file": "art/blender/creatures/kieselmolch/reference/views/southeast.png",
+   "sheet_box": [
+    233,
+    188,
+    460,
+    450
+   ],
+   "size": [
+    227,
+    262
+   ],
+   "sha256": "aa76af30602ea3dd169a1aad6018fbe98738adecebd2b064a6c68b9b409a5f2f"
+  },
+  "E": {
+   "file": "art/blender/creatures/kieselmolch/reference/views/east.png",
+   "sheet_box": [
+    466,
+    201,
+    774,
+    447
+   ],
+   "size": [
+    308,
+    246
+   ],
+   "sha256": "da5f6878cdc8a877941de6b55b32a1ba51eb3e776279ff4456adefb5374ec052"
+  },
+  "N": {
+   "file": "art/blender/creatures/kieselmolch/reference/views/north.png",
+   "sheet_box": [
+    20,
+    559,
+    202,
+    829
+   ],
+   "size": [
+    182,
+    270
+   ],
+   "sha256": "e70f4986f5d195d4aa21666f5a30c8b6790399ec37f1bcc8676c63203d5aa302"
+  },
+  "NE": {
+   "file": "art/blender/creatures/kieselmolch/reference/views/northeast.png",
+   "sheet_box": [
+    233,
+    597,
+    453,
+    830
+   ],
+   "size": [
+    220,
+    233
+   ],
+   "sha256": "8747051179bf59d6592f1af2b5ac4caaa0b326a18d252db67beb4a62fb7cebfd"
+  },
+  "W": {
+   "file": "art/blender/creatures/kieselmolch/reference/views/west.png",
+   "sheet_box": [
+    474,
+    574,
+    770,
+    806
+   ],
+   "size": [
+    296,
+    232
+   ],
+   "sha256": "675457218c7a3020b1e247cc24e534650369cdbec26956ae704574a7b5e63afb"
+  },
+  "SW": {
+   "file": "art/blender/creatures/kieselmolch/reference/views/southwest.png",
+   "sheet_box": [
+    779,
+    575,
+    1003,
+    834
+   ],
+   "size": [
+    224,
+    259
+   ],
+   "sha256": "3612266f56f83d1bcd9672b083be4bc04917fb97c2b82afa86243bfe23eb5f8c"
+  }
+ }
+}

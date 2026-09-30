@@ -1,0 +1,60 @@
+{
+  "layout": "being",
+  "order": 5,
+  "name": {
+    "de": "Glutkäfer",
+    "en": "Ember Beetle"
+  },
+  "kind": {
+    "de": "Aschenläufer · Fragment",
+    "en": "Ash runner · Fragment"
+  },
+  "level": 6,
+  "element": "flame",
+  "elements": [
+    "flame"
+  ],
+  "sprite": "glutkaefer/v1",
+  "hearts": 3,
+  "stats": [
+    4,
+    4,
+    3
+  ],
+  "variants": [
+    {
+      "sprite": "glutkaefer/v1",
+      "element": "flame",
+      "hidden": false
+    },
+    {
+      "sprite": "glutkaefer/v1",
+      "element": null,
+      "hidden": true
+    }
+  ],
+  "home": {
+    "de": "Aschefelder",
+    "en": "Ash fields"
+  },
+  "size": {
+    "de": "0,9 m lang",
+    "en": "0.9 m long"
+  },
+  "nature": {
+    "de": "Revierhaltend",
+    "en": "Territorial"
+  },
+  "rule": {
+    "de": "Immer Flamme",
+    "en": "Always flame"
+  },
+  "lore": {
+    "de": "Ein Splitter Pyrathos'. Wo er über die Asche schabt, glimmt sie wieder auf. Wasser und Frost fürchtet er.",
+    "en": "A splinter of Pyrathos. Where it scrapes across the ash, the ash starts to glow again. It fears water and frost."
+  },
+  "hint": {
+    "de": "In den Aschefeldern glimmt der Boden nach. Manchmal glimmt er zurück.",
+    "en": "In the ash fields the ground keeps glowing. Sometimes it glows back."
+  }
+}

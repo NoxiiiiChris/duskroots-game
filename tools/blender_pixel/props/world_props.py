@@ -180,6 +180,10 @@ PACK_WEIGHTS = {
     "stone": {"bush": 3, "rock": 166, "tree": 22}, "swamp": {"bush": 24, "rock": 18, "tree": 27},
 }
 
+# Biomes without pack props that take another biome's rocks and crystals at the same weights, no plants
+# (the ash fields of the fragment mobs, user 2026-09-29).
+ROCKS_LIKE = {"ash": "stone"}
+
 
 def split_index(name: str) -> int:
     return int(name.rsplit("_", 1)[1])
@@ -892,6 +896,11 @@ def catalogue_entries(built: dict) -> list[dict]:
         each = max(1, min(100, round(total / len(stems))))
         for stem in stems:
             weights[stem][biome] = each
+    for stem, b in built.items():
+        if b["job"]["category"] == "rock":
+            for biome, source in ROCKS_LIKE.items():
+                if source in weights[stem]:
+                    weights[stem][biome] = weights[stem][source]
     entries = []
     for stem, b in sorted(built.items()):
         job = b["job"]

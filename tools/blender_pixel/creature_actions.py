@@ -1,0 +1,136 @@
+"""Shared Blender Action building for the creature_master creatures (runs inside Blender).
+
+A creature's actions.py only holds its key poses (ACTION_KEYS: action name -> {timeline frame: pose}); this
+module keys them. Binding style (user 2026-09-25/26): every exported frame is its own key pose, keys are
+CONSTANT (stepped, checked per fcurve) and at least 2 timeline frames apart at 24 fps; durations on the
+10 fps grid live in character.json "animations". Exaggeration comes from the per-animation "pose_style"
+(body = angles and body offsets, squash = scale deviation, stride = IK control offsets), applied by stylize.
+
+Pose = {bone: {"rot": (x, y, z) degrees local XYZ, "loc": (x, y, z) m, "scale": (x, y, z)}}; a pose with the
+key "_fixed" is keyed without stylization.
+"""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import bpy
+
+CHANNELS = ("location", "rotation_euler", "scale")
+DEFAULT_STYLE = {"body": 1.0, "squash": 1.0, "stride": 1.0}
+SCALE_LIMITS = (0.1, 2.2)
+MIN_KEY_GAP = 2
+
+
+def squash(k: float) -> tuple[float, float, float]:
+    """Volume-keeping squash (k < 1) / stretch (k > 1) of a bone's length axis (local Y)."""
+    w = 1.0 / math.sqrt(k)
+    return (w, k, w)
+
+
+def keyed(poses: list[dict], step: int = 2, start: int = 1) -> dict[int, dict]:
+    """Poses on the timeline, `step` frames apart from `start`."""
+    return {start + step * i: pose for i, pose in enumerate(poses)}
+
+
+def stylize(pose: dict, style: dict) -> dict:
+    """Exaggerates a pose; "_add" {bone: {"loc": ...}} is added afterwards unscaled (e.g. a flight lift that
+    the game compensates exactly)."""
+    add = pose.get("_add", {})
+    pose = {b: ch for b, ch in pose.items() if b != "_add"}
+    out = _stylize(pose, style)
+    for bone, ch in add.items():
+        base = out.setdefault(bone, {})
+        base["loc"] = tuple(a + b for a, b in zip(base.get("loc", (0, 0, 0)), ch["loc"]))
+    return out
+
+
+def _stylize(pose: dict, style: dict) -> dict:
+    if "_fixed" in pose:
+        return {b: ch for b, ch in pose.items() if b != "_fixed"}
+    out = {}
+    for bone, ch in pose.items():
+        ch = dict(ch)
+        k = style["stride"] if bone.startswith("IK_") else style["body"]
+        if "rot" in ch:
+            ch["rot"] = tuple(a * style["body"] for a in ch["rot"])
+        if "loc" in ch:
+            ch["loc"] = tuple(v * k for v in ch["loc"])
+        if "scale" in ch:
+            ch["scale"] = tuple(min(SCALE_LIMITS[1], max(SCALE_LIMITS[0], 1.0 + (v - 1.0) * style["squash"]))
+                                for v in ch["scale"])
+        out[bone] = ch
+    return out
+
+
+def _set(pb, ch: dict) -> None:
+    pb.location = ch.get("loc", (0, 0, 0))
+    pb.rotation_euler = tuple(math.radians(a) for a in ch.get("rot", (0, 0, 0)))
+    pb.scale = ch.get("scale", (1, 1, 1))
+
+
+def _key_all(rig, frame: int, pose: dict, bones: list[str]) -> None:
+    for name in bones:
+        pb = rig.pose.bones[name]
+        pb.rotation_mode = "XYZ"
+        _set(pb, pose.get(name, {}))
+        for c in CHANNELS:
+            pb.keyframe_insert(c, frame=frame)
+
+
+def fcurves(action):
+    """F-curves of a (Blender 4.4+ layered or legacy) action."""
+    if hasattr(action, "layers") and action.layers:
+        for layer in action.layers:
+            for strip in layer.strips:
+                for bag in strip.channelbags:
+                    yield from bag.fcurves
+    else:
+        yield from action.fcurves
+
+
+def build_action(rig, name: str, keys: dict[int, dict], spec: dict, style: dict | None = None) -> bpy.types.Action:
+    style = {**DEFAULT_STYLE, **(style or {})}
+    keys = {f: stylize(p, style) for f, p in keys.items()}
+    frames = sorted(keys)
+    if any(b - a < MIN_KEY_GAP for a, b in zip(frames, frames[1:])):
+        raise ValueError(f"{name}: keys must be at least {MIN_KEY_GAP} frames apart")
+    unknown = {b for p in keys.values() for b in p} - {pb.name for pb in rig.pose.bones}
+    if unknown:
+        raise ValueError(f"{name}: unknown bones {sorted(unknown)}")
+    old = bpy.data.actions.get(name)
+    if old:
+        bpy.data.actions.remove(old)
+    rig.animation_data_create()
+    rig.animation_data.action = None
+    # key every bone so a pose never inherits another pose's channels
+    bones = sorted(pb.name for pb in rig.pose.bones if pb.name != "ROOT")
+    for f in frames:
+        _key_all(rig, f, keys[f], bones)
+    if spec.get("loop"):
+        _key_all(rig, spec["frame_end"] + 1, keys[frames[0]], bones)  # seamless loop
+    action = rig.animation_data.action
+    action.name = name
+    for fc in fcurves(action):
+        for kp in fc.keyframe_points:
+            kp.interpolation = "CONSTANT"
+    bad = [fc.data_path for fc in fcurves(action) if any(kp.interpolation != "CONSTANT" for kp in fc.keyframe_points)]
+    if bad:
+        raise ValueError(f"{name}: non-CONSTANT keys on {bad[:3]}")
+    action.use_fake_user = True
+    action.frame_range = (spec["frame_start"], spec["frame_end"])
+    action.use_frame_range = True
+    rig.animation_data.action = None
+    for pb in rig.pose.bones:
+        _set(pb, {})
+    return action
+
+
+def build_all(rig, char_dir: Path, action_keys: dict[str, dict[int, dict]], style: dict | None = None) -> list[str]:
+    """Every animation of character.json; `style` overrides each animation's own "pose_style" (comparison
+    variants), absent = neutral."""
+    char = json.loads((char_dir / "character.json").read_text())
+    return [build_action(rig, spec["action"], action_keys[spec["action"]], spec,
+                         style if style is not None else spec.get("pose_style")).name
+            for spec in char["animations"].values()]

@@ -4,6 +4,7 @@
   "blend": "art/blender/characters/rifthollow/rifthollow_master.blend",
   "direction_root": "RIFTHOLLOW_ROOT",
   "rig": "RIFTHOLLOW_RIG",
+  "prefix": "RIFTHOLLOW",
   "bands": {
     "deep": [
       5,

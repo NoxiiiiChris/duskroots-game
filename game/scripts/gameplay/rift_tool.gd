@@ -557,8 +557,9 @@ func read_trace(actor: String, ancient: String) -> bool:
 	return true
 
 func _slash() -> void:
-	# A strike still in its wind-up/contact holds the next one (no double slash).
-	if _cooldown>0.0 or app.player.strike.locked(): return
+	# A staggered player cannot strike (user 2026-09-29); a strike still in its
+	# wind-up/contact holds the next one (no double slash).
+	if _cooldown>0.0 or app.player.status.staggered or app.player.strike.locked(): return
 	var vitals: PlayerVitalsState = app.session.world.player_vitals("local")
 	if vitals==null or not app.session.world.spend_rift_energy("local",vitals.rift_energy_max/SLASHES_PER_POOL):
 		say(DuskrootLocale.t("TOOL_NO_ENERGY"))

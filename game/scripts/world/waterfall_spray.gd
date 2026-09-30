@@ -8,6 +8,8 @@ extends CPUParticles3D
 ## switches emitting on near the view focus. The droplets are unshaded (the
 ## foot usually lies in the cliff's shadow): white by day, dimmed toward
 ## NIGHT_TINT at night, where they shimmer faintly (user 2026-09-29).
+## A lava fall (fragment mobs) throws embers instead: fewer, slower, in the
+## lava's hot tones, glowing the same by day and night.
 
 const GROUP := "waterfall_spray"
 const ACTIVE_METRES := 26.0
@@ -43,9 +45,16 @@ const TONES := [Color(0.886,0.949,0.918),Color(0.847,0.957,0.933),Color(0.459,0.
 ## their tone.
 const NIGHT_TINT := Color(0.32,0.38,0.55)
 const SHIMMER := 0.35
+## Embers of a lava fall: their share of the droplet count, speed (m/s at a
+## 1 m drop) and tones (terrain_lava.gdshader hot, bright, molten).
+const EMBER_SHARE := 0.5
+const EMBER_SPEED := Vector2(0.5,1.2)
+const EMBER_TONES := [Color(1.0,0.85,0.45),Color(1.0,0.6,0.18),Color(0.9,0.35,0.08)]
 
 static var _mesh: QuadMesh
+static var _ember_mesh: QuadMesh
 static var _ramp: Gradient
+static var _ember_ramp: Gradient
 static var _night := -1.0
 
 ## The falls noted in a chunk's mesh pieces, in cell order.
@@ -64,8 +73,9 @@ static func create_all(falls: Array) -> Array[WaterfallSpray]:
 		for foot: Dictionary in feet:
 			var at_foot: Vector3 = foot.at
 			var here: Vector3 = fall.at
-			# Sheets facing apart (a pool between two falls) stay apart.
-			if (foot.normal as Vector2).dot(fall.normal)<0.0: continue
+			# Sheets facing apart (a pool between two falls) stay apart, and
+			# lava never joins water.
+			if (foot.normal as Vector2).dot(fall.normal)<0.0 or bool(foot.lava)!=bool(fall.lava): continue
 			if Vector2(here.x-at_foot.x,here.z-at_foot.z).length()<JOIN_METRES+float(foot.width)*0.5 and absf(here.y-at_foot.y)<JOIN_HEIGHT:
 				var weight := float(foot.width)
 				var width := float(fall.width)
@@ -75,7 +85,8 @@ static func create_all(falls: Array) -> Array[WaterfallSpray]:
 				foot.drop = maxf(float(foot.drop),float(fall.drop))
 				joined = true
 				break
-		if not joined: feet.append({"at":fall.at,"normal":(fall.normal as Vector2)*float(fall.width),"width":fall.width,"drop":fall.drop})
+		if not joined: feet.append({"at":fall.at,"normal":(fall.normal as Vector2)*float(fall.width),"width":fall.width,"drop":fall.drop,
+			"lava":fall.lava})
 	var result: Array[WaterfallSpray] = []
 	for foot: Dictionary in feet: result.append(_create(foot))
 	return result
@@ -85,18 +96,19 @@ static func set_night(night: float) -> void:
 	var dark := clampf(night,0.0,1.0)
 	if dark==_night: return
 	_night = dark
-	var material := _droplet().material as StandardMaterial3D
+	var material := _quad(false).material as StandardMaterial3D
 	material.albedo_color = Color.WHITE.lerp(NIGHT_TINT,dark)*(1.0+SHIMMER*dark)
 
 static func _create(foot: Dictionary) -> WaterfallSpray:
 	var normal := (foot.normal as Vector2).normalized()
 	var width := float(foot.width)
 	var strength := sqrt(float(foot.drop)/DROP_REF)
+	var lava := bool(foot.lava)
 	var emitter := WaterfallSpray.new()
 	emitter.name = "Spray"
 	emitter.add_to_group(GROUP)
-	emitter.mesh = _droplet()
-	emitter.amount = clampi(roundi(width*PER_METRE*strength),COUNT.x,COUNT.y)
+	emitter.mesh = _quad(lava)
+	emitter.amount = clampi(roundi(width*PER_METRE*strength*(EMBER_SHARE if lava else 1.0)),COUNT.x,COUNT.y)
 	emitter.lifetime = LIFETIME
 	emitter.randomness = 1.0
 	emitter.local_coords = false
@@ -109,33 +121,49 @@ static func _create(foot: Dictionary) -> WaterfallSpray:
 	emitter.emission_box_extents = Vector3(width*0.5,LIFT,BOX_DEPTH)
 	emitter.direction = Vector3(0.0,LAUNCH.x,LAUNCH.y)
 	emitter.spread = SPREAD
-	emitter.initial_velocity_min = SPEED.x*strength
-	emitter.initial_velocity_max = SPEED.y*strength
+	var speed := EMBER_SPEED if lava else SPEED
+	emitter.initial_velocity_min = speed.x*strength
+	emitter.initial_velocity_max = speed.y*strength
 	emitter.gravity = Vector3(0.0,-GRAVITY,0.0)
-	emitter.color_initial_ramp = _tones()
+	emitter.color_initial_ramp = _ember_tones() if lava else _tones()
 	emitter.scale_amount_min = SCALE_SPREAD.x
 	emitter.scale_amount_max = SCALE_SPREAD.y
 	emitter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return emitter
 
-static func _droplet() -> QuadMesh:
-	if _mesh!=null: return _mesh
-	_mesh = QuadMesh.new()
-	_mesh.size = Vector2.ONE*TEXELS/PX_PER_METRE
+## The droplet quad, or the ember quad (its own material, so the droplets'
+## night tint never dims it).
+static func _quad(lava: bool) -> QuadMesh:
+	if lava:
+		if _ember_mesh==null: _ember_mesh = _particle()
+		return _ember_mesh
+	if _mesh==null: _mesh = _particle()
+	return _mesh
+
+static func _particle() -> QuadMesh:
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2.ONE*TEXELS/PX_PER_METRE
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.vertex_color_use_as_albedo = true
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_mesh.material = material
-	return _mesh
+	mesh.material = material
+	return mesh
 
 ## Droplet tones, picked at random per droplet.
 static func _tones() -> Gradient:
-	if _ramp!=null: return _ramp
-	_ramp = Gradient.new()
-	_ramp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
-	_ramp.offsets = PackedFloat32Array([0.0,0.5,0.8])
-	_ramp.colors = PackedColorArray(TONES)
+	if _ramp==null: _ramp = _ramp_of(TONES)
 	return _ramp
+
+static func _ember_tones() -> Gradient:
+	if _ember_ramp==null: _ember_ramp = _ramp_of(EMBER_TONES)
+	return _ember_ramp
+
+static func _ramp_of(tones: Array) -> Gradient:
+	var ramp := Gradient.new()
+	ramp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	ramp.offsets = PackedFloat32Array([0.0,0.5,0.8])
+	ramp.colors = PackedColorArray(tones)
+	return ramp

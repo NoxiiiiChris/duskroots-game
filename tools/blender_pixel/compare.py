@@ -373,7 +373,12 @@ def build_compare() -> Path:
 
 
 if __name__ == "__main__":
-    if "--creature" in sys.argv:
+    if "--creatures" in sys.argv:
+        import creature_compare
+        names = sys.argv[sys.argv.index("--creatures") + 1].split(",")
+        group = sys.argv[sys.argv.index("--name") + 1] if "--name" in sys.argv else "_".join(names)
+        print(creature_compare.build_group_compare(group, names))
+    elif "--creature" in sys.argv:
         import creature_compare
         print(creature_compare.build_creature_compare(sys.argv[sys.argv.index("--creature") + 1]))
     else:

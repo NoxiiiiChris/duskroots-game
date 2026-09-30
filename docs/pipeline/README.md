@@ -37,7 +37,7 @@ from the brief. It does not replace the brief.
 
 ### Known technical issues
 - Colours: `character.json` `bands` is the single colour source for the material and the post-processing. The frames contain exactly those 7 colours.
-- The Blender MCP sandbox forbids `read_factory_settings`; `build_master.reset_scene()` clears datablocks instead.
+- The Blender MCP sandbox forbids `read_factory_settings`; `master_common.reset_scene()` clears datablocks instead.
 - A save fails with "Unable to change object mode while transforming" if a transform is active in the Blender UI. Retry after the UI is idle.
 
 ### Parallel-integration concerns
@@ -67,7 +67,7 @@ build.py (Pillow)       raw (2× supersampled) → alpha {0,255} → pixelize (m
 | `compare.py` | `build/sprites/compare.html`: resolution variants (128/160/192/256) × face offsets side by side with the reference; synchronised playback, directions, zoom, backgrounds. Glow = the game shader `dr_character_white_glow.gdshader` translated to WebGL2 at page-build time (defaults from `player.gd`, element palettes from `element_matrix.gd`). Serve `build/sprites/` (launch config `sprite-compare`, port 8765) |
 | `dev_iterate.py`, `preview_static.py` | MCP authoring loop (rebuild, then static turnaround and clay) |
 
-Phase 2 reuse: add `characters/<name>/{character.json, build_master.py, actions.py}`. The profile, render rig, post-processing, sheets and QA stay unchanged.
+Phase 2 reuse: add `characters/<name>/{character.json, build_master.py, actions.py}` (a GLB creature uses the shared creature kit below). The profile, render rig, post-processing, sheets and QA stay unchanged.
 
 ## RIFTHOLLOW_MASTER
 
@@ -179,7 +179,7 @@ User decisions 2026-09-26, each asked with options (full list in
 | Topic | Decision |
 |---|---|
 | Model | User GLB (`art/blender/creatures/moosling/source/moosling_source.glb`), UniRig armature and stray Icosphere dropped, height 81 px (reference South), centred on the ground contact |
-| Look | Full colour: baked base colour x toon light steps, snapped to a 32-colour palette derived from the reference (`derive_palette.py`, `style.prequantize` in pixelpost); large white flower patches reduced to small groups; cracks = GLB cracks (local-contrast mask, not on saturated moss/antler highlights) + the South reference Y crack projected onto the belly |
+| Look | Full colour: baked base colour x toon light steps, snapped to a 32-colour palette derived from the reference (`creature_reference.py moosling --palette 32`, `style.prequantize` in pixelpost); large white flower patches reduced to small groups; cracks = GLB cracks (local-contrast mask, not on saturated moss/antler highlights) + the South reference Y crack projected onto the belly |
 | Rig | Own rig: COG, BODY, HEAD, ANTLER.L/R, THIGH/SHIN/FOOT.L/R with foot IK, MOSS.L/R/B; procedural spatial weights (the GLB is a patchwork of ~3200 loose shells, so weights must be smooth functions of position) |
 | Frame | 112x112, profile `duskroot_pixel_creature_112` (pipeline pixel density), game PIXEL_SIZE 0.0105 (0.02 until the 2026-09-29 size check), pivot per direction from the rest frame (`library.json` `pivot_by_direction`, 102 S .. 107 E/W) |
 | Clips | idle 6x300 ms (neutral), walk waddle 8x100 ms (deutlich, 0.2205 m/loop at the 0.9 m size), tame one-shot joy jump 7 poses 1.0 s (neutral, game lifts 0/3/10/12 px), flee crouched run 6x100 ms (deutlich, 0.2646 m/loop), curious head-tilt loop 8x200 ms (neutral); 8 directions, OctantFacing; CONSTANT keys checked per fcurve |
@@ -240,6 +240,53 @@ python3 tools/blender_pixel/build.py fadenfuchs static idle walk flee curious si
 python3 tools/blender_pixel/creature_export.py fadenfuchs --version v1
 python3 tools/blender_pixel/creature_export.py fadenfuchs --version v1 --variant juvenile
 Godot --path game --script res://tests/capture_fadenfuchs_review.gd -- <tag>   # in-game review shots
+```
+
+## Fragment mobs (Glutkäfer, Eisschnepfe, Kiesel-Molch; branch `feature/fragment-mobs`, 2026-09-29)
+
+User brief and decisions: `Documentation/domains/entities/fragment-mobs-brief.md`. Sources: the
+user's Meshy GLBs (generic UniRig auto-rig, ~20 k faces, 4096² textures, no animations; LFS in
+`art/blender/creatures/<id>/source/`) and their 8-view reference sheets.
+
+**Shared creature kit** (the fragment mobs build entirely from it; the Fadenfuchs and Moosling keep their own
+body import, texture masks and weights but use its helpers, material and (fox) rig; the Slime and Rifthollow
+builders use `master_common.py`. Every approved character was checked structurally and pixel-identical against
+its runtime frames after the move, 2026-09-29/30):
+
+| Tool | Role |
+|---|---|
+| `tools/blender_pixel/creature_master.py` | master scene from character.json: GLB import (sha256 and drop list checked), real-size scaling at the game texel density (`real_scale` m per GLB unit, `game_pixel_size`), centre on the feet / the body / named joints, textures, actions; `--save`, `--save-copy`, `--style` |
+| `tools/blender_pixel/creature_material.py` | toon material (light steps x base colour, glow texels in the exact energy band) and the glow mask from colour rules limited by UniRig weights (`glow`) |
+| `tools/blender_pixel/creature_rig.py` | own named rig from UniRig joints (`rig_setup`: bones, leg IK with poles at `pole_offset`), `bind` (`weight_map` incl. `_idw` body weights, `weight_regions`) |
+| `tools/blender_pixel/master_common.py` | helpers for every master builder: scene (`reset_scene`, `ensure_collection`, `move_to_collection`) and direction root (`new_scene`, needs character.json `prefix` and `direction_root`), `save_blend_copy`, texture I/O (`save_png`, `image_pixels`, GLB `base_texture`, `drop_glb_images`), `luma`/`hsv`/`srgb_to_linear`/`band_rgba`, `constant_ramp`, `smoothstep`, `segment_distance`, `calibrate_pole`, `finish_rig`, `assign_weights` |
+| `tools/blender_pixel/creature_actions.py` | stepped CONSTANT keying, pose styles, loop keys; poses may carry an unscaled `_add` (flight lift) |
+| `tools/blender_pixel/creature_reference.py` | cuts an 8-view sheet (magenta key or flood fill, `cuts_x`; transparent sheets by `search_boxes`, Fadenfuchs), frames the views at the render's South height, derives the palette (also from a pre-cut `reference_dir`, Moosling) |
+| `tools/blender_pixel/model_gate.py` | clay / pixel / reference sheet (`--looks`: look variants) |
+| `tools/blender_pixel/style_variants.py` | every clip in neutral / deutlich / stark for the user's choice (compare page `compare.py --creature <id>`, "alle Clips" view) |
+| `pixelpost` style keys | `grade`, `chunky`, `outline_mode: outer`, `energy_mode: area` (absent = unchanged output; the fox idle stays pixel-identical) |
+
+Decisions per gate (full list in each `character.json` "decisions"):
+
+| Gate | Decision |
+|---|---|
+| Sizes | Glutkäfer 0.54 × 0.84 m (0.94 m wide incl. legs), Eisschnepfe ~0.55 m perched / ~1.6 m span, Kiesel-Molch 1.3 m long; game PIXEL_SIZE 0.0079 (fox density; A7 re-renders every creature at the player's density) |
+| Model gate | GLBs unchanged; frames 160 (beetle, anchor row 116), 256 (bird, row 204), 192 (newt, row 140, centred on the body) |
+| Look | Glutkäfer C (chunky + contrast grade) with a clear 1-px outer outline like the reference (user); Eisschnepfe and Kiesel-Molch A (standard) |
+| Glow (game crack glow in the element tint) | beetle magma cracks + eyes; bird eyes, chest crystal and wing-tip rime; newt eyes only, subtle (glow 0.6) |
+| Rig gate | approved from the clay stress sheets (hexapod with mandibles, fore claws and wing-case regions; bird with three-segment wings, feather bones on the hand, tucked legs; newt with snaking spine, three-bone tail) |
+| Clips | beetle idle 6, walk 8 (tripod), scratch 6, hiss 4, glutsporn 7, magma_spit 10; bird perch 6, hop 6, takeoff 6, flap 6, glide 4, dive 7, frostfieder 8, land 5; newt idle 6, walk 8, graze 6, still 1, curl 5 (+ backwards = uncurl), curled 2, ram_windup 4, ram 4, stomp 8; each hurt 3 and death 8 |
+| Flight | flight clips hold the body `flight_lift_m` (0.35 master m) above the anchor; `height_px` is minus that lift, the game adds its own altitude |
+
+Commands:
+
+```text
+python3 tools/blender_pixel/creature_reference.py <id> --frame --palette 24 --write
+Blender --background --factory-startup --python tools/blender_pixel/characters/<id>/build_master.py -- --save
+python3 tools/blender_pixel/build.py <id> static
+python3 tools/blender_pixel/model_gate.py <id> [--looks]
+python3 tools/blender_pixel/style_variants.py <id> <clip> ...   # neutral / deutlich / stark
+python3 tools/blender_pixel/compare.py --creature <id>           # build/sprites/compare_<id>.html
+python3 tools/blender_pixel/creature_export.py <id> --version v1
 ```
 
 ## World props (Phase 2 queue 4, built 2026-09-27, review pending)

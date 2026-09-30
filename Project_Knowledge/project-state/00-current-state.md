@@ -12,7 +12,8 @@ generator v6 (mountains with 6 m cliff tiers, lowland cliffs, ramp zones as
 ways up; world generator version 2) and natural rock cliff walls from 0.5 m
 (`TerrainCliffRelief`, `terrain_cliff.gdshader`, tones against the sun, the
 top's texels over the rim; review stage `capture_cliff_stage.gd`). The open
-A4.7 points continue on `claude/intelligent-rhodes-d40d41` (not merged):
+A4.7 points continued on `claude/intelligent-rhodes-d40d41`, merged into
+`main` on 2026-09-30 (`c68c8cdc`):
 digging, mesher speed-up, rock and bare ground, streams and waterfalls,
 mountains with ways up, ledges, landmarks (`d6b4b362`) and connected water
 (`eeb117e9`) are done there. On 2026-09-30 came the phase-end package
@@ -21,18 +22,23 @@ terrain test, a lean `tools/check.py`; `98b7122d`), the stone moss as stepped
 mounds on a moss-free rock tile (`9bb5c66b`), the merge of `main`
 (`5ac3ebde`) and the water review and rework (water at lake level is the
 lake's, beds per biome, full-width falls, lakes in the streams' style, cover
-off bare ground and pool fronts; `de0b88f9`, `12c50c40`). Remaining: the
-performance check on a quiet machine (the user signals when), then the
-user's merge approval. Planned after the merge (user interviews 2026-09-30):
-the phase A4.8 Depth and water (water behaviour when editing and depth
-variation together), and one package for the magic and ash biomes
+off bare ground and pool fronts; `de0b88f9`, `12c50c40`), then the
+phase-end performance check (frame 18-21 ms); the user closed A4.7 on
+2026-09-30. Performance is deferred (user 2026-09-30): no performance checks
+during development (frame rate, edit latency, world start), a final
+performance test between the closed Playtest of A9 and the alpha release;
+the first measurements and levers are in
+[performance.md](../../Documentation/progress/performance.md). Next (user
+interviews 2026-09-30): the phase A4.8 Depth and water (water behaviour when
+editing and depth variation together), and one package for the magic and
+ash biomes
 ([alpha-plan §3.2](../../Documentation/alpha-plan.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47)).
 Build state, decisions and verification: [alpha-a45.md](../../Documentation/progress/alpha-a45.md).
 All test suites under `game/tests/test_*.gd` were deleted on 2026-09-29 by
-the user's decision (partly outdated); review captures and fixtures stay. On
-the A4.7 branch one new test, `game/tests/test_terrain_v6.gd` (41 checks), and
-a lean `tools/check.py` (import, file audits, that test) guard the terrain
-since 2026-09-30.
+the user's decision (partly outdated); review captures and fixtures stay.
+Since the A4.7 merge one new test, `game/tests/test_terrain_v6.gd` (41
+checks), and a lean `tools/check.py` (import, file audits, that test) guard
+the terrain in `main`.
 The sections below the next heading are the 2026-09-23 baseline and are
 historical.
 

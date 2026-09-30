@@ -7,7 +7,8 @@ extends Node3D
 ## texel grid, so particles read as pixel art. Opaque, unshaded, no shadows:
 ## no sorting, cheap in the Compatibility renderer.
 ## Use: emit(preset, position, colours[, amount scale, direction]). Presets
-## live in PRESETS (chunks, dust, place, sparkle, footstep, splash); new
+## live in PRESETS (chunks, dust, place, sparkle, footstep, splash, embers,
+## rime); new
 ## effects add a preset, not a new system.
 
 const MAX_PARTICLES := 1536
@@ -22,6 +23,9 @@ const PRESETS := {
 	"sparkle":{"count":14,"speed":[0.2,0.7],"up":[0.8,1.8],"gravity":-0.6,"drag":1.5,"life":[0.6,1.1],"size":[1,2],"shade":0.4},
 	"footstep":{"count":3,"speed":[0.25,0.5],"up":[0.15,0.35],"gravity":0.6,"drag":4.0,"life":[0.22,0.38],"size":[2,3],"shade":0.2},
 	"splash":{"count":6,"speed":[0.3,0.7],"up":[0.8,1.4],"gravity":7.0,"drag":1.0,"life":[0.3,0.5],"size":[1,2],"shade":0.3},
+	# Status feedback on the figure (fragment mobs 2026-09-29): burning embers rise, rime drifts down.
+	"embers":{"count":3,"speed":[0.05,0.2],"up":[0.5,1.0],"gravity":-0.8,"drag":1.2,"life":[0.5,0.9],"size":[1,2],"shade":0.3},
+	"rime":{"count":3,"speed":[0.1,0.3],"up":[0.1,0.3],"gravity":0.6,"drag":2.0,"life":[0.5,0.8],"size":[1,1],"shade":0.2},
 }
 
 var multimesh: MultiMesh

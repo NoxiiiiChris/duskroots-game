@@ -6,7 +6,9 @@ const Weather = preload("res://scripts/gameplay/weather_system.gd")
 const Clock = preload("res://scripts/gameplay/time_system.gd")
 ## Schema 6 (2026-09-23): every player carries a PlayerEntity record.
 ## Schema 7 (2026-09-26, A3): every player carries its MatterMemory.
-const STATE_SCHEMA := 7
+## Schema 8 (2026-09-29, fragment mobs): every player carries its running
+## StatusEffects (user decision: effects are saved).
+const STATE_SCHEMA := 8
 ## Persistent mob memory: tamed companion and defeated-spawn cooldowns.
 const MAX_DEFEATED := 256
 const MAX_COUNTER := 2147483647
@@ -16,6 +18,7 @@ var positions: Dictionary = {}
 var vitals: Dictionary = {}
 var entities: Dictionary = {}
 var matters: Dictionary = {}
+var effects: Dictionary = {}
 var epoch := ""
 var high_water: Dictionary = {}
 var recent: Dictionary = {}
@@ -42,8 +45,11 @@ func reset_runtime() -> void:
 	vitals.clear()
 	entities.clear()
 	matters.clear()
+	effects.clear()
 	if state.is_empty(): return
 	for player_id: String in state.players:
+		var running := StatusEffects.from_data(state.players[player_id].get("effects"))
+		effects[player_id] = running if running!=null else StatusEffects.new()
 		var restored := PlayerVitalsState.from_data(state.players[player_id].get("vitals"))
 		vitals[player_id] = restored if restored!=null else PlayerVitalsState.new()
 		var record := Entity.from_data(state.players[player_id].get("entity"))
@@ -94,10 +100,11 @@ func add_player(player_id: String) -> bool:
 		return false
 	var record := PlayerEntity.create(player_id,PlayerEntity.DEFAULT_ELEMENT)
 	var memory := MatterMemory.create()
-	state.players[player_id] = {"revision":0,"vitals":PlayerVitalsState.new().as_data(),"entity":record.as_data(),"matter":memory.as_data()}
+	state.players[player_id] = {"revision":0,"vitals":PlayerVitalsState.new().as_data(),"entity":record.as_data(),"matter":memory.as_data(),"effects":[]}
 	vitals[player_id] = PlayerVitalsState.new()
 	entities[player_id] = record
 	matters[player_id] = memory
+	effects[player_id] = StatusEffects.new()
 	return true
 
 func player_entity(player_id: String) -> Entity:
@@ -212,7 +219,7 @@ func fuse(player_id: String, a: String, b: String, stock: Dictionary = {}, draw:
 			return fail.call("energy")
 	if not shortfall.is_empty() and not draw.call(shortfall): return fail.call("matter")
 	memory.try_debit(costs)
-	var learned := memory.credit({MaterialRegistry.result_of(recipe):1})
+	var learned := memory.credit({MaterialRegistry.result_of(recipe):int(entry.get("yield",1))})
 	var discovered := memory.learn_recipe(recipe)
 	_store_matter(player_id)
 	_discovered(player_id,"material",learned.size())
@@ -272,6 +279,71 @@ func damage_player(player_id: String, amount: float) -> bool:
 	state.players[player_id].vitals = owner.as_data()
 	return true
 
+# --- Status effects (fragment mobs, 2026-09-29) ----------------------------------
+
+func player_effects(player_id: String) -> StatusEffects:
+	return effects.get(player_id)
+
+func _store_effects(player_id: String) -> void:
+	state.players[player_id].effects = effects[player_id].as_data()
+
+## Authority-side: starts or refreshes a buff/debuff (StatusEffects.apply).
+func apply_effect(player_id: String, id: String, duration: float, magnitude: float, source: String = "", dir: Vector2 = Vector2.ZERO) -> bool:
+	var running: StatusEffects = effects.get(player_id)
+	var owner: PlayerVitalsState = vitals.get(player_id)
+	if running==null or owner==null or not owner.alive() or not running.apply(id,duration,magnitude,source,dir): return false
+	_store_effects(player_id)
+	return true
+
+## One authority step of a player's effects: damage over time hits the
+## vitals. The saved copy follows when an effect ends (and in sync_effects).
+func tick_effects(player_id: String, delta: float) -> void:
+	var running: StatusEffects = effects.get(player_id)
+	if running==null or running.effects.is_empty(): return
+	var damage := running.tick(delta)
+	if damage>0.0: damage_player(player_id,damage)
+	if running.ended_last_tick: _store_effects(player_id)
+
+## Brings the saved copies up to the running remaining times (before a save
+## or a snapshot).
+func sync_effects() -> void:
+	for player_id: String in effects:
+		if state.players.has(player_id): _store_effects(player_id)
+
+# --- Lava (ash fields, user 2026-09-29) ---------------------------------------------
+
+## Inside lava: damage per second plus a burn that lingers after
+## leaving. A flame-element player takes FLAME_LAVA_FACTOR of it, a fire-ward
+## buff blocks its share (a full ward: nothing).
+const LAVA_DPS := 25.0
+const LAVA_BURN_DPS := 4.0
+const LAVA_BURN_SECONDS := 3.0
+const FLAME_LAVA_FACTOR := 0.5
+
+## Share of flame damage a player takes (element and resistance buffs).
+func fire_factor(player_id: String) -> float:
+	var record: Entity = entities.get(player_id)
+	var running: StatusEffects = effects.get(player_id)
+	var factor := FLAME_LAVA_FACTOR if record!=null and record.primary_element=="flame" else 1.0
+	return factor*(1.0-(running.resistance("flame") if running!=null else 0.0))
+
+## One authority step of a player standing in lava (the host decides that
+## from the trusted position).
+func lava_tick(player_id: String, delta: float) -> void:
+	if not is_finite(delta) or delta<=0.0 or delta>1.0: return
+	var factor := fire_factor(player_id)
+	if factor<=0.0: return
+	damage_player(player_id,LAVA_DPS*factor*delta)
+	apply_effect(player_id,"burn",LAVA_BURN_SECONDS,LAVA_BURN_DPS*factor,"lava")
+
+## Death ends every effect; rest and the new day only the debuffs.
+func _clear_effects(player_id: String, debuffs_only: bool = false) -> void:
+	var running: StatusEffects = effects.get(player_id)
+	if running==null: return
+	if debuffs_only: running.clear_debuffs()
+	else: running.clear()
+	_store_effects(player_id)
+
 # --- Base and housing (A4) ------------------------------------------------------
 
 ## HP regeneration per second and the extra rift refill (x the normal rate)
@@ -290,6 +362,7 @@ func defeat(player_id: String) -> Dictionary:
 	if not share.is_empty() and not spend_matter(player_id,share): share = {}
 	owner.respawn()
 	state.players[player_id].vitals = owner.as_data()
+	_clear_effects(player_id)
 	return share
 
 ## Comfort steps (A4.5, user 2026-09-28): HP per second and the total rift
@@ -311,6 +384,7 @@ func rest(player_id: String) -> void:
 	if owner==null: return
 	owner.rest()
 	state.players[player_id].vitals = owner.as_data()
+	_clear_effects(player_id,true)
 
 func set_position(player_id: String, position: Vector3) -> void:
 	# Trusted local/server physics, never client-supplied position data.

@@ -13,10 +13,10 @@ const CELESTIAL := "celestial"
 ## and the archetypes that carry a fragment of its essence.
 const ANCIENTS := {
 	"sylvaroth":{"force":"nature","category":TERRESTRIAL,"title":"The Warden of Roots","principle":"growth, decay, return","fragments":["moosling"]},
-	"gaiathyr":{"force":"earth","category":TERRESTRIAL,"title":"The Buried Colossus","principle":"permanence, depth, matter","fragments":[]},
+	"gaiathyr":{"force":"earth","category":TERRESTRIAL,"title":"The Buried Colossus","principle":"permanence, depth, matter","fragments":["kieselmolch"]},
 	"nerevyth":{"force":"water","category":TERRESTRIAL,"title":"The Everflowing One","principle":"change, flow, adaptation","fragments":[]},
-	"pyrathos":{"force":"flame","category":TERRESTRIAL,"title":"The Ember Sovereign","principle":"transformation","fragments":[]},
-	"iskariel":{"force":"frost","category":TERRESTRIAL,"title":"The Silent Frost","principle":"preservation, stillness, memory","fragments":[]},
+	"pyrathos":{"force":"flame","category":TERRESTRIAL,"title":"The Ember Sovereign","principle":"transformation","fragments":["glutkaefer"]},
+	"iskariel":{"force":"frost","category":TERRESTRIAL,"title":"The Silent Frost","principle":"preservation, stillness, memory","fragments":["eisschnepfe"]},
 	"aurelion":{"force":"sun","category":CELESTIAL,"title":"The First Flame of the Sky","principle":"creation, energy, light","fragments":[]},
 	"selunara":{"force":"moon","category":CELESTIAL,"title":"The Dreaming Veil","principle":"dream, memory, secret, cycles","fragments":[]},
 	"astravae":{"force":"star","category":CELESTIAL,"title":"The Unwritten Star","principle":"cosmos, origin, possibility","fragments":[]},

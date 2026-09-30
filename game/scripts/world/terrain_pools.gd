@@ -10,8 +10,9 @@ extends RefCounted
 
 ## Radius range (m) per kind.
 const SPECS := {"pond":{"min":1.4,"max":3.2},"puddle":{"min":0.4,"max":1.1}}
-## Climates without ponds or puddles (desert; snow freezes open ground).
-const NO_POOLS := ["desert","snow"]
+## Climates without ponds or puddles (desert; snow freezes open ground; the
+## ash fields hold lava, not water).
+const NO_POOLS := ["desert","snow","ash"]
 ## Pool rolls per chunk: the first is a pond, the others puddles.
 const ROLLS := 4
 ## Chance of a pond and of a puddle, in the swamp and elsewhere.
