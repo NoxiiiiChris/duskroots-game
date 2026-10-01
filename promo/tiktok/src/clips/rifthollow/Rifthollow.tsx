@@ -147,7 +147,7 @@ export const Rifthollow: React.FC<RifthollowProps> = ({ lang, timing, shots }) =
       case "establish":
         return (
           <>
-            <ShotView shot="establish" data={shots.establish} duration={dur} />
+            <ShotView shot="establish" data={shots.establish} duration={dur} anchorOffset={1} />
             <LightRays strength={0.4} />
             <Haze color="#ffcfa0" strength={0.3} />
             <Particles kind="motes" seed="establish" opacity={0.6} />
