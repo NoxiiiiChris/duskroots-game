@@ -172,3 +172,16 @@ moon-energy rifts.
 
 Ids stay `flame` and `frost` (display "Flamme"/"Frost"); the lore names
 Feuer/Eis are the Ancients' forces for the same ids.
+
+## 10. Sylvaroth in the game: promo/dev test stage only (user, 2026-09-30/10-01)
+
+Sylvaroth's Blender clips play in the real game only on a small bounded test
+stage generated in the normal grass biome (`--stage=ancient`, `AncientStage`),
+where the TikTok captures steer him by script (`AncientActor`); he never
+appears in normal play (§14.3). He is no Entity with health. Look as
+reviewed (C+ body, mint glow) plus a green chest light; his torn soil wears
+the baked ground set under him; only his body casts the sun/moon shadow; he
+tramples cover like every mob; 17 sounds (wood, stone, organic with a mystic
+layer). In the final promo shot only the Ancient is visible. His runtime
+files ship in normal builds (user 2026-10-01). Technical details:
+[docs/pipeline/README.md](../../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01).
