@@ -12,14 +12,20 @@ extends CharacterBody3D
 ## stance, the loop, a stop after a foot strike): the body moves only when the
 ## pose changes, by the distance its planted foot travels in that pose
 ## (travel_m), so the feet never slide (user 2026-10-01); each foot has its
-## own ground contact (ActorFeet). AncientLook shows it. Never an Entity with
+## own ground contact (ActorFeet), the body stands in the world by the rule
+## of every mob (ActorContact). AncientLook shows it. Never an Entity with
 ## health (AncientRegistry): a presence.
 
 ## A one-shot clip played by play() reached its last pose (a quarter turn has
 ## turned by then).
 signal clip_finished(clip: String)
-## walk_to / walk_path reached its last point.
+## walk_to / walk_path reached its last point, or where something solid
+## stopped it (`blocked` came first).
 signal arrived
+## A cliff, a tree, a wall or deep water is in the way: the walk ends here
+## through the gait's stop (scripts may route round it; like `arrived` it
+## comes at the end of the frame).
+signal blocked(at: Vector3)
 ## A sound cue of the pose just shown (library.json cues), a crystal pulse or
 ## a foot set down ("footfall"); the capture marks it for the edit.
 signal cue(id: String, semantic: String, at: Vector3)
@@ -55,6 +61,8 @@ var data: Dictionary
 var runtime: Dictionary
 var look: AncientLook
 var feet: ActorFeet
+## Its ground, steps and falls (the rule of every mob).
+var contact: ActorContact
 ## The body sprite (what reads an actor's sprite: the size check, the cover field).
 var visual: AnimatedSprite3D
 var world: Node
@@ -105,15 +113,16 @@ static func spawn(app: Node, id: String, at: Vector3, face: String = "south", hi
 	if actor.data.is_empty():
 		actor.queue_free()
 		return null
-	actor.global_position = at
-	actor.global_position.y = actor._ground_y(at.x,at.z,maxf(at.y,0.0)+SPAWN_PROBE_M)
+	actor.teleport(Vector3(at.x,maxf(at.y,0.0)+SPAWN_PROBE_M,at.z))
 	actor.play(str(actor.runtime.idle_clip))
 	actor.shown = not hidden
 	return actor
 
 func _ready() -> void:
 	collision_layer = PhysicsLayers.MOBS
-	collision_mask = 0
+	# What stops a mob stops it too (the walk tests each stride against it),
+	# but not the player: the player has to step aside.
+	collision_mask = PhysicsLayers.MOB_MASK&~PhysicsLayers.PLAYER
 	var entry := AncientLook.library(DATA_ROOT % ancient_id,SCHEMA)
 	data = entry.data
 	if data.is_empty():
@@ -139,6 +148,8 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position.y = capsule.height*0.5
 	add_child(shape)
+	contact = ActorContact.new(self,capsule.radius,_probe)
+	Footfalls.follow(self,contact,float(runtime.footfall_weight))
 	# The body's slot in the cover: its sprite's depth window and its sink in
 	# a layer; the feet push the cover and leave the prints.
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,float(runtime.body_radius_m))
@@ -197,9 +208,12 @@ func is_done() -> bool:
 func is_walking() -> bool:
 	return _walk!=Walk.NONE
 
-## Sets the Ancient down at `at` (ground snapped) without a step or footfall.
+## Sets the Ancient down on the ground under `at` (probed from `at` down)
+## without a step or footfall.
 func teleport(at: Vector3) -> void:
-	global_position = Vector3(at.x,_ground_y(at.x,at.z,at.y),at.z)
+	var hit := _probe(at.x,at.z,at.y)
+	global_position = Vector3(at.x,float(hit.position.y) if hit.has("position") else at.y,at.z)
+	contact.reset()
 	_teleported = true
 
 ## Walks along the ground to `target` in a gait (runtime.gaits, "" = the
@@ -236,12 +250,13 @@ func _physics_process(delta: float) -> void:
 	if data.is_empty() or clip.is_empty(): return
 	_step_pulse(delta)
 	_step_clip(delta)
-	_follow_ground()
+	# He strides over steps (no hop); a drop he falls, a small step he eases.
+	contact.settle(delta,Vector3.ZERO,false)
 	_place_feet()
 
 func _process(delta: float) -> void:
 	if data.is_empty() or clip.is_empty(): return
-	look.settle(delta)
+	look.position.y = contact.lift()
 	look.present(clip,facing,pose,shown,glow,_pulse)
 
 ## `carry` keeps the time left over from the pose before (a walk's next
@@ -420,6 +435,18 @@ func _arrive() -> void:
 	# caller awaits the signal.
 	arrived.emit.call_deferred()
 
+## Whether something solid stands in the way of `stride`; the walk then ends
+## where the Ancient stands, through the gait's stop.
+func _blocked(stride: Vector3) -> bool:
+	if stride.is_zero_approx() or not test_move(global_transform,stride): return false
+	_path.assign([global_position])
+	# In place up to the next foot strike, where the stop begins.
+	var half := maxi(1,int(data.timing_ms[clip].size()*0.5))
+	_loop_left = half-pose%half if _walk==Walk.LOOP else 0
+	_stand()
+	blocked.emit.call_deferred(global_position)
+	return true
+
 func _stand() -> void:
 	velocity = Vector3.ZERO
 	_heading = Vector3.ZERO
@@ -434,13 +461,16 @@ func _travel(metres: float) -> void:
 		if to.length()>ARRIVE_M: facing = OctantFacing.from_world(to,facing)
 		var reach := left*_ground_gain()
 		if to.length()<=reach+ARRIVE_M:
+			if _blocked(to): return
 			global_position = Vector3(_path[0].x,global_position.y,_path[0].z)
 			left -= to.length()/_ground_gain()
 			# The last point is kept for the arrival.
 			if _path.size()>1: _path.pop_front()
 			else: left = 0.0
 		else:
-			global_position += to.normalized()*reach
+			var stride := to.normalized()*reach
+			if _blocked(stride): return
+			global_position += stride
 			left = 0.0
 	_heading = global_position-before
 	_heading.y = 0.0
@@ -483,19 +513,9 @@ func ground_offset(left: float, forward: float) -> Vector3:
 
 # --- ground ----------------------------------------------------------------------
 
-## The body stands on the ground under it, also when the ground changes (a
-## rift edit); the sprite eases after a step instead of jumping.
-func _follow_ground() -> void:
-	var ground := _ground_y(global_position.x,global_position.z,global_position.y)
-	var rise := ground-global_position.y
-	if is_zero_approx(rise): return
-	global_position.y = ground
-	if not _teleported: look.absorb(rise)
-
-func _ground_y(x: float, z: float, from_y: float) -> float:
-	if not is_inside_tree(): return from_y
-	var hit := MobFooting.probe(get_world_3d().direct_space_state,x,z,from_y,[get_rid()])
-	return float(hit.position.y) if hit.has("position") else global_position.y
+## The ground under (x, z) as a mob standing at `from_y` reaches it (MobFooting).
+func _probe(x: float, z: float, from_y: float) -> Dictionary:
+	return MobFooting.probe(get_world_3d().direct_space_state,x,z,from_y,[get_rid()]) if is_inside_tree() else {}
 
 ## The baked ground set of the terrain under the Ancient.
 func _pick_ground() -> void:
@@ -511,7 +531,7 @@ func _place_feet() -> void:
 	for foot: Array in data.feet_m[clip][pose]:
 		var offset := ground_offset(float(foot[0]),float(foot[1]))
 		spots.append(Vector3(global_position.x+offset.x,float(foot[2]),global_position.z+offset.z))
-	feet.place(spots,func(x: float, z: float) -> float: return _ground_y(x,z,global_position.y),_heading,standing,_teleported)
+	feet.place(spots,contact.ground_y,_heading,standing,_teleported)
 	_teleported = false
 	if standing and not is_in_group(GroundCoverField.ACTOR_GROUP): add_to_group(GroundCoverField.ACTOR_GROUP)
 	elif not standing and is_in_group(GroundCoverField.ACTOR_GROUP): remove_from_group(GroundCoverField.ACTOR_GROUP)

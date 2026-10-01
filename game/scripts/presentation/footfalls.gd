@@ -5,14 +5,27 @@ extends Node
 ## surface (GroundSurface), a puff in the ground's colours or a splash
 ## (PixelParticles), the print and the flattened cover (GroundCoverField) and,
 ## under a heavy foot, a tremor (CameraTremor). The player's strides
-## (FootstepDust) and the footfalls of actors with known feet (ActorFeet)
-## come through here. Presentation only: it follows events, it drives nothing.
+## (FootstepDust), the footfalls of actors with known feet (ActorFeet), every
+## creature's strides (CreatureVoice) and its landings and first step into
+## water (follow) come through here. Presentation only: it follows events, it
+## drives nothing.
 
 const GROUP := "footfalls"
 ## Weight 1 is the Rifthollow. From HEAVY up a foot throws earth and shakes
-## the ground; particle counts grow with the weight up to MAX_SCALE.
+## the ground; particle counts follow the weight between MIN_SCALE and
+## MAX_SCALE (the player's strides: 1 and above).
 const HEAVY := 3.0
+const MIN_SCALE := 0.34
 const MAX_SCALE := 4.0
+## Stepping into water, and a landing: its weight grows by this per metre
+## fallen (over at most DROP_MAX_M) and its surface sound is this much louder
+## (dB). A creature's stride plays the surface's step sound CREATURE_STEP_DB
+## under its own.
+const SPLASH_ENTER := &"sfx_wx_splash_enter"
+const DROP_WEIGHT_PER_M := 0.5
+const DROP_MAX_M := 4.0
+const LAND_DB := 4.0
+const CREATURE_STEP_DB := -6.0
 ## Puffs start this far above the ground (m) and drift against the way
 ## walked at this share of their speed.
 const LIFT_M := 0.02
@@ -51,10 +64,25 @@ func land(at: Vector3, weight: float = 1.0, radius: float = 0.0, heading: Vector
 	var colours := ground_colours(at)
 	if not colours.is_empty():
 		var wet: bool = colours==WATER_COLOURS
-		var scale := clampf(weight,1.0,MAX_SCALE)
+		var scale := clampf(weight,MIN_SCALE,MAX_SCALE)
 		particles.emit("splash" if wet else ("stomp" if heavy else "footstep"),at+Vector3.UP*LIFT_M,colours,scale,-heading.normalized()*BACK_DRIFT if not heading.is_zero_approx() else Vector3.ZERO)
 	if world!=null and world.cover!=null and radius>0.0: world.cover.footfall(at,radius,Vector2(heading.x,heading.z),heavy)
 	if heavy and app.tremor!=null: app.tremor.kick(at,weight)
+
+## A body of `weight` steps from dry ground into water at `at`.
+func splash(at: Vector3, weight: float) -> void:
+	if app.audio!=null: app.audio.play(SPLASH_ENTER,at)
+	particles.emit("splash",at+Vector3.UP*LIFT_M,WATER_COLOURS,clampf(weight,MIN_SCALE,MAX_SCALE))
+
+## Shows and sounds what a creature's world contact reports: its landings
+## (heavier the farther it fell) and its first step into water.
+static func follow(body: Node3D, contact: ActorContact, weight: float) -> void:
+	contact.touched_down.connect(func(drop: float, _hopped: bool) -> void:
+		var falls := Footfalls.of(body)
+		if falls!=null: falls.land(body.global_position,weight*(1.0+clampf(drop,0.0,DROP_MAX_M)*DROP_WEIGHT_PER_M),0.0,Vector3.ZERO,LAND_DB))
+	contact.entered_water.connect(func() -> void:
+		var falls := Footfalls.of(body)
+		if falls!=null: falls.splash(body.global_position,weight))
 
 ## Particle colours of the ground under `at`.
 func ground_colours(at: Vector3) -> Array:

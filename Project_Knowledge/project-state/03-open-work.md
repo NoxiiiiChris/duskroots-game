@@ -21,22 +21,29 @@ what is open right now.
     today; later an emote wheel), whether a sleep clip comes (the dead
     sleeping state was removed), the creature re-render for A7;
   - audio: the check at every phase end; more music from the user;
-  - Ancients: the teasers, models last; Sylvaroth's stage integration awaits
-    the merge OK, then the TikTok clip 05 shot on the stage (only the Ancient
-    visible); the other seven Ancients after that;
+  - Ancients: the teasers, models last; the TikTok clip 05 shot on the stage
+    (only the Ancient visible) after the user's release; the other seven
+    Ancients after that;
   - promo: clip 03 waits for the user's capture release.
-- World contact and locomotion quality (user 2026-10-01; package 1 is built on
-  `feature/actor-world-contact`, not merged): WP2 the shared world contact for
-  the player and every existing mob (ground, collision, edits, surface sound
-  and particles, water and lava, steps and falls, companion teleport only at a
-  far distance) with a pixel-identity check of every approved character; WP3
-  abilities acting on the world (Ancients on the test stage only); then the
-  same locomotion quality for the other seven Ancients and for all mobs and
-  characters ([creatures.md §8.2](../../Documentation/plan/creatures.md)).
-  Open points: a 45 degree facing snap at a walk's start when the way is one
-  octant off (no 45 degree turn clip yet); charge has no start or stop clips;
-  Sylvaroth's idle, emerge and attacks keep their approved slower beats (the
-  user decides later); `CameraTremor` has no settings entry yet
+- World contact and locomotion quality (user 2026-10-01; branch
+  `feature/actor-world-contact`, not merged): WP1 (Sylvaroth locomotion,
+  per-foot contact) is committed (`5c11aed1`) and WP2 (the shared world
+  contact of every mob, `ActorContact`) is built; neither is merged. Planned:
+  WP3 abilities acting on the world (damage and knockback, cover and props,
+  terrain, water and lava; Ancients on the test stage only); then the same
+  locomotion quality for the other seven Ancients and for all mobs and
+  characters (several existing mobs and the Rifthollow do not meet it yet;
+  which ones and when is asked, not decided)
+  ([creatures.md §8.2](../../Documentation/plan/creatures.md)).
+  Open points of WP2 (known limits): ponds slow a body but do not count as
+  water for the splash (the same as for the player); Moosling and Fadenfuchs
+  cannot burn; `MobFooting.HEADROOM` (1.0 m) still assumes mobs no taller than
+  the large slime (the 6 m Ancient would pass under a plate); mobs do not
+  collide with each other; mobs without jump clips hop with their walk clip.
+  Other open points: a 45 degree facing snap at a walk's start when the way is
+  one octant off (no 45 degree turn clip yet); charge has no start or stop
+  clips; Sylvaroth's idle, emerge and attacks keep their approved slower beats
+  (the user decides later); `CameraTremor` has no settings entry yet
   (accessibility).
 - Carried over from A4.7, not decided: ruins as Blender props (mockups
   first), material warm-up at world start, starter reachability for A7.

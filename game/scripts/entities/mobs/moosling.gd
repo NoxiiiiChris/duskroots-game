@@ -44,9 +44,17 @@ const TRUST_NEEDED := 10.0
 const INTERACT_RADIUS := 2.6
 const FOLLOW_NEAR := 2.0
 const FOLLOW_FAR := 3.2
-const FOLLOW_TELEPORT := 22.0
-## A companion blocked by a cliff rejoins the player after this long.
+## A companion rejoins the player by a jump through the rift only from really
+## far away (user 2026-10-01: no teleporting otherwise): well beyond the
+## screen. Blocked by a cliff or a wall, it waits FOLLOW_WAIT_SECONDS after
+## FOLLOW_STUCK_SECONDS without progress, then tries again.
+const FOLLOW_TELEPORT := 30.0
 const FOLLOW_STUCK_SECONDS := 1.2
+const FOLLOW_WAIT_SECONDS := 2.0
+## Making less than this share of its pace toward the player counts as stuck.
+const STUCK_SPEED_SHARE := 0.25
+## Footfall weight (Footfalls: 1 is the Rifthollow).
+const WEIGHT := 0.4
 ## Body at the 0.9 m size (user 2026-09-29: collision, depth, shadow and
 ## prompt follow the visible size).
 const BODY_RADIUS := 0.16
@@ -70,10 +78,11 @@ var home := Vector3.ZERO
 var trust := 0.0
 var timer := 1.0
 var wander_to := Vector3.ZERO
-## (x, z, from_y) -> Dictionary: MobFooting ground (MobDirector.ground).
-var ground_probe: Callable
+## Its ground, steps, water and lava (the rule of every mob).
+var contact: ActorContact
 var rng_state := 1
 var stuck_time := 0.0
+var wait_time := 0.0
 var crack_material := ShaderMaterial.new()
 var halo_material := ShaderMaterial.new()
 var contact_shadow: ContactShadow
@@ -84,7 +93,9 @@ var tame_playing := false
 func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int) -> void:
 	entity = record
 	player = local_player
-	ground_probe = ground
+	contact = ActorContact.new(self,BODY_RADIUS,ground)
+	Footfalls.follow(self,contact,WEIGHT)
+	_voice.weight = WEIGHT
 	rng_state = seed_value|1
 	home = global_position
 
@@ -231,11 +242,19 @@ func _physics_process(delta: float) -> void:
 				move = -to_player.normalized()
 				speed = FLEE_SPEED
 		State.FOLLOW:
-			if distance>FOLLOW_TELEPORT or stuck_time>FOLLOW_STUCK_SECONDS:
-				stuck_time = 0.0
+			wait_time = maxf(0.0,wait_time-delta)
+			if distance>FOLLOW_TELEPORT:
 				# Straight below or above the player there is no direction: land south of it.
 				var away := -to_player.normalized() if to_player.length_squared()>0.01 else Vector3.BACK
 				global_position = player.global_position+away*FOLLOW_NEAR
+				contact.reset()
+				stuck_time = 0.0
+				wait_time = 0.0
+			elif stuck_time>FOLLOW_STUCK_SECONDS:
+				stuck_time = 0.0
+				wait_time = FOLLOW_WAIT_SECONDS
+			elif wait_time>0.0:
+				_face(to_player)
 			elif distance>FOLLOW_FAR:
 				move = to_player.normalized()
 				speed = clampf(distance*1.2,WALK_SPEED,CATCH_UP_SPEED)
@@ -244,25 +263,27 @@ func _physics_process(delta: float) -> void:
 				speed = FOLLOW_SPEED
 			else:
 				_face(to_player)
-	if tame_playing: move = Vector3.ZERO
+	if tame_playing or contact.lava_ahead(move): move = Vector3.ZERO
+	speed *= contact.pace()
 	# Ease into and out of motion instead of snapping to full speed.
-	var target := Vector2(move.x,move.z)*speed
+	var target := contact.steer(Vector2(move.x,move.z)*speed)
 	var eased := Vector2(velocity.x,velocity.z).move_toward(target,ACCELERATION*delta)
 	velocity = Vector3(eased.x,0,eased.y)
 	var before := global_position
 	move_and_slide()
 	# Real ground speed after the footing guard (plate edges are no collision).
-	var travel := MobFooting.guard(self,before,BODY_RADIUS,ground_probe)/delta
+	var travel := contact.guard(before)/delta
 	# Cliffs, walls and doors: following into them makes no progress, and a
-	# player on another level (upper floor, cliff top) is out of reach, so the
-	# companion catches up beside the player (user decision 2026-09-28).
+	# player on another level (upper floor, cliff top) is out of reach: the
+	# companion waits there (FOLLOW_WAIT_SECONDS).
 	var other_level := is_instance_valid(player) and absf(player.global_position.y-global_position.y)>MobFooting.CLIMB
-	var blocked := state==State.FOLLOW and ((distance>FOLLOW_FAR and travel.length()<speed*0.25) or other_level)
+	var blocked := state==State.FOLLOW and wait_time<=0.0 and ((distance>FOLLOW_FAR and travel.length()<speed*STUCK_SPEED_SHARE) or other_level)
 	stuck_time = stuck_time+delta if blocked else 0.0
 	if move.length_squared()>0.0:
 		_face(move)
-	_snap_to_ground()
-	_animate(move.length_squared()>0.0 or Vector2(travel.x,travel.z).length()>0.15,Vector2(travel.x,travel.z).length())
+	contact.settle(delta,move)
+	# In the air of a hop or a fall no step falls.
+	_animate(move.length_squared()>0.0 or Vector2(travel.x,travel.z).length()>0.15,Vector2(travel.x,travel.z).length() if contact.air==ActorContact.Air.NONE else 0.0)
 	prompt.visible = can_be_tamed()
 	prompt.text = "[E]"
 	prompt.modulate = Color("f6e7b8")
@@ -310,7 +331,8 @@ func _process(_delta: float) -> void:
 	var clip := visual.animation
 	# The game lifts the sprite for jumps (library.json height_px, game pixels).
 	var heights: Array = data.get("height_px",{}).get(clip.get_slice("_",0),[])
-	visual.position.y = CardinalFacing.upright_metres(float(heights[visual.frame]),visual.pixel_size) if visual.frame<heights.size() else 0.0
+	var jump := CardinalFacing.upright_metres(float(heights[visual.frame]),visual.pixel_size) if visual.frame<heights.size() else 0.0
+	visual.position.y = jump+(contact.lift() if contact!=null else 0.0)
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
 	var texture := visual.sprite_frames.get_frame_texture(clip,visual.frame)
@@ -323,9 +345,3 @@ func _process(_delta: float) -> void:
 func _on_animation_finished() -> void:
 	if visual.animation.begins_with("tame_"):
 		tame_playing = false
-
-func _snap_to_ground() -> void:
-	if not ground_probe.is_valid(): return
-	var hit: Dictionary = ground_probe.call(global_position.x,global_position.z,global_position.y)
-	if hit.has("position"):
-		global_position.y = float(hit.position.y)

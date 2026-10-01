@@ -42,8 +42,6 @@ const ROLL_STEPS := 10000
 const MIN_CYCLE_SECONDS := 0.05
 ## Shortest physics step the travelled speed divides by (s).
 const MIN_DELTA := 0.0001
-## How far beyond its body a creature that burns looks for lava ahead (m).
-const LAVA_LOOKAHEAD := 0.3
 ## Individual size (user 2026-09-29): every creature has its own, fixed by its
 ## entity id (the same on every host). Most lie between SIZE_MIN and SIZE_MAX,
 ## weighted to the middle; an old animal (ELDER_CHANCE) up to ELDER_MAX. The
@@ -66,6 +64,8 @@ var body_radius := 0.2
 var body_height := 0.4
 var contact_shadow_size := Vector2(0.4,0.2)
 var push_radius := 0.3
+## Footfall weight at size 1 (Footfalls: 1 is the Rifthollow).
+var footfall_weight := 0.4
 ## character.json bands.glow (sRGB 0..255) and the glow strength in the game.
 var glow_colour := Vector3.ZERO
 var glow_strength := 1.4
@@ -79,11 +79,9 @@ var player: CharacterBody3D
 var home := Vector3.ZERO
 ## (x, z, from_y) -> Dictionary: MobFooting ground (MobDirector.ground).
 var ground_probe: Callable
-## (position) -> bool: in the lava (GeneratedWorld.lava_at); unset = none.
-var lava_probe: Callable
-## (x, z) -> bool: lava ground at any height (GeneratedWorld.lava_cell): a
-## creature that burns in it does not walk in; unset = none.
-var lava_ground: Callable
+## Its ground, steps, water and lava (the rule of every mob); a creature that
+## burns in lava does not walk in.
+var contact: ActorContact
 ## (point) -> bool: ground a hostile creature keeps out of (A4.5: plots and
 ## 4 m around lights, as MobDirector gives the slimes); unset = none.
 var avoid: Callable
@@ -188,6 +186,9 @@ func _ready() -> void:
 	add_child(shape)
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,body_radius)
 	set_meta(GroundCoverField.PUSH_RADIUS_META,push_radius)
+	contact = ActorContact.new(self,body_radius,ground_probe)
+	Footfalls.follow(self,contact,footfall_weight*size_factor)
+	if voice!=null: voice.weight = footfall_weight*size_factor
 	_apply_pivot()
 	set_state(_first_state())
 
@@ -259,14 +260,17 @@ func _physics_process(delta: float) -> void:
 	_clip_ms_before = clip_ms
 	clip_ms += delta*1000.0*visual.speed_scale
 	if _tick.is_valid(): _tick.call(delta)
-	if voice!=null: voice.update(self,state,Vector2(velocity.x,velocity.z).length() if state in step_states else 0.0,delta)
+	# In the air of a hop or a fall no step falls.
+	if voice!=null: voice.update(self,state,Vector2(velocity.x,velocity.z).length() if state in step_states and contact.air==ActorContact.Air.NONE else 0.0,delta)
 	if impact_sounds.has(state) and event_now("impact_ms"): _sound(impact_sounds[state])
 
 func alive() -> bool:
 	return entity!=null and entity.alive()
 
-func _tick_dead(_delta: float) -> void:
+func _tick_dead(delta: float) -> void:
 	velocity = Vector3.ZERO
+	# A body that died in the air comes down.
+	contact.settle(delta)
 	if state_time>=CORPSE_SECONDS and not _reported:
 		_reported = true
 		defeated.emit(self)
@@ -292,9 +296,9 @@ func take_hit(amount: float, from: Vector3, element: String = "") -> float:
 ## Lava burns a mob on the ground like the player (DuskrootWorld.LAVA_DPS),
 ## scaled by its flame factor (the Glutkaefer is immune).
 func _lava(delta: float) -> void:
-	if not alive() or altitude>=FLIGHT_CLEARANCE or not lava_probe.is_valid(): return
+	if not alive() or altitude>=FLIGHT_CLEARANCE: return
 	var factor := damage_factor("flame")
-	if factor>0.0 and lava_probe.call(global_position) and entity.damage(DuskrootWorld.LAVA_DPS*factor*delta): _die()
+	if factor>0.0 and contact.in_lava() and entity.damage(DuskrootWorld.LAVA_DPS*factor*delta): _die()
 
 func _die() -> void:
 	_sound(death_sound)
@@ -361,33 +365,30 @@ func to_player() -> Vector3:
 func player_distance() -> float:
 	return to_player().length() if is_instance_valid(player) else INF
 
-## Eases toward `direction` * speed, slides, keeps the footing and snaps to
-## the ground. Returns the ground speed actually travelled (m/s). Aloft
-## (altitude >= FLIGHT_CLEARANCE) a flier passes over cliffs and plate edges:
-## no collision, no footing guard; the body follows the ground below.
-func drive(direction: Vector3, speed: float, delta: float, accel: float = ACCELERATION) -> float:
-	var target := Vector2(direction.x,direction.z).normalized()*speed if direction.length_squared()>0.0 else Vector2.ZERO
-	var eased := Vector2(velocity.x,velocity.z).move_toward(target,accel*delta)
-	var aloft := altitude>=FLIGHT_CLEARANCE
+## Eases toward `direction` * speed (slower where it wades), slides, keeps
+## the footing and follows the ground: steps are hopped (unless `may_hop` is
+## off: an attack's own movement does not break off for a hop), drops fallen
+## (ActorContact). Returns the ground speed actually travelled (m/s). A flier
+## off the ground neither hops nor wades; from FLIGHT_CLEARANCE up it also
+## passes over cliffs and plate edges (no collision, no footing guard) and
+## the lava below; the body follows the ground under it.
+func drive(direction: Vector3, speed: float, delta: float, accel: float = ACCELERATION, may_hop: bool = true) -> float:
+	contact.aloft = altitude>0.0
+	var flying := altitude>=FLIGHT_CLEARANCE
+	var target := Vector2(direction.x,direction.z).normalized()*speed*contact.pace() if direction.length_squared()>0.0 else Vector2.ZERO
+	var eased := Vector2(velocity.x,velocity.z).move_toward(contact.steer(target),accel*delta)
 	# A creature that burns in lava stops at its edge (the Glutkaefer wades in).
-	if not aloft and not eased.is_zero_approx() and lava_ground.is_valid() and damage_factor("flame")>0.0:
-		var ahead := Vector2(global_position.x,global_position.z)+eased.normalized()*(body_radius+LAVA_LOOKAHEAD)
-		if lava_ground.call(ahead.x,ahead.y): eased = Vector2.ZERO
+	if not flying and damage_factor("flame")>0.0 and contact.lava_ahead(Vector3(eased.x,0.0,eased.y)): eased = Vector2.ZERO
 	velocity = Vector3(eased.x,0.0,eased.y)
 	var before := global_position
-	collision_mask = 0 if aloft else PhysicsLayers.MOB_MASK
+	collision_mask = 0 if flying else PhysicsLayers.MOB_MASK
 	move_and_slide()
 	global_position.y = before.y
-	var travel := (global_position-before) if aloft else MobFooting.guard(self,before,body_radius,ground_probe)
+	var travel := (global_position-before) if flying else contact.guard(before)
 	travel /= maxf(delta,MIN_DELTA)
-	global_position.y = ground_y(global_position.x,global_position.z)
+	contact.settle(delta,direction,may_hop)
 	if direction.length_squared()>0.0: face(direction)
 	return Vector2(travel.x,travel.z).length()
-
-func ground_y(x: float, z: float) -> float:
-	if not ground_probe.is_valid(): return global_position.y
-	var hit: Dictionary = ground_probe.call(x,z,global_position.y)
-	return float(hit.position.y) if hit.has("position") else global_position.y
 
 func face(direction: Vector3) -> void:
 	var before := facing
@@ -465,7 +466,7 @@ func _process(_delta: float) -> void:
 	var heights: Array = data.get("height_px",{}).get(_clip,[])
 	var frame := visual.frame
 	var lift := CardinalFacing.upright_metres(float(heights[frame]),visual.pixel_size) if frame<heights.size() else 0.0
-	visual.position.y = lift+altitude
+	visual.position.y = lift+altitude+contact.lift()
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(maxf(0.0,visual.position.y))
 	# The glow shaders read the current frame; parameters change only on change.

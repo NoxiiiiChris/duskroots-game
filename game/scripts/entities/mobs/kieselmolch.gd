@@ -17,6 +17,8 @@ const PUSH_RADIUS := 0.5
 ## character.json bands.glow: the amber eyes, subtle (user 2026-09-29).
 const GLOW_COLOUR := Vector3(236.0,176.0,84.0)
 const GLOW_STRENGTH := 0.6
+## A body of stone: its footfall weight (Footfalls: 1 is the Rifthollow).
+const FOOTFALL_WEIGHT := 0.8
 const MAX_HEALTH := 156.0
 const WALK_SPEED := 0.5
 ## A creep sound per this many metres walked (A8).
@@ -77,6 +79,7 @@ func _init() -> void:
 	push_radius = PUSH_RADIUS
 	glow_colour = GLOW_COLOUR
 	glow_strength = GLOW_STRENGTH
+	footfall_weight = FOOTFALL_WEIGHT
 	ground_clips = {"walk":WALK_MAX_RATE,"ram":RUN_MAX_RATE}
 	voice = CreatureVoice.new({"graze":&"sfx_cr_newt_graze","curl":&"sfx_cr_newt_curl","uncurl":&"sfx_cr_newt_uncurl",
 		"windup":&"sfx_cr_newt_charge"},&"sfx_cr_newt_creep",CREEP_STRIDE,&"",PackedStringArray(),0.0,0.0)
@@ -182,7 +185,7 @@ func _enter_ram() -> void:
 	play_loop("ram")
 
 func _tick_ram(delta: float) -> void:
-	var speed := drive(ram_dir,RAM_SPEED,delta,ACCELERATION*2.0)
+	var speed := drive(ram_dir,RAM_SPEED,delta,ACCELERATION*2.0,false)
 	play_loop("ram",speed)
 	if player_in_reach(RAM_REACH,RAM_ARC_COS):
 		var push := Vector2(ram_dir.x,ram_dir.z)

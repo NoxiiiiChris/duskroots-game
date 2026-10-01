@@ -27,6 +27,13 @@ const COVER_SINK_SHARE := 0.1
 ## A lunge touches the player when the centres come within both body radii
 ## plus CONTACT_MARGIN (bodies collide, so the reach must exceed their sum).
 const CONTACT_MARGIN := 0.27
+## Footfall weight of the normal class (Footfalls: 1 is the Rifthollow).
+const WEIGHT := 0.5
+## Ground speed of its hops and of its lunge (m/s, times the clip's movement
+## weight) and the gravity a slime killed in the air falls with (texels/s²).
+const WALK_SPEED := 2.0
+const ATTACK_SPEED := 4.0
+const DEATH_FALL := 160.0
 var data: Dictionary
 var visual := AnimatedSprite3D.new()
 var state := "idle"
@@ -53,6 +60,11 @@ var marker_log: Array[String] = []
 var sun_shadow: SpriteSunShadow
 var contact_shadow: ContactShadow
 var body_scale := 1.0
+## Set by its driver (SlimeBrain, from the slime's ActorContact): the share of
+## its speed the ground leaves it (wading) and the sprite's lift over the body
+## while it falls down a drop or eases after a step (m).
+var pace := 1.0
+var ground_lift := 0.0
 var body_radius := BODY_RADIUS
 var capsule := CapsuleShape3D.new()
 var body_shape := CollisionShape3D.new()
@@ -114,6 +126,10 @@ func _apply_body() -> void:
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,body_radius)
 	set_meta(GroundCoverField.PUSH_RADIUS_META,PUSH_RADIUS*body_scale)
 	set_meta(GroundCoverField.SINK_META,capsule.height*COVER_SINK_SHARE)
+
+## Its footfall weight (Footfalls), grown with its size class.
+func footfall_weight() -> float:
+	return WEIGHT*body_scale
 
 ## Centre distance at which a lunge touches the player.
 func contact_reach() -> float:
@@ -214,14 +230,15 @@ func sample_height(t: float) -> float:
 func advance(delta: float) -> void:
 	if paused or not is_finite(delta) or delta<=0: return
 	if falling_after_death:
-		fall_speed += 160.0*delta
+		fall_speed += DEATH_FALL*delta
 		height_px = maxf(0,height_px-fall_speed*delta)
-		visual.position.y = CardinalFacing.upright_metres(height_px,visual.pixel_size)
+		visual.position.y = CardinalFacing.upright_metres(height_px,visual.pixel_size)+ground_lift
 		if height_px<=0:
 			falling_after_death = false
 			begin("death")
 		return
 	var remaining := delta*1000.0
+	var from := global_position
 	# Split at timeline boundaries. Markers/contact intervals survive skipped renders.
 	while remaining>0.00001:
 		var finish := duration_ms()
@@ -252,7 +269,7 @@ func advance(delta: float) -> void:
 		var direction := committed_direction if state=="attack" else desired_direction
 		var weight := float(data.movement_weights[state][frame_at(time_ms)])
 		if locomotion_enabled and not dead and not direction.is_zero_approx():
-			var speed := 4.0 if state=="attack" else 2.0
+			var speed := (ATTACK_SPEED if state=="attack" else WALK_SPEED)*pace
 			move_and_collide(direction*speed*weight*step_ms/1000.0)
 		if hit_window(time_ms):
 			for target in contact_targets:
@@ -271,10 +288,15 @@ func advance(delta: float) -> void:
 		var airborne := height_px>0.001
 		height_px = sample_height(time_ms)
 		if not airborne and height_px>0.001: _sfx(&"sfx_cr_slime_hop")
-		elif airborne and height_px<=0.001: _sfx(&"sfx_cr_slime_land")
+		elif airborne and height_px<=0.001:
+			_sfx(&"sfx_cr_slime_land")
+			var falls := Footfalls.of(self)
+			if falls!=null: falls.land(global_position,footfall_weight(),0.0,direction,Footfalls.CREATURE_STEP_DB)
 		if attack_pending and state=="walk" and height_px<=0.001:
 			update_facing(desired_direction)
 			begin("attack")
+	# The pace of this step, for what reads a body's speed (cover particles).
+	velocity = Vector3(global_position.x-from.x,0.0,global_position.z-from.z)/delta
 	render_pose()
 
 ## Positional creature sound (A8); silent outside a scene with an AudioDirector.
@@ -289,7 +311,7 @@ func render_pose() -> void:
 	visual.animation = animation
 	visual.pause()
 	visual.set_frame_and_progress(frame_at(time_ms),0)
-	visual.position.y = CardinalFacing.upright_metres(height_px,visual.pixel_size)
+	visual.position.y = CardinalFacing.upright_metres(height_px,visual.pixel_size)+ground_lift
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
 	eye_material.set_shader_parameter("frame_texture",visual.sprite_frames.get_frame_texture(animation,visual.frame))

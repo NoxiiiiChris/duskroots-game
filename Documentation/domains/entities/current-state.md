@@ -1,6 +1,7 @@
 # Current state
 
-Status: `Partially Implemented` (updated 2026-09-28 from the code).
+Status: `Partially Implemented` (updated 2026-09-28 from the code; the mob
+contact lines 2026-10-01).
 
 ## Entity foundation and PlayerEntity
 
@@ -35,20 +36,43 @@ resident chunks:
   presentation/motion adapter (Slime v3, eight directions). Player punches and
   the rift-tool slash (`hit_arc`) damage slimes; a defeated slime credits rift
   essence and gets a persistent respawn cooldown
-  (`DuskrootWorld.mark_defeated`).
+  (`DuskrootWorld.mark_defeated`). On the branch `feature/actor-world-contact`
+  (not merged) `SlimeBrain` owns the slime's `ActorContact`; the slime burns in
+  lava (`DuskrootWorld.LAVA_DPS`) and keeps out of it (a flame slime burns at half, the player's `FLAME_LAVA_FACTOR`).
 - **Moosling (friendly):** `Moosling` (`moosling.gd`) state machine
   IDLE/WANDER/CURIOUS/WARY/FOLLOW. Trust grows from calm proximity; `E`
   (interact) tames it once it trusts the player; the tamed Moosling follows
   (`FOLLOW`, faction `player_companion`). No attack, no damage. The companion
-  persists (`DuskrootWorld.set_companion`) and is restored after load
+  jumps to the player only beyond 30 m; blocked by a cliff or wall it waits 2 s
+  and tries again (branch `feature/actor-world-contact`, not merged). The
+  companion persists (`DuskrootWorld.set_companion`) and is restored after load
   (`MobDirector.restore_companion`). Runtime art: Blender rebuild v3
   (`game/assets/runtime/creatures/moosling/v3/`).
 - **Fadenfuchs (wild):** `Fadenfuchs` (`fadenfuchs.gd`) state machine
   IDLE/WANDER/CURIOUS/WARY/REST/POUNCE with sit/sleep rests, mouse pounce and
-  terrain-step jump/fall; 30 % juveniles (`v1_juvenile`). Taming and companion
+  terrain-step jump/fall (the shared `ActorContact` rule on the branch
+  `feature/actor-world-contact`, not merged; it keeps its jump and fall clip
+  frames); 30 % juveniles (`v1_juvenile`). Taming and companion
   behaviour are not implemented; the exported tame clip is unused.
 - **Facing:** Slime, Moosling and Fadenfuchs all use `OctantFacing`
   (`slime_motion.gd:141`, `moosling.gd:237`, `fadenfuchs.gd:260`).
+- **World contact (every mob; branch `feature/actor-world-contact`, 2026-10-01,
+  not merged):** Moosling, Fadenfuchs, the fragment mobs and the Slime (through
+  `SlimeBrain`) each own an `ActorContact`
+  (`game/scripts/entities/contact/actor_contact.gd`): the body follows the
+  ground under it, also under rift edits; steps of 0.4 m up to
+  `MobFooting.CLIMB` are hopped and drops of 0.4 m or more fallen; wading
+  slows it by the player's rule. Lava: fragment mobs burn by their flame
+  factor and stop at the edge unless immune; the Slime burns and keeps out
+  (a flame slime burns at half); Moosling and Fadenfuchs keep out but take no
+  damage. Terrain edits count every body in the group `world_actors` with its
+  real body radius. The Ancient stands in the world through the same
+  `ActorContact` (it strides over steps without hopping). Known limits:
+  ponds slow a body but do not count as water for the splash;
+  `MobFooting.HEADROOM` (1.0 m) still assumes mobs no taller than the large
+  slime; mobs do not collide with each other; mobs without jump clips hop with
+  their walk clip. Decisions: [decisions.md](decisions.md); implementation:
+  [docs/pipeline/README.md](../../../docs/pipeline/README.md#world-contact-of-every-mob-actorcontact-user-2026-10-01).
 
 Persisted mob state lives in `DuskrootWorld.state.mobs`
 (`game/scripts/gameplay/duskroot_world.gd`, `empty_mobs()`: companion and

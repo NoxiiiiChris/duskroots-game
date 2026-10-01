@@ -303,14 +303,14 @@ func _configure_edit_authority() -> void:
 	if authority==null: return
 	authority.actor_position = func(actor: String) -> Variant:
 		return player.global_position if actor=="local" and player!=null and is_instance_valid(player) else null
+	# Whoever stands in the world blocks edits under it by its body radius.
 	authority.occupants = func() -> Array:
 		var result := []
-		if player!=null and is_instance_valid(player): result.append({"position":player.global_position,"radius":0.35})
-		if mobs!=null and is_instance_valid(mobs):
-			for body: Node in mobs.find_children("*","CharacterBody3D",true,false):
-				# A flier aloft does not stand on the ground below it.
-				if body.has_method("blocks_edits") and not body.blocks_edits(): continue
-				result.append({"position":(body as Node3D).global_position,"radius":0.35})
+		if player!=null and is_instance_valid(player): result.append({"position":player.global_position,"radius":Player.BODY_RADIUS})
+		for body: Node in get_tree().get_nodes_in_group(ActorContact.GROUP):
+			# A flier aloft does not stand on the ground below it.
+			if body.has_method("blocks_edits") and not body.blocks_edits(): continue
+			result.append({"position":(body as Node3D).global_position,"radius":float(body.get_meta(ActorContact.RADIUS_META,0.0))})
 		return result
 	# The rift tool (A2) replaces the punch and the A1 developer brush.
 	tool = RiftTool.new()

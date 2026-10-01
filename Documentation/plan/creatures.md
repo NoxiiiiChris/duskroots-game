@@ -83,11 +83,63 @@ and props react, terrain changes, water and lava react. Ancients only on the
 test stage (alpha-plan §14.3 stays), built complete and server-ready for later
 encounters.
 
-Planned work packages (not built):
+Work packages (WP1 and WP2 are on branch `feature/actor-world-contact`, not
+merged; WP3 and the rework are planned):
 
 | Package | Content |
 |---|---|
-| WP1 | Built on branch `feature/actor-world-contact` (not merged): Sylvaroth locomotion, `ActorFeet`, `Footfalls`, `CameraTremor`; see [docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01) |
-| WP2 | The shared world contact for every existing mob and the player (ground, collision, edits, surface sound and particles for all, water and lava, steps and falls, companion teleport only at a far distance), with a pixel-identity check of every approved character |
+| WP1 | Committed on branch `feature/actor-world-contact` (`5c11aed1`, not merged): Sylvaroth locomotion, `ActorFeet`, `Footfalls`, `CameraTremor`; see [docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01) |
+| WP2 | Built on the same branch (not merged, 2026-10-01): `ActorContact`, the shared world contact of every mob (ground following, steps hopped and drops fallen, wading and lava, edit occupancy by the real body radius, surface sound and particles for every stride and landing, the companion jumping to the player only beyond 30 m); the Ancient is stopped by what stops a mob; facts below, implementation in [docs/pipeline/README.md](../../docs/pipeline/README.md#world-contact-of-every-mob-actorcontact-user-2026-10-01) |
 | WP3 | Abilities acting on the world (damage and knockback, cover and props, terrain, water and lava), Ancients on the stage only |
 | Then | The same locomotion quality (100 ms beat, start and stop transitions, feet data, per-foot contact) for the other seven Ancients and for all mobs and characters |
+
+WP2 as built:
+
+- **`ActorContact`** (`game/scripts/entities/contact/actor_contact.gd`, new,
+  shared, simulation only): one per mob body. It keeps the body on the ground
+  under it every physics step, also when a rift edit moves that ground.
+  Walking toward a rise of 0.4 m or more that `MobFooting` lets it climb (about 1 m without a plate overhead) the body
+  gathers 0.1 s and hops (the sprite flies an arc, `lift()`); a drop of 0.4 m
+  or more is fallen with gravity; smaller steps are eased by the sprite at
+  1.5 m/s (below the ground cover's landing speed, so an eased step presses no crater; a rise that was not hopped is eased over at most 0.4 m). `pace()` slows a body where the player wades
+  (`WorldRoot.speed_scale_at`: lake shore 0.55, pond and lava 0.7);
+  `in_lava()` and `lava_ahead()` use `WorldRoot.lava_at` and
+  `GeneratedWorld.lava_cell`; the signals are `touched_down(drop, hopped)` and
+  `entered_water`. Every body joins the group `world_actors` with its radius in
+  the meta `body_radius`; `WorldRoot.of(node)` finds the world.
+- **Mobs on it:** Moosling; Fadenfuchs (its former private hop and fall code
+  became the shared rule, it keeps its jump and fall clip frames); the fragment
+  mobs; the Slime (`SlimeBrain` owns the contact); the Ancient (registered in
+  the group; `AncientActor` tests each stride with `test_move` against cliffs,
+  solid props, pieces and deep-water lids, ends the walk through the gait's
+  stop and emits `blocked(at)` before `arrived`).
+- **Lava:** fragment mobs as before (burn by their flame factor, stop at the
+  edge unless immune); the Slime now burns (`DuskrootWorld.LAVA_DPS`) and keeps
+  out of lava (a flame slime burns at half, the player's `FLAME_LAVA_FACTOR`); Moosling and Fadenfuchs keep out of
+  lava but take no damage (they have no hurt or death path).
+- **Companion** (tamed Moosling): jumps to the player only beyond 30 m (was
+  22 m, and also whenever it was stuck for 1.2 s or the player stood on
+  another level); blocked by a cliff or wall it now waits 2 s and tries again.
+- **Seen and heard:** every creature stride also reports a footfall (the
+  surface's step sound 6 dB under the creature's own, a small puff in the
+  ground's colours or a splash); a landing after a hop or fall plays the
+  surface sound 4 dB louder with a puff that grows with the drop; stepping into
+  lake water plays `sfx_wx_splash_enter` with a splash; the Slime's landing
+  after each hop reports a footfall. Footfall weights (1 is the Rifthollow):
+  Moosling 0.4, Fadenfuchs 0.3 (scaled by its variant), Slime 0.5 x its size
+  class, fragment mobs 0.4 x their size, Sylvaroth 8.
+- **Terrain edits:** the occupants are the player (0.32 m) and every body in
+  the group `world_actors` with its real body radius (before: 0.35 m for every
+  body, and the Ancient was not counted).
+- **Checked:** the prop stage "creatures", day and night, is pixel-identical to
+  the baseline before the package (all nine creature entries standing). A
+  scratch run with the real game: Kiesel-Molch and Glutkäfer hop a 0.5 m step
+  (phases WINDUP, JUMP, landing reported); all six mob kinds run 4 s with
+  their AI without errors; pace 1.0 on dry ground and 0.7 in a pond; the
+  occupants list carries the real radii; the Ancient marching into the forest
+  is blocked, takes the stop clip and emits `arrived`.
+- **Open (known limits):** ponds slow a body but do not count as water for the
+  splash (the same as for the player); Moosling and Fadenfuchs cannot burn;
+  `MobFooting.HEADROOM` (1.0 m) still assumes mobs no taller than the large
+  slime (the 6 m Ancient would pass under a plate); mobs do not collide with
+  each other; mobs without jump clips hop with their walk clip.

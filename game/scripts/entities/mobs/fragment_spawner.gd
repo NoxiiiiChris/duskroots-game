@@ -90,8 +90,6 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> void:
 		float(rule.health)*pow(size,FragmentMob.HEALTH_EXPONENT))
 	mob.name = kind.capitalize()+"_"+id.get_slice("@",1).replace(",","_").replace("-","n").replace(":","_")
 	mob.configure(record,director.player,director.ground,int(spawn.rng),size)
-	mob.lava_probe = world.lava_at
-	mob.lava_ground = world.lava_cell
 	if str(rule.faction)=="hostile":
 		mob.avoid = func(point: Vector3) -> bool: return director.on_plot(point) or world.builds.near_light(point)
 	add_child(mob)

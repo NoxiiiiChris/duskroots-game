@@ -176,7 +176,7 @@ func _enter_bite() -> void:
 
 func _tick_bite(delta: float) -> void:
 	var lunge := clip_weight()
-	drive(to_player() if lunge>0.0 else Vector3.ZERO,CHASE_SPEED*lunge,delta)
+	drive(to_player() if lunge>0.0 else Vector3.ZERO,CHASE_SPEED*lunge,delta,ACCELERATION,false)
 	if event_now("impact_ms") and player_in_reach(BITE_REACH,BITE_ARC_COS):
 		strike(GLUTSPORN_DAMAGE,[{"id":"burn","duration":BURN_SECONDS,"magnitude":BURN_DPS}])
 	if clip_done("glutsporn"):

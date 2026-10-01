@@ -79,6 +79,6 @@ func _physics_process(delta: float) -> void:
 func _watch_water(feet: Vector3) -> void:
 	var wet := GroundSurface.is_water(app.world_root as GeneratedWorld,feet)
 	if wet and not _in_water and _splash_wait<=0.0 and app.audio!=null:
-		app.audio.play(&"sfx_wx_splash_enter",feet)
+		app.audio.play(Footfalls.SPLASH_ENTER,feet)
 		_splash_wait = SPLASH_COOLDOWN_S
 	_in_water = wet

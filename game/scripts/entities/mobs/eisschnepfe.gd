@@ -21,6 +21,8 @@ const PUSH_RADIUS := 0.35
 ## character.json bands.glow: eyes, chest crystal, rime on the wing tips.
 const GLOW_COLOUR := Vector3(150.0,236.0,255.0)
 const GLOW_STRENGTH := 1.3
+## A light bird: its footfall weight (Footfalls: 1 is the Rifthollow).
+const FOOTFALL_WEIGHT := 0.3
 const MAX_HEALTH := 72.0
 const CRUISE_ALTITUDE := 3.2
 const CLIMB_SPEED := 2.2
@@ -87,6 +89,7 @@ func _init() -> void:
 	push_radius = PUSH_RADIUS
 	glow_colour = GLOW_COLOUR
 	glow_strength = GLOW_STRENGTH
+	footfall_weight = FOOTFALL_WEIGHT
 	ground_clips = {"hop":WALK_MAX_RATE}
 	# The dive's air rush runs through the approach and ends in its icy strike
 	# (user 2026-09-30), so it starts with the dive, beside the cry.

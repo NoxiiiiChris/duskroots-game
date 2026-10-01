@@ -28,6 +28,9 @@ and only the components required by their archetype.
 - [Decisions](decisions.md)
 
 Code lives in `res://scripts/entities/` (Entity record, matrices,
-`PlayerEntity`, `AncientRegistry`) and `res://scripts/entities/mobs/`
-(`MobDirector`, `SlimeBrain`, `Moosling`, `Fadenfuchs`). `res://data/entities/`
-and a component/archetype registry do not exist yet (`ENTITY-001`).
+`PlayerEntity`, `AncientRegistry`), `res://scripts/entities/mobs/`
+(`MobDirector`, `SlimeBrain`, `Moosling`, `Fadenfuchs`) and
+`res://scripts/entities/contact/` (`ActorContact`, the shared world contact of
+every mob, and `ActorFeet`; on branch `feature/actor-world-contact`, not
+merged). `res://data/entities/` and a component/archetype registry do not exist
+yet (`ENTITY-001`).

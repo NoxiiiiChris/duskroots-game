@@ -24,9 +24,6 @@ const FX_COLUMN_SCAN := 200
 const LIGHT_GROUND_M := 0.4
 ## Crystal pulse: the peak gain on the glow and the light.
 const PULSE_GAIN := 2.5
-## A step in the ground is eased by the sprite at this pace (m/s) instead of
-## jumping with the body.
-const EASE_M_PER_S := 3.0
 ## Terrain biome -> baked FX ground set (library.json fx.grounds); a biome
 ## without its own set wears the nearest look.
 const GROUND_SETS := {"grass":"grass","grove":"grass","forest":"grass","magic":"grass",
@@ -151,14 +148,6 @@ func wear_ground(biome: String) -> void:
 	if next!=ground_set:
 		ground_set = next
 		fx_visual.sprite_frames = _fx_frames(ground_set)
-
-## The body moved `rise` m up (down: negative) with the ground: the sprite
-## stays where it was and eases after it (settle()).
-func absorb(rise: float) -> void:
-	position.y -= rise
-
-func settle(delta: float) -> void:
-	position.y = move_toward(position.y,0.0,EASE_M_PER_S*delta)
 
 ## How much of the figure stands above the ground in a pose (emerge,
 ## submerge): its share of the rest clip's height.

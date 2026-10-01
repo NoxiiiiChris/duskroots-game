@@ -34,6 +34,7 @@ Last check: 2026-10-01 (Sylvaroth on the Ancient test stage: 17 events generated
 | Quests (if introduced) | `sfx_note_quest` | wire | |
 | Crafting stations (workbench, furnace, cauldron) | `sfx_cft_*` | gen | Prio L rows exist; furnace/cauldron as anchored loops |
 | Sylvaroth footfalls (test stage, branch `feature/actor-world-contact`) | `sfx_cr_sylv_step` plus the surface step sound | open question | Each foot set down now also plays the surface step sound (`sfx_step_<surface>`, +4 dB) under `sfx_cr_sylv_step`. Ask the user at the next audio check: heavy-step variants per surface, or a dedicated heavy footfall family |
+| Creature strides and landings (every mob, branch `feature/actor-world-contact`) | the surface step sound (`sfx_step_<surface>`) under each creature's own step, `sfx_wx_splash_enter` | open question | Each creature stride now also plays the surface step sound 6 dB under the creature's own; a landing after a hop or fall plays it 4 dB louder; stepping into lake water plays `sfx_wx_splash_enter`. Ask the user at the next audio check: per-creature landing sounds, and a pond splash (ponds slow a body but do not trigger the splash yet) |
 | Ancients sun / moon / star (§14, teased later) | `sfx_mys_ancient_sun/moon/star` | gen | Prio L |
 | Avatars (§17) | transform in / out per Ancient (8), avatar idle aura loop | new | After the alpha release (user 2026-09-30) |
 | Lamps switchable | `sfx_bld_lamp_on/off`, `sfx_bld_crystal_lamp_on`; lantern crackle loop at night | wire + new | Only once lamps can be toggled |
