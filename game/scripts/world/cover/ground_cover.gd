@@ -314,8 +314,9 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 				if x>=origin.x+size or z>=origin.y+size: continue
 				var cell: Variant = _cell_at(cells,origin,size,x,z)
 				if cell==null or cell[0]!=texture_set: continue
-				if GroundCoverClear.in_pool(pools,x,z) or world.ground.liquid_at(TerrainEdits.column_at(x,z))!=null: continue
-				if not edited.is_empty() and edited.has(TerrainEdits.column_at(x,z)-edited_base): continue
+				var column := TerrainEdits.column_at(x,z)
+				if GroundCoverClear.in_pool(pools,x,z) or world.ground.liquid_at(column)!=null: continue
+				if not edited.is_empty() and edited.has(column-edited_base): continue
 				var y := height_at(grid,n,x-from.x,z-from.y)
 				if is_nan(y): continue
 				if _blocks(structures,built,x,z,y,reach): continue
@@ -374,8 +375,9 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 			# The rim is part of the prop's tussock: it grows on free ground too.
 			if cell==null or not has_tufts(cell[0]) or GroundCoverClear.in_pool(pools,world_at.x,world_at.z): continue
 			# No tuft in the water model's water either (a course, a filled pit).
-			if world.ground.liquid_at(TerrainEdits.column_at(world_at.x,world_at.z))!=null: continue
-			if not edited.is_empty() and edited.has(TerrainEdits.column_at(world_at.x,world_at.z)-edited_base): continue
+			var column := TerrainEdits.column_at(world_at.x,world_at.z)
+			if world.ground.liquid_at(column)!=null: continue
+			if not edited.is_empty() and edited.has(column-edited_base): continue
 			var y := height_at(grid,n,world_at.x-from.x,world_at.z-from.y)
 			if is_nan(y): continue
 			if _blocks(structures,built,world_at.x,world_at.z,y,cover_height(cell[0])): continue

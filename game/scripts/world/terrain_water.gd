@@ -73,6 +73,9 @@ var blockers := func() -> Array: return []
 ## stream included).
 var columns := {}
 var dry := {}
+## How many of `columns` hold lava (the cover's ash layer asks before it
+## looks round a point, WorldGround.lava_near).
+var lava_columns := 0
 ## The generator's field of the current solve (TerrainWaterCourse reads it).
 var field: TerracedWorldGenerator.Field
 ## source key -> {columns, dry (its trace's cells), cells (the 2 m cells its
@@ -466,6 +469,8 @@ func _drop(key: String) -> void:
 
 ## A column's water from every source holding it (`wins`, in key order).
 func _compose(column: Vector2i) -> void:
+	var old: Variant = columns.get(column)
+	if old!=null and (old as Vector4i).z&FLAG_LAVA: lava_columns -= 1
 	var keys: Array = _holders.get(column,{}).keys()
 	if keys.is_empty():
 		columns.erase(column)
@@ -476,6 +481,7 @@ func _compose(column: Vector2i) -> void:
 		var value: Vector4i = _sources[key].columns[column]
 		if best==null or wins(value,best): best = value
 	columns[column] = best
+	if (best as Vector4i).z&FLAG_LAVA: lava_columns += 1
 
 ## A generator stream cell is dry when every trace through it has lost its
 ## water there; a basin's cells beside it (no trace through them) are dry

@@ -116,7 +116,7 @@ func lava_cell(x: float, z: float) -> bool:
 ## Whether the water model's lava (a diverted lava stream, a lava pit) lies
 ## within `reach` metres of a ground point.
 func lava_near(x: float, z: float, reach: float) -> bool:
-	if world.water==null or world.water.columns.is_empty(): return false
+	if world.water==null or world.water.lava_columns==0: return false
 	var home := TerrainEdits.column_at(x,z)
 	var columns := ceili(reach/TerrainEdits.COLUMN_METRES)
 	for dz in range(-columns,columns+1):
