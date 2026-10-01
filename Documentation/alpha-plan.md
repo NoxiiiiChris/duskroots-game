@@ -318,11 +318,12 @@ See: [Audio (§9)](plan/audio.md#9-audio); [Sound backlog](audio/sfx-backlog.md)
 
 Session: Duskroot Ancients rigging pipeline.
 
-Status: Palette v2 and the teasers of A3 are in. The Sylvaroth pilot is in main (2026-09-30): its own rig after the briefing, 17 clips and the environment-attack effect layer, a Blender master only, not integrated.
+Status: Palette v2 and the teasers of A3 are in. The Sylvaroth pilot is in main (2026-09-30): its own rig after the briefing, 17 clips and the environment-attack effect layer. Sylvaroth plays in the game on a promo/dev test stage only (branch feature/sylvaroth-integration, 2026-10-01): layered runtime export, AncientActor script API for the TikTok captures, a bounded grass-biome stage (--stage=ancient), 17 sound events; never in normal play (§14.3).
 
 Queue:
 
 - The other seven Ancients after the user's review of the Sylvaroth pilot (Blender masters; sprites later).
+- Sylvaroth integration: the user's sound review, import and merge; then the TikTok clip 05 shot on the stage.
 - Teasers per §14.3: the element-core name (A6), the Moosling hint (A7), the ambience cue (audio); the store text comes with the store page at the alpha release.
 - Full resonance system and avatars after the alpha release.
 

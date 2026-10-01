@@ -74,6 +74,10 @@ var descriptor: WorldDescriptor
 var developer_seed := ""
 ## Developer/test start in a biome (--spawn-biome=<biome>, review tools).
 var developer_spawn_biome := ""
+## Test stage of the unsaved developer world (AncientStage, promo/dev only):
+## `--stage=ancient` at launch, or a script sets it before open_world(null).
+var developer_stage := ""
+var ancient_stage: AncientStage
 var world_menu: WorldMenu
 var backdrop: SpaceBackdrop
 ## Observable application state (single owner: this script):
@@ -168,6 +172,7 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--seed="): developer_seed = WorldDescriptor.seed_from_input(argument.trim_prefix("--seed="))
 		if argument.begins_with("--spawn-biome="): developer_spawn_biome = argument.trim_prefix("--spawn-biome=")
+		if argument.begins_with("--stage="): developer_stage = argument.trim_prefix("--stage=")
 	show_menu()
 	music.play_title()
 	if "--play" in OS.get_cmdline_user_args():
@@ -194,7 +199,10 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	elif world_root is GeneratedWorld and developer_seed!="":
 		world_root.seed_text = developer_seed
 	if world_root is GeneratedWorld: world_root.spawn_biome = developer_spawn_biome
+	var stage := world_root is GeneratedWorld and target==null and developer_stage==AncientStage.ID
+	if stage: AncientStage.configure(world_root)
 	add_child(world_root)
+	if stage: AncientStage.prepare(world_root,self)
 	if world_root.has_signal("fallback_activated"):
 		world_root.fallback_activated.connect(_on_world_fallback)
 	player = Player.new()
@@ -223,6 +231,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		add_child(mobs)
 		mobs.configure(world_root,player,session.world)
 		_configure_edit_authority()
+	if stage: ancient_stage = AncientStage.attach(self)
 	if target!=null:
 		menu_open = true
 		menu_scrim.show()
@@ -237,7 +246,8 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 ## (co-op, A5) the world keeps running.
 func set_world_paused(paused: bool) -> void:
 	var still := paused and multiplayer.multiplayer_peer is OfflineMultiplayerPeer
-	for node: Variant in [session,world_root,player,flashlight,mobs,base,tool_layer]:
+	# The stage keeps its mobs off (AncientStage.attach).
+	for node: Variant in [session,world_root,player,flashlight,mobs if ancient_stage==null else null,base,tool_layer]:
 		if node!=null and is_instance_valid(node):
 			(node as Node).process_mode = Node.PROCESS_MODE_DISABLED if still else Node.PROCESS_MODE_INHERIT
 
@@ -259,11 +269,12 @@ func close_world(save: bool) -> bool:
 	if animation_showcase!=null and animation_showcase.is_open(): animation_showcase.close()
 	for panel: ArtefactPanel in [core_panel,chest_panel]:
 		if panel!=null and panel.visible: panel.hide()
-	for node: Node in [base,mobs,flashlight,player,world_root]:
+	for node: Node in [base,mobs,flashlight,player,world_root,ancient_stage]:
 		if node!=null and is_instance_valid(node):
 			remove_child(node)
 			node.queue_free()
 	mobs = null
+	ancient_stage = null
 	base = null
 	flashlight = null
 	player = null

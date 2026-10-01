@@ -339,6 +339,7 @@ base pitch; the player uses the neutral set.
 | Glutkäfer | flame fragment: ember crackle and a hot sizzle under every sound |
 | Eisschnepfe | frost fragment: crystal ice chimes and a cold hiss in its calls and wings |
 | Kiesel-Molch | earth fragment: pebble rattle and a deep stony resonance |
+| Sylvaroth (Ancient of nature, promo stage only) | user 2026-09-30: a mix of wood, stone and organic sounds with a mystic layer: creaking timber, grinding stone, moss and leaves, breath like wind through a hollow trunk; a deep resonant nature hum under the big moments |
 
 | ID | Trigger | Var | Sec | Loop | Infl | Bus | Prio | Prompt |
 |---|---|---|---|---|---|---|---|---|
@@ -384,6 +385,23 @@ base pitch; the player uses the neutral set.
 | `sfx_cr_newt_hurt` | Kiesel-Molch hit | 3 | 0.5 | no | 0.5 | SFX | P | Stone-armored newt struck, rocky clack and a low grumbling croak, close-mic, dry |
 | `sfx_cr_newt_death` | Kiesel-Molch dies | 2 | 1.5 | no | 0.5 | SFX | P | Stone-armored newt collapsing into a pile of pebbles and granite plates, settling rumble, close-mic, dry |
 | `sfx_cr_drop_ingredient` | element ingredient drops | 3 | 0.8 | no | 0.5 | SFX | P | A small glowing magical shard falling to the ground, bright crystalline tinkle with a soft shimmer, dry |
+| `sfx_cr_sylv_step` | Sylvaroth footstep (walk, charge, turn, stagger, kneel) | 6 | 1.2 | no | 0.6 | SFX | L | Colossal footstep of a giant creature made of ancient wood and stone landing on forest ground, deep heavy thud, creaking timber and a short earthy rumble, close-mic, dry, isolated |
+| `sfx_cr_sylv_breath_in` | Sylvaroth inhales (idle, wind-ups) | 3 | 1.5 | no | 0.5 | SFX | L | Enormous ancient tree creature inhaling slowly, deep hollow breath drawn in like wind through a hollow trunk, creak of wood and rustling moss, close-mic, dry |
+| `sfx_cr_sylv_breath_out` | Sylvaroth exhales (idle) | 3 | 2 | no | 0.5 | SFX | L | Enormous ancient tree creature exhaling slowly, long deep hollow breath like wind leaving a hollow trunk, leaf rustle and a low wooden groan, close-mic, dry |
+| `sfx_cr_sylv_creak` | Sylvaroth shifts its weight (idle, turn, wind-ups) | 4 | 1.2 | no | 0.6 | SFX | L | Giant body of living wood and stone shifting its weight, deep timber creak, grinding stone joints and moss rustle, close-mic, dry, isolated |
+| `sfx_cr_sylv_emerge` | Sylvaroth rises out of the ground (emerge) | 3 | 4 | no | 0.4 | SFX | L | A colossal ancient forest being rising out of the earth, ground splitting open, roots tearing, soil and stones tumbling, deep rising rumble with a mysterious low resonant hum, dry |
+| `sfx_cr_sylv_submerge` | Sylvaroth sinks into the roots (submerge) | 2 | 3 | no | 0.4 | SFX | L | A colossal ancient forest being sinking back into the earth, soil churning and closing, roots creaking and pulling down, deep fading rumble with a mysterious low hum, dry |
+| `sfx_cr_sylv_stir` | Sylvaroth stirs awake (resonance awaken) | 2 | 2 | no | 0.4 | SFX | L | Ancient giant of wood and stone stirring awake, long deep groan of old timber, stone grinding, moss and leaves shaking loose, mysterious, dry |
+| `sfx_cr_sylv_pulse` | Sylvaroth's resonance pulse (resonance awaken) | 3 | 2.5 | no | 0.3 | SFX | L | Deep mystic nature resonance pulse bursting from a glowing heart crystal, a warm low thrum swelling like a heartbeat of the forest, rushing leaves, vast and mysterious |
+| `sfx_cr_sylv_crystal` | chest crystal pulses under the soil (promo, before he rises) | 2 | 1.5 | no | 0.3 | SFX | L | Single deep resonant pulse of a glowing green crystal buried in the earth, warm low thrum with an organic hum, mysterious |
+| `sfx_cr_sylv_roar` | Sylvaroth roars | 2 | 3 | no | 0.4 | SFX | L | Colossal ancient forest guardian roaring, deep bellowing groan of creaking wood and rumbling stone, a gust of wind and swirling leaves, mysterious resonant undertone, dry |
+| `sfx_cr_sylv_slam` | ground slam impact (primordial attack, root-spike stomp) | 3 | 2.5 | no | 0.5 | SFX | L | Massive fists of stone and wood slamming into the ground, earth-shattering boom, rocks cracking, soil bursting outward, rumbling shockwave with a low resonant hum, dry |
+| `sfx_cr_sylv_swipe` | paw swipe (swipe combo) | 4 | 1 | no | 0.6 | SFX | L | Huge arm of wood and moss sweeping through the air, heavy low whoosh, rustling leaves and a magical shimmer at the end, close-mic, dry, isolated |
+| `sfx_cr_sylv_roots` | root spikes burst from the ground | 4 | 1.2 | no | 0.5 | SFX | L | Thick sharp roots bursting up through the ground, cracking wood, splintering and soil exploding upward, close-mic, dry, isolated |
+| `sfx_cr_sylv_thorns` | thorn volley fired | 3 | 1.5 | no | 0.5 | SFX | L | Volley of large wooden thorns fired at once, sharp woody crack and the snap of bending timber, then a dense burst of low heavy swooshes and soft rustling as the thorns cut away through the air, dry |
+| `sfx_cr_sylv_spores` | spore cloud drifts (thorn volley) | 2 | 2 | no | 0.4 | SFX | L | Cloud of glowing spores puffing out and drifting, airy whoosh with a gentle shimmering rustle, mysterious, dry |
+| `sfx_cr_sylv_hurt` | Sylvaroth hit (hit react, stagger) | 3 | 1 | no | 0.5 | SFX | L | Giant creature of wood and stone struck hard, deep wooden crack and a pained rumbling groan, bark splintering, close-mic, dry |
+| `sfx_cr_sylv_calm` | Sylvaroth calmed: kneels and bows (end of the fight) | 2 | 4 | no | 0.3 | SFX | L | Ancient forest giant sighing deeply and settling down, a long wooden groan fading out, leaves drifting down, a gentle mysterious resonance slowly dying away |
 
 ### 4.11 Mystery, Ancients, night and caves
 

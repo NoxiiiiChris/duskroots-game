@@ -9,6 +9,7 @@ extends SceneTree
 ##   prop:<catalogue id>       a world prop (WorldPropCatalog)
 ##   creature:<kind>[@variant] slime (@small/@large), moosling, fadenfuchs (@juvenile);
 ##                             the real node, AI off, still at its idle frame
+##   ancient:<id>              an Ancient (AncientActor, promo/dev only) in its stance
 ## Each entry stays in one row; every row starts with the player.
 ## Usage: Godot --path game --script res://tests/capture_prop_stage.gd -- [preset | entry,entry,...] [--tag=<name>]
 ##        [--scale=<N>] (prop texels xN) | [--size=<camera size>] (e.g. the game's zoom); default: largest fitting xN
@@ -32,10 +33,11 @@ const PRESETS := {
 	"creatures": ["creature:slime@small","creature:slime","creature:slime@large","creature:moosling",
 		"creature:fadenfuchs","creature:fadenfuchs@juvenile","creature:glutkaefer","creature:eisschnepfe","creature:kieselmolch"],
 	"fragments": ["creature:glutkaefer","creature:eisschnepfe","creature:kieselmolch"],
+	"ancients": ["ancient:sylvaroth"],
 }
 const DEFAULT_PRESET := "furniture"
 ## Floor look per preset (StructureLooks keys: top, side); planks otherwise.
-const FLOORS := {"world":["ntop:grass","nside:grass"],"creatures":["ntop:grass","nside:grass"],"fragments":["ntop:grass","nside:grass"]}
+const FLOORS := {"world":["ntop:grass","nside:grass"],"creatures":["ntop:grass","nside:grass"],"fragments":["ntop:grass","nside:grass"],"ancients":["ntop:grass","nside:grass"]}
 const FLOOR_LOOK := ["top:"+StructureLooks.WOOD,"side:"+StructureLooks.WOOD]
 ## Plausible real heights (m) of a piece's top. The lamp stands on the floor
 ## as its own piece, so it is checked as a floor lamp.
@@ -46,7 +48,9 @@ const TARGET_READS_M := {"slime small":0.5,"slime":0.7,"slime large":1.0,"moosli
 	"fadenfuchs":0.9,"fadenfuchs juvenile":0.63,
 	# Fragment mobs (user 2026-09-29): the chosen metric sizes (beetle 0.54 m high / 0.84 m long, bird
 	# 0.55 m perched, molch 1.3 m long with its tail up) projected at 25 deg, the highest point at mid-body.
-	"glutkaefer":0.76,"eisschnepfe":0.77,"kieselmolch":0.97}
+	"glutkaefer":0.76,"eisschnepfe":0.77,"kieselmolch":0.97,
+	# Ancients (user 2026-09-30): Sylvaroth about 6 m tall (antler tips).
+	"sylvaroth":6.0}
 ## Reference person for the size check (an upright box of this height and depth).
 const PERSON_M := 1.75
 const PERSON_DEPTH_M := 0.3
@@ -178,6 +182,9 @@ func _groups(entries: Array) -> Array:
 						float((provenance.get(name,{}) as Dictionary).get("height_m",-1.0))))
 			"creature":
 				if CREATURES.has(name): group.append(_creature(name,variant))
+			"ancient":
+				var ancient := _ancient(name)
+				if not ancient.is_empty(): group.append(ancient)
 		if group.is_empty():
 			push_warning("Prop stage: nothing to show for "+entry)
 			continue
@@ -253,6 +260,26 @@ func _creature(kind: String, variant: String) -> Dictionary:
 	return {"name":kind+(" "+variant if variant!="" else ""),"kind":kind,"node":node,"shadow":node.contact_shadow,"model_m":-1.0,
 		"width_m":used.size.x*visual.pixel_size,"screen_m":used.size.y*visual.pixel_size*visual.scale.y*cos_e,"below_m":0.0,
 		"true_m":used.size.y/render_px_per_m,"elevation":deg_to_rad(float(profile.get("camera_elevation_deg",35.264)))}
+
+## An Ancient as its stage builds it (AncientActor), in its rest pose facing south.
+func _ancient(id: String) -> Dictionary:
+	if not FileAccess.file_exists(AncientActor.DATA_ROOT % id+"library.json"): return {}
+	var actor := AncientActor.new()
+	actor.ancient_id = id
+	stage.add_child(actor)
+	if actor.data.is_empty():
+		actor.queue_free()
+		return {}
+	actor.play(str(actor.runtime.rest_clip))
+	actor._process(0.0)
+	var visual := actor.visual
+	var used := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame).get_image().get_used_rect()
+	var library := _json(AncientActor.DATA_ROOT % id+"library.json")
+	var profile := _json(PROFILES+str(library.get("profile",""))+".json")
+	# The master stands at the game texel density: its render texels are game texels.
+	return {"name":id,"kind":id,"node":actor,"shadow":actor.contact_shadow,"model_m":-1.0,
+		"width_m":used.size.x*visual.pixel_size,"screen_m":used.size.y*visual.pixel_size*visual.scale.y*cos_e,"below_m":0.0,
+		"true_m":used.size.y*visual.pixel_size,"elevation":deg_to_rad(float(profile.get("camera_elevation_deg",35.264)))}
 
 # --- Layout ----------------------------------------------------------------------
 

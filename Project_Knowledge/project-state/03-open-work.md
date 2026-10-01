@@ -21,7 +21,9 @@ what is open right now.
     today; later an emote wheel), whether a sleep clip comes (the dead
     sleeping state was removed), the creature re-render for A7;
   - audio: the check at every phase end; more music from the user;
-  - Ancients: the teasers, models last;
+  - Ancients: the teasers, models last; Sylvaroth's stage integration awaits
+    the merge OK, then the TikTok clip 05 shot on the stage (only the Ancient
+    visible); the other seven Ancients after that;
   - promo: clip 03 waits for the user's capture release.
 - Carried over from A4.7, not decided: ruins as Blender props (mockups
   first), material warm-up at world start, starter reachability for A7.

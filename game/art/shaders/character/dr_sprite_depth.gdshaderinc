@@ -14,22 +14,25 @@
 
 uniform float depth_radius = 0.35;
 
-// `view_pos`: the fragment in view space; `feet`: the sprite's world anchor;
-// `bias`: extra pull toward the camera (view units) for coplanar overlays.
-float dr_sprite_depth(vec3 view_pos, vec3 feet, mat4 view, mat4 inv_view, mat4 projection, float radius, float bias) {
+// The pixel's view ray toward the camera (orthographic: along view z).
+vec3 dr_view_ray(vec3 view_pos, mat4 projection) {
+	return projection[3][3] > 0.5 ? vec3(0.0, 0.0, 1.0) : -normalize(view_pos);
+}
+
+// Distance along `ray` from `view_pos` to the upright plane `radius` in front
+// of the feet (facing the camera's yaw); 0 when the camera looks straight down.
+float dr_upright_pull(vec3 view_pos, vec3 feet, mat4 view, mat4 inv_view, vec3 ray, float radius) {
 	vec3 back = vec3(inv_view[2].x, 0.0, inv_view[2].z);
-	vec3 corrected = view_pos;
-	if (length(back) > 0.001) {
-		back = normalize(back);
-		vec3 anchor = (view * vec4(feet + back * radius, 1.0)).xyz;
-		vec3 normal = (view * vec4(back, 0.0)).xyz;
-		// Orthographic: the pixel's ray runs along view z; perspective: toward the eye.
-		vec3 ray = projection[3][3] > 0.5 ? vec3(0.0, 0.0, 1.0) : -normalize(view_pos);
-		float along = dot(ray, normal);
-		float t = abs(along) > 0.001 ? dot(anchor - view_pos, normal) / along : 0.0;
-		corrected = view_pos + ray * max(t, 0.0);
-	}
-	corrected.z += bias;
+	if (length(back) <= 0.001) return 0.0;
+	back = normalize(back);
+	vec3 anchor = (view * vec4(feet + back * radius, 1.0)).xyz;
+	vec3 normal = (view * vec4(back, 0.0)).xyz;
+	float along = dot(ray, normal);
+	return abs(along) > 0.001 ? dot(anchor - view_pos, normal) / along : 0.0;
+}
+
+// The depth buffer value of a view-space point (renderer dependent).
+float dr_view_depth(vec3 corrected, mat4 projection) {
 	vec4 clip = projection * vec4(corrected, 1.0);
 	float ndc = clip.z / clip.w;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
@@ -37,4 +40,45 @@ float dr_sprite_depth(vec3 view_pos, vec3 feet, mat4 view, mat4 inv_view, mat4 p
 #else
 	return ndc;
 #endif
+}
+
+// `view_pos`: the fragment in view space; `feet`: the sprite's world anchor;
+// `bias`: extra pull toward the camera (view units) for coplanar overlays.
+float dr_sprite_depth(vec3 view_pos, vec3 feet, mat4 view, mat4 inv_view, mat4 projection, float radius, float bias) {
+	vec3 ray = dr_view_ray(view_pos, projection);
+	vec3 corrected = view_pos + ray * max(dr_upright_pull(view_pos, feet, view, inv_view, ray, radius), 0.0);
+	corrected.z += bias;
+	return dr_view_depth(corrected, projection);
+}
+
+// Effect layers whose parts stand or lie on the ground round the figure (an
+// Ancient's root spikes, shockwave rings, torn soil; user 2026-09-30): below
+// the feet line the card reaches under the terrain. Every effect pixel
+// therefore takes the depth of the ground point under the foot of its own
+// opaque column (`drop`: view metres from the pixel down to that foot; see
+// dr_column_rows): an upright spike sorts at its base, a flat ring like the
+// ground there. Never behind the upright plane `radius` in front of the feet.
+float dr_sprite_depth_grounded(vec3 view_pos, vec3 feet, mat4 view, mat4 inv_view, mat4 projection, float radius, float bias, float drop) {
+	vec3 ray = dr_view_ray(view_pos, projection);
+	float pull = dr_upright_pull(view_pos, feet, view, inv_view, ray, radius);
+	vec3 up = (view * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+	vec3 base = view_pos - up * drop;
+	float rise = dot(ray, up);
+	vec3 ground = (view * vec4(feet, 1.0)).xyz;
+	float to_ground = abs(rise) > 0.001 ? dot(ground - base, up) / rise : 0.0;
+	vec3 corrected = view_pos + ray * max(max(pull, to_ground), 0.0);
+	corrected.z += bias;
+	return dr_view_depth(corrected, projection);
+}
+
+// Opaque texels below `uv` in the same texture column, up to `max_rows`
+// (the foot of an effect part; dr_sprite_depth_grounded).
+float dr_column_rows(sampler2D tex, vec2 uv, vec2 texel, int max_rows) {
+	vec2 at = (floor(uv / texel) + 0.5) * texel;
+	float rows = 0.0;
+	for (int i = 1; i <= max_rows; i++) {
+		if (texture(tex, at + vec2(0.0, float(i) * texel.y)).a < 0.5) break;
+		rows += 1.0;
+	}
+	return rows;
 }
