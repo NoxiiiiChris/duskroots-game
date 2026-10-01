@@ -11,6 +11,13 @@ render_mode blend_add, unshaded, cull_disabled, depth_draw_never, specular_disab
 // Unset (before the first frame is handed over) it draws nothing, never a white quad.
 uniform sampler2D frame_texture : source_color, filter_nearest, hint_default_transparent;
 uniform vec4 element_tint = vec4(1.0);
+// An Ancient's FX layer (AncientActor): every pixel sorts at the foot of its
+// column (dr_sprite_depth_grounded), pulled depth_bias toward the camera over its body.
+uniform bool ground_depth = false;
+uniform float depth_bias = 0.0;
+// World metres per texel row and the column scan (texels) of that layer.
+uniform float texel_world = 0.0;
+uniform int column_scan = 0;
 uniform vec3 crack_colour = vec3(238.0, 182.0, 116.0);   // sRGB 0..255
 uniform vec2 texel_size = vec2(0.008928571);   // 1 / 112, set from library.json frame_size
 uniform float halo_radius : hint_range(1.0, 4.0, 1.0) = 2.0;
@@ -53,5 +60,8 @@ void fragment() {
 	ALBEDO = srgb_to_linear(element_tint.rgb) * halo_strength * falloff;
 	ALPHA = 1.0;
 	// Never sinks into what stands behind or beside it (dr_sprite_depth).
-	DEPTH = dr_sprite_depth(VERTEX, NODE_POSITION_WORLD, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius, 0.01);
+	DEPTH = ground_depth
+		? dr_sprite_depth_grounded(VERTEX, NODE_POSITION_WORLD, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius, 0.01 + depth_bias,
+			dr_column_rows(frame_texture, UV, texel_size, column_scan) * texel_world)
+		: dr_sprite_depth(VERTEX, NODE_POSITION_WORLD, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius, 0.01);
 }

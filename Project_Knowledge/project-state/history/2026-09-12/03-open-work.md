@@ -11,7 +11,7 @@ are retained for traceability. See [archive policy](README.md).
 
 ## R3 curve production integration remains open
 
-The [local curve diagnostic](../../../../Documentation/rebaseline/R3-curve-presentation.md)
+The [local curve diagnostic](../../../../Documentation/archive/rebaseline/R3-curve-presentation.md)
 now validates a flat near field, actual terrain-vertex bending and upright
 sprite foot offsets. Production focus ownership, far picking, wide foundations,
 curved shadow receivers/casters, smooth zoom, raster/rebase phase and combined
@@ -26,7 +26,7 @@ preserved smooth follow/zoom camera. Combined lighting, post-process, curve,
 zoom transitions and ownership of pixel phase across rebases remain open.
 Reject unrepresentable local poses; the later presentation/rebase adapter must
 retain a safe pose or rebase before use. This does not release the post-R3
-production-asset gate. [Evidence](../../../../Documentation/rebaseline/R3-render-backend-decision.md).
+production-asset gate. [Evidence](../../../../Documentation/archive/rebaseline/R3-render-backend-decision.md).
 
 ## World-asset production — Planned after accepted R3 contract
 
@@ -42,12 +42,12 @@ reintroduce population/inventory. Real-3D Rift tools/magic remain the exception.
 
 ## Mandatory clean-world transition
 
-R0/R1/R2 are `Implemented`; R3 is next. See [R2 handoff](../../../../Documentation/rebaseline/R2-no-inventory.md).
+R0/R1/R2 are `Implemented`; R3 is next. See [R2 handoff](../../../../Documentation/archive/rebaseline/R2-no-inventory.md).
 Populated-world constructors/fixtures and legacy inventory/farming are removed.
 Remaining transition work is R3 typed substrate/render spike and R4 terrain/streaming.
 
 R0-R4 in
-[`Documentation/rebaseline-clean-world-plan.md`](../../../../Documentation/rebaseline-clean-world-plan.md)
+[`Documentation/rebaseline-clean-world-plan.md`](../../../../Documentation/archive/rebaseline-clean-world-plan.md)
 now precede normal product work. Required outcomes: preserve quality_v5 player,
 body-rift glow and HQ-v3 HUD; remove populated valley structures/signs/plots/
 props and all main-world non-player fixtures; completely remove the current

@@ -13,7 +13,7 @@ Latest R3 curve checkpoint: bounded local vertex deformation and upright
 sprite/reference offsets are `Partially Implemented` in an opt-in diagnostic.
 No production camera, physical world, art or saves changed. Combined effects,
 far picking, foundations and hardware acceptance remain open.
-[Current evidence](../../../../Documentation/rebaseline/R3-curve-presentation.md).
+[Current evidence](../../../../Documentation/archive/rebaseline/R3-curve-presentation.md).
 Fresh aggregate: 6,132 Godot / 9 Python PASS. Mobile/Forward+ diagnostic spike
 404 PASS each; Compatibility retains its 24 known receiver failures. R3 remains
 `Partially Implemented`; no production backend or art gate is closed.
@@ -24,7 +24,7 @@ Aggregate 6,017 Godot / 9 Python PASS; Mobile/Forward+ spike 338 PASS each;
 Compatibility retains 24 known receiver failures. Its isolated raster
 candidate has exact aligned RGB equality at 32 PPM / 1× and 2×; full ART-03
 smooth-zoom/light/post-process/curve/rebase integration remains NOT_RUN.
-[Scope](../../../../Documentation/rebaseline/R3-render-backend-decision.md).
+[Scope](../../../../Documentation/archive/rebaseline/R3-render-backend-decision.md).
 
 ## R0 implementation checkpoint — 2026-09-11
 
@@ -32,9 +32,9 @@ R0 is `Implemented`: 4,445-file external SHA-256 snapshot and isolated restore
 pass; fresh aggregate, graphical motion and both HUD resolutions pass.
 R1 is now `Implemented`: neutral WorldRoot and Asset Lab stage,
 populated constructors/fixtures removed, invisible station actions rejected,
-and startup HUD layout fixed. R1 gate: [handoff](../../../../Documentation/rebaseline/R1-clean-shell.md).
+and startup HUD layout fixed. R1 gate: [handoff](../../../../Documentation/archive/rebaseline/R1-clean-shell.md).
 R2 is `Implemented`: source/data/UI/payload excision, schema 3 and
-old-save protection exist; [R2 gate](../../../../Documentation/rebaseline/R2-no-inventory.md).
+old-save protection exist; [R2 gate](../../../../Documentation/archive/rebaseline/R2-no-inventory.md).
 R3 is `Partially Implemented`: typed world substrate/data/lifecycle tests pass;
 local addressed interaction now passes 121 state checks and the expanded
 Mobile graphical spike passes 139. No production input/save/network adapter
@@ -47,8 +47,8 @@ Latest shadow extension supersedes the graphical count above: Mobile/Forward+
 249 PASS each, Compatibility 249 checks / 24 known receiver failures.
 LIGHT-02/03/04 pass only their documented planar caster/roof diagnostics;
 production backend, diagonal stability, curve, art and performance remain open.
-[R3 checkpoint](../../../../Documentation/rebaseline/R3-world-substrate.md).
-See [R0 baseline](../../../../Documentation/rebaseline/R0-baseline.md).
+[R3 checkpoint](../../../../Documentation/archive/rebaseline/R3-world-substrate.md).
+See [R0 baseline](../../../../Documentation/archive/rebaseline/R0-baseline.md).
 Fresh animation-reference verification fails 582 entries (581 missing files,
 main-scene hash mismatch); historical register PASS is not current evidence.
 
@@ -81,7 +81,7 @@ collision-bearing `WorldRoot`, then add deterministic globally sampled Perlin
 hierarchical semantic terrain with bounded chunk streaming and origin rebasing.
 Perlin fields are only environmental inputs. The current player, approved quality_v5 motion,
 body-rift glow, camera/presentation and HQ-v3 HUD are the preservation baseline.
-See [the canonical transition plan](../../../../Documentation/rebaseline-clean-world-plan.md).
+See [the canonical transition plan](../../../../Documentation/archive/rebaseline-clean-world-plan.md).
 
 R1 source removal is recorded above; no world generation exists yet.
 Legacy saves remain untouched; the future save path must

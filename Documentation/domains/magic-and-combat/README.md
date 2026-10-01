@@ -13,7 +13,8 @@ validates intents but does not define combat rules.
 
 ## Current state
 
-Single-click alternating left/right punches with start/end hooks are
-`Implemented` in the existing player state machine. Damage, hit testing and
-RPG combat rules remain `Planned`. See the
-[attack contract](../characters/animation-integration.md#one-click-one-anatomical-hand).
+The rift tool's fight mode strikes with the Rifthollow's two-hit combo
+(`PlayerStrike`; the slash and hit leave the hand in the contact frame) and is
+`Implemented` since 2026-09-30; the old punch path was removed. Damage, hit
+testing and RPG combat rules remain `Planned`. See the
+[strike combo](../characters/animation-integration.md#strike-combo-playerclips-and-playerseat-2026-09-30).

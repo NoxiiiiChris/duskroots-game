@@ -6,7 +6,7 @@ public Generator-v1 identity, with complete Ledger and generator snapshots.
 Focused2 and sole aggregate PASS. All17 prior R4 contracts/sources/UIDs/goldens frozen.
 Accepted private Ledger validation is LOCAL, never historical authenticity or wire/save authority.
 No generator execution, workers, Manager or production effect.
-[Current contract and evidence](rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Archived contract and evidence](archive/rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 ## Documentation architecture
 
@@ -26,10 +26,11 @@ architecture below describes the existing local Duskroot foundation and its
 known boundaries. Directional character states, the 2D body-rift shader and the
 HUD framework are verified M1 foundations; they are not evidence that
 player-vitals, rift-energy gameplay or the wider RPG systems exist.
-The binding migration sequence is
-[`rebaseline-clean-world-plan.md`](rebaseline-clean-world-plan.md).
-Architecture-v2 traceability and package-to-phase mapping live in
-[`architecture-v2-migration-matrix.md`](architecture-v2-migration-matrix.md).
+The binding order of all work is the roadmap [alpha-plan.md](alpha-plan.md);
+the former R0-R4 migration sequence is archived in
+[`rebaseline-clean-world-plan.md`](archive/rebaseline-clean-world-plan.md).
+Architecture-v2 traceability and package-to-phase mapping are archived in
+[`architecture-v2-migration-matrix.md`](archive/architecture-v2-migration-matrix.md).
 
 ## Binding sprite-driven presentation architecture — 2026-09-20
 
@@ -105,8 +106,10 @@ domain consequences are recorded in the existing
 [character decisions](domains/characters/decisions.md),
 [world-building decisions](domains/world-building/decisions.md) and
 [world-generation decisions](domains/world-generation/decisions.md). The
-authoritative supplied rationale remains the
-[Sprite-Fusion migration specification](sprite-fusion-migration.md).
+supplied rationale was the
+[Sprite-Fusion migration specification](archive/sprite-fusion-migration.md),
+archived with Sprite-Fusion on 2026-09-24; the production path is the Blender
+pixel pipeline (`AGENTS.md`).
 
 ## Current milestone boundary
 
@@ -300,7 +303,7 @@ applies manifest pivots and the shared builder validates frame bounds/playback
 metadata. Player occlusion mirrors a single animation clock.
 
 3D source/export status, the Blender path and the controlled legacy-prefix to
-`DR_` namespace migration are recorded in `Documentation/coordination-status.md`.
+`DR_` namespace migration are recorded in `Documentation/archive/coordination-status.md`.
 The migration changes identifiers and references only; it does not change
 geometry or materials. Godot reimports the GLB files under
 `game/art/3d/export/` as available export inputs; the playable scene still uses

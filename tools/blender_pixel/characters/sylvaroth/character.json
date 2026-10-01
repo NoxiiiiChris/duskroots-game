@@ -1,0 +1,1785 @@
+{
+  "character": "sylvaroth",
+  "profile": "duskroot_pixel_creature_320",
+  "blend": "art/blender/ancients/sylvaroth/sylvaroth_master.blend",
+  "direction_root": "SYLVAROTH_ROOT",
+  "rig": "SYLVAROTH_RIG",
+  "prefix": "SYLVAROTH",
+  "decisions": {
+    "note": "Ancients pilot (user decisions 2026-09-30, question rounds in the build session)",
+    "scope": "Blender master only (rig + actions); the 8-direction sprite render and any game integration come later. Pilot first: Sylvaroth, then the other seven after the user's review",
+    "technique": "creature_master pipeline: the Meshy GLB is the source, its UniRig skeleton only a guide; our own rig after the user's Ancients briefing (bone names Root, Hips, Spine_01..03, Chest, Neck, Head, Antler_L/R_01..03, Clavicle/Shoulder/Elbow/Wrist/Fingers_L/R, Thigh/Knee/Ankle_L/R with foot IK Root_Foot_L/R, 4 dangle bones)",
+    "motion": "procedural motion (harmonics, lagged secondary sway, damped springs) sampled at each key pose's start time, then keyed CONSTANT (stepped) like every pipeline clip",
+    "size": "about 6 m tall in the world (user 2026-09-30)",
+    "glow": "the white-mint crack lines and the chest crystal glow (user 2026-09-30)",
+    "clips": "Idle_Ambient, Walk_Heavy, Charge, Turn_Left/Right_90, Emerge, Submerge, Stagger, Calm; combat: Resonance_Awaken, Attack_Primordial (slam), Swipe_Combo, Root_Spikes, Thorn_Volley, Roar, Hit_React (user 2026-09-30)",
+    "stance": "clips stand on a natural stance (arms hanging), never on the rig's A-pose (user 2026-09-30)",
+    "combat_role": "boss fight that ends with calming (Calm, then Submerge), never death (user 2026-09-30)",
+    "fx": "self-modelled Blender FX meshes from triangles (5-10k per effect group), rigged where the motion needs it, rendered as their own layer (user 2026-09-30)",
+    "fx_ground": "attack props torn from the ground wear the ground's texture, top and side correctly (user 2026-09-30); shading and detail stay, the Duskroot pixel style comes later",
+    "look": "Duskroot pixel look (user 2026-09-30): the body in C+ like the props (picked from A creature standard / B C+ / C chunky), the FX layer in C+ (binding prop look), ground-torn parts keep the exact terrain texels",
+    "density": "game_pixel_size 0.030 kept (user 2026-09-30): the 6 m figure ~200 px, one sprite pixel about one ground texel",
+    "game": "promo/dev only (alpha-plan §14.3; user 2026-09-30): the runtime export (creature_export.py --layers, game/assets/runtime/ancients/sylvaroth/v1/) plays on a small bounded test stage generated in the normal grass biome, where the TikTok captures steer him by script (AncientActor); glow in the mint of the review plus a green chest light; torn soil wears the baked ground set under him; only the body casts the sun/moon shadow; he tramples cover and leaves prints like every mob; sounds: wood, stone and organic with a mystic layer (cues per frame semantic)"
+  },
+  "source_model": {
+    "file": "art/blender/ancients/sylvaroth/source/sylvaroth_source.glb",
+    "sha256": "a122c83acb3f7ac24d19a453fce6af86aa48ac263282cf12c71cd0e9a44374c9",
+    "origin": "User-supplied Meshy model 2026-09-26, see art/blender/ancients/README.md",
+    "object": "Mesh0",
+    "drop_objects": [
+      "Icosphere",
+      "UniRigArmature"
+    ],
+    "facing": "the GLB faces -Y (South): face and chest crystal at -Y, moss cape at +Y; its left side at +X",
+    "real_scale": 3.529,
+    "scale_note": "metres per GLB unit: 6 m (user) / 1.70 GLB units (antler tips)",
+    "game_pixel_size": 0.03,
+    "game_pixel_size_note": "PROVISIONAL: fits the 6 m figure at ~200 px into the 320 frame (236 px above the anchor) for the master's review renders; the sprite density is an open question for the sprite phase (player density 0.0079 would need ~760 px)",
+    "ground_band": 0.05,
+    "texture_size": 1024
+  },
+  "light": {
+    "note": "Toon light steps (Kiesel-Molch values as the start)",
+    "steps": [
+      [
+        0.0,
+        0.62
+      ],
+      [
+        0.18,
+        0.82
+      ],
+      [
+        0.5,
+        1.0
+      ],
+      [
+        0.85,
+        1.12
+      ]
+    ]
+  },
+  "bands": {
+    "outline": [
+      10,
+      8,
+      10
+    ],
+    "glow": [
+      196,
+      240,
+      214
+    ],
+    "no_face": [
+      255,
+      0,
+      255
+    ]
+  },
+  "style": {
+    "energy_band": "glow",
+    "face_band": "no_face",
+    "outline_band": "outline",
+    "prequantize": true,
+    "energy_mode": "thin",
+    "note": "glow = pale mint of the crack lines and the chest crystal (texture mean of the bright cyan-green texels)",
+    "post": "cplus",
+    "label": "C+ wie Props",
+    "post_note": "body post: creature_cplus.py (look B, user 2026-09-30); the FX layer wears C+ as the binding prop look"
+  },
+  "data_pass": true,
+  "data_pass_note": "every frame (and FX frame) also renders the data pass (toon light input, view depth) for the C+ look of creature_cplus.py",
+  "cplus": {
+    "note": "creature_cplus.py: materials and cuts derived from the stance (creature_cplus.py derive sylvaroth --write); cuts are light / flat-ground light at the world_props.CUTS quantiles, ground_cuts the Dämmerkodex cuts (flat ground stays the base tone); jumps and feet in logical px",
+    "clusters": 9,
+    "ground_cuts": [
+      0.25,
+      0.7,
+      1.12
+    ],
+    "line_jump_px": 4,
+    "deep_jump_px": 10,
+    "foot_px": 3,
+    "ground_px": 1,
+    "ground_part_px": 6,
+    "materials": [
+      {
+        "key": [
+          129,
+          138,
+          67
+        ],
+        "base": [
+          118,
+          124,
+          114
+        ]
+      },
+      {
+        "key": [
+          118,
+          126,
+          47
+        ],
+        "base": [
+          61,
+          96,
+          37
+        ]
+      },
+      {
+        "key": [
+          117,
+          122,
+          48
+        ],
+        "base": [
+          48,
+          84,
+          28
+        ]
+      },
+      {
+        "key": [
+          122,
+          114,
+          60
+        ],
+        "base": [
+          84,
+          80,
+          45
+        ]
+      },
+      {
+        "key": [
+          108,
+          111,
+          83
+        ],
+        "base": [
+          57,
+          71,
+          49
+        ]
+      },
+      {
+        "key": [
+          123,
+          102,
+          70
+        ],
+        "base": [
+          95,
+          76,
+          57
+        ]
+      },
+      {
+        "key": [
+          103,
+          102,
+          94
+        ],
+        "base": [
+          56,
+          56,
+          55
+        ]
+      },
+      {
+        "key": [
+          120,
+          93,
+          66
+        ],
+        "base": [
+          81,
+          62,
+          47
+        ]
+      },
+      {
+        "key": [
+          105,
+          89,
+          71
+        ],
+        "base": [
+          53,
+          47,
+          38
+        ]
+      }
+    ],
+    "cuts": [
+      0.438,
+      0.96,
+      1.342
+    ]
+  },
+  "glow": {
+    "note": "user 2026-09-30: cracks + chest crystal; the pale-green moss highlights (hue 40-80) stay unlit",
+    "rules": [
+      {
+        "name": "cracks_and_crystal",
+        "hue": [
+          95,
+          210
+        ],
+        "max_sat": 0.45,
+        "min_value": 0.78
+      }
+    ]
+  },
+  "rig_setup": {
+    "note": "Pilot rig 2026-09-30 after the user's briefing: spine Hips > Spine_01..03 > Chest > Neck > Head, antler chains of three per side, arms Clavicle > Shoulder > Elbow > Wrist > Fingers, legs Thigh > Knee > Ankle with foot IK (Root_Foot_L/R, knee poles in front), 4 dangle bones (moss cape L/R, front moss tabard in two). Body weights by inverse distance along the spine, limbs mapped from the UniRig groups, antlers / cape / tabard by weight regions. _L = +X (the model's left).",
+    "root_bone": "Root",
+    "guide_points": {
+      "hips": [
+        0,
+        -0.03,
+        0.6
+      ],
+      "spine_01": [
+        0,
+        -0.04,
+        0.72
+      ],
+      "spine_02": [
+        0,
+        -0.02,
+        0.83
+      ],
+      "spine_03": [
+        0,
+        0.0,
+        0.95
+      ],
+      "chest": [
+        0,
+        0.01,
+        1.05
+      ],
+      "neck": [
+        0,
+        -0.03,
+        1.2
+      ],
+      "head": [
+        0,
+        -0.02,
+        1.3
+      ],
+      "head_top": [
+        0,
+        0.0,
+        1.45
+      ],
+      "knee_L": [
+        0.14,
+        -0.085,
+        0.36
+      ],
+      "knee_R": [
+        -0.14,
+        -0.085,
+        0.36
+      ],
+      "ankle_L": [
+        0.21,
+        -0.02,
+        0.09
+      ],
+      "ankle_R": [
+        -0.17,
+        -0.02,
+        0.09
+      ],
+      "toe_L": [
+        0.23,
+        -0.19,
+        0.03
+      ],
+      "toe_R": [
+        -0.18,
+        -0.19,
+        0.03
+      ],
+      "fingertip_L": [
+        0.84,
+        -0.2,
+        0.66
+      ],
+      "fingertip_R": [
+        -0.84,
+        -0.2,
+        0.66
+      ],
+      "antler_L_0": [
+        0.06,
+        0.0,
+        1.43
+      ],
+      "antler_L_1": [
+        0.15,
+        0.03,
+        1.51
+      ],
+      "antler_L_2": [
+        0.2,
+        0.1,
+        1.6
+      ],
+      "antler_L_3": [
+        0.18,
+        0.2,
+        1.7
+      ],
+      "antler_R_0": [
+        -0.06,
+        0.0,
+        1.43
+      ],
+      "antler_R_1": [
+        -0.16,
+        0.03,
+        1.51
+      ],
+      "antler_R_2": [
+        -0.22,
+        0.09,
+        1.6
+      ],
+      "antler_R_3": [
+        -0.17,
+        0.15,
+        1.68
+      ],
+      "cape_L_top": [
+        0.14,
+        0.24,
+        1.0
+      ],
+      "cape_L_tip": [
+        0.15,
+        0.2,
+        0.58
+      ],
+      "cape_R_top": [
+        -0.14,
+        0.24,
+        1.0
+      ],
+      "cape_R_tip": [
+        -0.15,
+        0.2,
+        0.58
+      ],
+      "tabard_top": [
+        0.0,
+        -0.17,
+        0.74
+      ],
+      "tabard_mid": [
+        0.0,
+        -0.2,
+        0.6
+      ],
+      "tabard_tip": [
+        0.0,
+        -0.2,
+        0.45
+      ]
+    },
+    "bones": [
+      [
+        "Hips",
+        "hips",
+        "spine_01",
+        "Root",
+        true
+      ],
+      [
+        "Spine_01",
+        "spine_01",
+        "spine_02",
+        "Hips",
+        true
+      ],
+      [
+        "Spine_02",
+        "spine_02",
+        "spine_03",
+        "Spine_01",
+        true
+      ],
+      [
+        "Spine_03",
+        "spine_03",
+        "chest",
+        "Spine_02",
+        true
+      ],
+      [
+        "Chest",
+        "chest",
+        "neck",
+        "Spine_03",
+        true
+      ],
+      [
+        "Neck",
+        "neck",
+        "head",
+        "Chest",
+        true
+      ],
+      [
+        "Head",
+        "head",
+        "head_top",
+        "Neck",
+        true
+      ],
+      [
+        "Antler_L_01",
+        "antler_L_0",
+        "antler_L_1",
+        "Head",
+        true
+      ],
+      [
+        "Antler_L_02",
+        "antler_L_1",
+        "antler_L_2",
+        "Antler_L_01",
+        true
+      ],
+      [
+        "Antler_L_03",
+        "antler_L_2",
+        "antler_L_3",
+        "Antler_L_02",
+        true
+      ],
+      [
+        "Antler_R_01",
+        "antler_R_0",
+        "antler_R_1",
+        "Head",
+        true
+      ],
+      [
+        "Antler_R_02",
+        "antler_R_1",
+        "antler_R_2",
+        "Antler_R_01",
+        true
+      ],
+      [
+        "Antler_R_03",
+        "antler_R_2",
+        "antler_R_3",
+        "Antler_R_02",
+        true
+      ],
+      [
+        "Clavicle_L",
+        "Bone_021.head",
+        "Bone_021.tail",
+        "Chest",
+        true
+      ],
+      [
+        "Shoulder_L",
+        "Bone_020.head",
+        "Bone_020.tail",
+        "Clavicle_L",
+        true
+      ],
+      [
+        "Elbow_L",
+        "Bone_019.head",
+        "Bone_019.tail",
+        "Shoulder_L",
+        true
+      ],
+      [
+        "Wrist_L",
+        "Bone_018.head",
+        "Bone_018.tail",
+        "Elbow_L",
+        true
+      ],
+      [
+        "Fingers_L",
+        "Bone_018.tail",
+        "fingertip_L",
+        "Wrist_L",
+        true
+      ],
+      [
+        "Clavicle_R",
+        "Bone_016.head",
+        "Bone_016.tail",
+        "Chest",
+        true
+      ],
+      [
+        "Shoulder_R",
+        "Bone_015.head",
+        "Bone_015.tail",
+        "Clavicle_R",
+        true
+      ],
+      [
+        "Elbow_R",
+        "Bone_014.head",
+        "Bone_014.tail",
+        "Shoulder_R",
+        true
+      ],
+      [
+        "Wrist_R",
+        "Bone_013.head",
+        "Bone_013.tail",
+        "Elbow_R",
+        true
+      ],
+      [
+        "Fingers_R",
+        "Bone_013.tail",
+        "fingertip_R",
+        "Wrist_R",
+        true
+      ],
+      [
+        "Thigh_L",
+        "Bone_009.head",
+        "knee_L",
+        "Hips",
+        true
+      ],
+      [
+        "Knee_L",
+        "knee_L",
+        "ankle_L",
+        "Thigh_L",
+        true
+      ],
+      [
+        "Ankle_L",
+        "ankle_L",
+        "toe_L",
+        "Knee_L",
+        true
+      ],
+      [
+        "Thigh_R",
+        "Bone_006.head",
+        "knee_R",
+        "Hips",
+        true
+      ],
+      [
+        "Knee_R",
+        "knee_R",
+        "ankle_R",
+        "Thigh_R",
+        true
+      ],
+      [
+        "Ankle_R",
+        "ankle_R",
+        "toe_R",
+        "Knee_R",
+        true
+      ],
+      [
+        "Dangle_Cape_L",
+        "cape_L_top",
+        "cape_L_tip",
+        "Chest",
+        true
+      ],
+      [
+        "Dangle_Cape_R",
+        "cape_R_top",
+        "cape_R_tip",
+        "Chest",
+        true
+      ],
+      [
+        "Dangle_Tabard_01",
+        "tabard_top",
+        "tabard_mid",
+        "Hips",
+        true
+      ],
+      [
+        "Dangle_Tabard_02",
+        "tabard_mid",
+        "tabard_tip",
+        "Dangle_Tabard_01",
+        true
+      ]
+    ],
+    "legs": [
+      {
+        "chain": [
+          "Thigh_L",
+          "Knee_L"
+        ],
+        "foot": "Ankle_L",
+        "ik": "Root_Foot_L",
+        "pole": "Knee_Pole_L",
+        "pole_offset": [
+          0.0,
+          -0.8,
+          0.0
+        ]
+      },
+      {
+        "chain": [
+          "Thigh_R",
+          "Knee_R"
+        ],
+        "foot": "Ankle_R",
+        "ik": "Root_Foot_R",
+        "pole": "Knee_Pole_R",
+        "pole_offset": [
+          0.0,
+          -0.8,
+          0.0
+        ]
+      }
+    ],
+    "weight_map": {
+      "Bone_000": "_idw",
+      "Bone_001": "_idw",
+      "Bone_002": "_idw",
+      "Bone_003": "_idw",
+      "Bone_011": "_idw",
+      "Bone_010": "Head",
+      "Bone_021": "Clavicle_L",
+      "Bone_020": "Shoulder_L",
+      "Bone_019": "Elbow_L",
+      "Bone_018": "Wrist_L",
+      "Bone_017": "Wrist_L",
+      "Bone_029": "Fingers_L",
+      "Bone_028": "Fingers_L",
+      "Bone_031": "Fingers_L",
+      "Bone_030": "Fingers_L",
+      "Bone_033": "Fingers_L",
+      "Bone_032": "Fingers_L",
+      "Bone_016": "Clavicle_R",
+      "Bone_015": "Shoulder_R",
+      "Bone_014": "Elbow_R",
+      "Bone_013": "Wrist_R",
+      "Bone_012": "Wrist_R",
+      "Bone_023": "Fingers_R",
+      "Bone_022": "Fingers_R",
+      "Bone_025": "Fingers_R",
+      "Bone_024": "Fingers_R",
+      "Bone_027": "Fingers_R",
+      "Bone_026": "Fingers_R",
+      "Bone_009": "Thigh_L",
+      "Bone_008": "Knee_L",
+      "Bone_007": "Ankle_L",
+      "Bone_006": "Thigh_R",
+      "Bone_005": "Knee_R",
+      "Bone_004": "Ankle_R"
+    },
+    "weight_default": "Chest",
+    "idw_bones": [
+      "Hips",
+      "Spine_01",
+      "Spine_02",
+      "Spine_03",
+      "Chest",
+      "Neck",
+      "Head"
+    ],
+    "idw_power": 3.0,
+    "weight_regions": [
+      {
+        "bones": [
+          "Antler_L_01",
+          "Antler_L_02",
+          "Antler_L_03"
+        ],
+        "box": [
+          0.019,
+          -0.173,
+          2.259,
+          0.67,
+          0.565,
+          2.823
+        ],
+        "falloff": 0.047
+      },
+      {
+        "bones": [
+          "Antler_R_01",
+          "Antler_R_02",
+          "Antler_R_03"
+        ],
+        "box": [
+          -0.741,
+          -0.173,
+          2.259,
+          -0.09,
+          0.565,
+          2.823
+        ],
+        "falloff": 0.047
+      },
+      {
+        "bones": [
+          "Dangle_Cape_L",
+          "Dangle_Cape_R"
+        ],
+        "box": [
+          -0.537,
+          0.157,
+          0.784,
+          0.466,
+          0.643,
+          1.49
+        ],
+        "falloff": 0.094
+      },
+      {
+        "bones": [
+          "Dangle_Tabard_01",
+          "Dangle_Tabard_02"
+        ],
+        "box": [
+          -0.192,
+          -0.533,
+          0.659,
+          0.121,
+          -0.188,
+          1.129
+        ],
+        "falloff": 0.063
+      }
+    ],
+    "weight_regions_note": "boxes in master metres (GLB box - ground centre (0.0226, -0.01, 0)) x master_scale 1.56844: antlers above the head top, the moss cape below the shoulders, the front moss tabard"
+  },
+  "animations": {
+    "rig_stress": {
+      "action": "Rig_Stress",
+      "frame_start": 1,
+      "frame_end": 36,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33
+      ],
+      "fps": 2,
+      "loop": true,
+      "frame_durations_ms": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+      ],
+      "frame_semantics": [
+        "rest",
+        "arms_up",
+        "arms_forward",
+        "crouch_stride",
+        "look_up_turn",
+        "antlers_fold_sweep",
+        "moss_flare",
+        "twist_lean",
+        "slam_impact"
+      ],
+      "frame_count_rationale": "rig gate only (never a clip)"
+    },
+    "stance": {
+      "action": "Stance",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        500
+      ],
+      "frame_semantics": [
+        "stance"
+      ],
+      "frame_count_rationale": "the natural standing pose every clip starts from: arms hanging beside the body, elbows forward (the rig rest is the model's A-pose for rigging); the review page's rest pose"
+    },
+    "idle_ambient": {
+      "action": "Idle_Ambient",
+      "frame_start": 1,
+      "frame_end": 32,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+      ],
+      "frame_semantics": [
+        "exhale_low",
+        "inhale_begin",
+        "inhale_rise",
+        "full_breath",
+        "exhale_begin",
+        "exhale_sink",
+        "settle",
+        "weight_shift"
+      ],
+      "frame_count_rationale": "one slow breath per 4.0 s loop (briefing 3-5 s): 8 held poses x 500 ms, the stone weight shifts foot to foot, antlers and moss follow late",
+      "cues": {
+        "inhale_begin": [
+          "sfx_cr_sylv_breath_in"
+        ],
+        "exhale_begin": [
+          "sfx_cr_sylv_breath_out"
+        ],
+        "weight_shift": [
+          "sfx_cr_sylv_creak"
+        ]
+      }
+    },
+    "walk_heavy": {
+      "action": "Walk_Heavy",
+      "frame_start": 1,
+      "frame_end": 32,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+      ],
+      "frame_semantics": [
+        "strike_L",
+        "roll_over_L",
+        "pass_R",
+        "push_off_L",
+        "strike_R",
+        "roll_over_R",
+        "pass_L",
+        "push_off_R"
+      ],
+      "frame_count_rationale": "two heavy strides in 3.2 s (briefing 2-4 s): 8 poses x 400 ms, in place (the game moves the body); strike, roll-over, passing and push-off per foot.",
+      "cues": {
+        "strike_L": [
+          "sfx_cr_sylv_step"
+        ],
+        "strike_R": [
+          "sfx_cr_sylv_step"
+        ]
+      },
+      "ground_cycle_m": 3.24,
+      "ground_cycle_note": "game metres per loop: the planted foot slides 0.18 master m per 400 ms pose (0.45 m/s, Root_Foot world y in the master) x 3.2 s = 1.44 master m x 2.25 (game_pixel_size 0.030 / master 0.013333 m per px); ~1.0 m/s"
+    },
+    "charge": {
+      "action": "Charge",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "strike_L",
+        "drive_L",
+        "pass_R",
+        "strike_R",
+        "drive_R",
+        "pass_L"
+      ],
+      "frame_count_rationale": "heavy run loop 1.2 s: 6 poses x 200 ms (strike, drive, passing per foot), antlers lowered, soil kicked up behind each strike (FX)",
+      "fx": [
+        "Debris_1",
+        "Debris_2",
+        "Debris_3",
+        "Debris_4"
+      ],
+      "fx_ground": true,
+      "cues": {
+        "strike_L": [
+          "sfx_cr_sylv_step"
+        ],
+        "strike_R": [
+          "sfx_cr_sylv_step"
+        ]
+      },
+      "ground_cycle_m": 5.625,
+      "ground_cycle_note": "game metres per loop: the planted foot slides 0.833 master m in 400 ms (2.08 m/s) x 1.2 s = 2.5 master m x 2.25; ~4.7 m/s"
+    },
+    "turn_left_90": {
+      "action": "Turn_Left_90",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "frame_semantics": [
+        "start",
+        "lead",
+        "step_1",
+        "plant_1",
+        "step_2",
+        "settle"
+      ],
+      "frame_count_rationale": "quarter turn to the left in two steps, 1.8 s: chest and head lead, hips follow, then each foot steps round; ends facing 90 deg left",
+      "cues": {
+        "lead": [
+          "sfx_cr_sylv_creak"
+        ],
+        "plant_1": [
+          "sfx_cr_sylv_step"
+        ],
+        "settle": [
+          "sfx_cr_sylv_step"
+        ]
+      }
+    },
+    "turn_right_90": {
+      "action": "Turn_Right_90",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "frame_semantics": [
+        "start",
+        "lead",
+        "step_1",
+        "plant_1",
+        "step_2",
+        "settle"
+      ],
+      "frame_count_rationale": "the mirrored quarter turn (rendered from 3D, never mirrored), 1.8 s",
+      "cues": {
+        "lead": [
+          "sfx_cr_sylv_creak"
+        ],
+        "plant_1": [
+          "sfx_cr_sylv_step"
+        ],
+        "settle": [
+          "sfx_cr_sylv_step"
+        ]
+      }
+    },
+    "emerge": {
+      "action": "Emerge",
+      "frame_start": 1,
+      "frame_end": 40,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        400,
+        300,
+        300,
+        300,
+        300,
+        300,
+        400,
+        400,
+        500,
+        600
+      ],
+      "frame_semantics": [
+        "mound",
+        "antlers_break",
+        "head_out",
+        "arms_free",
+        "shoulders",
+        "push_up",
+        "waist",
+        "step_out",
+        "stand",
+        "settle"
+      ],
+      "frame_count_rationale": "3.8 s: grows out of the forest floor under the ground mask; mound, soil chunks and a leaf swirl as FX",
+      "fx": [
+        "Mound",
+        "Debris_1",
+        "Debris_2",
+        "Debris_3",
+        "Debris_4",
+        "Debris_5",
+        "Debris_6",
+        "Debris_7",
+        "Debris_8",
+        "Leaf_1",
+        "Leaf_2",
+        "Leaf_3",
+        "Leaf_4",
+        "Leaf_5",
+        "Leaf_6",
+        "Leaf_7",
+        "Leaf_8"
+      ],
+      "ground_mask": true,
+      "fx_ground": true,
+      "cues": {
+        "mound": [
+          "sfx_cr_sylv_emerge"
+        ],
+        "step_out": [
+          "sfx_cr_sylv_step"
+        ]
+      }
+    },
+    "submerge": {
+      "action": "Submerge",
+      "frame_start": 1,
+      "frame_end": 32,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        400,
+        300,
+        300,
+        300,
+        300,
+        400,
+        400,
+        600
+      ],
+      "frame_semantics": [
+        "crouch",
+        "fold",
+        "sink_legs",
+        "sink_waist",
+        "sink_chest",
+        "sink_head",
+        "antler_tips",
+        "gone"
+      ],
+      "frame_count_rationale": "3.0 s: withdraws into the roots; the mound rises, chunks fly, leaves spiral down after him",
+      "fx": [
+        "Mound",
+        "Debris_1",
+        "Debris_2",
+        "Debris_3",
+        "Debris_4",
+        "Debris_5",
+        "Debris_6",
+        "Leaf_1",
+        "Leaf_2",
+        "Leaf_3",
+        "Leaf_4",
+        "Leaf_5",
+        "Leaf_6"
+      ],
+      "ground_mask": true,
+      "fx_ground": true,
+      "cues": {
+        "crouch": [
+          "sfx_cr_sylv_submerge"
+        ]
+      }
+    },
+    "stagger": {
+      "action": "Stagger",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        300,
+        300,
+        400,
+        500
+      ],
+      "frame_semantics": [
+        "hit",
+        "reel",
+        "braced",
+        "recover",
+        "lean_in",
+        "stance"
+      ],
+      "frame_count_rationale": "1.9 s: rocks back onto a braced rear foot and recovers; fast first poses (200 ms) for the impact",
+      "cues": {
+        "hit": [
+          "sfx_cr_sylv_hurt"
+        ],
+        "braced": [
+          "sfx_cr_sylv_step"
+        ]
+      }
+    },
+    "calm": {
+      "action": "Calm",
+      "frame_start": 1,
+      "frame_end": 32,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        500,
+        400,
+        400,
+        500,
+        500,
+        600,
+        700,
+        800
+      ],
+      "frame_semantics": [
+        "sway",
+        "waver",
+        "buckle",
+        "kneel",
+        "hand_down",
+        "bow",
+        "still",
+        "rest"
+      ],
+      "frame_count_rationale": "4.4 s, the end of a boss fight (user 2026-09-30: fights end with calming, not death): sinks onto one knee and bows; long holds, leaves settle (FX)",
+      "fx": [
+        "Leaf_1",
+        "Leaf_2",
+        "Leaf_3",
+        "Leaf_4",
+        "Leaf_5",
+        "Leaf_6"
+      ],
+      "cues": {
+        "sway": [
+          "sfx_cr_sylv_calm"
+        ],
+        "kneel": [
+          "sfx_cr_sylv_step"
+        ]
+      }
+    },
+    "resonance_awaken": {
+      "action": "Resonance_Awaken",
+      "frame_start": 1,
+      "frame_end": 40,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        600,
+        400,
+        400,
+        500,
+        300,
+        300,
+        600,
+        500,
+        700,
+        700
+      ],
+      "frame_semantics": [
+        "dormant",
+        "stir",
+        "rear_begin",
+        "rear_peak",
+        "open_hold",
+        "pulse",
+        "pulse_follow",
+        "settle",
+        "alert_overshoot",
+        "alert"
+      ],
+      "frame_count_rationale": "one-shot 5.0 s (briefing 4-6 s): 10 poses from the motion phases (dormant, stir, rear back, open wide, pulse, settle, alert); long holds on the peak and the final alert stance",
+      "fx": [
+        "Pulse",
+        "Leaf_1",
+        "Leaf_2",
+        "Leaf_3",
+        "Leaf_4",
+        "Leaf_5",
+        "Leaf_6"
+      ],
+      "cues": {
+        "stir": [
+          "sfx_cr_sylv_stir"
+        ],
+        "pulse": [
+          "sfx_cr_sylv_pulse"
+        ],
+        "alert_overshoot": [
+          "sfx_cr_sylv_creak"
+        ]
+      }
+    },
+    "attack_primordial": {
+      "action": "Attack_Primordial",
+      "frame_start": 1,
+      "frame_end": 36,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        500,
+        400,
+        300,
+        700,
+        200,
+        200,
+        600,
+        500,
+        600
+      ],
+      "frame_semantics": [
+        "ready",
+        "gather",
+        "overhead",
+        "telegraph_hold",
+        "fall",
+        "impact",
+        "shockwave_hold",
+        "recover",
+        "settle"
+      ],
+      "frame_count_rationale": "one-shot 4.0 s (briefing 3-5 s): ground slam, 9 poses; the 700 ms overhead hold is the telegraph, fall and impact are short (200 ms) for weight, the 600 ms hold carries the shockwave",
+      "fx": [
+        "Shockwave",
+        "Debris_1",
+        "Debris_2",
+        "Debris_3",
+        "Debris_4",
+        "Debris_5",
+        "Debris_6",
+        "Debris_7",
+        "Debris_8"
+      ],
+      "fx_ground": true,
+      "cues": {
+        "gather": [
+          "sfx_cr_sylv_breath_in"
+        ],
+        "overhead": [
+          "sfx_cr_sylv_creak"
+        ],
+        "impact": [
+          "sfx_cr_sylv_slam"
+        ]
+      }
+    },
+    "swipe_combo": {
+      "action": "Swipe_Combo",
+      "frame_start": 1,
+      "frame_end": 40,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        400,
+        200,
+        100,
+        300,
+        300,
+        200,
+        100,
+        300,
+        400,
+        500
+      ],
+      "frame_semantics": [
+        "windup_R",
+        "swing_R",
+        "cross_R",
+        "follow_R",
+        "windup_L",
+        "swing_L",
+        "cross_L",
+        "follow_L",
+        "recover",
+        "stance"
+      ],
+      "frame_count_rationale": "light attack, 2.8 s: two wide paw swipes (right, then left); the crossing poses last only 100 ms, a glowing trail marks each sweep (FX)",
+      "fx": [
+        "Arc_L",
+        "Arc_R",
+        "Leaf_1",
+        "Leaf_2",
+        "Leaf_3",
+        "Leaf_4"
+      ],
+      "cues": {
+        "swing_R": [
+          "sfx_cr_sylv_swipe"
+        ],
+        "swing_L": [
+          "sfx_cr_sylv_swipe"
+        ]
+      }
+    },
+    "root_spikes": {
+      "action": "Root_Spikes",
+      "frame_start": 1,
+      "frame_end": 40,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        500,
+        400,
+        300,
+        200,
+        200,
+        300,
+        300,
+        300,
+        500,
+        600
+      ],
+      "frame_semantics": [
+        "ready",
+        "lift_foot",
+        "foot_high",
+        "stomp",
+        "spikes_1_2",
+        "spikes_3_4",
+        "spike_5",
+        "hold",
+        "spikes_sink",
+        "recover"
+      ],
+      "frame_count_rationale": "special, 3.6 s: a stomp sends a line of five root spikes out of the ground in front of him, one after another (FX under the ground mask)",
+      "fx": [
+        "Spike_1",
+        "Spike_2",
+        "Spike_3",
+        "Spike_4",
+        "Spike_5",
+        "Shockwave",
+        "Debris_1",
+        "Debris_2",
+        "Debris_3",
+        "Debris_4",
+        "Debris_5",
+        "Debris_6",
+        "Debris_7",
+        "Debris_8"
+      ],
+      "ground_mask": true,
+      "fx_ground": true,
+      "cues": {
+        "lift_foot": [
+          "sfx_cr_sylv_creak"
+        ],
+        "stomp": [
+          "sfx_cr_sylv_slam"
+        ],
+        "spikes_1_2": [
+          "sfx_cr_sylv_roots"
+        ],
+        "spikes_3_4": [
+          "sfx_cr_sylv_roots"
+        ],
+        "spike_5": [
+          "sfx_cr_sylv_roots"
+        ]
+      }
+    },
+    "thorn_volley": {
+      "action": "Thorn_Volley",
+      "frame_start": 1,
+      "frame_end": 36,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        500,
+        400,
+        300,
+        200,
+        200,
+        200,
+        300,
+        400,
+        500
+      ],
+      "frame_semantics": [
+        "ready",
+        "inhale",
+        "open",
+        "fire",
+        "thorns_near",
+        "thorns_mid",
+        "thorns_far",
+        "spores_drift",
+        "recover"
+      ],
+      "frame_count_rationale": "ranged special, 3.0 s: arms wide, chest thrust forward, a fan of eight thorns and a drifting spore cloud (FX)",
+      "fx": [
+        "Thorn_1",
+        "Thorn_2",
+        "Thorn_3",
+        "Thorn_4",
+        "Thorn_5",
+        "Thorn_6",
+        "Thorn_7",
+        "Thorn_8",
+        "Spore_1",
+        "Spore_2",
+        "Spore_3",
+        "Spore_4",
+        "Spore_5",
+        "Spore_6",
+        "Spore_7",
+        "Spore_8"
+      ],
+      "cues": {
+        "inhale": [
+          "sfx_cr_sylv_breath_in"
+        ],
+        "fire": [
+          "sfx_cr_sylv_thorns"
+        ],
+        "spores_drift": [
+          "sfx_cr_sylv_spores"
+        ]
+      }
+    },
+    "roar": {
+      "action": "Roar",
+      "frame_start": 1,
+      "frame_end": 32,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        400,
+        400,
+        300,
+        600,
+        500,
+        400,
+        400,
+        500
+      ],
+      "frame_semantics": [
+        "ready",
+        "inhale",
+        "rear",
+        "roar",
+        "roar_hold",
+        "roar_fade",
+        "lower",
+        "stance"
+      ],
+      "frame_count_rationale": "3.5 s: rears, then roars forward with a 600 ms hold; a wind ring rolls out and leaves whirl around him (FX)",
+      "fx": [
+        "Shockwave",
+        "Leaf_1",
+        "Leaf_2",
+        "Leaf_3",
+        "Leaf_4",
+        "Leaf_5",
+        "Leaf_6",
+        "Leaf_7",
+        "Leaf_8",
+        "Leaf_9",
+        "Leaf_10",
+        "Leaf_11",
+        "Leaf_12"
+      ],
+      "fx_ground": true,
+      "cues": {
+        "inhale": [
+          "sfx_cr_sylv_breath_in"
+        ],
+        "roar": [
+          "sfx_cr_sylv_roar"
+        ]
+      }
+    },
+    "hit_react": {
+      "action": "Hit_React",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        5,
+        9
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        200,
+        300
+      ],
+      "frame_semantics": [
+        "jolt",
+        "flinch",
+        "recover"
+      ],
+      "frame_count_rationale": "0.6 s: a short flinch, fast (100 ms) jolt; a few leaves shake loose (FX)",
+      "fx": [
+        "Leaf_1",
+        "Leaf_2",
+        "Leaf_3"
+      ],
+      "cues": {
+        "jolt": [
+          "sfx_cr_sylv_hurt"
+        ]
+      }
+    }
+  },
+  "clay_framing": {
+    "ortho": 3.6,
+    "centre_z": 1.3,
+    "note": "clay_poses.py camera for the rig-stress sheet (master metres; the figure is ~2.67 m in the master)"
+  },
+  "fx_bands": {
+    "bark": [
+      96,
+      66,
+      44
+    ],
+    "leaf": [
+      118,
+      150,
+      58
+    ],
+    "note": "flat sRGB colours of Sylvaroth's own FX meshes (roots, thorns, leaves, trails; toon-lit like the body); glowing parts use the energy band, parts torn from the ground wear the ground (fx_ground)"
+  },
+  "fx_canvas_scale": 2,
+  "fx_canvas_note": "the FX layer renders on a canvas twice the frame (640 x 640 at the same texel density, the 320 frame centred), so spikes, rings and thorns may leave the character frame",
+  "fx_triangles": {
+    "per_group": [
+      5000,
+      10000
+    ],
+    "note": "user 2026-09-30: effect models built from triangles, 5-10k triangles per effect group (all root spikes together, all debris together, ...); creature_fx.check_budget fails the build outside"
+  },
+  "fx_ground": {
+    "default": "grass",
+    "preview_sets": [
+      "grass",
+      "stone",
+      "snow",
+      "desert",
+      "swamp"
+    ],
+    "note": "user 2026-09-30: attack props torn from the ground wear the texture of the ground they happen on. The master renders them with the game's terrain textures (default set); the review renders each preview set; the game samples the real ground under the attack (sprite phase)"
+  },
+  "runtime": {
+    "note": "game presentation of the Ancient on the stage (AncientActor, exported into library.json runtime; user 2026-09-30): the 6 m body (collision, sprite depth, cover push, contact shadow), the chest crystal (stance frames: its glow ~113 px above the feet, ~20 px in front in the side views) and its green light, the crystal pulse sound, the quarter turns (octant steps, measured on the last frame against the stance) and the clips the scripts fall back to; glow 0.75 + halo 0.3 keep the core in the mint of the review (1.4 + 0.45 burned to white in game, 2026-10-01)",
+    "body_radius_m": 1.0,
+    "body_height_m": 6.0,
+    "push_radius_m": 1.3,
+    "contact_shadow_m": [
+      2.6,
+      1.3
+    ],
+    "chest_height_m": 4.1,
+    "chest_forward_m": 0.6,
+    "light_energy": 1.2,
+    "light_range_m": 9.0,
+    "glow_strength": 0.75,
+    "halo_radius_px": 2,
+    "halo_strength": 0.3,
+    "pulse_cue": "sfx_cr_sylv_crystal",
+    "turns": {
+      "turn_left_90": -2,
+      "turn_right_90": 2
+    },
+    "rest_clip": "stance",
+    "idle_clip": "idle_ambient",
+    "walk_clip": "walk_heavy"
+  }
+}

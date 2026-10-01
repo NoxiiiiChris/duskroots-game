@@ -17,6 +17,14 @@ TOOLS = Path(__file__).resolve().parent
 PROFILES = TOOLS / "profiles"
 CHARACTERS = TOOLS / "characters"
 REPO = TOOLS.parents[1]
+# Data pass (character.json "data_pass", the C+ look: creature_cplus.py): one Raw render per frame after the
+# toon frame, R = the toon light input / DATA_LIGHT_SPAN, G and B = the view depth over DATA_DEPTH_SPAN_M
+# round the camera distance, 16 bits split into a high (G) and a low (B) byte.
+DATA_SUFFIX = "_data"
+DATA_MATERIAL = "DUSKROOT_PASS_data"
+DATA_LIGHT_SPAN = 1.25     # key + rim light on the toon albedo reach ~1.16
+DATA_DEPTH_SPAN_M = 24.0   # camera distance -/+ 12 m: the FX canvas sees ground from ~7 m before to ~11 m behind
+BYTE = 255.0
 
 
 def load_profile(name: str = "duskroot_pixel") -> dict:
@@ -66,7 +74,6 @@ def build_render_rig(scene, profile: dict, target=None) -> dict:
     # --- camera: fixed, orthographic, looking at the world origin from the South
     cam_data = bpy.data.cameras.get(profile["camera_name"]) or bpy.data.cameras.new(profile["camera_name"])
     cam_data.type = "ORTHO"
-    cam_data.ortho_scale = profile["ortho_scale"]
     cam_data.clip_start = 0.1
     cam_data.clip_end = 100.0
     cam = bpy.data.objects.get(profile["camera_name"]) or bpy.data.objects.new(profile["camera_name"], cam_data)
@@ -76,11 +83,7 @@ def build_render_rig(scene, profile: dict, target=None) -> dict:
     d = profile["camera_distance"]
     cam.location = (0.0, -d * math.cos(el), d * math.sin(el))
     cam.rotation_euler = (math.pi / 2 - el, 0.0, 0.0)
-    # anchor: world origin (feet contact) must land on frame_anchor in the output canvas
-    ax, ay = profile["frame_anchor"]
-    ow, oh = profile["output_width"], profile["output_height"]
-    cam_data.shift_x = -(ax - ow / 2) / ow
-    cam_data.shift_y = (ay - oh / 2) / ow  # shift is relative to the larger dimension
+    aim_camera(cam_data, profile)
     scene.camera = cam
 
     # --- world: black, no ambient (bands are fully light-rig controlled)
@@ -112,6 +115,16 @@ def build_render_rig(scene, profile: dict, target=None) -> dict:
     return {"camera": cam.name, "lights": list(lights)}
 
 
+def aim_camera(cam_data, profile: dict, scale: int = 1) -> None:
+    """World origin (feet contact) on frame_anchor. scale > 1: a canvas `scale` times the frame at the same
+    texel density with the frame centred in it (the FX layer, creature_fx.py)."""
+    ax, ay = profile["frame_anchor"]
+    ow, oh = profile["output_width"], profile["output_height"]
+    cam_data.ortho_scale = profile["ortho_scale"] * scale
+    cam_data.shift_x = -(ax - ow / 2) / (ow * scale)
+    cam_data.shift_y = (ay - oh / 2) / (ow * scale)  # shift is relative to the larger dimension
+
+
 def set_direction(root, profile: dict, direction: str) -> None:
     root.rotation_mode = "XYZ"
     root.rotation_euler = (0.0, 0.0, math.radians(profile["direction_angles_deg"][direction]))
@@ -124,11 +137,59 @@ def render_raw(scene, path: Path) -> Path:
     return path
 
 
+def data_material(profile: dict) -> bpy.types.Material:
+    """The data pass override (see DATA_SUFFIX): the same light input as the toon steps, the view depth."""
+    mat = bpy.data.materials.get(DATA_MATERIAL)
+    if mat:
+        return mat
+    # imported here: builders reload this module before master_common in live sessions
+    from creature_material import toon_light
+    from master_common import emission_override, math_node, view_depth
+    mat, nt, emit = emission_override(DATA_MATERIAL)
+    light = math_node(nt, "DIVIDE", toon_light(nt, -900, 200), DATA_LIGHT_SPAN)
+    near = profile["camera_distance"] - DATA_DEPTH_SPAN_M / 2
+    depth = math_node(nt, "MULTIPLY", view_depth(nt, near, DATA_DEPTH_SPAN_M), BYTE)
+    rgb = nt.nodes.new("ShaderNodeCombineColor")
+    for i, sock in enumerate((light, math_node(nt, "DIVIDE", math_node(nt, "FLOOR", depth), BYTE),
+                              math_node(nt, "FRACT", depth))):
+        nt.links.new(sock, rgb.inputs[i])
+    nt.links.new(rgb.outputs["Color"], emit.inputs["Color"])
+    return mat
+
+
+def render_data(scene, profile: dict, path: Path) -> Path:
+    """The data pass of the current frame: every surface with the data override, the Raw view transform."""
+    vl = bpy.context.view_layer
+    saved = (vl.material_override, scene.view_settings.view_transform)
+    vl.material_override = data_material(profile)
+    scene.view_settings.view_transform = "Raw"
+    try:
+        return render_raw(scene, path)
+    finally:
+        vl.material_override, scene.view_settings.view_transform = saved
+
+
+def flat_light(scene) -> float:
+    """The toon light input of an unshadowed face looking straight up (the flat ground): the C+ base-tone
+    reference. A diffuse face of albedo a under a white sun of strength E reads a * E / pi times the cosine."""
+    from creature_material import TOON_ALBEDO
+    total = 0.0
+    for ob in scene.objects:
+        if ob.type != "LIGHT" or ob.hide_render:
+            continue
+        if ob.data.type != "SUN" or tuple(ob.data.color) != (1.0, 1.0, 1.0):
+            raise ValueError(f"{ob.name}: flat_light expects white sun lights only")
+        travel = ob.matrix_world.to_3x3() @ Vector((0.0, 0.0, -1.0))
+        total += TOON_ALBEDO * ob.data.energy * ob.data.diffuse_factor / math.pi * max(0.0, -travel.z)
+    return total
+
+
 def render_character(character: str, animation: str | None, out_dir: Path, profile_name: str = "duskroot_pixel",
-                     directions: list[str] | None = None) -> dict:
+                     directions: list[str] | None = None, fx_ground: str | None = None) -> dict:
     """Render raw logical frames for one animation (or the static rest pose) in all directions.
 
-    Returns a manifest {direction: [raw frame paths]} plus the resolved sampling.
+    Returns a manifest {direction: [raw frame paths]} plus the resolved sampling. fx_ground: render only the FX
+    layer again with its ground parts in that terrain set (creature_fx.set_ground), as "<animation>_ground_<set>".
     """
     profile = load_profile(profile_name)
     char = load_character(character)
@@ -158,31 +219,69 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
     # with the character (e.g. the sleep clip's blanket).
     directions = spec.get("directions") or directions
     extras = spawn_extras(spec.get("extras", []), root)
+    # self-modelled effects (creature_fx.py): a second pass per frame on the enlarged FX canvas
+    fx_mod = fx_used = None
+    if spec.get("fx") or spec.get("ground_mask"):
+        import creature_fx as fx_mod
+        import fx_materials
+        fx_used = fx_mod.attach(char, spec)
+        if fx_ground:
+            fx_materials.set_ground(char, fx_ground)
+            name = f"{name}_ground_{fx_ground}"
+    elif fx_ground:
+        raise ValueError(f"{name}: fx_ground needs a clip with FX")
+    data = char.get("data_pass", False)
+    flat = flat_light(scene) if data else None  # before the renders: an unsupported light fails at once
     # Swim clips: every frame is rendered whole and once more with the water
     # surface, which tells the post-processing what lies under water.
     water = [obj for obj in extras if obj.get(WATER_SURFACE_TAG)]
-    manifest, above = {}, {}
+    # layer suffix -> {direction: paths}
+    layers = {"": {}, "_fx": {}, DATA_SUFFIX: {}, f"_fx{DATA_SUFFIX}": {}, ABOVE_WATER_SUFFIX: {}}
+
+    def render_layer(suffix: str, direction: str, i: int) -> None:
+        tok = profile["direction_file_tokens"][direction]
+        path = out_dir / f"{name}{suffix}" / tok / f"{character}_{name}{suffix}_{tok}_{i:03d}.png"
+        render = render_data(scene, profile, path) if suffix.endswith(DATA_SUFFIX) else render_raw(scene, path)
+        layers[suffix].setdefault(direction, []).append(str(render))
+
     for d in directions:
         set_direction(root, profile, d)
-        tok = profile["direction_file_tokens"][d]
-        frames, surfaced = [], []
         for i, f in enumerate(spec["sample_frames"]):
             scene.frame_set(f)
-            file = f"{character}_{name}_{tok}_{i:03d}.png"
-            _show(water, False)
-            frames.append(str(render_raw(scene, out_dir / name / tok / file)))
-            if water:
-                _show(water, True)
-                surfaced.append(str(render_raw(scene, out_dir / name / "above_water" / tok / file)))
-        manifest[d] = frames
-        if water:
-            above[d] = surfaced
+            if not fx_ground:  # a ground variant re-renders the FX layer only
+                _show(water, False)
+                for suffix in ("", DATA_SUFFIX) if data else ("",):
+                    render_layer(suffix, d, i)
+                if water:
+                    _show(water, True)
+                    render_layer(ABOVE_WATER_SUFFIX, d, i)
+            if fx_used:
+                with fx_mod.fx_pass(scene, char, fx_used, profile, extras):
+                    for suffix in ("_fx", f"_fx{DATA_SUFFIX}") if data else ("_fx",):
+                        render_layer(suffix, d, i)
+    manifest, fx_manifest = layers[""], layers["_fx"]
     set_direction(root, profile, "S")
     for obj in extras:
         bpy.data.objects.remove(obj, do_unlink=True)
     result = {"character": character, "animation": name, "spec": spec, "frames": manifest}
+    if data:
+        result["data"] = {"frames": layers[DATA_SUFFIX], "profile": profile_name, "light_span": DATA_LIGHT_SPAN,
+                          "depth_near_m": profile["camera_distance"] - DATA_DEPTH_SPAN_M / 2,
+                          "depth_span_m": DATA_DEPTH_SPAN_M, "flat_light": flat}
+    if fx_ground:
+        result["ground"] = fx_ground
+    if fx_mod:
+        fx_mod.detach(char)
+        if fx_ground:
+            fx_materials.set_ground(char, char["fx_ground"]["default"])
+        if fx_manifest:
+            k = char.get("fx_canvas_scale", 1)
+            result["fx"] = {"frames": fx_manifest, "canvas_scale": k,
+                            "frame_offset": list(fx_mod.fx_canvas_offset(profile, k))}
+            if data:
+                result["fx"]["data"] = layers[f"_fx{DATA_SUFFIX}"]
     if water:
-        result["above_water"] = above
+        result["above_water"] = layers[ABOVE_WATER_SUFFIX]
     return result
 
 
@@ -220,6 +319,7 @@ def spawn_extras(extras: list, root) -> list:
 
 WATER_SURFACE_HALF_M = 4.0  # far beyond the frame in every direction
 WATER_SURFACE_TAG = "duskroot_water_surface"
+ABOVE_WATER_SUFFIX = "_above_water"  # raw layer of the frames rendered with the water surface
 
 
 def _water_surface(index: int, level: float, root):

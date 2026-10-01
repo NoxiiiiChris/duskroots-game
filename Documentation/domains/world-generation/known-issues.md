@@ -16,7 +16,7 @@ public Generator-v1 identity, with complete Ledger and generator snapshots.
 Focused2 and sole aggregate PASS. All17 prior R4 contracts/sources/UIDs/goldens frozen.
 Accepted private Ledger validation is LOCAL, never historical authenticity or wire/save authority.
 No generator execution, workers, Manager or production effect.
-[Current contract and evidence](../../rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Archived contract and evidence](../../archive/rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 | ID | Status | Issue |
 |---|---|---|

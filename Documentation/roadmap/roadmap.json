@@ -1,0 +1,614 @@
+{
+  "schema": 1,
+  "updated": "2026-09-30",
+  "title": "Duskroots roadmap",
+  "subtitle": "From today to the closed Playtest (Spring 2027) and the alpha release",
+  "summary": "Binding product plan (restructured with the user on 2026-09-30). This roadmap holds the order, status, exit criteria and open questions; the decisions and specifications behind each area live in Documentation/plan/ (section numbers of the former single-file plan kept). Every open design, gameplay, art or scope point is asked, not decided.",
+  "stages": [
+    {
+      "id": "now",
+      "name": "Now",
+      "when": "2026-09-30",
+      "status": "active",
+      "text": "A1 to A4.7 are done (A4.7 closed on 2026-09-30); the fragment mobs, the audio system, the Dämmerkodex review build and the Rifthollow animation package are in main. A4.8 (depth, water and caves) is being built."
+    },
+    {
+      "id": "closed-playtest",
+      "name": "Closed Playtest (A9)",
+      "when": "Spring 2027",
+      "status": "planned",
+      "text": "A private setting: private builds or keys for invited players (for example a beta branch), no public sign-up (user 2026-09-30). Every phase up to A9 comes before it; nothing moves behind it (user 2026-09-30)."
+    },
+    {
+      "id": "final-performance-test",
+      "name": "Final performance test",
+      "when": "after the closed Playtest",
+      "status": "planned",
+      "text": "The only performance check (user 2026-09-30): stable 60 fps (no frame over 16.7 ms), an edit visible in 150 ms or less and the world start inside 10 s, measured on the target hardware in the densest scenes (with the visual finish, lava and weather); fixes never cost image quality. Start from Documentation/progress/performance.md. Also open there, carried over from A4.7 and not decided: a material warm-up at world start (the first dig takes about 200 ms while textures load and shaders compile)."
+    },
+    {
+      "id": "alpha-release",
+      "name": "Alpha release",
+      "when": "date open",
+      "status": "planned",
+      "text": "Follows the closed Playtest. Via the Steam Playtest app (free, sign-up, controlled access) with the store page and assets, the AI disclosure and the Valve review, all moved here from A9 with the private-build decision (user 2026-09-30)."
+    },
+    {
+      "id": "after-alpha",
+      "name": "After the alpha release",
+      "when": "later",
+      "status": "planned",
+      "text": "The full resonance system of the Ancients (plan/ancients.md §14.4) and the avatars (plan/avatars.md §17), both moved after the alpha release (user 2026-09-30); farming on the player's plot. Open for the avatars at build time: duration, cooldown, key, shrines and barriers, balance, invisibility in co-op."
+    }
+  ],
+  "frame": [
+    {
+      "topic": "Release stages",
+      "decision": "Closed Playtest (A9, private builds for invited players, target Spring 2027), then the final performance test, then the alpha release (Steam Playtest app, date open). User 2026-09-30."
+    },
+    {
+      "topic": "Platforms",
+      "decision": "Windows and macOS (macOS needs signing and notarization)."
+    },
+    {
+      "topic": "Co-op",
+      "decision": "In the Alpha: 2-4 players, designed for 16, joining via Steam invites. The dedicated server is built with it: the headless server core in A5, the server package in A9 (plan/coop-and-servers.md §10.1)."
+    },
+    {
+      "topic": "Farming",
+      "decision": "Not in the Alpha; later on the player's plot."
+    },
+    {
+      "topic": "Timeline",
+      "decision": "Target Spring 2027 for the closed Playtest (user 2026-09-30), communicated publicly as \"Spring 2027\" / \"Frühjahr 2027\" (TikTok end cards; the profile is to read \"Closed Playtest: Spring 2027\", changed by the user). The alpha release date is open. Quality comes first."
+    },
+    {
+      "topic": "Tutorial",
+      "decision": "Last, once everything else fits (A9)."
+    },
+    {
+      "topic": "Alpha content",
+      "decision": "Build and dig, base and housing, level, energy tree and element, creatures (catching and the Slime combat test), plus everything the phases up to A9 add."
+    },
+    {
+      "topic": "Player character",
+      "decision": "The Rifthollow through the Blender pixel pipeline under the rules of AGENTS.md (reviewed clips, the user's approval before any integration, backups). The former rule that agents never change player sprites or animations is dropped (user 2026-09-30)."
+    }
+  ],
+  "core_loop": "Explore the seed world, then break matter down with the rift tool (costs energy); materials enter the tool's matter memory as amounts; discover new materials, combinations and shapes (XP); draw and build terrain, blocks and structures (costs material); found a base (rift core, plot, housing); catch creatures Ranger-style as companions and helpers; grow in level, energy tree and element abilities; play it together with friends.",
+  "phases": [
+    {
+      "id": "A1",
+      "name": "Terrain foundation",
+      "status": "done",
+      "when": "done 2026-09-25",
+      "summary": "Fine terrain field in 0.25 m steps, deterministic generation, edit deltas, soft and hard mesher, dirty rebuilds with atomic swap, flooding, delta persistence, headless edit authority with intents and revisions.",
+      "links": [
+        {
+          "label": "A1 decisions (§3.1)",
+          "path": "Documentation/plan/world.md#31-a1-decisions-user-2026-09-24-after-the-a1-spike"
+        },
+        {
+          "label": "A1-A3 follow-up",
+          "path": "Documentation/progress/alpha-a1-a3-followup.md"
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "name": "Rift tool core",
+      "status": "done",
+      "when": "done 2026-09-26",
+      "summary": "The 3D rift tool with its modes, dissolve and build on terrain, drawing brushes (line, area, body; sizes; soft and hard) and the brush UI after mockups; revised after the user's test.",
+      "links": [
+        {
+          "label": "A2 decisions (§4.1)",
+          "path": "Documentation/plan/rift-tool.md#41-a2-decisions-user-2026-09-25"
+        }
+      ]
+    },
+    {
+      "id": "A3",
+      "name": "Matter memory and discovery",
+      "status": "done",
+      "when": "done 2026-09-26/27",
+      "summary": "Material registry, amounts in the tool, HUD meters, combination and shape discovery, world finds, the resource ADR, element ingredients of palette v2 and the Ancient teaser hooks.",
+      "links": [
+        {
+          "label": "A3 decisions (§5.1)",
+          "path": "Documentation/plan/resources.md#51-a3-decisions-user-2026-09-26"
+        }
+      ]
+    },
+    {
+      "id": "A4",
+      "name": "Structures and base",
+      "status": "done",
+      "when": "merged 2026-09-28 (813d2a8e)",
+      "summary": "Structure layer (blocks, pieces, special objects), rift core, plot, protection, respawn and housing.",
+      "links": [
+        {
+          "label": "A4 decisions (§7.1)",
+          "path": "Documentation/plan/base-and-housing.md#71-a4-decisions-user-2026-09-27"
+        },
+        {
+          "label": "A4 log",
+          "path": "Documentation/progress/alpha-a4.md"
+        }
+      ]
+    },
+    {
+      "id": "A4.5",
+      "name": "Ledges, floors, furnishing",
+      "status": "done",
+      "when": "merged 2026-09-29 (7e7a56f5)",
+      "summary": "Plate overhangs, building on higher levels, floors with stairs, ladders and cellars, per-floor cutaway, furnishing with bed, lamps and decoration, and the A4.5 QOL items. Its remaining furniture and prop batches continue in the props and world-art track.",
+      "links": [
+        {
+          "label": "A4.5 decisions (§7.2)",
+          "path": "Documentation/plan/base-and-housing.md#72-a45-decisions-user-2026-09-28"
+        },
+        {
+          "label": "A4.5 QOL details (§15.1)",
+          "path": "Documentation/plan/qol.md#151-a45-qol-details-user-2026-09-28-1315"
+        },
+        {
+          "label": "A4.5 log",
+          "path": "Documentation/progress/alpha-a45.md"
+        }
+      ]
+    },
+    {
+      "id": "A4.7",
+      "name": "Terrain v6",
+      "status": "done",
+      "when": "merged and closed 2026-09-30 (c68c8cdc)",
+      "summary": "Relief per biome with mountains, cliff tiers and ways up, natural rock walls, bare ground, streams and waterfalls, lake-level water, beds per biome, ledges and landmarks, stone moss. The phase-end performance check read 18-21 ms per frame; performance moved to the final test.",
+      "links": [
+        {
+          "label": "Terrain v6 decisions (§3.2)",
+          "path": "Documentation/plan/world.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47"
+        },
+        {
+          "label": "A4.7 log",
+          "path": "Documentation/progress/alpha-a47-terrain.md"
+        },
+        {
+          "label": "Performance findings",
+          "path": "Documentation/progress/performance.md"
+        }
+      ]
+    },
+    {
+      "id": "A4.8",
+      "name": "Depth, water and caves",
+      "status": "active",
+      "when": "in progress since 2026-09-30",
+      "session": "Build phase A4.8 Depth and water",
+      "branch": "claude/jovial-lamarr-218ce6",
+      "summary": "Water that reacts to editing, depth forms, visibility, the caves (the former A4.6, moved here by the user because they fit best) and a final check. A spike with captures per form and cave mockups come before the build.",
+      "parts": [
+        "1 Water model: digging diverts streams (the old bed dries), dug pits fill from a stream or fall up to the rim and the water flows on, channels dug from a lake carry water downhill, no damming (a filled bed sends the water the next way around); a deterministic settled state per edit (server-authoritative) plus a 1-2 s fill animation; unlimited sources, lakes stay full; reach like the generator's streams; always recomputed from the current terrain.",
+        "2 Depth forms: gorges and passages, craters, sinkholes, mountain lakes with and without an outflow, stepped lake beds visible through the water; depth up to 16 m, the dig limit to -16 m; about one form per 150-250 m; volcano craters stay reserved for A4.9.",
+        "3 Visibility: deeper gorges get wider (about 0.7 m per metre of depth) and the camera cuts away the near wall when the player is inside.",
+        "4 Caves (the former A4.6): stepped caves as a second height layer under the surface, floors and ceilings in 0.25 m steps, rock walls like the cliffs, several storeys, sideways digging column by column (0.5 m); an own cave view (a short fade, the surface disappears while the player is below); multi-storey down to about -48 m (shallow caves in every biome, deep systems of 2-4 storeys under the mountains, ramps and shafts; entrances in sinkholes, cliff and gorge walls; the dig limit in caves goes with it); darkness and light (flashlight, lamps, glowing crystals and fungi, daylight only at entrances), underground water on the same model, finds and material (crystals, ore veins, splinters), cave creatures (Kiesel-Molch and others). Built multiplayer-ready; A5 replicates it.",
+        "5 Final check: every mob in every ground cover (snow and sand layers, grass, reeds, gravel) renders and acts like the player; no ramps or stacked rock forms remain."
+      ],
+      "decisions": [
+        "Lava behaves like water everywhere: digging diverts it, dug pits fill with it and it flows on, channels from lava lakes carry it, no damming; a dug channel can lead lava out of the ash field.",
+        "Generator version counts up, CONTRACT stays: TerracedWorldGenerator.VERSION 7 -> 8, WorldDescriptor.GENERATOR_VERSION 3 -> 4; old worlds unsupported, a seed keeps its base landscape.",
+        "Solid pieces block water (walls, blocks and pillars count as high ground); floors and plates let it pass beneath.",
+        "Caves: stepped layer look, own cave view (not the cut view), multi-storey to about -48 m, content as in part 4."
+      ],
+      "exit": [
+        "Spike with captures per form and cave mockups approved by the user before the build.",
+        "Headless water tests: the same terrain gives the same water in any edit order; undo or refilling a trench restores the old course; streams never climb; lakes stay full; reach about 128 m.",
+        "Headless form tests: frequency per biome, every gorge and crater walkable in and out, depth at most 16 m, spawn clear.",
+        "Save and load exact (water recomputed from the terrain, not stored); settled water deterministic per edit and reversible.",
+        "Every mob checked in every cover.",
+        "Performance (frame rate, edit latency, world start) waits for the final test."
+      ],
+      "open": [
+        "Asked with the cave mockups: cave view details, sideways digging and building (tool targeting), which finds and materials, which creatures, light values.",
+        "Carried over from A4.7: basins in desert and snow, a slow-down in stream water, plunge pools for stacked falls that exceed 1 m only together."
+      ],
+      "links": [
+        {
+          "label": "World decisions: water when editing, depth (§3.2)",
+          "path": "Documentation/plan/world.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47"
+        },
+        {
+          "label": "A4.8 log (on its branch until merged)",
+          "path": "Documentation/progress/alpha-a48-depth-water.md",
+          "pending": true
+        }
+      ]
+    },
+    {
+      "id": "A4.6",
+      "name": "Caves",
+      "status": "absorbed",
+      "when": "moved into A4.8 (user 2026-09-30)",
+      "summary": "No longer a phase of its own: the caves are part 4 of A4.8."
+    },
+    {
+      "id": "A4.9",
+      "name": "Magic and ash biomes: the rest",
+      "status": "next",
+      "when": "directly after A4.8 (user 2026-09-30)",
+      "summary": "Finish the two biomes of the package decided on 2026-09-30; mockups first. Much is done already (see below); the phase adds what is missing.",
+      "parts": [
+        "Already done, ash: ash fields in the stone mountains with uneven ground, lava streams, lakes and falls on the stream system, glowing cracks, the ash ground look, the Glutkäfer and Basalt as a material (fragment mobs, merged 2026-09-30), and the ash-field ground cover (a thin ash layer with prints, slag with embers, charred scrub; user 2026-10-01).",
+        "Already done, magic: ground tiles, violet ground cover with glowing tips, magic trees and crystal rocks, the Rift essence rule; the world does not generate the biome yet.",
+        "To do, magic: generate the biome in the world (placement, frequency, relief and forms such as the floating islands, sounds).",
+        "To do, ash and volcano: the volcano and its craters (reserved for this biome), a basalt rock set for ash cliffs, basalt and slag props (props track), the volcano sounds wired (audio track; the lava sounds are in)."
+      ],
+      "exit": [
+        "Mockups approved by the user before the build; further exit criteria asked at the phase start."
+      ],
+      "open": [
+        "Magic: where and how often, its relief and forms, landmarks.",
+        "Volcano: form, size and frequency of the volcano and its craters."
+      ],
+      "links": [
+        {
+          "label": "Biome package decision (§3.2)",
+          "path": "Documentation/plan/world.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47"
+        },
+        {
+          "label": "Fragment mobs (§8.1)",
+          "path": "Documentation/plan/creatures.md#81-fragment-mobs-user-2026-09-29"
+        },
+        {
+          "label": "Fragment mobs log",
+          "path": "Documentation/progress/fragment-mobs.md"
+        }
+      ]
+    },
+    {
+      "id": "A5",
+      "name": "Co-op core",
+      "status": "planned",
+      "when": "after A4.9",
+      "summary": "Host authority over the network, Steam invites, replication of terrain (including the A4.8 caves and water), structures, matter memory, players and day and night, join-in-progress. Server foundations: transport interface (Steam relay and ENet), one server core for listen and headless mode, Steam-ID auth, protocol version, player data per world, movement plausibility, chat and commands with permissions and a console log, server.toml. QOL: co-op-safe undo, the co-op sleep rule, other players in the map data.",
+      "exit": [
+        "2-4 players (designed for 16); stale or duplicate intents rejected over the network; join-in-progress sees the same world.",
+        "The headless server starts from server.toml; chat and commands work in chat and console."
+      ],
+      "links": [
+        {
+          "label": "Co-op and server decisions (§10.1)",
+          "path": "Documentation/plan/coop-and-servers.md#101-co-op-and-dedicated-server-decisions-user-2026-09-28"
+        }
+      ]
+    },
+    {
+      "id": "A5.5",
+      "name": "Map and compass",
+      "status": "planned",
+      "when": "after A5 (decided and planned 2026-09-28, not built)",
+      "branch": "feature/a5.5-map-compass",
+      "summary": "Terrain pixel map in the iso orientation as a darkened overlay over the running world, exploration in a personal 40 m radius, a map table that merges maps, pins with eight symbols (private or shared, one waypoint), K1 edge arrows to the own core, the own echo, the waypoint, co-op players and the last bed. Decided on 2026-09-28 (plan/qol.md §15.3, ported from the planning branch, whose edits of the former single-file plan it supersedes); the build plan is on that branch.",
+      "exit": [
+        "Map readable at native scale and matches the world.",
+        "Exploration revealed by the host from authoritative positions and persisted per player; the table merge is exact.",
+        "Edge arrows correct in all eight screen directions and never over HUD panels; co-op players and shared pins replicate.",
+        "Save and load exact."
+      ],
+      "open": [
+        "Pad Back: A4.5 uses a short press for the fusion panel and a 0.5 s hold for the grid toggle, the A5.5 decision gives tap to the map and hold to the fusion altar; which button takes the grid toggle?",
+        "Map table cost and look; pixel art of the eight pin symbols and the markers.",
+        "Exact zoom steps (proposal: 1 map pixel = 1 m at 3x, 2x and 1x HUD pixels).",
+        "Whether a taken remnant keeps a faded marker or leaves the map.",
+        "How far the edge arrows show co-op players and whether a very distant echo still gets an arrow.",
+        "How the A4.8 caves show on the map."
+      ],
+      "links": [
+        {
+          "label": "Map and compass decisions (§15.3)",
+          "path": "Documentation/plan/qol.md#153-a55-map--compass-decisions-user-2026-09-28"
+        },
+        {
+          "label": "QOL decisions (§15)",
+          "path": "Documentation/plan/qol.md#15-quality-of-life-features-user-decisions-2026-09-28"
+        },
+        {
+          "label": "A5.5 build plan (on its branch until merged)",
+          "path": "Documentation/progress/alpha-a55.md",
+          "pending": true
+        }
+      ]
+    },
+    {
+      "id": "A6",
+      "name": "Progression",
+      "status": "planned",
+      "when": "after A5.5",
+      "summary": "XP sources, the energy tree, element abilities and terrain reactions for palette v2, the element matrix v2 balance.",
+      "exit": [
+        "Personal, persistent, balanced first pass."
+      ],
+      "open": [
+        "The concrete element abilities and terrain reactions per element (five base elements since palette v2)."
+      ],
+      "links": [
+        {
+          "label": "Progression (§6)",
+          "path": "Documentation/plan/progression.md#6-progression"
+        },
+        {
+          "label": "The Ancients and elements (§14)",
+          "path": "Documentation/plan/ancients.md#14-the-ancients-user-decisions-2026-09-26"
+        }
+      ]
+    },
+    {
+      "id": "A7",
+      "name": "Creatures",
+      "status": "planned",
+      "when": "after A6",
+      "summary": "Ranger-style catching (with element), companion, field abilities, collection (Moosling as a Sylvaroth fragment), the Slime combat test; the Dämmerkodex integration (the animated book as its own menu, pages from the entry data, findings in the save); the creature re-render at the player's texel density (slime, moosling, fox and juvenile, longer walk and flee strides).",
+      "exit": [
+        "Catching works with mouse and controller; the Slime tests the fight mode.",
+        "The Dämmerkodex opens, turns, flips and jumps by tab with mouse and controller, shows the player's real findings (save and load exact, personal in co-op) and takes a new being from one entry file."
+      ],
+      "open": [
+        "Which species are catchable in the Alpha; field abilities per species.",
+        "Dämmerkodex: the key that opens the book, pausing in single player (co-op never pauses), page sounds, English texts.",
+        "How strong the discovery-book hints are.",
+        "Starter reachability (carried over from the A4.7 spawn check)."
+      ],
+      "links": [
+        {
+          "label": "Creatures (§8)",
+          "path": "Documentation/plan/creatures.md#8-creatures"
+        },
+        {
+          "label": "Dämmerkodex (§15.2)",
+          "path": "Documentation/plan/qol.md#152-dämmerkodex-discovery-book--bestiary-user-2026-09-29"
+        }
+      ]
+    },
+    {
+      "id": "A7.5",
+      "name": "Villages and NPCs",
+      "status": "planned",
+      "when": "after A7",
+      "summary": "Generated villages with NPCs: houses and market stalls in the C+ look after the user's references, NPC behaviour, dialogue and trade; network-aware.",
+      "exit": [
+        "Own question round and mockups first."
+      ],
+      "links": [
+        {
+          "label": "A4.5 follow-ups (§7.2)",
+          "path": "Documentation/plan/base-and-housing.md#72-a45-decisions-user-2026-09-28"
+        }
+      ]
+    },
+    {
+      "id": "A8.5",
+      "name": "Visual finish",
+      "status": "planned",
+      "when": "the last phase before A9",
+      "summary": "Atmosphere, lighting and real post-processing once the game stands: dusk and moon, mist, cloud shadows, bioluminescence, light shafts, glow for magic, weather and thunderstorms, pixel-style reflections, terrain surfaces, transitions and UI motion, a restrained final grade.",
+      "exit": [
+        "Captures of every biome at dawn, day, golden hour, blue hour and night plus a storm, reviewed by the user; palette check before and after for every pipeline asset; HUD crisp above every effect; lightning at most three flashes per second and honours \"flash off\"; multiplayer-safe."
+      ],
+      "open": [
+        "Ask at the phase start: which tier-1 and tier-2 items first; engine glow or the stepped pixel halo; a separate moon light direction; whether sky events and the giant shadow are Ancient teasers; staying on the Compatibility renderer (recommended: yes); which events and times raise the storm rate; lightning details (damage, fire, strikes on protected plots, the rare material); where snow falls; who names the regions and how.",
+        "Carried over from A4.7: a depth-only outline pass."
+      ],
+      "links": [
+        {
+          "label": "Visual finish (§16)",
+          "path": "Documentation/plan/visual-finish.md#16-visual-finish-user-decision-2026-09-28"
+        },
+        {
+          "label": "Post-processing rules",
+          "path": "Documentation/domains/art-and-presentation/post-processing.md"
+        }
+      ]
+    },
+    {
+      "id": "A9",
+      "name": "Closed Playtest",
+      "status": "planned",
+      "when": "target Spring 2027",
+      "summary": "The private build for invited players. Server package and co-op hardening: Docker image, native binary and systemd, PufferPanel template, RCON, web panel, backups and restore, scheduled restarts, metrics, world upload and download, server list with favourites, reconnect, the full adversarial suite. Windows and macOS exports with signing and notarization, crash logs, the tutorial, licences (the tile pack is replaced by own art before, see the props and world-art track). QOL: bug-report key, UI scale and text size, colour-independent element cues, toggle instead of hold, screen shake and flash off, controller rebinding, separate volume sliders. The Steam Playtest app, store assets, the AI disclosure and the Valve review moved to the alpha release.",
+      "exit": [
+        "Smoke tests on exported builds.",
+        "Every exported build ships the Godot licence and the third-party notices (the in-game credits name Godot and MIT already; carried over from the archived execution record, user 2026-09-30)."
+      ],
+      "open": [
+        "Minimum target hardware for Windows and macOS (also the basis of the final performance test).",
+        "Bug-report destination and consent text."
+      ],
+      "links": [
+        {
+          "label": "Co-op and server decisions (§10.1)",
+          "path": "Documentation/plan/coop-and-servers.md#101-co-op-and-dedicated-server-decisions-user-2026-09-28"
+        },
+        {
+          "label": "QOL (§15)",
+          "path": "Documentation/plan/qol.md#15-quality-of-life-features-user-decisions-2026-09-28"
+        }
+      ]
+    }
+  ],
+  "tracks": [
+    {
+      "id": "art",
+      "name": "Props and world art",
+      "session": "Ground cover for the next biome (swamp reeds first), which also runs the props queue",
+      "status": "The binding C+ look for all props; props of all six generated biomes and the structures rule are in main.",
+      "queue": [
+        "A4.9: basalt and slag props, a basalt rock set for ash cliffs.",
+        "Replace the remaining tile-pack assets (lower terrace walls, overlays, particles) with own art before A9 (user 2026-09-30: removes the licence question).",
+        "Ruins as Blender props (mockups first).",
+        "A4.5 remainders: furniture batch 2 and the new chest look, batches 3-4, world props, final UI art for the placeholder icons.",
+        "Optional later (carried over from A4.7): foot rubble and rim tufts as scattered modules."
+      ]
+    },
+    {
+      "id": "cover",
+      "name": "Ground cover",
+      "session": "Ground cover for the next biome (swamp reeds first)",
+      "status": "Standing grass, swamp reeds, magic grass, snow and sand layers with tracks, stone moss cushions are in main. Every mob leaves prints in snow and sand, pushes the cover like the player and sinks at most a quarter of its height, the slime a tenth so its eyes stay free (binding for all mobs, user 2026-09-30; in main since b3d323aa; check with capture_cover_mobs.gd). The ash fields carry their own cover (user 2026-10-01): a thin ash layer with prints, the glowing cracks cut out, slag with embers and patches of charred scrub.",
+      "queue": [
+        "A4.8: no cover on water moved by edits (the A4.8 session's TerrainWater query), touched quadrants regrow.",
+        "A4.8 part 5: every mob in every cover (with the A4.8 session).",
+        "Check the magic cover in the real biome once the generator makes magic ground."
+      ]
+    },
+    {
+      "id": "creatures",
+      "name": "Creatures and animation",
+      "session": "Rifthollow Charakter Animationen",
+      "status": "Rifthollow (with the 31 clips of 2026-09-30: turn, transitions, strike combo, idles, sits and gestures, integrated and approved), Slime v3, Moosling v3, Fadenfuchs and the three fragment mobs are built through the Blender pipeline; the shared master-builder modules are in main.",
+      "queue": [
+        "Wave emote: a gamepad binding (key V only today; later an emote wheel).",
+        "Sleep clip: the dead player sleeping state was removed on 2026-09-30; whether and when a sleep clip comes (bed, the co-op sleep rule of A5) is open, ask the user.",
+        "A7: the creature re-render at the player's texel density."
+      ]
+    },
+    {
+      "id": "audio",
+      "name": "Audio",
+      "session": "DuskRoot SFX Plan und Produktions-Guide",
+      "status": "The former phase A8 runs as this track. Audio system and the approved sound set (638 takes) in main, plus the Rifthollow body sounds (32 events, 96 takes, 2026-09-30); the fragment-mob, lava, water and Rifthollow sounds are wired.",
+      "queue": [
+        "The audio check at every phase end against the sound backlog (duskroot-audio skill); open sounds are asked, not decided.",
+        "More music tracks from the user, then a playlist per context.",
+        "Music moods and sources to review (open)."
+      ],
+      "links": [
+        {
+          "label": "Audio (§9)",
+          "path": "Documentation/plan/audio.md#9-audio"
+        },
+        {
+          "label": "Sound backlog",
+          "path": "Documentation/audio/sfx-backlog.md"
+        }
+      ]
+    },
+    {
+      "id": "ancients",
+      "name": "Ancients",
+      "session": "Duskroot Ancients rigging pipeline",
+      "status": "Palette v2 and the teasers of A3 are in. The Sylvaroth pilot is in main (2026-09-30): its own rig after the briefing, 17 clips and the environment-attack effect layer. Sylvaroth plays in the game on a promo/dev test stage only (branch feature/sylvaroth-integration, 2026-10-01): layered runtime export, AncientActor script API for the TikTok captures, a bounded grass-biome stage (--stage=ancient), 17 sound events; never in normal play (§14.3).",
+      "queue": [
+        "The other seven Ancients after the user's review of the Sylvaroth pilot (Blender masters; sprites later).",
+        "Sylvaroth integration: the user's sound review, import and merge; then the TikTok clip 05 shot on the stage.",
+        "Teasers per §14.3: the element-core name (A6), the Moosling hint (A7), the ambience cue (audio); the store text comes with the store page at the alpha release.",
+        "Full resonance system and avatars after the alpha release."
+      ],
+      "links": [
+        {
+          "label": "The Ancients (§14)",
+          "path": "Documentation/plan/ancients.md#14-the-ancients-user-decisions-2026-09-26"
+        },
+        {
+          "label": "Avatars (§17)",
+          "path": "Documentation/plan/avatars.md#17-avatars--resonance-forms-of-the-ancients-user-briefing-2026-09-29"
+        }
+      ]
+    },
+    {
+      "id": "promo",
+      "name": "Promo (TikTok)",
+      "session": "",
+      "status": "Clips 01, 02 and 04 delivered and archived; the Remotion project is in main.",
+      "queue": [
+        "Clip 03 (waterfall) is prepared; its capture waits for the user's release.",
+        "The profile is to read \"Closed Playtest: Spring 2027\" (the user changes it)."
+      ],
+      "links": [
+        {
+          "label": "Promo README",
+          "path": "promo/tiktok/README.md"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    "Ask, don't decide: every open design, gameplay, art or scope point goes to the user (CLAUDE.md §1).",
+    "No performance checks during development (frame rate, edit latency, world start); the final performance test runs between the closed Playtest and the alpha release (CLAUDE.md §4 rule 5).",
+    "Phase IDs stay (user 2026-09-30); new packages get an ID by their place (A4.9 magic and ash, A8.5 visual finish); A4.6 lives on as part 4 of A4.8.",
+    "Keep the roadmap current: edit Documentation/roadmap/roadmap.json and run `python3 tools/roadmap/build_roadmap.py`; after a merge into main also `--desktop`, which refreshes the user's page on the Desktop and keeps the notes.",
+    "The user writes notes in the Desktop page; read them at the start of a session with `python3 tools/roadmap/build_roadmap.py --notes`.",
+    "Domain pages (Documentation/domains/) are refreshed when a phase touches them (user 2026-09-30); until then their Codex-era status paragraphs and their links into the archive are historical."
+  ],
+  "sections": [
+    {
+      "old": "§1 Alpha frame, §2 Core loop",
+      "place": "this roadmap (Frame, Core loop)"
+    },
+    {
+      "old": "§3 Changeable world (§3.1 A1, §3.2 terrain v6, water, depth, biomes)",
+      "place": "Documentation/plan/world.md"
+    },
+    {
+      "old": "§4 The rift tool",
+      "place": "Documentation/plan/rift-tool.md"
+    },
+    {
+      "old": "§5 Resources: matter memory",
+      "place": "Documentation/plan/resources.md"
+    },
+    {
+      "old": "§6 Progression",
+      "place": "Documentation/plan/progression.md"
+    },
+    {
+      "old": "§7 Base and housing (§7.1 A4, §7.2 A4.5)",
+      "place": "Documentation/plan/base-and-housing.md"
+    },
+    {
+      "old": "§8 Creatures (§8.1 fragment mobs)",
+      "place": "Documentation/plan/creatures.md"
+    },
+    {
+      "old": "§9 Audio",
+      "place": "Documentation/plan/audio.md"
+    },
+    {
+      "old": "§10 Co-op and servers",
+      "place": "Documentation/plan/coop-and-servers.md"
+    },
+    {
+      "old": "§11 Phases, §13 Open questions",
+      "place": "this roadmap (Phases, open questions per phase)"
+    },
+    {
+      "old": "§12 Mapping to M0-M8",
+      "place": "dropped with the M0-M8 vocabulary (user 2026-09-30); see the archive"
+    },
+    {
+      "old": "§14 The Ancients",
+      "place": "Documentation/plan/ancients.md"
+    },
+    {
+      "old": "§15 Quality-of-life features (§15.1 A4.5 QOL details, §15.2 Dämmerkodex, §15.3 A5.5 map and compass)",
+      "place": "Documentation/plan/qol.md"
+    },
+    {
+      "old": "§16 Visual finish",
+      "place": "Documentation/plan/visual-finish.md"
+    },
+    {
+      "old": "§17 Avatars",
+      "place": "Documentation/plan/avatars.md"
+    }
+  ],
+  "archive": [
+    {
+      "label": "The single-file alpha plan as of 2026-09-30 (with the answered questions)",
+      "path": "Documentation/archive/alpha-plan-2026-09-30.md"
+    },
+    {
+      "label": "Index of every retired plan, specification and prompt (Codex era, Sprite-Fusion, M0-M8)",
+      "path": "Documentation/archive/README.md"
+    }
+  ]
+}

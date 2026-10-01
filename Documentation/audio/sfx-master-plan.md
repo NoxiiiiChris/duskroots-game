@@ -6,7 +6,7 @@ is the `duskroot-audio` skill (`.claude/skills/duskroot-audio/SKILL.md`). The ge
 `tools/audio/elevenlabs_sfx.py` reads the tables below directly (one row = one
 event, `Var` = number of generations), so prompts are edited here only.
 
-Sources change against alpha-plan §9 (CC0 + code synthesis): effects are now
+Sources change against plan/audio.md §9 (CC0 + code synthesis): effects are now
 generated with the **ElevenLabs Sound Effects API** (user decision
 2026-09-30). Music stays outside this plan.
 
@@ -28,12 +28,12 @@ generated with the **ElevenLabs Sound Effects API** (user decision
 | Creatures | Rifthollow (player and NPCs), Slime, Moosling, Fadenfuchs, fragment mobs (Glutkäfer, Eisschnepfe, Kiesel-Molch) |
 | Voices | Organic; the **Moosling is a friendly fragment**; every being gets its **own Duskroot accent matching its character** (see §4.8) |
 | Rifthollow voice | **Gibberish speech** (syllable babble per speech bubble) plus effort sounds; pitch varied per NPC |
-| Mystery | Rift pulse and traces, one Ancient timbre per element, night stingers, caves (A4.6) |
+| Mystery | Rift pulse and traces, one Ancient timbre per element, night stingers, caves (A4.8) |
 | Combat/feedback | **Full set**: punch, hurt, death/respawn, low HP, buff/debuff, status effects, energy, sleep |
 | Variations | **Tiered**: footsteps 6–8, actions 4, UI 2–3, creatures 3–4, voices 6+, ambience 1 loop |
 | Prompt style | **Mixed**: foley-technical for world/actions, atmospheric for mystery/ambience |
 | Lengths | One-shots 0.3–2 s, stingers 2–5 s, ambience/weather loops **15 s** (user 2026-09-30, cost), except the 30 s pilot `sfx_amb_meadow_dusk` with the API loop mode; generated **dry**, reverb comes from Godot |
-| Scope | Complete catalogue, priority **P** = needed for the Steam Playtest (A9), **L** = later |
+| Scope | Complete catalogue, priority **P** = needed for the closed Playtest (A9) and so for the alpha release, **L** = later |
 
 ## 2. Technical spec
 
@@ -55,7 +55,7 @@ generated with the **ElevenLabs Sound Effects API** (user decision
   for the A8 license register. Nothing enters `game/` without review.
 
 **Godot integration (A8, after review).**
-- Buses as in alpha-plan §9: Master / Music / **Ambience** / **SFX** / **UI**.
+- Buses as in plan/audio.md §9: Master / Music / **Ambience** / **SFX** / **UI**.
   Voices and creatures run on SFX.
 - Variations: `AudioStreamRandomizer` per event; pitch jitter ±5 % (UI ±2 %,
   voices ±8 % plus a fixed per-NPC base pitch), volume jitter ±1.5 dB, no
@@ -344,6 +344,7 @@ base pitch; the player uses the neutral set.
 | Glutkäfer | flame fragment: ember crackle and a hot sizzle under every sound |
 | Eisschnepfe | frost fragment: crystal ice chimes and a cold hiss in its calls and wings |
 | Kiesel-Molch | earth fragment: pebble rattle and a deep stony resonance |
+| Sylvaroth (Ancient of nature, promo stage only) | user 2026-09-30: a mix of wood, stone and organic sounds with a mystic layer: creaking timber, grinding stone, moss and leaves, breath like wind through a hollow trunk; a deep resonant nature hum under the big moments |
 
 | ID | Trigger | Var | Sec | Loop | Infl | Bus | Prio | Prompt |
 |---|---|---|---|---|---|---|---|---|
@@ -389,6 +390,23 @@ base pitch; the player uses the neutral set.
 | `sfx_cr_newt_hurt` | Kiesel-Molch hit | 3 | 0.5 | no | 0.5 | SFX | P | Stone-armored newt struck, rocky clack and a low grumbling croak, close-mic, dry |
 | `sfx_cr_newt_death` | Kiesel-Molch dies | 2 | 1.5 | no | 0.5 | SFX | P | Stone-armored newt collapsing into a pile of pebbles and granite plates, settling rumble, close-mic, dry |
 | `sfx_cr_drop_ingredient` | element ingredient drops | 3 | 0.8 | no | 0.5 | SFX | P | A small glowing magical shard falling to the ground, bright crystalline tinkle with a soft shimmer, dry |
+| `sfx_cr_sylv_step` | Sylvaroth footstep (walk, charge, turn, stagger, kneel) | 6 | 1.2 | no | 0.6 | SFX | L | Colossal footstep of a giant creature made of ancient wood and stone landing on forest ground, deep heavy thud, creaking timber and a short earthy rumble, close-mic, dry, isolated |
+| `sfx_cr_sylv_breath_in` | Sylvaroth inhales (idle, wind-ups) | 3 | 1.5 | no | 0.5 | SFX | L | Enormous ancient tree creature inhaling slowly, deep hollow breath drawn in like wind through a hollow trunk, creak of wood and rustling moss, close-mic, dry |
+| `sfx_cr_sylv_breath_out` | Sylvaroth exhales (idle) | 3 | 2 | no | 0.5 | SFX | L | Enormous ancient tree creature exhaling slowly, long deep hollow breath like wind leaving a hollow trunk, leaf rustle and a low wooden groan, close-mic, dry |
+| `sfx_cr_sylv_creak` | Sylvaroth shifts its weight (idle, turn, wind-ups) | 4 | 1.2 | no | 0.6 | SFX | L | Giant body of living wood and stone shifting its weight, deep timber creak, grinding stone joints and moss rustle, close-mic, dry, isolated |
+| `sfx_cr_sylv_emerge` | Sylvaroth rises out of the ground (emerge) | 3 | 4 | no | 0.4 | SFX | L | A colossal ancient forest being rising out of the earth, ground splitting open, roots tearing, soil and stones tumbling, deep rising rumble with a mysterious low resonant hum, dry |
+| `sfx_cr_sylv_submerge` | Sylvaroth sinks into the roots (submerge) | 2 | 3 | no | 0.4 | SFX | L | A colossal ancient forest being sinking back into the earth, soil churning and closing, roots creaking and pulling down, deep fading rumble with a mysterious low hum, dry |
+| `sfx_cr_sylv_stir` | Sylvaroth stirs awake (resonance awaken) | 2 | 2 | no | 0.4 | SFX | L | Ancient giant of wood and stone stirring awake, long deep groan of old timber, stone grinding, moss and leaves shaking loose, mysterious, dry |
+| `sfx_cr_sylv_pulse` | Sylvaroth's resonance pulse (resonance awaken) | 3 | 2.5 | no | 0.3 | SFX | L | Deep mystic nature resonance pulse bursting from a glowing heart crystal, a warm low thrum swelling like a heartbeat of the forest, rushing leaves, vast and mysterious |
+| `sfx_cr_sylv_crystal` | chest crystal pulses under the soil (promo, before he rises) | 2 | 1.5 | no | 0.3 | SFX | L | Single deep resonant pulse of a glowing green crystal buried in the earth, warm low thrum with an organic hum, mysterious |
+| `sfx_cr_sylv_roar` | Sylvaroth roars | 2 | 3 | no | 0.4 | SFX | L | Colossal ancient forest guardian roaring, deep bellowing groan of creaking wood and rumbling stone, a gust of wind and swirling leaves, mysterious resonant undertone, dry |
+| `sfx_cr_sylv_slam` | ground slam impact (primordial attack, root-spike stomp) | 3 | 2.5 | no | 0.5 | SFX | L | Massive fists of stone and wood slamming into the ground, earth-shattering boom, rocks cracking, soil bursting outward, rumbling shockwave with a low resonant hum, dry |
+| `sfx_cr_sylv_swipe` | paw swipe (swipe combo) | 4 | 1 | no | 0.6 | SFX | L | Huge arm of wood and moss sweeping through the air, heavy low whoosh, rustling leaves and a magical shimmer at the end, close-mic, dry, isolated |
+| `sfx_cr_sylv_roots` | root spikes burst from the ground | 4 | 1.2 | no | 0.5 | SFX | L | Thick sharp roots bursting up through the ground, cracking wood, splintering and soil exploding upward, close-mic, dry, isolated |
+| `sfx_cr_sylv_thorns` | thorn volley fired | 3 | 1.5 | no | 0.5 | SFX | L | Volley of large wooden thorns fired at once, sharp woody crack and the snap of bending timber, then a dense burst of low heavy swooshes and soft rustling as the thorns cut away through the air, dry |
+| `sfx_cr_sylv_spores` | spore cloud drifts (thorn volley) | 2 | 2 | no | 0.4 | SFX | L | Cloud of glowing spores puffing out and drifting, airy whoosh with a gentle shimmering rustle, mysterious, dry |
+| `sfx_cr_sylv_hurt` | Sylvaroth hit (hit react, stagger) | 3 | 1 | no | 0.5 | SFX | L | Giant creature of wood and stone struck hard, deep wooden crack and a pained rumbling groan, bark splintering, close-mic, dry |
+| `sfx_cr_sylv_calm` | Sylvaroth calmed: kneels and bows (end of the fight) | 2 | 4 | no | 0.3 | SFX | L | Ancient forest giant sighing deeply and settling down, a long wooden groan fading out, leaves drifting down, a gentle mysterious resonance slowly dying away |
 
 ### 4.11 Mystery, Ancients, night and caves
 
@@ -435,7 +453,10 @@ base pitch; the player uses the neutral set.
    OGG Vorbis q6 to `game/assets/runtime/audio/sfx/<id>/`, runtime
    catalogue `game/data/audio/sfx_catalogue.json`, license register
    `Documentation/audio/sfx-provenance.json` (prompt, model, date, source
-   and game hashes per file).
+   and game hashes per file). Both files are updated from their committed
+   state: only events with takes in the local `audio_review/` are rebuilt,
+   events without local takes keep their entries, and events whose plan
+   row is gone are dropped.
 
 ## 6. Runtime system (A8, 2026-09-30)
 
@@ -449,7 +470,7 @@ resource system).
 | `SfxCatalogue` | Reads the catalogue; one `AudioStreamRandomizer` per event (no-repeat) with per-category gain, pitch and volume jitter (`CATEGORY_MIX`); loops play their take with `loop = true` |
 | `AudioDirector` (`app.audio`) | `play(id)` non-positional, `play(id, position)` positional; `start_loop(key, id, anchor)` / `stop_loop(key)`; pooled players (12 flat, 24 positional), max 4 voices and 40 ms repeat guard per event; listener on the player, turned with the camera; unknown ids warn once. Nodes without an app reference use `AudioDirector.of(node)` |
 | `AmbienceDirector` (`app.ambience`) | Target weights per loop from biome family, night factor (day/night crossfade, dusk layer peaking mid-fade), weather (cloudy → wind, rain → rain or snow drift, rain on the roof indoors), indoors (room tone, outside at 25 %); eased at 0.5/s; night and magic-biome stingers 14–22 m away |
-| `MusicDirector` (`app.music`) | Title theme and time-of-day music (alpha-plan §9) |
+| `MusicDirector` (`app.music`) | Title theme and time-of-day music (plan/audio.md §9) |
 | `WorldSounds` | Listens to `terrain_edited` / `structures_changed`: raise + placement family, dissolve, swap, water scoop, dissolved props, pieces, plates, removal, doors |
 | `GroundSurface` | Surface under a position (water, plate/floor, built material, biome) → `sfx_step_<surface>` |
 | `CreatureVoice` | State-change, step and idle sounds for wandering creatures (Moosling, Fadenfuchs) |

@@ -4,7 +4,7 @@ Status: `Accepted as canonical concept` (user, 2026-09-26). Implemented so far:
 the element palette v2 (the eight forces as element ids) and the static
 `AncientRegistry` (`game/scripts/entities/ancient_registry.gd`) with the
 Moosling as Sylvaroth's fragment. The Alpha only **teases** the Ancients;
-everything else is planned in [alpha-plan.md §14](../../alpha-plan.md#14-the-ancients-user-decisions-2026-09-26).
+everything else is planned in [alpha-plan.md §14](../../plan/ancients.md#14-the-ancients-user-decisions-2026-09-26).
 Source: the user's concept "DUSKROOT — DIE URALTEN" (long form) and its task
 summary, both supplied in chat 2026-09-26. The principles below are canon; the
 concrete appearances, history and final truths may be extended later.
@@ -34,7 +34,7 @@ exceptionally rare.
 | # | Force | Ancient | Title | Principle | Body plan (silhouette first) | Core |
 |---|---|---|---|---|---|---|
 | 1 | Nature / life | **Sylvaroth** | The Warden of Roots | growth → decay → return → new growth | humanoid nature colossus of ancient wood, stone, roots, moss; branch antlers like tree crowns | living green life core |
-| 2 | Earth / stone | **Gaiathyr** | The Buried Colossus | permanence, depth, matter (counterpart of water) | quadruped mountain colossus (no humanoid golem); basalt, granite, strata, mineral veins; its back may be a mountain | mineral condensation |
+| 2 | Earth / stone | **Gaiathyr** | The Buried Colossus | permanence, depth, matter (counterpart of water) | golem colossus with the briefing's four-armed rig (user 2026-09-30, replaces the earlier "quadruped, no humanoid golem"); basalt, granite, strata, mineral veins | mineral condensation |
 | 3 | Water / change | **Nerevyth** | The Everflowing One | everything changes; flow, adaptation | serpentine, body dissolves into moving water | flowing sphere / water heart |
 | 4 | Fire / transformation | **Pyrathos** | The Ember Sovereign | transformation (wood → ash, ore → metal, old land → new soil) | low, heavy, many-limbed volcanic organism (salamander/insect); obsidian shell, fire only inside the cracks | white-hot ember |
 | 5 | Ice / preservation | **Iskariel** | The Silent Frost | preservation, stillness, memory | elegant quadruped (stag/wolf/spirit/crystal), long legs, crystal antlers | perfectly preserved crystal heart |
@@ -68,8 +68,9 @@ preserves objects, moon fragment is fully visible only at night. Essence can
 also appear as plants, crystals, resources, special monsters, rare NPCs,
 artefacts and phenomena.
 
-Fragment creature names from the user's avatar briefing (2026-09-29, built
-after the Playtest): nature Moosling (passive), earth **Kiesel-Molch**
+Fragment creature names from the user's avatar briefing (2026-09-29; the
+Kiesel-Molch, Glutkäfer and Eisschnepfe are built since 2026-09-30, the others
+come after the alpha release): nature Moosling (passive), earth **Kiesel-Molch**
 (neutral, defensive), water **Gezeiten-Fragment**, flame **Glutkäfer**
 (hostile, aggressive), frost **Eisschnepfe** (hostile, lurking hunter), sun
 **Solar-Fragment**, moon **Mond-Fragment**, star **Stern-Fragment**.
@@ -77,7 +78,7 @@ after the Playtest): nature Moosling (passive), earth **Kiesel-Molch**
 **Avatars**: the player's temporary resonance form of an Ancient (crack
 colour, costume, aura, signature skill), unlocked by the bond with the
 Ancient plus its energy-tree node; decisions in
-[alpha-plan §17](../../alpha-plan.md#17-avatars--resonance-forms-of-the-ancients-user-briefing-2026-09-29).
+[alpha-plan §17](../../plan/avatars.md#17-avatars--resonance-forms-of-the-ancients-user-briefing-2026-09-29).
 
 ## 4. Not element bosses — the resonance loop
 
@@ -108,6 +109,11 @@ relationship runs
   belongs to the cycle, Nerevyth moves a river and floods a settlement).
   Supporting one force can hurt another — real consequences without a morality
   system.
+- **Boss fights end in calming, never in death** (user 2026-09-30): an Ancient
+  can be fought in phases, but the fight ends when it calms (sinks down, bows,
+  withdraws into its element); it is never killed. Every Ancient therefore has
+  combat clips with environment attacks and a calming clip, and body-plan rigs
+  follow the user's Ancients briefing (2026-09-30).
 
 ## 5. World generation and dungeons
 
@@ -161,8 +167,21 @@ moon-energy rifts.
 | Earth, Water | **Added** as base elements; base (terrestrial) = nature, earth, water, flame, frost |
 | Sun, Moon, Star | Stay evolutions; **all three extremely rare**, availability bound to lore (supersedes "moon energy is common") |
 | Strength matrix | **Rebuilt** (ElementMatrix v2): flame > frost, nature · frost > water, nature · earth > flame, frost · nature > earth, water · water > flame, earth; sun > moon > star > sun, plus sun > frost, moon > water, star > earth. First pass, balanced in A6 |
-| Resonance in the Alpha | **Teaser only**; the full system is documented and built after the Playtest |
+| Resonance in the Alpha | **Teaser only**; the full system is documented and built after the alpha release (user 2026-09-30) |
 | Models | Git LFS; rebuilt **last** in the Blender queue |
 
 Ids stay `flame` and `frost` (display "Flamme"/"Frost"); the lore names
 Feuer/Eis are the Ancients' forces for the same ids.
+
+## 10. Sylvaroth in the game: promo/dev test stage only (user, 2026-09-30/10-01)
+
+Sylvaroth's Blender clips play in the real game only on a small bounded test
+stage generated in the normal grass biome (`--stage=ancient`, `AncientStage`),
+where the TikTok captures steer him by script (`AncientActor`); he never
+appears in normal play (§14.3). He is no Entity with health. Look as
+reviewed (C+ body, mint glow) plus a green chest light; his torn soil wears
+the baked ground set under him; only his body casts the sun/moon shadow; he
+tramples cover like every mob; 17 sounds (wood, stone, organic with a mystic
+layer). In the final promo shot only the Ancient is visible. His runtime
+files ship in normal builds (user 2026-10-01). Technical details:
+[docs/pipeline/README.md](../../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01).

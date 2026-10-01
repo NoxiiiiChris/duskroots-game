@@ -83,7 +83,7 @@ Scale-Prüfung ohne neuen Root-/Autoload-Pfad. M7 separat reale Multiplayer-
 Authority; M8 Zielhardware-/Export- und Fehlerfallprüfung.
 
 Nach jeder betroffenen Phase: fokussierte Tests, Dead-Code-Audit sowie
-Domain-Current-State, Entscheidungen, Milestones, Validation, Issues und
+Domain-Current-State, Entscheidungen, Validation, Issues und
 globaler Status. Kein Featureabschluss nur durch dieses Dokument.
 Spritefehler und Moosling bleiben außerhalb dieses Features und folgen ihren
 eigenen Erhaltungs- und M4-Integrationsgrenzen.

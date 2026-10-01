@@ -13,8 +13,9 @@ characters/<id>/character.json and the creature's actions.py:
 - "light": flat toon light steps on the baked base colour; pixelpost snaps the render to the palette.
 - "glow" (optional): texel rules (colour limits, optionally limited to body parts by UniRig weight) whose
   texels render in the exact glow band colour, the game's glow source (dr_creature_crack_glow).
-- "rig_setup" (optional until the rig gate): our own named bones from UniRig joints, leg IK with poles,
-  weights mapped from the UniRig groups (weight_map), see build_rig / bind.
+- "rig_setup" (optional until the rig gate): our own named bones from UniRig joints and "guide_points"
+  (extra joints in GLB world units, for parts the UniRig guide lacks), leg IK with poles, weights mapped
+  from the UniRig groups (weight_map), see build_rig / bind.
 
     Blender --background --factory-startup --python tools/blender_pixel/characters/<id>/build_master.py -- --save
 """
@@ -34,26 +35,29 @@ TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
 import blender_render_rig  # noqa: E402
+import creature_actions  # noqa: E402
+import creature_fx  # noqa: E402
 import creature_material  # noqa: E402
 import creature_rig  # noqa: E402
+import fx_materials  # noqa: E402
+import fx_meshes  # noqa: E402
 import master_common  # noqa: E402
 
-# live MCP sessions keep modules cached between runs (master_common first: the others import from it)
-for _module in (blender_render_rig, master_common, creature_material, creature_rig):
+# live MCP sessions keep modules cached between runs (dependencies first: the later ones import from them)
+for _module in (blender_render_rig, master_common, creature_material, creature_rig, creature_actions, fx_meshes,
+                fx_materials, creature_fx):
     importlib.reload(_module)
 from creature_material import build_material, glow_mask  # noqa: E402
 from creature_rig import bind, build_rig  # noqa: E402
-from master_common import (TIMELINE_FPS, base_texture, drop_glb_images, move_to_collection,  # noqa: E402
-                           new_scene, save_blend_copy, save_png)
+from master_common import (TIMELINE_FPS, base_texture, drop_glb_images, master_m_per_game_m,  # noqa: E402
+                           move_to_collection, new_scene, save_blend_copy, save_png)
 
 
 # ---------------------------------------------------------------- import
 def master_scale(char: dict, profile: dict) -> float:
     """Master metres per GLB unit: real size x (profile metres per px / game pixel size), so a game sprite
     at game_pixel_size shows the creature at its real size."""
-    src = char["source_model"]
-    master_per_real = (profile["ortho_scale"] / profile["logical_width"]) / src["game_pixel_size"]
-    return src["real_scale"] * master_per_real
+    return char["source_model"]["real_scale"] * master_m_per_game_m(char, profile)
 
 
 def import_body(char: dict, col, profile: dict) -> tuple[bpy.types.Object, bpy.types.Image, dict, dict]:
@@ -115,6 +119,13 @@ def import_body(char: dict, col, profile: dict) -> tuple[bpy.types.Object, bpy.t
     off = Vector((cx, cy, z0))
     to_master = Matrix.Diagonal((s, s, s, 1.0)) @ Matrix.Translation(-off)
     mesh.transform(to_master)
+    # rig_setup "guide_points": extra named rig joints in GLB world units, for parts the UniRig guide lacks
+    # (added after the pivot, so "centre" cannot use them)
+    guide = char.get("rig_setup", {}).get("guide_points", {})
+    clash = sorted(set(guide) & set(joints_src))
+    if clash:
+        raise ValueError(f"guide_points shadow UniRig joints: {clash}")
+    joints_src.update({k: Vector(v) for k, v in guide.items()})
     joints = {k: to_master @ v for k, v in joints_src.items()}
     for p in mesh.polygons:
         p.use_smooth = True

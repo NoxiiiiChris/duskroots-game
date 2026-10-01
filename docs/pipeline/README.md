@@ -355,14 +355,18 @@ its runtime frames after the move, 2026-09-29/30):
 | Tool | Role |
 |---|---|
 | `tools/blender_pixel/creature_master.py` | master scene from character.json: GLB import (sha256 and drop list checked), real-size scaling at the game texel density (`real_scale` m per GLB unit, `game_pixel_size`), centre on the feet / the body / named joints, textures, actions; `--save`, `--save-copy`, `--style` |
-| `tools/blender_pixel/creature_material.py` | toon material (light steps x base colour, glow texels in the exact energy band) and the glow mask from colour rules limited by UniRig weights (`glow`) |
-| `tools/blender_pixel/creature_rig.py` | own named rig from UniRig joints (`rig_setup`: bones, leg IK with poles at `pole_offset`), `bind` (`weight_map` incl. `_idw` body weights, `weight_regions`) |
+| `tools/blender_pixel/creature_material.py` | toon material (light steps x base colour or a flat sRGB colour, glow texels in the exact energy band) and the glow mask from colour rules limited by UniRig weights (`glow`) |
+| `tools/blender_pixel/creature_rig.py` | own named rig from UniRig joints and `guide_points` (`rig_setup`: `root_bone`, bones, leg IK with poles at `pole_offset`), `bind` (`weight_map` incl. `_idw` body weights, `weight_regions` to one `bone` or split by inverse distance among `bones`) |
 | `tools/blender_pixel/master_common.py` | helpers for every master builder: scene (`reset_scene`, `ensure_collection`, `move_to_collection`) and direction root (`new_scene`, needs character.json `prefix` and `direction_root`), `save_blend_copy`, texture I/O (`save_png`, `image_pixels`, GLB `base_texture`, `drop_glb_images`), `luma`/`hsv`/`srgb_to_linear`/`band_rgba`, `constant_ramp`, `smoothstep`, `segment_distance`, `calibrate_pole`, `finish_rig`, `assign_weights` |
-| `tools/blender_pixel/creature_actions.py` | stepped CONSTANT keying, pose styles, loop keys; poses may carry an unscaled `_add` (flight lift) |
+| `tools/blender_pixel/creature_actions.py` | stepped CONSTANT keying, pose styles (stride on the rig's IK targets), loop keys; poses may carry an unscaled `_add` (flight lift) and an `_fx` part (`split_fx`); procedural helpers `sampled` (a motion function sampled at each key pose's start time), `wave`, `envelope`, `ring` (Ancients) |
+| `tools/blender_pixel/creature_fx.py` | environment attacks with self-modelled effects (below): FX models, rigs and weights, the triangle budget, the ground-mask holdout, stepped FX actions, the FX render pass |
+| `tools/blender_pixel/fx_materials.py` | FX materials: toon on a flat colour, the exact glow band, and the ground material (the game's terrain textures, top/side, stuck to chunks or live in place) with `set_ground` |
+| `tools/blender_pixel/fx_meshes.py` | pure-geometry effect generators built from triangles (numpy, no bpy) |
 | `tools/blender_pixel/creature_reference.py` | cuts an 8-view sheet (magenta key or flood fill, `cuts_x`; transparent sheets by `search_boxes`, Fadenfuchs), frames the views at the render's South height, derives the palette (also from a pre-cut `reference_dir`, Moosling) |
 | `tools/blender_pixel/model_gate.py` | clay / pixel / reference sheet (`--looks`: look variants) |
 | `tools/blender_pixel/style_variants.py` | every clip in neutral / deutlich / stark for the user's choice (compare page `compare.py --creature <id>`, "alle Clips" view) |
 | `pixelpost` style keys | `grade`, `chunky`, `outline_mode: outer`, `energy_mode: area` (absent = unchanged output; the fox idle stays pixel-identical) |
+| `tools/blender_pixel/creature_cplus.py`, `creature_layers.py`, `terrain_sets.py` | look C+ for animated layers (body and FX, needs the data pass) and its `derive`; the parallel post of every clip's layers into logical frames; the terrain texture sets shared by the FX ground material and the post |
 
 Decisions per gate (full list in each `character.json` "decisions"):
 
@@ -387,6 +391,58 @@ python3 tools/blender_pixel/style_variants.py <id> <clip> ...   # neutral / deut
 python3 tools/blender_pixel/compare.py --creature <id>           # build/sprites/compare_<id>.html
 python3 tools/blender_pixel/creature_export.py <id> --version v1
 ```
+
+## Ancients pilot: Sylvaroth (branch `feature/ancients-pilot`, 2026-09-30, Blender master only)
+
+User decisions 2026-09-30 (the user's "rig and animate the 8 Ancients" briefing, reshaped in two question
+rounds): **Blender masters, sprites later** (no GLB export to Godot: the 2.5D sprite rule stands); **pilot
+first** (Sylvaroth built completely, not integrated; the other seven after the user's review); **new rigs
+after the briefing** (its bone names and archetypes); **procedural motion, then stepped** (harmonics, eased
+phase envelopes, lagged follow-through and damped springs, sampled at each key pose and keyed CONSTANT);
+Sylvaroth **~6 m** tall; **cracks + chest crystal glow**.
+
+| Item | State |
+|---|---|
+| Files | `tools/blender_pixel/characters/sylvaroth/`: character.json, build_master.py, actions.py (registry, rig stress), poses.py (pose parts, stance, FX motion), clips_move.py, clips_combat.py, fx.py (effect models); master `art/blender/ancients/sylvaroth/sylvaroth_master.blend` + `textures/` |
+| Rig | 38 bones: Root, Hips, Spine_01..03, Chest, Neck, Head, Antler_L/R_01..03, Clavicle/Shoulder/Elbow/Wrist/Fingers_L/R, Thigh/Knee/Ankle_L/R with foot IK Root_Foot_L/R and Knee_Pole_L/R, Dangle_Cape_L/R, Dangle_Tabard_01/02. Limbs weighted from the UniRig groups, the body by inverse distance, antlers / cape / tabard by weight regions |
+| Clips | on a natural stance (user 2026-09-30: never the A-pose), 17 clips: Stance; movement Idle_Ambient (4.0 s loop), Walk_Heavy (3.2 s loop), Charge (1.2 s loop), Turn_Left/Right_90, Emerge, Submerge, Stagger, Calm (the end of a boss fight: calming, not death); combat Resonance_Awaken, Attack_Primordial (slam), Swipe_Combo, Root_Spikes, Thorn_Volley, Roar, Hit_React; FX layer on 11 of them; rationale per clip in character.json |
+| Pixel look | user 2026-09-30 ("die Pixelart-Texturierung wie den Duskroot-Stil integrieren"): every frame also renders a **data pass** (`character.json` `data_pass`; `blender_render_rig.render_data`: Raw, R = the toon light input, G/B = 16-bit view depth; the manifest's `data` holds the encoding and `flat_light`, the toon light of an unshadowed flat ground). `creature_layers.post_character` posts every clip in parallel into `build/sprites/<id>/pixel/`: the body in its look (`style` `post`; while the user compares, each `style_variants` entry with its `post`: A creature standard = `pixelpost` with the derived `palette`, B **C+** = `creature_cplus.py`, C chunky + outer outline like the Glutkäfer; `build.py` sheets take only `pixelpost` looks), the FX layer always in C+. `creature_cplus.py derive <id> --write` takes the C+ materials, the tone cuts (and, for a creature-post look, the palette) from the stance. **Sylvaroth: look B, C+ like the props** (user 2026-09-30, from A/B/C); density kept at 0.030 (user) |
+| Review | `python3 tools/blender_pixel/ancients_preview.py [--render | --post] [--only <id>,...]` -> `build/sprites/ancients_preview.html` (serve `build/sprites/` over http, e.g. a local launch config on port 8770): all eight Ancients from `AncientRegistry` as tabs, built ones with every clip in 8 directions (stepped at `frame_durations_ms`, pose strip with the semantics), rest pose, rig bones and the clay rig-stress sheet (`clay_framing` in character.json); unbuilt ones with their source reference. Pixel sprites drawn unsmoothed at 1-4x, look selector, FX toggle, ground selector |
+| Open for the sprite phase | pose_style per clip, `ground_cycle_m`, sheets and export (`game_pixel_size` 0.030 confirmed by the user 2026-09-30: the 6 m figure ~200 px, one sprite pixel about one ground texel) |
+
+## Sylvaroth in the game: test stage and script API (branch `feature/sylvaroth-integration`, 2026-09-30/10-01)
+
+Promo/dev only (alpha-plan §14.3: no Ancient in normal play). User decisions 2026-09-30: a **small bounded test
+stage generated in the normal grass biome**, where the TikTok captures steer him by script; torn soil wears the
+**baked ground set** under him; glow in the **mint of the review plus a green chest light**; **only the body**
+casts the sun/moon shadow; he **tramples cover and leaves prints** like every mob; sounds **wood, stone and
+organic with a mystic layer**. 2026-10-01: in the final promo shot only the Ancient is visible (the Rifthollow
+hidden).
+
+| Part | How |
+|---|---|
+| Frames | the reviewed pilot pixel frames, reproduced from the pilot's raw renders (`ancients_preview.py --post`): 3110 of 3368 hash-identical; the stone ground set re-rendered (`build.render_raw(..., fx_ground="stone")`) because the game's `stone_top.png` changed after the pilot |
+| Export | `python3 tools/blender_pixel/creature_export.py sylvaroth --version v1 --layers` -> `game/assets/runtime/ancients/sylvaroth/v1/` (schema 3, `layout: layered_strips`): one strip of cropped frames per clip and direction (body) and per clip, ground set and direction (FX, 640 canvas); `library.json` holds per frame `[strip_x, crop_x, crop_y, w, h]` (null = empty), `visible_px`, timing, semantics, `cues` (character.json animation `cues`: semantic -> sound ids), `ground_cycle_m` and the character.json `runtime` block; `provenance.json` holds the sha256 of every strip and of its source frames. 416 strips, 24 MB |
+| Runtime | `AncientActor` (`game/scripts/entities/ancients/ancient_actor.gd`): body and FX as two AnimatedSprite3D driven by one stepped clock in `_process(delta)` (no timers, deterministic under `--fixed-fps`); AtlasTextures whose margin restores the canvas (pivot unchanged); crack glow + halo shaders in the band colour (`crack_white` 0), the FX layer with `ground_depth` (every FX pixel takes the depth of the ground point under the foot of its own texel column: upright spikes sort at their base, rings like the ground), green OmniLight at the chest (height follows the visible figure), crystal pulse, ContactShadow, SpriteSunShadow (body only), GroundCoverField actor while the figure stands on the ground |
+| Script API | `AncientActor.spawn(app, id, at, face, hidden)`, `play(clip)`, `clip_finished(clip)`, `is_done()`, `face(dir)`, `hold(pose)`, `freeze()`, `release()`, `walk_to(point, then)` / `walk_path(points, then)` + `arrived` (walk_heavy at `ground_cycle_m` 3.24 m per 3.2 s), `pulse_crystal(count, interval_s)`, `speed`, `glow`, `shown`, `cue(id, semantic, at)`; quarter turns end facing two octants left/right in the stance (`runtime.turns`) |
+| Stage | `AncientStage` (`--stage=ancient [--ancient=<id>]`, or a script sets `app.developer_stage = AncientStage.ID` before `app.open_world(null)`): seed 1, `TerracedWorldGenerator.forced_climate = "grass"` (generator identity carries it), streaming pinned to the spawn anchor, the player within 28 m, mobs disabled, a 6.5 m prop-free glade round `AncientStage.spot(app)` (8 m screen-up of the centre). The Animation Lab (F6) has an "Ancients" tab (clip, direction, crystal pulse, walk, glow) |
+| Evidence | `tests/capture_ancient_stage.gd -- sheets` (every clip x 8 directions x pose at 1 texel = 1 px, night and noon) and `-- sequence` (the promo choreography through the API, every frame + events.json with the cues); `tests/capture_prop_stage.gd -- ancients` for the size check |
+| Sounds | 17 events `sfx_cr_sylv_*` (Documentation/audio/sfx-master-plan.md §4.10), cued per pose semantic and played positionally through `AudioDirector` |
+
+## Environment attacks with self-modelled effects (FX layer, user 2026-09-30)
+
+A fixed, optional pipeline component (user decision 2026-09-30): **mandatory for every Ancient**; for the
+player, mobs and animals the workflow asks which clips get one (skill `duskroot-blender-sprites` §4C).
+
+| Part | How |
+|---|---|
+| Modelling | designed from references and built from triangles (user 2026-09-30) with `fx_meshes.py` (pure geometry: `root_spike`, `shock_ring`, `energy_ring`, `earth_mound`, `faceted_rock`, `thorn`, `spore`, `leaf`, `slash_blade`, `tube`, `icosphere`); **5–10k triangles per effect group** (`character.json` `fx_triangles`, checked on every build); flat `fx_bands` colours toon-lit like the body, glowing parts in the exact energy band; collection `<prefix>_FX`, parented to the direction root |
+| Ground | what is torn out of the ground wears the ground (user 2026-09-30): `creature_fx.ground_material` samples the game's terrain textures (`game/assets/runtime/world/pack/terrain/<set>_top.png` on faces that faced up at rest, `<set>_side.png` on the others; beach uses the desert side) with the terrain shader's mapping (32 texels per game metre, screen-aligned, depth x 0.7071): torn-out chunks sample their own rest position (attribute `fx_rest`, plus a per-object patch offset) so the texture sticks to them as they tip or fly, ground that stays in place (`FxModel.live_parts`, face flag `fx_ground_live`: the crack ring, the mound) samples where it is; top flag `fx_ground_top`; `character.json` `fx_ground` (`default`, `preview_sets`), clips with ground parts set `fx_ground: true`; `blender_entry.py --fx-ground <set>` / `build.render_raw(..., fx_ground=)` re-render only the FX layer per set (`<anim>_ground_<set>`). Sprite phase: the game samples the real ground under the attack (a ground layer with the rest-position data) instead of a baked set |
+| Rigs | where the motion needs it (user 2026-09-30): `FxModel` bones, each owning a geometry part (chains split it by inverse distance); the armature is the animated object. Sylvaroth: spike chains (curl, sway), a ring bone plus one bone per soil slab (widen, burst up, tip over), mound root chains (writhe), leaf stem/tip (flutter), swipe-trail chains from the head (the tail unrolls) |
+| Animation | a clip pose's `_fx` part (loc, rot deg, scale, `bones`; scale 0 = hidden), one stepped action per object `<Action>__<object>`; the clip lists its objects in `character.json` `fx`; `ground_mask: true` adds a holdout plane below the ground |
+| Render | `blender_render_rig.render_character`: character pass (FX hidden) plus FX pass per frame into `<anim>_fx/` on a canvas `fx_canvas_scale` x the frame (same texel density, frame centred), body meshes (`<prefix>_GEO`) as holdout; with `data_pass` each pass also renders its data pass (`<anim>_data/`, `<anim>_fx_data/`); the manifest's `fx` block holds `frames`, `data`, `canvas_scale`, `frame_offset` |
+| Pixel look | **C+, the binding prop look** (user 2026-09-30), animated like the Dämmerkodex (`creature_cplus.py`): per logical pixel the albedo (toon colour over its light step), the tone from the light over the flat-ground light at fixed cuts (no flicker between frames), `world_props.ramp` five-tone ramps, inner lines at depth jumps, one tone darker at the foot, the navy outline. Own parts: their `fx_bands` colour leaned like a C+ material; ground-torn parts: the exact terrain texel colour of the set with `ground_cuts`, so flat ground stays the ground's own colour; parts at the ground (`ground_px`, ground parts up to `ground_part_px`) carry no outline. Against the body: the effect's outline only where it is in front, the body's contour over effects behind it |
+| Open (sprite phase) | FX sheets and export, the game shader (glow, element tint, the real ground under the attack), its draw order against the world |
 
 ## World props (Phase 2 queue 4, built 2026-09-27, review pending)
 
@@ -624,6 +680,41 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   with the presenter's `touched_chunks`), door swings and chest moves
   regrow nothing. Review tool:
   `tests/capture_cover_structures.gd` (COVER_BIOME, before/built/removed).
+- Ash fields (user 2026-10-01, looks B + C mixed, with prints): the ash
+  biome draws on the stone set's tile, so its cover is keyed by the biome
+  (`GroundCover.cover_id`, a style with `"tile"`; styles now live in
+  `GroundCoverStyles`). A thin soft ash layer (4 cm + 7 cm waves, the stone
+  tile greyed and tinted lighter than the rock, stronger step shading so
+  prints read on the dark ground) with shallow prints that drift shut in
+  30 s; the ground's glowing cracks stay cut out of it
+  (`terrain_ash_cracks.gdshaderinc`, shared with `terrain_top.gdshader`;
+  `crack_cut`), and the layer keeps 1 m off lava (`"lava_clear_metres"`:
+  the dense hot cracks at its rim stay open). On it stiff jagged slag
+  (painter `slag`) in the tile's joints inside scree patches plus strays,
+  and charred scrub (an unbound tall kind in its tall patches); every fifth
+  piece glows at its rim or tips (`glow_share`); ash grains and rising
+  sparks while walking, an ash cloud on landing. Checked: 45 of 46 ash
+  props (one flat slab without a ring), every mob prints.
+- Creatures in the cover (A4.8 part 4, user 2026-09-30, binding for every
+  current and future mob): every mob leaves prints in snow and sand and
+  pushes and tramples the cover like the player. Creatures keep their body
+  on the ground and lift only their `visual` sprite to hop or fly;
+  `GroundCoverField` reads that lift generically (above `LIFT_METRES` in
+  the air, falling as fast as the sprite sinks, so landings press a crater),
+  a flying creature pushes no grass below it and leaves no grass trail. The
+  depth window in front of the feet spans the sprite's width
+  (`SPRITE_WIDTH_SHARE` x the larger of push radius and contact shadow), so
+  legs beside a wide body stand in the cover too. In a layer every creature
+  sinks at most a share of its body height (collision capsule,
+  `SINK_SHARE` 0.25, user choice "anteilig einsinken"; the slime 0.1 so its
+  low eyes stay free; the player sinks as deep as the layer): the layer
+  shader caps its surface round and in front of it (`actor_cap`: a bowl
+  across the window, rising with the view slope in front, keeping
+  `cap_keep_metres` of snow so the ground never shows). Its real sun shadow
+  still falls into that hollow (user choice). Snow in front of the feet
+  that covers the body takes no contact shadow. Review tool:
+  `tests/capture_cover_mobs.gd` (COVER_BIOME, optional COVER_KINDS for a
+  close-up of one creature).
 - See-through silhouette (user 2026-09-29): the player's occluded outline
   (`dr_character_occluded.gdshader`) starts at the cover's height where the
   player stands (`GroundCover.cover_height`, set by `GroundCoverField`), so

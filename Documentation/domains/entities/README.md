@@ -23,7 +23,7 @@ and only the components required by their archetype.
 
 - [Current state](current-state.md)
 - [Entity, element and mob contract](entity-contract.md)
-- [Milestones](milestones.md)
+- [Milestones (archived, M0-M8)](../../archive/domains/entities/milestones.md)
 - [Known issues](known-issues.md)
 - [Decisions](decisions.md)
 

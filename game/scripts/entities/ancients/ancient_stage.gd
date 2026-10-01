@@ -1,0 +1,71 @@
+class_name AncientStage
+extends Node
+## The Ancients' test stage (user 2026-09-30: "eine Testbühne mit dem normalen
+## Gras Biome generiert", small and bounded): the real world generator makes the
+## grass biome everywhere (trees, bushes, cover, day and night), streaming stays
+## on the stage centre and the player inside it; no mobs, only the Ancient and
+## the Rifthollow. Never part of a saved world (alpha-plan §14.3). Opened by
+## `--stage=ancient` (the Ancient stands there, the Animation Lab steers it) or
+## by a script that sets `app.developer_stage = AncientStage.ID` before
+## `app.open_world(null)` and spawns the Ancient itself (AncientActor.spawn).
+
+const ID := "ancient"
+const SEED := "1"
+const BIOME := "grass"
+## Half the stage's side (m): the player stays this close to the centre; the
+## resident chunks (ChunkRuntimeCoordinator.STREAMING active_radius) reach beyond.
+const HALF_M := 28.0
+## The Ancient's default spot: this far screen-up of the stage centre (m).
+const SPOT_UP_M := 8.0
+const DEFAULT_ANCIENT := "sylvaroth"
+## A glade round the Ancient's spot kept free of props (m): room for the body,
+## its effects and a few steps toward the camera; the trees stand round it.
+const CLEARING_M := 6.5
+
+var app: Node
+## The Ancient an interactive start spawned (the Animation Lab steers it).
+var actor: AncientActor
+var _spawn_id := ""
+
+## Makes an unsaved generated world the stage (before it enters the tree).
+static func configure(world: GeneratedWorld) -> void:
+	world.seed_text = SEED
+	world.stage_biome = BIOME
+	world.stage_half_m = HALF_M
+	world.spawn_biome = BIOME
+
+## Once the stage world is in the tree (its spawn anchor known), before any
+## chunk is admitted: the glade round the Ancient's spot.
+static func prepare(world: GeneratedWorld, owner_app: Node) -> void:
+	world.prop_field.clearings.append([spot(owner_app),CLEARING_M])
+
+## The Ancient's default spot on the open stage (ground height is snapped by
+## AncientActor.spawn).
+static func spot(owner_app: Node) -> Vector3:
+	var centre: Vector3 = owner_app.world_root.spawn_anchor
+	return centre+CardinalFacing.screen_to_world(Vector2(0,-SPOT_UP_M))
+
+## The stage controller of an opened stage world: the mobs stay off (only the
+## Ancient and the Rifthollow stand there); a `--stage=` launch also places the
+## Ancient once the world is ready (`--ancient=<id>`, default Sylvaroth),
+## scripts spawn their own.
+static func attach(owner_app: Node) -> AncientStage:
+	owner_app.mobs.process_mode = Node.PROCESS_MODE_DISABLED
+	owner_app.mobs.visible = false
+	var stage := AncientStage.new()
+	stage.app = owner_app
+	stage.name = "AncientStage"
+	var launched := false
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--stage="): launched = true
+		if argument.begins_with("--ancient="): stage._spawn_id = argument.trim_prefix("--ancient=")
+	if launched and stage._spawn_id.is_empty(): stage._spawn_id = DEFAULT_ANCIENT
+	if not launched: stage._spawn_id = ""
+	owner_app.add_child(stage)
+	return stage
+
+func _process(_delta: float) -> void:
+	if _spawn_id.is_empty() or app==null or not app.world_ready or not app.started: return
+	actor = AncientActor.spawn(app,_spawn_id,spot(app),"south")
+	if actor==null: push_warning("AncientStage: no runtime export for "+_spawn_id)
+	_spawn_id = ""

@@ -97,7 +97,7 @@ in staging for provenance and are excluded from runtime-compatible listings.
 - [Import and registry contract](import-contract.md)
 - [PixelLab operations](pixellab-operations.md)
 - [Sprite-Fusion-target world-asset production contract](world-asset-production.md)
-- [Asset-generation masterprompt](../prompts/duskroots-asset-generation-masterprompt.md)
+- [Asset-generation masterprompt](../archive/duskroots-asset-generation-masterprompt.md)
 
 ## Verification
 
