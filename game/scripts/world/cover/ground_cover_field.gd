@@ -317,11 +317,12 @@ func cover_set(position: Vector3) -> String:
 	return ground_sets(position)[1]
 
 ## [the covered set of the cell under a position (pools included), the set
-## whose cover stands there ("" in a pond or puddle)]; "" without cover and
-## on or in a structure (a floor, a rug, a platform above the cover).
+## whose cover stands there ("" in a pond or puddle)]; "" without cover,
+## on or in a structure (a floor, a rug, a platform above the cover) and on
+## a prop's paving (GroundCoverProps.PAVED_GROUP).
 func ground_sets(position: Vector3) -> PackedStringArray:
 	var cover: Variant = GroundCover.cover_of(world.cell_at(position.x,position.z))
-	if cover==null or _on_structure(position,str(cover[0])): return PackedStringArray(["",""])
+	if cover==null or _on_structure(position,str(cover[0])) or GroundCoverProps.on_paving(get_tree(),position): return PackedStringArray(["",""])
 	var ground := str(cover[0])
 	var in_water := not world.pool_at(position.x,position.z,GroundCover.POOL_MARGIN).is_empty()
 	return PackedStringArray([ground,"" if in_water else ground])

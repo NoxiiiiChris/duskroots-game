@@ -61,9 +61,10 @@ static func material(texture_set: String, style: Dictionary, trail: GroundCoverT
 ## ({grid, n, from}, GroundCover.height_at: NAN on steep or unhit spots),
 ## `covered` the set of columns where this set's layer lies (up to REACH
 ## round the quadrant), `blocked` (x, z, ground height) -> true where a
-## structure stands (no layer there at all: its depth is 0, so the layer
-## runs down to the ground against the structure's side; an invalid
-## Callable when none stands near, asked only where the layer could lie).
+## structure stands or a prop's paving lies (no layer there at all: its
+## depth is 0, so the layer runs down to the ground against the structure's
+## side or the paving's rim; an invalid Callable when none is near, asked
+## only where the layer could lie).
 ## The grid is padded by TAPER_STEPS (the taper reads the layer mask there)
 ## plus one vertex (the normals' central differences), so neighbouring
 ## quadrants compute the same shared edge.
