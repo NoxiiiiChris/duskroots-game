@@ -298,7 +298,7 @@ scoped call-site/dead-code review and updated owning-domain, issue, milestone,
 development and validation records. Do not delete uncertain consumers.
 No new source, asset, import or runtime result follows from this specification.
 
-[Application-shell acceptance matrix](../../../Tests/README.md#application-shell-acceptance)
+[Application-shell acceptance matrix](../../archive/Tests-README.md#application-shell-acceptance)
 owns cases and performance measurement. Preserve all 37 v2 acceptance IDs and
 their results; shell unit checks do not close GEN-05, SAVE-04, ART-03 or PERF-*.
 Static, automated, visual, human, hardware and multiplayer evidence remain

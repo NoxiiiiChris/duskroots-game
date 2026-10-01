@@ -23,7 +23,7 @@ public Generator-v1 identity, with complete Ledger and generator snapshots.
 Focused2 and sole aggregate PASS. All17 prior R4 contracts/sources/UIDs/goldens frozen.
 Accepted private Ledger validation is LOCAL, never historical authenticity or wire/save authority.
 No generator execution, workers, Manager or production effect.
-[Current contract and evidence](../rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Current contract and evidence](rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 The new product direction is tracked from M0. The executable project currently
 contains the clean local Duskroot foundation; R2 removes legacy farming pending M3,
@@ -211,4 +211,4 @@ migration evidence, not target-provider acceptance.
 Application-shell acceptance is staged: M2 runs each local behavior/device gate;
 M7 adds real authority/reconnect; M8 completes macOS/Retina and other target-device,
 performance/accessibility/crash/export qualification. See the
-[test matrix](../../Tests/README.md#application-shell-acceptance).
+[test matrix](Tests-README.md#application-shell-acceptance).

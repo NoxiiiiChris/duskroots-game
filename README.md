@@ -28,7 +28,7 @@ identifiers and the `duskroot` asset paths stay stable.
 | Documentation index: domains, phase logs, audio, issues | [Documentation/README.md](Documentation/README.md) |
 | Character, creature and prop pipeline | [docs/pipeline/](docs/pipeline/README.md), tools in `tools/blender_pixel/`, masters in `art/blender/` |
 | Promo clips | [promo/tiktok/](promo/tiktok/README.md) |
-| Retired plans, specifications and prompts | [Documentation/archive/](Documentation/archive/README.md) |
+| Retired plans, specifications, prompts and logs | [Documentation/archive/](Documentation/archive/README.md) |
 
 ## Run
 

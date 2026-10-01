@@ -172,7 +172,7 @@
 - Godot runtime/import/graphics, aggregate tests, external APIs and paid
   generation were `NOT_RUN`. Historical R4 attempts were inspected only.
 - Full evidence and immutable values:
-  [migration baseline](../../../../Documentation/rebaseline/sprite-fusion-migration-baseline-2026-09-20.md).
+  [migration baseline](../../../../Documentation/archive/rebaseline/sprite-fusion-migration-baseline-2026-09-20.md).
 
 ## 2026-09-13 — Idle black-bar forensics, renderer repair and 13-frame candidate
 
@@ -275,7 +275,7 @@ admission/budgets/threading/render bridge/spawn-readiness/tests/performance/roll
 Freeze18; no inventory/houses/NPCs/mobs/assets/save/multiplayer/Shell-menu/WORLD-008
 incidental fix or R3 overtesting. External archival AFTER completed FINAL and
 fresh release remain prerequisites. This writer performs no runtime integration.
-[Complete contract and retained attempts](../../../../Documentation/rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Complete contract and retained attempts](../../../../Documentation/archive/rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 ## 2026-09-12 — Request Envelope v1 focused checkpoint
 
@@ -294,7 +294,7 @@ only old runner+1 suite and4 new source/test/UIDs.37 acceptance rows and Shell
 preserved. WORLD-008 remains open; no R3 graphics/animation/runtime/save impact.
 Aggregate NOT_RUN pending separately successful terminal pre-Aggregate audit.
 Goal active through terminal checkpoint; no FINAL or Goalcompletion claimed here.
-[Contract and retained attempts](../../../../Documentation/rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Contract and retained attempts](../../../../Documentation/archive/rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 ## 2026-09-12 — Immutable Request Ledger v1 completed bounded checkpoint
 
@@ -346,7 +346,7 @@ public Generator-v1 identity, with complete Ledger and generator snapshots.
 Focused2 and sole aggregate PASS. All17 prior R4 contracts/sources/UIDs/goldens frozen.
 Accepted private Ledger validation is LOCAL, never historical authenticity or wire/save authority.
 No generator execution, workers, Manager or production effect.
-[Current contract and evidence](../../../../Documentation/rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Current contract and evidence](../../../../Documentation/archive/rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 ## 2026-09-12 — Request Transition Plan v1 completed bounded checkpoint
 
@@ -379,7 +379,7 @@ External checkpoint: `/Users/christiandreger/Desktop/Duskroot_Backups/r4-request
 Next only coordinator-selected immutable Chunk-Request-Ledger v1 in ONE read-only
 waiting successor after this Goal complete; external archival AFTER completed
 FINAL and fresh sole-writer release required before its work. No ledger code here.
-[Exact contract/evidence](../../../../Documentation/rebaseline/R4-chunk-request-transition-plan-v1.md).
+[Exact contract/evidence](../../../../Documentation/archive/rebaseline/R4-chunk-request-transition-plan-v1.md).
 
 
 ## 2026-09-12 — Request Transition Plan focused checkpoint
@@ -396,7 +396,7 @@ Aggregate1 session72408 running with unchanged90s/Suite; no result claimed yet.
 All15 old contracts and old sources/UIDs/goldens unchanged; only runner+1 suite
 and4 new source/test/UID files. WORLD-008 remains open and unmodified.37 acceptance
 rows and R3/animation/Shell/production/save boundaries unchanged.
-[Exact contract/evidence](../../../../Documentation/rebaseline/R4-chunk-request-transition-plan-v1.md).
+[Exact contract/evidence](../../../../Documentation/archive/rebaseline/R4-chunk-request-transition-plan-v1.md).
 
 
 ## 2026-09-12 — Request Batch Plan v1 completed bounded checkpoint
@@ -433,7 +433,7 @@ External checkpoint: `/Users/christiandreger/Desktop/Duskroot_Backups/r4-request
 Next only coordinator-selected pure Chunk-Request-Transitionplan v1 in one
 read-only successor after Goal closure and completed FINAL, terminal operations,
 external archival AFTER FINAL and fresh sole-writer release. No transition code here.
-[Exact contract/evidence](../../../../Documentation/rebaseline/R4-chunk-request-batch-plan-v1.md).
+[Exact contract/evidence](../../../../Documentation/archive/rebaseline/R4-chunk-request-batch-plan-v1.md).
 
 
 
@@ -452,7 +452,7 @@ Authorized Focused3 session96648 Exit0:11,977 checks/0 failures in2.435s.
 One necessary aggregate pending, unchanged90s/Suite. WORLD-008 is recorded for
 separate future correction, not fixed. All14 old contracts frozen; all37
 acceptance rows and R3/animation/Shell/production/save boundaries unchanged.
-[Exact contract/evidence](../../../../Documentation/rebaseline/R4-chunk-request-batch-plan-v1.md).
+[Exact contract/evidence](../../../../Documentation/archive/rebaseline/R4-chunk-request-batch-plan-v1.md).
 
 
 ## 2026-09-12 — Chunk-Streaming Target Plan v1 completed bounded checkpoint
@@ -489,7 +489,7 @@ AFTER FINAL and fresh sole-writer release. No batch implementation here.
 Final static audit:38 documents/500 file links/25 headings,zero missing targets;
 37 acceptance rows,13 frozen contracts,58 R4 hashes and25,982 source entries
 verified. Shell decisions/eight phase suffixes preserved; all own operations terminal.
-[Exact contract/evidence](../../../../Documentation/rebaseline/R4-chunk-streaming-plan-v1.md).
+[Exact contract/evidence](../../../../Documentation/archive/rebaseline/R4-chunk-streaming-plan-v1.md).
 
 ## 2026-09-12 — Chunk-Streaming Target Plan v1 focused checkpoint
 
@@ -505,7 +505,7 @@ Focused3 PASS29,478/0 in1.213s,473 full independent goldens. Both failed attempt
 and original goldens retained. Necessary single aggregate and final audits pending.
 All13 earlier R4 contracts/goldens frozen; R3/R4 remain Partially Implemented,
 all37 acceptance rows unchanged. Shell runtime remains after acceptedR4/M2.
-[Exact contract/evidence](../../../../Documentation/rebaseline/R4-chunk-streaming-plan-v1.md).
+[Exact contract/evidence](../../../../Documentation/archive/rebaseline/R4-chunk-streaming-plan-v1.md).
 
 ## 2026-09-12 — RegionDescriptor-v1 completed bounded checkpoint
 
@@ -540,7 +540,7 @@ Final static audit:38 documents/486 file links/24 headings,zero missing;37
 acceptance rows unchanged,12 frozen contracts,54 R4 hashes,25,978 aggregate-source
 entries unchanged. Source audit retains one runner registration/four new files;
 no deletion or production caller. All own operations terminal.
-[Contract and exact evidence](../../../../Documentation/rebaseline/R4-region-v1-decision.md).
+[Contract and exact evidence](../../../../Documentation/archive/rebaseline/R4-region-v1-decision.md).
 
 ## 2026-09-12 — MacroRegion-v1 bounded checkpoint
 
@@ -574,7 +574,7 @@ MooslingM4, Shell after acceptedR4/M2, multiplayerM7, hardware/exportM8.
 Next only coordinator-selected64-cell RegionDescriptor-v1 in a fresh gated
 read-only successor; no contour statistics or region contents. Final preservation
 and links are recorded in the external checkpoint and current contract.
-[Exact contract, attempts and next gate](../../../../Documentation/rebaseline/R4-macroregion-v1-decision.md).
+[Exact contract, attempts and next gate](../../../../Documentation/archive/rebaseline/R4-macroregion-v1-decision.md).
 
 ## 2026-09-12 — bounded R4 two-start count checkpoint
 
@@ -652,7 +652,7 @@ one read-only waiting successor and external archival AFTER completed FINAL.
 Coordinator explicitly ends contour-statistics microslices after Counts;
 next is the bounded semantic MacroRegion-v1 contract, never an invented size
 or identity and never a new graph/region-expansion/production package.
-[Contract and next package](../../../../Documentation/rebaseline/R4-contour-two-start-counts-v1.md).
+[Contract and next package](../../../../Documentation/archive/rebaseline/R4-contour-two-start-counts-v1.md).
 
 ## 2026-09-12 — bounded R4 two-start checkpoint
 
@@ -720,7 +720,7 @@ Planned after accepted R4/M2; multiplayer M7, hardware/export M8.
 No assets/entities/resources/inventory/animation, production worker/streaming/
 load/save/rebase, unsampled bilinear fields/slopes/water, collision/navigation,
 organic visuals, human, live peer, target-hardware or full GEN/TERRAIN/R4 acceptance.
-[Contract and next package](../../../../Documentation/rebaseline/R4-contour-two-start-v1.md).
+[Contract and next package](../../../../Documentation/archive/rebaseline/R4-contour-two-start-v1.md).
 
 ## 2026-09-12 — bounded R4 hop-distance checkpoint
 
@@ -781,7 +781,7 @@ Planned after accepted R4/M2; M7 multiplayer, M8 hardware/export. No assets,
 entities/resources/inventory, animation, production worker/load/save/rebase,
 unsampled bilinear interior/slopes/water, collision/navigation, organic visual,
 human, runtime soak, real peer, target-hardware or export acceptance.
-[Contract and next package](../../../../Documentation/rebaseline/R4-contour-hop-distance-v1.md).
+[Contract and next package](../../../../Documentation/archive/rebaseline/R4-contour-hop-distance-v1.md).
 
 ## 2026-09-12 — bounded R4 adjacency checkpoint
 
@@ -837,7 +837,7 @@ Moosling M4. All Shell runtime including Settings stays Planned after accepted
 R4/M2; M7 multiplayer, M8 hardware/export. No entities/resources/inventory/assets,
 animation or production attachment; data proves no unsampled bilinear interiors,
 slopes/water, collision/navigation, organic visuals or full R4 acceptance.
-[Contract and next package](../../../../Documentation/rebaseline/R4-contour-adjacency-v1.md).
+[Contract and next package](../../../../Documentation/archive/rebaseline/R4-contour-adjacency-v1.md).
 
 ## 2026-09-12 — bounded R4 four-patch composition checkpoint
 
@@ -889,7 +889,7 @@ Four checker pixels / 24 receiver errors stay deferred; world art Planned 0/500,
 Moosling M4. Shell runtime including Settings remains Planned after accepted R4/M2;
 M7 multiplayer, M8 hardware/export. No entities/resources/inventory/assets,
 animation or production attachment; no unsampled-field/geometry/closure proof.
-[Contract and next package](../../../../Documentation/rebaseline/R4-contour-four-patch-v1.md).
+[Contract and next package](../../../../Documentation/archive/rebaseline/R4-contour-four-patch-v1.md).
 
 ## 2026-09-12 — bounded R4 two-patch composition checkpoint
 
@@ -941,7 +941,7 @@ unchanged; full GEN-01/03,TERRAIN-02,ART-03 NOT_RUN, HEIGHT-01/LIGHT-01 FAIL.
 Four checker pixels and 24 receiver failures remain deferred. World art Planned
 0/500, Moosling M4, CQ-02–08/CQ-06 and Shell risks unchanged. All Shell runtime
 including Settings remains Planned after accepted R4/M2; M7 multiplayer, M8 export.
-[Contract and exact next package](../../../../Documentation/rebaseline/R4-contour-composition-v1.md).
+[Contract and exact next package](../../../../Documentation/archive/rebaseline/R4-contour-composition-v1.md).
 
 ## 2026-09-12 — bounded R4 component membership checkpoint
 
@@ -989,7 +989,7 @@ unchanged. Full GEN-01/03,TERRAIN-02,ART-03 NOT_RUN; HEIGHT-01/LIGHT-01 FAIL.
 Four checker pixels/24 receiver failures stay deferred. World art Planned 0/500,
 Moosling M4, CQ-02–08/CQ-06 and Shell risks unchanged; Shell runtime post-R4/M2.
 No subagents; one bounded source module fit a single implementation/review pass.
-[Contract, evidence and next package](../../../../Documentation/rebaseline/R4-contour-components-v1.md).
+[Contract, evidence and next package](../../../../Documentation/archive/rebaseline/R4-contour-components-v1.md).
 
 ## 2026-09-12 — Application-shell documentation only
 
@@ -997,7 +997,7 @@ Specification integration `Implemented`; new runtime cases `Planned` with
 outcome NOT_RUN. Final static checks PASS: 30 documents, 304 local links,
 35 heading links, no link/status errors and 37 distinct unchanged v2 IDs.
 Scoped evidence and full file inventory live
-in the [validation record](../../../../Documentation/progress/validation-log.md#2026-09-12--application-shell-documentation-gate).
+in the [validation record](../../../../Documentation/archive/progress/validation-log.md#2026-09-12--application-shell-documentation-gate).
 All runtime entry waits for accepted R4, including Settings core. No Godot,
 import, runtime/device/performance test or acceptance-row change occurred.
 This is not a new aggregate result; R4/R3 evidence below remains independent.
@@ -1061,7 +1061,7 @@ unchanged; full GEN-01/03,TERRAIN-02,ART-03 NOT_RUN, HEIGHT-01/LIGHT-01 FAIL.
 Four checker pixels/24 receiver failures stay deferred. World art Planned 0/500,
 Moosling M4 and CQ-02–08/CQ-06 provenance risks remain unchanged.
 No subagents: bounded module and existing contracts fit one review pass.
-[Contract, boundaries and exact next package](../../../../Documentation/rebaseline/R4-contour-incidence-v1.md).
+[Contract, boundaries and exact next package](../../../../Documentation/archive/rebaseline/R4-contour-incidence-v1.md).
 
 ## 2026-09-12 — bounded R4 regular-cell connectivity checkpoint
 
@@ -1096,7 +1096,7 @@ production lifecycle/persistence, organic/visual/human, multiplayer/hardware/
 export gates remain open. Four checker pixels and 24 receiver errors stay
 user-deferred; world art Planned 0/500, Moosling M4 and CQ-02–08/CQ-06 unchanged.
 No subagents: one bounded pure-data module did not justify delegation.
-[Versioned contract, ownership, entry/exit and evidence](../../../../Documentation/rebaseline/R4-contour-connectivity-v1.md).
+[Versioned contract, ownership, entry/exit and evidence](../../../../Documentation/archive/rebaseline/R4-contour-connectivity-v1.md).
 
 ## 2026-09-12 — bounded R4 terrain edge / contour checkpoint
 
@@ -1128,7 +1128,7 @@ Saddle/equality connectivity, connected contours, collision/organic visuals,
 production lifecycle/persistence, hardware, multiplayer/export/human gates
 remain open. Four checker flips and 24 receiver failures stay user-deferred.
 World art Planned 0/500, Moosling M4, CQ-02–08/CQ-06 provenance risks unchanged.
-[Versioned contract, entry/exit and evidence](../../../../Documentation/rebaseline/R4-terrain-contours-v1.md).
+[Versioned contract, entry/exit and evidence](../../../../Documentation/archive/rebaseline/R4-terrain-contours-v1.md).
 
 ## 2026-09-12 — first R4 hierarchical data checkpoint
 
@@ -1148,7 +1148,7 @@ No checker graphics, world content, assets or user saves were touched.
 existing edits only world_chunk_state.gd and tools/check.py; four new source/UID
 files. No deletions, production generator consumer or subagent. All 37
 acceptance IDs/outcomes unchanged. World art 0/500 and Moosling M4 unchanged.
-[Contract, attempts and preservation](../../../../Documentation/rebaseline/R4-hierarchical-data-v1.md).
+[Contract, attempts and preservation](../../../../Documentation/archive/rebaseline/R4-hierarchical-data-v1.md).
 
 ## 2026-09-12 — checker evidence retained; user defers visual risks for R4 data work
 
@@ -1166,8 +1166,8 @@ errors remain unaccepted release risks. Independent content-free R4 pure-data
 hierarchical generation is now authorized; R4 remains Planned until implemented.
 The writer rotates before that domain change. No world art (0/500), entities,
 inventory, renderer activation, R3 acceptance or full ART-03 PASS.
-[Evidence](../../../../Documentation/rebaseline/R3-checker-cause-isolation.md) and
-[binding exception / R4 entry-exit](../../../../Documentation/rebaseline/R3-render-deferral-R4-data-entry.md).
+[Evidence](../../../../Documentation/archive/rebaseline/R3-checker-cause-isolation.md) and
+[binding exception / R4 entry-exit](../../../../Documentation/archive/rebaseline/R3-render-deferral-R4-data-entry.md).
 
 
 ## New combined raster/curve qualification — FAIL
@@ -1180,7 +1180,7 @@ Projection maximum 0.186384px, negative controls, near-field collision and exact
 restoration pass. Four checker pixels fail the fixed raster contract; full
 ART-03 remains NOT_RUN. Aggregate rerun on these changes: exit 0, 6,149 Godot / 27 Python PASS.
 The headless report explicitly records the combined GPU case NOT_RUN.
-[Canonical evidence](../../../../Documentation/rebaseline/R3-combined-curve-raster.md).
+[Canonical evidence](../../../../Documentation/archive/rebaseline/R3-combined-curve-raster.md).
 
 Status labels describe implementation; PASS/FAIL/NOT_RUN describe checks.
 Source, automated runtime, graphical measurements, visual review, human
@@ -1198,8 +1198,8 @@ harness failures are retained above. Import/Asset Lab smoke PASS. No GPU,
 
 Earlier R3 qualification after exclusive writer transfer (historical): exit 0,
 27 Python tests in 30.068 s and 6,149 Godot checks. The final CQ-01 guard is
-included. [Fresh evidence](../../../../Documentation/rebaseline/R3-successor-qualification-2026-09-12.md).
-[Session-rotation checkpoint](../../../../Documentation/rebaseline/session-handoff-2026-09-12.md).
+included. [Fresh evidence](../../../../Documentation/archive/rebaseline/R3-successor-qualification-2026-09-12.md).
+[Session-rotation checkpoint](../../../../Documentation/archive/rebaseline/session-handoff-2026-09-12.md).
 
 The [Sol source audit](../../../../Documentation/audits/2026-09-12-code-quality.md)
 ran read-only without tests. Subsequent CQ-01 local publication recovery now
@@ -1223,14 +1223,14 @@ local focus the drop is 0.06 m instead of the historical stress profile's
 colliders pass. The 128 m plane is a diagnostic coverage surface, not a world
 size. Sampled Mobile image review shows the reduced curve/no exposed rim;
 this is not final pixel-art or human acceptance.
-[Full contract and limitations](../../../../Documentation/rebaseline/R3-curve-presentation.md).
+[Full contract and limitations](../../../../Documentation/archive/rebaseline/R3-curve-presentation.md).
 
 These focused results do **not** repair the complete Compatibility receiver
 failure. Complete Mobile spike **graphics-q9iabr0y: 422 PASS**, 107 hash-verified
 files. Successor full subtle-profile Forward+ **graphics-d6el9x3w: 422 PASS**;
 Compatibility **graphics-76nrwxpf: 422 checks / 24 known receiver failures**.
 107 hashes verified per run; no additional error labels.
-[Fresh qualification](../../../../Documentation/rebaseline/R3-successor-qualification-2026-09-12.md). The earlier full spike used the stronger historical curve:
+[Fresh qualification](../../../../Documentation/archive/rebaseline/R3-successor-qualification-2026-09-12.md). The earlier full spike used the stronger historical curve:
 Mobile graphics-4sfvwlwl and Forward+ graphics-mwta_bc6 each 404 PASS;
 Compatibility graphics-jqz5bvwp 404 checks / 24 known receiver failures.
 Each archived 107 verified files and 724 traversal samples without floor misses.
@@ -1242,23 +1242,23 @@ recovered one measured external input loss. Production player input is unchanged
 - R0: 4,445-file external capture and isolated restore PASS; animation-reference
   verification FAIL, 582 deviations (581 missing, one main-scene mismatch).
   Earlier 723-reference PASS is superseded.
-  [Preservation gate](../../../../Documentation/rebaseline/R0-baseline.md).
+  [Preservation gate](../../../../Documentation/archive/rebaseline/R0-baseline.md).
 - R1: clean-world removal, source/tree/traversal and graphical player/HUD
-  preservation PASS. [Handoff](../../../../Documentation/rebaseline/R1-clean-shell.md).
+  preservation PASS. [Handoff](../../../../Documentation/archive/rebaseline/R1-clean-shell.md).
 - R2: complete inventory/farming excision, strict minimal schema and protected
   legacy path PASS; save 48/session 39/absence 33/isolated ENet 32 checks.
   Original interrupted motion attempts were not accepted; the user confirmed
   closing those windows and later complete runs passed.
-  [Handoff](../../../../Documentation/rebaseline/R2-no-inventory.md).
+  [Handoff](../../../../Documentation/archive/rebaseline/R2-no-inventory.md).
 - R3 typed substrate 186 and addressed interaction 121 checks; isolated real
   camera/floor/sight and replay/range/level tests have bounded runtime evidence.
   No normal input/save/network adapter.
-  [Substrate](../../../../Documentation/rebaseline/R3-world-substrate.md).
+  [Substrate](../../../../Documentation/archive/rebaseline/R3-world-substrate.md).
 - Planar caster/roof diagnostics and explicit 32-PPM raster candidate have
   backend-scoped pixel/runtime evidence. Aligned raster RGB delta was zero at
   1×/2×; unsnapped negative controls detected changes. Combined production
   smooth camera/zoom/effects/curve/rebase ART-03 remains NOT_RUN.
-  [Renderer record](../../../../Documentation/rebaseline/R3-render-backend-decision.md).
+  [Renderer record](../../../../Documentation/archive/rebaseline/R3-render-backend-decision.md).
 
 ## Preservation and recovery
 

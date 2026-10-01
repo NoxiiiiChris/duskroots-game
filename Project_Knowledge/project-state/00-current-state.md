@@ -5,8 +5,8 @@ The binding plan is the roadmap
 on 2026-09-30: it is generated from `Documentation/roadmap/roadmap.json` by
 `tools/roadmap/build_roadmap.py`; the decisions and specifications behind it
 live in `Documentation/plan/` (section numbers of the former single-file plan
-kept); the former plan and the retired Codex-era plans, specifications and
-prompts are archived in
+kept); the former plan and the retired Codex-era plans, specifications,
+prompts and logs are archived in
 [Documentation/archive/](../../Documentation/archive/README.md). The user's
 page with notes is `~/Desktop/Duskroot-Roadmap.html`.
 

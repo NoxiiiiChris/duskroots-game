@@ -8,7 +8,7 @@ chronological work. Item 3 recorded the binding
 in the existing architecture/domain decision hierarchy. It is an accepted
 documentation decision, not runtime, renderer, asset, skill, provider, registry
 or visual implementation. Item 4 recorded the evidence-backed
-[repository inventory](../../../../Documentation/rebaseline/sprite-fusion-migration-inventory-2026-09-20.md)
+[repository inventory](../../../../Documentation/archive/rebaseline/sprite-fusion-migration-inventory-2026-09-20.md)
 without repairing, migrating, deleting, reimporting or implementing any
 classified path. Item 5 repaired only the active contradictions classified as
 `DOC-04`, `DOC-05`, `DOC-06`, `DOC-10` and `DOC-13`. Visible content now
@@ -45,7 +45,7 @@ terminated, Focus 2 failed 5/117 checks, Graphics 1 failed 9/138 checks and no
 aggregate or final handoff ran. Normal startup still creates `BootstrapWorld`.
 The technical slice is migration input, not an accepted generated production
 world or an accepted presentation layer. Exact hashes and attempt evidence:
-[migration baseline](../../../../Documentation/rebaseline/sprite-fusion-migration-baseline-2026-09-20.md).
+[migration baseline](../../../../Documentation/archive/rebaseline/sprite-fusion-migration-baseline-2026-09-20.md).
 
 Validation now follows a 15-minute focused-slice and 45-minute phase budget;
 aggregate runs occur only at true gates. The deferred R3 visual defects remain
@@ -57,7 +57,7 @@ public Generator-v1 identity, with complete Ledger and generator snapshots.
 Focused2 and sole aggregate PASS. All17 prior R4 contracts/sources/UIDs/goldens frozen.
 Accepted private Ledger validation is LOCAL, never historical authenticity or wire/save authority.
 No generator execution, workers, Manager or production effect.
-[Current contract and evidence](../../../../Documentation/rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Current contract and evidence](../../../../Documentation/archive/rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 The reusable foundation-gated animation architecture is now implemented. The
 preserved v3 `duskroot_default` `idle` candidate is marked
@@ -124,7 +124,7 @@ The 2026-09-12 curve direction is subtle, local and view-relative, never a
 small planet or a finite-world radius. A weaker opt-in diagnostic profile now
 exists; normal startup has no curve consumer. Production ownership, distant
 picking and combined effects remain open. See
-[curve evidence](../../../../Documentation/rebaseline/R3-curve-presentation.md).
+[curve evidence](../../../../Documentation/archive/rebaseline/R3-curve-presentation.md).
 
 ## Actual runtime and preservation
 
@@ -147,14 +147,14 @@ include the backup-rotation failure path.
 
 ## Navigation and downstream gates
 
-- [R0](../../../../Documentation/rebaseline/R0-baseline.md),
-  [R1](../../../../Documentation/rebaseline/R1-clean-shell.md),
-  [R2](../../../../Documentation/rebaseline/R2-no-inventory.md) are the phase evidence.
-- [R3 substrate](../../../../Documentation/rebaseline/R3-world-substrate.md) and
-  [backend/raster qualification](../../../../Documentation/rebaseline/R3-render-backend-decision.md)
+- [R0](../../../../Documentation/archive/rebaseline/R0-baseline.md),
+  [R1](../../../../Documentation/archive/rebaseline/R1-clean-shell.md),
+  [R2](../../../../Documentation/archive/rebaseline/R2-no-inventory.md) are the phase evidence.
+- [R3 substrate](../../../../Documentation/archive/rebaseline/R3-world-substrate.md) and
+  [backend/raster qualification](../../../../Documentation/archive/rebaseline/R3-render-backend-decision.md)
   own diagnostic scope. R3/M2 are not accepted as complete.
 - [Open work](../../03-open-work.md) owns pending implementation; the
-  [migration matrix](../../../../Documentation/architecture-v2-migration-matrix.md)
+  [migration matrix](../../../../Documentation/archive/architecture-v2-migration-matrix.md)
   retains exactly the existing 37 acceptance IDs.
 - World-art production remains Planned, 0/500 accepted; accepted R3 and the
   first-100 human-review/skill gate remain binding. Moosling is a future M4

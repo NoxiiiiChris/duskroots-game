@@ -14,12 +14,12 @@ public Generator-v1 identity, with complete Ledger and generator snapshots.
 Focused2 and sole aggregate PASS. All17 prior R4 contracts/sources/UIDs/goldens frozen.
 Accepted private Ledger validation is LOCAL, never historical authenticity or wire/save authority.
 No generator execution, workers, Manager or production effect.
-[Current contract and evidence](../../rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Archived contract and evidence](../../archive/rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 R4 now reuses Surface/TileDescriptor for isolated generated ground data. It
 creates no building or mutation behavior; surfaces are non-traversable until
 an explicit contour/collision contract is qualified.
-[Contract and evidence](../../rebaseline/R4-hierarchical-data-v1.md).
+[Contract and evidence](../../archive/rebaseline/R4-hierarchical-data-v1.md).
 
 Status: `Partially Implemented` for R3 substrate; production building `Planned`.
 
@@ -27,7 +27,7 @@ R1 replaces the populated valley with a neutral collision-bearing WorldRoot.
 No houses, signs, props, crops, paths, bridges or fixture actors are instantiated;
 legacy station interactions are rejected. No authoritative grid-based
 construction or terrain mutation system exists. The R1 gate and retained
-source-art consumers are tracked in [the handoff](../../rebaseline/R1-clean-shell.md).
+source-art consumers are tracked in [the handoff](../../archive/rebaseline/R1-clean-shell.md).
 
 R3 typed address/surface/connector/descriptor contracts, continuous bridge/ramp
 traversal and isolated height-aware picking now have focused tests. The local
@@ -35,5 +35,5 @@ diagnostic mutation checks range, ready floor, height, tool, sight, revision
 and bounded replay before one commit; only the addressed level changes.
 State tests: 121 PASS; Mobile graphical spike: 139 PASS. This does not implement
 production construction, mutation persistence or M7 authority. See the
-[interaction boundary](../../rebaseline/R3-interaction-contract.md) and
-[R3 checkpoint](../../rebaseline/R3-world-substrate.md).
+[interaction boundary](../../archive/rebaseline/R3-interaction-contract.md) and
+[R3 checkpoint](../../archive/rebaseline/R3-world-substrate.md).

@@ -8,5 +8,7 @@ multiplayer evidence.
 
 ## Current paths
 
-`Tests/README.md`, `game/tests/` and `tools/check.py` are the current test
-entrypoints. The aggregate gate is not a substitute for live acceptance.
+`game/tests/` and `tools/check.py` are the current test entrypoints (the
+Codex-era test strategy is archived as
+`Documentation/archive/Tests-README.md`). The aggregate gate is not a
+substitute for live acceptance.

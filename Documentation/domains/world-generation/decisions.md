@@ -10,36 +10,36 @@ Coordinator explicitly accepted exact5/7/4 Envelope schema and PRIVATE LOCAL
 Ledger-snapshot step validation before Goal/source. Public bootstrap/Epoch1 checks
 remain; later checkpoints cannot prove history/authenticity. No foreign private
 API/wire factory; request rows only started.
-[Envelope decision](../../rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Envelope decision](../../archive/rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 Coordinator accepted Ledger-v1 exact12-field schema, bounded immediate-checkpoint
 reconstruction, active-only capacity and explicit non-authenticity boundary BEFORE
 Goal/source edits. Bootstrap reuses public Batch; first-advance tests use Transition.
-[Ledger decision](../../rebaseline/R4-chunk-request-ledger-v1.md).
+[Ledger decision](../../archive/rebaseline/R4-chunk-request-ledger-v1.md).
 
 Coordinator accepted exact10-field Transition schema and source/hash/list-order
 rules before source edits, including full typstrict config equality and explicit
 non-chainable/no-ledger/no-runtime-effect semantics.
-[Decision](../../rebaseline/R4-chunk-request-transition-plan-v1.md).
+[Decision](../../archive/rebaseline/R4-chunk-request-transition-plan-v1.md).
 
 
 Coordinator accepted the exact six-field typed Batch schema, full public Source
 reconstruction, Chebyshev/Manhattan/numeric x/y comparator and SHA256 encoding
-BEFORE source edits. [Decision](../../rebaseline/R4-chunk-request-batch-plan-v1.md).
+BEFORE source edits. [Decision](../../archive/rebaseline/R4-chunk-request-batch-plan-v1.md).
 
 
 Coordinator accepted the exact12-field streaming-plan schema, canonical
 world/coord resident binding, clipped Chebyshev sets and rejection of resident
 or final-target capacity overflow before source changes. See the
-[streaming contract](../../rebaseline/R4-chunk-streaming-plan-v1.md).
+[streaming contract](../../archive/rebaseline/R4-chunk-streaming-plan-v1.md).
 
 Coordinator accepted the exact10-field Region schema, public parent factories,
 I-bound identity and concrete P-bound key before edits in the
-[Region contract](../../rebaseline/R4-region-v1-decision.md).
+[Region contract](../../archive/rebaseline/R4-region-v1-decision.md).
 
 Coordinator accepted the 256-cell semantic extent, complete generator-bound
 provenance, ground-only scope and explicit domain-edge clipping in the
-[MacroRegion ADR](../../rebaseline/R4-macroregion-v1-decision.md).
+[MacroRegion ADR](../../archive/rebaseline/R4-macroregion-v1-decision.md).
 
 2026-09-12 R4 remains `Partially Implemented`: isolated immutable
 `r4-chunk-generation-request-envelope-v1` binds only Ledger.started tickets to
@@ -47,7 +47,7 @@ public Generator-v1 identity, with complete Ledger and generator snapshots.
 Focused2 and sole aggregate PASS. All17 prior R4 contracts/sources/UIDs/goldens frozen.
 Accepted private Ledger validation is LOCAL, never historical authenticity or wire/save authority.
 No generator execution, workers, Manager or production effect.
-[Current contract and evidence](../../rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Archived contract and evidence](../../archive/rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 - R3 uses int64 ChunkCoord fields bounded to ±(2^40−1), canonical decimal
   serialization, dyadic local cell sizes and integer-origin subtraction before

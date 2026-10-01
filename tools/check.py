@@ -122,8 +122,8 @@ TEXT_SUFFIXES = {'.gd', '.godot', '.json', '.md', '.py', '.tscn', '.cfg', '.log'
 
 def check_duskroot_naming() -> None:
     # These are architecture/UI names, not the legitimate farming domain.
-    # Historical snapshots and immutable execution/changelog evidence are
-    # deliberately outside this active-path audit.
+    # Historical snapshots and the archived execution record (it quotes the
+    # retired file names) are deliberately outside this active-path audit.
     forbidden_active = (
         'farm_session.gd', 'farm_world.gd', 'farm_asset_catalog.gd',
         'farm_presenter.gd', 'farm_transport.gd', 'farm_assets.json',
@@ -133,9 +133,6 @@ def check_duskroot_naming() -> None:
     excluded_parts = {'snapshots', '__pycache__'}
     excluded_files = {
         root / 'Documentation/archive/execution.md',
-        root / 'Documentation/progress/CHANGELOG.md',
-        root / 'Documentation/issues/open-issues.md',
-        root / 'Project_Knowledge/project-state/07-milestone-status.md',
     }
     scan_roots = [root / 'game', root / 'Documentation', root / 'Project_Knowledge']
     scan_files = [root / 'README.md', root / 'Farming_Game_Master_Prompt.md']

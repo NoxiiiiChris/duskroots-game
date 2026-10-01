@@ -43,7 +43,7 @@ and a verified external backup; item 6 performs neither operation.
 The former R4 visible-slice task left opt-in source but no accepted runtime
 checkpoint: Focus 1 terminated, Focus 2 failed 5/117, Graphics 1 failed 9/138
 and the aggregate was not run. Its final source is frozen as migration input in
-the [2026-09-20 baseline](../../../../Documentation/rebaseline/sprite-fusion-migration-baseline-2026-09-20.md).
+the [2026-09-20 baseline](../../../../Documentation/archive/rebaseline/sprite-fusion-migration-baseline-2026-09-20.md).
 Carry noncritical failures after the 15/45-minute budgets. Track `ENTITY-001`,
 `ENTITY-002`, `MOB-001`, `MOB-002`, `QA-009` and `ANIM-MOOS-001` in the central
 issue register.
@@ -54,7 +54,7 @@ public Generator-v1 identity, with complete Ledger and generator snapshots.
 Focused2 and sole aggregate PASS. All17 prior R4 contracts/sources/UIDs/goldens frozen.
 Accepted private Ledger validation is LOCAL, never historical authenticity or wire/save authority.
 No generator execution, workers, Manager or production effect.
-[Current contract and evidence](../../../../Documentation/rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Current contract and evidence](../../../../Documentation/archive/rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 Current pending work only. Historical completed/removed work moved to
 [history](../../history/2026-09-12/README.md); phase order remains the canonical
@@ -69,8 +69,8 @@ The user has deferred further checker-pixel diagnosis and the separate
 Compatibility receiver qualification. These remain presentation/release gates,
 not blockers for independently authorized R4 data engineering. Do not resume
 pixel probes/backend repetitions/threshold experiments in this path.
-[Decision and R4 entry/exit](../../../../Documentation/rebaseline/R3-render-deferral-R4-data-entry.md).
-[Measured cause and uncertainty](../../../../Documentation/rebaseline/R3-checker-cause-isolation.md).
+[Decision and R4 entry/exit](../../../../Documentation/archive/rebaseline/R3-render-deferral-R4-data-entry.md).
+[Measured cause and uncertainty](../../../../Documentation/archive/rebaseline/R3-checker-cause-isolation.md).
 
 - Resolve or explicitly decide the configured Compatibility receiver failures;
   Mobile/Forward+ diagnostic PASS is not a production backend switch.
@@ -82,8 +82,8 @@ pixel probes/backend repetitions/threshold experiments in this path.
 - Qualify combined multi-surfaces/connectors, caster/receiver behavior and
   production pixel art. Do not close full ART-03 from isolated probes.
 
-Evidence: [backend](../../../../Documentation/rebaseline/R3-render-backend-decision.md),
-[curve](../../../../Documentation/rebaseline/R3-curve-presentation.md).
+Evidence: [backend](../../../../Documentation/archive/rebaseline/R3-render-backend-decision.md),
+[curve](../../../../Documentation/archive/rebaseline/R3-curve-presentation.md).
 The [code-quality audit](../../../../Documentation/audits/2026-09-12-code-quality.md)
 also tracks promotion, validation, persistence and evidence-runner risks.
 Findings are not fixes or new release acceptance.
@@ -127,12 +127,12 @@ Read-only Decision Point before Goal/files/tests must define runtime/admission/
 budgets/threading/rendering/spawn/tests/performance/rollback. No content/assets/
 inventory/save/multiplayer/Shell menu/incidental WORLD-008 fix or R3 overtesting.
 WORLD-008 correction remains Planned; Freeze18 applies to that successor.
-[Envelope and next scope](../../../../Documentation/rebaseline/R4-chunk-generation-request-envelope-v1.md).
-[Transition contract](../../../../Documentation/rebaseline/R4-chunk-request-transition-plan-v1.md).
-[Streaming plan and evidence](../../../../Documentation/rebaseline/R4-chunk-streaming-plan-v1.md).
+[Envelope and next scope](../../../../Documentation/archive/rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Transition contract](../../../../Documentation/archive/rebaseline/R4-chunk-request-transition-plan-v1.md).
+[Streaming plan and evidence](../../../../Documentation/archive/rebaseline/R4-chunk-streaming-plan-v1.md).
 
 The contour-statistics chain has ended. No R3 graphics or Shell runtime.
-[Accepted MacroRegion contract and next package](../../../../Documentation/rebaseline/R4-macroregion-v1-decision.md).
+[Accepted MacroRegion contract and next package](../../../../Documentation/archive/rebaseline/R4-macroregion-v1-decision.md).
 
 Implement deterministic hierarchical semantic generation from stable integer
 addresses: macroregions, regions, corridors/features, surfaces and semantic
