@@ -54,11 +54,13 @@ python3 tools/audio/review_page.py --only <ids/prefixes>
 ## 4. Import (after the user's sign-off)
 
 ```bash
-python3 tools/audio/import_sfx.py            # changed takes only; --force re-encodes all
+python3 tools/audio/import_sfx.py            # changed takes only; --force re-encodes all local takes
 .tools/Godot.app/Contents/MacOS/Godot --headless --import --path game
 ```
-- If an event's take count shrank, delete `game/assets/runtime/audio/sfx/<id>/` first.
-- It writes `game/data/audio/sfx_catalogue.json` and `Documentation/audio/sfx-provenance.json` (license register). Commit both with the OGG files and their `.import` files.
+- It updates `game/data/audio/sfx_catalogue.json` and `Documentation/audio/sfx-provenance.json` (license register), starting from the committed files: `audio_review/` is gitignored and local to a checkout, so only events with local takes are rebuilt; events without local takes (imported by another session or worktree) keep their committed entries. Safe to run in any worktree; no hand-merging of the two files.
+- An event with local takes is rebuilt from exactly those takes: deleting a rejected take and re-importing drops it from both files (the run lists it under "dropped"). Then delete its OGG and `.import` in `game/assets/runtime/audio/sfx/<id>/` by hand. Removing an event completely means removing its plan row.
+- Read the summary: "kept" counts events without local takes, "dropped" must only name takes you removed on purpose, "plan row changed" names kept events whose bus/loop/prio differ from the plan (re-import them in the checkout that has their takes).
+- Commit both files with the OGG files and their `.import` files.
 - Never run a headless import while the Godot editor has the same checkout open.
 
 ## 5. Wire the hook
