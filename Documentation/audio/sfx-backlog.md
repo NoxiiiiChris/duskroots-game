@@ -13,7 +13,7 @@ Status:
 - **new**: needs a new master-plan row (prompt), generation, review, import and a hook.
 - **todo**: a technical task, no new audio.
 
-Last check: 2026-10-01 (Sylvaroth on the Ancient test stage: 17 events generated, reviewed, imported and cued per pose).
+Last check: 2026-10-01 (Sylvaroth on the Ancient test stage: 17 events generated, reviewed, imported and cued per pose; Rifthollow movement batch: wade step, swim stroke, tread, dissolve and assemble generated and wired, stagger, knockback, death and respawn keep their sounds).
 
 ## 1. Waiting for their feature
 
@@ -40,7 +40,7 @@ Last check: 2026-10-01 (Sylvaroth on the Ancient test stage: 17 events generated
 | Rift spots, remnants (A3 world) | `sfx_mys_rift_pulse`, `sfx_mys_remnant` | wire | Positional emitters for the nearest remnants/rift sites |
 | Fireflies / butterflies / world props (queue 4) | soft night insect shimmer near fireflies, tree creak in wind | new | Only if the props arrive |
 | U1–U3 transitions (§16.8) | one rift-transition cue (open / close), respawn rift pull | new | One shared cue for every transition (plan: one rift style) |
-| Swimming (if deep water becomes swimmable) | swim strokes, dive, surface | new | Not planned yet |
+| Swimming (when deep water becomes swimmable) | dive, surface | new | Strokes (`sfx_step_swim`) and treading (`sfx_step_tread`) exist and are wired to the swim gait (2026-10-01); the mechanic is parked with the user |
 | A9 closed Playtest | tutorial prompt, bug-report key confirm | new | UI bus, warm style |
 | More music from the user | playlist per context (menu, day, night, biome, caves) | todo | `MusicDirector.PHASE_THEMES` becomes lists; music is the user's own |
 
@@ -66,3 +66,4 @@ Last check: 2026-10-01 (Sylvaroth on the Ancient test stage: 17 events generated
 | 2026-09-30 | Rifthollow clips (strike combo, sits, transitions, idles): the former "punch / sit / sleep clips" row is done. The strike plays `sfx_act_punch_swing` / `sfx_act_punch_hit_body` at the contact frame via `RiftTool._release_slash` (no `Player.attack_started` any more). 32 events / 96 takes generated (ElevenLabs, user sign-off 2026-09-30): `sfx_ply_sit_<surface>` and `sfx_ply_rise_<surface>` for grass, earth, stone, gravel, sand, snow, mud, wood, ash (water uses mud); `sfx_ply_skid_<surface>` for the same nine plus water (run_stop, run_turn); `sfx_bld_chair_sit` / `sfx_bld_chair_rise`; `sfx_vox_stretch`, `sfx_vox_shiver`; `idle_yawn` plays the existing `sfx_vox_yawn`. Hook: `Player.body_sound(kind)` -> `FootstepDust` plays by `GroundSurface` (`GroundSurface.body_id`) |
 | 2026-10-01 | Sylvaroth (promo/dev test stage only): 17 events `sfx_cr_sylv_*` (step, breath in/out, creak, emerge, submerge, stir, resonance pulse, crystal pulse, roar, slam, swipe, roots, thorns, spores, hurt, calm), accent wood/stone/organic + mystic layer (user); 51 takes kept after the user's review (roar_03 "sounds like a cow" deleted, the thorns regenerated without whistling). Hook: character.json animation `cues` (frame semantic -> ids) -> library.json `cues`, played positionally by `AncientActor` on each pose change, its crystal pulse cues `sfx_cr_sylv_crystal`; the `cue` signal lets promo captures mark them |
 | 2026-10-01 | `import_sfx.py` no longer rebuilds the catalogue from local takes only: it starts from the committed `sfx_catalogue.json` and provenance register, rebuilds only events that have local takes (a take deleted on purpose still leaves both files), keeps events without local takes untouched, drops events whose plan row is gone, and prints what it kept and dropped. A worktree that lacks other sessions' takes no longer loses their events (before: merged by hand as main + `sfx_cr_sylv_*`) |
+| 2026-10-01 | Rifthollow movement batch: 5 events / 17 takes generated and imported directly (user decision 2026-10-01: no listening page for this batch, tested in the game): `sfx_step_wade` (gait wade at a lake shore, instead of the surface step), `sfx_step_swim` (per stride while swimming), `sfx_step_tread` (standing still while swimming), `sfx_ply_dissolve` and `sfx_ply_assemble` (`Player.body_event` -> `PlayerBodyFx`). Stagger, knockback, death and respawn keep `sfx_ply_stagger`, `sfx_ply_knockback`, `sfx_ply_death` / `sfx_vox_death` and `sfx_ply_respawn`. `Player.body_sound` is now `Player.body_event`; the body foley moved from `FootstepDust` to `PlayerBodyFx` |

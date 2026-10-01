@@ -95,6 +95,9 @@ length) · **Loop** · **Infl** (prompt influence) · **Bus** · **Prio** ·
 | `sfx_step_snow` | step on snow | 8 | 0.5 | no | 0.6 | SFX | P | Single footstep crunching into fresh cold powder snow, tight squeaky crunch, close-mic, dry, no reverb, isolated game foley |
 | `sfx_step_mud` | step in swamp / mud | 8 | 0.5 | no | 0.6 | SFX | P | Single footstep in wet swamp mud, soft suck and squelch as the boot lifts, close-mic, dry, no reverb, isolated game foley |
 | `sfx_step_water` | step in shallow water | 8 | 0.5 | no | 0.6 | SFX | P | Single footstep splashing through ankle-deep calm water, small splash and drip, close-mic, dry, no reverb, isolated game foley |
+| `sfx_step_wade` | step wading at a lake shore (gait wade) | 6 | 0.7 | no | 0.6 | SFX | P | Single heavy step wading through knee-deep calm lake water, a leg lifted out and plunged back in, full deep splash and slosh with drips, close-mic, dry, no reverb, isolated game foley |
+| `sfx_step_swim` | swimming stroke (gait swim, per stride) | 4 | 0.9 | no | 0.6 | SFX | P | One breaststroke swimming stroke in calm lake water, arms sweeping through the surface with a smooth watery swoosh and a gentle splash, close-mic, dry, no reverb, isolated game foley |
+| `sfx_step_tread` | treading water (gait swim, standing still) | 3 | 0.9 | no | 0.6 | SFX | P | A swimmer treading water in a calm lake, hands sculling at the surface with soft sloshing and lapping, close-mic, dry, no reverb, isolated game foley |
 | `sfx_step_wood` | step on wood plates, floors, stairs | 8 | 0.5 | no | 0.6 | SFX | P | Single footstep in leather boots on old wooden floor planks, hollow knock with a faint creak, close-mic, dry, no reverb, isolated game foley |
 | `sfx_step_ash` | step on ash field / slag | 8 | 0.5 | no | 0.6 | SFX | P | Single footstep on volcanic ash and brittle slag, soft powdery crunch with tiny cinder crackle, close-mic, dry, no reverb, isolated game foley |
 | `sfx_step_ladder` | climbing a ladder, per rung | 4 | 0.5 | no | 0.6 | SFX | P | Single hand and boot grabbing a wooden ladder rung, short wooden knock and creak, close-mic, dry, no reverb, isolated game foley |
@@ -270,6 +273,8 @@ length) · **Loop** · **Infl** (prompt influence) · **Bus** · **Prio** ·
 | `sfx_ply_low_hp_loop` | low health | 1 | 6 | yes | 0.4 | SFX | P | Slow muffled heartbeat, soft and deep, steady, dry, no music |
 | `sfx_ply_death` | player dies | 2 | 3 | no | 0.3 | SFX | P | World sound collapsing into a low muffled rumble with a fading crystal tone, sad and quiet |
 | `sfx_ply_respawn` | respawn at the bed | 2 | 2.5 | no | 0.4 | SFX | P | Gentle magical reappearance, soft rising shimmer and a warm breath of air forming, calm |
+| `sfx_ply_dissolve` | figure dissolves into rift pixels after the collapse | 2 | 1.2 | no | 0.4 | SFX | P | A small body crumbling apart into many tiny sparkling grains that scatter upward, grainy fizzing crumble with a warm rounded shimmer rising and thinning out, dry |
+| `sfx_ply_assemble` | figure assembles from rift pixels on respawn | 2 | 1.2 | no | 0.4 | SFX | P | Many tiny sparkling grains rushing inward and snapping together into a solid shape, grainy swirl gathering fast into a warm rounded soft thump, dry |
 | `sfx_ply_buff_on` | buff gained | 2 | 1 | no | 0.5 | SFX | P | Warm uplifting magical shimmer rising quickly, short, dry |
 | `sfx_ply_buff_off` | buff ends | 2 | 0.8 | no | 0.5 | SFX | P | Warm magical shimmer softly fading downward, short, dry |
 | `sfx_ply_debuff_on` | debuff gained | 2 | 1 | no | 0.5 | SFX | P | Dull dark magical pulse with a descending murky tone, short, dry |

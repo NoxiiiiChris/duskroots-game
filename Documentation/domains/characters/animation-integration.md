@@ -180,6 +180,52 @@ two neighbouring octants; the sprite sits on the lip, the body stays) and the
 chair (E at a chair, scripted like the bed, four diagonals only).
 `SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` is 512.
 
+## Gaits, status clips, death and respawn (2026-10-01)
+
+Second batch (built on `feature/rifthollow-movement`, approved by the user
+on 2026-10-01); clips, specs, the swim
+clips' water surface and the backup are in
+[docs/pipeline/README.md](../../../docs/pipeline/README.md#rifthollow-movement-clips-2026-10-01-integrated).
+
+**Gaits.** `WorldGait` (`game/scripts/world/world_gait.gd`) names how the
+ground under a position is crossed: `wade` (shallow water, flooded edits),
+`stream`, `pond` (ponds, lava), `swim` (deep water, still closed off),
+`trudge` (snow and swamp biomes, built snow; only on the terrain itself, not
+on plates or floors) or plain ground, with a speed factor per gait
+(`WorldGait.SPEED`: wade 0.55, pond 0.7, trudge 0.85). The App hands the
+gait and the water surface to the Player every physics frame
+(`Player.read_ground`). `PlayerClips.gait_state` / `idle_state` pick the
+clip: `wade` / `wade_idle` in water, `trudge` in snow and swamp (a sprint
+plays `run`), `swim` / `swim_idle` in deep water (the figure then floats
+with its anchor at the surface, `PlayerClips.update_float`). The gait clips
+sync to the ground speed like the walk (`wadeCycleMetres`,
+`trudgeCycleMetres` in the registry). Only swimming blocks sitting.
+
+**Status.** A stunned player plays the `stagger` loop while pixel stars
+circle the head (`StatusFeedback`). A shove of 1 m/s or more
+(`PlayerStatusBody.shove_began`) turns the body to face its source and plays
+`knockback`; dust kicks up while it slides.
+
+**Death and respawn.** When the vitals die, the session plays the death
+sounds, starts `PlayerFate.die()` and counts `RESPAWN_DELAY_SECONDS` (1.8 s)
+down itself; the planned respawn screen will own that wait. The figure
+falls onto the back (`death`), then dissolves into rift pixels in four steps
+(`dissolve` in `dr_character_sprite.gdshader`, an ordered 4x4 pattern over
+the sprite texels; sparks in the element colours and `sfx_ply_dissolve` come
+from `PlayerBodyFx`). After the wait the session respawns the body and calls
+`PlayerFate.arrive()`: sparks gather from a ring, the figure assembles in
+steps and plays `respawn`. The body is held throughout; a death in a bed,
+on a chair or on a ladder respawns the same way.
+
+**Step presentation.** `FootstepDust` splashes harder and leaves water rings
+per wading step, rings now and then while standing in water, and kicks up
+snow or mud chunks per trudging step; the wade gait plays `sfx_step_wade`,
+the swim gait `sfx_step_swim` per stride and `sfx_step_tread` on the spot.
+The airborne poses (jump, fall, step hop) live in `PlayerAirPoses`.
+
+Open with the user: the swimming mechanic (deep water opens), a ledge
+pull-up, the respawn screen with a timer.
+
 ## Backup and restore
 
 Dated backup, created before replacement:

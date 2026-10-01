@@ -3,12 +3,12 @@
  "character": "rifthollow",
  "version": "v1",
  "source_blend": "art/blender/characters/rifthollow/rifthollow_master.blend",
- "source_blend_sha256": "59abccab05641d9a0657020d7c5a66e462acd91c68bf2a5051059d8c834af802",
+ "source_blend_sha256": "477fa0736b5d0fbc2fed01786289c81d570a69d535f36f42cbfa41b30bc7c5bb",
  "profile": "duskroot_pixel_192",
- "pipeline_commit": "0404b5fee7950e742e6bcc90947572dbef225daa",
+ "pipeline_commit": "6fc8e78229f86eebe8129cf06d0165eccabe3cd7",
  "canonical_reference": "game/assets/references/style/rifthollow_south_v1.png",
  "canonical_reference_sha256": "d78792b4b247913258ccaa47c0e84dd6f2271e7532b7225b9d072e41004b0cfc",
- "build": "python3 tools/blender_pixel/build.py rifthollow static idle walk run jump sprint_jump fall climb climb_exit lie_down sleep get_up turn run_turn walk_start walk_stop run_start run_stop run_to_walk strike_right strike_left idle_look idle_stretch idle_yawn idle_hand idle_shiver idle_wipe idle_shake channel hurt interact wave sit_down sit sit_up rest_down rest sit_edge_down sit_edge sit_edge_up sit_chair_down sit_chair sit_chair_up",
+ "build": "python3 tools/blender_pixel/build.py rifthollow static idle walk run jump sprint_jump fall climb climb_exit lie_down sleep get_up turn run_turn walk_start walk_stop run_start run_stop run_to_walk strike_right strike_left idle_look idle_stretch idle_yawn idle_hand idle_shiver idle_wipe idle_shake channel hurt interact wave sit_down sit sit_up rest_down rest sit_edge_down sit_edge sit_edge_up sit_chair_down sit_chair sit_chair_up wade wade_idle trudge stagger knockback death respawn swim swim_idle",
  "clip_approvals": {
   "climb": "User pose approval 2026-09-28 (A4.5 review round 5, style neutral)",
   "climb_exit": "User pose approval 2026-09-28 (A4.5 review round 5, style neutral)",
@@ -45,7 +45,16 @@
   "sit_edge_up": "User style pick 2026-09-30 (clip review page, style neutral)",
   "sit_chair_down": "User style pick 2026-09-30 (clip review page, style neutral)",
   "sit_chair": "User style pick 2026-09-30 (clip review page, style neutral)",
-  "sit_chair_up": "User style pick 2026-09-30 (clip review page, style neutral)"
+  "sit_chair_up": "User style pick 2026-09-30 (clip review page, style neutral)",
+  "wade": "User style pick 2026-10-01 (clip review page, style deutlich)",
+  "wade_idle": "User style pick 2026-10-01 (clip review page, style deutlich)",
+  "trudge": "User style pick 2026-10-01 (clip review page, style deutlich)",
+  "stagger": "User style pick 2026-10-01 (clip review page, style deutlich)",
+  "knockback": "User style pick 2026-10-01 (clip review page, style deutlich)",
+  "death": "User style pick 2026-10-01 (clip review page, style neutral)",
+  "respawn": "User style pick 2026-10-01 (clip review page, style neutral)",
+  "swim": "User style pick 2026-10-01 (clip review page, style neutral)",
+  "swim_idle": "User style pick 2026-10-01 (clip review page, style neutral)"
  },
  "activation_authorization": "Explicit user request 2026-09-24: Rifthollow is the binding player character; everything old is archived",
  "files": {
@@ -4784,6 +4793,1478 @@
   "res://assets/runtime/characters/rifthollow/v1/animations/sit_chair_up/north-west/frame_01.png": {
    "sha256": "70261d8e8fefff92f49b6cc429448817340ab837aea21bdfb96e6b701b3e9637",
    "source": "build/sprites/rifthollow/exports/frames/sit_chair_up/nw/rifthollow_sit_chair_up_nw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north/frame_00.png": {
+   "sha256": "5dc4eebf0e9dfaa7ae172adf2c9017e85d6eccb9f80da69e0e99f83c179cf40a",
+   "source": "build/sprites/rifthollow/exports/frames/wade/n/rifthollow_wade_n_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north/frame_01.png": {
+   "sha256": "5f0c24bf5dcce5fc30eac21affca5e7899f302028c4de082215f32ec151ed5bd",
+   "source": "build/sprites/rifthollow/exports/frames/wade/n/rifthollow_wade_n_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north/frame_02.png": {
+   "sha256": "c67732ac4f30d9c4bdb00dab70ef792f0a37dabe33f400cad69d8e1b6decfa29",
+   "source": "build/sprites/rifthollow/exports/frames/wade/n/rifthollow_wade_n_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north/frame_03.png": {
+   "sha256": "38d04347acf61091cbdb6bbe1542213a8a52333e2615feec662a0162a2b2f76a",
+   "source": "build/sprites/rifthollow/exports/frames/wade/n/rifthollow_wade_n_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north/frame_04.png": {
+   "sha256": "ccd78d431187bab2c93ec90dc11bdbfbd9d06342e87ab0b581456e759b951102",
+   "source": "build/sprites/rifthollow/exports/frames/wade/n/rifthollow_wade_n_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north/frame_05.png": {
+   "sha256": "81330c312a4e163b8fb18cef31a321ea1153a3439ded4138e7ae306ea72ecc51",
+   "source": "build/sprites/rifthollow/exports/frames/wade/n/rifthollow_wade_n_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north/frame_06.png": {
+   "sha256": "0d0f7944ebbef1148208865b1ff56d02dac0db017dd1ca073ebc68ae1de92383",
+   "source": "build/sprites/rifthollow/exports/frames/wade/n/rifthollow_wade_n_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north/frame_07.png": {
+   "sha256": "6e9669c77b19acb6ee78d66cbeb9f09e83c913cb434d0d340f5822c2ceb1a7d1",
+   "source": "build/sprites/rifthollow/exports/frames/wade/n/rifthollow_wade_n_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-east/frame_00.png": {
+   "sha256": "0c71b97399605407cd4196b22ada182c78fa99447e9107f87744a0eff482e80f",
+   "source": "build/sprites/rifthollow/exports/frames/wade/ne/rifthollow_wade_ne_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-east/frame_01.png": {
+   "sha256": "7559e1b376ba54fc8458221881f65e5ebe3c5d5e66535c67c9d97f193e04e0fd",
+   "source": "build/sprites/rifthollow/exports/frames/wade/ne/rifthollow_wade_ne_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-east/frame_02.png": {
+   "sha256": "b300fe1d2696360331022833e222b1c2dd20511578d03bf7cd6eda377a6a4f7d",
+   "source": "build/sprites/rifthollow/exports/frames/wade/ne/rifthollow_wade_ne_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-east/frame_03.png": {
+   "sha256": "945ec452d2391dc4b706b8e3d2c7dc9e075d7c59bb5bb18ce763be97f1ba0246",
+   "source": "build/sprites/rifthollow/exports/frames/wade/ne/rifthollow_wade_ne_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-east/frame_04.png": {
+   "sha256": "23ea530c6807a20d15e4096da043e1257b395cdf0ca289f0766aa1774a24ce9a",
+   "source": "build/sprites/rifthollow/exports/frames/wade/ne/rifthollow_wade_ne_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-east/frame_05.png": {
+   "sha256": "9847d616a2a5a0d88f91285f3a3aece60cb9b9d621f40f3be803bedd9adbd698",
+   "source": "build/sprites/rifthollow/exports/frames/wade/ne/rifthollow_wade_ne_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-east/frame_06.png": {
+   "sha256": "80175f509b752d75e7af547dbb5db4ab99f704c03117492c61cd8fceda7ae945",
+   "source": "build/sprites/rifthollow/exports/frames/wade/ne/rifthollow_wade_ne_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-east/frame_07.png": {
+   "sha256": "63a5aa71104034af700b3850bc1a1e644d304230bcb0c70b4e64e96d1554444e",
+   "source": "build/sprites/rifthollow/exports/frames/wade/ne/rifthollow_wade_ne_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/east/frame_00.png": {
+   "sha256": "1e7e3b14b249358b1efa35b6ce1f876016f10c933c739f0723e8f4bf54614da3",
+   "source": "build/sprites/rifthollow/exports/frames/wade/e/rifthollow_wade_e_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/east/frame_01.png": {
+   "sha256": "7ab2e9d687f90d01b67320db7dad0d3429ddb5b1df4d9bc6182fa03574dc7b74",
+   "source": "build/sprites/rifthollow/exports/frames/wade/e/rifthollow_wade_e_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/east/frame_02.png": {
+   "sha256": "51ade2df32c452adabb4d0f5c9485876ff181d19c4be2db22183269cb1ca538d",
+   "source": "build/sprites/rifthollow/exports/frames/wade/e/rifthollow_wade_e_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/east/frame_03.png": {
+   "sha256": "69bdd6d65a14c6553b2a4272cd515205c45ee8e1e5e8da0d3cb5cff4b5ae1ead",
+   "source": "build/sprites/rifthollow/exports/frames/wade/e/rifthollow_wade_e_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/east/frame_04.png": {
+   "sha256": "c5ff3257f11140cced4078ce527cfa03946e7ef626f133705954f9547984a819",
+   "source": "build/sprites/rifthollow/exports/frames/wade/e/rifthollow_wade_e_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/east/frame_05.png": {
+   "sha256": "4df816b22b251340cfbc46923c60dc8e6f1b95bab38d41faadd5e4f6bcf8e5dd",
+   "source": "build/sprites/rifthollow/exports/frames/wade/e/rifthollow_wade_e_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/east/frame_06.png": {
+   "sha256": "953a8dc39c348aad9cb7380f9a5ffcda23775686fd8224083e8566abcc012f8a",
+   "source": "build/sprites/rifthollow/exports/frames/wade/e/rifthollow_wade_e_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/east/frame_07.png": {
+   "sha256": "ea8b2fcedc9997cd27dd5ed7bef5a415002c4e866d2c6675bf6b8a6b9d11d81f",
+   "source": "build/sprites/rifthollow/exports/frames/wade/e/rifthollow_wade_e_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-east/frame_00.png": {
+   "sha256": "0d91e02038833d1b0cb199927a9412baecc2f6c5d1cef6cb2e89b39a4cd216e2",
+   "source": "build/sprites/rifthollow/exports/frames/wade/se/rifthollow_wade_se_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-east/frame_01.png": {
+   "sha256": "495edfbc3c68d73b2912d1347328bf7248c6dd7352d862767ade00450f70cf5c",
+   "source": "build/sprites/rifthollow/exports/frames/wade/se/rifthollow_wade_se_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-east/frame_02.png": {
+   "sha256": "c07abcf8d1b3d14d36a7e20d921affc5957750ca263b57cf3ea65928e327b93c",
+   "source": "build/sprites/rifthollow/exports/frames/wade/se/rifthollow_wade_se_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-east/frame_03.png": {
+   "sha256": "7f221b8965d71666c93e70073f1d05c8cae96851c52ed9d7bf495f036c5d8a8f",
+   "source": "build/sprites/rifthollow/exports/frames/wade/se/rifthollow_wade_se_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-east/frame_04.png": {
+   "sha256": "01b54a7b1d48c16dfc7fee25b45a7cb13838d3a07e47b868bad9f669229749bd",
+   "source": "build/sprites/rifthollow/exports/frames/wade/se/rifthollow_wade_se_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-east/frame_05.png": {
+   "sha256": "16523fe492b1f6973ff33f0a869c2e266ebc855b922901989bde82cf69b48a4c",
+   "source": "build/sprites/rifthollow/exports/frames/wade/se/rifthollow_wade_se_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-east/frame_06.png": {
+   "sha256": "0a8dca306a6876e33c6bc50ce1f1b2e7c8f4e44b8bfc41413a1f8cc9a840afda",
+   "source": "build/sprites/rifthollow/exports/frames/wade/se/rifthollow_wade_se_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-east/frame_07.png": {
+   "sha256": "2117333222f89e42632c96ab66036d739ab54b20e63f5427d195869f7d671f0c",
+   "source": "build/sprites/rifthollow/exports/frames/wade/se/rifthollow_wade_se_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south/frame_00.png": {
+   "sha256": "0d7cd6abc19e3ca3e02c4598fa1dfdcb6efe18b11b588b3fbf1ac362fc4b885e",
+   "source": "build/sprites/rifthollow/exports/frames/wade/s/rifthollow_wade_s_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south/frame_01.png": {
+   "sha256": "25915fffb40830b80555c99929ad3b31391713fbca65a71fbbcd8e62799fac1c",
+   "source": "build/sprites/rifthollow/exports/frames/wade/s/rifthollow_wade_s_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south/frame_02.png": {
+   "sha256": "4ef19f929338e94309806e40d7fadabe451a7aedfc5c2f320ed05c13650dbdfc",
+   "source": "build/sprites/rifthollow/exports/frames/wade/s/rifthollow_wade_s_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south/frame_03.png": {
+   "sha256": "d8309f3e2dd3b02b8825499f796f06e346b94d8e4532c403fe39d9a678b6cd14",
+   "source": "build/sprites/rifthollow/exports/frames/wade/s/rifthollow_wade_s_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south/frame_04.png": {
+   "sha256": "690c1c3bd899b98729103b0026090c0a98535fb648191293595a4c3d56427396",
+   "source": "build/sprites/rifthollow/exports/frames/wade/s/rifthollow_wade_s_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south/frame_05.png": {
+   "sha256": "a10a3c0ef88abe8e666567ca3dbb88dd1636d7a8b091218f1c0284dfd8235586",
+   "source": "build/sprites/rifthollow/exports/frames/wade/s/rifthollow_wade_s_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south/frame_06.png": {
+   "sha256": "4ff7713ff3e0a08b2fab34a1918defb24d4e3db2f19bc215e2e034f9c1baed5b",
+   "source": "build/sprites/rifthollow/exports/frames/wade/s/rifthollow_wade_s_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south/frame_07.png": {
+   "sha256": "bbcb4d3415396306f744f89530749d4a3f0c805f79b73696da8f8704205b7037",
+   "source": "build/sprites/rifthollow/exports/frames/wade/s/rifthollow_wade_s_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-west/frame_00.png": {
+   "sha256": "7243be7401be10531fbec8ee13320d025551631d121fec81afc4b902c4d691e0",
+   "source": "build/sprites/rifthollow/exports/frames/wade/sw/rifthollow_wade_sw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-west/frame_01.png": {
+   "sha256": "39e5e2e34585768b4de53a081c85c7cc5e30e3c9c972f39eb10075f2697c6d29",
+   "source": "build/sprites/rifthollow/exports/frames/wade/sw/rifthollow_wade_sw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-west/frame_02.png": {
+   "sha256": "13030c73d57b0780ca6dd8f2a5c83984f81f138f05b815bd684801b1ca98bccf",
+   "source": "build/sprites/rifthollow/exports/frames/wade/sw/rifthollow_wade_sw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-west/frame_03.png": {
+   "sha256": "91b04b20d5206964475060c06af3fa6ddcb1f08b74c2ee3c4b79d388b0d0d018",
+   "source": "build/sprites/rifthollow/exports/frames/wade/sw/rifthollow_wade_sw_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-west/frame_04.png": {
+   "sha256": "111a7b25b8d851e21fe09151eecb21442b2dee155185e8c64c35441346bb02ad",
+   "source": "build/sprites/rifthollow/exports/frames/wade/sw/rifthollow_wade_sw_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-west/frame_05.png": {
+   "sha256": "b02711912d134c8653663919e7907f039cbc3d17c1b68c74922d52cc847ac16b",
+   "source": "build/sprites/rifthollow/exports/frames/wade/sw/rifthollow_wade_sw_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-west/frame_06.png": {
+   "sha256": "aa37795901f9eeec8bf64043b900892aa4b4f947297f5060ce1fb4d7660b7ade",
+   "source": "build/sprites/rifthollow/exports/frames/wade/sw/rifthollow_wade_sw_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/south-west/frame_07.png": {
+   "sha256": "3a64ce55fd0b2f50a23d4b4af0b0cb00d4c6cf46ee71f4a058a16abcf9122d7f",
+   "source": "build/sprites/rifthollow/exports/frames/wade/sw/rifthollow_wade_sw_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/west/frame_00.png": {
+   "sha256": "2f874642e1431143cfe0c6e41a9b78fd5900ce8cebf8d931194a7e2895c65015",
+   "source": "build/sprites/rifthollow/exports/frames/wade/w/rifthollow_wade_w_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/west/frame_01.png": {
+   "sha256": "7f166a6195540df3cdf8920c611d74d355fa1e928e586ae43da03d33000fe970",
+   "source": "build/sprites/rifthollow/exports/frames/wade/w/rifthollow_wade_w_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/west/frame_02.png": {
+   "sha256": "c1584f0959f27f25af8a28cc61b8072a943d0dce628e9c48e2c6f544bdec096f",
+   "source": "build/sprites/rifthollow/exports/frames/wade/w/rifthollow_wade_w_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/west/frame_03.png": {
+   "sha256": "030253e24b8e1e0a2240a57b7a8ab1847b109e492632c20942521fa0ebea28a4",
+   "source": "build/sprites/rifthollow/exports/frames/wade/w/rifthollow_wade_w_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/west/frame_04.png": {
+   "sha256": "1af91fa36e77c10856ae5eb8e433f77fee978fa416171226f412bcf458e8c010",
+   "source": "build/sprites/rifthollow/exports/frames/wade/w/rifthollow_wade_w_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/west/frame_05.png": {
+   "sha256": "3df4abeb9f204fc71e49818c90e90979dd37181741817cc3f1efb7a181e61dcb",
+   "source": "build/sprites/rifthollow/exports/frames/wade/w/rifthollow_wade_w_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/west/frame_06.png": {
+   "sha256": "06423064d83305e57253e81fa4719cc84aa403e85c7713efa1d3f2cd30d88afa",
+   "source": "build/sprites/rifthollow/exports/frames/wade/w/rifthollow_wade_w_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/west/frame_07.png": {
+   "sha256": "89af09776ad8dbf5ca8a5c1af6070bd2593c78b3fd5cea9fa912435104d23757",
+   "source": "build/sprites/rifthollow/exports/frames/wade/w/rifthollow_wade_w_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-west/frame_00.png": {
+   "sha256": "4d8fb8fcde27a69d279a8ce0cbab3a5a52a02ffba162ecbd64029fad921ccfd0",
+   "source": "build/sprites/rifthollow/exports/frames/wade/nw/rifthollow_wade_nw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-west/frame_01.png": {
+   "sha256": "5696495433a0ef85e0314562bf9216bde1169331c036843557ef2af91d0d3bac",
+   "source": "build/sprites/rifthollow/exports/frames/wade/nw/rifthollow_wade_nw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-west/frame_02.png": {
+   "sha256": "16838d6364a9496f392d954cee9edf06c60e3e71de13cda541a0ab0cdb8bf04f",
+   "source": "build/sprites/rifthollow/exports/frames/wade/nw/rifthollow_wade_nw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-west/frame_03.png": {
+   "sha256": "4c4cd3ae490852b8084a77dd25d8456594dd55dc404ebfe18ba4fd5b086d2452",
+   "source": "build/sprites/rifthollow/exports/frames/wade/nw/rifthollow_wade_nw_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-west/frame_04.png": {
+   "sha256": "24be27826ba41f5d9d2bc92d44d7f03e07ab60734c2bb9562e45c1a42cc8bbe9",
+   "source": "build/sprites/rifthollow/exports/frames/wade/nw/rifthollow_wade_nw_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-west/frame_05.png": {
+   "sha256": "290105bc34a617cbe846a8bad6f5b268c4061df8ff1fdbbffe2aa23d134a6d5e",
+   "source": "build/sprites/rifthollow/exports/frames/wade/nw/rifthollow_wade_nw_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-west/frame_06.png": {
+   "sha256": "fec12e662e8ccb867f8c37945cd8604d1174ba6d5f2524f2770f923fef913385",
+   "source": "build/sprites/rifthollow/exports/frames/wade/nw/rifthollow_wade_nw_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade/north-west/frame_07.png": {
+   "sha256": "52ec20037ee3623ff7fd1575ff63abf0c82ca22ed21b5d15673a91e83c02c255",
+   "source": "build/sprites/rifthollow/exports/frames/wade/nw/rifthollow_wade_nw_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/north/frame_00.png": {
+   "sha256": "5a92af38f608123720899190995aea8d6363fc9af66128177f496833f2ffa735",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/n/rifthollow_wade_idle_n_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/north/frame_01.png": {
+   "sha256": "c43b54b4bf3fa798e7503b1632c4a2e0636a4932e65e21aa83410d04fc06fe71",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/n/rifthollow_wade_idle_n_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/north/frame_02.png": {
+   "sha256": "1801339a41bd01af4bbaf80f11c5ced7564d5b7e636283db5fe94ab02d6896ef",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/n/rifthollow_wade_idle_n_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/north/frame_03.png": {
+   "sha256": "8fcd9f42c375829349dee09c9895c38909cb6b459c858cfdb35c7b18235e0257",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/n/rifthollow_wade_idle_n_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/north-east/frame_00.png": {
+   "sha256": "5959048b7c6156ec7c183bfc5beeaff1fcc92d09538c0813b2498579dbb13ce2",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/ne/rifthollow_wade_idle_ne_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/north-east/frame_01.png": {
+   "sha256": "be68badecab19f0f8ed129b536c0ab491b71e0aa9eec57fa097633a81eee45a1",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/ne/rifthollow_wade_idle_ne_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/north-east/frame_02.png": {
+   "sha256": "85a64a1b3c797b28f039ff62e14f751cb487762d588adbefe2c5f4e35f863ea5",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/ne/rifthollow_wade_idle_ne_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/north-east/frame_03.png": {
+   "sha256": "5ae90c67b1464768091d2d8f839c29f3624aadea6d59dd5137212e2082852e83",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/ne/rifthollow_wade_idle_ne_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/east/frame_00.png": {
+   "sha256": "514415229062371bd91c02808d5b4efdeffce37684b0101ecfbb748d3769ae1d",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/e/rifthollow_wade_idle_e_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/east/frame_01.png": {
+   "sha256": "246f6fe6a989cfc7161ad35460e5d736cd6f8c0c6d55551ed14260243e9cebf8",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/e/rifthollow_wade_idle_e_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/east/frame_02.png": {
+   "sha256": "f6d55892a641e5bd05fb32c8dc49d934e8edf43afef353ae49f260ab65b2cc82",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/e/rifthollow_wade_idle_e_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/east/frame_03.png": {
+   "sha256": "a4b1cdc0d5196b8e65729a38820db4c00e8ea1db74ef73102e22654a3ec3ec44",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/e/rifthollow_wade_idle_e_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/south-east/frame_00.png": {
+   "sha256": "0bb17f3c532457e7aec1d7163cab8f965b9a0a8df4a26683d6c1d05905fce8cc",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/se/rifthollow_wade_idle_se_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/south-east/frame_01.png": {
+   "sha256": "39a18a6e4523f4f1fbf88cf8f332a37d986b5df83294f52dc4c3e7e85df5fb06",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/se/rifthollow_wade_idle_se_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/south-east/frame_02.png": {
+   "sha256": "34ce6b09577f7da419e3981c689f106efb733e5781d8a56291ab9ba9b6d7a2c6",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/se/rifthollow_wade_idle_se_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/south-east/frame_03.png": {
+   "sha256": "6807f545a61b6330b44bb8b03659e862cb61053f57bbfc2dd0112c0f48a10224",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/se/rifthollow_wade_idle_se_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/south/frame_00.png": {
+   "sha256": "6d2f564c9f25ccbfc12726f635354e77570021fb620f4e4d115f1b7a64d14a53",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/s/rifthollow_wade_idle_s_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/south/frame_01.png": {
+   "sha256": "b35b3f4ccf00cba255141a5e824876b2dad372b1ecb7bf671d2d4824846e0ecf",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/s/rifthollow_wade_idle_s_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/south/frame_02.png": {
+   "sha256": "df9fa61cb96d52cd821a17664baa45e619263af8e13786f4bada9c6a8bf7e1cf",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/s/rifthollow_wade_idle_s_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/south/frame_03.png": {
+   "sha256": "4e8acbafb2d09a4023a6509860389e364dbe454c161cd2845e3ea58f76e17206",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/s/rifthollow_wade_idle_s_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/south-west/frame_00.png": {
+   "sha256": "f887ffe10c00ec7a3e8838461afbcde01e95f407d17aaf8c4ed53440406ce009",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/sw/rifthollow_wade_idle_sw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/south-west/frame_01.png": {
+   "sha256": "310b08fc06e5ad0b7045b6ec807bf7663a268a029de5eacd45fc8af9335ba722",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/sw/rifthollow_wade_idle_sw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/south-west/frame_02.png": {
+   "sha256": "36f96b3e8803f1334876ab3642cb7cc0eb55cf59fabd49dde400a097ff1d6ab3",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/sw/rifthollow_wade_idle_sw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/south-west/frame_03.png": {
+   "sha256": "6ee914a241afa770a51db5a50372769a75e942367252690fa97c901212bc529b",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/sw/rifthollow_wade_idle_sw_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/west/frame_00.png": {
+   "sha256": "538acaaee32efe9895d2fd084cf7742e0d2afc198216aa04843be2ed09b7db93",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/w/rifthollow_wade_idle_w_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/west/frame_01.png": {
+   "sha256": "a5a7558f07e0d03eaeaac2cbc19872098951327cf8846ca1ffba03d8fcde3d78",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/w/rifthollow_wade_idle_w_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/west/frame_02.png": {
+   "sha256": "e51e0a449d69f471b0bcb8efa4dec73b894976bd794847cb93f567ecfc1fe1b2",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/w/rifthollow_wade_idle_w_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/west/frame_03.png": {
+   "sha256": "59ddc92a788bee653b678491b80b18090fe1a494f1eac769d202c8e36b3f117a",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/w/rifthollow_wade_idle_w_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/north-west/frame_00.png": {
+   "sha256": "9d5abe8ac6787b8319ff70a7ff232453a11f745f764e0efe7af7ef89ddae4559",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/nw/rifthollow_wade_idle_nw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/north-west/frame_01.png": {
+   "sha256": "eba68deab2a3173255469c8d177a00c100b566cf67edff51771bc6298039acdd",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/nw/rifthollow_wade_idle_nw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/north-west/frame_02.png": {
+   "sha256": "ccff27f718b77d92f3076ce27ee4b400d2e0fe35847bfc45ce9141400210b105",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/nw/rifthollow_wade_idle_nw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/wade_idle/north-west/frame_03.png": {
+   "sha256": "a3a349d16a8ff7103d452c082dde9e5ae20785889fea1c419ff286b2b5db0299",
+   "source": "build/sprites/rifthollow/exports/frames/wade_idle/nw/rifthollow_wade_idle_nw_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north/frame_00.png": {
+   "sha256": "59d4353a1110b700a0de5f46bab9840f80291b2fb7833789a053686a779e706e",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/n/rifthollow_trudge_n_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north/frame_01.png": {
+   "sha256": "14ec8d2e4e8c690049fdf437651e8176f25d1232d5ca13e3c460433a97ac0e4e",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/n/rifthollow_trudge_n_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north/frame_02.png": {
+   "sha256": "65b6f87ef839f1a1a37a779ffd5f2b80ff2f0e55ee7430b55b33e44585ccb5b2",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/n/rifthollow_trudge_n_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north/frame_03.png": {
+   "sha256": "f1e36304af5e1c965daa4cb5bf84bad37400b72600a1aa4dd5aff51c55dca696",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/n/rifthollow_trudge_n_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north/frame_04.png": {
+   "sha256": "4ece3b45a312d4c13370fd9e18d111c803c757e61f793a74a56228f728b9f812",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/n/rifthollow_trudge_n_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north/frame_05.png": {
+   "sha256": "69f7c88d78325014aa9ff81b1741929b7e73d34b301835bbe78837fe9af7796e",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/n/rifthollow_trudge_n_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north/frame_06.png": {
+   "sha256": "5258d8efea03e4bef626be44dad9d48479df3ff2468319ee881883659fede027",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/n/rifthollow_trudge_n_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north/frame_07.png": {
+   "sha256": "f3cd08110fbcfdec6f41573b176e88d2c3331ee4012aab9f3b68e1228270fb0c",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/n/rifthollow_trudge_n_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-east/frame_00.png": {
+   "sha256": "55d1cb88af7c571f74de5e233415477ee75fd60dbf9ae04878310b9e836d3f1c",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/ne/rifthollow_trudge_ne_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-east/frame_01.png": {
+   "sha256": "e21b395fe704c61763de25da016895ad0cf6e1583c04cdc8ecf03233a18b3bb6",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/ne/rifthollow_trudge_ne_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-east/frame_02.png": {
+   "sha256": "1827f4ae9cd9d97765a146cef06783d6aa108af0c1b5b4611205283a086a06dd",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/ne/rifthollow_trudge_ne_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-east/frame_03.png": {
+   "sha256": "ee609125fa19c00d48eaa95db6c8afce97e912d8f238ac2ffe5e4e32ee472a04",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/ne/rifthollow_trudge_ne_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-east/frame_04.png": {
+   "sha256": "6f401ba1f1b3a6f04d5c077441a6b952659fe093957b150fe1cc33d908dada3c",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/ne/rifthollow_trudge_ne_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-east/frame_05.png": {
+   "sha256": "d94483bbd534644a7c88b5abe1e72c46f8a10ee7e4ebfdd1529a6696d9edecf5",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/ne/rifthollow_trudge_ne_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-east/frame_06.png": {
+   "sha256": "23a80adab2d27f2cc612096717ee62c45f66223e3941f881c1cac3606a903d6a",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/ne/rifthollow_trudge_ne_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-east/frame_07.png": {
+   "sha256": "dbba77d039625ac829f6971d538340956357c20c63152a6ff74bcc2f7348810f",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/ne/rifthollow_trudge_ne_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/east/frame_00.png": {
+   "sha256": "3d2a7cad174048fb0a8362455f3959f565df5b319f1e073df4bcda3386c1c7d1",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/e/rifthollow_trudge_e_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/east/frame_01.png": {
+   "sha256": "7800db5ecccfa822d7a079ef216a2bf612561ba79b21a1f89c69ed2ae8cadcb7",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/e/rifthollow_trudge_e_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/east/frame_02.png": {
+   "sha256": "390ba03e3265421c29eebcf970844707b8924eced76ce92aba5cfe52c79874a4",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/e/rifthollow_trudge_e_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/east/frame_03.png": {
+   "sha256": "1314441dcdab6aa0e51189619a67772f3b69f1e0861a2a663983b2358151d63f",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/e/rifthollow_trudge_e_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/east/frame_04.png": {
+   "sha256": "9cddda2feaec02a41453898705a6f32d40d0324b626aec2ae06e0dba187ddffd",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/e/rifthollow_trudge_e_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/east/frame_05.png": {
+   "sha256": "e7b796c07e24b009f53e494c641db0b1eb0ddf3a669bfdf292ba2430554b79d6",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/e/rifthollow_trudge_e_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/east/frame_06.png": {
+   "sha256": "fead2dd78624a775b6dc8ffa62867be19e2c4aec7693223da6bb50b2b671465e",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/e/rifthollow_trudge_e_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/east/frame_07.png": {
+   "sha256": "45e030808eefa4d3caa341868cfb18549f37accfd3cae62b1a4509ee18b5d650",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/e/rifthollow_trudge_e_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-east/frame_00.png": {
+   "sha256": "aafb07d469a650c8e44bf80e367d9af30b38a423bcf69bd1dd2566ea752c56ea",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/se/rifthollow_trudge_se_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-east/frame_01.png": {
+   "sha256": "7081a66e2edce164a00e80a65cab09431a6f9d224c8ae9f704315cd38883ed02",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/se/rifthollow_trudge_se_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-east/frame_02.png": {
+   "sha256": "11b6bff73e67d7975bb0846e0d6399014979237c3d2053ca0ed75b65a8af503f",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/se/rifthollow_trudge_se_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-east/frame_03.png": {
+   "sha256": "5ea1855c630f60687ccc772111245550253aa7ed14c0af4adb91fac16690b122",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/se/rifthollow_trudge_se_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-east/frame_04.png": {
+   "sha256": "01f22e50f7b818429ecf0aa7abcb3f4a2ad1ad649b7972fd88635950ba643eca",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/se/rifthollow_trudge_se_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-east/frame_05.png": {
+   "sha256": "5555ae98356f6a9560feb58bf04d85b0a91ae08ed93ebeeaf23cd17c4d079b03",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/se/rifthollow_trudge_se_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-east/frame_06.png": {
+   "sha256": "7e3444789ec3aab26e18b64136e166e1c16898aa70e6a33ba501ae604193679b",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/se/rifthollow_trudge_se_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-east/frame_07.png": {
+   "sha256": "a37928ffe1014406269c6ccd957337cf5fee34edaaee18a8da4bb8655e544c3d",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/se/rifthollow_trudge_se_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south/frame_00.png": {
+   "sha256": "50ec181a7e66ad4b534e0dfbabbb11747c1adabe6af08126e6028e907467c4d2",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/s/rifthollow_trudge_s_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south/frame_01.png": {
+   "sha256": "ae9b4018eeead2e77e9d72d590eb63c2620968b613e41be4ccb9cdd2cd13afd4",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/s/rifthollow_trudge_s_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south/frame_02.png": {
+   "sha256": "df5d76b294584256d0882e7728b30c1d74bdce2a372b909307ba6f7c083f35db",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/s/rifthollow_trudge_s_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south/frame_03.png": {
+   "sha256": "b62ce8421f583dba98661d8906821b90b76bbafa9deedd8aee6796337162e807",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/s/rifthollow_trudge_s_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south/frame_04.png": {
+   "sha256": "1e474ad4273ddf33ef6d8f21f0d32fb33e91364018bb230bc68cea881511a1ba",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/s/rifthollow_trudge_s_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south/frame_05.png": {
+   "sha256": "53c284d91683da4fcdabfd1cd1d3d877d5f78be5e815a2a380fb1a619f35ea06",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/s/rifthollow_trudge_s_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south/frame_06.png": {
+   "sha256": "44bd8aabd50505341c61d84ef7427a982196d4cb001e6eb7cde9f1f129dbaf98",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/s/rifthollow_trudge_s_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south/frame_07.png": {
+   "sha256": "eba677466a9fb78af7e12c1a6378eed4cbd60acee455d8f719a73dcb90ae9ed0",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/s/rifthollow_trudge_s_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-west/frame_00.png": {
+   "sha256": "d7a3c04b75112048eca43a6604d8b01676641fdd38bc82a8a3b028ce373bfdfd",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/sw/rifthollow_trudge_sw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-west/frame_01.png": {
+   "sha256": "5ee95f9ec8d3907dbc0158716d40c977b0a94cf3a5389e0b2d11691b583d8320",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/sw/rifthollow_trudge_sw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-west/frame_02.png": {
+   "sha256": "bdd81a7dee39dc2081eb5bcb021a88b2b880952c7c50b75e60e21f80daa28eca",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/sw/rifthollow_trudge_sw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-west/frame_03.png": {
+   "sha256": "b743e074e7c34cade232bca132a05f2a0065d52ff16f10814703aaca65da7f4b",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/sw/rifthollow_trudge_sw_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-west/frame_04.png": {
+   "sha256": "32b8eb302e3a403a29b54616a76ba2648f41b9fbc5601692b50fbaf9e3190245",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/sw/rifthollow_trudge_sw_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-west/frame_05.png": {
+   "sha256": "391e92457221432f35392088d6337992436a6427eea12721192c9b89308ee03e",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/sw/rifthollow_trudge_sw_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-west/frame_06.png": {
+   "sha256": "ef669e1314280871974b3018a88f7fb482aff23c9908048fb36a40061056df25",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/sw/rifthollow_trudge_sw_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/south-west/frame_07.png": {
+   "sha256": "d50554e890a5388673b96dc0b2b79721702e59687b0998e03acd6ca47812ba08",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/sw/rifthollow_trudge_sw_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/west/frame_00.png": {
+   "sha256": "765c16b3d11f579659c6c7ea3ac6bee14aaef8d808dafd79c5f2e1df52637d1f",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/w/rifthollow_trudge_w_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/west/frame_01.png": {
+   "sha256": "8b883c3c747fea568c25de6dfc5572a5ef68ab3203c6d99ad711245d7fc49594",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/w/rifthollow_trudge_w_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/west/frame_02.png": {
+   "sha256": "f18c5361b16e0422685b1da9de2608e370d4643e18ed505338f27dd89f706e1f",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/w/rifthollow_trudge_w_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/west/frame_03.png": {
+   "sha256": "f9264ac8947d73931e3b87213bb25d6ca2e454bfdd5c6d6c6154ec01f18bd13c",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/w/rifthollow_trudge_w_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/west/frame_04.png": {
+   "sha256": "b55112173dd10e2f6458744f5f20249dd16286cd34ea60353d771108e36b0500",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/w/rifthollow_trudge_w_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/west/frame_05.png": {
+   "sha256": "0644d3dbc2ecd6e32f8dacab192e45307d97510b639633a8bb30818ea7dcd9ff",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/w/rifthollow_trudge_w_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/west/frame_06.png": {
+   "sha256": "974861ed13c780e4b84f0b60eba7d09de5ea7e34d2436ffeb4215cea1ccf47dd",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/w/rifthollow_trudge_w_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/west/frame_07.png": {
+   "sha256": "07c55e8d0b731962ea4cf5e63020307b94e5ac52fa790738d59ae96ecb262cab",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/w/rifthollow_trudge_w_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-west/frame_00.png": {
+   "sha256": "f0d7fd0b7359cedb0f177538b6182bccc1d05792847d584cbe2b542b21f5529f",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/nw/rifthollow_trudge_nw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-west/frame_01.png": {
+   "sha256": "cd27271fa0691617eb1a66233a35e40297e44cd44a4589621ebf5da5a43c8620",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/nw/rifthollow_trudge_nw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-west/frame_02.png": {
+   "sha256": "6a4fac2b728d4fbe5dc75b1db5652de14a3b64dc4e0b9af095411a7ddff787c3",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/nw/rifthollow_trudge_nw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-west/frame_03.png": {
+   "sha256": "cb9491849a733982c676bad2cd564bb75ba5743f2d0c84eba553658c4e8cb2c4",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/nw/rifthollow_trudge_nw_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-west/frame_04.png": {
+   "sha256": "a956e7e9c3131d0c4417ce4ffbafb813599939c4883a40868329702414cdd2d0",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/nw/rifthollow_trudge_nw_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-west/frame_05.png": {
+   "sha256": "1b6f99358247b64450fffcc271e39bcafb8a039edf91cac8442e825096119bdd",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/nw/rifthollow_trudge_nw_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-west/frame_06.png": {
+   "sha256": "ee0f366714df8757aedc8173dbe60c2642f6a05848d07d60b35fd7fc2d50b6ae",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/nw/rifthollow_trudge_nw_006.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/trudge/north-west/frame_07.png": {
+   "sha256": "41aa7b7c4043ad8a941679fde9d83ebed094bbefd2512dd5321c03ab0025d548",
+   "source": "build/sprites/rifthollow/exports/frames/trudge/nw/rifthollow_trudge_nw_007.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/north/frame_00.png": {
+   "sha256": "2a487a993558a945fdcfbba0228f2eb0324164dfe5bfa725fa47f3ff6287f03a",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/n/rifthollow_stagger_n_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/north/frame_01.png": {
+   "sha256": "1c40d8167edebb91912ab9f659d625e00415c348b32036c78dfd51cee4063966",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/n/rifthollow_stagger_n_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/north/frame_02.png": {
+   "sha256": "27ae3fe271e4eb0516381abea7fd72681916231aa0dd635c1661bc20c50a5bdb",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/n/rifthollow_stagger_n_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/north/frame_03.png": {
+   "sha256": "4bfebe3466ed08a1fb38b88f2bdb6b9cdc1e1022f63d1f7d2d0478f25c1479cf",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/n/rifthollow_stagger_n_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/north-east/frame_00.png": {
+   "sha256": "8d4e5927ab998808ecdd75f1e667aaadc04f5059ff461ab36b138a4393dc47de",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/ne/rifthollow_stagger_ne_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/north-east/frame_01.png": {
+   "sha256": "8a4ba32062ffc54a59cb2fc540897606786f7f7db9d600e9264947e798fddff8",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/ne/rifthollow_stagger_ne_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/north-east/frame_02.png": {
+   "sha256": "28ba31aa912ee021d65868992d10f0c0c71f0e11087efae948d1b3de3a2be705",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/ne/rifthollow_stagger_ne_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/north-east/frame_03.png": {
+   "sha256": "02af07e3145d01bd988465610f680e7413dcdb6078b223d4410ab00950b249c7",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/ne/rifthollow_stagger_ne_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/east/frame_00.png": {
+   "sha256": "208009dbe478146ca32f34e72d7a5997e83c13ae87d370757377a36e541b569b",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/e/rifthollow_stagger_e_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/east/frame_01.png": {
+   "sha256": "7b0c2d7253fadea55426786ed0416d424f907e2793388315fbc4a13568c4e7a0",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/e/rifthollow_stagger_e_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/east/frame_02.png": {
+   "sha256": "68245b96f24c4de383f76eeeac784427b049a83712b11b179adc6e95b2a6c0a4",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/e/rifthollow_stagger_e_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/east/frame_03.png": {
+   "sha256": "8bb019c36954b5ce0c5d15ce190cb09b1df51a25de5b477441b1c02341d2abc6",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/e/rifthollow_stagger_e_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/south-east/frame_00.png": {
+   "sha256": "2c93533f474c716e92fbe191ff276fcdfbe9dae91ecf163dbb0f9c34040ac760",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/se/rifthollow_stagger_se_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/south-east/frame_01.png": {
+   "sha256": "7aeec6b08e07582a443256ac5b23a1773dedbd15f5563cd6c54ddfcf40b94d6f",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/se/rifthollow_stagger_se_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/south-east/frame_02.png": {
+   "sha256": "eacdb1d4732be73bfa6f6faafaa38d6ec396096edee8b56987337a8002e36c57",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/se/rifthollow_stagger_se_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/south-east/frame_03.png": {
+   "sha256": "d55c07d96913bfc603e6963616354d14570b6a1429d5c34eb125c094a2b1a93a",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/se/rifthollow_stagger_se_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/south/frame_00.png": {
+   "sha256": "9ad2b96db063f9258dffc812fc7f2f03533230e731b58e4973f220c4a6801f1d",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/s/rifthollow_stagger_s_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/south/frame_01.png": {
+   "sha256": "1fdab5a1493c99028d9a5611f98aeba257d7da930d0ca31dbb7f1e552cba1f05",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/s/rifthollow_stagger_s_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/south/frame_02.png": {
+   "sha256": "1fd40545ecab63254e785af1dcfd9b55a9cec62acd67758dc06faf43cd7f1e39",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/s/rifthollow_stagger_s_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/south/frame_03.png": {
+   "sha256": "9a53227b8755a869dc90d434a0256e5123454ed2536116dc9f0cbe51ecc1efb9",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/s/rifthollow_stagger_s_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/south-west/frame_00.png": {
+   "sha256": "95fc8b6549c749c66d2d5eb4b76ec937ecf6cc044333cb099456a144abfe9407",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/sw/rifthollow_stagger_sw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/south-west/frame_01.png": {
+   "sha256": "399a6a70f131cc8e1aa3919aeb5ddd20f73048bd87e25fea2f08e7d301144eb9",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/sw/rifthollow_stagger_sw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/south-west/frame_02.png": {
+   "sha256": "dd16e0b1afc3c3a72ebdfc6e7aa8f635d050ccfe204b4121b60148375f2f96ec",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/sw/rifthollow_stagger_sw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/south-west/frame_03.png": {
+   "sha256": "1f58efb50dd9661a7493f8a7558408f1b819a3b8f544039cff7dadf6c4749937",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/sw/rifthollow_stagger_sw_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/west/frame_00.png": {
+   "sha256": "6b2ae5695e1ca07604b2a974d8df8e945b2d1d2fea72f3fe753d5a31dfc497df",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/w/rifthollow_stagger_w_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/west/frame_01.png": {
+   "sha256": "3f352eacb06248f221ea768359ebe45a5f0328d01535b36e168939b4edbfce3a",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/w/rifthollow_stagger_w_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/west/frame_02.png": {
+   "sha256": "02f5e334d6d91ba846747be5cf63e575f5f889c84f8d55eb86d567bc8b08600a",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/w/rifthollow_stagger_w_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/west/frame_03.png": {
+   "sha256": "27d623f9fb4799170d23db51c9d0f9a1269abca2d1eb647f6b047adac872a585",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/w/rifthollow_stagger_w_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/north-west/frame_00.png": {
+   "sha256": "48b3f120d9d43d251efe4a41eb7b591e22a10577990b61dc048530a4a0e1bf8b",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/nw/rifthollow_stagger_nw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/north-west/frame_01.png": {
+   "sha256": "6916edb4bc3a0ca2fc7a679b29ef19b4a0a120654911daec3bd106eeb9bc3e02",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/nw/rifthollow_stagger_nw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/north-west/frame_02.png": {
+   "sha256": "705821a5d75145816635de2e5ee343e28b011045117ed0d4ed85a23c83065f56",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/nw/rifthollow_stagger_nw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/stagger/north-west/frame_03.png": {
+   "sha256": "8aa7b1e3d6c641bc01a65dd0560abf2c7225e5d8a43dc69bf937505c57c3940c",
+   "source": "build/sprites/rifthollow/exports/frames/stagger/nw/rifthollow_stagger_nw_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/north/frame_00.png": {
+   "sha256": "a1babf4827763c0d76144141a7d0531531bf8e5a85d86bcf31e2737c6fa4c07e",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/n/rifthollow_knockback_n_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/north/frame_01.png": {
+   "sha256": "2ac12bc15013edd987659839645971e36d714329a676fc403166a393cede8bd7",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/n/rifthollow_knockback_n_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/north/frame_02.png": {
+   "sha256": "1e7039245e552f100b0ba4253dadf07fd7dc06ad1ed89be944ecb12d3ddfd776",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/n/rifthollow_knockback_n_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/north-east/frame_00.png": {
+   "sha256": "236fbae91f1ecfc009cd7fe4fe657461dcadc60092f00405739bee378f873b85",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/ne/rifthollow_knockback_ne_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/north-east/frame_01.png": {
+   "sha256": "966e2d4ec7abefa7c86abc6f7a3ddfc009de5f2811b8a7c67da78962bd9852e5",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/ne/rifthollow_knockback_ne_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/north-east/frame_02.png": {
+   "sha256": "13e2c3c7a37d71e070fa798130a55ba3d7421d35cb687085969234c6ab894bb4",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/ne/rifthollow_knockback_ne_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/east/frame_00.png": {
+   "sha256": "4af763e13fa61adc9d945caf2e3cefdd93610d545d6f8c3723895473081b650d",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/e/rifthollow_knockback_e_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/east/frame_01.png": {
+   "sha256": "375b03163e6660a37cbb269596d680825623170f2557325a0081a8619512c4f6",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/e/rifthollow_knockback_e_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/east/frame_02.png": {
+   "sha256": "cf5da27d117a893dbacb8a1f9009cc789d8e4c123c27f3c19e91388ae3fd3355",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/e/rifthollow_knockback_e_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/south-east/frame_00.png": {
+   "sha256": "a296989d4a9fa0074ddbd48c6f454bdff389e51531779fc5400c83ea100cf6a0",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/se/rifthollow_knockback_se_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/south-east/frame_01.png": {
+   "sha256": "b5c640721f58c0609b0f2f3dc26ed892382eeccd332990424a2f3c33f092715a",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/se/rifthollow_knockback_se_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/south-east/frame_02.png": {
+   "sha256": "850081a4b7b7463ce34c7c0ae9e6a8d56a38ca1be363cac5ad168d1ba9216a99",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/se/rifthollow_knockback_se_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/south/frame_00.png": {
+   "sha256": "5f93611afbf889fb042b6a3908081d686f805393abbbc3ccd6ce1796f3d2c272",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/s/rifthollow_knockback_s_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/south/frame_01.png": {
+   "sha256": "a921482991450ac773950c514ee07ffb490bab9dfd70f2c426c9da52c021a0fa",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/s/rifthollow_knockback_s_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/south/frame_02.png": {
+   "sha256": "73c84101d644089f385672f10ed532e8954198b2b3ff7bed7fb06137065516fb",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/s/rifthollow_knockback_s_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/south-west/frame_00.png": {
+   "sha256": "16169c2a45b130fc326e9823ac93fbeae399c8968496be064bf721ad9704184e",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/sw/rifthollow_knockback_sw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/south-west/frame_01.png": {
+   "sha256": "3427a131a956346b1599d532a2901b4d8ed3b406c2ed2c4b8802d9f1970dc6d3",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/sw/rifthollow_knockback_sw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/south-west/frame_02.png": {
+   "sha256": "1fdb6bd08ab326268f882f1edacb98cd37ea3920422c00745ddbba961ae0f671",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/sw/rifthollow_knockback_sw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/west/frame_00.png": {
+   "sha256": "e8250b1e9c197e68c0badaa073fea3f07acdc5a5e0c68b430f24b7c70ff27eb0",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/w/rifthollow_knockback_w_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/west/frame_01.png": {
+   "sha256": "c49f1be3822a125b0d7ca7e8ea41d19e65d122962c53e11d1db8b99af2fd1e7b",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/w/rifthollow_knockback_w_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/west/frame_02.png": {
+   "sha256": "a42ad2fee397d7ac474582b4027c863891edf9df04cc8834459e036348b46878",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/w/rifthollow_knockback_w_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/north-west/frame_00.png": {
+   "sha256": "8ee6528901736137018f71043b29c80c81514c507b113098fd61c7309e60dbc5",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/nw/rifthollow_knockback_nw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/north-west/frame_01.png": {
+   "sha256": "03719b3b44d17e04dc932a93895808871b69a386d8fec1e2e48f08da02cbd0df",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/nw/rifthollow_knockback_nw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/knockback/north-west/frame_02.png": {
+   "sha256": "2c6683928cdeb6e78311f085058315a81dd9db5e2dca7c5fa7c95f77eaaab5a6",
+   "source": "build/sprites/rifthollow/exports/frames/knockback/nw/rifthollow_knockback_nw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/north/frame_00.png": {
+   "sha256": "9777fa59529bf4104b83dadec58ae85a68f64df98b07e378588863be1eebef75",
+   "source": "build/sprites/rifthollow/exports/frames/death/n/rifthollow_death_n_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/north/frame_01.png": {
+   "sha256": "db349cc17756312b3e1131afc2c0ac599d9d1d6f8c5c8f4c75cec215a0c84b74",
+   "source": "build/sprites/rifthollow/exports/frames/death/n/rifthollow_death_n_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/north/frame_02.png": {
+   "sha256": "cc26954c763d7fca7fb8e1c58fa914b51b10844d9eeed3b881f302e50c8cd14a",
+   "source": "build/sprites/rifthollow/exports/frames/death/n/rifthollow_death_n_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/north/frame_03.png": {
+   "sha256": "9ce406271ac78ee9ab1ffc2879400816a3d5dc2133c22e7cb08017750041a2c9",
+   "source": "build/sprites/rifthollow/exports/frames/death/n/rifthollow_death_n_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/north/frame_04.png": {
+   "sha256": "28918ee20feb8e87b742762ae1340aa7fa5cf6ea90d352d6bb73ed2a218a97c3",
+   "source": "build/sprites/rifthollow/exports/frames/death/n/rifthollow_death_n_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/north-east/frame_00.png": {
+   "sha256": "46f73d57f7a98f09e4f7e8117e8b323d6eb1329d28ead5643388fa3e61bc2348",
+   "source": "build/sprites/rifthollow/exports/frames/death/ne/rifthollow_death_ne_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/north-east/frame_01.png": {
+   "sha256": "8e97f78094d668756ec3053a0162653199e0727e2516236bba16901eba775b23",
+   "source": "build/sprites/rifthollow/exports/frames/death/ne/rifthollow_death_ne_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/north-east/frame_02.png": {
+   "sha256": "7e82e0a9ca34a9078e93b82baf2b82ad5f69ececef584de23456d40c1f83291c",
+   "source": "build/sprites/rifthollow/exports/frames/death/ne/rifthollow_death_ne_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/north-east/frame_03.png": {
+   "sha256": "0612422f75dec7e11627cec75e933eb8b835c06ca1073c0b65df4f00ae6ae942",
+   "source": "build/sprites/rifthollow/exports/frames/death/ne/rifthollow_death_ne_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/north-east/frame_04.png": {
+   "sha256": "820d56052b30d7c7092cc33916cfd74152f7865625d769204b0be5fbedb34b67",
+   "source": "build/sprites/rifthollow/exports/frames/death/ne/rifthollow_death_ne_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/east/frame_00.png": {
+   "sha256": "9b20686d18dfec8f0b2fea6b714bc17efb4ae74ff9c2db809b95618071d2428b",
+   "source": "build/sprites/rifthollow/exports/frames/death/e/rifthollow_death_e_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/east/frame_01.png": {
+   "sha256": "2fe8f647b8032adf16a7187f50672150cadb5ea43b5301a105061b4e4a1b694a",
+   "source": "build/sprites/rifthollow/exports/frames/death/e/rifthollow_death_e_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/east/frame_02.png": {
+   "sha256": "b1d5f3ac4cbc5598fd639dfecb909ceeeaac7ea829c0a27244351c1fc3d6325d",
+   "source": "build/sprites/rifthollow/exports/frames/death/e/rifthollow_death_e_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/east/frame_03.png": {
+   "sha256": "2c62134b9b8a4d70f04789c48dc94d91b6f8c51562037745abea6371f057008d",
+   "source": "build/sprites/rifthollow/exports/frames/death/e/rifthollow_death_e_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/east/frame_04.png": {
+   "sha256": "1157f4e6233ec8ec08ee0c421f2cb0961603e62976bbed30f402495296915e28",
+   "source": "build/sprites/rifthollow/exports/frames/death/e/rifthollow_death_e_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/south-east/frame_00.png": {
+   "sha256": "51eb6b16f1617c0d032fe820434ad7861728975373b92db0b381b625670d512b",
+   "source": "build/sprites/rifthollow/exports/frames/death/se/rifthollow_death_se_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/south-east/frame_01.png": {
+   "sha256": "65d3650238be81c0d29e4c27823e02c42a16b334bd7e843ad1dcfa2fa0c56f76",
+   "source": "build/sprites/rifthollow/exports/frames/death/se/rifthollow_death_se_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/south-east/frame_02.png": {
+   "sha256": "45bc125ad648583ddad3afd974e4439c60bdecaf5b1ed797ff5015d8f45ae7c3",
+   "source": "build/sprites/rifthollow/exports/frames/death/se/rifthollow_death_se_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/south-east/frame_03.png": {
+   "sha256": "1bbda3262723a0b9ececada3e146964dde05a75ed2e30132a4285b96926e0e77",
+   "source": "build/sprites/rifthollow/exports/frames/death/se/rifthollow_death_se_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/south-east/frame_04.png": {
+   "sha256": "5ca84a1b61d43378d7a2ed49f86422467f9d9a2d600eab24eefc53939719ca56",
+   "source": "build/sprites/rifthollow/exports/frames/death/se/rifthollow_death_se_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/south/frame_00.png": {
+   "sha256": "618c055551cb9459529e30af3f2241f12d1d9b37b8bdbb2141e5bbeb38b4acda",
+   "source": "build/sprites/rifthollow/exports/frames/death/s/rifthollow_death_s_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/south/frame_01.png": {
+   "sha256": "379a0e5b135a018c568dea952a50c5023c0d50b1fe42c4bd711a211df45aa1bd",
+   "source": "build/sprites/rifthollow/exports/frames/death/s/rifthollow_death_s_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/south/frame_02.png": {
+   "sha256": "5d0ef4f34e8a6bf7414035c9683f99bcd49e51f3be87a5d9f78b26ead02299ec",
+   "source": "build/sprites/rifthollow/exports/frames/death/s/rifthollow_death_s_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/south/frame_03.png": {
+   "sha256": "f991b518adc8879de099dbc80764866df7ab9bbe904bdb22a650d037f34a66a7",
+   "source": "build/sprites/rifthollow/exports/frames/death/s/rifthollow_death_s_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/south/frame_04.png": {
+   "sha256": "e5c93454127450613b9a71d6e3692d3d73e74057687c6654c6cd25835c52a285",
+   "source": "build/sprites/rifthollow/exports/frames/death/s/rifthollow_death_s_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/south-west/frame_00.png": {
+   "sha256": "6599f3393c9be78012a79671a07054e6d3a1243db07ffa53950e91b65604b6e2",
+   "source": "build/sprites/rifthollow/exports/frames/death/sw/rifthollow_death_sw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/south-west/frame_01.png": {
+   "sha256": "b52cf075bdab677c5cb7ab03746ddc4cea8bad82ecbd9483eca43a3bd3cde585",
+   "source": "build/sprites/rifthollow/exports/frames/death/sw/rifthollow_death_sw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/south-west/frame_02.png": {
+   "sha256": "e9075f70267179d7b0f7bf718627122e86e6128ac19989b704a4cbb914dd3138",
+   "source": "build/sprites/rifthollow/exports/frames/death/sw/rifthollow_death_sw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/south-west/frame_03.png": {
+   "sha256": "e3c82ecb660a2a9dcfb84d03ba3c11213aaa112fcedd0b58100f80e090f3f4d4",
+   "source": "build/sprites/rifthollow/exports/frames/death/sw/rifthollow_death_sw_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/south-west/frame_04.png": {
+   "sha256": "c605b9a2129f9c33fc1b42eb1dc93e2e4dfb2de4b337de6b6124b262fe669724",
+   "source": "build/sprites/rifthollow/exports/frames/death/sw/rifthollow_death_sw_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/west/frame_00.png": {
+   "sha256": "b31224eeeb751563c3b8d3565083a89740523c8daaab38243d4eb3859c2cdce5",
+   "source": "build/sprites/rifthollow/exports/frames/death/w/rifthollow_death_w_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/west/frame_01.png": {
+   "sha256": "4bdde7c5d2dc854b954279a49ce4dc9fb51f84d08691b6089e27456094830556",
+   "source": "build/sprites/rifthollow/exports/frames/death/w/rifthollow_death_w_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/west/frame_02.png": {
+   "sha256": "a35a5f698ab37136f91fe3b1358ae96e14edce48a7b80636d3f30747ae2671c7",
+   "source": "build/sprites/rifthollow/exports/frames/death/w/rifthollow_death_w_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/west/frame_03.png": {
+   "sha256": "755b07086c089049e42df484c1e9bc26d3ff16ed5afa8f817eeb3334aa9f1a31",
+   "source": "build/sprites/rifthollow/exports/frames/death/w/rifthollow_death_w_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/west/frame_04.png": {
+   "sha256": "f1c809fb5f3dcd180403fe99ae0d8a136e8ccd3a43d1d67f023b4f87f4919eff",
+   "source": "build/sprites/rifthollow/exports/frames/death/w/rifthollow_death_w_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/north-west/frame_00.png": {
+   "sha256": "5e75c3939d2bcec6e5ef12edc1280a8c321ee455065575f05c3e2eb5cd182ce6",
+   "source": "build/sprites/rifthollow/exports/frames/death/nw/rifthollow_death_nw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/north-west/frame_01.png": {
+   "sha256": "15578261739900e4ecb57d825c61e5b94b4a54afe823c8c8f3aa4de914bab9d2",
+   "source": "build/sprites/rifthollow/exports/frames/death/nw/rifthollow_death_nw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/north-west/frame_02.png": {
+   "sha256": "44eafbaa849ded1b3d5aa9805b6fe43dfad37d7881b923759005412d7d97a443",
+   "source": "build/sprites/rifthollow/exports/frames/death/nw/rifthollow_death_nw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/north-west/frame_03.png": {
+   "sha256": "5c00a488a374d517767a416f7d683c9da156aadc36da708a34826f248f57e794",
+   "source": "build/sprites/rifthollow/exports/frames/death/nw/rifthollow_death_nw_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/death/north-west/frame_04.png": {
+   "sha256": "04c534fcae09518e9b9863e2bdd1a65db81c63e19dfff74a1db70c77db152837",
+   "source": "build/sprites/rifthollow/exports/frames/death/nw/rifthollow_death_nw_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/north/frame_00.png": {
+   "sha256": "f72979ab8c6a8f690cb74164321066c96a6054ffe64ae91b1c2f13f17013b54e",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/n/rifthollow_respawn_n_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/north/frame_01.png": {
+   "sha256": "c3f90c50d39c6d11fa89a0a0ec981ef9d986f49c940a2e269cd7db73a4daecac",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/n/rifthollow_respawn_n_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/north/frame_02.png": {
+   "sha256": "ffe573b8fa28f91426eddff12c3c5d4ff7d834dba203e7fc3c84894b223f51a7",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/n/rifthollow_respawn_n_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/north/frame_03.png": {
+   "sha256": "31e140d61fca9bd5f814cad742ed352d62a1fd28fdd11a378153902b5856d20b",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/n/rifthollow_respawn_n_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/north-east/frame_00.png": {
+   "sha256": "ceb421842f31a164bc3a67770f59712c44d1b8dcb12d130096c2fecaebea17f6",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/ne/rifthollow_respawn_ne_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/north-east/frame_01.png": {
+   "sha256": "af30fffe766715a14d590e25957314748a4746a14d67da3e34005c6ee8e0cc87",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/ne/rifthollow_respawn_ne_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/north-east/frame_02.png": {
+   "sha256": "9d479f3727fb1c1c402b7455ba4b1cb2e556e2ea489f5b412c3fff2300751c1f",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/ne/rifthollow_respawn_ne_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/north-east/frame_03.png": {
+   "sha256": "a5d22431b9b43af77c02bc52ff2bfd6e82060abbd39d62bc64e7253a0e9fe6a9",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/ne/rifthollow_respawn_ne_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/east/frame_00.png": {
+   "sha256": "78e6329e694f7706aec8db4efc04b3007028d69baa133f15f7d4387b010cb623",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/e/rifthollow_respawn_e_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/east/frame_01.png": {
+   "sha256": "7d59b8a1ddbcf3926d4c20dd12d5533cdf69d8911534d4df55d650deb32326ea",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/e/rifthollow_respawn_e_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/east/frame_02.png": {
+   "sha256": "508d8b19ff39699ea09e809990f879b2c8dd07c1f79cd45e32c2a8402d369aa2",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/e/rifthollow_respawn_e_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/east/frame_03.png": {
+   "sha256": "421528d9e439aa8adecba52e3a0b5deb0b667ddd338089e4cdc86a1fcfa28f05",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/e/rifthollow_respawn_e_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/south-east/frame_00.png": {
+   "sha256": "fa5296904f569eea9a608c0653a8e4220b19f4cce41719a03babd34cbb39b8fa",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/se/rifthollow_respawn_se_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/south-east/frame_01.png": {
+   "sha256": "715ede27f04beb6a0b25debe07f1f4aac5fb103fbf1754a97406749415452ee5",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/se/rifthollow_respawn_se_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/south-east/frame_02.png": {
+   "sha256": "aeb496d20bec15abe4ad31c87cebba8fbbaa2ce32dbd1a3d99a20ed8d5d6a339",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/se/rifthollow_respawn_se_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/south-east/frame_03.png": {
+   "sha256": "e3cb479e186c085c347a40746b4b5d72e86191f530ba2e8220a60fcb000e3c71",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/se/rifthollow_respawn_se_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/south/frame_00.png": {
+   "sha256": "14aa44a089ddd9b8d258ba24fddae688b7b8053c350ffad49a3235e7da7c837a",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/s/rifthollow_respawn_s_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/south/frame_01.png": {
+   "sha256": "1851ff7083d2124c133347880340bfff495532722cb5e09edc9fb61a6e492237",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/s/rifthollow_respawn_s_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/south/frame_02.png": {
+   "sha256": "f5d66e4933f55d0cf4129241bbb715fccd1efd72cad01a2b3de4cef414cc9bad",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/s/rifthollow_respawn_s_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/south/frame_03.png": {
+   "sha256": "9c8335b3e7d395d64feb04783ec490ca01863007ebc1c065103655fcdd08892b",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/s/rifthollow_respawn_s_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/south-west/frame_00.png": {
+   "sha256": "fca0da078cbecccf3781877d5485760d6afab6785b1da7cf0f80245fbf9fab60",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/sw/rifthollow_respawn_sw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/south-west/frame_01.png": {
+   "sha256": "7611216292ef72d0849e6845dce442138031cf7e63d0823afb794991aa6a1b4c",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/sw/rifthollow_respawn_sw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/south-west/frame_02.png": {
+   "sha256": "3d47541d934338f4c1009f0e033f1a3451149d70c0777390e65cd6e0f109e79f",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/sw/rifthollow_respawn_sw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/south-west/frame_03.png": {
+   "sha256": "7c4f0a3cb03f2fa48478285874d6aa4aaf77f56adf3892dd142905e1bed9a8ed",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/sw/rifthollow_respawn_sw_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/west/frame_00.png": {
+   "sha256": "ac8dcff407079cf2f2fac6ac3c9f6c387c02e11196ec4e7f3333f73aaa402aba",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/w/rifthollow_respawn_w_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/west/frame_01.png": {
+   "sha256": "f048848cdb892f0b3d66c43ffb2c1a1727a45c42b13ac9d5a6435c1ea09f3db9",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/w/rifthollow_respawn_w_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/west/frame_02.png": {
+   "sha256": "a1f5e53cea749e1202e39e2c76feee52128b7ab6ccb7445f8c112bb949310863",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/w/rifthollow_respawn_w_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/west/frame_03.png": {
+   "sha256": "2a204988216e0b61acdfa2ebc6dc8dbeca50a4e3a7590cbc07bd56fecadd8791",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/w/rifthollow_respawn_w_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/north-west/frame_00.png": {
+   "sha256": "c928703e4ef091464baf5004d21497b58a86a6f8e072d567525f69ddc3a43428",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/nw/rifthollow_respawn_nw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/north-west/frame_01.png": {
+   "sha256": "3717e6ca2288fe9dd8084fa68bc45647abd407cf5898f215a632170388a150ca",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/nw/rifthollow_respawn_nw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/north-west/frame_02.png": {
+   "sha256": "777e4b02c38ba86908dbad2cef32a9f31454e5f214ebf60a7304bcd7832b72e5",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/nw/rifthollow_respawn_nw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/respawn/north-west/frame_03.png": {
+   "sha256": "bd1ddc93b74ef2a240a66c5962ef9b1ff2243611ac193bf38a9645f488890cdd",
+   "source": "build/sprites/rifthollow/exports/frames/respawn/nw/rifthollow_respawn_nw_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north/frame_00.png": {
+   "sha256": "bb73a8647b4d82e92a9b50cc5b921618b09f7d7b08821ade33384c1c5d88b1e7",
+   "source": "build/sprites/rifthollow/exports/frames/swim/n/rifthollow_swim_n_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north/frame_01.png": {
+   "sha256": "9cb4946b4613df7b4a8570ffc9fbe14ed237c1421ab6a1e6741d93a250d437c0",
+   "source": "build/sprites/rifthollow/exports/frames/swim/n/rifthollow_swim_n_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north/frame_02.png": {
+   "sha256": "6f3841f964ad6e38c6e5c9e8d2cde902d1b8fed29d33f897978077ce5d0f6dea",
+   "source": "build/sprites/rifthollow/exports/frames/swim/n/rifthollow_swim_n_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north/frame_03.png": {
+   "sha256": "ce8b3947773f34cface565697d184347b5c28afe14d6a02a82dbc540d37e509c",
+   "source": "build/sprites/rifthollow/exports/frames/swim/n/rifthollow_swim_n_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north/frame_04.png": {
+   "sha256": "ac55aeb34687b93c657b1a99433c65308414badff49f5e61751c53321a46e341",
+   "source": "build/sprites/rifthollow/exports/frames/swim/n/rifthollow_swim_n_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north/frame_05.png": {
+   "sha256": "6b02624f9c4b127b60591ab77ae51bb88ef9361d00620eb4edf928a61080747e",
+   "source": "build/sprites/rifthollow/exports/frames/swim/n/rifthollow_swim_n_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north-east/frame_00.png": {
+   "sha256": "950d7acbf0b9d73f79c537f3e5a2dcf03dd1a501d9d7edd0bd7bf212383f0225",
+   "source": "build/sprites/rifthollow/exports/frames/swim/ne/rifthollow_swim_ne_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north-east/frame_01.png": {
+   "sha256": "1cc11f21d70566e7fffe3afd054a79cfa387c6b22342b6bc6d8778257cc25613",
+   "source": "build/sprites/rifthollow/exports/frames/swim/ne/rifthollow_swim_ne_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north-east/frame_02.png": {
+   "sha256": "9e0b027ba55448b16bf19925a41534a0ac8247a366d52cd37f683c1c57c66f90",
+   "source": "build/sprites/rifthollow/exports/frames/swim/ne/rifthollow_swim_ne_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north-east/frame_03.png": {
+   "sha256": "a53d6aa9d41b86e99ab19d3c1c3b39a0803d61014e8a41bb9cacde601761acd0",
+   "source": "build/sprites/rifthollow/exports/frames/swim/ne/rifthollow_swim_ne_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north-east/frame_04.png": {
+   "sha256": "498dbf72cb49d49987b92d5225160825df98b4a2b2d581ce2172b92a5fe9be81",
+   "source": "build/sprites/rifthollow/exports/frames/swim/ne/rifthollow_swim_ne_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north-east/frame_05.png": {
+   "sha256": "a42a7e0d452c5aae5e66415b7e7ccd6c69518dd36d9533d0c1012f06f2bc68f3",
+   "source": "build/sprites/rifthollow/exports/frames/swim/ne/rifthollow_swim_ne_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/east/frame_00.png": {
+   "sha256": "19a2e6cb0e92e94f73c2f9b8fcff00a22fdd10d4f1125782b82c9800f357ec5b",
+   "source": "build/sprites/rifthollow/exports/frames/swim/e/rifthollow_swim_e_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/east/frame_01.png": {
+   "sha256": "af19720a908b180b3c0b558e27ac4472ecace23b393a7a47da0491f0e3085ad7",
+   "source": "build/sprites/rifthollow/exports/frames/swim/e/rifthollow_swim_e_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/east/frame_02.png": {
+   "sha256": "87d9cc32a57896f34de150a70d272452b1d6f685c6e646a6457d8a14829e0b69",
+   "source": "build/sprites/rifthollow/exports/frames/swim/e/rifthollow_swim_e_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/east/frame_03.png": {
+   "sha256": "eacef6b41f224eaee6a285244e9fe4f0415d2597446fc65607a961bb49d9bdb3",
+   "source": "build/sprites/rifthollow/exports/frames/swim/e/rifthollow_swim_e_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/east/frame_04.png": {
+   "sha256": "8d5a6ff7c6315e99116d5dc7f13abc865a7ac35db7e72322e44120ab19697da1",
+   "source": "build/sprites/rifthollow/exports/frames/swim/e/rifthollow_swim_e_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/east/frame_05.png": {
+   "sha256": "e5ba560be9d41daf03e3bc80605d423fe5d78504379e75d35a1b065e75b9e91b",
+   "source": "build/sprites/rifthollow/exports/frames/swim/e/rifthollow_swim_e_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south-east/frame_00.png": {
+   "sha256": "4c5038485d4204f841bdb534741f76508bfb3a56ed47a1c24aba5f01e60ad097",
+   "source": "build/sprites/rifthollow/exports/frames/swim/se/rifthollow_swim_se_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south-east/frame_01.png": {
+   "sha256": "2be0cd32752b6fd9a07ff33e5a544232e6f9df3eccb7877c88a7632a25e8551d",
+   "source": "build/sprites/rifthollow/exports/frames/swim/se/rifthollow_swim_se_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south-east/frame_02.png": {
+   "sha256": "26787547b6375032c15e7bde09d5fe1db4152cde7e44978df3a85c7a32581837",
+   "source": "build/sprites/rifthollow/exports/frames/swim/se/rifthollow_swim_se_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south-east/frame_03.png": {
+   "sha256": "ef0f0a474a956493df62b306594482251223c996272d68aead99090676103531",
+   "source": "build/sprites/rifthollow/exports/frames/swim/se/rifthollow_swim_se_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south-east/frame_04.png": {
+   "sha256": "e575083de1f15738228d4bbdd6bea78fa5afdc404fc5ff94d7c301312222e989",
+   "source": "build/sprites/rifthollow/exports/frames/swim/se/rifthollow_swim_se_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south-east/frame_05.png": {
+   "sha256": "a74ae1bb950424c0ee08e9dcc5acdf5516d2dcb1540ea4ae09a17aa0ff3ea465",
+   "source": "build/sprites/rifthollow/exports/frames/swim/se/rifthollow_swim_se_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south/frame_00.png": {
+   "sha256": "5a31af4478a9c862f842a9c0b03a7cea68494c8d9eda668a93ca738edf3da3d5",
+   "source": "build/sprites/rifthollow/exports/frames/swim/s/rifthollow_swim_s_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south/frame_01.png": {
+   "sha256": "482b34917c1dc321c5de9696506718223b59e89a199538cba33072ecbe1cb1a2",
+   "source": "build/sprites/rifthollow/exports/frames/swim/s/rifthollow_swim_s_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south/frame_02.png": {
+   "sha256": "08e08b3a923a90e81bb59850b79da738f6c0ccae134b443dd4f06aca4d684bb8",
+   "source": "build/sprites/rifthollow/exports/frames/swim/s/rifthollow_swim_s_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south/frame_03.png": {
+   "sha256": "0ef09c27c2df48e7c181a4ba59e95f5a6e3f87908bf2b9961ca2dc9f1605e3a9",
+   "source": "build/sprites/rifthollow/exports/frames/swim/s/rifthollow_swim_s_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south/frame_04.png": {
+   "sha256": "d8337d501085cfec3976a4517b71195d3d674a425fcb806c1043e10dfa8b82ac",
+   "source": "build/sprites/rifthollow/exports/frames/swim/s/rifthollow_swim_s_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south/frame_05.png": {
+   "sha256": "0319155a1fc7551ce6e36b79318b00fa15965933d448cb3bd130732e0929979d",
+   "source": "build/sprites/rifthollow/exports/frames/swim/s/rifthollow_swim_s_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south-west/frame_00.png": {
+   "sha256": "7a1841d343cfe6aea7680db8c49a7e897d3d75aec27477b16f73a0f126820da1",
+   "source": "build/sprites/rifthollow/exports/frames/swim/sw/rifthollow_swim_sw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south-west/frame_01.png": {
+   "sha256": "d18cec5cfb746b27a9d76157c9af9f0e6d5d8cbba38d3c97d81bed7c94715372",
+   "source": "build/sprites/rifthollow/exports/frames/swim/sw/rifthollow_swim_sw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south-west/frame_02.png": {
+   "sha256": "ad7c5fd8a37b39e2f974c93b2030732cefebbc7accafae11f4d82f5255419c12",
+   "source": "build/sprites/rifthollow/exports/frames/swim/sw/rifthollow_swim_sw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south-west/frame_03.png": {
+   "sha256": "b6fcb0d532e3fe19f7b267449f875918938597eef655a9211c519173cdb4d5e1",
+   "source": "build/sprites/rifthollow/exports/frames/swim/sw/rifthollow_swim_sw_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south-west/frame_04.png": {
+   "sha256": "db0bd76b3d831d3dab441e43c9cfcecf1eae322b1c3e00195b25d7c1e15dc4d1",
+   "source": "build/sprites/rifthollow/exports/frames/swim/sw/rifthollow_swim_sw_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/south-west/frame_05.png": {
+   "sha256": "9be1809c9b24c39c73168965960b1178f9dea37e5cb1dfa2450415541d44d186",
+   "source": "build/sprites/rifthollow/exports/frames/swim/sw/rifthollow_swim_sw_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/west/frame_00.png": {
+   "sha256": "9f64a06463205c49829d5a75eb839ab84131d4db62873c62c7319154adeea077",
+   "source": "build/sprites/rifthollow/exports/frames/swim/w/rifthollow_swim_w_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/west/frame_01.png": {
+   "sha256": "f784aff4c15aeaf139b5ebae463296175c8ae0a2687a69e14d3d4427dd9c8804",
+   "source": "build/sprites/rifthollow/exports/frames/swim/w/rifthollow_swim_w_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/west/frame_02.png": {
+   "sha256": "59d07119cab9d18698a5677e9b3e1e94fdea96f629ecf7fc0fd5e21f762a55ea",
+   "source": "build/sprites/rifthollow/exports/frames/swim/w/rifthollow_swim_w_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/west/frame_03.png": {
+   "sha256": "b3dfeffbc17f52182b3b561ccd537500b5852572365e6d99ce40982e3c50ef83",
+   "source": "build/sprites/rifthollow/exports/frames/swim/w/rifthollow_swim_w_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/west/frame_04.png": {
+   "sha256": "05b17376a247ead164c6859a81d8871f5c9db092d002a07e31bf3bf34e6e87c5",
+   "source": "build/sprites/rifthollow/exports/frames/swim/w/rifthollow_swim_w_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/west/frame_05.png": {
+   "sha256": "942553ea53fb2e3578001f285a9c96902fde201bd924be95f6f0a6f5dd51a1ee",
+   "source": "build/sprites/rifthollow/exports/frames/swim/w/rifthollow_swim_w_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north-west/frame_00.png": {
+   "sha256": "ceb8f0dc121886ef810dc43b0c073497fe2fb34d72f49059db48f4d8f9ec18ac",
+   "source": "build/sprites/rifthollow/exports/frames/swim/nw/rifthollow_swim_nw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north-west/frame_01.png": {
+   "sha256": "ff70626433f97574f98a833862809ca90ceca956cf68501386657b1af8f981e5",
+   "source": "build/sprites/rifthollow/exports/frames/swim/nw/rifthollow_swim_nw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north-west/frame_02.png": {
+   "sha256": "a3ac29a062a2320f6d259b6b9f10c2b3355947dccfbc3832f5567903ea6f092e",
+   "source": "build/sprites/rifthollow/exports/frames/swim/nw/rifthollow_swim_nw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north-west/frame_03.png": {
+   "sha256": "c12df817042fb4dc8e9865789c080860e54162d4e7ed5de2d941e5d0b341dd4e",
+   "source": "build/sprites/rifthollow/exports/frames/swim/nw/rifthollow_swim_nw_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north-west/frame_04.png": {
+   "sha256": "1d1418e6f670510c4a66d2ccd2ab3fb08268065afedd662c9976ceff93f360e2",
+   "source": "build/sprites/rifthollow/exports/frames/swim/nw/rifthollow_swim_nw_004.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim/north-west/frame_05.png": {
+   "sha256": "478c37314d9ba716adec54a8fd39694b70e3ea4a348d143fe008517561825d64",
+   "source": "build/sprites/rifthollow/exports/frames/swim/nw/rifthollow_swim_nw_005.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/north/frame_00.png": {
+   "sha256": "f911f0b4e12622835a147515b5cd56b00b732c4cd760fbd8783c961fe6065fe3",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/n/rifthollow_swim_idle_n_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/north/frame_01.png": {
+   "sha256": "f557db42b7e33ac90a08de5780e3b3141f106af2b58884c79888691770dd5c25",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/n/rifthollow_swim_idle_n_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/north/frame_02.png": {
+   "sha256": "f787ff70b0538c05dfc128ca2bcf8a59b4bf06986ff4da4884adb1a1763ff5bf",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/n/rifthollow_swim_idle_n_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/north/frame_03.png": {
+   "sha256": "2d89863e2d830f2199a08e8a3db3e9aa4e8eb0066097cac94a6436fee94f7f5b",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/n/rifthollow_swim_idle_n_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/north-east/frame_00.png": {
+   "sha256": "e7e077feaa78558edd0734b80654c3de109ea7a1af4055c837a904822f97477d",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/ne/rifthollow_swim_idle_ne_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/north-east/frame_01.png": {
+   "sha256": "37642dfb37ad0493589e8baf9d3ac2b05bd633715110186d6f1dc8471d1b2ee5",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/ne/rifthollow_swim_idle_ne_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/north-east/frame_02.png": {
+   "sha256": "1969410fe7786b969839c9bdd699ef6238068cbc1899fc3c2c5c0b21e4e29c2a",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/ne/rifthollow_swim_idle_ne_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/north-east/frame_03.png": {
+   "sha256": "55d3a1feca9235c22a75ed671ba5988831645a296cb6e21eae9b2d0928ce1687",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/ne/rifthollow_swim_idle_ne_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/east/frame_00.png": {
+   "sha256": "7f8379443ef0025592e90d51da36f0ec4dfe1437ce6a5fd9637a12e3b6de10cb",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/e/rifthollow_swim_idle_e_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/east/frame_01.png": {
+   "sha256": "1ebcb683f31a0eb31fc0714a5edc2c3c04ae3d861405371c570001ae4af16682",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/e/rifthollow_swim_idle_e_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/east/frame_02.png": {
+   "sha256": "1a2de5d4d173f5e7e3b66ae02c42e7d3541dd5a50e83ffd3a205415d10a25d97",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/e/rifthollow_swim_idle_e_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/east/frame_03.png": {
+   "sha256": "840d59f0089c2c7594cb671d9c39366859cffd087400a48f9c2fa0beb97f9087",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/e/rifthollow_swim_idle_e_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/south-east/frame_00.png": {
+   "sha256": "fbcb825466620c002af8f49b6b0d515f3ddd3bed9fb3db3beb0a627e4b597d41",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/se/rifthollow_swim_idle_se_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/south-east/frame_01.png": {
+   "sha256": "a4fffbc4a8d90d7e22932c4698800d9c6bb0867fdcd1ba50e56ea6a859c0f68e",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/se/rifthollow_swim_idle_se_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/south-east/frame_02.png": {
+   "sha256": "d68c5daf952e18967921d5a5aa50269047c98cbc6863a3266cd55d2daa407911",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/se/rifthollow_swim_idle_se_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/south-east/frame_03.png": {
+   "sha256": "7c2d50cbc9c264bbe3c3427fd119c972dbe7cd6304cdb8416273c5eb026ac309",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/se/rifthollow_swim_idle_se_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/south/frame_00.png": {
+   "sha256": "23ee95edbe4a850c66cafcfd085e109a8b58206a6aa70241813ef716691807c8",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/s/rifthollow_swim_idle_s_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/south/frame_01.png": {
+   "sha256": "77e85ce3220176cfd07a90c14b2ef60a50c41b8733f212a6e56969083d6fd0ce",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/s/rifthollow_swim_idle_s_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/south/frame_02.png": {
+   "sha256": "6c15dade8ebd8651573ee67987af514408a2a70908a959daba41ad832920b867",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/s/rifthollow_swim_idle_s_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/south/frame_03.png": {
+   "sha256": "631794dce6d3b4e8cd552ad621bae65c744cdae8b4f950f1e0858b281ee12ae7",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/s/rifthollow_swim_idle_s_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/south-west/frame_00.png": {
+   "sha256": "3d5ff117eab9862604ae10baddcd59a3a98dbc183fc868c9074c77c7d437cece",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/sw/rifthollow_swim_idle_sw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/south-west/frame_01.png": {
+   "sha256": "e8a715bff39c0f2a006d752a36f6f04234451201abf5109277e3215fb0b79b11",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/sw/rifthollow_swim_idle_sw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/south-west/frame_02.png": {
+   "sha256": "cdc30b777ef1b15827c3fad908903c8f271e20169f5f67ab913fb462822efef7",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/sw/rifthollow_swim_idle_sw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/south-west/frame_03.png": {
+   "sha256": "a91bd03cc678f363227206d7aa4a908b473a8c33e85327c30102610419900ff8",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/sw/rifthollow_swim_idle_sw_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/west/frame_00.png": {
+   "sha256": "53a0aa80d414e46b782a17655dd4cc96db9089651b4e2a201a15035b61ae4b27",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/w/rifthollow_swim_idle_w_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/west/frame_01.png": {
+   "sha256": "a0c0f5d2ec396a09ebf3aff81b14ce3c659daf14e41562777b783cd3e7098357",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/w/rifthollow_swim_idle_w_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/west/frame_02.png": {
+   "sha256": "0a38a24909dda425afceafaacb7d35d0825e84fc2a66bc0fa4802d356d13d2ea",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/w/rifthollow_swim_idle_w_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/west/frame_03.png": {
+   "sha256": "f6aa62ed48583c31d76cd170d1722afe653217bd85e003a0e3b6d8135319f5fb",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/w/rifthollow_swim_idle_w_003.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/north-west/frame_00.png": {
+   "sha256": "5f21bb8dd06dd333ae2063457c66bd056a67c2aa2577897f1102c8e3269ac08d",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/nw/rifthollow_swim_idle_nw_000.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/north-west/frame_01.png": {
+   "sha256": "58da21842f5ad04c40ecacfc3247c925bd8c85ad905b3d92f22007cb5c9c119e",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/nw/rifthollow_swim_idle_nw_001.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/north-west/frame_02.png": {
+   "sha256": "8f00e293fd1e95b31d9b2434444dbc63f678594c9bcce165ae73c1a1b06213eb",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/nw/rifthollow_swim_idle_nw_002.png"
+  },
+  "res://assets/runtime/characters/rifthollow/v1/animations/swim_idle/north-west/frame_03.png": {
+   "sha256": "a876674f400b31c0271fb733bc3014a0c7c64c31142a9146074b5af67ecf4ea1",
+   "source": "build/sprites/rifthollow/exports/frames/swim_idle/nw/rifthollow_swim_idle_nw_003.png"
   }
  }
 }

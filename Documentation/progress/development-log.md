@@ -53,6 +53,34 @@ User decisions in four question rounds (branch `claude/keen-margulis-6512f6`):
   The Desktop page refuses to save over a newer rebuild (build stamp) and
   shows notes whose stage, phase or track is gone.
 
+## 2026-10-01 — Rifthollow movement batch: gaits, status, death, respawn, swim
+
+Built on `feature/rifthollow-movement` (commits `0db900d4`, `dbe8c1e9`,
+`74dc160f`, `c9f261c4`, merge of main `7ffabfe2`); tested and approved by
+the user and merged into `main` on 2026-10-01.
+Nine clips through the Blender pixel pipeline (`actions_body.py`): wade,
+wade idle, trudge, stagger, knockback (deutlich), death and respawn
+(neutral), swim and swim idle. The user rejected two first versions: the
+death now falls onto the back instead of curling up, and the swim is a prone
+breaststroke with the body under water visible (tinted) instead of an
+upright dog-paddle cut at the waterline. Swim clips render every frame whole
+and once more with a holdout water surface; `pixelpost.submerge()` tints
+what lies under it. Game: `WorldGait` (gaits and speed factors, trudging at
+85 %), `Player.read_ground`, gait clips in `PlayerClips`, `PlayerFate`
+(death, ordered pixel dissolve in the sprite shader, respawn on the
+session's timer), `PlayerBodyFx`, stagger stars and knockback dust in
+`StatusFeedback`, splashes, rings and chunks in `FootstepDust`,
+`PlayerAirPoses` split out of `player.gd` (1119 -> 1083 lines), the gait
+logic out of `generated_world.gd`. Five sound events (17 takes) imported
+directly on the user's decision. Verified with
+`game/tests/capture_rifthollow_clips.gd -- body` in the generated world
+(wade, trudge, stagger, knockback, death, dissolve, respawn; no script
+errors); every older runtime frame stayed bit-identical. Sonnet reviewed the
+diff; the accepted findings (a death in a scripted state never respawned,
+the stepped fade did not show, presentation wrote the facing, files over 600
+lines grew) are fixed. Parked with the user: swimming as a mechanic, a ledge
+pull-up, the respawn screen with a timer.
+
 ## 2026-09-30 — Rifthollow animation package: 31 clips and their integration
 
 Built on `feature/rifthollow-anims` (commits `5d691fd7`, `0404b5fe`,

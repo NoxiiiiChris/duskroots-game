@@ -30,16 +30,21 @@ CLIPS_2026_09_30 = ["turn", "run_turn", "walk_start", "walk_stop", "run_start", 
                     "strike_right", "strike_left", "idle_look", "idle_stretch", "idle_yawn", "idle_hand", "idle_shiver", "idle_wipe", "idle_shake",
                     "channel", "hurt", "interact", "wave", "sit_down", "sit", "sit_up", "rest_down", "rest",
                     "sit_edge_down", "sit_edge", "sit_edge_up", "sit_chair_down", "sit_chair", "sit_chair_up"]
+# Second batch (user style picks 2026-10-01): gaits, status, death/respawn, swimming.
+CLIPS_2026_10_01_BODY = ["wade", "wade_idle", "trudge", "stagger", "knockback", "death", "respawn",
+                         "swim", "swim_idle"]
 EXPORT_ANIMATIONS = ["idle", "walk", "run", "jump", "sprint_jump", "fall",
                      # A4.5 (user pose approval 2026-09-28, review round 5): four directions each
-                     "climb", "climb_exit", "lie_down", "sleep", "get_up", *CLIPS_2026_09_30]
+                     "climb", "climb_exit", "lie_down", "sleep", "get_up", *CLIPS_2026_09_30,
+                     *CLIPS_2026_10_01_BODY]
 CLIP_APPROVALS = {name: "User pose approval 2026-09-28 (A4.5 review round 5, style neutral)"
                   for name in ("climb", "climb_exit", "lie_down", "sleep", "get_up")}
-# Style per clip picked by the user in the clip review page (2026-09-30);
-# the level is recorded in character.json.
+# Style per clip picked by the user in the clip review pages; the level is
+# recorded in character.json.
 _SPECS = json.loads((TOOLS / "characters" / "rifthollow" / "character.json").read_text())["animations"]
-CLIP_APPROVALS.update({name: f"User style pick 2026-09-30 (clip review page, style {_SPECS[name]['pose_style_level'].split()[0]})"
-                       for name in CLIPS_2026_09_30})
+for _date, _clips in (("2026-09-30", CLIPS_2026_09_30), ("2026-10-01", CLIPS_2026_10_01_BODY)):
+    CLIP_APPROVALS.update({name: f"User style pick {_date} (clip review page, style "
+                                 f"{_SPECS[name]['pose_style_level'].split()[0].rstrip(',')})" for name in _clips})
 # Game world height of one frame (player.gd VISUAL_LOGICAL_HEIGHT) vs the
 # pipeline camera's world height of one frame (profile ortho_scale). 3.4 m
 # since the size check of 2026-09-29 (was 4.2: the player read as 2.2 m).
@@ -108,6 +113,9 @@ def export(character: str, version: str, activate: bool) -> dict:
         spec = char["animations"][anim]
         return spec["ground_cycle_m"] * float(spec.get("pose_style", {}).get("stride", 1.0)) * world_scale
     walk, run = cycle("walk"), cycle("run")
+    # Every other looping gait with a ground cycle (wade, trudge) as <name>CycleMetres.
+    gait_cycles = {f"{anim}CycleMetres": round(cycle(anim), 3) for anim in EXPORT_ANIMATIONS
+                   if anim not in ("walk", "run") and char["animations"][anim].get("ground_cycle_m")}
     blend = REPO / char["blend"]
     provenance = {
         "provider": "duskroot_blender_pixel_pipeline",
@@ -132,7 +140,7 @@ def export(character: str, version: str, activate: bool) -> dict:
         "style_profile": "duskroots_rifthollow_v1", "runtime_compatible": True, "format": "image_sequences",
         "frame": {"width": w, "height": h, "anchor": [round(prof["frame_anchor"][0]), round(prof["frame_anchor"][1])]},
         "directions": [DIR_NAMES[d] for d in prof["direction_order"]],
-        "locomotion": {**GAME_SPEEDS, "walkCycleMetres": round(walk, 3), "runCycleMetres": round(run, 3)},
+        "locomotion": {**GAME_SPEEDS, "walkCycleMetres": round(walk, 3), "runCycleMetres": round(run, 3), **gait_cycles},
         "clips": clips,
         "animations": animations,
         "clip_phases": phases,

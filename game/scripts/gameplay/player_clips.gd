@@ -3,9 +3,10 @@ extends RefCounted
 ## Presentation-only clip layer over the player's base locomotion (user
 ## 2026-09-30): turn steps between facings, start/stop and walk<->run
 ## transitions, the 180-degree run turn, idle variants and short gestures
-## (hurt, interact, wave) plus the rift tool's channel pose. Physics, input
-## and facing stay with the Player; this layer only chooses which frame the
-## sprite shows while the Player is grounded in idle/walk/run. Every clip
+## (hurt, interact, wave, knockback) plus the rift tool's channel pose and
+## the clip per gait (wading, trudging, swimming). Physics, input and facing
+## stay with the Player; this layer only chooses which frame the sprite
+## shows while the Player is grounded and standing or moving. Every clip
 ## fails closed: without it the base animation simply keeps playing.
 
 ## Seconds each intermediate octant shows while the facing swings.
@@ -36,8 +37,17 @@ const GENERAL_VARIANTS := ["idle_look","idle_stretch","idle_hand"]
 const STANDING_GESTURES := ["interact","wave"]
 ## A stop never restarts another stop (run -> walk -> idle while braking).
 const STOPS := ["walk_stop","run_stop"]
-## Body sounds of overlays as they start (Player.body_sound).
-const OVERLAY_SOUNDS := {"run_stop":&"skid","run_turn":&"skid","idle_stretch":&"stretch","idle_shiver":&"shiver","idle_yawn":&"yawn"}
+## Locomotion clip per gait (GeneratedWorld.gait_at) and the idle in it;
+## a missing clip falls back to the plain walk/idle.
+const GAIT_MOVE := {"wade":"wade","stream":"wade","pond":"wade","swim":"swim","trudge":"trudge"}
+const GAIT_IDLE := {"wade":"wade_idle","stream":"wade_idle","pond":"wade_idle","swim":"swim_idle"}
+const STANDING_STATES := ["idle","wade_idle","swim_idle"]
+## Sprite depth radius while swimming: half the prone body's length.
+const SWIM_DEPTH_RADIUS := 0.9
+## Overlays that play on through transitions and turns (a hit, a shove).
+const HELD_OVERLAYS := ["hurt","knockback"]
+## Body events of overlays as they start (Player.body_event).
+const OVERLAY_EVENTS := {"run_stop":&"skid","run_turn":&"skid","idle_stretch":&"stretch","idle_shiver":&"shiver","idle_yawn":&"yawn"}
 const TRANSITIONS := {"idle>walk":"walk_start","idle>run":"run_start","walk>run":"run_start",
 	"run>walk":"run_to_walk","walk>idle":"walk_stop","run>idle":"run_stop"}
 
@@ -60,6 +70,7 @@ var _turn_index := 0
 var _turn_elapsed := 0.0
 # Physics frames the body has stood still under held input (see _tracked_state).
 var _stalled := 0
+var _afloat := false
 var _idle_wait := 0.0
 var _idle_due := 0.0
 var _channeling := false
@@ -108,10 +119,33 @@ func interrupt() -> void:
 	shown_facing = player.facing
 	player.glow_flare = 0.0
 
-## Called every physics frame while the player is grounded in idle, walk or
-## run. Returns true when an overlay frame is shown (the Player then skips
-## its base clip).
+## The locomotion clip state for the gait under the feet.
+func gait_state(gait: String, fast: bool) -> String:
+	var state: String = GAIT_MOVE.get(gait,"")
+	if gait=="trudge" and fast: state = "run"   # a sprint breaks through the snow
+	return state if state!="" and _has(state,player.facing) else ("run" if fast else "walk")
+
+## The standing clip state for the gait under the feet.
+func idle_state(gait: String) -> String:
+	var state: String = GAIT_IDLE.get(gait,"")
+	return state if state!="" and _has(state,player.facing) else "idle"
+
+## The figure's offset this frame. Swimming floats it with its anchor at the
+## water surface; the swim clips carry their own underwater look, so the
+## sprite's depth then reaches as far toward the camera as the prone body
+## and the game's water never covers it a second time.
+func update_float() -> Vector3:
+	var afloat: bool = player.gait=="swim" and not is_nan(player.water_level)
+	if afloat!=_afloat:
+		_afloat = afloat
+		player.set_depth_radius(SWIM_DEPTH_RADIUS if afloat else player.SPRITE_DEPTH_RADIUS)
+	return Vector3.UP*(player.water_level-player.global_position.y) if afloat else Vector3.ZERO
+
+## Called every physics frame while the player is grounded and standing or
+## moving in its gait. Returns true when an overlay frame is shown (the
+## Player then skips its base clip).
 func present(state: String, delta: float) -> bool:
+	_watch_push()
 	var previous := _base
 	var tracked := _tracked_state(previous,state)
 	# Passing through a slower state: the sprite keeps its locomotion clip.
@@ -121,7 +155,7 @@ func present(state: String, delta: float) -> bool:
 	_follow_facing(previous,state)
 	if previous!="" and previous!=state and _turn_steps.is_empty() and _overlay!="run_turn":
 		var transition := _transition(previous,state)
-		if _overlay=="hurt" or transition==_overlay or (_overlay in STOPS and transition in STOPS): pass
+		if _overlay in HELD_OVERLAYS or transition==_overlay or (_overlay in STOPS and transition in STOPS): pass
 		elif transition!="" and _has(transition,player.facing): _start(transition,player.facing)
 		elif _overlay!="": _overlay = ""
 	if state=="idle" and _channeling and _overlay=="" and _has("channel",player.facing):
@@ -140,9 +174,10 @@ func present(state: String, delta: float) -> bool:
 ## slower states while its speed eases (a sprint start crosses walk speed, a
 ## reversal crosses zero), which must not read as a new start or stop.
 func _tracked_state(previous: String, state: String) -> String:
-	_stalled = _stalled+1 if state=="idle" and player.move_input else 0
+	var standing: bool = state in STANDING_STATES and player.move_input
+	_stalled = _stalled+1 if standing else 0
 	# A reversal crosses zero speed for a few frames; a wall stops the body for good.
-	if state=="idle" and player.move_input and previous in ["walk","run"] and _stalled<=REVERSAL_FRAMES: return previous
+	if standing and previous in player.LOCOMOTION_STATES and _stalled<=REVERSAL_FRAMES: return previous
 	if state=="walk" and previous=="run" and player.sprinting(): return "run"
 	return state
 
@@ -153,6 +188,13 @@ func _transition(previous: String, state: String) -> String:
 	# Sprinting from a stand goes straight into the sprint start.
 	if transition=="walk_start" and player.sprinting(): return "run_start"
 	return transition
+
+## A shove starts the knockback (the Player has turned to face its source).
+func _watch_push() -> void:
+	if not player.status.shove_began or not _has("knockback",player.facing): return
+	shown_facing = player.facing
+	_turn_steps.clear()
+	_start("knockback",player.facing)
 
 func _follow_facing(previous: String, state: String) -> void:
 	if shown_facing=="" or previous=="":
@@ -181,7 +223,7 @@ func _follow_facing(previous: String, state: String) -> void:
 	_turn_index = 0
 	player.glow_flare = 0.0
 	# A turn replaces the gesture or variant that was showing (a hit plays on after it).
-	if _overlay!="hurt": _overlay = ""
+	if not _overlay in HELD_OVERLAYS: _overlay = ""
 
 func _show_turn(delta: float) -> bool:
 	_turn_elapsed += delta
@@ -233,7 +275,7 @@ func _start(clip: String, direction: String) -> void:
 	_overlay_repeats = SHIVER_REPEATS if clip=="idle_shiver" else 1
 	_glow = AssetCatalog.clip_phases("characters",_character,clip).get("glow",[])
 	_idle_wait = 0.0
-	if OVERLAY_SOUNDS.has(clip): player.body_sound.emit(OVERLAY_SOUNDS[clip])
+	if OVERLAY_EVENTS.has(clip): player.body_event.emit(OVERLAY_EVENTS[clip])
 
 ## Loops continue from their first frame after an overlay (the transitions end
 ## on the loop's contact pose).
