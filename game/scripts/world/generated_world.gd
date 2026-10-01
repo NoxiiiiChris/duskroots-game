@@ -26,9 +26,6 @@ const BIOME_VIEW_CELLS := 10
 ## Steps the open neighbourhood may rise or fall (terrain v6 swamps have no
 ## wholly level 7x7 patch).
 const BIOME_CLEAR_STEPS := 1
-## Wading speed factor on shallow water cells.
-const SHALLOW_SPEED := 0.55
-const POND_SPEED := 0.7
 ## Main-thread job budget per frame while playing / while loading.
 const FRAME_BUDGET_USEC := 3000
 const LOADING_BUDGET_USEC := 12000
@@ -363,19 +360,12 @@ func pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
 		if TerrainPools.distance(pool,x,z)*float(pool.radius)<margin: return pool
 	return {}
 
-func speed_scale_at(position: Vector3) -> float:
-	var column := TerrainEdits.column_at(position.x,position.z)
-	if edits.has_column(column):
-		# Edited ground: flooded columns wade like a shallow shore.
-		var value := edits.column(column)
-		return SHALLOW_SPEED if value.z!=TerrainEdits.NO_WATER and value.z>value.x else 1.0
-	# A stream at lake level holds the lake's water but wades like a stream
-	# (it never slowed; Field.holds_lake).
-	var cell := cell_at(position.x,position.z)
-	if cell.get("kind","")=="water_shallow" and not (cell.has("stream") and str(cell.get("biome",""))!="water"): return SHALLOW_SPEED
-	# Wading through lava or a pond slows a little less than a lake shore.
-	if TerrainAsh.live_lava(self,cell): return POND_SPEED
-	return POND_SPEED if pool_at(position.x,position.z).get("kind","")=="pond" else 1.0
+## How the ground under `position` is crossed and its water surface (WorldGait).
+func gait_at(position: Vector3) -> String:
+	return WorldGait.at(self,position)
+
+func water_level_at(position: Vector3) -> float:
+	return WorldGait.water_level(self,position)
 
 ## Inside lava (fragment mobs, TerrainAsh.burns).
 func lava_at(position: Vector3) -> bool:
