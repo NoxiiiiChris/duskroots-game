@@ -26,6 +26,15 @@ target Spring 2027), then the only performance test, then the alpha release
   variants, gestures, sits) with `PlayerClips`, `PlayerSeat`, `PlayerStrike`
   and 32 sound events, approved by the user and merged on 2026-09-30
   (`6fc8e782`, [docs/pipeline/README.md](../../docs/pipeline/README.md#rifthollow-clips-2026-09-30-integrated)).
+- In progress on `feature/rifthollow-movement` (built 2026-10-01, awaiting
+  the user's test and merge approval): nine Rifthollow movement clips (wade,
+  wade idle, trudge at 85 % speed, stagger with pixel stars, knockback, a
+  back-fall death that dissolves into rift pixels, respawn, breaststroke swim
+  and treading water with the underwater body tinted), `WorldGait`,
+  `PlayerFate`, `PlayerBodyFx`, `PlayerAirPoses` and five sound events
+  ([docs/pipeline/README.md](../../docs/pipeline/README.md#rifthollow-movement-clips-2026-10-01-integrated-on-the-branch)).
+  Deep water stays closed; the swimming mechanic, a ledge pull-up and the
+  respawn screen are parked with the user.
 - In progress: Sylvaroth on the Ancient test stage (promo/dev only, never in
   normal play): layered runtime export, `AncientActor` script API for the TikTok
   captures, `--stage=ancient` grass-biome stage, 17 sound events; branch
