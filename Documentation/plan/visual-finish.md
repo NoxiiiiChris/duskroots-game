@@ -216,7 +216,9 @@ dither pattern, edge shape, timing, sound cue); no per-screen variants.
   night with a few stars, time lapses visibly (light sweeps over the land),
   wake-up at dawn.
 - **U3 Respawn.** The rift pulls the player back: dissolve into rift pixels,
-  reassembly at the bed or core.
+  reassembly at the bed or core. The figure's dissolve and assembly exist
+  since 2026-10-01 (`PlayerFate`); the respawn screen with a timer is built in
+  A5 and gets its final transition look here.
 - **U4 Pause, menus and map.** The world behind is dimmed and desaturated
   through the real post pass (world only, HUD crisp), in steps instead of an
   alpha fade; the map overlay (A5.5, T3) uses the same look.

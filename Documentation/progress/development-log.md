@@ -78,8 +78,10 @@ directly on the user's decision. Verified with
 errors); every older runtime frame stayed bit-identical. Sonnet reviewed the
 diff; the accepted findings (a death in a scripted state never respawned,
 the stepped fade did not show, presentation wrote the facing, files over 600
-lines grew) are fixed. Parked with the user: swimming as a mechanic, a ledge
-pull-up, the respawn screen with a timer.
+lines grew) are fixed. Scheduled by the user the same day (roadmap,
+creatures track): cliff drops with fall damage in A4.8, the movement package
+(swimming, ledge pull-up, glide) after the A4.8 merge and before A5, the
+respawn screen with a timer in A5, the pull-up and glide unlocks in A6.
 
 ## 2026-09-30 — Rifthollow animation package: 31 clips and their integration
 
