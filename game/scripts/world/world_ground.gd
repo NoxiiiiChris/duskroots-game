@@ -113,6 +113,21 @@ func lava_cell(x: float, z: float) -> bool:
 	if value!=null: return (value as Vector4i).z&TerrainWater.FLAG_LAVA!=0
 	return TerrainAsh.live_lava(world,world.cell_at(x,z))
 
+## Whether the water model's lava (a diverted lava stream, a lava pit) lies
+## within `reach` metres of a ground point.
+func lava_near(x: float, z: float, reach: float) -> bool:
+	if world.water==null or world.water.columns.is_empty(): return false
+	var home := TerrainEdits.column_at(x,z)
+	var columns := ceili(reach/TerrainEdits.COLUMN_METRES)
+	for dz in range(-columns,columns+1):
+		for dx in range(-columns,columns+1):
+			var liquid: Variant = world.water.at(home+Vector2i(dx,dz))
+			if liquid==null or (liquid as Vector4i).z&TerrainWater.FLAG_LAVA==0: continue
+			var low := Vector2(home+Vector2i(dx,dz))*TerrainEdits.COLUMN_METRES
+			var nearest := Vector2(clampf(x,low.x,low.x+TerrainEdits.COLUMN_METRES),clampf(z,low.y,low.y+TerrainEdits.COLUMN_METRES))
+			if nearest.distance_to(Vector2(x,z))<=reach: return true
+	return false
+
 ## The water model's water on a column (TerrainWater.at: Vector4i), null for
 ## none (and in a world that fell back before it had one).
 func liquid_at(column: Vector2i) -> Variant:
