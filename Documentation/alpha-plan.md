@@ -122,7 +122,7 @@ Exit criteria:
 - Save and load exact (water recomputed from the terrain, not stored); settled water deterministic per edit and reversible.
 - Every mob checked in every cover.
 - Performance (frame rate, edit latency, world start) waits for the final test.
-- The player drops from every cliff, gorge and crater edge without an invisible wall; fall damage follows the curve agreed with the user; every form stays walkable out again.
+- The player drops from every cliff, gorge and crater edge without an invisible wall, except where the drop ends in deep water (that rail stays until the movement package opens deep water); fall damage follows the curve agreed with the user; every form stays walkable out again.
 - At the merge the player's gait (WorldGait: wading, trudging) reads the new water model: dug pits, diverted streams and lava.
 
 Open questions (ask the user):
@@ -327,7 +327,7 @@ Queue:
 
 - With A4.8 (its session, user 2026-10-01): cliff drops and fall damage; the fall and heavy-landing clips exist, a hurt landing is added if the user wants one.
 - At the A4.8 merge: point WorldGait at the new water model (dug pits, diverted streams, lava).
-- Movement package II (user 2026-10-01): starts when A4.8 is merged, runs alongside A4.9, done before A5. Swimming as a mechanic (deep water opens, never in lava; the clips, sounds and the swim gait exist), the ledge pull-up and the glide (mechanics and clips; both locked behind a test switch until A6 unlocks them). Asked at its start: swim speed, energy cost, the rift tool in water, mobs in deep water; pull-up heights per tier; the feel of the glide.
+- Movement package II (user 2026-10-01): starts when A4.8 is merged, runs alongside A4.9, done before A5. Swimming as a mechanic (deep water opens, never in lava; the clips, sounds and the swim gait exist; the last cliff rails, those over deep water, go with it), the ledge pull-up and the glide (mechanics and clips; both locked behind a test switch until A6 unlocks them). Asked at its start: swim speed, energy cost, the rift tool in water, mobs in deep water; pull-up heights per tier; the feel of the glide.
 - A5: the respawn screen with a timer (rules and function; the look in A8.5), the wave emote on the gamepad with an emote wheel (key V only today), the sleep clip with the co-op sleep rule.
 - A6: the unlock nodes for the pull-up tiers and the glide.
 - A7: the creature re-render at the player's texel density.
