@@ -1335,6 +1335,15 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_ply_assemble": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_assemble/sfx_ply_assemble_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_assemble/sfx_ply_assemble_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_ply_buff_off": {
   "bus": "SFX",
   "files": [
@@ -1385,6 +1394,15 @@
   "files": [
    "res://assets/runtime/audio/sfx/sfx_ply_debuff_on/sfx_ply_debuff_on_01.ogg",
    "res://assets/runtime/audio/sfx/sfx_ply_debuff_on/sfx_ply_debuff_on_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_dissolve": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_dissolve/sfx_ply_dissolve_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_dissolve/sfx_ply_dissolve_02.ogg"
   ],
   "loop": false,
   "prio": "P"
@@ -1975,6 +1993,40 @@
    "res://assets/runtime/audio/sfx/sfx_step_stone/sfx_step_stone_06.ogg",
    "res://assets/runtime/audio/sfx/sfx_step_stone/sfx_step_stone_07.ogg",
    "res://assets/runtime/audio/sfx/sfx_step_stone/sfx_step_stone_08.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_step_swim": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_step_swim/sfx_step_swim_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_step_swim/sfx_step_swim_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_step_swim/sfx_step_swim_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_step_swim/sfx_step_swim_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_step_tread": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_step_tread/sfx_step_tread_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_step_tread/sfx_step_tread_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_step_tread/sfx_step_tread_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_step_wade": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_step_wade/sfx_step_wade_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_step_wade/sfx_step_wade_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_step_wade/sfx_step_wade_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_step_wade/sfx_step_wade_04.ogg",
+   "res://assets/runtime/audio/sfx/sfx_step_wade/sfx_step_wade_05.ogg",
+   "res://assets/runtime/audio/sfx/sfx_step_wade/sfx_step_wade_06.ogg"
   ],
   "loop": false,
   "prio": "P"
