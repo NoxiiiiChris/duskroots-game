@@ -96,7 +96,9 @@ export const TitleWord: React.FC<{ text: string; from: number; to: number; size?
     <div
       style={{
         position: "absolute", top, left: 0, right: 0, textAlign: "center",
-        fontFamily: PIXEL_FONT, fontSize: size, color,
+        fontFamily: PIXEL_FONT,
+        // Pixelify Sans has no fi/fl ligature glyphs: keep the letters apart.
+        fontVariantLigatures: "none", fontSize: size, color,
         letterSpacing: interpolate(k, [0, 40], [42, 10], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) }),
         textShadow: `${pixelOutline(Math.round(size / 22))}, 0 0 40px #7dffa8, 0 0 90px #3dcf78`,
         opacity: interpolate(k, [0, 10, out - 14, out], [0, 1, 1, 0], clamp),

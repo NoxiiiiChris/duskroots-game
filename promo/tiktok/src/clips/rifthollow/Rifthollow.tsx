@@ -141,6 +141,8 @@ export const Rifthollow: React.FC<RifthollowProps> = ({ lang, timing, shots }) =
   const view = (scene: LaidScene) => {
     const dur = f(scene.end - scene.start) + xf;
     const local = (s: number) => s - scene.start;
+    // Scene-local output frame (the overlays time themselves inside their scene).
+    const lf = frame - f(scene.start);
     switch (scene.id) {
       case "open":
         return <RiftOpen tearAt={0.9} tearFor={2.2} flareAt={local(scene.end) - 0.5} />;
@@ -164,9 +166,9 @@ export const Rifthollow: React.FC<RifthollowProps> = ({ lang, timing, shots }) =
         return (
           <>
             <ShotView shot="wake" data={shots.wake} duration={dur} anchorAt={b.riseLocal} anchorMark="rise" />
-            <LightRays strength={interpolate(frame, [0, dur], [0.15, 0.45], { extrapolateRight: "clamp" })} />
+            <LightRays strength={interpolate(lf, [0, dur], [0.15, 0.45], { extrapolateRight: "clamp" })} />
             <Haze color="#c8b8ff" strength={0.28} top={0.62} />
-            <Bloom x={0.5} y={0.52} radius={520} color="#7dffa8" strength={interpolate(frame, [f(local(b.exhale)) - 6, f(local(b.exhale)) + 4, f(local(b.exhale)) + 90], [0, 0.95, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
+            <Bloom x={0.5} y={0.52} radius={520} color="#7dffa8" strength={interpolate(lf, [f(local(b.exhale)) - 6, f(local(b.exhale)) + 4, f(local(b.exhale)) + 90], [0, 0.95, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
             <Flash at={f(local(b.exhale))} length={24} color="#b8ffcc" peak={0.55} />
             <Particles kind="motes" seed="wake" opacity={0.55} />
           </>
@@ -186,7 +188,7 @@ export const Rifthollow: React.FC<RifthollowProps> = ({ lang, timing, shots }) =
             <ShotView shot="walk" grade="walk" data={shots.walk} duration={dur} anchorMark="walk" anchorOffset={f(b.walkSeconds)} />
             {MONTAGE_SHOTS.map((shot, i) => (
               <Sequence key={shot} from={f(cuts[i])} durationInFrames={f((cuts[i + 1] ?? local(scene.end) + CROSSFADE) - cuts[i])}>
-                <AbsoluteFill style={{ opacity: interpolate(frame - f(cuts[i]), [0, 7], [0, 1], { extrapolateRight: "clamp" }) }}>
+                <AbsoluteFill style={{ opacity: interpolate(lf - f(cuts[i]), [0, 7], [0, 1], { extrapolateRight: "clamp" }) }}>
                   <ShotView shot={shot} data={shots[shot]} duration={f(1.8)} anchorMark="touch" anchorOffset={-20} />
                   {shot === "ash" ? <Particles kind="embers" seed="ash" opacity={0.7} /> : null}
                 </AbsoluteFill>
@@ -202,7 +204,7 @@ export const Rifthollow: React.FC<RifthollowProps> = ({ lang, timing, shots }) =
           <>
             <ShotView shot="dusk" data={shots.dusk} duration={dur} anchorAt={b.duskSitLocal} anchorMark="sit" />
             <Haze color="#ff9a7a" strength={0.22} top={0.6} />
-            <Particles kind="fireflies" seed="dusk" opacity={interpolate(frame, [dur * 0.5, dur], [0, 0.6], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
+            <Particles kind="fireflies" seed="dusk" opacity={interpolate(lf, [dur * 0.5, dur], [0, 0.6], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
           </>
         );
       case "night": {
@@ -211,7 +213,7 @@ export const Rifthollow: React.FC<RifthollowProps> = ({ lang, timing, shots }) =
           <>
             <ShotView shot="night" data={shots.night} duration={dur} anchorAt={local(b.turn)} anchorMark="turn" shakeFrom={turn - 10} shakeTo={turn + 110} shakeAmp={9} />
             <Haze color="#5a8aff" strength={0.18} top={0.7} />
-            <Particles kind="fireflies" seed="night" opacity={0.85} scatter={interpolate(frame, [turn, turn + 70], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
+            <Particles kind="fireflies" seed="night" opacity={0.85} scatter={interpolate(lf, [turn, turn + 70], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
           </>
         );
       }

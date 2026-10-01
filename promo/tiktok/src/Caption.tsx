@@ -42,6 +42,8 @@ export const Caption: React.FC<{
         right: SAFE.right,
         textAlign: "center",
         fontFamily: PIXEL_FONT,
+        // Pixelify Sans has no fi/fl ligature glyphs: keep the letters apart.
+        fontVariantLigatures: "none",
         fontSize: size,
         lineHeight: 1.12,
         color,
