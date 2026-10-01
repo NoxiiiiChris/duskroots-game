@@ -223,8 +223,10 @@ snow or mud chunks per trudging step; the wade gait plays `sfx_step_wade`,
 the swim gait `sfx_step_swim` per stride and `sfx_step_tread` on the spot.
 The airborne poses (jump, fall, step hop) live in `PlayerAirPoses`.
 
-Open with the user: the swimming mechanic (deep water opens), a ledge
-pull-up, the respawn screen with a timer.
+Scheduled (user 2026-10-01, the roadmap's creatures track): cliff drops with
+fall damage in A4.8; the movement package (swimming, a ledge pull-up and a
+glide, the last two unlocked in A6) after the A4.8 merge and before A5; the
+respawn screen with a timer in A5.
 
 ## Backup and restore
 

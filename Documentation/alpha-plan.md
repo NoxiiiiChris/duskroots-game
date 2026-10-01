@@ -109,6 +109,7 @@ Decisions:
 - Generator version counts up, CONTRACT stays: TerracedWorldGenerator.VERSION 7 -> 8, WorldDescriptor.GENERATOR_VERSION 3 -> 4; old worlds unsupported, a seed keeps its base landscape.
 - Solid pieces block water (walls, blocks and pillars count as high ground); floors and plates let it pass beneath.
 - Caves: stepped layer look, own cave view (not the cut view), multi-storey to about -48 m, content as in part 4.
+- Cliff drops (user 2026-10-01), built with this phase because it reworks the terrain collision and adds gorges and craters up to 16 m: the player may drop from every cliff, gorge and crater edge (the invisible rail no longer stops the player on the way down; nothing climbs a cliff wall without a way up); a fall from a threshold height costs health and a very high one can kill. A glide unlocked in the energy tree (A6) prevents it later.
 
 Exit criteria:
 
@@ -118,11 +119,14 @@ Exit criteria:
 - Save and load exact (water recomputed from the terrain, not stored); settled water deterministic per edit and reversible.
 - Every mob checked in every cover.
 - Performance (frame rate, edit latency, world start) waits for the final test.
+- The player drops from every cliff, gorge and crater edge without an invisible wall; fall damage follows the curve agreed with the user; every form stays walkable out again.
+- At the merge the player's gait (WorldGait: wading, trudging) reads the new water model: dug pits, diverted streams and lava.
 
 Open questions (ask the user):
 
 - Asked with the cave mockups: cave view details, sideways digging and building (tool targeting), which finds and materials, which creatures, light values.
 - Carried over from A4.7: basins in desert and snow, a slow-down in stream water, plunge pools for stacked falls that exceed 1 m only together.
+- Cliff drops: the fall-damage curve (from which height, how much, when lethal), whether water, snow or deep cover soften a fall, and whether mobs stay behind the rail (kept as today unless the user says otherwise). The carried-over stream slow-down is now one value, WorldGait.SPEED["stream"].
 
 See: [World decisions: water when editing, depth (§3.2)](plan/world.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47); A4.8 log (on its branch until merged): `Documentation/progress/alpha-a48-depth-water.md` (not merged yet).
 
@@ -156,10 +160,21 @@ See: [Biome package decision (§3.2)](plan/world.md#32-terrain-v6-decisions-user
 
 Host authority over the network, Steam invites, replication of terrain (including the A4.8 caves and water), structures, matter memory, players and day and night, join-in-progress. Server foundations: transport interface (Steam relay and ENet), one server core for listen and headless mode, Steam-ID auth, protocol version, player data per world, movement plausibility, chat and commands with permissions and a console log, server.toml. QOL: co-op-safe undo, the co-op sleep rule, other players in the map data.
 
+Decisions:
+
+- Movement modes (user 2026-10-01): the movement package of the creatures track (swimming, ledge pull-up, glide) is done before this phase starts, so the server's movement plausibility and the player replication know every mode from the start.
+- Respawn (user 2026-10-01): the host owns the respawn wait and the timing of defeat, echo and respawn (today the local session's RESPAWN_DELAY_SECONDS). The respawn screen with a timer is built here in the HUD style; its transition look comes with U3 in A8.5.
+- Also here (user 2026-10-01): the wave emote on the gamepad with an emote wheel, and the sleep clip with the co-op sleep rule.
+
 Exit criteria:
 
 - 2-4 players (designed for 16); stale or duplicate intents rejected over the network; join-in-progress sees the same world.
 - The headless server starts from server.toml; chat and commands work in chat and console.
+
+Open questions (ask the user):
+
+- Respawn screen: how long the timer runs, whether the player picks bed or core, what it shows (echo, cause of death), what co-op adds (the world keeps running; watching others, being revived).
+- Emote wheel: which emotes, and its gamepad button together with the open pad question of A5.5.
 
 See: [Co-op and server decisions (§10.1)](plan/coop-and-servers.md#101-co-op-and-dedicated-server-decisions-user-2026-09-28).
 
@@ -191,6 +206,10 @@ See: [Map and compass decisions (§15.3)](plan/qol.md#153-a55-map--compass-decis
 
 XP sources, the energy tree, element abilities and terrain reactions for palette v2, the element matrix v2 balance.
 
+Decisions:
+
+- Movement unlocks in the Body/Movement branch (user 2026-10-01): the ledge pull-up in several tiers (low edges first, higher ones later; every pull-up costs rift energy) and a glide for very high edges that prevents fall damage. Their mechanics and clips are built before A5 (creatures track) and stay locked until these nodes exist; stairs, ladders and natural ways up keep their purpose.
+
 Exit criteria:
 
 - Personal, persistent, balanced first pass.
@@ -198,6 +217,7 @@ Exit criteria:
 Open questions (ask the user):
 
 - The concrete element abilities and terrain reactions per element (five base elements since palette v2).
+- Pull-up tiers (heights and energy cost per tier) and the glide (fall speed, steering, energy cost, how it differs from Astravae's gliding avatar passive of plan/avatars.md).
 
 See: [Progression (§6)](plan/progression.md#6-progression); [The Ancients and elements (§14)](plan/ancients.md#14-the-ancients-user-decisions-2026-09-26).
 
@@ -232,6 +252,10 @@ See: [A4.5 follow-ups (§7.2)](plan/base-and-housing.md#72-a45-decisions-user-20
 ### A8.5 Visual finish (planned)
 
 Atmosphere, lighting and real post-processing once the game stands: dusk and moon, mist, cloud shadows, bioluminescence, light shafts, glow for magic, weather and thunderstorms, pixel-style reflections, terrain surfaces, transitions and UI motion, a restrained final grade.
+
+Decisions:
+
+- U3 Respawn gives the respawn screen of A5 its final look (one rift style for every transition); the figure's dissolve into rift pixels and its assembly exist since 2026-10-01.
 
 Exit criteria:
 
@@ -298,11 +322,11 @@ Status: Rifthollow (with the 31 clips of 2026-09-30: turn, transitions, strike c
 
 Queue:
 
-- Swimming as a mechanic: deep water opens; the swim clips, their sounds and the swim gait exist (2026-10-01). Ask the user.
-- Pulling up onto ledges of about 1 m: parked with the user (2026-09-30).
-- Respawn screen with a timer: planned by the user (2026-09-30); the session already owns the respawn wait.
-- Wave emote: a gamepad binding (key V only today; later an emote wheel).
-- Sleep clip: the dead player sleeping state was removed on 2026-09-30; whether and when a sleep clip comes (bed, the co-op sleep rule of A5) is open, ask the user.
+- With A4.8 (its session, user 2026-10-01): cliff drops and fall damage; the fall and heavy-landing clips exist, a hurt landing is added if the user wants one.
+- At the A4.8 merge: point WorldGait at the new water model (dug pits, diverted streams, lava).
+- Movement package II (user 2026-10-01): starts when A4.8 is merged, runs alongside A4.9, done before A5. Swimming as a mechanic (deep water opens, never in lava; the clips, sounds and the swim gait exist), the ledge pull-up and the glide (mechanics and clips; both locked behind a test switch until A6 unlocks them). Asked at its start: swim speed, energy cost, the rift tool in water, mobs in deep water; pull-up heights per tier; the feel of the glide.
+- A5: the respawn screen with a timer (rules and function; the look in A8.5), the wave emote on the gamepad with an emote wheel (key V only today), the sleep clip with the co-op sleep rule.
+- A6: the unlock nodes for the pull-up tiers and the glide.
 - A7: the creature re-render at the player's texel density.
 
 ### Audio

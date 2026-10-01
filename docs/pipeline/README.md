@@ -205,8 +205,9 @@ eight directions:
   (stagger stars, knockback dust), `FootstepDust` (splashes, ripple rings,
   trudge chunks, wade and swim step sounds). Review capture:
   `game/tests/capture_rifthollow_clips.gd -- body`.
-- Parked with the user: the swimming mechanic (deep water opens), a ledge
-  pull-up, a respawn screen with a timer.
+- Scheduled (user 2026-10-01, the roadmap's creatures track): the swimming
+  mechanic, a ledge pull-up and a glide in the movement package after the
+  A4.8 merge; a respawn screen with a timer in A5.
 
 ## PIXEL_RENDER_PROFILE
 
