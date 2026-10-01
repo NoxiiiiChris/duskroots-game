@@ -72,11 +72,21 @@ const PEBBLE_ALONE_WIDER := 1
 const PEBBLE_EXTRA_WIDTH := 2
 const GRAVEL_CLUSTER := Vector2i(2,3)
 const GRAVEL_SPREAD := 9
-## Hash salts: moss columns and speckles, pebble places and widths.
+## Slag (ash): a jagged lump SLAG_WIDTH (base, per px of height) wide; each
+## column reaches SLAG_PEAK (base, random share) of the height under a dome
+## that falls by SLAG_TAPER toward the ends; its tops are lit left of
+## SLAG_LIGHT_SIDE (-1..1 across) and dark right of it.
+const SLAG_WIDTH := Vector2(3.0,1.2)
+const SLAG_PEAK := Vector2(0.45,0.55)
+const SLAG_TAPER := 0.6
+const SLAG_LIGHT_SIDE := 0.1
+## Hash salts: moss columns and speckles, pebble places and widths, slag
+## columns.
 const SALT_MOSS := 19
 const SALT_SPECKLE := 23
 const SALT_PEBBLE := 29
 const SALT_PEBBLE_WIDTH := 37
+const SALT_SLAG := 41
 
 ## The atlas of one style (GroundCover.STYLES entry).
 static func build(texture_set: String, style: Dictionary) -> Image:
@@ -96,6 +106,7 @@ static func build(texture_set: String, style: Dictionary) -> Image:
 			"reed": _reed(image,index*cell.x,cell,height,index,own,str(kind.get("head","")))
 			"moss": _moss(image,index*cell.x,cell,height,index,own)
 			"gravel": _gravel(image,index*cell.x,cell,height,index,own)
+			"slag": _slag(image,index*cell.x,cell,height,index,own)
 			_: _tuft(image,index*cell.x,cell,height,index,own)
 	return image
 
@@ -202,6 +213,22 @@ static func _gravel(image: Image, left: int, cell: Vector2i, height: int, salt: 
 	for p in range(count):
 		var x := centre+roundi((GroundCover._hash(p,salt,SALT_PEBBLE)-0.5)*GRAVEL_SPREAD)
 		_pebble(image,left,cell,x,height+int(GroundCover._hash(p,salt,SALT_PEBBLE_WIDTH)*PEBBLE_EXTRA_WIDTH),height,tones)
+
+## Slag: one jagged lump of irregular columns, its top facets lit from the
+## left and dark on the right, a shaded foot.
+static func _slag(image: Image, left: int, cell: Vector2i, height: int, salt: int, tones: Dictionary) -> void:
+	var width := roundi(SLAG_WIDTH.x+SLAG_WIDTH.y*height)
+	var from := left+cell.x/2-width/2
+	var bottom := cell.y-1
+	for dx in range(width):
+		var side := (dx+0.5)/width*2.0-1.0
+		var top := maxi(1,roundi(height*(SLAG_PEAK.x+SLAG_PEAK.y*GroundCover._hash(dx,salt,SALT_SLAG))*(1.0-SLAG_TAPER*side*side)))
+		for k in range(top):
+			var colour: Color = tones.base
+			if k==top-1: colour = (tones.high if k==height-1 else tones.light) if side<SLAG_LIGHT_SIDE else tones.outline
+			elif dx==0 or dx==width-1: colour = tones.outline
+			elif k==0: colour = tones.shade
+			_put(image,left,cell,from+dx,bottom-k,colour)
 
 ## One pebble `width` x `height` px resting on the cell's bottom row round
 ## x: rounded top corners, outlined ends, lit top row, shaded bottom.

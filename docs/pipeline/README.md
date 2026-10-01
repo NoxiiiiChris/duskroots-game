@@ -635,6 +635,21 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   with the presenter's `touched_chunks`), door swings and chest moves
   regrow nothing. Review tool:
   `tests/capture_cover_structures.gd` (COVER_BIOME, before/built/removed).
+- Ash fields (user 2026-10-01, looks B + C mixed, with prints): the ash
+  biome draws on the stone set's tile, so its cover is keyed by the biome
+  (`GroundCover.cover_id`, a style with `"tile"`; styles now live in
+  `GroundCoverStyles`). A thin soft ash layer (4 cm + 7 cm waves, the stone
+  tile greyed and tinted lighter than the rock, stronger step shading so
+  prints read on the dark ground) with shallow prints that drift shut in
+  30 s; the ground's glowing cracks stay cut out of it
+  (`terrain_ash_cracks.gdshaderinc`, shared with `terrain_top.gdshader`;
+  `crack_cut`), and the layer keeps 1 m off lava (`"lava_clear_metres"`:
+  the dense hot cracks at its rim stay open). On it stiff jagged slag
+  (painter `slag`) in the tile's joints inside scree patches plus strays,
+  and charred scrub (an unbound tall kind in its tall patches); every fifth
+  piece glows at its rim or tips (`glow_share`); ash grains and rising
+  sparks while walking, an ash cloud on landing. Checked: 45 of 46 ash
+  props (one flat slab without a ring), every mob prints.
 - Creatures in the cover (A4.8 part 4, user 2026-09-30, binding for every
   current and future mob): every mob leaves prints in snow and sand and
   pushes and tramples the cover like the player. Creatures keep their body

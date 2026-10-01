@@ -136,10 +136,10 @@ Finish the two biomes of the package decided on 2026-09-30; mockups first. Much 
 
 Parts:
 
-- Already done, ash: ash fields in the stone mountains with uneven ground, lava streams, lakes and falls on the stream system, glowing cracks, the ash ground look, the Glutkäfer and Basalt as a material (fragment mobs, merged 2026-09-30).
+- Already done, ash: ash fields in the stone mountains with uneven ground, lava streams, lakes and falls on the stream system, glowing cracks, the ash ground look, the Glutkäfer and Basalt as a material (fragment mobs, merged 2026-09-30), and the ash-field ground cover (a thin ash layer with prints, slag with embers, charred scrub; user 2026-10-01).
 - Already done, magic: ground tiles, violet ground cover with glowing tips, magic trees and crystal rocks, the Rift essence rule; the world does not generate the biome yet.
 - To do, magic: generate the biome in the world (placement, frequency, relief and forms such as the floating islands, sounds).
-- To do, ash and volcano: the volcano and its craters (reserved for this biome), a basalt rock set for ash cliffs, basalt and slag props (props track), the ash-field ground cover (ground-cover track), the volcano sounds wired (audio track; the lava sounds are in).
+- To do, ash and volcano: the volcano and its craters (reserved for this biome), a basalt rock set for ash cliffs, basalt and slag props (props track), the volcano sounds wired (audio track; the lava sounds are in).
 
 Exit criteria:
 
@@ -282,11 +282,10 @@ Queue:
 
 Session: Ground cover for the next biome (swamp reeds first).
 
-Status: Standing grass, swamp reeds, magic grass, snow and sand layers with tracks, stone moss cushions are in main. Every mob leaves prints in snow and sand, pushes the cover like the player and sinks at most a quarter of its height, the slime a tenth so its eyes stay free (binding for all mobs, user 2026-09-30; in main since b3d323aa; check with capture_cover_mobs.gd).
+Status: Standing grass, swamp reeds, magic grass, snow and sand layers with tracks, stone moss cushions are in main. Every mob leaves prints in snow and sand, pushes the cover like the player and sinks at most a quarter of its height, the slime a tenth so its eyes stay free (binding for all mobs, user 2026-09-30; in main since b3d323aa; check with capture_cover_mobs.gd). The ash fields carry their own cover (user 2026-10-01): a thin ash layer with prints, the glowing cracks cut out, slag with embers and patches of charred scrub.
 
 Queue:
 
-- A4.9: the ash-field ground cover (after the ash ground, mockups first).
 - A4.8: no cover on water moved by edits (the A4.8 session's TerrainWater query), touched quadrants regrow.
 - A4.8 part 5: every mob in every cover (with the A4.8 session).
 - Check the magic cover in the real biome once the generator makes magic ground.
