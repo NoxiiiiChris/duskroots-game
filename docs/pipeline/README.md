@@ -162,6 +162,51 @@ clip review page (neutral / deutlich).
   `SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` is 512. Review capture:
   `game/tests/capture_rifthollow_clips.gd`.
 
+## Rifthollow movement clips 2026-10-01 (integrated on the branch)
+
+Second clip batch on branch `feature/rifthollow-movement`; styles and looks
+picked by the user on 2026-10-01 in the clip review page. Nine new clips, all
+eight directions:
+
+| Clip | Poses | Loop | Style | Use in the game |
+|---|---|---|---|---|
+| `wade` | 8 | yes | deutlich | gait in shallow water (lake shore, flooded columns, streams, ponds); high steps, arms out |
+| `wade_idle` | 4 | yes | deutlich | standing in shallow water |
+| `trudge` | 8 | yes | deutlich | gait in snow and swamp biomes and on built snow, 85 % speed; a sprint plays `run` |
+| `stagger` | 4 | yes | deutlich | while the stagger status lasts (pixel stars circle the head) |
+| `knockback` | 3 | no | deutlich | on a shove of 1 m/s or more, facing the source |
+| `death` | 5 | no | neutral | falls onto the back (user 2026-10-01), then the figure dissolves into rift pixels |
+| `respawn` | 4 | no | neutral | the figure assembles from rift pixels at the respawn point |
+| `swim` | 6 | yes | neutral | breaststroke, prone at the surface; reachable once deep water opens (parked) |
+| `swim_idle` | 4 | yes | neutral | treading water |
+
+- Module: `tools/blender_pixel/characters/rifthollow/actions_body.py`; specs in
+  `character.json`.
+- **Swim clips and the water surface:** `"extras": [{"water_level": 0.0}]`
+  puts a holdout plane at the anchor height. `blender_render_rig.py` renders
+  every frame whole and once more with that surface (`above_water` in the
+  manifest); `pixelpost.submerge()` gives the pixels under the surface the
+  look named in the spec's `"submerged"`: `{"mode": "tint", "colour", "mix"}`
+  (user pick 2026-10-01: the water colour mixed in at 50 %) or
+  `{"mode": "dither"}`. The pose styles (deutlich, stark) distort the swim
+  poses; the swim clips have one authored version.
+- 376 directional clips, 1552 frames in total; every older frame stayed
+  bit-identical.
+- Backup before integration:
+  `~/Desktop/Duskroot_Archive/2026-10-01_rifthollow_before_movement_clips.zip`
+  (sha256 `5f36d8c0b84aed0024b6116a5ade6313ba07b332d14b2da7e3f524af04677852`).
+- Export: `godot_export.py` `CLIPS_2026_10_01_BODY`; the registry carries
+  `wadeCycleMetres` and `trudgeCycleMetres` for the speed-synced gaits.
+- Game: `GeneratedWorld.gait_at` / `water_level_at` (gaits wade, stream, pond,
+  swim, trudge; `GAIT_SPEED`), `Player.gait`, `PlayerClips` (gait and idle
+  clip per gait, knockback, the swim float), `PlayerFate` (death, dissolve,
+  respawn), `PlayerBodyFx` (rift pixels and body sounds), `StatusFeedback`
+  (stagger stars, knockback dust), `FootstepDust` (splashes, ripple rings,
+  trudge chunks, wade and swim step sounds). Review capture:
+  `game/tests/capture_rifthollow_clips.gd -- body`.
+- Parked with the user: the swimming mechanic (deep water opens), a ledge
+  pull-up, a respawn screen with a timer.
+
 ## PIXEL_RENDER_PROFILE
 
 | Key | Value | Why |

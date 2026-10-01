@@ -78,6 +78,17 @@ def export_animation(character: str, animation: str, out_root: Path, raw_root: P
             raise SystemExit(f"unknown style variant {STYLE_VARIANT!r}; available: {sorted(variants)}")
         style.update(variants[STYLE_VARIANT]["style"])
     logical, final, palette = pixelpost.process_frames(raw_paths, prof, char.get("palette"), style)
+    # Swim clips (spec "submerged"): the body under the water surface gets its
+    # underwater look from the frames rendered with the surface.
+    if "above_water" in manifest:
+        look = manifest["spec"].get("submerged")
+        if not look:
+            raise SystemExit(f"{animation}: a water_level extra needs a \"submerged\" look in character.json")
+        above_paths = [Path(p) for d in order for p in manifest["above_water"][d]]
+        above, _, _ = pixelpost.process_frames(above_paths, prof, char.get("palette"), style)
+        logical = [pixelpost.submerge(f, a, look) for f, a in zip(logical, above)]
+        final = [pixelpost.upscale(f, prof["integer_scale"]) for f in logical]
+        palette = palette + [c for c in pixelpost.submerged_colours(palette, look) if c not in palette]
     n = len(manifest["frames"][order[0]])
     tok = prof["direction_file_tokens"]
     _clear_generated(out_root / "renders" / "logical" / animation)

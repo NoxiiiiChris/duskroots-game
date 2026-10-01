@@ -17,13 +17,14 @@ import bpy
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import actions_body  # noqa: E402
 import actions_life  # noqa: E402
 import actions_moves  # noqa: E402
 import actions_sit  # noqa: E402
 import pose_kit  # noqa: E402
 
 # Live MCP authoring re-runs build_master in one Blender session: pick up edits.
-for _module in (pose_kit, actions_moves, actions_life, actions_sit):
+for _module in (pose_kit, actions_moves, actions_life, actions_sit, actions_body):
     importlib.reload(_module)
 from pose_kit import PELVIS, _arm, _feet, _limb, _pose, _run_phase, _walk_phase, spaced_keys  # noqa: E402
 
@@ -260,7 +261,8 @@ ACTION_KEYS = {"RIFTHOLLOW_CLIMB": CLIMB_KEYS, "RIFTHOLLOW_CLIMB_EXIT": CLIMB_EX
                "RIFTHOLLOW_IDLE": IDLE_KEYS, "RIFTHOLLOW_WALK": WALK_KEYS,
                "RIFTHOLLOW_RUN": RUN_KEYS, "RIFTHOLLOW_JUMP": JUMP_KEYS, "RIFTHOLLOW_FALL": FALL_KEYS,
                "RIFTHOLLOW_SPRINT_JUMP": SPRINT_JUMP_KEYS,
-               **actions_moves.KEYS, **actions_life.KEYS, **actions_sit.KEYS}
+               **actions_moves.KEYS, **actions_life.KEYS, **actions_sit.KEYS,
+               **actions_body.KEYS}
 
 CHANNELS = ("location", "rotation_euler", "scale")
 

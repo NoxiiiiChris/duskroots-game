@@ -158,27 +158,49 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
     # with the character (e.g. the sleep clip's blanket).
     directions = spec.get("directions") or directions
     extras = spawn_extras(spec.get("extras", []), root)
-    manifest = {}
+    # Swim clips: every frame is rendered whole and once more with the water
+    # surface, which tells the post-processing what lies under water.
+    water = [obj for obj in extras if obj.get(WATER_SURFACE_TAG)]
+    manifest, above = {}, {}
     for d in directions:
         set_direction(root, profile, d)
         tok = profile["direction_file_tokens"][d]
-        frames = []
+        frames, surfaced = [], []
         for i, f in enumerate(spec["sample_frames"]):
             scene.frame_set(f)
-            frames.append(str(render_raw(scene, out_dir / name / tok / f"{character}_{name}_{tok}_{i:03d}.png")))
+            file = f"{character}_{name}_{tok}_{i:03d}.png"
+            _show(water, False)
+            frames.append(str(render_raw(scene, out_dir / name / tok / file)))
+            if water:
+                _show(water, True)
+                surfaced.append(str(render_raw(scene, out_dir / name / "above_water" / tok / file)))
         manifest[d] = frames
+        if water:
+            above[d] = surfaced
     set_direction(root, profile, "S")
     for obj in extras:
         bpy.data.objects.remove(obj, do_unlink=True)
-    return {"character": character, "animation": name, "spec": spec, "frames": manifest}
+    result = {"character": character, "animation": name, "spec": spec, "frames": manifest}
+    if water:
+        result["above_water"] = above
+    return result
+
+
+def _show(objects: list, shown: bool) -> None:
+    for obj in objects:
+        obj.hide_render = not shown
 
 
 def spawn_extras(extras: list, root) -> list:
     """Boxes {"box": [x0, y0, z0, x1, y1, z1] (m, character space: -Y is the
     facing), "color": [r, g, b] (0-255)} parented to the direction root, so they
-    turn with the character. Removed again after the render."""
+    turn with the character, and water surfaces {"water_level": z} (swim
+    clips, see render_character). Removed again after the render."""
     made = []
     for i, extra in enumerate(extras):
+        if "water_level" in extra:
+            made.append(_water_surface(i, float(extra["water_level"]), root))
+            continue
         x0, y0, z0, x1, y1, z1 = extra["box"]
         mesh = bpy.data.meshes.new(f"EXTRA_{i}")
         v = [(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
@@ -194,6 +216,30 @@ def spawn_extras(extras: list, root) -> list:
         obj.parent = root
         made.append(obj)
     return made
+
+
+WATER_SURFACE_HALF_M = 4.0  # far beyond the frame in every direction
+WATER_SURFACE_TAG = "duskroot_water_surface"
+
+
+def _water_surface(index: int, level: float, root):
+    """A holdout plane at `level` (m above the anchor): with it, everything
+    under water renders transparent (the "above_water" frames)."""
+    h = WATER_SURFACE_HALF_M
+    mesh = bpy.data.meshes.new(f"EXTRA_{index}")
+    mesh.from_pydata([(-h, -h, level), (h, -h, level), (h, h, level), (-h, h, level)], [], [(0, 1, 2, 3)])
+    mat = bpy.data.materials.new(f"EXTRA_{index}")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    nt.links.new(nt.nodes.new("ShaderNodeHoldout").outputs[0], out.inputs["Surface"])
+    mesh.materials.append(mat)
+    obj = bpy.data.objects.new(f"EXTRA_{index}", mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.parent = root
+    obj.visible_shadow = False
+    obj[WATER_SURFACE_TAG] = True
+    return obj
 
 
 def render_clay_review(root, out_dir: Path, angles=(0, 45, 90, 180), size: int = 512) -> list[str]:

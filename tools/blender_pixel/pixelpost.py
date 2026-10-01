@@ -521,3 +521,35 @@ def pixelize(hi: Image.Image, factor: int, line: tuple[int, int, int], face: tup
     if outline:
         out = inner_outline(out, outline, [line, face], outline_width)
     return out
+
+
+def submerge(img: Image.Image, above: Image.Image, look: dict) -> Image.Image:
+    """Swim clips: the look of the body under water. `above` is the frame
+    rendered with the water surface (same size); every pixel of `img` that
+    it lacks is under water. look {"mode": "tint", "colour": [r, g, b],
+    "mix": 0-1} blends those pixels toward the water colour;
+    {"mode": "dither"} drops every second one, so the game's water shows
+    through."""
+    out = img.copy()
+    px, surface = out.load(), above.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            if a == 0 or surface[x, y][3] > 0:
+                continue
+            if look["mode"] == "dither":
+                if (x + y) % 2:
+                    px[x, y] = (0, 0, 0, 0)
+            else:
+                px[x, y] = (*_tinted((r, g, b), look), a)
+    return out
+
+
+def _tinted(colour: tuple, look: dict) -> tuple[int, int, int]:
+    mix = float(look["mix"])
+    return tuple(round(c + (t - c) * mix) for c, t in zip(colour, look["colour"]))
+
+
+def submerged_colours(palette: list, look: dict) -> list[tuple[int, int, int]]:
+    """The colours submerge() adds to a palette (none when it dithers)."""
+    return [] if look["mode"] == "dither" else [_tinted(tuple(c), look) for c in palette]
