@@ -18,7 +18,8 @@
     "fx": "self-modelled Blender FX meshes from triangles (5-10k per effect group), rigged where the motion needs it, rendered as their own layer (user 2026-09-30)",
     "fx_ground": "attack props torn from the ground wear the ground's texture, top and side correctly (user 2026-09-30); shading and detail stay, the Duskroot pixel style comes later",
     "look": "Duskroot pixel look (user 2026-09-30): the body in C+ like the props (picked from A creature standard / B C+ / C chunky), the FX layer in C+ (binding prop look), ground-torn parts keep the exact terrain texels",
-    "density": "game_pixel_size 0.030 kept (user 2026-09-30): the 6 m figure ~200 px, one sprite pixel about one ground texel"
+    "density": "game_pixel_size 0.030 kept (user 2026-09-30): the 6 m figure ~200 px, one sprite pixel about one ground texel",
+    "game": "promo/dev only (alpha-plan §14.3; user 2026-09-30): the runtime export (creature_export.py --layers, game/assets/runtime/ancients/sylvaroth/v1/) plays on a small bounded test stage generated in the normal grass biome, where the TikTok captures steer him by script (AncientActor); glow in the mint of the review plus a green chest light; torn soil wears the baked ground set under him; only the body casts the sun/moon shadow; he tramples cover and leaves prints like every mob; sounds: wood, stone and organic with a mystic layer (cues per frame semantic)"
   },
   "source_model": {
     "file": "art/blender/ancients/sylvaroth/source/sylvaroth_source.glb",
@@ -862,7 +863,18 @@
         "settle",
         "weight_shift"
       ],
-      "frame_count_rationale": "one slow breath per 4.0 s loop (briefing 3-5 s): 8 held poses x 500 ms, the stone weight shifts foot to foot, antlers and moss follow late"
+      "frame_count_rationale": "one slow breath per 4.0 s loop (briefing 3-5 s): 8 held poses x 500 ms, the stone weight shifts foot to foot, antlers and moss follow late",
+      "cues": {
+        "inhale_begin": [
+          "sfx_cr_sylv_breath_in"
+        ],
+        "exhale_begin": [
+          "sfx_cr_sylv_breath_out"
+        ],
+        "weight_shift": [
+          "sfx_cr_sylv_creak"
+        ]
+      }
     },
     "walk_heavy": {
       "action": "Walk_Heavy",
@@ -900,7 +912,17 @@
         "pass_L",
         "push_off_R"
       ],
-      "frame_count_rationale": "two heavy strides in 3.2 s (briefing 2-4 s): 8 poses x 400 ms, in place (the game moves the body); strike, roll-over, passing and push-off per foot. ground_cycle_m follows the sprite density (open)"
+      "frame_count_rationale": "two heavy strides in 3.2 s (briefing 2-4 s): 8 poses x 400 ms, in place (the game moves the body); strike, roll-over, passing and push-off per foot.",
+      "cues": {
+        "strike_L": [
+          "sfx_cr_sylv_step"
+        ],
+        "strike_R": [
+          "sfx_cr_sylv_step"
+        ]
+      },
+      "ground_cycle_m": 3.24,
+      "ground_cycle_note": "game metres per loop: the planted foot slides 0.18 master m per 400 ms pose (0.45 m/s, Root_Foot world y in the master) x 3.2 s = 1.44 master m x 2.25 (game_pixel_size 0.030 / master 0.013333 m per px); ~1.0 m/s"
     },
     "charge": {
       "action": "Charge",
@@ -939,7 +961,17 @@
         "Debris_3",
         "Debris_4"
       ],
-      "fx_ground": true
+      "fx_ground": true,
+      "cues": {
+        "strike_L": [
+          "sfx_cr_sylv_step"
+        ],
+        "strike_R": [
+          "sfx_cr_sylv_step"
+        ]
+      },
+      "ground_cycle_m": 5.625,
+      "ground_cycle_note": "game metres per loop: the planted foot slides 0.833 master m in 400 ms (2.08 m/s) x 1.2 s = 2.5 master m x 2.25; ~4.7 m/s"
     },
     "turn_left_90": {
       "action": "Turn_Left_90",
@@ -971,7 +1003,18 @@
         "step_2",
         "settle"
       ],
-      "frame_count_rationale": "quarter turn to the left in two steps, 1.8 s: chest and head lead, hips follow, then each foot steps round; ends facing 90 deg left"
+      "frame_count_rationale": "quarter turn to the left in two steps, 1.8 s: chest and head lead, hips follow, then each foot steps round; ends facing 90 deg left",
+      "cues": {
+        "lead": [
+          "sfx_cr_sylv_creak"
+        ],
+        "plant_1": [
+          "sfx_cr_sylv_step"
+        ],
+        "settle": [
+          "sfx_cr_sylv_step"
+        ]
+      }
     },
     "turn_right_90": {
       "action": "Turn_Right_90",
@@ -1003,7 +1046,18 @@
         "step_2",
         "settle"
       ],
-      "frame_count_rationale": "the mirrored quarter turn (rendered from 3D, never mirrored), 1.8 s"
+      "frame_count_rationale": "the mirrored quarter turn (rendered from 3D, never mirrored), 1.8 s",
+      "cues": {
+        "lead": [
+          "sfx_cr_sylv_creak"
+        ],
+        "plant_1": [
+          "sfx_cr_sylv_step"
+        ],
+        "settle": [
+          "sfx_cr_sylv_step"
+        ]
+      }
     },
     "emerge": {
       "action": "Emerge",
@@ -1068,7 +1122,15 @@
         "Leaf_8"
       ],
       "ground_mask": true,
-      "fx_ground": true
+      "fx_ground": true,
+      "cues": {
+        "mound": [
+          "sfx_cr_sylv_emerge"
+        ],
+        "step_out": [
+          "sfx_cr_sylv_step"
+        ]
+      }
     },
     "submerge": {
       "action": "Submerge",
@@ -1123,7 +1185,12 @@
         "Leaf_6"
       ],
       "ground_mask": true,
-      "fx_ground": true
+      "fx_ground": true,
+      "cues": {
+        "crouch": [
+          "sfx_cr_sylv_submerge"
+        ]
+      }
     },
     "stagger": {
       "action": "Stagger",
@@ -1155,7 +1222,15 @@
         "lean_in",
         "stance"
       ],
-      "frame_count_rationale": "1.9 s: rocks back onto a braced rear foot and recovers; fast first poses (200 ms) for the impact"
+      "frame_count_rationale": "1.9 s: rocks back onto a braced rear foot and recovers; fast first poses (200 ms) for the impact",
+      "cues": {
+        "hit": [
+          "sfx_cr_sylv_hurt"
+        ],
+        "braced": [
+          "sfx_cr_sylv_step"
+        ]
+      }
     },
     "calm": {
       "action": "Calm",
@@ -1201,7 +1276,15 @@
         "Leaf_4",
         "Leaf_5",
         "Leaf_6"
-      ]
+      ],
+      "cues": {
+        "sway": [
+          "sfx_cr_sylv_calm"
+        ],
+        "kneel": [
+          "sfx_cr_sylv_step"
+        ]
+      }
     },
     "resonance_awaken": {
       "action": "Resonance_Awaken",
@@ -1254,7 +1337,18 @@
         "Leaf_4",
         "Leaf_5",
         "Leaf_6"
-      ]
+      ],
+      "cues": {
+        "stir": [
+          "sfx_cr_sylv_stir"
+        ],
+        "pulse": [
+          "sfx_cr_sylv_pulse"
+        ],
+        "alert_overshoot": [
+          "sfx_cr_sylv_creak"
+        ]
+      }
     },
     "attack_primordial": {
       "action": "Attack_Primordial",
@@ -1307,7 +1401,18 @@
         "Debris_7",
         "Debris_8"
       ],
-      "fx_ground": true
+      "fx_ground": true,
+      "cues": {
+        "gather": [
+          "sfx_cr_sylv_breath_in"
+        ],
+        "overhead": [
+          "sfx_cr_sylv_creak"
+        ],
+        "impact": [
+          "sfx_cr_sylv_slam"
+        ]
+      }
     },
     "swipe_combo": {
       "action": "Swipe_Combo",
@@ -1359,7 +1464,15 @@
         "Leaf_2",
         "Leaf_3",
         "Leaf_4"
-      ]
+      ],
+      "cues": {
+        "swing_R": [
+          "sfx_cr_sylv_swipe"
+        ],
+        "swing_L": [
+          "sfx_cr_sylv_swipe"
+        ]
+      }
     },
     "root_spikes": {
       "action": "Root_Spikes",
@@ -1421,7 +1534,24 @@
         "Debris_8"
       ],
       "ground_mask": true,
-      "fx_ground": true
+      "fx_ground": true,
+      "cues": {
+        "lift_foot": [
+          "sfx_cr_sylv_creak"
+        ],
+        "stomp": [
+          "sfx_cr_sylv_slam"
+        ],
+        "spikes_1_2": [
+          "sfx_cr_sylv_roots"
+        ],
+        "spikes_3_4": [
+          "sfx_cr_sylv_roots"
+        ],
+        "spike_5": [
+          "sfx_cr_sylv_roots"
+        ]
+      }
     },
     "thorn_volley": {
       "action": "Thorn_Volley",
@@ -1480,7 +1610,18 @@
         "Spore_6",
         "Spore_7",
         "Spore_8"
-      ]
+      ],
+      "cues": {
+        "inhale": [
+          "sfx_cr_sylv_breath_in"
+        ],
+        "fire": [
+          "sfx_cr_sylv_thorns"
+        ],
+        "spores_drift": [
+          "sfx_cr_sylv_spores"
+        ]
+      }
     },
     "roar": {
       "action": "Roar",
@@ -1534,7 +1675,15 @@
         "Leaf_11",
         "Leaf_12"
       ],
-      "fx_ground": true
+      "fx_ground": true,
+      "cues": {
+        "inhale": [
+          "sfx_cr_sylv_breath_in"
+        ],
+        "roar": [
+          "sfx_cr_sylv_roar"
+        ]
+      }
     },
     "hit_react": {
       "action": "Hit_React",
@@ -1562,7 +1711,12 @@
         "Leaf_1",
         "Leaf_2",
         "Leaf_3"
-      ]
+      ],
+      "cues": {
+        "jolt": [
+          "sfx_cr_sylv_hurt"
+        ]
+      }
     }
   },
   "clay_framing": {
@@ -1602,5 +1756,30 @@
       "swamp"
     ],
     "note": "user 2026-09-30: attack props torn from the ground wear the texture of the ground they happen on. The master renders them with the game's terrain textures (default set); the review renders each preview set; the game samples the real ground under the attack (sprite phase)"
+  },
+  "runtime": {
+    "note": "game presentation of the Ancient on the stage (AncientActor, exported into library.json runtime; user 2026-09-30): the 6 m body (collision, sprite depth, cover push, contact shadow), the chest crystal (stance frames: its glow ~113 px above the feet, ~20 px in front in the side views) and its green light, the crystal pulse sound, the quarter turns (octant steps, measured on the last frame against the stance) and the clips the scripts fall back to; glow 0.75 + halo 0.3 keep the core in the mint of the review (1.4 + 0.45 burned to white in game, 2026-10-01)",
+    "body_radius_m": 1.0,
+    "body_height_m": 6.0,
+    "push_radius_m": 1.3,
+    "contact_shadow_m": [
+      2.6,
+      1.3
+    ],
+    "chest_height_m": 4.1,
+    "chest_forward_m": 0.6,
+    "light_energy": 1.2,
+    "light_range_m": 9.0,
+    "glow_strength": 0.75,
+    "halo_radius_px": 2,
+    "halo_strength": 0.3,
+    "pulse_cue": "sfx_cr_sylv_crystal",
+    "turns": {
+      "turn_left_90": -2,
+      "turn_right_90": 2
+    },
+    "rest_clip": "stance",
+    "idle_clip": "idle_ambient",
+    "walk_clip": "walk_heavy"
   }
 }

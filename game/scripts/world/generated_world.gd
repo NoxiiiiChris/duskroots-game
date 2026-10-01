@@ -42,6 +42,11 @@ var edits_folder := ""
 ## Developer/test start (App --spawn-biome=<biome>): spawn on the nearest
 ## open ground of this biome that the camera sees; "" = the normal spawn.
 var spawn_biome := ""
+## Test stage (App developer_stage, AncientStage; user 2026-09-30): the
+## generator makes this climate biome everywhere, streaming stays on the stage
+## centre (the spawn anchor) and the player within stage_half_m of it.
+var stage_biome := ""
+var stage_half_m := 0.0
 var terrain: Dictionary = {}
 var status := "LOADING"
 var failure := ""
@@ -88,6 +93,7 @@ func _ready() -> void:
 	if not runtime.failed.is_empty():
 		fail(runtime.failed)
 		return
+	runtime.generator.forced_climate = stage_biome
 	if not edits_folder.is_empty():
 		var loaded := edits.load_folder(edits_folder)
 		if loaded.ok: loaded = structures.load_folder(edits_folder)
@@ -135,6 +141,7 @@ func spawn_point() -> Vector3:
 
 func play_bounds() -> Vector4:
 	if status!="READY": return super.play_bounds()
+	if is_stage(): return Vector4(spawn_anchor.x-stage_half_m,spawn_anchor.x+stage_half_m,spawn_anchor.z-stage_half_m,spawn_anchor.z+stage_half_m)
 	var limit := float(ChunkCoord.LIMIT)
 	return Vector4(-limit,limit,-limit,limit)
 
@@ -149,7 +156,11 @@ func is_ready_for_play() -> bool:
 	return status in ["READY","FAILED_FALLBACK"]
 
 func set_focus(position: Vector3) -> void:
-	focus = position
+	# A stage streams only the chunks round its centre.
+	if not is_stage(): focus = position
+
+func is_stage() -> bool:
+	return not stage_biome.is_empty()
 
 ## 0 by day .. 1 at night (lights of furniture follow it, A4.5).
 var night_factor := 0.0

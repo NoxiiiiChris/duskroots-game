@@ -13,7 +13,7 @@ Status:
 - **new**: needs a new master-plan row (prompt), generation, review, import and a hook.
 - **todo**: a technical task, no new audio.
 
-Last check: 2026-09-30 (Rifthollow animation package: sit, rise, skid, chair, stretch and shiver sounds generated and wired; strike uses the punch sounds).
+Last check: 2026-10-01 (Sylvaroth on the Ancient test stage: 17 events generated, reviewed, imported and cued per pose).
 
 ## 1. Waiting for their feature
 
@@ -55,6 +55,7 @@ Last check: 2026-09-30 (Rifthollow animation package: sit, rise, skid, chair, st
 | Level pass after longer play sessions | todo | Tune `SfxCatalogue.CATEGORY_MIX` with the user |
 | Creature hurt/death/strike sounds for co-op (A5) | todo | `FragmentMob` plays them in its authority methods; remote puppets need them from state or the `struck`/`defeated` signals |
 | Liquid sounds after edits (A4.8 water model) | todo | `LiquidSounds` reads the generator's stream/lava cells, the chunks' "falls" and `TerrainAsh.live_lava`; when A4.8 lets water and lava follow edits, switch it to the A4.8 liquid query (the A4.8 session sends the API) |
+| `import_sfx.py` rebuilds the catalogue from local takes only | todo | Run in a worktree that lacks other sessions' takes it drops their events from `sfx_catalogue.json` and the provenance register (2026-10-01: merged by hand as main + `sfx_cr_sylv_*`); keep existing entries without local takes instead |
 
 ## 3. Done
 
@@ -64,3 +65,4 @@ Last check: 2026-09-30 (Rifthollow animation package: sit, rise, skid, chair, st
 | 2026-09-30 | Fragment mobs phase: Glutkäfer, Eisschnepfe and Kiesel-Molch (`FragmentMob` state, impact, strike, hurt and death sounds via `CreatureVoice`), slag puddle loop, ingredient drop; status effects (start sounds, buff/debuff cues, burn loop in `StatusFeedback`); `LiquidSounds`: nearest stream, lake shore, waterfall and lava loops plus lava bubble bursts; volcano ambience runs through the ash biome |
 | 2026-09-30 | User answers: liquid loops muffled at home like the outdoor ambience; the Eisschnepfe's dive rush starts with the dive |
 | 2026-09-30 | Rifthollow clips (strike combo, sits, transitions, idles): the former "punch / sit / sleep clips" row is done. The strike plays `sfx_act_punch_swing` / `sfx_act_punch_hit_body` at the contact frame via `RiftTool._release_slash` (no `Player.attack_started` any more). 32 events / 96 takes generated (ElevenLabs, user sign-off 2026-09-30): `sfx_ply_sit_<surface>` and `sfx_ply_rise_<surface>` for grass, earth, stone, gravel, sand, snow, mud, wood, ash (water uses mud); `sfx_ply_skid_<surface>` for the same nine plus water (run_stop, run_turn); `sfx_bld_chair_sit` / `sfx_bld_chair_rise`; `sfx_vox_stretch`, `sfx_vox_shiver`; `idle_yawn` plays the existing `sfx_vox_yawn`. Hook: `Player.body_sound(kind)` -> `FootstepDust` plays by `GroundSurface` (`GroundSurface.body_id`) |
+| 2026-10-01 | Sylvaroth (promo/dev test stage only): 17 events `sfx_cr_sylv_*` (step, breath in/out, creak, emerge, submerge, stir, resonance pulse, crystal pulse, roar, slam, swipe, roots, thorns, spores, hurt, calm), accent wood/stone/organic + mystic layer (user); 51 takes kept after the user's review (roar_03 "sounds like a cow" deleted, the thorns regenerated without whistling). Hook: character.json animation `cues` (frame semantic -> ids) -> library.json `cues`, played positionally by `AncientActor` on each pose change, its crystal pulse cues `sfx_cr_sylv_crystal`; the `cue` signal lets promo captures mark them |

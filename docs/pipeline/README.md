@@ -365,6 +365,25 @@ Sylvaroth **~6 m** tall; **cracks + chest crystal glow**.
 | Review | `python3 tools/blender_pixel/ancients_preview.py [--render | --post] [--only <id>,...]` -> `build/sprites/ancients_preview.html` (serve `build/sprites/` over http, e.g. a local launch config on port 8770): all eight Ancients from `AncientRegistry` as tabs, built ones with every clip in 8 directions (stepped at `frame_durations_ms`, pose strip with the semantics), rest pose, rig bones and the clay rig-stress sheet (`clay_framing` in character.json); unbuilt ones with their source reference. Pixel sprites drawn unsmoothed at 1-4x, look selector, FX toggle, ground selector |
 | Open for the sprite phase | pose_style per clip, `ground_cycle_m`, sheets and export (`game_pixel_size` 0.030 confirmed by the user 2026-09-30: the 6 m figure ~200 px, one sprite pixel about one ground texel) |
 
+## Sylvaroth in the game: test stage and script API (branch `feature/sylvaroth-integration`, 2026-09-30/10-01)
+
+Promo/dev only (alpha-plan §14.3: no Ancient in normal play). User decisions 2026-09-30: a **small bounded test
+stage generated in the normal grass biome**, where the TikTok captures steer him by script; torn soil wears the
+**baked ground set** under him; glow in the **mint of the review plus a green chest light**; **only the body**
+casts the sun/moon shadow; he **tramples cover and leaves prints** like every mob; sounds **wood, stone and
+organic with a mystic layer**. 2026-10-01: in the final promo shot only the Ancient is visible (the Rifthollow
+hidden).
+
+| Part | How |
+|---|---|
+| Frames | the reviewed pilot pixel frames, reproduced from the pilot's raw renders (`ancients_preview.py --post`): 3110 of 3368 hash-identical; the stone ground set re-rendered (`build.render_raw(..., fx_ground="stone")`) because the game's `stone_top.png` changed after the pilot |
+| Export | `python3 tools/blender_pixel/creature_export.py sylvaroth --version v1 --layers` -> `game/assets/runtime/ancients/sylvaroth/v1/` (schema 3, `layout: layered_strips`): one strip of cropped frames per clip and direction (body) and per clip, ground set and direction (FX, 640 canvas); `library.json` holds per frame `[strip_x, crop_x, crop_y, w, h]` (null = empty), `visible_px`, timing, semantics, `cues` (character.json animation `cues`: semantic -> sound ids), `ground_cycle_m` and the character.json `runtime` block; `provenance.json` holds the sha256 of every strip and of its source frames. 416 strips, 24 MB |
+| Runtime | `AncientActor` (`game/scripts/entities/ancients/ancient_actor.gd`): body and FX as two AnimatedSprite3D driven by one stepped clock in `_process(delta)` (no timers, deterministic under `--fixed-fps`); AtlasTextures whose margin restores the canvas (pivot unchanged); crack glow + halo shaders in the band colour (`crack_white` 0), the FX layer with `ground_depth` (every FX pixel takes the depth of the ground point under the foot of its own texel column: upright spikes sort at their base, rings like the ground), green OmniLight at the chest (height follows the visible figure), crystal pulse, ContactShadow, SpriteSunShadow (body only), GroundCoverField actor while the figure stands on the ground |
+| Script API | `AncientActor.spawn(app, id, at, face, hidden)`, `play(clip)`, `clip_finished(clip)`, `is_done()`, `face(dir)`, `hold(pose)`, `freeze()`, `release()`, `walk_to(point, then)` / `walk_path(points, then)` + `arrived` (walk_heavy at `ground_cycle_m` 3.24 m per 3.2 s), `pulse_crystal(count, interval_s)`, `speed`, `glow`, `shown`, `cue(id, semantic, at)`; quarter turns end facing two octants left/right in the stance (`runtime.turns`) |
+| Stage | `AncientStage` (`--stage=ancient [--ancient=<id>]`, or a script sets `app.developer_stage = AncientStage.ID` before `app.open_world(null)`): seed 1, `TerracedWorldGenerator.forced_climate = "grass"` (generator identity carries it), streaming pinned to the spawn anchor, the player within 28 m, mobs disabled, a 6.5 m prop-free glade round `AncientStage.spot(app)` (8 m screen-up of the centre). The Animation Lab (F6) has an "Ancients" tab (clip, direction, crystal pulse, walk, glow) |
+| Evidence | `tests/capture_ancient_stage.gd -- sheets` (every clip x 8 directions x pose at 1 texel = 1 px, night and noon) and `-- sequence` (the promo choreography through the API, every frame + events.json with the cues); `tests/capture_prop_stage.gd -- ancients` for the size check |
+| Sounds | 17 events `sfx_cr_sylv_*` (Documentation/audio/sfx-master-plan.md §4.10), cued per pose semantic and played positionally through `AudioDirector` |
+
 ## Environment attacks with self-modelled effects (FX layer, user 2026-09-30)
 
 A fixed, optional pipeline component (user decision 2026-09-30): **mandatory for every Ancient**; for the
