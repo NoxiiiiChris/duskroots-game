@@ -110,6 +110,9 @@ Decisions:
 - Solid pieces block water (walls, blocks and pillars count as high ground); floors and plates let it pass beneath.
 - Caves: stepped layer look, own cave view (not the cut view), multi-storey to about -48 m, content as in part 4.
 - Cliff drops (user 2026-10-01), built with this phase because it reworks the terrain collision and adds gorges and craters up to 16 m: the player may drop from every cliff, gorge and crater edge (the invisible rail no longer stops the player on the way down; nothing climbs a cliff wall without a way up); a fall from a threshold height costs health and a very high one can kill. A glide unlocked in the energy tree (A6) prevents it later.
+- Fall damage (user 2026-10-01): none below 4 m, rising evenly from 4 m, lethal from about 12 m. Landing in water (lake, filled pit; not lava) takes no damage, a deep snow layer halves it, ground cover does not soften a fall.
+- Mobs at cliffs (user 2026-10-01): a mob never walks or jumps off a cliff by itself, but a shove can knock it over the edge; it then takes fall damage like the player.
+- Stream water (user 2026-10-01): flowing stream water slows to 85 % everywhere. Shallow streams (ankle-deep) keep the plain walk, run and idle clips with splashes and rings; stream cells at lake level (lake depth) keep the wade clip and now slow to 85 % as well (they were unslowed before).
 
 Exit criteria:
 
@@ -126,7 +129,6 @@ Open questions (ask the user):
 
 - Asked with the cave mockups: cave view details, sideways digging and building (tool targeting), which finds and materials, which creatures, light values.
 - Carried over from A4.7: basins in desert and snow, a slow-down in stream water, plunge pools for stacked falls that exceed 1 m only together.
-- Cliff drops: the fall-damage curve (from which height, how much, when lethal), whether water, snow or deep cover soften a fall, and whether mobs stay behind the rail (kept as today unless the user says otherwise). The carried-over stream slow-down is now one value, WorldGait.SPEED["stream"].
 
 See: [World decisions: water when editing, depth (§3.2)](plan/world.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47); [A4.8 log (on its branch until merged)](progress/alpha-a48-depth-water.md).
 
@@ -209,6 +211,7 @@ XP sources, the energy tree, element abilities and terrain reactions for palette
 Decisions:
 
 - Movement unlocks in the Body/Movement branch (user 2026-10-01): the ledge pull-up in several tiers (low edges first, higher ones later; every pull-up costs rift energy) and a glide for very high edges that prevents fall damage. Their mechanics and clips are built before A5 (creatures track) and stay locked until these nodes exist; stairs, ladders and natural ways up keep their purpose.
+- Glide (user 2026-10-01): the energy-tree glide is a soft sinking: it brakes the fall (no fall damage), covers little distance and steers a little; it drains rift energy while it lasts, and with the energy empty the player falls normally, with fall damage. Astravae's avatar passive (plan/avatars.md) stays the real floating with height and distance.
 
 Exit criteria:
 
@@ -217,7 +220,7 @@ Exit criteria:
 Open questions (ask the user):
 
 - The concrete element abilities and terrain reactions per element (five base elements since palette v2).
-- Pull-up tiers (heights and energy cost per tier) and the glide (fall speed, steering, energy cost, how it differs from Astravae's gliding avatar passive of plan/avatars.md).
+- Pull-up tiers (heights and energy cost per tier); the glide's sink speed, steering and energy drain (first values asked when the movement package is built).
 
 See: [Progression (§6)](plan/progression.md#6-progression); [The Ancients and elements (§14)](plan/ancients.md#14-the-ancients-user-decisions-2026-09-26).
 
