@@ -9,10 +9,12 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-from master_common import WEIGHT_EPS, assign_weights, calibrate_pole, finish_rig, segment_distance, smoothstep
+from master_common import (WEIGHT_EPS, assign_weights, calibrate_pole, finish_rig, inverse_distance_weights,
+                           smoothstep)
 
 CONTROL_BONE_LENGTH = 0.08  # IK and pole control bones (m)
 ROOT_BONE_LENGTH = 0.2
+DEFAULT_ROOT_BONE = "ROOT"
 STEEP_BONE_Z = 0.7         # |direction.z| above this: a limb bone (roll local Z forward)
 IDW = "_idw"  # weight_map target: share the weight among rig_setup "idw_bones" by inverse distance
 
@@ -32,11 +34,20 @@ def _joint(joints: dict, ref) -> Vector:
     return joints[ref].copy()
 
 
+def roll_bone(bone, control: bool = False) -> None:
+    """The kit's roll rule: steep bones get local Z forward (-Y: rot X pitches, rot Z swings sideways), flat
+    bones and controls local Z up (rot X pitches, rot Z turns)."""
+    d = (bone.tail - bone.head).normalized()
+    steep = abs(d.z) > STEEP_BONE_Z and not control
+    bone.align_roll(Vector((0.0, -1.0, 0.0)) if steep else Vector((0.0, 0.0, 1.0)))
+
+
 def build_rig(char: dict, joints: dict, col, root_obj) -> bpy.types.Object:
-    """Own named rig from character.json "rig_setup": bones [name, head, tail, parent, deform] and legs
-    {chain, foot, ik, pole, pole_offset} (foot IK with a pole at the knee + pole_offset, pole angle
-    auto-calibrated)."""
+    """Own named rig from character.json "rig_setup": the parentless root bone ("root_bone", default ROOT),
+    bones [name, head, tail, parent, deform] and legs {chain, foot, ik, pole, pole_offset} (foot IK with a
+    pole at the knee + pole_offset, pole angle auto-calibrated)."""
     cfg = char["rig_setup"]
+    root_name = cfg.get("root_bone", DEFAULT_ROOT_BONE)
     prefix = char["prefix"]
     arm = bpy.data.armatures.new(f"{prefix}_rig_data")
     arm.display_type = "OCTAHEDRAL"
@@ -46,7 +57,7 @@ def build_rig(char: dict, joints: dict, col, root_obj) -> bpy.types.Object:
     bpy.context.view_layer.objects.active = rig
     bpy.ops.object.mode_set(mode="EDIT")
     eb = arm.edit_bones
-    root = eb.new("ROOT"); root.head = (0, 0, 0); root.tail = (0, ROOT_BONE_LENGTH, 0); root.use_deform = False
+    root = eb.new(root_name); root.head = (0, 0, 0); root.tail = (0, ROOT_BONE_LENGTH, 0); root.use_deform = False
     for name, head, tail, parent, deform in cfg["bones"]:
         b = eb.new(name)
         b.head, b.tail = _joint(joints, head), _joint(joints, tail)
@@ -57,19 +68,18 @@ def build_rig(char: dict, joints: dict, col, root_obj) -> bpy.types.Object:
         foot = eb[leg["foot"]]
         ik = eb.new(leg["ik"])
         ik.head = foot.head.copy(); ik.tail = foot.head + Vector((0.0, -CONTROL_BONE_LENGTH, 0.0))
-        ik.parent = eb["ROOT"]; ik.use_deform = False
+        ik.parent = eb[root_name]; ik.use_deform = False
         foot.parent = ik
         mid = eb[leg["chain"][1]].head if len(leg["chain"]) > 1 else eb[leg["chain"][0]].tail
         pole = eb.new(leg["pole"])
         off = Vector(leg["pole_offset"])
         pole.head = mid + off; pole.tail = mid + off + Vector((0.0, 0.0, CONTROL_BONE_LENGTH))
-        pole.parent = eb["ROOT"]; pole.use_deform = False
+        pole.parent = eb[root_name]; pole.use_deform = False
     # rolls: steep bones local Z forward (-Y): rot X = pitch, rot Z = side swing;
     # flat bones local Z up: rot X = pitch, rot Z = turn; controls Z up
+    controls = {leg[k] for leg in cfg.get("legs", []) for k in ("ik", "pole")}
     for b in eb:
-        d = (b.tail - b.head).normalized()
-        steep = abs(d.z) > STEEP_BONE_Z and not b.name.startswith(("IK_", "POLE_"))
-        b.align_roll(Vector((0.0, -1.0, 0.0)) if steep else Vector((0.0, 0.0, 1.0)))
+        roll_bone(b, control=b.name in controls)
     bpy.ops.object.mode_set(mode="OBJECT")
     pb = rig.pose.bones
     for leg in cfg.get("legs", []):
@@ -96,12 +106,19 @@ def bind(char: dict, body, rig) -> dict:
     "idw_bones" by inverse distance to the bone segments (power "idw_power"): the UniRig body bones rarely
     match our body split, and a smooth function of position keeps the Meshy mesh's loose shells together.
     "weight_regions" [{bone, box [x0,y0,z0,x1,y1,z1] master m, falloff m}] then hand the vertices inside a
-    box to one bone (e.g. wing cases without a UniRig bone). Weights below WEIGHT_EPS are dropped and the
+    box to one bone (e.g. wing cases without a UniRig bone), or with "bones" [...] instead of "bone" share them
+    among those bones by inverse distance (a chain such as an antler; needs "idw_power"). Weights below
+    WEIGHT_EPS are dropped and the
     rest renormalised per vertex."""
     cfg = char["rig_setup"]
     wmap, default = cfg["weight_map"], cfg["weight_default"]
     deform = {b.name for b in rig.data.bones if b.use_deform}
-    named = {*wmap.values(), default, *cfg.get("idw_bones", []), *(r["bone"] for r in cfg.get("weight_regions", []))}
+    regions = cfg.get("weight_regions", [])
+    for region in regions:
+        if ("bone" in region) == ("bones" in region):
+            raise ValueError(f"weight region {region.get('box')}: give exactly one of 'bone' / 'bones'")
+    named = {*wmap.values(), default, *cfg.get("idw_bones", []),
+             *(b for r in regions for b in r.get("bones", [r.get("bone")]))}
     unknown = sorted(named - deform - {IDW})
     if unknown:
         raise ValueError(f"rig_setup names no deform bone: {unknown}")
@@ -117,20 +134,25 @@ def bind(char: dict, body, rig) -> dict:
             own = wmap.get(groups[g.group], default)
             out.setdefault(own, np.zeros(n))[v.index] += g.weight
     out[default][sum(out.values()) < WEIGHT_EPS] = 1.0
+    bones = {b.name: b for b in rig.data.bones}
+
+    def idw_split(share: np.ndarray, names: list[str]) -> None:
+        shares = inverse_distance_weights(co, {m: (bones[m].head_local, bones[m].tail_local) for m in names},
+                                          cfg["idw_power"])
+        for name, w in shares.items():
+            out.setdefault(name, np.zeros(n))[:] += share * w
+
     if IDW in out:
-        share = out.pop(IDW)
-        bones = {b.name: b for b in rig.data.bones}
-        inv = {name: 1.0 / np.maximum(segment_distance(co, bones[name].head_local, bones[name].tail_local), WEIGHT_EPS)
-               ** cfg["idw_power"] for name in cfg["idw_bones"]}
-        isum = sum(inv.values())
-        for name, w in inv.items():
-            out.setdefault(name, np.zeros(n))[:] += share * w / isum
-    for region in cfg.get("weight_regions", []):
+        idw_split(out.pop(IDW), cfg["idw_bones"])
+    for region in regions:
         k = _smooth_box(co, region["box"], region["falloff"])
         total = sum(out.values())
         for name in out:
             out[name] *= 1.0 - k
-        out.setdefault(region["bone"], np.zeros(n))[:] += k * total
+        if "bones" in region:
+            idw_split(k * total, region["bones"])
+        else:
+            out.setdefault(region["bone"], np.zeros(n))[:] += k * total
     for w in out.values():
         w[w < WEIGHT_EPS] = 0.0
     total = np.maximum(sum(out.values()), WEIGHT_EPS)

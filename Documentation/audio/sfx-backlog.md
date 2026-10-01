@@ -23,7 +23,7 @@ Last check: 2026-09-30 (Rifthollow animation package: sit, rise, skid, chair, st
 | W3/W7 lightning strikes | lightning strike on terrain/tree, charring crackle, fulgurite find | new | Strike through the edit authority → `WorldSounds` on `terrain_edited` |
 | W8 fog | fog morning layer (muffled, damp stillness) | new | Ambience layer; maybe a low-pass on the Ambience bus while foggy |
 | W5/W6 rain details | rain rings on water, drips from roofs after rain | new | Positional near water / houses |
-| A4.6 caves | `sfx_cave_shallow/deep/drip/trickle/rumble/breath` | wire | Cave depth → ambience family; reverb bus effect in caves; footsteps get the cave reverb |
+| A4.8 caves (part 4, the former A4.6) | `sfx_cave_shallow/deep/drip/trickle/rumble/breath` | wire | Cave depth → ambience family; reverb bus effect in caves; footsteps get the cave reverb |
 | A4.8 depth (gorges, sinkholes, craters) | gorge wind loop, sinkhole collapse, deep echo | new | Collapse through `terrain_edited`; gorge wind as an ambience layer by terrain depth |
 | A5 co-op | player joined / left, chat message, command feedback, invite accepted | new | UI bus, warm style (§UI rule); remote players reuse footsteps/vox via replicated events; `WorldSounds` needs the edit position in results (today: local player position) |
 | A5.5 map + compass | `sfx_map_*`; pin placed / removed | wire + new | Map open/close/reveal/table/compass already catalogued |
@@ -34,14 +34,14 @@ Last check: 2026-09-30 (Rifthollow animation package: sit, rise, skid, chair, st
 | Quests (if introduced) | `sfx_note_quest` | wire | |
 | Crafting stations (workbench, furnace, cauldron) | `sfx_cft_*` | gen | Prio L rows exist; furnace/cauldron as anchored loops |
 | Ancients sun / moon / star (§14, teased later) | `sfx_mys_ancient_sun/moon/star` | gen | Prio L |
-| Avatars (§17) | transform in / out per Ancient (8), avatar idle aura loop | new | After the Playtest |
+| Avatars (§17) | transform in / out per Ancient (8), avatar idle aura loop | new | After the alpha release (user 2026-09-30) |
 | Lamps switchable | `sfx_bld_lamp_on/off`, `sfx_bld_crystal_lamp_on`; lantern crackle loop at night | wire + new | Only once lamps can be toggled |
 | Furniture batch 3/4 | fireplace/stove crackle loop, well bucket, wheelbarrow | new | Anchored loops for fireplaces |
 | Rift spots, remnants (A3 world) | `sfx_mys_rift_pulse`, `sfx_mys_remnant` | wire | Positional emitters for the nearest remnants/rift sites |
 | Fireflies / butterflies / world props (queue 4) | soft night insect shimmer near fireflies, tree creak in wind | new | Only if the props arrive |
 | U1–U3 transitions (§16.8) | one rift-transition cue (open / close), respawn rift pull | new | One shared cue for every transition (plan: one rift style) |
 | Swimming (if deep water becomes swimmable) | swim strokes, dive, surface | new | Not planned yet |
-| A9 Playtest | tutorial prompt, bug-report key confirm | new | UI bus, warm style |
+| A9 closed Playtest | tutorial prompt, bug-report key confirm | new | UI bus, warm style |
 | More music from the user | playlist per context (menu, day, night, biome, caves) | todo | `MusicDirector.PHASE_THEMES` becomes lists; music is the user's own |
 
 ## 2. Technical follow-ups

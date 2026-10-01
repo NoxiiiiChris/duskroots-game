@@ -7,7 +7,7 @@ const LOGO_LIFT = 160;
 const LOGO_GLOW_PX = 36;
 const RELEASE_SIZE = 76;
 
-/** The logo and the localised alpha date; fades in over `fadeIn` frames from `from`. */
+/** The logo and the localised closed-Playtest date; fades in over `fadeIn` frames from `from`. */
 export const Endcard: React.FC<{ from: number; fadeIn: number; lang: Lang }> = ({ from, fadeIn, lang }) => {
   const frame = useCurrentFrame();
   if (frame < from) return null;

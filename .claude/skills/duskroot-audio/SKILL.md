@@ -8,7 +8,7 @@ description: Plan, generate (ElevenLabs Sound Effects API), review, import and w
 Sources of truth (read before acting):
 - `Documentation/audio/sfx-master-plan.md`: decisions (§1), technical spec (§2), naming (§3), **the catalogue** (§4, one table row = one event, the generator parses it), workflow (§5), runtime architecture (§6).
 - `Documentation/audio/sfx-backlog.md`: open sounds per feature/phase, technical follow-ups, done log.
-- `Documentation/alpha-plan.md` §9: binding audio decisions (sources, title theme, time-of-day music, day length).
+- `Documentation/plan/audio.md` §9: binding audio decisions (sources, title theme, time-of-day music, day length). The roadmap `Documentation/alpha-plan.md` is generated from `Documentation/roadmap/roadmap.json`; never edit it by hand.
 - Tools in `tools/audio/`: `elevenlabs_sfx.py` (generate), `review_page.py` (listening page + level/brightness flags), `import_sfx.py` (into the game).
 - Runtime in `game/scripts/presentation/audio/` (`AudioDirector`, `AmbienceDirector`, `MusicDirector`, `WorldSounds`, `GroundSurface`, `CreatureVoice`, `SfxCatalogue`).
 
@@ -26,7 +26,7 @@ Sources of truth (read before acting):
 
 ## 1. Per-phase audio check (every phase end, and when a feature lands)
 
-1. Read `sfx-backlog.md` and the phase's features (alpha-plan phase row, the branch diff, the phase handover).
+1. Read `sfx-backlog.md` and the phase's features (the phase's entry in the roadmap, the branch diff, the phase handover).
 2. For each feature that is now in the game, list its events: what the player does, what reacts, what loops. Compare with the catalogue (`grep '^| \`sfx_' Documentation/audio/sfx-master-plan.md`) and the backlog.
 3. Classify every event: **wire** (takes exist, hook missing), **gen** (row exists, prio L, no takes), **new** (needs a row), **todo** (technical).
 4. Ask the user with AskUserQuestion which events to do now, the character of new families (offer 2–3 styles) and variation counts (tiered default: steps 6–8, actions 4, UI 2–3, creatures 3–4, voices 6+, loops 1).
@@ -85,7 +85,7 @@ Loops must stop when the world closes (`AudioDirector.stop_all_loops()` runs in 
 2. Sonnet code review of the diff (CLAUDE.md §4 briefing template); Opus decides and fixes.
 3. Launch the game for the user when they want to listen: `.tools/Godot.app/Contents/MacOS/Godot --path game` in the background.
 4. Commit per work package on the phase branch (stage only own paths; never another session's changes); merge only on the user's word (via a temporary worktree when the checkout is dirty).
-5. Update `sfx-backlog.md` (done log), the master plan if rows changed, alpha-plan §9 for new binding decisions, and the A8 memory entry.
+5. Update `sfx-backlog.md` (done log), the master plan if rows changed, `Documentation/plan/audio.md` §9 for new binding decisions (the audio track in `Documentation/roadmap/roadmap.json` for status changes, then `python3 tools/roadmap/build_roadmap.py`), and the A8 memory entry.
 
 ## 7. Final report (German, short)
 

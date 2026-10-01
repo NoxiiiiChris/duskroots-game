@@ -30,6 +30,8 @@ import qa  # noqa: E402
 import sheets  # noqa: E402
 
 BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
+# raw folders of one render (blender_render_rig.render_character): frames, FX layer, their data passes
+RAW_LAYERS = ("", "_fx", "_data", "_fx_data")
 
 
 PROFILE_OVERRIDE: str | None = None  # set by --profile (e.g. duskroot_pixel_256 alternative)
@@ -50,19 +52,25 @@ def _clear_generated(path: Path) -> None:
         shutil.rmtree(path)
 
 
-def render_raw(character: str, animation: str, raw_root: Path) -> Path:
+def render_raw(character: str, animation: str, raw_root: Path, fx_ground: str | None = None) -> Path:
+    """Raw frames of one animation; fx_ground re-renders only its FX layer in that terrain set
+    ("<animation>_ground_<set>")."""
     char, _ = load(character)
-    _clear_generated(raw_root / animation)
+    out_name = f"{animation}_ground_{fx_ground}" if fx_ground else animation
+    for suffix in RAW_LAYERS:  # frames, FX layer and data passes of an earlier render
+        _clear_generated(raw_root / f"{out_name}{suffix}")
     blend = BLEND_OVERRIDE or REPO / char["blend"]
     cmd = [BLENDER, "--background", str(blend), "--python", str(TOOLS / "blender_entry.py"), "--",
            "--character", character, "--animation", animation, "--out", str(raw_root)]
     if PROFILE_OVERRIDE:
         cmd += ["--profile", PROFILE_OVERRIDE]
+    if fx_ground:
+        cmd += ["--fx-ground", fx_ground]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0 or "DUSKROOT_MANIFEST" not in proc.stdout:
         sys.stderr.write(proc.stdout[-4000:] + proc.stderr[-4000:])
         raise RuntimeError(f"Blender render failed for {character}/{animation}")
-    return raw_root / animation / "manifest.json"
+    return raw_root / out_name / "manifest.json"
 
 
 def export_animation(character: str, animation: str, out_root: Path, raw_root: Path | None = None) -> dict:
@@ -72,10 +80,14 @@ def export_animation(character: str, animation: str, out_root: Path, raw_root: P
     order = [d for d in prof["direction_order"] if d in manifest["frames"]]
     raw_paths = [Path(p) for d in order for p in manifest["frames"][d]]
     style = {**char["style"], "bands": char["bands"]}
+    if style.get("post", "pixelpost") != "pixelpost":
+        raise SystemExit(f"{character}: the {style['post']} look posts through creature_layers.py, not the sheets")
     if STYLE_VARIANT:
         variants = char.get("style_variants", {})
         if STYLE_VARIANT not in variants:
             raise SystemExit(f"unknown style variant {STYLE_VARIANT!r}; available: {sorted(variants)}")
+        if variants[STYLE_VARIANT].get("post", "pixelpost") != "pixelpost":
+            raise SystemExit(f"style variant {STYLE_VARIANT!r} posts through creature_layers.py, not the sheets")
         style.update(variants[STYLE_VARIANT]["style"])
     logical, final, palette = pixelpost.process_frames(raw_paths, prof, char.get("palette"), style)
     n = len(manifest["frames"][order[0]])

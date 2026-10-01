@@ -12,6 +12,8 @@ OPAQUE = 128             # alpha from which a logical pixel counts as sprite
 MID_GREY = 128.0         # contrast pivot of grade()
 SMOOTH_ITERATIONS = 2    # default passes of the lone-pixel cleanup (cel_tones, chunky)
 SMOOTH_MIN_SAME = 2      # default equal 8-neighbours a pixel needs to stay
+MIN_LINE = 3             # energy line specks shorter than this vanish (pixelize)
+SPUR = 2                 # energy line side branches up to this length are pruned (pixelize)
 
 
 def clean_alpha(img: Image.Image, threshold: int) -> Image.Image:
@@ -451,8 +453,35 @@ def _prune_spurs(m: list[list[bool]], length: int) -> list[list[bool]]:
     return m
 
 
+def line_pixels(mask: list[list[bool]], thin: bool, spur: int = SPUR, min_len: int = MIN_LINE
+                ) -> list[tuple[int, int]]:
+    """The pixels of a line mask that stay lines: thinned to a 1-px skeleton with spurs pruned (thin), then
+    only connected components of at least min_len pixels."""
+    h, w = len(mask), len(mask[0])
+    skel = _prune_spurs(_thin(mask), spur) if thin else mask
+    seen = [[False] * w for _ in range(h)]
+    kept = []
+    for y in range(h):
+        for x in range(w):
+            if not skel[y][x] or seen[y][x]:
+                continue
+            comp, stack = [], [(x, y)]
+            seen[y][x] = True
+            while stack:
+                cx, cy = stack.pop()
+                comp.append((cx, cy))
+                for dx, dy in _N8:
+                    nx, ny = cx + dx, cy + dy
+                    if 0 <= nx < w and 0 <= ny < h and skel[ny][nx] and not seen[ny][nx]:
+                        seen[ny][nx] = True
+                        stack.append((nx, ny))
+            if len(comp) >= min_len:
+                kept += comp
+    return kept
+
+
 def pixelize(hi: Image.Image, factor: int, line: tuple[int, int, int], face: tuple[int, int, int],
-             outline: tuple[int, int, int] | None, min_line: int = 3, spur: int = 2,
+             outline: tuple[int, int, int] | None, min_line: int = MIN_LINE, spur: int = SPUR,
              outline_width: int = 1, line_mode: str = "thin") -> Image.Image:
     """Supersampled render -> pixel-art logical frame.
 
@@ -493,27 +522,10 @@ def pixelize(hi: Image.Image, factor: int, line: tuple[int, int, int], face: tup
             dst[x, y] = (*body, 255)
             lmask[y][x] = nline >= half if line_mode == "area" else nline > 0
             fmask[y][x] = nface >= half
-    skel = lmask if line_mode == "area" else _prune_spurs(_thin(lmask), spur)
-    # drop tiny specks (connected components smaller than min_line)
-    seen = [[False] * w for _ in range(h)]
-    for y in range(h):
-        for x in range(w):
-            if not skel[y][x] or seen[y][x]:
-                continue
-            comp, stack = [], [(x, y)]
-            seen[y][x] = True
-            while stack:
-                cx, cy = stack.pop()
-                comp.append((cx, cy))
-                for dx, dy in _N8:
-                    nx, ny = cx + dx, cy + dy
-                    if 0 <= nx < w and 0 <= ny < h and skel[ny][nx] and not seen[ny][nx]:
-                        seen[ny][nx] = True
-                        stack.append((nx, ny))
-            if len(comp) >= (1 if line_mode == "area" else min_line):
-                for cx, cy in comp:
-                    if dst[cx, cy][3]:
-                        dst[cx, cy] = (*line, 255)
+    area = line_mode == "area"
+    for cx, cy in line_pixels(lmask, not area, spur, 1 if area else min_line):  # tiny specks dropped
+        if dst[cx, cy][3]:
+            dst[cx, cy] = (*line, 255)
     for y in range(h):
         for x in range(w):
             if fmask[y][x] and dst[x, y][3]:

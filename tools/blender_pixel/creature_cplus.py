@@ -1,0 +1,314 @@
+"""Look C+ for animated creature layers and their self-modelled effects (plain Python + Pillow).
+
+The binding prop look (props/world_props.py, user 2026-09-27: material colours with hard five-tone ramps,
+navy-leaning shadows, warm lights, a texture high-pass, dark inner lines at depth jumps, the navy outline),
+animated like the Dämmerkodex post (ui/dusk_codex/post.py): the tone cuts are fixed against the flat-ground
+light, so tone areas never flicker between frames and a flat lit surface keeps its colour exactly. User
+2026-09-30: the Ancients' attack props wear it ("die Pixelart-Texturierung wie den Duskroot-Stil"); the body may
+wear it too (a look variant of the user's choice, character.json "style_variants").
+
+Input per frame: the toon frame and its data pass (blender_render_rig.render_data: R = the toon light input,
+G/B = the view depth). Per logical pixel (a supersample block with at least half coverage):
+- glow: the exact energy band stays exact; partial coverage thins to 1-px lines, full coverage stays an area
+  (like pixelpost.pixelize);
+- albedo: the toon colour divided by its light step (character.json "light" steps);
+- material: on the body the nearest character.json "cplus" material (`derive`); on an effect the nearest of its
+  own fx_bands colours and the terrain texels of the set: an own part leans like a C+ material, a part torn
+  from the ground keeps the exact texel colour;
+- tone: light / flat-ground light, cut at "cuts" (ground parts at "ground_cuts", so flat ground stays the
+  base tone) into deep, shadow, base and light; on the body a texture high-pass moves it one step; lone tone
+  steps fold into their neighbours;
+- a clearly nearer surface above or beside draws the inner line (line_jump_px, deep_jump_px);
+- within foot_px of the ground one tone darker (not ground parts); where a layer meets the ground (ground_px,
+  ground parts up to ground_part_px: the cracked ring and a mound's foot are the ground itself) it gets no
+  outline, so it stands in the ground;
+- the navy outline; an effect layer draws it over the body only where the effect is in front, and takes the
+  body's contour where the body is in front of it.
+
+    python3 tools/blender_pixel/creature_cplus.py derive <character> [--write]
+        -> character.json "cplus" materials + cuts and the "palette" of the creature looks, from the rest pose
+"""
+from __future__ import annotations
+
+import argparse
+import bisect
+import json
+import math
+import sys
+from collections import Counter
+from pathlib import Path
+
+from PIL import Image
+
+TOOLS = Path(__file__).resolve().parent
+REPO = TOOLS.parents[1]   # manifest paths may be repo-relative; REPO / an absolute path is that path
+sys.path.insert(0, str(TOOLS / "props"))
+import world_props as cp  # noqa: E402  (C+ ramps and material bases: one look for every prop)
+import pixelpost  # noqa: E402
+import terrain_sets  # noqa: E402
+from creature_reference import palette_from_pixels  # noqa: E402
+
+DEEP, BASE_TONE, LIGHT = 1, 3, 4   # ramp indices: line, deep shadow, shadow, base, light
+DEPTH_EDGE = (0, 255)    # high depth bytes at the ends of the data pass range: the depth is clipped there
+REST_CLIP = "stance"     # derive reads the rest pose
+
+
+class Frame:
+    """Everything the post needs to read one character's frames (profile camera, light steps, data encoding)."""
+
+    def __init__(self, char: dict, profile: dict, enc: dict):
+        if enc["profile"] != profile["profile"]:
+            raise ValueError(f"rendered with profile {enc['profile']}, posted with {profile['profile']}")
+        if profile["integer_scale"] != 1:
+            raise ValueError(f"{profile['profile']}: the C+ post works on logical = output frames (integer_scale 1)")
+        self.band = tuple(char["bands"][char["style"]["energy_band"]])
+        self.ss = profile.get("supersample", 1)
+        self.m_px = profile["ortho_scale"] / profile["output_width"]
+        el = math.radians(profile["camera_elevation_deg"])
+        self.cos_el, self.sin_el = math.cos(el), math.sin(el)
+        self.cam = profile["camera_distance"]
+        self.flat = enc["flat_light"]
+        self.light_span, self.near, self.span = enc["light_span"], enc["depth_near_m"], enc["depth_span_m"]
+        steps = sorted(char["light"]["steps"])
+        self.step_at = [pos for pos, _ in steps]
+        # albedo per light step: the toon colour byte divided by the step's multiplier in linear light
+        self.inverse = [[_to_srgb(_to_linear(b) / mult) for b in range(256)] for _, mult in steps]
+
+    def albedo(self, rgb: tuple, light: float) -> tuple:
+        table = self.inverse[max(0, bisect.bisect_right(self.step_at, light) - 1)]
+        return table[rgb[0]], table[rgb[1]], table[rgb[2]]
+
+    def reduce(self, toon_path, data_path, anchor_y: float) -> dict:
+        """Logical pixels of one layer frame: {(x, y): {albedo, light (ratio to the flat ground), depth, height,
+        glow (full coverage), glow_any}}; albedo and light are absent on full glow."""
+        img = Image.open(toon_path).convert("RGBA")
+        box = img.getchannel("A").getbbox()
+        if not box:
+            return {}
+        T, D = img.load(), Image.open(data_path).convert("RGBA").load()
+        ss, w, h = self.ss, img.width // self.ss, img.height // self.ss
+        half = ss * ss / 2
+        px = {}
+        for y in range(box[1] // ss, min(h, -(-box[3] // ss))):
+            for x in range(box[0] // ss, min(w, -(-box[2] // ss))):
+                # samples covered in both passes (a lone edge sample may miss one of the two renders)
+                opaque = [s for s in ((x * ss + i, y * ss + j) for j in range(ss) for i in range(ss))
+                          if T[s][3] >= pixelpost.OPAQUE and D[s][3] >= pixelpost.OPAQUE]
+                if len(opaque) < half:
+                    continue
+                if any(D[s][1] in DEPTH_EDGE for s in opaque):
+                    raise ValueError(f"{data_path}: view depth outside the data pass range at {(x, y)}")
+                depth = min(self.near + (D[s][1] + D[s][2] / 255.0) / 255.0 * self.span for s in opaque)
+                rest = [s for s in opaque if T[s][:3] != self.band]
+                s_y = (anchor_y - (y + 0.5)) * self.m_px
+                info = {"depth": depth, "height": s_y * self.cos_el - (depth - self.cam) * self.sin_el,
+                        "glow": not rest, "glow_any": len(rest) < len(opaque)}
+                if rest:
+                    lights = {s: D[s][0] / 255.0 * self.light_span for s in rest}
+                    albedos = {s: self.albedo(T[s][:3], lights[s]) for s in rest}
+                    rgb = Counter(albedos[s] for s in rest).most_common(1)[0][0]
+                    mine = [lights[s] for s in rest if albedos[s] == rgb]
+                    info["albedo"], info["light"] = rgb, sum(mine) / len(mine) / self.flat
+                px[x, y] = info
+        _glow_lines(px)
+        return px
+
+
+def _to_linear(b: int) -> float:
+    c = b / 255.0
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _to_srgb(v: float) -> int:
+    v = min(1.0, max(0.0, v))
+    c = v * 12.92 if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055
+    return round(c * 255)
+
+
+def _glow_lines(px: dict) -> None:
+    """Partly glowing pixels: the 1-px skeleton of the glow mask (spurs pruned, specks dropped) glows, the rest
+    keeps its surface; fully glowing pixels stay glowing areas (pixelpost.pixelize)."""
+    lit = [p for p, i in px.items() if i["glow_any"]]
+    if not lit:
+        return
+    x0, y0 = min(p[0] for p in lit) - 1, min(p[1] for p in lit) - 1
+    w, h = max(p[0] for p in lit) - x0 + 2, max(p[1] for p in lit) - y0 + 2
+    mask = [[False] * w for _ in range(h)]
+    for x, y in lit:
+        mask[y - y0][x - x0] = True
+    for x, y in pixelpost.line_pixels(mask, thin=True):
+        px[x + x0, y + y0]["glow"] = True
+
+
+class Look:
+    """The C+ materials, ramps and cuts of one character (character.json "cplus")."""
+
+    def __init__(self, char: dict, ground_set: str | None = None):
+        cfg = char["cplus"]
+        self.cfg = cfg
+        self.band = tuple(char["bands"][char["style"]["energy_band"]])
+        self.materials = [(tuple(m["key"]), tuple(m["base"])) for m in cfg["materials"]]
+        bands = [tuple(c) for k, c in char.get("fx_bands", {}).items() if k != "note"]
+        # effect colours: (colour, torn from the ground); an own band wins a tie with a terrain texel
+        self.fx_colours = [(c, False) for c in bands] + [(c, True) for c in (
+            _terrain_colours(ground_set) if ground_set else []) if c not in bands]
+        self.outline = tuple(cp.OUTLINE[:3])
+        self._ramps: dict = {}
+        self._body: dict = {}
+        self._fx: dict = {}
+
+    def ramp(self, base: tuple) -> list:
+        if base not in self._ramps:
+            self._ramps[base] = cp.ramp(base)
+        return self._ramps[base]
+
+    def body_base(self, albedo: tuple) -> tuple:
+        if albedo not in self._body:
+            key = cp.normalised(albedo)
+            self._body[albedo] = min(self.materials, key=lambda m: _dist(m[0], key))[1]
+        return self._body[albedo]
+
+    def fx_base(self, albedo: tuple) -> tuple[tuple, bool]:
+        """(ramp base, torn from the ground) of an effect pixel: the nearest own band or terrain texel."""
+        if albedo not in self._fx:
+            colour, torn = min(self.fx_colours, key=lambda c: _dist(c[0], albedo))
+            self._fx[albedo] = (colour, True) if torn else (cp.material_base(colour), False)
+        return self._fx[albedo]
+
+    def stylise(self, px: dict, size: tuple[int, int], m_px: float, effect: bool, body: dict | None = None
+                ) -> Image.Image:
+        """One layer frame in look C+ (see the module notes); body = the body's pixels in this layer's
+        coordinates (an effect layer: outline and contour against the body)."""
+        cfg = self.cfg
+        base, ground, tone = {}, set(), {}
+        for p, info in px.items():
+            if info["glow"]:
+                continue
+            if effect:
+                base[p], torn = self.fx_base(info["albedo"])
+                if torn:
+                    ground.add(p)
+            else:
+                base[p] = self.body_base(info["albedo"])
+            cuts = cfg["ground_cuts"] if p in ground else cfg["cuts"]
+            tone[p] = BASE_TONE + (-2 if info["light"] < cuts[0] else -1 if info["light"] < cuts[1]
+                                   else 0 if info["light"] < cuts[2] else 1)
+        if not effect:
+            lum = {p: cp.luma(px[p]["albedo"]) for p in tone}
+            for (x, y), t in tone.items():
+                near = [lum[q] for q in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)) if q in lum]
+                if near:
+                    local = sum(near) / len(near)
+                    shift = 1 if lum[x, y] > local + cp.HIGHPASS else -1 if lum[x, y] < local - cp.HIGHPASS else 0
+                    tone[x, y] = min(LIGHT, max(DEEP, t + shift))
+        folded = cp.fold_lone_steps(tone, base)
+        foot = cfg["foot_px"] * m_px
+        for p, t in folded.items():
+            if p not in ground and px[p]["height"] < foot:
+                folded[p] = max(DEEP, t - 1)
+        depth = {p: info["depth"] for p, info in px.items()}
+        lines = cp.inner_lines(depth, cfg["line_jump_px"] * m_px, cfg["deep_jump_px"] * m_px)
+        folded.update((p, t) for p, t in lines.items() if p in folded)
+        art = Image.new("RGBA", size, (0, 0, 0, 0))
+        out = art.load()
+        for p, info in px.items():
+            out[p] = (self.band if info["glow"] else self.ramp(base[p])[folded[p]]) + (255,)
+        self._outline(out, px, size, m_px, ground, body)
+        return art
+
+    def _outline(self, out, px: dict, size: tuple[int, int], m_px: float, ground: set, body: dict | None) -> None:
+        w, h = size
+        line = self.cfg["line_jump_px"] * m_px
+        contact = {p for p, info in px.items()
+                   if info["height"] < (self.cfg["ground_part_px"] if p in ground else self.cfg["ground_px"]) * m_px}
+        ring: dict = {}
+        for (x, y) in px:
+            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 0 <= q[0] < w and 0 <= q[1] < h and q not in px:
+                    ring.setdefault(q, []).append((x, y))
+        for q, touching in ring.items():
+            if all(p in contact for p in touching):
+                continue  # where the layer meets the ground it stands in it
+            if body and q in body and min(px[p]["depth"] for p in touching) > body[q]["depth"] - line:
+                continue  # the body is in front here: the effect hides behind it without a contour
+            out[q] = self.outline + (255,)
+        if body:  # the body's contour over an effect behind it
+            for (x, y), info in px.items():
+                for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if q in body and q not in px and body[q]["depth"] < info["depth"] - line:
+                        out[x, y] = self.outline + (255,)
+                        break
+
+
+def _dist(a, b) -> int:
+    return sum((i - j) ** 2 for i, j in zip(a, b))
+
+
+def _terrain_colours(ground_set: str) -> list[tuple]:
+    colours = set()
+    for path in terrain_sets.textures(ground_set):
+        colours |= {p[:3] for p in Image.open(path).convert("RGBA").get_flattened_data() if p[3]}
+    return sorted(colours)
+
+
+# ------------------------------------------------------------------ derive
+def derive(character: str) -> dict:
+    """From the rest pose (all directions): the body materials (median cut of the normalised albedo into
+    "clusters" materials, base = the median-luma member leaned like a C+ prop material), the body cuts (light
+    quantiles at world_props.CUTS, fixed from then on) and, when a look uses the creature post, its palette
+    (median cut of the toon frames plus the bands)."""
+    path = TOOLS / "characters" / character / "character.json"
+    char = json.loads(path.read_text())
+    profile = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
+    raw = REPO / "build" / "sprites" / character / "renders" / "raw" / REST_CLIP
+    man = json.loads((raw / "manifest.json").read_text())
+    frame = Frame(char, profile, man["data"])
+    albedo, light, toon = [], [], []
+    for d, paths in man["frames"].items():
+        px = frame.reduce(REPO / paths[0], REPO / man["data"]["frames"][d][0], profile["frame_anchor"][1])
+        albedo += [i["albedo"] for i in px.values() if not i["glow"]]
+        light += [i["light"] for i in px.values() if not i["glow"]]
+        toon += [p[:3] for p in Image.open(REPO / paths[0]).convert("RGBA").get_flattened_data()
+                 if p[3] >= pixelpost.OPAQUE and p[:3] != frame.band]
+    cfg = char["cplus"]
+    strip = Image.new("RGB", (len(albedo), 1))
+    strip.putdata([cp.normalised(c) for c in albedo])
+    quant = strip.quantize(colors=cfg["clusters"], method=Image.Quantize.MEDIANCUT)
+    pal = quant.getpalette()
+    members: dict[int, list] = {}
+    for c, k in zip(albedo, quant.get_flattened_data()):
+        members.setdefault(k, []).append(c)
+    materials = []
+    for k in sorted(members):
+        ms = sorted(members[k], key=cp.luma)
+        materials.append({"key": list(pal[k * 3:k * 3 + 3]), "base": list(cp.material_base(ms[len(ms) // 2]))})
+    light.sort()
+    cuts = [round(light[int(len(light) * q)], 3) for q in cp.CUTS]
+    import creature_layers  # here: creature_layers imports this module
+    result = {"materials": materials, "cuts": cuts}
+    if any(v["post"] == creature_layers.POST_CREATURE for v in creature_layers.looks(char).values()):
+        result["palette"] = palette_from_pixels(char, toon, profile["palette_limit"])  # the creature looks' palette
+    return result
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("command", choices=["derive"])
+    ap.add_argument("character")
+    ap.add_argument("--write", action="store_true", help="store the result in character.json")
+    a = ap.parse_args()
+    result = derive(a.character)
+    print(json.dumps({"materials": len(result["materials"]), "cuts": result["cuts"],
+                      "palette": len(result.get("palette", []))}))
+    if a.write:
+        path = TOOLS / "characters" / a.character / "character.json"
+        raw = path.read_text()
+        char = json.loads(raw)
+        char["cplus"]["materials"], char["cplus"]["cuts"] = result["materials"], result["cuts"]
+        if "palette" in result:
+            char["palette"] = result["palette"]
+        path.write_text(json.dumps(char, indent=2, ensure_ascii=raw.isascii()) + "\n")
+
+
+if __name__ == "__main__":
+    main()

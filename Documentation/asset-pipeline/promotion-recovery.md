@@ -24,7 +24,7 @@ ID requires explicit activation; no active art was exercised by this test.
 Final focused suite: **18 tests PASS**. Earlier integrated asset/aggregate run
 has 26 Python PASS plus 62 focused asset / 6,149 aggregate Godot PASS; it loaded
 before the last guard/test. Final combined 27-test rerun is deliberately left
-to the successor under [session rotation](../rebaseline/session-handoff-2026-09-12.md).
+to the successor under [session rotation](../archive/rebaseline/session-handoff-2026-09-12.md).
 
 `tools/pixellab/test_promotion.py` uses isolated synthetic repositories with 200
 valid 32px RGBA PNGs, 32 directional clips and the real candidate validator.

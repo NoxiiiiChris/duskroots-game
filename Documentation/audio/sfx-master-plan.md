@@ -6,7 +6,7 @@ is the `duskroot-audio` skill (`.claude/skills/duskroot-audio/SKILL.md`). The ge
 `tools/audio/elevenlabs_sfx.py` reads the tables below directly (one row = one
 event, `Var` = number of generations), so prompts are edited here only.
 
-Sources change against alpha-plan §9 (CC0 + code synthesis): effects are now
+Sources change against plan/audio.md §9 (CC0 + code synthesis): effects are now
 generated with the **ElevenLabs Sound Effects API** (user decision
 2026-09-30). Music stays outside this plan.
 
@@ -28,12 +28,12 @@ generated with the **ElevenLabs Sound Effects API** (user decision
 | Creatures | Rifthollow (player and NPCs), Slime, Moosling, Fadenfuchs, fragment mobs (Glutkäfer, Eisschnepfe, Kiesel-Molch) |
 | Voices | Organic; the **Moosling is a friendly fragment**; every being gets its **own Duskroot accent matching its character** (see §4.8) |
 | Rifthollow voice | **Gibberish speech** (syllable babble per speech bubble) plus effort sounds; pitch varied per NPC |
-| Mystery | Rift pulse and traces, one Ancient timbre per element, night stingers, caves (A4.6) |
+| Mystery | Rift pulse and traces, one Ancient timbre per element, night stingers, caves (A4.8) |
 | Combat/feedback | **Full set**: punch, hurt, death/respawn, low HP, buff/debuff, status effects, energy, sleep |
 | Variations | **Tiered**: footsteps 6–8, actions 4, UI 2–3, creatures 3–4, voices 6+, ambience 1 loop |
 | Prompt style | **Mixed**: foley-technical for world/actions, atmospheric for mystery/ambience |
 | Lengths | One-shots 0.3–2 s, stingers 2–5 s, ambience/weather loops **15 s** (user 2026-09-30, cost), except the 30 s pilot `sfx_amb_meadow_dusk` with the API loop mode; generated **dry**, reverb comes from Godot |
-| Scope | Complete catalogue, priority **P** = needed for the Steam Playtest (A9), **L** = later |
+| Scope | Complete catalogue, priority **P** = needed for the closed Playtest (A9) and so for the alpha release, **L** = later |
 
 ## 2. Technical spec
 
@@ -55,7 +55,7 @@ generated with the **ElevenLabs Sound Effects API** (user decision
   for the A8 license register. Nothing enters `game/` without review.
 
 **Godot integration (A8, after review).**
-- Buses as in alpha-plan §9: Master / Music / **Ambience** / **SFX** / **UI**.
+- Buses as in plan/audio.md §9: Master / Music / **Ambience** / **SFX** / **UI**.
   Voices and creatures run on SFX.
 - Variations: `AudioStreamRandomizer` per event; pitch jitter ±5 % (UI ±2 %,
   voices ±8 % plus a fixed per-NPC base pitch), volume jitter ±1.5 dB, no
@@ -444,7 +444,7 @@ resource system).
 | `SfxCatalogue` | Reads the catalogue; one `AudioStreamRandomizer` per event (no-repeat) with per-category gain, pitch and volume jitter (`CATEGORY_MIX`); loops play their take with `loop = true` |
 | `AudioDirector` (`app.audio`) | `play(id)` non-positional, `play(id, position)` positional; `start_loop(key, id, anchor)` / `stop_loop(key)`; pooled players (12 flat, 24 positional), max 4 voices and 40 ms repeat guard per event; listener on the player, turned with the camera; unknown ids warn once. Nodes without an app reference use `AudioDirector.of(node)` |
 | `AmbienceDirector` (`app.ambience`) | Target weights per loop from biome family, night factor (day/night crossfade, dusk layer peaking mid-fade), weather (cloudy → wind, rain → rain or snow drift, rain on the roof indoors), indoors (room tone, outside at 25 %); eased at 0.5/s; night and magic-biome stingers 14–22 m away |
-| `MusicDirector` (`app.music`) | Title theme and time-of-day music (alpha-plan §9) |
+| `MusicDirector` (`app.music`) | Title theme and time-of-day music (plan/audio.md §9) |
 | `WorldSounds` | Listens to `terrain_edited` / `structures_changed`: raise + placement family, dissolve, swap, water scoop, dissolved props, pieces, plates, removal, doors |
 | `GroundSurface` | Surface under a position (water, plate/floor, built material, biome) → `sfx_step_<surface>` |
 | `CreatureVoice` | State-change, step and idle sounds for wandering creatures (Moosling, Fadenfuchs) |

@@ -1,7 +1,7 @@
 # Rift focus — the rift tool (A2)
 
 Status: `Implemented` (revised 2026-09-26 after the user's first test) — awaiting the user's review.
-Decisions: [alpha-plan §4.1](../../../alpha-plan.md). Runtime: `game/scripts/gameplay/rift_tool.gd`,
+Decisions: [plan/rift-tool.md §4.1](../../../plan/rift-tool.md#41-a2-decisions-user-2026-09-25). Runtime: `game/scripts/gameplay/rift_tool.gd`,
 `game/scripts/presentation/rift_fx.gd`, `game/scripts/presentation/rift_tool_hud.gd`, shaders
 `game/art/shaders/fx/dr_fx_rift_focus.gdshader` and `dr_fx_rift_slash.gdshader`.
 

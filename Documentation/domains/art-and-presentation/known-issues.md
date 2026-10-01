@@ -9,14 +9,14 @@ while the upstream GPU precision stage remains Unknown. Final opt-in diagnostics
 532 / original 3 FAIL on each of Forward+ and Compatibility, 155 verified files
 each. The separate 24 Compatibility receiver failures remain. No further pixel
 investigation; R3 Partially Implemented, full ART-03 NOT_RUN. Independent R4 data
-work is authorized by [this decision](../../rebaseline/R3-render-deferral-R4-data-entry.md).
-[Exact evidence](../../rebaseline/R3-checker-cause-isolation.md).
+work is authorized by [this decision](../../archive/rebaseline/R3-render-deferral-R4-data-entry.md).
+[Exact evidence](../../archive/rebaseline/R3-checker-cause-isolation.md).
 
 
 ART-009 / QA-004 remains `Partially Implemented`: the new combined fixture
 adds three raster-equality failures (four checker pixels) on Forward+ and
 Compatibility. Projection/near-field/restore passes do not waive them.
-[Reproduction and limits](../../rebaseline/R3-combined-curve-raster.md).
+[Reproduction and limits](../../archive/rebaseline/R3-combined-curve-raster.md).
 
 | ID | Status | Issue |
 |---|---|---|

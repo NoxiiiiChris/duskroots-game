@@ -10,36 +10,36 @@ Coordinator explicitly accepted exact5/7/4 Envelope schema and PRIVATE LOCAL
 Ledger-snapshot step validation before Goal/source. Public bootstrap/Epoch1 checks
 remain; later checkpoints cannot prove history/authenticity. No foreign private
 API/wire factory; request rows only started.
-[Envelope decision](../../rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Envelope decision](../../archive/rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 Coordinator accepted Ledger-v1 exact12-field schema, bounded immediate-checkpoint
 reconstruction, active-only capacity and explicit non-authenticity boundary BEFORE
 Goal/source edits. Bootstrap reuses public Batch; first-advance tests use Transition.
-[Ledger decision](../../rebaseline/R4-chunk-request-ledger-v1.md).
+[Ledger decision](../../archive/rebaseline/R4-chunk-request-ledger-v1.md).
 
 Coordinator accepted exact10-field Transition schema and source/hash/list-order
 rules before source edits, including full typstrict config equality and explicit
 non-chainable/no-ledger/no-runtime-effect semantics.
-[Decision](../../rebaseline/R4-chunk-request-transition-plan-v1.md).
+[Decision](../../archive/rebaseline/R4-chunk-request-transition-plan-v1.md).
 
 
 Coordinator accepted the exact six-field typed Batch schema, full public Source
 reconstruction, Chebyshev/Manhattan/numeric x/y comparator and SHA256 encoding
-BEFORE source edits. [Decision](../../rebaseline/R4-chunk-request-batch-plan-v1.md).
+BEFORE source edits. [Decision](../../archive/rebaseline/R4-chunk-request-batch-plan-v1.md).
 
 
 Coordinator accepted the exact12-field streaming-plan schema, canonical
 world/coord resident binding, clipped Chebyshev sets and rejection of resident
 or final-target capacity overflow before source changes. See the
-[streaming contract](../../rebaseline/R4-chunk-streaming-plan-v1.md).
+[streaming contract](../../archive/rebaseline/R4-chunk-streaming-plan-v1.md).
 
 Coordinator accepted the exact10-field Region schema, public parent factories,
 I-bound identity and concrete P-bound key before edits in the
-[Region contract](../../rebaseline/R4-region-v1-decision.md).
+[Region contract](../../archive/rebaseline/R4-region-v1-decision.md).
 
 Coordinator accepted the 256-cell semantic extent, complete generator-bound
 provenance, ground-only scope and explicit domain-edge clipping in the
-[MacroRegion ADR](../../rebaseline/R4-macroregion-v1-decision.md).
+[MacroRegion ADR](../../archive/rebaseline/R4-macroregion-v1-decision.md).
 
 2026-09-12 R4 remains `Partially Implemented`: isolated immutable
 `r4-chunk-generation-request-envelope-v1` binds only Ledger.started tickets to
@@ -47,7 +47,7 @@ public Generator-v1 identity, with complete Ledger and generator snapshots.
 Focused2 and sole aggregate PASS. All17 prior R4 contracts/sources/UIDs/goldens frozen.
 Accepted private Ledger validation is LOCAL, never historical authenticity or wire/save authority.
 No generator execution, workers, Manager or production effect.
-[Current contract and evidence](../../rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Archived contract and evidence](../../archive/rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 - R3 uses int64 ChunkCoord fields bounded to ±(2^40−1), canonical decimal
   serialization, dyadic local cell sizes and integer-origin subtraction before
@@ -93,7 +93,7 @@ No generator execution, workers, Manager or production effect.
 
 ## Amendment — terrain v5 (user, 2026-09-24)
 
-Binding source: [alpha-plan §3.1](../../alpha-plan.md). The natural generator uses 0.25 m
+Binding source: [plan/world.md §3.1](../../plan/world.md#31-a1-decisions-user-2026-09-24-after-the-a1-spike). The natural generator uses 0.25 m
 steps (`TerracedWorldGenerator` v5, contract `r5-terrace-v5`, 8 steps per 2 m band, plateau
 3.5, ramps 1.0–1.5 m); v4 worlds are not supported (the user deletes them). Every seed
 samples its noise at its own domain offset: Simplex is 0 at the origin for every seed, so
@@ -103,7 +103,7 @@ fields as CSG, so untouched terrain is exactly the generator's. Golden fixture:
 
 ## Amendment — terrain v6 (user, 2026-09-29)
 
-Binding source: [alpha-plan §3.2](../../alpha-plan.md) (phase A4.7). Supersedes the v5
+Binding source: [plan/world.md §3.2](../../plan/world.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47) (phase A4.7). Supersedes the v5
 relief above: `TerracedWorldGenerator` v6 (contract `r6-terrain-v6`) builds a continuous
 height from continent, hills (flattened in desert and swamp climates) and mountains
 inside a low-frequency mask; cliff zones snap it down to whole bands (6 m in mountains,

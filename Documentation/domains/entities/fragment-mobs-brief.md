@@ -6,7 +6,7 @@ briefing and the originals are archived read-only with `SHA256SUMS` in
 `~/Desktop/Duskroot_Archive/source_models/2026-09-29_user_attachments/`.
 Canon: fragment creatures carry a tiny share of an Ancient's force and are
 **never bosses** ([ancients.md](../narrative-and-cultures/ancients.md) §3).
-Plan: [alpha-plan §8.1](../../alpha-plan.md).
+Plan: [plan/creatures.md §8.1](../../plan/creatures.md#81-fragment-mobs-user-2026-09-29).
 
 ## Decisions (user, 2026-09-29, two question rounds)
 
