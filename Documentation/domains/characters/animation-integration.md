@@ -182,9 +182,10 @@ chair (E at a chair, scripted like the bed, four diagonals only).
 
 ## Gaits, status clips, death and respawn (2026-10-01)
 
-Second batch on `feature/rifthollow-movement`; clips, specs, the swim
+Second batch (built on `feature/rifthollow-movement`, approved by the user
+on 2026-10-01); clips, specs, the swim
 clips' water surface and the backup are in
-[docs/pipeline/README.md](../../../docs/pipeline/README.md#rifthollow-movement-clips-2026-10-01-integrated-on-the-branch).
+[docs/pipeline/README.md](../../../docs/pipeline/README.md#rifthollow-movement-clips-2026-10-01-integrated).
 
 **Gaits.** `WorldGait` (`game/scripts/world/world_gait.gd`) names how the
 ground under a position is crossed: `wade` (shallow water, flooded edits),

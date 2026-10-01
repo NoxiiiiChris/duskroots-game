@@ -162,10 +162,11 @@ clip review page (neutral / deutlich).
   `SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` is 512. Review capture:
   `game/tests/capture_rifthollow_clips.gd`.
 
-## Rifthollow movement clips 2026-10-01 (integrated on the branch)
+## Rifthollow movement clips 2026-10-01 (integrated)
 
-Second clip batch on branch `feature/rifthollow-movement`; styles and looks
-picked by the user on 2026-10-01 in the clip review page. Nine new clips, all
+Second clip batch, built on branch `feature/rifthollow-movement`; styles and
+looks picked by the user in the clip review page, tested in the game and
+approved by the user on 2026-10-01. Nine new clips, all
 eight directions:
 
 | Clip | Poses | Loop | Style | Use in the game |

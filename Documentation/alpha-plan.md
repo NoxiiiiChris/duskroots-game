@@ -294,7 +294,7 @@ Queue:
 
 Session: Rifthollow Charakter Animationen.
 
-Status: Rifthollow (with the 31 clips of 2026-09-30: turn, transitions, strike combo, idles, sits and gestures, integrated and approved) and the nine movement clips of 2026-10-01 (wading, trudging at 85 %, stagger, knockback, back-fall death with a rift-pixel dissolve, respawn, breaststroke swim; built on feature/rifthollow-movement, awaiting the user's test), Slime v3, Moosling v3, Fadenfuchs and the three fragment mobs are built through the Blender pipeline; the shared master-builder modules are in main.
+Status: Rifthollow (with the 31 clips of 2026-09-30: turn, transitions, strike combo, idles, sits and gestures, integrated and approved) and the nine movement clips of 2026-10-01 (wading, trudging at 85 %, stagger, knockback, back-fall death with a rift-pixel dissolve, respawn, breaststroke swim; integrated and approved), Slime v3, Moosling v3, Fadenfuchs and the three fragment mobs are built through the Blender pipeline; the shared master-builder modules are in main.
 
 Queue:
 
@@ -309,7 +309,7 @@ Queue:
 
 Session: DuskRoot SFX Plan und Produktions-Guide.
 
-Status: The former phase A8 runs as this track. Audio system and the approved sound set (638 takes) in main, plus the Rifthollow body sounds (32 events, 96 takes, 2026-09-30) and the movement sounds (wade step, swim stroke, tread, dissolve, assemble; 5 events, 17 takes, 2026-10-01, on feature/rifthollow-movement); the fragment-mob, lava, water and Rifthollow sounds are wired.
+Status: The former phase A8 runs as this track. Audio system and the approved sound set (638 takes) in main, plus the Rifthollow body sounds (32 events, 96 takes, 2026-09-30) and the movement sounds (wade step, swim stroke, tread, dissolve, assemble; 5 events, 17 takes, 2026-10-01); the fragment-mob, lava, water and Rifthollow sounds are wired.
 
 Queue:
 

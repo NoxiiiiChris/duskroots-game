@@ -56,7 +56,8 @@ User decisions in four question rounds (branch `claude/keen-margulis-6512f6`):
 ## 2026-10-01 — Rifthollow movement batch: gaits, status, death, respawn, swim
 
 Built on `feature/rifthollow-movement` (commits `0db900d4`, `dbe8c1e9`,
-`74dc160f`, `c9f261c4`, merge of main `7ffabfe2`); awaiting the user's test.
+`74dc160f`, `c9f261c4`, merge of main `7ffabfe2`); tested and approved by
+the user and merged into `main` on 2026-10-01.
 Nine clips through the Blender pixel pipeline (`actions_body.py`): wade,
 wade idle, trudge, stagger, knockback (deutlich), death and respawn
 (neutral), swim and swim idle. The user rejected two first versions: the
