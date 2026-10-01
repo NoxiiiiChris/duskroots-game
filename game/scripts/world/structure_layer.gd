@@ -325,6 +325,25 @@ func touched_chunks(result: Dictionary) -> Array[Vector2i]:
 	chunks_touched.assign(touched.keys())
 	return chunks_touched
 
+## Whether a solid piece or a plate stands on a column's ground (TerrainWater
+## `blocked`: the water flows round it; a plate with a gap beneath lets it
+## pass).
+func blocks_ground(column: Vector2i, ground: int) -> bool:
+	return occupied(column,ground,ground+TerrainWater.BLOCK_STEPS)
+
+## Every column a solid piece or a plate stands on (TerrainWater `blockers`:
+## the water near them is solved at a load).
+func solid_columns() -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for column: Vector2i in _column_plates: result.append(column)
+	for column: Vector2i in _column_pieces:
+		if _column_plates.has(column): continue
+		for id: String in _column_pieces[column]:
+			if KINDS[piece(id).kind].solid:
+				result.append(column)
+				break
+	return result
+
 ## Lowest structure step standing on a column above `from` (terrain may not
 ## rise into it), or MAX: TerrainEdits.MAX_HEIGHT+1 when nothing is there.
 func lowest_above(column: Vector2i, from: int) -> int:

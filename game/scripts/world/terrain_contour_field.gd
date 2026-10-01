@@ -34,6 +34,8 @@ const SOFT_BLEND := 0.5
 ## per-threshold membership bits, lookup-table cap.
 const WINDOW := EDIT_REACH*2+1
 const NONE := -2147483648
+## "No water level" of a sample (water_level, flood_level).
+const NO_LEVEL := -999
 const CENTRE := EDIT_REACH*WINDOW+EDIT_REACH
 const RAISE_SOFT := 1
 const RAISE_HARD := 2
@@ -61,7 +63,7 @@ var _samples := {}
 ## Memo of changed() per column.
 var _changed := {}
 ## The 5x5 cells around a home cell, shared by all its samples: [levels,
-## flags (1 water, 2 ice), lake level within one cell or -999, sorted
+## flags (1 water, 2 ice), lake level within one cell or NO_LEVEL, sorted
 ## distinct levels].
 var _hoods := {}
 
@@ -138,10 +140,11 @@ func changed(column: Vector2i) -> bool:
 	return differs
 
 ## Natural level and water level at a column centre: Vector2i(level, water
-## level or NO_WATER). Lake columns report their surface level as both.
+## level or NO_WATER). A lake column reports its bed and the water over it
+## (A4.8: real beds); only ground below the water's level holds it.
 func natural_column(column: Vector2i) -> Vector2i:
 	var sample := natural_at((Vector2(column)+Vector2(0.5,0.5))*COLUMN)
-	var wet := maxf(float(sample.water),float(sample.ice))>=0.0
+	var wet := maxf(float(sample.water),float(sample.ice))>=0.0 and int(sample.level)<int(sample.water_level)
 	return Vector2i(int(sample.level),int(sample.water_level) if wet else NO_WATER)
 
 ## Natural fields only.
@@ -164,7 +167,7 @@ func natural_at(point: Vector2) -> Dictionary:
 	var wet := water_noise.get_noise_2dv(point)*NOISE_AMP if water>0.0 or ice>0.0 else 0.0
 	var sample := {"point":point,"weights":weights,"levels":levels,"total":total,"shift":shift,
 		"water":water/total+wet-0.5 if water>0.0 else -1.0,"ice":ice/total+wet-0.5 if ice>0.0 else -1.0,
-		"water_level":hood[2],"g":{},"edited":false,"flood":-1.0,"flood_level":-999}
+		"water_level":hood[2],"g":{},"edited":false,"flood":-1.0,"flood_level":NO_LEVEL}
 	_levels_sorted(sample,hood[3])
 	return sample
 
@@ -172,7 +175,7 @@ func _hood(home: Vector2i) -> Array:
 	if _hoods.has(home): return _hoods[home]
 	var levels := PackedFloat32Array()
 	var flags := PackedByteArray()
-	var water_level := -999
+	var water_level := NO_LEVEL
 	var distinct := {}
 	for dy in range(-REACH,REACH+1):
 		for dx in range(-REACH,REACH+1):
@@ -182,7 +185,7 @@ func _hood(home: Vector2i) -> Array:
 			var flag := 1 if kind in WATER_KINDS else (2 if kind=="ice" else 0)
 			flags.append(flag)
 			distinct[int(info.level)] = true
-			if flag!=0 and absi(dx)<=1 and absi(dy)<=1: water_level = maxi(water_level,int(info.level))
+			if flag!=0 and absi(dx)<=1 and absi(dy)<=1: water_level = maxi(water_level,int(info.get("water",info.level)))
 	var sorted := distinct.keys()
 	sorted.sort()
 	var hood := [levels,flags,water_level,sorted]
@@ -270,7 +273,7 @@ func _edit_window(home: Vector2i) -> Array:
 	var styles := PackedByteArray()
 	styles.resize(WINDOW*WINDOW)
 	var flooded := PackedByteArray()
-	var flood_level := -999
+	var flood_level := NO_LEVEL
 	var any := false
 	var distinct := {}
 	var index := 0

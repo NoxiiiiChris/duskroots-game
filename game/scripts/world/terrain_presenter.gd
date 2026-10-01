@@ -22,7 +22,6 @@ const STEP_METRES := 0.25
 const CLIFF_METRES := 1.4
 const RAIL_METRES := 1.2
 const DEEP_BLOCK_METRES := 2.0
-const WATER_BED_METRES := 0.35
 const WATER_SURFACE_METRES := 0.02
 const POOL_SURFACE_METRES := 0.015
 ## Clear ponds (look "clear": outside the swamp, streams' end ponds) in the
@@ -73,10 +72,10 @@ static var _materials: Dictionary = {}
 static var _shaders: Dictionary = {}
 
 const TOP_SHADER := "res://scripts/world/terrain_top.gdshader"
-## Biome map G channel = terrace level (0.25 m steps) + LEVEL_BIAS: covers
-## the edit limits -8 m (-32) to +48 m (192) in 8 bits. Must match
-## terrain_top.gdshader.
-const LEVEL_BIAS := 48
+## Biome map G channel = (terrace level (0.25 m steps) + LEVEL_BIAS) / 255 in
+## a float map, so the lowest level (TerrainEdits.MIN_HEIGHT, -16 m) is 0.
+## Must match terrain_top.gdshader.
+const LEVEL_BIAS := -TerrainEdits.MIN_HEIGHT
 
 ## Shared material for "side:<set>" pack textures (tops use blend_material).
 static func material(key: String) -> Material:
@@ -157,7 +156,7 @@ static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMateria
 	result.set_shader_parameter("bed_biome",BIOME_INDEX.find("water"))
 	result.set_shader_parameter("ash_biome",BIOME_INDEX.find("ash"))
 	result.set_shader_parameter("tile_metres",TOP_TILE_METRES)
-	var image := Image.create(10,10,false,Image.FORMAT_RGBA8)
+	var image := Image.create(10,10,false,Image.FORMAT_RGBAF)
 	for y in range(10):
 		for x in range(10):
 			var cell: Dictionary = cells.get(Vector2i(cx-1+x,cy-1+y),cells.get(Vector2i(cx+clampi(x-1,0,7),cy+clampi(y-1,0,7)),{}))
@@ -166,7 +165,7 @@ static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMateria
 			var stream := 0.0
 			if cell.has("lava"): stream = STREAM_LAVA
 			elif cell.has("stream"): stream = STREAM_LAKE if TerrainContourStream.lake_water(cell) else STREAM_OWN
-			image.set_pixel(x,y,Color(index/255.0,clampi(int(cell.get("level",0))+LEVEL_BIAS,0,255)/255.0,stream,climate/255.0))
+			image.set_pixel(x,y,Color(index/255.0,(int(cell.get("level",0))+LEVEL_BIAS)/255.0,stream,climate/255.0))
 	result.set_shader_parameter("biome_map",ImageTexture.create_from_image(image))
 	result.set_shader_parameter("chunk_origin",Vector2(cx,cy)*CELL_METRES)
 	return result
@@ -430,7 +429,8 @@ static func update_pools(body: StaticBody3D, edits: Dictionary) -> void:
 				break
 		node.visible = not touched
 
-## Deep water stays unwadeable: invisible lids along its cell edges.
+## Deep water stays unwadeable: invisible lids along its cell edges, from
+## its bed to DEEP_BLOCK_METRES above the water.
 static func _deep_lids(cells: Dictionary, cx: int, cy: int) -> PackedVector3Array:
 	var faces := PackedVector3Array()
 	for y in range(cy,cy+8):
@@ -438,13 +438,14 @@ static func _deep_lids(cells: Dictionary, cx: int, cy: int) -> PackedVector3Arra
 			var at := Vector2i(x,y)
 			var cell: Dictionary = cells.get(at,{})
 			if cell.get("kind","")!="water_deep": continue
-			var bed := float(cell.level)*STEP_METRES-WATER_BED_METRES
+			var bed := float(cell.level)*STEP_METRES
+			var top := float(cell.get("water",cell.level))*STEP_METRES+DEEP_BLOCK_METRES
 			for side: String in STEP:
 				var other: Dictionary = cells.get(at+STEP[side],{})
 				if other.is_empty() or other.kind=="water_deep": continue
 				var edge := _edge(at,side)
 				var low := [Vector3(edge[0].x,bed,edge[0].y),Vector3(edge[1].x,bed,edge[1].y)]
-				var lid := [low[0]+Vector3.UP*DEEP_BLOCK_METRES,low[1]+Vector3.UP*DEEP_BLOCK_METRES]
+				var lid := [Vector3(edge[0].x,top,edge[0].y),Vector3(edge[1].x,top,edge[1].y)]
 				faces.append_array(PackedVector3Array([low[0],lid[0],lid[1],low[0],lid[1],low[1]]))
 	return faces
 

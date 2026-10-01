@@ -124,7 +124,7 @@ Open questions (ask the user):
 - Asked with the cave mockups: cave view details, sideways digging and building (tool targeting), which finds and materials, which creatures, light values.
 - Carried over from A4.7: basins in desert and snow, a slow-down in stream water, plunge pools for stacked falls that exceed 1 m only together.
 
-See: [World decisions: water when editing, depth (§3.2)](plan/world.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47); A4.8 log (on its branch until merged): `Documentation/progress/alpha-a48-depth-water.md` (not merged yet).
+See: [World decisions: water when editing, depth (§3.2)](plan/world.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47); [A4.8 log (on its branch until merged)](progress/alpha-a48-depth-water.md).
 
 ### A4.6 Caves (absorbed into another phase)
 

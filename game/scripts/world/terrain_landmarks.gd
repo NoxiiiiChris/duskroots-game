@@ -1,5 +1,5 @@
 class_name TerrainLandmarks
-extends RefCounted
+extends TerrainSites
 ## Terrain landmarks (A4.7, alpha-plan §3.2 "Ledges and landmarks", user
 ## 2026-09-29): about one per 128 m region, placed on dry ground away from
 ## the spawn: rock needles (user 2026-09-29: 3-5 m radius, in forms: a lone
@@ -11,8 +11,8 @@ extends RefCounted
 ## A landmark raises the terrain in whole 0.25 m steps above its base (the
 ## natural level at its centre); walls from 0.5 m get the natural rock
 ## (TerrainCliffRelief), streams may spring on top. Pure functions of the
-## seed and the world position (sites memoised for the world): every chunk
-## sees the same landmarks.
+## seed and the world position (sites memoised for the world, TerrainSites):
+## every chunk sees the same landmarks.
 
 const REGION_CELLS := 64
 ## Share of regions with a site, and of those: needles, then mesas; the rest
@@ -21,11 +21,10 @@ const SITE_CHANCE := 0.85
 const NEEDLE_SHARE := 0.45
 const MESA_SHARE := 0.35
 ## Sites keep this many cells from their region's edge (so a landmark never
-## reaches past its neighbour regions); their whole outline stays this far
-## (m) from the spawn, so the world start meshes no landmark walls (tall
-## rock walls are the costliest geometry, and the start has a deadline).
+## reaches past its neighbour regions); their whole outline stays
+## SPAWN_CLEAR from the spawn, so the world start meshes no landmark walls
+## (tall rock walls are the costliest geometry, and the start has a deadline).
 const MARGIN_CELLS := 20
-const SPAWN_CLEAR := 80.0
 ## A landmark's top stays this many steps below the edit limit
 ## (TerrainEdits.MAX_HEIGHT), or the site stays empty.
 const HEADROOM := 4
@@ -55,95 +54,53 @@ const TONGUE_OVERRUN := 12
 ## Outline wobble of needles and mesas (share of the radius, lobes).
 const WOBBLE := 0.12
 const LOBES := 5.0
-## Dry-ground check: points around the site (share of its reach) must stay
-## this far (m) above the lakes.
-const DRY_METRES := 0.5
-const DRY_PROBES := 8
-enum {NONE, NEEDLE, MESA, RUIN}
+enum {NEEDLE = 1, MESA, RUIN}
 const SALT := 0x6c3b
-## Hash salts per value of a site are SALT + index * INDEX_SALT.
-const INDEX_SALT := 31
 const STEP := TerracedWorldGenerator.STEP_METRES
 
-var _sites := {}
-var _near := {}
-var _lock := Mutex.new()
+func region_cells() -> int:
+	return REGION_CELLS
 
 ## The site of a region: {kind, centre (m), base (steps), reach (m, its
 ## outline's farthest point with the wobble), then for needles form
 ## (NEEDLE_FORMS index) and parts [[x, z, radius, height, phase, taper, tip],
 ## ...], for a mesa radius, height, dir and phase}; kind NONE without one.
-## Memoised for the world, read-only.
-func site(generator: TerracedWorldGenerator, region: Vector2i) -> Dictionary:
-	_lock.lock()
-	var cached: Variant = _sites.get(region)
-	_lock.unlock()
-	if cached!=null: return cached
+func _build(generator: TerracedWorldGenerator, region: Vector2i) -> Dictionary:
 	var result := {"kind":NONE}
 	var cells := REGION_CELLS-2*MARGIN_CELLS
 	var salt := generator.world_salt(SALT)
-	var at := region*REGION_CELLS+Vector2i(MARGIN_CELLS,MARGIN_CELLS)+Vector2i(int(_unit(region,1,salt)*cells),int(_unit(region,2,salt)*cells))
+	var at := region*REGION_CELLS+Vector2i(MARGIN_CELLS,MARGIN_CELLS)+Vector2i(int(unit(region,1,salt)*cells),int(unit(region,2,salt)*cells))
 	var centre := (Vector2(at)+Vector2(0.5,0.5))*generator.cell_metres()
-	var roll := _unit(region,3,salt)
-	if _unit(region,0,salt)<SITE_CHANCE:
+	var roll := unit(region,3,salt)
+	if unit(region,0,salt)<SITE_CHANCE:
 		var kind := NEEDLE if roll<NEEDLE_SHARE else (MESA if roll<NEEDLE_SHARE+MESA_SHARE else RUIN)
 		# Own field: a site reads the natural ground only.
 		if kind!=RUIN: result = _shape(TerracedWorldGenerator.Field.new(generator),region,kind,centre,at,salt)
 		if int(result.kind)!=NONE and TerracedWorldGenerator.from_spawn(centre)-float(result.reach)<SPAWN_CLEAR: result = {"kind":NONE}
-	result.make_read_only()
-	_lock.lock()
-	_sites[region] = result
-	_lock.unlock()
-	return result
-
-## The sites that reach into a region (of its own and its eight
-## neighbours'), memoised for the world (under the lock) and in `cache` (a
-## Field's own, so the hot path skips the lock).
-func near(generator: TerracedWorldGenerator, region: Vector2i, cache: Dictionary) -> Array:
-	var own: Variant = cache.get(region)
-	if own!=null: return own
-	_lock.lock()
-	var cached: Variant = _near.get(region)
-	_lock.unlock()
-	if cached!=null:
-		cache[region] = cached
-		return cached
-	var span := REGION_CELLS*generator.cell_metres()
-	var area := Rect2(Vector2(region)*span,Vector2(span,span))
-	var result := []
-	for dy in range(-1,2):
-		for dx in range(-1,2):
-			var landmark := site(generator,region+Vector2i(dx,dy))
-			if int(landmark.kind)!=NONE and area.grow(float(landmark.reach)).has_point(landmark.centre): result.append(landmark)
-	result.make_read_only()
-	_lock.lock()
-	_near[region] = result
-	_lock.unlock()
-	cache[region] = result
 	return result
 
 static func _shape(field: TerracedWorldGenerator.Field, region: Vector2i, kind: int, centre: Vector2, at: Vector2i, salt: int) -> Dictionary:
 	var result := {"kind":kind,"centre":centre,"base":field.natural_steps(at.x,at.y)}
 	var reach := 0.0
 	if kind==NEEDLE:
-		var index := mini(int(_unit(region,15,salt)*NEEDLE_FORMS.size()),NEEDLE_FORMS.size()-1)
+		var index := mini(int(unit(region,15,salt)*NEEDLE_FORMS.size()),NEEDLE_FORMS.size()-1)
 		var form: Dictionary = NEEDLE_FORMS[index]
 		result["form"] = index
 		var count: Vector2i = form.count
 		var parts := []
-		for i in range(mini(count.x+int(_unit(region,10,salt)*(count.y-count.x+1)),count.y)):
-			var offset := Vector2.ZERO if i==0 else Vector2.from_angle(_unit(region,20+i,salt)*TAU)*float(form.spread)*(1.0-SPREAD_JITTER*_unit(region,30+i,salt))
-			var radius := lerpf((form.radius as Vector2).x,(form.radius as Vector2).y,_unit(region,40+i,salt))
-			var height := lerpf((form.height as Vector2).x,(form.height as Vector2).y,_unit(region,50+i,salt))
-			if i>0: height *= lerpf(SIDE_HEIGHT.x,SIDE_HEIGHT.y,_unit(region,70+i,salt))
-			parts.append([centre.x+offset.x,centre.y+offset.y,radius,height,_unit(region,60+i,salt)*TAU,float(form.taper),float(form.tip)])
+		for i in range(mini(count.x+int(unit(region,10,salt)*(count.y-count.x+1)),count.y)):
+			var offset := Vector2.ZERO if i==0 else Vector2.from_angle(unit(region,20+i,salt)*TAU)*float(form.spread)*(1.0-SPREAD_JITTER*unit(region,30+i,salt))
+			var radius := lerpf((form.radius as Vector2).x,(form.radius as Vector2).y,unit(region,40+i,salt))
+			var height := lerpf((form.height as Vector2).x,(form.height as Vector2).y,unit(region,50+i,salt))
+			if i>0: height *= lerpf(SIDE_HEIGHT.x,SIDE_HEIGHT.y,unit(region,70+i,salt))
+			parts.append([centre.x+offset.x,centre.y+offset.y,radius,height,unit(region,60+i,salt)*TAU,float(form.taper),float(form.tip)])
 			reach = maxf(reach,offset.length()+radius*(1.0+WOBBLE))
 		result["parts"] = parts
 	else:
-		result["radius"] = lerpf(MESA_RADIUS.x,MESA_RADIUS.y,_unit(region,11,salt))
-		result["height"] = lerpf(MESA_HEIGHT.x,MESA_HEIGHT.y,_unit(region,12,salt))
-		result["dir"] = Vector2.from_angle(_unit(region,13,salt)*TAU)
-		result["phase"] = _unit(region,14,salt)*TAU
+		result["radius"] = lerpf(MESA_RADIUS.x,MESA_RADIUS.y,unit(region,11,salt))
+		result["height"] = lerpf(MESA_HEIGHT.x,MESA_HEIGHT.y,unit(region,12,salt))
+		result["dir"] = Vector2.from_angle(unit(region,13,salt)*TAU)
+		result["phase"] = unit(region,14,salt)*TAU
 		reach = Vector2(float(result.radius)*(1.0+WOBBLE)+(float(result.height)/STEP+TONGUE_OVERRUN)*TONGUE_RUN,TONGUE_WIDTH*0.5).length()
 	result["reach"] = reach
 	result["reach_squared"] = reach*reach
@@ -152,17 +109,12 @@ static func _shape(field: TerracedWorldGenerator.Field, region: Vector2i, kind: 
 	for part: Array in result.get("parts",[]): tallest = maxf(tallest,float(part[3]))
 	if int(result.base)+ceili(tallest/STEP)>TerrainEdits.MAX_HEIGHT-HEADROOM: return {"kind":NONE}
 	# Only on dry ground: lakes nearby would flood a raised landmark's foot.
-	var metres := field.owner.cell_metres()
-	for i in range(DRY_PROBES+1):
-		var probe := centre+(Vector2.ZERO if i==0 else Vector2.from_angle(TAU*i/DRY_PROBES)*reach)
-		var cell := Vector2i(floori(probe.x/metres),floori(probe.y/metres))
-		if field.height(cell.x,cell.y)<TerracedWorldGenerator.WATER_METRES+DRY_METRES: return {"kind":NONE}
-	return result
+	return result if dry_round(field,centre,reach) else {"kind":NONE}
 
 ## The landmark's height at a cell (steps, absolute), or -1 outside every
 ## landmark; `cache` is the calling Field's (see near).
 func steps_at(generator: TerracedWorldGenerator, x: int, y: int, cache: Dictionary) -> int:
-	var sites := near(generator,Vector2i(floori(float(x)/REGION_CELLS),floori(float(y)/REGION_CELLS)),cache)
+	var sites := near(generator,region_of(x,y),cache)
 	if sites.is_empty(): return -1
 	var point := (Vector2(x,y)+Vector2(0.5,0.5))*generator.cell_metres()
 	var best := -1
@@ -198,6 +150,3 @@ static func _mesa(landmark: Dictionary, point: Vector2) -> int:
 	if along<0.0 or across>TONGUE_WIDTH*0.5: return -1
 	var steps := top-floori(along/TONGUE_RUN)
 	return steps if steps>int(landmark.base)-TONGUE_OVERRUN else -1
-
-static func _unit(region: Vector2i, index: int, salt: int) -> float:
-	return TerrainStreams.hash01(region,salt+index*INDEX_SALT)

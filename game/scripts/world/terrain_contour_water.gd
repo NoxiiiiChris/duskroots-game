@@ -1,18 +1,23 @@
 class_name TerrainContourWater
 extends RefCounted
 ## Lake, ice and flood water of TerrainContourMesher's triangles (split out
-## of the mesher, A4.7 2026-09-29): water surfaces clipped to the smoothed
-## shore (reaching up to the banks of stream beds at lake level, 2026-09-30),
-## the shore distance for foam and bands, the lake bed's shelf, and flood
-## water in dug columns joining its lake (A1 flooding rule). Static helpers
-## on a mesher; pure data.
+## of the mesher, A4.7 2026-09-29): water surfaces over the ground that lies
+## below their level (A4.8: real, stepped beds under the water, so the shore
+## is the bank's own contour) near the lake cells, reaching up to the banks
+## of stream beds at the lake's level (2026-09-30), the shore distance for
+## foam and bands, and the pools of the water model (TerrainWater, A4.8:
+## flood columns of the edit window) as flood water joining its lake, or as
+## lava. Static helpers on a mesher; pure data.
 
 const CELL := TerrainContourMesher.CELL
 const STEP := TerrainContourMesher.STEP
 const FIELD_METRES := TerrainContourMesher.FIELD_METRES
 const FAR := TerrainContourMesher.FAR
-const WATER_BED := TerrainContourMesher.WATER_BED
 const WATER_SURFACE := TerrainContourMesher.WATER_SURFACE
+const NO_LEVEL := TerrainContourField.NO_LEVEL
+## A triangle draws a surface when a corner's field lies above this (the
+## field falls about 1 per FIELD_METRES away from the water).
+const NEAR_FIELD := -0.25
 
 ## Flood water may reach this far past its flooded columns (metres), up to the
 ## rounded wall of the pit.
@@ -25,20 +30,31 @@ const LAKE_BRIDGE_METRES := 1.0
 const MOUTH_OPEN := 1.0
 ## Sample key prefix of the memoised channel field (_channel).
 const CHANNEL_MEMO := "channel_"
+## How far (field units) the lake cells' smoothed field reaches past its own
+## outline, so the ground below the water's level draws the shore there.
+const LAKE_REACH := 0.35
+## The shore field saturates inside a lake (the fields stop growing about a
+## metre from the shore): from this value on the water shader reads its
+## per-chunk shore distance instead (a CELL-wide distance), so stepped beds
+## under the water draw no patches of shallower tone.
+const SHORE_SATURATION := 0.45
 
 ## Water/ice surface clipped to the smoothed shore; `dist` (UV2.y) is the
 ## estimated distance to the shoreline for the shader's bands and foam.
-static func lake(m: TerrainContourMesher, corners: Array, kind: String) -> void:
+## `flood`: the flood water here is water's (a pool of lava draws as
+## lava_pool instead).
+static func lake(m: TerrainContourMesher, corners: Array, kind: String, flood: bool = true) -> void:
 	var key := "water" if kind=="water" else "ice"
+	var flooded := flood and key=="water"
 	var near := false
-	var level := -999
+	var level := NO_LEVEL
 	for sample: Dictionary in corners:
-		if wet(m,sample,key)>-0.25: near = true
+		if wet(m,sample,key,flooded)>NEAR_FIELD: near = true
 		level = maxi(level,int(sample.water_level))
-		if key=="water": level = maxi(level,int(sample.flood_level))
-	if not near or level==-999: return
+		if flooded: level = maxi(level,int(sample.flood_level))
+	if not near or level==NO_LEVEL: return
 	var outline := []
-	for sample: Dictionary in corners: outline.append([sample.point.x,sample.point.y,wet(m,sample,key),shore(m,sample,key)])
+	for sample: Dictionary in corners: outline.append([sample.point.x,sample.point.y,wet(m,sample,key,flooded),shore(m,sample,key,flooded)])
 	var piece := TerrainContourMesher.clip(outline,2,true)
 	if piece.size()<3: return
 	var y := float(level)*STEP+WATER_SURFACE
@@ -46,17 +62,24 @@ static func lake(m: TerrainContourMesher, corners: Array, kind: String) -> void:
 	var distances := []
 	for vertex: Array in piece:
 		points.append(Vector3(vertex[0],y,vertex[1]))
-		# The field rises ~1 per 2.2 m across a shore: a cheap distance estimate.
-		distances.append(clampf(float(vertex[3])*FIELD_METRES,0.0,CELL))
+		# The field rises ~1 per 2.2 m across a shore: a cheap distance
+		# estimate near the shore, the chunk's shore field further out.
+		var field := float(vertex[3])
+		distances.append(clampf(field*FIELD_METRES,0.0,CELL) if field<SHORE_SATURATION else CELL)
 	polygon(m,kind,points,distances)
 
-## Lake field (water or ice) at a sample, reaching up to the banks of the
-## stream beds at lake level (_channel). Flood water fills exactly where the
-## ground (edits included) lies below its surface near flooded columns, so its
-## shoreline, foam and the dug pit's rounded edge are the same contour.
-static func wet(m: TerrainContourMesher, sample: Dictionary, key: String) -> float:
-	var value := maxf(float(sample[key]),_channel(m,sample,key))
-	if key!="water" or int(sample.flood_level)==-999: return value
+## Lake field (water or ice) at a sample: where the ground lies below the
+## water's level near the lake cells (their smoothed field reaches LAKE_REACH
+## past its outline, so the bank's contour is the shore), reaching up to the
+## banks of the stream beds at the lake's level (_channel). Flood water fills
+## exactly where the ground (edits included) lies below its surface near
+## flooded columns, so its shoreline, foam and the dug pit's rounded edge are
+## the same contour.
+static func wet(m: TerrainContourMesher, sample: Dictionary, key: String, flooded: bool) -> float:
+	var lake := float(sample[key])
+	if lake>-1.0 and int(sample.water_level)!=NO_LEVEL: lake = minf(lake+LAKE_REACH,-m.fields.g(sample,int(sample.water_level)))
+	var value := maxf(lake,_channel(m,sample,key))
+	if not flooded or int(sample.flood_level)==NO_LEVEL: return value
 	var reach := float(sample.flood)+FLOOD_SPILL/FIELD_METRES
 	var below := -m.fields.g(sample,int(sample.flood_level))
 	# Where a flooded trench meets its lake, water also covers the lake-level
@@ -67,7 +90,7 @@ static func wet(m: TerrainContourMesher, sample: Dictionary, key: String) -> flo
 ## The flood-water part of `wet` alone (trench plus its join with the
 ## lake); -FAR without flood water nearby.
 static func flood_wet(m: TerrainContourMesher, sample: Dictionary) -> float:
-	if int(sample.flood_level)==-999: return -FAR
+	if int(sample.flood_level)==NO_LEVEL: return -FAR
 	var reach := float(sample.flood)+FLOOD_SPILL/FIELD_METRES
 	var below := -m.fields.g(sample,int(sample.flood_level))
 	var bridge := minf(minf(float(sample.flood)+LAKE_BRIDGE_METRES/FIELD_METRES,-m.fields.g(sample,int(sample.flood_level)+1)),float(sample.water)+LAKE_BRIDGE)
@@ -78,11 +101,34 @@ static func flood_wet(m: TerrainContourMesher, sample: Dictionary) -> float:
 ## water: the natural shoreline crossing the mouth drew a foam line and a
 ## pale shallow band there, which read as a sand bar (user 2026-09-26).
 ## The trench's own banks keep their foam (the flood field is 0 there).
-static func shore(m: TerrainContourMesher, sample: Dictionary, key: String) -> float:
-	var water := wet(m,sample,key)
-	if key!="water" or int(sample.flood_level)==-999: return water
+static func shore(m: TerrainContourMesher, sample: Dictionary, key: String, flooded: bool) -> float:
+	var water := wet(m,sample,key,flooded)
+	if not flooded or int(sample.flood_level)==NO_LEVEL: return water
 	var mouth := minf(float(sample.flood)+LAKE_BRIDGE_METRES/FIELD_METRES,float(sample[key])+MOUTH_OPEN)
 	return maxf(water,minf(mouth,maxf(water,0.0)+MOUTH_OPEN))
+
+## A pool of lava (TerrainWater) over the ground below its surface near its
+## columns: the flood field alone, a still surface of lava
+## (TerrainContourStream.still).
+static func lava_pool(m: TerrainContourMesher, corners: Array) -> void:
+	var near := false
+	var level := NO_LEVEL
+	var outline := []
+	for sample: Dictionary in corners:
+		var field := flood_wet(m,sample)
+		if field>NEAR_FIELD: near = true
+		level = maxi(level,int(sample.flood_level))
+		outline.append([sample.point.x,sample.point.y,field,field])
+	if not near or level==NO_LEVEL: return
+	var piece := TerrainContourMesher.clip(outline,2,true)
+	if piece.size()<3: return
+	var y := float(level)*STEP+WATER_SURFACE
+	var points := []
+	var banks := []
+	for vertex: Array in piece:
+		points.append(Vector3(vertex[0],y,vertex[1]))
+		banks.append(clampf(float(vertex[3])*FIELD_METRES,0.0,CELL))
+	TerrainContourStream.still(m,TerrainContourStream.LAVA_KEY,points,banks)
 
 ## A stream's bed whose water is the lake's (Field.holds_lake) holds it up
 ## to its banks (user 2026-09-30: no dry strip and no second water at a
@@ -97,19 +143,13 @@ static func _channel(m: TerrainContourMesher, sample: Dictionary, key: String) -
 	if cached!=null: return cached
 	var result := -FAR
 	var level := int(sample.level)
-	var at := TerrainContourStream.bed_at(m,point,level)
-	if at!=TerrainStreams.NONE:
-		var info := m.fields.cell(at)
-		if TerrainContourStream.lake_water(info) and (str(info.kind)=="ice")==(key=="ice"): result = -m.fields.g(sample,level+1)
+	var info := TerrainContourStream.bed_at(m,point,level)
+	if not info.is_empty() and TerrainContourStream.lake_water(info) and (str(info.kind)=="ice")==(key=="ice"): result = -m.fields.g(sample,level+1)
 	sample[memo] = result
 	return result
 
-## Lake bed depth below the terrace level at a sample: shelves in from the shore.
-static func bed(sample: Dictionary) -> float:
-	var wet := maxf(float(sample.water),float(sample.ice))
-	return WATER_BED*clampf(wet*4.0,0.0,1.0) if wet>0.0 else 0.0
-
-## Water or ice triangles of a convex polygon (UV2.y: shore distance).
+## Water or ice triangles of a convex polygon (UV2.y: shore distance). Ice
+## is walked on (A4.8: the lake bed lies below it), so it is floor too.
 static func polygon(m: TerrainContourMesher, kind: String, points: Array, distances: Array) -> void:
 	for i in range(1,points.size()-1):
 		var order := [0,i,i+1]
@@ -117,3 +157,4 @@ static func polygon(m: TerrainContourMesher, kind: String, points: Array, distan
 		var extra := []
 		for k: int in order: extra.append(Vector2(0.0,float(distances[k])))
 		m.emit_full(kind,tri,Vector3.UP,Color.WHITE,[],extra,TerrainPresenter.TOP_TILE_METRES)
+		if kind=="ice": m.piece.floor.append_array(PackedVector3Array(tri))

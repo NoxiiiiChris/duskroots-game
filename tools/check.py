@@ -173,6 +173,9 @@ commands = [
     # Rebuilt lean at the A4.7 phase end (user 2026-09-30): the old suites
     # were deleted on 2026-09-29; each phase adds the tests that guard it.
     ('terrain-v6-tests', ['--headless', '--script', 'res://tests/test_terrain_v6.gd']),
+    # A4.8: the water model of edited terrain (determinism, undo, no damming,
+    # lake gates, joins, save/load).
+    ('water-model-tests', ['--headless', '--script', 'res://tests/test_water_model.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

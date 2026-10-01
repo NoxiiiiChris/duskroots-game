@@ -11,8 +11,8 @@ extends RefCounted
 ##     outlines of stacked levels never cross.
 ##   * The fields are sampled on a 0.25 m grid and contoured per triangle
 ##     (marching triangles): flat tops per level band, vertical walls along
-##     the zero lines, water surfaces clipped to the shore, and a lake bed
-##     that shelves smoothly down from the shoreline.
+##     the zero lines, and water surfaces over the ground below their level
+##     (lakes have real, stepped beds since A4.8).
 ## Corners round with a radius that follows the local shape (a lone corner
 ## rounds more than a long straight edge), staircases become slopes and
 ## bays, and the noise makes every edge individual. Everything depends only
@@ -49,7 +49,6 @@ const CELL := 2.0
 const STEP := 0.25
 const FINE := 8
 const CLIFF_LEVELS := 6
-const WATER_BED := 0.35
 const WATER_SURFACE := 0.02
 const WATER_KINDS := ["water_shallow","water_deep"]
 const EPSILON := 0.0001
@@ -96,14 +95,22 @@ var stream_zone := {}
 ## TerrainContourWater.wet).
 var lake_zone := {}
 var wet := false
+## The water model of the edits (TerrainWater.window): column -> Vector4i of
+## the courses' water, and the generator stream cells whose water is gone.
+var flows := {}
+var dry := {}
+## A course's column as a stream cell (TerrainContourStream.fine_at).
+var _fine := {}
 
 ## `cells`: Vector2i -> generator cell dictionary covering this chunk plus at
-## least one ring (three for exact seams). `edits`: see `columns`. `only`:
-## cells to (re)build; empty builds the whole chunk. Returns the merged
+## least one ring (three for exact seams). `edits`: see `columns` (with the
+## water model's pools merged in as flood water, TerrainWater.merge_pools).
+## `only`: cells to (re)build; empty builds the whole chunk. `water`:
+## TerrainWater.window (courses and dry stream cells). Returns the merged
 ## surfaces (per material key: vertex arrays) and floor/step/wall collision
 ## faces of the built cells, plus `pieces` (cell -> the same, per cell).
-static func mesh(source: Dictionary, chunk_x: int, chunk_y: int, seed: int, edits: Dictionary = {}, only: Array = []) -> Dictionary:
-	var mesher := create(source,seed,edits)
+static func mesh(source: Dictionary, chunk_x: int, chunk_y: int, seed: int, edits: Dictionary = {}, only: Array = [], water: Dictionary = {}) -> Dictionary:
+	var mesher := create(source,seed,edits,water)
 	mesher.cx = chunk_x
 	mesher.cy = chunk_y
 	mesher._build(only)
@@ -111,13 +118,28 @@ static func mesh(source: Dictionary, chunk_x: int, chunk_y: int, seed: int, edit
 	merged["pieces"] = mesher.pieces
 	return merged
 
-static func create(source: Dictionary, seed: int, edits: Dictionary = {}) -> TerrainContourMesher:
+static func create(source: Dictionary, seed: int, edits: Dictionary = {}, water: Dictionary = {}) -> TerrainContourMesher:
 	var mesher := TerrainContourMesher.new()
 	mesher.fields = TerrainContourField.create(source,seed,edits)
 	mesher.rock = TerrainCliffRock.new(seed)
+	mesher.flows = water.get("columns",{})
+	mesher.dry = water.get("dry",{})
 	mesher.stream_zone = TerrainContourStream.zone(source)
+	mesher.stream_zone.merge(TerrainContourStream.flow_zone(mesher.flows))
 	mesher.lake_zone = TerrainContourStream.zone(source,true)
 	return mesher
+
+## A course's column as a stream cell (TerrainContourStream.fine_at),
+## memoised: its cell's biome, its flow, its liquid.
+func fine_info(column: Vector2i, value: Vector4i) -> Dictionary:
+	var cached: Variant = _fine.get(column)
+	if cached!=null: return cached
+	var cell := TerrainWater.cell_of(column)
+	var info := {"x":cell.x,"y":cell.y,"level":value.x,"kind":"ground","biome":str(fields.cell(cell).get("biome","grass")),"stream":1,
+		"in":{},"out":{},"flow":TerrainWater.direction(value)}
+	if value.z&TerrainWater.FLAG_LAVA: info["lava"] = true
+	_fine[column] = info
+	return info
 
 ## Concatenates per-cell pieces in a fixed (row-major) cell order.
 static func merge(source: Dictionary) -> Dictionary:
@@ -179,13 +201,13 @@ func _uniform(at: Vector2i, info: Dictionary) -> bool:
 			if lake and (other_kind=="ice")!=(kind=="ice"): return false
 	var y := float(info.level)*STEP
 	var corners := [Vector2(at)*CELL,Vector2(at+Vector2i(1,0))*CELL,Vector2(at+Vector2i(1,1))*CELL,Vector2(at+Vector2i(0,1))*CELL]
-	var bed := WATER_BED if lake else 0.0
 	var top := []
-	for corner: Vector2 in corners: top.append(Vector3(corner.x,y-bed,corner.y))
+	for corner: Vector2 in corners: top.append(Vector3(corner.x,y,corner.y))
 	_top_polygon(top,int(info.level))
 	if lake:
+		var surface := float(info.get("water",info.level))*STEP+WATER_SURFACE
 		var water := []
-		for corner: Vector2 in corners: water.append(Vector3(corner.x,y+WATER_SURFACE,corner.y))
+		for corner: Vector2 in corners: water.append(Vector3(corner.x,surface,corner.y))
 		TerrainContourWater.polygon(self,"ice" if kind=="ice" else "water",water,[CELL,CELL,CELL,CELL])
 	return true
 
@@ -246,8 +268,25 @@ func _contour_cell(at: Vector2i) -> void:
 
 func _triangle(corners: Array) -> void:
 	if not _flat_triangle(corners[0],corners[1],corners[2]): _bands(corners)
-	TerrainContourWater.lake(self,corners,"water")
+	var lava := _lava_flood(corners)
+	TerrainContourWater.lake(self,corners,"water",not lava)
 	TerrainContourWater.lake(self,corners,"ice")
+	if lava: TerrainContourWater.lava_pool(self,corners)
+
+## Whether the flood water at a triangle is a pool of lava (TerrainWater): a
+## lava pool's column under or beside its middle.
+func _lava_flood(corners: Array) -> bool:
+	if flows.is_empty(): return false
+	var flooded := false
+	for sample: Dictionary in corners: flooded = flooded or int(sample.flood_level)!=TerrainContourField.NO_LEVEL
+	if not flooded: return false
+	var middle: Vector2 = (corners[0].point+corners[1].point+corners[2].point)/3.0
+	var home := Vector2i(floori(middle.x/COLUMN),floori(middle.y/COLUMN))
+	for dy in range(-1,2):
+		for dx in range(-1,2):
+			var value: Variant = flows.get(home+Vector2i(dx,dy))
+			if value!=null and (value as Vector4i).z&TerrainWater.FLAG_POOL: return (value as Vector4i).z&TerrainWater.FLAG_LAVA!=0
+	return false
 
 ## The common case of _bands without its arrays (2026-09-29, the mesher's
 ## allocations kept it from scaling over worker threads): all three corners
@@ -258,18 +297,15 @@ func _flat_triangle(a: Dictionary, b: Dictionary, c: Dictionary) -> bool:
 	if int(b.level)!=level or int(c.level)!=level: return false
 	var flood_level := maxi(maxi(int(a.flood_level),int(b.flood_level)),int(c.flood_level))
 	if level==flood_level: return false
-	var wet_level := maxi(maxi(int(a.water_level),int(b.water_level)),int(c.water_level))
 	var above := mini(mini(_above(a,level),_above(b,level)),_above(c,level))
 	var y := float(level)*STEP
-	var shelf := 1.0 if level<=wet_level else 0.0
 	var ga := fields.g(a,above) if above<NO_ABOVE else -FAR
 	var gb := fields.g(b,above) if above<NO_ABOVE else -FAR
 	var gc := fields.g(c,above) if above<NO_ABOVE else -FAR
 	var rims := Vector3(_rim(fields.g(a,level)),_rim(fields.g(b,level)),_rim(fields.g(c,level)))
 	var feet := Vector3(_foot(ga),_foot(gb),_foot(gc))
 	var reals := Vector3(_rim(fields.g(a,level-1)),_rim(fields.g(b,level-1)),_rim(fields.g(c,level-1)))
-	_top_triangle(Vector3(a.point.x,y-TerrainContourWater.bed(a)*shelf,a.point.y),Vector3(b.point.x,y-TerrainContourWater.bed(b)*shelf,b.point.y),
-		Vector3(c.point.x,y-TerrainContourWater.bed(c)*shelf,c.point.y),level,rims,feet,reals,level<flood_level)
+	_top_triangle(Vector3(a.point.x,y,a.point.y),Vector3(b.point.x,y,b.point.y),Vector3(c.point.x,y,c.point.y),level,rims,feet,reals,level<flood_level)
 	return true
 
 ## A top's distance to an edge (m) from the field of the level that ends
@@ -300,26 +336,23 @@ func _bands(corners: Array) -> void:
 	var levels := [low]
 	var sorted := union.keys()
 	sorted.sort()
-	# Thresholds may be negative (edits down to -8 m): NO_ABOVE marks none.
+	# Thresholds may be negative (edits down to TerrainEdits.MIN_HEIGHT): NO_ABOVE marks none.
 	var above := NO_ABOVE
 	for t: int in sorted:
 		if t>low and t<=high: levels.append(t)
 		if t>high and above==NO_ABOVE: above = t
-	# Vertex = [x, z, bed, g(levels[1]), g(levels[2]), ..., g(low), g(above),
+	# Vertex = [x, z, g(levels[1]), g(levels[2]), ..., g(low), g(above),
 	# flood water, g(levels[0]-1), g(levels[1]-1), ...]. g(low)/g(above) only
 	# feed the edge distances of the lowest/highest band, g(level-1) each
 	# band's distance to a real edge (a drop of two steps or more).
-	var own_low := 2+levels.size()
+	var own_low := 1+levels.size()
 	var own_above := own_low+1
 	var reals := own_above+2
-	var wet_level := -999
-	var flood_level := -999
-	for sample: Dictionary in corners:
-		wet_level = maxi(wet_level,int(sample.water_level))
-		flood_level = maxi(flood_level,int(sample.flood_level))
+	var flood_level := TerrainContourField.NO_LEVEL
+	for sample: Dictionary in corners: flood_level = maxi(flood_level,int(sample.flood_level))
 	var polygon := []
 	for sample: Dictionary in corners:
-		var vertex := [sample.point.x,sample.point.y,TerrainContourWater.bed(sample)]
+		var vertex := [sample.point.x,sample.point.y]
 		for k in range(1,levels.size()): vertex.append(fields.g(sample,levels[k]))
 		vertex.append(fields.g(sample,low))
 		vertex.append(fields.g(sample,above) if above!=NO_ABOVE else -FAR)
@@ -330,35 +363,33 @@ func _bands(corners: Array) -> void:
 	var walls := []
 	for band in range(levels.size()):
 		var part := polygon
-		if band>0: part = clip(part,2+band,true)
-		if band<levels.size()-1: part = clip(part,3+band,false)
+		if band>0: part = clip(part,1+band,true)
+		if band<levels.size()-1: part = clip(part,2+band,false)
 		if part.size()>=3:
 			var y := float(levels[band])*STEP
-			# Raised ground in a lake is dry land: no lake-bed shelving.
-			var shelf := 1.0 if int(levels[band])<=wet_level else 0.0
-			var fields_at := Vector3i(2+band if band>0 else own_low,3+band if band<levels.size()-1 else own_above,reals+band)
+			var fields_at := Vector3i(1+band if band>0 else own_low,2+band if band<levels.size()-1 else own_above,reals+band)
 			# Ground under flood water takes the lake-bed look. At the lake
 			# level itself (the beach a trench cuts through) only the part the
 			# flood water covers does, so the mouth shows no sand bar.
 			if int(levels[band])==flood_level:
 				for covered: bool in [true,false]:
-					_band_top(clip(part,own_above+1,covered),y,shelf,fields_at,int(levels[band]),covered)
+					_band_top(clip(part,own_above+1,covered),y,fields_at,int(levels[band]),covered)
 			else:
-				_band_top(part,y,shelf,fields_at,int(levels[band]),int(levels[band])<flood_level)
-		if band>0: walls.append([2+band,float(levels[band-1]),float(levels[band])])
+				_band_top(part,y,fields_at,int(levels[band]),int(levels[band])<flood_level)
+		if band>0: walls.append([1+band,float(levels[band-1]),float(levels[band])])
 	TerrainContourWalls.build(self,polygon,walls,float(low),corners)
 
 ## The top of one band polygon of _bands at height `y`: `at` holds the
 ## vertex indices of its own edge field, the next field up and its real-edge
 ## field; `bed` draws the lake bed (flooded).
-func _band_top(part: Array, y: float, shelf: float, at: Vector3i, level: int, bed: bool) -> void:
+func _band_top(part: Array, y: float, at: Vector3i, level: int, bed: bool) -> void:
 	if part.size()<3: return
 	var points := []
 	var rims := []
 	var feet := []
 	var reals := []
 	for vertex: Array in part:
-		points.append(Vector3(vertex[0],y-float(vertex[2])*shelf,vertex[1]))
+		points.append(Vector3(vertex[0],y,vertex[1]))
 		rims.append(_rim(float(vertex[at.x])))
 		feet.append(_foot(float(vertex[at.y])))
 		reals.append(_rim(float(vertex[at.z])))
