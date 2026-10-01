@@ -9,9 +9,15 @@ Per take:
 - loops: untouched length (seamless), stereo, loudness normalised to
   LOOP_LUFS with the peak kept at or below PEAK_DBFS.
 Encoded as OGG Vorbis (oggenc) to game/assets/runtime/audio/sfx/<id>/.
-Writes game/data/audio/sfx_catalogue.json (runtime catalogue) and
+Updates game/data/audio/sfx_catalogue.json (runtime catalogue) and
 Documentation/audio/sfx-provenance.json (license register: prompt, model,
 date and hashes of source and game file).
+
+audio_review/ is local to a checkout, so the committed catalogue and register
+are the base: an event with local takes is rebuilt from exactly those takes
+(a take deleted on purpose leaves the catalogue), an event without local
+takes keeps its committed entry, and an event whose plan row is gone is
+dropped.
 
 Needs ffmpeg and oggenc (brew install vorbis-tools). Unchanged takes are
 skipped unless --force.
@@ -29,7 +35,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from elevenlabs_sfx import OUT_DIR as REVIEW_DIR, PLAN, ROOT, parse_plan  # noqa: E402
+from elevenlabs_sfx import OUT_DIR as REVIEW_DIR, PLAN, ROOT, parse_plan, read_json  # noqa: E402
 
 GAME_DIR = ROOT / "game"
 SFX_DIR = GAME_DIR / "assets" / "runtime" / "audio" / "sfx"
@@ -45,6 +51,8 @@ OGG_QUALITY = "6"
 ## Id prefix -> low-pass cutoff (Hz): the menu sounds stay warm and never
 ## sharp (user 2026-09-30).
 LOWPASS_HZ = {"sfx_ui_": 5000}
+## Plan columns copied into a catalogue entry.
+PLAN_KEYS = ("bus", "loop", "prio")
 
 
 def run(cmd: list[str]) -> str:
@@ -96,22 +104,42 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def catalogue_files(catalogue: dict[str, dict]) -> set[str]:
+    return {file for entry in catalogue.values() for file in entry["files"]}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--force", action="store_true", help="re-encode takes that already exist")
     args = parser.parse_args()
 
-    manifest = json.loads((REVIEW_DIR / "manifest.json").read_text(encoding="utf-8"))
+    manifest = read_json(REVIEW_DIR / "manifest.json")
+    committed = read_json(CATALOGUE)
+    register = read_json(PROVENANCE)
     events = parse_plan(PLAN)
     catalogue: dict[str, dict] = {}
     provenance: dict[str, dict] = {}
+    kept: list[str] = []
+    outdated: list[str] = []
     missing: list[str] = []
     encoded = 0
     for event in events:
         takes = sorted(k for k in manifest if k.startswith(event["id"] + "/"))
         takes = [k for k in takes if (REVIEW_DIR / k).exists()]
         if not takes:
-            missing.append(event["id"])
+            entry = committed.get(event["id"])
+            if entry is None:
+                missing.append(event["id"])
+                continue
+            unregistered = [f for f in entry["files"] if f not in register]
+            if unregistered:
+                sys.exit(f"{PROVENANCE.name} has no record for {', '.join(unregistered)}; "
+                         f"import {event['id']} from a checkout that has its takes")
+            catalogue[event["id"]] = entry
+            provenance.update((f, register[f]) for f in entry["files"])
+            kept.append(event["id"])
+            if any(entry[key] != event[key] for key in PLAN_KEYS):
+                outdated.append(event["id"])
             continue
         files = []
         for key in takes:
@@ -127,12 +155,20 @@ def main() -> None:
             record["game_file"] = res_path
             record["game_sha256"] = sha256(target)
             provenance[res_path] = record
-        catalogue[event["id"]] = {"bus": event["bus"], "loop": event["loop"], "prio": event["prio"], "files": files}
+        catalogue[event["id"]] = {key: event[key] for key in PLAN_KEYS}
+        catalogue[event["id"]]["files"] = files
 
+    dropped = sorted(catalogue_files(committed) - catalogue_files(catalogue))
     CATALOGUE.parent.mkdir(parents=True, exist_ok=True)
     CATALOGUE.write_text(json.dumps(catalogue, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     PROVENANCE.write_text(json.dumps(provenance, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"{len(catalogue)} events, {sum(len(e['files']) for e in catalogue.values())} files, {encoded} encoded")
+    print(f"{len(catalogue)} events, {len(catalogue_files(catalogue))} files, {encoded} encoded")
+    if kept:
+        print(f"{len(kept)} events kept from the committed catalogue (no local takes)")
+    if outdated:
+        print(f"kept, but the plan row changed (re-import where the takes are): {', '.join(outdated)}")
+    if dropped:
+        print(f"dropped from the catalogue (take deleted or plan row gone): {', '.join(dropped)}")
     if missing:
         print(f"no reviewed takes (not in the catalogue): {', '.join(missing)}")
 

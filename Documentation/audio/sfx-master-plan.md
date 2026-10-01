@@ -448,7 +448,10 @@ base pitch; the player uses the neutral set.
    OGG Vorbis q6 to `game/assets/runtime/audio/sfx/<id>/`, runtime
    catalogue `game/data/audio/sfx_catalogue.json`, license register
    `Documentation/audio/sfx-provenance.json` (prompt, model, date, source
-   and game hashes per file).
+   and game hashes per file). Both files are updated from their committed
+   state: only events with takes in the local `audio_review/` are rebuilt,
+   events without local takes keep their entries, and events whose plan
+   row is gone are dropped.
 
 ## 6. Runtime system (A8, 2026-09-30)
 
