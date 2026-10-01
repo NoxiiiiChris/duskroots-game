@@ -42,6 +42,8 @@ const FPS := 60
 ## deadline; the capture holds the deadline off and waits this long instead.
 const START_WAIT_MSEC := 180000
 const SETTLE_FRAMES := 240
+## Writes per frame before a missing PNG is reported.
+const SAVE_TRIES := 3
 ## Hops toward the spot so streaming keeps the ground resident (as capture_terrain_spots).
 const HOP_METRES := 10.0
 const HOP_LIFT := 2.0
@@ -212,7 +214,12 @@ func _save() -> void:
 		var at := eye.unproject_position(track_node.global_position+Vector3.UP*track_lift)
 		track.append([roundi(at.x),roundi(at.y)])
 	if frame%stride==0:
-		sub.get_texture().get_image().save_png("%s/f_%05d.png" % [directory,frame])
+		var path := "%s/f_%05d.png" % [directory,frame]
+		var image := sub.get_texture().get_image()
+		# A busy disk can fail a write: retry, and report a frame that stays missing.
+		for attempt in range(SAVE_TRIES):
+			if image.save_png(path)==OK: break
+			if attempt==SAVE_TRIES-1: push_error("Promo frame not saved: "+path)
 	frame += 1
 
 ## Waits (real time) until the ground under the player is streamed in and the
