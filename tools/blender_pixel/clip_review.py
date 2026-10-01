@@ -76,7 +76,7 @@ textarea{width:100%;max-width:520px;height:150px;background:var(--panel);color:v
 <div class="ctl" id="dirs"></div>
 <div class="ctl"><span>Modus</span><button id="mClip">Clip</button><button id="mSeq" class="on">Im Kontext</button></div>
 <div class="ctl"><span>Zoom</span><button data-z="2">2×</button><button data-z="3" class="on">3×</button><button data-z="4">4×</button></div>
-<div class="ctl"><span>Hintergrund</span><button data-bg="#6f8a5c" class="on">Gras</button><button data-bg="#8a8578">Stein</button><button data-bg="#2a2d3a">Nacht</button></div>
+<div class="ctl"><span>Hintergrund</span><button data-bg="#6f8a5c" class="on">Gras</button><button data-bg="#8a8578">Stein</button><button data-bg="#2a2d3a">Nacht</button><button data-bg="#4193a4">Wasser</button></div>
 <div class="ctl"><button id="slow">Zeitlupe ×0.5</button></div>
 </header>
 <main><nav id="nav"></nav><section>
@@ -110,13 +110,15 @@ const SEQUENCES={
  once:(d,st,c)=>[...frames("ctx","idle",d,st,[0,1]),...frames("new",c,d,st),...frames("ctx","idle",d,st,[0,1])],
  wave:(d,st)=>[...frames("ctx","idle",d,st,[0,1]),...frames("new","wave",d,st),...frames("ctx","idle",d,st,[0,1])],
  channel:(d,st)=>[...frames("ctx","idle",d,st,[0]),...frames("new","channel",d,st,null,4),...frames("ctx","idle",d,st,[0,1])],
+ pair:(d,st,c,partner)=>[...frames("new",partner,d,st,null,2),...frames("new",c,d,st,null,2),...frames("new",partner,d,st)],
+ hold_end:(d,st,c)=>{const f=frames("new",c,d,st);const last=f[f.length-1];return [...frames("ctx","idle",d,st,[0,1]),...f,{...last,ms:1200}]},
  seat:(d,st,c,pre)=>[...frames("ctx","idle",d,st,[0]),...frames("new",pre+"_down",d,st),...frames("new",pre,d,st,null,3),...frames("new",pre==="rest"?"sit_up":pre+"_up",d,st),...frames("ctx","idle",d,st,[0,1])],
 };
 function entry(){for(const g of DATA.groups)for(const c of g.clips)if(c.clip===clip)return c}
 function timeline(style){
   const e=entry(),s=DATA.sheets[style][clip];if(!s)return[];
   if(mode==="clip"||!e.sequence)return frames("new",clip,dir,style,null,s.loop?3:1);
-  const seq=SEQUENCES[e.sequence];return seq?seq(dir,style,clip,e.seat):frames("new",clip,dir,style,null,1);
+  const seq=SEQUENCES[e.sequence];return seq?seq(dir,style,clip,e.seat||e.partner):frames("new",clip,dir,style,null,1);
 }
 function nav(){const n=document.getElementById("nav");n.innerHTML="";
  for(const g of DATA.groups){const h=document.createElement("h2");h.textContent=g.title;n.appendChild(h);

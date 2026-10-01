@@ -3,7 +3,7 @@ extends RefCounted
 ## How a creature's body meets the world, one rule for every mob (user
 ## 2026-10-01): it stands on the ground under it, also when a rift edit moves
 ## that ground; it hops up steps and falls down drops instead of jumping with
-## them; it wades through shallow water as slowly as the player, keeps out of
+## them; it wades and trudges as slowly as the player (WorldGait), keeps out of
 ## lava or burns in it, and blocks terrain edits by its real body radius.
 ## Pure rules on the body's place and the world's queries (MobFooting,
 ## WorldRoot), so the same runs on a host; what is seen and heard follows its
@@ -137,9 +137,12 @@ func settle(delta: float, move: Vector3 = Vector3.ZERO, may_hop: bool = true) ->
 ## Begins a hop when the ground ahead rises by a step the body can climb; it
 ## flies on at the pace it had, at least HOP_MIN_SPEED.
 func _gather(here: float, move: Vector3) -> bool:
-	var ahead := body.global_position+move.normalized()*(radius+HOP_LOOKAHEAD)
+	var reach := move.normalized()*(radius+HOP_LOOKAHEAD)
+	var ahead := body.global_position+reach
 	var rise := ground_y(ahead.x,ahead.z)-here
 	if rise<STEP_MIN or rise>MobFooting.CLIMB: return false
+	# A step that is part of a cliff (or has a rock on it) is a wall: no hop.
+	if body.test_move(body.global_transform,reach): return false
 	air = Air.WINDUP
 	air_time = 0.0
 	air_y = here
@@ -159,11 +162,12 @@ func _land(here: float) -> void:
 func lift() -> float:
 	return (maxf(0.0,air_y-body.global_position.y) if airborne() else 0.0)+_ease
 
-## Share of its speed the ground leaves the body (wading: the player's rule,
-## WorldRoot.speed_scale_at).
+## Share of its speed the ground leaves the body: the player's rule
+## (WorldGait: wading, a pond or lava, trudging through snow and swamp).
 func pace() -> float:
 	var in_world := _world()
-	return in_world.speed_scale_at(body.global_position) if in_world!=null and not aloft and air==Air.NONE else 1.0
+	if in_world==null or aloft or air!=Air.NONE: return 1.0
+	return float(WorldGait.SPEED.get(in_world.gait_at(body.global_position),1.0))
 
 ## Standing in lava (the player's rule, WorldRoot.lava_at).
 func in_lava() -> bool:

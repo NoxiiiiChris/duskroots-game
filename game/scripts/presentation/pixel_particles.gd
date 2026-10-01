@@ -8,7 +8,7 @@ extends Node3D
 ## no sorting, cheap in the Compatibility renderer.
 ## Use: emit(preset, position, colours[, amount scale, direction]). Presets
 ## live in PRESETS (chunks, dust, place, sparkle, footstep, stomp, splash, embers,
-## rime); new
+## rime, ripple); new
 ## effects add a preset, not a new system.
 
 const MAX_PARTICLES := 1536
@@ -28,6 +28,8 @@ const PRESETS := {
 	# Status feedback on the figure (fragment mobs 2026-09-29): burning embers rise, rime drifts down.
 	"embers":{"count":3,"speed":[0.05,0.2],"up":[0.5,1.0],"gravity":-0.8,"drag":1.2,"life":[0.5,0.9],"size":[1,2],"shade":0.3},
 	"rime":{"count":3,"speed":[0.1,0.3],"up":[0.1,0.3],"gravity":0.6,"drag":2.0,"life":[0.5,0.8],"size":[1,1],"shade":0.2},
+	# Water rings round wading and swimming legs (user 2026-09-30): flat, outward, no lift.
+	"ripple":{"count":14,"speed":[0.75,0.85],"up":[0.0,0.0],"gravity":0.0,"drag":2.2,"life":[0.45,0.6],"size":[1,1],"shade":0.35},
 }
 
 var multimesh: MultiMesh

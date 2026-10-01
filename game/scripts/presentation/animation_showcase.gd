@@ -6,7 +6,8 @@ extends CanvasLayer
 const TYPES := ["idle","walk","run","jump","sprint_jump","fall",
 	"turn","run_turn","walk_start","walk_stop","run_start","run_stop","run_to_walk","strike_right","strike_left","idle_look",
 	"idle_stretch","idle_yawn","idle_hand","idle_shiver","idle_wipe","idle_shake","channel","hurt","interact","wave",
-	"sit_down","sit","sit_up","rest_down","rest","sit_edge_down","sit_edge","sit_edge_up","sit_chair_down","sit_chair","sit_chair_up"]
+	"sit_down","sit","sit_up","rest_down","rest","sit_edge_down","sit_edge","sit_edge_up","sit_chair_down","sit_chair","sit_chair_up",
+	"wade","wade_idle","trudge","stagger","knockback","death","respawn","swim","swim_idle"]
 const DIRECTIONS := ["north","north-east","east","south-east","south","south-west","west","north-west"]
 ## Ancients tab: the walk demo goes this far toward the picked direction (m),
 ## rests this long (s) and walks back; crystal pulses (count, interval s);

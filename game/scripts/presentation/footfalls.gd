@@ -2,41 +2,54 @@ class_name Footfalls
 extends Node
 ## What a foot does to the world where it lands (user 2026-10-01: every
 ## character and mob meets the world by one rule): the step sound of the
-## surface (GroundSurface), a puff in the ground's colours or a splash
-## (PixelParticles), the print and the flattened cover (GroundCoverField) and,
-## under a heavy foot, a tremor (CameraTremor). The player's strides
-## (FootstepDust), the footfalls of actors with known feet (ActorFeet), every
-## creature's strides (CreatureVoice) and its landings and first step into
-## water (follow) come through here. Presentation only: it follows events, it
-## drives nothing.
+## ground or of the gait it is crossed in (GroundSurface, WorldGait), a puff
+## in the ground's colours, a splash with a water ring where it wades or
+## kicked-up snow and mud where it trudges (PixelParticles), the print and
+## the flattened cover (GroundCoverField) and, under a heavy foot, a tremor
+## (CameraTremor). The player's strides (FootstepDust), the footfalls of
+## actors with known feet (ActorFeet), every creature's strides
+## (CreatureVoice) and its landings and first step into water (follow) come
+## through here. Presentation only: it follows events, it drives nothing.
 
 const GROUP := "footfalls"
 ## Weight 1 is the Rifthollow. From HEAVY up a foot throws earth and shakes
 ## the ground; particle counts follow the weight between MIN_SCALE and
-## MAX_SCALE (the player's strides: 1 and above).
+## MAX_SCALE.
 const HEAVY := 3.0
 const MIN_SCALE := 0.34
 const MAX_SCALE := 4.0
+## Puffs start this far above the ground or the water surface (m) and drift
+## against the way walked at this share of their speed.
+const LIFT_M := 0.02
+const BACK_DRIFT := 0.4
+## Wading and trudging (user 2026-09-30): stronger splashes and a water ring
+## per step in water, snow or mud kicked up per trudging step, flying back
+## with TRUDGE_KICK_BACK of the stride's direction.
+const WATER_GAITS := ["wade","stream","pond","swim"]
+const WADE_SPLASH_SCALE := 1.8
+const WADE_RIPPLE_SCALE := 1.0
+const TRUDGE_KICK_SCALE := 0.5
+const TRUDGE_KICK_BACK := 0.3
+## Gaits with their own step sound instead of the surface's (wading at a lake
+## shore, a swimming stroke).
+const GAIT_STEP_SOUNDS := {"wade":&"sfx_step_wade","swim":&"sfx_step_swim"}
 ## Stepping into water, and a landing: its weight grows by this per metre
-## fallen (over at most DROP_MAX_M) and its surface sound is this much louder
-## (dB). A creature's stride plays the surface's step sound CREATURE_STEP_DB
-## under its own.
+## fallen (over at most DROP_MAX_M) and its step sound is this much louder
+## (dB). A creature's stride plays the step sound CREATURE_STEP_DB under its
+## own.
 const SPLASH_ENTER := &"sfx_wx_splash_enter"
 const DROP_WEIGHT_PER_M := 0.5
 const DROP_MAX_M := 4.0
 const LAND_DB := 4.0
 const CREATURE_STEP_DB := -6.0
-## Puffs start this far above the ground (m) and drift against the way
-## walked at this share of their speed.
-const LIFT_M := 0.02
-const BACK_DRIFT := 0.4
-## Ground particle colours of the biomes and of water.
+## Particle colours of water, of its rings and of the biomes' ground.
+const WATER_COLOURS := [Color("4f8fd0"),Color("a8d4f0")]
+const RIPPLE_COLOURS := [Color("a8d4f0"),Color("e6f4fa")]
 const BIOME_COLOURS := {"grass":[Color("5f8a34"),Color("6d5a3c")],"grove":[Color("7a8a3c"),Color("6d5a3c")],
 	"forest":[Color("4d7433"),Color("5a4a32")],"stone":[Color("8a8e96"),Color("6c6f76")],"snow":[Color("e6ecf6"),Color("c8d2e2")],
 	"desert":[Color("d2b87e"),Color("b89a62")],"beach":[Color("d8c28a"),Color("bfa874")],"swamp":[Color("4a5a30"),Color("3e3a2a")],
 	"magic":[Color("7a6aa8"),Color("5a8a6a")],"ice":[Color("bfe0f0"),Color("e6f4fa")],
 	"ash":[Color("3a3a42"),Color("5a4640")]}
-const WATER_COLOURS := [Color("4f8fd0"),Color("a8d4f0")]
 const MATERIAL_SHADE := 0.2
 
 var app: Node
@@ -55,19 +68,41 @@ static func of(node: Node) -> Footfalls:
 
 ## A foot of `radius` m and `weight` lands at `at`, moving along `heading`
 ## (ground plane, may be zero); a radius of 0 leaves no print (the cover
-## field presses that actor's prints by distance). `volume_db` trims the
-## surface's step sound.
-func land(at: Vector3, weight: float = 1.0, radius: float = 0.0, heading: Vector3 = Vector3.ZERO, volume_db: float = 0.0) -> void:
-	var world := app.world_root as GeneratedWorld
+## field presses that actor's prints by distance). `volume_db` trims the step
+## sound, `puff` scales the puff of a stride on dry ground (a sprint);
+## `gait` is how the ground there is crossed (WorldGait; null: looked up).
+func land(at: Vector3, weight: float = 1.0, radius: float = 0.0, heading: Vector3 = Vector3.ZERO, volume_db: float = 0.0, puff: float = 1.0, gait: Variant = null) -> void:
+	var world: WorldRoot = app.world_root
+	var crossed: String = str(gait) if gait!=null else (world.gait_at(at) if world!=null else "")
 	var heavy := weight>=HEAVY
-	if app.audio!=null: app.audio.play(GroundSurface.step_id(GroundSurface.at(world,at)),at,volume_db)
+	step_sound(crossed,at,volume_db)
 	var colours := ground_colours(at)
 	if not colours.is_empty():
-		var wet: bool = colours==WATER_COLOURS
+		var wading: bool = crossed in WATER_GAITS
+		var on_water: bool = colours==WATER_COLOURS
 		var scale := clampf(weight,MIN_SCALE,MAX_SCALE)
-		particles.emit("splash" if wet else ("stomp" if heavy else "footstep"),at+Vector3.UP*LIFT_M,colours,scale,-heading.normalized()*BACK_DRIFT if not heading.is_zero_approx() else Vector3.ZERO)
-	if world!=null and world.cover!=null and radius>0.0: world.cover.footfall(at,radius,Vector2(heading.x,heading.z),heavy)
+		var back := -heading.normalized() if not heading.is_zero_approx() else Vector3.ZERO
+		var from := at+Vector3.UP*LIFT_M
+		# Wading over a bed that is not lake water (a flooded edit, lava) splashes in the ring colours.
+		particles.emit("splash" if wading or on_water else ("stomp" if heavy else "footstep"),from,
+			RIPPLE_COLOURS if wading and not on_water else colours,scale*(WADE_SPLASH_SCALE if wading else puff),back*BACK_DRIFT)
+		if wading: ripple(from,scale*WADE_RIPPLE_SCALE)
+		elif crossed=="trudge": particles.emit("chunks",from,colours,scale*TRUDGE_KICK_SCALE,back*TRUDGE_KICK_BACK)
+	var generated := world as GeneratedWorld
+	if generated!=null and generated.cover!=null and radius>0.0: generated.cover.footfall(at,radius,Vector2(heading.x,heading.z),heavy)
 	if heavy and app.tremor!=null: app.tremor.kick(at,weight)
+
+## The step sound at `at`: the gait's own, else the ground surface's.
+func step_sound(gait: String, at: Vector3, volume_db: float) -> void:
+	if app.audio==null: return
+	var id: StringName = GAIT_STEP_SOUNDS[gait] if GAIT_STEP_SOUNDS.has(gait) else GroundSurface.step_id(GroundSurface.at(app.world_root as GeneratedWorld,at))
+	app.audio.play(id,at,volume_db)
+
+## A water ring round `at` at the water surface there (at `at` itself
+## without one).
+func ripple(at: Vector3, scale: float) -> void:
+	var level: float = app.world_root.water_level_at(at) if app.world_root!=null else NAN
+	particles.emit("ripple",Vector3(at.x,(at.y if is_nan(level) else level)+LIFT_M,at.z),RIPPLE_COLOURS,scale)
 
 ## A body of `weight` steps from dry ground into water at `at`.
 func splash(at: Vector3, weight: float) -> void:

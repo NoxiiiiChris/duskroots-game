@@ -30,8 +30,9 @@ import qa  # noqa: E402
 import sheets  # noqa: E402
 
 BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
-# raw folders of one render (blender_render_rig.render_character): frames, FX layer, their data passes
-RAW_LAYERS = ("", "_fx", "_data", "_fx_data")
+# raw folders of one render (blender_render_rig.render_character): frames, FX layer, their data passes,
+# the swim clips' frames with the water surface
+RAW_LAYERS = ("", "_fx", "_data", "_fx_data", "_above_water")
 
 
 PROFILE_OVERRIDE: str | None = None  # set by --profile (e.g. duskroot_pixel_256 alternative)
@@ -90,6 +91,17 @@ def export_animation(character: str, animation: str, out_root: Path, raw_root: P
             raise SystemExit(f"style variant {STYLE_VARIANT!r} posts through creature_layers.py, not the sheets")
         style.update(variants[STYLE_VARIANT]["style"])
     logical, final, palette = pixelpost.process_frames(raw_paths, prof, char.get("palette"), style)
+    # Swim clips (spec "submerged"): the body under the water surface gets its
+    # underwater look from the frames rendered with the surface.
+    if "above_water" in manifest:
+        look = manifest["spec"].get("submerged")
+        if not look:
+            raise SystemExit(f"{animation}: a water_level extra needs a \"submerged\" look in character.json")
+        above_paths = [Path(p) for d in order for p in manifest["above_water"][d]]
+        above, _, _ = pixelpost.process_frames(above_paths, prof, char.get("palette"), style)
+        logical = [pixelpost.submerge(f, a, look) for f, a in zip(logical, above)]
+        final = [pixelpost.upscale(f, prof["integer_scale"]) for f in logical]
+        palette = palette + [c for c in pixelpost.submerged_colours(palette, look) if c not in palette]
     n = len(manifest["frames"][order[0]])
     tok = prof["direction_file_tokens"]
     _clear_generated(out_root / "renders" / "logical" / animation)

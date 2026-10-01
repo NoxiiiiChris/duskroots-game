@@ -218,7 +218,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	player.controls_enabled = false
 	reset_position()
 	world_root.set_focus(player.position)
-	player.terrain_speed_scale = world_root.speed_scale_at(player.position)
+	player.read_ground(world_root)
 	focus = player.position+Vector3(0,0,-1)
 	place_camera()
 	flashlight = Flashlight.new()
@@ -321,9 +321,8 @@ func _configure_edit_authority() -> void:
 	var footfalls := Footfalls.new()
 	footfalls.configure(self,particles)
 	world_root.add_child(footfalls)
-	var footsteps := FootstepDust.new()
-	footsteps.configure(self,footfalls)
-	world_root.add_child(footsteps)
+	world_root.add_child(FootstepDust.create(self,footfalls))
+	world_root.add_child(PlayerBodyFx.create(self,particles))
 	if world_root is GeneratedWorld:
 		var world_sounds := WorldSounds.new()
 		world_sounds.configure(self,world_root)
@@ -401,7 +400,7 @@ func _physics_process(_delta: float) -> void:
 			_world_ready_reached(load_epoch)
 		return
 	world_root.set_focus(player.position)
-	player.terrain_speed_scale = world_root.speed_scale_at(player.position)
+	player.read_ground(world_root)
 	# Streaming can lag a sprinting player; never let them walk off loaded ground.
 	if world_root.has_ground(player.position):
 		last_safe_position = player.position

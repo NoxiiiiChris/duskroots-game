@@ -41,8 +41,12 @@ func prepare_spawn_for(_player: CharacterBody3D) -> void:
 func has_ground(_position: Vector3) -> bool:
 	return true
 
-func speed_scale_at(_position: Vector3) -> float:
-	return 1.0
+## Gait under the feet (GeneratedWorld: WorldGait).
+func gait_at(_position: Vector3) -> String:
+	return ""
+
+func water_level_at(_position: Vector3) -> float:
+	return NAN
 
 ## Inside lava (GeneratedWorld has it; a plain world has none).
 func lava_at(_position: Vector3) -> bool:

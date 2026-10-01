@@ -109,6 +109,10 @@ Decisions:
 - Generator version counts up, CONTRACT stays: TerracedWorldGenerator.VERSION 7 -> 8, WorldDescriptor.GENERATOR_VERSION 3 -> 4; old worlds unsupported, a seed keeps its base landscape.
 - Solid pieces block water (walls, blocks and pillars count as high ground); floors and plates let it pass beneath.
 - Caves: stepped layer look, own cave view (not the cut view), multi-storey to about -48 m, content as in part 4.
+- Cliff drops (user 2026-10-01), built with this phase because it reworks the terrain collision and adds gorges and craters up to 16 m: the player may drop from every cliff, gorge and crater edge (the invisible rail no longer stops the player on the way down; nothing climbs a cliff wall without a way up); a fall from a threshold height costs health and a very high one can kill. A glide unlocked in the energy tree (A6) prevents it later.
+- Fall damage (user 2026-10-01): none below 4 m, rising evenly from 4 m, lethal from about 12 m. Landing in water (lake, filled pit; not lava) takes no damage, a deep snow layer halves it, ground cover does not soften a fall.
+- Mobs at cliffs (user 2026-10-01): a mob never walks or jumps off a cliff by itself, but a shove can knock it over the edge; it then takes fall damage like the player.
+- Stream water (user 2026-10-01): flowing stream water slows to 85 % everywhere. Shallow streams (ankle-deep) keep the plain walk, run and idle clips with splashes and rings; stream cells at lake level (lake depth) keep the wade clip and now slow to 85 % as well (they were unslowed before).
 
 Exit criteria:
 
@@ -118,6 +122,8 @@ Exit criteria:
 - Save and load exact (water recomputed from the terrain, not stored); settled water deterministic per edit and reversible.
 - Every mob checked in every cover.
 - Performance (frame rate, edit latency, world start) waits for the final test.
+- The player drops from every cliff, gorge and crater edge without an invisible wall, except where the drop ends in deep water (that rail stays until the movement package opens deep water); fall damage follows the curve agreed with the user; every form stays walkable out again.
+- At the merge the player's gait (WorldGait: wading, trudging) reads the new water model: dug pits, diverted streams and lava.
 
 Open questions (ask the user):
 
@@ -136,10 +142,10 @@ Finish the two biomes of the package decided on 2026-09-30; mockups first. Much 
 
 Parts:
 
-- Already done, ash: ash fields in the stone mountains with uneven ground, lava streams, lakes and falls on the stream system, glowing cracks, the ash ground look, the Glutkäfer and Basalt as a material (fragment mobs, merged 2026-09-30).
+- Already done, ash: ash fields in the stone mountains with uneven ground, lava streams, lakes and falls on the stream system, glowing cracks, the ash ground look, the Glutkäfer and Basalt as a material (fragment mobs, merged 2026-09-30), and the ash-field ground cover (a thin ash layer with prints, slag with embers, charred scrub; user 2026-10-01).
 - Already done, magic: ground tiles, violet ground cover with glowing tips, magic trees and crystal rocks, the Rift essence rule; the world does not generate the biome yet.
 - To do, magic: generate the biome in the world (placement, frequency, relief and forms such as the floating islands, sounds).
-- To do, ash and volcano: the volcano and its craters (reserved for this biome), a basalt rock set for ash cliffs, basalt and slag props (props track), the ash-field ground cover (ground-cover track), the volcano sounds wired (audio track; the lava sounds are in).
+- To do, ash and volcano: the volcano and its craters (reserved for this biome), a basalt rock set for ash cliffs, basalt and slag props (props track), the volcano sounds wired (audio track; the lava sounds are in).
 
 Exit criteria:
 
@@ -156,10 +162,21 @@ See: [Biome package decision (§3.2)](plan/world.md#32-terrain-v6-decisions-user
 
 Host authority over the network, Steam invites, replication of terrain (including the A4.8 caves and water), structures, matter memory, players and day and night, join-in-progress. Server foundations: transport interface (Steam relay and ENet), one server core for listen and headless mode, Steam-ID auth, protocol version, player data per world, movement plausibility, chat and commands with permissions and a console log, server.toml. QOL: co-op-safe undo, the co-op sleep rule, other players in the map data.
 
+Decisions:
+
+- Movement modes (user 2026-10-01): the movement package of the creatures track (swimming, ledge pull-up, glide) is done before this phase starts, so the server's movement plausibility and the player replication know every mode from the start.
+- Respawn (user 2026-10-01): the host owns the respawn wait and the timing of defeat, echo and respawn (today the local session's RESPAWN_DELAY_SECONDS). The respawn screen with a timer is built here in the HUD style; its transition look comes with U3 in A8.5.
+- Also here (user 2026-10-01): the wave emote on the gamepad with an emote wheel, and the sleep clip with the co-op sleep rule.
+
 Exit criteria:
 
 - 2-4 players (designed for 16); stale or duplicate intents rejected over the network; join-in-progress sees the same world.
 - The headless server starts from server.toml; chat and commands work in chat and console.
+
+Open questions (ask the user):
+
+- Respawn screen: how long the timer runs, whether the player picks bed or core, what it shows (echo, cause of death), what co-op adds (the world keeps running; watching others, being revived).
+- Emote wheel: which emotes, and its gamepad button together with the open pad question of A5.5.
 
 See: [Co-op and server decisions (§10.1)](plan/coop-and-servers.md#101-co-op-and-dedicated-server-decisions-user-2026-09-28).
 
@@ -191,6 +208,11 @@ See: [Map and compass decisions (§15.3)](plan/qol.md#153-a55-map--compass-decis
 
 XP sources, the energy tree, element abilities and terrain reactions for palette v2, the element matrix v2 balance.
 
+Decisions:
+
+- Movement unlocks in the Body/Movement branch (user 2026-10-01): the ledge pull-up in several tiers (low edges first, higher ones later; every pull-up costs rift energy) and a glide for very high edges that prevents fall damage. Their mechanics and clips are built before A5 (creatures track) and stay locked until these nodes exist; stairs, ladders and natural ways up keep their purpose.
+- Glide (user 2026-10-01): the energy-tree glide is a soft sinking: it brakes the fall (no fall damage), covers little distance and steers a little; it drains rift energy while it lasts, and with the energy empty the player falls normally, with fall damage. Astravae's avatar passive (plan/avatars.md) stays the real floating with height and distance.
+
 Exit criteria:
 
 - Personal, persistent, balanced first pass.
@@ -198,6 +220,7 @@ Exit criteria:
 Open questions (ask the user):
 
 - The concrete element abilities and terrain reactions per element (five base elements since palette v2).
+- Pull-up tiers (heights and energy cost per tier); the glide's sink speed, steering and energy drain (first values asked when the movement package is built).
 
 See: [Progression (§6)](plan/progression.md#6-progression); [The Ancients and elements (§14)](plan/ancients.md#14-the-ancients-user-decisions-2026-09-26).
 
@@ -232,6 +255,10 @@ See: [A4.5 follow-ups (§7.2)](plan/base-and-housing.md#72-a45-decisions-user-20
 ### A8.5 Visual finish (planned)
 
 Atmosphere, lighting and real post-processing once the game stands: dusk and moon, mist, cloud shadows, bioluminescence, light shafts, glow for magic, weather and thunderstorms, pixel-style reflections, terrain surfaces, transitions and UI motion, a restrained final grade.
+
+Decisions:
+
+- U3 Respawn gives the respawn screen of A5 its final look (one rift style for every transition); the figure's dissolve into rift pixels and its assembly exist since 2026-10-01.
 
 Exit criteria:
 
@@ -282,11 +309,10 @@ Queue:
 
 Session: Ground cover for the next biome (swamp reeds first).
 
-Status: Standing grass, swamp reeds, magic grass, snow and sand layers with tracks, stone moss cushions are in main. Every mob leaves prints in snow and sand, pushes the cover like the player and sinks at most a quarter of its height, the slime a tenth so its eyes stay free (binding for all mobs, user 2026-09-30; in main since b3d323aa; check with capture_cover_mobs.gd).
+Status: Standing grass, swamp reeds, magic grass, snow and sand layers with tracks, stone moss cushions are in main. Every mob leaves prints in snow and sand, pushes the cover like the player and sinks at most a quarter of its height, the slime a tenth so its eyes stay free (binding for all mobs, user 2026-09-30; in main since b3d323aa; check with capture_cover_mobs.gd). The ash fields carry their own cover (user 2026-10-01): a thin ash layer with prints, the glowing cracks cut out, slag with embers and patches of charred scrub.
 
 Queue:
 
-- A4.9: the ash-field ground cover (after the ash ground, mockups first).
 - A4.8: no cover on water moved by edits (the A4.8 session's TerrainWater query), touched quadrants regrow.
 - A4.8 part 5: every mob in every cover (with the A4.8 session).
 - Check the magic cover in the real biome once the generator makes magic ground.
@@ -295,7 +321,7 @@ Queue:
 
 Session: Rifthollow Charakter Animationen.
 
-Status: Rifthollow (with the 31 clips of 2026-09-30: turn, transitions, strike combo, idles, sits and gestures, integrated and approved), Slime v3, Moosling v3, Fadenfuchs and the three fragment mobs are built through the Blender pipeline; the shared master-builder modules are in main. Package 1 of the world-contact work is committed on branch feature/actor-world-contact (5c11aed1, 2026-10-01, not merged): Sylvaroth walks at the world's 100 ms beat with start and stop transitions and three gaits (walk, slow, march), per-foot ground contact and the shared Footfalls presenter (user 2026-10-01). Package 2 is built on the same branch (not merged): ActorContact, the shared world contact of every mob (ground following incl. rift edits, steps hopped and drops fallen, wading and lava by the player's rule, the real body radius for terrain edits, the surface step sound with dust or splash for every stride and landing, the companion Moosling jumping to the player only beyond 30 m); the Ancient is stopped by cliffs, solid props, pieces and deep water.
+Status: Rifthollow (with the 31 clips of 2026-09-30: turn, transitions, strike combo, idles, sits and gestures, integrated and approved) and the nine movement clips of 2026-10-01 (wading, trudging at 85 %, stagger, knockback, back-fall death with a rift-pixel dissolve, respawn, breaststroke swim; integrated and approved), Slime v3, Moosling v3, Fadenfuchs and the three fragment mobs are built through the Blender pipeline; the shared master-builder modules are in main. Package 1 of the world-contact work is committed on branch feature/actor-world-contact (5c11aed1, 2026-10-01, not merged): Sylvaroth walks at the world's 100 ms beat with start and stop transitions and three gaits (walk, slow, march), per-foot ground contact and the shared Footfalls presenter (user 2026-10-01). Package 2 is built on the same branch (not merged): ActorContact, the shared world contact of every mob (ground following incl. rift edits, steps hopped and drops fallen, wading and lava by the player's rule, the real body radius for terrain edits, the surface step sound with dust or splash for every stride and landing, the companion Moosling jumping to the player only beyond 30 m); the Ancient is stopped by cliffs, solid props, pieces and deep water.
 
 Queue:
 
@@ -303,15 +329,18 @@ Queue:
 - WP3 (planned): abilities act on the world, also as gameplay: damage and knockback, cover and props react, terrain changes, water and lava react; Ancients on the test stage only.
 - The same locomotion quality (100 ms beat, start and stop transitions, feet data, per-foot contact) for the other seven Ancients and for all mobs and characters (user 2026-10-01).
 - Open: a 45 degree facing snap at a walk's start when the way is one octant off (no 45 degree turn clip yet); charge has no start or stop clips; CameraTremor has no settings entry yet (accessibility).
-- Wave emote: a gamepad binding (key V only today; later an emote wheel).
-- Sleep clip: the dead player sleeping state was removed on 2026-09-30; whether and when a sleep clip comes (bed, the co-op sleep rule of A5) is open, ask the user.
+- With A4.8 (its session, user 2026-10-01): cliff drops and fall damage; the fall and heavy-landing clips exist, a hurt landing is added if the user wants one.
+- At the A4.8 merge: point WorldGait at the new water model (dug pits, diverted streams, lava).
+- Movement package II (user 2026-10-01): starts when A4.8 is merged (the A4.8 session starts a fresh session for it after its merge), runs alongside A4.9, done before A5. Swimming as a mechanic (deep water opens, never in lava; the clips, sounds and the swim gait exist; the last cliff rails, those over deep water, go with it), the ledge pull-up and the glide (mechanics and clips; both locked behind a test switch until A6 unlocks them). Asked at its start: swim speed, energy cost, the rift tool in water, mobs in deep water; pull-up heights per tier; the feel of the glide.
+- A5: the respawn screen with a timer (rules and function; the look in A8.5), the wave emote on the gamepad with an emote wheel (key V only today), the sleep clip with the co-op sleep rule.
+- A6: the unlock nodes for the pull-up tiers and the glide.
 - A7: the creature re-render at the player's texel density.
 
 ### Audio
 
 Session: DuskRoot SFX Plan und Produktions-Guide.
 
-Status: The former phase A8 runs as this track. Audio system and the approved sound set (638 takes) in main, plus the Rifthollow body sounds (32 events, 96 takes, 2026-09-30); the fragment-mob, lava, water and Rifthollow sounds are wired.
+Status: The former phase A8 runs as this track. Audio system and the approved sound set (638 takes) in main, plus the Rifthollow body sounds (32 events, 96 takes, 2026-09-30) and the movement sounds (wade step, swim stroke, tread, dissolve, assemble; 5 events, 17 takes, 2026-10-01); the fragment-mob, lava, water and Rifthollow sounds are wired.
 
 Queue:
 
