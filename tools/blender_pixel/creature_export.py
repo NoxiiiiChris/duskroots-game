@@ -25,7 +25,7 @@ Nothing outside the version folder is touched.
 
 Layered builds (the Ancients: body look + FX layer per ground set from creature_layers.py):
 
-    python3 tools/blender_pixel/creature_export.py sylvaroth --version v1 --layers
+    python3 tools/blender_pixel/creature_export.py sylvaroth --version v2 --layers
 
 writes game/assets/runtime/ancients/<creature>/<version>/ as strips of cropped frames (schema 3, see
 export_layers); the frames are exported exactly as posted (the reviewed pixel frames).
@@ -232,18 +232,32 @@ def _digest(paths: list[Path]) -> str:
     return hashlib.sha256("".join(sha256(p) for p in paths).encode()).hexdigest()
 
 
+def _motion(creature: str, char: dict) -> dict:
+    """creature_motion.py on the creature's master: {clip: {"feet": {control: [[left, forward, up]]}, "travel"}}."""
+    from build import BLENDER
+    cmd = [BLENDER, "--background", str(REPO / char["blend"]), "--python", str(TOOLS / "creature_motion.py"), "--",
+           "--character", creature]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    line = next((ln for ln in proc.stdout.splitlines() if ln.startswith("CREATURE_MOTION ")), None)
+    if proc.returncode != 0 or line is None:
+        raise SystemExit(f"creature_motion.py failed for {creature}:\n{(proc.stdout + proc.stderr)[-3000:]}")
+    return json.loads(line.split(" ", 1)[1])
+
+
 def export_layers(creature: str, version: str) -> dict:
     """Export a layered build (creature_layers.post_character: body look "main" + FX layer per ground set,
     build/sprites/<creature>/pixel/) to game/assets/runtime/ancients/<creature>/<version>/ (schema 3):
       <clip>/<direction>.png                 body strip (cropped frames side by side)
       fx/<clip>/<ground|own>/<direction>.png FX strip on the FX canvas (per ground set when it has ground parts)
-      library.json                           timing, semantics, crop entries, cues, ground cycles, glow
+      library.json                           timing, semantics, crop entries, cues, feet and travel per pose, glow
       provenance.json                        sha256 per strip and of its source frames, source blend, commit
     Every clip but the rig gate is exported; frame counts must match frame_durations_ms (10 fps grid)."""
     from creature_layers import MAIN_LOOK
     char = json.loads((TOOLS / "characters" / creature / "character.json").read_text())
     prof = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
     pixel = REPO / "build" / "sprites" / creature / "pixel"
+    motion = _motion(creature, char)
+    game_per_master = char["source_model"]["game_pixel_size"] / (prof["ortho_scale"] / prof["output_width"])
     rel_root = f"assets/runtime/{LAYERED_GROUP}/{creature}/{version}"
     dst_root = GAME / rel_root
     existing = set(dst_root.rglob("*.png")) if dst_root.exists() else set()
@@ -263,7 +277,8 @@ def export_layers(creature: str, version: str) -> dict:
                "directions": list(tokens), "glow_colour": char["bands"][char["style"]["energy_band"]],
                "crop_margin": CROP_MARGIN, "runtime": char.get("runtime", {}), "loop": {}, "timing_ms": {},
                "frame_semantics": {},
-               "ground_cycle_m": {}, "cues": {}, "body": {}, "visible_px": {},
+               "camera_elevation_deg": prof["camera_elevation_deg"], "travel_m": {}, "feet_m": {},
+               "cues": {}, "body": {}, "visible_px": {},
                "fx": {"canvas_size": list(fx_size), "offset": fx_offset, "default_ground": default_ground,
                       "grounds": grounds, "clips": {}}}
     files, sources = {}, {}
@@ -286,8 +301,12 @@ def export_layers(creature: str, version: str) -> dict:
         library["loop"][clip] = bool(spec["loop"])
         library["timing_ms"][clip] = durations
         library["frame_semantics"][clip] = semantics
-        if "ground_cycle_m" in spec:
-            library["ground_cycle_m"][clip] = spec["ground_cycle_m"]
+        # game metres: each foot per pose [left, forward, up] and, for gaits, the body's travel at each pose
+        # change that keeps the planted foot in place (creature_motion.py, master metres)
+        library["feet_m"][clip] = [[[round(v * game_per_master, 4) for v in foot[i]] for foot in
+                                    motion[clip]["feet"].values()] for i in range(n)]
+        if spec.get("travel"):
+            library["travel_m"][clip] = [round(m * game_per_master, 4) for m in motion[clip]["travel"]]
         if spec.get("cues"):
             unknown = [s for s in spec["cues"] if s not in semantics]
             if unknown:

@@ -53,3 +53,41 @@ spawner, Basalt and ingredients, v1 runtime export, individual sizes, and the
 lava as a second liquid of the A4.7 stream system, approved by the user) and
 merged into `main` on 2026-09-30 (`8ae9bd6d`). Build state, verification and
 open points: [progress/fragment-mobs.md](../progress/fragment-mobs.md).
+
+### 8.2 World contact and locomotion quality for every actor (user 2026-10-01)
+
+The Sylvaroth locomotion review (gaits with start and stop transitions, the
+100 ms beat, per-foot ground contact) was approved on 2026-10-01 ("Die
+Animationen sind sehr gut geworden"). The user wants this quality for all
+other Ancients and for all mobs and characters.
+
+**The locomotion quality is a binding rule** (user 2026-10-01, AGENTS.md
+"Locomotion quality rule"): everything that walks moves at the 100 ms beat
+with start and stop transitions, planted feet and per-foot ground contact.
+Several existing mobs (and the Rifthollow) do not meet it yet and are reworked
+later; which ones and when is asked, not decided.
+
+**One world-contact rule for all actors** (player, every mob, Ancients, future
+ones):
+
+- ground following, including rift edits;
+- collision;
+- edit occupancy by the real body radius;
+- step sound by surface plus dust, snow or splash;
+- water (wading) and lava by one rule;
+- steps and falls are animated, no teleporting; companions teleport only at a
+  really far distance.
+
+**Abilities act on the world, also as gameplay:** damage and knockback, cover
+and props react, terrain changes, water and lava react. Ancients only on the
+test stage (alpha-plan §14.3 stays), built complete and server-ready for later
+encounters.
+
+Planned work packages (not built):
+
+| Package | Content |
+|---|---|
+| WP1 | Built on branch `feature/actor-world-contact` (not merged): Sylvaroth locomotion, `ActorFeet`, `Footfalls`, `CameraTremor`; see [docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01) |
+| WP2 | The shared world contact for every existing mob and the player (ground, collision, edits, surface sound and particles for all, water and lava, steps and falls, companion teleport only at a far distance), with a pixel-identity check of every approved character |
+| WP3 | Abilities acting on the world (damage and knockback, cover and props, terrain, water and lava), Ancients on the stage only |
+| Then | The same locomotion quality (100 ms beat, start and stop transitions, feet data, per-foot contact) for the other seven Ancients and for all mobs and characters |

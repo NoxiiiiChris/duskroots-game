@@ -75,3 +75,21 @@ values, no dungeons.
 8. The **eight Ancient models** through the Blender pipeline (last in the queue).
 9. **Avatars**: the player's temporary resonance form of an Ancient (costume,
    crack colour, aura, signature skill), §17.
+
+### 14.5 Sylvaroth locomotion and world presence (user 2026-10-01)
+
+Decisions for the test-stage Ancients (promo/dev only; §14.3 stays: no Ancient
+in normal play):
+
+| Topic | Decision |
+|---|---|
+| Beat | Locomotion plays at the world's **100 ms beat** like the Moosling, so it fits the style of the world and does not look like stop-motion; still pixel art |
+| Scope | **Locomotion only for now**: walk, charge, the quarter turns and the new gaits. Idle, emerge and the attacks stay as approved (slower beat) until the user decides |
+| New gaits | Start and stop transitions, a slow stride and a brisk march. The user approved the result on 2026-10-01 ("Die Animationen sind sehr gut geworden") and wants this quality for all other Ancients |
+| Depth | He has real depth and does not look pasted on: ground contact (feet in the grass, a shadow per foot, earth on a strike) and motion in space (body bob, the world answers his steps) |
+| Abilities | Abilities act on the world, also as gameplay (damage and knockback, cover and props react, terrain changes, water and lava react). For the Ancients **only on the test stage**; built complete and server-ready for later encounters |
+| Promo | No promo or sequence video until the user asks; Blender frames and review images are allowed |
+
+The shared world-contact rule behind the depth and ability decisions is in
+[creatures.md](creatures.md) (§8.2). State and technical details:
+[docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01).

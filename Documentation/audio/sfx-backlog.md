@@ -33,6 +33,7 @@ Last check: 2026-10-01 (Sylvaroth on the Ancient test stage: 17 events generated
 | A7.5 villages + NPCs | `sfx_vox_talk_*` (gibberish per dialogue line, NPC base pitch), village ambience day/night, market bustle, trade confirm, NPC doors | wire + new | Gibberish per bubble: pick one take, pitch from the NPC id |
 | Quests (if introduced) | `sfx_note_quest` | wire | |
 | Crafting stations (workbench, furnace, cauldron) | `sfx_cft_*` | gen | Prio L rows exist; furnace/cauldron as anchored loops |
+| Sylvaroth footfalls (test stage, branch `feature/actor-world-contact`) | `sfx_cr_sylv_step` plus the surface step sound | open question | Each foot set down now also plays the surface step sound (`sfx_step_<surface>`, +4 dB) under `sfx_cr_sylv_step`. Ask the user at the next audio check: heavy-step variants per surface, or a dedicated heavy footfall family |
 | Ancients sun / moon / star (§14, teased later) | `sfx_mys_ancient_sun/moon/star` | gen | Prio L |
 | Avatars (§17) | transform in / out per Ancient (8), avatar idle aura loop | new | After the alpha release (user 2026-09-30) |
 | Lamps switchable | `sfx_bld_lamp_on/off`, `sfx_bld_crystal_lamp_on`; lantern crackle loop at night | wire + new | Only once lamps can be toggled |

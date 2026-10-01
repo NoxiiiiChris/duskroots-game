@@ -35,6 +35,8 @@ var core_panel: CorePanel
 var chest_panel: ChestPanel
 ## Pixel particle engine of the open world (A3 feedback) and footstep puffs.
 var particles: PixelParticles
+## The view shakes under heavy footfalls and impacts (Footfalls).
+var tremor: CameraTremor
 var menu: Control
 var menu_scrim: ColorRect
 var menu_items: Control
@@ -163,6 +165,9 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	music = MusicDirector.new()
 	add_child(music)
+	tremor = CameraTremor.new()
+	tremor.configure(camera,func() -> Vector3: return focus)
+	add_child(tremor)
 	audio = AudioDirector.new()
 	add_child(audio)
 	ambience = AmbienceDirector.new()
@@ -313,8 +318,11 @@ func _configure_edit_authority() -> void:
 	world_root.add_child(tool)
 	particles = PixelParticles.new()
 	world_root.add_child(particles)
+	var footfalls := Footfalls.new()
+	footfalls.configure(self,particles)
+	world_root.add_child(footfalls)
 	var footsteps := FootstepDust.new()
-	footsteps.configure(self,particles)
+	footsteps.configure(self,footfalls)
 	world_root.add_child(footsteps)
 	if world_root is GeneratedWorld:
 		var world_sounds := WorldSounds.new()

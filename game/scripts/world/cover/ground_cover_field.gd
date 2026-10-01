@@ -47,6 +47,15 @@ const PUSH_RADIUS_META := "cover_push_radius"
 ## A sprite's half width over the larger of its push radius and footprint
 ## (contact shadow): the depth window's half width.
 const SPRITE_WIDTH_SHARE := 1.5
+## An actor whose feet are known pose by pose (ActorFeet: an Ancient) sets
+## its sprite's half width itself (m) and reports each footfall (footfall());
+## the field then leaves no prints and trail by distance for it.
+const DEPTH_WIDTH_META := "sprite_depth_half_width"
+const OWN_FOOTFALLS_META := "cover_own_footfalls"
+## A footfall's print in a layer: its oval's half axes as shares of the foot
+## radius (across and along the way walked).
+const FOOT_ACROSS := 0.8
+const FOOT_ALONG := 1.2
 ## Default push radius round a foot, trail stamp spacing and radius.
 const PUSH_METRES := 0.5
 const TRAIL_STEP := 0.35
@@ -163,10 +172,15 @@ func _process(delta: float) -> void:
 			var scale := shadow.global_transform.basis.get_scale()
 			shadows[index] = Vector4(at.x,at.z,scale.x*0.5,scale.z*0.5)
 			widths[index] = maxf(push,scale.x*0.5)*SPRITE_WIDTH_SHARE
+		if actor.has_meta(DEPTH_WIDTH_META): widths[index] = float(actor.get_meta(DEPTH_WIDTH_META))
 		var sets := ground_sets(feet)
 		var covered := not sets[1].is_empty()
 		# The player's see-through silhouette starts above the cover.
 		if actor.has_method("set_cover_height"): actor.call("set_cover_height",GroundCover.cover_height(sets[1]) if covered else 0.0)
+		# Its own footfalls press the prints and the trail (footfall()).
+		if actor.has_meta(OWN_FOOTFALLS_META):
+			_particles(actor,id,sets[0],sets[1])
+			continue
 		var here := Vector2(feet.x,feet.z)
 		# Stamps scale with the push, so a small creature's trail stays closed.
 		var ratio := push/PUSH_METRES
@@ -363,6 +377,23 @@ func _particles(actor: Node3D, id: int, ground: String, covered: String) -> void
 			if emitter.mesh!=mesh: emitter.mesh = mesh
 		if not from_set.is_empty(): emitter.global_position = actor.global_position+Vector3(0.0,_lift(from_set),0.0)
 		emitter.emitting = not from_set.is_empty()
+
+## One foot set down at `at` (a foot of `radius` m, walking along `heading`
+## on the ground plane): flattens the standing cover there for a while and
+## presses its print into a layer; `burst` throws the layer's snow or sand
+## aside (a heavy step).
+func footfall(at: Vector3, radius: float, heading: Vector2, burst: bool) -> void:
+	if world==null: return
+	var covered := ground_sets(at)[1]
+	if covered.is_empty(): return
+	var now := Time.get_ticks_msec()/1000.0
+	if GroundCover.has_tufts(covered):
+		_trail[_next_trail] = Vector4(at.x,at.z,now,radius)
+		_next_trail = (_next_trail+1)%MAX_TRAIL
+	if not GroundCover.has_layer(covered): return
+	var style := GroundCover.style_of(covered)
+	GroundCover.trail().stamp(at.x,at.z,radius*FOOT_ACROSS,radius*FOOT_ALONG,heading,float(style.print_depth),now,float(style.drift_seconds))
+	if burst and style.has("burst"): _burst(at,covered)
 
 ## Presses an actor's prints into a layer set (see PRINT_*) and, when it
 ## lands hard, a crater and a burst.

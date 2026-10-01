@@ -1,4 +1,4 @@
-# Current state — 2026-09-30
+# Current state — 2026-10-01
 
 The binding plan is the roadmap
 [alpha-plan.md](../../Documentation/alpha-plan.md), restructured with the user
@@ -26,11 +26,20 @@ target Spring 2027), then the only performance test, then the alpha release
   variants, gestures, sits) with `PlayerClips`, `PlayerSeat`, `PlayerStrike`
   and 32 sound events, approved by the user and merged on 2026-09-30
   (`6fc8e782`, [docs/pipeline/README.md](../../docs/pipeline/README.md#rifthollow-clips-2026-09-30-integrated)).
-- In progress: Sylvaroth on the Ancient test stage (promo/dev only, never in
-  normal play): layered runtime export, `AncientActor` script API for the TikTok
-  captures, `--stage=ancient` grass-biome stage, 17 sound events; branch
-  `feature/sylvaroth-integration`, awaiting the user's merge OK
+- Sylvaroth on the Ancient test stage (promo/dev only, never in normal play):
+  layered runtime export, `AncientActor` script API for the TikTok captures,
+  `--stage=ancient` grass-biome stage, 17 sound events; merged into `main` on
+  2026-10-01 (`dd155438`)
   ([docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01)).
+- In progress: Sylvaroth locomotion and the shared actor ground contact
+  (work package 1 of the world-contact work, branch
+  `feature/actor-world-contact`, built 2026-10-01, not merged): the world's
+  100 ms beat, start and stop transitions, three gaits (walk, slow, march),
+  runtime export v2, per-foot contact (`ActorFeet`, `Footfalls`,
+  `CameraTremor`); the user approved the gaits on 2026-10-01 and wants this
+  quality for every actor
+  ([docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01),
+  [creatures.md §8.2](../../Documentation/plan/creatures.md)).
 - In progress: A4.8 depth, water and caves (the former A4.6 is its part 4),
   branch `claude/jovial-lamarr-218ce6`.
 - Next: A4.9, the rest of the magic and ash biomes (mockups first).
