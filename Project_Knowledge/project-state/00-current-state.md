@@ -5,8 +5,8 @@ The binding plan is the roadmap
 on 2026-09-30: it is generated from `Documentation/roadmap/roadmap.json` by
 `tools/roadmap/build_roadmap.py`; the decisions and specifications behind it
 live in `Documentation/plan/` (section numbers of the former single-file plan
-kept); the former plan and the retired Codex-era plans, specifications and
-prompts are archived in
+kept); the former plan and the retired Codex-era plans, specifications,
+prompts and logs are archived in
 [Documentation/archive/](../../Documentation/archive/README.md). The user's
 page with notes is `~/Desktop/Duskroot-Roadmap.html`.
 
@@ -26,6 +26,20 @@ target Spring 2027), then the only performance test, then the alpha release
   variants, gestures, sits) with `PlayerClips`, `PlayerSeat`, `PlayerStrike`
   and 32 sound events, approved by the user and merged on 2026-09-30
   (`6fc8e782`, [docs/pipeline/README.md](../../docs/pipeline/README.md#rifthollow-clips-2026-09-30-integrated)).
+- Also in `main` (branch `feature/rifthollow-movement`, tested and approved
+  by the user and merged on 2026-10-01): nine Rifthollow movement clips (wade,
+  wade idle, trudge at 85 % speed, stagger with pixel stars, knockback, a
+  back-fall death that dissolves into rift pixels, respawn, breaststroke swim
+  and treading water with the underwater body tinted), `WorldGait`,
+  `PlayerFate`, `PlayerBodyFx`, `PlayerAirPoses` and five sound events
+  ([docs/pipeline/README.md](../../docs/pipeline/README.md#rifthollow-movement-clips-2026-10-01-integrated)).
+  Deep water stays closed; the swimming mechanic, a ledge pull-up and the
+  respawn screen are parked with the user.
+- In progress: Sylvaroth on the Ancient test stage (promo/dev only, never in
+  normal play): layered runtime export, `AncientActor` script API for the TikTok
+  captures, `--stage=ancient` grass-biome stage, 17 sound events; branch
+  `feature/sylvaroth-integration`, awaiting the user's merge OK
+  ([docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01)).
 - In progress: A4.8 depth, water and caves (the former A4.6 is its part 4),
   branch `claude/jovial-lamarr-218ce6`.
 - Next: A4.9, the rest of the magic and ash biomes (mockups first).

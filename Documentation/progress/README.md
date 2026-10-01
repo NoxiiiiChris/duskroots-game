@@ -18,12 +18,13 @@ implementation change updates the affected domain and the matching log
 - [A4 structures and base](alpha-a4.md).
 - [A1-A3 follow-up](alpha-a1-a3-followup.md).
 
-## Codex-era logs
+## Codex-era logs (archived)
 
-No entries after the dates given; historical evidence only.
+No entries after the dates given; historical evidence only, archived on
+2026-09-30.
 
-- [Changelog](CHANGELOG.md): up to 2026-09-12.
-- [Milestone log](milestone-log.md): M0-M8 status up to 2026-09-23.
-- [Validation log](validation-log.md): up to 2026-09-23.
-- [Session handoffs](session-handoffs.md): Codex and Claude handoffs up to
+- [Changelog](../archive/progress/CHANGELOG.md): up to 2026-09-12.
+- [Milestone log](../archive/progress/milestone-log.md): M0-M8 status up to 2026-09-23.
+- [Validation log](../archive/progress/validation-log.md): up to 2026-09-23.
+- [Session handoffs](../archive/progress/session-handoffs.md): Codex and Claude handoffs up to
   2026-09-25.

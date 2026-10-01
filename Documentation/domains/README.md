@@ -2,8 +2,9 @@
 
 Each domain owns its purpose, boundaries, current implementation state,
 known issues and decisions. Read the affected domain before editing its code
-or assets. The per-domain `milestones.md` files use the Codex-era M0-M8
-vocabulary, which is no longer used (user 2026-09-30).
+or assets. The former per-domain `milestones.md` files (Codex-era M0-M8,
+no longer used) are archived under
+[archive/domains/](../archive/domains/) (user 2026-09-30).
 
 The order of all work is the roadmap [alpha-plan.md](../alpha-plan.md); the
 decisions behind it are in [plan/](../plan/). Read the previous phase's log in

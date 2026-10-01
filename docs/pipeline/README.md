@@ -162,6 +162,52 @@ clip review page (neutral / deutlich).
   `SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` is 512. Review capture:
   `game/tests/capture_rifthollow_clips.gd`.
 
+## Rifthollow movement clips 2026-10-01 (integrated)
+
+Second clip batch, built on branch `feature/rifthollow-movement`; styles and
+looks picked by the user in the clip review page, tested in the game and
+approved by the user on 2026-10-01. Nine new clips, all
+eight directions:
+
+| Clip | Poses | Loop | Style | Use in the game |
+|---|---|---|---|---|
+| `wade` | 8 | yes | deutlich | gait in shallow water (lake shore, flooded columns, streams, ponds); high steps, arms out |
+| `wade_idle` | 4 | yes | deutlich | standing in shallow water |
+| `trudge` | 8 | yes | deutlich | gait in snow and swamp biomes and on built snow, 85 % speed; a sprint plays `run` |
+| `stagger` | 4 | yes | deutlich | while the stagger status lasts (pixel stars circle the head) |
+| `knockback` | 3 | no | deutlich | on a shove of 1 m/s or more, facing the source |
+| `death` | 5 | no | neutral | falls onto the back (user 2026-10-01), then the figure dissolves into rift pixels |
+| `respawn` | 4 | no | neutral | the figure assembles from rift pixels at the respawn point |
+| `swim` | 6 | yes | neutral | breaststroke, prone at the surface; reachable once deep water opens (parked) |
+| `swim_idle` | 4 | yes | neutral | treading water |
+
+- Module: `tools/blender_pixel/characters/rifthollow/actions_body.py`; specs in
+  `character.json`.
+- **Swim clips and the water surface:** `"extras": [{"water_level": 0.0}]`
+  puts a holdout plane at the anchor height. `blender_render_rig.py` renders
+  every frame whole and once more with that surface (`above_water` in the
+  manifest); `pixelpost.submerge()` gives the pixels under the surface the
+  look named in the spec's `"submerged"`: `{"mode": "tint", "colour", "mix"}`
+  (user pick 2026-10-01: the water colour mixed in at 50 %) or
+  `{"mode": "dither"}`. The pose styles (deutlich, stark) distort the swim
+  poses; the swim clips have one authored version.
+- 376 directional clips, 1552 frames in total; every older frame stayed
+  bit-identical.
+- Backup before integration:
+  `~/Desktop/Duskroot_Archive/2026-10-01_rifthollow_before_movement_clips.zip`
+  (sha256 `5f36d8c0b84aed0024b6116a5ade6313ba07b332d14b2da7e3f524af04677852`).
+- Export: `godot_export.py` `CLIPS_2026_10_01_BODY`; the registry carries
+  `wadeCycleMetres` and `trudgeCycleMetres` for the speed-synced gaits.
+- Game: `GeneratedWorld.gait_at` / `water_level_at` (gaits wade, stream, pond,
+  swim, trudge; `GAIT_SPEED`), `Player.gait`, `PlayerClips` (gait and idle
+  clip per gait, knockback, the swim float), `PlayerFate` (death, dissolve,
+  respawn), `PlayerBodyFx` (rift pixels and body sounds), `StatusFeedback`
+  (stagger stars, knockback dust), `FootstepDust` (splashes, ripple rings,
+  trudge chunks, wade and swim step sounds). Review capture:
+  `game/tests/capture_rifthollow_clips.gd -- body`.
+- Parked with the user: the swimming mechanic (deep water opens), a ledge
+  pull-up, a respawn screen with a timer.
+
 ## PIXEL_RENDER_PROFILE
 
 | Key | Value | Why |
@@ -364,6 +410,25 @@ Sylvaroth **~6 m** tall; **cracks + chest crystal glow**.
 | Pixel look | user 2026-09-30 ("die Pixelart-Texturierung wie den Duskroot-Stil integrieren"): every frame also renders a **data pass** (`character.json` `data_pass`; `blender_render_rig.render_data`: Raw, R = the toon light input, G/B = 16-bit view depth; the manifest's `data` holds the encoding and `flat_light`, the toon light of an unshadowed flat ground). `creature_layers.post_character` posts every clip in parallel into `build/sprites/<id>/pixel/`: the body in its look (`style` `post`; while the user compares, each `style_variants` entry with its `post`: A creature standard = `pixelpost` with the derived `palette`, B **C+** = `creature_cplus.py`, C chunky + outer outline like the Glutkäfer; `build.py` sheets take only `pixelpost` looks), the FX layer always in C+. `creature_cplus.py derive <id> --write` takes the C+ materials, the tone cuts (and, for a creature-post look, the palette) from the stance. **Sylvaroth: look B, C+ like the props** (user 2026-09-30, from A/B/C); density kept at 0.030 (user) |
 | Review | `python3 tools/blender_pixel/ancients_preview.py [--render | --post] [--only <id>,...]` -> `build/sprites/ancients_preview.html` (serve `build/sprites/` over http, e.g. a local launch config on port 8770): all eight Ancients from `AncientRegistry` as tabs, built ones with every clip in 8 directions (stepped at `frame_durations_ms`, pose strip with the semantics), rest pose, rig bones and the clay rig-stress sheet (`clay_framing` in character.json); unbuilt ones with their source reference. Pixel sprites drawn unsmoothed at 1-4x, look selector, FX toggle, ground selector |
 | Open for the sprite phase | pose_style per clip, `ground_cycle_m`, sheets and export (`game_pixel_size` 0.030 confirmed by the user 2026-09-30: the 6 m figure ~200 px, one sprite pixel about one ground texel) |
+
+## Sylvaroth in the game: test stage and script API (branch `feature/sylvaroth-integration`, 2026-09-30/10-01)
+
+Promo/dev only (alpha-plan §14.3: no Ancient in normal play). User decisions 2026-09-30: a **small bounded test
+stage generated in the normal grass biome**, where the TikTok captures steer him by script; torn soil wears the
+**baked ground set** under him; glow in the **mint of the review plus a green chest light**; **only the body**
+casts the sun/moon shadow; he **tramples cover and leaves prints** like every mob; sounds **wood, stone and
+organic with a mystic layer**. 2026-10-01: in the final promo shot only the Ancient is visible (the Rifthollow
+hidden).
+
+| Part | How |
+|---|---|
+| Frames | the reviewed pilot pixel frames, reproduced from the pilot's raw renders (`ancients_preview.py --post`): 3110 of 3368 hash-identical; the stone ground set re-rendered (`build.render_raw(..., fx_ground="stone")`) because the game's `stone_top.png` changed after the pilot |
+| Export | `python3 tools/blender_pixel/creature_export.py sylvaroth --version v1 --layers` -> `game/assets/runtime/ancients/sylvaroth/v1/` (schema 3, `layout: layered_strips`): one strip of cropped frames per clip and direction (body) and per clip, ground set and direction (FX, 640 canvas); `library.json` holds per frame `[strip_x, crop_x, crop_y, w, h]` (null = empty), `visible_px`, timing, semantics, `cues` (character.json animation `cues`: semantic -> sound ids), `ground_cycle_m` and the character.json `runtime` block; `provenance.json` holds the sha256 of every strip and of its source frames. 416 strips, 24 MB |
+| Runtime | `AncientActor` (`game/scripts/entities/ancients/ancient_actor.gd`): body and FX as two AnimatedSprite3D driven by one stepped clock in `_process(delta)` (no timers, deterministic under `--fixed-fps`); AtlasTextures whose margin restores the canvas (pivot unchanged); crack glow + halo shaders in the band colour (`crack_white` 0), the FX layer with `ground_depth` (every FX pixel takes the depth of the ground point under the foot of its own texel column: upright spikes sort at their base, rings like the ground), green OmniLight at the chest (height follows the visible figure), crystal pulse, ContactShadow, SpriteSunShadow (body only), GroundCoverField actor while the figure stands on the ground |
+| Script API | `AncientActor.spawn(app, id, at, face, hidden)`, `play(clip)`, `clip_finished(clip)`, `is_done()`, `face(dir)`, `hold(pose)`, `freeze()`, `release()`, `walk_to(point, then)` / `walk_path(points, then)` + `arrived` (walk_heavy at `ground_cycle_m` 3.24 m per 3.2 s), `pulse_crystal(count, interval_s)`, `speed`, `glow`, `shown`, `cue(id, semantic, at)`; quarter turns end facing two octants left/right in the stance (`runtime.turns`) |
+| Stage | `AncientStage` (`--stage=ancient [--ancient=<id>]`, or a script sets `app.developer_stage = AncientStage.ID` before `app.open_world(null)`): seed 1, `TerracedWorldGenerator.forced_climate = "grass"` (generator identity carries it), streaming pinned to the spawn anchor, the player within 28 m, mobs disabled, a 6.5 m prop-free glade round `AncientStage.spot(app)` (8 m screen-up of the centre). The Animation Lab (F6) has an "Ancients" tab (clip, direction, crystal pulse, walk, glow) |
+| Evidence | `tests/capture_ancient_stage.gd -- sheets` (every clip x 8 directions x pose at 1 texel = 1 px, night and noon) and `-- sequence` (the promo choreography through the API, every frame + events.json with the cues); `tests/capture_prop_stage.gd -- ancients` for the size check |
+| Sounds | 17 events `sfx_cr_sylv_*` (Documentation/audio/sfx-master-plan.md §4.10), cued per pose semantic and played positionally through `AudioDirector` |
 
 ## Environment attacks with self-modelled effects (FX layer, user 2026-09-30)
 
@@ -616,6 +681,21 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   with the presenter's `touched_chunks`), door swings and chest moves
   regrow nothing. Review tool:
   `tests/capture_cover_structures.gd` (COVER_BIOME, before/built/removed).
+- Ash fields (user 2026-10-01, looks B + C mixed, with prints): the ash
+  biome draws on the stone set's tile, so its cover is keyed by the biome
+  (`GroundCover.cover_id`, a style with `"tile"`; styles now live in
+  `GroundCoverStyles`). A thin soft ash layer (4 cm + 7 cm waves, the stone
+  tile greyed and tinted lighter than the rock, stronger step shading so
+  prints read on the dark ground) with shallow prints that drift shut in
+  30 s; the ground's glowing cracks stay cut out of it
+  (`terrain_ash_cracks.gdshaderinc`, shared with `terrain_top.gdshader`;
+  `crack_cut`), and the layer keeps 1 m off lava (`"lava_clear_metres"`:
+  the dense hot cracks at its rim stay open). On it stiff jagged slag
+  (painter `slag`) in the tile's joints inside scree patches plus strays,
+  and charred scrub (an unbound tall kind in its tall patches); every fifth
+  piece glows at its rim or tips (`glow_share`); ash grains and rising
+  sparks while walking, an ash cloud on landing. Checked: 45 of 46 ash
+  props (one flat slab without a ring), every mob prints.
 - Creatures in the cover (A4.8 part 4, user 2026-09-30, binding for every
   current and future mob): every mob leaves prints in snow and sand and
   pushes and tramples the cover like the player. Creatures keep their body

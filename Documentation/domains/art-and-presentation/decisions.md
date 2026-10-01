@@ -51,7 +51,7 @@ input where labelled; they do not override this decision.
   diagnostic plane and moves upright sprites/invisible shadow references by
   the same foot-anchor drop. Physical roots remain unchanged. Far picking,
   broad foundations and combined moving-curve/raster/shadow qualification are
-  explicitly open; see [curve contract](../../rebaseline/R3-curve-presentation.md).
+  explicitly open; see [curve contract](../../archive/rebaseline/R3-curve-presentation.md).
 - The R3 raster candidate is explicit and diagnostic-only. It must not replace
   the preserved smooth follow/zoom camera implicitly. Ambient-only 32-PPM
   integer-scale pixel equivalence is not combined lighting/post-process/curve
@@ -61,7 +61,7 @@ input where labelled; they do not override this decision.
   depth-mapped sprite shadow receiver fails the new pixel regression;
   Forward+ passes the bounded comparison. No production switch or shadow-
   disabling workaround is accepted by those results alone. See
-  [backend decision boundary](../../rebaseline/R3-render-backend-decision.md).
+  [backend decision boundary](../../archive/rebaseline/R3-render-backend-decision.md).
 - Logical tiles must resolve into cohesive organic contour families; visible
   cube/voxel/isolated-floor-plate terrain is rejected.
 - Authored animation metadata is preferred over artificial motion substitutes.

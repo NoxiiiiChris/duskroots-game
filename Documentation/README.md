@@ -51,21 +51,19 @@ AGENTS.md, CLAUDE.md or the roadmap.
   brief.
 - [AI development contract](ai-development-contract.md): agent workflow and
   the status vocabulary below.
-- [Architecture v2 migration matrix](architecture-v2-migration-matrix.md):
-  traceability and acceptance IDs of the external Architecture v2 package.
-- [rebaseline/](rebaseline/): R0-R4 evidence.
 - [Source-quality audit](audits/2026-09-12-code-quality.md) of 2026-09-12.
-- Codex prompts: [full development goal](prompts/duskroots-full-development-goal.md),
-  [session retrieval](prompts/session-retrieval-clean-world-rebaseline.md).
-- Also from that time: the [test strategy](../Tests/README.md), the
-  [MCP setup](../MCPs/README.md), the [art layout](../game/art/README.md),
-  the [concept art](../concept-art/README.md) and the
+- Also from that time: the [MCP setup](../MCPs/README.md), the
+  [art layout](../game/art/README.md), the
+  [concept art](../concept-art/README.md) and the
   [light and isolation ideas](../Project_Knowledge/ideas/duskroot-light-isolation/README.md).
 
 ## Archive
 
-[archive/](archive/README.md): retired plans, specifications and prompts,
-including the former single-file alpha plan.
+[archive/](archive/README.md): retired plans, specifications, prompts and
+logs (user decisions 2026-09-30): the former single-file alpha plan, the
+R0-R4 clean-world plan with its evidence, M0-M8 with the former per-domain
+milestones, the Architecture v2 matrix, the Sprite-Fusion migration, the
+Codex-era logs and test strategy, and the old character and asset prompts.
 
 ## Status vocabulary
 

@@ -197,14 +197,16 @@ func _fence(trace: Array) -> void:
 		var cell: Vector2i = trace[k]
 		var away := cell-centre
 		if maxi(absi(away.x),absi(away.y))<=FENCE_CELLS: continue
-		if int(field.stream_info(cell.x,cell.y).get("count",0))>1: break
+		# Below a confluence the other stream's water runs on; at a lake's
+		# level the bed holds the lake's.
+		if int(field.stream_info(cell.x,cell.y).get("count",0))>1 or field.holds_lake(cell.x,cell.y): break
 		if not water.dry.has(cell): wet_outside += 1
 	check(wet_outside==0,"The bed outside the fence runs dry (%d cells still wet)" % wet_outside)
 	_basins(water,"fence")
 	_fresh(water,edits,"fence",water.blocked,water.blockers)
 
 ## A basin's cells beside a stream are dry exactly when every stream cell
-## they lie round is.
+## they lie round is (unless they hold a lake's water).
 func _basins(water: TerrainWater, name: String) -> void:
 	var wrong := 0
 	var seen := {}
@@ -219,7 +221,8 @@ func _basins(water: TerrainWater, name: String) -> void:
 				if centres.is_empty() or not TerrainStreams.basin_only(info): continue
 				var empty := true
 				for centre: Vector2i in centres: empty = empty and water.dry.has(centre)
-				if empty!=water.dry.has(other): wrong += 1
+				# A bed at a lake's level keeps the lake's water.
+				if (empty and not field.holds_lake(other.x,other.y))!=water.dry.has(other): wrong += 1
 	check(wrong==0,"%s: basins are dry exactly with their streams (%d cells wrong)" % [name,wrong])
 
 ## Edits saved and loaded give the same water.

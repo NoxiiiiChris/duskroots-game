@@ -479,7 +479,8 @@ func _compose(column: Vector2i) -> void:
 
 ## A generator stream cell is dry when every trace through it has lost its
 ## water there; a basin's cells beside it (no trace through them) are dry
-## when every stream cell they lie round is (TerrainStreams "centres").
+## when every stream cell they lie round is (TerrainStreams "centres"). A
+## bed at a lake's level keeps the lake's water (Field.holds_lake).
 func _compose_dry(cell: Vector2i) -> void:
 	var info := field.stream_info(cell.x,cell.y)
 	var marks := (_dry_marks.get(cell,{}) as Dictionary).size()
@@ -496,6 +497,7 @@ func _compose_dry(cell: Vector2i) -> void:
 			_set_dry(other,empty)
 
 func _set_dry(cell: Vector2i, value: bool) -> void:
+	value = value and not field.holds_lake(cell.x,cell.y)
 	if dry.has(cell)==value: return
 	if not _dry_was.has(cell): _dry_was[cell] = not value
 	if value: dry[cell] = true

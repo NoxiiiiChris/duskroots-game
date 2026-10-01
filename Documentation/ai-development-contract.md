@@ -74,7 +74,7 @@ continue the same session's planned slice afterward.
 8. For phase work, read the preceding phase entries in development, milestone
    and validation logs. Chat history is never the phase handoff source.
 9. For R3-M8 architecture work, read
-   `Documentation/architecture-v2-migration-matrix.md` and implement only the
+   `Documentation/archive/architecture-v2-migration-matrix.md` and implement only the
    package mapped to the active repository phase. The external v2 package is
    migration input; canonical repository documents remain the execution truth.
 

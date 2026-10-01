@@ -95,6 +95,9 @@ var _offset := Vector2.ZERO
 var _streams: TerrainStreams
 var _landmarks := TerrainLandmarks.new()
 var _depths := TerrainDepths.new()
+## A test stage (AncientStage, user 2026-09-30): every cell takes this climate
+## biome ("" = the normal climate rules); set before the first chunk.
+var forced_climate := ""
 
 static func create(seed: WorldSeed, config: WorldGenerationConfig, world: String = "overworld") -> TerracedWorldGenerator:
 	if seed==null or WorldSeed.create(seed.value)==null or config==null or not config.valid() or not WorldContract.token(world): return null
@@ -117,7 +120,8 @@ func valid() -> bool:
 
 func identity() -> String:
 	if not valid(): return ""
-	return _seed.domain_hash("generator",CONTRACT+"|"+str(VERSION)+"|"+_world+"|"+_config.identity())
+	var stage := "" if forced_climate.is_empty() else "|climate:"+forced_climate
+	return _seed.domain_hash("generator",CONTRACT+"|"+str(VERSION)+"|"+_world+"|"+_config.identity()+stage)
 
 static func _noise(seed_value: int, frequency: float, octaves: int) -> FastNoiseLite:
 	var noise := FastNoiseLite.new()
@@ -337,6 +341,9 @@ class Field:
 	func climate(x: int, y: int) -> String:
 		var key := Vector2i(x,y)
 		if biomes.has(key): return biomes[key]
+		if not owner.forced_climate.is_empty():
+			biomes[key] = owner.forced_climate
+			return owner.forced_climate
 		var at := _centre(x,y)
 		var wx := at.x
 		var wz := at.y

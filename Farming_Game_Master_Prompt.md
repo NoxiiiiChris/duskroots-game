@@ -14,13 +14,13 @@ public Generator-v1 identity, with complete Ledger and generator snapshots.
 Focused2 and sole aggregate PASS. All17 prior R4 contracts/sources/UIDs/goldens frozen.
 Accepted private Ledger validation is LOCAL, never historical authenticity or wire/save authority.
 No generator execution, workers, Manager or production effect.
-[Current contract and evidence](Documentation/rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Current contract and evidence](Documentation/archive/rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 2026-09-12 user-authorized exception: the R3 checker and Compatibility receiver
 risks are deferred and remain unaccepted. Independent content-free R4 data
 engineering may proceed; R3 remains Partially Implemented and R4 is Partially Implemented.
 No further checker investigation in this path; no production renderer/art
-activation. [Decision and exact R4 entry/exit](Documentation/rebaseline/R3-render-deferral-R4-data-entry.md).
+activation. [Decision and exact R4 entry/exit](Documentation/archive/rebaseline/R3-render-deferral-R4-data-entry.md).
 
 
 This is the executable agent brief for Duskroots. The canonical technical
@@ -538,7 +538,7 @@ is M8. Preserve main-menu design, logo, Theme, UiScale, typography and protected
 No fake settings/progress, silent migration or new roadmap/milestone is permitted.
 
 [Canonical specification, dependencies and DoD](Documentation/domains/ui-and-input/decisions.md#2026-09-12--application-shell-contract);
-[acceptance matrix](Tests/README.md#application-shell-acceptance).
+[acceptance matrix](Documentation/archive/Tests-README.md#application-shell-acceptance).
 This extends the existing plan and does not complete M0/M2 or change R4 acceptance.
 
 ## Domain naming rule

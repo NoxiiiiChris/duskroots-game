@@ -6,8 +6,18 @@ extends CanvasLayer
 const TYPES := ["idle","walk","run","jump","sprint_jump","fall",
 	"turn","run_turn","walk_start","walk_stop","run_start","run_stop","run_to_walk","strike_right","strike_left","idle_look",
 	"idle_stretch","idle_yawn","idle_hand","idle_shiver","idle_wipe","idle_shake","channel","hurt","interact","wave",
-	"sit_down","sit","sit_up","rest_down","rest","sit_edge_down","sit_edge","sit_edge_up","sit_chair_down","sit_chair","sit_chair_up"]
+	"sit_down","sit","sit_up","rest_down","rest","sit_edge_down","sit_edge","sit_edge_up","sit_chair_down","sit_chair","sit_chair_up",
+	"wade","wade_idle","trudge","stagger","knockback","death","respawn","swim","swim_idle"]
 const DIRECTIONS := ["north","north-east","east","south-east","south","south-west","west","north-west"]
+## Ancients tab: the walk demo goes this far toward the camera and back (m);
+## crystal pulses (count, interval s); glow slider range and step.
+const ANCIENT_WALK_M := 8.0
+const ANCIENT_PULSES := 3
+const ANCIENT_PULSE_S := 1.2
+const ANCIENT_GLOW_MAX := 3.0
+const ANCIENT_GLOW_STEP := 0.05
+## Width of the wrapping notes in the tabs (px).
+const NOTE_WIDTH := 310
 
 const Clock := preload("res://scripts/gameplay/time_system.gd")
 const Player := preload("res://scripts/gameplay/player.gd")
@@ -43,6 +53,10 @@ var time_readout: Label
 var freeze_toggle: CheckButton
 var content_scroll: ScrollContainer
 var tabs: TabContainer
+## Ancients tab (the Ancient on the test stage, --stage=ancient).
+var ancient_status: Label
+var ancient_clip_picker: OptionButton
+var ancient_direction_picker: OptionButton
 
 func layout_pixel_ui() -> void:
 	if panel == null:
@@ -100,6 +114,11 @@ func configure(owner: Node3D) -> void:
 	tuning_tab.name = "Tuning"
 	tabs.add_child(tuning_tab)
 	build_tuning_controls(tuning_tab)
+	var ancient_tab := VBoxContainer.new()
+	ancient_tab.name = "Ancients"
+	ancient_tab.add_theme_constant_override("separation",10)
+	tabs.add_child(ancient_tab)
+	build_ancient_controls(ancient_tab)
 	var close_button := Button.new()
 	close_button.text = "Return to Duskroot"
 	close_button.pressed.connect(close)
@@ -210,6 +229,65 @@ func apply_time_of_day(value: float) -> void:
 		night_toggle.set_pressed_no_signal(false)
 		app.player.set_night_preview(-1.0)
 
+func build_ancient_controls(column: VBoxContainer) -> void:
+	ancient_status = app.label("",14,Color("c9ceb5"))
+	ancient_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ancient_status.custom_minimum_size.x = NOTE_WIDTH
+	column.add_child(ancient_status)
+	ancient_clip_picker = OptionButton.new()
+	column.add_child(app.label("Clip",14))
+	column.add_child(ancient_clip_picker)
+	ancient_direction_picker = OptionButton.new()
+	for direction: String in DIRECTIONS: ancient_direction_picker.add_item(direction)
+	ancient_direction_picker.select(DIRECTIONS.find("south"))
+	column.add_child(app.label("Richtung",14))
+	column.add_child(ancient_direction_picker)
+	for entry: Array in [["Abspielen",_play_ancient],["Kristall-Puls",func() -> void: _with_ancient(func(actor: AncientActor) -> void: actor.pulse_crystal(ANCIENT_PULSES,ANCIENT_PULSE_S))],
+			["Gehen (hin und zurück)",_walk_ancient]]:
+		var button := Button.new()
+		button.text = entry[0]
+		button.pressed.connect(entry[1])
+		column.add_child(button)
+	var row := HBoxContainer.new()
+	row.add_child(tuning_caption("Glow"))
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = ANCIENT_GLOW_MAX
+	slider.step = ANCIENT_GLOW_STEP
+	slider.value = AncientActor.DEFAULT_GLOW
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.value_changed.connect(func(value: float) -> void: _with_ancient(func(actor: AncientActor) -> void: actor.glow = value))
+	row.add_child(slider)
+	column.add_child(row)
+
+func _ancient() -> AncientActor:
+	var stage: AncientStage = app.ancient_stage
+	return stage.actor if stage!=null and is_instance_valid(stage) and is_instance_valid(stage.actor) else null
+
+func _with_ancient(action: Callable) -> void:
+	var actor := _ancient()
+	if actor!=null: action.call(actor)
+
+func refresh_ancient() -> void:
+	var actor := _ancient()
+	ancient_clip_picker.clear()
+	if actor==null:
+		ancient_status.text = "Kein Ancient: Start mit --stage=ancient (Testbühne, nur Entwicklung)."
+		return
+	ancient_status.text = "%s · Boden-Set %s" % [actor.ancient_id.capitalize(),actor.ground_set]
+	for clip_name: String in actor.clips(): ancient_clip_picker.add_item(clip_name)
+
+func _play_ancient() -> void:
+	_with_ancient(func(actor: AncientActor) -> void:
+		if ancient_clip_picker.selected<0: return
+		actor.face(DIRECTIONS[ancient_direction_picker.selected])
+		actor.play(ancient_clip_picker.get_item_text(ancient_clip_picker.selected)))
+
+func _walk_ancient() -> void:
+	_with_ancient(func(actor: AncientActor) -> void:
+		var start := actor.global_position
+		actor.walk_path([start+CardinalFacing.screen_to_world(Vector2(0,ANCIENT_WALK_M)),start]))
+
 func tuning_caption(text: String) -> Label:
 	var caption: Label = app.label(text,13,Color("c9ceb5"))
 	caption.custom_minimum_size.x = 104
@@ -277,6 +355,7 @@ func open() -> void:
 	if app!=null and app.player!=null and night_toggle!=null:
 		app.player.set_night_preview(1.0 if night_toggle.button_pressed else -1.0)
 	refresh_preview()
+	refresh_ancient()
 
 func close() -> void:
 	if app!=null and app.player!=null:

@@ -11,10 +11,10 @@ after Graphics 1 has no subsequent execution evidence. Normal startup remains
 `BootstrapWorld`; neither the captures nor `READY` runtime JSON establish R4,
 M2, traversal, visual or production acceptance. Preserve the exact checkpoint
 and frozen hashes from the
-[2026-09-20 migration baseline](../rebaseline/sprite-fusion-migration-baseline-2026-09-20.md).
+[2026-09-20 migration baseline](../archive/rebaseline/sprite-fusion-migration-baseline-2026-09-20.md).
 
 Item 4 has completed the evidence-backed
-[repository classification](../rebaseline/sprite-fusion-migration-inventory-2026-09-20.md)
+[repository classification](../archive/rebaseline/sprite-fusion-migration-inventory-2026-09-20.md)
 with concrete call sites, imports and UIDs, but fixes no runtime issue and
 changes no issue status. Item 5 subsequently repairs the classified active
 core/domain documentation contradictions without changing runtime/provider/
@@ -152,14 +152,14 @@ This batch slice preserves existing Config and all14 frozen contracts; do not
 silently widen the API or normalize the previous identity encoding. Three new
 negative fixtures retain observed rejection. A future coordinator-approved
 contract decision is needed; no existing R4 acceptance result changes.
-[Exact attempts](../rebaseline/R4-chunk-request-batch-plan-v1.md).
+[Exact attempts](../archive/rebaseline/R4-chunk-request-batch-plan-v1.md).
 
 
 Streaming-plan v1 capacity/world-binding/edge decisions resolved before source.
 Its isolated data checks do not close WORLD-001/004/005, QA-004 or production
 streaming/performance/persistence. New test-oracle float encoding and numeric-world
 fixture errors corrected; both failed focus attempts remain in the
-[contract evidence](../rebaseline/R4-chunk-streaming-plan-v1.md).
+[contract evidence](../archive/rebaseline/R4-chunk-streaming-plan-v1.md).
 
 Region-v1 identity decision resolved: I binds factory identity; P binds concrete
 region key. Ground64-cell mapping is focused-tested with full parent snapshots;
@@ -177,7 +177,7 @@ public Generator-v1 identity, with complete Ledger and generator snapshots.
 Focused2 and sole aggregate PASS. All17 prior R4 contracts/sources/UIDs/goldens frozen.
 Accepted private Ledger validation is LOCAL, never historical authenticity or wire/save authority.
 No generator execution, workers, Manager or production effect.
-[Current contract and evidence](../rebaseline/R4-chunk-generation-request-envelope-v1.md).
+[Archived contract and evidence](../archive/rebaseline/R4-chunk-generation-request-envelope-v1.md).
 
 ## User-authorized visual-risk deferral — 2026-09-12
 
@@ -187,8 +187,8 @@ unaccepted production/release risks. Checker classification is measured;
 precise upstream GPU rounding remains Unknown. Further pixel diagnosis is
 stopped, without a repair or weakened tolerance. This does not block the
 independent R4 pure-data generator package explicitly authorized in
-[the decision](../rebaseline/R3-render-deferral-R4-data-entry.md).
-[532-check backend attempts, retained failures and preservation](../rebaseline/R3-checker-cause-isolation.md).
+[the decision](../archive/rebaseline/R3-render-deferral-R4-data-entry.md).
+[532-check backend attempts, retained failures and preservation](../archive/rebaseline/R3-checker-cause-isolation.md).
 
 
 ## R3 combined raster failure — 2026-09-12
@@ -199,7 +199,7 @@ same 3. Four checker pixels exceed the fixed tolerance; exact cause Unknown.
 Keep the failing samples/thresholds and isolate camera/projection versus checker
 interpolation. No production fix or acceptance. The existing 24 Compatibility
 receiver failures remain independently open.
-[Evidence, reproduction and next work](../rebaseline/R3-combined-curve-raster.md).
+[Evidence, reproduction and next work](../archive/rebaseline/R3-combined-curve-raster.md).
 
 ## Source-quality review — 2026-09-12
 
@@ -207,7 +207,7 @@ Successor final combined check PASS: 27 Python and 6,149 Godot checks, exit 0.
 The final-check gap is closed; CQ-02–08 and R3 qualification remain open.
 Fresh complete subtle-profile Compatibility: 422 checks / the same 24 receiver
 failures, no additional errors; Forward+ 422 PASS. ART-009/QA-004 stay partial.
-[Fresh evidence](../rebaseline/R3-successor-qualification-2026-09-12.md).
+[Fresh evidence](../archive/rebaseline/R3-successor-qualification-2026-09-12.md).
 
 [GPT-5.6 Sol audit](../audits/2026-09-12-code-quality.md): eight source-backed
 findings; CQ-01 local recoverable publication is now Implemented with
@@ -254,7 +254,7 @@ small reviewed batches; completion requires actual consumer-path validation.
 | INVENTORY-001 | ui/farming/persistence/networking | P1 | Implemented | R2 removed legacy source/UI/input/data/save/transport paths; aggregate/graphics pass | New M3 resource-ownership ADR, no legacy revival |
 | SAVE-003 | persistence | P1 | Implemented | Minimal strict schema 3, new path, old-save protection and negative tests pass | Add stable-address persistence in R4 |
 | QA-002 | testing-and-performance | P1 | Implemented | R0–R2 absence, traversal, preservation, new-save and graphical regressions pass | Keep through R3–R4 |
-| QA-007 | testing-and-performance | P2 | Implemented | Lost one-shot test input diagnosed via telemetry; owned holds recover each physics tick, with eight release controls and a recovered external interruption | Preserve [evidence](../rebaseline/R3-curve-presentation.md) and keep production input unchanged |
+| QA-007 | testing-and-performance | P2 | Implemented | Lost one-shot test input diagnosed via telemetry; owned holds recover each physics tick, with eight release controls and a recovered external interruption | Preserve [evidence](../archive/rebaseline/R3-curve-presentation.md) and keep production input unchanged |
 | WORLD-005 | world-generation/world-building | P1 | Partially Implemented | R3 typed contracts pass; the opt-in runtime slice has failed checks and resolver/rebase/streaming plus sprite-driven presentation acceptance remain open | Preserve data contracts and complete ordered R4/M2 migration |
 | WORLD-007 | world-generation/persistence/ui-and-input | P1 | Planned | No seed-only local-world catalogue, immutable `WorldDescriptor` or preview-card evidence exists | Implement only after R4; preserve legacy/rebaseline saves |
 | ART-009 | art-and-presentation | P1 | Partially Implemented | Isolated raster/curve/caster probes exist; fresh results and failed attempts are recorded in R3 evidence; Compatibility receiver failure remains | Complete production camera/effects/curve/performance and backend qualification |
@@ -341,7 +341,7 @@ The existing local farming foundation has additional legacy open work in
   sprites/assets; Blender is migration/reference input only. Any true visible
   3D use requires a later concrete documented technical exception.
 - Workaround: isolated CLI qualification; never conceal failure with visible
-  3D objects or disabled shadows. [Evidence](../rebaseline/R3-render-backend-decision.md).
+  3D objects or disabled shadows. [Evidence](../archive/rebaseline/R3-render-backend-decision.md).
 - Affected milestones: R3, M2, M4, M8.
 - Fix: execute the exact vertical slice in the migration matrix.
 - Regression test: `LIGHT-01..04`, `ART-01..03`, `TERRAIN-01..08`, `PERF-*`.
@@ -533,7 +533,7 @@ The existing local farming foundation has additional legacy open work in
 - Actual: R1 removes constructors/placements and rejects invisible station
   actions. Both game and Asset Lab now use neutral surfaces.
 - Current knowledge: focused source/tree, movement and graphical clean-world
-  checks pass; full phase gate is tracked in [R1 handoff](../rebaseline/R1-clean-shell.md).
+  checks pass; full phase gate is tracked in [R1 handoff](../archive/rebaseline/R1-clean-shell.md).
 - Workaround: no production fixture mode is retained.
 - Fix: R1 implementation and full preservation gate pass; see the R1 handoff.
 - Regression test: forbidden scene-node/category scan plus graphical clean-world
@@ -555,7 +555,7 @@ The existing local farming foundation has additional legacy open work in
 - Current knowledge: hiding the modal would leave active state and authority
   paths, so removal must be cross-layer and atomic.
 - Workaround: none; do not extend or polish the deprecated inventory.
-- Fix: R2 complete; [gate and evidence](../rebaseline/R2-no-inventory.md).
+- Fix: R2 complete; [gate and evidence](../archive/rebaseline/R2-no-inventory.md).
 - Regression test: repository forbidden-reference audit, runtime input/UI
   absence, save round trip and old-save non-destruction.
 - Remaining risk: legacy farming cannot remain functional without a newly
@@ -583,7 +583,7 @@ CQ-03 covers backup-generation transactions. No duplicate acceptance IDs.
 - Next action: accepted R4 then execute the
   [dependent slices](../domains/ui-and-input/decisions.md#ordered-implementation-slices).
 - Regression: startup/config/apply/adapter cases in the
-  [test matrix](../../Tests/README.md#application-shell-acceptance), NOT_RUN.
+  [test matrix](../archive/Tests-README.md#application-shell-acceptance), NOT_RUN.
 - Remaining risk: unknown device, latency and failure behavior until tested.
 
 ### UI-009
@@ -612,7 +612,7 @@ CQ-03 covers backup-generation transactions. No duplicate acceptance IDs.
 
 - Date: 2026-09-12. Domain: testing/documentation, UI/input.
 - Milestone: post-R4/M2 and M8. Status: `Partially Implemented`. Severity: P2.
-- Reproduction: compare persistence README, Tests/README historical sections,
+- Reproduction: compare persistence README, `Documentation/archive/Tests-README.md` historical sections,
   architecture menu-pause assumption, README engine claim and project.godot.
 - Expected: exact source paths, evidence-scoped tests and qualified engine API.
 - Actual/cause: persistence schema path corrected to gameplay/save_schema.gd;

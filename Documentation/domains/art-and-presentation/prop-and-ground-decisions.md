@@ -126,6 +126,16 @@ After A4.7 the stone ground is the natural rock tile: gravel follows its
 cracks, and the moss cushions take the painted moss's own tones (same
 colour as the ground).
 
+## 2026-10-01 — Ash fields: slag, embers and charred scrub on an ash layer (user decision)
+
+Until now the ash fields carried the stone cover (green moss cushions and
+grey gravel on ash). From three in-game looks (slag / slag with embers /
+charred scrub with embers) the user chose **slag with embers mixed with
+patches of charred scrub**, and **footprints**: a thin soft ash layer over
+the dark rock takes shallow prints like sand. The glowing cracks stay cut
+out of the layer and the rock next to lava stays bare, so the signature
+glow is never buried. Result approved in the game ("Passt").
+
 ## 2026-09-30 — Every mob in the cover (user decisions, binding)
 
 All mobs, not only slime, fox and moosling, leave prints in snow and sand

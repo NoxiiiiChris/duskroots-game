@@ -2,9 +2,10 @@ class_name WorldGround
 extends RefCounted
 ## Ground and liquid queries of a resident generated world (split out of
 ## GeneratedWorld 2026-09-30, A4.8): open ground for props and spawns, the
-## biome search of developer starts, ponds and puddles, wading speed and
-## lava, reading the resident chunks' cells and the water model of the edits
-## (TerrainWater: diverted streams, filled pits, dried beds).
+## biome search of developer starts, ponds and puddles, and lava, reading
+## the resident chunks' cells and the water model of the edits (TerrainWater:
+## diverted streams, filled pits, dried beds). How the ground is crossed is
+## WorldGait's.
 
 ## biome_point: search rings, open neighbourhood and view line (cells).
 const BIOME_SEARCH_CELLS := 250
@@ -15,9 +16,6 @@ const BIOME_VIEW_CELLS := 10
 ## Steps the open neighbourhood may rise or fall (terrain v6 swamps have no
 ## wholly level 7x7 patch).
 const BIOME_CLEAR_STEPS := 1
-## Wading speed factor on shallow water cells and in ponds, lava and pools.
-const SHALLOW_SPEED := 0.55
-const POND_SPEED := 0.7
 ## Pools within this margin (m) of a spot keep it from being open ground.
 const OPEN_POOL_MARGIN := 0.4
 
@@ -70,7 +68,7 @@ func is_open_ground(x: float, z: float) -> bool:
 	var cell: Dictionary = cells.get(at,{})
 	# Stream beds (water or lava) are no open ground either.
 	if cell.is_empty() or cell.kind!="ground" or cell.biome=="beach" or cell.has("stream"): return false
-	if world.edited_cell(at) or _water(TerrainEdits.column_at(x,z))!=null: return false
+	if world.edited_cell(at) or liquid_at(TerrainEdits.column_at(x,z))!=null: return false
 	if not pool_at(x,z,OPEN_POOL_MARGIN).is_empty(): return false
 	for step: Vector2i in StructureLayer.DIRS:
 		var other: Dictionary = cells.get(at+step,{})
@@ -101,43 +99,21 @@ func pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
 		if TerrainPools.distance(pool,x,z)*float(pool.radius)<margin: return pool
 	return {}
 
-## Wading speed factor at a position: the water model's pools and a lake's
-## shallows slow like a shore, lava and ponds a little less; flowing water
-## never slows (user 2026-09-30).
-func speed_scale_at(position: Vector3) -> float:
-	var column := TerrainEdits.column_at(position.x,position.z)
-	var value: Variant = _water(column)
-	if value!=null:
-		var flags := (value as Vector4i).z
-		if flags&TerrainWater.FLAG_LAVA: return POND_SPEED
-		return SHALLOW_SPEED if flags&TerrainWater.FLAG_POOL else 1.0
-	# Edited ground: the lake's water left over it slows, dry ground never
-	# (a pond or shallow the player filled in is gone).
-	if world.edits.has_column(column):
-		var edit := world.edits.column(column)
-		return SHALLOW_SPEED if edit.z!=TerrainEdits.NO_WATER and edit.z>edit.x else 1.0
-	# A stream at lake level holds the lake's water but wades like a stream
-	# (it never slowed; Field.holds_lake).
-	var cell := world.cell_at(position.x,position.z)
-	if cell.get("kind","")=="water_shallow" and not (cell.has("stream") and str(cell.get("biome",""))!="water"): return SHALLOW_SPEED
-	if TerrainAsh.live_lava(world,cell): return POND_SPEED
-	return POND_SPEED if pool_at(position.x,position.z).get("kind","")=="pond" else 1.0
-
 ## Inside lava: a generated lava stream or lake that still carries it, or a
 ## course of lava (TerrainWater), within TerrainAsh.HEAT_HEIGHT above it.
 func lava_at(position: Vector3) -> bool:
-	var value: Variant = _water(TerrainEdits.column_at(position.x,position.z))
+	var value: Variant = liquid_at(TerrainEdits.column_at(position.x,position.z))
 	if value!=null and (value as Vector4i).z&TerrainWater.FLAG_LAVA:
 		return position.y<=TerrainContourStream.surface((value as Vector4i).x)+TerrainAsh.HEAT_HEIGHT
 	return TerrainAsh.burns(world,world.cell_at(position.x,position.z),position.y)
 
 ## Lava ground at x, z at any height (creatures that burn keep out of it).
 func lava_cell(x: float, z: float) -> bool:
-	var value: Variant = _water(TerrainEdits.column_at(x,z))
+	var value: Variant = liquid_at(TerrainEdits.column_at(x,z))
 	if value!=null: return (value as Vector4i).z&TerrainWater.FLAG_LAVA!=0
 	return TerrainAsh.live_lava(world,world.cell_at(x,z))
 
-## The water model's water on a column (TerrainWater.at), null for none (and
-## in a world that fell back before it had one).
-func _water(column: Vector2i) -> Variant:
+## The water model's water on a column (TerrainWater.at: Vector4i), null for
+## none (and in a world that fell back before it had one).
+func liquid_at(column: Vector2i) -> Variant:
 	return world.water.at(column) if world.water!=null else null

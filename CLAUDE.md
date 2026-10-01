@@ -74,8 +74,9 @@ open questions) and run `python3 tools/roadmap/build_roadmap.py`, which
 rewrites `Documentation/alpha-plan.md` (generated, never edited by hand);
 new decisions in the matching `Documentation/plan/*.md` file;
 `Project_Knowledge/project-state/` (current state, open work, validation), the
-relevant `Documentation/progress/` logs, and the Claude memory entry for the
-phase. After a merge into `main`, refresh the user's Desktop page with
+relevant `Documentation/progress/` logs, the `Documentation/domains/` pages the
+phase touched (refresh their Codex-era status paragraphs then; user decision
+2026-09-30: no bulk rewrite), and the Claude memory entry for the phase. After a merge into `main`, refresh the user's Desktop page with
 `python3 tools/roadmap/build_roadmap.py --desktop` (it keeps the user's
 notes). Opus states what changed; the edit itself may be delegated (§6).
 

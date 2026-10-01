@@ -2,7 +2,7 @@
 
 Status: `Implemented` minimal local schema 3; shared rift-world and private
 vitals/address/run persistence remain `Planned`. R2 phase gate is tracked in
-[the handoff](../../rebaseline/R2-no-inventory.md).
+[the handoff](../../archive/rebaseline/R2-no-inventory.md).
 
 Entity delta storage and a world-scoped PlayerEntity profile are also `Planned`.
 They require a new versioned boundary; protected schema-3 and legacy files are

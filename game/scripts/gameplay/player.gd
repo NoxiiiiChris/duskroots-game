@@ -1,8 +1,8 @@
 extends CharacterBody3D
 
-## A body sound for the presentation (FootstepDust): "sit", "rise", "skid",
-## "stretch", "shiver", "yawn".
-signal body_sound(kind: StringName)
+## A body event for the presentation (PlayerBodyFx: sounds and particles):
+## "sit", "rise", "skid", "stretch", "shiver", "yawn", "dissolve", "assemble".
+signal body_event(kind: StringName)
 const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
 const CharacterLight := preload("res://scripts/presentation/character_light.gd")
 const WHITE_GLOW_SHADER := preload("res://art/shaders/character/dr_character_white_glow.gdshader")
@@ -53,7 +53,11 @@ const LEGACY_JUMP_PHASES := {"takeoff":[0,3],"rise_hold":4,"fall_hold":5,"landin
 ## feet may glide a little. Running stays coupled to its ground speed so the
 ## feet stay planted (user decision 2026-09-25).
 const MAX_LOCOMOTION_FPS := 12.0
-const FPS_CAPPED_LOCOMOTION := ["walk"]
+const FPS_CAPPED_LOCOMOTION := ["walk","wade","trudge"]
+## Looping gaits whose step phase carries over when the gait changes.
+const LOCOMOTION_STATES := ["walk","run","wade","trudge","swim"]
+## No sitting down in water.
+const NO_SIT_GAITS := ["swim"]
 const STEP_UP := 0.55
 ## A step is hopped, not teleported: the hop clears the step by this margin (m).
 const STEP_HOP_CLEARANCE := 0.12
@@ -97,10 +101,15 @@ var bounds := Vector4(-24, 24, -22, 20)
 var safe_spawn := WorldRoot.SPAWN
 ## Ground speed factor supplied by the world (e.g. wading in shallow water).
 var terrain_speed_scale := 1.0
+## Gait of the ground under the feet and the water surface there (read_ground).
+var gait := ""
+var water_level := NAN
+## How far the figure is dissolved into pixels (set_figure_dissolve).
+var figure_dissolve := 0.0
 ## Set each physics step by the vitals authority; without one, sprint is free.
 var sprint_allowed := true
 ## Status effects (fragment mobs, user go 2026-09-29 for movement changes by
-## effects): speed factor, stagger lock, shove and sway (PlayerStatusBody).
+## effects): speed factor, stagger lock and shove (PlayerStatusBody).
 var status := PlayerStatusBody.new()
 ## Optional authority hook for strenuous actions: func(cost: float) -> bool.
 var stamina_spender: Callable
@@ -115,9 +124,11 @@ var strike: PlayerStrike
 var attack_active: bool:
 	get: return strike!=null and strike.active
 ## Presentation layers: turn steps, transitions, idle variants and gestures;
-## the sit variants.
+## the sit variants; death and respawn.
 var clips: PlayerClips
 var seat: PlayerSeat
+var fate: PlayerFate
+var air_poses: PlayerAirPoses
 ## Extra energy-line brightness while the rift hand is looked at (idle_hand).
 var glow_flare := 0.0
 var jump_state := "jump"
@@ -232,6 +243,8 @@ func _ready() -> void:
 	visual.animation_finished.connect(_on_animation_finished)
 	clips = PlayerClips.new(self,CHARACTER_ID)
 	strike = PlayerStrike.new(self,CHARACTER_ID)
+	fate = PlayerFate.new(self)
+	air_poses = PlayerAirPoses.new(self,CHARACTER_ID)
 	seat = PlayerSeat.new(self,CHARACTER_ID)
 	occluded_outline = AnimatedSprite3D.new()
 	occluded_outline.sprite_frames = visual.sprite_frames
@@ -355,6 +368,7 @@ func apply_glow_tuning() -> void:
 # The overlay also carries the colour overrides, so it has to stay on whenever
 # a tint is meant to show outside the night window.
 func glow_overlay_wanted() -> bool:
+	if figure_dissolve>0.0: return false
 	if night_glow_factor>0.01:
 		return true
 	return float(glow_tuning.daylight_tint)>0.01 and (float(glow_tuning.body_tint)>0.01 or float(glow_tuning.core_tint)>0.01)
@@ -518,6 +532,22 @@ func _on_animation_finished() -> void:
 	elif visual.animation.begins_with("action") or visual.animation.begins_with("gather"):
 		action_locked = false
 
+## Dissolves the figure into pixels: 0 whole, 1 gone (death and respawn,
+## stepped by PlayerFate). The see-through silhouette and the glow hide
+## meanwhile; the gone figure casts no shadow.
+func set_figure_dissolve(amount: float) -> void:
+	figure_dissolve = amount
+	sprite_material.set_shader_parameter("dissolve",amount)
+	occluded_outline.visible = amount<=0.0
+	glow_overlay.visible = glow_overlay_wanted()
+	visual.visible = visual_assets_ready and amount<1.0
+
+## The ground under the feet, read from the world each physics frame (App).
+func read_ground(world: WorldRoot) -> void:
+	gait = world.gait_at(position)
+	terrain_speed_scale = WorldGait.SPEED[gait]
+	water_level = world.water_level_at(position)
+
 ## Turns to face a world direction while standing (the rift tool's channel pose).
 func face_toward(world_direction: Vector3) -> void:
 	if action_locked or sitting or jump_active or move_input: return
@@ -605,7 +635,7 @@ func toggle_sit() -> bool:
 	if sitting:
 		seat.stand()
 		return true
-	if jump_active or jump_landing or not is_on_floor() or not seat.begin():
+	if jump_active or jump_landing or not is_on_floor() or gait in NO_SIT_GAITS or not seat.begin():
 		return false
 	sitting = true
 	velocity.x = 0.0
@@ -677,6 +707,7 @@ func set_depth_radius(radius: float) -> void:
 
 func reset_local_animation_state() -> void:
 	if strike!=null: strike.reset()
+	if fate!=null: fate.end()
 	if seat!=null: seat.clear()
 	if clips!=null: clips.interrupt()
 	jump_landing = false
@@ -749,8 +780,8 @@ func facing_for_world_direction(world_direction: Vector3) -> String:
 ## Playback rate that keeps the feet planted: ground speed divided by the
 ## speed the current clip shows at 1x (its cycle distance over its duration).
 func locomotion_speed_scale(horizontal_speed: float) -> float:
-	var running := visual!=null and PlayerClips.state_of(str(visual.animation))=="run"
-	var state := "run" if running else "walk"
+	var shown := PlayerClips.state_of(str(visual.animation)) if visual!=null else "walk"
+	var state := shown if shown in LOCOMOTION_STATES else "walk"
 	var cap := max_locomotion_rate(state) if state in FPS_CAPPED_LOCOMOTION else 3.0
 	return clampf(horizontal_speed/cycle_speed(state),0.3,cap)
 
@@ -781,7 +812,7 @@ func play_locomotion(clip: String) -> void:
 	if visual.animation==clip and visual.is_playing():
 		return
 	var previous := str(visual.animation)
-	var preserve_phase := PlayerClips.state_of(previous) in ["walk","run"] and visual.sprite_frames.has_animation(previous)
+	var preserve_phase := PlayerClips.state_of(previous) in LOCOMOTION_STATES and visual.sprite_frames.has_animation(previous)
 	# The step phase carries over proportionally, so walk and run clips may differ in length.
 	var old_count := visual.sprite_frames.get_frame_count(previous) if preserve_phase else 0
 	var phase := (float(visual.frame)+visual.frame_progress)/float(old_count) if old_count>0 else 0.0
@@ -899,6 +930,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = 0.0
 	# A shove adds on top of the eased motion, so the easing cannot eat it.
 	var shove := status.step_push(jump_active)
+	if status.shove_began: facing = facing_for_world_direction(-status.push)
 	velocity.x += shove.x
 	velocity.z += shove.z
 	if jump_windup:
@@ -950,39 +982,45 @@ func _physics_process(delta: float) -> void:
 	# Jumps, falls, hops, sleep, sitting and the lab own the sprite: the clip
 	# layer starts fresh when locomotion returns.
 	if showcase_active or jump_active or jump_landing or fall_active or fall_landing or step_hop_active \
-			or step_land_active or sitting or action_locked:
+			or step_land_active or sitting or action_locked or status.staggered:
 		clips.interrupt()
-	if showcase_active:
+	if fate.active():
+		fate.update(delta)
+	elif showcase_active:
 		if visual.animation!=showcase_clip or not visual.is_playing():
 			visual.play(showcase_clip)
 		visual.speed_scale = 1.0
 	elif jump_active or jump_landing:
-		update_jump_pose(delta)
+		air_poses.jump(delta)
 	elif fall_active or fall_landing:
-		update_fall_pose(delta)
+		air_poses.fall(delta)
 	elif step_hop_active or step_land_active:
-		update_step_pose(delta)
+		air_poses.step(delta)
 	elif sitting:
 		if not seat.update(delta):
 			sitting = false
 	elif strike.active:
 		pass   # the strike clip plays out (PlayerStrike ends it)
+	elif status.staggered and play_directional_state("stagger",1.0):
+		pass   # stunned: the stagger loop (StatusFeedback circles the stars)
 	elif not action_locked and moving:
 		# Run clip only once the body is actually faster than a walk.
 		var fast := sprinting() and Vector2(actual.x,actual.z).length()>walk_speed()*1.15
-		if not clips.present("run" if fast else "walk",delta):
-			play_locomotion(directional_animation("run" if fast else "walk"))
+		var gait_clip := clips.gait_state(gait,fast)
+		if not clips.present(gait_clip,delta):
+			play_locomotion(directional_animation(gait_clip))
 			visual.speed_scale = locomotion_speed_scale(Vector2(actual.x,actual.z).length())
 	elif not action_locked:
-		if not clips.present("idle",delta):
-			var idle_animation := directional_animation("idle")
+		var idle_state := clips.idle_state(gait)
+		if not clips.present(idle_state,delta):
+			var idle_animation := directional_animation(idle_state)
 			if visual.animation!=idle_animation or not visual.is_playing():
 				visual.play(idle_animation)
 			visual.speed_scale = 1.0
 	apply_idle_breathing(delta,not action_locked and not moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not step_hop_active and not step_land_active and not sitting and not showcase_active)
 	visual.rotation = Vector3.ZERO
-	# Staggered, the figure sways sideways in whole texels (billboards ignore rotation).
-	visual.position = status.sway(delta,visual.pixel_size,CardinalFacing.screen_to_world(Vector2.RIGHT).normalized())
+	# The edge sit moves the figure onto the lip; swimming floats it at the surface.
+	visual.position = seat.offset if sitting else clips.update_float()
 	sync_occlusion()
 	occluded_outline.flip_h = false
 	occluded_outline.rotation = Vector3.ZERO
@@ -1007,47 +1045,9 @@ func phase_seconds(clip: String, span: Array) -> float:
 		seconds += clip_frame_seconds(clip,index)
 	return seconds
 
-# Frame inside a timed span: [frame, finished].
-func timed_frame(clip: String, span: Array, elapsed: float) -> Array:
-	var remaining := elapsed
-	var index := int(span[0])
-	while index<int(span[1]) and remaining>=clip_frame_seconds(clip,index):
-		remaining -= clip_frame_seconds(clip,index)
-		index += 1
-	return [index,index==int(span[1]) and remaining>=clip_frame_seconds(clip,index)]
-
 func jump_ground_seconds() -> float:
 	var phases := jump_phases()
 	return phase_seconds(jump_state+"_"+facing,phases.ground) if phases.has("ground") and visual!=null else 0.0
-
-func update_jump_pose(delta: float) -> void:
-	var clip := jump_state+"_"+facing
-	if visual.animation!=clip:
-		visual.animation = clip
-	visual.speed_scale = 1.0
-	visual.pause()
-	var phases := jump_phases()
-	if jump_windup:
-		visual.set_frame_and_progress(int(timed_frame(clip,phases.ground,jump_windup_elapsed)[0]),0.0)
-		return
-	if jump_landing:
-		jump_landing_elapsed += delta
-		var landing := timed_frame(clip,phases.landing,jump_landing_elapsed)
-		visual.set_frame_and_progress(int(landing[0]),0.0)
-		# Moving on: only the impact frame shows, then locomotion takes over.
-		if landing[1] or (move_input and jump_landing_elapsed>=clip_frame_seconds(clip,int(phases.landing[0]))):
-			jump_landing = false
-		return
-	jump_pose_elapsed += delta
-	var takeoff := timed_frame(clip,phases.takeoff,jump_pose_elapsed)
-	var index := int(takeoff[0])
-	# Airborne timing can stretch without ever displaying a grounded pose.
-	if takeoff[1]:
-		if phases.has("apex") and absf(velocity.y)<=float(phases.get("apex_speed",0.0)):
-			index = int(phases.apex)
-		else:
-			index = int(phases.rise_hold) if velocity.y>0.0 else int(phases.fall_hold)
-	visual.set_frame_and_progress(index,0.0)
 
 func reset_fall_state() -> void:
 	step_hop_active = false
@@ -1085,39 +1085,3 @@ func update_fall_state(delta: float) -> void:
 			fall_heavy = height>=float(phases.get("heavy_height",2.0))
 			fall_land_elapsed = 0.0
 	fall_airborne = 0.0
-
-func update_fall_pose(delta: float) -> void:
-	var clip := "fall_"+facing
-	if visual.animation!=clip:
-		visual.animation = clip
-	visual.speed_scale = 1.0
-	visual.pause()
-	var phases := AssetCatalog.clip_phases("characters",CHARACTER_ID,"fall")
-	if fall_landing:
-		fall_land_elapsed += delta
-		var span: Array = phases.land_heavy if fall_heavy else phases.land_light
-		var landing := timed_frame(clip,span,fall_land_elapsed)
-		visual.set_frame_and_progress(int(landing[0]),0.0)
-		if landing[1] or (move_input and fall_land_elapsed>=clip_frame_seconds(clip,int(span[0]))):
-			fall_landing = false
-		return
-	fall_elapsed += delta
-	var enter := int(phases.enter)
-	visual.set_frame_and_progress(enter if fall_elapsed<clip_frame_seconds(clip,enter) else int(phases.hold),0.0)
-
-# Step hop: launch while rising fast, the air pose near the top, a short settle on landing.
-func update_step_pose(delta: float) -> void:
-	var clip := "jump_"+facing
-	if visual.animation!=clip:
-		visual.animation = clip
-	visual.speed_scale = 1.0
-	visual.pause()
-	var step: Dictionary = AssetCatalog.clip_phases("characters",CHARACTER_ID,"jump").get("step",{})
-	if step_land_active:
-		step_land_elapsed += delta
-		var land := int(step.get("land",0))
-		visual.set_frame_and_progress(land,0.0)
-		if step_land_elapsed>=clip_frame_seconds(clip,land):
-			step_land_active = false
-		return
-	visual.set_frame_and_progress(int(step.get("up",0)) if step_hop_elapsed<clip_frame_seconds(clip,int(step.get("up",0))) else int(step.get("air",0)),0.0)

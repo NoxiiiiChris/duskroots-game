@@ -41,7 +41,7 @@ func _initialize() -> void:
 func run() -> void:
 	var biome := OS.get_environment("COVER_BIOME")
 	if biome.is_empty(): biome = "swamp"
-	var own_set: String = TerrainPresenter.SURFACES[biome][0]
+	var own_set := GroundCover.cover_id(biome)
 	var stand_in := OS.get_environment("COVER_AS")
 	var texture_set := own_set if stand_in.is_empty() else stand_in
 	var looks := {"current":{}}
@@ -75,7 +75,7 @@ func run() -> void:
 		return
 	if pond: await CoverSpot.go(self,app,spot)
 	while not world.jobs_idle(): await process_frame
-	if not stand_in.is_empty(): CoverSpot.show_as(root,own_set,stand_in)
+	if not stand_in.is_empty(): CoverSpot.show_as(root,TerrainPresenter.SURFACES[biome][0],stand_in)
 	for look: String in looks:
 		# Creatures stand still in the cover (and never hunt the player away).
 		for actor: Node in get_nodes_in_group(GroundCoverField.ACTOR_GROUP):
