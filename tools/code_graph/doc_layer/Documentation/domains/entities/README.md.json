@@ -1,0 +1,146 @@
+{
+ "source": "Documentation/domains/entities/README.md",
+ "sha256": "128e806c3a33f400b1c23fd8f1cc70260d6a9ad512294f3ba82d1913568bd68c",
+ "summary": "Entities domain overview: owner of shared identity, progression, elements, factions, lifecycle, components, spawning and streaming for interactive world objects, with boundaries and code locations.",
+ "nodes": [
+  {
+   "label": "Entity domain",
+   "kind": "system",
+   "line": 4,
+   "note": "Canonical owner of shared identity, progression, elements, factions, lifecycle, components, spawning and streaming rules for interactive world objects."
+  },
+  {
+   "label": "Entity",
+   "kind": "system",
+   "line": 8,
+   "note": "Serializable RefCounted domain object covering players, mobs, NPCs, plants, resources, projectiles and destructibles; runtime nodes hold an Entity plus only the components their archetype needs."
+  },
+  {
+   "label": "Entity domain boundaries",
+   "kind": "rule",
+   "line": 13,
+   "note": "Presentation stays in characters and art-and-presentation, damage in magic-and-combat, spawn geography in world-generation, saves in persistence; multiplayer authority is prepared but not implemented before M7."
+  },
+  {
+   "label": "PlayerEntity",
+   "kind": "system",
+   "line": 31,
+   "note": "World-scoped player Entity in res://scripts/entities/."
+  },
+  {
+   "label": "AncientRegistry",
+   "kind": "system",
+   "line": 31,
+   "note": "Registry in res://scripts/entities/."
+  },
+  {
+   "label": "MobDirector",
+   "kind": "system",
+   "line": 32,
+   "note": "Mob director in res://scripts/entities/mobs/."
+  },
+  {
+   "label": "SlimeBrain",
+   "kind": "system",
+   "line": 32,
+   "note": "Slime AI in res://scripts/entities/mobs/."
+  },
+  {
+   "label": "Moosling",
+   "kind": "system",
+   "line": 32,
+   "note": "Moosling mob class in res://scripts/entities/mobs/."
+  },
+  {
+   "label": "Fadenfuchs",
+   "kind": "system",
+   "line": 32,
+   "note": "Fadenfuchs mob class in res://scripts/entities/mobs/."
+  },
+  {
+   "label": "ENTITY-001 data registry missing",
+   "kind": "open_question",
+   "line": 33,
+   "note": "res://data/entities/ and a component/archetype registry do not exist yet."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Entity",
+   "to": "Entity domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "Entity domain boundaries",
+   "to": "Entity domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "PlayerEntity",
+   "to": "Entity domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "AncientRegistry",
+   "to": "Entity domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "MobDirector",
+   "to": "Entity domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "SlimeBrain",
+   "to": "Entity domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "Moosling",
+   "to": "Entity domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "Fadenfuchs",
+   "to": "Entity domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "ENTITY-001 data registry missing",
+   "to": "Entity domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Entity domain",
+   "to": "doc:Documentation/domains/entities/entity-contract.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "Entity",
+   "to": "class:Entity",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 8
+  }
+ ]
+}

@@ -1,13 +1,15 @@
-# Graphify trial scope (user decision 2026-10-02): Python and shell tools only.
-# Graphify has no GDScript grammar, so game code is not in the graph.
-# Build with: graphify update .   (local AST, no LLM calls)
+# What Graphify itself parses: the Python and shell tools, nothing else.
+# The game (GDScript, shaders, scenes, resources, data), the links to the tools
+# and the document layer come from tools/code_graph/ and are merged into the
+# same graph. Build with: uv run tools/code_graph/build.py   (CLAUDE.md §7)
 # Same syntax as .gitignore; .gitignore is respected as well.
 
-# Other checkouts, vendored tools and third-party code
+# Other checkouts, vendored tools, third-party code and the promo clips
 /.claude/
 /MCPs/
 node_modules/
 /game/addons/
+/promo/
 
 # Assets, art sources and review output
 /art/
@@ -16,9 +18,8 @@ node_modules/
 /visuals_v2_review/
 /Claude outputs/
 
-# Out of the trial scope: promo clips and all documentation (docs would need
-# LLM extraction; widening this is a separate decision)
-/promo/
+# Documents: Graphify would send them to an LLM; tools/code_graph/doc_layer.py
+# owns their scope and extraction instead
 /Documentation/
 /Project_Knowledge/
 /docs/
@@ -26,7 +27,7 @@ node_modules/
 *.txt
 *.html
 
-# Data files: configs, manifests, game data and fixtures add no usable nodes
+# Data files: Graphify would turn every JSON key into a node
 *.json
 
 # Media and Godot sidecars, in case a build runs with LLM extraction enabled

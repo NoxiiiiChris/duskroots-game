@@ -1,0 +1,132 @@
+{
+ "source": "Documentation/plan/progression.md",
+ "sha256": "952f7f564cc9ae5e51a61de2cf4b8ef8b7020af2f94d34a40a9f832d846865cc",
+ "summary": "Progression decisions: levels and XP sources, the energy tree with verb branches and element core, avatars as multipliers and the movement unlocks of the Body/Movement branch.",
+ "nodes": [
+  {
+   "label": "Level 1-100 and XP without building XP",
+   "kind": "decision",
+   "line": 11,
+   "note": "XP sources are discovery, combat and exploring, not building (Entity contract)."
+  },
+  {
+   "label": "Energy tree",
+   "kind": "system",
+   "line": 13,
+   "note": "Verb branches (Shape, Dissolve, Resonance/Discover, Defend/Fight, Body/Movement, Bind/Catch) plus an element core that amplifies all branches; personal in co-op."
+  },
+  {
+   "label": "Avatars multiply the energy tree",
+   "kind": "decision",
+   "line": 19,
+   "note": "Temporary resonance forms bound to the Ancients; one resonance node per force unlocks a form (user briefing 2026-09-29)."
+  },
+  {
+   "label": "Movement unlocks in the Body/Movement branch",
+   "kind": "decision",
+   "line": 22,
+   "note": "User 2026-10-01: ledge pull-up in several tiers (every pull-up costs rift energy) and a glide for very high edges that prevents fall damage."
+  },
+  {
+   "label": "Movement mechanics built before A5, locked until the nodes exist",
+   "kind": "rule",
+   "line": 26,
+   "note": "Pull-up and glide mechanics are built before A5 and stay locked until their energy-tree nodes exist."
+  },
+  {
+   "label": "Glide is a soft sinking that drains rift energy",
+   "kind": "decision",
+   "line": 28,
+   "note": "Brakes the fall, covers little distance, steers a little; empty energy means a normal fall with damage."
+  },
+  {
+   "label": "Astravae",
+   "kind": "entity",
+   "line": 31,
+   "note": "Astravae's avatar passive stays the real floating with height and distance."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 26,
+   "note": "Co-op core; movement mechanics must exist before it."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 32,
+   "note": "Energy tree phase."
+  },
+  {
+   "label": "Pull-up tiers and glide values open",
+   "kind": "open_question",
+   "line": 32,
+   "note": "Open in A6: the tiers' heights and costs, the glide's sink speed, steering and drain."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Energy tree",
+   "to": "Phase A6",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 32
+  },
+  {
+   "from": "Avatars multiply the energy tree",
+   "to": "Energy tree",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Avatars multiply the energy tree",
+   "to": "doc:Documentation/plan/avatars.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Movement unlocks in the Body/Movement branch",
+   "to": "Energy tree",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Movement mechanics built before A5, locked until the nodes exist",
+   "to": "Phase A5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Movement mechanics built before A5, locked until the nodes exist",
+   "to": "Movement unlocks in the Body/Movement branch",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Glide is a soft sinking that drains rift energy",
+   "to": "Movement unlocks in the Body/Movement branch",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "Glide is a soft sinking that drains rift energy",
+   "to": "Astravae",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "Pull-up tiers and glide values open",
+   "to": "Phase A6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 32
+  }
+ ]
+}

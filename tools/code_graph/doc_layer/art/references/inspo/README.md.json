@@ -1,0 +1,137 @@
+{
+ "source": "art/references/inspo/README.md",
+ "sha256": "73eeb24348694dc1145bf8f9cf1fa4f0479fd585b0afa59120d76a3cd92e9053",
+ "summary": "Index of the user's inspiration image folders (style references only, never shipped) and the roadmap items each one feeds.",
+ "nodes": [
+  {
+   "label": "Inspiration references are style references only, never shipped",
+   "kind": "rule",
+   "line": 4,
+   "note": "Everything built from them is adapted to the Duskroot look (C+ prop look); nothing is copied into the game; third-party images are never shipped."
+  },
+  {
+   "label": "C+ prop look",
+   "kind": "decision",
+   "line": 5,
+   "note": "Binding look adapted from the inspiration references; see prop-and-ground-decisions.md."
+  },
+  {
+   "label": "Cliff and water inspiration",
+   "kind": "asset",
+   "line": 11,
+   "note": "terrain_cliffs/ (rounded rock bands, grass lip, mesa, pit wall, basalt cliff, second set 2026-09-29) and water_waterfalls/ feed A4.7 cliffs, streams and waterfalls."
+  },
+  {
+   "label": "Phase A4.7",
+   "kind": "phase",
+   "line": 11,
+   "note": "Terrain v6 cliffs, streams, waterfalls and landmarks use these references."
+  },
+  {
+   "label": "Furniture and chest inspiration",
+   "kind": "asset",
+   "line": 14,
+   "note": "furniture_interior/ feeds A4.5 furniture batch 2; the user singled out the chest (2026-09-29)."
+  },
+  {
+   "label": "Generated villages with NPCs scope",
+   "kind": "open_question",
+   "line": 15,
+   "note": "village_houses/ and market_stalls/ feed a generated village with NPCs; scope to be asked."
+  },
+  {
+   "label": "Biome inspiration set",
+   "kind": "asset",
+   "line": 23,
+   "note": "biomes/ holds 24 iso biome tiles (user 2026-09-29) used for the ash fields of the Glutkäfer (Firelands, Obsidian Wastes, Infernal, Sulfur Barrens) and every future biome."
+  },
+  {
+   "label": "Dämmerkodex",
+   "kind": "entity",
+   "line": 22,
+   "note": "codex/ holds a pixel BESTIARY book spread and creature cards (2026-09-29) as reference for the Dämmerkodex (alpha-plan 15.2)."
+  },
+  {
+   "label": "Avatars",
+   "kind": "feature",
+   "line": 24,
+   "note": "avatars/ shows the eight avatar costumes on the player figure (nature, earth, water, flame, frost, sun, moon, star; user 2026-09-29), cracks glow in the force colour (alpha-plan 17)."
+  },
+  {
+   "label": "Creature inspiration for A7",
+   "kind": "asset",
+   "line": 18,
+   "note": "creatures/ (elementals, skeletons, slimes) feeds A7 creatures."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 18,
+   "note": "Creatures."
+  },
+  {
+   "label": "Ruins and monuments inspiration",
+   "kind": "asset",
+   "line": 13,
+   "note": "ruins_monuments/ (broken walls, pillars, portal gate, arch guide) feeds A4.7 landmarks (ruins, stone circles, rift sites)."
+  }
+ ],
+ "edges": [
+  {
+   "from": "C+ prop look",
+   "to": "doc:Documentation/domains/art-and-presentation/prop-and-ground-decisions.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "Inspiration references are style references only, never shipped",
+   "to": "C+ prop look",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Cliff and water inspiration",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Ruins and monuments inspiration",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Creature inspiration for A7",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "Biome inspiration set",
+   "to": "Glutkäfer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "Dämmerkodex",
+   "to": "Inspiration references are style references only, never shipped",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 22
+  },
+  {
+   "from": "Avatars",
+   "to": "Inspiration references are style references only, never shipped",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 24
+  }
+ ]
+}

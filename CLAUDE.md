@@ -90,6 +90,10 @@ that should make a sound lands) run the `duskroot-audio` skill's per-phase
 check against `Documentation/audio/sfx-backlog.md`; open sounds are asked,
 not decided.
 
+**Document layer per phase:** after the documents are updated, refresh the
+code graph's document layer for the changed ones (§7); only those are read
+again.
+
 ## 6. Subagent orchestration
 
 Opus 5.5 is the orchestrator: it plans, writes every subagent briefing, makes
@@ -106,6 +110,7 @@ the final report names what each model did.
 | Running `tools/check.py` or single tests, reading failures | Sonnet |
 | Code review of a work package diff (§4) | Sonnet |
 | Documentation and memory updates from an Opus change list | Sonnet |
+| Document layer extraction per chunk (§7), result checked by `build.py --docs-import` | Sonnet |
 | Running Blender pipeline scripts/exports/checks by exact instruction | Sonnet |
 
 Always pass `model: "sonnet"` explicitly when spawning. Haiku is not used.
@@ -144,31 +149,57 @@ If a subagent fails or reports uncertainty: one retry with a sharper briefing;
 if that fails too, Opus does the task itself. Never pass an unverified
 subagent result on to the user or into a commit.
 
-## 7. Code graph (Graphify, trial)
+## 7. Code graph
 
-Trial since 2026-10-02 (user decision): a local Graphify knowledge graph of the
-**Python and shell tools** (`tools/`, `game/art/3d/tools/`). Scope is set in
-`.graphifyignore`; the output `graphify-out/` is generated, ignored by git and
-exists per checkout.
+`graphify-out/graph.json` is a knowledge graph of the whole project (user
+decision 2026-10-02). Graphify parses the Python and shell tools;
+`tools/code_graph/` adds the game (scripts, classes, functions, signals,
+groups, input actions, shaders with their uniforms, scenes, resources, data
+ids, tests), the links between tools and game, and the current documentation.
+The output is generated, ignored by git and exists per checkout.
 
-- **Not in the graph:** GDScript, shaders, scenes, resources, JSON data and
-  all documentation (Graphify has no GDScript grammar). For game code keep
-  using search and Sonnet `Explore` agents; an empty graph answer says nothing
-  about game code.
-- **Before** an analysis, refactoring or feature that touches the Python tools,
-  whoever does the search (Opus or the briefed Sonnet agent) queries the graph
-  first and opens only the files it points to:
-  `graphify query "<question>"`, `graphify explain "<file or symbol>"`,
-  `graphify affected "<file or symbol>"` (who depends on it),
-  `graphify path "<A>" "<B>"` (add `--undirected` if no directed path exists).
-- **Build / refresh:** `graphify update .` (about 10 s, local AST, no LLM
-  calls). Run it when `graphify-out/` is missing (fresh worktree) or when
-  `git rev-parse --short=8 HEAD` differs from "Built from commit" in
-  `graphify-out/GRAPH_REPORT.md`, and after changing Python tools. After
-  deleting code use `graphify update . --force`, otherwise the smaller graph
-  is not written.
+- **Build / refresh:** `uv run tools/code_graph/build.py` (about 15 s on an
+  idle machine, local, no LLM). Run it at the start of a session (a fresh
+  worktree has no graph) and after a work package that adds, renames or
+  removes files, classes, functions or signals. Do not run `graphify update`
+  or `graphify extract` yourself: a plain update drops the data and document
+  nodes until the next build and leaves the game nodes stale.
+- **Query first.** Before an analysis, refactoring or feature, whoever does
+  the search (Opus or the briefed Sonnet agent) asks the graph and opens only
+  what it points to:
+  `graphify explain "<name>"` (a class, `file.gd`, `func()`, `signal x`,
+  `group x`, `input action x`, a sound id, a shader, a document),
+  `graphify affected "<name>"` (who depends on it),
+  `graphify path "<A>" "<B>"` (add `--undirected` if no directed path exists),
+  `graphify query "<question>" --budget <tokens>`.
+- **Reading an answer:** `EXTRACTED` is stated in the code; on a document
+  statement (`doc_statement`, `doc_concept`) it means the document says so,
+  as read by a model. `INFERRED` is a best match, to confirm in the code
+  before relying on it: a type taken from a uniquely named member (0.85), a
+  method or shader parameter matched by a unique name (0.75), a shader
+  parameter with one (0.95) or several (0.85) shaders in reach. Two nodes
+  share one edge, so of several relations between them only the strongest
+  shows (a lambda connected to a signal shows as its listener).
+- **Outside the graph:** node paths and resource paths built from strings at
+  runtime, group and action names passed through variables, `get("x")` access,
+  calls on an untyped value whose method name several classes share, and code
+  inside the scripts the build lists under "parse errors". An empty answer is
+  therefore no proof; fall back to search, which also stays the tool for
+  string literals and comments.
 - The graph locates code; it does not replace reading the code before an edit.
-  Subagent briefings for Python-tool work carry these commands.
-- No Graphify hook, skill install or doc/image extraction (they cost tokens or
-  nudge on game code); widening the scope is the user's decision.
-- Install on a new machine: `uv tool install graphifyy` (CLI `graphify`).
+  Subagent briefings carry these commands.
+- **Document layer:** what the current documents state (decisions, rules,
+  phases, systems) is stored per document in `tools/code_graph/doc_layer/`
+  (tracked, with the document's hash). Reading documents needs a model, so it
+  is not part of a build; the build reports how many documents are pending.
+  Refresh it with the documentation upkeep of a phase (§5):
+  `build.py --docs-plan`, then one Sonnet subagent per chunk with
+  `tools/code_graph/doc_extraction_brief.md`, then `build.py --docs-import`
+  (it checks the results, stores them and rebuilds). Scope and exclusions
+  (archive, history, retired pipelines) are in `tools/code_graph/doc_layer.py`.
+- The build prints warnings it finds on the way (a shader parameter no shader
+  declares, a global shader parameter missing in `project.godot`, an id
+  clash); look at them. `--warnings` lists all.
+- No Graphify hook, skill install or Graphify LLM extraction.
+- Install on a new machine: `uv tool install graphifyy` (CLI `graphify`); `uv`
+  resolves the build's own dependencies.

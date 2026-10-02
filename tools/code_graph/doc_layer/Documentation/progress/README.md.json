@@ -1,0 +1,22 @@
+{
+ "source": "Documentation/progress/README.md",
+ "sha256": "872ccdb99f47067d8c714971726f45cd8aecb644ba66008c8606d174fd2a2b5b",
+ "summary": "Index of the per-phase progress logs and the archived Codex-era logs.",
+ "nodes": [
+  {
+   "label": "Every alpha phase keeps its own progress log",
+   "kind": "rule",
+   "line": 3,
+   "note": "Every meaningful implementation change updates the affected domain and the matching log (CLAUDE.md section 5); order and status of phases are in the roadmap alpha-plan.md."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Every alpha phase keeps its own progress log",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 4
+  }
+ ]
+}

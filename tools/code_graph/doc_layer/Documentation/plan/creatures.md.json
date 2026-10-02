@@ -1,0 +1,238 @@
+{
+ "source": "Documentation/plan/creatures.md",
+ "sha256": "e69dcede5b6bf442bdcf93c07f34fe5dafbc48fd220f90fa18e52586ab462b0f",
+ "summary": "Creature decisions: catching, companions, the Moosling as Sylvaroth fragment, Fadenfuchs, and the fragment mobs package merged on 2026-09-30.",
+ "nodes": [
+  {
+   "label": "Catching like Pokémon Ranger plus element",
+   "kind": "feature",
+   "line": 11,
+   "note": "Draw loops around a creature with the tool; it attacks the energy line, touching breaks it; enough loops bind it; the player's element changes difficulty and effects."
+  },
+  {
+   "label": "Caught creatures: companion, abilities, residents, collection",
+   "kind": "feature",
+   "line": 14,
+   "note": "One active companion, field abilities, base residents later, collection in the Dämmerkodex Wesen chapter with discovery XP."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 17,
+   "note": "Canonically a fragment of Sylvaroth, always nature; natural first catchable companion."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 17,
+   "note": "Ancient of nature; the Moosling is its fragment."
+  },
+  {
+   "label": "AncientRegistry",
+   "kind": "system",
+   "line": 17,
+   "note": "Registry that records the Moosling as a fragment of Sylvaroth."
+  },
+  {
+   "label": "Slime",
+   "kind": "entity",
+   "line": 22,
+   "note": "The combat test for the tool's fight mode; no priority on broad mob content."
+  },
+  {
+   "label": "Fadenfuchs",
+   "kind": "entity",
+   "line": 24,
+   "note": "Rare wild animal (element per individual, 30 % juveniles); catching arrives with A7, then companion behaviour; a second catch swaps the active companion, the previous one is stored not released."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 25,
+   "note": "Catching mechanic and Fadenfuchs companion behaviour arrive here."
+  },
+  {
+   "label": "Fragment creatures for water, sun, moon and star after the alpha release",
+   "kind": "decision",
+   "line": 19,
+   "note": "Come after the alpha release with the avatars (moved on 2026-09-30)."
+  },
+  {
+   "label": "Fragment mobs",
+   "kind": "feature",
+   "line": 33,
+   "note": "Glutkäfer, Eisschnepfe and Kiesel-Molch built as an own package on feature/fragment-mobs, WP1-WP8, merged into main 2026-09-30 (8ae9bd6d)."
+  },
+  {
+   "label": "Glutkäfer",
+   "kind": "entity",
+   "line": 34,
+   "note": "Flame, Pyrathos, hostile; new ash fields in the stone mountains."
+  },
+  {
+   "label": "Eisschnepfe",
+   "kind": "entity",
+   "line": 35,
+   "note": "Frost, Iskariel, hostile flier with dive ambush on snow ridges."
+  },
+  {
+   "label": "Kiesel-Molch",
+   "kind": "entity",
+   "line": 36,
+   "note": "Earth, Gaiathyr, neutral, curls up and rams."
+  },
+  {
+   "label": "Fragment mobs built through the Blender pixel pipeline",
+   "kind": "decision",
+   "line": 39,
+   "note": "From the user's Meshy models, eight directions, C+; state machine now, brain B with A7."
+  },
+  {
+   "label": "Buff/debuff system",
+   "kind": "system",
+   "line": 41,
+   "note": "General status-effect system with HUD icons and figure feedback; effects host-authoritative and saved."
+  },
+  {
+   "label": "Basalt",
+   "kind": "asset",
+   "line": 47,
+   "note": "New buildable material from the fragment mobs build; three element ingredients stored in the matter memory with one fusion recipe each; drops 2-5 matter, 8 % ingredient."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Moosling",
+   "to": "Sylvaroth",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "AncientRegistry",
+   "to": "class:AncientRegistry",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Caught creatures: companion, abilities, residents, collection",
+   "to": "Catching like Pokémon Ranger plus element",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 14
+  },
+  {
+   "from": "Fadenfuchs",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "Catching like Pokémon Ranger plus element",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "Fadenfuchs",
+   "to": "class:Fadenfuchs",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 24
+  },
+  {
+   "from": "Glutkäfer",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Eisschnepfe",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Kiesel-Molch",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Glutkäfer",
+   "to": "class:Glutkaefer",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 34
+  },
+  {
+   "from": "Eisschnepfe",
+   "to": "class:Eisschnepfe",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 35
+  },
+  {
+   "from": "Kiesel-Molch",
+   "to": "class:Kieselmolch",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 36
+  },
+  {
+   "from": "Fragment mobs",
+   "to": "Fragment mobs built through the Blender pixel pipeline",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 39
+  },
+  {
+   "from": "Fragment mobs",
+   "to": "Buff/debuff system",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Buff/debuff system",
+   "to": "class:StatusEffects",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 41
+  },
+  {
+   "from": "Fragment mobs",
+   "to": "Basalt",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 47
+  },
+  {
+   "from": "Fragment mobs",
+   "to": "doc:Documentation/domains/entities/fragment-mobs-brief.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 42
+  },
+  {
+   "from": "Fragment mobs",
+   "to": "doc:Documentation/progress/fragment-mobs.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 55
+  },
+  {
+   "from": "Slime",
+   "to": "Catching like Pokémon Ranger plus element",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 22
+  }
+ ]
+}

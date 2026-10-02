@@ -1,0 +1,228 @@
+{
+ "source": "AGENTS.md",
+ "sha256": "4776cc9217b822f5f24004ace67221853b63f1d69f1e94c3c3218ab76fc21395",
+ "summary": "Project facts and binding decisions: the roadmap as binding plan, the Blender pixel pipeline as the only asset path, facing rules, integration gates and engineering rules.",
+ "nodes": [
+  {
+   "label": "Work on branches, merge into main only with the user's OK",
+   "kind": "rule",
+   "line": 3,
+   "note": "The project is a Git repository; work happens on branches and worktrees, merged into main only with the user's OK."
+  },
+  {
+   "label": "Roadmap is the binding product plan",
+   "kind": "rule",
+   "line": 5,
+   "note": "Documentation/alpha-plan.md is binding (restructured with the user 2026-09-30), generated from roadmap.json; open points are asked, not decided."
+  },
+  {
+   "label": "Sprite-driven 2.5D presentation architecture",
+   "kind": "decision",
+   "line": 9,
+   "note": "Binding presentation decision: 2D-sprite-driven spatial 2.5D presentation; accepted documentation decision, not runtime or asset implementation."
+  },
+  {
+   "label": "Only the Blender pixel pipeline produces characters and assets",
+   "kind": "rule",
+   "line": 13,
+   "note": "Binding 2026-09-24: the Blender pixel pipeline is the only character and asset production path; frame count chosen per animation, explicit user counts win."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 13,
+   "note": "Brief in docs/pipeline/DUSKROOT_BLENDER_PIXEL_PIPELINE.md, tools in tools/blender_pixel/, runtime export by godot_export.py."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 13,
+   "note": "Binding player character; master art/blender/characters/rifthollow/rifthollow_master.blend, runtime game/assets/runtime/characters/rifthollow/v1/."
+  },
+  {
+   "label": "Slime",
+   "kind": "entity",
+   "line": 15,
+   "note": "Slime v3 is Blender-rebuilt and uses OctantFacing (slime_motion.gd); Slime and Moosling assets stay."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 15,
+   "note": "Moosling v3 is Blender-rebuilt and uses OctantFacing (moosling.gd)."
+  },
+  {
+   "label": "Fadenfuchs",
+   "kind": "entity",
+   "line": 15,
+   "note": "Fadenfuchs is Blender-rebuilt and uses OctantFacing (fadenfuchs.gd); confirmed 2026-09-28."
+  },
+  {
+   "label": "Eight-direction facing for player and Blender-rebuilt creatures",
+   "kind": "decision",
+   "line": 15,
+   "note": "Amended 2026-09-24: the player and all Blender-rebuilt creatures face eight directions via OctantFacing (W+D faces north-east, hysteresis near octant boundaries); creatures confirmed 2026-09-28."
+  },
+  {
+   "label": "Four-direction facing for actors not yet rebuilt",
+   "kind": "rule",
+   "line": 15,
+   "note": "Directional actors not yet rebuilt through the Blender pipeline keep CardinalFacing (dominant axis with hysteresis); CardinalFacing also owns camera yaw and world/screen conversion."
+  },
+  {
+   "label": "Art integration gate",
+   "kind": "rule",
+   "line": 17,
+   "note": "Before integration: fresh technical PASS, resolved visual REVIEWs, original-size/NN/playback evidence per direction, exact hashes, authorized scope and a verified dated backup outside game/. A new skill or passing headless tests does not authorize swapping active art."
+  },
+  {
+   "label": "Preserve physics, movement and input",
+   "kind": "rule",
+   "line": 17,
+   "note": "Any changed input invalidates its review."
+  },
+  {
+   "label": "Rifthollow clips integrated and approved",
+   "kind": "decision",
+   "line": 17,
+   "note": "Strike combo, sits, turn, transitions, idles and gestures approved 2026-09-30; gait, status, death, respawn and swim clips approved 2026-10-01. Any missing clip still fails closed."
+  },
+  {
+   "label": "Never overwrite, delete or silently migrate player saves",
+   "kind": "rule",
+   "line": 19,
+   "note": "User decision 2026-09-30: worlds the game can no longer load are listed and left untouched."
+  },
+  {
+   "label": "Never overwrite approved assets in place",
+   "kind": "rule",
+   "line": 19,
+   "note": "A change to approved art is a new reviewed version with a dated backup."
+  },
+  {
+   "label": "No global float32 transforms as persistent world addresses",
+   "kind": "rule",
+   "line": 19,
+   "note": "Engineering rule carried over from the archived clean-world plan, user decision 2026-09-30."
+  },
+  {
+   "label": "Never reroll overworld topology or an active dungeon run",
+   "kind": "rule",
+   "line": 19,
+   "note": "Applies during streaming, revisit, reconnect or save/load."
+  },
+  {
+   "label": "No screen filter until rebuilt as post-processing",
+   "kind": "decision",
+   "line": 21,
+   "note": "User decision 2026-09-26: the Duskroot full-frame filter (post_process.gd, dr_post_duskroot.gdshader) is removed completely; to be rebuilt later as real post-processing, never as a UI overlay."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Roadmap is the binding product plan",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Sprite-driven 2.5D presentation architecture",
+   "to": "doc:Documentation/architecture.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "Blender pixel pipeline",
+   "to": "Only the Blender pixel pipeline produces characters and assets",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "code:tools/blender_pixel/godot_export.py",
+   "to": "Blender pixel pipeline",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Rifthollow",
+   "to": "code:art/blender/characters/rifthollow/rifthollow_master.blend",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Slime",
+   "to": "class:SlimeMotion",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Moosling",
+   "to": "class:Moosling",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Fadenfuchs",
+   "to": "class:Fadenfuchs",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "class:OctantFacing",
+   "to": "Eight-direction facing for player and Blender-rebuilt creatures",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "class:CardinalFacing",
+   "to": "Four-direction facing for actors not yet rebuilt",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Eight-direction facing for player and Blender-rebuilt creatures",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Rifthollow clips integrated and approved",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Art integration gate",
+   "to": "Never overwrite approved assets in place",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 19
+  },
+  {
+   "from": "No global float32 transforms as persistent world addresses",
+   "to": "class:WorldAddress",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 19
+  },
+  {
+   "from": "No screen filter until rebuilt as post-processing",
+   "to": "doc:Documentation/domains/art-and-presentation/post-processing.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 21
+  }
+ ]
+}

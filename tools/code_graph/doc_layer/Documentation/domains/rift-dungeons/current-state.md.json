@@ -1,0 +1,14 @@
+{
+ "source": "Documentation/domains/rift-dungeons/current-state.md",
+ "sha256": "259e4ece7ae2ef93d6e0e5193692270b30f746b756ec730958f7fcea3562f738",
+ "summary": "Rift dungeons are Planned: no portal registry, run reservation, underground generation or active-run persistence exists.",
+ "nodes": [
+  {
+   "label": "Rift dungeons are not implemented",
+   "kind": "open_question",
+   "line": 5,
+   "note": "No ground-rift portal registry, run reservation, generated underground spaces, active-run persistence or per-visit lifecycle."
+  }
+ ],
+ "edges": []
+}

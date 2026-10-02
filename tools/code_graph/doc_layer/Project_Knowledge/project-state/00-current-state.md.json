@@ -1,0 +1,363 @@
+{
+ "source": "Project_Knowledge/project-state/00-current-state.md",
+ "sha256": "2216ce6ff62b8eb5057131cc6083609fe761172549e25b57bb65750aafc473c1",
+ "summary": "Current-state page (2026-09-30, partly updated 2026-10-01): the binding roadmap, the release path, what is merged into main and what is in progress.",
+ "nodes": [
+  {
+   "label": "Roadmap alpha-plan.md is the binding product plan",
+   "kind": "decision",
+   "line": 3,
+   "note": "Restructured with the user 2026-09-30; generated from Documentation/roadmap/roadmap.json by tools/roadmap/build_roadmap.py; decisions live in Documentation/plan/; retired Codex-era documents are archived."
+  },
+  {
+   "label": "Release path: closed Playtest, final performance test, alpha release",
+   "kind": "decision",
+   "line": 13,
+   "note": "User 2026-09-30: closed Playtest A9 (private builds, target Spring 2027), then the only performance test, then the alpha release (Steam Playtest app, date open)."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 13,
+   "note": "Closed Playtest, target Spring 2027."
+  },
+  {
+   "label": "Final performance test",
+   "kind": "phase",
+   "line": 14,
+   "note": "The only performance test, after the closed Playtest."
+  },
+  {
+   "label": "Alpha release",
+   "kind": "phase",
+   "line": 15,
+   "note": "Steam Playtest app, date open."
+  },
+  {
+   "label": "Phase A4.7",
+   "kind": "phase",
+   "line": 17,
+   "note": "Terrain v6 merged into main 2026-09-30 (c68c8cdc) and closed by the user the same day."
+  },
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 45,
+   "note": "Depth, water and caves (the former A4.6 is its part 4), in progress on branch claude/jovial-lamarr-218ce6."
+  },
+  {
+   "label": "Phase A4.9",
+   "kind": "phase",
+   "line": 47,
+   "note": "Next: the rest of the magic and ash biomes, mockups first."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 38,
+   "note": "The respawn screen is scheduled here."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 39,
+   "note": "The pull-up and glide unlocks are scheduled here."
+  },
+  {
+   "label": "Fragment mobs",
+   "kind": "feature",
+   "line": 20,
+   "note": "In main with lava on the stream system (8ae9bd6d), with their A8 sounds."
+  },
+  {
+   "label": "Evicted terrain chunks drop their waiting jobs",
+   "kind": "decision",
+   "line": 23,
+   "note": "Terrain job-queue fix in main (aea234f1)."
+  },
+  {
+   "label": "Rifthollow animation package",
+   "kind": "feature",
+   "line": 25,
+   "note": "31 clips (turn, transitions, strike combo, idle variants, gestures, sits) with 32 sound events, approved by the user and merged 2026-09-30 (6fc8e782)."
+  },
+  {
+   "label": "Rifthollow movement clips",
+   "kind": "feature",
+   "line": 29,
+   "note": "Nine clips (wade, wade idle, trudge at 85 % speed, stagger, knockback, back-fall death into rift pixels, respawn, breaststroke swim, treading water), merged 2026-10-01; five sound events."
+  },
+  {
+   "label": "Deep water stays closed",
+   "kind": "rule",
+   "line": 36,
+   "note": "Swimming in deep water is not opened yet; the movement package opens it."
+  },
+  {
+   "label": "Cliff drops with fall damage",
+   "kind": "feature",
+   "line": 37,
+   "note": "Scheduled by the user 2026-10-01 for A4.8."
+  },
+  {
+   "label": "Movement package: swimming, ledge pull-up, glide",
+   "kind": "feature",
+   "line": 38,
+   "note": "Scheduled by the user 2026-10-01 after the A4.8 merge and before A5."
+  },
+  {
+   "label": "Respawn screen",
+   "kind": "feature",
+   "line": 38,
+   "note": "Scheduled for A5."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 25,
+   "note": "The binding player character."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 40,
+   "note": "Ancient on the test stage only (promo/dev, never in normal play); branch feature/sylvaroth-integration awaits the user's merge OK."
+  },
+  {
+   "label": "Ancient test stage",
+   "kind": "system",
+   "line": 40,
+   "note": "Layered runtime export, AncientActor script API for TikTok captures, --stage=ancient grass-biome stage, 17 sound events."
+  },
+  {
+   "label": "Performance checks deferred to the final test before the alpha release",
+   "kind": "decision",
+   "line": 48,
+   "note": "No checks during development; findings for the final test are in Documentation/progress/performance.md."
+  },
+  {
+   "label": "Old test suites deleted 2026-09-29",
+   "kind": "decision",
+   "line": 50,
+   "note": "User decision; each phase adds the tests that guard it."
+  },
+  {
+   "label": "tools/check.py",
+   "kind": "tool",
+   "line": 51,
+   "note": "Runs the Godot import, the file audits, the roadmap check and game/tests/test_terrain_v6.gd (41 checks)."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Roadmap alpha-plan.md is the binding product plan",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Roadmap alpha-plan.md is the binding product plan",
+   "to": "code:tools/roadmap/build_roadmap.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Release path: closed Playtest, final performance test, alpha release",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Release path: closed Playtest, final performance test, alpha release",
+   "to": "Final performance test",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 14
+  },
+  {
+   "from": "Release path: closed Playtest, final performance test, alpha release",
+   "to": "Alpha release",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Phase A4.7",
+   "to": "doc:Documentation/progress/alpha-a47-terrain.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Fragment mobs",
+   "to": "doc:Documentation/progress/fragment-mobs.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Rifthollow animation package",
+   "to": "class:PlayerClips",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Rifthollow animation package",
+   "to": "class:PlayerSeat",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Rifthollow animation package",
+   "to": "class:PlayerStrike",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "Rifthollow animation package",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 25
+  },
+  {
+   "from": "Rifthollow movement clips",
+   "to": "class:WorldGait",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Rifthollow movement clips",
+   "to": "class:PlayerFate",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Rifthollow movement clips",
+   "to": "class:PlayerBodyFx",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Rifthollow movement clips",
+   "to": "class:PlayerAirPoses",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 34
+  },
+  {
+   "from": "Rifthollow movement clips",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 29
+  },
+  {
+   "from": "Deep water stays closed",
+   "to": "Rifthollow movement clips",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 36
+  },
+  {
+   "from": "Cliff drops with fall damage",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 37
+  },
+  {
+   "from": "Movement package: swimming, ledge pull-up, glide",
+   "to": "Phase A4.8",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 38
+  },
+  {
+   "from": "Respawn screen",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 38
+  },
+  {
+   "from": "Movement package: swimming, ledge pull-up, glide",
+   "to": "Phase A6",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 39
+  },
+  {
+   "from": "Ancient test stage",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Ancient test stage",
+   "to": "class:AncientActor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Ancient test stage",
+   "to": "doc:docs/pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 44
+  },
+  {
+   "from": "Phase A4.8",
+   "to": "Phase A4.9",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 47
+  },
+  {
+   "from": "Performance checks deferred to the final test before the alpha release",
+   "to": "Final performance test",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 48
+  },
+  {
+   "from": "Performance checks deferred to the final test before the alpha release",
+   "to": "doc:Documentation/progress/performance.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 49
+  },
+  {
+   "from": "Old test suites deleted 2026-09-29",
+   "to": "tools/check.py",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 50
+  },
+  {
+   "from": "tools/check.py",
+   "to": "code:tools/check.py",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 51
+  },
+  {
+   "from": "tools/check.py",
+   "to": "code:game/tests/test_terrain_v6.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 52
+  }
+ ]
+}

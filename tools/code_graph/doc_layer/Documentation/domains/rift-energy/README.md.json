@@ -1,0 +1,60 @@
+{
+ "source": "Documentation/domains/rift-energy/README.md",
+ "sha256": "e63197d72d2acb808a5217e72353ae2335731c64a5701305e696c1262b6afa06",
+ "summary": "Rift-energy domain overview: energy state, body-rift identity, shader-generated 3D tools, costs, cooldowns and the energy tree; separate from stamina.",
+ "nodes": [
+  {
+   "label": "Rift energy",
+   "kind": "system",
+   "line": 3,
+   "note": "Owns energy state, body-rift identity, shader-generated 3D tool manifestation, costs, cooldowns and the personal rift-energy progression tree."
+  },
+  {
+   "label": "Rift energy is separate from stamina and never substitutes for it",
+   "kind": "rule",
+   "line": 11,
+   "note": "Stamina and general health belong to player-state."
+  },
+  {
+   "label": "EnergyToolVisualSystem is a planned dedicated service",
+   "kind": "decision",
+   "line": 18,
+   "note": "Dedicated gameplay service plus EnergyToolVisualSystem rather than logic hidden in player.gd."
+  },
+  {
+   "label": "Energy tool visuals are real 3D mesh and shader output",
+   "kind": "rule",
+   "line": 19,
+   "note": "Shaders achieve the flat 2D-like look; 2D catalogue assets (icons, pickups, ground forms) never substitute for the active 3D tool mesh."
+  },
+  {
+   "label": "Every energy tool has its own design record in tool-designs",
+   "kind": "rule",
+   "line": 23,
+   "note": "No tool is final without its record and matching runtime/test evidence."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Every energy tool has its own design record in tool-designs",
+   "to": "doc:Documentation/domains/rift-energy/tool-designs/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "EnergyToolVisualSystem is a planned dedicated service",
+   "to": "Rift energy",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "Energy tool visuals are real 3D mesh and shader output",
+   "to": "EnergyToolVisualSystem is a planned dedicated service",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 19
+  }
+ ]
+}

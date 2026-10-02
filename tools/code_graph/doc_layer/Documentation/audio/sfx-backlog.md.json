@@ -1,0 +1,610 @@
+{
+ "source": "Documentation/audio/sfx-backlog.md",
+ "sha256": "b0bd7c5d14c4587ed6d60b8c90115700d43f08f4394c3eb90f78b68cdf7c6724",
+ "summary": "Open list of sounds the game still needs, grouped by waiting feature and technical follow-ups, with a dated log of finished sound work.",
+ "nodes": [
+  {
+   "label": "Every phase checks the sound backlog with the duskroot-audio skill",
+   "kind": "rule",
+   "line": 3,
+   "note": "New rows are added, finished rows move to Done; the catalogue (ids, prompts) lives in sfx-master-plan.md. Statuses: wire, gen, new, todo. Last check 2026-10-01."
+  },
+  {
+   "label": "Weather sounds W1-W8",
+   "kind": "feature",
+   "line": 22,
+   "note": "Thunder near/far, heavy rain, wind gust, snow drift are catalogued (wire). Storm state maps to heavy rain; thunder delayed by distance at 343 m/s (W4); snow and fog states in AmbienceDirector.WEATHER_OUTDOOR."
+  },
+  {
+   "label": "Lightning strike sounds",
+   "kind": "feature",
+   "line": 23,
+   "note": "New: strike on terrain/tree, charring crackle, fulgurite find; strike goes through the edit authority and WorldSounds reacts on terrain_edited."
+  },
+  {
+   "label": "Fog and rain detail sounds",
+   "kind": "feature",
+   "line": 24,
+   "note": "New: fog morning layer (maybe low-pass on the Ambience bus), rain rings on water, roof drips; positional near water and houses."
+  },
+  {
+   "label": "Cave ambience sounds",
+   "kind": "feature",
+   "line": 26,
+   "note": "sfx_cave_* catalogued (wire): cave depth selects the ambience family, reverb bus effect in caves, footsteps get the cave reverb. Part 4 of A4.8, the former A4.6."
+  },
+  {
+   "label": "Depth sounds for gorges, sinkholes and craters",
+   "kind": "feature",
+   "line": 27,
+   "note": "New: gorge wind loop, sinkhole collapse, deep echo; collapse through terrain_edited, gorge wind as ambience layer by terrain depth."
+  },
+  {
+   "label": "Co-op sounds",
+   "kind": "feature",
+   "line": 28,
+   "note": "New: player joined/left, chat message, command feedback, invite accepted; UI bus, warm style; remote players reuse footsteps/vox via replicated events."
+  },
+  {
+   "label": "World-change sounds need the edit position",
+   "kind": "rule",
+   "line": 52,
+   "note": "Needed for co-op (A5): add a position to terrain_edited / structures_changed results; today WorldSounds uses the local player position."
+  },
+  {
+   "label": "UI sounds are warm, never glassy",
+   "kind": "rule",
+   "line": 28,
+   "note": "UI-bus style rule referenced for co-op and A9 prompts; warm UI rework done 2026-09-30."
+  },
+  {
+   "label": "Map and compass sounds",
+   "kind": "feature",
+   "line": 29,
+   "note": "sfx_map_* open/close/reveal/table/compass already catalogued (wire); pin placed/removed is new."
+  },
+  {
+   "label": "Progression and element ability sounds",
+   "kind": "feature",
+   "line": 30,
+   "note": "New: energy tree unlock, ability cast and impact per element (8), terrain reactions; one family per element matching the Ancient timbres (sfx_mys_ancient_*)."
+  },
+  {
+   "label": "Creature catching and companion sounds",
+   "kind": "feature",
+   "line": 31,
+   "note": "New plus gen: catch throw/capture/success/fail, companion call/follow/field ability, sfx_cr_fox_purr (prio L); Ranger-style catching."
+  },
+  {
+   "label": "Dämmerkodex",
+   "kind": "entity",
+   "line": 32,
+   "note": "Book UI; sfx_codex_* open/close/page/tab/new entry already catalogued, only the hook is missing (A7)."
+  },
+  {
+   "label": "Village and NPC sounds",
+   "kind": "feature",
+   "line": 33,
+   "note": "sfx_vox_talk_* gibberish per dialogue line (one take, pitch from the NPC id), village ambience day/night, market bustle, trade confirm, NPC doors."
+  },
+  {
+   "label": "Crafting station sounds",
+   "kind": "feature",
+   "line": 35,
+   "note": "sfx_cft_* prio L rows exist (gen); furnace and cauldron as anchored loops."
+  },
+  {
+   "label": "Ancient sounds for sun, moon and star",
+   "kind": "feature",
+   "line": 36,
+   "note": "sfx_mys_ancient_sun/moon/star prio L (gen); these Ancients are teased later (§14)."
+  },
+  {
+   "label": "Avatars after the alpha release",
+   "kind": "decision",
+   "line": 37,
+   "note": "Avatar sounds (transform in/out per Ancient (8), idle aura loop) come after the alpha release (user 2026-09-30); plan §17."
+  },
+  {
+   "label": "Lamp, furniture and rift-site sounds",
+   "kind": "feature",
+   "line": 38,
+   "note": "Lamp on/off only once lamps are switchable; furniture batch 3/4 anchored loops; sfx_mys_rift_pulse and sfx_mys_remnant as positional emitters for rift spots and remnants (A3 world)."
+  },
+  {
+   "label": "Rift transition cue",
+   "kind": "feature",
+   "line": 42,
+   "note": "U1-U3 transitions (§16.8): one shared rift-transition cue (open/close) and respawn rift pull; plan says one rift style."
+  },
+  {
+   "label": "Swimming dive and surface sounds parked",
+   "kind": "open_question",
+   "line": 43,
+   "note": "Dive and surface are new; strokes (sfx_step_swim) and treading (sfx_step_tread) exist and are wired to the swim gait (2026-10-01); the swim mechanic itself is parked with the user."
+  },
+  {
+   "label": "Music playlists per context are the user's own music",
+   "kind": "decision",
+   "line": 45,
+   "note": "MusicDirector.PHASE_THEMES becomes lists (menu, day, night, biome, caves); music is the user's own."
+  },
+  {
+   "label": "Back sound set per Back entry",
+   "kind": "rule",
+   "line": 51,
+   "note": "Instead of keying on the entry name (name.ends_with(\"Back\") in MenuEntry), set press_sound = sfx_ui_back where Back entries are built."
+  },
+  {
+   "label": "Equal-power ambience crossfade",
+   "kind": "open_question",
+   "line": 53,
+   "note": "Linear weights dip about 6 dB mid-fade; switch to sqrt weights if audible."
+  },
+  {
+   "label": "Export smoke test of the JSON sound catalogue",
+   "kind": "rule",
+   "line": 54,
+   "note": "One test export at A9 at the latest to confirm sfx_catalogue.json ships on Windows, Linux and macOS."
+  },
+  {
+   "label": "Level pass after longer play sessions",
+   "kind": "open_question",
+   "line": 55,
+   "note": "Tune SfxCatalogue.CATEGORY_MIX with the user."
+  },
+  {
+   "label": "Creature sounds for co-op remote puppets",
+   "kind": "rule",
+   "line": 56,
+   "note": "FragmentMob plays hurt/death/strike in its authority methods; remote puppets need them from state or the struck/defeated signals (A5)."
+  },
+  {
+   "label": "Liquid sounds after edits",
+   "kind": "rule",
+   "line": 57,
+   "note": "LiquidSounds reads the generator's stream/lava cells, chunk falls and TerrainAsh.live_lava; when A4.8 lets water and lava follow edits, switch it to the A4.8 liquid query (the A4.8 session sends the API)."
+  },
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 26
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 28
+  },
+  {
+   "label": "Phase A5.5",
+   "kind": "phase",
+   "line": 29
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 30
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 31
+  },
+  {
+   "label": "Phase A7.5",
+   "kind": "phase",
+   "line": 33
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 44,
+   "note": "Closed Playtest: tutorial prompt and bug-report key confirm sounds (new, UI bus, warm style)."
+  },
+  {
+   "label": "Sylvaroth sound events",
+   "kind": "asset",
+   "line": 67,
+   "note": "2026-10-01, promo/dev test stage only: 17 events sfx_cr_sylv_*, 51 takes kept after user review; played positionally by AncientActor via character.json animation cues -> library.json cues."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 67,
+   "note": "Ancient on the dev/promo test stage; its crystal pulse cues sfx_cr_sylv_crystal."
+  },
+  {
+   "label": "Rifthollow movement sound batch",
+   "kind": "asset",
+   "line": 69,
+   "note": "2026-10-01: 5 events / 17 takes (wade step, swim stroke, tread, dissolve, assemble), user decision: no listening page, tested in the game. Player.body_sound became Player.body_event; body foley moved from FootstepDust to PlayerBodyFx."
+  },
+  {
+   "label": "Rifthollow strike sounds at the contact frame",
+   "kind": "decision",
+   "line": 66,
+   "note": "2026-09-30: strike plays sfx_act_punch_swing / sfx_act_punch_hit_body at the contact frame via RiftTool._release_slash (no Player.attack_started any more); 32 sit/rise/skid/chair/vocal events generated with user sign-off, played by Player.body_sound -> FootstepDust by GroundSurface."
+  },
+  {
+   "label": "Fragment mob sounds",
+   "kind": "asset",
+   "line": 64,
+   "note": "2026-09-30: Glutkaefer, Eisschnepfe, Kiesel-Molch state/impact/strike/hurt/death via CreatureVoice, slag puddle loop, status effect sounds in StatusFeedback, LiquidSounds loops; volcano ambience through the ash biome."
+  },
+  {
+   "label": "Liquid loops muffled at home, Eisschnepfe dive rush starts with the dive",
+   "kind": "decision",
+   "line": 65,
+   "note": "User answers 2026-09-30."
+  },
+  {
+   "label": "import_sfx.py preserves the committed catalogue",
+   "kind": "decision",
+   "line": 68,
+   "note": "2026-10-01: starts from the committed sfx_catalogue.json and provenance register, rebuilds only events with local takes, keeps others untouched, drops events whose plan row is gone; a worktree lacking other sessions' takes no longer loses their events."
+  },
+  {
+   "label": "Audio systems delivered 2026-09-30",
+   "kind": "system",
+   "line": 63,
+   "note": "638 Playtest takes imported; AudioDirector, AmbienceDirector, WorldSounds, footsteps, rift tool, fusion, panels, building, player feedback, menus, creatures, time-of-day music."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 66,
+   "note": "Player character whose clips (strike combo, sits, transitions, idles, movement) have their sounds in the Done log."
+  },
+  {
+   "label": "Eisschnepfe",
+   "kind": "entity",
+   "line": 65,
+   "note": "Fragment mob whose dive rush sound starts with the dive."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Every phase checks the sound backlog with the duskroot-audio skill",
+   "to": "code:.claude/skills/duskroot-audio/SKILL.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Every phase checks the sound backlog with the duskroot-audio skill",
+   "to": "doc:Documentation/audio/sfx-master-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "Weather sounds W1-W8",
+   "to": "class:AmbienceDirector",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Lightning strike sounds",
+   "to": "class:WorldSounds",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "Cave ambience sounds",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Depth sounds for gorges, sinkholes and craters",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "Co-op sounds",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "Co-op sounds",
+   "to": "class:WorldSounds",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "Co-op sounds",
+   "to": "UI sounds are warm, never glassy",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "World-change sounds need the edit position",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 52
+  },
+  {
+   "from": "World-change sounds need the edit position",
+   "to": "class:WorldSounds",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "Map and compass sounds",
+   "to": "Phase A5.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "Progression and element ability sounds",
+   "to": "Phase A6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 30
+  },
+  {
+   "from": "Creature catching and companion sounds",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "Dämmerkodex",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "Village and NPC sounds",
+   "to": "Phase A7.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Ancient sounds for sun, moon and star",
+   "to": "Sylvaroth sound events",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 36
+  },
+  {
+   "from": "Progression and element ability sounds",
+   "to": "Sylvaroth sound events",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 30
+  },
+  {
+   "from": "Swimming dive and surface sounds parked",
+   "to": "Rifthollow movement sound batch",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "Phase A9",
+   "to": "UI sounds are warm, never glassy",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 44
+  },
+  {
+   "from": "Music playlists per context are the user's own music",
+   "to": "class:MusicDirector",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 45
+  },
+  {
+   "from": "Back sound set per Back entry",
+   "to": "class:MenuEntry",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 51
+  },
+  {
+   "from": "Equal-power ambience crossfade",
+   "to": "class:AmbienceDirector",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 53
+  },
+  {
+   "from": "Export smoke test of the JSON sound catalogue",
+   "to": "Phase A9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 54
+  },
+  {
+   "from": "Export smoke test of the JSON sound catalogue",
+   "to": "class:SfxCatalogue",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 54
+  },
+  {
+   "from": "Level pass after longer play sessions",
+   "to": "class:SfxCatalogue",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 55
+  },
+  {
+   "from": "Creature sounds for co-op remote puppets",
+   "to": "class:FragmentMob",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 56
+  },
+  {
+   "from": "Creature sounds for co-op remote puppets",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 56
+  },
+  {
+   "from": "Liquid sounds after edits",
+   "to": "class:LiquidSounds",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "Liquid sounds after edits",
+   "to": "class:TerrainAsh",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "Liquid sounds after edits",
+   "to": "Phase A4.8",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "Sylvaroth sound events",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 67
+  },
+  {
+   "from": "Sylvaroth sound events",
+   "to": "class:AncientActor",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 67
+  },
+  {
+   "from": "Rifthollow movement sound batch",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 69
+  },
+  {
+   "from": "Rifthollow movement sound batch",
+   "to": "class:PlayerBodyFx",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 69
+  },
+  {
+   "from": "Rifthollow movement sound batch",
+   "to": "class:FootstepDust",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 69
+  },
+  {
+   "from": "Rifthollow strike sounds at the contact frame",
+   "to": "class:RiftTool",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 66
+  },
+  {
+   "from": "Rifthollow strike sounds at the contact frame",
+   "to": "class:FootstepDust",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 66
+  },
+  {
+   "from": "Rifthollow strike sounds at the contact frame",
+   "to": "class:GroundSurface",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 66
+  },
+  {
+   "from": "Rifthollow strike sounds at the contact frame",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 66
+  },
+  {
+   "from": "Fragment mob sounds",
+   "to": "class:FragmentMob",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 64
+  },
+  {
+   "from": "Fragment mob sounds",
+   "to": "class:CreatureVoice",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 64
+  },
+  {
+   "from": "Fragment mob sounds",
+   "to": "class:StatusFeedback",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 64
+  },
+  {
+   "from": "Fragment mob sounds",
+   "to": "class:LiquidSounds",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 64
+  },
+  {
+   "from": "Liquid loops muffled at home, Eisschnepfe dive rush starts with the dive",
+   "to": "Eisschnepfe",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 65
+  },
+  {
+   "from": "Eisschnepfe",
+   "to": "class:Eisschnepfe",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 65
+  },
+  {
+   "from": "Audio systems delivered 2026-09-30",
+   "to": "class:AudioDirector",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 63
+  },
+  {
+   "from": "Audio systems delivered 2026-09-30",
+   "to": "class:AmbienceDirector",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 63
+  },
+  {
+   "from": "Audio systems delivered 2026-09-30",
+   "to": "class:WorldSounds",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 63
+  }
+ ]
+}

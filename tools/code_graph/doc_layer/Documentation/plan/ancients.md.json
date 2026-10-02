@@ -1,0 +1,313 @@
+{
+ "source": "Documentation/plan/ancients.md",
+ "sha256": "90c4bb6ff8f778d867410f550f3de919ce931da082a80f1dd1a230fce4abfcc0",
+ "summary": "Decisions for the Ancients (element palette v2, rarity, matrix, alpha teasers and the post-alpha resonance system), section 14 of the former alpha plan.",
+ "nodes": [
+  {
+   "label": "Element palette v2",
+   "kind": "decision",
+   "line": 19,
+   "note": "Light and Shadow removed, Storm becomes Water, Earth and Water added. Base (selectable): nature, earth, water, flame, frost. Special (evolution only): sun, moon, star (user 2026-09-26)."
+  },
+  {
+   "label": "Sun, Moon and Star are extremely rare",
+   "kind": "decision",
+   "line": 20,
+   "note": "All three celestial elements are extremely rare and bound to lore; Slime spawns 0.9 % celestial instead of 6 %."
+  },
+  {
+   "label": "ElementMatrix",
+   "kind": "system",
+   "line": 21,
+   "note": "Rebuilt as v2: each terrestrial element beats two and yields to two; sun > moon > star > sun; first pass, balanced in A6."
+  },
+  {
+   "label": "Ancients are a teaser only in the alpha",
+   "kind": "decision",
+   "line": 22,
+   "note": "The full resonance system is documented but built after the alpha release (user 2026-09-30)."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 23,
+   "note": "Fragment of Sylvaroth, always nature; the former rare moon/star variants are gone."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 23,
+   "note": "Terrestrial Ancient of nature; the Moosling is its fragment."
+  },
+  {
+   "label": "Ancient models in Git LFS, built last",
+   "kind": "decision",
+   "line": 24,
+   "note": "Models live in Git LFS and are built last in the Blender queue, after animals and props."
+  },
+  {
+   "label": "Entity",
+   "kind": "system",
+   "line": 28,
+   "note": "Holds BASE_ELEMENTS, SPECIAL_ELEMENTS, ELEMENT_TINTS and LEGACY_ELEMENTS of palette v2."
+  },
+  {
+   "label": "RiftFx",
+   "kind": "system",
+   "line": 29,
+   "note": "RiftFx.STYLES got water and earth slashes in the palette-v2 pass."
+  },
+  {
+   "label": "AncientRegistry",
+   "kind": "system",
+   "line": 32,
+   "note": "Static canon of the Ancients, no Entities."
+  },
+  {
+   "label": "Phase A3",
+   "kind": "phase",
+   "line": 47,
+   "note": "Teaser phase: rift remnants carry the force signature of one Ancient and show a tier-1 line when taken; rare trace props."
+  },
+  {
+   "label": "Rift remnants carry an Ancient force signature",
+   "kind": "feature",
+   "line": 36,
+   "note": "Built 2026-09-26: remnants carry colour and glyph of the terrestrial Ancient of their biome; taking one shows a lore card with the next of three tier-1 lines, stored per player."
+  },
+  {
+   "label": "Ancient trace props",
+   "kind": "asset",
+   "line": 41,
+   "note": "Giant root, footprint in stone, frozen ruin shard, meteorite shard. Placement built, art requested from the Blender pipeline; they stay invisible until the art exists."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 48,
+   "note": "The element core in the energy tree names the player's force and its Ancient (tier-1 wording only)."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 49,
+   "note": "Moosling's Dämmerkodex entry hints at something very old; the Moosling reacts to Sylvaroth traces."
+  },
+  {
+   "label": "Phase A8",
+   "kind": "phase",
+   "line": 50,
+   "note": "A short silence/ambience cue near traces."
+  },
+  {
+   "label": "Store text mentions Ancients as a mystery only",
+   "kind": "decision",
+   "line": 51,
+   "note": "Moved from A9 to the alpha release together with the store page (user 2026-09-30)."
+  },
+  {
+   "label": "No Ancient appears in full before the alpha release",
+   "kind": "rule",
+   "line": 53,
+   "note": "Neither the closed Playtest nor the alpha release shows a manifestation, resonance values or dungeons."
+  },
+  {
+   "label": "Resonance manager",
+   "kind": "system",
+   "line": 58,
+   "note": "After the alpha release: per region a resonance value 0.0-1.0 per force, changed by player actions, persisted in the world, authority-validated like terrain edits."
+  },
+  {
+   "label": "World generation biased by resonance",
+   "kind": "feature",
+   "line": 63,
+   "note": "Resonance signatures and cross-force combinations bias world generation (e.g. nature+water lush forest, flame+earth volcanic rifts)."
+  },
+  {
+   "label": "Resonance dungeons",
+   "kind": "feature",
+   "line": 67,
+   "note": "Dungeons as resonance remnants in the caves layer (growing root network, living mountain, shifting waterways, non-euclidean star rooms)."
+  },
+  {
+   "label": "Fragment creatures for further forces",
+   "kind": "feature",
+   "line": 70,
+   "note": "Never mini-bosses; Glutkäfer, Eisschnepfe and Kiesel-Molch moved into the Alpha (user 2026-09-29)."
+  },
+  {
+   "label": "Consequences of supporting one force, no morality system",
+   "kind": "decision",
+   "line": 72,
+   "note": "Supporting one force can harm another (floods, blocked paths); no morality system."
+  },
+  {
+   "label": "Three-tier lore",
+   "kind": "feature",
+   "line": 74,
+   "note": "Three-tier lore content; tier 3 stays open."
+  },
+  {
+   "label": "Avatars",
+   "kind": "feature",
+   "line": 76,
+   "note": "The player's temporary resonance form of an Ancient (costume, crack colour, aura, signature skill), specified in the avatars plan."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Element palette v2",
+   "to": "doc:Documentation/domains/narrative-and-cultures/ancients.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "ElementMatrix",
+   "to": "Element palette v2",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Entity",
+   "to": "Element palette v2",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "RiftFx",
+   "to": "Element palette v2",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 29
+  },
+  {
+   "from": "AncientRegistry",
+   "to": "Element palette v2",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 32
+  },
+  {
+   "from": "Sun, Moon and Star are extremely rare",
+   "to": "Element palette v2",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 20
+  },
+  {
+   "from": "Moosling",
+   "to": "Sylvaroth",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "Rift remnants carry an Ancient force signature",
+   "to": "Phase A3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 47
+  },
+  {
+   "from": "Ancient trace props",
+   "to": "Phase A3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 47
+  },
+  {
+   "from": "Rift remnants carry an Ancient force signature",
+   "to": "Ancients are a teaser only in the alpha",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 47
+  },
+  {
+   "from": "Ancient trace props",
+   "to": "doc:Documentation/domains/narrative-and-cultures/ancient-traces-brief.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 42
+  },
+  {
+   "from": "Ancients are a teaser only in the alpha",
+   "to": "Phase A6",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 48
+  },
+  {
+   "from": "Ancients are a teaser only in the alpha",
+   "to": "Phase A7",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 49
+  },
+  {
+   "from": "Ancients are a teaser only in the alpha",
+   "to": "Phase A8",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 50
+  },
+  {
+   "from": "Store text mentions Ancients as a mystery only",
+   "to": "Ancients are a teaser only in the alpha",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 51
+  },
+  {
+   "from": "No Ancient appears in full before the alpha release",
+   "to": "Ancients are a teaser only in the alpha",
+   "relation": "rationale_for",
+   "confidence": "INFERRED",
+   "line": 53
+  },
+  {
+   "from": "World generation biased by resonance",
+   "to": "Resonance manager",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 63
+  },
+  {
+   "from": "Resonance dungeons",
+   "to": "Resonance manager",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 67
+  },
+  {
+   "from": "Fragment creatures for further forces",
+   "to": "class:Glutkaefer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "Fragment creatures for further forces",
+   "to": "class:Eisschnepfe",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "Fragment creatures for further forces",
+   "to": "class:Kieselmolch",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 71
+  },
+  {
+   "from": "Avatars",
+   "to": "doc:Documentation/plan/avatars.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 76
+  }
+ ]
+}

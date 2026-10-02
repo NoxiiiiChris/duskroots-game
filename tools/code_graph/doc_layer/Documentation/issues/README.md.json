@@ -1,0 +1,47 @@
+{
+ "source": "Documentation/issues/README.md",
+ "sha256": "a0f89f861b730c3a046d3f862cf0b07f7cce77deee5d05e4d3c2b84649178a05",
+ "summary": "Rules for recording issues: stable IDs, required fields, severity levels and the allowed status vocabulary.",
+ "nodes": [
+  {
+   "label": "Issues use stable IDs by domain",
+   "kind": "rule",
+   "line": 3,
+   "note": "Examples DOC-001, M1-001, NET-001; do not hide a failed check in a progress note."
+  },
+  {
+   "label": "Issue record fields",
+   "kind": "rule",
+   "line": 6,
+   "note": "ID/date, domain/milestone, status/severity, reproduction, expected/actual, cause, workaround, fix, regression test, remaining risk."
+  },
+  {
+   "label": "Severity levels P0 to P3",
+   "kind": "rule",
+   "line": 19,
+   "note": "P0 release blocker, P1 milestone blocker, P2 major functional defect, P3 minor or cosmetic."
+  },
+  {
+   "label": "Status vocabulary of six values",
+   "kind": "rule",
+   "line": 22,
+   "note": "Implemented, Partially Implemented, Planned, Blocked, Unknown, Deprecated; a validated resolution is Implemented and moves to resolved-issues.md."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Issue record fields",
+   "to": "Issues use stable IDs by domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "Status vocabulary of six values",
+   "to": "doc:Documentation/issues/resolved-issues.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 25
+  }
+ ]
+}

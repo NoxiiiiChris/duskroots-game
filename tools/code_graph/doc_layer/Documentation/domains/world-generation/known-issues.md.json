@@ -1,0 +1,80 @@
+{
+ "source": "Documentation/domains/world-generation/known-issues.md",
+ "sha256": "b3a9d42aed6f5b4f3f8757270038cc11b31431f0d456a05fb42c2117a1d877bb",
+ "summary": "Issue table of world generation (WORLD-001..008, MOB-001) with the Config integer-type inconsistency WORLD-008.",
+ "nodes": [
+  {
+   "label": "WORLD-008 Config rejects integer cell_metres",
+   "kind": "open_question",
+   "line": 3,
+   "note": "Config rejects integer cell_metres 1/2/4 while accepting floats 1.0/2.0/4.0; correction Planned; intentionally unchanged in the frozen source contract."
+  },
+  {
+   "label": "WORLD-001 Production terrain, streaming and persistence absent",
+   "kind": "open_question",
+   "line": 23,
+   "note": "Partially Implemented: isolated v1 macro/region height generation exists."
+  },
+  {
+   "label": "WORLD-002 Large-world streaming and memory limits unknown",
+   "kind": "open_question",
+   "line": 24
+  },
+  {
+   "label": "WORLD-004 Persisted generator-version compatibility Planned",
+   "kind": "open_question",
+   "line": 26
+  },
+  {
+   "label": "WORLD-005 Origin rebasing, production generator attachment and streaming Planned",
+   "kind": "open_question",
+   "line": 27,
+   "note": "R3 signed addresses, surfaces, connectors and bounded lifecycle pass focused tests."
+  },
+  {
+   "label": "WORLD-006 No semantic tile catalogue or resolver",
+   "kind": "open_question",
+   "line": 28
+  },
+  {
+   "label": "WORLD-007 Seed-only local-world catalogue and world selection",
+   "kind": "open_question",
+   "line": 29,
+   "note": "Listed as Planned and depending on accepted R4; no world-selection runtime in this document's view."
+  },
+  {
+   "label": "MOB-001 Moosling spawn integration as friendly M4 companion",
+   "kind": "open_question",
+   "line": 30,
+   "note": "Phase-gated until biome, navigation, persistence and streaming contracts are accepted."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 30
+  }
+ ],
+ "edges": [
+  {
+   "from": "WORLD-008 Config rejects integer cell_metres",
+   "to": "class:WorldGenerationConfig",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "WORLD-007 Seed-only local-world catalogue and world selection",
+   "to": "Phase R4",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "MOB-001 Moosling spawn integration as friendly M4 companion",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 30
+  }
+ ]
+}

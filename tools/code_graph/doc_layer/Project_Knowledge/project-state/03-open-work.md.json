@@ -1,0 +1,228 @@
+{
+ "source": "Project_Knowledge/project-state/03-open-work.md",
+ "sha256": "1279cd7d0ad0f8372faf3b2bfe21e1401787e110149422197cdca67c2d066a23",
+ "summary": "List of what is open right now (2026-09-30): A4.8 in progress, A4.9 next, the phase order to the alpha release and the open items per track.",
+ "nodes": [
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 8,
+   "note": "Depth, water and caves: in progress."
+  },
+  {
+   "label": "Cave mockup questions",
+   "kind": "open_question",
+   "line": 9,
+   "note": "Cave mockup questions of A4.8 are open."
+  },
+  {
+   "label": "Phase A4.9",
+   "kind": "phase",
+   "line": 10,
+   "note": "The rest of the magic and ash biomes: next, mockups first."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 11,
+   "note": "Co-op core."
+  },
+  {
+   "label": "Phase A5.5",
+   "kind": "phase",
+   "line": 11,
+   "note": "Map and compass."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 11,
+   "note": "Progression."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 11,
+   "note": "Creatures."
+  },
+  {
+   "label": "Phase A7.5",
+   "kind": "phase",
+   "line": 11,
+   "note": "Villages and NPCs."
+  },
+  {
+   "label": "Phase A8.5",
+   "kind": "phase",
+   "line": 12,
+   "note": "Visual finish."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 12,
+   "note": "Closed Playtest (Spring 2027)."
+  },
+  {
+   "label": "Final performance test",
+   "kind": "phase",
+   "line": 12,
+   "note": "Between the closed Playtest and the alpha release."
+  },
+  {
+   "label": "Alpha release",
+   "kind": "phase",
+   "line": 13,
+   "note": "Last step of the ordered plan."
+  },
+  {
+   "label": "Roadmap alpha-plan.md is the binding product plan",
+   "kind": "decision",
+   "line": 3,
+   "note": "The ordered plan with status, exit criteria and open questions per phase; this list only names what is open now."
+  },
+  {
+   "label": "Replace remaining tile-pack assets with own art before A9",
+   "kind": "feature",
+   "line": 18,
+   "note": "Props and world art track."
+  },
+  {
+   "label": "Basalt and slag props",
+   "kind": "asset",
+   "line": 17,
+   "note": "Props for A4.9."
+  },
+  {
+   "label": "Ash-field ground cover",
+   "kind": "feature",
+   "line": 19,
+   "note": "Ground-cover track, A4.9."
+  },
+  {
+   "label": "Ruins as Blender props",
+   "kind": "open_question",
+   "line": 28,
+   "note": "Carried over from A4.7, not decided; mockups first."
+  },
+  {
+   "label": "Material warm-up at world start",
+   "kind": "open_question",
+   "line": 28,
+   "note": "Carried over from A4.7, not decided."
+  },
+  {
+   "label": "Starter reachability for A7",
+   "kind": "open_question",
+   "line": 29,
+   "note": "Carried over from A4.7, not decided."
+  },
+  {
+   "label": "Gamepad binding for the wave emote",
+   "kind": "open_question",
+   "line": 20,
+   "note": "Key V today; later an emote wheel."
+  },
+  {
+   "label": "Sleep clip for Rifthollow",
+   "kind": "open_question",
+   "line": 22,
+   "note": "Whether a sleep clip comes; the dead sleeping state was removed."
+  },
+  {
+   "label": "Creature re-render for A7",
+   "kind": "open_question",
+   "line": 22,
+   "note": "Creatures and animation track."
+  },
+  {
+   "label": "Sylvaroth stage integration awaits merge OK",
+   "kind": "open_question",
+   "line": 24,
+   "note": "Then TikTok clip 05 on the stage (only the Ancient visible); the other seven Ancients follow; Ancients teasers, models last."
+  },
+  {
+   "label": "TikTok clip 03 awaits capture release",
+   "kind": "open_question",
+   "line": 27,
+   "note": "Promo track: clip 03 waits for the user's capture release."
+  },
+  {
+   "label": "Performance checks deferred to the final test before the alpha release",
+   "kind": "decision",
+   "line": 30,
+   "note": "Deferred to the final test between the closed Playtest and the alpha release."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 24,
+   "note": "First Ancient on the test stage."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Cave mockup questions",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "Basalt and slag props",
+   "to": "Phase A4.9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Ash-field ground cover",
+   "to": "Phase A4.9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Phase A4.8",
+   "to": "Phase A4.9",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 10
+  },
+  {
+   "from": "Phase A9",
+   "to": "Final performance test",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Final performance test",
+   "to": "Alpha release",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Roadmap alpha-plan.md is the binding product plan",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Performance checks deferred to the final test before the alpha release",
+   "to": "doc:Documentation/progress/performance.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "Sylvaroth stage integration awaits merge OK",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 24
+  }
+ ]
+}

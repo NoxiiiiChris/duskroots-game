@@ -1,0 +1,34 @@
+{
+ "source": "Documentation/domains/farming/known-issues.md",
+ "sha256": "f21acc0c13a8951e6ec6bcf32a8b71d81d3c32c1f3a570d690570e45b70db7b9",
+ "summary": "Open farming issues: not driven by rift-energy tool actions, no post-inventory resource/harvest contract.",
+ "nodes": [
+  {
+   "label": "Farming is not yet driven by rift-energy tool actions",
+   "kind": "open_question",
+   "line": 6,
+   "note": "FARM-002, Planned."
+  },
+  {
+   "label": "Post-inventory resource ownership and harvest-output contract not designed",
+   "kind": "open_question",
+   "line": 7,
+   "note": "FARM-003, Planned; FARM-001 notes legacy inventory-coupled farming was removed in R2."
+  },
+  {
+   "label": "Phase M3",
+   "kind": "phase",
+   "line": 5,
+   "note": "M3 needs new ownership contracts for farming."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Post-inventory resource ownership and harvest-output contract not designed",
+   "to": "Phase M3",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 5
+  }
+ ]
+}
