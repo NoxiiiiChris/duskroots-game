@@ -140,6 +140,15 @@ are out of scope. Looks approved on mockups ("Passt, so bauen").
 - The hum of the glowing parts: one event `sfx_mys_ruin_hum`, signed off by
   the user, played by `RuinSounds` at the nearest glowing piece (sound
   backlog, done log).
+- The user looked at the merged state in the running game (2026-10-02, late
+  evening; plants at the doubled density, ruins): "Hat alles gepasst."
+- Stone steps on the plaza (follow-up, 2026-10-02): a headless check on the
+  gate site, composed as `capture_ruin_sites.gd --stage` does, in grass and
+  in snow: `GroundSurface.at` answers stone at the plaza's centre and at
+  eight points 0.2 m inside its rim, the biome's surface (grass, snow) at
+  eight points 1 m outside it, and the ground's own surface again when the
+  plaza is hidden; the stone step and the stone sit, rise and skid events
+  build. One Sonnet code review, no finding to fix.
 - Known cost, left for the final performance test
   ([performance.md](performance.md)): the search for a site's ground reads a
   few hundred terrain cells on the main thread once per site (measured 45 to
@@ -150,6 +159,11 @@ are out of scope. Looks approved on mockups ("Passt, so bauen").
 - Follow-ups, not started: recolour the existing rocks to the ruins' stone
   (user 2026-10-01; mockup first; recorded in the cover and props queue);
   fitting plants for stone, snow, desert and ash (user 2026-10-02; mockups
-  first; no session yet); stone steps on the plaza (sound backlog).
+  first; no session yet).
+- Stone steps on the plaza are done (2026-10-02). Seen on the way and asked,
+  not changed: the puff under a foot keeps the biome's colours on the paving
+  (`Footfalls.ground_colours` knows neither paving nor plates), and the
+  paving in snow and swamp is still trudged (`WorldGait` reads the biome:
+  85 % speed, the trudge clip, kicked-up snow), though no snow lies on it.
 - Six of the 20 bare rubble sprites stand at 55 to 64 % foot in the stone
   cover check: over its 50 % gate, under the props queue's 65 % target.

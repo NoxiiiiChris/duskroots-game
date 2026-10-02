@@ -293,6 +293,11 @@ binding:
   (user 2026-10-02). It is a row in the sound backlog and is generated only
   after the user's release. Steps on the plaza sound like stone: a follow-up
   task in the sound backlog (user 2026-10-02), not part of this package.
+  Done 2026-10-02: `GroundSurface.at` answers stone on paving
+  (`GroundCoverProps.on_paving`), after water and a structure plate or floor
+  and before a built terrain material and the biome, so the steps and
+  landings of the player and of every mob and the player's sit, rise and
+  skid sounds use the existing stone takes on the plaza; no new sound.
 - **The plaza in deep snow** lies in a shallow hollow: the snow layer ends
   just outside the paving (user 2026-10-02: "Passt so").
 

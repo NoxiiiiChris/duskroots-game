@@ -3,9 +3,13 @@ extends RefCounted
 ## Acoustic surface under a world position (A8): one of the ten footstep
 ## surfaces of the SFX catalogue (grass, earth, stone, gravel, sand, snow,
 ## mud, water, wood, ash). Water wins, then a structure plate or floor, then
-## a built terrain material, then the biome's natural ground.
+## a world prop's paving (a ruin's plaza: it lies on the ground, over the
+## biome's snow, sand or ash), then a built terrain material, then the
+## biome's natural ground.
 
 const FALLBACK := "grass"
+## Surface of a world prop's paving (GroundCoverProps.PAVED_GROUP).
+const PAVING_SURFACE := "stone"
 const MATERIAL_SURFACE := {
 	"earth": "earth", "clay": "earth", "fibre": "earth",
 	"stone": "stone", "cobblestone": "stone", "stone_brick": "stone", "brick": "stone",
@@ -29,6 +33,7 @@ static func at(world: GeneratedWorld, position: Vector3) -> String:
 	if world.builds!=null:
 		var floor := HousingRooms.floor_at(world.builds,position)
 		if floor!=terrain_top: return MATERIAL_SURFACE.get(world.builds.top_material(column,floor),FALLBACK)
+	if world.is_inside_tree() and GroundCoverProps.on_paving(world.get_tree(),position): return PAVING_SURFACE
 	var built := world.edits.top_material(column)
 	if built>0: return MATERIAL_SURFACE.get(MaterialRegistry.id_of(built),FALLBACK)
 	return BIOME_SURFACE.get(str(world.cell_at(position.x,position.z).get("biome",FALLBACK)),FALLBACK)

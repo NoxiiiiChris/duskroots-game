@@ -295,7 +295,7 @@ Parallel work outside the phases, each in its own lane.
 
 Session: Ground cover for the next biome (swamp reeds first), which also runs the props queue.
 
-Status: The binding C+ look for all props; props of all six generated biomes and the structures rule are in main. Props sit in the ground (user-approved 2026-10-02): the seat check contour_seat.py measures how high a sprite's bottom contour hangs above the ground and sorts sprites into seated, check and hangs; new low props have to be seated on every turn and cap. World props batch 1 (ruins and nature fillers, incl. the magic variants; rubble seated; the hum of the glowing parts) is in main since 2026-10-02.
+Status: The binding C+ look for all props; props of all six generated biomes and the structures rule are in main. Props sit in the ground (user-approved 2026-10-02): the seat check contour_seat.py measures how high a sprite's bottom contour hangs above the ground and sorts sprites into seated, check and hangs; new low props have to be seated on every turn and cap. World props batch 1 (ruins and nature fillers, incl. the magic variants; rubble seated; the hum of the glowing parts) is in main since 2026-10-02. Steps on the ruin plaza sound like stone (2026-10-02; the existing stone takes, no new sound).
 
 Queue:
 
@@ -306,7 +306,6 @@ Queue:
 - Optional later (carried over from A4.7): foot rubble and rim tufts as scattered modules.
 - Recolour the existing rocks to the ruins' stone (user 2026-10-01; mockup first).
 - Fitting plants for stone, snow, desert and ash (user 2026-10-02; follow-up package, mockups first).
-- Stone steps on the ruin plaza (sound backlog; user 2026-10-02: a follow-up task).
 
 ### Ground cover
 

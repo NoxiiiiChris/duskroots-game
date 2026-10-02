@@ -11,8 +11,9 @@ what is open right now.
 - World props batch 1 (ruins and nature fillers): in main since 2026-10-02.
   Follow-ups, not started: recolour the existing rocks to the ruins' stone
   (mockup first; in the cover and props queue), fitting plants for stone,
-  snow, desert and ash (mockups first), stone steps on the plaza (sound
-  backlog).
+  snow, desert and ash (mockups first). Stone steps on the plaza are done
+  (2026-10-02); asked: the puff colours on the paving and trudging over the
+  paving in snow and swamp.
 - Then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures,
   A7.5 villages and NPCs, A8.5 visual finish, A9 closed Playtest (Spring
   2027), the final performance test, the alpha release.
