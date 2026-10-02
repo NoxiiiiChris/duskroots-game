@@ -50,6 +50,7 @@ import colorsys
 import hashlib
 import json
 import math
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -158,18 +159,19 @@ CRYSTAL_GREYS = [(58, 62, 78), (104, 110, 128), (158, 166, 184), (206, 214, 228)
 BIOME_FORCE = {"grass": "nature", "grove": "nature", "forest": "nature", "swamp": "nature", "magic": "nature",
                "stone": "earth", "beach": "water", "desert": "flame", "snow": "frost", "ash": "flame"}
 
-# User decisions 2026-09-27: tree heights like the pack, tree biomes.
+# User decisions 2026-09-27: tree heights like the pack, tree biomes. Trees
+# 5, 15, 16 and bush 44 left on 2026-10-02 for self-modelled ones (the birch,
+# the bare trees, the berry bush of tree_props.py).
 TREES = {
     0: (8.0, ["forest", "stone"]), 1: (6.5, ["forest", "stone", "snow"]), 2: (7.0, ["snow"]),
-    3: (6.0, ["grass", "forest"]), 4: (6.0, ["grass", "forest"]), 5: (6.5, ["grass", "forest"]),
+    3: (6.0, ["grass", "forest"]), 4: (6.0, ["grass", "forest"]),
     6: (6.0, ["swamp"]), 7: (5.5, ["grove"]), 8: (5.0, ["grass"]), 9: (5.0, ["grass"]),
     10: (5.5, ["grove"]), 11: (5.5, ["grove"]), 12: (5.5, ["grove"]), 13: (5.5, ["grove"]),
-    14: (6.5, ["magic"]), 15: (5.0, ["stone", "desert", "swamp"]), 16: (5.0, ["desert"]),
-    17: (6.5, ["swamp"]), 18: (6.5, ["magic"]), 19: (6.0, ["magic"]),
+    14: (6.5, ["magic"]), 17: (6.5, ["swamp"]), 18: (6.5, ["magic"]), 19: (6.0, ["magic"]),
 }
 # rocks_bushes: bushes, crystal rocks, rock + plant groups (moss/swamp only).
 # Bushes: (height in metres like the pack's 1-3 m bushes, biomes).
-BUSHES = {44: (1.0, ["grass", "forest", "swamp", "stone"]), 45: (1.4, ["grass", "grove", "magic"]),
+BUSHES = {45: (1.4, ["grass", "grove", "magic"]),
           51: (1.3, ["grass", "grove", "magic"]), 53: (1.1, ["forest", "swamp"]), 55: (1.6, ["grass", "grove"]),
           56: (0.9, ["forest", "swamp", "snow"])}
 CRYSTALS = [0, 14, 18, 26, 31, 36, 37, 39, 46, 50]
@@ -217,6 +219,10 @@ PACK_WEIGHTS = {
 # Biomes without pack props that take another biome's rocks and crystals at the same weights, no plants
 # (the ash fields of the fragment mobs, user 2026-09-29).
 ROCKS_LIKE = {"ash": "stone"}
+# Categories whose main-layer props share a biome's pack weight sum across every tool that builds them.
+SHARED = ("tree", "bush")
+TURN_SUFFIX = re.compile(r"_r\d+$")
+WEIGHT_MAX = 100          # WorldPropCatalog's limit for a scatter weight
 # Catalogue fields a partial build (--only) takes over from the existing entry.
 PARTIAL_KEEPS = ("biomes", "crystal_elements")
 
@@ -991,6 +997,7 @@ def post(jobs: list[dict], partial: bool = False) -> None:
     else:
         ids = {e["id"] for e in entries}
         registry["props"] = [p for p in registry["props"] if p["id"] not in ids] + entries
+    share_pack_weights(registry["props"])
     REGISTRY.write_text(json.dumps(registry, indent=2) + "\n")
     provenance_path.write_text(json.dumps(provenance, indent=2) + "\n")
     if trace_provenance["assets"]:
@@ -1001,10 +1008,37 @@ def post(jobs: list[dict], partial: bool = False) -> None:
     sheets(built)
 
 
+def share_pack_weights(props: list[dict]) -> None:
+    """Every main-layer tree and bush of a biome, whichever tool built it,
+    shares the pack's weight sum of its category there: equal per model, a
+    model's share split over its turns (ids ending in `_r<k>`), whole
+    numbers by largest remainder, at least 1 (so more sprites than the sum
+    holds exceed it). A prop is in a biome when its `biomes` gives it a
+    weight above 0; a biome without a pack sum keeps the weights it was given."""
+    for biome, sums in PACK_WEIGHTS.items():
+        for category in SHARED:
+            members = [p for p in props if p["category"] == category and p.get("layer", "main") == "main"
+                       and p["biomes"].get(biome)]
+            if not members or not sums.get(category):
+                continue
+            turns = Counter(TURN_SUFFIX.sub("", p["id"]) for p in members)
+            ideal = {p["id"]: sums[category] / len(turns) / turns[TURN_SUFFIX.sub("", p["id"])] for p in members}
+            weight = {stem: max(1, int(share)) for stem, share in ideal.items()}
+            # A share below 1 is already rounded up: it takes none of the remainder.
+            ranked = sorted((stem for stem in ideal if ideal[stem] >= 1.0),
+                            key=lambda stem: (int(ideal[stem]) - ideal[stem],
+                                              hashlib.sha1(f"{biome}:{stem}".encode()).hexdigest()))
+            for stem in ranked[:max(0, sums[category] - sum(weight.values()))]:
+                weight[stem] += 1
+            for p in members:
+                p["biomes"] = {**p["biomes"], biome: min(WEIGHT_MAX, weight[p["id"]])}
+
+
 def catalogue_entries(built: dict) -> list[dict]:
-    """Biome weights: per biome and category the new props share the pack's
-    weight sum (PACK_WEIGHTS); rocks use a subset per biome sized to that
-    sum; crystal rocks take CRYSTAL_SHARE of the rock weight in their biomes."""
+    """Biome weights: rocks share the pack's weight sum (PACK_WEIGHTS) in a
+    subset per biome sized to that sum; crystal rocks take CRYSTAL_SHARE of
+    the rock weight in their biomes; trees and bushes only name their biomes
+    (weight 1), share_pack_weights sets their weights."""
     sums = {biome: Counter(weights) for biome, weights in PACK_WEIGHTS.items()}
     members: dict = {}   # (biome, category) -> [stem]
     for stem, b in built.items():
@@ -1030,11 +1064,15 @@ def catalogue_entries(built: dict) -> list[dict]:
             total = max(len(stems), round(total * CRYSTAL_SHARE.get(biome, 0.0)))
         if total <= 0:
             continue
+        if key in SHARED:
+            for stem in stems:
+                weights[stem][biome] = 1
+            continue
         if key == "rock":
             # A stable subset per biome, about two weight units per rock.
             count = max(3, min(len(stems), round(total / 2)))
             stems = sorted(stems, key=lambda s: hashlib.sha1(f"{biome}:{s}".encode()).hexdigest())[:count]
-        each = max(1, min(100, round(total / len(stems))))
+        each = max(1, min(WEIGHT_MAX, round(total / len(stems))))
         for stem in stems:
             weights[stem][biome] = each
     for stem, b in built.items():

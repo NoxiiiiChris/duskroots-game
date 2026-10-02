@@ -117,15 +117,6 @@
       "sha256": "446fd83b581e7f5dc1c9750c9b669893383c52a03ce5f17a03bc59d04dfd67e0",
       "height_m": 6.0
     },
-    "bp_tree_05": {
-      "object": "trees_05",
-      "size": [
-        122,
-        134
-      ],
-      "sha256": "49b762b329ff6d55b29f7e018ca2db25604a522b528885e5e7c9a1db53a51219",
-      "height_m": 6.5
-    },
     "bp_tree_06": {
       "object": "trees_06",
       "size": [
@@ -206,24 +197,6 @@
       ],
       "sha256": "4c75f6e3065e00b61c1c5ab0f55d02b82505c8de0e8e259db71c2bfb64978a8f",
       "height_m": 6.5
-    },
-    "bp_tree_15": {
-      "object": "trees_15",
-      "size": [
-        109,
-        128
-      ],
-      "sha256": "2749a8e0d50190f8ebb3110fb8122615e9208fbf1b16396da50b9809aaaaf190",
-      "height_m": 5.0
-    },
-    "bp_tree_16": {
-      "object": "trees_16",
-      "size": [
-        104,
-        125
-      ],
-      "sha256": "b66ee89e4a2d1d85c87d6e2d47df0982f0a0cff3fc55c024154472d7cc91dda9",
-      "height_m": 5.0
     },
     "bp_tree_17": {
       "object": "trees_17",
@@ -1882,15 +1855,6 @@
       ],
       "sha256": "09439936b0db205fef73732016042fe8ddc33f76677e91c712ba191306b262ff",
       "height_m": 1.694
-    },
-    "bp_bush_44": {
-      "object": "rocks_bushes_44",
-      "size": [
-        40,
-        36
-      ],
-      "sha256": "0181212944dfbfd452b1c0e80ce58ed1ab0ade08577b33028234b7e496665489",
-      "height_m": 1.0
     },
     "bp_bush_45": {
       "object": "rocks_bushes_45",

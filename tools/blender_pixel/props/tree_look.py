@@ -21,8 +21,9 @@ Trunk and roots keep the C+ look of world_props.stylise with the frontal
 light, darkened where the crown shades them.
 
 `LOOKS` holds the two looks the user chose on mockups (clear clumps for
-broadleaf trees, a calmer build-up with more lights for conifers), `TREES`
-the reworked trees with their look and their own values.
+broadleaf trees, a calmer build-up with more lights for conifers),
+`REWORKED` the re-rendered trees with their look and their own values. The
+self-modelled trees (`tree_props.py`) bring their looks with them.
 """
 from __future__ import annotations
 
@@ -66,6 +67,8 @@ CLOSE_LEAD = 2            # lead (of 8 neighbours) a majority needs to overrule 
 BLUR_REACH = 3            # a blur kernel reaches this many radii
 FOOT_DARKEN = 0.78        # ground contact of a tone outside its ramp (world_props.stylise)
 MIN_DEPTH_M = 0.01        # depth range a flat model is given at least (world_props.stylise)
+ACCENT_NEAR = 3000        # squared sRGB distance within which a crown colour is one of a look's accents
+BARK_NEAR = 150           # squared sRGB distance within which a colour is one of a look's bark tones
 # Leaf ramp, dark to light without the base tone: hue it leans to, the lean
 # and its gain per unit of a look's "ramp", the value factor and its gain,
 # the saturation added and its gain.
@@ -76,7 +79,12 @@ LEAF_RAMP = [(wp.SHADOW_HUE, 0.1, 0.34, 0.27, 0.0, 0.16, 0.0), (wp.SHADOW_HUE, 0
 # "up" the up-facing share inside the clump light (the rest is the top
 # light), "ramp" the hue swing of the leaf ramp (LEAF_RAMP), "colours" the
 # leaf colours a crown keeps, "cuts" the light quantiles between the four
-# tones, "lift" a value factor and a saturation offset on the leaf colours.
+# tones, "lift" a value factor and a saturation offset on the leaf colours,
+# "texture" (self-modelled trees with a leaf pattern): the crown takes a tone
+# step from its pattern's lights and darks, as bark does; "bark_clusters":
+# the trunk's material colours are found apart from the crown's (a patterned
+# trunk); "accents": colours a crown keeps beside its leaf colours (berries);
+# "bark_tones": the tones of a trunk whose hue is not a bark brown.
 LOOKS = {
     # Clear clumps (mockup variant 2).
     "leaf": {"form": 0.35, "up": 0.5, "ramp": 1.0, "colours": 2, "cuts": (0.15, 0.42, 0.72), "lift": (1.08, 0.08)},
@@ -132,11 +140,28 @@ def leaf_ramp(colour: Colour, strength: float) -> list[Colour]:
     return tones[:-1] + [tuple(colour), light]
 
 
-def foliage(px: dict, crown_from: float) -> set[Pixel]:
-    """The crown's pixels: above `crown_from` (share of the tree height)
-    everything that is not bark; grey only up in the tree. A pixel then
-    follows a clear majority of its neighbours (twice)."""
-    leaf = {p: v["height"] >= crown_from and not is_bark(v["albedo"])
+def apart(colour: Colour, other: Colour) -> int:
+    """Squared sRGB distance of two colours."""
+    return sum((a - b) ** 2 for a, b in zip(colour, other))
+
+
+def is_trunk(colour: Colour, look: dict) -> bool:
+    """Bark by its hue, or one of the look's own bark tones (a pale, lilac or charred trunk)."""
+    return is_bark(colour) or any(apart(colour, tone) < BARK_NEAR for tone in look.get("bark_tones", ()))
+
+
+def is_accent(colour: Colour, look: dict) -> bool:
+    """One of the colours the look's crown keeps beside its leaf colours."""
+    return any(apart(colour, accent) < ACCENT_NEAR for accent in look.get("accents", ()))
+
+
+def foliage(px: dict, look: dict) -> set[Pixel]:
+    """The crown's pixels: above the look's "crown_from" (share of the tree
+    height) everything that is not trunk; grey only up in the tree. A pixel
+    then follows a clear majority of its neighbours (twice)."""
+    crown_from = look.get("crown_from", 0.0)
+    trunk = {colour: is_trunk(colour, look) for colour in {v["albedo"] for v in px.values()}}
+    leaf = {p: v["height"] >= crown_from and not trunk[v["albedo"]]
             and (not is_grey(v["albedo"]) or v["height"] > GREY_LEAF_HEIGHT) for p, v in px.items()}
     for _ in range(CLOSE_PASSES):
         closed = {}
@@ -204,19 +229,33 @@ def spread(values: list[float]) -> Callable[[float], float]:
     return lambda v: min(1.0, max(0.0, (v - low) / max(high - low, 1e-6)))
 
 
+def material_clusters(px: dict, pixels: list[Pixel], count: int, first: int = 0) -> dict[Pixel, int]:
+    """The material colour cluster of each of `pixels` (median cut of their albedo), numbered from `first`."""
+    from PIL import Image
+    if not pixels:
+        return {}
+    strip = Image.new("RGB", (len(pixels), 1))
+    strip.putdata([wp.normalised(px[p]["albedo"]) for p in pixels])
+    quant = strip.quantize(colors=count, method=Image.MEDIANCUT)
+    return {p: first + k for p, k in zip(pixels, quant.get_flattened_data() if hasattr(quant, "get_flattened_data")
+                                         else quant.getdata())}
+
+
 def stylise(px: dict, size: int, depth_m: float, height_m: float, look: dict) -> Image.Image:
     """The tree's art from its passes (`px` of wp.load_passes with the top light)."""
     from PIL import Image
     pixels = list(px)
     if any(v["toplight"] is None for v in px.values()):
         raise SystemExit("A reworked tree has no toplight pass: build it without --post-only")
-    leaf = foliage(px, look.get("crown_from", 0.0))
+    leaf = foliage(px, look)
     leaf_px = [p for p in pixels if p in leaf]
     bark_px = [p for p in pixels if p not in leaf]
-    strip = Image.new("RGB", (len(pixels), 1))
-    strip.putdata([wp.normalised(px[p]["albedo"]) for p in pixels])
-    quant = strip.quantize(colors=wp.TREE_CLUSTERS, method=Image.MEDIANCUT)
-    index = dict(zip(pixels, quant.get_flattened_data() if hasattr(quant, "get_flattened_data") else quant.getdata()))
+    if look.get("bark_clusters"):
+        # A patterned trunk keeps its own colours beside a crown of many leaf tones.
+        index = {**material_clusters(px, leaf_px, wp.TREE_CLUSTERS),
+                 **material_clusters(px, bark_px, look["bark_clusters"], wp.TREE_CLUSTERS)}
+    else:
+        index = material_clusters(px, pixels, wp.TREE_CLUSTERS)
     bases = {}
     for k in set(index.values()):
         members = sorted((px[p]["albedo"] for p in pixels if index[p] == k), key=wp.luma)
@@ -226,9 +265,10 @@ def stylise(px: dict, size: int, depth_m: float, height_m: float, look: dict) ->
     kept = [k for k, _ in used.most_common() if not is_bark(bases[k]) and not is_grey(bases[k])][:look["colours"]]
     if look.get("snow"):
         kept += [k for k in used if is_snow(bases[k])]
+    kept += [k for k in used if k not in kept and is_accent(bases[k], look)]
     if not kept:
         kept = [used.most_common(1)[0][0]] if used else []
-    joined = {k: k if k in kept else min(kept, key=lambda j: sum((a - b) ** 2 for a, b in zip(bases[k], bases[j])))
+    joined = {k: k if k in kept else min(kept, key=lambda j: apart(bases[k], bases[j]))
               for k in used}
     lift = look["lift"]
     leaf_ramps = {k: wp.ramp(bases[k]) if is_snow(bases[k])
@@ -248,15 +288,16 @@ def stylise(px: dict, size: int, depth_m: float, height_m: float, look: dict) ->
     leaf_values, bark_values = sorted(value[p] for p in leaf_px), sorted(value[p] for p in bark_px)
     cuts = {True: [quantile(leaf_values, q) for q in look["cuts"]] if leaf_px else [],
             False: [quantile(bark_values, q) for q in wp.CUTS] if bark_px else []}
-    lum = {p: wp.luma(px[p]["albedo"]) for p in bark_px}
+    textured = look.get("texture", False)
+    lum = {p: wp.luma(px[p]["albedo"]) for p in (pixels if textured else bark_px)}
     art = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     out = art.load()
     tone_ramp = {}
     for p in pixels:
         x, y = p
         step = sum(1 for c in cuts[p in leaf] if value[p] > c)
-        if p not in leaf:
-            # Bark keeps its texture detail (world_props.stylise).
+        if p not in leaf or textured:
+            # Bark keeps its texture detail (world_props.stylise); a crown only when its leaves carry a pattern.
             near = [lum[q] for q in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)) if q in lum]
             local = sum(near) / len(near) if near else lum[p]
             step += 1 if lum[p] > local + wp.HIGHPASS else -1 if lum[p] < local - wp.HIGHPASS else 0

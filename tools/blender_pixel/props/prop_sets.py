@@ -1,8 +1,8 @@
-"""Self-modelled world prop sets (ruins, flora): the shared build steps.
+"""Self-modelled world prop sets (ruins, flora, woodland): the shared build steps.
 
-A set tool (`ruin_props.py`, `flora_props.py`) writes its patterns, models
-its props in Blender at real metric size (`model_kit.py`, at most 10k
-triangles per prop), exports `art/blender/props/<set>/source/<set>_split.glb`
+A set tool (`ruin_props.py`, `flora_props.py`, `tree_props.py`) writes its
+patterns, models its props in Blender at real metric size (`model_kit.py`, at
+most 10k triangles per prop; trees have no limit, user 2026-10-02), exports `art/blender/props/<set>/source/<set>_split.glb`
 (+ `.json`) and hands its `PropSet` and prop table to `build`:
 
     python3 tools/blender_pixel/props/<set tool>.py build [--post-only] [--review-only] [--only id,id]
@@ -23,8 +23,12 @@ sheet `build/props/<set>/sheet_<set>.png`.
 Prop table, id -> spec:
   object     model object (default `<set>_<id>`)
   objects    {cap: object}: another model under some caps (overgrown variants)
-  stylise    C+ category of `world_props.stylise` ("rock": stone, "bush": plants)
-  category   catalogue category (`WorldPropCatalog.CATEGORIES`)
+  stylise    C+ category of `world_props.stylise` ("rock": stone, "bush": plants,
+             "tree": a tree with a `look`)
+  look       tree look values (`tree_look.stylise` instead of the C+ post: a
+             crown lit from the upper left, no caps, no glow faces)
+  category   catalogue category (`WorldPropCatalog.CATEGORIES`); a "tree"
+             collides with its trunk, not its crown
   caps       biome caps, one sprite each (default: one sprite, no cap)
   grey_caps  caps under which hewn stone takes the game's stone tones
              (GREY_LOOK) instead of its own blue-grey
@@ -42,9 +46,11 @@ Prop table, id -> spec:
   footprint  without solids: [width, depth] m along the screen axes (default:
              measured); None: not solid
   wind       sway strength (plants)
+  depth_strength  share of the sprite's depth the lighting uses (default 1)
   layer      scatter layer (default main)
   biomes     {biome: scatter weight} of the sprite without a cap (default
-             none: placed, not scattered)
+             none: placed, not scattered); main-layer trees and bushes only
+             name their biomes, `world_props.share_pack_weights` sets the weights
   cap_weights  {cap: scatter weight} of a capped sprite in its cap's biomes
 
 Biomes: the registry's biome table (`tools/tile_pack/catalog.py`) names each
@@ -70,6 +76,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tree_look  # noqa: E402
 import world_props as wp  # noqa: E402
 
 REPO = wp.REPO
@@ -304,6 +311,8 @@ def jobs_for(pset: PropSet, table: dict) -> list[dict]:
                 jobs[obj + render] = {"set": pset.name, "source": str(pset.glb.relative_to(REPO)), "object": obj,
                                       "render_name": obj + render, "category": spec["stylise"],
                                       "height": index[obj]["height"], "yaw_deg": yaw, "pivot": [0.0, 0.0]}
+                if "look" in spec:
+                    jobs[obj + render]["top_light"] = tree_look.TOP_LIGHT
     return list(jobs.values())
 
 
@@ -373,13 +382,17 @@ def post(pset: PropSet, table: dict, folder: Path) -> dict:
                                                                  turns_of(spec)):
             name = obj + render
             info, height = meta[name], index[obj]["height"]
-            px = passes(pset, name, info["size"], spec, cap)
-            # A magic plant's blossoms glow (before the look recolours them).
-            glow = set()
-            if cap == MAGIC and spec["stylise"] != "rock":
-                glow = {p for p, v in px.items() if not leafy(v["albedo"])}
-            art, crystal = wp.stylise(px, info["size"], info["depth_m"], cap, name, spec["stylise"], None, height,
-                                      look_of(spec, cap))
+            glow, crystal = set(), set()
+            if "look" in spec:
+                px = wp.load_passes(name, info["size"], pset.build_dir)
+                art = tree_look.stylise(px, info["size"], info["depth_m"], height, spec["look"])
+            else:
+                px = passes(pset, name, info["size"], spec, cap)
+                # A magic plant's blossoms glow (before the look recolours them).
+                if cap == MAGIC and spec["stylise"] != "rock":
+                    glow = {p for p, v in px.items() if not leafy(v["albedo"])}
+                art, crystal = wp.stylise(px, info["size"], info["depth_m"], cap, name, spec["stylise"], None, height,
+                                          look_of(spec, cap))
             foot = {p for p, v in px.items() if v["height"] * height < wp.FOOT_M}
             final, normal, mask, box = wp.outline_and_crop(art, px, crystal, foot)
             stem = f"{pset.prefix}_{prop_id}{turn}" + (f"_{cap}" if cap else "")
@@ -392,7 +405,10 @@ def post(pset: PropSet, table: dict, folder: Path) -> dict:
                 for p in glow:
                     glow_mask.putpixel(p, 255)
                 glow_mask.crop(box).save(folder / f"{stem}_glow.png")
-            measured = [round(max(FOOTPRINT_M[0], min(FOOTPRINT_M[1], v * MEASURED_SHARE)), 3) for v in info["footprint"]]
+            measured = info["footprint"]
+            if spec["category"] == "tree":
+                measured = wp.trunk_footprint(px, measured, final.size[0] / wp.PX_PER_METRE)
+            measured = [round(max(FOOTPRINT_M[0], min(FOOTPRINT_M[1], v * MEASURED_SHARE)), 3) for v in measured]
             built[stem] = {"prop": prop_id, "spec": spec, "cap": cap, "object": obj, "yaw": yaw, "size": final.size,
                            "anchor": [round(info["anchor"][0] - box[0], 1), round(info["anchor"][1] - box[1], 1)],
                            "footprint": spec.get("footprint", measured), "colliders": colliders(spec, yaw),
@@ -448,14 +464,14 @@ def entries(pset: PropSet, built: dict) -> list[dict]:
                  "world_height_m": round(b["size"][1] / wp.PX_PER_METRE, 3),
                  "collision_radius_m": round(min(RADIUS_MAX_M, min(footprint) * 0.5), 3) if footprint else 0.0,
                  "layer": spec.get("layer", "main"), "wind": spec.get("wind", 0.0),
-                 "biomes": scatter_biomes(spec, b["cap"]), "source": pset.tool, "mirror": False}
+                 "biomes": dict(scatter_biomes(spec, b["cap"])), "source": pset.tool, "mirror": False}
         if footprint:
             entry.update({"collision_footprint_m": footprint, "collision_offset_m": offset})
         if b["colliders"]:
             entry["colliders"] = b["colliders"]
         if spec.get("flat"):
             entry["flat"] = True
-        entry.update({"normal_texture": f"{pset.res_root}/{stem}_n.png", "depth_strength": 1.0})
+        entry.update({"normal_texture": f"{pset.res_root}/{stem}_n.png", "depth_strength": spec.get("depth_strength", 1.0)})
         if b["mask"]:
             entry["crystal_mask"] = f"{pset.res_root}/{stem}_crystal.png"
             entry["crystal_elements"] = {biome: wp.BIOME_FORCE[biome] for biome in biomes}
@@ -479,6 +495,7 @@ def write_catalogue(pset: PropSet, built: dict, whole_set: bool) -> None:
     own.update({e["id"]: e for e in new})
     registry["props"] = (props[:at] + [own[stem] for stem in sorted(own)]
                          + [p for p in props[at:] if p.get("source") != pset.tool])
+    wp.share_pack_weights(registry["props"])
     wp.REGISTRY.write_text(json.dumps(registry, indent=2) + "\n")
     path = pset.runtime / "provenance.json"
     old = json.loads(path.read_text())["assets"] if path.exists() and not whole_set else {}

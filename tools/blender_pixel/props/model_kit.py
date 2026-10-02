@@ -6,8 +6,9 @@ A `Kit` owns the scene and the materials (a written pattern texture per
 material, or a flat colour); a `Piece` collects the geometry of one prop in
 metres (x across, y along, z up) and becomes one object with box-projected
 UVs. Stone and plant parts are small bmeshes (`hexa`, `blob`, `blade`,
-`crystal`) shaped by a seeded `random.Random`, so every build gives the same
-model. `export` writes the split GLB and its index (size, height, triangles).
+`limb`, `crystal`) shaped by a seeded `random.Random`, so every build gives
+the same model. `export` writes the split GLB and its index (size, height,
+triangles).
 """
 from __future__ import annotations
 
@@ -24,6 +25,11 @@ from mathutils import Vector
 SHARP_ANGLE = 0.6
 # The user's limit per prop (2026-10-01), counted in triangles.
 MAX_TRIANGLES = 10000
+# A broken limb's end (`limb` with `jag`): every third rim point spikes by
+# JAG_SPIKE of the jag, the others move by JAG_REST of it.
+JAG_SPIKE = 1.6
+JAG_REST = 0.6
+ALONG_Y = 0.9             # a limb running along y closer than this takes x as its ring's reference axis
 
 
 class Kit:
@@ -57,14 +63,15 @@ class Kit:
         self.materials[name] = m
         return m
 
-    def export(self, glb: Path, index_path: Path, objects: list) -> list[dict]:
-        """The split GLB and its index; fails on a prop over MAX_TRIANGLES."""
+    def export(self, glb: Path, index_path: Path, objects: list, max_triangles: int | None = MAX_TRIANGLES) -> list[dict]:
+        """The split GLB and its index; fails on a prop over `max_triangles`
+        (None: no limit, the user's rule for trees, 2026-10-02)."""
         index = []
         for obj in objects:
             points = [obj.matrix_world @ v.co for v in obj.data.vertices]
             triangles = sum(len(p.vertices) - 2 for p in obj.data.polygons)
-            if triangles > MAX_TRIANGLES:
-                raise SystemExit(f"{obj.name}: {triangles} triangles (limit {MAX_TRIANGLES})")
+            if max_triangles is not None and triangles > max_triangles:
+                raise SystemExit(f"{obj.name}: {triangles} triangles (limit {max_triangles})")
             index.append({"id": obj.name, "size": [round(max(p[i] for p in points) - min(p[i] for p in points), 3)
                                                   for i in range(3)],
                           "height": round(max(p.z for p in points), 3), "triangles": triangles})
@@ -253,6 +260,43 @@ def blade(base, yaw: float, length: float, width: float, rise: float, droop: flo
     for (a0, m0, b0), (a1, m1, b1) in zip(rows, rows[1:]):
         bm.faces.new((a0, m0, m1, a1))
         bm.faces.new((m0, b0, b1, m1))
+    return bm
+
+
+def limb(points: list, radii: list[float], rnd: random.Random, sides: int = 8, rough: float = 0.06,
+         groove: float = 0.0, jag: float = 0.0) -> bmesh.types.BMesh:
+    """A trunk, branch or root: a tube through `points` with a radius at
+    each, every radius uneven by the share `rough`; `groove` pulls every
+    other side in by that share (bark ridges), `jag` (m) breaks the far end
+    off unevenly round a hollow."""
+    bm = bmesh.new()
+    rings = []
+    spin = rnd.uniform(0.0, math.pi)
+    last = len(points) - 1
+    for i, (point, radius) in enumerate(zip(points, radii)):
+        ahead = (Vector(points[min(i + 1, last)]) - Vector(points[max(i - 1, 0)])).normalized()
+        across = ahead.cross(Vector((0.0, 1.0, 0.0)) if abs(ahead.y) < ALONG_Y else Vector((1.0, 0.0, 0.0))).normalized()
+        along = ahead.cross(across)
+        ring = []
+        for k in range(sides):
+            angle = spin + 2 * math.pi * k / sides
+            own = radius * (1.0 + rnd.uniform(-rough, rough)) * (1.0 - groove * (k % 2))
+            at = Vector(point) + (across * math.cos(angle) + along * math.sin(angle)) * own
+            if jag and i == last:
+                at += ahead * rnd.uniform(-jag, jag) * (JAG_SPIKE if k % 3 == 0 else JAG_REST)
+            ring.append(bm.verts.new(at))
+        rings.append(ring)
+    for a, b in zip(rings, rings[1:]):
+        for k in range(sides):
+            bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k]))
+    bm.faces.new(tuple(reversed(rings[0])))
+    if jag:
+        pit = bm.verts.new(Vector(points[-1]) - (Vector(points[-1]) - Vector(points[-2])).normalized() * jag)
+        for k in range(sides):
+            bm.faces.new((rings[-1][k], rings[-1][(k + 1) % sides], pit))
+    else:
+        bm.faces.new(tuple(rings[-1]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     return bm
 
 
