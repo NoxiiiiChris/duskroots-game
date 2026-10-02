@@ -1,0 +1,270 @@
+{
+ "source": "Documentation/domains/narrative-and-cultures/ancient-traces-brief.md",
+ "sha256": "0416765e8ea4be9a6e4e874ce7662ef7671faadfd457991830c2de4fb183eb43",
+ "summary": "Brief for the six Ancient trace props (Blender pixel pipeline, status Review): look, sizes, biomes, collision, interaction and placement.",
+ "nodes": [
+  {
+   "label": "Ancient trace props",
+   "kind": "asset",
+   "line": 1,
+   "note": "Six static world props rendered by tools/blender_pixel/props/world_props.py into game/assets/runtime/world/props/ancient_traces/; status Review (2026-09-26/27)."
+  },
+  {
+   "label": "Phase A3",
+   "kind": "phase",
+   "line": 16,
+   "note": "Scope: A3 teaser (alpha-plan 13.12 / 14.3)."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 9,
+   "note": "Props are split and rendered by tools/blender_pixel/props (queue item 4, static props); 24 px/m, front view at the game camera elevation, normal maps."
+  },
+  {
+   "label": "Trace props use the binding prop look C+",
+   "kind": "decision",
+   "line": 8,
+   "note": "2026-09-27; glowing lava/violet veins keep fixed bright ramps."
+  },
+  {
+   "label": "Trace interaction: E shows the next tier-1 line, not dissolvable",
+   "kind": "decision",
+   "line": 15,
+   "note": "User decision: E next to a trace shows the next tier-1 line of its Ancient (AncientTrace, RiftTool.read_trace); not dissolvable; the meteor is scenery."
+  },
+  {
+   "label": "Traces read as very old and larger than the player's world",
+   "kind": "rule",
+   "line": 34,
+   "note": "Never a monster part; organic natural materials, no armour, no modern structures, never a generic game crystal; static, later shader glow allowed."
+  },
+  {
+   "label": "Trace placement via WorldRemnants.trace_candidate",
+   "kind": "system",
+   "line": 17,
+   "note": "About 1 site per 64 chunks, biome decides the kind; spawns when a catalogue prop trace_<kind> exists in biome_props.json (category prop, layer main, empty biomes so the scatter never picks it)."
+  },
+  {
+   "label": "trace_root",
+   "kind": "asset",
+   "line": 25,
+   "note": "Sylvaroth (nature); grass, grove, forest, swamp, magic; two giant root arches, about 3 x 1.5 m, 1 m high; solid."
+  },
+  {
+   "label": "trace_footprint",
+   "kind": "asset",
+   "line": 26,
+   "note": "Gaiathyr (earth); stone biome; basalt slab with an enormous three-toed footprint, flat, walkable."
+  },
+  {
+   "label": "trace_spiral",
+   "kind": "asset",
+   "line": 27,
+   "note": "Nerevyth (water); beach/lake shores; water-worn standing stone with spiral groove, 1.4 m high; solid."
+  },
+  {
+   "label": "trace_vent",
+   "kind": "asset",
+   "line": 28,
+   "note": "Pyrathos (flame); desert; low cracked obsidian mound with ember light only inside the cracks; solid."
+  },
+  {
+   "label": "trace_frozen",
+   "kind": "asset",
+   "line": 29,
+   "note": "Iskariel (frost); snow; broken ruin pillar shard in a clear ice crystal with a preserved flower; solid."
+  },
+  {
+   "label": "trace_meteor",
+   "kind": "asset",
+   "line": 30,
+   "note": "No Ancient (celestial decoration, Astravae hint); any biome, rare 10 % share; star-iron shard in a small crater with faint violet veins."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 25,
+   "note": "Nature Ancient."
+  },
+  {
+   "label": "Gaiathyr",
+   "kind": "entity",
+   "line": 26,
+   "note": "Earth Ancient."
+  },
+  {
+   "label": "Nerevyth",
+   "kind": "entity",
+   "line": 27,
+   "note": "Water Ancient."
+  },
+  {
+   "label": "Pyrathos",
+   "kind": "entity",
+   "line": 28,
+   "note": "Flame Ancient."
+  },
+  {
+   "label": "Iskariel",
+   "kind": "entity",
+   "line": 29,
+   "note": "Frost Ancient."
+  },
+  {
+   "label": "Astravae",
+   "kind": "entity",
+   "line": 30,
+   "note": "Star Ancient hinted by the meteor."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Ancient trace props",
+   "to": "Phase A3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Ancient trace props",
+   "to": "Blender pixel pipeline",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "Ancient trace props",
+   "to": "doc:Documentation/domains/narrative-and-cultures/ancients.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Trace props use the binding prop look C+",
+   "to": "Ancient trace props",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "Trace interaction: E shows the next tier-1 line, not dissolvable",
+   "to": "class:AncientTrace",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Trace interaction: E shows the next tier-1 line, not dissolvable",
+   "to": "class:RiftTool",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Trace placement via WorldRemnants.trace_candidate",
+   "to": "class:WorldRemnants",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Trace placement via WorldRemnants.trace_candidate",
+   "to": "code:game/assets/registry/biome_props.json",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "Traces read as very old and larger than the player's world",
+   "to": "Ancient trace props",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 34
+  },
+  {
+   "from": "trace_root",
+   "to": "Ancient trace props",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "trace_footprint",
+   "to": "Ancient trace props",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "trace_spiral",
+   "to": "Ancient trace props",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "trace_vent",
+   "to": "Ancient trace props",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "trace_frozen",
+   "to": "Ancient trace props",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "trace_meteor",
+   "to": "Ancient trace props",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 30
+  },
+  {
+   "from": "trace_root",
+   "to": "Sylvaroth",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "trace_footprint",
+   "to": "Gaiathyr",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "trace_spiral",
+   "to": "Nerevyth",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "trace_vent",
+   "to": "Pyrathos",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "trace_frozen",
+   "to": "Iskariel",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "trace_meteor",
+   "to": "Astravae",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 30
+  }
+ ]
+}

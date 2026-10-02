@@ -1,0 +1,41 @@
+{
+ "source": "Documentation/domains/world-building/known-issues.md",
+ "sha256": "13a6bc9d59ac0aee370e0e9a9dd89a596f07fe2ba47d661e047f738e985ea911",
+ "summary": "Issue table of the world-building domain (BUILD-001..003) with a 2026-09-12 R4 status block.",
+ "nodes": [
+  {
+   "label": "BUILD-001 Production construction, resources and persistence",
+   "kind": "open_question",
+   "line": 13,
+   "note": "Only a bounded local diagnostic mutation/picking path exists; production construction/resources, persistence and M7 remain Planned."
+  },
+  {
+   "label": "Freeform arbitrary 3D building not in first implementation",
+   "kind": "decision",
+   "line": 14,
+   "note": "BUILD-002 Deprecated: freeform building is outside the binding grid-based design."
+  },
+  {
+   "label": "R1 neutral collision-bearing WorldRoot",
+   "kind": "decision",
+   "line": 15,
+   "note": "BUILD-003 Implemented: R1 removed pre-placed content and invisible station actions."
+  }
+ ],
+ "edges": [
+  {
+   "from": "BUILD-001 Production construction, resources and persistence",
+   "to": "Phase M7",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Construction is grid and tile based",
+   "to": "Freeform arbitrary 3D building not in first implementation",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 14
+  }
+ ]
+}

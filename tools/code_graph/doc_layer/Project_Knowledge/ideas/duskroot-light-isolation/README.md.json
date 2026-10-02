@@ -1,0 +1,152 @@
+{
+ "source": "Project_Knowledge/ideas/duskroot-light-isolation/README.md",
+ "sha256": "ad1f6196604767b8965c34a740c4d93d3377b355de17fd46549681007cc5086b",
+ "summary": "Idea list of later light, fog, fear and threat presentation systems derived from the Duskroot art direction, all Planned or Ideas, with a promotion gate; its 'active baseline' describes a full-viewport filter and a legacy Duskroot character manifest.",
+ "nodes": [
+  {
+   "label": "Light and Isolation ideas",
+   "kind": "feature",
+   "line": 1,
+   "note": "Collection of later ideas; every item is Planned or Ideas and none is part of the current acceptance unless implementation and validation documents say so."
+  },
+  {
+   "label": "Normal maps for 2D sprites",
+   "kind": "feature",
+   "line": 26,
+   "note": "Planned: directional response to the flashlight while preserving the sprite/atlas contract."
+  },
+  {
+   "label": "Cel shading and outline materials",
+   "kind": "feature",
+   "line": 28,
+   "note": "Planned: controlled treatment for selected 3D environment objects; validate compatibility and readability first."
+  },
+  {
+   "label": "Volumetric fog and God Rays",
+   "kind": "feature",
+   "line": 31,
+   "note": "Planned: light shafts and layered ground mist; requires renderer and frame-pacing profiling."
+  },
+  {
+   "label": "Fog-of-war and real visibility culling",
+   "kind": "open_question",
+   "line": 33,
+   "note": "Planned: actual sight boundaries only after a gameplay/privacy decision; never infer it from the presentation darkness."
+  },
+  {
+   "label": "Storm presentation",
+   "kind": "feature",
+   "line": 36,
+   "note": "Idea: heavy rain, wetness response, lightning flashes; no weather-rule changes until a separate gameplay pass."
+  },
+  {
+   "label": "Eerie night events",
+   "kind": "feature",
+   "line": 38,
+   "note": "Idea: blood moon and rare night-state events; require authored content and a safe save contract."
+  },
+  {
+   "label": "Dynamic fear treatment",
+   "kind": "feature",
+   "line": 40,
+   "note": "Idea: panic vignette and chromatic aberration, gated by readability and accessibility review."
+  },
+  {
+   "label": "Animal fear",
+   "kind": "feature",
+   "line": 42,
+   "note": "Planned: searching, flight and return behaviour only after the domain-driven animal system exists."
+  },
+  {
+   "label": "Enemies and threats from darkness",
+   "kind": "open_question",
+   "line": 44,
+   "note": "Planned: explicitly outside the then-current peaceful farming slice; requires a dedicated gameplay design."
+  },
+  {
+   "label": "Idea promotion gate",
+   "kind": "rule",
+   "line": 52,
+   "note": "An idea moves into an active milestone only with an implementation note, runtime-path evidence, regression coverage and captures at 1280x800 and 960x600."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Normal maps for 2D sprites",
+   "to": "Light and Isolation ideas",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Cel shading and outline materials",
+   "to": "Light and Isolation ideas",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "Volumetric fog and God Rays",
+   "to": "Light and Isolation ideas",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "Fog-of-war and real visibility culling",
+   "to": "Light and Isolation ideas",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Storm presentation",
+   "to": "Light and Isolation ideas",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 36
+  },
+  {
+   "from": "Eerie night events",
+   "to": "Light and Isolation ideas",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 38
+  },
+  {
+   "from": "Dynamic fear treatment",
+   "to": "Light and Isolation ideas",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Animal fear",
+   "to": "Light and Isolation ideas",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 42
+  },
+  {
+   "from": "Enemies and threats from darkness",
+   "to": "Light and Isolation ideas",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 44
+  },
+  {
+   "from": "Idea promotion gate",
+   "to": "Light and Isolation ideas",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 52
+  },
+  {
+   "from": "Volumetric fog and God Rays",
+   "to": "Final performance test",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 32
+  }
+ ]
+}

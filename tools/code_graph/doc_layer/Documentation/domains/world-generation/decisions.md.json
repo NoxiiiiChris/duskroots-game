@@ -1,0 +1,273 @@
+{
+ "source": "Documentation/domains/world-generation/decisions.md",
+ "sha256": "9f2abe516832ec59e8e232877c029570fc159162f5e0e433698ec741208bc41e",
+ "summary": "Decision log of world generation: R4 as one visible slice, deterministic seed-driven generation rules, chunk-coordinate and address rules, and the terrain v5 and v6 amendments.",
+ "nodes": [
+  {
+   "label": "Complete R4 as one visible bounded vertical slice",
+   "kind": "decision",
+   "line": 3,
+   "note": "Seed -> generation -> admission -> ChunkManager -> WorldRoot -> terrain -> safe player start."
+  },
+  {
+   "label": "Ecological spawn profiles enter in M4, deterministic",
+   "kind": "decision",
+   "line": 5,
+   "note": "After surface/chunk readiness; deterministic world/spawn domains independent of frame or load order; M7 authority prepared but does not block local spawning."
+  },
+  {
+   "label": "R4 request-pipeline contracts accepted before source",
+   "kind": "decision",
+   "line": 9,
+   "note": "Coordinator-accepted isolated contracts (Envelope, Ledger, Transition, Batch, streaming plan, Region, MacroRegion); Ledger validation is local, never authenticity or wire/save authority; 17 prior R4 contracts frozen."
+  },
+  {
+   "label": "R3 uses int64 ChunkCoord bounded to +-(2^40-1)",
+   "kind": "decision",
+   "line": 52,
+   "note": "Canonical decimal serialization, dyadic cell sizes, integer-origin subtraction before float conversion; config bounds fail closed; data readiness is not traversal readiness."
+  },
+  {
+   "label": "R1 neutral collision-bearing WorldRoot",
+   "kind": "decision",
+   "line": 59,
+   "note": "52x48, spawn 0/0.1/5, not a generator or renderer migration."
+  },
+  {
+   "label": "Clean neutral bootstrap first, deterministic terrain second",
+   "kind": "decision",
+   "line": 65,
+   "note": "Authored or deterministic settlement templates only after chunk acceptance."
+  },
+  {
+   "label": "First version uses local coordinates, not a spherical planet",
+   "kind": "decision",
+   "line": 67
+  },
+  {
+   "label": "Generated output is a pure function of seed and stable coordinates",
+   "kind": "rule",
+   "line": 68
+  },
+  {
+   "label": "Signed chunk coordinates and stable WorldAddress, never float transforms",
+   "kind": "rule",
+   "line": 70,
+   "note": "Engine-local float transforms are never persistent identity."
+  },
+  {
+   "label": "Independent deterministic random domains",
+   "kind": "rule",
+   "line": 72,
+   "note": "FastNoiseLite Perlin fields may influence environment, but macro regions, routes, surfaces, connectors and semantic terrain define topology."
+  },
+  {
+   "label": "Separate generation, resolution, presentation, collision, streaming and mutation",
+   "kind": "rule",
+   "line": 76
+  },
+  {
+   "label": "Sprite-driven 2.5D presentation architecture",
+   "kind": "decision",
+   "line": 78,
+   "note": "Visible terrain and world assets resolve to 2D sprite/tile/layer content by default; invisible 3D proxies remain valid; no R3/R4 runtime change."
+  },
+  {
+   "label": "A cell may expose multiple surfaces; crossing needs explicit connectors",
+   "kind": "rule",
+   "line": 84,
+   "note": "Ramps, stairs, ladders, jumps or portals."
+  },
+  {
+   "label": "Overworld topology persists across unload, revisit and save/load",
+   "kind": "rule",
+   "line": 86
+  },
+  {
+   "label": "World-selection UI consumes an immutable WorldDescriptor",
+   "kind": "rule",
+   "line": 87,
+   "note": "Cannot expose planet types, mutate generator rules or use a preview as generation authority; runtime integration post-R4."
+  },
+  {
+   "label": "Presentation variants use independent random domains",
+   "kind": "rule",
+   "line": 90,
+   "note": "World-object selection consumes approved semantic registry IDs; visual variants and shader phase cannot perturb terrain, resource or dungeon generation."
+  },
+  {
+   "label": "Terrain v5: natural 0.25 m steps",
+   "kind": "decision",
+   "line": 94,
+   "note": "TerracedWorldGenerator v5, contract r5-terrace-v5, 8 steps per 2 m band, plateau 3.5, ramps 1.0-1.5 m; v4 worlds unsupported; golden fixture generated_world_v5.json (user, 2026-09-24)."
+  },
+  {
+   "label": "Every seed samples noise at its own domain offset",
+   "kind": "decision",
+   "line": 98,
+   "note": "Simplex is 0 at the origin for every seed, so v4 spawned every world on the same flat meadow."
+  },
+  {
+   "label": "Player edits compose into contour fields as CSG",
+   "kind": "rule",
+   "line": 100,
+   "note": "Untouched terrain stays exactly the generator's."
+  },
+  {
+   "label": "Terrain v6: continuous height with cliff and ramp zones",
+   "kind": "decision",
+   "line": 104,
+   "note": "User 2026-09-29, contract r6-terrain-v6; continent, hills and mountains in a low-frequency mask; cliffs snap to 6 m bands in mountains and 2.5 m in lowlands; peaks below 30 m; stone and snow mountain biomes; generator version 2 (WorldDescriptor.GENERATOR_VERSION), v5 worlds listed as unsupported an…"
+  },
+  {
+   "label": "Natural cliff walls from 0.5 m are rock",
+   "kind": "decision",
+   "line": 114,
+   "note": "TerrainCliffRelief is presentation only; collision stays the flat walls."
+  },
+  {
+   "label": "Phase A4.7",
+   "kind": "phase",
+   "line": 106,
+   "note": "Terrain v6 phase; binding source plan/world.md section 3.2; the v6 golden fixture comes with the A4.7 phase-end test."
+  },
+  {
+   "label": "Phase M4",
+   "kind": "phase",
+   "line": 5
+  },
+  {
+   "label": "Phase R4",
+   "kind": "phase",
+   "line": 3
+  }
+ ],
+ "edges": [
+  {
+   "from": "Complete R4 as one visible bounded vertical slice",
+   "to": "Phase R4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "class:ChunkManager",
+   "to": "Complete R4 as one visible bounded vertical slice",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Ecological spawn profiles enter in M4, deterministic",
+   "to": "Phase M4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "class:ChunkCoord",
+   "to": "R3 uses int64 ChunkCoord bounded to +-(2^40-1)",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 52
+  },
+  {
+   "from": "class:WorldRoot",
+   "to": "R1 neutral collision-bearing WorldRoot",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 59
+  },
+  {
+   "from": "class:WorldAddress",
+   "to": "Signed chunk coordinates and stable WorldAddress, never float transforms",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 70
+  },
+  {
+   "from": "Sprite-driven 2.5D presentation architecture",
+   "to": "doc:Documentation/architecture.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 79
+  },
+  {
+   "from": "World-selection UI consumes an immutable WorldDescriptor",
+   "to": "class:WorldDescriptor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 87
+  },
+  {
+   "from": "class:TerracedWorldGenerator",
+   "to": "Terrain v5: natural 0.25 m steps",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 95
+  },
+  {
+   "from": "class:TerracedWorldGenerator",
+   "to": "Terrain v6: continuous height with cliff and ramp zones",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 107
+  },
+  {
+   "from": "Terrain v6: continuous height with cliff and ramp zones",
+   "to": "Terrain v5: natural 0.25 m steps",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 106
+  },
+  {
+   "from": "Terrain v6: continuous height with cliff and ramp zones",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 106
+  },
+  {
+   "from": "Terrain v5: natural 0.25 m steps",
+   "to": "doc:Documentation/plan/world.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 96
+  },
+  {
+   "from": "Terrain v6: continuous height with cliff and ramp zones",
+   "to": "doc:Documentation/plan/world.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 106
+  },
+  {
+   "from": "Every seed samples noise at its own domain offset",
+   "to": "Terrain v5: natural 0.25 m steps",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 98
+  },
+  {
+   "from": "Player edits compose into contour fields as CSG",
+   "to": "Terrain v5: natural 0.25 m steps",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 100
+  },
+  {
+   "from": "class:TerrainCliffRelief",
+   "to": "Natural cliff walls from 0.5 m are rock",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 114
+  },
+  {
+   "from": "Natural cliff walls from 0.5 m are rock",
+   "to": "Terrain v6: continuous height with cliff and ramp zones",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 114
+  }
+ ]
+}

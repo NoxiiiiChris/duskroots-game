@@ -1,0 +1,126 @@
+{
+ "source": "Documentation/domains/player-state/decisions.md",
+ "sha256": "853001bbe4ebe28789f6b9cf59738b4c7306861058a902b2fe9c6e1edf65da9b",
+ "summary": "Player-state decisions: PlayerEntity specialisation, five base elements, fixed black body, PlayerVitalsState invariants, separate stamina and rift energy, authority-computed costs.",
+ "nodes": [
+  {
+   "label": "The player is a PlayerEntity specialisation of the common Entity domain",
+   "kind": "decision",
+   "line": 3
+  },
+  {
+   "label": "New characters choose one of five base elements",
+   "kind": "decision",
+   "line": 4,
+   "note": "Nature, earth, water, flame, frost (palette v2, 2026-09-26: light and shadow removed, storm became water, earth added); Sun, Moon and Star unlock later via versioned evolution recipes and are extremely rare."
+  },
+  {
+   "label": "Rifthollow black body is fixed, element owns the accent palette",
+   "kind": "decision",
+   "line": 8,
+   "note": "Primary element owns the rift/accent palette; cosmetic nuance stays inside it."
+  },
+  {
+   "label": "Gameplay and save state drive shader parameters, never the inverse",
+   "kind": "rule",
+   "line": 10
+  },
+  {
+   "label": "PlayerVitalsState holds bounded health, rift-energy and stamina pairs",
+   "kind": "decision",
+   "line": 12,
+   "note": "Current/maximum pairs, a stamina recovery gate and an atomic revision."
+  },
+  {
+   "label": "Stamina and rift energy are separate resources",
+   "kind": "rule",
+   "line": 14,
+   "note": "Running and designated strenuous actions consume stamina; walking does not."
+  },
+  {
+   "label": "Zero stamina cannot go negative or authorise a consuming action",
+   "kind": "rule",
+   "line": 16,
+   "note": "Fallback is a documented non-consuming action such as walking."
+  },
+  {
+   "label": "Stamina recovery begins only after an authority-owned delay",
+   "kind": "rule",
+   "line": 18,
+   "note": "Sleep/rest restores stamina through the same validated transition boundary."
+  },
+  {
+   "label": "Authority computes costs, recovery and damage, clients submit intents only",
+   "kind": "rule",
+   "line": 20
+  },
+  {
+   "label": "Vitals snapshot belongs to private player persistence",
+   "kind": "rule",
+   "line": 22,
+   "note": "So a load or reconnect cannot reset exertion for advantage."
+  },
+  {
+   "label": "HUD bars are projections only",
+   "kind": "rule",
+   "line": 24,
+   "note": "They never mutate player resources."
+  },
+  {
+   "label": "PrivatePlayerState has no legacy inventory",
+   "kind": "rule",
+   "line": 25,
+   "note": "A future resource record is separate from vitals and requires an explicit contract."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 8,
+   "note": "Player species and character."
+  }
+ ],
+ "edges": [
+  {
+   "from": "The player is a PlayerEntity specialisation of the common Entity domain",
+   "to": "class:PlayerEntity",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "The player is a PlayerEntity specialisation of the common Entity domain",
+   "to": "class:Entity",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "PlayerVitalsState holds bounded health, rift-energy and stamina pairs",
+   "to": "class:PlayerVitalsState",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Rifthollow black body is fixed, element owns the accent palette",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "Vitals snapshot belongs to private player persistence",
+   "to": "PlayerVitalsState holds bounded health, rift-energy and stamina pairs",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "HUD bars are projections only",
+   "to": "class:DuskrootHud",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 24
+  }
+ ]
+}

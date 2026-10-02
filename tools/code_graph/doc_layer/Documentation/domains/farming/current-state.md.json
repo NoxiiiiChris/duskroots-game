@@ -1,0 +1,47 @@
+{
+ "source": "Documentation/domains/farming/current-state.md",
+ "sha256": "940b6bec2d83365ae9000b7bfc7db8a6239c839712419924d8016924adf120a9",
+ "summary": "Farming is deprecated for the legacy implementation (removed in R2) and planned for the new rift/grid design.",
+ "nodes": [
+  {
+   "label": "Legacy local farming removed outright in R2",
+   "kind": "decision",
+   "line": 6,
+   "note": "Tilling, planting, watering, harvesting, growth and the inventory-coupled domain are removed, not hidden behind a flag; clock/weather stay independent."
+  },
+  {
+   "label": "Farming unavailable until M3 defines resource ownership",
+   "kind": "decision",
+   "line": 9,
+   "note": "M3 must define a new resource ownership ADR and addressed surface contracts; no compatibility resource alias remains."
+  },
+  {
+   "label": "Phase M3",
+   "kind": "phase",
+   "line": 9,
+   "note": "Milestone defining the new resource ownership for farming."
+  },
+  {
+   "label": "Phase R2",
+   "kind": "phase",
+   "line": 6,
+   "note": "Rebaseline phase that removed legacy farming."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Legacy local farming removed outright in R2",
+   "to": "Phase R2",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "Farming unavailable until M3 defines resource ownership",
+   "to": "Phase M3",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 9
+  }
+ ]
+}

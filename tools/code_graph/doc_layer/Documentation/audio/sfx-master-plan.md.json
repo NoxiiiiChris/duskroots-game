@@ -1,0 +1,707 @@
+{
+ "source": "Documentation/audio/sfx-master-plan.md",
+ "sha256": "75fe7edf8ae5f8294ba435fddef22a695045625bb49eacca442d09e0ff7b3b58",
+ "summary": "Single source of truth for every Duskroots sound effect: user decisions, ElevenLabs generation spec, Godot integration rules, the full prompt catalogue per category and the A8 runtime audio system.",
+ "nodes": [
+  {
+   "label": "Effects generated with the ElevenLabs Sound Effects API",
+   "kind": "decision",
+   "line": 9,
+   "note": "SFX sources changed from CC0 plus code synthesis (plan/audio.md section 9) to the ElevenLabs Sound Effects API (user decision 2026-09-30). Music stays outside this plan."
+  },
+  {
+   "label": "Hybrid sound identity: organic world, synthetic UI and mystery",
+   "kind": "decision",
+   "line": 15,
+   "note": "World and nature sound organic-realistic; UI and mystery slightly synthetic and unreal (user interview 2026-09-30)."
+  },
+  {
+   "label": "Ten footstep surfaces",
+   "kind": "decision",
+   "line": 18,
+   "note": "Grass, earth/forest floor, stone, gravel/scree, sand, snow, swamp/mud, shallow water, wood (plates, stairs), ash (volcano)."
+  },
+  {
+   "label": "Per-biome day, night and dusk ambience loops",
+   "kind": "decision",
+   "line": 19,
+   "note": "Meadow/mixed forest, swamp, magic, snow, desert, volcano each get a day and a night loop plus a dusk layer that mixes in creeping unease at sunset."
+  },
+  {
+   "label": "UI sounds warm and muffled, no glass or metal",
+   "kind": "decision",
+   "line": 24,
+   "note": "User 2026-09-30: the crystal/glass version hurt the ears. Wood, felt, leather, soft stone, low-mid tones; no glass, metal or high frequencies; import adds a low-pass."
+  },
+  {
+   "label": "Two notification families: warm progress, cold mystery",
+   "kind": "decision",
+   "line": 26,
+   "note": "Warm family for progress, cold/foreign family for mystery; mystery notifications carry a distant voice."
+  },
+  {
+   "label": "Unease only by place and night",
+   "kind": "decision",
+   "line": 27,
+   "note": "Almost never by day, noticeable at night, stronger at rift spots, in the magic biome and in caves."
+  },
+  {
+   "label": "Rifthollow voice is gibberish speech",
+   "kind": "decision",
+   "line": 30,
+   "note": "Syllable babble per speech bubble plus effort sounds; pitch varied per NPC; never real words."
+  },
+  {
+   "label": "Every being has its own Duskroot voice accent",
+   "kind": "decision",
+   "line": 29,
+   "note": "Voices are organic; each being gets its own accent matching its character (catalogue section 4.10). The Moosling is a friendly fragment."
+  },
+  {
+   "label": "Ambience loops are 15 s and generated dry",
+   "kind": "decision",
+   "line": 35,
+   "note": "One-shots 0.3-2 s, stingers 2-5 s, ambience/weather loops 15 s (user 2026-09-30, cost), except the 30 s pilot sfx_amb_meadow_dusk; reverb comes from Godot."
+  },
+  {
+   "label": "Sound priority P for the Playtest, L later",
+   "kind": "rule",
+   "line": 36,
+   "note": "P = needed for the closed Playtest (A9) and so for the alpha release; L = later."
+  },
+  {
+   "label": "Prompts describe audible content, never low loudness",
+   "kind": "rule",
+   "line": 49,
+   "note": "Words like quiet, faint, silence produced a near-silent loop in the pilot; ambience prompts say clearly audible, full and present; the level is set in Godot."
+  },
+  {
+   "label": "Nothing enters game/ without review",
+   "kind": "rule",
+   "line": 54,
+   "note": "Raw takes go to audio_review/sfx_v1 outside game/ with a manifest.json (prompt, parameters, date, sha256) as license proof for the A8 license register."
+  },
+  {
+   "label": "Audio buses Master, Music, Ambience, SFX, UI",
+   "kind": "system",
+   "line": 59,
+   "note": "Buses as in plan/audio.md section 9; voices and creatures run on SFX."
+  },
+  {
+   "label": "Per-event randomizer with pitch and volume jitter",
+   "kind": "rule",
+   "line": 60,
+   "note": "AudioStreamRandomizer per event; pitch jitter +-5 % (UI +-2 %, voices +-8 % plus a fixed per-NPC base pitch), volume jitter +-1.5 dB, no immediate repeats."
+  },
+  {
+   "label": "Output levels: one-shots peak -1 dBFS, loops -24 LUFS",
+   "kind": "rule",
+   "line": 65,
+   "note": "One-shots 44.1 kHz WAV trimmed with 5 ms fades; loops OGG Vorbis normalised to about -24 LUFS; UI about 3 dB below world actions."
+  },
+  {
+   "label": "World sounds are 3D-positioned",
+   "kind": "rule",
+   "line": 67,
+   "note": "AudioStreamPlayer3D for world sounds; caves, rooms and cellars add reverb via bus effects or Area3D reverb buses."
+  },
+  {
+   "label": "Unease director for night stingers and distant voices",
+   "kind": "system",
+   "line": 69,
+   "note": "Night stingers and distant voices are driven by a director (day about 0, night plus rift/magic/cave higher), not baked into loops."
+  },
+  {
+   "label": "SFX naming scheme sfx_category_subject_event",
+   "kind": "rule",
+   "line": 74,
+   "note": "IDs are sfx_<category>_<subject>_<event>; files <id>_NN.<ext>; categories step, amb, wx, act, rift, fus, bld, cft, ui, codex, map, note, ply, vox, cr, mys, cave."
+  },
+  {
+   "label": "ElevenLabs API key stays outside the project",
+   "kind": "rule",
+   "line": 438,
+   "note": "Key lives in ELEVENLABS_API_KEY or ~/.config/duskroot/elevenlabs.key, never inside the project."
+  },
+  {
+   "label": "All 638 Playtest takes approved",
+   "kind": "decision",
+   "line": 449,
+   "note": "Import into game/ only after the user's sign-off; all 638 Playtest takes approved 2026-09-30."
+  },
+  {
+   "label": "One Ancient resonance timbre per element",
+   "kind": "decision",
+   "line": 31,
+   "note": "Mystery sounds carry one Ancient timbre per element; sun, moon and star resonances are priority L (catalogue section 4.11)."
+  },
+  {
+   "label": "Sylvaroth voice: wood, stone and organic with a mystic layer",
+   "kind": "decision",
+   "line": 347,
+   "note": "User 2026-09-30: creaking timber, grinding stone, moss and leaves, breath like wind through a hollow trunk, deep resonant nature hum under the big moments; promo stage only, all sounds priority L."
+  },
+  {
+   "label": "Audio runtime is presentation only",
+   "kind": "rule",
+   "line": 462,
+   "note": "The A8 audio runtime holds no saved or synced state; a server never needs it. Formats and paths are identical on Windows, Linux and macOS."
+  },
+  {
+   "label": "Sounds not yet wired",
+   "kind": "open_question",
+   "line": 487,
+   "note": "No game system on that branch yet: status effects, crafting stations, fragment mobs, thunder, streams/waterfalls/lava, caves, codex/map UI, quests, lamps, rift-spot pulse loops."
+  },
+  {
+   "label": "SFX generator",
+   "kind": "tool",
+   "line": 6,
+   "note": "tools/audio/elevenlabs_sfx.py reads the catalogue tables of this plan directly (one row = one event, Var = generations); prompts are edited only in this plan."
+  },
+  {
+   "label": "SFX review page",
+   "kind": "tool",
+   "line": 445,
+   "note": "tools/audio/review_page.py writes the listening page audio_review/sfx_v1/index.html and flags silent and bright takes."
+  },
+  {
+   "label": "SFX import",
+   "kind": "tool",
+   "line": 449,
+   "note": "tools/audio/import_sfx.py trims, fades, normalises and encodes OGG Vorbis q6 into game/assets/runtime/audio/sfx/; needs vorbis-tools; rebuilds only events with local takes."
+  },
+  {
+   "label": "duskroot-audio skill",
+   "kind": "tool",
+   "line": 5,
+   "note": "Reproducible audio workflow skill at .claude/skills/duskroot-audio/SKILL.md."
+  },
+  {
+   "label": "SFX runtime catalogue",
+   "kind": "asset",
+   "line": 453,
+   "note": "game/data/audio/sfx_catalogue.json, the runtime catalogue written by the import."
+  },
+  {
+   "label": "SFX provenance register",
+   "kind": "asset",
+   "line": 456,
+   "note": "Documentation/audio/sfx-provenance.json: license register with prompt, model, date, source and game hashes per file."
+  },
+  {
+   "label": "Cave sound set",
+   "kind": "asset",
+   "line": 429,
+   "note": "sfx_cave_* ambience, drips, trickle, rumble and breath (catalogue section 4.11); caves are listed as A4.8 in the mystery decision."
+  },
+  {
+   "label": "Phase A8",
+   "kind": "phase",
+   "line": 57,
+   "note": "Audio phase; the Godot integration of this plan and the runtime system (2026-09-30) belong to it."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 36,
+   "note": "Closed Playtest; priority P sounds are the ones it needs."
+  },
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 31,
+   "note": "Depth and water phase, named for the cave sounds."
+  },
+  {
+   "label": "SfxCatalogue",
+   "kind": "system",
+   "line": 470,
+   "note": "Reads the catalogue; one AudioStreamRandomizer per event with per-category gain, pitch and volume jitter (CATEGORY_MIX); loops play with loop = true."
+  },
+  {
+   "label": "AudioDirector",
+   "kind": "system",
+   "line": 471,
+   "note": "app.audio: play(id) flat or positional, start_loop/stop_loop, pooled players (12 flat, 24 positional), max 4 voices and 40 ms repeat guard per event; listener on the player."
+  },
+  {
+   "label": "AmbienceDirector",
+   "kind": "system",
+   "line": 472,
+   "note": "app.ambience: loop weights from biome family, night factor, weather and indoors; eased at 0.5/s; night and magic-biome stingers 14-22 m away."
+  },
+  {
+   "label": "MusicDirector",
+   "kind": "system",
+   "line": 473,
+   "note": "app.music: title theme and time-of-day music (plan/audio.md section 9)."
+  },
+  {
+   "label": "WorldSounds",
+   "kind": "system",
+   "line": 474,
+   "note": "Listens to terrain_edited and structures_changed and plays raise, placement, dissolve, swap, water scoop, pieces, plates, removal and door sounds."
+  },
+  {
+   "label": "GroundSurface",
+   "kind": "system",
+   "line": 475,
+   "note": "Resolves the surface under a position (water, plate/floor, built material, biome) to sfx_step_<surface>."
+  },
+  {
+   "label": "CreatureVoice",
+   "kind": "system",
+   "line": 476,
+   "note": "State-change, step and idle sounds for wandering creatures (Moosling, Fadenfuchs)."
+  },
+  {
+   "label": "FootstepDust",
+   "kind": "system",
+   "line": 478,
+   "note": "Hook point for footsteps, landing and wading sounds."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 28,
+   "note": "Player and NPC character; own gibberish voice set."
+  },
+  {
+   "label": "Slime",
+   "kind": "entity",
+   "line": 28,
+   "note": "Creature accent: a faint dewy glassy ring inside the goo."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 342,
+   "note": "Friendly fragment of nature: mossy rustle plus a soft hollow wooden-flute breath."
+  },
+  {
+   "label": "Fadenfuchs",
+   "kind": "entity",
+   "line": 343,
+   "note": "Wild fox with a faint taut thread vibration like a plucked string."
+  },
+  {
+   "label": "Glutkäfer",
+   "kind": "entity",
+   "line": 344,
+   "note": "Flame fragment: ember crackle and a hot sizzle under every sound."
+  },
+  {
+   "label": "Eisschnepfe",
+   "kind": "entity",
+   "line": 345,
+   "note": "Frost fragment: crystal ice chimes and a cold hiss."
+  },
+  {
+   "label": "Kiesel-Molch",
+   "kind": "entity",
+   "line": 346,
+   "note": "Earth fragment: pebble rattle and a deep stony resonance."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 347,
+   "note": "Ancient of nature, promo stage only."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Effects generated with the ElevenLabs Sound Effects API",
+   "to": "doc:Documentation/plan/audio.md",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "SFX generator",
+   "to": "Effects generated with the ElevenLabs Sound Effects API",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "SFX generator",
+   "to": "code:tools/audio/elevenlabs_sfx.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "SFX generator",
+   "to": "ElevenLabs API key stays outside the project",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 438
+  },
+  {
+   "from": "SFX review page",
+   "to": "code:tools/audio/review_page.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 445
+  },
+  {
+   "from": "SFX review page",
+   "to": "Nothing enters game/ without review",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 445
+  },
+  {
+   "from": "SFX import",
+   "to": "code:tools/audio/import_sfx.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 449
+  },
+  {
+   "from": "SFX import",
+   "to": "All 638 Playtest takes approved",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 449
+  },
+  {
+   "from": "SFX import",
+   "to": "SFX runtime catalogue",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 453
+  },
+  {
+   "from": "SFX import",
+   "to": "SFX provenance register",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 456
+  },
+  {
+   "from": "duskroot-audio skill",
+   "to": "code:.claude/skills/duskroot-audio/SKILL.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Nothing enters game/ without review",
+   "to": "SFX provenance register",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 54
+  },
+  {
+   "from": "SfxCatalogue",
+   "to": "class:SfxCatalogue",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 470
+  },
+  {
+   "from": "SfxCatalogue",
+   "to": "SFX runtime catalogue",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 470
+  },
+  {
+   "from": "SfxCatalogue",
+   "to": "Per-event randomizer with pitch and volume jitter",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 470
+  },
+  {
+   "from": "AudioDirector",
+   "to": "class:AudioDirector",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 471
+  },
+  {
+   "from": "AudioDirector",
+   "to": "Audio buses Master, Music, Ambience, SFX, UI",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 471
+  },
+  {
+   "from": "AudioDirector",
+   "to": "World sounds are 3D-positioned",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 471
+  },
+  {
+   "from": "AudioDirector",
+   "to": "Phase A8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 461
+  },
+  {
+   "from": "AmbienceDirector",
+   "to": "class:AmbienceDirector",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 472
+  },
+  {
+   "from": "AmbienceDirector",
+   "to": "Per-biome day, night and dusk ambience loops",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 472
+  },
+  {
+   "from": "AmbienceDirector",
+   "to": "Unease director for night stingers and distant voices",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 472
+  },
+  {
+   "from": "AmbienceDirector",
+   "to": "Phase A8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 461
+  },
+  {
+   "from": "Unease director for night stingers and distant voices",
+   "to": "Unease only by place and night",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 69
+  },
+  {
+   "from": "MusicDirector",
+   "to": "class:MusicDirector",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 473
+  },
+  {
+   "from": "MusicDirector",
+   "to": "doc:Documentation/plan/audio.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 473
+  },
+  {
+   "from": "WorldSounds",
+   "to": "class:WorldSounds",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 474
+  },
+  {
+   "from": "WorldSounds",
+   "to": "Phase A8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 461
+  },
+  {
+   "from": "GroundSurface",
+   "to": "class:GroundSurface",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 475
+  },
+  {
+   "from": "GroundSurface",
+   "to": "Ten footstep surfaces",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 475
+  },
+  {
+   "from": "CreatureVoice",
+   "to": "class:CreatureVoice",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 476
+  },
+  {
+   "from": "CreatureVoice",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 476
+  },
+  {
+   "from": "CreatureVoice",
+   "to": "Fadenfuchs",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 476
+  },
+  {
+   "from": "FootstepDust",
+   "to": "class:FootstepDust",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 478
+  },
+  {
+   "from": "FootstepDust",
+   "to": "AudioDirector",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 478
+  },
+  {
+   "from": "Audio runtime is presentation only",
+   "to": "Phase A8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 461
+  },
+  {
+   "from": "Audio buses Master, Music, Ambience, SFX, UI",
+   "to": "doc:Documentation/plan/audio.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 59
+  },
+  {
+   "from": "Phase A8",
+   "to": "doc:Documentation/plan/audio.md",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 60
+  },
+  {
+   "from": "Ambience loops are 15 s and generated dry",
+   "to": "Per-biome day, night and dusk ambience loops",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 35
+  },
+  {
+   "from": "Sound priority P for the Playtest, L later",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 36
+  },
+  {
+   "from": "Cave sound set",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 31
+  },
+  {
+   "from": "Rifthollow voice is gibberish speech",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 30
+  },
+  {
+   "from": "Every being has its own Duskroot voice accent",
+   "to": "Slime",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 341
+  },
+  {
+   "from": "Every being has its own Duskroot voice accent",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 342
+  },
+  {
+   "from": "Every being has its own Duskroot voice accent",
+   "to": "Fadenfuchs",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 343
+  },
+  {
+   "from": "Every being has its own Duskroot voice accent",
+   "to": "Glutkäfer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 344
+  },
+  {
+   "from": "Every being has its own Duskroot voice accent",
+   "to": "Eisschnepfe",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 345
+  },
+  {
+   "from": "Every being has its own Duskroot voice accent",
+   "to": "Kiesel-Molch",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 346
+  },
+  {
+   "from": "Sylvaroth voice: wood, stone and organic with a mystic layer",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 347
+  },
+  {
+   "from": "Sylvaroth voice: wood, stone and organic with a mystic layer",
+   "to": "Every being has its own Duskroot voice accent",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 347
+  },
+  {
+   "from": "Glutkäfer",
+   "to": "class:Glutkaefer",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 344
+  },
+  {
+   "from": "Eisschnepfe",
+   "to": "class:Eisschnepfe",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 345
+  },
+  {
+   "from": "Kiesel-Molch",
+   "to": "class:Kieselmolch",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 346
+  },
+  {
+   "from": "Moosling",
+   "to": "class:Moosling",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 342
+  },
+  {
+   "from": "Fadenfuchs",
+   "to": "class:Fadenfuchs",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 343
+  },
+  {
+   "from": "Sounds not yet wired",
+   "to": "class:FragmentMob",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 488
+  }
+ ]
+}

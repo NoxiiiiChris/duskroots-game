@@ -1,0 +1,72 @@
+{
+ "source": "Documentation/domains/multiplayer/current-state.md",
+ "sha256": "1813cf7b37e5e4463ef8a113929aeaaad9f12522d3b0c087ec854d6e9ba899c1",
+ "summary": "State of multiplayer: transport groundwork with protocol 2 and loopback evidence; co-op, reconnect and entity authority planned for M7.",
+ "nodes": [
+  {
+   "label": "Entity network authority is planned for M7",
+   "kind": "decision",
+   "line": 5,
+   "note": "Does not block local M4 Moosling or M6 Slime work, but stable IDs/revisions and authority seams must exist before those slices are accepted."
+  },
+  {
+   "label": "Phase M7",
+   "kind": "phase",
+   "line": 5,
+   "note": "Milestone for co-op, host-owned spawn, AI, damage, reconnect."
+  },
+  {
+   "label": "Protocol 2 with strict schema-3 private snapshots",
+   "kind": "decision",
+   "line": 12,
+   "note": "Exactly id/epoch/verb/world-revision/player-revision; snapshots include only recipient private records; legacy fields and verbs absent; no gameplay verbs yet."
+  },
+  {
+   "label": "Loopback ENet test is transport evidence, not co-op acceptance",
+   "kind": "rule",
+   "line": 16,
+   "note": "A real loopback ENet host plus three clients in one process passes 32 checks; separate-process 2/3/4-player gameplay and reconnect acceptance remain Planned."
+  },
+  {
+   "label": "Multiplayer tab shows only a planned or empty state before M7",
+   "kind": "rule",
+   "line": 21,
+   "note": "Cannot host, join, discover or represent a network session as available."
+  },
+  {
+   "label": "No PlayerVitalsState or stamina snapshot is replicated",
+   "kind": "open_question",
+   "line": 11
+  }
+ ],
+ "edges": [
+  {
+   "from": "Entity network authority is planned for M7",
+   "to": "Phase M7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Protocol 2 with strict schema-3 private snapshots",
+   "to": "class:DuskrootTransport",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 12
+  },
+  {
+   "from": "No PlayerVitalsState or stamina snapshot is replicated",
+   "to": "class:PlayerVitalsState",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Multiplayer tab shows only a planned or empty state before M7",
+   "to": "Phase M7",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 21
+  }
+ ]
+}

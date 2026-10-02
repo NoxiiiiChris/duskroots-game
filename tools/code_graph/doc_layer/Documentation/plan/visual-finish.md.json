@@ -1,0 +1,408 @@
+{
+ "source": "Documentation/plan/visual-finish.md",
+ "sha256": "26924db73b21e648eba17ac4b19079393909616f357c6e0921e3bee345cd26b6",
+ "summary": "Decisions and specification of the visual finish phase (light, mist, weather and storms, reflections, terrain surfaces, transitions, final grade), scheduled last before the closed Playtest.",
+ "nodes": [
+  {
+   "label": "Phase A8.5",
+   "kind": "phase",
+   "line": 9,
+   "note": "Visual finish phase (former alpha-plan section 16); starts only when the game stands and the visual finish is the only thing missing."
+  },
+  {
+   "label": "Visual finish scheduled last",
+   "kind": "decision",
+   "line": 11,
+   "note": "User 2026-09-28: nothing below is built earlier and nothing may be added as a stopgap."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 15,
+   "note": "Closed Playtest; the visual finish runs before it so Playtest builds carry it (user 2026-09-28)."
+  },
+  {
+   "label": "No screen filter until rebuilt as post-processing",
+   "kind": "rule",
+   "line": 27,
+   "note": "Real post-processing, never a UI overlay; HUD and text stay outside and crisp; pixel art stays pixel-exact; asset palettes survive (compare.py before/after); every parameter is a user decision."
+  },
+  {
+   "label": "Compatibility renderer feature limits",
+   "kind": "rule",
+   "line": 34,
+   "note": "Godot 4.6 Compatibility: tonemap, LUT, fog, simplified glow and SSAO, camera-attached full-screen quad available; no volumetric fog, SSIL, SDFGI, SSR, depth of field, auto exposure, CompositorEffect."
+  },
+  {
+   "label": "Light budget of 8 omni and 8 spot lights per mesh",
+   "kind": "rule",
+   "line": 41,
+   "note": "Many world lights therefore need a pool."
+  },
+  {
+   "label": "Dusk as the signature time-of-day keyframes",
+   "kind": "feature",
+   "line": 56,
+   "note": "Keyframes dawn, day, golden hour, blue hour, night for light, ambient, background and fog replace the two-state lerp; the moon gets its own direction and arc."
+  },
+  {
+   "label": "World state minute is the only time source",
+   "kind": "rule",
+   "line": 58,
+   "note": "The authoritative clock world.state.minute stays the only time source; presentation only reads authoritative time and weather."
+  },
+  {
+   "label": "Ground mist and haze",
+   "kind": "feature",
+   "line": 60,
+   "note": "Height fog plus stylised mist layers (noise quads, dithered edges, depth fade) gathering in hollows and over water."
+  },
+  {
+   "label": "Cloud shadows",
+   "kind": "feature",
+   "line": 63,
+   "note": "Drifting world-space noise via one global shader uniform; gives weather cloudy its look."
+  },
+  {
+   "label": "Bioluminescence with light pool",
+   "kind": "feature",
+   "line": 66,
+   "note": "Glowing fungi, moss, crystals and Ancient traces as real lights without shadows plus emissive pixels; a pool keeps the nearest N real."
+  },
+  {
+   "label": "Light shafts as mesh god rays",
+   "kind": "feature",
+   "line": 73,
+   "note": "Screen-space rays do not fit because the sun is never on screen in the iso view."
+  },
+  {
+   "label": "One shared wind",
+   "kind": "feature",
+   "line": 79,
+   "note": "One global shader uniform (direction, strength, gusts) for props, particles, mist, cloud shadows and water; replaces three unlinked wind concepts and the dead wind_strength."
+  },
+  {
+   "label": "Stepped falloffs with ordered dithering",
+   "kind": "rule",
+   "line": 83,
+   "note": "Every soft gradient uses 3-5 bands with Bayer dither, like the 3-tone lake shader, so atmosphere stays pixel art."
+  },
+  {
+   "label": "SSAO for contact darkness",
+   "kind": "feature",
+   "line": 86,
+   "note": "Compared against stepped AO from the level field (T1); keep one; its cost goes into the final performance test."
+  },
+  {
+   "label": "One-pixel rim light at night",
+   "kind": "feature",
+   "line": 90,
+   "note": "In the shared sprite lighting include, on the side facing the moon or a rift light."
+  },
+  {
+   "label": "Tier 3 light moments need the user",
+   "kind": "open_question",
+   "line": 92,
+   "note": "Biome light character, rare sky events for celestial Ancients and the world answering the rift tool: each needs the user; must respect that the Alpha only teases Ancients."
+  },
+  {
+   "label": "Thunderstorm weather state storm",
+   "kind": "feature",
+   "line": 112,
+   "note": "Own authority-side weather state, deterministic from seed and day, persisted; save schema gains the value, old saves stay valid; phases derive from the authoritative minute (user request 2026-09-29)."
+  },
+  {
+   "label": "Storm frequency at special events",
+   "kind": "open_question",
+   "line": 118,
+   "note": "Storms come often and more often at special events and times; which ones is open."
+  },
+  {
+   "label": "Lightning photosensitivity limits",
+   "kind": "rule",
+   "line": 131,
+   "note": "No full-screen white flash (burst is world light), at most three flashes per second (WCAG 2.3.1), and the A9 accessibility toggle 'flash off' reduces bursts to a soft light change."
+  },
+  {
+   "label": "Lightning changes the world host-decided",
+   "kind": "decision",
+   "line": 146,
+   "note": "User 2026-09-29: strikes hit terrain and trees, leave charred ground and rare fulgurite; host decides them through the edit-intent authority (A1) and material registry (A3), persist like edits; storm stays no element."
+  },
+  {
+   "label": "Fog and snow weather states",
+   "kind": "decision",
+   "line": 154,
+   "note": "User 2026-09-29: fog mornings and snow with snow cover and trails as further weather states; weather only, no seasons."
+  },
+  {
+   "label": "No seasonal visuals",
+   "kind": "decision",
+   "line": 200,
+   "note": "T7 Seasons dropped (user 2026-09-29)."
+  },
+  {
+   "label": "Mirror twins for sprites near water",
+   "kind": "feature",
+   "line": 162,
+   "note": "R1: flipped twin below the surface for player, creatures and props near visible water, tinted and rippled in whole pixels; same idea as the SpriteSunShadow twin."
+  },
+  {
+   "label": "Sky mirror for water shaders",
+   "kind": "feature",
+   "line": 168,
+   "note": "R2: a stylised sky layer (clouds, stars, moon, aurora, storm clouds) sampled by the water shaders."
+  },
+  {
+   "label": "Planar terrain reflections undecided",
+   "kind": "open_question",
+   "line": 171,
+   "note": "R3: low-resolution planar reflection camera only if R1 + R2 are not enough and after measuring; the user decides once R1 + R2 run (user 'depends', 2026-09-29)."
+  },
+  {
+   "label": "Stepped ambient occlusion from the level field",
+   "kind": "feature",
+   "line": 185,
+   "note": "T1: 2-3 AO steps baked into vertex colours on rebuild in the contour mesher worker thread."
+  },
+  {
+   "label": "One rift style for every transition",
+   "kind": "decision",
+   "line": 208,
+   "note": "User 2026-09-29: U1-U3 and the cutaway wipe in U7 share one transition system with one rift look; no per-screen variants; transitions run only while playing."
+  },
+  {
+   "label": "Respawn transition",
+   "kind": "feature",
+   "line": 218,
+   "note": "U3: dissolve into rift pixels and reassembly; the figure's dissolve and assembly exist since 2026-10-01 (PlayerFate); the respawn screen with timer is built in A5."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 220,
+   "note": "Builds the respawn screen with a timer."
+  },
+  {
+   "label": "Region entry light crossfade and region names",
+   "kind": "open_question",
+   "line": 228,
+   "note": "U6: first visit shows a short quiet region name (user 2026-09-29: yes); who names regions and how is open."
+  },
+  {
+   "label": "Pixel-stable camera",
+   "kind": "feature",
+   "line": 234,
+   "note": "U8: check pixel creep and shimmer, texel-grid snap plus screen-space offset."
+  },
+  {
+   "label": "Final colour grade last and restrained",
+   "kind": "rule",
+   "line": 241,
+   "note": "Environment adjustment LUT per time of day, only once 16.2-16.8 carry the mood."
+  },
+  {
+   "label": "Generic effects stay out",
+   "kind": "rule",
+   "line": 242,
+   "note": "Chromatic aberration, lens flares, depth of field/tilt-shift, film grain on sprites, global darkening overlays, full-screen white flashes and blur filters stay out."
+  },
+  {
+   "label": "Visual finish exit criteria",
+   "kind": "rule",
+   "line": 255,
+   "note": "Captures of every biome at five times of day plus a storm, user review, compare.py palette check, HUD crisp, densest scene into the final performance test, lightning limits, multiplayer-safe presentation."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Visual finish scheduled last",
+   "to": "Phase A8.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Phase A8.5",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "No screen filter until rebuilt as post-processing",
+   "to": "doc:Documentation/domains/art-and-presentation/post-processing.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 14
+  },
+  {
+   "from": "No screen filter until rebuilt as post-processing",
+   "to": "Phase A8.5",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 27
+  },
+  {
+   "from": "Compatibility renderer feature limits",
+   "to": "Phase A8.5",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 34
+  },
+  {
+   "from": "Light budget of 8 omni and 8 spot lights per mesh",
+   "to": "Bioluminescence with light pool",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Dusk as the signature time-of-day keyframes",
+   "to": "World state minute is the only time source",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 58
+  },
+  {
+   "from": "Dusk as the signature time-of-day keyframes",
+   "to": "Phase A8.5",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 56
+  },
+  {
+   "from": "Ground mist and haze",
+   "to": "Phase A8.5",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 60
+  },
+  {
+   "from": "Cloud shadows",
+   "to": "Thunderstorm weather state storm",
+   "relation": "rationale_for",
+   "confidence": "INFERRED",
+   "line": 120
+  },
+  {
+   "from": "One shared wind",
+   "to": "class:WindParticles",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 79
+  },
+  {
+   "from": "Stepped falloffs with ordered dithering",
+   "to": "Ground mist and haze",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 83
+  },
+  {
+   "from": "SSAO for contact darkness",
+   "to": "Stepped ambient occlusion from the level field",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 187
+  },
+  {
+   "from": "Stepped ambient occlusion from the level field",
+   "to": "class:TerrainContourMesher",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 186
+  },
+  {
+   "from": "Thunderstorm weather state storm",
+   "to": "One shared wind",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 140
+  },
+  {
+   "from": "Thunderstorm weather state storm",
+   "to": "Sky mirror for water shaders",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 122
+  },
+  {
+   "from": "Lightning photosensitivity limits",
+   "to": "Thunderstorm weather state storm",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 131
+  },
+  {
+   "from": "Lightning changes the world host-decided",
+   "to": "Thunderstorm weather state storm",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 146
+  },
+  {
+   "from": "Lightning changes the world host-decided",
+   "to": "class:MaterialRegistry",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 149
+  },
+  {
+   "from": "Fog and snow weather states",
+   "to": "Ground mist and haze",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 155
+  },
+  {
+   "from": "Mirror twins for sprites near water",
+   "to": "class:SpriteSunShadow",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 163
+  },
+  {
+   "from": "One rift style for every transition",
+   "to": "Respawn transition",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 208
+  },
+  {
+   "from": "Respawn transition",
+   "to": "class:PlayerFate",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 220
+  },
+  {
+   "from": "Respawn transition",
+   "to": "Phase A5",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 220
+  },
+  {
+   "from": "Final colour grade last and restrained",
+   "to": "Phase A8.5",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 241
+  },
+  {
+   "from": "Generic effects stay out",
+   "to": "Final colour grade last and restrained",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 242
+  },
+  {
+   "from": "Visual finish exit criteria",
+   "to": "Phase A8.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 255
+  }
+ ]
+}

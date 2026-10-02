@@ -1,0 +1,59 @@
+{
+ "source": "Documentation/domains/testing-and-performance/current-state.md",
+ "sha256": "8474bef9320c162f613c64ccfb0b7e9d2b632055d30615aee704db734de4099f",
+ "summary": "Mostly historical R3/R4-era testing evidence (2026-09-12) plus a few lasting points: QA budgets, render-check deferral, animation register failures, separate soak test.",
+ "nodes": [
+  {
+   "label": "Test budgets: 15-minute focused slice, 45-minute full phase",
+   "kind": "rule",
+   "line": 3,
+   "note": "QA-009 partially implemented: narrow aggregate triggers and a visible-result gate are canonical documentation."
+  },
+  {
+   "label": "R3 checker pixel investigation deferred by the user",
+   "kind": "decision",
+   "line": 17,
+   "note": "User-directed deferral 2026-09-12: no further pixel investigation; R3 Partially Implemented, full ART-03 NOT_RUN; independent R4 data work authorised."
+  },
+  {
+   "label": "Current validation results are owned by the global validation page",
+   "kind": "rule",
+   "line": 38,
+   "note": "Dated smaller totals belong to phase/progress records, not competing 'latest' paragraphs."
+  },
+  {
+   "label": "60-second runtime-stability test is a separate gate absent from the aggregate",
+   "kind": "rule",
+   "line": 89,
+   "note": "Historical soak results are not a fresh soak."
+  },
+  {
+   "label": "Animation reference register fails 582 entries",
+   "kind": "open_question",
+   "line": 91,
+   "note": "581 missing and one scene mismatch, separate from passing active quality_v5 motion regression."
+  },
+  {
+   "label": "World-art production is planned, 0/500 accepted",
+   "kind": "open_question",
+   "line": 99,
+   "note": "Provider/model provenance Unknown; real co-op, target hardware and exports remain NOT_RUN/Unknown."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Current validation results are owned by the global validation page",
+   "to": "doc:Project_Knowledge/project-state/06-validation-status.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "R3 checker pixel investigation deferred by the user",
+   "to": "doc:Documentation/archive/rebaseline/R3-render-deferral-R4-data-entry.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 23
+  }
+ ]
+}

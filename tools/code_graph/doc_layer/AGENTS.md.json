@@ -1,0 +1,316 @@
+{
+ "source": "AGENTS.md",
+ "sha256": "2341351b1693da04a43ab1036e55b04bc030253a53bd8abe9317dc9688059ad1",
+ "summary": "Binding project facts: roadmap as product plan, Blender pixel pipeline as the only character path, facing, locomotion and world contact rules, engineering and post-processing rules.",
+ "nodes": [
+  {
+   "label": "Roadmap is the binding product plan",
+   "kind": "rule",
+   "line": 5,
+   "note": "Documentation/alpha-plan.md is generated from roadmap.json by build_roadmap.py, never edited by hand; open points are asked, not decided (restructured 2026-09-30)."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 13,
+   "note": "The only character and asset production path; tools in tools/blender_pixel/, brief docs/pipeline/DUSKROOT_BLENDER_PIXEL_PIPELINE.md (binding 2026-09-24)."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 13,
+   "note": "Binding player character, master art/blender/characters/rifthollow/rifthollow_master.blend, exported by tools/blender_pixel/godot_export.py."
+  },
+  {
+   "label": "Slime",
+   "kind": "entity",
+   "line": 15,
+   "note": "Slime v3 is Blender-rebuilt and uses OctantFacing (slime_motion.gd)."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 15,
+   "note": "Moosling v3 is Blender-rebuilt and uses OctantFacing (moosling.gd)."
+  },
+  {
+   "label": "Fadenfuchs",
+   "kind": "entity",
+   "line": 15,
+   "note": "Blender-rebuilt fox using OctantFacing (fadenfuchs.gd), confirmed 2026-09-28."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 17,
+   "note": "Reference for the locomotion quality rule: his reworked locomotion."
+  },
+  {
+   "label": "Eight-direction facing for Blender-rebuilt actors",
+   "kind": "rule",
+   "line": 15,
+   "note": "Player and Blender-rebuilt creatures face all eight directions (OctantFacing, hysteresis near octant boundaries); not-yet-rebuilt actors keep four-direction CardinalFacing (amended 2026-09-24)."
+  },
+  {
+   "label": "CardinalFacing owns camera yaw and world/screen conversion",
+   "kind": "rule",
+   "line": 15,
+   "note": "CardinalFacing also owns the camera yaw and the world/screen conversion."
+  },
+  {
+   "label": "Locomotion quality rule",
+   "kind": "rule",
+   "line": 17,
+   "note": "Everything that walks and is built through the Blender pipeline moves at the 100 ms beat, has start/stop transitions, steps turns, exports feet_m/travel_m, keeps feet planted with per-foot contact (user 2026-10-01)."
+  },
+  {
+   "label": "Locomotion rework package for existing mobs",
+   "kind": "decision",
+   "line": 17,
+   "note": "Rifthollow and existing mobs that do not meet the locomotion rule are reworked in one package (user 2026-10-02)."
+  },
+  {
+   "label": "World contact rule",
+   "kind": "rule",
+   "line": 19,
+   "note": "Every mob, Ancient and player character meets the world through ActorContact, shows/hears strides through Footfalls and resolves abilities as blows via WorldImpacts; no creature brings its own copy (user 2026-10-01)."
+  },
+  {
+   "label": "Mobs do not strike each other on purpose",
+   "kind": "rule",
+   "line": 19,
+   "note": "A mob holds a blow while another creature stands in it and circles to a free side (BlowHold); a creature hit by anyone but the player flinches; only the player's blow turns it on the player (user 2026-10-02)."
+  },
+  {
+   "label": "Player thrown back only by a hard blow",
+   "kind": "decision",
+   "line": 19,
+   "note": "A light blow only nudges a step beside the hurt gesture (user 2026-10-02)."
+  },
+  {
+   "label": "Integration gates for active art",
+   "kind": "rule",
+   "line": 21,
+   "note": "Before integration: technical PASS, resolved visual REVIEWs, per-direction evidence, hashes, authorized scope, dated backup outside game/; missing clips fail closed; tests alone never authorize swapping art."
+  },
+  {
+   "label": "Preserve physics, movement and input",
+   "kind": "rule",
+   "line": 21,
+   "note": "Integration must preserve physics, movement and input; any changed input invalidates its review."
+  },
+  {
+   "label": "Never overwrite or migrate existing saves",
+   "kind": "rule",
+   "line": 23,
+   "note": "Worlds the game can no longer load are listed and left untouched (user decision 2026-09-30)."
+  },
+  {
+   "label": "Never overwrite approved assets in place",
+   "kind": "rule",
+   "line": 23,
+   "note": "A change to approved art is a new reviewed version with a dated backup."
+  },
+  {
+   "label": "No global float32 transforms as world addresses; no topology reroll",
+   "kind": "rule",
+   "line": 23,
+   "note": "Never use global float32 transforms as persistent world addresses; never reroll overworld topology or an active dungeon run during streaming, revisit, reconnect or save/load."
+  },
+  {
+   "label": "No screen filter until rebuilt as post-processing",
+   "kind": "decision",
+   "line": 25,
+   "note": "The Duskroot full-frame filter (post_process.gd, dr_post_duskroot.gdshader) was removed 2026-09-26; to be rebuilt as proper post-processing, never as a UI overlay."
+  },
+  {
+   "label": "Sprite-driven spatial 2.5D presentation",
+   "kind": "decision",
+   "line": 9,
+   "note": "Binding presentation decision of 2026-09-20 in Documentation/architecture.md; a documentation decision, not a runtime implementation."
+  },
+  {
+   "label": "Phase A8.5",
+   "kind": "phase",
+   "line": 25,
+   "note": "Visual finish; where post-processing is rebuilt per the roadmap."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Roadmap is the binding product plan",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Rifthollow",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Blender pixel pipeline",
+   "to": "code:tools/blender_pixel/godot_export.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Eight-direction facing for Blender-rebuilt actors",
+   "to": "class:OctantFacing",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Eight-direction facing for Blender-rebuilt actors",
+   "to": "Slime",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Eight-direction facing for Blender-rebuilt actors",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Eight-direction facing for Blender-rebuilt actors",
+   "to": "Fadenfuchs",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "CardinalFacing owns camera yaw and world/screen conversion",
+   "to": "class:CardinalFacing",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Locomotion quality rule",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Locomotion quality rule",
+   "to": "class:ActorFeet",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Locomotion quality rule",
+   "to": "class:Footfalls",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Locomotion quality rule",
+   "to": "code:tools/blender_pixel/creature_motion.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Locomotion quality rule",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 17
+  },
+  {
+   "from": "Locomotion rework package for existing mobs",
+   "to": "Locomotion quality rule",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Locomotion rework package for existing mobs",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "World contact rule",
+   "to": "class:ActorContact",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "World contact rule",
+   "to": "class:Footfalls",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "World contact rule",
+   "to": "class:WorldImpacts",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Mobs do not strike each other on purpose",
+   "to": "class:BlowHold",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Mobs do not strike each other on purpose",
+   "to": "World contact rule",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Player thrown back only by a hard blow",
+   "to": "World contact rule",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Integration gates for active art",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "No screen filter until rebuilt as post-processing",
+   "to": "Phase A8.5",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 25
+  },
+  {
+   "from": "No screen filter until rebuilt as post-processing",
+   "to": "doc:Documentation/domains/art-and-presentation/post-processing.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "Sprite-driven spatial 2.5D presentation",
+   "to": "doc:Documentation/architecture.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 9
+  }
+ ]
+}

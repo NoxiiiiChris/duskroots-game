@@ -1,0 +1,59 @@
+{
+ "source": "Documentation/domains/rift-dungeons/README.md",
+ "sha256": "7d46b147e294a63ec0e20f013177625c9cca909d7f7df5ff4d1c48b2739e0883",
+ "summary": "Rift dungeons domain overview: persistent portals, atomic run reservation, deterministic per-visit generation; planned M5 boundary.",
+ "nodes": [
+  {
+   "label": "Rift dungeons",
+   "kind": "system",
+   "line": 3,
+   "note": "Owns persistent ground-rift portals, atomic run reservation, deterministic per-visit dungeon generation, active-run resume, claims and discovery content."
+  },
+  {
+   "label": "Portal identity is persistent, each closed visit permits a fresh complete run",
+   "kind": "rule",
+   "line": 11
+  },
+  {
+   "label": "Legacy inventory is never revived for dungeons",
+   "kind": "rule",
+   "line": 13,
+   "note": "Future carried resources use the M3 resource-state contract."
+  },
+  {
+   "label": "Phase M5",
+   "kind": "phase",
+   "line": 19,
+   "note": "Planned milestone boundary for dungeons; no runtime implementation exists yet."
+  },
+  {
+   "label": "Phase M3",
+   "kind": "phase",
+   "line": 14,
+   "note": "Milestone defining the resource-state contract."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Rift dungeons",
+   "to": "Phase M5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Legacy inventory is never revived for dungeons",
+   "to": "Phase M3",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 14
+  },
+  {
+   "from": "Portal identity is persistent, each closed visit permits a fresh complete run",
+   "to": "Rift dungeons",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 11
+  }
+ ]
+}

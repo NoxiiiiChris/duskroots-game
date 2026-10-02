@@ -1,0 +1,55 @@
+{
+ "source": "Documentation/domains/persistence/README.md",
+ "sha256": "5518f21742738c40ec1ddf6c2498edde6fc410cd2cd02c853a91d3f3f1629c92",
+ "summary": "Persistence domain overview: versioned saves, atomic writes, backups, minimal schema-3 local save; serialises validated state only.",
+ "nodes": [
+  {
+   "label": "Persistence",
+   "kind": "system",
+   "line": 3,
+   "note": "Owns versioned shared-world saves, private-player records, atomic writes, backups, migration, corruption recovery and reconnect snapshots."
+  },
+  {
+   "label": "Persistence serialises validated domain state only",
+   "kind": "rule",
+   "line": 10,
+   "note": "It does not decide gameplay rules, UI or network authority."
+  },
+  {
+   "label": "Minimal schema-3 local save envelope",
+   "kind": "system",
+   "line": 15,
+   "note": "game/scripts/persistence/save_system.gd and game/scripts/gameplay/save_schema.gd; the inventory-coupled predecessor was removed in R2."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Minimal schema-3 local save envelope",
+   "to": "code:game/scripts/persistence/save_system.gd",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Minimal schema-3 local save envelope",
+   "to": "code:game/scripts/gameplay/save_schema.gd",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Minimal schema-3 local save envelope",
+   "to": "Persistence",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Persistence serialises validated domain state only",
+   "to": "Persistence",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 10
+  }
+ ]
+}

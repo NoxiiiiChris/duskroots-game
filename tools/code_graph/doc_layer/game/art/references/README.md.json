@@ -1,0 +1,41 @@
+{
+ "source": "game/art/references/README.md",
+ "sha256": "71645f90fdc8c7afa16e6cb07071e64f52df6377a86ec66472430fab88cb2469",
+ "summary": "Provenance records for protected visual references; mostly the retired PixelLab / duskroot_default character reference and walk-derivation history, with a still-current logo contract and non-runtime reference rule.",
+ "nodes": [
+  {
+   "label": "Reference files are never runtime assets",
+   "kind": "rule",
+   "line": 4,
+   "note": "References remain non-runtime inputs; the runtime never loads them directly (dated 2026-09-08 generated-asset boundary)."
+  },
+  {
+   "label": "Main logo is the active title treatment",
+   "kind": "rule",
+   "line": 106,
+   "note": "main_logo.png is the visible primary title mark with an accessible text fallback in the scene logic; never alter the source PNG pixel by pixel, create a new versioned reference if the mark is revised."
+  },
+  {
+   "label": "main_logo.png",
+   "kind": "asset",
+   "line": 24,
+   "note": "Provisional title-screen logo used by the runtime menu, PNG 1448x1086 RGBA, under game_style/."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Main logo is the active title treatment",
+   "to": "main_logo.png",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 108
+  },
+  {
+   "from": "Reference files are never runtime assets",
+   "to": "doc:game/art/README.md",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 4
+  }
+ ]
+}

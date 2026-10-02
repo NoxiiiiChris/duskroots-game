@@ -1,0 +1,164 @@
+{
+ "source": "Documentation/domains/persistence/adr-resource-ownership.md",
+ "sha256": "bede752364c25022192906138af90a46b80d839b8b74213f1a0a142fe35842dd",
+ "summary": "Accepted ADR: no inventory; a personal matter memory held by the rift tool, world-authority mutations, conservation of built layers, separate energy, discovery XP.",
+ "nodes": [
+  {
+   "label": "Matter memory",
+   "kind": "system",
+   "line": 17,
+   "note": "Personal amounts per material id plus discovered materials, recipes and shapes; lives in players.<id>.matter, save schema 7; implemented by MatterMemory/MaterialRegistry."
+  },
+  {
+   "label": "ADR resource ownership: matter memory",
+   "kind": "decision",
+   "line": 1,
+   "note": "Accepted (user 2026-09-24 and 2026-09-26); replaces the 'later resource model' placeholder."
+  },
+  {
+   "label": "No items, no slots, no carried objects",
+   "kind": "rule",
+   "line": 17,
+   "note": "The legacy inventory removed in R2 must not return."
+  },
+  {
+   "label": "Matter memory is personal; built layers are shared world state",
+   "kind": "decision",
+   "line": 19,
+   "note": "Per player in co-op; world state in terrain edit regions format v2 (v1 still loads); schema 6 saves gain an empty memory on load."
+  },
+  {
+   "label": "Only the world authority mutates matter amounts",
+   "kind": "rule",
+   "line": 25,
+   "note": "DuskrootWorld.credit_matter/spend_matter/fuse/learn_shape/learn_recipe; terrain intents charge via TerrainEditAuthority.cost_check atomically; clients never submit amounts."
+  },
+  {
+   "label": "Building costs 1 unit per 0.5 m x 0.25 m column step, dissolving returns exactly",
+   "kind": "rule",
+   "line": 31,
+   "note": "Dissolving returns the built layers, then natural ground; material ids are stable indices, new materials only append."
+  },
+  {
+   "label": "Rift energy is separate from matter",
+   "kind": "rule",
+   "line": 35,
+   "note": "Energy pays dissolving, fusion element ingredients, combat and later abilities; building costs material only."
+  },
+  {
+   "label": "Discovery grants XP",
+   "kind": "decision",
+   "line": 37,
+   "note": "First material, shape, recipe and world find grant XP (25 / 40 / 60 / +20)."
+  },
+  {
+   "label": "test_no_inventory guards the retired vocabulary",
+   "kind": "rule",
+   "line": 42,
+   "note": "No inventory/storage/bag symbols; the memory uses matter names."
+  },
+  {
+   "label": "Co-op replicates matter memory per player",
+   "kind": "decision",
+   "line": 44,
+   "note": "Column layers/removals replicated per chunk revision (A5)."
+  },
+  {
+   "label": "Load last save rolls back memory and terrain together",
+   "kind": "rule",
+   "line": 46,
+   "note": "Both write on every save."
+  },
+  {
+   "label": "Phase A3",
+   "kind": "phase",
+   "line": 1,
+   "note": "A3 matter memory phase."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 44,
+   "note": "Co-op phase."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Matter memory",
+   "to": "class:MatterMemory",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 7
+  },
+  {
+   "from": "Matter memory",
+   "to": "class:MaterialRegistry",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "ADR resource ownership: matter memory",
+   "to": "Phase A3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1
+  },
+  {
+   "from": "Matter memory is personal; built layers are shared world state",
+   "to": "Matter memory",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Only the world authority mutates matter amounts",
+   "to": "class:DuskrootWorld",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Only the world authority mutates matter amounts",
+   "to": "class:TerrainEditAuthority",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "Building costs 1 unit per 0.5 m x 0.25 m column step, dissolving returns exactly",
+   "to": "class:TerrainEdits",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 7
+  },
+  {
+   "from": "Matter memory is personal; built layers are shared world state",
+   "to": "code:game/scripts/gameplay/save_schema.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 7
+  },
+  {
+   "from": "Co-op replicates matter memory per player",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 44
+  },
+  {
+   "from": "No items, no slots, no carried objects",
+   "to": "ADR resource ownership: matter memory",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "ADR resource ownership: matter memory",
+   "to": "doc:Documentation/domains/persistence/decisions.md",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 4
+  }
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "source": "Documentation/domains/rift-energy/decisions.md",
+ "sha256": "971e863b8718992e1834d2c99b11a4d3587528de3baa3f34680a2f99920d7e08",
+ "summary": "Rift-energy decisions: natural life channels, rare Sun/Moon/Star energy, personal co-op progression, dual-cost authority validation, procedural 3D shader tools.",
+ "nodes": [
+  {
+   "label": "Rifts are natural life channels, not inherently a curse",
+   "kind": "decision",
+   "line": 3,
+   "note": "Per force they may show that force's Ancient, e.g. green Sylvaroth rifts, moon-energy rifts where Selunara's boundary is unstable."
+  },
+  {
+   "label": "Sun, Moon and Star energy are extremely rare and bound to lore",
+   "kind": "decision",
+   "line": 4,
+   "note": "User 2026-09-26; supersedes 'moon energy is common'; everyday rift energy is the teal base energy."
+  },
+  {
+   "label": "Rift-energy progression is personal in co-op",
+   "kind": "decision",
+   "line": 11
+  },
+  {
+   "label": "Dual-cost actions declare and validate both energy and stamina atomically",
+   "kind": "rule",
+   "line": 12,
+   "note": "Rift energy and stamina are separate player resources."
+  },
+  {
+   "label": "Authority validates unlock, cost, cooldown, target and revision",
+   "kind": "rule",
+   "line": 14
+  },
+  {
+   "label": "Energy tools are procedural 3D runtime visuals with shader-driven flat treatment",
+   "kind": "decision",
+   "line": 15,
+   "note": "Not 2D sprites."
+  },
+  {
+   "label": "Tool designs are generated and documented during implementation by the AI agent",
+   "kind": "decision",
+   "line": 17,
+   "note": "Using Godot-compatible mesh and shader techniques."
+  },
+  {
+   "label": "500-object 2D catalogue may hold tool icons, active manifestations stay 3D",
+   "kind": "decision",
+   "line": 19
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 7,
+   "note": "Nature Ancient seen in green rifts."
+  },
+  {
+   "label": "Selunara",
+   "kind": "entity",
+   "line": 8,
+   "note": "Moon Ancient whose boundary is unstable at moon-energy rifts."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Rifts are natural life channels, not inherently a curse",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 7
+  },
+  {
+   "from": "Rifts are natural life channels, not inherently a curse",
+   "to": "Selunara",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "Rifts are natural life channels, not inherently a curse",
+   "to": "doc:Documentation/domains/narrative-and-cultures/ancients.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "Dual-cost actions declare and validate both energy and stamina atomically",
+   "to": "class:PlayerVitalsState",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 12
+  },
+  {
+   "from": "Energy tools are procedural 3D runtime visuals with shader-driven flat treatment",
+   "to": "500-object 2D catalogue may hold tool icons, active manifestations stay 3D",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 19
+  }
+ ]
+}
