@@ -1,0 +1,45 @@
+# Graphify trial scope (user decision 2026-10-02): Python and shell tools only.
+# Graphify has no GDScript grammar, so game code is not in the graph.
+# Build with: graphify update .   (local AST, no LLM calls)
+# Same syntax as .gitignore; .gitignore is respected as well.
+
+# Other checkouts, vendored tools and third-party code
+/.claude/
+/MCPs/
+node_modules/
+/game/addons/
+
+# Assets, art sources and review output
+/art/
+/concept-art/
+/game/assets/
+/visuals_v2_review/
+/Claude outputs/
+
+# Out of the trial scope: promo clips and all documentation (docs would need
+# LLM extraction; widening this is a separate decision)
+/promo/
+/Documentation/
+/Project_Knowledge/
+/docs/
+*.md
+*.txt
+*.html
+
+# Data files: configs, manifests, game data and fixtures add no usable nodes
+*.json
+
+# Media and Godot sidecars, in case a build runs with LLM extraction enabled
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.svg
+*.ogg
+*.mp3
+*.wav
+*.mp4
+*.mov
+*.import
+*.uid

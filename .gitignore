@@ -14,3 +14,6 @@ __pycache__/
 
 # Generated SFX takes awaiting review (tools/audio/elevenlabs_sfx.py)
 audio_review/
+
+# Graphify knowledge graph (generated, rebuilt per checkout; scope in .graphifyignore)
+graphify-out/

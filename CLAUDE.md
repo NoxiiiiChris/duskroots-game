@@ -143,3 +143,32 @@ research always may). Otherwise run them one after another.
 If a subagent fails or reports uncertainty: one retry with a sharper briefing;
 if that fails too, Opus does the task itself. Never pass an unverified
 subagent result on to the user or into a commit.
+
+## 7. Code graph (Graphify, trial)
+
+Trial since 2026-10-02 (user decision): a local Graphify knowledge graph of the
+**Python and shell tools** (`tools/`, `game/art/3d/tools/`). Scope is set in
+`.graphifyignore`; the output `graphify-out/` is generated, ignored by git and
+exists per checkout.
+
+- **Not in the graph:** GDScript, shaders, scenes, resources, JSON data and
+  all documentation (Graphify has no GDScript grammar). For game code keep
+  using search and Sonnet `Explore` agents; an empty graph answer says nothing
+  about game code.
+- **Before** an analysis, refactoring or feature that touches the Python tools,
+  whoever does the search (Opus or the briefed Sonnet agent) queries the graph
+  first and opens only the files it points to:
+  `graphify query "<question>"`, `graphify explain "<file or symbol>"`,
+  `graphify affected "<file or symbol>"` (who depends on it),
+  `graphify path "<A>" "<B>"` (add `--undirected` if no directed path exists).
+- **Build / refresh:** `graphify update .` (about 10 s, local AST, no LLM
+  calls). Run it when `graphify-out/` is missing (fresh worktree) or when
+  `git rev-parse --short=8 HEAD` differs from "Built from commit" in
+  `graphify-out/GRAPH_REPORT.md`, and after changing Python tools. After
+  deleting code use `graphify update . --force`, otherwise the smaller graph
+  is not written.
+- The graph locates code; it does not replace reading the code before an edit.
+  Subagent briefings for Python-tool work carry these commands.
+- No Graphify hook, skill install or doc/image extraction (they cost tokens or
+  nudge on game code); widening the scope is the user's decision.
+- Install on a new machine: `uv tool install graphifyy` (CLI `graphify`).
