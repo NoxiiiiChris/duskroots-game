@@ -1,0 +1,60 @@
+{
+ "source": "Documentation/domains/player-state/known-issues.md",
+ "sha256": "2e511cc21e97bd07ea407f0266d7dccc08a5bea3b14e21eb9b8e4fd7f77fe815",
+ "summary": "Open player-state issues: PlayerEntity gap, PlayerVitalsState unimplemented, stamina balancing, HUD placeholders, inventory field still in actor record.",
+ "nodes": [
+  {
+   "label": "Active player lacks Entity, level, XP, faction and persistent element state",
+   "kind": "open_question",
+   "line": 3,
+   "note": "ENTITY-002, P1; HUD/glow presentation must not mask the gap."
+  },
+  {
+   "label": "PlayerVitalsState and its save/network representation are not implemented",
+   "kind": "open_question",
+   "line": 8,
+   "note": "PLAYER-001, Planned."
+  },
+  {
+   "label": "Stamina costs, recovery delay and rest restoration need data-driven balancing",
+   "kind": "open_question",
+   "line": 9,
+   "note": "PLAYER-002, Planned."
+  },
+  {
+   "label": "HUD resource slots show placeholder values",
+   "kind": "open_question",
+   "line": 10,
+   "note": "UI-004: third runtime node retains a legacy mana-oriented internal name."
+  },
+  {
+   "label": "Current actor/save record still contains the deprecated inventory field",
+   "kind": "open_question",
+   "line": 11,
+   "note": "PLAYER-003, Planned."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Active player lacks Entity, level, XP, faction and persistent element state",
+   "to": "class:PlayerEntity",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "PlayerVitalsState and its save/network representation are not implemented",
+   "to": "class:PlayerVitalsState",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "HUD resource slots show placeholder values",
+   "to": "class:DuskrootHud",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 10
+  }
+ ]
+}

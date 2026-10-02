@@ -10,6 +10,8 @@ extends Node3D
 const SECONDS := 4.0
 const SOUND := &"sfx_cr_glut_puddle_loop"
 const RADIUS := 1.1
+## How the ground answers the slag splatting down (Footfalls weight).
+const SPLAT_WEIGHT := 1.5
 const BURN_DPS := 6.5
 const SLOW := 0.4
 ## Effects are refreshed this long each time, so leaving ends them soon.

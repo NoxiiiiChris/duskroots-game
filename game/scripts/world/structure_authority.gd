@@ -567,8 +567,10 @@ func _trust(intent: Dictionary, feet: Vector3) -> Dictionary:
 # --- Death: the matter echo ----------------------------------------------------------
 
 ## True when a terrain edit by `actor` may not touch `column`: a foreign
-## plot, or the ground under a solid piece.
+## plot, or the ground under a solid piece. The world itself (a blow's dent,
+## TerrainEditAuthority.WORLD_ACTOR) touches no plot at all.
 func terrain_locked(actor: String, column: Vector2i) -> bool:
+	if actor==TerrainEditAuthority.WORLD_ACTOR and not plot_at(column).is_empty(): return true
 	return not may_build(actor,column) or layer.anchors(column)
 
 ## Highest height terrain may be raised to on a column (just below the

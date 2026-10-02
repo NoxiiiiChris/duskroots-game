@@ -1,0 +1,66 @@
+{
+ "source": "Documentation/domains/art-and-presentation/current-state.md",
+ "sha256": "585f218a1fe2230903895d09c91d2378885640455dd632015cddc20219cffa6b",
+ "summary": "Art and presentation current-state page, mostly a historical log of the R3 render spike, PixelLab and Asset Lab work and the retired duskroot_default player; only the Slime v3 note and a few still-valid statements are extracted.",
+ "nodes": [
+  {
+   "label": "Slime v3",
+   "kind": "entity",
+   "line": 3,
+   "note": "Blender-pipeline Slime v3 under game/assets/runtime/creatures/slime/v3/ is integrated and user-approved in game (2026-09-26); v1/v2 were removed and archived."
+  },
+  {
+   "label": "PixelPlanets globe previews",
+   "kind": "feature",
+   "line": 123,
+   "note": "Seed-derived shader globe previews are Planned post-R4 only; upstream component must be commit-pinned, isolated from world rendering, carry its MIT notice and meet bounded preview cost."
+  },
+  {
+   "label": "Phase R4",
+   "kind": "phase",
+   "line": 19,
+   "note": "Independent R4 data work was authorized by the R3 render deferral decision."
+  },
+  {
+   "label": "R3 renderer spike",
+   "kind": "system",
+   "line": 109,
+   "note": "Isolated diagnostic spike, Partially Implemented; Compatibility receiver fails 24 light/height pixel probes; blockout bakes are not approved pixel art."
+  },
+  {
+   "label": "Curve presentation",
+   "kind": "system",
+   "line": 49,
+   "note": "Local curve presentation exists only as an isolated test diagnostic, not a curved production world."
+  },
+  {
+   "label": "Logical depth and invisible proxies stay valid spatial infrastructure",
+   "kind": "rule",
+   "line": 106,
+   "note": "Logical depth, collision and invisible proxies remain valid spatial infrastructure under the 2D sprite environment contract."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Slime v3",
+   "to": "doc:docs/pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "PixelPlanets globe previews",
+   "to": "Phase R4",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 123
+  },
+  {
+   "from": "Curve presentation",
+   "to": "R3 renderer spike",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 49
+  }
+ ]
+}

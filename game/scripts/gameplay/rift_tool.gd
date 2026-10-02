@@ -81,13 +81,6 @@ const WALL_MIN_STEPS := 4
 const PILLAR_MIN_STEPS := 8
 const STAIRS_BUILDS := 3
 const RAMP_BUILDS := 4
-const SLASHES_PER_POOL := 80.0
-const FIGHT_COOLDOWN := 0.35
-## Slash reach beyond a slime's body edge (MobDirector.hit_arc; user
-## 2026-09-29): the old 2.4 m centre reach against the old 0.46 m body.
-const FIGHT_REACH := 1.94
-const FIGHT_ARC_COS := 0.34
-const FIGHT_DAMAGE := 22.0
 const MESSAGE_SECONDS := 1.6
 ## Height (m) the crystal floats above the surface of the selected cell.
 const FOCUS_HOVER := 0.9
@@ -119,12 +112,12 @@ var element := ""
 var message := ""
 var last_result: Dictionary = {}
 var _message_time := 0.0
-var _cooldown := 0.0
 var _serial := 0
-## The stroke, aim and matter parts of the tool (split in A4.5).
+## The stroke, aim, matter and fight parts of the tool (split in A4.5).
 var strokes := RiftToolStroke.new()
 var aimer := RiftToolAim.new()
 var ledger := RiftToolMatter.new()
+var fight := RiftToolFight.new()
 var pad := false
 var focus: Node3D
 var beam: MeshInstance3D
@@ -166,6 +159,7 @@ func configure(owner_app: Node) -> void:
 	strokes.tool = self
 	aimer.tool = self
 	ledger.tool = self
+	fight.tool = self
 	world = app.world_root
 	top_level = true
 	world.authority.cost_check = ledger.charge
@@ -470,7 +464,7 @@ func _cancel() -> void:
 func _begin() -> void:
 	match current_mode():
 		"fight":
-			_slash()
+			fight.slash()
 		"shape","dissolve":
 			if target_column==null: return
 			using = true
@@ -556,36 +550,6 @@ func read_trace(actor: String, ancient: String) -> bool:
 	if app.audio!=null: app.audio.play(&"sfx_note_ancient_teaser")
 	return true
 
-func _slash() -> void:
-	# A staggered player cannot strike (user 2026-09-29); a strike still in its
-	# wind-up/contact holds the next one (no double slash).
-	if _cooldown>0.0 or app.player.status.staggered or app.player.strike.locked(): return
-	var vitals: PlayerVitalsState = app.session.world.player_vitals("local")
-	if vitals==null or not app.session.world.spend_rift_energy("local",vitals.rift_energy_max/SLASHES_PER_POOL):
-		say(DuskrootLocale.t("TOOL_NO_ENERGY"))
-		if app.audio!=null: app.audio.play(&"sfx_rift_energy_empty")
-		return
-	var toward: Vector3 = target_point-app.player.global_position
-	toward.y = 0.0
-	if toward.length_squared()<0.01: toward = Vector3(1,0,0)
-	_cooldown = FIGHT_COOLDOWN
-	# The body strikes (user 2026-09-30); the slash leaves the hand in the
-	# strike's contact frame. Without a strike (mid-air, no clip) it fires now.
-	if not app.player.start_strike(toward,_release_slash.bind(toward)):
-		_release_slash("",toward)
-
-## The element slash and its hit. A forehand of the right hand sweeps from the
-## body's right to its left, the left hand's the other way.
-func _release_slash(hand: String, toward: Vector3) -> void:
-	var feet: Vector3 = app.player.global_position
-	var slash := RiftFx.make_slash(element,feet+Vector3.UP*0.55,toward,-1.0 if hand=="right" else 1.0)
-	slash.top_level = true
-	world.add_child(slash)
-	var hits: int = app.mobs.hit_arc(feet,toward,FIGHT_REACH,FIGHT_ARC_COS,FIGHT_DAMAGE) if app.mobs!=null else 0
-	if app.audio!=null:
-		app.audio.play(&"sfx_act_punch_swing",feet)
-		if hits>0: app.audio.play(&"sfx_act_punch_hit_body",feet+toward.normalized()*FIGHT_REACH*0.5)
-
 func say(text: String) -> void:
 	if text.is_empty(): return
 	message = text
@@ -609,7 +573,7 @@ func _process(delta: float) -> void:
 		if _back_time>=GRID_HOLD and not _back_fired:
 			_back_fired = true
 			toggle_grid()
-	_cooldown = maxf(0.0,_cooldown-delta)
+	fight.tick(delta)
 	_message_time = maxf(0.0,_message_time-delta)
 	if _message_time<=0.0: message = ""
 	if str(app.player.element)!=element:

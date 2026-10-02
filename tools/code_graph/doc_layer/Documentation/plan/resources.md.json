@@ -1,0 +1,280 @@
+{
+ "source": "Documentation/plan/resources.md",
+ "sha256": "df9981a6ede49bac7088f3a3c154a5759fb8546a8435c009f908b5766fd297c3",
+ "summary": "Resource model: no inventory, matter memory, material-only building costs, discovery instead of recipes, plus the A3 decisions on materials, fusion, shape discovery, world finds and XP.",
+ "nodes": [
+  {
+   "label": "No items, slots or carried objects",
+   "kind": "rule",
+   "line": 11,
+   "note": "Not even keys or story items; the removed legacy inventory stays removed."
+  },
+  {
+   "label": "MatterMemory",
+   "kind": "system",
+   "line": 12,
+   "note": "Breaking a material for the first time teaches it to the tool; afterwards its amounts are stored in the tool without a cap."
+  },
+  {
+   "label": "Building costs material only",
+   "kind": "rule",
+   "line": 15,
+   "note": "Rift energy is spent on dissolving, combat, element abilities, movement and taming; machines/electricity are not in the Alpha."
+  },
+  {
+   "label": "Discovery instead of recipe lists",
+   "kind": "decision",
+   "line": 18,
+   "note": "Four ways: first dissolve, combination, shape discovery, finds in the world."
+  },
+  {
+   "label": "Phase A3",
+   "kind": "phase",
+   "line": 26,
+   "note": "Matter memory, fusion, shape discovery and world finds (decisions 2026-09-26)."
+  },
+  {
+   "label": "Core five materials plus water ingredient",
+   "kind": "decision",
+   "line": 30,
+   "note": "Earth, stone, sand, snow, wood; water is an ingredient-only amount scooped from lakes; fusion adds glass, clay, ice, brick."
+  },
+  {
+   "label": "Material sources by biome and dissolvable props",
+   "kind": "decision",
+   "line": 31,
+   "note": "Terrain yields by biome; stone from 1 m below natural ground; tree gives 12 wood, bush 3 wood, rock 4-16 stone; ground-cover plants yield nothing."
+  },
+  {
+   "label": "Material rates 1:1",
+   "kind": "rule",
+   "line": 32,
+   "note": "Dissolving one column step yields 1 unit; building one costs 1 unit; building costs material only."
+  },
+  {
+   "label": "Built columns show their material in layers",
+   "kind": "decision",
+   "line": 33,
+   "note": "Dissolving returns exactly what was built."
+  },
+  {
+   "label": "Fusion panel",
+   "kind": "feature",
+   "line": 34,
+   "note": "Own panel (F / Back), two ingredient slots, ratio 2 to 1, free trying with discovery XP, hold to convert continuously; every player can use every element."
+  },
+  {
+   "label": "First fusion recipes",
+   "kind": "asset",
+   "line": 35,
+   "note": "Sand + Flame -> Glass, Earth + Water -> Clay, Snow + Frost -> Ice, Stone + Wood -> Brick."
+  },
+  {
+   "label": "Shape discovery",
+   "kind": "decision",
+   "line": 36,
+   "note": "Free and Level open from the start; Wall, Pillar, Stairs, Ramp are discovered by drawing or from a rift splinter."
+  },
+  {
+   "label": "Props are dissolvable and the removal persists",
+   "kind": "decision",
+   "line": 37,
+   "note": "Click or lasso removes a prop, costs about 4 steps of energy, never regrows."
+  },
+  {
+   "label": "Insufficient material builds as much as possible",
+   "kind": "rule",
+   "line": 38,
+   "note": "The preview warns (need/have); release builds in stroke order as far as the material goes."
+  },
+  {
+   "label": "Rift remnants as world finds",
+   "kind": "feature",
+   "line": 39,
+   "note": "Very rare; 3D mixed with 2D pixel art; shape splinter, recipe splinter, matter cache; gone for good once taken; about 1 per 48 chunks."
+  },
+  {
+   "label": "Compact material HUD list",
+   "kind": "decision",
+   "line": 40,
+   "note": "Small pixel icon + number per known material, selected building material highlighted, gains/losses flash."
+  },
+  {
+   "label": "Discovery XP values",
+   "kind": "decision",
+   "line": 42,
+   "note": "New material 25, new shape 40, new recipe 60, a world find +20."
+  },
+  {
+   "label": "Matter persistence per player, layers in edit regions",
+   "kind": "decision",
+   "line": 43,
+   "note": "Amounts, known materials, recipes and shapes in the player's save record; column layers and removed props in the terrain edit regions."
+  },
+  {
+   "label": "Material look variant C hybrid",
+   "kind": "decision",
+   "line": 44,
+   "note": "Pack textures for stone/sand/snow, 16 px patterns for wood/clay/brick/glass/ice, walls split per layer; glass 80 % opaque."
+  },
+  {
+   "label": "Dissolving made 4 times cheaper",
+   "kind": "decision",
+   "line": 45,
+   "note": "After the user's test 2026-09-26: a full pool about 600 column steps; extra element recipes added; ghost body preview; no flicker."
+  },
+  {
+   "label": "PixelParticles",
+   "kind": "system",
+   "line": 45,
+   "note": "Pooled MultiMesh, texel-snapped quads; presets chunks/dust/place/sparkle/footstep/splash; footstep puffs coloured by the ground."
+  },
+  {
+   "label": "Element ingredients namespaced element:<id>",
+   "kind": "rule",
+   "line": 46,
+   "note": "Read from Entity.BASE_ELEMENTS (palette v2); lake water scooped at 2-4 units per column and stroke."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 34,
+   "note": "Element binding to the tool may follow here."
+  }
+ ],
+ "edges": [
+  {
+   "from": "MatterMemory",
+   "to": "class:MatterMemory",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "MatterMemory",
+   "to": "No items, slots or carried objects",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Building costs material only",
+   "to": "MatterMemory",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 15
+  },
+  {
+   "from": "Material rates 1:1",
+   "to": "Building costs material only",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "Core five materials plus water ingredient",
+   "to": "Phase A3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 30
+  },
+  {
+   "from": "Fusion panel",
+   "to": "Phase A3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 34
+  },
+  {
+   "from": "Fusion panel",
+   "to": "class:FusionPanel",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 34
+  },
+  {
+   "from": "Fusion panel",
+   "to": "Phase A6",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 34
+  },
+  {
+   "from": "First fusion recipes",
+   "to": "Fusion panel",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 35
+  },
+  {
+   "from": "Shape discovery",
+   "to": "Discovery instead of recipe lists",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "Rift remnants as world finds",
+   "to": "Discovery instead of recipe lists",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "Fusion panel",
+   "to": "Discovery instead of recipe lists",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "Matter persistence per player, layers in edit regions",
+   "to": "class:TerrainEdits",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 43
+  },
+  {
+   "from": "Material look variant C hybrid",
+   "to": "class:MaterialLooks",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 46
+  },
+  {
+   "from": "PixelParticles",
+   "to": "class:PixelParticles",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 45
+  },
+  {
+   "from": "Element ingredients namespaced element:<id>",
+   "to": "class:Entity",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 46
+  },
+  {
+   "from": "Material sources by biome and dissolvable props",
+   "to": "Props are dissolvable and the removal persists",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 37
+  },
+  {
+   "from": "Insufficient material builds as much as possible",
+   "to": "Building costs material only",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 38
+  },
+  {
+   "from": "Dissolving made 4 times cheaper",
+   "to": "Material rates 1:1",
+   "relation": "supersedes",
+   "confidence": "INFERRED",
+   "line": 45
+  }
+ ]
+}

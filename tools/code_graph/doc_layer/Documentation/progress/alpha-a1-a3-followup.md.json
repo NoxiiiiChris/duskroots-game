@@ -1,0 +1,170 @@
+{
+ "source": "Documentation/progress/alpha-a1-a3-followup.md",
+ "sha256": "c0cfb0cfa07bf30873cc4cdfdb4d31599fd2976e007507391b1c2b4298ee1dd2",
+ "summary": "Follow-up log for phases A1-A3: reconciliation of old register rows with the current state and the post-A3-merge suite baseline.",
+ "nodes": [
+  {
+   "label": "Phase A1",
+   "kind": "phase",
+   "line": 31,
+   "note": "Merged into main with A2 and A3."
+  },
+  {
+   "label": "Phase A2",
+   "kind": "phase",
+   "line": 19,
+   "note": "Rift tool with Shape/Dissolve/Fight modes and energy costs."
+  },
+  {
+   "label": "Phase A3",
+   "kind": "phase",
+   "line": 20,
+   "note": "Matter memory; merged into main."
+  },
+  {
+   "label": "User owns acceptance of register items",
+   "kind": "rule",
+   "line": 13,
+   "note": "No register ID is closed in this log; the user owns acceptance."
+  },
+  {
+   "label": "PlayerVitalsState",
+   "kind": "system",
+   "line": 15,
+   "note": "Exists and persists per player; the HUD binds health, rift energy and stamina from it; balance stays open."
+  },
+  {
+   "label": "RiftTool",
+   "kind": "system",
+   "line": 19,
+   "note": "A2 rift tool; Element and Bind modes are locked placeholders for A6/A7; energy tree and element abilities are A6."
+  },
+  {
+   "label": "Entity",
+   "kind": "system",
+   "line": 22,
+   "note": "Entity and PlayerEntity (level, XP, element) are implemented for the Alpha scope."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 25,
+   "note": "Blender rebuild (ba99f42b) runs in the world; catching is A7."
+  },
+  {
+   "label": "Slime",
+   "kind": "entity",
+   "line": 26,
+   "note": "Slime v3 runs in the world; test_slime_combat was removed completely on 2026-09-27 at the user's request."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 20,
+   "note": "Energy tree and element abilities; unlocks the Element mode."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 27,
+   "note": "Catching creatures; Bind mode."
+  },
+  {
+   "label": "Matter memory",
+   "kind": "system",
+   "line": 41,
+   "note": "Owner's matter memory is part of the private player record, sent only to that player."
+  },
+  {
+   "label": "Flood mouth sand bar question",
+   "kind": "open_question",
+   "line": 31,
+   "note": "A1 flood mouth still shows the natural beach edge (sand bar); user to judge."
+  },
+  {
+   "label": "Ancient trace props and interaction question",
+   "kind": "open_question",
+   "line": 33,
+   "note": "A3 Ancient trace props wait for their art (Meshy prompt) and the interaction question: dissolvable, E line or scenery."
+  }
+ ],
+ "edges": [
+  {
+   "from": "PlayerVitalsState",
+   "to": "class:PlayerVitalsState",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "RiftTool",
+   "to": "Phase A2",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "RiftTool",
+   "to": "Phase A6",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Matter memory",
+   "to": "Phase A3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Entity",
+   "to": "class:Entity",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Entity",
+   "to": "class:PlayerEntity",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Moosling",
+   "to": "class:Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "Moosling",
+   "to": "Phase A7",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "Flood mouth sand bar question",
+   "to": "Phase A1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "Ancient trace props and interaction question",
+   "to": "Phase A3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Ancient trace props and interaction question",
+   "to": "class:AncientTrace",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 33
+  }
+ ]
+}

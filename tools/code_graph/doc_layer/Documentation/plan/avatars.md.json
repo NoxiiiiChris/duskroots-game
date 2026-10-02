@@ -1,0 +1,356 @@
+{
+ "source": "Documentation/plan/avatars.md",
+ "sha256": "3cac6899e17e38929490c1c9af76f5375bda27ee1609318daec35c27398328ea",
+ "summary": "Avatars: temporary resonance forms of the eight Ancients, their effects, unlock rules, energy-tree synergy and fit to the sprite pipeline; built after the alpha release.",
+ "nodes": [
+  {
+   "label": "Avatars",
+   "kind": "feature",
+   "line": 22,
+   "note": "Temporary resonance state (about 20-30 s) with one Ancient's force; changes crack colour, costume and aura and grants a passive and a signature skill."
+  },
+  {
+   "label": "Avatars are built after the alpha release",
+   "kind": "decision",
+   "line": 86,
+   "note": "User 2026-09-30 (before: after the Playtest). The Alpha only shows the sealed avatar bond in the Dämmerkodex as a teaser."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 22,
+   "note": "The player figure always stays the same; avatar forms only overlay it."
+  },
+  {
+   "label": "Dämmerkodex",
+   "kind": "entity",
+   "line": 29,
+   "note": "Avatars are the bonds with the Ancients: its last chapter Avatare and each Ancient's sealed Avatar-Bund page."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 40,
+   "note": "Nature form; fragment Moosling; passive life pulse (health regeneration), signature thorn weave."
+  },
+  {
+   "label": "Gaiathyr",
+   "kind": "entity",
+   "line": 41,
+   "note": "Earth form; fragment Kiesel-Molch; passive tectonic mass (super armour, +40 % armour), signature granite break."
+  },
+  {
+   "label": "Nerevyth",
+   "kind": "entity",
+   "line": 42,
+   "note": "Water form; passive eternal current (glides over swamp) plus momentum, signature tide whip."
+  },
+  {
+   "label": "Pyrathos",
+   "kind": "entity",
+   "line": 43,
+   "note": "Flame form; fragment Glutkäfer; passive ember trail, signature magma eruption."
+  },
+  {
+   "label": "Iskariel",
+   "kind": "entity",
+   "line": 44,
+   "note": "Frost form; fragment Eisschnepfe; passive aura of stillness (enemies -30 % speed), signature frost lance."
+  },
+  {
+   "label": "Aurelion",
+   "kind": "entity",
+   "line": 45,
+   "note": "Sun form; passive solar corona; signature solar flare."
+  },
+  {
+   "label": "Selunara",
+   "kind": "entity",
+   "line": 46,
+   "note": "Moon form; passive veil of night (invisible while standing still), signature crescent phasing."
+  },
+  {
+   "label": "Astravae",
+   "kind": "entity",
+   "line": 47,
+   "note": "Star form; passive zero gravity (-50 % gravity, high jumps, gliding), signature singularity pulse."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 40,
+   "note": "Canonical fragment creature of the nature form."
+  },
+  {
+   "label": "Kiesel-Molch",
+   "kind": "entity",
+   "line": 41,
+   "note": "Fragment creature of the earth form (neutral, defensive)."
+  },
+  {
+   "label": "Glutkäfer",
+   "kind": "entity",
+   "line": 43,
+   "note": "Fragment creature of the flame form (hostile, aggressive)."
+  },
+  {
+   "label": "Eisschnepfe",
+   "kind": "entity",
+   "line": 44,
+   "note": "Fragment creature of the frost form (hostile, lurking hunter)."
+  },
+  {
+   "label": "Energy tree",
+   "kind": "system",
+   "line": 51,
+   "note": "Keeps the permanent values (damage, cooldowns, element affinity); avatars multiply it instead of competing with it."
+  },
+  {
+   "label": "Avatar resonance node per force",
+   "kind": "rule",
+   "line": 54,
+   "note": "One resonance node per force unlocks its form; duration = base_duration + element_level x 1.5 s."
+  },
+  {
+   "label": "Avatar skills inherit the character's multipliers",
+   "kind": "rule",
+   "line": 56,
+   "note": "Points in area radius also widen e.g. Pyrathos' magma eruption."
+  },
+  {
+   "label": "Resonance shrines and barriers",
+   "kind": "feature",
+   "line": 58,
+   "note": "World hooks that react to a form (a rock wall that answers the earth avatar)."
+  },
+  {
+   "label": "Avatar costume as overlay sprite layer",
+   "kind": "decision",
+   "line": 87,
+   "note": "Costume modelled in Blender on the Rifthollow rig, rendered as its own sprite layer per clip and direction, played in sync over the figure; the body is never re-rendered. The costume layer touches player sprites, so building needs the user's go."
+  },
+  {
+   "label": "Avatar crack colours use the game's element tints",
+   "kind": "decision",
+   "line": 90,
+   "note": "Entity.ELEMENT_TINTS, one colour per force everywhere; not the briefing's hex values; tweened through the existing player crack tint path, no second body shader."
+  },
+  {
+   "label": "Use existing element ids and AncientRegistry, no parallel enum",
+   "kind": "rule",
+   "line": 71,
+   "note": "Entity.BASE_ELEMENTS / SPECIAL_ELEMENTS (nature, earth, water, flame, frost, sun, moon, star) and AncientRegistry replace the briefing's AncientElement enum."
+  },
+  {
+   "label": "Avatar unlock needs bond plus energy-tree node",
+   "kind": "decision",
+   "line": 89,
+   "note": "First the resonance/bond with the Ancient (its Dämmerkodex page opens), then the force's resonance node."
+  },
+  {
+   "label": "All eight avatar forms",
+   "kind": "decision",
+   "line": 88,
+   "note": "Each unlocked by resonance with its Ancient, independent of the starting element; celestial ones stay hard through their rarity."
+  },
+  {
+   "label": "Aurelion's corona burns night and rift creatures",
+   "kind": "decision",
+   "line": 91,
+   "note": "Keeps them off, like the lamps' light."
+  },
+  {
+   "label": "Movement passives built as briefed",
+   "kind": "decision",
+   "line": 92,
+   "note": "Astravae's low gravity and gliding, Nerevyth gliding over swamp, Selunara's invisibility: the user's explicit go to change movement and physics for these."
+  },
+  {
+   "label": "Avatar effects are a pixel and shader mix",
+   "kind": "decision",
+   "line": 93,
+   "note": "Pixel effects on the figure in the C+ look, large effects as engine shaders snapped to the pixel grid; no full-screen filter outside the visual-finish plan; screen shake honours the A9 shake-off setting."
+  },
+  {
+   "label": "Nerevyth stamina passive becomes momentum",
+   "kind": "decision",
+   "line": 94,
+   "note": "Sprinting builds speed up to +35 % (first value, balanced in A6), turns keep it, sprint jumps carry further; the game has no stamina or roll."
+  },
+  {
+   "label": "Avatar state is serialisable and host-validated",
+   "kind": "rule",
+   "line": 74,
+   "note": "Multiplayer-ready: the form is an intent the host validates; force, remaining time and cooldown are replicated; co-op clients see the same form."
+  },
+  {
+   "label": "Avatar build-time open points",
+   "kind": "open_question",
+   "line": 78,
+   "note": "Base duration, cooldown, key/button, shrine and barrier set per force, balance against the energy tree (A6), how Selunara's invisibility reads for co-op partners."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Avatars",
+   "to": "Avatars are built after the alpha release",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 86
+  },
+  {
+   "from": "Avatars",
+   "to": "Rifthollow",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Avatars",
+   "to": "Dämmerkodex",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "Sylvaroth",
+   "to": "Moosling",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Gaiathyr",
+   "to": "Kiesel-Molch",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Pyrathos",
+   "to": "Glutkäfer",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "Iskariel",
+   "to": "Eisschnepfe",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 44
+  },
+  {
+   "from": "Avatars",
+   "to": "Energy tree",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 51
+  },
+  {
+   "from": "Avatar resonance node per force",
+   "to": "Energy tree",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 54
+  },
+  {
+   "from": "Avatar skills inherit the character's multipliers",
+   "to": "Energy tree",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 56
+  },
+  {
+   "from": "Resonance shrines and barriers",
+   "to": "Avatars",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 58
+  },
+  {
+   "from": "Avatar costume as overlay sprite layer",
+   "to": "Rifthollow",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 87
+  },
+  {
+   "from": "Avatar crack colours use the game's element tints",
+   "to": "class:Entity",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 90
+  },
+  {
+   "from": "Use existing element ids and AncientRegistry, no parallel enum",
+   "to": "class:Entity",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 71
+  },
+  {
+   "from": "Use existing element ids and AncientRegistry, no parallel enum",
+   "to": "class:AncientRegistry",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 71
+  },
+  {
+   "from": "Avatar effects are a pixel and shader mix",
+   "to": "class:RiftFx",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 73
+  },
+  {
+   "from": "Avatar unlock needs bond plus energy-tree node",
+   "to": "Dämmerkodex",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 89
+  },
+  {
+   "from": "Avatar unlock needs bond plus energy-tree node",
+   "to": "Avatar resonance node per force",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 89
+  },
+  {
+   "from": "Aurelion's corona burns night and rift creatures",
+   "to": "Aurelion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 91
+  },
+  {
+   "from": "Nerevyth stamina passive becomes momentum",
+   "to": "Nerevyth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 94
+  },
+  {
+   "from": "Movement passives built as briefed",
+   "to": "Astravae",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 92
+  },
+  {
+   "from": "Avatar build-time open points",
+   "to": "Energy tree",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 78
+  },
+  {
+   "from": "Avatar state is serialisable and host-validated",
+   "to": "Avatars",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 74
+  }
+ ]
+}

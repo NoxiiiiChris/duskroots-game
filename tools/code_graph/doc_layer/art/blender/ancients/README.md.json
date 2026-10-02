@@ -1,0 +1,297 @@
+{
+ "source": "art/blender/ancients/README.md",
+ "sha256": "ff0c2309ab49d2a001ca8c811303664c7fda66f196a7c28a1e71fcb28b229a91",
+ "summary": "Register of the eight user-supplied Ancient source models (forces, files, hashes), the Git LFS decision, the build-last order, the Sylvaroth pilot rebuild, known fixes and the runtime lighting rule for their sprites.",
+ "nodes": [
+  {
+   "label": "Ancients",
+   "kind": "entity",
+   "line": 3,
+   "note": "The eight Ancients, user-supplied rigged and textured models (received 2026-09-26); inputs for a later Blender-pipeline rebuild, nothing here is runtime art."
+  },
+  {
+   "label": "Ancients are rebuilt last",
+   "kind": "decision",
+   "line": 9,
+   "note": "User decision 2026-09-26: after the other animals and props in the pipeline queue (alpha-plan 14)."
+  },
+  {
+   "label": "Ancient source GLBs versioned with Git LFS",
+   "kind": "decision",
+   "line": 18,
+   "note": "User decision 2026-09-26: pattern in the root .gitattributes, about 330 MB total; restore a missing GLB from the archive and check its hash."
+  },
+  {
+   "label": "Ancient sources are never edited in place",
+   "kind": "rule",
+   "line": 12,
+   "note": "Record derived changes in each asset's future character.json; immutable originals in ~/Desktop/Duskroot_Archive/source_models/2026-09-26_ancients/."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 25,
+   "note": "Nature Ancient; rebuilt first as the pilot."
+  },
+  {
+   "label": "Gaiathyr",
+   "kind": "entity",
+   "line": 26,
+   "note": "Earth Ancient; a golem with the four-armed rig."
+  },
+  {
+   "label": "Nerevyth",
+   "kind": "entity",
+   "line": 27,
+   "note": "Water Ancient (file says Storm/Water)."
+  },
+  {
+   "label": "Pyrathos",
+   "kind": "entity",
+   "line": 28,
+   "note": "Fire Ancient."
+  },
+  {
+   "label": "Iskariel",
+   "kind": "entity",
+   "line": 29,
+   "note": "Ice Ancient."
+  },
+  {
+   "label": "Aurelion",
+   "kind": "entity",
+   "line": 30,
+   "note": "Sun Ancient."
+  },
+  {
+   "label": "Selunara",
+   "kind": "entity",
+   "line": 31,
+   "note": "Moon Ancient."
+  },
+  {
+   "label": "Astravae",
+   "kind": "entity",
+   "line": 32,
+   "note": "Star Ancient."
+  },
+  {
+   "label": "Sylvaroth pilot rebuild",
+   "kind": "decision",
+   "line": 41,
+   "note": "User decision 2026-09-30 (branch feature/ancients-pilot): own rig after the user's Ancients briefing, 17 clips on a natural stance, self-modelled environment effects as an FX layer; master sylvaroth_master.blend; no game integration at that time; the other seven follow after review."
+  },
+  {
+   "label": "Ancient sprites use the Duskroot pixel look C+",
+   "kind": "decision",
+   "line": 45,
+   "note": "User 2026-09-30: FX layer in the binding prop look C+, body in C+ too (the user's pick from three looks)."
+  },
+  {
+   "label": "Briefing rigs apply to every Ancient",
+   "kind": "decision",
+   "line": 46,
+   "note": "User decision 2026-09-30; Gaiathyr is a golem with the four-armed rig."
+  },
+  {
+   "label": "Every Ancient gets combat clips with environment attacks and FX",
+   "kind": "decision",
+   "line": 47,
+   "note": "User decision 2026-09-30."
+  },
+  {
+   "label": "Boss fights end in calming, never death",
+   "kind": "rule",
+   "line": 48,
+   "note": "User decision 2026-09-30."
+  },
+  {
+   "label": "Nerevyth back side too flat",
+   "kind": "open_question",
+   "line": 53,
+   "note": "User note 2026-09-26: must be reshaped before or during the rebuild; also only 15 joints for a serpent body, check in Blender."
+  },
+  {
+   "label": "Ancient sprites are lit like the ground they stand on",
+   "kind": "rule",
+   "line": 59,
+   "note": "Binding world-sprite lighting (merge ba99f42b, 2026-09-26): via dr_lighting_sprite_world.gdshaderinc or WorldSpriteLight.attach(sprite); never SpriteBase3D.shaded = true."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 8,
+   "note": "The rebuild of the Ancients runs through docs/pipeline/ and the duskroot-blender-sprites skill."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Sylvaroth",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "Gaiathyr",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Nerevyth",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "Pyrathos",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "Iskariel",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "Aurelion",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 30
+  },
+  {
+   "from": "Selunara",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "Astravae",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "Ancients",
+   "to": "doc:Documentation/domains/narrative-and-cultures/ancients.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Ancients are rebuilt last",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "Ancient source GLBs versioned with Git LFS",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "Ancient sources are never edited in place",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Sylvaroth pilot rebuild",
+   "to": "Sylvaroth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Sylvaroth pilot rebuild",
+   "to": "code:tools/blender_pixel/characters/sylvaroth/build_master.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "Sylvaroth pilot rebuild",
+   "to": "code:art/blender/characters/sylvaroth/sylvaroth_master.blend",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 43
+  },
+  {
+   "from": "Sylvaroth pilot rebuild",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 41
+  },
+  {
+   "from": "Ancient sprites use the Duskroot pixel look C+",
+   "to": "Sylvaroth pilot rebuild",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 45
+  },
+  {
+   "from": "Briefing rigs apply to every Ancient",
+   "to": "Gaiathyr",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 46
+  },
+  {
+   "from": "Every Ancient gets combat clips with environment attacks and FX",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 47
+  },
+  {
+   "from": "Boss fights end in calming, never death",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 48
+  },
+  {
+   "from": "Nerevyth back side too flat",
+   "to": "Nerevyth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 53
+  },
+  {
+   "from": "Ancient sprites are lit like the ground they stand on",
+   "to": "class:WorldSpriteLight",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 64
+  },
+  {
+   "from": "Ancient sprites are lit like the ground they stand on",
+   "to": "code:game/art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 63
+  },
+  {
+   "from": "Ancient sprites are lit like the ground they stand on",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 59
+  }
+ ]
+}

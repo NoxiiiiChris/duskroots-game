@@ -99,7 +99,7 @@ func _strikes() -> void:
 	var log := []
 	for index in range(3):
 		_aim(player.global_position+Vector3(1.5,0,0.6))
-		app.tool._slash()
+		app.tool.fight.slash()
 		for frame in range(int(0.45*Engine.physics_ticks_per_second)):
 			await physics_frame
 			log.append(_frame_label())

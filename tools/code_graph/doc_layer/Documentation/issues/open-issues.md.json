@@ -1,0 +1,394 @@
+{
+ "source": "Documentation/issues/open-issues.md",
+ "sha256": "9c3e2010c044415b351fa1858a1390d16277c7647d503b0e44b87509b91a1cb1",
+ "summary": "Register of open issues and blockers (Codex era, 2026-09-08 to 2026-09-20) covering entities, mobs, world, UI, QA and release gates; many entries are stale and the Sprite-Fusion migration entries are historical.",
+ "nodes": [
+  {
+   "label": "ENTITY-001 Shared Entity, component and archetype system",
+   "kind": "open_question",
+   "line": 45,
+   "note": "Planned P1: Entity base, registry, level/XP, elements, factions, lifecycle, persistence; entity.gd, element_matrix.gd, faction_matrix.gd exist; implement without deep node inheritance."
+  },
+  {
+   "label": "ENTITY-002 PlayerEntity level, XP and persistent element",
+   "kind": "open_question",
+   "line": 62,
+   "note": "Planned P1; actual text says PlayerEntity persists in save schema 6 and new game asks for one of six base elements (decisions.md says five)."
+  },
+  {
+   "label": "MOB-001 Moosling spawn integration as friendly M4 companion",
+   "kind": "open_question",
+   "line": 82,
+   "note": "Section says Implemented, user review pending (2026-09-24) with Moosling-v3 Idle/Walk not integrated into the main world; table and a later section say Planned."
+  },
+  {
+   "label": "MOB-002 Slime as first hostile M6 Entity",
+   "kind": "open_question",
+   "line": 98,
+   "note": "Slime-v2 presentation/SlimeMotion in an isolated path; no AI, damage authority or main-world spawn; initially no loot."
+  },
+  {
+   "label": "QA-009 Visible slices and test budgets",
+   "kind": "open_question",
+   "line": 115,
+   "note": "15-minute focused and 45-minute phase budgets with aggregate regression only at real gates; Partially Implemented."
+  },
+  {
+   "label": "ANIM-MOOS-001 Moosling K.O. animation missing",
+   "kind": "open_question",
+   "line": 131,
+   "note": "Blocked: visible K.O. disabled until a dedicated reviewed animation exists; only K.O. readability affected."
+  },
+  {
+   "label": "WORLD-008 Config rejects integer cell_metres",
+   "kind": "open_question",
+   "line": 145,
+   "note": "Planned correction; needs a future coordinator-approved contract decision; do not silently widen the API."
+  },
+  {
+   "label": "PLAYER-001 PlayerVitalsState and stamina absent",
+   "kind": "open_question",
+   "line": 483,
+   "note": "Planned P1, M1: bounded health/rift-energy/stamina state with revision, persistence and HUD projection; running selects speed directly."
+  },
+  {
+   "label": "UI-004 HUD vitals values are placeholders",
+   "kind": "open_question",
+   "line": 504,
+   "note": "Bind snapshots and rename the legacy internal node."
+  },
+  {
+   "label": "UI-008 Central Settings and real adapters",
+   "kind": "open_question",
+   "line": 572,
+   "note": "Versioned Settings truth, real adapters and settings-first bootstrap; post-R4/M2."
+  },
+  {
+   "label": "UI-009 Continue and load flow, load cancellation, menu simulation policy",
+   "kind": "open_question",
+   "line": 589,
+   "note": "Truthful Continue/load, visible errors, explicit simulation policy and unique load identity before asynchronous integration."
+  },
+  {
+   "label": "DOC-APP-001 Documented engine version differs from project config",
+   "kind": "open_question",
+   "line": 611,
+   "note": "Docs identify Godot 4.5.2 while config.features declares 4.6; qualify binary version and APIs when runtime checks are authorized."
+  },
+  {
+   "label": "ART-009 Compatibility renderer receiver shadow failures",
+   "kind": "open_question",
+   "line": 326,
+   "note": "24 light/height probes fail under gl_compatibility while 118 pass under forward_plus; never conceal failure with visible 3D objects or disabled shadows."
+  },
+  {
+   "label": "ART-010 PixelPlanets provenance and cost review",
+   "kind": "open_question",
+   "line": 261,
+   "note": "Planned in this register; provenance later recorded in the world-selection amendment."
+  },
+  {
+   "label": "NET-004 Server catalogue and connection authority contract",
+   "kind": "open_question",
+   "line": 262,
+   "note": "Define and validate in M7; no pre-M7 connection UI."
+  },
+  {
+   "label": "NET-001 Existing ENet work is not multiplayer acceptance",
+   "kind": "open_question",
+   "line": 249,
+   "note": "Complete M7 authority and reconnect tests."
+  },
+  {
+   "label": "RELEASE-001 Target hardware, export and release acceptance unknown",
+   "kind": "open_question",
+   "line": 270,
+   "note": "P0 Unknown; complete M8 QA."
+  },
+  {
+   "label": "CONCEPT-001 Cultures and detailed history not final",
+   "kind": "open_question",
+   "line": 244,
+   "note": "Rifthollow name is fixed; complete the M0 content pass."
+  },
+  {
+   "label": "RPG-001 Rift-energy and real-time RPG systems absent",
+   "kind": "open_question",
+   "line": 246
+  },
+  {
+   "label": "DUNGEON-001 Persistent portals and recurring deterministic dungeon runs",
+   "kind": "open_question",
+   "line": 248,
+   "note": "Implement M5 portal/run lifecycle."
+  },
+  {
+   "label": "QA-004 Mapped acceptance tests at their actual evidence level",
+   "kind": "rule",
+   "line": 407,
+   "note": "Each case records PASS, FAIL, NOT_RUN or BLOCKED; milestones are not promoted from document presence; green headless checks cannot prove the failing GPU path."
+  },
+  {
+   "label": "WORLD-005 Origin rebasing, production generator attachment and streaming Planned",
+   "kind": "open_question",
+   "line": 277
+  },
+  {
+   "label": "WORLD-007 Seed-only local-world catalogue and world selection",
+   "kind": "open_question",
+   "line": 298,
+   "note": "Implement only after R4 with descriptor validation; protected saves inaccessible to create/load/delete paths."
+  },
+  {
+   "label": "Legacy inventory removed; new resource model needs an ADR",
+   "kind": "decision",
+   "line": 543,
+   "note": "INVENTORY-001: R2 removed legacy UI, rules, transport, schema fields, input and data atomically across layers; a new M3 resource-ownership ADR is required, no legacy revival."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 82
+  },
+  {
+   "label": "Slime",
+   "kind": "entity",
+   "line": 98
+  },
+  {
+   "label": "Phase R4",
+   "kind": "phase",
+   "line": 53
+  },
+  {
+   "label": "Phase M1",
+   "kind": "phase",
+   "line": 76
+  },
+  {
+   "label": "Phase M3",
+   "kind": "phase",
+   "line": 254
+  },
+  {
+   "label": "Phase M4",
+   "kind": "phase",
+   "line": 92
+  },
+  {
+   "label": "Phase M5",
+   "kind": "phase",
+   "line": 248
+  },
+  {
+   "label": "Phase M6",
+   "kind": "phase",
+   "line": 104
+  }
+ ],
+ "edges": [
+  {
+   "from": "class:Entity",
+   "to": "ENTITY-001 Shared Entity, component and archetype system",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 50
+  },
+  {
+   "from": "class:ElementMatrix",
+   "to": "ENTITY-001 Shared Entity, component and archetype system",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 51
+  },
+  {
+   "from": "class:FactionMatrix",
+   "to": "ENTITY-001 Shared Entity, component and archetype system",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 51
+  },
+  {
+   "from": "ENTITY-001 Shared Entity, component and archetype system",
+   "to": "Phase R4",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 53
+  },
+  {
+   "from": "class:PlayerEntity",
+   "to": "ENTITY-002 PlayerEntity level, XP and persistent element",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "ENTITY-002 PlayerEntity level, XP and persistent element",
+   "to": "Phase M1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 76
+  },
+  {
+   "from": "MOB-001 Moosling spawn integration as friendly M4 companion",
+   "to": "Phase M4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 92
+  },
+  {
+   "from": "MOB-001 Moosling spawn integration as friendly M4 companion",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 82
+  },
+  {
+   "from": "MOB-002 Slime as first hostile M6 Entity",
+   "to": "Phase M6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 104
+  },
+  {
+   "from": "MOB-002 Slime as first hostile M6 Entity",
+   "to": "Slime",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 98
+  },
+  {
+   "from": "class:SlimeMotion",
+   "to": "MOB-002 Slime as first hostile M6 Entity",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 107
+  },
+  {
+   "from": "ANIM-MOOS-001 Moosling K.O. animation missing",
+   "to": "Phase M4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 138
+  },
+  {
+   "from": "ANIM-MOOS-001 Moosling K.O. animation missing",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 131
+  },
+  {
+   "from": "WORLD-008 Config rejects integer cell_metres",
+   "to": "class:WorldGenerationConfig",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 148
+  },
+  {
+   "from": "PLAYER-001 PlayerVitalsState and stamina absent",
+   "to": "Phase M1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 490
+  },
+  {
+   "from": "class:PlayerVitalsState",
+   "to": "PLAYER-001 PlayerVitalsState and stamina absent",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 245
+  },
+  {
+   "from": "UI-004 HUD vitals values are placeholders",
+   "to": "PLAYER-001 PlayerVitalsState and stamina absent",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 518
+  },
+  {
+   "from": "UI-004 HUD vitals values are placeholders",
+   "to": "Phase M1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 507
+  },
+  {
+   "from": "UI-008 Central Settings and real adapters",
+   "to": "Phase R4",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 583
+  },
+  {
+   "from": "UI-009 Continue and load flow, load cancellation, menu simulation policy",
+   "to": "Application shell contract",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 591
+  },
+  {
+   "from": "ART-009 Compatibility renderer receiver shadow failures",
+   "to": "doc:Documentation/archive/rebaseline/R3-render-backend-decision.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 344
+  },
+  {
+   "from": "ART-010 PixelPlanets provenance and cost review",
+   "to": "PixelPlanets",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 261
+  },
+  {
+   "from": "NET-004 Server catalogue and connection authority contract",
+   "to": "Phase M7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 262
+  },
+  {
+   "from": "NET-001 Existing ENet work is not multiplayer acceptance",
+   "to": "Phase M7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 249
+  },
+  {
+   "from": "RELEASE-001 Target hardware, export and release acceptance unknown",
+   "to": "Phase M8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 270
+  },
+  {
+   "from": "DUNGEON-001 Persistent portals and recurring deterministic dungeon runs",
+   "to": "Phase M5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 248
+  },
+  {
+   "from": "WORLD-007 Seed-only local-world catalogue and world selection",
+   "to": "Phase R4",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 303
+  },
+  {
+   "from": "WORLD-007 Seed-only local-world catalogue and world selection",
+   "to": "class:WorldDescriptor",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 306
+  },
+  {
+   "from": "Legacy inventory removed; new resource model needs an ADR",
+   "to": "Phase M3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 254
+  }
+ ]
+}

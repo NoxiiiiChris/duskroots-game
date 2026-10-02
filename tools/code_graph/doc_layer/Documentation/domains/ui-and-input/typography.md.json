@@ -1,0 +1,94 @@
+{
+ "source": "Documentation/domains/ui-and-input/typography.md",
+ "sha256": "eb7e896d3b1eecbfab7068006106fc3a190489a10c929c0e33321f41652bcc2b",
+ "summary": "Binding typography contract: Rubik for all screen UI, Pixelify Sans for diegetic text, bundled-font runtime rules and the 2026-09-24 weight-axis fix.",
+ "nodes": [
+  {
+   "label": "Two-role Rubik and Pixelify Sans typography",
+   "kind": "rule",
+   "line": 3,
+   "note": "Two bundled SIL OFL 1.1 families; no text as raster art, no system or default fonts."
+  },
+  {
+   "label": "Rubik is mandatory for all screen UI",
+   "kind": "rule",
+   "line": 6,
+   "note": "HUD, menus, resource UI, diagnostics, Asset Lab, Animation Lab, inputs, RichTextLabel; Regular 400, headings/names/buttons 700."
+  },
+  {
+   "label": "Pixelify Sans only for dialogue, lore and Label3D world text",
+   "kind": "rule",
+   "line": 9,
+   "note": "Control nodes must opt into a Lore role explicitly; Label3D must use a Lore role."
+  },
+  {
+   "label": "Bundled fonts only, no system fallback",
+   "kind": "asset",
+   "line": 16,
+   "note": "game/art/fonts/ holds unmodified variable TTFs with OFL files, pinned revisions and SHA-256 provenance."
+  },
+  {
+   "label": "Font import policy: full hinting, no subpixel, no fractional UI scale",
+   "kind": "rule",
+   "line": 23,
+   "note": "Pixelify: no antialiasing; Rubik: grayscale antialiasing, no MSDF; integer sizes and positions."
+  },
+  {
+   "label": "Font weight axis keyed by OpenType tag wght",
+   "kind": "decision",
+   "line": 37,
+   "note": "User decision 2026-09-24: string key wght was ignored, so Bold rendered at 400; the axis is now keyed 2003265652 and Bold renders at 700."
+  }
+ ],
+ "edges": [
+  {
+   "from": "class:DuskrootTypography",
+   "to": "Two-role Rubik and Pixelify Sans typography",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Rubik is mandatory for all screen UI",
+   "to": "Two-role Rubik and Pixelify Sans typography",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "Pixelify Sans only for dialogue, lore and Label3D world text",
+   "to": "Two-role Rubik and Pixelify Sans typography",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "Bundled fonts only, no system fallback",
+   "to": "Two-role Rubik and Pixelify Sans typography",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Font import policy: full hinting, no subpixel, no fractional UI scale",
+   "to": "Two-role Rubik and Pixelify Sans typography",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "Font weight axis keyed by OpenType tag wght",
+   "to": "Two-role Rubik and Pixelify Sans typography",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 37
+  },
+  {
+   "from": "code:tools/check.py",
+   "to": "Two-role Rubik and Pixelify Sans typography",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 31
+  }
+ ]
+}

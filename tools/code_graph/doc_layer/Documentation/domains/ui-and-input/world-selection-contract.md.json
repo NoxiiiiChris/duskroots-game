@@ -1,0 +1,211 @@
+{
+ "source": "Documentation/domains/ui-and-input/world-selection-contract.md",
+ "sha256": "36ba1160c1e4e62f2c55054f5a263b5d16f38d66ed27a25ca3c2a920a1dd00fa",
+ "summary": "Contract (German, 2026-09-11) for seed-based local world selection with a shader preview: immutable WorldDescriptor, local-only worlds, preview isolation and multiplayer boundary, with a 2026-09-24 amendment recording local implementation.",
+ "nodes": [
+  {
+   "label": "Seed-based world selection contract",
+   "kind": "decision",
+   "line": 1,
+   "note": "Binding addition of 2026-09-11, status Planned; amended 2026-09-24 where local worlds were implemented."
+  },
+  {
+   "label": "WorldDescriptor is the single persistent world identity",
+   "kind": "rule",
+   "line": 16,
+   "note": "Holds world_id, seed, display name, generator version, creation time, preview version; name, path, catalogue index, UI node and preview image are not identity; no parallel World/GlobalManager truth."
+  },
+  {
+   "label": "Seed and world_id immutable after creation",
+   "kind": "rule",
+   "line": 18,
+   "note": "Creation time is fixed at creation and is no seed input; unknown versions fail clearly instead of regenerating terrain."
+  },
+  {
+   "label": "Seed never rerolled on open, preview refresh or revisit",
+   "kind": "rule",
+   "line": 37
+  },
+  {
+   "label": "Local worlds only after R4",
+   "kind": "decision",
+   "line": 32,
+   "note": "Local catalogue, random or strictly validated own seed; no runtime implementation before accepted R4 (as of 2026-09-11)."
+  },
+  {
+   "label": "Deleting a world needs explicit UI confirmation",
+   "kind": "rule",
+   "line": 39,
+   "note": "Unambiguous target resolution; only the chosen world and its catalogue data may be affected."
+  },
+  {
+   "label": "Protected legacy saves hearth.json and rebaseline-v3.json stay untouched",
+   "kind": "rule",
+   "line": 42,
+   "note": "Superseded 2026-09-24: old saves are no longer read and the user removes the files."
+  },
+  {
+   "label": "PixelPlanets",
+   "kind": "asset",
+   "line": 48,
+   "note": "Preview dependency, MIT; amendment 2026-09-24: commit 8ec6ee30..., provenance in game/art/vendor/pixelplanets/provenance.json; only earth-like Rivers/LandMasses shown."
+  },
+  {
+   "label": "Preview is shader presentation, not a world generator",
+   "kind": "rule",
+   "line": 46
+  },
+  {
+   "label": "Preview isolated in SubViewport, never affects terrain, RNG or saves",
+   "kind": "rule",
+   "line": 56,
+   "note": "Palette and light derive deterministically from descriptor seed and preview version; preview version changes only presentation, never the world seed."
+  },
+  {
+   "label": "No new Global/WorldManager autoload or scene switch",
+   "kind": "rule",
+   "line": 66,
+   "note": "Logo, UiScale, Rubik/Pixelify roles and existing panel/button contracts are kept."
+  },
+  {
+   "label": "Multiplayer stays Planned until M7, no host or join UI",
+   "kind": "rule",
+   "line": 70,
+   "note": "Existing ENet test foundations stay isolated tests; no discovery or claimed network operation before M7."
+  },
+  {
+   "label": "WORLD-007 Seed-only local-world catalogue and world selection",
+   "kind": "open_question",
+   "line": 4,
+   "note": "Issue ID of this contract; status Planned in the header, locally implemented per the 2026-09-24 amendment."
+  }
+ ],
+ "edges": [
+  {
+   "from": "WorldDescriptor is the single persistent world identity",
+   "to": "Seed-based world selection contract",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Seed and world_id immutable after creation",
+   "to": "WorldDescriptor is the single persistent world identity",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "Seed never rerolled on open, preview refresh or revisit",
+   "to": "Seed-based world selection contract",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 37
+  },
+  {
+   "from": "Local worlds only after R4",
+   "to": "Seed-based world selection contract",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "Deleting a world needs explicit UI confirmation",
+   "to": "Seed-based world selection contract",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 39
+  },
+  {
+   "from": "Protected legacy saves hearth.json and rebaseline-v3.json stay untouched",
+   "to": "Seed-based world selection contract",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 42
+  },
+  {
+   "from": "Old saves retired",
+   "to": "Protected legacy saves hearth.json and rebaseline-v3.json stay untouched",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 107
+  },
+  {
+   "from": "PixelPlanets",
+   "to": "Preview is shader presentation, not a world generator",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 48
+  },
+  {
+   "from": "Preview isolated in SubViewport, never affects terrain, RNG or saves",
+   "to": "Preview is shader presentation, not a world generator",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 56
+  },
+  {
+   "from": "No new Global/WorldManager autoload or scene switch",
+   "to": "Seed-based world selection contract",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 66
+  },
+  {
+   "from": "Multiplayer stays Planned until M7, no host or join UI",
+   "to": "Phase M7",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "WORLD-007 Seed-only local-world catalogue and world selection",
+   "to": "Phase R4",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "WORLD-007 Seed-only local-world catalogue and world selection",
+   "to": "Seed-based world selection contract",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "class:WorldDescriptor",
+   "to": "WorldDescriptor is the single persistent world identity",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 104
+  },
+  {
+   "from": "class:WorldCatalogue",
+   "to": "Local worlds only after R4",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 104
+  },
+  {
+   "from": "class:WorldAddress",
+   "to": "WorldDescriptor is the single persistent world identity",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Seed-based world selection contract",
+   "to": "Application shell contract",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 93
+  },
+  {
+   "from": "Seed-based world selection contract",
+   "to": "doc:Documentation/domains/ui-and-input/typography.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 64
+  }
+ ]
+}
