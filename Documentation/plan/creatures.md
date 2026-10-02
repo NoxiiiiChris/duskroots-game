@@ -66,8 +66,10 @@ other Ancients and for all mobs and characters.
 with start and stop transitions, planted feet and per-foot ground contact.
 Every future mob, character and Ancient is built to it from its first version,
 like the world contact rule. The Rifthollow and the existing mobs (Slime,
-Moosling, Fadenfuchs, Glutkäfer, Eisschnepfe, Kiesel-Molch) do not meet it yet
-and are reworked in one package, in its own session (user 2026-10-02).
+Moosling, Fadenfuchs, Glutkäfer, Eisschnepfe, Kiesel-Molch) did not meet it;
+the package that brings them to it is worked figure by figure, each figure in
+its own session with its own questions, review and approval (user 2026-10-02;
+state and decisions in "Locomotion rework package" at the end of this section).
 
 **One world-contact rule for all actors** (player, every mob, Ancients, future
 ones):
@@ -93,7 +95,7 @@ into main 2026-10-02; the rework is its own package, decided 2026-10-02):
 | WP1 | Committed on branch `feature/actor-world-contact` (`5c11aed1`, merged into main 2026-10-02): Sylvaroth locomotion, `ActorFeet`, `Footfalls`, `CameraTremor`; see [docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01) |
 | WP2 | Committed on the same branch (`949b9180`, 2026-10-01, merged into main 2026-10-02; `main` with the Rifthollow movement batch is merged into the branch, `31414518`): `ActorContact`, the shared world contact of every mob (ground following, steps hopped and drops fallen, wading, trudging and lava by the player's rules, edit occupancy by the real body radius, surface sound and particles for every stride and landing, the companion jumping to the player only beyond 30 m); the Ancient stands in it too (no hops) and is stopped by what stops a mob; facts below, implementation in [docs/pipeline/README.md](../../docs/pipeline/README.md#world-contact-of-every-mob-actorcontact-user-2026-10-01) |
 | WP3 | Built on top of WP2 on the same branch (2026-10-01); built, reviewed and committed on branch `feature/actor-world-contact` (2026-10-02), merged into main 2026-10-02: `WorldImpacts`, abilities acting on the world as gameplay (every ability is a blow: damage and knockback for the player and the creatures in reach, cover and props react, heavy blows dent the terrain, water and lava answer), Ancients on the stage only; the four user decisions of 2026-10-02 (hard blow throws, light blow nudges; `BlowHold`; flinch and go on; steady shots); facts below, implementation in [docs/pipeline/README.md](../../docs/pipeline/README.md#abilities-act-on-the-world-worldimpacts-user-2026-10-01) |
-| Then | The same locomotion quality (100 ms beat, start and stop transitions, feet data, per-foot contact) for the other seven Ancients and for all mobs and characters |
+| Then | The same locomotion quality (100 ms beat, start and stop transitions, feet data, per-foot contact) for the other seven Ancients and for all mobs and characters; the Rifthollow and the six existing mobs form the locomotion rework package, worked figure by figure, each in its own session (shared foundation + Moosling done and approved 2026-10-02, then Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime; see the subsection at the end of §8.2) |
 
 WP2 as built:
 
@@ -310,6 +312,55 @@ implementation and numbers in
   not react to hits while walking; Sylvaroth's blow values are test values until
   his encounter is designed; water has no ripple shader for blows (particles
   only); `CameraTremor` has no settings entry; the locomotion rework package
-  for the Rifthollow and the existing mobs is still to do (user 2026-10-02:
-  all in one package); the new sounds of the blows come later with the audio
+  for the Rifthollow and the existing mobs is in progress, figure by figure
+  (see "Locomotion rework package" below; shared foundation and Moosling done,
+  user 2026-10-02); the new sounds of the blows come later with the audio
   package (user 2026-10-02).
+
+#### Locomotion rework package (user 2026-10-02)
+
+State and order: the package (Rifthollow, Slime, Moosling, Fadenfuchs,
+Glutkäfer, Eisschnepfe, Kiesel-Molch brought to the locomotion quality rule) is
+worked figure by figure, each figure in its own session with its own questions,
+review and approval (user 2026-10-02). Order: the shared foundation plus the
+Moosling (done, approved 2026-10-02), then the Rifthollow, Fadenfuchs,
+Kiesel-Molch, Glutkäfer, Eisschnepfe and Slime (open). Per figure the user is
+asked how the rule reads for it (Slime hops, Eisschnepfe flies and hops,
+Fadenfuchs runs and jumps, Kiesel-Molch rams).
+
+Binding decisions for every figure (user 2026-10-02): every gait gets a start
+out of the stance, a stop after the left and the right strike, gait-change
+clips and curve clips to both sides; standing turns go in 45 degree steps; in
+motion the facing changes only at a foot's strike, at most 45 degrees per step;
+the body of a mob steps on with each pose (no gliding between poses); a walking
+figure stands on one pivot in every direction (the per-direction pivot made a
+foot jump up to 4 px at each turn); the review is a browser compare page (old
+beside new, original size, eight directions, 100 ms playback) plus stride
+strips from the game; open choices are built switchable, the user picks and the
+losers are deleted; the step sound of small mobs is decided per figure; for the
+Rifthollow both planted-feet variants (pose advance coupled to distance, or
+sprite pose-locked with the body free) are built behind a developer switch and
+the user picks in the game, while physics and input stay untouched.
+
+Foundation (built and code-reviewed, branch `claude/charming-yalow-d31da3`,
+commit `76d1353b`): a step planner (`tools/blender_pixel/creature_gait.py`:
+gaits as functions of time, planted feet by construction, with self-checks), the
+gait specs and the schema 2 export of motion data for creatures with travel
+clips, and in the game `GaitMotion`, `GaitWalker` (the gait table at the 100 ms
+beat) and `ActorFeet` extended for small mobs, plus a browser review page and
+an Animation Lab tab "Gangarten". Details:
+[docs/pipeline/README.md](../../docs/pipeline/README.md) "Planned locomotion".
+
+Moosling (runtime `game/assets/runtime/creatures/moosling/v4/`, approved
+2026-10-02): speeds stay (waddle 0.58, trot 1.1, flee 1.65, sprint 4.4 m/s),
+four gaits; the waddle has 6 poses per cycle (picked over a 4-pose variant); its
+own step sound is heard every 0.3 m of the way, not at every foot (prints, dust
+and splashes fall with every foot); one pivot; on the spot it turns in steps
+when calm and with a hop when in a hurry (trot, flee, sprint); the companion
+sets out beyond 3.2 m, trots up to 2.0 m and sprints beyond 4.5 m until back
+within 3.2 m (before: speed scaled with distance), distances approved as built;
+no new sounds for the hop turn and the sprint (the footfalls suffice). Known
+limits: a gait pair without its own change clip goes through stop and start
+(Moosling: trot to flee); a way less than about 30 degrees off the facing does
+not curve (octant hysteresis); the mobs not reworked yet keep their
+per-direction pivot until their turn.

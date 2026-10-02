@@ -16,5 +16,5 @@ Updated 2026-09-28 from the code.
   (`slime_brain.gd` + `game/scripts/gameplay/slime_motion.gd`, spawned by
   `mob_director.gd`). `SlimeBrain` decisions have no dedicated regression test.
 - `ANIM-MOOS-001` — `Blocked`, P2: no dedicated reviewed K.O. clip exists
-  (Moosling v3 clips: idle, walk, flee, curious, tame). The Moosling currently
+  (Moosling v4 clips: idle, curious, tame and the planned locomotion: waddle, trot, flee, sprint with their transitions and turns). The Moosling currently
   takes no damage, so this blocks only a future visible K.O.

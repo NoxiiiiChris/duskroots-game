@@ -19,7 +19,8 @@
   import, backup, hash and runtime checks remain mandatory.
   *Superseded:* both creatures were rebuilt through the Blender pixel pipeline
   (AGENTS.md, character pipeline 2026-09-24): Slime v3 (2026-09-26) and the
-  Moosling rebuild (runtime `creatures/moosling/v3/`, 2026-09-26).
+  Moosling rebuild (runtime `creatures/moosling/v3/`, 2026-09-26; the runtime
+  is `creatures/moosling/v4/` since the locomotion rework, 2026-10-02).
 - Mobs and player structures (user, 2026-09-28; alpha-plan §7.1): mob bodies
   collide with `PhysicsLayers.MOB_MASK` (cliffs, solid props, players and
   solid structure pieces on `PIECES`), never with walkable ground; they stand
@@ -88,3 +89,19 @@
   `AncientStage.steady(app)` switches the view tremor off and takes the player
   out of the blows (in the game and on the stage tremor and knockback stay
   on).
+- Locomotion rework package (user, 2026-10-02; creatures plan §8.2): the
+  Rifthollow and the six existing mobs are brought to the locomotion quality
+  rule figure by figure, each in its own session with its own questions, review
+  and approval; order: shared foundation + Moosling (done), Rifthollow,
+  Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime. Valid for every
+  figure: a start out of the stance, a stop after the left and the right strike,
+  gait-change and curve clips to both sides; standing turns in 45 degree steps;
+  in motion the facing changes only at a foot's strike, at most 45 degrees per
+  step; the body of a mob steps on with each pose (no gliding); a walking figure
+  stands on one pivot in every direction; review by browser compare page plus
+  stride strips from the game; open choices are built switchable and the losers
+  deleted; the step sound of small mobs is decided per figure; for the
+  Rifthollow both planted-feet variants sit behind a developer switch and the
+  user picks in the game (physics and input untouched). Implementation:
+  [docs/pipeline/README.md](../../../docs/pipeline/README.md) "Planned
+  locomotion".

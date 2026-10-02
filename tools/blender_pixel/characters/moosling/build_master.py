@@ -301,7 +301,8 @@ def build_rig(col, root_obj) -> bpy.types.Object:
         eb[f"FOOT.{s}"].use_connect = False
         eb[f"FOOT.{s}"].parent = ik
         pole = eb.new(f"POLE_KNEE.{s}")
-        pole.head = (knee.x, knee.y - 0.4, knee.z); pole.tail = (knee.x, knee.y - 0.5, knee.z)
+        ahead = CHAR["rig_setup"]["pole_ahead_m"]
+        pole.head = (knee.x, knee.y - ahead, knee.z); pole.tail = (knee.x, knee.y - ahead - 0.1, knee.z)
         pole.parent = eb["ROOT"]; pole.use_deform = False
     # rolls: local Z forward (-Y) on the spine, legs, antlers and moss (rot X = bend forward/back,
     # rot Z = swing sideways); feet and foot controls: local Z up

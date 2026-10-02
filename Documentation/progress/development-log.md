@@ -1,5 +1,39 @@
 # Development log
 
+## 2026-10-02 — Locomotion rework: foundation and Moosling
+
+Branch `claude/charming-yalow-d31da3`, commit `76d1353b`; approved by the user
+2026-10-02. The locomotion rework package (Rifthollow, Slime, Moosling,
+Fadenfuchs, Glutkäfer, Eisschnepfe, Kiesel-Molch) is now worked figure by
+figure, each in its own session with its own questions, review and approval.
+Order: shared foundation + Moosling (done), then Rifthollow, Fadenfuchs,
+Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime (open).
+
+- Foundation: step planner `tools/blender_pixel/creature_gait.py` (gaits as
+  functions of time, planted feet by construction, self-checks), `gait_specs.py`,
+  `creature_export.py` schema 2 with motion data (`feet_m`, `travel_m`, gait
+  table), `gait_review.py` (browser review page); in the game `GaitMotion`,
+  `GaitWalker`, `ActorFeet` extended for small mobs, `ActorContact.lava_ahead`,
+  Animation Lab tab "Gangarten", `capture_gait_review.gd`.
+- User decisions for all figures: start and stop clips, gait-change and curve
+  clips to both sides, standing turns in 45 degree steps, facing changes only
+  at a foot's strike, the body steps on with each pose, one pivot per figure,
+  review by compare page plus stride strips, open choices switchable (losers
+  deleted), step sound of small mobs per figure, both planted-feet variants
+  for the Rifthollow behind a developer switch.
+- Moosling v4 (v3 removed; backups in `~/Desktop/Duskroot_Archive/`): four
+  gaits at the old speeds, 6-pose waddle, step sound every 0.3 m, hop turn when
+  in a hurry, new companion distances (3.2 / 2.0 / 4.5 m), 48 planned
+  locomotion clips; near lava it only waddles and stops at the edge.
+- Validated: planner self-check clean, planted foot drift at most 0.1 mm,
+  scenario run in the real game, prop stage identical to the baseline, Sonnet
+  code review fixed before the commit (details in
+  `Project_Knowledge/project-state/06-validation-status.md`).
+- Open: Rifthollow next (own session); known limits: a gait pair without its
+  own change clip goes through stop and start (Moosling: trot to flee), a way
+  less than about 30 degrees off the facing does not curve, the mobs not
+  reworked yet keep their per-direction pivot until their turn.
+
 ## 2026-09-30 — Archive follow-up: the Codex-era rest, carried-over rules
 
 User decisions after the plan restructure (same branch, second package):

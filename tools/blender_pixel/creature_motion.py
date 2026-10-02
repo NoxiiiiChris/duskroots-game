@@ -5,10 +5,11 @@
 Prints CREATURE_MOTION <json>: per clip
   "feet"    where each foot control (character.json rig_setup.legs[].ik) is at every key pose, in the rig's
             space from the ground centre (master m): [to the model's left, forward, above its rest height];
-  "travel"  for clips with "travel": true, the master metres the body moves forward from each key pose to the
-            next so the planted foot stays put (the character's actions.travel).
-creature_export.py --layers turns both into game metres (library.json feet_m, travel_m): the game sets a foot's
-shadow, print and footfall by "feet" and moves the body by "travel" at each pose change.
+  "travel"  for clips with "travel": true, the master metres the body moves from each key pose to the next so
+            the planted foot stays put (the character's actions.travel: forward, or [forward, to its right]
+            for a figure whose clips curve).
+creature_export.py turns both into game metres (library.json feet_m, travel_m, travel_side_m): the game sets a
+foot's shadow, print and footfall by "feet" and moves the body by "travel" at each pose change.
 """
 from __future__ import annotations
 
