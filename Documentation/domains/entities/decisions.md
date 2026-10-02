@@ -30,7 +30,7 @@
   blocked by a cliff or wall it waits 2 s and tries again.
 - World contact of every mob (user, 2026-10-01; creatures plan §8.2, work
   package 2, committed on branch `feature/actor-world-contact` (`949b9180`),
-  not merged; `main` with the Rifthollow movement batch is merged into the
+  merged into main 2026-10-02; `main` with the Rifthollow movement batch is merged into the
   branch, `31414518`): one `ActorContact` per mob body
   (`game/scripts/entities/contact/actor_contact.gd`, simulation only) keeps the
   body on the ground under it every physics step, also when a rift edit moves
@@ -54,7 +54,7 @@
   [docs/pipeline/README.md](../../../docs/pipeline/README.md#world-contact-of-every-mob-actorcontact-user-2026-10-01).
 - Abilities act on the world (user, 2026-10-01, binding; creatures plan §8.2,
   work package 3, built on the same branch on top of work package 2, reviewed
-  and committed there 2026-10-02, not merged into main): every ability of every actor is a blow
+  and committed there 2026-10-02, merged into main 2026-10-02): every ability of every actor is a blow
   resolved by `WorldImpacts` (`game/scripts/entities/contact/world_impacts.gd`),
   also as gameplay. Terrain: only heavy blows (Ancients, future big mobs) dent
   the terrain, permanently like rift edits (as the world actor,

@@ -43,7 +43,7 @@ target Spring 2027), then the only performance test, then the alpha release
   2026-10-01 (`dd155438`)
   ([docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01)).
 - In progress: the world-contact work (branch `feature/actor-world-contact`,
-  2026-10-01, not merged).
+  2026-10-01, merged into main 2026-10-02).
   - Work package 1, Sylvaroth locomotion and the shared actor ground contact
     (committed, `5c11aed1`): the world's 100 ms beat, start and stop
     transitions, three gaits (walk, slow, march), runtime export v2, per-foot
@@ -73,7 +73,7 @@ target Spring 2027), then the only performance test, then the alpha release
     ([docs/pipeline/README.md](../../docs/pipeline/README.md#world-contact-of-every-mob-actorcontact-user-2026-10-01)).
   - Work package 3, abilities act on the world (built on top of work package
     2; built, reviewed and committed on branch `feature/actor-world-contact`
-    2026-10-02, not merged into main; user decisions 2026-10-01 and
+    2026-10-02, merged into main 2026-10-02; user decisions 2026-10-01 and
     2026-10-02): the new `WorldImpacts` resolves every ability as a blow:
     damage and knockback for the player and the creatures in reach (hit
     creatures fly back; the player is thrown back only by a push of 5 m/s or

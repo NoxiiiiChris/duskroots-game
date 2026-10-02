@@ -64,8 +64,10 @@ other Ancients and for all mobs and characters.
 **The locomotion quality is a binding rule** (user 2026-10-01, AGENTS.md
 "Locomotion quality rule"): everything that walks moves at the 100 ms beat
 with start and stop transitions, planted feet and per-foot ground contact.
-Several existing mobs (and the Rifthollow) do not meet it yet and are reworked
-later; which ones and when is asked, not decided.
+Every future mob, character and Ancient is built to it from its first version,
+like the world contact rule. The Rifthollow and the existing mobs (Slime,
+Moosling, Fadenfuchs, Glutkäfer, Eisschnepfe, Kiesel-Molch) do not meet it yet
+and are reworked in one package, in its own session (user 2026-10-02).
 
 **One world-contact rule for all actors** (player, every mob, Ancients, future
 ones):
@@ -83,15 +85,14 @@ and props react, terrain changes, water and lava react. Ancients only on the
 test stage (alpha-plan §14.3 stays), built complete and server-ready for later
 encounters.
 
-Work packages (WP1 to WP3 are on branch `feature/actor-world-contact`, not
-merged; WP3 is built, reviewed and committed; the rework is
-planned):
+Work packages (WP1 to WP3, branch `feature/actor-world-contact`, are merged
+into main 2026-10-02; the rework is its own package, decided 2026-10-02):
 
 | Package | Content |
 |---|---|
-| WP1 | Committed on branch `feature/actor-world-contact` (`5c11aed1`, not merged): Sylvaroth locomotion, `ActorFeet`, `Footfalls`, `CameraTremor`; see [docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01) |
-| WP2 | Committed on the same branch (`949b9180`, 2026-10-01, not merged; `main` with the Rifthollow movement batch is merged into the branch, `31414518`): `ActorContact`, the shared world contact of every mob (ground following, steps hopped and drops fallen, wading, trudging and lava by the player's rules, edit occupancy by the real body radius, surface sound and particles for every stride and landing, the companion jumping to the player only beyond 30 m); the Ancient stands in it too (no hops) and is stopped by what stops a mob; facts below, implementation in [docs/pipeline/README.md](../../docs/pipeline/README.md#world-contact-of-every-mob-actorcontact-user-2026-10-01) |
-| WP3 | Built on top of WP2 on the same branch (2026-10-01); built, reviewed and committed on branch `feature/actor-world-contact` (2026-10-02), not merged into main: `WorldImpacts`, abilities acting on the world as gameplay (every ability is a blow: damage and knockback for the player and the creatures in reach, cover and props react, heavy blows dent the terrain, water and lava answer), Ancients on the stage only; the four user decisions of 2026-10-02 (hard blow throws, light blow nudges; `BlowHold`; flinch and go on; steady shots); facts below, implementation in [docs/pipeline/README.md](../../docs/pipeline/README.md#abilities-act-on-the-world-worldimpacts-user-2026-10-01) |
+| WP1 | Committed on branch `feature/actor-world-contact` (`5c11aed1`, merged into main 2026-10-02): Sylvaroth locomotion, `ActorFeet`, `Footfalls`, `CameraTremor`; see [docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01) |
+| WP2 | Committed on the same branch (`949b9180`, 2026-10-01, merged into main 2026-10-02; `main` with the Rifthollow movement batch is merged into the branch, `31414518`): `ActorContact`, the shared world contact of every mob (ground following, steps hopped and drops fallen, wading, trudging and lava by the player's rules, edit occupancy by the real body radius, surface sound and particles for every stride and landing, the companion jumping to the player only beyond 30 m); the Ancient stands in it too (no hops) and is stopped by what stops a mob; facts below, implementation in [docs/pipeline/README.md](../../docs/pipeline/README.md#world-contact-of-every-mob-actorcontact-user-2026-10-01) |
+| WP3 | Built on top of WP2 on the same branch (2026-10-01); built, reviewed and committed on branch `feature/actor-world-contact` (2026-10-02), merged into main 2026-10-02: `WorldImpacts`, abilities acting on the world as gameplay (every ability is a blow: damage and knockback for the player and the creatures in reach, cover and props react, heavy blows dent the terrain, water and lava answer), Ancients on the stage only; the four user decisions of 2026-10-02 (hard blow throws, light blow nudges; `BlowHold`; flinch and go on; steady shots); facts below, implementation in [docs/pipeline/README.md](../../docs/pipeline/README.md#abilities-act-on-the-world-worldimpacts-user-2026-10-01) |
 | Then | The same locomotion quality (100 ms beat, start and stop transitions, feet data, per-foot contact) for the other seven Ancients and for all mobs and characters |
 
 WP2 as built:
@@ -157,7 +158,7 @@ WP2 as built:
   each other; mobs without jump clips hop with their walk clip.
 
 WP3 as built (2026-10-01, on the same branch; built, reviewed and committed on
-branch `feature/actor-world-contact` (2026-10-02), not merged into main;
+branch `feature/actor-world-contact` (2026-10-02), merged into main 2026-10-02;
 implementation and numbers in
 [docs/pipeline/README.md](../../docs/pipeline/README.md#abilities-act-on-the-world-worldimpacts-user-2026-10-01)):
 
@@ -308,7 +309,7 @@ implementation and numbers in
   the fox shows its fall frames from its clip's `min_height`); the Ancient does
   not react to hits while walking; Sylvaroth's blow values are test values until
   his encounter is designed; water has no ripple shader for blows (particles
-  only); `CameraTremor` has no settings entry; the locomotion-quality rework of
-  the other Ancients, the existing mobs and the Rifthollow (which and when is
-  the user's decision) is still to do; the merge into `main` awaits the user's
-  OK.
+  only); `CameraTremor` has no settings entry; the locomotion rework package
+  for the Rifthollow and the existing mobs is still to do (user 2026-10-02:
+  all in one package); the new sounds of the blows come later with the audio
+  package (user 2026-10-02).

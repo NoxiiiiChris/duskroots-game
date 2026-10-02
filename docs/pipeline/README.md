@@ -420,7 +420,7 @@ stage generated in the normal grass biome**, where the TikTok captures steer him
 casts the sun/moon shadow; he **tramples cover and leaves prints** like every mob; sounds **wood, stone and
 organic with a mystic layer**. 2026-10-01: in the final promo shot only the Ancient is visible (the Rifthollow
 hidden). Locomotion, ground contact and abilities that act on the world (user decisions 2026-10-01) are built on branch
-`feature/actor-world-contact`, not merged. Locomotion plays at the world's 100 ms beat like the Moosling (it
+`feature/actor-world-contact`, merged into main 2026-10-02. Locomotion plays at the world's 100 ms beat like the Moosling (it
 fits the world's style and does not look like stop-motion; still pixel art); only locomotion for now (walk,
 charge, quarter turns and the new gaits), idle, emerge and the attacks stay as approved until the user
 decides; he has real depth: ground contact and motion in space; no promo or sequence video until the user
@@ -442,7 +442,7 @@ asks (Blender frames and review images are allowed).
 ## World contact of every mob (`ActorContact`, user 2026-10-01)
 
 Work package 2 of the world-contact work (alpha plan, [creatures §8.2](../../Documentation/plan/creatures.md)), committed
-(`949b9180`) on branch `feature/actor-world-contact`, not merged; `main` (the Rifthollow movement batch) is merged into the
+(`949b9180`) on branch `feature/actor-world-contact`, merged into main 2026-10-02; `main` (the Rifthollow movement batch) is merged into the
 branch (`31414518`). One rule for how a mob's body meets the world: the simulation is `ActorContact`, what is seen and
 heard follows its signals.
 
@@ -464,7 +464,7 @@ heard follows its signals.
 
 Work package 3 of the world-contact work (alpha plan, [creatures §8.2](../../Documentation/plan/creatures.md)), built on
 top of work package 2 on branch `feature/actor-world-contact`: built, reviewed and committed on the branch (2026-10-02),
-not merged into main. Every ability of every actor (the player's slash, a mob's bite, ram or stomp, an Ancient's slam) is
+merged into main 2026-10-02. Every ability of every actor (the player's slash, a mob's bite, ram or stomp, an Ancient's slam) is
 a blow: one rule for who is hit, what the world answers and what it keeps. The decisions are the user's of 2026-10-01 and
 2026-10-02 and binding.
 
@@ -483,7 +483,7 @@ a blow: one rule for who is hit, what the world answers and what it keeps. The d
 | Seen and heard | `Footfalls.watch(impacts)`: a light blow sweeps the cover it covers flat for a moment (`GroundCoverField.sweep`) with a puff; from weight 3 it leaves a scar in the cover (`GroundCoverField.scar`: the cover lies flat and stands up again over 40 s; a snow or sand layer takes a round print and throws a burst), a ring of earth puffs (splash in water, sparks in lava), the surface thud and a tremor. Props within the blow's shake radius rock for 1.2 s (`WorldPropScatter.shake`: up to four shakes, the wind shader's `shakes` uniforms; stiff props tremble at 0.3; the shader clamps a row's shift to the quad's spare texels, wind plus shake) and the nearest six tree crowns shed a handful of leaves (`TreeLeafEmitter.burst`). Prop shakes end with the world (`Footfalls._exit_tree` -> `WorldPropScatter.shake_clear()`). Stepping or striking in lava now throws sparks (also for the player's strides, which splashed in water colours before). A light blow's nudge has no dust or sound of its own |
 | Sounds | blows play the existing surface step sound of the ground (+4 dB for a heavy one) and the creatures' own attack cues; the open sound questions are in [sfx-backlog.md](../../Documentation/audio/sfx-backlog.md) |
 | Checked (2026-10-02) | a stage check with 64 assertions passes: all changed scripts load; a forged world intent is refused; a dent lowers free ground; no column of a plot changes while the ground beside it does; a light blow nudges 0.20 m, a hard one throws 1.30 m; slimes side by side attack, a slime in line blocks, waits and sidesteps; a corpse is no bystander; a Glutkäfer with a Moosling in its bite waits, circles about 2 s and bites; a Kiesel-Molch flinches and resumes after a stranger's blow and turns hostile after the player's, its missed stomp still strikes the ground; Sylvaroth flinches, a walk with a one-shot clip after a flinch finishes, a held pose stays, the slash makes him flinch, his slam dents and hurts; shakes clear; the steady switch. Prop-stage images of four presets (creatures, world, furniture, ancients), day and night, are pixel-identical to before. `tests/capture_ancient_stage.gd -- blows` (per clip a strip of stills: each blow as it lands, a moment later, and the ground after the clip) runs for all eight clips with blows |
-| Open (known limits) | a creature hurt by another creature does not fight back (mobs only know the player as a target; offered 2026-10-02, not chosen, it would be its own package); with a bystander right beside the player a circle blow (stomp, wing beat) finds no free side and the creature keeps circling; the slag puddle still affects only the player; ponds do not splash; no knockback clip for mobs (they fly in their current pose; the fox shows its fall frames from its clip's `min_height`); the Ancient does not react to hits while walking; Sylvaroth's blow values are test values until his encounter is designed; water has no ripple shader for blows (particles only); `CameraTremor` has no settings entry; the merge into main awaits the user's OK |
+| Open (known limits) | a creature hurt by another creature does not fight back (mobs only know the player as a target; offered 2026-10-02, not chosen, it would be its own package); with a bystander right beside the player a circle blow (stomp, wing beat) finds no free side and the creature keeps circling; the slag puddle still affects only the player; ponds do not splash; no knockback clip for mobs (they fly in their current pose; the fox shows its fall frames from its clip's `min_height`); the Ancient does not react to hits while walking; Sylvaroth's blow values are test values until his encounter is designed; water has no ripple shader for blows (particles only); `CameraTremor` has no settings entry; the locomotion rework package for the Rifthollow and the existing mobs and the new sounds of the blows are still to do (user 2026-10-02) |
 
 ## Environment attacks with self-modelled effects (FX layer, user 2026-09-30)
 

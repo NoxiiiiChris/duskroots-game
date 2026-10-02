@@ -36,7 +36,7 @@ resident chunks:
   presentation/motion adapter (Slime v3, eight directions). Player punches and
   the rift-tool slash damage slimes; a defeated slime credits rift essence and
   gets a persistent respawn cooldown (`DuskrootWorld.mark_defeated`). On the
-  branch `feature/actor-world-contact` (not merged) `SlimeBrain` owns the
+  branch `feature/actor-world-contact` (merged into main 2026-10-02) `SlimeBrain` owns the
   slime's `ActorContact`; the slime burns in lava (`DuskrootWorld.LAVA_DPS`)
   and keeps out of it (a flame slime burns at half,
   `DuskrootWorld.FLAME_LAVA_FACTOR`, and is not immune); the slash and the
@@ -49,20 +49,20 @@ resident chunks:
   (interact) tames it once it trusts the player; the tamed Moosling follows
   (`FOLLOW`, faction `player_companion`). No attack, no damage. The companion
   jumps to the player only beyond 30 m; blocked by a cliff or wall it waits 2 s
-  and tries again (branch `feature/actor-world-contact`, not merged). The
+  and tries again (branch `feature/actor-world-contact`, merged into main 2026-10-02). The
   companion persists (`DuskrootWorld.set_companion`) and is restored after load
   (`MobDirector.restore_companion`). Runtime art: Blender rebuild v3
   (`game/assets/runtime/creatures/moosling/v3/`).
 - **Fadenfuchs (wild):** `Fadenfuchs` (`fadenfuchs.gd`) state machine
   IDLE/WANDER/CURIOUS/WARY/REST/POUNCE with sit/sleep rests, mouse pounce and
   terrain-step jump/fall (the shared `ActorContact` rule on the branch
-  `feature/actor-world-contact`, not merged; it keeps its jump and fall clip
+  `feature/actor-world-contact`, merged into main 2026-10-02; it keeps its jump and fall clip
   frames); 30 % juveniles (`v1_juvenile`). Taming and companion
   behaviour are not implemented; the exported tame clip is unused.
 - **Facing:** Slime, Moosling and Fadenfuchs all use `OctantFacing`
   (`slime_motion.gd:141`, `moosling.gd:237`, `fadenfuchs.gd:260`).
 - **World contact (every mob; branch `feature/actor-world-contact`, 2026-10-01,
-  committed as `949b9180`, not merged; `main` merged in, `31414518`):**
+  committed as `949b9180`, merged into main 2026-10-02; `main` merged in, `31414518`):**
   Moosling, Fadenfuchs, the fragment mobs and the Slime (through `SlimeBrain`)
   each own an `ActorContact`
   (`game/scripts/entities/contact/actor_contact.gd`): the body follows the
@@ -87,7 +87,7 @@ resident chunks:
   [docs/pipeline/README.md](../../../docs/pipeline/README.md#world-contact-of-every-mob-actorcontact-user-2026-10-01).
 - **Abilities act on the world (every actor; branch
   `feature/actor-world-contact`, WP3, built 2026-10-01 on top of WP2; built,
-  reviewed and committed on the branch 2026-10-02, not merged into main):**
+  reviewed and committed on the branch 2026-10-02, merged into main 2026-10-02):**
   `WorldImpacts` (`game/scripts/entities/contact/world_impacts.gd`, a node under
   the world) resolves every ability as a blow on the host: damage, status
   effects and the push for the player through the `DuskrootWorld` authority

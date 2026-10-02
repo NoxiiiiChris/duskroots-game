@@ -29,15 +29,16 @@ what is open right now.
     Ancients after that;
   - promo: clip 03 waits for the user's capture release.
 - World contact and locomotion quality (user 2026-10-01; branch
-  `feature/actor-world-contact`, not merged): WP1 (Sylvaroth locomotion,
+  `feature/actor-world-contact`, merged into main 2026-10-02): WP1 (Sylvaroth locomotion,
   per-foot contact) is committed (`5c11aed1`), WP2 (the shared world contact
   of every mob, `ActorContact`) is committed (`949b9180`, `main` merged in,
   `31414518`) and WP3 (abilities act on the world, `WorldImpacts`: damage and
   knockback, cover and props, terrain, water and lava; Ancients on the test
   stage only) is built on top, reviewed and committed on the branch
-  (2026-10-02); none is merged into main (the merge awaits the user's OK). Planned: the same locomotion quality for the other seven Ancients
-  and for all mobs and characters (several existing mobs and the Rifthollow do
-  not meet it yet; which ones and when is asked, not decided)
+  (2026-10-02); all three are merged into main 2026-10-02. Planned (user 2026-10-02): one locomotion rework package for the Rifthollow
+  and every existing mob, in its own session; every future mob, character and
+  Ancient is built to the locomotion quality rule and the world contact rule
+  from its first version
   ([creatures.md §8.2](../../Documentation/plan/creatures.md)).
   Open points of WP2 (known limits): ponds slow a body but do not count as
   water for the splash (the same as for the player); Moosling and Fadenfuchs

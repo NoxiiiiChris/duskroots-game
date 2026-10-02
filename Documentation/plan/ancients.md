@@ -84,7 +84,7 @@ in normal play):
 | Topic | Decision |
 |---|---|
 | Beat | Locomotion plays at the world's **100 ms beat** like the Moosling, so it fits the style of the world and does not look like stop-motion; still pixel art |
-| Scope | **Locomotion only for now**: walk, charge, the quarter turns and the new gaits. Idle, emerge and the attacks stay as approved (slower beat) until the user decides |
+| Scope | **Locomotion only for now**: walk, charge, the quarter turns and the new gaits. Idle, emerge and the attacks stay as approved (slower beat) until his fight is designed; they move to the 100 ms beat with it, in one pass with a new render and review (user 2026-10-02) |
 | New gaits | Start and stop transitions, a slow stride and a brisk march. The user approved the result on 2026-10-01 ("Die Animationen sind sehr gut geworden") and wants this quality for all other Ancients |
 | Depth | He has real depth and does not look pasted on: ground contact (feet in the grass, a shadow per foot, earth on a strike) and motion in space (body bob, the world answers his steps) |
 | Abilities | Abilities act on the world, also as gameplay (damage and knockback, cover and props react, terrain changes, water and lava react). For the Ancients **only on the test stage**; built complete and server-ready for later encounters |
@@ -94,7 +94,7 @@ in normal play):
 | Promo | No promo or sequence video until the user asks; Blender frames and review images are allowed |
 
 Built (WP3, 2026-10-01; reviewed and committed on branch
-`feature/actor-world-contact` 2026-10-02, not merged into main): on the test
+`feature/actor-world-contact` 2026-10-02, merged into main 2026-10-02): on the test
 stage his clips deal blows through `WorldImpacts` (dealt by `AncientBlows`)
 (test values): the slam (reach 5 m, damage 50, push 11, stagger 1.2 s, a dent
 of radius 2.4 m x 2 steps, props rock within 16 m), the swipe combo (two arcs
