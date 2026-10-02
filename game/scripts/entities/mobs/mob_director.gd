@@ -272,40 +272,15 @@ func record_defeat(spawn_id: String) -> int:
 		authority.mark_defeated(spawn_id,defeated_until[spawn_id],spawn_generation[spawn_id])
 	return spawn_generation[spawn_id]
 
-## Whether a body at `offset` from the attacker (ground plane) is hit: its
-## edge within `reach`, inside the arc around `forward` (cosine) or closer
-## than `near` (any direction).
-static func in_arc(offset: Vector3, body_radius: float, reach: float, forward: Vector3, arc_cos: float, near: float) -> bool:
-	var flat := Vector3(offset.x,0.0,offset.z)
-	var distance := flat.length()
-	return distance<=reach+body_radius and (distance<near or flat.normalized().dot(forward)>=arc_cos)
-
+## A slime's lunge touched the player: a blow at the slime (WorldImpacts)
+## that also meets whatever creature stands right at it.
 func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
-	if target==player and brain.state!=SlimeBrain.State.DEAD:
-		if authority.damage_player("local",SlimeBrain.CONTACT_DAMAGE*brain.reach()) and player.has_method("show_hurt"):
-			player.show_hurt(brain.motion.global_position)
-
-## Distance inside which the slash hits in any direction (m).
-const SLASH_NEAR := 0.4
-
-## Rift-tool slash (A2): hits every live mob whose body edge lies within
-## `reach` metres of `origin` inside the arc around `forward` (cosine of the
-## half angle). Returns how many were hit.
-func hit_arc(origin: Vector3, forward: Vector3, reach: float, half_angle_cos: float, damage: float) -> int:
-	return _hit_all(origin,forward,reach,half_angle_cos,SLASH_NEAR,damage)
-
-## Slimes and fragment creatures alike; the player's element meets the
-## fragments' resistances (the Glutkaefer ignores flame).
-func _hit_all(origin: Vector3, forward: Vector3, reach: float, arc_cos: float, near: float, damage: float) -> int:
-	var hits := 0
-	var flat := Vector3(forward.x,0.0,forward.z).normalized()
-	for brain: SlimeBrain in brains.values():
-		if not is_instance_valid(brain) or brain.state==SlimeBrain.State.DEAD: continue
-		if in_arc(brain.motion.global_position-origin,brain.motion.body_radius,reach,flat,arc_cos,near):
-			brain.take_hit(damage,origin)
-			hits += 1
-	var record: Entity = authority.player_entity("local") if authority!=null else null
-	return hits+fragments.hit_arc(origin,flat,reach,arc_cos,near,damage,record.primary_element if record!=null else "")
+	var impacts := WorldImpacts.dealing(self)
+	if target!=player or brain.state==SlimeBrain.State.DEAD or impacts==null: return
+	var slime := brain.motion
+	impacts.strike({"at":slime.global_position,"reach":slime.body_radius+SlimeMotion.CONTACT_MARGIN,"sure":[player],
+		"damage":SlimeBrain.CONTACT_DAMAGE*brain.reach(),"push":SlimeBrain.CONTACT_PUSH*brain.reach(),"element":brain.entity.primary_element,
+		"source":slime,"name":"slime","weight":SlimeMotion.WEIGHT*slime.body_scale,"ground":false})
 
 ## Mining noise (the rift tool dissolved `materials` at `at`).
 func noise(at: Vector3, materials: Array) -> void:

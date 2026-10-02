@@ -11,6 +11,8 @@ const GROUP := "tree_leaf_emitters"
 const LEAF_GROUPS := ["leaf_green","leaf_orange","leaf_red","needle","petal"]
 const PX_PER_METRE := 24.0
 const ACTIVE_METRES := 22.0
+## A shaken crown drops this many leaves at once (burst).
+const BURST_LEAVES := 8
 static var _meshes: Dictionary = {}   # texture path -> QuadMesh
 
 ## Leaf group for a tree in a biome, or "" when the biome has no leaves.
@@ -57,6 +59,18 @@ static func create(prop: Dictionary, catalog: WorldPropCatalog, biome: String, x
 	emitter.scale_amount_curve = curve
 	emitter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return emitter
+
+## The crown was shaken: a handful of leaves come down at once.
+func burst() -> void:
+	var shower := duplicate() as CPUParticles3D
+	shower.remove_from_group(GROUP)
+	shower.amount = BURST_LEAVES
+	shower.one_shot = true
+	shower.explosiveness = 1.0
+	get_parent().add_child(shower)
+	shower.global_position = global_position
+	shower.finished.connect(shower.queue_free)
+	shower.emitting = true
 
 static func _mesh(texture: Texture2D) -> QuadMesh:
 	var key: Variant = texture.resource_path if not texture.resource_path.is_empty() else texture.get_instance_id()

@@ -32,7 +32,15 @@ const SWAY_PX := {"tree":3.0,"bush":1.5,"plant":1.0,"rock":0.0,"prop":0.0}
 ## bushes, traces) take it at every height.
 const TREE_TRUE_DEPTH := 1.0
 const COMPACT_TRUE_DEPTH := 1000.0
+## Running shakes (world_prop_wind.gdshader shakes: x, z, start s, radius m),
+## the newest MAX_SHAKES (the size of the shader's array); the clock they run
+## on and when the last one ends.
+const MAX_SHAKES := 4
+const SHAKE_SECONDS := 1.2
 static var _materials: Dictionary = {}
+static var _shakes := PackedVector4Array()
+static var _next_shake := 0
+static var _shake_end := -1.0
 
 static func candidates(seed: WorldSeed, catalog: WorldPropCatalog, coord: ChunkCoord, clearing: Vector3, clearing_radius: float, biome_at: Callable = Callable(), spacing_biome: Callable = Callable()) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -90,6 +98,38 @@ static func _layer(result: Array[Dictionary], seed: WorldSeed, catalog: WorldPro
 			result.append({"prop":prop,"x":x,"z":z,"flip":flip,"biome":biome,"key":layer+":"+coord.key()+"/"+str(gx)+","+str(gy),
 				"priority":digest.substr(35,7).hex_to_int()})
 
+## Every prop within `radius` m of `at` rocks for SHAKE_SECONDS (a blow struck
+## the ground there); `now` is the shake clock (s), fed on by shake_tick.
+static func shake(at: Vector3, radius: float, now: float) -> void:
+	if _shakes.is_empty():
+		_shakes.resize(MAX_SHAKES)
+		_shakes.fill(Vector4.ZERO)
+	_shakes[_next_shake] = Vector4(at.x,at.z,now,radius)
+	_next_shake = (_next_shake+1)%MAX_SHAKES
+	_shake_end = now+SHAKE_SECONDS
+	for material: ShaderMaterial in _materials.values():
+		material.set_shader_parameter("shakes",_shakes)
+		material.set_shader_parameter("shake_seconds",SHAKE_SECONDS)
+	shake_tick(now)
+
+## Moves the shake clock on while a shake runs; false once none does (the
+## clock then stands past every shake's end).
+static func shake_tick(now: float) -> bool:
+	if _shake_end<0.0: return false
+	for material: ShaderMaterial in _materials.values(): material.set_shader_parameter("shake_now",now)
+	if now<_shake_end: return true
+	_shake_end = -1.0
+	return false
+
+## Ends every shake at once (the world closes; the materials are shared with
+## the next one).
+static func shake_clear() -> void:
+	if _shakes.is_empty(): return
+	_shakes.fill(Vector4.ZERO)
+	_next_shake = 0
+	_shake_end = -1.0
+	for material: ShaderMaterial in _materials.values(): material.set_shader_parameter("shakes",_shakes)
+
 ## One shared wind material per prop texture, orientation and crystal element.
 static func wind_material(prop: Dictionary, mirrored: bool, element: String = "") -> ShaderMaterial:
 	var crystal: Texture2D = prop.get("crystal_mask")
@@ -108,6 +148,7 @@ static func wind_material(prop: Dictionary, mirrored: bool, element: String = ""
 	material.set_shader_parameter("mirrored",mirrored)
 	material.set_shader_parameter("view_yaw",CardinalFacing.SCREEN_YAW)
 	material.set_shader_parameter("camera_back",CardinalFacing.CAMERA_BACK)
+	if not _shakes.is_empty(): material.set_shader_parameter("shakes",_shakes)
 	var glow: Texture2D = prop.get("glow_mask")
 	if glow!=null:
 		material.set_shader_parameter("glow_tex",glow)

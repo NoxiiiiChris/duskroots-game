@@ -19,7 +19,8 @@
     "fx_ground": "attack props torn from the ground wear the ground's texture, top and side correctly (user 2026-09-30); shading and detail stay, the Duskroot pixel style comes later",
     "look": "Duskroot pixel look (user 2026-09-30): the body in C+ like the props (picked from A creature standard / B C+ / C chunky), the FX layer in C+ (binding prop look), ground-torn parts keep the exact terrain texels",
     "density": "game_pixel_size 0.030 kept (user 2026-09-30): the 6 m figure ~200 px, one sprite pixel about one ground texel",
-    "game": "promo/dev only (alpha-plan §14.3; user 2026-09-30): the runtime export (creature_export.py --layers, game/assets/runtime/ancients/sylvaroth/v1/) plays on a small bounded test stage generated in the normal grass biome, where the TikTok captures steer him by script (AncientActor); glow in the mint of the review plus a green chest light; torn soil wears the baked ground set under him; only the body casts the sun/moon shadow; he tramples cover and leaves prints like every mob; sounds: wood, stone and organic with a mystic layer (cues per frame semantic)"
+    "game": "promo/dev only (alpha-plan §14.3; user 2026-09-30): the runtime export (creature_export.py --layers, game/assets/runtime/ancients/sylvaroth/v2/) plays on a small bounded test stage generated in the normal grass biome, where the TikTok captures steer him by script (AncientActor); glow in the mint of the review plus a green chest light; torn soil wears the baked ground set under him; only the body casts the sun/moon shadow; he tramples cover and leaves prints like every mob; sounds: wood, stone and organic with a mystic layer (cues per frame semantic)",
+    "locomotion": "user 2026-10-01: locomotion at the world's 100 ms beat like the Moosling, no stop motion (walk, charge, turns re-sampled from the same procedural motion; turns now four steps so a foot never turns on the ground); new gaits with start and stop clips: slow stride, brisk march; the game moves the body by travel_m at each pose change so the planted foot stays put"
   },
   "source_model": {
     "file": "art/blender/ancients/sylvaroth/source/sylvaroth_source.glb",
@@ -879,7 +880,7 @@
     "walk_heavy": {
       "action": "Walk_Heavy",
       "frame_start": 1,
-      "frame_end": 32,
+      "frame_end": 128,
       "sample_frames": [
         1,
         5,
@@ -888,31 +889,103 @@
         17,
         21,
         25,
-        29
+        29,
+        33,
+        37,
+        41,
+        45,
+        49,
+        53,
+        57,
+        61,
+        65,
+        69,
+        73,
+        77,
+        81,
+        85,
+        89,
+        93,
+        97,
+        101,
+        105,
+        109,
+        113,
+        117,
+        121,
+        125
       ],
       "fps": 10,
       "loop": true,
       "frame_durations_ms": [
-        400,
-        400,
-        400,
-        400,
-        400,
-        400,
-        400,
-        400
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
       ],
       "frame_semantics": [
         "strike_L",
+        "strike_L.1",
+        "strike_L.2",
+        "strike_L.3",
         "roll_over_L",
+        "roll_over_L.1",
+        "roll_over_L.2",
+        "roll_over_L.3",
         "pass_R",
+        "pass_R.1",
+        "pass_R.2",
+        "pass_R.3",
         "push_off_L",
+        "push_off_L.1",
+        "push_off_L.2",
+        "push_off_L.3",
         "strike_R",
+        "strike_R.1",
+        "strike_R.2",
+        "strike_R.3",
         "roll_over_R",
+        "roll_over_R.1",
+        "roll_over_R.2",
+        "roll_over_R.3",
         "pass_L",
-        "push_off_R"
+        "pass_L.1",
+        "pass_L.2",
+        "pass_L.3",
+        "push_off_R",
+        "push_off_R.1",
+        "push_off_R.2",
+        "push_off_R.3"
       ],
-      "frame_count_rationale": "two heavy strides in 3.2 s (briefing 2-4 s): 8 poses x 400 ms, in place (the game moves the body); strike, roll-over, passing and push-off per foot.",
+      "frame_count_rationale": "at the world's 100 ms beat (user 2026-10-01: no stop motion, like the Moosling); two heavy strides in 3.2 s (the reviewed motion, sampled densely); in place, the game moves the body by the measured travel of the planted foot (travel_m)",
       "cues": {
         "strike_L": [
           "sfx_cr_sylv_step"
@@ -921,40 +994,829 @@
           "sfx_cr_sylv_step"
         ]
       },
-      "ground_cycle_m": 3.24,
-      "ground_cycle_note": "game metres per loop: the planted foot slides 0.18 master m per 400 ms pose (0.45 m/s, Root_Foot world y in the master) x 3.2 s = 1.44 master m x 2.25 (game_pixel_size 0.030 / master 0.013333 m per px); ~1.0 m/s"
+      "travel": true
     },
-    "charge": {
-      "action": "Charge",
+    "walk_heavy_start": {
+      "action": "Walk_Heavy_Start",
       "frame_start": 1,
-      "frame_end": 24,
+      "frame_end": 52,
       "sample_frames": [
         1,
         5,
         9,
         13,
         17,
-        21
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        49
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stance",
+        "shift.1",
+        "shift.2",
+        "shift.3",
+        "shift.4",
+        "lift_L",
+        "reach_L.1",
+        "reach_L.2",
+        "reach_L.3",
+        "reach_L.4",
+        "reach_L.5",
+        "reach_L.6",
+        "reach_L.7"
+      ],
+      "frame_count_rationale": "at the world's 100 ms beat (user 2026-10-01: no stop motion, like the Moosling); from the stance into the walk in 1.3 s: the weight rolls onto the right foot, the left lifts, then the walk's own half step to the left strike",
+      "cues": {
+        "shift.1": [
+          "sfx_cr_sylv_creak"
+        ]
+      },
+      "travel": true
+    },
+    "walk_heavy_stop_l": {
+      "action": "Walk_Heavy_Stop_L",
+      "frame_start": 1,
+      "frame_end": 52,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        49
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_L",
+        "roll_over_L.1",
+        "roll_over_L.2",
+        "roll_over_L.3",
+        "roll_over_L.4",
+        "roll_over_L.5",
+        "roll_over_L.6",
+        "roll_over_L.7",
+        "pass_R",
+        "lower_R.1",
+        "lower_R.2",
+        "lower_R.3",
+        "plant_R"
+      ],
+      "frame_count_rationale": "at the world's 100 ms beat (user 2026-10-01: no stop motion, like the Moosling); out of the walk after the left strike in 1.3 s: the body rolls over the left foot, the right sets down beside it",
+      "cues": {
+        "strike_L": [
+          "sfx_cr_sylv_step"
+        ],
+        "plant_R": [
+          "sfx_cr_sylv_step"
+        ]
+      },
+      "travel": true
+    },
+    "walk_heavy_stop_r": {
+      "action": "Walk_Heavy_Stop_R",
+      "frame_start": 1,
+      "frame_end": 52,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        49
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_R",
+        "roll_over_R.1",
+        "roll_over_R.2",
+        "roll_over_R.3",
+        "roll_over_R.4",
+        "roll_over_R.5",
+        "roll_over_R.6",
+        "roll_over_R.7",
+        "pass_L",
+        "lower_L.1",
+        "lower_L.2",
+        "lower_L.3",
+        "plant_L"
+      ],
+      "frame_count_rationale": "at the world's 100 ms beat (user 2026-10-01: no stop motion, like the Moosling); out of the walk after the right strike (mirror of the left stop)",
+      "cues": {
+        "strike_R": [
+          "sfx_cr_sylv_step"
+        ],
+        "plant_L": [
+          "sfx_cr_sylv_step"
+        ]
+      },
+      "travel": true
+    },
+    "walk_slow": {
+      "action": "Walk_Slow",
+      "frame_start": 1,
+      "frame_end": 160,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        49,
+        53,
+        57,
+        61,
+        65,
+        69,
+        73,
+        77,
+        81,
+        85,
+        89,
+        93,
+        97,
+        101,
+        105,
+        109,
+        113,
+        117,
+        121,
+        125,
+        129,
+        133,
+        137,
+        141,
+        145,
+        149,
+        153,
+        157
       ],
       "fps": 10,
       "loop": true,
       "frame_durations_ms": [
-        200,
-        200,
-        200,
-        200,
-        200,
-        200
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
       ],
       "frame_semantics": [
         "strike_L",
-        "drive_L",
+        "strike_L.1",
+        "strike_L.2",
+        "strike_L.3",
+        "strike_L.4",
+        "roll_over_L",
+        "roll_over_L.1",
+        "roll_over_L.2",
+        "roll_over_L.3",
+        "roll_over_L.4",
         "pass_R",
+        "pass_R.1",
+        "pass_R.2",
+        "pass_R.3",
+        "pass_R.4",
+        "push_off_L",
+        "push_off_L.1",
+        "push_off_L.2",
+        "push_off_L.3",
+        "push_off_L.4",
         "strike_R",
-        "drive_R",
-        "pass_L"
+        "strike_R.1",
+        "strike_R.2",
+        "strike_R.3",
+        "strike_R.4",
+        "roll_over_R",
+        "roll_over_R.1",
+        "roll_over_R.2",
+        "roll_over_R.3",
+        "roll_over_R.4",
+        "pass_L",
+        "pass_L.1",
+        "pass_L.2",
+        "pass_L.3",
+        "pass_L.4",
+        "push_off_R",
+        "push_off_R.1",
+        "push_off_R.2",
+        "push_off_R.3",
+        "push_off_R.4"
       ],
-      "frame_count_rationale": "heavy run loop 1.2 s: 6 poses x 200 ms (strike, drive, passing per foot), antlers lowered, soil kicked up behind each strike (FX)",
+      "frame_count_rationale": "at the world's 100 ms beat (user 2026-10-01: no stop motion, like the Moosling); a deliberate stride for quiet scenes, two short steps in 4.0 s, both feet long on the ground (stance share 0.6); in place, the game moves the body by the measured travel of the planted foot (travel_m)",
+      "cues": {
+        "strike_L": [
+          "sfx_cr_sylv_step"
+        ],
+        "strike_R": [
+          "sfx_cr_sylv_step"
+        ]
+      },
+      "travel": true
+    },
+    "walk_slow_start": {
+      "action": "Walk_Slow_Start",
+      "frame_start": 1,
+      "frame_end": 52,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        49
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stance",
+        "shift.1",
+        "shift.2",
+        "shift.3",
+        "shift.4",
+        "lift_L",
+        "reach_L.1",
+        "reach_L.2",
+        "reach_L.3",
+        "reach_L.4",
+        "reach_L.5",
+        "reach_L.6",
+        "reach_L.7"
+      ],
+      "frame_count_rationale": "at the world's 100 ms beat (user 2026-10-01: no stop motion, like the Moosling); from the stance into the slow stride in 1.3 s",
+      "cues": {
+        "shift.1": [
+          "sfx_cr_sylv_creak"
+        ]
+      },
+      "travel": true
+    },
+    "walk_slow_stop_l": {
+      "action": "Walk_Slow_Stop_L",
+      "frame_start": 1,
+      "frame_end": 68,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        49,
+        53,
+        57,
+        61,
+        65
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_L",
+        "roll_over_L.1",
+        "roll_over_L.2",
+        "roll_over_L.3",
+        "roll_over_L.4",
+        "roll_over_L.5",
+        "roll_over_L.6",
+        "roll_over_L.7",
+        "roll_over_L.8",
+        "roll_over_L.9",
+        "roll_over_L.10",
+        "roll_over_L.11",
+        "pass_R",
+        "lower_R.1",
+        "lower_R.2",
+        "lower_R.3",
+        "plant_R"
+      ],
+      "frame_count_rationale": "at the world's 100 ms beat (user 2026-10-01: no stop motion, like the Moosling); out of the slow stride after the left strike in 1.7 s",
+      "cues": {
+        "strike_L": [
+          "sfx_cr_sylv_step"
+        ],
+        "plant_R": [
+          "sfx_cr_sylv_step"
+        ]
+      },
+      "travel": true
+    },
+    "walk_slow_stop_r": {
+      "action": "Walk_Slow_Stop_R",
+      "frame_start": 1,
+      "frame_end": 68,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        49,
+        53,
+        57,
+        61,
+        65
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_R",
+        "roll_over_R.1",
+        "roll_over_R.2",
+        "roll_over_R.3",
+        "roll_over_R.4",
+        "roll_over_R.5",
+        "roll_over_R.6",
+        "roll_over_R.7",
+        "roll_over_R.8",
+        "roll_over_R.9",
+        "roll_over_R.10",
+        "roll_over_R.11",
+        "pass_L",
+        "lower_L.1",
+        "lower_L.2",
+        "lower_L.3",
+        "plant_L"
+      ],
+      "frame_count_rationale": "at the world's 100 ms beat (user 2026-10-01: no stop motion, like the Moosling); out of the slow stride after the right strike",
+      "cues": {
+        "strike_R": [
+          "sfx_cr_sylv_step"
+        ],
+        "plant_L": [
+          "sfx_cr_sylv_step"
+        ]
+      },
+      "travel": true
+    },
+    "march": {
+      "action": "March",
+      "frame_start": 1,
+      "frame_end": 80,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        49,
+        53,
+        57,
+        61,
+        65,
+        69,
+        73,
+        77
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_L",
+        "strike_L.1",
+        "strike_L.2",
+        "roll_over_L",
+        "roll_over_L.1",
+        "pass_R",
+        "pass_R.1",
+        "pass_R.2",
+        "push_off_L",
+        "push_off_L.1",
+        "strike_R",
+        "strike_R.1",
+        "strike_R.2",
+        "roll_over_R",
+        "roll_over_R.1",
+        "pass_L",
+        "pass_L.1",
+        "pass_L.2",
+        "push_off_R",
+        "push_off_R.1"
+      ],
+      "frame_count_rationale": "at the world's 100 ms beat (user 2026-10-01: no stop motion, like the Moosling); a brisk march between the walk and the charge, two long strides in 2.0 s, the body leaning in; in place, the game moves the body by the measured travel of the planted foot (travel_m)",
+      "cues": {
+        "strike_L": [
+          "sfx_cr_sylv_step"
+        ],
+        "strike_R": [
+          "sfx_cr_sylv_step"
+        ]
+      },
+      "travel": true
+    },
+    "march_start": {
+      "action": "March_Start",
+      "frame_start": 1,
+      "frame_end": 40,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stance",
+        "shift.1",
+        "shift.2",
+        "shift.3",
+        "shift.4",
+        "lift_L",
+        "reach_L.1",
+        "reach_L.2",
+        "reach_L.3",
+        "reach_L.4"
+      ],
+      "frame_count_rationale": "at the world's 100 ms beat (user 2026-10-01: no stop motion, like the Moosling); from the stance into the march in 1.0 s",
+      "cues": {
+        "shift.1": [
+          "sfx_cr_sylv_creak"
+        ]
+      },
+      "travel": true
+    },
+    "march_stop_l": {
+      "action": "March_Stop_L",
+      "frame_start": 1,
+      "frame_end": 40,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_L",
+        "roll_over_L.1",
+        "roll_over_L.2",
+        "roll_over_L.3",
+        "roll_over_L.4",
+        "pass_R",
+        "lower_R.1",
+        "lower_R.2",
+        "lower_R.3",
+        "plant_R"
+      ],
+      "frame_count_rationale": "at the world's 100 ms beat (user 2026-10-01: no stop motion, like the Moosling); out of the march after the left strike in 1.0 s",
+      "cues": {
+        "strike_L": [
+          "sfx_cr_sylv_step"
+        ],
+        "plant_R": [
+          "sfx_cr_sylv_step"
+        ]
+      },
+      "travel": true
+    },
+    "march_stop_r": {
+      "action": "March_Stop_R",
+      "frame_start": 1,
+      "frame_end": 40,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_R",
+        "roll_over_R.1",
+        "roll_over_R.2",
+        "roll_over_R.3",
+        "roll_over_R.4",
+        "pass_L",
+        "lower_L.1",
+        "lower_L.2",
+        "lower_L.3",
+        "plant_L"
+      ],
+      "frame_count_rationale": "at the world's 100 ms beat (user 2026-10-01: no stop motion, like the Moosling); out of the march after the right strike",
+      "cues": {
+        "strike_R": [
+          "sfx_cr_sylv_step"
+        ],
+        "plant_L": [
+          "sfx_cr_sylv_step"
+        ]
+      },
+      "travel": true
+    },
+    "charge": {
+      "action": "Charge",
+      "frame_start": 1,
+      "frame_end": 48,
+      "sample_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_L",
+        "strike_L.1",
+        "drive_L",
+        "drive_L.1",
+        "pass_R",
+        "pass_R.1",
+        "strike_R",
+        "strike_R.1",
+        "drive_R",
+        "drive_R.1",
+        "pass_L",
+        "pass_L.1"
+      ],
+      "frame_count_rationale": "at the world's 100 ms beat (user 2026-10-01: no stop motion, like the Moosling); heavy run loop 1.2 s (strike, drive, passing per foot), antlers lowered, soil kicked up behind each strike (FX)",
       "fx": [
         "Debris_1",
         "Debris_2",
@@ -970,48 +1832,89 @@
           "sfx_cr_sylv_step"
         ]
       },
-      "ground_cycle_m": 5.625,
-      "ground_cycle_note": "game metres per loop: the planted foot slides 0.833 master m in 400 ms (2.08 m/s) x 1.2 s = 2.5 master m x 2.25; ~4.7 m/s"
+      "travel": true
     },
     "turn_left_90": {
       "action": "Turn_Left_90",
       "frame_start": 1,
-      "frame_end": 24,
+      "frame_end": 72,
       "sample_frames": [
         1,
         5,
         9,
         13,
         17,
-        21
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        49,
+        53,
+        57,
+        61,
+        65,
+        69
       ],
       "fps": 10,
       "loop": false,
       "frame_durations_ms": [
-        300,
-        300,
-        300,
-        300,
-        300,
-        300
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
       ],
       "frame_semantics": [
         "start",
-        "lead",
+        "settle",
         "step_1",
+        "step_1.1",
+        "step_1.2",
         "plant_1",
         "step_2",
-        "settle"
+        "step_2.1",
+        "step_2.2",
+        "plant_2",
+        "step_3",
+        "step_3.1",
+        "step_3.2",
+        "plant_3",
+        "step_4",
+        "step_4.1",
+        "step_4.2",
+        "plant_4"
       ],
-      "frame_count_rationale": "quarter turn to the left in two steps, 1.8 s: chest and head lead, hips follow, then each foot steps round; ends facing 90 deg left",
+      "frame_count_rationale": "at the world's 100 ms beat (user 2026-10-01: no stop motion, like the Moosling); quarter turn to the left in four steps of an eighth turn, 1.8 s: chest and head lead, hips follow, a foot only turns in the air; ends facing 90 deg left",
       "cues": {
-        "lead": [
+        "step_1": [
           "sfx_cr_sylv_creak"
         ],
         "plant_1": [
           "sfx_cr_sylv_step"
         ],
-        "settle": [
+        "plant_2": [
+          "sfx_cr_sylv_step"
+        ],
+        "plant_3": [
+          "sfx_cr_sylv_step"
+        ],
+        "plant_4": [
           "sfx_cr_sylv_step"
         ]
       }
@@ -1019,42 +1922,84 @@
     "turn_right_90": {
       "action": "Turn_Right_90",
       "frame_start": 1,
-      "frame_end": 24,
+      "frame_end": 72,
       "sample_frames": [
         1,
         5,
         9,
         13,
         17,
-        21
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        49,
+        53,
+        57,
+        61,
+        65,
+        69
       ],
       "fps": 10,
       "loop": false,
       "frame_durations_ms": [
-        300,
-        300,
-        300,
-        300,
-        300,
-        300
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
       ],
       "frame_semantics": [
         "start",
-        "lead",
+        "settle",
         "step_1",
+        "step_1.1",
+        "step_1.2",
         "plant_1",
         "step_2",
-        "settle"
+        "step_2.1",
+        "step_2.2",
+        "plant_2",
+        "step_3",
+        "step_3.1",
+        "step_3.2",
+        "plant_3",
+        "step_4",
+        "step_4.1",
+        "step_4.2",
+        "plant_4"
       ],
-      "frame_count_rationale": "the mirrored quarter turn (rendered from 3D, never mirrored), 1.8 s",
+      "frame_count_rationale": "at the world's 100 ms beat (user 2026-10-01: no stop motion, like the Moosling); quarter turn to the right in four steps of an eighth turn, 1.8 s: chest and head lead, hips follow, a foot only turns in the air; ends facing 90 deg right",
       "cues": {
-        "lead": [
+        "step_1": [
           "sfx_cr_sylv_creak"
         ],
         "plant_1": [
           "sfx_cr_sylv_step"
         ],
-        "settle": [
+        "plant_2": [
+          "sfx_cr_sylv_step"
+        ],
+        "plant_3": [
+          "sfx_cr_sylv_step"
+        ],
+        "plant_4": [
           "sfx_cr_sylv_step"
         ]
       }
@@ -1757,15 +2702,265 @@
     ],
     "note": "user 2026-09-30: attack props torn from the ground wear the texture of the ground they happen on. The master renders them with the game's terrain textures (default set); the review renders each preview set; the game samples the real ground under the attack (sprite phase)"
   },
+  "abilities": {
+    "note": "what his clips do to the world on the test stage (AncientActor -> WorldImpacts; user 2026-10-01: damage and knockback for the player and every creature in reach, cover and props react, heavy blows dent the terrain for good, water and lava answer). Per clip its blows by frame semantic, in game metres from his ground centre as the sprite shows it (the clips' own geometry, clips_combat.py, x 2.25): forward_m / left_m of the blow's centre, reach_m (inner_m spares what is closer), arc_deg (none = all round), damage, push (knockback m/s), weight (Footfalls weights; the world's answer), ground (it strikes the ground), shake_m (props rock within), dent (terrain bowl: radius_m, steps of 0.25 m), effects (status effects on a player), volley (blows of one volley meet each body once per clip). The numbers are test values: his fight is designed with the encounter, not here.",
+    "attack_primordial": [
+      {
+        "pose": "impact",
+        "forward_m": 1.7,
+        "reach_m": 5.0,
+        "damage": 50,
+        "push": 11,
+        "weight": 12,
+        "ground": true,
+        "shake_m": 16,
+        "dent": {
+          "radius_m": 2.4,
+          "steps": 2
+        },
+        "effects": [
+          {
+            "id": "stagger",
+            "duration": 1.2,
+            "magnitude": 1.0
+          }
+        ]
+      }
+    ],
+    "swipe_combo": [
+      {
+        "pose": "cross_R",
+        "reach_m": 3.2,
+        "arc_deg": 150,
+        "damage": 30,
+        "push": 8,
+        "weight": 4,
+        "ground": false
+      },
+      {
+        "pose": "cross_L",
+        "reach_m": 3.2,
+        "arc_deg": 150,
+        "damage": 30,
+        "push": 8,
+        "weight": 4,
+        "ground": false
+      }
+    ],
+    "root_spikes": [
+      {
+        "pose": "stomp",
+        "forward_m": 0.7,
+        "reach_m": 2.4,
+        "damage": 15,
+        "push": 5,
+        "weight": 9,
+        "ground": true,
+        "shake_m": 12,
+        "effects": [
+          {
+            "id": "stagger",
+            "duration": 0.8,
+            "magnitude": 1.0
+          }
+        ]
+      },
+      {
+        "pose": "spikes_1_2",
+        "forward_m": 2.0,
+        "left_m": -0.4,
+        "reach_m": 0.9,
+        "damage": 35,
+        "push": 7,
+        "weight": 5,
+        "ground": true,
+        "dent": {
+          "radius_m": 0.8,
+          "steps": 1
+        },
+        "volley": "spikes"
+      },
+      {
+        "pose": "spikes_1_2",
+        "forward_m": 3.4,
+        "left_m": 0.4,
+        "reach_m": 0.9,
+        "damage": 35,
+        "push": 7,
+        "weight": 5,
+        "ground": true,
+        "dent": {
+          "radius_m": 0.8,
+          "steps": 1
+        },
+        "volley": "spikes"
+      },
+      {
+        "pose": "spikes_3_4",
+        "forward_m": 4.7,
+        "left_m": -0.4,
+        "reach_m": 0.9,
+        "damage": 35,
+        "push": 7,
+        "weight": 5,
+        "ground": true,
+        "dent": {
+          "radius_m": 0.8,
+          "steps": 1
+        },
+        "volley": "spikes"
+      },
+      {
+        "pose": "spikes_3_4",
+        "forward_m": 6.1,
+        "left_m": 0.4,
+        "reach_m": 0.9,
+        "damage": 35,
+        "push": 7,
+        "weight": 5,
+        "ground": true,
+        "dent": {
+          "radius_m": 0.8,
+          "steps": 1
+        },
+        "volley": "spikes"
+      },
+      {
+        "pose": "spike_5",
+        "forward_m": 7.4,
+        "left_m": -0.4,
+        "reach_m": 0.9,
+        "damage": 35,
+        "push": 7,
+        "weight": 5,
+        "ground": true,
+        "dent": {
+          "radius_m": 0.8,
+          "steps": 1
+        },
+        "volley": "spikes"
+      }
+    ],
+    "thorn_volley": [
+      {
+        "pose": "thorns_near",
+        "inner_m": 0.0,
+        "reach_m": 2.9,
+        "arc_deg": 70,
+        "damage": 18,
+        "push": 3,
+        "weight": 1,
+        "ground": false,
+        "volley": "thorns"
+      },
+      {
+        "pose": "thorns_mid",
+        "inner_m": 2.9,
+        "reach_m": 4.7,
+        "arc_deg": 70,
+        "damage": 18,
+        "push": 3,
+        "weight": 1,
+        "ground": false,
+        "volley": "thorns"
+      },
+      {
+        "pose": "thorns_far",
+        "inner_m": 4.7,
+        "reach_m": 7.3,
+        "arc_deg": 70,
+        "damage": 18,
+        "push": 3,
+        "weight": 1,
+        "ground": false,
+        "volley": "thorns"
+      }
+    ],
+    "roar": [
+      {
+        "pose": "roar",
+        "reach_m": 8.0,
+        "damage": 0,
+        "push": 7,
+        "weight": 8,
+        "ground": true,
+        "shake_m": 20,
+        "effects": [
+          {
+            "id": "stagger",
+            "duration": 1.0,
+            "magnitude": 1.0
+          }
+        ]
+      }
+    ],
+    "charge": [
+      {
+        "pose": "strike_L",
+        "forward_m": 1.4,
+        "reach_m": 1.6,
+        "arc_deg": 140,
+        "damage": 40,
+        "push": 12,
+        "weight": 6,
+        "ground": false
+      },
+      {
+        "pose": "strike_R",
+        "forward_m": 1.4,
+        "reach_m": 1.6,
+        "arc_deg": 140,
+        "damage": 40,
+        "push": 12,
+        "weight": 6,
+        "ground": false
+      }
+    ],
+    "emerge": [
+      {
+        "pose": "antlers_break",
+        "reach_m": 2.5,
+        "damage": 0,
+        "push": 5,
+        "weight": 9,
+        "ground": true,
+        "shake_m": 14
+      },
+      {
+        "pose": "push_up",
+        "reach_m": 3.0,
+        "damage": 0,
+        "push": 4,
+        "weight": 7,
+        "ground": true,
+        "shake_m": 10
+      }
+    ],
+    "submerge": [
+      {
+        "pose": "sink_waist",
+        "reach_m": 2.5,
+        "damage": 0,
+        "push": 0,
+        "weight": 7,
+        "ground": true,
+        "shake_m": 10
+      }
+    ]
+  },
   "runtime": {
-    "note": "game presentation of the Ancient on the stage (AncientActor, exported into library.json runtime; user 2026-09-30): the 6 m body (collision, sprite depth, cover push, contact shadow), the chest crystal (stance frames: its glow ~113 px above the feet, ~20 px in front in the side views) and its green light, the crystal pulse sound, the quarter turns (octant steps, measured on the last frame against the stance) and the clips the scripts fall back to; glow 0.75 + halo 0.3 keep the core in the mint of the review (1.4 + 0.45 burned to white in game, 2026-10-01)",
+    "note": "game presentation of the Ancient on the stage (AncientActor, exported into library.json runtime; user 2026-09-30): the 6 m body (collision, sprite depth and its window's half width in the cover), its feet (each its own contact: push radius in the cover, contact shadow, footfall weight in Footfalls weights where 1 is the Rifthollow, the surface step sound's trim under his own; user 2026-10-01), the chest crystal (stance frames: its glow ~113 px above the feet, ~20 px in front in the side views) and its green light, the crystal pulse sound, the quarter turns (octant steps, measured on the last frame against the stance), the gaits and the clips the scripts fall back to; glow 0.75 + halo 0.3 keep the core in the mint of the review (1.4 + 0.45 burned to white in game, 2026-10-01); push_radius_m is the body's own small push between the feet; hit_clip / stagger_clip: his answer to a blow while he stands (stagger from stagger_damage up; he has no health)",
     "body_radius_m": 1.0,
     "body_height_m": 6.0,
-    "push_radius_m": 1.3,
-    "contact_shadow_m": [
-      2.6,
-      1.3
+    "push_radius_m": 0.4,
+    "depth_half_width_m": 1.6,
+    "foot_radius_m": 0.45,
+    "foot_shadow_m": [
+      1.1,
+      0.55
     ],
+    "footfall_weight": 8.0,
+    "footfall_surface_db": 4.0,
     "chest_height_m": 4.1,
     "chest_forward_m": 0.6,
     "light_energy": 1.2,
@@ -1780,6 +2975,39 @@
     },
     "rest_clip": "stance",
     "idle_clip": "idle_ambient",
-    "walk_clip": "walk_heavy"
+    "gaits": {
+      "walk": {
+        "loop": "walk_heavy",
+        "start": "walk_heavy_start",
+        "stops": [
+          "walk_heavy_stop_l",
+          "walk_heavy_stop_r"
+        ]
+      },
+      "slow": {
+        "loop": "walk_slow",
+        "start": "walk_slow_start",
+        "stops": [
+          "walk_slow_stop_l",
+          "walk_slow_stop_r"
+        ]
+      },
+      "march": {
+        "loop": "march",
+        "start": "march_start",
+        "stops": [
+          "march_stop_l",
+          "march_stop_r"
+        ]
+      },
+      "charge": {
+        "loop": "charge"
+      }
+    },
+    "default_gait": "walk",
+    "gaits_note": "a gait: its loop, the start out of the rest clip and the stops (each begins on the loop pose of the same frame semantic, a foot strike); a gait without them starts and ends on the loop",
+    "hit_clip": "hit_react",
+    "stagger_clip": "stagger",
+    "stagger_damage": 30.0
   }
 }

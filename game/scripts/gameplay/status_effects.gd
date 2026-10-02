@@ -9,13 +9,16 @@ extends RefCounted
 
 ## Kinds: "dot" = damage per second (magnitude), "speed" = speed loss 0..1
 ## (negative = faster, for later buffs), "stagger" = no movement, "push" =
-## a decaying shove (magnitude = start speed in m/s along `dir`).
+## a decaying shove (magnitude = start speed in m/s along `dir`). A "quiet"
+## effect moves the body without a clip or a cue of its own (a light blow's
+## nudge beside the hurt gesture, user 2026-10-02).
 const DEFS := {
 	"burn": {"kind":"dot","buff":false},
 	"chilled": {"kind":"speed","buff":false},
 	"slag": {"kind":"speed","buff":false},
 	"stagger": {"kind":"stagger","buff":false},
 	"knockback": {"kind":"push","buff":false},
+	"nudge": {"kind":"push","buff":false,"quiet":true},
 	# Resistance buffs (magnitude = share of that element's damage blocked);
 	# granted later by the avatars (alpha-plan §17), read by the lava.
 	"fire_ward": {"kind":"resist","buff":true,"element":"flame"},
@@ -45,6 +48,9 @@ var ended_last_tick := false
 
 static func kind(id: String) -> String:
 	return DEFS[id].kind if DEFS.has(id) else ""
+
+static func quiet(id: String) -> bool:
+	return DEFS.has(id) and bool(DEFS[id].get("quiet",false))
 
 ## Starts or refreshes an effect. On a repeat of the same id the stronger
 ## magnitude runs on: an equal or stronger one refreshes to the longer time,
@@ -121,11 +127,12 @@ func staggered() -> bool:
 		if kind(effect.id)=="stagger": return true
 	return false
 
-## Horizontal shove velocity (x, 0, z), decaying linearly to zero.
-func push_velocity() -> Vector3:
+## Horizontal shove velocity (x, 0, z), decaying linearly to zero;
+## `thrown_only` leaves the quiet shoves out (what throws the body back).
+func push_velocity(thrown_only: bool = false) -> Vector3:
 	var push := Vector3.ZERO
 	for effect: Dictionary in effects:
-		if kind(effect.id)!="push": continue
+		if kind(effect.id)!="push" or (thrown_only and quiet(effect.id)): continue
 		var left := clampf(float(effect.remaining)/maxf(float(effect.duration),MIN_DURATION),0.0,1.0)
 		push += Vector3(float(effect.dir[0]),0.0,float(effect.dir[1]))*float(effect.magnitude)*left
 	return push

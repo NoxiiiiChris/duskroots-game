@@ -45,6 +45,14 @@ static func spot(owner_app: Node) -> Vector3:
 	var centre: Vector3 = owner_app.world_root.spawn_anchor
 	return centre+CardinalFacing.screen_to_world(Vector2(0,-SPOT_UP_M))
 
+## A steady shot for captures (user 2026-10-02): the view does not shake
+## under heavy footfalls and blows and the player is left out of the blows
+## (no damage, no knockback); dust, scars and rocking props stay.
+static func steady(owner_app: Node) -> void:
+	if owner_app.tremor!=null: owner_app.tremor.enabled = false
+	var impacts := WorldImpacts.of(owner_app.world_root)
+	if impacts!=null: impacts.player = null
+
 ## The stage controller of an opened stage world: the mobs stay off (only the
 ## Ancient and the Rifthollow stand there); a `--stage=` launch also places the
 ## Ancient once the world is ready (`--ancient=<id>`, default Sylvaroth),

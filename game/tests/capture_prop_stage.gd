@@ -271,13 +271,14 @@ func _ancient(id: String) -> Dictionary:
 		actor.queue_free()
 		return {}
 	actor.play(str(actor.runtime.rest_clip))
+	actor._physics_process(0.0)
 	actor._process(0.0)
 	var visual := actor.visual
 	var used := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame).get_image().get_used_rect()
 	var library := _json(AncientActor.DATA_ROOT % id+"library.json")
 	var profile := _json(PROFILES+str(library.get("profile",""))+".json")
 	# The master stands at the game texel density: its render texels are game texels.
-	return {"name":id,"kind":id,"node":actor,"shadow":actor.contact_shadow,"model_m":-1.0,
+	return {"name":id,"kind":id,"node":actor,"shadow":actor.feet,"model_m":-1.0,
 		"width_m":used.size.x*visual.pixel_size,"screen_m":used.size.y*visual.pixel_size*visual.scale.y*cos_e,"below_m":0.0,
 		"true_m":used.size.y*visual.pixel_size,"elevation":deg_to_rad(float(profile.get("camera_elevation_deg",35.264)))}
 

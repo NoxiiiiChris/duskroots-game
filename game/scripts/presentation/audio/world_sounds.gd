@@ -32,6 +32,8 @@ func configure(owner_app: Node, generated: GeneratedWorld) -> void:
 	world.structures_changed.connect(_on_structures_changed)
 
 func _on_terrain_edited(result: Dictionary) -> void:
+	# A blow's dent sounds with the blow (Footfalls), not like the rift tool.
+	if str(result.get("actor",""))==TerrainEditAuthority.WORLD_ACTOR: return
 	var matter: Dictionary = result.get("matter",{})
 	var at := _where()
 	var built: Dictionary = matter.get("built",{})

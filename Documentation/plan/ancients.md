@@ -75,3 +75,48 @@ values, no dungeons.
 8. The **eight Ancient models** through the Blender pipeline (last in the queue).
 9. **Avatars**: the player's temporary resonance form of an Ancient (costume,
    crack colour, aura, signature skill), §17.
+
+### 14.5 Sylvaroth locomotion and world presence (user 2026-10-01)
+
+Decisions for the test-stage Ancients (promo/dev only; §14.3 stays: no Ancient
+in normal play):
+
+The other seven Ancients are built to the same locomotion quality and world
+contact from their first version (user 2026-10-02; AGENTS.md, both rules).
+
+| Topic | Decision |
+|---|---|
+| Beat | Locomotion plays at the world's **100 ms beat** like the Moosling, so it fits the style of the world and does not look like stop-motion; still pixel art |
+| Scope | **Locomotion only for now**: walk, charge, the quarter turns and the new gaits. Idle, emerge and the attacks stay as approved (slower beat) until his fight is designed; they move to the 100 ms beat with it, in one pass with a new render and review (user 2026-10-02) |
+| New gaits | Start and stop transitions, a slow stride and a brisk march. The user approved the result on 2026-10-01 ("Die Animationen sind sehr gut geworden") and wants this quality for all other Ancients |
+| Depth | He has real depth and does not look pasted on: ground contact (feet in the grass, a shadow per foot, earth on a strike) and motion in space (body bob, the world answers his steps) |
+| Abilities | Abilities act on the world, also as gameplay (damage and knockback, cover and props react, terrain changes, water and lava react). For the Ancients **only on the test stage**; built complete and server-ready for later encounters |
+| Hits | An Ancient's blows hit the player and every mob in reach, **on the test stage only**; he reacts to hits (flinch, stagger) but has **no health**; hit mobs and the player fly back visibly by the blow's force |
+| World answer | Only heavy blows (Ancients, future big mobs) dent the terrain, permanently like rift edits, and plots with a rift core stay protected; what small mobs leave regenerates with time (flattened cover, prints). Props only rock (nothing breaks), trees shed leaves; water and lava answer (splash, sparks) |
+| Test values | All blow numbers (reach, damage, push, dents) are **test values**; his fight is designed with the encounter |
+| Promo | No promo or sequence video until the user asks; Blender frames and review images are allowed |
+
+Built (WP3, 2026-10-01; reviewed and committed on branch
+`feature/actor-world-contact` 2026-10-02, merged into main 2026-10-02): on the test
+stage his clips deal blows through `WorldImpacts` (dealt by `AncientBlows`)
+(test values): the slam (reach 5 m, damage 50, push 11, stagger 1.2 s, a dent
+of radius 2.4 m x 2 steps, props rock within 16 m), the swipe combo (two arcs
+of 150 deg, reach 3.2 m, damage 30, push 8), the root spikes (a stomp, then
+five spikes along 2.0 to 7.4 m ahead, damage 35, push 7, each a small dent),
+the thorn volley (three bands out to 7.3 m in a 70 deg fan, damage 18), the
+roar (reach 8 m, no damage, push 7, stagger 1 s, props rock within 20 m), the
+charge (a ram arc at each foot strike, damage 40, push 12), and emerge and
+submerge, which shake the ground and props. Standing, he plays `hit_react` to
+a hit, or `stagger` from 30 damage; walking or in the middle of a clip he does
+not react (nor does a held pose, a capture still); he takes no damage. A
+creature his blow hits flinches and goes on with what it was doing (user
+2026-10-02); the player is thrown back by a hard blow, which all of his blows
+are (7 to 12 m/s, from 5 m/s up). A plot with a rift core is never dented, the
+player's own included. For steady captures `AncientStage.steady(app)` switches
+the view tremor off and takes the player out of the blows (`--steady`).
+
+The shared world-contact rule behind the depth and ability decisions is in
+[creatures.md](creatures.md) (§8.2). State and technical details:
+[docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01)
+and the blows
+([Abilities act on the world](../../docs/pipeline/README.md#abilities-act-on-the-world-worldimpacts-user-2026-10-01)).
