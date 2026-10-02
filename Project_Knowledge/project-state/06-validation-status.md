@@ -65,10 +65,13 @@
     `contour_seat.py --ids ruin_rubble --strict` exits 0 (140 of 140
     SEATED).
   - Three Sonnet code reviews, findings fixed.
-  - Open: the stone cover check of the seated rubble (all 20 bare variants)
-    with its control runs and the prop stage size check of the rubble (the
-    world start hit its 10 s fail-safe under the load of other sessions on
-    2026-10-02), and the user's density review.
+  - After the rubble seat and the hum: the stone cover check of all 20 bare rubble variants and the plaza passes
+    (foot 55 to 89 %, through 0 %; before the seat three failed at 30 to 45 %),
+    the rubble's first turns and the plaza pass in grass, snow, desert, ash and
+    swamp (foot 86 to 100 %), the prop stage reads factor 1.01 for the rubble,
+    arch, gate and both blue magic flowers, and in the real game (seed 1) the
+    hum loop runs at the gate site and at no other site or group.
+  - Open: the user's density review.
   - Known cost, left for the final performance test: the search for a
     site's ground reads a few hundred terrain cells on the main thread once
     per site (measured 45 to 110 ms under machine load, cached afterwards).

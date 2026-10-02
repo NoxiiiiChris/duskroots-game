@@ -129,10 +129,15 @@ are out of scope. Looks approved on mockups ("Passt, so bauen").
   round: the edit protection follows a footprint that lies beside the anchor
   (the pier's wall stump), a whole-set build keeps the imports of unchanged
   sprites, a set's registry entries keep one sorted block).
-- Still to run once the machine is free (the world start hit its 10 s
-  fail-safe under the load of other sessions): the stone cover check of all
-  20 bare rubble variants after the seat, its control runs in the other
-  biomes, and the prop stage size check of the rubble.
+- After the rubble seat and the hum (2026-10-02, evening): the stone cover check of all 20 bare rubble variants and the plaza passes
+  (foot 55 to 89 %, through 0 %; before the seat three failed at 30 to 45 %),
+  the rubble's first turns and the plaza pass in grass, snow, desert, ash and
+  swamp (foot 86 to 100 %), the prop stage reads factor 1.01 for the rubble,
+  arch, gate and both blue magic flowers, and in the real game (seed 1) the
+  hum loop runs at the gate site and at no other site or group.
+- The hum of the glowing parts: one event `sfx_mys_ruin_hum`, signed off by
+  the user, played by `RuinSounds` at the nearest glowing piece (sound
+  backlog, done log).
 - Known cost, left for the final performance test
   ([performance.md](performance.md)): the search for a site's ground reads a
   few hundred terrain cells on the main thread once per site (measured 45 to
