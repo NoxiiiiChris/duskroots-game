@@ -1,251 +1,238 @@
 {
  "source": "Documentation/plan/creatures.md",
- "sha256": "bd7cbca01d1fcd50052faa2094127cb340f50bdf2e65950dd57d2cd0202d7a5e",
- "summary": "Alpha plan section 8: creature catching and companions, fragment mobs, the world-contact and locomotion-quality rules for every actor, WorldImpacts blows, and the locomotion rework package state.",
+ "sha256": "9521f5cfde5531349df05c14444d5f325d720ffbb4dae52c471550fe56240cf7",
+ "summary": "Creatures plan (alpha-plan section 8): catching, companions, fragment mobs, and 8.2 world contact, blows and the locomotion rework package with their state and open points.",
  "nodes": [
   {
-   "label": "Catching by drawn loops plus element",
+   "label": "Catching creatures like Pokémon Ranger plus element",
    "kind": "feature",
    "line": 11,
-   "note": "Catching like Pokemon Ranger plus element: draw loops around a creature with the tool; it attacks the energy line, touching breaks it; enough loops bind it; the player's element changes difficulty and effects."
+   "note": "Draw loops around a creature with the tool; it attacks the energy line and touching breaks it; enough loops bind it; the player's element changes difficulty and effects."
   },
   {
    "label": "Caught creatures: companion, field abilities, residents, collection",
    "kind": "feature",
    "line": 14,
-   "note": "Caught creatures serve as one active companion, field abilities (building, exploring), later base residents (production) and a collection in the Dämmerkodex Wesen chapter (discovery XP)."
+   "note": "One active companion, field abilities, later base residents, and collection in the Dämmerkodex Wesen chapter with discovery XP."
   },
   {
    "label": "Moosling",
    "kind": "entity",
    "line": 17,
-   "note": "Canonically a fragment of Sylvaroth (always nature) and the natural first catchable companion. Locomotion rework approved 2026-10-02, runtime creatures/moosling/v4."
+   "note": "Canonically a fragment of Sylvaroth (always nature); natural first catchable companion."
   },
   {
    "label": "Sylvaroth",
    "kind": "entity",
    "line": 17,
-   "note": "Nature Ancient; the Moosling is his fragment. Walks with the reference locomotion approved 2026-10-01; his abilities run through blows, on the test stage only, and he takes no damage."
+   "note": "Nature Ancient; reference for the locomotion quality rule; blows only on the test stage."
   },
   {
-   "label": "Fragment creatures of the other elements",
-   "kind": "decision",
-   "line": 18,
-   "note": "Flame, frost and earth fragments are built (2026-09-30); the water, sun, moon and star fragments come after the alpha release with the avatars (alpha-plan 14.4; moved 2026-09-30)."
-  },
-  {
-   "label": "Slime is the combat test for the tool's fight mode",
-   "kind": "decision",
+   "label": "Slime",
+   "kind": "entity",
    "line": 22,
-   "note": "Slime serves as combat test for the rift tool's fight mode; no priority on broad mob content."
+   "note": "The combat test for the tool's fight mode; no priority on broad mob content."
   },
   {
    "label": "Fadenfuchs",
    "kind": "entity",
    "line": 24,
-   "note": "Rare wild animal, element per individual, 30 percent juveniles (user 2026-09-26/27). Catching comes with the A7 mechanic, then companion behaviour (follow, attack slimes)."
-  },
-  {
-   "label": "Catching a second animal swaps the companion; the old one is stored, not released",
-   "kind": "decision",
-   "line": 26,
-   "note": "A second catch swaps the active companion; the previous one is stored and later parked in the base. Juveniles are catchable and grow up later (user 2026-09-26/27)."
-  },
-  {
-   "label": "Phase A7",
-   "kind": "phase",
-   "line": 25,
-   "note": "Catching mechanic and companion behaviour for the Fadenfuchs arrive with A7 (also brain B for mobs, per the fragment mob text)."
-  },
-  {
-   "label": "Fragment mobs package",
-   "kind": "phase",
-   "line": 31,
-   "note": "Glutkäfer, Eisschnepfe and Kiesel-Molch as own package on feature/fragment-mobs (user 2026-09-29); WP1-WP8 built and merged into main 2026-09-30 (8ae9bd6d)."
+   "note": "Rare wild animal (element per individual, 30 % juveniles); catching with A7 mechanic; a second catch stores the previous companion, never releases it (user 2026-09-26/27)."
   },
   {
    "label": "Glutkäfer",
    "kind": "entity",
-   "line": 34,
-   "note": "Flame fragment of Pyrathos, hostile, lives in the new ash fields of the stone mountains; footfall weight 0.4."
+   "line": 36,
+   "note": "Flame fragment of Pyrathos, hostile, lives on ash fields in the stone mountains."
   },
   {
    "label": "Eisschnepfe",
    "kind": "entity",
    "line": 36,
-   "note": "Frost fragment of Iskariel, hostile flier with a dive ambush on snow ridges; becomes the codex entry replacing Eisklang; footfall weight 0.3."
+   "note": "Frost fragment of Iskariel, hostile flier, dive ambush on snow ridges."
   },
   {
    "label": "Kiesel-Molch",
    "kind": "entity",
    "line": 37,
-   "note": "Earth fragment of Gaiathyr, neutral, curls up and rams; footfall weight 0.8."
+   "note": "Earth fragment of Gaiathyr, neutral, curls up and rams."
   },
   {
-   "label": "Fragment mobs use the Blender pixel pipeline with a state machine now",
-   "kind": "decision",
-   "line": 39,
-   "note": "Built from the user's Meshy models in the Blender pixel pipeline (eight directions, C+); state machine now, brain B with A7; drops are matter plus a rare element ingredient; general buff/debuff system for status effects."
+   "label": "Fragment mobs package",
+   "kind": "phase",
+   "line": 31,
+   "note": "User 2026-09-29: three fragment creatures as an own package via the Blender pixel pipeline, state machine now (brain B with A7), scarce drops (2-5 matter, 8 % ingredient), new material Basalt. WP1-WP8 merged into main 2026-09-30 (8ae9bd6d)."
   },
   {
-   "label": "Blender pixel pipeline",
-   "kind": "tool",
-   "line": 39,
-   "note": "The only character and asset production path; fragment mobs and the rework package run through it."
-  },
-  {
-   "label": "Fragment mob build decisions 2026-09-29",
-   "kind": "decision",
-   "line": 43,
-   "note": "Medium sizes, the full clip list, the harder values, scarce drops (2-5 matter, 8 percent ingredient), new buildable material Basalt, three ingredients in the matter memory with one fusion recipe each, effects host-authoritative and saved."
-  },
-  {
-   "label": "Basalt",
-   "kind": "asset",
-   "line": 46,
-   "note": "New buildable material introduced with the fragment mobs (2026-09-29)."
-  },
-  {
-   "label": "Buff and debuff system",
-   "kind": "system",
-   "line": 40,
-   "note": "General status-effect system with effect icons and figure feedback in the HUD; effects are host-authoritative and saved."
+   "label": "Buff and debuff status effect system",
+   "kind": "feature",
+   "line": 41,
+   "note": "General system for status effects, host-authoritative and saved; effect icons and figure feedback in the HUD."
   },
   {
    "label": "Locomotion quality rule",
    "kind": "rule",
    "line": 64,
-   "note": "Binding (user 2026-10-01, AGENTS.md): everything that walks moves at the 100 ms beat with start and stop transitions, planted feet and per-foot ground contact; every future mob, character and Ancient is built to it from its first version."
+   "note": "Binding (user 2026-10-01): 100 ms beat, start and stop transitions, planted feet, per-foot ground contact; every future mob, character and Ancient meets it from its first version."
   },
   {
-   "label": "One world-contact rule for all actors",
+   "label": "World contact rule",
    "kind": "rule",
    "line": 74,
-   "note": "Player, mobs, Ancients and future actors share: ground following incl. rift edits, collision, edit occupancy by real body radius, step sound by surface plus dust/snow/splash, water and lava by one rule, animated steps and falls; companions teleport only at a really far distance."
+   "note": "One rule for all actors: ground following incl. rift edits, collision, edit occupancy by real radius, step sound by surface, wading and lava, animated steps and falls; companions teleport only at really far distance."
   },
   {
-   "label": "Abilities act on the world as gameplay",
-   "kind": "decision",
+   "label": "Abilities act on the world as blows",
+   "kind": "rule",
    "line": 85,
-   "note": "Abilities deal damage and knockback, cover and props react, terrain changes, water and lava react. Ancients only on the test stage (alpha-plan 14.3), built complete and server-ready."
+   "note": "Damage and knockback, cover and props react, terrain changes, water and lava react; Ancients only on the test stage, built complete and server-ready."
   },
   {
-   "label": "Actor world contact WP1-WP3",
+   "label": "Actor world contact WP1",
    "kind": "phase",
-   "line": 90,
-   "note": "WP1 Sylvaroth locomotion, ActorFeet, Footfalls, CameraTremor; WP2 ActorContact; WP3 WorldImpacts. Branch feature/actor-world-contact, merged into main 2026-10-02."
+   "line": 95,
+   "note": "Sylvaroth locomotion, ActorFeet, Footfalls, CameraTremor; merged into main 2026-10-02."
   },
   {
-   "label": "Locomotion rework package",
+   "label": "Actor world contact WP2",
    "kind": "phase",
-   "line": 320,
-   "note": "Brings Rifthollow and the six mobs to the locomotion rule, figure by figure, each in its own session (user 2026-10-02). Order: foundation plus Moosling (done), then Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime."
+   "line": 96,
+   "note": "ActorContact, the shared world contact of every mob; merged into main 2026-10-02."
   },
   {
-   "label": "Rifthollow",
-   "kind": "entity",
-   "line": 98,
-   "note": "Player character; does not yet meet the locomotion rule; next figure in the rework. Both planted-feet variants are built behind a developer switch while physics and input stay untouched."
+   "label": "Actor world contact WP3",
+   "kind": "phase",
+   "line": 97,
+   "note": "WorldImpacts, abilities as blows, Ancients on the stage only, the four user decisions of 2026-10-02; merged into main 2026-10-02."
   },
   {
-   "label": "Slime",
-   "kind": "entity",
-   "line": 69,
-   "note": "Existing mob; contact owned by SlimeBrain, burns in lava (flame slime at half); reworked last in the rework package (hops)."
-  },
-  {
-   "label": "Rework package binding decisions for every figure",
+   "label": "ActorContact keeps the body on the ground, hops and falls",
    "kind": "decision",
-   "line": 331,
-   "note": "Start out of stance, stop after left and right strike, gait-change and curve clips both sides; standing turns in 45 degree steps; in motion facing changes only at a foot strike, max 45 degrees; mob body steps with each pose; one pivot in every direction (user 2026-10-02)."
+   "line": 102,
+   "note": "Simulation only, one per mob body; hop at a rise of 0.4 m or more where test_move is free, fall at a drop of 0.4 m or more; Moosling, Fadenfuchs, fragment mobs, Slime and the Ancient (no hops) use it."
   },
   {
-   "label": "Rework review by compare page and stride strips",
+   "label": "Footfall weights per creature",
    "kind": "decision",
-   "line": 338,
-   "note": "Review is a browser compare page (old beside new, original size, eight directions, 100 ms playback) plus stride strips from the game; open choices are built switchable, the user picks, losers are deleted; small-mob step sound decided per figure."
+   "line": 141,
+   "note": "Rifthollow 1: Moosling 0.4, Fadenfuchs 0.3, Slime 0.5 x size, Kiesel-Molch 0.8, Eisschnepfe 0.3, Glutkäfer 0.4, Sylvaroth 8."
   },
   {
-   "label": "Rifthollow planted feet: two variants behind a developer switch",
-   "kind": "open_question",
-   "line": 341,
-   "note": "Pose advance coupled to distance, or sprite pose-locked with the body free; the user picks in the game (user 2026-10-02)."
-  },
-  {
-   "label": "Gait planner foundation",
-   "kind": "tool",
-   "line": 345,
-   "note": "Step planner tools/blender_pixel/creature_gait.py (gaits as functions of time, planted feet by construction), schema 2 motion export, GaitMotion, GaitWalker, extended ActorFeet, review page and Animation Lab tab Gangarten (commit 76d1353b)."
-  },
-  {
-   "label": "Moosling v4 locomotion decisions",
+   "label": "Only heavy blows dent terrain, plots protected",
    "kind": "decision",
-   "line": 354,
-   "note": "Speeds stay (waddle 0.58, trot 1.1, flee 1.65, sprint 4.4 m/s); waddle 6 poses; own step sound every 0.3 m of way; one pivot; hop turn in a hurry; companion sets out beyond 3.2 m, trots to 2.0 m, sprints beyond 4.5 m (approved 2026-10-02)."
+   "line": 167,
+   "note": "User 2026-10-01: only heavy blows (Ancients, big mobs) dent terrain permanently; plots with a rift core stay protected; small mobs leave regenerating marks; props only rock."
+  },
+  {
+   "label": "World actor edits only through submit_as_world",
+   "kind": "rule",
+   "line": 238,
+   "note": "TerrainEditAuthority.submit refuses the actor name world; only host code edits as the world via submit_as_world (op set, fit cut, no props); no cost, no yield."
   },
   {
    "label": "Only a hard blow throws the player back",
    "kind": "decision",
-   "line": 177,
-   "note": "A push of 5 m/s or more (THROW_MIN_PUSH) applies knockback for 0.3 s; a lighter blow applies the quiet status effect nudge for 0.15 s (about 0.2 m, hurt gesture stays, no clip, cue or dust). User decision 2026-10-02."
+   "line": 178,
+   "note": "User 2026-10-02: a push of 5 m/s or more (THROW_MIN_PUSH) applies knockback 0.3 s; lighter blows apply the quiet nudge 0.15 s, about 0.2 m."
   },
   {
-   "label": "Mobs do not strike each other on purpose, nobody blocks for good",
+   "label": "Mobs do not strike each other on purpose (BlowHold)",
    "kind": "decision",
    "line": 190,
-   "note": "BlowHold: a creature holds its blow while another stands in it, waits 0.6 s, then circles its target to the free side. Slime holds its lunge by a narrow lane and hops round (user 2026-10-02)."
+   "note": "User 2026-10-02: a creature holds its blow while another stands in it, waits 0.6 s, then circles to the free side; the slime holds its lunge by a narrow lane and hops round."
   },
   {
-   "label": "A creature hit by anyone but the player flinches and goes on",
+   "label": "Hit by anyone but the player: flinch and resume",
    "kind": "decision",
-   "line": 202,
-   "note": "Another creature's or an Ancient's blow makes it flinch and resume (flinch_resume table); only the player's blow turns it on the player. Fighting back was offered and not chosen (user 2026-10-02)."
+   "line": 203,
+   "note": "User 2026-10-02: others' blows make a creature flinch and go on with what it did; only the player's blow turns it on the player."
   },
   {
    "label": "Steady shots for captures",
    "kind": "decision",
    "line": 212,
-   "note": "AncientStage.steady switches view tremor off and takes the player out of the blows; dust, scars and rocking props stay. In game and on the stage tremor and knockback stay on (user 2026-10-02)."
+   "note": "AncientStage.steady switches CameraTremor off and takes the player out of the blows; capture_ancient_stage takes --steady."
   },
   {
-   "label": "Only heavy blows dent the terrain; plots stay protected",
-   "kind": "rule",
-   "line": 168,
-   "note": "Heavy blows (Ancients, future big mobs) dent terrain permanently like rift edits; small mobs leave regenerating marks. The world actor touches no column of a rift-core plot, the player's own included; props and structures stay protected."
+   "label": "Rift tool slash is a blow",
+   "kind": "decision",
+   "line": 260,
+   "note": "RiftToolFight: reach 1.94 m, damage 22, push 4.5 m/s, fighters only (wild animals spared); hits only bodies on the player's level."
   },
   {
-   "label": "Props only rock, nothing breaks",
-   "kind": "rule",
-   "line": 171,
-   "note": "Blows make props rock (1.2 s) and trees shed leaves; nothing breaks (user 2026-10-01)."
+   "label": "Sylvaroth abilities come from character.json",
+   "kind": "decision",
+   "line": 270,
+   "note": "creature_export.py validates abilities (positive reach_m, existing clip names); AncientBlows deals them; he reacts to hits but has no health; all numbers are test values."
+  },
+  {
+   "label": "Locomotion rework package",
+   "kind": "phase",
+   "line": 320,
+   "note": "User 2026-10-02: Rifthollow and six mobs worked figure by figure, each in its own session; done: foundation and Moosling; open: Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime; asked per figure how the rule reads."
+  },
+  {
+   "label": "Rework decisions for every figure",
+   "kind": "decision",
+   "line": 331,
+   "note": "Start out of stance, stop after left and right strike, gait-change and curve clips, 45 degree standing turns, no gliding, review by browser compare page plus stride strips, open choices switchable then deleted."
+  },
+  {
+   "label": "Pivot per figure is asked, not a standard",
+   "kind": "decision",
+   "line": 336,
+   "note": "A walking figure stands on one pivot in every direction only where the user decides so (Moosling does); asked per figure, user 2026-10-02."
+  },
+  {
+   "label": "Rifthollow planted-feet variants behind a developer switch",
+   "kind": "decision",
+   "line": 341,
+   "note": "Pose advance coupled to distance versus sprite pose-locked with free body; the user picks in the game; physics and input stay untouched."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 326,
+   "note": "Next figure of the locomotion rework package."
+  },
+  {
+   "label": "Moosling v4 locomotion",
+   "kind": "decision",
+   "line": 354,
+   "note": "Approved 2026-10-02: four gaits, 6-pose waddle, own step sound every 0.3 m, one pivot, calm step turns and hop turns when hurrying; companion sets out beyond 3.2 m, trots to 2.0 m, sprints beyond 4.5 m."
+  },
+  {
+   "label": "Mob that is hurt by another creature does not fight back",
+   "kind": "open_question",
+   "line": 306,
+   "note": "Mobs only know the player as a target; fighting back would be its own package (offered, not chosen)."
+  },
+  {
+   "label": "Circle blow finds no free side with a bystander",
+   "kind": "open_question",
+   "line": 308,
+   "note": "With a bystander right beside the player, a stomp or wing beat finds no free side and the creature keeps circling."
   },
   {
    "label": "Sylvaroth blow values are test values",
    "kind": "open_question",
-   "line": 280,
-   "note": "Abilities come from character.json (slam reach 5 m, damage 50, push 11, and more); all numbers are test values until his encounter is designed."
+   "line": 313,
+   "note": "His fight is designed with the encounter."
   },
   {
-   "label": "Mob hurt by another creature does not fight back",
-   "kind": "open_question",
-   "line": 306,
-   "note": "Mobs only know the player as a target. Also open: a bystander beside the player leaves a circle blow no free side; slag puddle only affects the player; ponds do not splash; no knockback clip for mobs."
-  },
-  {
-   "label": "Blow sounds come later with the audio package",
+   "label": "New blow sounds come with the audio package",
    "kind": "open_question",
    "line": 317,
-   "note": "The new sounds of the blows wait for the audio package (user 2026-10-02)."
+   "note": "User 2026-10-02: the sounds of the blows come later."
+  },
+  {
+   "label": "Step sound of small mobs decided per figure",
+   "kind": "open_question",
+   "line": 341,
+   "note": "Decided per figure in the rework (user 2026-10-02); Moosling's decided."
   }
  ],
  "edges": [
-  {
-   "from": "Catching by drawn loops plus element",
-   "to": "Caught creatures: companion, field abilities, residents, collection",
-   "relation": "requires",
-   "confidence": "INFERRED",
-   "line": 14
-  },
   {
    "from": "Moosling",
    "to": "Sylvaroth",
@@ -261,109 +248,67 @@
    "line": 17
   },
   {
-   "from": "Fragment creatures of the other elements",
-   "to": "Fragment mobs package",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 18
-  },
-  {
-   "from": "Slime is the combat test for the tool's fight mode",
-   "to": "class:RiftToolFight",
+   "from": "Moosling",
+   "to": "class:Moosling",
    "relation": "references",
    "confidence": "INFERRED",
-   "line": 22
+   "line": 17
   },
   {
    "from": "Fadenfuchs",
-   "to": "Phase A7",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 25
+   "to": "class:Fadenfuchs",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 24
   },
   {
-   "from": "Catching a second animal swaps the companion; the old one is stored, not released",
-   "to": "Fadenfuchs",
-   "relation": "part_of",
+   "from": "Slime",
+   "to": "class:SlimeBrain",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 26
-  },
-  {
-   "from": "Catching by drawn loops plus element",
-   "to": "Phase A7",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 25
+   "line": 123
   },
   {
    "from": "Glutkäfer",
    "to": "Fragment mobs package",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 33
+   "line": 36
   },
   {
    "from": "Eisschnepfe",
    "to": "Fragment mobs package",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 33
+   "line": 36
   },
   {
    "from": "Kiesel-Molch",
    "to": "Fragment mobs package",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 33
+   "line": 37
   },
   {
-   "from": "Fragment mobs use the Blender pixel pipeline with a state machine now",
-   "to": "Blender pixel pipeline",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 39
-  },
-  {
-   "from": "Fragment mobs use the Blender pixel pipeline with a state machine now",
-   "to": "Fragment mobs package",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 39
-  },
-  {
-   "from": "Buff and debuff system",
-   "to": "Fragment mobs package",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 40
-  },
-  {
-   "from": "Buff and debuff system",
-   "to": "class:StatusEffects",
+   "from": "Glutkäfer",
+   "to": "class:Glutkaefer",
    "relation": "references",
    "confidence": "INFERRED",
-   "line": 181
+   "line": 36
   },
   {
-   "from": "Fragment mob build decisions 2026-09-29",
-   "to": "Fragment mobs package",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 43
-  },
-  {
-   "from": "Fragment mob build decisions 2026-09-29",
-   "to": "Basalt",
+   "from": "Eisschnepfe",
+   "to": "class:Eisschnepfe",
    "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 46
+   "confidence": "INFERRED",
+   "line": 36
   },
   {
-   "from": "Fragment mobs package",
-   "to": "class:FragmentMob",
-   "relation": "implements",
+   "from": "Kiesel-Molch",
+   "to": "class:Kieselmolch",
+   "relation": "references",
    "confidence": "INFERRED",
-   "line": 195
+   "line": 37
   },
   {
    "from": "Fragment mobs package",
@@ -380,137 +325,172 @@
    "line": 55
   },
   {
+   "from": "Buff and debuff status effect system",
+   "to": "Fragment mobs package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "class:StatusEffects",
+   "to": "Buff and debuff status effect system",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 185
+  },
+  {
    "from": "Locomotion quality rule",
-   "to": "doc:AGENTS.md",
+   "to": "World contact rule",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 66
+  },
+  {
+   "from": "Locomotion quality rule",
+   "to": "Sylvaroth",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 65
+   "line": 59
   },
   {
-   "from": "Locomotion quality rule",
-   "to": "Locomotion rework package",
-   "relation": "rationale_for",
+   "from": "Locomotion rework package",
+   "to": "Locomotion quality rule",
+   "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 69
+   "line": 71
   },
   {
-   "from": "Locomotion quality rule",
-   "to": "class:ActorFeet",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 65
-  },
-  {
-   "from": "One world-contact rule for all actors",
-   "to": "class:ActorContact",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 74
-  },
-  {
-   "from": "One world-contact rule for all actors",
-   "to": "Actor world contact WP1-WP3",
-   "relation": "rationale_for",
-   "confidence": "INFERRED",
-   "line": 90
-  },
-  {
-   "from": "Abilities act on the world as gameplay",
-   "to": "class:WorldImpacts",
-   "relation": "references",
+   "from": "Abilities act on the world as blows",
+   "to": "World contact rule",
+   "relation": "part_of",
    "confidence": "INFERRED",
    "line": 85
   },
   {
-   "from": "Actor world contact WP1-WP3",
-   "to": "class:ActorFeet",
-   "relation": "references",
+   "from": "Actor world contact WP1",
+   "to": "World contact rule",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 95
   },
   {
-   "from": "Actor world contact WP1-WP3",
-   "to": "class:Footfalls",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 95
-  },
-  {
-   "from": "Actor world contact WP1-WP3",
-   "to": "class:CameraTremor",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 95
-  },
-  {
-   "from": "Actor world contact WP1-WP3",
-   "to": "class:ActorContact",
-   "relation": "references",
+   "from": "Actor world contact WP2",
+   "to": "World contact rule",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 96
   },
   {
-   "from": "Actor world contact WP1-WP3",
-   "to": "class:WorldImpacts",
-   "relation": "references",
+   "from": "Actor world contact WP3",
+   "to": "Abilities act on the world as blows",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 97
   },
   {
-   "from": "class:ActorContact",
-   "to": "One world-contact rule for all actors",
+   "from": "class:ActorFeet",
+   "to": "Actor world contact WP1",
    "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 102
+   "line": 95
   },
   {
-   "from": "code:game/scripts/entities/contact/actor_contact.gd",
-   "to": "One world-contact rule for all actors",
+   "from": "class:Footfalls",
+   "to": "Actor world contact WP1",
    "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 102
+   "line": 95
+  },
+  {
+   "from": "class:CameraTremor",
+   "to": "Actor world contact WP1",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 95
+  },
+  {
+   "from": "class:ActorContact",
+   "to": "Actor world contact WP2",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 96
   },
   {
    "from": "class:WorldImpacts",
-   "to": "Abilities act on the world as gameplay",
+   "to": "Actor world contact WP3",
    "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 217
+   "line": 97
   },
   {
-   "from": "code:game/scripts/entities/contact/world_impacts.gd",
-   "to": "Abilities act on the world as gameplay",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 217
-  },
-  {
-   "from": "class:RiftToolFight",
-   "to": "class:WorldImpacts",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 260
-  },
-  {
-   "from": "class:AncientBlows",
-   "to": "Sylvaroth",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 275
-  },
-  {
-   "from": "class:AncientBlows",
-   "to": "class:WorldImpacts",
-   "relation": "requires",
-   "confidence": "INFERRED",
-   "line": 275
-  },
-  {
-   "from": "Sylvaroth blow values are test values",
-   "to": "Sylvaroth",
+   "from": "ActorContact keeps the body on the ground, hops and falls",
+   "to": "Actor world contact WP2",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 270
+   "line": 102
+  },
+  {
+   "from": "ActorContact keeps the body on the ground, hops and falls",
+   "to": "class:ActorContact",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 102
+  },
+  {
+   "from": "ActorContact keeps the body on the ground, hops and falls",
+   "to": "class:MobFooting",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 105
+  },
+  {
+   "from": "ActorContact keeps the body on the ground, hops and falls",
+   "to": "code:game/scripts/entities/contact/actor_contact.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 102
+  },
+  {
+   "from": "Footfall weights per creature",
+   "to": "class:Footfalls",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 141
+  },
+  {
+   "from": "Only heavy blows dent terrain, plots protected",
+   "to": "Actor world contact WP3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 167
+  },
+  {
+   "from": "Only heavy blows dent terrain, plots protected",
+   "to": "class:StructureAuthority",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 235
+  },
+  {
+   "from": "World actor edits only through submit_as_world",
+   "to": "class:TerrainEditAuthority",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 237
+  },
+  {
+   "from": "World actor edits only through submit_as_world",
+   "to": "Only heavy blows dent terrain, plots protected",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 238
+  },
+  {
+   "from": "Only a hard blow throws the player back",
+   "to": "Actor world contact WP3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 178
   },
   {
    "from": "Only a hard blow throws the player back",
@@ -520,102 +500,39 @@
    "line": 179
   },
   {
-   "from": "Only a hard blow throws the player back",
-   "to": "class:ActorContact",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 180
-  },
-  {
-   "from": "Only a hard blow throws the player back",
-   "to": "class:StatusEffects",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 183
-  },
-  {
-   "from": "Only a hard blow throws the player back",
-   "to": "class:PlayerStatusBody",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 184
-  },
-  {
-   "from": "Only a hard blow throws the player back",
-   "to": "class:StatusFeedback",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 184
-  },
-  {
-   "from": "Only a hard blow throws the player back",
-   "to": "Actor world contact WP1-WP3",
+   "from": "Mobs do not strike each other on purpose (BlowHold)",
+   "to": "Actor world contact WP3",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 97
-  },
-  {
-   "from": "Mobs do not strike each other on purpose, nobody blocks for good",
-   "to": "class:BlowHold",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 191
+   "line": 190
   },
   {
    "from": "class:BlowHold",
-   "to": "Mobs do not strike each other on purpose, nobody blocks for good",
+   "to": "Mobs do not strike each other on purpose (BlowHold)",
    "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 191
   },
   {
-   "from": "Mobs do not strike each other on purpose, nobody blocks for good",
-   "to": "class:FragmentMob",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 195
-  },
-  {
-   "from": "Mobs do not strike each other on purpose, nobody blocks for good",
-   "to": "class:SlimeBrain",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 197
-  },
-  {
-   "from": "Mobs do not strike each other on purpose, nobody blocks for good",
-   "to": "Actor world contact WP1-WP3",
+   "from": "Hit by anyone but the player: flinch and resume",
+   "to": "Actor world contact WP3",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 97
+   "line": 203
   },
   {
-   "from": "A creature hit by anyone but the player flinches and goes on",
-   "to": "class:FragmentMob",
-   "relation": "references",
+   "from": "Hit by anyone but the player: flinch and resume",
+   "to": "Mob that is hurt by another creature does not fight back",
+   "relation": "conceptually_related_to",
    "confidence": "EXTRACTED",
-   "line": 205
-  },
-  {
-   "from": "A creature hit by anyone but the player flinches and goes on",
-   "to": "Mob hurt by another creature does not fight back",
-   "relation": "rationale_for",
-   "confidence": "INFERRED",
-   "line": 210
-  },
-  {
-   "from": "A creature hit by anyone but the player flinches and goes on",
-   "to": "Actor world contact WP1-WP3",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 97
+   "line": 211
   },
   {
    "from": "Steady shots for captures",
    "to": "class:AncientStage",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 213
+   "line": 212
   },
   {
    "from": "Steady shots for captures",
@@ -625,88 +542,67 @@
    "line": 213
   },
   {
-   "from": "Steady shots for captures",
-   "to": "Actor world contact WP1-WP3",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 97
-  },
-  {
-   "from": "Only heavy blows dent the terrain; plots stay protected",
-   "to": "class:TerrainEditAuthority",
+   "from": "Rift tool slash is a blow",
+   "to": "class:RiftToolFight",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 236
+   "line": 260
   },
   {
-   "from": "Only heavy blows dent the terrain; plots stay protected",
-   "to": "class:StructureAuthority",
+   "from": "Rift tool slash is a blow",
+   "to": "Abilities act on the world as blows",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 260
+  },
+  {
+   "from": "Sylvaroth abilities come from character.json",
+   "to": "Sylvaroth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 270
+  },
+  {
+   "from": "Sylvaroth abilities come from character.json",
+   "to": "code:tools/blender_pixel/creature_export.py",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 235
+   "line": 271
   },
   {
-   "from": "Only heavy blows dent the terrain; plots stay protected",
-   "to": "Abilities act on the world as gameplay",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 168
-  },
-  {
-   "from": "Props only rock, nothing breaks",
-   "to": "Abilities act on the world as gameplay",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 171
-  },
-  {
-   "from": "Locomotion rework package",
-   "to": "Locomotion quality rule",
+   "from": "class:AncientBlows",
+   "to": "Sylvaroth abilities come from character.json",
    "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 69
+   "line": 275
+  },
+  {
+   "from": "Sylvaroth abilities come from character.json",
+   "to": "Sylvaroth blow values are test values",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 281
   },
   {
    "from": "Locomotion rework package",
    "to": "Rifthollow",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 322
+   "line": 326
   },
   {
    "from": "Locomotion rework package",
    "to": "Moosling",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 322
+   "line": 326
   },
   {
    "from": "Locomotion rework package",
    "to": "Fadenfuchs",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 322
-  },
-  {
-   "from": "Locomotion rework package",
-   "to": "Kiesel-Molch",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 322
-  },
-  {
-   "from": "Locomotion rework package",
-   "to": "Glutkäfer",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 322
-  },
-  {
-   "from": "Locomotion rework package",
-   "to": "Eisschnepfe",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 322
+   "line": 326
   },
   {
    "from": "Locomotion rework package",
@@ -717,108 +613,115 @@
   },
   {
    "from": "Locomotion rework package",
-   "to": "Gait planner foundation",
-   "relation": "requires",
+   "to": "Kiesel-Molch",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 345
+   "line": 326
   },
   {
-   "from": "Rework package binding decisions for every figure",
-   "to": "Locomotion rework package",
-   "relation": "part_of",
+   "from": "Locomotion rework package",
+   "to": "Glutkäfer",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 331
+   "line": 326
   },
   {
-   "from": "Rework review by compare page and stride strips",
-   "to": "Locomotion rework package",
-   "relation": "part_of",
+   "from": "Locomotion rework package",
+   "to": "Eisschnepfe",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 338
+   "line": 326
   },
   {
-   "from": "Rifthollow planted feet: two variants behind a developer switch",
-   "to": "Rifthollow",
-   "relation": "part_of",
+   "from": "Locomotion rework package",
+   "to": "doc:docs/pipeline/README.md",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 341
+   "line": 352
   },
   {
-   "from": "Rifthollow planted feet: two variants behind a developer switch",
-   "to": "Locomotion rework package",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 341
-  },
-  {
-   "from": "Gait planner foundation",
+   "from": "Locomotion rework package",
    "to": "code:tools/blender_pixel/creature_gait.py",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 346
   },
   {
-   "from": "Gait planner foundation",
-   "to": "class:GaitMotion",
-   "relation": "references",
+   "from": "class:GaitMotion",
+   "to": "Locomotion rework package",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 349
   },
   {
-   "from": "Gait planner foundation",
-   "to": "class:GaitWalker",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 349
-  },
-  {
-   "from": "Gait planner foundation",
-   "to": "class:ActorFeet",
-   "relation": "references",
+   "from": "class:GaitWalker",
+   "to": "Locomotion rework package",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 350
   },
   {
-   "from": "Gait planner foundation",
-   "to": "Blender pixel pipeline",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 346
+   "from": "class:ActorFeet",
+   "to": "Locomotion rework package",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 350
   },
   {
-   "from": "Moosling v4 locomotion decisions",
+   "from": "Rework decisions for every figure",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 331
+  },
+  {
+   "from": "Pivot per figure is asked, not a standard",
+   "to": "Rework decisions for every figure",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 336
+  },
+  {
+   "from": "Rifthollow planted-feet variants behind a developer switch",
+   "to": "Rework decisions for every figure",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 341
+  },
+  {
+   "from": "Rifthollow planted-feet variants behind a developer switch",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 341
+  },
+  {
+   "from": "Step sound of small mobs decided per figure",
+   "to": "Rework decisions for every figure",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 340
+  },
+  {
+   "from": "Moosling v4 locomotion",
    "to": "Moosling",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 354
   },
   {
-   "from": "Moosling v4 locomotion decisions",
+   "from": "Moosling v4 locomotion",
    "to": "Locomotion rework package",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 354
   },
   {
-   "from": "Blow sounds come later with the audio package",
-   "to": "Actor world contact WP1-WP3",
-   "relation": "part_of",
+   "from": "New blow sounds come with the audio package",
+   "to": "Actor world contact WP3",
+   "relation": "conceptually_related_to",
    "confidence": "EXTRACTED",
    "line": 317
-  },
-  {
-   "from": "Mob hurt by another creature does not fight back",
-   "to": "Actor world contact WP1-WP3",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 306
-  },
-  {
-   "from": "Slime",
-   "to": "class:SlimeBrain",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 121
   }
  ]
 }
