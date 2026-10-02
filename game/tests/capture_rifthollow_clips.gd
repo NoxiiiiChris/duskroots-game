@@ -4,7 +4,7 @@ extends SceneTree
 ## which clip and frame the sprite shows (runs of equal frames compressed,
 ## with their length in physics frames). Without "probe" it also captures the
 ## strike slash, the sits, the edge sit and the chair at 1280x800.
-## Godot --path game --script res://tests/capture_rifthollow_clips.gd -- [probe] [tag]
+## Godot --path game --script res://tests/capture_rifthollow_clips.gd -- [probe] [body] [tag]
 ## Writes artifacts/rifthollow-clips/<tag>_<shot>.png.
 
 const NOON := 780
@@ -12,6 +12,18 @@ const NIGHT := 1320
 const ZOOM := 7.0
 ## Strike shots this long after the click (the slash has left the hand).
 const STRIKE_SHOT_SECONDS := 0.2
+## Second batch: status effect lengths and strengths, the search radius for
+## wading/trudging ground and how long the death + respawn is logged.
+const STATUS_SECONDS := 1.5
+const KNOCKBACK_SECONDS := 0.4
+const KNOCKBACK_SPEED := 4.0
+const GAIT_SEARCH_METRES := 40
+const TRAVEL_SETTLE_FRAMES := 60
+const TRAVEL_SETTLE_MSEC := 20000
+const WATER_SEARCH_CELLS := 200
+const DEATH_LOG_SECONDS := 4.5
+## The death shot: the clip has ended and the figure is half dissolved.
+const DISSOLVE_SHOT_SECONDS := 1.45
 
 var app: Node
 var world: GeneratedWorld
@@ -19,6 +31,10 @@ var player: CharacterBody3D
 var directory := ""
 var tag := "clips"
 var probe := false
+## "body": only the second batch's scenarios (status, gaits, death).
+var only_body := false
+## The generated world is up (a start past the deadline falls back to a flat surface).
+var world_ok := false
 var serial := 0
 
 func _initialize() -> void:
@@ -27,6 +43,7 @@ func _initialize() -> void:
 func run() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument=="probe": probe = true
+		elif argument=="body": only_body = true
 		elif not argument.begins_with("--"): tag = argument
 	root.size = Vector2i(1280,800)
 	app = load("res://scenes/main.tscn").instantiate()
@@ -36,6 +53,8 @@ func run() -> void:
 	for i in range(900):
 		await process_frame
 		if app.world_ready: break
+	world_ok = (app.world_root as GeneratedWorld).status=="READY"
+	if not world_ok: print("world not ready (",(app.world_root as GeneratedWorld).status,"): terrain scenarios are skipped")
 	directory = ProjectSettings.globalize_path("res://../artifacts/rifthollow-clips")
 	DirAccess.make_dir_recursive_absolute(directory)
 	app.session.time_frozen = true
@@ -45,11 +64,13 @@ func run() -> void:
 	world = app.world_root
 	player = app.player
 	for i in range(60): await process_frame
-	await _locomotion()
-	await _strikes()
-	await _gestures()
-	await _sits()
-	await _edge_and_chair()
+	if not only_body:
+		await _locomotion()
+		await _strikes()
+		await _gestures()
+		await _sits()
+		await _edge_and_chair()
+	await _body_states()
 	print("Rifthollow clip review done")
 	quit(0)
 
@@ -78,7 +99,7 @@ func _strikes() -> void:
 	var log := []
 	for index in range(3):
 		_aim(player.global_position+Vector3(1.5,0,0.6))
-		app.tool._slash()
+		app.tool.fight.slash()
 		for frame in range(int(0.45*Engine.physics_ticks_per_second)):
 			await physics_frame
 			log.append(_frame_label())
@@ -160,6 +181,72 @@ func _edge_and_chair() -> void:
 	app.base.interact()
 	await _log("chair: stand up",[["",1.0]])
 
+## Second batch (2026-09-30): status effects, gaits by ground, death and respawn.
+func _body_states() -> void:
+	var authority: DuskrootWorld = app.session.world
+	await _reset("south")
+	print("  stagger applied ",authority.apply_effect("local","stagger",STATUS_SECONDS,1.0))
+	await _log("stagger",[["",STATUS_SECONDS*0.5]])
+	await _shot("stagger",false)
+	await _log("stagger (rest)",[["",STATUS_SECONDS*0.5+0.3]])
+	await _reset("south")
+	print("  knockback applied ",authority.apply_effect("local","knockback",KNOCKBACK_SECONDS,KNOCKBACK_SPEED,"",Vector2(1,0)))
+	await _log("knockback",[["",0.9]])
+	# Travel to the nearest snow / swamp first (the generator's biome search).
+	for entry: Array in ([] if not world_ok else [["trudge","snow",["trudge"]],["wade","water",["wade","pond","stream"]]]):
+		var gait: String = entry[0]
+		var area: Variant = _shallow_water(player.global_position) if entry[1]=="water" else world.biome_point(str(entry[1]),player.global_position)
+		if area==null:
+			print("  no ",entry[1]," biome found")
+			continue
+		# Load the target first (the app puts a player on unloaded ground back).
+		var target: Vector3 = area
+		world.set_focus(target)
+		var until := Time.get_ticks_msec()+TRAVEL_SETTLE_MSEC
+		while Time.get_ticks_msec()<until and not (world.has_ground(target) and world.jobs_idle()): await process_frame
+		if not world.has_ground(target):
+			print("  the ",entry[1]," ground did not load in time")
+			continue
+		player.global_position = target+Vector3.UP*0.5
+		player.velocity = Vector3.ZERO
+		for i in range(TRAVEL_SETTLE_FRAMES): await process_frame
+		var spot: Variant = _find_gait(entry[2])
+		if spot==null:
+			print("  no ",gait," ground found in the ",entry[1])
+			continue
+		await _stand(TerrainEdits.column_at((spot as Vector3).x,(spot as Vector3).z),"south")
+		print("  ",gait," gait here: ",player.get("gait")," speed ",WorldGait.SPEED[player.gait])
+		await _log(gait+": stand, walk, stand",[["",1.0],["move_right",1.4],["",0.8]])
+		await _shot(gait)
+	await _reset("south")
+	authority.player_vitals("local").health = 0.0
+	await _log("death",[["",DISSOLVE_SHOT_SECONDS]])
+	await _shot("dissolve",false)
+	await _log("dissolve + respawn",[["",DEATH_LOG_SECONDS-DISSOLVE_SHOT_SECONDS]])
+
+## The nearest shallow water cell of the generator field (not only resident chunks).
+func _shallow_water(around: Vector3) -> Variant:
+	var field := TerracedWorldGenerator.Field.new(world.runtime.generator)
+	var centre := Vector2i(floori(around.x/field.metres),floori(around.z/field.metres))
+	for ring in range(1,WATER_SEARCH_CELLS):
+		for dy in range(-ring,ring+1):
+			for dx in range(-ring,ring+1):
+				if maxi(absi(dx),absi(dy))!=ring: continue
+				var at := centre+Vector2i(dx,dy)
+				if field.is_water(at.x,at.y) and not field.is_deep(at.x,at.y):
+					return Vector3((at.x+0.5)*field.metres,float(field.level(at.x,at.y))*TerracedWorldGenerator.STEP_METRES,(at.y+0.5)*field.metres)
+	return null
+
+## The nearest spot (1 m grid, rings round the player) with one of the gaits.
+func _find_gait(gaits: Array) -> Variant:
+	var feet := player.global_position
+	for radius in range(1,GAIT_SEARCH_METRES):
+		for step in range(radius*8):
+			var angle := TAU*float(step)/float(radius*8)
+			var at := feet+Vector3(cos(angle),0,sin(angle))*float(radius)
+			if world.gait_at(at) in gaits: return at
+	return null
+
 # --- Helpers --------------------------------------------------------------------
 
 func _reset(face: String) -> void:
@@ -186,7 +273,8 @@ func _log_only(seconds: float) -> void:
 	await _log("…",[["",seconds]])
 
 func _frame_label() -> String:
-	return "%s:%d" % [player.visual.animation,player.visual.frame]
+	var dissolve: float = player.figure_dissolve
+	return "%s:%d" % [player.visual.animation,player.visual.frame]+("~%.2f" % dissolve if dissolve>0.0 else "")
 
 ## "a:0 a:0 a:1" -> "a:0x2 a:1x1"
 static func _compress(labels: Array) -> String:

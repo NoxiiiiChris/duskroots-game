@@ -53,3 +53,263 @@ spawner, Basalt and ingredients, v1 runtime export, individual sizes, and the
 lava as a second liquid of the A4.7 stream system, approved by the user) and
 merged into `main` on 2026-09-30 (`8ae9bd6d`). Build state, verification and
 open points: [progress/fragment-mobs.md](../progress/fragment-mobs.md).
+
+### 8.2 World contact and locomotion quality for every actor (user 2026-10-01)
+
+The Sylvaroth locomotion review (gaits with start and stop transitions, the
+100 ms beat, per-foot ground contact) was approved on 2026-10-01 ("Die
+Animationen sind sehr gut geworden"). The user wants this quality for all
+other Ancients and for all mobs and characters.
+
+**The locomotion quality is a binding rule** (user 2026-10-01, AGENTS.md
+"Locomotion quality rule"): everything that walks moves at the 100 ms beat
+with start and stop transitions, planted feet and per-foot ground contact.
+Every future mob, character and Ancient is built to it from its first version,
+like the world contact rule. The Rifthollow and the existing mobs (Slime,
+Moosling, Fadenfuchs, Glutkäfer, Eisschnepfe, Kiesel-Molch) do not meet it yet
+and are reworked in one package, in its own session (user 2026-10-02).
+
+**One world-contact rule for all actors** (player, every mob, Ancients, future
+ones):
+
+- ground following, including rift edits;
+- collision;
+- edit occupancy by the real body radius;
+- step sound by surface plus dust, snow or splash;
+- water (wading) and lava by one rule;
+- steps and falls are animated, no teleporting; companions teleport only at a
+  really far distance.
+
+**Abilities act on the world, also as gameplay:** damage and knockback, cover
+and props react, terrain changes, water and lava react. Ancients only on the
+test stage (alpha-plan §14.3 stays), built complete and server-ready for later
+encounters.
+
+Work packages (WP1 to WP3, branch `feature/actor-world-contact`, are merged
+into main 2026-10-02; the rework is its own package, decided 2026-10-02):
+
+| Package | Content |
+|---|---|
+| WP1 | Committed on branch `feature/actor-world-contact` (`5c11aed1`, merged into main 2026-10-02): Sylvaroth locomotion, `ActorFeet`, `Footfalls`, `CameraTremor`; see [docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01) |
+| WP2 | Committed on the same branch (`949b9180`, 2026-10-01, merged into main 2026-10-02; `main` with the Rifthollow movement batch is merged into the branch, `31414518`): `ActorContact`, the shared world contact of every mob (ground following, steps hopped and drops fallen, wading, trudging and lava by the player's rules, edit occupancy by the real body radius, surface sound and particles for every stride and landing, the companion jumping to the player only beyond 30 m); the Ancient stands in it too (no hops) and is stopped by what stops a mob; facts below, implementation in [docs/pipeline/README.md](../../docs/pipeline/README.md#world-contact-of-every-mob-actorcontact-user-2026-10-01) |
+| WP3 | Built on top of WP2 on the same branch (2026-10-01); built, reviewed and committed on branch `feature/actor-world-contact` (2026-10-02), merged into main 2026-10-02: `WorldImpacts`, abilities acting on the world as gameplay (every ability is a blow: damage and knockback for the player and the creatures in reach, cover and props react, heavy blows dent the terrain, water and lava answer), Ancients on the stage only; the four user decisions of 2026-10-02 (hard blow throws, light blow nudges; `BlowHold`; flinch and go on; steady shots); facts below, implementation in [docs/pipeline/README.md](../../docs/pipeline/README.md#abilities-act-on-the-world-worldimpacts-user-2026-10-01) |
+| Then | The same locomotion quality (100 ms beat, start and stop transitions, feet data, per-foot contact) for the other seven Ancients and for all mobs and characters |
+
+WP2 as built:
+
+- **`ActorContact`** (`game/scripts/entities/contact/actor_contact.gd`, new,
+  shared, simulation only): one per mob body. It keeps the body on the ground
+  under it every physics step, also when a rift edit moves that ground.
+  Walking toward a rise of 0.4 m or more that `MobFooting` lets it climb
+  (about 1 m without a plate overhead) the body gathers 0.1 s and hops (the
+  sprite flies an arc, `lift()`), but only where the way is free (`test_move`:
+  a step that is part of a cliff, or has a rock on it, is a wall: no hop); a
+  drop of 0.4 m or more is fallen with gravity (a body killed in the air comes
+  down); smaller steps are eased by the sprite at 1.5 m/s (below the ground
+  cover's landing speed, so an eased step presses no crater; a rise that was
+  not hopped is eased over at most 0.4 m). An attack's own movement (a
+  fragment mob's bite lunge or ram) does not break off for a hop. `pace()` is
+  the player's rule (`WorldGait`, since `main` is merged in: wading at a lake
+  shore 0.55, a pond or lava 0.7, trudging through snow and swamp 0.85);
+  `in_lava()` and `lava_ahead()` use `WorldRoot.lava_at` and
+  `GeneratedWorld.lava_cell`; the signals are `touched_down(drop, hopped)` and
+  `entered_water`. Every body joins the group `world_actors` with its radius in
+  the meta `body_radius`; `WorldRoot.of(node)` finds the world.
+- **Mobs on it:** Moosling; Fadenfuchs (its former private hop and fall code
+  became the shared rule, it keeps its jump and fall clip frames); the fragment
+  mobs; the Slime (`SlimeBrain` owns the contact); the Ancient (the same
+  `ActorContact`, without hops; `AncientActor` tests each stride with
+  `test_move` against cliffs, solid props, pieces and deep-water lids, ends the
+  walk through the gait's stop and emits `blocked(at)` before `arrived`).
+- **Lava:** fragment mobs as before (burn by their flame factor, stop at the
+  edge unless immune); the Slime now burns (`DuskrootWorld.LAVA_DPS`) and keeps
+  out of lava (a flame slime burns at half, `DuskrootWorld.FLAME_LAVA_FACTOR`,
+  and is not immune); Moosling and Fadenfuchs keep out of lava but take no
+  damage (they have no hurt or death path).
+- **Companion** (tamed Moosling): jumps to the player only beyond 30 m (was
+  22 m, and also whenever it was stuck for 1.2 s or the player stood on
+  another level); blocked by a cliff or wall it now waits 2 s and tries again.
+- **Seen and heard:** every creature stride also reports a footfall (the
+  surface's step sound 6 dB under the creature's own, a small puff in the
+  ground's colours or a splash); a landing after a hop or fall plays the
+  surface sound 4 dB louder with a puff that grows with the drop; stepping into
+  lake water plays `sfx_wx_splash_enter` with a splash; the Slime's landing
+  after each hop reports a footfall. Since `main` is merged in, `Footfalls`
+  also carries the gait presentation for everyone (gait step sounds, wading
+  splashes and water rings, the trudge kick-up) and `FootstepDust` reports the
+  player's strides through it with main's values. Footfall weights (1 is the
+  Rifthollow): Moosling 0.4, Fadenfuchs 0.3 (scaled by its variant), Slime 0.5
+  x its size class, fragment mobs by kind x their size (Kiesel-Molch 0.8,
+  Eisschnepfe 0.3, Glutkäfer 0.4), Sylvaroth 8.
+- **Terrain edits:** the occupants are the player (0.32 m) and every body in
+  the group `world_actors` with its real body radius (before: 0.35 m for every
+  body, and the Ancient was not counted).
+- **Checked:** the prop stage "creatures", day and night, is pixel-identical to
+  the baseline before the package (all nine creature entries standing). A
+  scratch run with the real game: Kiesel-Molch and Glutkäfer hop a 0.5 m step
+  (phases WINDUP, JUMP, landing reported); all six mob kinds run 4 s with
+  their AI without errors; pace 1.0 on dry ground and 0.7 in a pond; the
+  occupants list carries the real radii; the Ancient marching into the forest
+  is blocked, takes the stop clip and emits `arrived`.
+- **Open (known limits):** ponds slow a body but do not count as water for the
+  splash (the same as for the player); Moosling and Fadenfuchs cannot burn;
+  `MobFooting.HEADROOM` (1.0 m) still assumes mobs no taller than the large
+  slime (the 6 m Ancient would pass under a plate); mobs do not collide with
+  each other; mobs without jump clips hop with their walk clip.
+
+WP3 as built (2026-10-01, on the same branch; built, reviewed and committed on
+branch `feature/actor-world-contact` (2026-10-02), merged into main 2026-10-02;
+implementation and numbers in
+[docs/pipeline/README.md](../../docs/pipeline/README.md#abilities-act-on-the-world-worldimpacts-user-2026-10-01)):
+
+- **Decisions (user 2026-10-01, binding):** abilities act on the world also as
+  gameplay. *Terrain:* only heavy blows (Ancients, future big mobs) dent the
+  terrain, permanently like rift edits, and plots with a rift core stay
+  protected; what small mobs leave are marks that regenerate with time
+  (flattened cover, prints). *Props:* they only rock (nothing breaks); trees
+  shed leaves. *Hits:* an Ancient's blows hit the player and every mob in
+  reach (test stage only); the Ancient reacts to hits (flinch, stagger) but
+  has no health; mob attacks can hit other mobs, but mobs avoid striking each
+  other; hit mobs and the player fly back visibly by the blow's force. Water
+  and lava answer (splash, sparks).
+- **Decisions (user 2026-10-02, binding):**
+  1. *Only a hard blow throws the player back.* A push of 5 m/s or more
+     (`WorldImpacts.THROW_MIN_PUSH`) applies the status effect "knockback" for
+     0.3 s (`ActorContact.PUSH_SECONDS`) with the knockback clip; a lighter
+     blow applies the new quiet status effect "nudge" for 0.15 s
+     (`WorldImpacts.NUDGE_SECONDS`): a small step of about 0.2 m, the hurt
+     gesture stays, no knockback clip, no cue, no dust (`StatusEffects.DEFS`
+     flag "quiet", `StatusEffects.quiet(id)`, `push_velocity(thrown_only)`,
+     `PlayerStatusBody.read`, `StatusFeedback`). Hard today: the Kiesel-Molch's
+     ram (its own knockback effect, 15 m/s), the Eisschnepfe's dive (5.8 m/s
+     at size 1), all of Sylvaroth's blows (7 to 12 m/s). Light: a slime's
+     touch (3 m/s times its reach), the Glutkäfer's bite (3.6), the wing beat
+     (2.6), the Kiesel-Molch's stomp (2.0, plus its stagger).
+  2. *Mobs do not strike each other on purpose, but nobody blocks for good.*
+     `BlowHold` (`game/scripts/entities/contact/blow_hold.gd`, new): a
+     creature holds its blow while another stands in it, waits
+     `BlowHold.WAIT_SECONDS` (0.6 s), then circles its target to the side away
+     from whoever stands in the way until the blow is clear.
+     `FragmentMob.strike_clear(reach, arc_cos, delta)` and
+     `circle_player(speed, delta, clip)` do it for the Glutkäfer bite, the
+     Eisschnepfe wing beat and the Kiesel-Molch stomp; `SlimeBrain` holds its
+     lunge by a narrow lane (an arc, `LANE_ARC_COS` 0.94, `LANE_NEAR` 2 body
+     radii, built with `WorldImpacts.area`) and hops round. This ends the
+     former limits "two mobs can hold their blows for each other until one
+     moves" and "a bystander shields the player".
+  3. *A creature hit by anyone but the player flinches and goes on.* Another
+     creature's blow or an Ancient's makes it flinch (hurt clip, thrown back)
+     and then continue with what it was doing (`FragmentMob._flinch`, the
+     per-creature table `flinch_resume`: state -> the state resumed; an attack
+     it was in the middle of resumes in the pursuit state; "" = it does not
+     flinch there, the curled Kiesel-Molch). Only the player's blow turns a
+     creature on the player (`_on_hurt`): the Molch curls and turns hostile
+     only by the player's blows, the Eisschnepfe's hunt is woken only by them.
+     A slime keeps its state as before. Fighting back against the attacker was
+     offered and not chosen (it would be its own package).
+  4. *Steady shots for captures.* `AncientStage.steady(app)` switches the view
+     tremor off (`CameraTremor.enabled`) and takes the player out of the blows
+     (`WorldImpacts.player = null`); dust, scars and rocking props stay.
+     `capture_ancient_stage.gd` takes `--steady`. In the game and on the stage
+     tremor and knockback stay on.
+- **`WorldImpacts`** (`game/scripts/entities/contact/world_impacts.gd`, new,
+  shared, a node under the world, `WorldImpacts.of(node)`): every ability is a
+  blow, plain data (where, reach, arc, damage and element, status effects on a
+  player, knockback, weight, whether it strikes the ground, how far props
+  rock, a terrain dent). `strike(blow)` runs on the host: damage, status
+  effects and the push (knockback or nudge, decision 1) for the player through
+  the `DuskrootWorld` authority; the creatures' own `take_hit` (fighters) or
+  `knocked` (peaceful ones, Moosling and Fadenfuchs: thrown back and startled,
+  no damage); a dent submitted to the terrain authority; then
+  `landed(blow, report)` with the report `{hit, player}`. `area(source, reach,
+  forward, arc_cos, near)` builds a blow's area; `dealing(node)` is `of(node)`
+  with a one-time warning when the scene has no `WorldImpacts`. Dead creatures
+  leave the group `world_actors` (`ActorContact.leave`, called by
+  `FragmentMob._die` and `SlimeBrain._die`): blows pass over a corpse, the
+  slash plays no hit sound on one, no mob holds its blow for one; hidden bodies
+  (a stage's switched-off fauna) are skipped by blows and by the terrain-edit
+  occupancy.
+- **Terrain dents and plots:** the world actor touches no column on any
+  rift-core plot, the player's own included (`StructureAuthority.terrain_locked`);
+  props and structures stay protected, and water a dent lets in stops at a
+  plot's edge. `TerrainEditAuthority.WORLD_ACTOR`
+  ("world"): `TerrainEditAuthority.submit` refuses the actor name "world"
+  (reason `unknown_actor`); only host code edits as the world, through
+  `submit_as_world` (only op "set" with fit "cut", no props), reached by
+  `GeneratedWorld.submit_world_edit(intent)`. World intents cost and yield
+  nothing and reach from their own centre; a dent is a bowl (deepest in the
+  middle), saved with the world like any edit; `WorldSounds` ignores
+  world-actor edits.
+- **Knockback:** `ActorContact.knock(from, push)` is the one place a blow
+  throws a body (every creature uses it); `ActorContact.launch(velocity)`: a
+  shove fading over 0.3 s, which keeps the height of a body already in the
+  air; from 3 m/s the body leaves the ground in a low arc and lands with a
+  footfall. `ActorContact.occupants(tree, player)` gives the terrain-edit
+  occupants (moved out of app.gd). The player is thrown back or nudged
+  (decision 1).
+- **Mob attacks** run through it: `FragmentMob.strike(...)` (the old `struck`
+  signal and the spawner's `_on_struck` are gone; `FragmentMob.strike(...,
+  {"spare_player": true})` deals a blow without the player) for the Glutkäfer
+  bite and its slag puddle, the Eisschnepfe dive and wing beat and the
+  Kiesel-Molch ram and stomp; the Kiesel-Molch's stomp and the Eisschnepfe's
+  dive strike the ground (tremor, scar, rocking props) whether or not they
+  meet the player; the Slime's lunge contact. `FragmentMob.blocks_edits()` is
+  now `grounded()`.
+- **The rift tool's slash** is a blow too, in `RiftToolFight`
+  (`game/scripts/gameplay/rift_tool_fight.gd`, new, split out of `RiftTool`,
+  reached as `RiftTool.fight`): reach 1.94 m, arc cosine 0.34, near 0.4 m,
+  damage 22, push 4.5 m/s, weight 1.0, fighters only (wild animals spared),
+  the cover in the arc swept. It hits only bodies on the player's level
+  (within `MobFooting.CLIMB`), slimes included; `MobDirector.hit_arc` no
+  longer exists.
+- **Mobs avoid each other, without blocking for good:** decision 2 above;
+  remaining limit: with a bystander right beside the player a circle blow
+  (stomp, wing beat) finds no free side and the creature keeps circling.
+- **Sylvaroth (test stage only):** his abilities come from character.json
+  `abilities` (`tools/blender_pixel/creature_export.py` validates them: a
+  positive `reach_m` per blow, clip names must exist): slam (reach 5 m, damage
+  50, push 11, a dent of 2.4 m x 2 steps, props rock within 16 m), swipe combo,
+  root spikes (five dents), thorn volley, roar, charge, emerge and submerge.
+  `AncientBlows` (`game/scripts/entities/ancients/ancient_blows.gd`, new,
+  split out of `AncientActor`) deals them, volleys included. Standing, he plays
+  hit_react to a hit, or stagger from 30 damage; walking or in the middle of a
+  clip he does not react; a held pose (a capture still) does not react either;
+  he takes no damage. The signal `AncientActor.hit` was removed (no listener);
+  `struck(blow, report)` stays. All numbers are test values; his fight is
+  designed with the encounter.
+- **Seen and heard** (`Footfalls.watch`): a light blow sweeps the cover it
+  covers flat for a moment with a puff; from weight 3 it scars the cover (it
+  stands up again over 40 s; snow and sand take a round print), a ring of
+  earth puffs (splash in water, sparks in lava), the surface thud and a
+  tremor; props within the blow's shake radius rock for 1.2 s and the nearest
+  six tree crowns shed a handful of leaves. Prop shakes end with the world
+  (`Footfalls._exit_tree` -> `WorldPropScatter.shake_clear()`); the prop wind
+  shader clamps a row's shift to the quad's spare texels (wind plus shake).
+  Stepping or striking in lava throws sparks (also for the player's strides).
+  A light blow's nudge has no sound or dust of its own.
+- **Checked (2026-10-02):** a stage check with 64 assertions passes: all
+  changed scripts load; a forged world intent is refused; a dent lowers free
+  ground; no column of a plot changes while the ground beside it does; a light
+  blow nudges 0.20 m, a hard one throws 1.30 m; slimes side by side attack, a
+  slime in line blocks, waits and sidesteps; a corpse is no bystander; a
+  Glutkäfer with a Moosling in its bite waits, circles about 2 s and bites; a
+  Kiesel-Molch flinches and resumes after a stranger's blow and turns hostile
+  after the player's, its missed stomp still strikes the ground; Sylvaroth
+  flinches, a walk with a one-shot clip after a flinch finishes, a held pose
+  stays, the slash makes him flinch, his slam dents and hurts; shakes clear;
+  the steady switch. The prop-stage images of four presets (creatures, world,
+  furniture, ancients), day and night, are pixel-identical to before. The
+  capture `tests/capture_ancient_stage.gd -- blows` (a strip of stills per
+  clip) runs for all eight clips with blows.
+- **Open (known limits):** a creature hurt by another creature does not fight
+  back (mobs only know the player as a target); with a bystander right beside
+  the player a circle blow (stomp, wing beat) finds no free side and the
+  creature keeps circling; the slag puddle still affects only the player; ponds
+  do not splash; no knockback clip for mobs (they fly in their current pose;
+  the fox shows its fall frames from its clip's `min_height`); the Ancient does
+  not react to hits while walking; Sylvaroth's blow values are test values until
+  his encounter is designed; water has no ripple shader for blows (particles
+  only); `CameraTremor` has no settings entry; the locomotion rework package
+  for the Rifthollow and the existing mobs is still to do (user 2026-10-02:
+  all in one package); the new sounds of the blows come later with the audio
+  package (user 2026-10-02).

@@ -232,7 +232,11 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
         raise ValueError(f"{name}: fx_ground needs a clip with FX")
     data = char.get("data_pass", False)
     flat = flat_light(scene) if data else None  # before the renders: an unsupported light fails at once
-    layers = {"": {}, "_fx": {}, DATA_SUFFIX: {}, f"_fx{DATA_SUFFIX}": {}}  # layer suffix -> {direction: paths}
+    # Swim clips: every frame is rendered whole and once more with the water
+    # surface, which tells the post-processing what lies under water.
+    water = [obj for obj in extras if obj.get(WATER_SURFACE_TAG)]
+    # layer suffix -> {direction: paths}
+    layers = {"": {}, "_fx": {}, DATA_SUFFIX: {}, f"_fx{DATA_SUFFIX}": {}, ABOVE_WATER_SUFFIX: {}}
 
     def render_layer(suffix: str, direction: str, i: int) -> None:
         tok = profile["direction_file_tokens"][direction]
@@ -245,8 +249,12 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
         for i, f in enumerate(spec["sample_frames"]):
             scene.frame_set(f)
             if not fx_ground:  # a ground variant re-renders the FX layer only
+                _show(water, False)
                 for suffix in ("", DATA_SUFFIX) if data else ("",):
                     render_layer(suffix, d, i)
+                if water:
+                    _show(water, True)
+                    render_layer(ABOVE_WATER_SUFFIX, d, i)
             if fx_used:
                 with fx_mod.fx_pass(scene, char, fx_used, profile, extras):
                     for suffix in ("_fx", f"_fx{DATA_SUFFIX}") if data else ("_fx",):
@@ -272,15 +280,26 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
                             "frame_offset": list(fx_mod.fx_canvas_offset(profile, k))}
             if data:
                 result["fx"]["data"] = layers[f"_fx{DATA_SUFFIX}"]
+    if water:
+        result["above_water"] = layers[ABOVE_WATER_SUFFIX]
     return result
+
+
+def _show(objects: list, shown: bool) -> None:
+    for obj in objects:
+        obj.hide_render = not shown
 
 
 def spawn_extras(extras: list, root) -> list:
     """Boxes {"box": [x0, y0, z0, x1, y1, z1] (m, character space: -Y is the
     facing), "color": [r, g, b] (0-255)} parented to the direction root, so they
-    turn with the character. Removed again after the render."""
+    turn with the character, and water surfaces {"water_level": z} (swim
+    clips, see render_character). Removed again after the render."""
     made = []
     for i, extra in enumerate(extras):
+        if "water_level" in extra:
+            made.append(_water_surface(i, float(extra["water_level"]), root))
+            continue
         x0, y0, z0, x1, y1, z1 = extra["box"]
         mesh = bpy.data.meshes.new(f"EXTRA_{i}")
         v = [(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
@@ -296,6 +315,31 @@ def spawn_extras(extras: list, root) -> list:
         obj.parent = root
         made.append(obj)
     return made
+
+
+WATER_SURFACE_HALF_M = 4.0  # far beyond the frame in every direction
+WATER_SURFACE_TAG = "duskroot_water_surface"
+ABOVE_WATER_SUFFIX = "_above_water"  # raw layer of the frames rendered with the water surface
+
+
+def _water_surface(index: int, level: float, root):
+    """A holdout plane at `level` (m above the anchor): with it, everything
+    under water renders transparent (the "above_water" frames)."""
+    h = WATER_SURFACE_HALF_M
+    mesh = bpy.data.meshes.new(f"EXTRA_{index}")
+    mesh.from_pydata([(-h, -h, level), (h, -h, level), (h, h, level), (-h, h, level)], [], [(0, 1, 2, 3)])
+    mat = bpy.data.materials.new(f"EXTRA_{index}")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    nt.links.new(nt.nodes.new("ShaderNodeHoldout").outputs[0], out.inputs["Surface"])
+    mesh.materials.append(mat)
+    obj = bpy.data.objects.new(f"EXTRA_{index}", mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.parent = root
+    obj.visible_shadow = False
+    obj[WATER_SURFACE_TAG] = True
+    return obj
 
 
 def render_clay_review(root, out_dir: Path, angles=(0, 45, 90, 180), size: int = 512) -> list[str]:

@@ -23,6 +23,11 @@ uniform float wind_px = 1.0;
 uniform vec4 trail[48];
 uniform float now = 0.0;
 uniform float trail_seconds = 5.0;
+// Scars: where a blow struck the ground (GroundCoverField.scar), same layout
+// as the trail; the cover lies flat there and stands up again over
+// scar_seconds.
+uniform vec4 scars[12];
+uniform float scar_seconds = 40.0;
 uniform float bend_px = 3.0;
 uniform float flatten_most = 0.6;
 // Test aid (tests/capture_cover_props.gd): every tuft pixel flat magenta, so
@@ -88,6 +93,16 @@ void vertex() {
 		float dist = distance(origin.xz, t.xy);
 		if (dist >= t.w) continue;
 		flat_amount = max(flat_amount, (1.0 - dist / t.w) * (1.0 - age / trail_seconds) * 0.8);
+	}
+	for (int i = 0; i < 12; i++) {
+		vec4 s = scars[i];
+		if (s.w <= 0.0) continue;
+		float age = now - s.z;
+		if (age < 0.0 || age > scar_seconds) continue;
+		float dist = distance(origin.xz, s.xy);
+		if (dist >= s.w) continue;
+		// Flat all over the struck ground, standing up from its rim inward.
+		flat_amount = max(flat_amount, min(1.0, (1.0 - dist / s.w) * 3.0) * (1.0 - age / scar_seconds));
 	}
 	// Stepped: whole pixels sideways, a few squash steps.
 	float stepped = floor(TIME * step_fps) / step_fps;

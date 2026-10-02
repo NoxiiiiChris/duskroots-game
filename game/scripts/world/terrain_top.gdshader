@@ -4,6 +4,7 @@ render_mode cull_disabled;
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/terrain_moss.gdshaderinc"
 #include "res://scripts/world/terrain_stone_moss.gdshaderinc"
+#include "res://scripts/world/terrain_ash_cracks.gdshaderinc"
 // Terrace tops with blended biomes (v2, 2026-09-23). Every biome has a
 // seamless 256 px pixel-art base tile (8 m) plus a motif overlay that each
 // 8 m block shows rotated, mirrored or not at all, and large stepped
@@ -107,18 +108,7 @@ uniform int ash_biome = 11;
 uniform float lava_heat_metres = 1.0;
 uniform float heat_threshold_drop = 0.45;
 uniform float heat_glow = 0.5;
-uniform float crack_cell_metres = 1.7;
-uniform float crack_width_metres = 0.032;
-// The cell edges are warped by value noise (strength m, scale 1/m) so the
-// cracks run jagged instead of straight.
-uniform float crack_warp_metres = 0.28;
-uniform float crack_warp_scale = 1.4;
 uniform float crack_core_share = 0.35;
-// More, evenly spread cracks (user 2026-09-29): small patches, low thresholds.
-uniform float crack_patch_metres = 3.2;
-uniform float crack_patch_threshold = 0.44;
-uniform float crack_break_scale = 2.3;
-uniform float crack_break_threshold = 0.34;
 uniform vec3 crack_color : source_color = vec3(1.0, 0.42, 0.12);
 uniform vec3 crack_core_color : source_color = vec3(1.0, 0.72, 0.32);
 uniform vec3 crack_ember_color : source_color = vec3(0.35, 0.09, 0.04);
@@ -130,28 +120,6 @@ varying float edge_metres;
 varying float foot_metres_left;
 // Distance to the nearest real edge (a drop of 0.5 m or more).
 varying float real_edge_metres;
-
-// Edge distance (m) that never draws a crack.
-const float NO_CRACK = 1.0e6;
-
-// Distance (m) to the nearest edge of the ash crack cells at ground point p.
-float ash_crack_edge(vec2 p) {
-	vec2 warp = vec2(terrain_value_noise(p * crack_warp_scale), terrain_value_noise(p * crack_warp_scale + vec2(31.0, 17.0))) - 0.5;
-	vec2 q = (p + warp * crack_warp_metres * 2.0) / crack_cell_metres;
-	vec2 base = floor(q);
-	float f1 = 9.0;
-	float f2 = 9.0;
-	for (int y = -1; y <= 1; y++) {
-		for (int x = -1; x <= 1; x++) {
-			vec2 c = base + vec2(float(x), float(y));
-			vec2 point = c + vec2(terrain_hash(c + vec2(41.0, 7.0)), terrain_hash(c + vec2(13.0, 57.0)));
-			float d = length(q - point);
-			if (d < f1) { f2 = f1; f1 = d; }
-			else if (d < f2) { f2 = d; }
-		}
-	}
-	return (f2 - f1) * 0.5 * crack_cell_metres;
-}
 
 vec3 base_color(int set, vec2 uv) {
 	return texture(base_atlas, terrain_atlas_uv(set, uv, atlas_slots)).rgb;
@@ -303,10 +271,7 @@ void fragment() {
 		albedo = vec3(grey) * tint_of[biome] * COLOR.rgb * macro * shade;
 		float drop = heat * heat_threshold_drop;
 		float width = crack_width_metres * (1.0 + heat);
-		// The cheap patch tests first, the cellular edge only where they pass.
-		float edge_m = NO_CRACK;
-		if (terrain_value_noise(p / crack_patch_metres) > crack_patch_threshold - drop
-				&& terrain_value_noise(p * crack_break_scale) > crack_break_threshold - drop) edge_m = ash_crack_edge(p);
+		float edge_m = ash_crack(p, drop);
 		if (edge_m < width) {
 			float phase = terrain_hash(floor(p / crack_patch_metres) + vec2(5.0, 23.0));
 			float pulse = floor((0.5 + 0.5 * sin(TIME * crack_pulse_speed + phase * 6.2831853)) * crack_pulse_steps) / crack_pulse_steps;

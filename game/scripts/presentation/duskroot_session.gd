@@ -16,6 +16,11 @@ var save_status := "Local Duskroot session · no autosave"
 var save_failed := false
 ## Autosave (alpha-plan §3.1): every AUTOSAVE_SECONDS of play, plus on leaving.
 const AUTOSAVE_SECONDS := 300.0
+## Seconds between the death and the respawn; the death clip and the dissolve
+## play in it (the planned respawn screen will own this wait).
+const RESPAWN_DELAY_SECONDS := 1.8
+## Countdown to the respawn while the local player is dead; negative while alive.
+var _respawn_wait := -1.0
 var autosave_elapsed := 0.0
 var weather_particles: CPUParticles3D
 ## Burn embers, rime and slag flecks on the player figure (fragment mobs).
@@ -150,17 +155,28 @@ func _physics_process(delta: float) -> void:
 		if app.world_root!=null and app.player.grounded() and app.world_root.lava_at(app.player.global_position): world.lava_tick("local",delta)
 	app.player.status.read(world.player_effects("local"))
 	var vitals: PlayerVitalsState = world.player_vitals("local")
-	if vitals!=null and not vitals.alive():
+	if vitals==null or vitals.alive():
+		_respawn_wait = -1.0
+	elif _respawn_wait<0.0:
 		app.audio.play(&"sfx_ply_death")
 		app.audio.play(&"sfx_vox_death")
-		# A4: an echo stays behind, the player respawns at their core.
-		if app.base!=null:
-			app.base.defeated()
-		else:
-			world.rest("local")
-			app.reset_position()
-			app.audio.play(&"sfx_ply_respawn")
-		save_status = DuskrootLocale.t("MSG_COLLAPSED")
+		app.player.fate.die()
+		_respawn_wait = RESPAWN_DELAY_SECONDS
+	else:
+		_respawn_wait -= delta
+		if _respawn_wait<=0.0:
+			_respawn()
+			app.player.fate.arrive()
+
+## A4: an echo stays behind, the player respawns at their core.
+func _respawn() -> void:
+	if app.base!=null:
+		app.base.defeated()
+	else:
+		world.rest("local")
+		app.reset_position()
+		app.audio.play(&"sfx_ply_respawn")
+	save_status = DuskrootLocale.t("MSG_COLLAPSED")
 
 func handle_input(event: InputEvent) -> bool:
 	if not app.started or app.menu_open or world==null:

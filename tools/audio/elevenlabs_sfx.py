@@ -83,6 +83,10 @@ def generate(key: str, event: dict, output_format: str) -> bytes:
     }, output_format)
 
 
+def read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
 def select(events: list[dict], args: argparse.Namespace) -> list[dict]:
     chosen = events
     if args.only:
@@ -124,7 +128,7 @@ def main() -> None:
 
     key = read_key()
     manifest_path = out_dir / "manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    manifest = read_json(manifest_path)
     failures = 0
     for index, (event, target) in enumerate(todo, 1):
         try:

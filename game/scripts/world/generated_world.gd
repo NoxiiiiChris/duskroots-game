@@ -26,9 +26,6 @@ const BIOME_VIEW_CELLS := 10
 ## Steps the open neighbourhood may rise or fall (terrain v6 swamps have no
 ## wholly level 7x7 patch).
 const BIOME_CLEAR_STEPS := 1
-## Wading speed factor on shallow water cells.
-const SHALLOW_SPEED := 0.55
-const POND_SPEED := 0.7
 ## Main-thread job budget per frame while playing / while loading.
 const FRAME_BUDGET_USEC := 3000
 const LOADING_BUDGET_USEC := 12000
@@ -42,6 +39,11 @@ var edits_folder := ""
 ## Developer/test start (App --spawn-biome=<biome>): spawn on the nearest
 ## open ground of this biome that the camera sees; "" = the normal spawn.
 var spawn_biome := ""
+## Test stage (App developer_stage, AncientStage; user 2026-09-30): the
+## generator makes this climate biome everywhere, streaming stays on the stage
+## centre (the spawn anchor) and the player within stage_half_m of it.
+var stage_biome := ""
+var stage_half_m := 0.0
 var terrain: Dictionary = {}
 var status := "LOADING"
 var failure := ""
@@ -88,6 +90,7 @@ func _ready() -> void:
 	if not runtime.failed.is_empty():
 		fail(runtime.failed)
 		return
+	runtime.generator.forced_climate = stage_biome
 	if not edits_folder.is_empty():
 		var loaded := edits.load_folder(edits_folder)
 		if loaded.ok: loaded = structures.load_folder(edits_folder)
@@ -135,6 +138,7 @@ func spawn_point() -> Vector3:
 
 func play_bounds() -> Vector4:
 	if status!="READY": return super.play_bounds()
+	if is_stage(): return Vector4(spawn_anchor.x-stage_half_m,spawn_anchor.x+stage_half_m,spawn_anchor.z-stage_half_m,spawn_anchor.z+stage_half_m)
 	var limit := float(ChunkCoord.LIMIT)
 	return Vector4(-limit,limit,-limit,limit)
 
@@ -149,7 +153,11 @@ func is_ready_for_play() -> bool:
 	return status in ["READY","FAILED_FALLBACK"]
 
 func set_focus(position: Vector3) -> void:
-	focus = position
+	# A stage streams only the chunks round its centre.
+	if not is_stage(): focus = position
+
+func is_stage() -> bool:
+	return not stage_biome.is_empty()
 
 ## 0 by day .. 1 at night (lights of furniture follow it, A4.5).
 var night_factor := 0.0
@@ -363,19 +371,12 @@ func pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
 		if TerrainPools.distance(pool,x,z)*float(pool.radius)<margin: return pool
 	return {}
 
-func speed_scale_at(position: Vector3) -> float:
-	var column := TerrainEdits.column_at(position.x,position.z)
-	if edits.has_column(column):
-		# Edited ground: flooded columns wade like a shallow shore.
-		var value := edits.column(column)
-		return SHALLOW_SPEED if value.z!=TerrainEdits.NO_WATER and value.z>value.x else 1.0
-	# A stream at lake level holds the lake's water but wades like a stream
-	# (it never slowed; Field.holds_lake).
-	var cell := cell_at(position.x,position.z)
-	if cell.get("kind","")=="water_shallow" and not (cell.has("stream") and str(cell.get("biome",""))!="water"): return SHALLOW_SPEED
-	# Wading through lava or a pond slows a little less than a lake shore.
-	if TerrainAsh.live_lava(self,cell): return POND_SPEED
-	return POND_SPEED if pool_at(position.x,position.z).get("kind","")=="pond" else 1.0
+## How the ground under `position` is crossed and its water surface (WorldGait).
+func gait_at(position: Vector3) -> String:
+	return WorldGait.at(self,position)
+
+func water_level_at(position: Vector3) -> float:
+	return WorldGait.water_level(self,position)
 
 ## Inside lava (fragment mobs, TerrainAsh.burns).
 func lava_at(position: Vector3) -> bool:
@@ -395,8 +396,16 @@ func has_ground(position: Vector3) -> bool:
 ## Validates and applies one edit intent (see TerrainEditAuthority) and
 ## schedules the re-mesh of every cell it can reach.
 func submit_edit(intent: Dictionary) -> Dictionary:
+	return _edit(intent,false)
+
+## An edit by the world itself (host code only: a heavy blow's dent;
+## TerrainEditAuthority.submit_as_world).
+func submit_world_edit(intent: Dictionary) -> Dictionary:
+	return _edit(intent,true)
+
+func _edit(intent: Dictionary, by_world: bool) -> Dictionary:
 	if authority==null or status!="READY": return {"ok":false,"reason":"not_ready","revision":-1,"changed":[],"flooded":0}
-	var result := authority.submit(intent)
+	var result := authority.submit_as_world(intent) if by_world else authority.submit(intent)
 	if result.ok:
 		for key: String in result.get("removed_props",[]): prop_field.drop(key)
 		_schedule(result.changed)
