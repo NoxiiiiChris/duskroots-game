@@ -140,6 +140,20 @@ are out of scope. Looks approved on mockups ("Passt, so bauen").
 - The hum of the glowing parts: one event `sfx_mys_ruin_hum`, signed off by
   the user, played by `RuinSounds` at the nearest glowing piece (sound
   backlog, done log).
+- The user looked at the merged state in the running game (2026-10-02, late
+  evening; plants at the doubled density, ruins): "Hat alles gepasst."
+- Stone steps on the plaza (follow-up, 2026-10-02): a headless check on the
+  gate site, composed as `capture_ruin_sites.gd --stage` does, in grass and
+  in snow: `GroundSurface.at` answers stone at the plaza's centre and at
+  eight points 0.2 m inside its rim, the biome's surface (grass, snow) at
+  eight points 1 m outside it, and the ground's own surface again when the
+  plaza is hidden; the stone step and the stone sit, rise and skid events
+  build. After the user's two decisions (stone dust, no trudging on paving)
+  the same check in grass, snow and swamp: on the plaza the gait is plain
+  and the speed factor 1.0 (0.85 on the snow and mud beside it), the puff
+  colours are the stone pair, and the player standing on it reads the plain
+  gait; 1 m outside nothing changed. Two Sonnet code reviews, no bug; one
+  comment extended.
 - Known cost, left for the final performance test
   ([performance.md](performance.md)): the search for a site's ground reads a
   few hundred terrain cells on the main thread once per site (measured 45 to
@@ -150,6 +164,15 @@ are out of scope. Looks approved on mockups ("Passt, so bauen").
 - Follow-ups, not started: recolour the existing rocks to the ruins' stone
   (user 2026-10-01; mockup first; recorded in the cover and props queue);
   fitting plants for stone, snow, desert and ash (user 2026-10-02; mockups
-  first; no session yet); stone steps on the plaza (sound backlog).
+  first; no session yet).
+- Stone steps on the plaza are done (2026-10-02), with two user decisions
+  on what showed on the way: the puff under a foot is stone dust on the
+  paving, and paving is never trudged (snow and swamp: plain gait, full
+  speed). Left as it is: a foot on a structure plate or floor still throws
+  up the colours of the ground below (`Footfalls.ground_colours` knows no
+  plates), and the gait changes at the plaza's rim from one step to the
+  next, as at a plate's edge. For the final performance test: the paving
+  test walks the paved props per call (per footfall, and per frame for an
+  actor in snow or swamp).
 - Six of the 20 bare rubble sprites stand at 55 to 64 % foot in the stone
   cover check: over its 50 % gate, under the props queue's 65 % target.

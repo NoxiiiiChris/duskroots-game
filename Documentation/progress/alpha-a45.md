@@ -336,7 +336,8 @@ so they cannot be turned); forest composition is the second package. Details:
 ## Woodland set: self-modelled trees, stumps and the berry bush (2026-10-02, props queue)
 
 Commit "props: self-modelled trees, stumps and the berry bush (woodland set)"
-on `claude/reverent-stonebraker-7154da`, not in main yet. The world props
+on `claude/reverent-stonebraker-7154da`, merged into main on 2026-10-02 on
+the user's word (with the seated rocks and the ten re-rendered trees). The world props
 branch is in main (51863444) and main was merged into this branch (3da6d9df);
 its session reported its owed numbers: all runs passed, six of its 20 bare
 rubble sprites have 55-64 % foot on stone (above the 50 % gate).
@@ -390,7 +391,7 @@ for `bp_rock_05_bare`); forest composition (about seven cover props
 per 16 m chunk in the green biomes now) as the second package; ash crystals
 take the flame element with the next reviewed rock build. Unchanged: recolour
 the existing rocks to the ruins' stone, basalt and slag props and a basalt rock
-set (mockups first), plants for stone, snow, desert and ash, the stale
-`bp_crystal_50_{bare,snow}_crystal.png`, splitting
+set (mockups first), plants for stone, snow, desert and ash (built by its own
+session, not in main yet), splitting
 `game/scripts/world/cover/ground_cover.gd`, the magic cover check, A4.8's
 moved-water captures.

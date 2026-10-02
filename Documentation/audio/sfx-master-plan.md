@@ -473,7 +473,7 @@ resource system).
 | `AmbienceDirector` (`app.ambience`) | Target weights per loop from biome family, night factor (day/night crossfade, dusk layer peaking mid-fade), weather (cloudy → wind, rain → rain or snow drift, rain on the roof indoors), indoors (room tone, outside at 25 %); eased at 0.5/s; night and magic-biome stingers 14–22 m away |
 | `MusicDirector` (`app.music`) | Title theme and time-of-day music (plan/audio.md §9) |
 | `WorldSounds` | Listens to `terrain_edited` / `structures_changed`: raise + placement family, dissolve, swap, water scoop, dissolved props, pieces, plates, removal, doors |
-| `GroundSurface` | Surface under a position (water, plate/floor, built material, biome) → `sfx_step_<surface>` |
+| `GroundSurface` | Surface under a position (water, plate/floor, a world prop's paving = stone, built material, biome) → `sfx_step_<surface>` |
 | `CreatureVoice` | State-change, step and idle sounds for wandering creatures (Moosling, Fadenfuchs) |
 | `SpotLoops` | Positional loops at the nearest spots around the local player (budget per kind, spacing, gliding anchors, muffled at home); base of `LiquidSounds` (streams, lake shores, waterfalls, lava) and `RuinSounds` (the hum at the nearest glowing ruin piece, `sfx_mys_ruin_hum`) |
 

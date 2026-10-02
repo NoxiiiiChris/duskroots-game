@@ -276,9 +276,10 @@ a dense low bush with orange berries as in the forest benchmark (mockup
 first). Done: the berry bush is built (woodland set, see "Tree rework: the
 self-modelled trees") and `bp_bush_44` has left the game.
 
-**Leftover.** A stale unused file pair `bp_crystal_50_{bare,snow}_crystal.png`
-exists in the runtime props folder; crystal 50 has no crystal mask in the
-catalogue. To be cleaned up later; nothing was deleted.
+**Leftover, removed.** A stale unused file pair
+`bp_crystal_50_{bare,snow}_crystal.png` lay in the runtime props folder;
+crystal 50 has no crystal mask in the catalogue. The two files were removed
+on 2026-10-02.
 
 ## 2026-10-02 — Tree rework (user request and scope)
 
@@ -428,9 +429,11 @@ still open.
 
 ### 2026-10-02 — Tree rework: the self-modelled trees (woodland set)
 
-Status: built and committed on `claude/reverent-stonebraker-7154da` ("props:
-self-modelled trees, stumps and the berry bush (woodland set)"), not in main
-yet. The props keep status `review` in the registry.
+Status: built on `claude/reverent-stonebraker-7154da` ("props: self-modelled
+trees, stumps and the berry bush (woodland set)"), merged into main on
+2026-10-02 on the user's word, together with the seated rocks and the ten
+re-rendered trees. The props keep status `review` in the registry; the user
+has not seen them in the game world yet.
 
 **User decisions of 2026-10-02 (each asked with options).**
 
@@ -631,6 +634,16 @@ binding:
   (user 2026-10-02). It is a row in the sound backlog and is generated only
   after the user's release. Steps on the plaza sound like stone: a follow-up
   task in the sound backlog (user 2026-10-02), not part of this package.
+  Done 2026-10-02: `GroundSurface.at` answers stone on paving
+  (`GroundCoverProps.on_paving`), after water and a structure plate or floor
+  and before a built terrain material and the biome, so the steps and
+  landings of the player and of every mob and the player's sit, rise and
+  skid sounds use the existing stone takes on the plaza; no new sound.
+  The paving is bare stone for the feet in every way (user 2026-10-02): the
+  puff under a foot is stone dust there, not the biome's colours
+  (`Footfalls.ground_colours`), and paving is never trudged: on the plaza in
+  snow and swamp the player and the mobs walk at full speed in their plain
+  gait (`WorldGait.on_paving`, the one test all three use).
 - **The plaza in deep snow** lies in a shallow hollow: the snow layer ends
   just outside the paving (user 2026-10-02: "Passt so").
 

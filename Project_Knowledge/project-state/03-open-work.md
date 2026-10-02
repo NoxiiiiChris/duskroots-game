@@ -11,8 +11,9 @@ what is open right now.
 - World props batch 1 (ruins and nature fillers): in main since 2026-10-02.
   Follow-ups, not started: recolour the existing rocks to the ruins' stone
   (mockup first; in the cover and props queue), fitting plants for stone,
-  snow, desert and ash (mockups first), stone steps on the plaza (sound
-  backlog).
+  snow, desert and ash (mockups first). Stone steps on the plaza are done
+  (2026-10-02), with stone dust under the feet and no trudging on the paving
+  in snow and swamp (user 2026-10-02).
 - Then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures,
   A7.5 villages and NPCs, A8.5 visual finish, A9 closed Playtest (Spring
   2027), the final performance test, the alpha release.
@@ -20,8 +21,8 @@ what is open right now.
   - props and world art: the A4.5 remainders (furniture batch 2 and the new
     chest look, batches 3-4, world props, final UI art for the placeholder
     icons), basalt and slag props for A4.9, seating the 17 existing rock
-    sprites (seated 2026-10-02 by a seat step in `world_props.py`, 0 hang, on
-    the props queue's branch; the prop stage size check passed with factor
+    sprites (seated 2026-10-02 by a seat step in `world_props.py`, 0 hang, in
+    main since 2026-10-02; the prop stage size check passed with factor
     1.00; the stone cover check ran with 48 of 50 passing: `bp_bush_44` fails
     as expected and is being replaced, `bp_rock_05_bare`, untouched, measured
     0 % foot, which looks like a measuring fault and awaits a single re-run
@@ -29,7 +30,7 @@ what is open right now.
     tree rework (A4.9, user 2026-10-02: ten trees, `bp_tree_00`, `01`, `02`,
     `03`, `04`, `08`, `09`, `10`, `17`, `18`, re-rendered with a new crown
     look, approved and checked on the prop stage with factor 1.00-1.02; the
-    woodland set is built and committed on the branch, not in main yet: 17
+    woodland set is built and in main since 2026-10-02: 17
     self-modelled models (conifers, broadleaf trees, birch, egg and weeping
     tree, palm, bare trees, charred stumps, berry bushes), three turns each
     (0, 120, 240 degrees, never mirrored; user 2026-10-02), 51 sprites `wood_*`,
@@ -41,8 +42,7 @@ what is open right now.
     not released), forest composition as the second package; the audit
     and decisions are in `prop-and-ground-decisions.md`), the ash fields'
     crystal rocks taking the flame element with the next reviewed rock build
-    (`BIOME_FORCE` carries it since the world props merge), the stale unused
-    `bp_crystal_50_{bare,snow}_crystal.png` files to clean up, the replacement
+    (`BIOME_FORCE` carries it since the world props merge), the replacement
     of the remaining tile-pack assets with own art before A9;
   - ground cover: the ash-field cover (A4.9);
   - creatures and animation: a gamepad binding for the wave emote (key V

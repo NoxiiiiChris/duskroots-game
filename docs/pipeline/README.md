@@ -173,7 +173,7 @@ eight directions:
 |---|---|---|---|---|
 | `wade` | 8 | yes | deutlich | gait in shallow water (lake shore, flooded columns, streams, ponds); high steps, arms out |
 | `wade_idle` | 4 | yes | deutlich | standing in shallow water |
-| `trudge` | 8 | yes | deutlich | gait in snow and swamp biomes and on built snow, 85 % speed; a sprint plays `run` |
+| `trudge` | 8 | yes | deutlich | gait in snow and swamp biomes and on built snow (never on a plate, a floor or a world prop's paving), 85 % speed; a sprint plays `run` |
 | `stagger` | 4 | yes | deutlich | while the stagger status lasts (pixel stars circle the head) |
 | `knockback` | 3 | no | deutlich | on a shove of 1 m/s or more, facing the source |
 | `death` | 5 | no | neutral | falls onto the back (user 2026-10-01), then the figure dissolves into rift pixels |
@@ -807,8 +807,8 @@ Game code: `game/scripts/world/props/ruin_sites.gd` (`RuinSites`),
 
 ### Woodland set: self-modelled trees (2026-10-02, review pending)
 
-Own Blender models of 17 trees, stumps and berry bushes, on branch
-`claude/reverent-stonebraker-7154da` (not in main yet; decisions in
+Own Blender models of 17 trees, stumps and berry bushes, built on branch
+`claude/reverent-stonebraker-7154da` and in main since 2026-10-02 (decisions in
 [prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-02--tree-rework-the-self-modelled-trees-woodland-set)).
 Built like the ruins and flora with `model_kit.py` and `prop_sets.py`, with
 these differences:
