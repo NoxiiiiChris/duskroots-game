@@ -1,0 +1,74 @@
+{
+ "source": "Documentation/domains/README.md",
+ "sha256": "c6f0b8a14dd823288451070ffc9ef07c5840270c61c8cee429ed1029968b03df",
+ "summary": "Index of the per-domain documentation, pointing to the roadmap and plan as the order of work, and stating the binding game typography.",
+ "nodes": [
+  {
+   "label": "Read the affected domain before editing its code or assets",
+   "kind": "rule",
+   "line": 3,
+   "note": "Each domain owns its purpose, boundaries, implementation state, known issues and decisions."
+  },
+  {
+   "label": "Per-domain milestone files archived",
+   "kind": "decision",
+   "line": 5,
+   "note": "The Codex-era M0-M8 milestones.md files are no longer used and archived under Documentation/archive/domains/ (user 2026-09-30)."
+  },
+  {
+   "label": "Roadmap alpha-plan is the order of all work",
+   "kind": "rule",
+   "line": 9,
+   "note": "Order of work is Documentation/alpha-plan.md; decisions behind it are in Documentation/plan/; previous phase log in Documentation/progress/."
+  },
+  {
+   "label": "Clean-world rebaseline plan archived",
+   "kind": "decision",
+   "line": 11,
+   "note": "The former R0-R4 clean-world rebaseline plan is archived."
+  },
+  {
+   "label": "Typography: Rubik for screen UI, Pixelify Sans for lore and world text",
+   "kind": "rule",
+   "line": 34,
+   "note": "Rubik (SIL OFL) Regular 400 / Bold 700 for all screen UI; Pixelify Sans (SIL OFL) Regular 400 / Bold 700 for lore, dialogue and Label3D world text; two-role typography contract."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Per-domain milestone files archived",
+   "to": "doc:Documentation/archive/domains/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 7
+  },
+  {
+   "from": "Roadmap alpha-plan is the order of all work",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "Roadmap alpha-plan is the order of all work",
+   "to": "doc:Documentation/progress/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Clean-world rebaseline plan archived",
+   "to": "doc:Documentation/archive/rebaseline-clean-world-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Typography: Rubik for screen UI, Pixelify Sans for lore and world text",
+   "to": "doc:Documentation/domains/ui-and-input/typography.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 36
+  }
+ ]
+}

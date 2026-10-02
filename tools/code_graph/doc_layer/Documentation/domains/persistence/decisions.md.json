@@ -1,0 +1,126 @@
+{
+ "source": "Documentation/domains/persistence/decisions.md",
+ "sha256": "1ee5935dceb050cd377922650d323ce5c64bd9b238d7b6b8e49fc082cc96dac9",
+ "summary": "Persistence decisions: versioned entity boundary, schema 3 allowlist, separate shared/private records, atomic backed-up saves, regeneration from seed, run persistence, world catalogue boundary.",
+ "nodes": [
+  {
+   "label": "Entity persistence uses a new versioned boundary",
+   "kind": "decision",
+   "line": 3,
+   "note": "Never mutate protected schema-3 or legacy saves."
+  },
+  {
+   "label": "Wild Entities reconstruct from stable spawn IDs, changed or tamed ones persist deltas",
+   "kind": "decision",
+   "line": 5,
+   "note": "Unloaded Entities sleep and defeated IDs remain removed."
+  },
+  {
+   "label": "PlayerEntity persists level, XP, element, faction and revision",
+   "kind": "decision",
+   "line": 8,
+   "note": "In the world-scoped private profile; shader colour is not save authority."
+  },
+  {
+   "label": "Schema 3 at rebaseline-v3.json with strict field allowlist",
+   "kind": "decision",
+   "line": 11,
+   "note": "R2: no speculative migration from earlier schemas; position/address persistence deferred to R3/R4; tests use synthetic private paths."
+  },
+  {
+   "label": "Never overwrite, delete or silently migrate a player's existing saves",
+   "kind": "rule",
+   "line": 23,
+   "note": "Never overwrite or delete the schema-2 hearth.json; use a new path/schema or return an explicit incompatible result; incompatible files selected elsewhere are preserved."
+  },
+  {
+   "label": "Shared world and private player records are separate",
+   "kind": "rule",
+   "line": 17
+  },
+  {
+   "label": "Saves are versioned, validated, atomic and backup-capable",
+   "kind": "rule",
+   "line": 18
+  },
+  {
+   "label": "A failed load must report recovery rather than silently reset progress",
+   "kind": "rule",
+   "line": 19
+  },
+  {
+   "label": "PlayerVitalsState is persisted in private player state",
+   "kind": "decision",
+   "line": 20,
+   "note": "Latest authority-owned vitals including stamina and its recovery gate persist to prevent reload or reconnect reset exploits."
+  },
+  {
+   "label": "Matter memory replaces the legacy inventory in the private record",
+   "kind": "decision",
+   "line": 26,
+   "note": "Since 2026-09-26 the matter memory: save schema 7, edit regions v2."
+  },
+  {
+   "label": "Never reroll the overworld topology or an active dungeon run",
+   "kind": "rule",
+   "line": 29,
+   "note": "Untouched base terrain is regenerated from seed and immutable generation contract; persist mutations, player-created objects, stable surface/object identities and required caches, never a streaming reroll."
+  },
+  {
+   "label": "Persist portal visit sequence and exact DungeonRunState",
+   "kind": "decision",
+   "line": 33,
+   "note": "Each portal's monotonic visit sequence and the pending/active run are persisted; closed runs are immutable claim/history records."
+  },
+  {
+   "label": "World catalogues use a separate versioned persistence boundary",
+   "kind": "decision",
+   "line": 34,
+   "note": "Descriptor stores stable world identity and immutable seed; deletion needs explicit UI confirmation and never targets rebaseline or legacy save paths."
+  }
+ ],
+ "edges": [
+  {
+   "from": "PlayerEntity persists level, XP, element, faction and revision",
+   "to": "class:PlayerEntity",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "PlayerVitalsState is persisted in private player state",
+   "to": "class:PlayerVitalsState",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Matter memory replaces the legacy inventory in the private record",
+   "to": "doc:Documentation/domains/persistence/adr-resource-ownership.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "World catalogues use a separate versioned persistence boundary",
+   "to": "class:WorldDescriptor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 35
+  },
+  {
+   "from": "Never overwrite, delete or silently migrate a player's existing saves",
+   "to": "Schema 3 at rebaseline-v3.json with strict field allowlist",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "Persist portal visit sequence and exact DungeonRunState",
+   "to": "Never reroll the overworld topology or an active dungeon run",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 33
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "source": "game/art/README.md",
+ "sha256": "cc67f41566f1ce327576966204e2a2d7f4ced56073b6312708d2478d59f3a7fe",
+ "summary": "Describes the game/art directory layout and the rules that new 2D art enters through the controlled asset pipeline, the legacy manifest is read-only, and the 3d tree is only retained diagnostic evidence under the sprite-driven 2.5D presentation.",
+ "nodes": [
+  {
+   "label": "New 2D art enters through the controlled asset pipeline",
+   "kind": "rule",
+   "line": 14,
+   "note": "New 2D art goes through game/assets/README.md and Documentation/asset-pipeline/README.md; never add new production entries directly to 2d/duskroot_asset_manifest.json."
+  },
+  {
+   "label": "Legacy 2D asset manifest is a read-only import source",
+   "kind": "rule",
+   "line": 16,
+   "note": "Existing sprites stay in place so stable IDs, saves and current presentation keep working through the compatibility loader."
+  },
+  {
+   "label": "Reference files are never runtime assets",
+   "kind": "rule",
+   "line": 22,
+   "note": "references/ holds protected visual sources and provenance records; see references/README.md."
+  },
+  {
+   "label": "Sprite-driven spatial 2.5D presentation",
+   "kind": "decision",
+   "line": 22,
+   "note": "Visible characters, creatures, buildings, trees, props, terrain and effects use 2D sprites, tiles, sheets, decals or masks by default (binding presentation decision)."
+  },
+  {
+   "label": "game/art/3d is retained diagnostic evidence, not production",
+   "kind": "decision",
+   "line": 25,
+   "note": "The 3d tree is retained diagnostic/reference and migration evidence, not an active production pipeline; Node3D placement, logical height/depth, collision, navigation, lighting, cameras and invisible proxies stay valid technical infrastructure."
+  }
+ ],
+ "edges": [
+  {
+   "from": "New 2D art enters through the controlled asset pipeline",
+   "to": "doc:Documentation/asset-pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 14
+  },
+  {
+   "from": "New 2D art enters through the controlled asset pipeline",
+   "to": "doc:game/assets/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 14
+  },
+  {
+   "from": "Legacy 2D asset manifest is a read-only import source",
+   "to": "code:game/art/2d/duskroot_asset_manifest.json",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Reference files are never runtime assets",
+   "to": "doc:game/art/references/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "game/art/3d is retained diagnostic evidence, not production",
+   "to": "Sprite-driven spatial 2.5D presentation",
+   "relation": "rationale_for",
+   "confidence": "INFERRED",
+   "line": 24
+  },
+  {
+   "from": "Sprite-driven spatial 2.5D presentation",
+   "to": "doc:Documentation/architecture.md",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 22
+  }
+ ]
+}

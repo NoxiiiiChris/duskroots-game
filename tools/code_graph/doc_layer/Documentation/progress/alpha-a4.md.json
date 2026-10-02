@@ -1,0 +1,186 @@
+{
+ "source": "Documentation/progress/alpha-a4.md",
+ "sha256": "a5a43d294ed2271347d6b43c209b74442458645c11499773b41bb666238b642c",
+ "summary": "Progress log of phase A4 (structures and base): what exists, verification and the 2026-09-28 follow-up on mobs versus structures and 1 m doors.",
+ "nodes": [
+  {
+   "label": "Phase A4",
+   "kind": "phase",
+   "line": 1,
+   "note": "Structures and base; not accepted yet at the time of writing: the user owns the visual review and the merge."
+  },
+  {
+   "label": "Structure layer pieces and plates",
+   "kind": "system",
+   "line": 10,
+   "note": "Pieces (core, door, window, fence, chest, echo) and plates on the 0.5 m grid; own region files s.<rx>.<ry>.dkst with atomic flush; physics layer STRUCTURES (32)."
+  },
+  {
+   "label": "Structure authority intents",
+   "kind": "system",
+   "line": 15,
+   "note": "Headless intents (place, plates, remove, door, chest, upgrade, trust) with schema, duplicate, rate, range and stale checks; plots of 16/24/32 m; protection with 4 m gap; matter echo decays after a game day."
+  },
+  {
+   "label": "Home cutaway",
+   "kind": "feature",
+   "line": 26,
+   "note": "Terrain shaders hide camera-side walls above 1 m, roofs hidden; cut surfaces are real geometry so no dark holes or see-through faces."
+  },
+  {
+   "label": "Home room recognition and bonuses",
+   "kind": "feature",
+   "line": 31,
+   "note": "Rooms recognised by walls, roof and door become home: HP 2/s, double rift refill, no rain; E at door, core and chest; respawn and echo."
+  },
+  {
+   "label": "Rift artefact panels",
+   "kind": "feature",
+   "line": 37,
+   "note": "Core stele, chest casket and fusion altar panels with glow outline on every cut-out piece."
+  },
+  {
+   "label": "Sprite depth rule",
+   "kind": "rule",
+   "line": 42,
+   "note": "Nothing behind a figure cuts into it; the player's see-through silhouette only where something really stands in front (art/shaders/character/dr_sprite_depth.gdshaderinc)."
+  },
+  {
+   "label": "Mobs collide with structures",
+   "kind": "decision",
+   "line": 59,
+   "note": "User decisions 2026-09-28: new layer PhysicsLayers.PIECES (64), MobFooting probe and guard used by Slime, Moosling and Fadenfuchs; tamed Moosling teleports beside a player on another level."
+  },
+  {
+   "label": "Doors are 1 m wide",
+   "kind": "decision",
+   "line": 74,
+   "note": "Doors now 2 columns (1 m) along the wall because no body fit through a 1-column door; lintel over both columns; old saves re-read 1-column doors as 2 columns."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 90,
+   "note": "Co-op replication of structures."
+  },
+  {
+   "label": "Visual review of A4 captures open",
+   "kind": "open_question",
+   "line": 88,
+   "note": "Visual review of the A4 captures and panels by the user is open."
+  },
+  {
+   "label": "Villages only prepared in data model",
+   "kind": "open_question",
+   "line": 89,
+   "note": "Non-player cores (villages) are only prepared in the data model."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Structure layer pieces and plates",
+   "to": "class:StructureLayer",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 10
+  },
+  {
+   "from": "Structure layer pieces and plates",
+   "to": "Phase A4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "Structure authority intents",
+   "to": "class:StructureAuthority",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Structure authority intents",
+   "to": "Phase A4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "Home cutaway",
+   "to": "class:StructurePresenter",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 24
+  },
+  {
+   "from": "Home room recognition and bonuses",
+   "to": "class:BaseController",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "Home room recognition and bonuses",
+   "to": "class:HousingRooms",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "Rift artefact panels",
+   "to": "class:ArtefactPanel",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 37
+  },
+  {
+   "from": "Sprite depth rule",
+   "to": "code:art/shaders/character/dr_sprite_depth.gdshaderinc",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "Mobs collide with structures",
+   "to": "class:MobFooting",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 69
+  },
+  {
+   "from": "Mobs collide with structures",
+   "to": "class:PhysicsLayers",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 66
+  },
+  {
+   "from": "Doors are 1 m wide",
+   "to": "class:StructureLayer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 75
+  },
+  {
+   "from": "Doors are 1 m wide",
+   "to": "Mobs collide with structures",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 72
+  },
+  {
+   "from": "Visual review of A4 captures open",
+   "to": "Phase A4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 88
+  },
+  {
+   "from": "Villages only prepared in data model",
+   "to": "Phase A4",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 89
+  }
+ ]
+}

@@ -1,0 +1,231 @@
+{
+ "source": "Documentation/progress/performance.md",
+ "sha256": "23678ed5712856ce1ff36659ec4b15365b57dc9e6f3d430cbf6d6a8c64722b9e",
+ "summary": "Log of the deferred performance work: the decision to measure performance only in one final test before the alpha release, the first measurements, the Mac measuring method and the levers to try then.",
+ "nodes": [
+  {
+   "label": "Performance checks deferred to the final test before the alpha release",
+   "kind": "decision",
+   "line": 3,
+   "note": "User decision 2026-09-30: no per-change or per-phase performance checks (no 60 fps floor, frame-time, edit-latency or world-start measurements) during development."
+  },
+  {
+   "label": "Final performance test",
+   "kind": "phase",
+   "line": 7,
+   "note": "The only performance test, between the closed Playtest of A9 and the alpha release; includes the effects of the visual finish."
+  },
+  {
+   "label": "Performance targets: 60 fps, edit visible in 150 ms, world start in 10 s",
+   "kind": "rule",
+   "line": 5,
+   "note": "Stable 60 fps and an edit visible in 150 ms or less (alpha-plan 3.1), world start inside 10 s (7.2); measured and met in the final test."
+  },
+  {
+   "label": "10 s start fail-safe (START_DEADLINE_USEC)",
+   "kind": "system",
+   "line": 10,
+   "note": "The 10 s world-start fail-safe in the code stays active during development."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 7,
+   "note": "Closed Playtest (private setting, target Spring 2027); the final performance test follows it."
+  },
+  {
+   "label": "Phase A8.5",
+   "kind": "phase",
+   "line": 9,
+   "note": "Visual finish (alpha-plan 16); the final test includes its effects."
+  },
+  {
+   "label": "Alpha release",
+   "kind": "phase",
+   "line": 8,
+   "note": "Follows the final performance test (alpha-plan 11)."
+  },
+  {
+   "label": "Phase A4.7",
+   "kind": "phase",
+   "line": 16,
+   "note": "Phase-end measurements of 2026-09-30 are the starting point: frame 18-21 ms, world start 3.1-3.8 s, mesher 212-478 ms per chunk."
+  },
+  {
+   "label": "Mac performance measurement method",
+   "kind": "tool",
+   "line": 23,
+   "note": "Interleaved A/B rounds (8 or more), vsync off, median frame, no other Godot process running, local .tools Godot 4.5.2 editor build, GL Compatibility; the scratch harness is not kept."
+  },
+  {
+   "label": "Directional sun shadows (shadow atlas size)",
+   "kind": "system",
+   "line": 56,
+   "note": "Shadows cost 3-8 ms per frame; the directional shadow atlas size dominates (8192 cost +12 ms over 4096)."
+  },
+  {
+   "label": "Performance look changes go to the user with before/after shots",
+   "kind": "rule",
+   "line": 82,
+   "note": "Shadow atlas, casters and splits or terrain shadow casting would change the look; measure first, then ask the user."
+  },
+  {
+   "label": "Separate render thread and fewer draw calls",
+   "kind": "open_question",
+   "line": 84,
+   "note": "Lever for the final test: --render-thread separate, fewer terrain surfaces and per-chunk materials."
+  },
+  {
+   "label": "Fixed internal 3D resolution with nearest upscale",
+   "kind": "open_question",
+   "line": 86,
+   "note": "Lever for large windows and fullscreen; the pixel look must stay crisp."
+  },
+  {
+   "label": "Ground-cover build cost per quadrant",
+   "kind": "system",
+   "line": 94,
+   "note": "Main-thread cost; the A4.7 clearing added about 1-2 ms. Idea: feed it the mesher's real-edge values instead of GroundCoverClear.shows_bare computing TerrainNaturalField.real_edge."
+  },
+  {
+   "label": "Terrain mesher worker cost",
+   "kind": "system",
+   "line": 98,
+   "note": "212-478 ms per chunk in the editor build; limits streaming and bounds the world start (3.1-3.8 s at A4.7, target inside 10 s)."
+  },
+  {
+   "label": "Evicted terrain chunks drop their waiting jobs",
+   "kind": "decision",
+   "line": 111,
+   "note": "A queued floor job of an evicted chunk received a freed body and raised a script error in TerrainPresenter.attach_floor; fixed 2026-09-30 on fix/terrain-job-eviction."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Performance checks deferred to the final test before the alpha release",
+   "to": "Final performance test",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Final performance test",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 7
+  },
+  {
+   "from": "Final performance test",
+   "to": "Alpha release",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "Final performance test",
+   "to": "Phase A8.5",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 9
+  },
+  {
+   "from": "Performance targets: 60 fps, edit visible in 150 ms, world start in 10 s",
+   "to": "Final performance test",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "10 s start fail-safe (START_DEADLINE_USEC)",
+   "to": "Performance targets: 60 fps, edit visible in 150 ms, world start in 10 s",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 10
+  },
+  {
+   "from": "Phase A4.7",
+   "to": "doc:Documentation/progress/alpha-a47-terrain.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Mac performance measurement method",
+   "to": "Final performance test",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 23
+  },
+  {
+   "from": "Directional sun shadows (shadow atlas size)",
+   "to": "Final performance test",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 82
+  },
+  {
+   "from": "Performance look changes go to the user with before/after shots",
+   "to": "Final performance test",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 82
+  },
+  {
+   "from": "Separate render thread and fewer draw calls",
+   "to": "Final performance test",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 84
+  },
+  {
+   "from": "Fixed internal 3D resolution with nearest upscale",
+   "to": "Final performance test",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 86
+  },
+  {
+   "from": "Ground-cover build cost per quadrant",
+   "to": "Final performance test",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 94
+  },
+  {
+   "from": "Ground-cover build cost per quadrant",
+   "to": "class:GroundCoverClear",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 96
+  },
+  {
+   "from": "Ground-cover build cost per quadrant",
+   "to": "class:TerrainNaturalField",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 97
+  },
+  {
+   "from": "Terrain mesher worker cost",
+   "to": "Final performance test",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 98
+  },
+  {
+   "from": "Evicted terrain chunks drop their waiting jobs",
+   "to": "class:TerrainPresenter",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 113
+  },
+  {
+   "from": "Evicted terrain chunks drop their waiting jobs",
+   "to": "class:GeneratedWorld",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 111
+  }
+ ]
+}

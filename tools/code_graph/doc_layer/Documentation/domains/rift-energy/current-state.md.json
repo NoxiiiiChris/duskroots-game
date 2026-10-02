@@ -1,0 +1,22 @@
+{
+ "source": "Documentation/domains/rift-energy/current-state.md",
+ "sha256": "b32060104357214bb8864ab81de7798ae13bb69deb47110aee17e1bd0d3bdafb",
+ "summary": "Rift-energy status: Planned domain; only the body-rift glow shader and a placeholder HUD slot exist.",
+ "nodes": [
+  {
+   "label": "Rift-energy gameplay domain is not implemented",
+   "kind": "open_question",
+   "line": 5,
+   "note": "No energy pool, authoritative PlayerRiftState, personal energy tree or shader-generated 3D energy-tool system; HUD rift-energy slot is presentation-only until bound to PlayerVitalsState."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Rift-energy gameplay domain is not implemented",
+   "to": "class:PlayerVitalsState",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 9
+  }
+ ]
+}

@@ -1,0 +1,433 @@
+{
+ "source": "Documentation/plan/qol.md",
+ "sha256": "94d0bcba43ba662063d649387f3aac622b29c5382822a8fe261efd87f436362b",
+ "summary": "Quality-of-life features (undo, pipette, swap, chests, pause, map, compass, Dämmerkodex, accessibility) with per-phase assignment and the detailed A4.5, A5.5 map/compass and Dämmerkodex decisions.",
+ "nodes": [
+  {
+   "label": "QOL features bring back no items, slots or stacks",
+   "kind": "rule",
+   "line": 12,
+   "note": "Fitted to the no-inventory design; nothing here reintroduces items."
+  },
+  {
+   "label": "Undo and redo",
+   "kind": "feature",
+   "line": 40,
+   "note": "20 steps per player for the session, not saved; one tool action is one step; refused without partial changes if someone else built over the area; Ctrl+Z / Ctrl+Y, pad LB held + d-pad."
+  },
+  {
+   "label": "Pipette",
+   "kind": "feature",
+   "line": 41,
+   "note": "Middle click or pad LB held + Y picks piece, material, soft/hard and height."
+  },
+  {
+   "label": "Material swap template",
+   "kind": "feature",
+   "line": 42,
+   "note": "Own radial template that turns the top N steps into the chosen material; old steps return 1:1, no energy."
+  },
+  {
+   "label": "Dimensions, grid and range display",
+   "kind": "feature",
+   "line": 43,
+   "note": "Live width x depth and height; N toggles a 0.5 m grid in a 7 x 7 square; out of reach shows a stepped 10 m ring and a grey crystal."
+  },
+  {
+   "label": "Chests feed building and fusion",
+   "kind": "feature",
+   "line": 45,
+   "note": "All chests on the plot the player stands on; matter memory pays first, then the nearest chests."
+  },
+  {
+   "label": "Quick-store",
+   "kind": "feature",
+   "line": 46,
+   "note": "Keep 20 of every material in the memory and store the rest into this chest or chests within 12 m on the same plot."
+  },
+  {
+   "label": "Real pause only in single player",
+   "kind": "decision",
+   "line": 47,
+   "note": "Only the pause menu stops the world (clock, mobs, echo decay, streaming); with a network peer nothing pauses."
+  },
+  {
+   "label": "Sleep skips the night",
+   "kind": "feature",
+   "line": 26,
+   "note": "Already decided in the base-and-housing plan; co-op rule verified in A5."
+  },
+  {
+   "label": "Phase A4.5",
+   "kind": "phase",
+   "line": 19,
+   "note": "Undo, pipette, swap, grid, chests feed building, quick-store, real pause, sleep."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 19,
+   "note": "Co-op: undo becomes network-safe, sleep rule verified."
+  },
+  {
+   "label": "Phase A5.5",
+   "kind": "phase",
+   "line": 27,
+   "note": "Map and compass phase (decisions 2026-09-28, planning branch feature/a5.5-map-compass)."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 29,
+   "note": "Dämmerkodex integration."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 30,
+   "note": "Bug-report key and accessibility settings."
+  },
+  {
+   "label": "Map and markers",
+   "kind": "feature",
+   "line": 115,
+   "note": "Terrain pixel map, 1 map pixel = 1 m, iso-oriented, half-transparent over the world (T3), HUD hidden, world keeps running, player stands still; opened with M."
+  },
+  {
+   "label": "Map exploration is personal, a map table merges maps",
+   "kind": "decision",
+   "line": 123,
+   "note": "40 m reveal radius, permanent, from the start; the map table is a furnishing piece where E merges both ways."
+  },
+  {
+   "label": "Map pins",
+   "kind": "feature",
+   "line": 126,
+   "note": "8 symbols, optional short name, private or shared per pin, 100 per player, one pin can be the waypoint."
+  },
+  {
+   "label": "Compass edge arrows",
+   "kind": "feature",
+   "line": 127,
+   "note": "K1: arrow + icon + distance at the screen edge for own core, own echo, waypoint, co-op players and last bed."
+  },
+  {
+   "label": "Pad Back binding conflict between A4.5 and A5.5",
+   "kind": "open_question",
+   "line": 130,
+   "note": "A4.5 gives short press to fusion and a 0.5 s hold to the grid toggle; the map plan gives tap to the map and hold to the fusion altar; asked at the A5.5 start."
+  },
+  {
+   "label": "Dämmerkodex",
+   "kind": "entity",
+   "line": 29,
+   "note": "Discovery book combined with the bestiary (EN Dusk Codex, user 2026-09-29): an animated book as its own menu with chapters and coloured tabs; built on feature/dusk-codex, not integrated."
+  },
+  {
+   "label": "Dämmerkodex presentation as animated pixel book",
+   "kind": "decision",
+   "line": 60,
+   "note": "3D book rendered to pixel frames at 70 degrees, open about 380x256 native px at 2x, as its own full menu; Pokédex-like cards; 5x7 pixel font."
+  },
+  {
+   "label": "Dämmerkodex entries are data-driven JSON",
+   "kind": "rule",
+   "line": 68,
+   "note": "One JSON file per entry; Ancients come from AncientRegistry and ui.json; findings live in the save; contents and tabs follow automatically."
+  },
+  {
+   "label": "Dämmerkodex is fully localized in German and English",
+   "kind": "rule",
+   "line": 69,
+   "note": "Every reader-facing text is {de, en} or a ui.json key; the build fails when any entry lacks a language (codex_data._localized)."
+  },
+  {
+   "label": "Concealed Ancients show only runes",
+   "kind": "decision",
+   "line": 70,
+   "note": "An undiscovered Ancient's card shows runes and question marks only; one readable line is a fragment the player already knows."
+  },
+  {
+   "label": "Dämmerkodex integration in A7",
+   "kind": "decision",
+   "line": 72,
+   "note": "Runtime export to game/assets/runtime/ui/dusk_codex/v1/, menu scene at 2x, data moves to game data and per-player save (host-validated), input by mouse and controller."
+  },
+  {
+   "label": "Dämmerkodex open points for A7",
+   "kind": "open_question",
+   "line": 93,
+   "note": "The key that opens the book, whether it pauses single player, page sounds (A8), strength of hints."
+  },
+  {
+   "label": "English creature names",
+   "kind": "decision",
+   "line": 97,
+   "note": "User 2026-09-30: Slime, Moosling, Threadfox (Fadenfuchs), Frost Snipe (Eisschnepfe), Ember Beetle (Glutkäfer), Pebble Newt (Kiesel-Molch); the placeholders Eisklang and Sandecho are removed."
+  },
+  {
+   "label": "Accessibility settings",
+   "kind": "feature",
+   "line": 31,
+   "note": "UI scale and text size, readable without colour, toggle instead of hold, screen shake/flash off, controller rebinding, volume sliders with A8."
+  },
+  {
+   "label": "Photo mode declined",
+   "kind": "decision",
+   "line": 33,
+   "note": "Not chosen for now: blueprints, co-op ping, recall to the core."
+  },
+  {
+   "label": "ElementMatrix",
+   "kind": "system",
+   "line": 67,
+   "note": "The Dämmerkodex element page reads relations and colours from ElementMatrix and Entity."
+  },
+  {
+   "label": "AncientRegistry",
+   "kind": "system",
+   "line": 68,
+   "note": "Source of the Ancients' data for Dämmerkodex entries."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Undo and redo",
+   "to": "class:WorldUndo",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 40
+  },
+  {
+   "from": "Undo and redo",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Undo and redo",
+   "to": "Phase A5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Pipette",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Material swap template",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Dimensions, grid and range display",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Chests feed building and fusion",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "Chests feed building and fusion",
+   "to": "class:ChestPanel",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 46
+  },
+  {
+   "from": "Quick-store",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 24
+  },
+  {
+   "from": "Real pause only in single player",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "Sleep skips the night",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Sleep skips the night",
+   "to": "Phase A5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Map and markers",
+   "to": "Phase A5.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "Compass edge arrows",
+   "to": "Phase A5.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "Map exploration is personal, a map table merges maps",
+   "to": "Map and markers",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 123
+  },
+  {
+   "from": "Map pins",
+   "to": "Map and markers",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 126
+  },
+  {
+   "from": "Compass edge arrows",
+   "to": "Map pins",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 127
+  },
+  {
+   "from": "Pad Back binding conflict between A4.5 and A5.5",
+   "to": "Dimensions, grid and range display",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 130
+  },
+  {
+   "from": "Pad Back binding conflict between A4.5 and A5.5",
+   "to": "Map and markers",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 131
+  },
+  {
+   "from": "Dämmerkodex",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "Dämmerkodex presentation as animated pixel book",
+   "to": "Dämmerkodex",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "Dämmerkodex presentation as animated pixel book",
+   "to": "doc:docs/pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 53
+  },
+  {
+   "from": "Dämmerkodex entries are data-driven JSON",
+   "to": "Dämmerkodex",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 68
+  },
+  {
+   "from": "Dämmerkodex entries are data-driven JSON",
+   "to": "AncientRegistry",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 68
+  },
+  {
+   "from": "AncientRegistry",
+   "to": "class:AncientRegistry",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 68
+  },
+  {
+   "from": "Dämmerkodex is fully localized in German and English",
+   "to": "Dämmerkodex",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 69
+  },
+  {
+   "from": "Concealed Ancients show only runes",
+   "to": "Dämmerkodex",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "Dämmerkodex integration in A7",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 72
+  },
+  {
+   "from": "Dämmerkodex integration in A7",
+   "to": "Dämmerkodex",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 72
+  },
+  {
+   "from": "Dämmerkodex open points for A7",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 93
+  },
+  {
+   "from": "ElementMatrix",
+   "to": "class:ElementMatrix",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 67
+  },
+  {
+   "from": "Dämmerkodex presentation as animated pixel book",
+   "to": "ElementMatrix",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 67
+  },
+  {
+   "from": "Accessibility settings",
+   "to": "Phase A9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "QOL features bring back no items, slots or stacks",
+   "to": "Undo and redo",
+   "relation": "rationale_for",
+   "confidence": "INFERRED",
+   "line": 12
+  }
+ ]
+}

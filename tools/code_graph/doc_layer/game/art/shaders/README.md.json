@@ -1,0 +1,107 @@
+{
+ "source": "game/art/shaders/README.md",
+ "sha256": "c79adcc0de5eb8ebeadd5ea9809d9146feae025bc86a84a5d263af3cfeff3e79",
+ "summary": "Shader package conventions (naming, folders, Compatibility renderer limits) and the binding world-sprite lighting rule that lit sprites use the terrain's ground normal via WorldSpriteLight.",
+ "nodes": [
+  {
+   "label": "Shader naming dr_<domain>_<name>",
+   "kind": "rule",
+   "line": 3,
+   "note": "All runtime shaders use dr_<domain>_<name>.gdshader and live below their consumer domain folder (character, environment, lighting, post, ui, world)."
+  },
+  {
+   "label": "Shaders avoid compute and Forward+ features",
+   "kind": "rule",
+   "line": 4,
+   "note": "Godot runs with the OpenGL Compatibility renderer, so shaders in the package avoid renderer-specific compute or Forward+ features."
+  },
+  {
+   "label": "dr_world_duskroot_surface shader",
+   "kind": "asset",
+   "line": 15,
+   "note": "world/ surface shader with nearest-filtered world-space triplanar sampling, quantised colour bands and restrained indigo/amber response."
+  },
+  {
+   "label": "World sprites are lit like the terrain",
+   "kind": "rule",
+   "line": 23,
+   "note": "Binding, user request 2026-09-26: every lit world sprite (mobs, animals, sprite props) includes lighting/dr_lighting_sprite_world.gdshaderinc (DR_SPRITE_WORLD_VERTEX = upright Y billboard, DR_SPRITE_WORLD_NORMAL = ground normal); a camera-facing billboard normal left sprites dark and grey."
+  },
+  {
+   "label": "Never use SpriteBase3D.shaded for world sprites",
+   "kind": "rule",
+   "line": 29,
+   "note": "Plain full-colour sprites use WorldSpriteLight.attach(sprite); unlit overlays such as glow halos only use DR_SPRITE_WORLD_VERTEX."
+  },
+  {
+   "label": "WorldSpriteLight",
+   "kind": "system",
+   "line": 30,
+   "note": "scripts/presentation/world_sprite_light.gd with generic shader character/dr_character_world_sprite.gdshader."
+  },
+  {
+   "label": "dr_lighting_sprite_world include",
+   "kind": "asset",
+   "line": 12,
+   "note": "lighting/dr_lighting_sprite_world.gdshaderinc is the binding world-sprite lighting."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Shaders avoid compute and Forward+ features",
+   "to": "Shader naming dr_<domain>_<name>",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 4
+  },
+  {
+   "from": "World sprites are lit like the terrain",
+   "to": "dr_lighting_sprite_world include",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "Never use SpriteBase3D.shaded for world sprites",
+   "to": "World sprites are lit like the terrain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "WorldSpriteLight",
+   "to": "World sprites are lit like the terrain",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 30
+  },
+  {
+   "from": "WorldSpriteLight",
+   "to": "class:WorldSpriteLight",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 30
+  },
+  {
+   "from": "WorldSpriteLight",
+   "to": "code:game/scripts/presentation/world_sprite_light.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "World sprites are lit like the terrain",
+   "to": "code:game/tests/test_art_ui.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "dr_world_duskroot_surface shader",
+   "to": "doc:game/art/3d/textures/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 19
+  }
+ ]
+}

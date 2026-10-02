@@ -1,0 +1,173 @@
+{
+ "source": "tools/blender_pixel/ui/dusk_codex/entries/README.md",
+ "sha256": "0537095ed2e6668258f6dbbfe65365020ae6b6db205d3aebfea7450b36196b15",
+ "summary": "How to add and structure Dämmerkodex entries: data-driven JSON entries, localisation requirements, game-sourced Ancient entries, findings storage, new chapters and new page layouts.",
+ "nodes": [
+  {
+   "label": "Dämmerkodex",
+   "kind": "system",
+   "line": 1,
+   "note": "The animated book built from data; codex_data.py loads entries, cards.py turns each into pages through its layout and lays out contents, page numbers, chapter starts and tabs."
+  },
+  {
+   "label": "Codex entries are data, plugged in without code",
+   "kind": "decision",
+   "line": 3,
+   "note": "User 2026-09-29: new beings and other entries plug in without code; add entries/<chapter id>/<entry id>.json."
+  },
+  {
+   "label": "Every reader-visible codex text needs every book language",
+   "kind": "rule",
+   "line": 39,
+   "note": "User 2026-09-29, alpha-plan section 15.2: the build stops on a missing language for any layout (codex_data.TEXT_FIELDS, _localized); a plain string is only allowed for a proper name equal in all languages."
+  },
+  {
+   "label": "Codex entry ids unique across the book",
+   "kind": "rule",
+   "line": 13,
+   "note": "Entry ids key the player's findings (the save), so a companion form of a being gets its own id; order is a whole number unique in the chapter."
+  },
+  {
+   "label": "Codex build stops on invalid entries",
+   "kind": "rule",
+   "line": 50,
+   "note": "Missing field, unknown layout or source, folder without chapter, duplicate id or order, or more variants than the card shows stops the build naming the entry; required fields per layout in codex_data.LAYOUT_FIELDS."
+  },
+  {
+   "label": "Codex pixel font charset",
+   "kind": "rule",
+   "line": 54,
+   "note": "The pixel font covers upper case, umlauts, digits and card punctuation; a missing character stops the build (add it to pixelfont.G)."
+  },
+  {
+   "label": "Ancient codex entries come from AncientRegistry",
+   "kind": "feature",
+   "line": 59,
+   "note": "A chapter with source ancient_registry makes one ancient entry per Ancient (force, fragments; title and folk-belief lines from ui.json); a same-id file such as ancients/sylvaroth.json adds trace notes and avatar bond."
+  },
+  {
+   "label": "Codex findings stored separately from entries",
+   "kind": "decision",
+   "line": 64,
+   "note": "_progress.json (the save later) holds per entry id discovered, seen, caught/defeated, traces, lines_found, bond_open, resonance (0..1) and _player; undiscovered entries show their rune name and hint."
+  },
+  {
+   "label": "New codex chapter needs one Blender rebuild, max 10 tabs",
+   "kind": "rule",
+   "line": 71,
+   "note": "A chapter is one codex.json entry; tabs are part of the book model so a new chapter needs a build.py rebuild; up to 10 fit with the current tab_pitch, more stop the build until tab_pitch/tab_h shrink."
+  },
+  {
+   "label": "New codex layout is one function in cards.py LAYOUTS",
+   "kind": "rule",
+   "line": 80,
+   "note": "Required fields go into codex_data.LAYOUT_FIELDS."
+  },
+  {
+   "label": "Codex text localisation file ui.json",
+   "kind": "asset",
+   "line": 40,
+   "note": "Text values are {de,en} or {loc: KEY} into game/data/localization/ui.json; the book's own labels live in ../strings.json."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Codex entries are data, plugged in without code",
+   "to": "Dämmerkodex",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Every reader-visible codex text needs every book language",
+   "to": "Dämmerkodex",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 39
+  },
+  {
+   "from": "Every reader-visible codex text needs every book language",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Every reader-visible codex text needs every book language",
+   "to": "Codex text localisation file ui.json",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 40
+  },
+  {
+   "from": "Codex text localisation file ui.json",
+   "to": "code:game/data/localization/ui.json",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Codex entry ids unique across the book",
+   "to": "Codex findings stored separately from entries",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 14
+  },
+  {
+   "from": "Codex build stops on invalid entries",
+   "to": "Dämmerkodex",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 50
+  },
+  {
+   "from": "Codex pixel font charset",
+   "to": "Dämmerkodex",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 54
+  },
+  {
+   "from": "Ancient codex entries come from AncientRegistry",
+   "to": "class:AncientRegistry",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 59
+  },
+  {
+   "from": "Ancient codex entries come from AncientRegistry",
+   "to": "Dämmerkodex",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 59
+  },
+  {
+   "from": "Codex findings stored separately from entries",
+   "to": "Dämmerkodex",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 64
+  },
+  {
+   "from": "New codex chapter needs one Blender rebuild, max 10 tabs",
+   "to": "Dämmerkodex",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 71
+  },
+  {
+   "from": "New codex layout is one function in cards.py LAYOUTS",
+   "to": "code:tools/blender_pixel/ui/dusk_codex/cards.py",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 80
+  },
+  {
+   "from": "Dämmerkodex",
+   "to": "code:tools/blender_pixel/ui/dusk_codex/codex_data.py",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 5
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "source": "Documentation/domains/narrative-and-cultures/current-state.md",
+ "sha256": "cbc496da9f65d178b72105dce97aab4d1f0fc624dce481b1534f6005c3b88182",
+ "summary": "Narrative state: species named the Rifthollow, history and cultures not final, objective UI route absent.",
+ "nodes": [
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 5,
+   "note": "The species name; history, cultures and central story are not final."
+  },
+  {
+   "label": "Objective UI route absent from the active play path",
+   "kind": "decision",
+   "line": 7,
+   "note": "Physical signs remain optional world dressing without tracked goals."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Objective UI route absent from the active play path",
+   "to": "Rifthollow",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 7
+  }
+ ]
+}

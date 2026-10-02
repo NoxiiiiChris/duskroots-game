@@ -1,0 +1,170 @@
+{
+ "source": "Documentation/domains/world-building/decisions.md",
+ "sha256": "73da36f8306a9a87bfff7e8168a6a98d2708aca6509c2326da5d200124f5796b",
+ "summary": "Decisions of the world-building domain: grid-based construction, sprite presentation with spatial contracts, R3 interaction boundary, clean-world transition and the 2026-09-24 A1 terrain-edit amendment.",
+ "nodes": [
+  {
+   "label": "Construction is grid and tile based",
+   "kind": "rule",
+   "line": 35
+  },
+  {
+   "label": "Visible structures resolve to 2D sprites; spatial contracts stay technical",
+   "kind": "rule",
+   "line": 36,
+   "note": "WorldAddress, footprint, elevation, clearance, collision and occupancy remain spatial technical contracts, not visible 3D assets."
+  },
+  {
+   "label": "Entities, items and structures share stable WorldAddress and surface_id",
+   "kind": "rule",
+   "line": 41,
+   "note": "Independent of visible representation."
+  },
+  {
+   "label": "Structures declare footprint, elevation, clearance, traversal and occupancy",
+   "kind": "rule",
+   "line": 43,
+   "note": "Bridges must permit validated above/below use."
+  },
+  {
+   "label": "Freeform arbitrary 3D building not in first implementation",
+   "kind": "decision",
+   "line": 45,
+   "note": "Superseded for terrain shaping only by the A1 terrain-edit amendment (2026-09-24)."
+  },
+  {
+   "label": "R3 interaction keeps untrusted intent separate from trusted context",
+   "kind": "rule",
+   "line": 46,
+   "note": "The local bounded diagnostic transaction is not M7 authentication or a persistent replay ledger."
+  },
+  {
+   "label": "No legacy house or prop placement survives the clean-world transition",
+   "kind": "decision",
+   "line": 50,
+   "note": "Future village structures enter via explicit settlement or player-building data."
+  },
+  {
+   "label": "R1 neutral collision-bearing WorldRoot",
+   "kind": "decision",
+   "line": 29,
+   "note": "52x48, spawn 0/0.1/5; not a generator or renderer migration; former stations rejected at the session boundary."
+  },
+  {
+   "label": "Player-editable terrain: 0.5 m columns, 0.25 m steps, -8 m to +32 m",
+   "kind": "decision",
+   "line": 53,
+   "note": "A1 amendment (user, 2026-09-24); binding source plan/world.md section 3/3.1."
+  },
+  {
+   "label": "Terrain edits are sparse per-chunk deltas validated by TerrainEditAuthority",
+   "kind": "rule",
+   "line": 57,
+   "note": "Binary region files under worlds/<id>/edits/, written with every save and the 5-minute autosave; checks schema, duplicate, stale revision, rate, range, bounds, props block, never bury occupants; dug columns next to lake water flood their connected dry region once."
+  },
+  {
+   "label": "Terrain brush looks: soft and hard",
+   "kind": "feature",
+   "line": 61,
+   "note": "Soft is an organic terrace edge, hard a crisp column."
+  },
+  {
+   "label": "Structures stay separate placements on top of the terrain layer",
+   "kind": "rule",
+   "line": 62,
+   "note": "Structures belong to A4."
+  },
+  {
+   "label": "Contour incidence is not SurfaceConnector traversal",
+   "kind": "rule",
+   "line": 21,
+   "note": "R4 contour data is derived, grants no travel and mutates no Surface, WorldChunkState or geometry."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Visible structures resolve to 2D sprites; spatial contracts stay technical",
+   "to": "doc:Documentation/architecture.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 38
+  },
+  {
+   "from": "Entities, items and structures share stable WorldAddress and surface_id",
+   "to": "class:WorldAddress",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "class:TerrainEdits",
+   "to": "Player-editable terrain: 0.5 m columns, 0.25 m steps, -8 m to +32 m",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 58
+  },
+  {
+   "from": "class:TerrainEditAuthority",
+   "to": "Terrain edits are sparse per-chunk deltas validated by TerrainEditAuthority",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 59
+  },
+  {
+   "from": "Terrain edits are sparse per-chunk deltas validated by TerrainEditAuthority",
+   "to": "Player-editable terrain: 0.5 m columns, 0.25 m steps, -8 m to +32 m",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "Terrain brush looks: soft and hard",
+   "to": "Player-editable terrain: 0.5 m columns, 0.25 m steps, -8 m to +32 m",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 61
+  },
+  {
+   "from": "Player-editable terrain: 0.5 m columns, 0.25 m steps, -8 m to +32 m",
+   "to": "Freeform arbitrary 3D building not in first implementation",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 63
+  },
+  {
+   "from": "Player-editable terrain: 0.5 m columns, 0.25 m steps, -8 m to +32 m",
+   "to": "doc:Documentation/plan/world.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 55
+  },
+  {
+   "from": "Structures stay separate placements on top of the terrain layer",
+   "to": "Player-editable terrain: 0.5 m columns, 0.25 m steps, -8 m to +32 m",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 62
+  },
+  {
+   "from": "Contour incidence is not SurfaceConnector traversal",
+   "to": "class:SurfaceConnector",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "R3 interaction keeps untrusted intent separate from trusted context",
+   "to": "doc:Documentation/archive/rebaseline/R3-interaction-contract.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 49
+  },
+  {
+   "from": "class:WorldRoot",
+   "to": "R1 neutral collision-bearing WorldRoot",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 29
+  }
+ ]
+}

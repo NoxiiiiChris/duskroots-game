@@ -1,0 +1,350 @@
+{
+ "source": "Documentation/plan/ancients.md",
+ "sha256": "8dafbf2604af58289cc22af8a1ed9660fb1ef1b63a13bed01a84c6b38157f6d5",
+ "summary": "Decisions and specifications of section 14 of the alpha plan: element palette v2, teaser schedule, post-alpha resonance plan and Sylvaroth's locomotion and test-stage blows.",
+ "nodes": [
+  {
+   "label": "Element palette v2",
+   "kind": "decision",
+   "line": 19,
+   "note": "Light and Shadow removed, Storm becomes Water, Earth and Water added; base nature, earth, water, flame, frost; special sun, moon, star (user 2026-09-26)."
+  },
+  {
+   "label": "Sun, Moon and Star extremely rare",
+   "kind": "decision",
+   "line": 20,
+   "note": "Slime spawns 0.9 % celestial instead of 6 %."
+  },
+  {
+   "label": "ElementMatrix v2",
+   "kind": "decision",
+   "line": 21,
+   "note": "Each terrestrial element beats two and yields to two; sun > moon > star > sun; balanced in A6."
+  },
+  {
+   "label": "Ancients are only teased in the alpha",
+   "kind": "decision",
+   "line": 22,
+   "note": "Full resonance system built after the alpha release (user 2026-09-30)."
+  },
+  {
+   "label": "Moosling is a fragment of Sylvaroth",
+   "kind": "decision",
+   "line": 23,
+   "note": "Always nature; the former rare moon/star variants are gone."
+  },
+  {
+   "label": "Ancient models in Git LFS and built last",
+   "kind": "decision",
+   "line": 24,
+   "note": "Built last in the Blender queue, after animals and props."
+  },
+  {
+   "label": "Ancient teaser schedule",
+   "kind": "decision",
+   "line": 45,
+   "note": "A3 remnant signatures, tier-1 lines and trace props; A6 element core names the Ancient; A7 Moosling codex hint; A8 silence cue; store text mentions Ancients as mystery only (moved to alpha release 2026-09-30)."
+  },
+  {
+   "label": "No Ancient appears in full in Playtest or alpha",
+   "kind": "rule",
+   "line": 53,
+   "note": "No manifestation, no resonance values, no dungeons."
+  },
+  {
+   "label": "Trace props art requested from the Blender pipeline",
+   "kind": "decision",
+   "line": 40,
+   "note": "Placement built; props stay invisible until the art exists."
+  },
+  {
+   "label": "Resonance manager",
+   "kind": "feature",
+   "line": 58,
+   "note": "Per region resonance 0.0-1.0 per force, changed by player actions, persisted, authority-validated; documented after-alpha work."
+  },
+  {
+   "label": "Dungeons as resonance remnants",
+   "kind": "feature",
+   "line": 67,
+   "note": "Caves layer; documented, not scheduled."
+  },
+  {
+   "label": "World generation biased by resonance signatures",
+   "kind": "feature",
+   "line": 63
+  },
+  {
+   "label": "Avatars",
+   "kind": "feature",
+   "line": 76
+  },
+  {
+   "label": "Sylvaroth locomotion at the world's 100 ms beat",
+   "kind": "decision",
+   "line": 89,
+   "note": "Locomotion only for now; idle, emerge and attacks stay at their approved slower beat until his fight is designed (user 2026-10-01/02)."
+  },
+  {
+   "label": "Other Ancients built to the same locomotion and world contact",
+   "kind": "decision",
+   "line": 84,
+   "note": "From their first version (user 2026-10-02)."
+  },
+  {
+   "label": "Ancient abilities act on the world only on the test stage",
+   "kind": "decision",
+   "line": 93,
+   "note": "Built complete and server-ready for later encounters."
+  },
+  {
+   "label": "Ancient blows hit the player and mobs, he has no health",
+   "kind": "decision",
+   "line": 94,
+   "note": "Test stage only; he reacts with flinch or stagger."
+  },
+  {
+   "label": "Only heavy blows dent the terrain",
+   "kind": "rule",
+   "line": 95,
+   "note": "Permanent like rift edits; rift-core plots protected; small mobs leave regenerating marks; props only rock, trees shed leaves."
+  },
+  {
+   "label": "Ancient blow numbers are test values",
+   "kind": "rule",
+   "line": 96,
+   "note": "Slam reach 5 m damage 50 push 11; swipe 30; root spikes 35; thorn volley 18; roar no damage; charge 40."
+  },
+  {
+   "label": "No promo video until the user asks",
+   "kind": "rule",
+   "line": 97
+  },
+  {
+   "label": "Player thrown back by hard blows",
+   "kind": "decision",
+   "line": 113,
+   "note": "All of Sylvaroth's blows push 7 to 12 m/s, from 5 m/s up is a throw (user 2026-10-02)."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 79
+  },
+  {
+   "label": "Sylvaroth test stage blows",
+   "kind": "feature",
+   "line": 99,
+   "note": "Slam, swipe combo, root spikes, thorn volley, roar, charge, emerge and submerge dealt through WorldImpacts by AncientBlows."
+  },
+  {
+   "label": "Phase A3",
+   "kind": "phase",
+   "line": 47
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 48
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 49
+  },
+  {
+   "label": "Phase A8",
+   "kind": "phase",
+   "line": 50
+  },
+  {
+   "label": "Alpha release",
+   "kind": "phase",
+   "line": 51
+  }
+ ],
+ "edges": [
+  {
+   "from": "Element palette v2",
+   "to": "class:ElementMatrix",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 28
+  },
+  {
+   "from": "ElementMatrix v2",
+   "to": "class:ElementMatrix",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "ElementMatrix v2",
+   "to": "Phase A6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Element palette v2",
+   "to": "class:AncientRegistry",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "Moosling is a fragment of Sylvaroth",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "Ancient teaser schedule",
+   "to": "Phase A3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 47
+  },
+  {
+   "from": "Ancient teaser schedule",
+   "to": "Phase A6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 48
+  },
+  {
+   "from": "Ancient teaser schedule",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 49
+  },
+  {
+   "from": "Ancient teaser schedule",
+   "to": "Phase A8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 50
+  },
+  {
+   "from": "Ancient teaser schedule",
+   "to": "Alpha release",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 51
+  },
+  {
+   "from": "Ancient teaser schedule",
+   "to": "Ancients are only teased in the alpha",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 34
+  },
+  {
+   "from": "No Ancient appears in full in Playtest or alpha",
+   "to": "Ancients are only teased in the alpha",
+   "relation": "rationale_for",
+   "confidence": "INFERRED",
+   "line": 53
+  },
+  {
+   "from": "Trace props art requested from the Blender pipeline",
+   "to": "doc:Documentation/domains/narrative-and-cultures/ancient-traces-brief.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 42
+  },
+  {
+   "from": "Resonance manager",
+   "to": "Ancients are only teased in the alpha",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 58
+  },
+  {
+   "from": "Dungeons as resonance remnants",
+   "to": "Resonance manager",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 67
+  },
+  {
+   "from": "World generation biased by resonance signatures",
+   "to": "Resonance manager",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 63
+  },
+  {
+   "from": "Avatars",
+   "to": "doc:Documentation/plan/avatars.md",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 76
+  },
+  {
+   "from": "Sylvaroth locomotion at the world's 100 ms beat",
+   "to": "Sylvaroth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 89
+  },
+  {
+   "from": "Other Ancients built to the same locomotion and world contact",
+   "to": "Sylvaroth locomotion at the world's 100 ms beat",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 84
+  },
+  {
+   "from": "Ancient abilities act on the world only on the test stage",
+   "to": "doc:Documentation/plan/creatures.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 118
+  },
+  {
+   "from": "Ancient blows hit the player and mobs, he has no health",
+   "to": "class:AncientBlows",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 101
+  },
+  {
+   "from": "Sylvaroth test stage blows",
+   "to": "class:WorldImpacts",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 101
+  },
+  {
+   "from": "Sylvaroth test stage blows",
+   "to": "Ancient blow numbers are test values",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 96
+  },
+  {
+   "from": "Only heavy blows dent the terrain",
+   "to": "Ancient abilities act on the world only on the test stage",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 95
+  },
+  {
+   "from": "Player thrown back by hard blows",
+   "to": "Sylvaroth test stage blows",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 113
+  },
+  {
+   "from": "Sylvaroth test stage blows",
+   "to": "class:AncientStage",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 115
+  }
+ ]
+}

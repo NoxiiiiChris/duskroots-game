@@ -1,0 +1,47 @@
+{
+ "source": "Documentation/domains/testing-and-performance/README.md",
+ "sha256": "75bebc734895b985a18f4b18511aaea20ad2ba9df37809cad96deed6e795629c",
+ "summary": "Testing and performance domain overview: test strategy, evidence, regression, acceptance gates; current entry points.",
+ "nodes": [
+  {
+   "label": "Testing and performance",
+   "kind": "system",
+   "line": 3,
+   "note": "Owns test strategy, validation evidence, regression coverage, profiling, acceptance gates and the distinction between static, automated, visual and live multiplayer evidence."
+  },
+  {
+   "label": "tools/check.py and game/tests are the test entry points",
+   "kind": "system",
+   "line": 11,
+   "note": "The Codex-era test strategy is archived as Documentation/archive/Tests-README.md."
+  },
+  {
+   "label": "Aggregate gate is not a substitute for live acceptance",
+   "kind": "rule",
+   "line": 13
+  }
+ ],
+ "edges": [
+  {
+   "from": "tools/check.py and game/tests are the test entry points",
+   "to": "code:tools/check.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "tools/check.py and game/tests are the test entry points",
+   "to": "Testing and performance",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Aggregate gate is not a substitute for live acceptance",
+   "to": "Testing and performance",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 13
+  }
+ ]
+}

@@ -1,0 +1,358 @@
+{
+ "source": "Documentation/domains/entities/entity-contract.md",
+ "sha256": "71261e8f33b8ecf6cb868c68b340d78207c18a625d3e5d9efc16b17a13c5fc36",
+ "summary": "Target contract for the Entity record, elements (eight Ancient forces), level and spawn derivation, simulation, persistence and authority rules, the mob foundation and the Moosling and Slime reference entities.",
+ "nodes": [
+  {
+   "label": "Entity",
+   "kind": "system",
+   "line": 8,
+   "note": "Entity record: entity_id, archetype, revision, level 1..100, xp, primary element, secondary affinities, faction, lifecycle, origin, enabled components."
+  },
+  {
+   "label": "Entity IDs are stable domain values",
+   "kind": "rule",
+   "line": 28,
+   "note": "IDs and revisions are never Node instance IDs or floating-point transforms; XP changes only when the archetype enables progression."
+  },
+  {
+   "label": "Entities use optional components",
+   "kind": "rule",
+   "line": 33,
+   "note": "Optional components: vitals, progression, element/reactions, faction, perception, hierarchical FSM, Surface-Graph navigation and steering, combat, interaction, spawn/streaming, presentation, persistence, companion/talent tree."
+  },
+  {
+   "label": "Elements are the eight forces of the Ancients",
+   "kind": "decision",
+   "line": 40,
+   "note": "Palette v2 (user decision 2026-09-26): base elements nature, earth, water, flame, frost; special celestial elements sun, moon, star."
+  },
+  {
+   "label": "Celestial elements are extremely rare and reached by evolution",
+   "kind": "rule",
+   "line": 42,
+   "note": "Sun, moon and star elements are reached only through evolution."
+  },
+  {
+   "label": "Retired element ids are rewritten when a save loads",
+   "kind": "rule",
+   "line": 44,
+   "note": "storm becomes water; light and shadow fall back to nature (Entity.LEGACY_ELEMENTS, SaveSchema.migrate_elements)."
+  },
+  {
+   "label": "ElementMatrix",
+   "kind": "system",
+   "line": 47,
+   "note": "Versioned data matrix for strengths, weaknesses, resistances, status effects, allowed combinations and bounded terrain reactions."
+  },
+  {
+   "label": "Shaders never infer or mutate an element",
+   "kind": "rule",
+   "line": 51,
+   "note": "Element evolution is a versioned recipe; gameplay state selects shader parameters."
+  },
+  {
+   "label": "Wild levels derive deterministically from world seed and spawn identity",
+   "kind": "rule",
+   "line": 54,
+   "note": "Area band, bounded world progress and deterministic variation."
+  },
+  {
+   "label": "Spawn candidate selection is deterministic across frame rate and load order",
+   "kind": "rule",
+   "line": 57,
+   "note": "Ecological profiles may use biome, moon phase, time, weather, elevation, rarity and population budget."
+  },
+  {
+   "label": "Three shared size classes: small, normal, large",
+   "kind": "rule",
+   "line": 62,
+   "note": "Each uses authored collider, range and bounded stat profiles; arbitrary scene scaling is not a gameplay size system."
+  },
+  {
+   "label": "Unchanged wild entities reconstruct, changed ones persist, unloaded ones sleep",
+   "kind": "rule",
+   "line": 68,
+   "note": "Unchanged wild entities reconstruct from stable spawn IDs; changed, unique and tamed entities persist; no offscreen physics."
+  },
+  {
+   "label": "Defeated entities stay removed, respawn with a new ID after cooldown",
+   "kind": "rule",
+   "line": 71,
+   "note": "A spawn point may create a new entity with a new ID after its data-driven cooldown."
+  },
+  {
+   "label": "Save extensions never mutate protected schema-3 or legacy saves",
+   "kind": "rule",
+   "line": 73,
+   "note": "Save extensions use a new versioned boundary."
+  },
+  {
+   "label": "Local implementation does not wait for M7",
+   "kind": "rule",
+   "line": 76,
+   "note": "Host authority, sender binding, reconnect and duplicate prevention remain explicit M7 acceptance work."
+  },
+  {
+   "label": "Phase M7",
+   "kind": "phase",
+   "line": 77,
+   "note": "Multiplayer acceptance milestone."
+  },
+  {
+   "label": "Mob foundation",
+   "kind": "system",
+   "line": 79,
+   "note": "Shared systems: MobArchetype, Entity Registry, ecological spawn profiles, hierarchical FSM, sensors, Surface-Graph routing, steering, faction matrix, sleep/reconstruction."
+  },
+  {
+   "label": "FactionMatrix",
+   "kind": "system",
+   "line": 82,
+   "note": "Faction matrix, part of the shared mob foundation."
+  },
+  {
+   "label": "AI and damage authority stay out of presentation adapters",
+   "kind": "rule",
+   "line": 82,
+   "note": "AI and damage authority do not live in animation/presentation adapters."
+  },
+  {
+   "label": "Moosling is the friendly reference Entity and companion",
+   "kind": "decision",
+   "line": 86,
+   "note": "Friendly, curious, cautious; usually nature, rare moon or star variants with subtle aura; no body-colour or size variants; no offensive attack."
+  },
+  {
+   "label": "Moosling taming, trust and talent tree",
+   "kind": "feature",
+   "line": 93,
+   "note": "All variants tameable; trust via time, calm proximity, positive interactions and food; multiple owned, one active per player; talent branches exploration, farm-help, healing."
+  },
+  {
+   "label": "ANIM-MOOS-001 Moosling K.O. clip missing",
+   "kind": "open_question",
+   "line": 98,
+   "note": "Visible K.O. remains Blocked until a dedicated reviewed clip exists."
+  },
+  {
+   "label": "Slime is the first hostile reference Entity",
+   "kind": "decision",
+   "line": 100,
+   "note": "Immediately hostile; perceives by line of sight, proximity and sound; telegraphed jump attack with damage only in the authoritative hit window; no initial loot."
+  },
+  {
+   "label": "Slime has nine elemental subtypes and three sizes",
+   "kind": "decision",
+   "line": 107,
+   "note": "27 controlled variants; element changes shader palette, resistances, attack effect and behaviour; size changes collider, range and stat curves; both derive from world seed and spawn ID."
+  },
+  {
+   "label": "SlimeMotion",
+   "kind": "system",
+   "line": 111,
+   "note": "Remains a presentation adapter; AI, damage and state authority must move into their owning components."
+  },
+  {
+   "label": "Phase M4",
+   "kind": "phase",
+   "line": 86,
+   "note": "Milestone of the Moosling reference Entity."
+  },
+  {
+   "label": "Phase M6",
+   "kind": "phase",
+   "line": 100,
+   "note": "Milestone of the Slime reference Entity."
+  },
+  {
+   "label": "Ancients",
+   "kind": "entity",
+   "line": 40,
+   "note": "Eight forces define the element palette; see narrative-and-cultures/ancients.md."
+  },
+  {
+   "label": "Entity contract status",
+   "kind": "decision",
+   "line": 3,
+   "note": "Target contract, Partially Implemented; actual state is in current-state.md."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Entity IDs are stable domain values",
+   "to": "Entity",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "Entities use optional components",
+   "to": "Entity",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Elements are the eight forces of the Ancients",
+   "to": "Ancients",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Ancients",
+   "to": "doc:Documentation/domains/narrative-and-cultures/ancients.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Celestial elements are extremely rare and reached by evolution",
+   "to": "Elements are the eight forces of the Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 42
+  },
+  {
+   "from": "Retired element ids are rewritten when a save loads",
+   "to": "class:Entity",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 45
+  },
+  {
+   "from": "ElementMatrix",
+   "to": "Elements are the eight forces of the Ancients",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 47
+  },
+  {
+   "from": "Shaders never infer or mutate an element",
+   "to": "Elements are the eight forces of the Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 51
+  },
+  {
+   "from": "Wild levels derive deterministically from world seed and spawn identity",
+   "to": "Entity",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 54
+  },
+  {
+   "from": "Spawn candidate selection is deterministic across frame rate and load order",
+   "to": "Entity",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 57
+  },
+  {
+   "from": "Three shared size classes: small, normal, large",
+   "to": "Entity",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 62
+  },
+  {
+   "from": "Unchanged wild entities reconstruct, changed ones persist, unloaded ones sleep",
+   "to": "Entity",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 68
+  },
+  {
+   "from": "Defeated entities stay removed, respawn with a new ID after cooldown",
+   "to": "Unchanged wild entities reconstruct, changed ones persist, unloaded ones sleep",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 71
+  },
+  {
+   "from": "Save extensions never mutate protected schema-3 or legacy saves",
+   "to": "Unchanged wild entities reconstruct, changed ones persist, unloaded ones sleep",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 73
+  },
+  {
+   "from": "Local implementation does not wait for M7",
+   "to": "Phase M7",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 77
+  },
+  {
+   "from": "AI and damage authority stay out of presentation adapters",
+   "to": "SlimeMotion",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 112
+  },
+  {
+   "from": "AI and damage authority stay out of presentation adapters",
+   "to": "Mob foundation",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 82
+  },
+  {
+   "from": "FactionMatrix",
+   "to": "Mob foundation",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 82
+  },
+  {
+   "from": "Moosling is the friendly reference Entity and companion",
+   "to": "Phase M4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 86
+  },
+  {
+   "from": "Moosling taming, trust and talent tree",
+   "to": "Moosling is the friendly reference Entity and companion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 93
+  },
+  {
+   "from": "ANIM-MOOS-001 Moosling K.O. clip missing",
+   "to": "Moosling is the friendly reference Entity and companion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 98
+  },
+  {
+   "from": "Slime is the first hostile reference Entity",
+   "to": "Phase M6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 100
+  },
+  {
+   "from": "Slime has nine elemental subtypes and three sizes",
+   "to": "Slime is the first hostile reference Entity",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 107
+  },
+  {
+   "from": "SlimeMotion",
+   "to": "Slime is the first hostile reference Entity",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 111
+  },
+  {
+   "from": "Entity contract status",
+   "to": "doc:Documentation/domains/entities/current-state.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 4
+  }
+ ]
+}

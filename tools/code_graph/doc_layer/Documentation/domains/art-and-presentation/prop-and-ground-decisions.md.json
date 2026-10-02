@@ -1,0 +1,339 @@
+{
+ "source": "Documentation/domains/art-and-presentation/prop-and-ground-decisions.md",
+ "sha256": "1d4c33d928f84003451ba4056b160e650950066cacaf1b30b3309afacbd55bd4",
+ "summary": "Binding user decisions on world props (look C+) and ground contact: standing ground cover per biome, mobs in the cover, no cover through structures, and metric sizing of props and creatures checked against the player.",
+ "nodes": [
+  {
+   "label": "Binding prop look C+",
+   "kind": "decision",
+   "line": 8,
+   "note": "User decision 2026-09-27: all world props follow one hand-drawn world pixel-art look at 24 px per metre (five-tone ramps, navy outline); the 2D pack props were removed the same day (backup 2026-09-27_pack_2d_props.zip)."
+  },
+  {
+   "label": "Props are scaled uniformly only",
+   "kind": "rule",
+   "line": 17,
+   "note": "Props are scaled uniformly only, never on one axis and never randomly at scatter time, so the pixel grid stays 24 px/m."
+  },
+  {
+   "label": "Standing ground cover: props and creatures stand in the grass",
+   "kind": "rule",
+   "line": 30,
+   "note": "Binding 2026-09-28: every creature and prop in cover stands IN it (feet and bases covered), no flat decal or nest on covered ground; cover bends, springs back, keeps trails and sways in stepped wind; digging leaves the biome's bare ground."
+  },
+  {
+   "label": "Free spots where water lies in every biome",
+   "kind": "rule",
+   "line": 52,
+   "note": "Binding for every biome (2026-09-29): ponds and puddles carry no cover, grown naturally; props on free ground keep a tussock round their foot."
+  },
+  {
+   "label": "Swamp ground cover: cattail reeds",
+   "kind": "decision",
+   "line": 46,
+   "note": "2026-09-29, look B: olive sedge tufts with cattail clumps (0.8-1.0 m); wet patches and about 12 % clearings stay free; swamp lake banks become mud with reeds."
+  },
+  {
+   "label": "Magic ground cover: violet grass with glowing tips",
+   "kind": "decision",
+   "line": 66,
+   "note": "2026-09-29, look C: violet grass on flagstones, rift joints kept free, pale glowing tips on about one tuft in eight, about 0.4 m; built now, grows when the generator makes magic ground."
+  },
+  {
+   "label": "Snow ground cover: continuous layer with hills and tracks",
+   "kind": "decision",
+   "line": 84,
+   "note": "2026-09-29, look C: one continuous noise-hill layer up to about 0.4 m over a 0.14 m base; tracks drift shut in 30 s, landing presses a crater, snow dust."
+  },
+  {
+   "label": "Desert ground cover: thin sand and shallow prints",
+   "kind": "decision",
+   "line": 99,
+   "note": "2026-09-29, look A: thin sand layer (~5 cm, waves up to ~12 cm), shallow prints that drift shut in 30 s, sparse dry straw tufts; deeper drifts rejected because they would bury the feet."
+  },
+  {
+   "label": "Stone ground cover: moss on the moss, gravel in the joints",
+   "kind": "decision",
+   "line": 111,
+   "note": "2026-09-29, look A medium, stiff with grains: moss follows a world-noise field and the painted moss, gravel collects in joints and cracks, no sinking and no prints."
+  },
+  {
+   "label": "Ash fields cover: slag, embers, charred scrub",
+   "kind": "decision",
+   "line": 129,
+   "note": "2026-10-01: slag with embers mixed with patches of charred scrub on a thin soft ash layer that takes shallow footprints; glowing cracks and rock next to lava stay bare."
+  },
+  {
+   "label": "Every mob stands in the cover and leaves prints",
+   "kind": "rule",
+   "line": 139,
+   "note": "Binding 2026-09-30: all mobs, including every future mob, leave prints in snow and sand and push the cover like the player; creatures keep the body on the ground and lift only their sprite."
+  },
+  {
+   "label": "Mob sinks at most a quarter of its height in snow",
+   "kind": "decision",
+   "line": 144,
+   "note": "User chose sink a share: every creature sinks at most a quarter of its height (slime a tenth), snow dips into a bowl; the slime's real sun shadow falls into the hollow."
+  },
+  {
+   "label": "No cover grows through structures",
+   "kind": "rule",
+   "line": 151,
+   "note": "Binding 2026-09-29: ground cover, snow and sand never grow through player-built pieces, floors or rugs, for every current and future cover; removing a structure lets it grow back."
+  },
+  {
+   "label": "Props show at rendered size with square texels",
+   "kind": "rule",
+   "line": 165,
+   "note": "Binding: texel rows are pixel_size / cos(elevation) tall (WorldPropScatter.row_metres), also in wind shader, nests and rim tufts. New props, pieces and creatures use real metric size, checked on the prop stage (factor 1 +- 0.15)."
+  },
+  {
+   "label": "Rifthollow frame is 3.4 m so it reads as 1.75 m",
+   "kind": "decision",
+   "line": 172,
+   "note": "One 192 px frame is 3.4 m (player.gd VISUAL_LOGICAL_HEIGHT, godot_export.py GAME_FRAME_METRES); camera zoom default 21 (range 14.5-24, step 1.2) keeps the screen size."
+  },
+  {
+   "label": "Creature sizes beside the player",
+   "kind": "decision",
+   "line": 189,
+   "note": "Fox about 0.9 m (juvenile 0.63 m), moosling about 0.9 m, slimes 0.5/0.7/1.0 m; bodies, grass push, shadows, ledge guard and taming prompt follow size; contact reach follows body (slime lunge touches at both radii plus 0.27 m); creatures keep finer texels until A7."
+  },
+  {
+   "label": "Calm wander pace follows creature size",
+   "kind": "decision",
+   "line": 195,
+   "note": "Fox 0.75 to 0.3 m/s and moosling 1.1 to 0.58 m/s calm pace; flee, pounce, catch-up, companion follow speed and slime hops stay; moosling flee and follow walk plays at the 3.5x animation cap until the A7 re-render."
+  },
+  {
+   "label": "Player attacks reach from the target's edge",
+   "kind": "decision",
+   "line": 207,
+   "note": "Punch reaches 1.04 m and rift slash 1.94 m beyond a slime's body; smaller slimes are hit from closer."
+  },
+  {
+   "label": "Prop stage",
+   "kind": "tool",
+   "line": 161,
+   "note": "game/tests/capture_prop_stage.gd: fast prop-only stage for size checks against the player; report artifacts/prop-stage/<tag>_sizes.txt."
+  },
+  {
+   "label": "WorldPropScatter",
+   "kind": "system",
+   "line": 167,
+   "note": "Exposes row_metres for the square-texel prop quad rule."
+  },
+  {
+   "label": "GroundCoverField",
+   "kind": "system",
+   "line": 193,
+   "note": "Holds PUSH_RADIUS_META, the grass push radius that follows creature size."
+  },
+  {
+   "label": "Volcano biome",
+   "kind": "entity",
+   "line": 79,
+   "note": "New biome still to build after snow, desert and stone; reference is the ash beetle and the fantasy biome style sheet for the ash fields."
+  },
+  {
+   "label": "Phase A4.7",
+   "kind": "phase",
+   "line": 108,
+   "note": "Terrain session: stream beds stay free of every cover; paints the stone ground moss; swamp mud banks built in its generator package."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 214,
+   "note": "Re-renders fox and moosling at the player's pixel density with longer walk/flee strides."
+  },
+  {
+   "label": "Phase A4.5",
+   "kind": "phase",
+   "line": 185,
+   "note": "Furniture work package: bed on four posts, floor lamp of 1.5 m."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 172,
+   "note": "The player character, read as a roughly 1.75 m figure beside props."
+  },
+  {
+   "label": "Furniture stands on its own floor metrics",
+   "kind": "decision",
+   "line": 185,
+   "note": "Bed on four posts (frame 0.2 m above the floor, mattress top 0.35 m for the approved sleep clips); the lamp is a floor lamp of 1.5 m."
+  }
+ ],
+ "edges": [
+  {
+   "from": "code:tools/blender_pixel/props/world_props.py",
+   "to": "Binding prop look C+",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Props are scaled uniformly only",
+   "to": "Binding prop look C+",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Standing ground cover: props and creatures stand in the grass",
+   "to": "doc:docs/pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "Free spots where water lies in every biome",
+   "to": "Standing ground cover: props and creatures stand in the grass",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 52
+  },
+  {
+   "from": "Swamp ground cover: cattail reeds",
+   "to": "Standing ground cover: props and creatures stand in the grass",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 46
+  },
+  {
+   "from": "Magic ground cover: violet grass with glowing tips",
+   "to": "Standing ground cover: props and creatures stand in the grass",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 66
+  },
+  {
+   "from": "Snow ground cover: continuous layer with hills and tracks",
+   "to": "Standing ground cover: props and creatures stand in the grass",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 84
+  },
+  {
+   "from": "Desert ground cover: thin sand and shallow prints",
+   "to": "Standing ground cover: props and creatures stand in the grass",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 99
+  },
+  {
+   "from": "Stone ground cover: moss on the moss, gravel in the joints",
+   "to": "Standing ground cover: props and creatures stand in the grass",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 111
+  },
+  {
+   "from": "Ash fields cover: slag, embers, charred scrub",
+   "to": "Standing ground cover: props and creatures stand in the grass",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 129
+  },
+  {
+   "from": "Every mob stands in the cover and leaves prints",
+   "to": "Standing ground cover: props and creatures stand in the grass",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 139
+  },
+  {
+   "from": "Mob sinks at most a quarter of its height in snow",
+   "to": "Every mob stands in the cover and leaves prints",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 144
+  },
+  {
+   "from": "No cover grows through structures",
+   "to": "Standing ground cover: props and creatures stand in the grass",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 151
+  },
+  {
+   "from": "Magic ground cover: violet grass with glowing tips",
+   "to": "Volcano biome",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 79
+  },
+  {
+   "from": "WorldPropScatter",
+   "to": "Props show at rendered size with square texels",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 167
+  },
+  {
+   "from": "Props show at rendered size with square texels",
+   "to": "Prop stage",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 161
+  },
+  {
+   "from": "Creature sizes beside the player",
+   "to": "Prop stage",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 189
+  },
+  {
+   "from": "Rifthollow frame is 3.4 m so it reads as 1.75 m",
+   "to": "code:game/scripts/gameplay/player.gd",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 173
+  },
+  {
+   "from": "Rifthollow frame is 3.4 m so it reads as 1.75 m",
+   "to": "code:tools/blender_pixel/godot_export.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 174
+  },
+  {
+   "from": "Rifthollow frame is 3.4 m so it reads as 1.75 m",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 172
+  },
+  {
+   "from": "Creature sizes beside the player",
+   "to": "GroundCoverField",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 193
+  },
+  {
+   "from": "Creature sizes beside the player",
+   "to": "Phase A7",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 214
+  },
+  {
+   "from": "Desert ground cover: thin sand and shallow prints",
+   "to": "Phase A4.7",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 108
+  },
+  {
+   "from": "Furniture stands on its own floor metrics",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 185
+  }
+ ]
+}

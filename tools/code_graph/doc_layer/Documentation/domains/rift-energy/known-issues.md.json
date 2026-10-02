@@ -1,0 +1,28 @@
+{
+ "source": "Documentation/domains/rift-energy/known-issues.md",
+ "sha256": "18220d70de2baebffec255aa5dcda77250ce41b9b3660b2b14e557c28d3132ba",
+ "summary": "Open rift-energy issues: no gameplay runtime documented here, costs, cooldowns and overuse consequences undefined.",
+ "nodes": [
+  {
+   "label": "No rift-energy gameplay runtime, body glow and HUD slot are presentation only",
+   "kind": "open_question",
+   "line": 5,
+   "note": "RPG-001, Planned (this page predates the A2 rift tool, see rift-focus.md)."
+  },
+  {
+   "label": "Rift-energy costs, cooldowns and overuse consequences are undefined",
+   "kind": "open_question",
+   "line": 6,
+   "note": "RPG-002, Planned."
+  }
+ ],
+ "edges": [
+  {
+   "from": "No rift-energy gameplay runtime, body glow and HUD slot are presentation only",
+   "to": "doc:Documentation/domains/rift-energy/tool-designs/rift-focus.md",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 5
+  }
+ ]
+}

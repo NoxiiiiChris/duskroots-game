@@ -1,0 +1,168 @@
+{
+ "source": "Documentation/domains/world-building/current-state.md",
+ "sha256": "2e360e864b6b19bb3dfbabd0f41345fc1c2224779b9f8eb7c8b8a7b41249f697",
+ "summary": "Current state of world building: the A4 structure layer (not merged at 2026-09-27) plus the Codex-era R1/R3/R4 foundations and their limits.",
+ "nodes": [
+  {
+   "label": "Phase A4",
+   "kind": "phase",
+   "line": 3,
+   "note": "2026-09-27: building beyond terrain on branch claude/elegant-davinci-15e1f0, not merged yet at that date; decisions in plan/base-and-housing.md section 7.1, evidence in progress/alpha-a4.md."
+  },
+  {
+   "label": "Structure layer on the 0.5 m column grid",
+   "kind": "system",
+   "line": 4,
+   "note": "Pieces and plates with own region files."
+  },
+  {
+   "label": "Headless structure authority",
+   "kind": "system",
+   "line": 6,
+   "note": "Costs, support, plots with trust protection, echo, respawn."
+  },
+  {
+   "label": "Room recognition and artefact panels",
+   "kind": "feature",
+   "line": 7,
+   "note": "Room recognition for homes plus rift-core, chest and fusion artefact panels."
+  },
+  {
+   "label": "R1 neutral collision-bearing WorldRoot",
+   "kind": "decision",
+   "line": 26,
+   "note": "Populated valley replaced by a neutral collision-bearing WorldRoot; no houses, props, crops or fixture actors; legacy station interactions rejected."
+  },
+  {
+   "label": "R3 typed address, surface and connector contracts",
+   "kind": "system",
+   "line": 32,
+   "note": "Typed address/surface/connector/descriptor contracts, bridge/ramp traversal, height-aware picking, local diagnostic mutation; not production construction, persistence or M7 authority."
+  },
+  {
+   "label": "Production construction and mutation persistence are Planned",
+   "kind": "open_question",
+   "line": 24
+  },
+  {
+   "label": "Phase R4",
+   "kind": "phase",
+   "line": 11,
+   "note": "Status Partially Implemented as of 2026-09-12; isolated data-only contracts, no building or mutation behaviour; surfaces non-traversable until a contour/collision contract is qualified."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Structure layer on the 0.5 m column grid",
+   "to": "Phase A4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "Headless structure authority",
+   "to": "Phase A4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "Room recognition and artefact panels",
+   "to": "Phase A4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 7
+  },
+  {
+   "from": "class:StructureLayer",
+   "to": "Structure layer on the 0.5 m column grid",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 4
+  },
+  {
+   "from": "class:StructureAuthority",
+   "to": "Headless structure authority",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 6
+  },
+  {
+   "from": "class:HousingRooms",
+   "to": "Room recognition and artefact panels",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 7
+  },
+  {
+   "from": "class:CorePanel",
+   "to": "Room recognition and artefact panels",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 8
+  },
+  {
+   "from": "class:ChestPanel",
+   "to": "Room recognition and artefact panels",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 8
+  },
+  {
+   "from": "class:FusionPanel",
+   "to": "Room recognition and artefact panels",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 8
+  },
+  {
+   "from": "Phase A4",
+   "to": "doc:Documentation/plan/base-and-housing.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "Phase A4",
+   "to": "doc:Documentation/progress/alpha-a4.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "class:WorldRoot",
+   "to": "R1 neutral collision-bearing WorldRoot",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 26
+  },
+  {
+   "from": "class:WorldAddress",
+   "to": "R3 typed address, surface and connector contracts",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 32
+  },
+  {
+   "from": "class:Surface",
+   "to": "R3 typed address, surface and connector contracts",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 32
+  },
+  {
+   "from": "class:SurfaceConnector",
+   "to": "R3 typed address, surface and connector contracts",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 32
+  },
+  {
+   "from": "class:TileDescriptor",
+   "to": "R3 typed address, surface and connector contracts",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 32
+  }
+ ]
+}
