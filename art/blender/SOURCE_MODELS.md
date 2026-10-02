@@ -41,3 +41,24 @@ decision 2026-09-27: split per object, decimated, committed via Git LFS
 
 Both creature GLBs face their front along glTF +Z (Blender -Y after import, South in
 the pipeline) like the slime; verify on the first clay turnaround.
+
+## Self-modelled prop sets (no external original)
+
+World props batch 1 (user 2026-10-01/02) is modelled in Blender from
+primitives, so there is no original file in the archive and no Meshy credits
+were spent. Both GLBs are in Git LFS, each with `<set>_split.json` and pattern
+textures in `source/tex/`; a rebuild writes them again from the tools below.
+
+| GLB | sha256 | Size | Objects | Built by | Used for |
+|---|---|---|---|---|---|
+| `art/blender/props/ruins/source/ruins_split.glb` | `277fa704278018e45f8b694070fedc49d1904f0745e016501074176726556766` | 2.9 MB | 29 (at most 4,858 triangles each) | `tools/blender_pixel/props/ruin_props.py` with `ruin_models.py` | pillar kit, rubble, arch, rune gate, plaza, pedestal and wall pieces (`ruin_*` props) |
+| `art/blender/props/flora/source/flora_split.glb` | `5dd54febac3474f2a5ec0e1de1ed95c5e4f340bf6693670be2d115e82f18e77b` | 1.0 MB | 12 (at most 3,360 triangles each) | `tools/blender_pixel/props/flora_props.py` | flower clumps, ferns, leafy plants and round bushes (`flora_*` props) |
+
+The furniture GLB (`art/blender/props/furniture/source/furniture_split.glb`) is
+built the same way, with the shared modelling kit
+`tools/blender_pixel/props/model_kit.py`.
+
+The user's four reference images for this batch (third-party style and shape
+references only: nothing copied, traced or shipped) are archived read-only in
+`~/Desktop/Duskroot_Archive/source_models/2026-10-01_world_props_references/`
+with a `SHA256SUMS` file.

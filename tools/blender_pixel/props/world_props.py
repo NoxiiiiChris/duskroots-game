@@ -109,7 +109,7 @@ TRUNK_MAX_SHARE = 0.45
 FOOT_M = 0.1
 BOUNCE_M = 0.3
 GROUND = {"moss": (84, 128, 58), "swamp": (91, 93, 34), "snow": (203, 216, 238),
-          "sand": (212, 155, 85), "bare": (123, 121, 133)}
+          "sand": (212, 155, 85), "bare": (123, 121, 133), "ash": (48, 45, 58), "magic": (74, 58, 130)}
 
 # Biome caps on rocks: colour, share of up-facing pixels and the biomes.
 CAP_UP = 0.62             # world normal z above which a face counts as "up"
@@ -119,10 +119,15 @@ CAPS = {
     "snow": {"colour": (226, 236, 246), "cover": 0.95, "biomes": ["snow"]},
     "sand": {"colour": (206, 180, 124), "cover": 0.45, "biomes": ["desert"]},
     "bare": {"colour": None, "cover": 0.0, "biomes": ["stone", "magic"]},
+    # Ash dust and the magic biome's violet moss: ruins only (prop_sets.py,
+    # their biomes from the registry's biome table); the rocks keep ROCK_CAPS.
+    "ash": {"colour": (74, 70, 84), "cover": 0.6},
+    "magic": {"colour": (98, 80, 163), "cover": 0.75},
 }
+ROCK_CAPS = ["moss", "swamp", "snow", "sand", "bare"]
 CRYSTAL_GREYS = [(58, 62, 78), (104, 110, 128), (158, 166, 184), (206, 214, 228), (240, 244, 252)]
 BIOME_FORCE = {"grass": "nature", "grove": "nature", "forest": "nature", "swamp": "nature", "magic": "nature",
-               "stone": "earth", "beach": "water", "desert": "flame", "snow": "frost"}
+               "stone": "earth", "beach": "water", "desert": "flame", "snow": "frost", "ash": "flame"}
 
 # User decisions 2026-09-27: tree heights like the pack, tree biomes.
 TREES = {
@@ -631,8 +636,13 @@ def crystal_cleanup(px: dict) -> set:
 
 
 def stylise(px: dict, size: int, depth_m: float, cap: str | None, salt: str, category: str = "rock",
-             glow: str | None = None, height_m: float = 1.0):
-    """Look C+ plus the optional biome cap. Returns (art, crystal pixels)."""
+             glow: str | None = None, height_m: float = 1.0, look: dict | None = None):
+    """Look C+ plus the optional biome cap. Returns (art, crystal pixels).
+    `look` adapts it to hewn stone (prop_sets.HEWN_LOOK): "ramp_of" (colour ->
+    five tones) replaces the category's ramp, "light_cuts" (three light
+    values) the light quantiles, "line_m" the depth jump of a fine seam; a
+    pixel's "capable" flag replaces the grey test for caps."""
+    look = look or {}
     from PIL import Image
     pixels = list(px)
     stone = category in ("rock", "trace")
@@ -645,9 +655,9 @@ def stylise(px: dict, size: int, depth_m: float, cap: str | None, salt: str, cat
     for i in set(index):
         members = sorted((px[p]["albedo"] for p, k in zip(pixels, index) if k == i), key=luma)
         bases[i] = material_base(members[len(members) // 2])
-    ramps = {k: stone_ramp(c) if stone else ramp(c) for k, c in bases.items()}
+    ramps = {k: look.get("ramp_of", stone_ramp if stone else ramp)(c) for k, c in bases.items()}
     values = sorted(px[p]["light"] for p in pixels)
-    cut = [values[int(len(values) * q)] for q in (STONE_CUTS if stone else CUTS)]
+    cut = look.get("light_cuts") or [values[int(len(values) * q)] for q in (STONE_CUTS if stone else CUTS)]
     lum = {p: luma(px[p]["albedo"]) for p in pixels}
     crystal = crystal_cleanup(px) if category == "rock" else set()
     glowing = {p for p in pixels if glow and glow_zone(px[p]["albedo"], glow)}
@@ -676,7 +686,7 @@ def stylise(px: dict, size: int, depth_m: float, cap: str | None, salt: str, cat
             tone = max(2, tone)
         elif p in crystal:
             tones = CRYSTAL_GREYS
-        elif cap_ramp and grey(px[p]["albedo"]) and px[p]["up"] > CAP_UP \
+        elif cap_ramp and px[p].get("capable", grey(px[p]["albedo"])) and px[p]["up"] > CAP_UP \
                 and noise(x, y, salt) < cap_spec["cover"] * min(1.0, (px[p]["up"] - CAP_UP) / 0.2 + 0.4):
             tones = cap_ramp
             tone = max(2, tone)
@@ -684,7 +694,7 @@ def stylise(px: dict, size: int, depth_m: float, cap: str | None, salt: str, cat
         out[p] = tones[tone] + (255,)
     art = fold_lone(art, pixels, glowing)
     out = art.load()
-    jump = (STONE_LINE_M if stone else LINE_M) / max(depth_m, 0.01)
+    jump = look.get("line_m", STONE_LINE_M if stone else LINE_M) / max(depth_m, 0.01)
     deep = LINE_M / max(depth_m, 0.01)
     for p in pixels:
         x, y = p
@@ -848,7 +858,7 @@ def post(jobs: list[dict]) -> None:
             bark(px)
         depth = depth_fields(px, info, job["height"])
         if category == "rock":
-            caps = ["moss", "swamp"] if i in GROUPS else (["bare", "snow"] if job.get("crystal") else list(CAPS))
+            caps = ["moss", "swamp"] if i in GROUPS else (["bare", "snow"] if job.get("crystal") else ROCK_CAPS)
         else:
             caps = [None]
         for cap in caps:

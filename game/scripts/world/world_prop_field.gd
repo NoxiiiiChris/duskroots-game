@@ -2,7 +2,7 @@ class_name WorldPropField
 extends RefCounted
 ## Props and world finds of the resident chunks (split out of
 ## GeneratedWorld in A4.5): placing the scatter, rift remnants, shape
-## splinters and Ancient traces on their chunk's ground (job by job), the
+## splinters, Ancient traces and ruins on their chunk's ground (job by job), the
 ## columns solid props block for edits, the dissolvable ones by key and
 ## column, dropping dissolved ones, cover plants hidden by edits, and props
 ## an undo brings back once their ground is re-meshed.
@@ -36,16 +36,23 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 		_chunk_props[key] = []
 		_chunk_keys[key] = []
 	var chunk := Vector2i(coord.x,coord.y)
+	var ruins: Array[Dictionary] = []
+	var sites: Array[Vector2] = []
+	# An undo (`only`) leaves the ruins alone: they never dissolve, and the
+	# props it brings back stood clear of them before.
+	if only.is_empty():
+		# No ruin piece stands in the spawn clearing (the scatter keeps it free itself).
+		ruins.assign(RuinSites.pieces(world.runtime.seed,_field(),world.props,coord,RuinSites.PIECE_CLEAR+RuinSites.TREE_CROWN).filter(
+			func(piece: Dictionary) -> bool: return Vector2(piece.x-world.spawn_anchor.x,piece.z-world.spawn_anchor.z).length()>=GeneratedWorld.SPAWN_CLEARING_METRES))
+		sites = RuinSites.sites_near(world.runtime.seed,_field(),world.props,coord)
 	for candidate: Dictionary in WorldPropScatter.candidates(world.runtime.seed,world.props,coord,world.spawn_anchor,GeneratedWorld.SPAWN_CLEARING_METRES,_prop_biome,_spacing_biome):
 		if not only.is_empty() and not only.has(str(candidate.key)): continue
 		world.queue_job("prop",key,func() -> void:
 			# Dissolved props never regrow (A3).
 			if world.edits.is_removed(chunk,str(candidate.key)): return
-			if in_clearing(candidate.x,candidate.z) or not world.is_open_ground(candidate.x,candidate.z): return
-			# Nothing grows under a plate.
-			if not world.structures.plate_levels(TerrainEdits.column_at(candidate.x,candidate.z)).is_empty(): return
-			var hit := world.terrain_ray(candidate.x,candidate.z)
-			if hit.is_empty() or hit.collider!=body: return
+			if RuinSites.keeps_clear(sites,ruins,candidate.x,candidate.z,candidate.prop.category=="tree"): return
+			var hit := _standing_hit(body,candidate.x,candidate.z)
+			if hit.is_empty(): return
 			# Children of the chunk body, so eviction frees them with their ground.
 			var prop := WorldPropScatter.build(candidate,hit.position.y)
 			var leaves := TreeLeafEmitter.create(candidate.prop,world.props,str(world.cell_at(candidate.x,candidate.z).get("biome","")),candidate.x,candidate.z)
@@ -58,10 +65,9 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 	var remnant := WorldRemnants.candidate(world.runtime.seed,coord)
 	if not remnant.is_empty() and (only.is_empty() or only.has(remnant.key)) and not world.edits.is_removed(chunk,remnant.key):
 		world.queue_job("remnant",key,func() -> void:
-			if in_clearing(remnant.x,remnant.z) or not world.is_open_ground(remnant.x,remnant.z): return
-			if not world.structures.plate_levels(TerrainEdits.column_at(remnant.x,remnant.z)).is_empty(): return
-			var hit := world.terrain_ray(remnant.x,remnant.z)
-			if hit.is_empty() or hit.collider!=body: return
+			if RuinSites.keeps_clear(sites,ruins,remnant.x,remnant.z): return
+			var hit := _standing_hit(body,remnant.x,remnant.z)
+			if hit.is_empty(): return
 			remnant["ancient"] = WorldRemnants.ancient_for(str(world.cell_at(remnant.x,remnant.z).get("biome","")))
 			var node := RiftFx.make_remnant(remnant.kind,int(remnant.seed),str(AncientRegistry.data(remnant.ancient).get("force","")))
 			node.position = hit.position-body.global_position
@@ -73,9 +79,9 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 	var splinter := WorldRemnants.splinter_candidate(world.runtime.seed,coord)
 	if not splinter.is_empty() and (only.is_empty() or only.has(splinter.key)) and not world.edits.is_removed(chunk,splinter.key):
 		world.queue_job("splinter",key,func() -> void:
-			if in_clearing(splinter.x,splinter.z) or not world.is_open_ground(splinter.x,splinter.z): return
-			var hit := world.terrain_ray(splinter.x,splinter.z)
-			if hit.is_empty() or hit.collider!=body: return
+			if RuinSites.keeps_clear(sites,ruins,splinter.x,splinter.z): return
+			var hit := _standing_hit(body,splinter.x,splinter.z,false)
+			if hit.is_empty(): return
 			var node := RiftFx.make_remnant("splinter",int(splinter.seed))
 			node.position = hit.position-body.global_position
 			node.scale = Vector3.ONE*0.6
@@ -83,13 +89,21 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 			body.add_child(node)
 			_register_prop(key,{"key":splinter.key,"node":node,"prop":{},"chunk":chunk,
 				"columns":[TerrainEdits.column_at(splinter.x,splinter.z)],"remnant":splinter}))
+	# Ruins (protected: they block edits under their foot and never dissolve).
+	for piece: Dictionary in ruins:
+		if not piece.own: continue
+		world.queue_job("ruin",key,func() -> void:
+			var hit := _standing_hit(body,piece.x,piece.z)
+			if hit.is_empty(): return
+			body.add_child(WorldPropScatter.build(piece,hit.position.y))
+			_claim_prop_columns(key,piece))
 	# Ancient trace sites: only once their pipeline art is in the catalogue.
 	var trace := WorldRemnants.trace_candidate(world.runtime.seed,coord,_spacing_biome)
 	if only.is_empty() and not trace.is_empty() and not world.props.by_id(trace.prop_id).is_empty() and not world.edits.is_removed(chunk,trace.key):
 		world.queue_job("trace",key,func() -> void:
-			if in_clearing(trace.x,trace.z) or not world.is_open_ground(trace.x,trace.z): return
-			var hit := world.terrain_ray(trace.x,trace.z)
-			if hit.is_empty() or hit.collider!=body: return
+			if RuinSites.keeps_clear(sites,ruins,trace.x,trace.z): return
+			var hit := _standing_hit(body,trace.x,trace.z,false)
+			if hit.is_empty(): return
 			var prop: Dictionary = world.props.by_id(trace.prop_id)
 			var node := WorldPropScatter.build({"prop":prop,"x":trace.x,"z":trace.z,"flip":false,"key":trace.key,
 				"biome":str(world.cell_at(trace.x,trace.z).get("biome",""))},hit.position.y)
@@ -97,15 +111,30 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 			AncientTrace.attach(node,str(trace.ancient),sprite_height)
 			body.add_child(node))
 
-## Solid props block edits on the columns under their foot (returned).
+## The terrain hit under (x, z) where something may stand on this chunk:
+## open ground outside the clearings, on the chunk's own body and, with
+## `plates`, not under a plate (nothing grows there). {} elsewhere.
+func _standing_hit(body: StaticBody3D, x: float, z: float, plates := true) -> Dictionary:
+	if in_clearing(x,z) or not world.is_open_ground(x,z): return {}
+	if plates and not world.structures.plate_levels(TerrainEdits.column_at(x,z)).is_empty(): return {}
+	var hit := world.terrain_ray(x,z)
+	return hit if not hit.is_empty() and hit.collider==body else {}
+
+## Solid props block edits on the columns under their foot (returned: the
+## disc round their footprint, which may lie beside the anchor), and so does
+## every ruin piece (protected), however small.
 func _claim_prop_columns(key: String, candidate: Dictionary) -> Array:
 	var claimed := []
 	var prop: Dictionary = candidate.prop
 	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
-	var radius := maxf(float(prop.get("collision_radius",0.0)),footprint.length()*0.5)
-	if radius<=0.0: return claimed
+	# Paving is a disc as wide as its footprint, a box reaches to its corners.
+	var reach := footprint.x*0.5 if prop.get("flat",false) else footprint.length()*0.5
+	var radius := maxf(float(prop.get("collision_radius",0.0)),reach)
+	if radius<=0.0 and prop.category!=RuinSites.CATEGORY: return claimed
 	radius = maxf(radius,MIN_PROP_RADIUS)
-	var centre := Vector2(candidate.x,candidate.z)
+	var offset := WorldPropScatter.footprint_offset(prop,candidate.flip)
+	var shift := Vector3(offset.x,0.0,offset.y).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
+	var centre := Vector2(candidate.x+shift.x,candidate.z+shift.z)
 	var low := TerrainEdits.column_at(centre.x-radius,centre.y-radius)
 	var high := TerrainEdits.column_at(centre.x+radius,centre.y+radius)
 	for y in range(low.y,high.y+1):
@@ -188,13 +217,18 @@ func _prop_biome(x: float, z: float) -> String:
 var _spacing_field: TerracedWorldGenerator.Field
 
 func _spacing_biome(x: float, z: float) -> String:
-	# One cached field (noise setup is costly); dropped when its memo grows large.
+	var field := _field()
+	# Climate only: no levels, streams or landmarks are needed for the biome.
+	var cx := floori(x/field.metres)
+	var cy := floori(z/field.metres)
+	return "" if field.is_water(cx,cy) or field.bank(cx,cy) else field.climate(cx,cy)
+
+## One cached field of the natural terrain (noise setup is costly); dropped
+## when its memo grows large.
+func _field() -> TerracedWorldGenerator.Field:
 	if _spacing_field==null or _spacing_field.shapes.size()+_spacing_field.smooths.size()>60000:
 		_spacing_field = TerracedWorldGenerator.Field.new(world.runtime.generator)
-	# Climate only: no levels, streams or landmarks are needed for the biome.
-	var cx := floori(x/_spacing_field.metres)
-	var cy := floori(z/_spacing_field.metres)
-	return "" if _spacing_field.is_water(cx,cy) or _spacing_field.bank(cx,cy) else _spacing_field.climate(cx,cy)
+	return _spacing_field
 
 func in_clearing(x: float, z: float) -> bool:
 	for clearing: Array in clearings:

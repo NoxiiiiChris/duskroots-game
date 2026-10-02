@@ -7,7 +7,8 @@
         1.66,
         0.87
       ],
-      "height": 0.87
+      "height": 0.87,
+      "triangles": 328
     },
     {
       "id": "furniture_table",
@@ -16,7 +17,8 @@
         1.0,
         0.75
       ],
-      "height": 0.75
+      "height": 0.75,
+      "triangles": 108
     },
     {
       "id": "furniture_chair",
@@ -25,7 +27,8 @@
         0.42,
         1.0
       ],
-      "height": 1.0
+      "height": 1.0,
+      "triangles": 108
     },
     {
       "id": "furniture_lamp",
@@ -34,7 +37,8 @@
         0.351,
         1.5
       ],
-      "height": 1.5
+      "height": 1.5,
+      "triangles": 180
     }
   ]
 }

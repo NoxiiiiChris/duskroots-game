@@ -13,7 +13,7 @@ Status:
 - **new**: needs a new master-plan row (prompt), generation, review, import and a hook.
 - **todo**: a technical task, no new audio.
 
-Last check: 2026-10-01 (Sylvaroth on the Ancient test stage: 17 events generated, reviewed, imported and cued per pose; Rifthollow movement batch: wade step, swim stroke, tread, dissolve and assemble generated and wired, stagger, knockback, death and respawn keep their sounds).
+Last check: 2026-10-02 (world props batch 1: ruins and nature fillers add the rune hum (one hum for all biomes, generation waits for the user's release) and stone steps on the plaza (follow-up task); no sound generated or wired). Before: 2026-10-01 (Sylvaroth on the Ancient test stage: 17 events generated, reviewed, imported and cued per pose; Rifthollow movement batch: wade step, swim stroke, tread, dissolve and assemble generated and wired, stagger, knockback, death and respawn keep their sounds).
 
 ## 1. Waiting for their feature
 
@@ -38,6 +38,8 @@ Last check: 2026-10-01 (Sylvaroth on the Ancient test stage: 17 events generated
 | Lamps switchable | `sfx_bld_lamp_on/off`, `sfx_bld_crystal_lamp_on`; lantern crackle loop at night | wire + new | Only once lamps can be toggled |
 | Furniture batch 3/4 | fireplace/stove crackle loop, well bucket, wheelbarrow | new | Anchored loops for fireplaces |
 | Rift spots, remnants (A3 world) | `sfx_mys_rift_pulse`, `sfx_mys_remnant` | wire | Positional emitters for the nearest remnants/rift sites |
+| World props batch 1: ruins (rune gate, crystal pedestals) | quiet hum loop of the glowing runes and crystals (user 2026-10-01: "leises Summen") | new | Anchored loop at the nearest glowing ruin pieces (`WorldPropScatter` props with a crystal mask, category `ruin`); one neutral, warm hum for all biomes (user 2026-10-02); generation waits for the user's release |
+| World props batch 1: ruin plaza | stone footsteps on the paving (`sfx_step_*` stone family) | wire | `GroundSurface` answers stone where `GroundCoverProps.on_paving` is true; a follow-up task after world props batch 1 (user 2026-10-02: yes, not in that package) |
 | Fireflies / butterflies / world props (queue 4) | soft night insect shimmer near fireflies, tree creak in wind | new | Only if the props arrive |
 | U1–U3 transitions (§16.8) | one rift-transition cue (open / close), respawn rift pull | new | One shared cue for every transition (plan: one rift style) |
 | Swimming (when deep water becomes swimmable) | dive, surface | new | Strokes (`sfx_step_swim`) and treading (`sfx_step_tread`) exist and are wired to the swim gait (2026-10-01); the mechanic is parked with the user |

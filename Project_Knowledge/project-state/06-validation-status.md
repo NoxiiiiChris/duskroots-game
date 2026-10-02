@@ -42,6 +42,36 @@
   performance check followed (below); the stone moss shader's cost moved to
   the final test before the alpha release. Details:
   [alpha-a47-terrain.md](../../Documentation/progress/alpha-a47-terrain.md).
+- World props batch 1, ruins and nature fillers (2026-10-02, branch
+  `claude/funny-meitner-fd2c73`, uncommitted at the time of writing):
+  - Prop stage size check (`capture_prop_stage.gd`, presets `ruins`,
+    `ruins_gate`, `ruins_walls`, `ruins_turns`, `flora`): factor 0.99 to 1.01
+    for every tested ruin and plant (the player reads 1.75 m).
+  - In the real game (seed 1, `capture_ruin_sites.gd`): all four site layouts
+    and three groups stand; the gate passage is free and its legs solid
+    (collision probe) in grass, desert, snow and stone; no cover grows
+    through the plaza in grass, desert, snow and stone
+    (`capture_cover_props.gd`).
+  - Survey over seeds 1, 2, 3 on a 1.4 km square (`capture_ruin_sites.gd
+    --stats`): 19 to 21 standing sites of 23 to 26 ruin regions (about one
+    site per 325 m), 36 to 67 groups on a 656 m square (about one per 100 m).
+  - Stage captures (`--stage=<biome>`) for grass, desert, snow, stone,
+    swamp, ash and magic: every layout stands, the gate probe reads passage
+    free, leg blocked in each.
+  - Cover check of the ruins' first turns per biome
+    (`capture_cover_props.gd`): grass, snow, desert, ash and swamp pass, no
+    cover grows through the plaza (0 to 1 %); in stone three rubble pieces
+    failed (foot 30 to 45 %) and were then seated in the ground: seat check
+    `contour_seat.py --ids ruin_rubble --strict` exits 0 (140 of 140
+    SEATED).
+  - Three Sonnet code reviews, findings fixed.
+  - Open: the stone cover check of the seated rubble (all 20 bare variants)
+    with its control runs and the prop stage size check of the rubble (the
+    world start hit its 10 s fail-safe under the load of other sessions on
+    2026-10-02), and the user's density review.
+  - Known cost, left for the final performance test: the search for a
+    site's ground reads a few hundred terrain cells on the main thread once
+    per site (measured 45 to 110 ms under machine load, cached afterwards).
 - A4.5 follow-ups (2026-09-29): prop stage `capture_prop_stage.gd` presets
   `furniture` and `world` on factor 1 ± 0.15, `creatures` on the target
   heights (0.51 / 0.69 / 1.00 / 0.89 / 0.90 / 0.61 m);

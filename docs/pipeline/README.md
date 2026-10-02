@@ -527,6 +527,97 @@ python3 tools/blender_pixel/props/furniture_props.py build [--post-only] [--only
 Godot --path game --script res://tests/capture_prop_stage.gd -- furniture   # ~3 s: props beside the player, day/night, size report
 ```
 
+### Self-modelled prop sets: ruins and flora (2026-10-02, review pending)
+
+World props batch 1 (user decisions 2026-10-01/02:
+[prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-02--world-props-batch-1-ruins-and-nature-fillers-user-decisions);
+log: [world-props-batch1.md](../../Documentation/progress/world-props-batch1.md)).
+Built on branch `claude/funny-meitner-fd2c73`, in review, not merged. Both
+sets are modelled in Blender from primitives (hard limit 10,000 triangles per
+prop) and rendered in the binding C+ look; there is no external original, and
+no Meshy credits are spent.
+
+Tools in `tools/blender_pixel/props/`:
+
+| File | Role |
+|---|---|
+| `model_kit.py` | Shared Blender modelling kit: materials from pattern textures, box-projected UVs, part builders, GLB export with a triangle limit. `furniture_props.py` uses it too (its GLB is byte-identical) |
+| `prop_sets.py` | Shared build steps of self-modelled sets: render jobs per turn, C+ post per biome cap, hewn-stone look, the game's grey stone look, magic look, crystal and glow masks, colliders per turn, catalogue entries, biome guards, contact sheet |
+| `ruin_props.py` | Prop table and pattern textures of the ruins |
+| `ruin_models.py` | The ruins' Blender models |
+| `flora_props.py` | Plants and round bushes |
+| `world_props.py` | Gained the ash and magic caps (ruins only; the rocks keep `ROCK_CAPS`) and a `look` hook in `stylise` |
+
+```text
+python3 tools/blender_pixel/props/ruin_props.py build [--post-only] [--review-only] [--only id,id]
+python3 tools/blender_pixel/props/flora_props.py build [--post-only] [--review-only] [--only id,id]
+```
+
+`--review-only` writes sprites and a sheet to `build/props/<set>/review/` only
+(mockups); a whole-set build replaces the set's runtime sprites and catalogue
+entries and removes only the sprites (with their imports) of props and turns
+that no longer exist. A set's catalogue entries stay one block at its place
+in the registry, sorted by id, whichever props were built last.
+
+Sources (Git LFS, see `art/blender/SOURCE_MODELS.md`):
+`art/blender/props/ruins/source/ruins_split.glb` (29 objects, at most 4,858
+triangles each) and `art/blender/props/flora/source/flora_split.glb` (12
+objects, at most 3,360 triangles), each with `<set>_split.json` and pattern
+textures in `source/tex/`.
+
+Outputs: `game/assets/runtime/world/props/ruins/` (637 catalogue entries: 25
+props, seven caps, up to four turns; ids `ruin_<name>[_r<turn>]_<cap>`, each
+with a normal map `_n.png`, glowing ones with `_crystal.png`;
+`provenance.json`) and `game/assets/runtime/world/props/flora/` (92 entries:
+12 plants in four turns plus 11 magic variants in four turns, the blue
+flower in two (pale, and `flower_blue_mossy` with the violet moss on its
+blossoms: prop table field `capped`); ids `flora_<name>_r<turn>[_magic]`;
+magic blossoms with `_glow.png`). All entries
+have status `review` in `game/assets/registry/biome_props.json`. The ruins
+carry no scatter weights (`RuinSites` places them); the plants stand on the
+scatter's cover layer, in their own hash domain.
+
+The prop table's main fields (full list in the `prop_sets.py` docstring):
+
+| Field | Meaning |
+|---|---|
+| `yaws` | Model turns in degrees, one sprite each (0, 45, 90, 135; never mirrored, catalogue `mirror` false) |
+| `solids` | Collision boxes in the model's frame, turned with every yaw (catalogue `colliders`, e.g. an arch's legs) |
+| `caps` | Biome caps, one sprite each: moss, swamp moss, snow, sand dust, ash dust, bare, magic |
+| `grey_caps` | Caps under which hewn stone takes the game's stone tones (bare, sand, ash) instead of the ruins' blue-grey |
+| `flat` | Lies on the ground (the plaza): catalogue `flat`, a walkable ground quad, no foot shading |
+| `layer` | Scatter layer (default main; the plants use cover) |
+| `biomes` | Scatter weight per biome for a sprite without a cap (default none: placed, not scattered) |
+| `cap_weights` | Scatter weight of a capped sprite in its cap's biomes |
+
+Biome guards (user 2026-10-02): the biome table `BIOMES` in
+`tools/tile_pack/catalog.py` names each biome's `ruin_cap` (a cap of
+`world_props.CAPS`) and its `cover_density` (0.0: no plants there);
+`prop_sets.py` refuses a build when a biome has no ruin cap or element
+(`world_props.BIOME_FORCE`), or when a biome's cover density and its cover
+props disagree (checked before a whole-set build writes anything). The game
+reads the cap from the catalogue (`WorldPropCatalog.ruin_cap`).
+
+Rubble sits in the ground (the seat rule and its check
+`tools/blender_pixel/props/contour_seat.py`): `ruin_models.py` builds each
+rubble block `RUBBLE_ROOT` deeper than its height and cuts it at the ground
+line; the fallen shaft sinks until its underside lies under the ground.
+`contour_seat.py --ids ruin_rubble --strict` must exit 0 after a rubble
+rebuild.
+
+Magic variants (built, not generated yet; approved on mockups): ruins in the
+blue-grey stone with a violet moss cap (moss and ivy violet); ten of the
+twelve plants have a magic variant with violet leaves and pale blossoms that
+glow softly like the magic cover's tips (catalogue `glow_mask`,
+`glow_strength`); the red and yellow flowers have none.
+
+Game code: `game/scripts/world/props/ruin_sites.gd` (`RuinSites`),
+`terrain_landmarks.gd`, `world_prop_field.gd`, `world_prop_scatter.gd`,
+`world_prop_catalog.gd`, `cover/ground_cover_props.gd`. Review tools:
+`game/tests/capture_ruin_sites.gd`, `capture_cover_props.gd`,
+`capture_prop_stage.gd` (presets `ruins`, `ruins_gate`, `ruins_walls`,
+`ruins_turns`, `flora`).
+
 ### Prop sizes against the player (binding, 2026-09-29)
 
 Prop quads stand `pixel_size / cos(elevation)` per texel row

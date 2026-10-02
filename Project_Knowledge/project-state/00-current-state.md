@@ -44,6 +44,12 @@ target Spring 2027), then the only performance test, then the alpha release
   ([docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01)).
 - In progress: A4.8 depth, water and caves (the former A4.6 is its part 4),
   branch `claude/jovial-lamarr-218ce6`.
+- In review, not merged: world props batch 1 (ruins and nature fillers,
+  including the magic variants): self-modelled Blender props, ruin sites and
+  scattered groups, plants on the cover layer; built on branch
+  `claude/funny-meitner-fd2c73` (2026-10-02), the user's in-game review of
+  the density comes before any merge
+  ([world-props-batch1.md](../../Documentation/progress/world-props-batch1.md)).
 - Next: A4.9, the rest of the magic and ash biomes (mockups first).
 - Performance: no checks during development; findings for the final test in
   [performance.md](../../Documentation/progress/performance.md).
