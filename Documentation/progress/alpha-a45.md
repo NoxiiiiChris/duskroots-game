@@ -282,3 +282,22 @@ neighbourhood (v6 swamps have no level 7x7 patch, so the review tools fell
 back to a grass stage). Verified on the real biomes: swamp 15/15 (mud banks
 with reeds to the lake), grass 42/42, snow 34/34, desert 31/31, magic 18/18
 (stage), stone 47/50 (patchy pebble rings as before).
+
+## Old hanging rocks seated (2026-10-02, props queue)
+
+The 17 rock sprites that `contour_seat.py` listed as hanging came from seven
+source models whose real base lies 2.5-11.1 cm above the model's lowest point
+(a loose splinter, pebble or leaf tip lifts the whole model at render time).
+`world_props.py` got a seat step for rocks (`base_height`, `seat_in_ground`,
+`SEAT_MIN_M` 2 cm, `SEAT_ROOT_M` 2 cm, `SEAT_MAX_M` 0.15 m; sink per sprite in
+`provenance.json`), and `build --only` now keeps the catalogue's biome weights
+and list order. The seven models were rebuilt with user approval (same ids,
+backup `~/Desktop/Duskroot_Archive/2026-10-02_rocks_before_seat/`). Seat check
+of all 210 rock and ruin sprites: 150 seated, 60 to check, 0 hang; of the 17:
+13 seated, 4 to check (`bp_rock_49`, `bp_rock_52`, moss and swamp: leaves at
+the rim). Open (released game starts, not run yet): prop stage size check,
+stone cover check (`capture_cover_props.gd`, `COVER_BIOMES=stone`), paving
+capture (`capture_cover_mobs.gd`, `COVER_BIOME=snow COVER_PAVING=1`). User
+decisions: `bp_bush_44` is replaced by a new self-modelled bush (not built
+yet); the tree rework follows right after, before the basalt and slag props.
+Details: `Documentation/domains/art-and-presentation/prop-and-ground-decisions.md`.

@@ -202,6 +202,107 @@ worst upper quartile 4.0 cm; before: medians of 3.1-7.2 cm).
 reviewed versions of approved art with a dated backup, never overwritten in
 place.
 
+### 2026-10-02 — The old hanging rocks are seated
+
+**Cause.** The 17 sprites come from seven source models (`rocks_bushes_03`,
+`18`, `20`, `42`, `49`, `50`, `52` in
+`art/blender/props/rocks_bushes/source/rocks_bushes_split.glb`): `bp_crystal_18`
+and `bp_crystal_50` (bare, snow), `bp_rock_20` in five caps, and the moss and
+swamp caps of `bp_rock_03`, `42`, `49`, `52`. The rock-and-plant groups 03,
+42, 49 and 52 exist only with a moss and a swamp cap, which is why only those
+caps were listed. In each of the seven models the real base lies 2.5 to
+11.1 cm above the model's lowest point: a small loose part (a splinter, a
+pebble, a leaf tip of the rock-and-plant groups) reaches under the base, and
+the render step that puts the lowest vertex on the ground lifts the whole
+model. Anchor, `depth_origin_m` and the caps were right. Measured base
+heights: 18: 11.1 cm, 42: 8.5, 49: 8.4, 52: 8.2, 50: 7.6, 03: 7.1, 20: 2.5;
+every other rock model: 1.3 cm or less.
+
+**Fix (renderer, `tools/blender_pixel/props/world_props.py`).** A seat step
+for rocks. After the uniform scale the build measures the base
+(`base_height`: lowest vertex per 6 cm footprint cell, cells whose lowest
+vertex is above 0.25 m ignored, lower quartile). A base higher than 2 cm
+(`SEAT_MIN_M`) is lowered to the ground plus 2 cm root depth (`SEAT_ROOT_M`),
+and everything under the ground is cut away (`seat_in_ground`, a plane cut in
+Blender). A base above 0.15 m (`SEAT_MAX_M`) stops the build. Rocks at or
+below 2 cm take the old path and render unchanged. Crystal facets are judged
+on the whole model before the cut, because the cut splits loose parts and
+would otherwise change the crystal mask. The sink is recorded per sprite in
+`provenance.json` as `seat_sink_m`. Only the category rock is seated; bushes,
+trees and Ancient traces are not.
+
+**Result (user approved the before/after mockups on 2026-10-02: same ids,
+dated backup, new versions replace the old ones).** Sinks: 03 9.1 cm, 18 13.1,
+20 4.5, 42 10.5, 49 10.4, 50 9.6, 52 10.2. Seat check after the build: of
+all 210 rock and ruin sprites 150 are seated, 60 to check, 0 hang. Of the 17,
+13 are SEATED and 4 CHECK (`bp_rock_49` and `bp_rock_52`, moss and swamp:
+median 1.4-1.6 cm, upper quartile 4.6-5.6 cm; the leaves at the rim reach
+out, the rocks themselves sit). In the catalogue only `anchor_px`,
+`world_height_m`, `depth_m`, `depth_origin_m`, `collision_footprint_m` and
+`collision_radius_m` of these 17 entries changed (the sprites are 1-2 texel
+rows lower, the footprints within 1 cm); biome weights and order are
+unchanged. Backup of the old sprites, registry and provenance with
+`SHA256SUMS`: `~/Desktop/Duskroot_Archive/2026-10-02_rocks_before_seat/`.
+
+**Open checks (user released the three game starts on 2026-10-02; they run
+when the machine load allows, results are added then, none has run yet):**
+the prop stage size check of the seated rocks (factor 1 ± 0.15), the stone
+cover check of them (`capture_cover_props.gd`, `COVER_BIOMES=stone`), and
+the owed paving capture on main's code (`capture_cover_mobs.gd`,
+`COVER_BIOME=snow COVER_PAVING=1`).
+
+**`bp_bush_44` (user 2026-10-02).** The seat step does not help a leafy
+plant: bush 44 measured 9.6 cm before and 8.6 cm after in a mockup, and all
+six bushes measure 6.7-12.3 cm because their leaves spread over the ground.
+Bush 44 failed the stone cover check only because it is the only bush on
+stone, where the cover is 2-4 px pebbles. Decision: remove `bp_bush_44`
+completely and model and texture a new bush in Blender in its place (own
+model, mockup first; its look and its biomes are asked). Not built yet; bush
+44 stays in the game until its replacement is approved.
+
+**Leftover.** A stale unused file pair `bp_crystal_50_{bare,snow}_crystal.png`
+exists in the runtime props folder; crystal 50 has no crystal mask in the
+catalogue. To be cleaned up later; nothing was deleted.
+
+## 2026-10-02 — Tree rework (user request and scope)
+
+Some of the 20 trees (`bp_tree_00` to `bp_tree_19`) are to be reworked,
+re-rendered and re-textured for higher quality and so that they form real
+forests and clearings. References (style, quality and composition only,
+nothing traced): `art/references/inspo/props_rocks_foliage/2026-10-02_tree_set_reference.jpg`
+(single trees) and `2026-10-02_forest_clearing_benchmark_pinterest.jpg` (the
+benchmark for forests and clearings); the originals are read-only in
+`~/Desktop/Duskroot_Archive/source_models/2026-10-02_tree_references/`.
+
+Order (user 2026-10-02): the tree rework comes right after the seated rocks,
+before the basalt and slag props.
+
+**Audit against the references** (contact sheet of the 20 runtime sprites,
+no game start): the conifers 00, 01 and 02 are as wide as they are tall and
+carry brown blotches in the lower branches; the crowns of 03, 04, 08, 09, 10
+and 18 read speckled instead of clear leaf clumps with a light-to-dark
+build-up; 17 is restless; 05 has grey blotches in the crown; the bare trees
+15 and 16 stand on root plates as wide as their crown.
+
+**Decided by the user on 2026-10-02:**
+
+- Scope: keep 06, 07, 11, 12, 13, 14 and 19; re-texture and re-render 00,
+  01, 02, 03, 04, 08, 09, 10, 17 and 18 from their models; new models for 05,
+  15 and 16.
+- New species, all four groups: slim conifers and young trees (so that stands
+  can overlap and edges can thin out), bare trees and charred stumps, a palm,
+  the pink weeping tree and the blue-green egg-shaped tree. Their biomes are
+  proposed with each mockup.
+- Model source: own Blender models, without a polygon limit, built
+  efficiently (no Meshy).
+- Forest composition (density, overlapping crowns, darker depth, clearings,
+  the mix per biome through the scatter weights) is in scope as a second
+  package after the sprites; it waits for the world props branch to reach
+  main, which changes the same scatter code.
+- Mockups first: one conifer and one broadleaf tree are shown before the
+  rest is built. Approved trees are replaced as new reviewed versions with a
+  dated backup.
+
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 
 Found with the new prop stage (`game/tests/capture_prop_stage.gd`): props

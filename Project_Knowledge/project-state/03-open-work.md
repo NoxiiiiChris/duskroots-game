@@ -15,9 +15,16 @@ what is open right now.
   - props and world art: the A4.5 remainders (furniture batch 2 and the new
     chest look, batches 3-4, world props, final UI art for the placeholder
     icons), basalt and slag props for A4.9, seating the 17 existing rock
-    sprites that hang above the ground (A4.9, `contour_seat.py`, user
-    2026-10-02), the replacement of the remaining
-    tile-pack assets with own art before A9, ruins as Blender props;
+    sprites (seated 2026-10-02 by a seat step in `world_props.py`, 0 hang;
+    open: the prop stage size check, the stone cover check and the owed
+    paving capture, three released game starts), the tree rework (A4.9,
+    user 2026-10-02: some of the 20 trees re-rendered and re-textured, forests
+    and clearings; the audit and the user's scope decisions are in
+    `prop-and-ground-decisions.md`), the replacement of `bp_bush_44` by a new
+    self-modelled bush (user 2026-10-02, mockup first), the stale unused
+    `bp_crystal_50_{bare,snow}_crystal.png` files to clean up, the replacement
+    of the remaining tile-pack assets with own art before A9, ruins as Blender
+    props;
   - ground cover: the ash-field cover (A4.9);
   - creatures and animation: a gamepad binding for the wave emote (key V
     today; later an emote wheel), whether a sleep clip comes (the dead

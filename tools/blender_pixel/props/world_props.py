@@ -19,6 +19,10 @@ texture high-pass adds detail, a depth jump to a nearer neighbour draws a dark
 inner line (clump and rock-face edges); single pixels fold into their
 neighbours; the pack's navy outline. Uniform scaling only (never one axis).
 
+Rocks sit in the ground (user 2026-10-02): a rock whose base hangs above
+its lowest point is lowered onto that base and cut at the ground
+(`seat_in_ground`).
+
 Rocks get a cap per biome on upward faces (moss, swamp moss, snow, sand
 dust, bare). Crystal rocks keep their prisms light grey; a mask texture lets
 the prop shader tint them with the biome's element (`crystal_element`,
@@ -48,6 +52,11 @@ import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import bpy
+    from mathutils import Vector
 
 REPO = Path(__file__).resolve().parents[3]
 BUILD = REPO / "build/props/world"
@@ -108,6 +117,20 @@ TRUNK_MAX_SHARE = 0.45
 # of the biome ground they stand on (terrain_art.py base tones).
 FOOT_M = 0.1
 BOUNCE_M = 0.3
+# Seat (user 2026-10-02, "props sit in the ground"): a splinter or a leaf tip
+# reaching under a rock's base lifts the whole model, so its bottom contour
+# hangs centimetres up (contour_seat.py). The base is the lower quartile of
+# the underside: per footprint cell the lowest vertex, cells whose lowest
+# vertex lies above SEAT_REACH_M are ignored (flanks, overhangs). A base
+# higher than SEAT_MIN_M is lowered SEAT_ROOT_M into the ground (a tilted base
+# reaches it all round) and what ends up under the ground is cut away; a base
+# above SEAT_MAX_M is no splinter under a rock and stops the build.
+SEAT_CELL_M = 0.06
+SEAT_REACH_M = 0.25
+SEAT_SHARE = 0.25
+SEAT_MIN_M = 0.02
+SEAT_MAX_M = 0.15
+SEAT_ROOT_M = 0.02
 GROUND = {"moss": (84, 128, 58), "swamp": (91, 93, 34), "snow": (203, 216, 238),
           "sand": (212, 155, 85), "bare": (123, 121, 133)}
 
@@ -183,6 +206,8 @@ PACK_WEIGHTS = {
 # Biomes without pack props that take another biome's rocks and crystals at the same weights, no plants
 # (the ash fields of the fragment mobs, user 2026-09-29).
 ROCKS_LIKE = {"ash": "stone"}
+# Catalogue fields a partial build (--only) takes over from the existing entry.
+PARTIAL_KEEPS = ("biomes", "crystal_elements")
 
 
 def split_index(name: str) -> int:
@@ -201,7 +226,7 @@ def jobs_from_sources() -> list[dict]:
             jobs.append({"set": "rocks_bushes", "object": entry["id"], "category": "bush", "height": BUSHES[i][0]})
         else:
             jobs.append({"set": "rocks_bushes", "object": entry["id"], "category": "rock",
-                         "height": round(model_height * ROCK_SCALE, 3), "crystal": i in CRYSTALS})
+                         "height": round(model_height * ROCK_SCALE, 3), "crystal": i in CRYSTALS, "seat": True})
     for i, (trace, height, ancient) in enumerate(TRACES):
         jobs.append({"set": "ancient_traces", "object": f"ancient_traces_{i:02d}", "category": "trace",
                      "height": height, "id": trace, "ancient": ancient})
@@ -296,6 +321,33 @@ def facet_mask(obj) -> list[float]:
     values = [1.0 if part[i] in crystal_parts else 0.0 for i in range(len(bm.faces))]
     bm.free()
     return values
+
+
+def base_height(points: list[Vector]) -> float:
+    """Height (m) of the base a scaled model stands on, above its lowest point."""
+    cells: dict[tuple[int, int], float] = {}
+    for point in points:
+        cell = (math.floor(point.x / SEAT_CELL_M), math.floor(point.y / SEAT_CELL_M))
+        cells[cell] = min(cells.get(cell, point.z), point.z)
+    under = sorted(z for z in cells.values() if z < SEAT_REACH_M)
+    return under[int(len(under) * SEAT_SHARE)] if under else 0.0
+
+
+def seat_in_ground(obj: bpy.types.Object, sink: float) -> None:
+    """Lowers the model by `sink` metres and cuts away what lies under the ground."""
+    import bmesh
+    import bpy
+    obj.location.z -= sink
+    bpy.context.view_layer.update()
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    # The ground plane in the mesh's own space; its normal is the matrix's third row.
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:],
+                           plane_co=obj.matrix_world.inverted().translation,
+                           plane_no=obj.matrix_world.row[2].to_3d().normalized(), clear_inner=True)
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
 
 
 def blender_main(jobs: list[dict], out: Path) -> None:
@@ -412,6 +464,7 @@ def blender_main(jobs: list[dict], out: Path) -> None:
                 obj.hide_render = True
         target = bpy.data.objects[job["object"]]
         target.hide_render = False
+        hang = sink = 0.0
         if "yaw_deg" in job:
             # Metric model (furniture_props.py): its pivot on the origin, turned
             # to one of its placement rotations as the game camera sees it.
@@ -427,7 +480,20 @@ def blender_main(jobs: list[dict], out: Path) -> None:
                            (min(p.y for p in points) + max(p.y for p in points)) / 2, low_z))
             target.location = (target.location - base) * scale
             target.scale = target.scale * scale
+            if job.get("seat"):
+                hang = base_height([(p - base) * scale for p in points])
         bpy.context.view_layer.update()
+        if job.get("crystal"):
+            # Judged on the whole model, before a seat cuts it: the cut splits loose parts.
+            attr = target.data.attributes.get("crystal") or target.data.attributes.new("crystal", "FLOAT", "FACE")
+            attr.data.foreach_set("value", facet_mask(target))
+        if hang > SEAT_MAX_M:
+            raise SystemExit(f"{job['object']}: base {hang:.3f} m above its lowest point, look at the model")
+        if hang > SEAT_MIN_M:
+            sink = round(hang + SEAT_ROOT_M, 3)
+            seat_in_ground(target, sink)
+            print(f"seat {job['object']}: base {hang:.3f} m up, lowered {sink:.3f} m")
+            bpy.context.view_layer.update()
         points = [target.matrix_world @ v.co for v in target.data.vertices]
         centre = Vector((0, 0, job["height"] / 2))
         camera.location = centre + Vector((0, -20, 20 * rise))
@@ -455,9 +521,6 @@ def blender_main(jobs: list[dict], out: Path) -> None:
         height_range.inputs["From Max"].default_value = job["height"]
         render(f"{name}_height", height, True)
         if job.get("crystal"):
-            values = facet_mask(target)
-            attr = target.data.attributes.get("crystal") or target.data.attributes.new("crystal", "FLOAT", "FACE")
-            attr.data.foreach_set("value", values)
             render(f"{name}_crystal", crystal, True)
         bpy.context.view_layer.material_override = None
         scene.view_settings.view_transform = "Standard"
@@ -466,6 +529,8 @@ def blender_main(jobs: list[dict], out: Path) -> None:
         meta[name] = {"size": side, "anchor": [ground.x * side, (1 - ground.y) * side], "depth_m": far - near,
                       "footprint": [max(p.x for p in low) - min(p.x for p in low),
                                     max(p.y for p in low) - min(p.y for p in low)]}
+        if sink > 0.0:
+            meta[name]["seat_sink_m"] = sink
         target.hide_render = True
     (out / "render.json").write_text(json.dumps(meta, indent=2))
 
@@ -820,7 +885,10 @@ def refresh_depth(jobs: list[dict]) -> None:
     print("depth fields for", count, "props")
 
 
-def post(jobs: list[dict]) -> None:
+def post(jobs: list[dict], partial: bool = False) -> None:
+    """`partial` (--only): the built props cannot share out the biome weights among
+    themselves, so their catalogue entries keep the weights and the place they have
+    (a prop the catalogue does not know yet needs a full build for its weights)."""
     from PIL import Image
     meta = json.loads((BUILD / "render.json").read_text())
     RUNTIME.mkdir(parents=True, exist_ok=True)
@@ -874,12 +942,23 @@ def post(jobs: list[dict]) -> None:
                            "mask": mask is not None, "path": folder / f"{stem}.png", "depth": depth}
             record = {"object": name, "size": list(final.size), "sha256": sha256(folder / f"{stem}.png"),
                       "height_m": job["height"]}
+            if "seat_sink_m" in info:
+                record["seat_sink_m"] = info["seat_sink_m"]
             (trace_provenance if category == "trace" else provenance)["assets"][stem] = record
         print("built", name, category, len(caps))
     entries = catalogue_entries(built)
     provenance.pop("replaced_pack_biomes", None)
-    ids = {e["id"] for e in entries}
-    registry["props"] = [p for p in registry["props"] if p["id"] not in ids] + entries
+    if partial:
+        known = {p["id"]: p for p in registry["props"]}
+        for entry in entries:
+            for key in PARTIAL_KEEPS:
+                if key in known.get(entry["id"], {}):
+                    entry[key] = known[entry["id"]][key]
+        fresh = {e["id"]: e for e in entries}
+        registry["props"] = [fresh.pop(p["id"], p) for p in registry["props"]] + list(fresh.values())
+    else:
+        ids = {e["id"] for e in entries}
+        registry["props"] = [p for p in registry["props"] if p["id"] not in ids] + entries
     REGISTRY.write_text(json.dumps(registry, indent=2) + "\n")
     provenance_path.write_text(json.dumps(provenance, indent=2) + "\n")
     if trace_provenance["assets"]:
@@ -956,7 +1035,8 @@ def catalogue_entries(built: dict) -> list[dict]:
                  "normal_texture": f"{RES_ROOT}/{stem}_n.png", "depth_strength": DEPTH_STRENGTH[category]}
         if b["mask"]:
             entry["crystal_mask"] = f"{RES_ROOT}/{stem}_crystal.png"
-            entry["crystal_elements"] = {biome: BIOME_FORCE[biome] for biome in weights[stem]}
+            # A biome without a force (ash) leaves its crystals untinted.
+            entry["crystal_elements"] = {biome: BIOME_FORCE[biome] for biome in weights[stem] if biome in BIOME_FORCE}
         entry.update(b["depth"])
         entries.append(entry)
     return entries
@@ -1022,7 +1102,7 @@ def main() -> None:
             if path.exists():
                 merged.update(json.loads(path.read_text()))
         (BUILD / "render.json").write_text(json.dumps(merged, indent=2))
-    post(jobs)
+    post(jobs, partial="--only" in sys.argv)
 
 
 if __name__ == "__main__":

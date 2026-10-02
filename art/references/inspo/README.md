@@ -14,7 +14,7 @@ nothing here is copied into the game. Third-party images: never ship them.
 | `furniture_interior/` | Iso room, tavern props, wooden props (chest, signs, barrel, notice board), furniture icons | A4.5 furniture batch 2; the user singled out the chest (2026-09-29) |
 | `village_houses/` | Half-timbered houses with slate and tile roofs | Generated village with NPCs (scope to be asked) |
 | `market_stalls/` | Market stalls and carts with awnings | Generated village with NPCs (scope to be asked) |
-| `props_rocks_foliage/` | Rocks, crystals, bushes and plants; iso ground pieces | World props, ground cover |
+| `props_rocks_foliage/` | Rocks, crystals, bushes and plants; iso ground pieces; tree rework (user 2026-10-02): `2026-10-02_tree_set_reference.jpg` single trees (round broadleaf tree with a leaf-clump canopy and clear light-to-dark shading, twisted trunk with roots, pink weeping tree with a pale trunk, bare trees, blue-green egg-shaped tree, palm, charred stumps, saplings) and `2026-10-02_forest_clearing_benchmark_pinterest.jpg`, the benchmark for how trees form forests and clearings (dense conifer stands with overlapping crowns and darker depth behind, a clearing with a path, berry bushes, rocks, flowers, grass tufts); originals read-only in `~/Desktop/Duskroot_Archive/source_models/2026-10-02_tree_references/` | World props, ground cover, tree rework (A4.9 art queue) |
 | `creatures/` | Elementals, skeletons, slimes | A7 creatures |
 | `items_icons/` | Gem and material icons | UI and matter memory |
 | `dungeons_caves/` | A dungeon map | A4.6 caves |

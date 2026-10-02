@@ -546,6 +546,32 @@ Godot --path game --script res://tests/capture_cover_props.gd             # ever
 python3 tools/blender_pixel/props/contour_seat.py --ids ruin_rubble --strict  # seat check: bottom contour's true height (SEATED / CHECK / HANGS), no Blender or Godot; --strict for new low props
 ```
 
+Seat step for rocks (2026-10-02, `world_props.py`): after the uniform scale
+the build measures each rock's base (`base_height`: the lowest vertex per
+6 cm footprint cell, cells whose lowest vertex is above `SEAT_REACH_M` 0.25 m
+ignored, lower quartile). A loose part (splinter, pebble, leaf tip) reaching
+under the base would otherwise lift the whole model when the lowest vertex is
+put on the ground. A base higher than `SEAT_MIN_M` (2 cm) is lowered to the
+ground plus `SEAT_ROOT_M` (2 cm) and everything under the ground is cut away
+(`seat_in_ground`, a plane cut in Blender); a base above `SEAT_MAX_M`
+(0.15 m) stops the build; rocks at or below 2 cm render unchanged. Crystal
+facets are judged on the whole model before the cut, since the cut splits
+loose parts and would change the crystal mask. The sink is recorded per
+sprite in `provenance.json` as `seat_sink_m`. Only the category rock is
+seated (bushes, trees and Ancient traces are not).
+
+`build --only a,b` keeps the biome weights (`biomes`, `crystal_elements`) and
+the list position of the catalogue's existing entries; before, a partial
+build shared the weights out among the built props only. A prop the catalogue
+does not know yet still needs a full build for its weights. A biome without
+a force (ash) leaves its crystals untinted in the catalogue instead of failing
+the build. The 17 hanging rock sprites were rebuilt this way (backup in
+`~/Desktop/Duskroot_Archive/2026-10-02_rocks_before_seat/`):
+
+```text
+python3 tools/blender_pixel/props/world_props.py build --only rocks_bushes_03,rocks_bushes_18,rocks_bushes_20,rocks_bushes_42,rocks_bushes_49,rocks_bushes_50,rocks_bushes_52
+```
+
 Known review points: the magic biome is built but not generated yet, so its
 trees and most crystals are not seen in normal play; there are no flowers or
 ferns as ground cover and no wood props (logs, stumps) until they get a
