@@ -1,226 +1,276 @@
 {
  "source": "Documentation/domains/rift-energy/tool-designs/rift-focus.md",
- "sha256": "cfbe395782d252bf661fd835890ee46106cd10919028bcf584a799f7c0edb3ee",
- "summary": "Design record of the rift tool (rift_focus, A2): five modes, lasso building, fight slash, energy and material costs, authority, input, UI and open points.",
+ "sha256": "af77649e23631933d49dbd8608d0edc1d0b5df2980ee93ac9745843e4edd5fab",
+ "summary": "Design record of the rift focus tool (A2): modes, lasso editing, energy, visuals, UI, authority and open issues.",
  "nodes": [
   {
-   "label": "Rift focus tool",
+   "label": "Rift tool",
    "kind": "system",
    "line": 1,
-   "note": "EnergyToolId rift_focus; implemented A2 (revised 2026-09-26): one tool with five modes; runtime rift_tool.gd, rift_fx.gd, rift_tool_hud.gd and fx shaders."
+   "note": "One tool (EnergyToolId rift_focus) with five modes: Shape, Dissolve, Fight, Element (A6, locked) and Bind (A7, locked)."
   },
   {
    "label": "Phase A2",
    "kind": "phase",
-   "line": 1,
-   "note": "Rift tool phase; decisions in plan/rift-tool.md 4.1 (2026-09-25)."
+   "line": 1
   },
   {
-   "label": "Rift tool modes: Shape, Dissolve, Fight, Element, Bind",
-   "kind": "feature",
+   "label": "Lasso editing on the 0.5 m column grid",
+   "kind": "decision",
    "line": 11,
-   "note": "Shape raises and Dissolve lowers terrain with a lasso on the 0.5 m column grid (flat target level = start height + N x 0.25 m); Fight is an element slash replacing the punch; Element (A6) and Bind (A7) are locked. Templates: Free, Stairs, Ramp, Level, Wall, Pillar."
+   "note": "Closed loop fills inside; on release cells go to one flat target level = start height + N x 0.25 m. Templates: Free, Stairs, Ramp, Level, Wall, Pillar."
   },
   {
-   "label": "Rift energy costs and matter costs",
+   "label": "Rift energy pool",
    "kind": "rule",
    "line": 12,
-   "note": "Full pool about 150 dissolved column steps or 80 slashes, refills in 60 s after a 1 s pause; since A3 building costs material only (1 unit per column step); dissolving a prop or remnant about 4 steps of energy; scooping water 1 step per unit."
+   "note": "Full pool about 150 dissolved column steps or 80 slashes; refills in 60 s after a 1 s pause. Since A3 building costs material only (1 unit per column step); dissolving a prop or remnant costs about 4 steps."
   },
   {
-   "label": "Fight mode element slash: 22 damage, 0.35 s cooldown, 2.4 m arc",
-   "kind": "feature",
-   "line": 18,
-   "note": "Arc of +-70 degrees toward the cursor; plays as 5 hard frames."
+   "label": "Fight mode slash replaces the punch",
+   "kind": "decision",
+   "line": 11,
+   "note": "Arc of +-70 degrees reaching 1.94 m beyond a body's edge, 22 damage, 0.35 s cooldown; the slash is a blow resolved by WorldImpacts."
   },
   {
-   "label": "Rift tool terrain changes are TerrainEditAuthority intents",
+   "label": "Terrain changes are TerrainEditAuthority intents",
    "kind": "rule",
    "line": 19,
-   "note": "Range, bounds, props, occupancy, stale/duplicate, rate and cost are validated; slash energy via DuskrootWorld.spend_rift_energy; hits via MobDirector.hit_arc."
+   "note": "Validated for range, bounds, props, occupancy, stale/duplicate, rate and cost; slash energy spent through DuskrootWorld.spend_rift_energy."
   },
   {
-   "label": "Rift tool input scheme",
+   "label": "Rift tool silhouette is a floating octahedron crystal",
    "kind": "decision",
-   "line": 20,
-   "note": "Mouse: LMB use, RMB radial, 1-5 mode, [ ] height, H soft/hard, F fusion panel; controller: RT use, LT radial, d-pad mode/height, right stick aims, Back fusion panel."
+   "line": 13,
+   "note": "0.34 m core with three orbiting chips at the mouse cursor; no change to the character sprite."
   },
   {
-   "label": "Rift tool hybrid UI with radial, mode strip and matter list",
-   "kind": "feature",
-   "line": 21,
-   "note": "Mode strip, status line, radial of templates with material ring, matter memory list, fusion panel; UI art from the user's GPT-image sheets sliced into game/art/2d/ui/rift_tool/ and drawn by RiftUiArt; slim radial after user feedback."
-  },
-  {
-   "label": "Rift tool uses only unshaded shaders, no screen-space effects",
+   "label": "Rift tool shaders are unshaded without screen-space effects",
    "kind": "rule",
    "line": 22,
    "note": "Works in the Compatibility renderer."
   },
   {
-   "label": "Rift tool modes differ by glyph and label, not colour alone",
-   "kind": "rule",
-   "line": 24,
-   "note": "Brush outline gold on every biome; rejection reasons shown as text."
+   "label": "Rift tool UI is hybrid with a slim radial",
+   "kind": "decision",
+   "line": 21,
+   "note": "Mode strip, status line, radial at the cursor drawn slim after the user found the art-based version too chunky; matter list bottom-right; text at screen resolution with dark outline."
   },
   {
-   "label": "Rift tool Element and Bind modes are locked placeholders",
+   "label": "Rift tool accessibility: modes differ by glyph and label",
+   "kind": "rule",
+   "line": 24,
+   "note": "Brush outline is gold on every biome; rejection reasons shown as text."
+  },
+  {
+   "label": "Rift tool input",
+   "kind": "feature",
+   "line": 20,
+   "note": "Mouse and controller bindings, radial for templates and building material, fusion panel on F."
+  },
+  {
+   "label": "Rift tool open issues",
    "kind": "open_question",
    "line": 27,
-   "note": "Slash variants for Sun/Moon/Star come in A6; Ancient trace props waited for art; final crystal proportions after the user's review."
+   "note": "Element and Bind modes are locked placeholders; slash variants for Sun/Moon/Star (A6); Ancient trace props wait for art; final crystal proportions after the user's review."
   },
   {
    "label": "Phase A3",
    "kind": "phase",
-   "line": 12,
-   "note": "Matter memory phase that moved building cost to material."
+   "line": 19
   },
   {
    "label": "Phase A6",
    "kind": "phase",
-   "line": 27,
-   "note": "Element mode and Sun/Moon/Star slash variants."
+   "line": 27
   },
   {
    "label": "Phase A7",
    "kind": "phase",
-   "line": 11,
-   "note": "Bind mode."
+   "line": 11
+  },
+  {
+   "label": "Matter memory",
+   "kind": "system",
+   "line": 21,
+   "note": "A3: matter list, material ring on the radial, fusion panel."
   }
  ],
  "edges": [
   {
-   "from": "Rift focus tool",
+   "from": "Rift tool",
+   "to": "class:RiftTool",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "Rift tool",
    "to": "Phase A2",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 1
   },
   {
-   "from": "Rift focus tool",
-   "to": "class:RiftTool",
+   "from": "Rift tool",
+   "to": "code:game/scripts/gameplay/rift_tool.gd",
    "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 4
   },
   {
-   "from": "Rift focus tool",
+   "from": "Rift tool",
    "to": "class:RiftFx",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 14
+   "line": 4
   },
   {
-   "from": "Rift focus tool",
+   "from": "Rift tool",
    "to": "class:RiftToolHud",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 5
+   "line": 4
   },
   {
-   "from": "Rift tool modes: Shape, Dissolve, Fight, Element, Bind",
-   "to": "Rift focus tool",
+   "from": "Lasso editing on the 0.5 m column grid",
+   "to": "Rift tool",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 11
   },
   {
-   "from": "Rift tool modes: Shape, Dissolve, Fight, Element, Bind",
-   "to": "Phase A6",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 11
-  },
-  {
-   "from": "Rift tool modes: Shape, Dissolve, Fight, Element, Bind",
-   "to": "Phase A7",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 11
-  },
-  {
-   "from": "Rift energy costs and matter costs",
-   "to": "Phase A3",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 12
-  },
-  {
-   "from": "Rift energy costs and matter costs",
+   "from": "Rift energy pool",
    "to": "class:PlayerVitalsState",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 12
   },
   {
-   "from": "Rift tool terrain changes are TerrainEditAuthority intents",
-   "to": "class:TerrainEditAuthority",
+   "from": "Rift energy pool",
+   "to": "Phase A3",
    "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Fight mode slash replaces the punch",
+   "to": "class:RiftToolFight",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 19
   },
   {
-   "from": "Rift tool terrain changes are TerrainEditAuthority intents",
-   "to": "class:DuskrootWorld",
-   "relation": "references",
+   "from": "Fight mode slash replaces the punch",
+   "to": "class:WorldImpacts",
+   "relation": "requires",
    "confidence": "EXTRACTED",
    "line": 19
   },
   {
-   "from": "Rift tool terrain changes are TerrainEditAuthority intents",
-   "to": "class:MobDirector",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 19
-  },
-  {
-   "from": "Fight mode element slash: 22 damage, 0.35 s cooldown, 2.4 m arc",
-   "to": "Rift focus tool",
+   "from": "Fight mode slash replaces the punch",
+   "to": "Rift tool",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 18
+   "line": 11
   },
   {
-   "from": "Rift tool hybrid UI with radial, mode strip and matter list",
+   "from": "Terrain changes are TerrainEditAuthority intents",
+   "to": "class:TerrainEditAuthority",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Terrain changes are TerrainEditAuthority intents",
+   "to": "Rift tool",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Rift tool silhouette is a floating octahedron crystal",
+   "to": "Rift tool",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Rift tool silhouette is a floating octahedron crystal",
+   "to": "class:RiftFx",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 14
+  },
+  {
+   "from": "Rift tool shaders are unshaded without screen-space effects",
+   "to": "Rift tool",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Rift tool UI is hybrid with a slim radial",
    "to": "class:RiftUiArt",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 21
   },
   {
-   "from": "Rift tool hybrid UI with radial, mode strip and matter list",
+   "from": "Rift tool UI is hybrid with a slim radial",
+   "to": "Matter memory",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Matter memory",
    "to": "class:MatterMemory",
    "relation": "references",
    "confidence": "INFERRED",
    "line": 21
   },
   {
-   "from": "Rift tool Element and Bind modes are locked placeholders",
-   "to": "Phase A6",
+   "from": "Matter memory",
+   "to": "Phase A3",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 27
+   "line": 21
   },
   {
-   "from": "Rift tool uses only unshaded shaders, no screen-space effects",
-   "to": "Rift focus tool",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 22
-  },
-  {
-   "from": "Rift tool modes differ by glyph and label, not colour alone",
-   "to": "Rift focus tool",
+   "from": "Rift tool accessibility: modes differ by glyph and label",
+   "to": "Rift tool",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 24
   },
   {
-   "from": "Rift tool input scheme",
-   "to": "Rift focus tool",
+   "from": "Rift tool input",
+   "to": "Rift tool",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 20
+  },
+  {
+   "from": "Rift tool open issues",
+   "to": "Phase A6",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "Rift tool open issues",
+   "to": "Phase A7",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Rift tool open issues",
+   "to": "Rift tool",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 27
   }
  ]
 }

@@ -1,198 +1,177 @@
 {
  "source": "Project_Knowledge/project-state/00-current-state.md",
- "sha256": "2216ce6ff62b8eb5057131cc6083609fe761172549e25b57bb65750aafc473c1",
- "summary": "Current-state page (2026-09-30, partly updated 2026-10-01): the binding roadmap, the release path, what is merged into main and what is in progress.",
+ "sha256": "92fbbe9bec54288863134f4c07916486fbb3bd51ce689218e3524619f4d389a4",
+ "summary": "Project status as of 2026-10-01: release path, what is done and merged, work in progress (A4.8, world-contact packages) and the next phase.",
  "nodes": [
   {
-   "label": "Roadmap alpha-plan.md is the binding product plan",
+   "label": "Release path",
    "kind": "decision",
+   "line": 13,
+   "note": "Closed Playtest A9 (private builds, Spring 2027), then the only performance test, then the alpha release (Steam Playtest app, date open) (user 2026-09-30)."
+  },
+  {
+   "label": "Roadmap is the binding plan",
+   "kind": "rule",
    "line": 3,
-   "note": "Restructured with the user 2026-09-30; generated from Documentation/roadmap/roadmap.json by tools/roadmap/build_roadmap.py; decisions live in Documentation/plan/; retired Codex-era documents are archived."
+   "note": "Generated from Documentation/roadmap/roadmap.json by tools/roadmap/build_roadmap.py; Codex-era plans archived."
   },
   {
-   "label": "Release path: closed Playtest, final performance test, alpha release",
-   "kind": "decision",
-   "line": 13,
-   "note": "User 2026-09-30: closed Playtest A9 (private builds, target Spring 2027), then the only performance test, then the alpha release (Steam Playtest app, date open)."
-  },
-  {
-   "label": "Phase A9",
+   "label": "Phase A4.5",
    "kind": "phase",
-   "line": 13,
-   "note": "Closed Playtest, target Spring 2027."
-  },
-  {
-   "label": "Final performance test",
-   "kind": "phase",
-   "line": 14,
-   "note": "The only performance test, after the closed Playtest."
-  },
-  {
-   "label": "Alpha release",
-   "kind": "phase",
-   "line": 15,
-   "note": "Steam Playtest app, date open."
+   "line": 17,
+   "note": "Done."
   },
   {
    "label": "Phase A4.7",
    "kind": "phase",
    "line": 17,
-   "note": "Terrain v6 merged into main 2026-09-30 (c68c8cdc) and closed by the user the same day."
+   "note": "Terrain v6 merged 2026-09-30 (c68c8cdc) and closed by the user."
   },
   {
    "label": "Phase A4.8",
    "kind": "phase",
-   "line": 45,
-   "note": "Depth, water and caves (the former A4.6 is its part 4), in progress on branch claude/jovial-lamarr-218ce6."
+   "line": 109,
+   "note": "Depth, water and caves, in progress; the former A4.6 is its part 4."
   },
   {
    "label": "Phase A4.9",
    "kind": "phase",
-   "line": 47,
+   "line": 111,
    "note": "Next: the rest of the magic and ash biomes, mockups first."
   },
   {
    "label": "Phase A5",
    "kind": "phase",
-   "line": 38,
-   "note": "The respawn screen is scheduled here."
+   "line": 39,
+   "note": "Respawn screen belongs here."
   },
   {
    "label": "Phase A6",
    "kind": "phase",
    "line": 39,
-   "note": "The pull-up and glide unlocks are scheduled here."
+   "note": "Pull-up and glide unlocks."
   },
   {
-   "label": "Fragment mobs",
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 13
+  },
+  {
+   "label": "Fragment mobs with lava on the stream system",
    "kind": "feature",
    "line": 20,
-   "note": "In main with lava on the stream system (8ae9bd6d), with their A8 sounds."
-  },
-  {
-   "label": "Evicted terrain chunks drop their waiting jobs",
-   "kind": "decision",
-   "line": 23,
-   "note": "Terrain job-queue fix in main (aea234f1)."
+   "note": "Merged into main (8ae9bd6d) with their A8 sounds."
   },
   {
    "label": "Rifthollow animation package",
-   "kind": "feature",
-   "line": 25,
-   "note": "31 clips (turn, transitions, strike combo, idle variants, gestures, sits) with 32 sound events, approved by the user and merged 2026-09-30 (6fc8e782)."
+   "kind": "asset",
+   "line": 26,
+   "note": "31 clips with PlayerClips, PlayerSeat, PlayerStrike and 32 sound events, merged 2026-09-30."
   },
   {
    "label": "Rifthollow movement clips",
-   "kind": "feature",
+   "kind": "asset",
    "line": 29,
-   "note": "Nine clips (wade, wade idle, trudge at 85 % speed, stagger, knockback, back-fall death into rift pixels, respawn, breaststroke swim, treading water), merged 2026-10-01; five sound events."
+   "note": "Wade, trudge at 85 %, stagger, knockback, back-fall death, respawn, swim; WorldGait, PlayerFate, PlayerBodyFx, PlayerAirPoses; merged 2026-10-01; deep water stays closed."
   },
   {
-   "label": "Deep water stays closed",
-   "kind": "rule",
+   "label": "Movement package after A4.8 and before A5",
+   "kind": "decision",
    "line": 36,
-   "note": "Swimming in deep water is not opened yet; the movement package opens it."
+   "note": "Cliff drops with fall damage in A4.8; swimming, ledge pull-up, glide after the A4.8 merge; respawn screen A5; pull-up and glide unlocks A6 (user 2026-10-01)."
   },
   {
-   "label": "Cliff drops with fall damage",
+   "label": "Sylvaroth on the Ancient test stage",
    "kind": "feature",
-   "line": 37,
-   "note": "Scheduled by the user 2026-10-01 for A4.8."
+   "line": 40,
+   "note": "Promo/dev only, never normal play; AncientActor script API, --stage=ancient, 17 sound events; merged 2026-10-01 (dd155438)."
   },
   {
-   "label": "Movement package: swimming, ledge pull-up, glide",
-   "kind": "feature",
-   "line": 38,
-   "note": "Scheduled by the user 2026-10-01 after the A4.8 merge and before A5."
+   "label": "Actor world contact work packages",
+   "kind": "phase",
+   "line": 45,
+   "note": "WP1 Sylvaroth locomotion, WP2 ActorContact, WP3 WorldImpacts on feature/actor-world-contact, merged into main 2026-10-02."
   },
   {
-   "label": "Respawn screen",
-   "kind": "feature",
-   "line": 38,
-   "note": "Scheduled for A5."
+   "label": "World contact of every mob",
+   "kind": "decision",
+   "line": 54,
+   "note": "ActorContact keeps each mob on the ground, hops steps, falls drops, wades and trudges, keeps out of lava, real body radius in terrain edits; Slime now burns in lava."
   },
   {
-   "label": "Rifthollow",
-   "kind": "entity",
-   "line": 25,
-   "note": "The binding player character."
+   "label": "Abilities act on the world",
+   "kind": "decision",
+   "line": 74,
+   "note": "WorldImpacts resolves every ability as a blow; heavy blows dent terrain; BlowHold; flinch and go on."
+  },
+  {
+   "label": "World actor never edits rift-core plots",
+   "kind": "rule",
+   "line": 82,
+   "note": "submit refuses the actor world; host code edits through submit_as_world."
+  },
+  {
+   "label": "Locomotion quality rule",
+   "kind": "rule",
+   "line": 104,
+   "note": "Binding since 2026-10-01; Rifthollow and several mobs do not meet it yet; which ones and when is asked, not decided."
+  },
+  {
+   "label": "No performance checks during development",
+   "kind": "rule",
+   "line": 112,
+   "note": "Findings collected for the final test in Documentation/progress/performance.md."
+  },
+  {
+   "label": "Tests are rebuilt per phase",
+   "kind": "decision",
+   "line": 114,
+   "note": "Old suites deleted 2026-09-29; tools/check.py runs import, file audits, roadmap check and test_terrain_v6.gd; each phase adds the tests that guard it."
   },
   {
    "label": "Sylvaroth",
    "kind": "entity",
-   "line": 40,
-   "note": "Ancient on the test stage only (promo/dev, never in normal play); branch feature/sylvaroth-integration awaits the user's merge OK."
-  },
-  {
-   "label": "Ancient test stage",
-   "kind": "system",
-   "line": 40,
-   "note": "Layered runtime export, AncientActor script API for TikTok captures, --stage=ancient grass-biome stage, 17 sound events."
-  },
-  {
-   "label": "Performance checks deferred to the final test before the alpha release",
-   "kind": "decision",
-   "line": 48,
-   "note": "No checks during development; findings for the final test are in Documentation/progress/performance.md."
-  },
-  {
-   "label": "Old test suites deleted 2026-09-29",
-   "kind": "decision",
-   "line": 50,
-   "note": "User decision; each phase adds the tests that guard it."
-  },
-  {
-   "label": "tools/check.py",
-   "kind": "tool",
-   "line": 51,
-   "note": "Runs the Godot import, the file audits, the roadmap check and game/tests/test_terrain_v6.gd (41 checks)."
+   "line": 40
   }
  ],
  "edges": [
   {
-   "from": "Roadmap alpha-plan.md is the binding product plan",
+   "from": "Roadmap is the binding plan",
    "to": "doc:Documentation/alpha-plan.md",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 3
   },
   {
-   "from": "Roadmap alpha-plan.md is the binding product plan",
+   "from": "Roadmap is the binding plan",
    "to": "code:tools/roadmap/build_roadmap.py",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 5
+   "line": 6
   },
   {
-   "from": "Release path: closed Playtest, final performance test, alpha release",
+   "from": "Release path",
    "to": "Phase A9",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 13
   },
   {
-   "from": "Release path: closed Playtest, final performance test, alpha release",
-   "to": "Final performance test",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 14
-  },
-  {
-   "from": "Release path: closed Playtest, final performance test, alpha release",
-   "to": "Alpha release",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 15
-  },
-  {
    "from": "Phase A4.7",
-   "to": "doc:Documentation/progress/alpha-a47-terrain.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 19
+   "to": "Phase A4.5",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 17
   },
   {
-   "from": "Fragment mobs",
+   "from": "Phase A4.9",
+   "to": "Phase A4.8",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 111
+  },
+  {
+   "from": "Fragment mobs with lava on the stream system",
    "to": "doc:Documentation/progress/fragment-mobs.md",
    "relation": "references",
    "confidence": "EXTRACTED",
@@ -217,14 +196,7 @@
    "to": "class:PlayerStrike",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 27
-  },
-  {
-   "from": "Rifthollow animation package",
-   "to": "Rifthollow",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 25
+   "line": 26
   },
   {
    "from": "Rifthollow movement clips",
@@ -245,7 +217,7 @@
    "to": "class:PlayerBodyFx",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 33
+   "line": 34
   },
   {
    "from": "Rifthollow movement clips",
@@ -255,109 +227,116 @@
    "line": 34
   },
   {
-   "from": "Rifthollow movement clips",
-   "to": "Rifthollow",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 29
-  },
-  {
-   "from": "Deep water stays closed",
-   "to": "Rifthollow movement clips",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 36
-  },
-  {
-   "from": "Cliff drops with fall damage",
+   "from": "Movement package after A4.8 and before A5",
    "to": "Phase A4.8",
-   "relation": "part_of",
+   "relation": "requires",
    "confidence": "EXTRACTED",
    "line": 37
   },
   {
-   "from": "Movement package: swimming, ledge pull-up, glide",
-   "to": "Phase A4.8",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 38
-  },
-  {
-   "from": "Respawn screen",
+   "from": "Movement package after A4.8 and before A5",
    "to": "Phase A5",
-   "relation": "part_of",
+   "relation": "conceptually_related_to",
    "confidence": "EXTRACTED",
    "line": 38
   },
   {
-   "from": "Movement package: swimming, ledge pull-up, glide",
+   "from": "Movement package after A4.8 and before A5",
    "to": "Phase A6",
-   "relation": "references",
+   "relation": "conceptually_related_to",
    "confidence": "EXTRACTED",
    "line": 39
   },
   {
-   "from": "Ancient test stage",
-   "to": "Sylvaroth",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 40
-  },
-  {
-   "from": "Ancient test stage",
+   "from": "Sylvaroth on the Ancient test stage",
    "to": "class:AncientActor",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 41
   },
   {
-   "from": "Ancient test stage",
-   "to": "doc:docs/pipeline/README.md",
+   "from": "Sylvaroth on the Ancient test stage",
+   "to": "Sylvaroth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "World contact of every mob",
+   "to": "class:ActorContact",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "World contact of every mob",
+   "to": "class:WorldGait",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "World contact of every mob",
+   "to": "Actor world contact work packages",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 54
+  },
+  {
+   "from": "Abilities act on the world",
+   "to": "class:WorldImpacts",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 77
+  },
+  {
+   "from": "Abilities act on the world",
+   "to": "class:BlowHold",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 44
+   "line": 87
   },
   {
-   "from": "Phase A4.8",
-   "to": "Phase A4.9",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 47
-  },
-  {
-   "from": "Performance checks deferred to the final test before the alpha release",
-   "to": "Final performance test",
+   "from": "Abilities act on the world",
+   "to": "class:RiftToolFight",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 48
+   "line": 91
   },
   {
-   "from": "Performance checks deferred to the final test before the alpha release",
+   "from": "Abilities act on the world",
+   "to": "Actor world contact work packages",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 74
+  },
+  {
+   "from": "World actor never edits rift-core plots",
+   "to": "class:StructureAuthority",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 82
+  },
+  {
+   "from": "Locomotion quality rule",
+   "to": "doc:AGENTS.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 104
+  },
+  {
+   "from": "No performance checks during development",
    "to": "doc:Documentation/progress/performance.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 49
+   "line": 113
   },
   {
-   "from": "Old test suites deleted 2026-09-29",
-   "to": "tools/check.py",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 50
-  },
-  {
-   "from": "tools/check.py",
+   "from": "Tests are rebuilt per phase",
    "to": "code:tools/check.py",
-   "relation": "implements",
-   "confidence": "INFERRED",
-   "line": 51
-  },
-  {
-   "from": "tools/check.py",
-   "to": "code:game/tests/test_terrain_v6.gd",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 52
+   "line": 116
   }
  ]
 }

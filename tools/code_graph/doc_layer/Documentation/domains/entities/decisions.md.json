@@ -1,207 +1,271 @@
 {
  "source": "Documentation/domains/entities/decisions.md",
- "sha256": "5fb38702b05ebe8c3db8ae1dedb4c6e1b871c04dac412c537ca40eafdf78e71d",
- "summary": "Entity domain decisions: Entity as a serializable RefCounted parent, component, element and determinism rules, Moosling and Slime reference entities, and the mob-structure collision rule of 2026-09-28.",
+ "sha256": "6df3ca90d92f95bea5124d153c904f1ec40cc7af4ab74abf9b1b08d87ff94fb3",
+ "summary": "Binding decisions for the Entity model, mob behaviour, world contact and abilities acting on the world.",
  "nodes": [
   {
-   "label": "Entity",
-   "kind": "system",
-   "line": 3,
-   "note": "Serializable RefCounted domain parent held by runtime nodes."
-  },
-  {
-   "label": "Entity is a serializable RefCounted, not a physics-node inheritance tree",
+   "label": "Entity is a serializable RefCounted, not a physics-node tree",
    "kind": "decision",
-   "line": 3,
-   "note": "Held by runtime nodes; not a universal Godot physics-node superclass."
+   "line": 3
   },
   {
-   "label": "Entities use only their archetype's enabled components",
-   "kind": "rule",
-   "line": 5,
-   "note": "Player, mobs, NPCs, plants, resources, projectiles and destructibles are Entities."
+   "label": "Player, mobs, NPCs and others are Entities with enabled components only",
+   "kind": "decision",
+   "line": 6
   },
   {
    "label": "Every Entity has level 1-100 and a primary element",
    "kind": "rule",
-   "line": 7,
-   "note": "XP is active only through a progression component."
+   "line": 8,
+   "note": "XP only through a progression component."
   },
   {
-   "label": "Gameplay owns element state, shader colour projects it",
+   "label": "Gameplay owns element state, shader colour is a projection",
    "kind": "rule",
-   "line": 9,
-   "note": "Shader colour is a projection of gameplay element state."
+   "line": 9
   },
   {
-   "label": "One versioned reaction matrix for six base and three special elements",
-   "kind": "rule",
+   "label": "One versioned element reaction matrix",
+   "kind": "decision",
    "line": 10,
-   "note": "As stated here: six base and three special elements; entity-contract.md lists five base and three special."
+   "note": "Six base and three special elements; persistent terrain reactions are explicit, bounded and allowlisted."
   },
   {
-   "label": "Persistent terrain reactions are bounded and allowlisted",
+   "label": "Wild identity is deterministic, changed or tamed instances persist",
    "kind": "rule",
-   "line": 11,
-   "note": "Terrain reactions must be explicit, bounded and allowlisted."
-  },
-  {
-   "label": "Wild identity is deterministic, unchanged wild entities rebuild from seed",
-   "kind": "rule",
-   "line": 12,
-   "note": "Changed, tamed and unique instances persist."
+   "line": 12
   },
   {
    "label": "Offscreen entities sleep",
    "kind": "rule",
-   "line": 14,
-   "note": "Offscreen entities sleep instead of running physics indefinitely."
+   "line": 14
   },
   {
-   "label": "Moosling is the friendly reference Entity and companion",
+   "label": "Moosling and Slime are the reference Entities",
    "kind": "decision",
    "line": 15,
-   "note": "Friendly M4 reference Entity; M7 does not block local implementation."
+   "note": "Moosling friendly M4 reference, Slime first hostile M6 reference; M7 does not block local implementation."
   },
   {
-   "label": "Slime is the first hostile reference Entity",
-   "kind": "decision",
-   "line": 15,
-   "note": "First hostile M6 reference Entity."
-  },
-  {
-   "label": "Phase M4",
-   "kind": "phase",
-   "line": 15,
-   "note": "Milestone of the Moosling reference Entity."
-  },
-  {
-   "label": "Phase M6",
-   "kind": "phase",
-   "line": 15,
-   "note": "Milestone of the Slime reference Entity."
-  },
-  {
-   "label": "Phase M7",
-   "kind": "phase",
-   "line": 16,
-   "note": "Multiplayer milestone; does not block local implementation of the reference entities."
-  },
-  {
-   "label": "Moosling and Slime rebuilt through the Blender pixel pipeline",
-   "kind": "decision",
-   "line": 20,
-   "note": "Supersedes the accepted-baseline rule: Slime v3 (2026-09-26) and the Moosling rebuild (runtime creatures/moosling/v3/, 2026-09-26)."
-  },
-  {
-   "label": "Mobs collide on PhysicsLayers.MOB_MASK and stand via MobFooting",
+   "label": "Mobs collide with PhysicsLayers.MOB_MASK and stand via MobFooting",
    "kind": "decision",
    "line": 23,
-   "note": "User 2026-09-28 (alpha-plan 7.1): mob bodies collide with cliffs, solid props, players and solid structure pieces on PIECES, never with walkable ground; they stand on terrain and structure plates through MobFooting, one shared probe for every mob with server-safe physics queries."
+   "note": "Cliffs, solid props, players and solid structure pieces block; never walkable ground. Closed doors block, open doors pass; companion rejoins a player it cannot reach (user 2026-09-28)."
   },
   {
-   "label": "MobFooting",
-   "kind": "system",
-   "line": 26,
-   "note": "Shared probe that puts every mob on terrain and structure plates."
+   "label": "Companion jumps to the player only beyond 30 m",
+   "kind": "decision",
+   "line": 29,
+   "note": "Amended 2026-10-01; blocked by cliff or wall it waits 2 s and retries."
   },
   {
-   "label": "PhysicsLayers",
-   "kind": "system",
-   "line": 24,
-   "note": "Defines MOB_MASK."
+   "label": "World contact of every mob",
+   "kind": "decision",
+   "line": 31,
+   "note": "One ActorContact per mob body, ground following also under rift edits, hop at rises of 0.4 m or more where free, fall drops, wade and trudge by WorldGait, lava rules, real body radius in edit occupancy (user 2026-10-01)."
   },
   {
-   "label": "Closed doors block mobs, open doors pass",
+   "label": "Abilities act on the world",
+   "kind": "decision",
+   "line": 55,
+   "note": "Every ability of every actor is a blow resolved by WorldImpacts, also as gameplay; only heavy blows dent terrain; props only rock; water and lava answer (user 2026-10-01, binding)."
+  },
+  {
+   "label": "Player thrown back only by a push of 5 m/s or more",
+   "kind": "decision",
+   "line": 75,
+   "note": "Knockback 0.3 s with clip; lighter blow is quiet nudge 0.15 s, about 0.2 m (user 2026-10-02)."
+  },
+  {
+   "label": "Mobs hold blows for each other but nobody blocks for good",
+   "kind": "decision",
+   "line": 80,
+   "note": "BlowHold waits 0.6 s, then circles to the free side (user 2026-10-02)."
+  },
+  {
+   "label": "Creature hit by anyone but the player flinches and goes on",
+   "kind": "decision",
+   "line": 83,
+   "note": "Fighting back against the attacker was offered and not chosen (its own package)."
+  },
+  {
+   "label": "Steady shots for captures",
+   "kind": "decision",
+   "line": 87,
+   "note": "AncientStage.steady(app) switches view tremor off and takes the player out of the blows; in game and on stage tremor and knockback stay on."
+  },
+  {
+   "label": "World actor never edits rift-core plots",
    "kind": "rule",
-   "line": 27,
-   "note": "The tamed companion rejoins a player it cannot reach."
+   "line": 62,
+   "note": "The world actor touches no column of any rift-core plot, the player's own included."
+  },
+  {
+   "label": "Moosling-v3 and Slime-v2 art as production baseline",
+   "kind": "decision",
+   "line": 17,
+   "note": "Superseded by the Blender rebuilds: Slime v3 and Moosling v3 (2026-09-26)."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 21
   }
  ],
  "edges": [
   {
-   "from": "Entity",
-   "to": "Entity is a serializable RefCounted, not a physics-node inheritance tree",
-   "relation": "implements",
+   "from": "Entity is a serializable RefCounted, not a physics-node tree",
+   "to": "class:Entity",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 3
   },
   {
-   "from": "Entities use only their archetype's enabled components",
-   "to": "Entity is a serializable RefCounted, not a physics-node inheritance tree",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 5
-  },
-  {
-   "from": "Every Entity has level 1-100 and a primary element",
-   "to": "Entity is a serializable RefCounted, not a physics-node inheritance tree",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 7
-  },
-  {
-   "from": "One versioned reaction matrix for six base and three special elements",
-   "to": "Gameplay owns element state, shader colour projects it",
-   "relation": "part_of",
+   "from": "One versioned element reaction matrix",
+   "to": "class:ElementMatrix",
+   "relation": "references",
    "confidence": "INFERRED",
    "line": 10
   },
   {
-   "from": "Persistent terrain reactions are bounded and allowlisted",
-   "to": "One versioned reaction matrix for six base and three special elements",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 11
-  },
-  {
-   "from": "Moosling is the friendly reference Entity and companion",
-   "to": "Phase M4",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 15
-  },
-  {
-   "from": "Slime is the first hostile reference Entity",
-   "to": "Phase M6",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 15
-  },
-  {
-   "from": "Moosling is the friendly reference Entity and companion",
-   "to": "Phase M7",
+   "from": "Mobs collide with PhysicsLayers.MOB_MASK and stand via MobFooting",
+   "to": "class:MobFooting",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 16
+   "line": 25
   },
   {
-   "from": "Mobs collide on PhysicsLayers.MOB_MASK and stand via MobFooting",
-   "to": "MobFooting",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 26
-  },
-  {
-   "from": "Mobs collide on PhysicsLayers.MOB_MASK and stand via MobFooting",
-   "to": "PhysicsLayers",
-   "relation": "requires",
+   "from": "Mobs collide with PhysicsLayers.MOB_MASK and stand via MobFooting",
+   "to": "class:PhysicsLayers",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 24
   },
   {
-   "from": "Closed doors block mobs, open doors pass",
-   "to": "Mobs collide on PhysicsLayers.MOB_MASK and stand via MobFooting",
-   "relation": "part_of",
+   "from": "Companion jumps to the player only beyond 30 m",
+   "to": "Mobs collide with PhysicsLayers.MOB_MASK and stand via MobFooting",
+   "relation": "supersedes",
    "confidence": "EXTRACTED",
-   "line": 27
+   "line": 29
   },
   {
-   "from": "Moosling and Slime rebuilt through the Blender pixel pipeline",
-   "to": "doc:AGENTS.md",
+   "from": "World contact of every mob",
+   "to": "class:ActorContact",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 34
+  },
+  {
+   "from": "World contact of every mob",
+   "to": "class:WorldGait",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "World contact of every mob",
+   "to": "class:MobFooting",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 38
+  },
+  {
+   "from": "Abilities act on the world",
+   "to": "class:WorldImpacts",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 58
+  },
+  {
+   "from": "Abilities act on the world",
+   "to": "World contact of every mob",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 56
+  },
+  {
+   "from": "World actor never edits rift-core plots",
+   "to": "class:TerrainEditAuthority",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 61
+  },
+  {
+   "from": "World actor never edits rift-core plots",
+   "to": "class:StructureAuthority",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 65
+  },
+  {
+   "from": "World actor never edits rift-core plots",
+   "to": "Abilities act on the world",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 62
+  },
+  {
+   "from": "Player thrown back only by a push of 5 m/s or more",
+   "to": "Abilities act on the world",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 75
+  },
+  {
+   "from": "Player thrown back only by a push of 5 m/s or more",
+   "to": "class:WorldImpacts",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 77
+  },
+  {
+   "from": "Mobs hold blows for each other but nobody blocks for good",
+   "to": "class:BlowHold",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 80
+  },
+  {
+   "from": "Mobs hold blows for each other but nobody blocks for good",
+   "to": "Abilities act on the world",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 80
+  },
+  {
+   "from": "Creature hit by anyone but the player flinches and goes on",
+   "to": "Abilities act on the world",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 83
+  },
+  {
+   "from": "Steady shots for captures",
+   "to": "class:AncientStage",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 88
+  },
+  {
+   "from": "Moosling-v3 and Slime-v2 art as production baseline",
+   "to": "Blender pixel pipeline",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 21
+  },
+  {
+   "from": "Blender pixel pipeline",
+   "to": "Moosling-v3 and Slime-v2 art as production baseline",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Moosling and Slime are the reference Entities",
+   "to": "class:Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
   }
  ]
 }

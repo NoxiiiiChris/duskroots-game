@@ -1,332 +1,246 @@
 {
  "source": "Documentation/domains/characters/animation-integration.md",
- "sha256": "f626c80612257aa3353f5999a9ea970d87cc6659f6d661ce013083b99616cf84",
- "summary": "Animation integration contract; the leading quality_v5 duskroot_default sections (retired player) are skipped, and only the 2026-09-30/10-01 Rifthollow strike combo, clip, seat, gait, status, death and respawn sections are extracted.",
+ "sha256": "eba5695251c247b0d098a1f61407aad6030a835795f01bda0453d90e78b7f79b",
+ "summary": "Integration record for the Rifthollow clips: strike combo, PlayerClips and PlayerSeat (2026-09-30) and gaits, status, death, respawn (2026-10-01); the quality_v5 sections describe the retired duskroot_default player.",
  "nodes": [
   {
-   "label": "Rifthollow strike combo",
+   "label": "Strike combo",
    "kind": "feature",
    "line": 152,
-   "note": "Two-hit alternating combo strike_right / strike_left (4 poses each: wind-up, contact, follow-through, recover; phases contact 1, cancel 3); the old one-click punch and the dead player sleeping state were removed (2026-09-30)."
+   "note": "strike_right and strike_left, 4 poses each (contact 1, cancel 3), two hands alternate as a two-hit combo; the old one-click punch was removed (2026-09-30)."
   },
   {
-   "label": "PlayerStrike",
-   "kind": "system",
-   "line": 158,
-   "note": "game/scripts/gameplay/player_strike.gd; start_strike(world_direction, release) drives the combo."
-  },
-  {
-   "label": "Strike slash and hit leave at the contact frame",
+   "label": "Strike release at the contact frame",
    "kind": "rule",
-   "line": 161,
-   "note": "The rift tool's element slash and the hit leave the hand at the contact frame (release callback, about 120 ms after the click, via RiftTool._release_slash); the body stops for the strike and from the cancel frame movement or the next strike cuts it."
-  },
-  {
-   "label": "Busy strike clicks are dropped, never queued",
-   "kind": "rule",
-   "line": 164,
-   "note": "Clicks while a strike is running are dropped."
-  },
-  {
-   "label": "A staggered player cannot strike",
-   "kind": "rule",
-   "line": 165,
-   "note": "Stagger blocks striking."
-  },
-  {
-   "label": "RiftTool",
-   "kind": "system",
    "line": 160,
-   "note": "Rift tool fight mode: its slash is released by the strike contact frame."
+   "note": "The rift tool's element slash and the hit leave the hand at the contact frame (about 120 ms after the click); the body stops; from the cancel frame movement or the next strike cuts it; a staggered player cannot strike; busy clicks are dropped, never queued."
   },
   {
-   "label": "PlayerClips",
-   "kind": "system",
+   "label": "PlayerClips owns presentation clips",
+   "kind": "decision",
    "line": 168,
-   "note": "player_clips.gd owns presentation clips around locomotion: turn steps, start/stop transitions, idle variants after 8-14 s, gestures (hurt, interact, wave on V), the channel pose while drawing a stroke; gait_state/idle_state pick the gait clip."
+   "note": "Turn steps, sprint turn, walk/run start/stop transitions, idle variants after 8-14 s with context, gestures hurt/interact/wave (key V, emote_wave), channel pose while a stroke is drawn."
   },
   {
-   "label": "PlayerSeat",
-   "kind": "system",
+   "label": "PlayerSeat owns seated states",
+   "kind": "decision",
    "line": 176,
-   "note": "game/scripts/gameplay/player_seat.gd owns seated states: ground sit (C / pad Y), rest (night or after a 6 s sprint), edge sit (drop of 0.75 m or more within 1 m ahead) and chair (E, scripted like the bed, four diagonals only)."
+   "note": "Ground sit (C / pad Y), rest (night or after 6 s sprint), edge sit (drop of 0.75 m or more within 1 m ahead), chair (E, four diagonals only)."
   },
   {
-   "label": "Sitting",
-   "kind": "feature",
-   "line": 176,
-   "note": "Four sits (ground, rest, edge, chair) integrated 2026-09-30."
-  },
-  {
-   "label": "SpriteAnimationSystem",
-   "kind": "system",
-   "line": 181,
-   "note": "MAX_SEQUENCE_CLIPS is 512."
-  },
-  {
-   "label": "WorldGait",
+   "label": "Gait names by ground",
    "kind": "system",
    "line": 190,
-   "note": "game/scripts/world/world_gait.gd names how ground is crossed: wade, stream, pond, swim (deep water, still closed off), trudge (snow and swamp biomes, built snow, terrain only) or plain; the App hands gait and water surface to the Player each physics frame (Player.read_ground)."
-  },
-  {
-   "label": "Gait speed factors: wade 0.55, pond 0.7, trudge 0.85",
-   "kind": "rule",
-   "line": 194,
-   "note": "WorldGait.SPEED factors per gait."
+   "note": "WorldGait names wade, stream, pond, swim (still closed off), trudge (snow, swamp, built snow; only on terrain, not plates) with SPEED factors wade 0.55, pond 0.7, trudge 0.85; the App hands the gait to the Player each physics frame."
   },
   {
    "label": "Gait clips sync to ground speed",
    "kind": "rule",
-   "line": 199,
-   "note": "Gait clips sync to ground speed like the walk (wadeCycleMetres, trudgeCycleMetres in the registry); a sprint in snow plays run; swimming floats the figure with its anchor at the surface (PlayerClips.update_float)."
+   "line": 200,
+   "note": "wade, trudge and swim clips sync to ground speed like the walk (wadeCycleMetres, trudgeCycleMetres in the registry); only swimming blocks sitting; a sprint in snow plays run."
   },
   {
-   "label": "Only swimming blocks sitting",
-   "kind": "rule",
-   "line": 201,
-   "note": "Of all gaits only swimming blocks sitting."
+   "label": "Stagger and knockback status clips",
+   "kind": "feature",
+   "line": 204,
+   "note": "A stunned player plays the stagger loop with pixel stars; a shove of 1 m/s or more turns the body to its source and plays knockback with dust."
   },
   {
-   "label": "StatusFeedback",
-   "kind": "system",
-   "line": 205,
-   "note": "A stunned player plays the stagger loop while pixel stars circle the head."
-  },
-  {
-   "label": "PlayerStatusBody",
-   "kind": "system",
-   "line": 206,
-   "note": "A shove of 1 m/s or more (shove_began) turns the body to its source and plays knockback; dust kicks up while it slides."
-  },
-  {
-   "label": "PlayerFate",
-   "kind": "system",
-   "line": 210,
-   "note": "die() starts the death sequence; arrive() assembles the figure from a ring of sparks and plays respawn."
-  },
-  {
-   "label": "Respawn wait of 1.8 s with rift-pixel death and arrival",
-   "kind": "decision",
+   "label": "Death and respawn sequence",
+   "kind": "feature",
    "line": 209,
-   "note": "The session counts RESPAWN_DELAY_SECONDS (1.8 s) itself; the figure falls on its back, dissolves into rift pixels in four steps, then respawns; the body is held throughout, also for a death in a bed, chair or ladder (approved 2026-10-01)."
+   "note": "Death sounds, PlayerFate.die(), RESPAWN_DELAY_SECONDS 1.8 s counted by the session (the planned respawn screen will own the wait); back fall, rift-pixel dissolve in four steps, then arrival and respawn clip; body held throughout, also in bed, chair or ladder."
   },
   {
-   "label": "PlayerBodyFx",
-   "kind": "system",
-   "line": 214,
-   "note": "Element-coloured sparks and sfx_ply_dissolve for the death dissolve."
-  },
-  {
-   "label": "FootstepDust",
-   "kind": "system",
+   "label": "Step presentation per gait",
+   "kind": "feature",
    "line": 220,
-   "note": "Splashes and water rings per wading step, snow or mud chunks per trudging step."
+   "note": "FootstepDust splashes and rings per wading step, kicks snow or mud chunks per trudging step; sfx_step_wade, sfx_step_swim, sfx_step_tread; airborne poses live in PlayerAirPoses."
   },
   {
-   "label": "PlayerAirPoses",
-   "kind": "system",
-   "line": 224,
-   "note": "Airborne poses: jump, fall, step hop."
-  },
-  {
-   "label": "Respawn screen",
-   "kind": "feature",
-   "line": 211,
-   "note": "Planned screen with a timer that will own the respawn wait."
-  },
-  {
-   "label": "Cliff drops with fall damage",
-   "kind": "feature",
+   "label": "Movement scheduling",
+   "kind": "decision",
    "line": 226,
-   "note": "Scheduled by the user 2026-10-01 for phase A4.8."
+   "note": "User 2026-10-01: cliff drops with fall damage in A4.8; swim, pull-up and glide after the A4.8 merge before A5, last two unlocked in A6; respawn screen with timer in A5."
   },
   {
-   "label": "Movement package",
-   "kind": "phase",
-   "line": 227,
-   "note": "Swimming, ledge pull-up and glide, scheduled after the A4.8 merge and before A5; pull-up and glide unlocked in A6."
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 150,
+   "note": "Player character whose clips this document integrates."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 156,
+   "note": "Binding clips and specs live in docs/pipeline/README.md."
   },
   {
    "label": "Phase A4.8",
    "kind": "phase",
    "line": 226,
-   "note": "Depth and water phase; carries cliff drops with fall damage."
+   "note": "Depth, water and caves."
   },
   {
    "label": "Phase A5",
    "kind": "phase",
-   "line": 230,
-   "note": "Carries the respawn screen with a timer."
+   "line": 228,
+   "note": "Co-op core."
   },
   {
    "label": "Phase A6",
    "kind": "phase",
-   "line": 228,
-   "note": "Unlocks the ledge pull-up and glide."
+   "line": 227,
+   "note": "Progression."
   }
  ],
  "edges": [
   {
-   "from": "PlayerStrike",
-   "to": "Rifthollow strike combo",
+   "from": "Strike combo",
+   "to": "class:PlayerStrike",
    "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 158
+   "line": 154
   },
   {
-   "from": "RiftTool",
-   "to": "Strike slash and hit leave at the contact frame",
-   "relation": "implements",
+   "from": "Strike combo",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 152
+  },
+  {
+   "from": "Strike release at the contact frame",
+   "to": "Strike combo",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 160
+  },
+  {
+   "from": "Strike release at the contact frame",
+   "to": "class:RiftToolFight",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 162
   },
   {
-   "from": "Strike slash and hit leave at the contact frame",
-   "to": "Rifthollow strike combo",
-   "relation": "part_of",
+   "from": "PlayerClips owns presentation clips",
+   "to": "class:PlayerClips",
+   "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 161
+   "line": 168
   },
   {
-   "from": "Busy strike clicks are dropped, never queued",
-   "to": "Rifthollow strike combo",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 164
-  },
-  {
-   "from": "A staggered player cannot strike",
-   "to": "Rifthollow strike combo",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 165
-  },
-  {
-   "from": "PlayerSeat",
-   "to": "Sitting",
+   "from": "PlayerSeat owns seated states",
+   "to": "class:PlayerSeat",
    "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 176
   },
   {
-   "from": "Only swimming blocks sitting",
-   "to": "Sitting",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 201
-  },
-  {
-   "from": "Gait speed factors: wade 0.55, pond 0.7, trudge 0.85",
-   "to": "WorldGait",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 194
-  },
-  {
-   "from": "PlayerClips",
-   "to": "WorldGait",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 197
-  },
-  {
-   "from": "PlayerFate",
-   "to": "Respawn wait of 1.8 s with rift-pixel death and arrival",
+   "from": "Gait names by ground",
+   "to": "class:WorldGait",
    "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 190
+  },
+  {
+   "from": "Gait clips sync to ground speed",
+   "to": "Gait names by ground",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 198
+  },
+  {
+   "from": "Gait clips sync to ground speed",
+   "to": "class:PlayerClips",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 196
+  },
+  {
+   "from": "Stagger and knockback status clips",
+   "to": "class:StatusFeedback",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 205
+  },
+  {
+   "from": "Stagger and knockback status clips",
+   "to": "class:PlayerStatusBody",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 206
+  },
+  {
+   "from": "Death and respawn sequence",
+   "to": "class:PlayerFate",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 210
   },
   {
-   "from": "Respawn wait of 1.8 s with rift-pixel death and arrival",
-   "to": "Respawn screen",
+   "from": "Death and respawn sequence",
+   "to": "class:PlayerBodyFx",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 211
-  },
-  {
-   "from": "Respawn screen",
-   "to": "Phase A5",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 230
-  },
-  {
-   "from": "PlayerBodyFx",
-   "to": "Respawn wait of 1.8 s with rift-pixel death and arrival",
-   "relation": "part_of",
-   "confidence": "INFERRED",
    "line": 214
   },
   {
-   "from": "Cliff drops with fall damage",
-   "to": "Phase A4.8",
-   "relation": "part_of",
+   "from": "Death and respawn sequence",
+   "to": "Phase A5",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 226
+   "line": 212
   },
   {
-   "from": "Movement package",
+   "from": "Step presentation per gait",
+   "to": "class:FootstepDust",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 220
+  },
+  {
+   "from": "Step presentation per gait",
+   "to": "class:PlayerAirPoses",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 224
+  },
+  {
+   "from": "Movement scheduling",
    "to": "Phase A4.8",
-   "relation": "requires",
-   "confidence": "INFERRED",
+   "relation": "references",
+   "confidence": "EXTRACTED",
    "line": 227
   },
   {
-   "from": "Movement package",
+   "from": "Movement scheduling",
+   "to": "Phase A5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 228
+  },
+  {
+   "from": "Movement scheduling",
    "to": "Phase A6",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 228
   },
   {
-   "from": "PlayerStrike",
-   "to": "code:game/scripts/gameplay/player_strike.gd",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 158
+   "from": "Strike combo",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 156
   },
   {
-   "from": "PlayerClips",
-   "to": "code:game/scripts/gameplay/player_clips.gd",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 168
-  },
-  {
-   "from": "PlayerSeat",
-   "to": "code:game/scripts/gameplay/player_seat.gd",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 176
-  },
-  {
-   "from": "WorldGait",
-   "to": "code:game/scripts/world/world_gait.gd",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 190
-  },
-  {
-   "from": "Rifthollow strike combo",
+   "from": "Strike combo",
    "to": "doc:docs/pipeline/README.md",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 156
-  },
-  {
-   "from": "PlayerStatusBody",
-   "to": "StatusFeedback",
-   "relation": "conceptually_related_to",
-   "confidence": "INFERRED",
-   "line": 206
-  },
-  {
-   "from": "FootstepDust",
-   "to": "WorldGait",
-   "relation": "conceptually_related_to",
-   "confidence": "INFERRED",
-   "line": 220
   }
  ]
 }

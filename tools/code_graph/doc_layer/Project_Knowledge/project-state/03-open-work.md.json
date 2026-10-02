@@ -1,25 +1,19 @@
 {
  "source": "Project_Knowledge/project-state/03-open-work.md",
- "sha256": "1279cd7d0ad0f8372faf3b2bfe21e1401787e110149422197cdca67c2d066a23",
- "summary": "List of what is open right now (2026-09-30): A4.8 in progress, A4.9 next, the phase order to the alpha release and the open items per track.",
+ "sha256": "1c60ed2389fd7c2f3bd4abb29cc11ce289d2bbbac096d2fde2def97b9bf0b507",
+ "summary": "List of what is open right now as of 2026-10-01: current and next phases, work tracks and the known limits of the world-contact packages.",
  "nodes": [
   {
    "label": "Phase A4.8",
    "kind": "phase",
    "line": 8,
-   "note": "Depth, water and caves: in progress."
-  },
-  {
-   "label": "Cave mockup questions",
-   "kind": "open_question",
-   "line": 9,
-   "note": "Cave mockup questions of A4.8 are open."
+   "note": "Depth, water and caves in progress; cave mockup questions open."
   },
   {
    "label": "Phase A4.9",
    "kind": "phase",
    "line": 10,
-   "note": "The rest of the magic and ash biomes: next, mockups first."
+   "note": "Rest of the magic and ash biomes, next, mockups first."
   },
   {
    "label": "Phase A5",
@@ -54,175 +48,197 @@
   {
    "label": "Phase A8.5",
    "kind": "phase",
-   "line": 12,
+   "line": 11,
    "note": "Visual finish."
   },
   {
    "label": "Phase A9",
    "kind": "phase",
-   "line": 12,
-   "note": "Closed Playtest (Spring 2027)."
+   "line": 11,
+   "note": "Closed Playtest, Spring 2027."
   },
   {
-   "label": "Final performance test",
+   "label": "Props and world art track",
    "kind": "phase",
-   "line": 12,
-   "note": "Between the closed Playtest and the alpha release."
+   "line": 15,
+   "note": "A4.5 remainders, basalt and slag props for A4.9, replacing remaining tile-pack assets with own art before A9, ruins as Blender props."
   },
   {
-   "label": "Alpha release",
-   "kind": "phase",
-   "line": 13,
-   "note": "Last step of the ordered plan."
-  },
-  {
-   "label": "Roadmap alpha-plan.md is the binding product plan",
-   "kind": "decision",
-   "line": 3,
-   "note": "The ordered plan with status, exit criteria and open questions per phase; this list only names what is open now."
-  },
-  {
-   "label": "Replace remaining tile-pack assets with own art before A9",
+   "label": "Ash-field ground cover for A4.9",
    "kind": "feature",
-   "line": 18,
-   "note": "Props and world art track."
+   "line": 19
   },
   {
-   "label": "Basalt and slag props",
-   "kind": "asset",
-   "line": 17,
-   "note": "Props for A4.9."
-  },
-  {
-   "label": "Ash-field ground cover",
-   "kind": "feature",
-   "line": 19,
-   "note": "Ground-cover track, A4.9."
-  },
-  {
-   "label": "Ruins as Blender props",
-   "kind": "open_question",
-   "line": 28,
-   "note": "Carried over from A4.7, not decided; mockups first."
-  },
-  {
-   "label": "Material warm-up at world start",
-   "kind": "open_question",
-   "line": 28,
-   "note": "Carried over from A4.7, not decided."
-  },
-  {
-   "label": "Starter reachability for A7",
-   "kind": "open_question",
-   "line": 29,
-   "note": "Carried over from A4.7, not decided."
-  },
-  {
-   "label": "Gamepad binding for the wave emote",
+   "label": "Creatures and animation open points",
    "kind": "open_question",
    "line": 20,
-   "note": "Key V today; later an emote wheel."
+   "note": "Gamepad binding for the wave emote (key V today), whether a sleep clip comes, creature re-render for A7."
   },
   {
-   "label": "Sleep clip for Rifthollow",
-   "kind": "open_question",
-   "line": 22,
-   "note": "Whether a sleep clip comes; the dead sleeping state was removed."
+   "label": "Audio check at every phase end",
+   "kind": "rule",
+   "line": 23,
+   "note": "Open questions for blow sounds: prop rustle, earth-break for a dent, body thud for a thrown creature, lava sizzle for sparks."
   },
   {
-   "label": "Creature re-render for A7",
-   "kind": "open_question",
-   "line": 22,
-   "note": "Creatures and animation track."
-  },
-  {
-   "label": "Sylvaroth stage integration awaits merge OK",
-   "kind": "open_question",
-   "line": 24,
-   "note": "Then TikTok clip 05 on the stage (only the Ancient visible); the other seven Ancients follow; Ancients teasers, models last."
-  },
-  {
-   "label": "TikTok clip 03 awaits capture release",
-   "kind": "open_question",
+   "label": "Ancients track",
+   "kind": "phase",
    "line": 27,
-   "note": "Promo track: clip 03 waits for the user's capture release."
+   "note": "Teasers, models last; TikTok clip 05 on the stage after the user's release; the other seven Ancients after that."
   },
   {
-   "label": "Performance checks deferred to the final test before the alpha release",
+   "label": "TikTok clip 03 waits for the user's capture release",
    "kind": "decision",
-   "line": 30,
-   "note": "Deferred to the final test between the closed Playtest and the alpha release."
+   "line": 30
   },
   {
-   "label": "Sylvaroth",
-   "kind": "entity",
-   "line": 24,
-   "note": "First Ancient on the test stage."
+   "label": "Locomotion rework package for Rifthollow and existing mobs",
+   "kind": "decision",
+   "line": 38,
+   "note": "One package in its own session (user 2026-10-02); future mobs, characters and Ancients are built to the locomotion quality rule and world contact rule from the first version."
+  },
+  {
+   "label": "Actor world contact work packages",
+   "kind": "phase",
+   "line": 31,
+   "note": "WP1, WP2, WP3 on feature/actor-world-contact, all merged into main 2026-10-02."
+  },
+  {
+   "label": "Known limits of mob world contact",
+   "kind": "open_question",
+   "line": 43,
+   "note": "Ponds do not count as water for the splash; Moosling and Fadenfuchs cannot burn; HEADROOM assumes mobs no taller than the large slime; mobs do not collide with each other; mobs without jump clips hop with their walk clip."
+  },
+  {
+   "label": "Known limits of blows",
+   "kind": "open_question",
+   "line": 48,
+   "note": "A creature hurt by another does not fight back (offered 2026-10-02, not chosen); circle blow finds no free side with a bystander beside the player; slag puddle affects only the player; no knockback clip for mobs; Ancient does not react while walking; no ripple shader; Sylvaroth numbers are test val…"
+  },
+  {
+   "label": "Other open animation points",
+   "kind": "open_question",
+   "line": 57,
+   "note": "45 degree facing snap at a walk's start; charge has no start or stop clips; Sylvaroth's idle, emerge and attacks keep slower beats; CameraTremor has no settings entry (accessibility)."
+  },
+  {
+   "label": "Carried over from A4.7 and not decided",
+   "kind": "open_question",
+   "line": 62,
+   "note": "Ruins as Blender props (mockups first), material warm-up at world start, starter reachability for A7."
+  },
+  {
+   "label": "Performance deferred to the final test",
+   "kind": "decision",
+   "line": 64,
+   "note": "Between the closed Playtest and the alpha release."
   }
  ],
  "edges": [
   {
-   "from": "Cave mockup questions",
+   "from": "Phase A4.9",
    "to": "Phase A4.8",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 9
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 10
   },
   {
-   "from": "Basalt and slag props",
+   "from": "Phase A5",
+   "to": "Phase A4.9",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 11
+  },
+  {
+   "from": "Props and world art track",
    "to": "Phase A4.9",
    "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Props and world art track",
+   "to": "Phase A9",
+   "relation": "conceptually_related_to",
    "confidence": "EXTRACTED",
    "line": 17
   },
   {
-   "from": "Ash-field ground cover",
+   "from": "Ash-field ground cover for A4.9",
    "to": "Phase A4.9",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 19
   },
   {
-   "from": "Phase A4.8",
-   "to": "Phase A4.9",
+   "from": "Creatures and animation open points",
+   "to": "Phase A7",
    "relation": "conceptually_related_to",
    "confidence": "EXTRACTED",
-   "line": 10
+   "line": 22
   },
   {
-   "from": "Phase A9",
-   "to": "Final performance test",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 12
+   "from": "Audio check at every phase end",
+   "to": "doc:Documentation/audio/sfx-backlog.md",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 26
   },
   {
-   "from": "Final performance test",
-   "to": "Alpha release",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 12
-  },
-  {
-   "from": "Roadmap alpha-plan.md is the binding product plan",
-   "to": "doc:Documentation/alpha-plan.md",
+   "from": "Locomotion rework package for Rifthollow and existing mobs",
+   "to": "doc:Documentation/plan/creatures.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 3
+   "line": 42
   },
   {
-   "from": "Performance checks deferred to the final test before the alpha release",
+   "from": "Actor world contact work packages",
+   "to": "Locomotion rework package for Rifthollow and existing mobs",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 38
+  },
+  {
+   "from": "Known limits of mob world contact",
+   "to": "Actor world contact work packages",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "Known limits of blows",
+   "to": "Actor world contact work packages",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 48
+  },
+  {
+   "from": "Known limits of mob world contact",
+   "to": "class:MobFooting",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 45
+  },
+  {
+   "from": "Other open animation points",
+   "to": "class:CameraTremor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "Carried over from A4.7 and not decided",
+   "to": "Phase A7",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 63
+  },
+  {
+   "from": "Performance deferred to the final test",
    "to": "doc:Documentation/progress/performance.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 32
-  },
-  {
-   "from": "Sylvaroth stage integration awaits merge OK",
-   "to": "Sylvaroth",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 24
+   "line": 66
   }
  ]
 }

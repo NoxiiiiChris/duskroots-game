@@ -1,78 +1,55 @@
 {
  "source": "CLAUDE.md",
- "sha256": "d342e9f4f56c1c2e8dc6cae42deb8c2b41610718587d764f89b1edae76b2dca7",
- "summary": "Claude's working rules for the Duskroots repo: communication, git workflow, verification cadence, code standards, documentation upkeep, subagent orchestration and the code graph.",
+ "sha256": "9cc7cec50e896f4e7d906080730017bc3a31b80e0c87834cdcfe73173a6f5565",
+ "summary": "How Claude works in this repo: communication, git workflow, verification cadence, code standards, documentation upkeep, subagent orchestration and the code graph.",
  "nodes": [
   {
-   "label": "Chat in German, code and docs in English",
+   "label": "Chat in German, repo text in English",
    "kind": "rule",
    "line": 12,
-   "note": "Chat with the user in German; code, comments, commits, docs and CLAUDE.md stay English."
+   "note": "Chat with the user in German; code, comments, commits, docs stay English."
   },
   {
    "label": "Ask, don't decide",
    "kind": "rule",
    "line": 14,
-   "note": "Open design, gameplay, art or scope questions go to the user, batched via AskUserQuestion. Never settle them silently; never let a subagent settle them."
+   "note": "Open design, gameplay, art or scope questions go to the user, batched; never settled silently or by a subagent."
   },
   {
-   "label": "Final reports are short",
-   "kind": "rule",
-   "line": 17,
-   "note": "What is done, what was verified and how, which parts ran on which model, then the open questions for the user."
-  },
-  {
-   "label": "One feature branch or worktree per phase",
+   "label": "One branch per phase, merge only on user OK",
    "kind": "rule",
    "line": 22,
-   "note": "Commit per work package, after the code check passed."
+   "note": "One feature branch or worktree per phase; commit per work package after the code check; merge into main only after the user says so; only the Opus orchestrator touches git state."
   },
   {
-   "label": "Merge into main only after the user says so",
-   "kind": "rule",
-   "line": 24
-  },
-  {
-   "label": "Only the Opus orchestrator changes git state",
-   "kind": "rule",
-   "line": 25,
-   "note": "Subagents never commit, merge or rebase."
-  },
-  {
-   "label": "Verify once at the end, not after every sub-step",
+   "label": "Verify once at the end, not per sub-step",
    "kind": "rule",
    "line": 30,
-   "note": "Implement the batch, then run tests or captures once at the end or when genuinely blocked."
+   "note": "No tests or captures after each sub-step; outdated failing tests are deleted, not repaired."
   },
   {
-   "label": "Check suite tools/check.py",
+   "label": "tools/check.py",
    "kind": "tool",
    "line": 32,
-   "note": "Headless import plus game/tests/. Imports first, so never run it while the Godot editor is open on the shared checkout."
-  },
-  {
-   "label": "Outdated failing tests are deleted, not repaired",
-   "kind": "rule",
-   "line": 35,
-   "note": "Only tests that guard what is being built now are kept and adjusted."
+   "note": "The real suite: headless import plus game/tests/; never run it while the Godot editor is open on the shared checkout."
   },
   {
    "label": "Search before building",
    "kind": "rule",
    "line": 43,
-   "note": "Look for existing helpers, classes, autoloads and patterns and extend them; no parallel implementations of an existing concept."
+   "note": "Extend existing helpers, classes, autoloads; no parallel implementations."
   },
   {
    "label": "Delete dead code in the same package",
    "kind": "rule",
    "line": 46,
-   "note": "Replaced paths, unused functions, signals, exports, scenes and resources go when their replacement lands."
+   "note": "Replaced paths, unused functions, signals, exports, scenes and resources go when the replacement lands."
   },
   {
-   "label": "Split GDScript files beyond about 600 lines",
+   "label": "GDScript file size ~600 lines",
    "kind": "rule",
    "line": 48,
-   "note": "Split by responsibility instead of growing further."
+   "note": "Files beyond about 600 lines are split by responsibility."
   },
   {
    "label": "No magic numbers",
@@ -81,387 +58,227 @@
    "note": "Tuning values become named constants or @exports."
   },
   {
-   "label": "Performance checks deferred to the final test before the alpha release",
+   "label": "Performance only in the final test before the alpha release",
    "kind": "decision",
    "line": 51,
-   "note": "User decision 2026-09-30: no performance checks during development. Targets: stable 60 fps, edit visible in <=150 ms, world start inside 10 s, measured between the closed Playtest of A9 and the alpha release. The 10 s start fail-safe START_DEADLINE_USEC stays active."
+   "note": "No performance checks during development (user decision 2026-09-30); targets 60 fps, edit visible in 150 ms or less, world start inside 10 s are measured after the closed Playtest; START_DEADLINE_USEC fail-safe stays; optimisations never lower image quality."
   },
   {
-   "label": "Optimisations never lower image quality",
-   "kind": "rule",
-   "line": 58
-  },
-  {
-   "label": "Multiplayer-ready systems",
+   "label": "Multiplayer-ready design",
    "kind": "rule",
    "line": 59,
-   "note": "New systems must be able to run server-authoritative: serialisable state, simulation separate from presentation, no hidden local-only global state."
+   "note": "New systems could run server-authoritative: serialisable state, simulation separate from presentation, no hidden local-only global state."
   },
   {
-   "label": "Preserve physics, movement and input",
+   "label": "Preserve physics, movement and input unless asked",
    "kind": "rule",
    "line": 63,
-   "note": "Unless the user asked for the change."
+   "note": "Do not change physics, movement or input unless the user asked for it."
   },
   {
-   "label": "Code check per work package by a Sonnet reviewer",
-   "kind": "rule",
-   "line": 65,
-   "note": "Reviewer inspects the diff for quality, dead code, duplication, maintainability and the code standards; Opus decides which findings to fix, fixes them, then commits."
-  },
-  {
-   "label": "Documentation upkeep at the end of each phase",
-   "kind": "rule",
-   "line": 71,
-   "note": "Update roadmap.json and rebuild alpha-plan.md, Documentation/plan/*.md, Project_Knowledge/project-state/, progress logs, touched domain pages, the memory entry; after a merge into main refresh the Desktop page."
-  },
-  {
-   "label": "alpha-plan.md is generated, never edited by hand",
-   "kind": "rule",
-   "line": 74,
-   "note": "Generated from Documentation/roadmap/roadmap.json by tools/roadmap/build_roadmap.py."
-  },
-  {
-   "label": "No bulk rewrite of Codex-era domain pages",
+   "label": "Typed new code",
    "kind": "decision",
-   "line": 78,
-   "note": "User decision 2026-09-30: refresh the Codex-era status paragraphs of a domain page only when a phase touches it."
+   "line": 64,
+   "note": "User decision 2026-10-02: new scripts get a class_name, new members/parameters/returns a declared type; existing code is not retyped; the code graph resolves typed code exactly."
   },
   {
-   "label": "Read the user's Desktop roadmap notes at session start",
+   "label": "Code check per work package",
    "kind": "rule",
-   "line": 83,
-   "note": "Raise notes that concern the current work with the user; a note is not an approval."
+   "line": 70,
+   "note": "A Sonnet reviewer inspects the diff before its commit; Opus decides which findings to fix."
+  },
+  {
+   "label": "Documentation upkeep at phase end",
+   "kind": "rule",
+   "line": 76,
+   "note": "Update roadmap.json and rebuild alpha-plan.md, plan files, Project_Knowledge, progress logs, touched domain pages and the memory entry; refresh the Desktop page after a merge."
+  },
+  {
+   "label": "User notes in the Desktop roadmap are not approvals",
+   "kind": "rule",
+   "line": 88,
+   "note": "Read them at session start with build_roadmap.py --notes and raise relevant ones; a note is not an approval."
   },
   {
    "label": "Audio check per phase",
    "kind": "rule",
-   "line": 88,
-   "note": "At the end of every phase and whenever a feature that should make a sound lands, run the duskroot-audio skill's per-phase check against sfx-backlog.md; open sounds are asked, not decided."
-  },
-  {
-   "label": "Document layer refresh per phase",
-   "kind": "rule",
    "line": 93,
-   "note": "After the documents are updated, refresh the code graph's document layer for the changed ones; only those are read again."
+   "note": "At every phase end run the duskroot-audio skill's check against the sfx backlog; open sounds are asked, not decided."
   },
   {
-   "label": "Opus is the orchestrator of subagents",
-   "kind": "decision",
-   "line": 99,
-   "note": "Opus plans, writes every briefing, makes every decision and signs off every result; the final report names what each model did."
-  },
-  {
-   "label": "Subagents always run on Sonnet, Haiku is not used",
+   "label": "Document layer per phase",
    "kind": "rule",
-   "line": 116,
-   "note": "Pass model sonnet explicitly when spawning."
+   "line": 98,
+   "note": "After documents are updated, refresh the code graph's document layer for the changed ones only."
   },
   {
-   "label": "Subagents never act without Opus sign-off on art, git, decisions or movement",
+   "label": "Opus orchestrates, Sonnet does delegated work",
    "kind": "rule",
-   "line": 120,
-   "note": "No swapping or integrating active art, runtime assets, imports or UIDs; no git changes; no design, gameplay, art or scope decisions; no physics, movement or input changes."
+   "line": 104,
+   "note": "Opus plans, briefs, decides and signs off; Sonnet takes search, checks, reviews, doc updates, extraction; always pass model sonnet; Haiku is not used."
   },
   {
-   "label": "Subagent briefing template",
+   "label": "Subagents never change art, git, design or physics",
    "kind": "rule",
-   "line": 126,
-   "note": "Every spawn carries GOAL, CONTEXT, FILES, DO NOT, ACCEPTANCE, RETURN and reports UNCERTAINTIES instead of guessing; subagents start cold."
+   "line": 125,
+   "note": "Without Opus sign-off subagents may not swap art/assets/UIDs, change git state, decide design/scope or change physics, movement or input code."
   },
   {
    "label": "Parallel subagents only with disjoint file sets",
    "kind": "rule",
-   "line": 143,
+   "line": 148,
    "note": "Read-only research may always run in parallel."
   },
   {
-   "label": "Subagent escalation: one retry, then Opus",
+   "label": "Subagent escalation",
    "kind": "rule",
-   "line": 148,
-   "note": "Never pass an unverified subagent result to the user or into a commit."
+   "line": 151,
+   "note": "One retry with a sharper briefing, then Opus does it; unverified results are never passed on."
   },
   {
    "label": "Code graph",
-   "kind": "system",
-   "line": 152,
-   "note": "graphify-out/graph.json, user decision 2026-10-02. Graphify parses the Python and shell tools; tools/code_graph/ adds game, links and documents. Generated, git-ignored, per checkout."
-  },
-  {
-   "label": "Graphify",
    "kind": "tool",
-   "line": 154,
-   "note": "Parses the Python and shell tools. No Graphify hook, skill install or LLM extraction."
-  },
-  {
-   "label": "Build the code graph with build.py, never graphify update or extract",
-   "kind": "rule",
-   "line": 161,
-   "note": "Run uv run tools/code_graph/build.py at session start and after work that adds, renames or removes files, classes, functions or signals; a plain graphify update drops the data and document nodes."
-  },
-  {
-   "label": "Query the graph before analysis or refactoring",
-   "kind": "rule",
-   "line": 167,
-   "note": "Use graphify explain, affected, path and query, then open only what they point to; the graph locates code but does not replace reading it before an edit."
+   "line": 159,
+   "note": "graphify-out/graph.json, built by tools/code_graph/build.py (user decision 2026-10-02); query it before analysis; generated, git-ignored, per checkout; no Graphify hook or LLM extraction."
   },
   {
    "label": "Document layer of the code graph",
    "kind": "system",
-   "line": 191,
-   "note": "Per-document statements stored in tools/code_graph/doc_layer/ with the document hash; refreshed via build.py --docs-plan, one Sonnet subagent per chunk with doc_extraction_brief.md, then --docs-import."
+   "line": 197,
+   "note": "Per-document statements stored in tools/code_graph/doc_layer/ with the document's hash; refreshed via build.py --docs-plan, Sonnet chunks with the extraction brief, then --docs-import."
   },
   {
-   "label": "Phase A9",
+   "label": "Phase A4.5",
    "kind": "phase",
-   "line": 56,
-   "note": "Closed Playtest; the final performance test follows it before the alpha release."
+   "line": 22,
+   "note": "Named as an example of a phase with its own branch."
   },
   {
-   "label": "Blender pixel pipeline",
-   "kind": "tool",
-   "line": 114,
-   "note": "Sonnet may run Blender pipeline scripts, exports and checks by exact instruction."
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 22,
+   "note": "Named as an example of a phase with its own branch."
   }
  ],
  "edges": [
   {
    "from": "Ask, don't decide",
-   "to": "Subagents never act without Opus sign-off on art, git, decisions or movement",
+   "to": "Subagents never change art, git, design or physics",
    "relation": "conceptually_related_to",
    "confidence": "EXTRACTED",
-   "line": 123
+   "line": 16
   },
   {
-   "from": "Merge into main only after the user says so",
-   "to": "One feature branch or worktree per phase",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 24
-  },
-  {
-   "from": "Only the Opus orchestrator changes git state",
-   "to": "Subagents never act without Opus sign-off on art, git, decisions or movement",
-   "relation": "conceptually_related_to",
+   "from": "One branch per phase, merge only on user OK",
+   "to": "Phase A4.5",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 122
+   "line": 22
   },
   {
-   "from": "Check suite tools/check.py",
+   "from": "One branch per phase, merge only on user OK",
+   "to": "Phase A5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Verify once at the end, not per sub-step",
+   "to": "tools/check.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "tools/check.py",
    "to": "code:tools/check.py",
    "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 32
   },
   {
-   "from": "Check suite tools/check.py",
-   "to": "Verify once at the end, not after every sub-step",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 32
-  },
-  {
-   "from": "Outdated failing tests are deleted, not repaired",
-   "to": "Check suite tools/check.py",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 35
-  },
-  {
-   "from": "Performance checks deferred to the final test before the alpha release",
-   "to": "Phase A9",
+   "from": "Performance only in the final test before the alpha release",
+   "to": "doc:Documentation/alpha-plan.md",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 56
   },
   {
-   "from": "Performance checks deferred to the final test before the alpha release",
-   "to": "Optimisations never lower image quality",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 58
-  },
-  {
-   "from": "Multiplayer-ready systems",
-   "to": "doc:Documentation/alpha-plan.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 61
-  },
-  {
-   "from": "Code check per work package by a Sonnet reviewer",
-   "to": "Delete dead code in the same package",
-   "relation": "references",
+   "from": "Typed new code",
+   "to": "Code graph",
+   "relation": "rationale_for",
    "confidence": "EXTRACTED",
    "line": 66
   },
   {
-   "from": "Code check per work package by a Sonnet reviewer",
-   "to": "Search before building",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 67
-  },
-  {
-   "from": "Code check per work package by a Sonnet reviewer",
-   "to": "One feature branch or worktree per phase",
+   "from": "Code check per work package",
+   "to": "Opus orchestrates, Sonnet does delegated work",
    "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 23
+   "confidence": "INFERRED",
+   "line": 70
   },
   {
-   "from": "alpha-plan.md is generated, never edited by hand",
-   "to": "code:tools/roadmap/build_roadmap.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 73
-  },
-  {
-   "from": "alpha-plan.md is generated, never edited by hand",
-   "to": "code:Documentation/roadmap/roadmap.json",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 72
-  },
-  {
-   "from": "alpha-plan.md is generated, never edited by hand",
+   "from": "Documentation upkeep at phase end",
    "to": "doc:Documentation/alpha-plan.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 74
+   "line": 76
   },
   {
-   "from": "Documentation upkeep at the end of each phase",
-   "to": "alpha-plan.md is generated, never edited by hand",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 72
-  },
-  {
-   "from": "Documentation upkeep at the end of each phase",
-   "to": "No bulk rewrite of Codex-era domain pages",
+   "from": "Documentation upkeep at phase end",
+   "to": "code:tools/roadmap/build_roadmap.py",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 78
   },
   {
-   "from": "Read the user's Desktop roadmap notes at session start",
+   "from": "User notes in the Desktop roadmap are not approvals",
    "to": "code:tools/roadmap/build_roadmap.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 85
-  },
-  {
-   "from": "Audio check per phase",
-   "to": "doc:Documentation/audio/sfx-backlog.md",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 90
   },
   {
    "from": "Audio check per phase",
-   "to": "Ask, don't decide",
-   "relation": "conceptually_related_to",
+   "to": "doc:Documentation/audio/sfx-backlog.md",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 91
+   "line": 95
   },
   {
-   "from": "Document layer refresh per phase",
+   "from": "Document layer per phase",
    "to": "Document layer of the code graph",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 93
-  },
-  {
-   "from": "Document layer refresh per phase",
-   "to": "Documentation upkeep at the end of each phase",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 93
-  },
-  {
-   "from": "Subagents always run on Sonnet, Haiku is not used",
-   "to": "Opus is the orchestrator of subagents",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 116
-  },
-  {
-   "from": "Subagents never act without Opus sign-off on art, git, decisions or movement",
-   "to": "Preserve physics, movement and input",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 124
-  },
-  {
-   "from": "Subagent briefing template",
-   "to": "Opus is the orchestrator of subagents",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 99
-  },
-  {
-   "from": "Subagent escalation: one retry, then Opus",
-   "to": "Opus is the orchestrator of subagents",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 148
-  },
-  {
-   "from": "Blender pixel pipeline",
-   "to": "Opus is the orchestrator of subagents",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 114
-  },
-  {
-   "from": "Graphify",
-   "to": "Code graph",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 154
-  },
-  {
-   "from": "Build the code graph with build.py, never graphify update or extract",
-   "to": "code:tools/code_graph/build.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 161
-  },
-  {
-   "from": "Build the code graph with build.py, never graphify update or extract",
-   "to": "Code graph",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 161
-  },
-  {
-   "from": "Query the graph before analysis or refactoring",
-   "to": "Code graph",
    "relation": "requires",
    "confidence": "EXTRACTED",
-   "line": 167
+   "line": 98
   },
   {
    "from": "Document layer of the code graph",
    "to": "Code graph",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 191
+   "line": 197
   },
   {
    "from": "Document layer of the code graph",
    "to": "code:tools/code_graph/doc_extraction_brief.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 197
+   "line": 203
   },
   {
-   "from": "Document layer of the code graph",
-   "to": "code:tools/code_graph/doc_layer.py",
+   "from": "Code graph",
+   "to": "code:tools/code_graph/build.py",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 199
+   "line": 166
+  },
+  {
+   "from": "Preserve physics, movement and input unless asked",
+   "to": "Subagents never change art, git, design or physics",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 129
   }
  ]
 }
