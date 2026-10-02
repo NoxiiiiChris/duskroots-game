@@ -682,6 +682,18 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   with the presenter's `touched_chunks`), door swings and chest moves
   regrow nothing. Review tool:
   `tests/capture_cover_structures.gd` (COVER_BIOME, before/built/removed).
+- Prop paving (2026-10-02, the structures rule for world props): a prop in
+  the scene-tree group `GroundCoverProps.PAVED_GROUP` keeps the whole
+  footprint of its `Footprint*` collision shapes (cylinder or box,
+  `GroundCoverProps.footprints`) free of tufts, rim tufts and layers
+  (`GroundCoverProps.paving`, joined to the solids in `GroundCover.build`);
+  it gets no tussock (`stand_zones` skips it) and actors on it are not in
+  the cover (`GroundCoverProps.on_paving` in `GroundCoverField.ground_sets`).
+  A layer ends one `GroundCoverLayer.STEP` outside the paving, so its
+  stepped edge lies on the ground. A prop with several legs names its
+  shapes `Footprint`, `Footprint2`, …; every one of them clears its core.
+  Review tool: `tests/capture_cover_mobs.gd` with `COVER_PAVING=1` (a
+  synthetic paved disc across the walk).
 - Ash fields (user 2026-10-01, looks B + C mixed, with prints): the ash
   biome draws on the stone set's tile, so its cover is keyed by the biome
   (`GroundCover.cover_id`, a style with `"tile"`; styles now live in

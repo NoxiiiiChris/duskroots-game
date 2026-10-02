@@ -156,6 +156,18 @@ structure's edge; a floor or rug laid on the ground in deep snow or sand
 lies lower than the layer beside it, as if sunk in (user: "Passt", checked
 in grass, snow and desert). Removing a structure lets the cover grow back.
 
+### 2026-10-02 — The same rule for a world prop's paving
+
+The structures rule extends to paving that belongs to a world prop (first
+case: the plaza of the ruins' rune gate, world props batch 1). No tuft, rim
+tuft or layer grows through the paved footprint, no tussock stands round
+it, and an actor on it stands in no cover (no prints, no particles). A snow,
+sand or ash layer ends one grid step outside the paving, so the paving lies
+in a shallow hollow like a floor laid in deep snow. Checked with a synthetic
+paved disc in grass, snow and desert (`capture_cover_mobs.gd`,
+`COVER_PAVING=1`). **Open:** the hollow round the real plaza in deep snow is
+shown to the user by the world props session; the look is not approved yet.
+
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 
 Found with the new prop stage (`game/tests/capture_prop_stage.gd`): props
