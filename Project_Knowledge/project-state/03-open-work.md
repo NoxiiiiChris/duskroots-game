@@ -10,9 +10,11 @@ what is open right now.
 - A4.9 the rest of the magic and ash biomes: next, mockups first.
 - World props batch 1 (ruins and nature fillers): in main since 2026-10-02.
   Follow-ups, not started: recolour the existing rocks to the ruins' stone
-  (mockup first; in the cover and props queue), fitting plants for stone,
-  snow, desert and ash (mockups first), stone steps on the plaza (sound
-  backlog).
+  (mockup first; in the cover and props queue), stone steps on the plaza
+  (sound backlog).
+- Plants for the bare biomes (stone, snow, desert, ash): built on branch
+  `claude/gracious-panini-599ed5` (2026-10-02). Open: cover check per biome, the user's density review on in-game captures, then
+  the merge on the user's word.
 - Then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures,
   A7.5 villages and NPCs, A8.5 visual finish, A9 closed Playtest (Spring
   2027), the final performance test, the alpha release.

@@ -17,7 +17,7 @@ Writes `game/assets/runtime/world/props/<set>/<prefix>_<id>[_<cap>].png`
 (+ `_n.png` normal map with view depth in alpha, `_crystal.png`,
 `provenance.json`; `_r<k>` before the cap when a prop has several turns),
 the catalogue entries in `biome_props.json` (status review) and the contact
-sheet `build/props/<set>/sheet_<set>.png`.
+sheet `build/props/<set>/sheet_<set>.png` (`prop_sheet.py`).
 `--review-only` writes sprites and sheet to `build/props/<set>/review/` only.
 
 Prop table, id -> spec:
@@ -31,6 +31,13 @@ Prop table, id -> spec:
   cap_share  share of the up faces a cap may take (paving: sparse; default 1)
   capped     plants: the cap also settles on the plant's blue-grey parts (a
              blue blossom under the magic moss; default: only on hewn stone)
+  dusted     plants: the cap settles on every up face (snow on leaves, sand
+             and ash dust), `cap_share` of them; glowing faces stay free
+  dust_free  dusted plants: [sRGB, ...], flat colours the cap leaves free
+             too (blossoms)
+  glow       plants: {"colours": [sRGB, ...], "strength": s}: the faces in
+             these flat colours keep their colour and glow (`_glow.png`,
+             catalogue `glow_mask`, `glow_strength`)
   flat       lies on the ground (paving, catalogue `flat`: a walkable ground
              quad): no foot shading, tops a tone darker
   yaws       model turns in degrees, one sprite each (default [0]: the front
@@ -70,6 +77,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prop_sheet  # noqa: E402
 import world_props as wp  # noqa: E402
 
 REPO = wp.REPO
@@ -92,6 +100,10 @@ MAGIC_LEAF_VALUE = 1.25
 MAGIC_BLOSSOM = (201, 184, 255)
 MAGIC_BLOSSOM_SHARE = 0.6
 MAGIC_GLOW = 0.4
+# A rendered face counts as one of a plant's flat colours (`glow`,
+# `dust_free`) within this distance per channel (the render's colour
+# transform shifts dark tones).
+FLAT_NEAR = 24
 # Leaves and stems: their hue range, the hue the range turns round, the
 # share of a green's distance from it that its violet keeps (so two greens
 # stay two violets) and the saturation above which a colour is a leaf.
@@ -137,13 +149,6 @@ LEAF_DAB = ((0, 0), (1, 0), (0, 1), (1, 1), (2, 1))
 # stone read as a checkerboard).
 THIN_PX = 2
 PATCH_PX = {"snow": 7}
-SHEET_SCALE = 3
-SHEET_WIDTH = 1500
-SHEET_GROUND = (86, 112, 74, 255)
-SHEET_PAD = 8
-SHEET_LABEL = 12
-SHEET_LABEL_COLOUR = (235, 235, 215)
-SHEET_GLYPH_PX = 6        # label width per character
 
 
 @dataclass
@@ -244,6 +249,16 @@ def magic_tone(colour) -> tuple:
     violet = colorsys.hsv_to_rgb(MAGIC_HUE + (h - LEAFY_MID) * LEAFY_SPREAD, sat * MAGIC_LEAF_SAT,
                                  min(1.0, value * MAGIC_LEAF_VALUE))
     return tuple(int(round(c * 255)) for c in violet)
+
+
+def flat_match(colour, flats) -> bool:
+    """A rendered face in one of the flat colours `flats`."""
+    return any(all(abs(a - b) <= FLAT_NEAR for a, b in zip(colour, flat)) for flat in flats)
+
+
+def glows(spec: dict, colour) -> bool:
+    """A face in one of the plant's `glow` colours."""
+    return flat_match(colour, spec.get("glow", {}).get("colours", ()))
 
 
 def magic_ramp(colour) -> list[tuple]:
@@ -350,8 +365,11 @@ def passes(pset: PropSet, obj: str, size: int, spec: dict, cap) -> dict:
         stray = [p for p, info in px.items() if info["crystal"] and p not in kept]
     capped = spec["stylise"] == "rock" or spec.get("capped", False)
     for (x, y), info in px.items():
-        # Only hewn stone takes a cap (a blue blossom is no stone, unless `capped`).
-        info["capable"] = capped and hewn(info["albedo"])
+        # Only hewn stone takes a cap (a blue blossom is no stone, unless
+        # `capped`); a `dusted` plant takes it everywhere but on its glow.
+        dusted = (spec.get("dusted", False) and not glows(spec, info["albedo"])
+                  and not flat_match(info["albedo"], spec.get("dust_free", ())))
+        info["capable"] = (capped and hewn(info["albedo"])) or dusted
         if (x, y) in bare:
             info["up"] = 0.0
         if spec.get("flat"):
@@ -374,10 +392,13 @@ def post(pset: PropSet, table: dict, folder: Path) -> dict:
             name = obj + render
             info, height = meta[name], index[obj]["height"]
             px = passes(pset, name, info["size"], spec, cap)
-            # A magic plant's blossoms glow (before the look recolours them).
-            glow = set()
+            # A magic plant's blossoms glow (before the look recolours
+            # them); elsewhere a plant's own `glow` colours.
+            glow, strength = set(), spec.get("glow", {}).get("strength", 0.0)
             if cap == MAGIC and spec["stylise"] != "rock":
-                glow = {p for p, v in px.items() if not leafy(v["albedo"])}
+                glow, strength = {p for p, v in px.items() if not leafy(v["albedo"])}, MAGIC_GLOW
+            elif "glow" in spec:
+                glow = {p for p, v in px.items() if glows(spec, v["albedo"])}
             art, crystal = wp.stylise(px, info["size"], info["depth_m"], cap, name, spec["stylise"], None, height,
                                       look_of(spec, cap))
             foot = {p for p, v in px.items() if v["height"] * height < wp.FOOT_M}
@@ -396,7 +417,7 @@ def post(pset: PropSet, table: dict, folder: Path) -> dict:
             built[stem] = {"prop": prop_id, "spec": spec, "cap": cap, "object": obj, "yaw": yaw, "size": final.size,
                            "anchor": [round(info["anchor"][0] - box[0], 1), round(info["anchor"][1] - box[1], 1)],
                            "footprint": spec.get("footprint", measured), "colliders": colliders(spec, yaw),
-                           "mask": mask is not None, "glow": bool(glow),
+                           "mask": mask is not None, "glow": bool(glow), "glow_strength": strength,
                            "path": folder / f"{stem}.png", "height": height,
                            "depth": wp.depth_fields(px, info, height)}
         print("built", prop_id, len(spec.get("caps", [None])) * len(turns_of(spec)))
@@ -460,7 +481,7 @@ def entries(pset: PropSet, built: dict) -> list[dict]:
             entry["crystal_mask"] = f"{pset.res_root}/{stem}_crystal.png"
             entry["crystal_elements"] = {biome: wp.BIOME_FORCE[biome] for biome in biomes}
         if b["glow"]:
-            entry.update({"glow_mask": f"{pset.res_root}/{stem}_glow.png", "glow_strength": MAGIC_GLOW})
+            entry.update({"glow_mask": f"{pset.res_root}/{stem}_glow.png", "glow_strength": b["glow_strength"]})
         entry.update(b["depth"])
         result.append(entry)
     return result
@@ -506,34 +527,6 @@ def check_cover(pset: PropSet, table: dict) -> None:
                              "tools/tile_pack/catalog.py (0.0: no plants there) or give the biome its plants")
 
 
-def sheet(pset: PropSet, built: dict, folder: Path) -> Path:
-    """All sprites at SHEET_SCALE, bottom-aligned rows, with their ids."""
-    from PIL import Image, ImageDraw
-    images = [(stem, Image.open(b["path"]).convert("RGBA")) for stem, b in sorted(built.items())]
-    rows, row, x = [], [], SHEET_PAD
-    for stem, image in images:
-        w = max(image.width * SHEET_SCALE, len(stem) * SHEET_GLYPH_PX)
-        if row and x + w + SHEET_PAD > SHEET_WIDTH:
-            rows.append(row)
-            row, x = [], SHEET_PAD
-        row.append((stem, image, x))
-        x += w + SHEET_PAD
-    rows.append(row)
-    heights = [max(im.height for _, im, _ in r) * SHEET_SCALE + SHEET_LABEL + 2 * SHEET_PAD for r in rows]
-    result = Image.new("RGBA", (SHEET_WIDTH, sum(heights)), SHEET_GROUND)
-    draw = ImageDraw.Draw(result)
-    y = 0
-    for r, h in zip(rows, heights):
-        for stem, image, x in r:
-            big = image.resize((image.width * SHEET_SCALE, image.height * SHEET_SCALE), Image.NEAREST)
-            result.alpha_composite(big, (x, y + h - SHEET_LABEL - SHEET_PAD - big.height))
-            draw.text((x, y + h - SHEET_LABEL - 2), stem.removeprefix(pset.prefix + "_"), fill=SHEET_LABEL_COLOUR)
-        y += h
-    path = folder / f"sheet_{pset.name}.png"
-    result.save(path)
-    return path
-
-
 def build(pset: PropSet, table: dict, tool_file: str, write_textures) -> None:
     if len(sys.argv) < 2 or sys.argv[1] != "build":
         raise SystemExit(f"usage: {Path(tool_file).name} build [--post-only] [--review-only] [--only id,id]")
@@ -573,4 +566,5 @@ def build(pset: PropSet, table: dict, tool_file: str, write_textures) -> None:
                 old.with_name(old.name + ".import").unlink(missing_ok=True)
     if not review:
         write_catalogue(pset, built, whole_set)
-    print("sheet", sheet(pset, built, pset.build_dir / "review" if review else pset.build_dir))
+    sheet_dir = pset.build_dir / "review" if review else pset.build_dir
+    print("sheet", prop_sheet.sheet(pset.name, pset.prefix, built, sheet_dir))

@@ -42,6 +42,15 @@
   performance check followed (below); the stone moss shader's cost moved to
   the final test before the alpha release. Details:
   [alpha-a47-terrain.md](../../Documentation/progress/alpha-a47-terrain.md).
+- Plants for the bare biomes (2026-10-02, branch
+  `claude/gracious-panini-599ed5`): the whole-set flora build passes the
+  cover guard and leaves every existing flora sprite byte-identical; the
+  registry carries four kinds per biome with equal weights; six of the eight
+  cactus sprites are seated, two borderline (upper quartile 4.9 cm); prop
+  stage size check factor 1.00 to 1.02 for all 17 models. Not run yet
+  (released by the user, waiting for a calm machine): cover check per biome,
+  in-world density captures
+  ([bare-biome-plants.md](../../Documentation/progress/bare-biome-plants.md)).
 - World props batch 1, ruins and nature fillers (2026-10-02, branch
   `claude/funny-meitner-fd2c73`, uncommitted at the time of writing):
   - Prop stage size check (`capture_prop_stage.gd`, presets `ruins`,

@@ -21,7 +21,10 @@ OUT = ROOT / "game/assets/registry/biome_props.json"
 # props here, so a new biome cannot stay empty unnoticed (user 2026-10-02):
 # - cover_density: the cover layer's plants and round bushes (flora_props.py,
 #   user 2026-10-02 on in-game captures: "Mehr Pflanzen", twice the first
-#   "dezent" setting, about seven per 16 m chunk); 0.0: no plants there. prop_sets.py refuses a build where a biome has a density but no
+#   "dezent" setting, about seven per 16 m chunk); the bare biomes' own
+#   plants (flora_bare.py, user 2026-10-02: staggered) stand at about three
+#   per chunk in stone and snow and two in desert and ash; 0.0: no plants
+#   there. prop_sets.py refuses a build where a biome has a density but no
 #   cover props, or cover props but no density.
 # - ruin_cap: the cap (world_props.CAPS) of the ruins standing there
 #   (ruin_props.py; RuinSites reads it); prop_sets.py refuses a biome
@@ -33,15 +36,15 @@ BIOMES = {
               "particles": ["leaf_orange", "leaf_red"], "night_particles": ["firefly"]},
     "forest": {"density": 0.5, "cover_density": 0.12, "ruin_cap": "moss",
                "particles": ["needle"], "night_particles": ["firefly"]},
-    "stone": {"density": 0.22, "cover_density": 0.0, "ruin_cap": "bare", "particles": ["dust"], "night_particles": []},
-    "snow": {"density": 0.26, "cover_density": 0.0, "ruin_cap": "snow", "particles": ["snow"], "night_particles": ["snow"]},
-    "desert": {"density": 0.1, "cover_density": 0.0, "ruin_cap": "sand", "particles": ["dust"], "night_particles": []},
+    "stone": {"density": 0.22, "cover_density": 0.06, "ruin_cap": "bare", "particles": ["dust"], "night_particles": []},
+    "snow": {"density": 0.26, "cover_density": 0.06, "ruin_cap": "snow", "particles": ["snow"], "night_particles": ["snow"]},
+    "desert": {"density": 0.1, "cover_density": 0.04, "ruin_cap": "sand", "particles": ["dust"], "night_particles": []},
     "swamp": {"density": 0.34, "cover_density": 0.08, "ruin_cap": "swamp",
               "particles": ["leaf_green"], "night_particles": ["wisp"]},
     "magic": {"density": 0.3, "cover_density": 0.14, "ruin_cap": "magic",
               "particles": ["spark_blue", "spark_purple"], "night_particles": ["spark_purple"]},
     # Ash fields (fragment mobs 2026-09-29): sparse stone rocks (world_props.ROCKS_LIKE).
-    "ash": {"density": 0.08, "cover_density": 0.0, "ruin_cap": "ash", "particles": ["dust"], "night_particles": []},
+    "ash": {"density": 0.08, "cover_density": 0.04, "ruin_cap": "ash", "particles": ["dust"], "night_particles": []},
 }
 
 # Particle groups by the sheet row (source centre y) and colour column.

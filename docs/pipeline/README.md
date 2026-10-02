@@ -678,11 +678,13 @@ Tools in `tools/blender_pixel/props/`:
 
 | File | Role |
 |---|---|
-| `model_kit.py` | Shared Blender modelling kit: materials from pattern textures, box-projected UVs, part builders, GLB export with a triangle limit. `furniture_props.py` uses it too (its GLB is byte-identical) |
+| `model_kit.py` | Shared Blender modelling kit: materials from pattern textures, box-projected UVs, part builders (blocks, blobs, blades, limbs, lathed bodies, crystals), GLB export with a triangle limit. `furniture_props.py` uses it too (its GLB is byte-identical) |
 | `prop_sets.py` | Shared build steps of self-modelled sets: render jobs per turn, C+ post per biome cap, hewn-stone look, the game's grey stone look, magic look, crystal and glow masks, colliders per turn, catalogue entries, biome guards, contact sheet |
+| `prop_sheet.py` | The contact sheet of a set's sprites (last step of a build) |
 | `ruin_props.py` | Prop table and pattern textures of the ruins |
 | `ruin_models.py` | The ruins' Blender models |
 | `flora_props.py` | Plants and round bushes |
+| `flora_bare.py` | Tables and builders of the bare biomes' plants (stone, snow, desert, ash; 2026-10-02), built through `flora_props.py` |
 | `world_props.py` | Gained the ash and magic caps (ruins only; the rocks keep `ROCK_CAPS`) and a `look` hook in `stylise` |
 
 ```text
@@ -698,18 +700,19 @@ in the registry, sorted by id, whichever props were built last.
 
 Sources (Git LFS, see `art/blender/SOURCE_MODELS.md`):
 `art/blender/props/ruins/source/ruins_split.glb` (29 objects, at most 4,858
-triangles each) and `art/blender/props/flora/source/flora_split.glb` (12
+triangles each) and `art/blender/props/flora/source/flora_split.glb` (29
 objects, at most 3,360 triangles), each with `<set>_split.json` and pattern
 textures in `source/tex/`.
 
 Outputs: `game/assets/runtime/world/props/ruins/` (637 catalogue entries: 25
 props, seven caps, up to four turns; ids `ruin_<name>[_r<turn>]_<cap>`, each
 with a normal map `_n.png`, glowing ones with `_crystal.png`;
-`provenance.json`) and `game/assets/runtime/world/props/flora/` (92 entries:
+`provenance.json`) and `game/assets/runtime/world/props/flora/` (160 entries:
 12 plants in four turns plus 11 magic variants in four turns, the blue
 flower in two (pale, and `flower_blue_mossy` with the violet moss on its
-blossoms: prop table field `capped`); ids `flora_<name>_r<turn>[_magic]`;
-magic blossoms with `_glow.png`). All entries
+blossoms: prop table field `capped`), and the 17 plants of the bare biomes
+in four turns; ids `flora_<name>_r<turn>[_<cap>]`; glowing blossoms with
+`_glow.png`). All entries
 have status `review` in `game/assets/registry/biome_props.json`. The ruins
 carry no scatter weights (`RuinSites` places them); the plants stand on the
 scatter's cover layer, in their own hash domain.
@@ -726,10 +729,13 @@ The prop table's main fields (full list in the `prop_sets.py` docstring):
 | `layer` | Scatter layer (default main; the plants use cover) |
 | `biomes` | Scatter weight per biome for a sprite without a cap (default none: placed, not scattered) |
 | `cap_weights` | Scatter weight of a capped sprite in its cap's biomes |
+| `dusted` | Plants: the cap settles on every up face (snow on leaves, sand and ash dust), `cap_share` of them; glowing faces and the flat colours in `dust_free` (blossoms) stay free |
+| `glow` | Plants: the faces in the given flat colours keep their colour and glow with the given strength (`_glow.png`, catalogue `glow_mask`, `glow_strength`) |
 
 Biome guards (user 2026-10-02): the biome table `BIOMES` in
 `tools/tile_pack/catalog.py` names each biome's `ruin_cap` (a cap of
-`world_props.CAPS`) and its `cover_density` (0.0: no plants there);
+`world_props.CAPS`) and its `cover_density` (0.0: no plants there; every
+generated biome has plants since 2026-10-02);
 `prop_sets.py` refuses a build when a biome has no ruin cap or element
 (`world_props.BIOME_FORCE`), or when a biome's cover density and its cover
 props disagree (checked before a whole-set build writes anything). The game
@@ -748,12 +754,28 @@ twelve plants have a magic variant with violet leaves and pale blossoms that
 glow softly like the magic cover's tips (catalogue `glow_mask`,
 `glow_strength`); the red and yellow flowers have none.
 
+Plants of the bare biomes (user 2026-10-02; decisions:
+[prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-02--plants-for-the-bare-biomes-stone-snow-desert-ash-user-decisions);
+log: [bare-biome-plants.md](../../Documentation/progress/bare-biome-plants.md)):
+`flora_bare.py` holds four kinds per biome (17 models, the cacti are one
+kind in two), 68 catalogue entries in four turns: `flora_<name>_r<turn>` in
+stone, `..._snow`, `..._sand`, `..._ash` in the others (every plant there is
+`dusted` with its biome's cap). Five of them glow (`glow`). Only the cacti
+are solid (no `footprint` entry: measured) and stand still (`wind` 0). The
+flat colours of a plant must stay out of the glow key's edge range
+(`prop_sets.EDGE_HUE`, `EDGE_SAT`: cyan to teal), or their faces count as
+the blended edge of a glow face and lose their colour; `flora_props.py`
+refuses such a table. The seat check skips the cover layer; the cacti, the
+only hard-based plants, are measured with its functions (their bodies meet
+the ground at full width).
+
 Game code: `game/scripts/world/props/ruin_sites.gd` (`RuinSites`),
 `terrain_landmarks.gd`, `world_prop_field.gd`, `world_prop_scatter.gd`,
 `world_prop_catalog.gd`, `cover/ground_cover_props.gd`. Review tools:
 `game/tests/capture_ruin_sites.gd`, `capture_cover_props.gd`,
 `capture_prop_stage.gd` (presets `ruins`, `ruins_gate`, `ruins_walls`,
-`ruins_turns`, `flora`).
+`ruins_turns`, `flora`, and `flora_stone`, `flora_snow`, `flora_desert`,
+`flora_ash` on each biome's own ground).
 
 ### Prop sizes against the player (binding, 2026-09-29)
 

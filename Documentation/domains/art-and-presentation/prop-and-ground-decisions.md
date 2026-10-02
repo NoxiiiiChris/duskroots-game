@@ -305,10 +305,60 @@ scatter's cover layer. Details and commands:
 [docs/pipeline/README.md](../../../docs/pipeline/README.md#self-modelled-prop-sets-ruins-and-flora-2026-10-02-review-pending),
 progress log [world-props-batch1.md](../../progress/world-props-batch1.md).
 
-Follow-ups after this package, not started: recolour the existing rocks to
-the ruins' stone (user 2026-10-01; mockup first), and fitting plants for the
-bare biomes stone, snow, desert and ash (user 2026-10-02; a follow-up
-package, mockups first).
+Follow-ups after this package: recolour the existing rocks to the ruins'
+stone (user 2026-10-01; mockup first; not started), and fitting plants for
+the bare biomes stone, snow, desert and ash (user 2026-10-02; built, see the
+next section).
+
+## 2026-10-02 — Plants for the bare biomes: stone, snow, desert, ash (user decisions)
+
+Status: built on branch `claude/gracious-panini-599ed5`, registry status
+`review`; not in main. Follow-up of world props batch 1. User decisions of
+2026-10-02 (each asked with options), binding:
+
+- **Kinds, four per biome** (all sixteen proposed kinds were chosen).
+  Stone: alpine flower clump (pale star blossoms, felt leaves), houseleek
+  rosettes (green domes with red tips, one flower stalk), mountain grass
+  tussock, dwarf heath (violet blossoms). Snow: snowdrop clump, frost fern
+  (rime tips), winterberry twigs (bare, red berries), frosted seed stalks.
+  Desert: barrel and column cacti (one kind, two models), agave, dry thorn
+  bush, desert flower (a succulent with red and yellow blossoms). Ash: ember
+  bloom, fireweed (magenta spikes), ember mushrooms (dark caps over glowing
+  gills), ash rose (a grey-violet rosette).
+- **Look** approved on mockups ("Passt, so bauen"): boards per biome with
+  the player as the size reference, both dust variants, turns and a
+  simulated night (`artifacts/bare-biome-plants/`, built from the
+  `--review-only` sprites; nothing stood in the runtime folder before the
+  approval).
+- **Glow: one faintly glowing detail per biome**, in the plant's own colour
+  (catalogue `glow_mask`, `glow_strength`, the magic blossoms' mechanism):
+  ember bloom and ember mushrooms 0.5, the frost fern's rime tips 0.25, the
+  alpine flower's and the desert flower's blossoms 0.15 (the magic blossoms
+  glow with 0.4).
+- **Every plant carries its biome** ("Alle mit Auflage"): snow on the snow
+  plants, sand dust in the desert, ash dust in the ash fields (the ruins'
+  caps, on the up faces; blossoms and glowing parts stay free); stone has no
+  cap. The clean variants shown on the mockups were not built.
+- **Density, staggered**: about three plants per 16 m chunk in stone and
+  snow, about two in desert and ash (`cover_density` 0.06 and 0.04; the
+  green biomes have about seven). The final numbers are the user's call on
+  in-game captures, as in batch 1.
+- **Distribution**: all kinds of a biome equally frequent (the two cactus
+  models share their kind's weight).
+- **Collision**: only the cacti are obstacles, like the round bushes; every
+  other new plant is walked through like the flowers and ferns. The cacti do
+  not sway in the wind.
+- Four real turns each, never mirrored; self-modelled in Blender, far below
+  the limit of 10,000 triangles (largest: 1,004).
+
+How it is built: `tools/blender_pixel/props/flora_bare.py` (tables and
+builders; `flora_props.py` builds the flower clumps and rosettes among them
+with its own builders), two new parts in `model_kit.py` (`limb`, `lathe`)
+and `split_end`, and two prop table fields in `prop_sets.py` (`dusted`,
+`glow`). A plant colour must not lie in the glow key's edge range (cyan to
+teal): such faces count as the blended edge of a glow face and lose their
+colour; `flora_props.py` refuses the build. Log:
+[bare-biome-plants.md](../../progress/bare-biome-plants.md).
 
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 

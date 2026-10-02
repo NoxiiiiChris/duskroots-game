@@ -119,6 +119,176 @@
       ],
       "height": 0.821,
       "triangles": 312
+    },
+    {
+      "id": "flora_alpine_flower",
+      "size": [
+        0.693,
+        0.663,
+        0.431
+      ],
+      "height": 0.431,
+      "triangles": 420
+    },
+    {
+      "id": "flora_ember_bloom",
+      "size": [
+        0.573,
+        0.501,
+        0.525
+      ],
+      "height": 0.525,
+      "triangles": 252
+    },
+    {
+      "id": "flora_mountain_grass",
+      "size": [
+        0.668,
+        0.605,
+        0.508
+      ],
+      "height": 0.535,
+      "triangles": 528
+    },
+    {
+      "id": "flora_frost_fern",
+      "size": [
+        1.056,
+        1.107,
+        0.593
+      ],
+      "height": 0.612,
+      "triangles": 336
+    },
+    {
+      "id": "flora_agave",
+      "size": [
+        0.569,
+        0.602,
+        0.532
+      ],
+      "height": 0.553,
+      "triangles": 312
+    },
+    {
+      "id": "flora_houseleek",
+      "size": [
+        0.796,
+        0.597,
+        0.504
+      ],
+      "height": 0.494,
+      "triangles": 1004
+    },
+    {
+      "id": "flora_dwarf_heath",
+      "size": [
+        0.717,
+        0.629,
+        0.316
+      ],
+      "height": 0.292,
+      "triangles": 880
+    },
+    {
+      "id": "flora_snowdrop",
+      "size": [
+        0.57,
+        0.465,
+        0.631
+      ],
+      "height": 0.631,
+      "triangles": 380
+    },
+    {
+      "id": "flora_winterberry",
+      "size": [
+        0.79,
+        0.641,
+        0.927
+      ],
+      "height": 0.917,
+      "triangles": 780
+    },
+    {
+      "id": "flora_seed_stalks",
+      "size": [
+        0.89,
+        0.463,
+        1.074
+      ],
+      "height": 1.069,
+      "triangles": 336
+    },
+    {
+      "id": "flora_thorn_bush",
+      "size": [
+        1.067,
+        0.85,
+        0.683
+      ],
+      "height": 0.66,
+      "triangles": 504
+    },
+    {
+      "id": "flora_desert_flower",
+      "size": [
+        0.46,
+        0.409,
+        0.494
+      ],
+      "height": 0.514,
+      "triangles": 364
+    },
+    {
+      "id": "flora_fireweed",
+      "size": [
+        0.594,
+        0.457,
+        0.828
+      ],
+      "height": 0.827,
+      "triangles": 640
+    },
+    {
+      "id": "flora_ember_mushrooms",
+      "size": [
+        0.87,
+        0.378,
+        0.525
+      ],
+      "height": 0.525,
+      "triangles": 462
+    },
+    {
+      "id": "flora_ash_rose",
+      "size": [
+        0.41,
+        0.433,
+        0.279
+      ],
+      "height": 0.288,
+      "triangles": 356
+    },
+    {
+      "id": "flora_cactus_barrel",
+      "size": [
+        0.777,
+        0.553,
+        0.517
+      ],
+      "height": 0.517,
+      "triangles": 302
+    },
+    {
+      "id": "flora_cactus_column",
+      "size": [
+        0.693,
+        0.339,
+        0.935
+      ],
+      "height": 0.935,
+      "triangles": 330
     }
   ]
 }

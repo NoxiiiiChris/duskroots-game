@@ -119,6 +119,11 @@ target Spring 2027), then the only performance test, then the alpha release
   scattered groups, plants on the cover layer, the hum of the glowing ruin
   parts; props with status `review` in the registry
   ([world-props-batch1.md](../../Documentation/progress/world-props-batch1.md)).
+- Built 2026-10-02 on branch `claude/gracious-panini-599ed5`, not in main:
+  plants for the bare biomes (stone, snow, desert, ash; four kinds each, 17
+  models, one glowing detail per biome, each plant under its biome's cap);
+  look approved on mockups, in-game checks and the density review open
+  ([bare-biome-plants.md](../../Documentation/progress/bare-biome-plants.md)).
 - Next: A4.9, the rest of the magic and ash biomes (mockups first).
 - Performance: no checks during development; findings for the final test in
   [performance.md](../../Documentation/progress/performance.md).
