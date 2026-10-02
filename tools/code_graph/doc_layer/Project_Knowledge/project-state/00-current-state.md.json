@@ -1,19 +1,19 @@
 {
  "source": "Project_Knowledge/project-state/00-current-state.md",
- "sha256": "d2cf914c18bdba3f11df2e05bc5498f1fde2643c9dbe87bea7755827867c3233",
- "summary": "Current project state as of 2026-10-01/02: binding roadmap, what is done and merged, the actor world-contact work packages, the locomotion rework status, and what is in progress or next.",
+ "sha256": "727402ba5d7591a009b213f53be7966c89c7458aa4e46e77512e6c5b4ab5a48c",
+ "summary": "Project-state page (2026-10-01, updated 2026-10-02) naming what is done, in main and in progress: roadmap, release path, Rifthollow clips, Sylvaroth stage, the world-contact work packages and the locomotion rework.",
  "nodes": [
   {
-   "label": "Roadmap generated from roadmap.json, never edited by hand",
+   "label": "Roadmap alpha-plan is the binding plan",
    "kind": "decision",
    "line": 3,
-   "note": "Binding plan is Documentation/alpha-plan.md, generated from Documentation/roadmap/roadmap.json by tools/roadmap/build_roadmap.py; decisions live in Documentation/plan/ (restructured with the user 2026-09-30)."
+   "note": "Restructured with the user on 2026-09-30; generated from roadmap.json by build_roadmap.py; Codex-era plans archived in Documentation/archive."
   },
   {
-   "label": "Release path: closed Playtest A9, then performance test, then alpha release",
+   "label": "Release path: closed Playtest A9, one performance test, alpha release",
    "kind": "decision",
    "line": 13,
-   "note": "User 2026-09-30: closed Playtest A9 (private builds, target Spring 2027), then the only performance test, then the alpha release (Steam Playtest app, date open)."
+   "note": "User 2026-09-30: private builds, target Spring 2027, then the only performance test, then the alpha release (Steam Playtest app, date open)."
   },
   {
    "label": "Phase A4.7",
@@ -22,198 +22,141 @@
    "note": "Terrain v6 merged 2026-09-30 (c68c8cdc) and closed by the user the same day."
   },
   {
+   "label": "Rifthollow animation package: 31 clips",
+   "kind": "asset",
+   "line": 24,
+   "note": "Turn, transitions, strike combo, idle variants, gestures, sits; PlayerClips, PlayerSeat, PlayerStrike and 32 sound events; approved and merged 2026-09-30."
+  },
+  {
+   "label": "Rifthollow movement clips",
+   "kind": "asset",
+   "line": 29,
+   "note": "Wade, trudge at 85 percent speed, stagger, knockback, back-fall death into rift pixels, respawn, swim; merged 2026-10-01; deep water stays closed."
+  },
+  {
+   "label": "Rifthollow movement schedule",
+   "kind": "decision",
+   "line": 36,
+   "note": "User 2026-10-01: cliff drops with fall damage in A4.8, movement package (swimming, pull-up, glide) after A4.8 and before A5, respawn screen in A5, pull-up and glide unlocks in A6."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 40,
+   "note": "On the Ancient test stage only (promo/dev, never in normal play); layered runtime export, AncientActor script API, 17 sound events; merged 2026-10-01."
+  },
+  {
+   "label": "Sylvaroth locomotion and shared actor ground contact",
+   "kind": "feature",
+   "line": 47,
+   "note": "100 ms beat, start/stop transitions, three gaits, per-foot contact; the user approved the gaits 2026-10-01 and wants this quality for every actor."
+  },
+  {
+   "label": "Shared world contact of every mob",
+   "kind": "system",
+   "line": 54,
+   "note": "ActorContact keeps each mob on the ground under rift edits, hops steps, falls drops, keeps mobs out of lava, gives terrain edits the real body radius; mobs use WorldGait and Footfalls."
+  },
+  {
+   "label": "Abilities act on the world as blows",
+   "kind": "system",
+   "line": 75,
+   "note": "WorldImpacts resolves every ability as a blow: damage, knockback, cover scarred, props rocking, water splash, lava sparks; merged into main 2026-10-02."
+  },
+  {
+   "label": "Hard blows throw the player, light blows nudge",
+   "kind": "rule",
+   "line": 80,
+   "note": "Player is thrown back only by a push of 5 m/s or more; a lighter blow nudges a step with the hurt gesture (user 2026-10-02)."
+  },
+  {
+   "label": "Only heavy blows dent terrain and never a rift-core plot",
+   "kind": "rule",
+   "line": 82,
+   "note": "Dents are permanent like rift edits; the world actor touches no column of any rift-core plot; submit refuses the actor 'world', host code uses submit_as_world."
+  },
+  {
+   "label": "Mobs hold a blow while another creature stands in it",
+   "kind": "rule",
+   "line": 87,
+   "note": "BlowHold: wait 0.6 s then circle to a free side; a creature hit by anyone but the player flinches and resumes, only the player's blow turns it on the player."
+  },
+  {
+   "label": "Locomotion quality rule",
+   "kind": "rule",
+   "line": 104,
+   "note": "Binding since 2026-10-01: Sylvaroth-level locomotion for everything that walks and is built or rebuilt through the Blender pipeline."
+  },
+  {
+   "label": "Locomotion rework figure by figure",
+   "kind": "decision",
+   "line": 106,
+   "note": "User 2026-10-02: each figure in its own session; foundation and Moosling done and approved (76d1353b); Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkaefer, Eisschnepfe, Slime still open."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 108,
+   "note": "Runtime v4 with four gaits, first figure of the locomotion rework."
+  },
+  {
    "label": "Phase A4.8",
    "kind": "phase",
    "line": 115,
    "note": "Depth, water and caves (the former A4.6 is its part 4); in progress on branch claude/jovial-lamarr-218ce6."
   },
   {
+   "label": "World props batch 1 in main",
+   "kind": "decision",
+   "line": 117,
+   "note": "Ruins and nature fillers in main since 2026-10-02; props carry status review in the registry."
+  },
+  {
    "label": "Phase A4.9",
    "kind": "phase",
-   "line": 117,
-   "note": "Next: the rest of the magic and ash biomes (mockups first)."
+   "line": 122,
+   "note": "The rest of the magic and ash biomes; next, mockups first."
   },
   {
-   "label": "Phase A9",
+   "label": "Phase A5",
    "kind": "phase",
-   "line": 13,
-   "note": "Closed Playtest, target Spring 2027."
+   "line": 39,
+   "note": "Respawn screen belongs here (user 2026-10-01 schedule)."
   },
   {
-   "label": "Fragment mobs with lava on the stream system",
-   "kind": "feature",
-   "line": 20,
-   "note": "In main (8ae9bd6d) together with their A8 sounds."
-  },
-  {
-   "label": "Evicted chunks drop their waiting jobs",
-   "kind": "decision",
-   "line": 22,
-   "note": "Terrain job-queue fix in main (aea234f1): evicted chunks drop their waiting jobs."
-  },
-  {
-   "label": "Rifthollow animation package: 31 clips",
-   "kind": "asset",
-   "line": 24,
-   "note": "Turn, transitions, strike combo, idle variants, gestures, sits with PlayerClips, PlayerSeat, PlayerStrike and 32 sound events; approved and merged 2026-09-30."
-  },
-  {
-   "label": "Rifthollow movement clips",
-   "kind": "asset",
-   "line": 29,
-   "note": "Wade, wade idle, trudge at 85 % speed, stagger with pixel stars, knockback, back-fall death dissolving into rift pixels, respawn, breaststroke swim; merged 2026-10-01."
-  },
-  {
-   "label": "Deep water stays closed",
+   "label": "No performance checks during development",
    "kind": "rule",
-   "line": 36,
-   "note": "Deep water remains closed to the player after the movement batch."
+   "line": 123,
+   "note": "Findings go to Documentation/progress/performance.md for the final test."
   },
   {
-   "label": "Movement schedule: cliff drops in A4.8, movement package before A5, respawn screen in A5, unlocks in A6",
+   "label": "Tests: check.py guards terrain only",
    "kind": "decision",
-   "line": 36,
-   "note": "Scheduled 2026-10-01 (roadmap, creatures track): cliff drops with fall damage in A4.8, movement package (swimming, ledge pull-up, glide) after A4.8 before A5, respawn screen in A5, pull-up and glide unlocks in A6."
-  },
-  {
-   "label": "Sylvaroth",
-   "kind": "entity",
-   "line": 40,
-   "note": "First Ancient, integrated on the Ancient test stage."
-  },
-  {
-   "label": "Sylvaroth appears on the Ancient test stage only, never in normal play",
-   "kind": "decision",
-   "line": 40,
-   "note": "Promo/dev only: layered runtime export, AncientActor script API for the TikTok captures, --stage=ancient grass-biome stage, 17 sound events; merged 2026-10-01 (dd155438)."
-  },
-  {
-   "label": "Sylvaroth locomotion and shared actor ground contact",
-   "kind": "feature",
-   "line": 47,
-   "note": "Work package 1: the world's 100 ms beat, start/stop transitions, three gaits (walk, slow, march), runtime export v2, per-foot contact; approved by the user 2026-10-01."
-  },
-  {
-   "label": "Shared world contact of every mob through ActorContact",
-   "kind": "decision",
-   "line": 54,
-   "note": "Mob bodies stay on the ground (also under rift edits), hop steps, fall drops, trudge at 0.85, avoid lava (Slime burns in it); strides carry step sound, dust or splash; companion Moosling jumps to the player only beyond 30 m; the Ancient uses it without hops."
-  },
-  {
-   "label": "Abilities act on the world through WorldImpacts",
-   "kind": "decision",
-   "line": 77,
-   "note": "Work package 3 (user decisions 2026-10-01/02): every ability is a blow with damage and knockback for player and creatures in reach, cover scarred, props rocking, water splash and lava sparks."
-  },
-  {
-   "label": "Player is thrown back only by a push of 5 m/s or more",
-   "kind": "rule",
-   "line": 79,
-   "note": "A lighter blow only nudges the player a step with the hurt gesture; hit creatures fly back."
-  },
-  {
-   "label": "Heavy blows dent terrain permanently but never touch a rift-core plot",
-   "kind": "rule",
-   "line": 83,
-   "note": "Only heavy blows dent the terrain like rift edits; the world actor touches no column of any rift-core plot, the player's own included (submit refuses the actor \"world\"; host code edits through submit_as_world); small mobs leave only regenerating marks."
-  },
-  {
-   "label": "Mobs hold a blow while another creature stands in it, then circle",
-   "kind": "rule",
-   "line": 86,
-   "note": "Mobs do not strike each other on purpose; BlowHold holds the blow, waits 0.6 s, then circles to a free side so nobody blocks for good."
-  },
-  {
-   "label": "A creature hit by anyone but the player flinches and resumes",
-   "kind": "rule",
-   "line": 89,
-   "note": "Only the player's blow turns a creature on the player."
-  },
-  {
-   "label": "Sylvaroth blows are test-stage values only",
-   "kind": "decision",
-   "line": 91,
-   "note": "Slam, swipes, root spikes, thorn volley, roar, charge, emerge and submerge are blows on the test stage only; he plays hit_react or stagger when hit standing and has no health; AncientStage.steady(app) gives steady captures."
-  },
-  {
-   "label": "Locomotion quality rule",
-   "kind": "rule",
-   "line": 104,
-   "note": "Binding since 2026-10-01 (AGENTS.md): Sylvaroth-level locomotion holds for everything that walks and is built or rebuilt through the Blender pipeline."
-  },
-  {
-   "label": "Locomotion rework runs figure by figure, each in its own session",
-   "kind": "decision",
-   "line": 106,
-   "note": "User 2026-10-02: foundation (step planner, gait walker, motion-data export) and Moosling (runtime v4, four gaits) done and approved (76d1353b)."
-  },
-  {
-   "label": "Moosling",
-   "kind": "entity",
-   "line": 109,
-   "note": "Runtime v4 with four gaits meets the locomotion rule."
-  },
-  {
-   "label": "Rifthollow",
-   "kind": "entity",
-   "line": 111,
-   "note": "Does not yet meet the locomotion quality rule; reworked next together with Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe and Slime."
-  },
-  {
-   "label": "Performance checks deferred to the final test before the alpha release",
-   "kind": "decision",
-   "line": 118,
-   "note": "No checks during development; findings for the final test are collected in Documentation/progress/performance.md."
-  },
-  {
-   "label": "Tests: old suites deleted, check.py runs import, audits, roadmap check and test_terrain_v6",
-   "kind": "decision",
-   "line": 120,
-   "note": "Old suites deleted 2026-09-29 by the user's decision; tools/check.py runs the Godot import, file audits, roadmap check and game/tests/test_terrain_v6.gd (41 checks); each phase adds the tests that guard it."
+   "line": 125,
+   "note": "Old suites deleted 2026-09-29 by the user; tools/check.py runs Godot import, file audits, roadmap check and test_terrain_v6.gd (41 checks); each phase adds its own tests."
   }
  ],
  "edges": [
   {
-   "from": "Roadmap generated from roadmap.json, never edited by hand",
+   "from": "Roadmap alpha-plan is the binding plan",
    "to": "doc:Documentation/alpha-plan.md",
-   "relation": "rationale_for",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 3
   },
   {
-   "from": "code:tools/roadmap/build_roadmap.py",
-   "to": "Roadmap generated from roadmap.json, never edited by hand",
-   "relation": "implements",
+   "from": "Roadmap alpha-plan is the binding plan",
+   "to": "code:tools/roadmap/build_roadmap.py",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 5
   },
   {
-   "from": "Release path: closed Playtest A9, then performance test, then alpha release",
-   "to": "Phase A9",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 13
-  },
-  {
-   "from": "Fragment mobs with lava on the stream system",
-   "to": "class:FragmentMob",
-   "relation": "references",
+   "from": "Release path: closed Playtest A9, one performance test, alpha release",
+   "to": "No performance checks during development",
+   "relation": "rationale_for",
    "confidence": "INFERRED",
-   "line": 20
-  },
-  {
-   "from": "Fragment mobs with lava on the stream system",
-   "to": "doc:Documentation/progress/fragment-mobs.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 21
-  },
-  {
-   "from": "Phase A4.7",
-   "to": "doc:Documentation/progress/alpha-a47-terrain.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 19
+   "line": 123
   },
   {
    "from": "Rifthollow animation package: 31 clips",
@@ -255,38 +198,31 @@
    "to": "class:PlayerBodyFx",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 34
+   "line": 33
   },
   {
    "from": "Rifthollow movement clips",
    "to": "class:PlayerAirPoses",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 34
+   "line": 33
   },
   {
-   "from": "Deep water stays closed",
-   "to": "Rifthollow movement clips",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 36
-  },
-  {
-   "from": "Movement schedule: cliff drops in A4.8, movement package before A5, respawn screen in A5, unlocks in A6",
+   "from": "Rifthollow movement schedule",
    "to": "Phase A4.8",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 37
   },
   {
-   "from": "Sylvaroth appears on the Ancient test stage only, never in normal play",
-   "to": "Sylvaroth",
-   "relation": "part_of",
+   "from": "Rifthollow movement schedule",
+   "to": "Phase A5",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 40
+   "line": 39
   },
   {
-   "from": "Sylvaroth appears on the Ancient test stage only, never in normal play",
+   "from": "Sylvaroth",
    "to": "class:AncientActor",
    "relation": "references",
    "confidence": "EXTRACTED",
@@ -304,189 +240,168 @@
    "to": "class:ActorFeet",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 49
+   "line": 50
   },
   {
    "from": "Sylvaroth locomotion and shared actor ground contact",
    "to": "class:Footfalls",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 49
+   "line": 50
   },
   {
    "from": "Sylvaroth locomotion and shared actor ground contact",
    "to": "class:CameraTremor",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 49
-  },
-  {
-   "from": "Sylvaroth locomotion and shared actor ground contact",
-   "to": "Locomotion quality rule",
-   "relation": "rationale_for",
-   "confidence": "EXTRACTED",
    "line": 50
   },
   {
-   "from": "Shared world contact of every mob through ActorContact",
+   "from": "Shared world contact of every mob",
    "to": "class:ActorContact",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 59
-  },
-  {
-   "from": "Shared world contact of every mob through ActorContact",
-   "to": "class:WorldGait",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 56
-  },
-  {
-   "from": "Shared world contact of every mob through ActorContact",
-   "to": "class:Footfalls",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 57
-  },
-  {
-   "from": "Shared world contact of every mob through ActorContact",
-   "to": "class:FootstepDust",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 58
   },
   {
-   "from": "Shared world contact of every mob through ActorContact",
-   "to": "Moosling",
+   "from": "Shared world contact of every mob",
+   "to": "class:WorldGait",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 68
+   "line": 56
   },
   {
-   "from": "Abilities act on the world through WorldImpacts",
+   "from": "Shared world contact of every mob",
+   "to": "class:Footfalls",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "Abilities act on the world as blows",
    "to": "class:WorldImpacts",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 77
+   "line": 78
   },
   {
-   "from": "Abilities act on the world through WorldImpacts",
-   "to": "Shared world contact of every mob through ActorContact",
+   "from": "Abilities act on the world as blows",
+   "to": "Shared world contact of every mob",
    "relation": "requires",
    "confidence": "EXTRACTED",
    "line": 75
   },
   {
-   "from": "Player is thrown back only by a push of 5 m/s or more",
-   "to": "Abilities act on the world through WorldImpacts",
-   "relation": "part_of",
+   "from": "Abilities act on the world as blows",
+   "to": "class:RiftToolFight",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 79
+   "line": 91
   },
   {
-   "from": "Heavy blows dent terrain permanently but never touch a rift-core plot",
-   "to": "Abilities act on the world through WorldImpacts",
-   "relation": "part_of",
+   "from": "Abilities act on the world as blows",
+   "to": "class:AncientBlows",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 83
+   "line": 93
   },
   {
-   "from": "Mobs hold a blow while another creature stands in it, then circle",
+   "from": "Abilities act on the world as blows",
+   "to": "class:AncientStage",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 96
+  },
+  {
+   "from": "Hard blows throw the player, light blows nudge",
+   "to": "Abilities act on the world as blows",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 80
+  },
+  {
+   "from": "Only heavy blows dent terrain and never a rift-core plot",
+   "to": "Abilities act on the world as blows",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 82
+  },
+  {
+   "from": "Mobs hold a blow while another creature stands in it",
    "to": "class:BlowHold",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 87
   },
   {
-   "from": "Mobs hold a blow while another creature stands in it, then circle",
-   "to": "Abilities act on the world through WorldImpacts",
+   "from": "Mobs hold a blow while another creature stands in it",
+   "to": "Abilities act on the world as blows",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 86
+   "line": 87
   },
   {
-   "from": "A creature hit by anyone but the player flinches and resumes",
-   "to": "Abilities act on the world through WorldImpacts",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 89
-  },
-  {
-   "from": "Sylvaroth blows are test-stage values only",
-   "to": "class:AncientBlows",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 92
-  },
-  {
-   "from": "Sylvaroth blows are test-stage values only",
-   "to": "class:AncientStage",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 95
-  },
-  {
-   "from": "Sylvaroth blows are test-stage values only",
-   "to": "Sylvaroth",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 91
-  },
-  {
-   "from": "Locomotion rework runs figure by figure, each in its own session",
+   "from": "Locomotion rework figure by figure",
    "to": "Locomotion quality rule",
    "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 104
-  },
-  {
-   "from": "Locomotion rework runs figure by figure, each in its own session",
-   "to": "Locomotion rework package",
-   "relation": "part_of",
-   "confidence": "INFERRED",
    "line": 106
   },
   {
-   "from": "Moosling",
-   "to": "Locomotion rework runs figure by figure, each in its own session",
-   "relation": "part_of",
+   "from": "Locomotion rework figure by figure",
+   "to": "Moosling",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 109
   },
   {
-   "from": "Rifthollow",
-   "to": "Locomotion rework runs figure by figure, each in its own session",
-   "relation": "part_of",
+   "from": "Locomotion quality rule",
+   "to": "Sylvaroth locomotion and shared actor ground contact",
+   "relation": "rationale_for",
    "confidence": "EXTRACTED",
-   "line": 111
+   "line": 104
   },
   {
-   "from": "Performance checks deferred to the final test before the alpha release",
-   "to": "doc:Documentation/progress/performance.md",
+   "from": "World props batch 1 in main",
+   "to": "doc:Documentation/progress/world-props-batch1.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 119
+   "line": 121
   },
   {
    "from": "Phase A4.9",
    "to": "Phase A4.8",
    "relation": "requires",
    "confidence": "INFERRED",
-   "line": 117
+   "line": 122
   },
   {
-   "from": "Tests: old suites deleted, check.py runs import, audits, roadmap check and test_terrain_v6",
+   "from": "Tests: check.py guards terrain only",
    "to": "code:tools/check.py",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 121
+   "line": 125
   },
   {
-   "from": "Tests: old suites deleted, check.py runs import, audits, roadmap check and test_terrain_v6",
+   "from": "Tests: check.py guards terrain only",
    "to": "code:game/tests/test_terrain_v6.gd",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 122
+   "line": 127
+  },
+  {
+   "from": "No performance checks during development",
+   "to": "doc:Documentation/progress/performance.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 124
+  },
+  {
+   "from": "Phase A4.7",
+   "to": "doc:Documentation/progress/alpha-a47-terrain.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 19
   }
  ]
 }
