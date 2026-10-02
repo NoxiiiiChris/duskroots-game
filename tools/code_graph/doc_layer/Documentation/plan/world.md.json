@@ -1,258 +1,487 @@
 {
  "source": "Documentation/plan/world.md",
- "sha256": "64a8da449736520dc5c13ec958eb45dee5a5c4b8637e296da7fc5a3b8b9d423e",
- "summary": "The user's decisions and specifications for the changeable world: terrain edit resolution, fine terrain field and authority, A1 decisions, terrain v6 (A4.7) rows, water behaviour, A4.8 depth, fall damage, movement package and ruin props.",
+ "sha256": "4f9495e99c84e69278d5198b10ad80f4d925beafdb95d99fc954531c0593fe6a",
+ "summary": "Decisions and specifications for the changeable world: terrain edit architecture, A1 decisions, terrain v6 (A4.7), water behaviour, depth (A4.8), cliff drops, gaits, movement package and ruin props.",
  "nodes": [
+  {
+   "label": "Edit resolution 0.5 m columns and 0.25 m height steps",
+   "kind": "decision",
+   "line": 11,
+   "note": "Terrain edits use 0.5 m columns with 0.25 m height steps; heightfield now, caves later as a separate layer; everything is buildable; edit look selectable per brush (soft vs hard)."
+  },
+  {
+   "label": "Simple flooding rule",
+   "kind": "rule",
+   "line": 15,
+   "note": "A dug column at or below an adjacent water surface fills once; no ongoing flow. Only generator lakes are sources; replaced by the planned water behaviour when editing."
+  },
+  {
+   "label": "Fine terrain field derived from the generator",
+   "kind": "system",
+   "line": 20,
+   "note": "Each 16 m chunk owns 32x32 columns with integer height, material id, edge style and water level; untouched terrain is derived deterministically from the generator, which stays the single source of the natural world."
+  },
+  {
+   "label": "Edit deltas persist per region",
+   "kind": "system",
+   "line": 25,
+   "note": "Player changes are sparse per-chunk deltas with revisions, stored versioned and atomic under worlds/<id>/edits/ and applied on top of the derived field on chunk load."
+  },
+  {
+   "label": "Fine mesher with visual parity",
+   "kind": "rule",
+   "line": 30,
+   "note": "The fine mesher builds tops, walls and water; soft columns keep the organic contour look, hard columns stay crisp; visual parity with the contour terrain for untouched land is an acceptance gate."
+  },
+  {
+   "label": "Rebuild swaps atomically",
+   "kind": "rule",
+   "line": 35,
+   "note": "An edit marks its chunk and smoothing neighbours dirty, workers rebuild, old mesh and collision stay until the new ones swap in atomically (no holes, no flicker)."
+  },
+  {
+   "label": "One world authority validates every change intent",
+   "kind": "rule",
+   "line": 43,
+   "note": "Every change is an intent validated by one authority (range, material, energy, claims, occupancy, bounds, rate), plain data/logic so it runs in the client host now and a dedicated server later; duplicate or stale intents change nothing."
+  },
+  {
+   "label": "Terrain v5: 0.25 m steps and per-seed noise offset",
+   "kind": "decision",
+   "line": 56,
+   "note": "User 2026-09-24: the generator produces 0.25 m steps (terrain v5), noise domain offset per seed so every seed is an individual world; v4 worlds have no compatibility."
+  },
+  {
+   "label": "Cliff and ramp thresholds",
+   "kind": "rule",
+   "line": 58,
+   "note": "0.25/0.5 m walkable, 0.75/1.0 m jumpable, from 1.5 m a railed cliff; amended 2026-10-01: the rail no longer stops the player on the way down."
+  },
+  {
+   "label": "Brush looks: soft and hard",
+   "kind": "decision",
+   "line": 59,
+   "note": "Soft is an organic terrace edge with outline; hard is crisp 0.5 m columns with outline and biome wall texture; no slope look."
+  },
+  {
+   "label": "Edit limits and edits blocked under props",
+   "kind": "rule",
+   "line": 60,
+   "note": "Same climb thresholds as nature; edits under a prop are blocked; limits -8 m / +32 m in A1, later raised to 48 m (mountains) and lowered to -16 m (A4.8)."
+  },
+  {
+   "label": "Edit persistence: region files, autosave every 5 minutes",
+   "kind": "decision",
+   "line": 62,
+   "note": "Edits live in memory and are written atomically with every save, autosave every 5 minutes and on leaving; binary region files (8x8 chunks), versioned; load last save also rolls back terrain."
+  },
+  {
+   "label": "Performance checks deferred to the final test before alpha",
+   "kind": "decision",
+   "line": 63,
+   "note": "User 2026-09-30: no performance checks during development; targets of the final test between the closed Playtest and the alpha: stable 60 fps, no frame over 16.7 ms, edit visible within 150 ms."
+  },
   {
    "label": "Phase A1",
    "kind": "phase",
    "line": 49,
-   "note": "Terrain foundation phase whose spike produced the decisions of section 3.1 (2026-09-24)."
+   "note": "Terrain foundation phase; its decisions were given 2026-09-24 after the spike."
   },
   {
    "label": "Phase A4.7",
    "kind": "phase",
-   "line": 68,
-   "note": "Terrain v6 phase, own phase before A5; merged into main 2026-09-30 (c68c8cdc)."
+   "line": 76,
+   "note": "Own phase before A5 for terrain v6: more relief, real cliffs, varied ground; merged into main 2026-09-30 (c68c8cdc)."
   },
   {
-   "label": "Phase A4.8",
-   "kind": "phase",
-   "line": 110,
-   "note": "Depth and water phase: water behaviour when editing, depth variation, lava, caves."
-  },
-  {
-   "label": "Phase A5",
-   "kind": "phase",
-   "line": 82,
-   "note": "Co-op core that replicates the final generator (seed plus deltas)."
-  },
-  {
-   "label": "Phase A6",
-   "kind": "phase",
-   "line": 116,
-   "note": "Energy tree phase that unlocks pull-up and glide."
-  },
-  {
-   "label": "Edit resolution 0.5 m columns, 0.25 m height steps",
-   "kind": "decision",
-   "line": 11,
-   "note": "Heightfield now, caves later as a separate layer; everything buildable; simple flooding; edit look selectable per brush (soft or hard)."
-  },
-  {
-   "label": "One world authority validates intents",
-   "kind": "rule",
-   "line": 44,
-   "note": "Every change is an intent validated by one authority (range, material, energy, claims, occupancy, bounds, rate); plain data and logic so it runs in the client host and later in the dedicated server; duplicate or stale intents change nothing."
-  },
-  {
-   "label": "Terrain v5: generator produces 0.25 m steps",
-   "kind": "decision",
-   "line": 56,
-   "note": "Option B: 8 steps per 2 m band, gentler plateau; v4 worlds deleted by the user, no v4 compatibility (user 2026-09-24)."
-  },
-  {
-   "label": "Edit rules and limits",
-   "kind": "rule",
-   "line": 60,
-   "note": "Same climb thresholds as nature; edits under a prop are blocked; limits absolute -8 m and +32 m, later raised to +48 m and -16 m."
-  },
-  {
-   "label": "Performance checks deferred to the final test",
-   "kind": "decision",
-   "line": 63,
-   "note": "No performance checks during development (user 2026-09-30); targets of the final test: stable 60 fps, no frame over 16.7 ms, edit visible after 150 ms or less."
-  },
-  {
-   "label": "Old worlds unsupported, no compatibility",
-   "kind": "rule",
-   "line": 79,
-   "note": "v5 worlds deleted; version 7 (2026-09-30) also makes worlds from before the massif, pass and basin changes unsupported; they are listed and left untouched; CONTRACT stays so a seed keeps its landscape."
-  },
-  {
-   "label": "Relief per biome",
+   "label": "Terrain v6 relief per biome",
    "kind": "decision",
    "line": 80,
-   "note": "Grass, grove, forest gently rolling with occasional 1.5-3 m cliffs; stone and snow mountainous (4-8 m cliffs, gorges); swamp and desert flat."
+   "note": "Grass, grove, forest gently rolling with occasional 1.5-3 m cliffs; stone and snow mountainous; swamp and desert flat. v5 worlds are deleted, no compatibility; supersedes the rare-cliffs line of A1."
   },
   {
-   "label": "Natural ways up every cliff zone",
+   "label": "Every cliff zone has a natural way up",
    "kind": "rule",
    "line": 82,
-   "note": "Every cliff zone has a way up (rock steps, switchback, ramp); jump height 1 m unchanged; pull-up and glide come as energy-tree unlocks and never replace a way up."
+   "note": "Natural ways up (rock steps, switchback, ramp); jump height unchanged; the rift tool can always build one; ledge pull-up and glide come later as unlocks and never replace a way up."
   },
   {
-   "label": "Landmarks: needles, mesas, rift sites, giant trees, ruins",
+   "label": "Cliff walls are real relief, natural columnar rock",
    "kind": "decision",
-   "line": 86,
-   "note": "Rock needles and mesas, rift sites, ancient giant trees and stone circles or ruins; ruins are built as props, rift sites and giant trees later."
+   "line": 90,
+   "note": "User 2026-09-29: natural cliff walls get geometry instead of a repeating flat texture; columns of chunky blocks with lit caps; rock from 0.5 m; collision stays the flat wall; stylised wall light follows the real sun direction."
   },
   {
-   "label": "Natural columnar rock walls",
+   "label": "Bare ground per biome at edges and in patches",
    "kind": "decision",
-   "line": 91,
-   "note": "Columns of stacked blocks with lit caps, bevels, dark crevices and a flared foot; rock from 0.5 m, warm grey under grass and forest (user 2026-09-29)."
+   "line": 94,
+   "note": "Earth/rock without grass never at props: eroded edge band at drops of 0.5 m or more, noise patches per biome share, bare tiles per biome (TerrainBare.bare_at mirrors the patch test); trails deferred to A5.5/A7."
   },
   {
-   "label": "Streams as regional traces",
+   "label": "Streams from regional traces with waterfalls",
    "kind": "decision",
    "line": 95,
-   "note": "Per region a deterministic trace from high ground to the nearest lake with waterfalls at edges of 0.5 m or more; seed-stable, no global flow simulation, multiplayer-safe."
+   "note": "Per region a deterministic stream trace runs from high ground to the nearest lake, with a waterfall at edges of 0.5 m or more; seed-stable, no global flow simulation, 80 % of 64 m regions get a spring (none in deserts); water fills the cut bed bank to bank."
+  },
+  {
+   "label": "Unified water look from the lake palette",
+   "kind": "decision",
+   "line": 97,
+   "note": "Streams, clear ponds and puddles use the lake palette; swamp ponds stay murky; lakes took over the streams' glints and night shimmer (2026-09-30)."
   },
   {
    "label": "No ground cover on puddles and streams",
    "kind": "rule",
    "line": 98,
-   "note": "Grass stays out of water; GroundCover.cover_of gives no cover where the cell has a stream; the cover keeps off the ground a tuft would hide in front of a pond (GroundCoverClear)."
+   "note": "User 2026-09-29: grass stays out; GroundCover.cover_of gives no cover where the cell has a stream; cover also keeps off bare ground and the ground a tuft would hide in front of a pond (GroundCoverClear)."
   },
   {
-   "label": "Connected water: basins and plunge pools",
+   "label": "Dug walls show the soil look",
+   "kind": "decision",
+   "line": 99,
+   "note": "Dug walls show the biome's material to 1 m below the natural surface and flat rock below, matching dig yields; natural rock relief flattens at edited columns."
+  },
+  {
+   "label": "Ledges, overhangs and landmarks",
+   "kind": "decision",
+   "line": 101,
+   "note": "A ledge or overhang about every third to fourth tall cliff wall; rock needles and mesas as terrain landmarks, about one per 128 m; stone circles and ruins became Blender props."
+  },
+  {
+   "label": "Mountains and ways up",
+   "kind": "decision",
+   "line": 102,
+   "note": "Mountains every 600-800 m, peaks about 8-40 m, edit limit raised to 48 m (TerrainEdits.MAX_HEIGHT 192 steps), passes and rock stairs as ways up; landmarks in TerrainLandmarks; ponds and puddles moved to TerrainPools."
+  },
+  {
+   "label": "Connected water: stream ends dig basins, plunge pools",
    "kind": "decision",
    "line": 103,
-   "note": "Streams end in dug basins, every fall of 1 m or more gets a plunge pool, stream and basin are one surface; WaterfallSpray at falls of 0.6 m or more; foam and spray shimmer at night."
+   "note": "Streams end in dug basins, every fall of 1 m or more gets a plunge pool; stream and basin are one surface (TerrainStreams._basins); waterfall curtain, spray (WaterfallSpray) and night shimmer. Open: basins in desert/snow, stacked falls."
   },
   {
-   "label": "Generator version 7 and phase end package",
+   "label": "Mesher speed-up accepted as good enough",
+   "kind": "decision",
+   "line": 104,
+   "note": "User 2026-09-29: release build 155 ms per chunk, edits visible in 50-80 ms; build a C++ GDExtension core only if it later gets tight."
+  },
+  {
+   "label": "Generator version 7: streams never climb",
    "kind": "decision",
    "line": 105,
-   "note": "TerracedWorldGenerator.VERSION 7, WorldDescriptor.GENERATOR_VERSION 3, CONTRACT stays r6-terrain-v6; streams never climb; test_terrain_v6.gd and a lean check.py (user 2026-09-30, 98b7122d)."
+   "note": "TerracedWorldGenerator.VERSION 7, WorldDescriptor.GENERATOR_VERSION 3; older worlds unsupported (listed, untouched); CONTRACT r6-terrain-v6 stays so a seed keeps its landscape; streams end in a basin instead of stepping up; test game/tests/test_terrain_v6.gd."
   },
   {
-   "label": "Stone moss as low stepped mounds",
+   "label": "Stone moss as low stepped organic mounds",
    "kind": "decision",
    "line": 106,
-   "note": "Moss on stone tops and cliff rims as three calm steps with five tones; takes the ground-cover session's world moss field unchanged so terrain and cover moss agree; rock tile moss-free (user 2026-09-30)."
+   "note": "User 2026-09-30: moss on stone tops and cliff rims as three calm steps, no pimply grain; the cover session's world moss field is taken unchanged (TerrainMoss, TerrainTexel); the rock tile is moss-free."
   },
   {
-   "label": "Water at lake level is the lake's",
+   "label": "All water at lake level is the lake's; beds per biome",
    "kind": "decision",
    "line": 107,
-   "note": "Lake cells and stream beds at or below lake level become lake cells and the stream falls into them as a cascade; beds per biome (TerrainBare.STREAM_BEDS / LAKE_BEDS); falls as wide as the pouring water; lakes take the streams' glints (user 2026-09-30)."
+   "note": "User 2026-09-30: stream cells at or below lake level become lake cells and the stream falls into it as a cascade; beds per biome (TerrainBare.STREAM_BEDS / LAKE_BEDS); falls as wide as the pouring water; lakes in the streams' style; cover keeps off bare ground."
   },
   {
-   "label": "Mobs in the ground cover",
+   "label": "Every mob leaves prints and pushes the ground cover",
    "kind": "rule",
    "line": 108,
-   "note": "Every mob leaves prints, lands with a crater and pushes cover like the player; deep snow sink a share, at most a quarter of capsule height, slime a tenth; a new mob needs no cover code (user 2026-09-30, binding)."
+   "note": "Binding for every current and future mob (user 2026-09-30): prints in snow and sand, crater on landing, pushes cover like the player; deep snow: sink a share, at most a quarter of capsule height, the slime a tenth; real sun shadow in the hollow."
   },
   {
-   "label": "Ash-field ground cover",
+   "label": "Ash-field ground cover on a thin ash layer",
    "kind": "decision",
    "line": 109,
-   "note": "Slag with embers and charred scrub patches on a thin ash layer with footprints drifting shut in 30 s; glowing cracks stay cut out and the layer keeps 1 m off lava; keyed by GroundCover.cover_id (user 2026-10-01)."
+   "note": "User 2026-10-01: slag with embers mixed with charred scrub on a thin soft ash layer with footprints; glowing cracks stay cut out and the layer keeps 1 m off lava; keyed by biome via GroundCover.cover_id."
   },
   {
    "label": "Water behaviour when editing",
    "kind": "decision",
    "line": 110,
-   "note": "Digging diverts streams, dug pits fill, channels from a lake carry water downhill, no damming; deterministic settled state per edit plus a 1-2 s fill animation; unlimited sources; always recomputed so reversible; replaces hide-water-in-edited-stream-cells."
+   "note": "User 2026-09-30: digging diverts streams, dug pits fill from a stream or fall, channels dug from a lake carry water, no damming; deterministic settled state per edit (server-authoritative) plus 1-2 s fill animation, unlimited sources, reversible. Replaces the first build's hide-water rule."
   },
   {
-   "label": "Depth variation A4.8",
+   "label": "Depth variation: gorges, craters, mountain lakes, depth to 16 m",
    "kind": "decision",
    "line": 111,
-   "note": "Gorges, craters and sinkholes, mountain lakes, stepped lake beds; depth up to 16 m with dig limit lowered from -8 m to -16 m; deeper gorges wider (about 0.7 m per metre) with a camera cutaway; frequency about one form per 150-250 m."
+   "note": "User 2026-09-30: gorges, craters, sinkholes, mountain lakes, stepped lake beds; depth up to 16 m, dig limit lowered from -8 m to -16 m; deeper gorges wider plus camera cutaway; one form per 150-250 m; volcano craters reserved for the ash biome."
   },
   {
-   "label": "A4.8 build decisions: lava, version 8, caves",
+   "label": "Magic and ash biomes as one package, mockups first",
+   "kind": "decision",
+   "line": 112,
+   "note": "User 2026-09-30: the magic biome and the ash/volcano biome come as one package after the A4.7 merge, mockups first."
+  },
+  {
+   "label": "Lava behaves like water; generator version 8",
    "kind": "decision",
    "line": 113,
-   "note": "Lava behaves like water everywhere; VERSION 7 to 8 and GENERATOR_VERSION 3 to 4 with CONTRACT unchanged; solid pieces block water while floors let it pass; caves are part 4 with their own cave view, multi-storey to about -48 m."
+   "note": "User 2026-09-30: lava is diverted, fills pits and flows like water, no damming; TerracedWorldGenerator.VERSION 7 to 8 and GENERATOR_VERSION 3 to 4, CONTRACT stays; solid pieces block water, floors let it pass; caves (former A4.6) are part 4 of A4.8."
+  },
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 113,
+   "note": "Depth and water phase: water behaviour when editing, depth variation, magic/ash package and caves."
   },
   {
    "label": "Cliff drops and fall damage",
    "kind": "decision",
    "line": 114,
-   "note": "The player may drop from every cliff, gorge and crater edge; no damage below 4 m, rising evenly, lethal from about 12 m; water landing none, deep snow halves it; mobs never walk off by themselves but a shove can knock them over (user 2026-10-01)."
+   "note": "User 2026-10-01: the player may drop from every cliff, gorge and crater edge, the rail no longer stops descent (except over deep water); no damage below 4 m, lethal from about 12 m; water takes none, deep snow halves it; mobs never jump off by themselves but a shove can knock them over."
   },
   {
    "label": "Player gaits via WorldGait",
    "kind": "decision",
    "line": 115,
-   "note": "Wading 0.55, ponds and lava 0.7, streams 85 % since 2026-10-01, trudging in snow and swamp at 85 % only on terrain, swimming in deep water; at the A4.8 merge the gait reads the new water model."
+   "note": "WorldGait names how ground is crossed: wading 0.55, ponds and lava 0.7, streams 85 %, trudging in snow and swamp at 85 % only on terrain itself (not plates, floors or a world prop's paving), swimming in deep water."
   },
   {
-   "label": "Movement package: swim, pull-up, glide",
-   "kind": "decision",
+   "label": "Movement package: swimming, ledge pull-up and glide",
+   "kind": "feature",
    "line": 116,
-   "note": "Deep water opens for swimming, never in lava; ledge pull-up in tiers and glide are built but locked until the A6 energy tree; every pull-up costs rift energy (user 2026-10-01)."
+   "note": "User 2026-10-01, after the A4.8 merge before A5: swimming opens deep water (never lava); pull-up (tiered, costs rift energy) and glide are built but locked until the energy tree of A6 unlocks them."
   },
   {
-   "label": "World props batch 1: protected Blender ruins",
-   "kind": "decision",
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 116,
+   "note": "Co-op core phase; the movement package is done before it so the core knows every movement mode."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 116,
+   "note": "Energy tree phase that unlocks the ledge pull-up and glide."
+  },
+  {
+   "label": "World props batch 1: ruins and nature fillers",
+   "kind": "phase",
    "line": 117,
-   "note": "Ruins are protected self-modelled props of at most 10,000 triangles on ruin landmark regions and as scattered groups; four turns never mirrored; ruins in every biome; the plaza is paving; the rune gate is decoration and the recorded place of later rift sites (in main 2026-10-02)."
+   "note": "Ruins as protected Blender props (at most 10,000 triangles each) on the ruin share of landmark regions and as scattered groups; terrain unchanged; placed by RuinSites; rune gate is decoration; in main since 2026-10-02."
   },
   {
-   "label": "Ruin site placement as pure functions",
+   "label": "Ruin placement as pure functions of seed and natural terrain",
    "kind": "rule",
    "line": 117,
-   "note": "RuinSites places four layouts (gate plaza, pillar court, wall ruin, arch) within 24 m of the region's rolled centre as pure functions of world seed and natural terrain; scattered props keep 7 m clear of a site's centre and 2.2 m of any ruin piece."
+   "note": "RuinSites places four site layouts within 24 m of a region's rolled centre; scattered props and finds keep 7 m clear of a site centre and 2.2 m of any ruin piece; terrain_landmarks.gd only gained read-only helpers (RUIN_REACH 32 m)."
+  },
+  {
+   "label": "Trails deferred to A5.5 and A7",
+   "kind": "open_question",
+   "line": 94,
+   "note": "Trodden trails are deferred (user 2026-09-29) to A5.5/A7 where settlements, landmarks and the map table give them destinations."
+  },
+  {
+   "label": "Phase A5.5",
+   "kind": "phase",
+   "line": 94,
+   "note": "Phase to which trails are deferred (together with A7)."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 94,
+   "note": "Phase to which trails are deferred (together with A5.5)."
   }
  ],
  "edges": [
   {
-   "from": "Edit resolution 0.5 m columns, 0.25 m height steps",
-   "to": "Phase A1",
-   "relation": "part_of",
+   "from": "Edit resolution 0.5 m columns and 0.25 m height steps",
+   "to": "Fine terrain field derived from the generator",
+   "relation": "requires",
    "confidence": "INFERRED",
-   "line": 11
+   "line": 20
   },
   {
-   "from": "Terrain v5: generator produces 0.25 m steps",
+   "from": "Fine terrain field derived from the generator",
+   "to": "class:TerracedWorldGenerator",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 22
+  },
+  {
+   "from": "Edit deltas persist per region",
+   "to": "Fine terrain field derived from the generator",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "Fine mesher with visual parity",
+   "to": "class:TerrainContourMesher",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 51
+  },
+  {
+   "from": "Rebuild swaps atomically",
+   "to": "Fine mesher with visual parity",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 35
+  },
+  {
+   "from": "One world authority validates every change intent",
+   "to": "class:TerrainEditAuthority",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 43
+  },
+  {
+   "from": "Simple flooding rule",
+   "to": "Water behaviour when editing",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 110
+  },
+  {
+   "from": "Water behaviour when editing",
+   "to": "Simple flooding rule",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 110
+  },
+  {
+   "from": "Terrain v5: 0.25 m steps and per-seed noise offset",
    "to": "Phase A1",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 56
+   "line": 49
   },
   {
-   "from": "Edit rules and limits",
+   "from": "Cliff and ramp thresholds",
+   "to": "Phase A1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 58
+  },
+  {
+   "from": "Brush looks: soft and hard",
+   "to": "Phase A1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 59
+  },
+  {
+   "from": "Edit limits and edits blocked under props",
    "to": "Phase A1",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 60
   },
   {
-   "from": "Edit rules and limits",
+   "from": "Edit limits and edits blocked under props",
    "to": "class:TerrainEdits",
    "relation": "references",
-   "confidence": "INFERRED",
+   "confidence": "EXTRACTED",
    "line": 102
   },
   {
-   "from": "Old worlds unsupported, no compatibility",
+   "from": "Edit persistence: region files, autosave every 5 minutes",
+   "to": "Phase A1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 62
+  },
+  {
+   "from": "Performance checks deferred to the final test before alpha",
+   "to": "Phase A1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 63
+  },
+  {
+   "from": "Terrain v6 relief per biome",
    "to": "Phase A4.7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 79
+   "line": 76
   },
   {
-   "from": "Old worlds unsupported, no compatibility",
-   "to": "Terrain v5: generator produces 0.25 m steps",
+   "from": "Terrain v6 relief per biome",
+   "to": "Terrain v5: 0.25 m steps and per-seed noise offset",
    "relation": "supersedes",
-   "confidence": "EXTRACTED",
-   "line": 79
-  },
-  {
-   "from": "Relief per biome",
-   "to": "Phase A4.7",
-   "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 80
   },
   {
-   "from": "Natural ways up every cliff zone",
+   "from": "Every cliff zone has a natural way up",
    "to": "Phase A4.7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 82
   },
   {
-   "from": "Natural ways up every cliff zone",
-   "to": "Movement package: swim, pull-up, glide",
+   "from": "Every cliff zone has a natural way up",
+   "to": "Movement package: swimming, ledge pull-up and glide",
    "relation": "conceptually_related_to",
    "confidence": "EXTRACTED",
    "line": 82
+  },
+  {
+   "from": "Cliff walls are real relief, natural columnar rock",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 91
+  },
+  {
+   "from": "Bare ground per biome at edges and in patches",
+   "to": "class:TerrainBare",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 94
+  },
+  {
+   "from": "Bare ground per biome at edges and in patches",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 94
+  },
+  {
+   "from": "Trails deferred to A5.5 and A7",
+   "to": "Phase A5.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 94
+  },
+  {
+   "from": "Trails deferred to A5.5 and A7",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 94
+  },
+  {
+   "from": "Streams from regional traces with waterfalls",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 95
+  },
+  {
+   "from": "Streams from regional traces with waterfalls",
+   "to": "class:TerrainStreams",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 103
+  },
+  {
+   "from": "Streams from regional traces with waterfalls",
+   "to": "class:TerrainContourStream",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 107
+  },
+  {
+   "from": "Unified water look from the lake palette",
+   "to": "Streams from regional traces with waterfalls",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 97
   },
   {
    "from": "No ground cover on puddles and streams",
@@ -269,133 +498,161 @@
    "line": 98
   },
   {
-   "from": "Stone moss as low stepped mounds",
-   "to": "class:TerrainMoss",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 106
-  },
-  {
-   "from": "Stone moss as low stepped mounds",
-   "to": "class:TerrainTexel",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 106
-  },
-  {
-   "from": "Stone moss as low stepped mounds",
+   "from": "Dug walls show the soil look",
    "to": "Phase A4.7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 106
+   "line": 99
   },
   {
-   "from": "Landmarks: needles, mesas, rift sites, giant trees, ruins",
+   "from": "Ledges, overhangs and landmarks",
    "to": "Phase A4.7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 86
+   "line": 101
   },
   {
-   "from": "Connected water: basins and plunge pools",
-   "to": "class:TerrainStreams",
+   "from": "Ledges, overhangs and landmarks",
+   "to": "World props batch 1: ruins and nature fillers",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 103
+   "line": 101
   },
   {
-   "from": "Connected water: basins and plunge pools",
-   "to": "class:TerrainContourStream",
+   "from": "Mountains and ways up",
+   "to": "class:TerrainLandmarks",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 103
+   "line": 102
   },
   {
-   "from": "Connected water: basins and plunge pools",
+   "from": "Mountains and ways up",
+   "to": "class:TerrainPools",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 102
+  },
+  {
+   "from": "Mountains and ways up",
+   "to": "class:TerrainPresenter",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 102
+  },
+  {
+   "from": "Mountains and ways up",
+   "to": "Every cliff zone has a natural way up",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 102
+  },
+  {
+   "from": "Connected water: stream ends dig basins, plunge pools",
    "to": "class:WaterfallSpray",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 103
   },
   {
-   "from": "Connected water: basins and plunge pools",
+   "from": "Connected water: stream ends dig basins, plunge pools",
    "to": "Phase A4.7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 103
   },
   {
-   "from": "Generator version 7 and phase end package",
+   "from": "Mesher speed-up accepted as good enough",
+   "to": "class:TerrainContourMesher",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 104
+  },
+  {
+   "from": "Generator version 7: streams never climb",
    "to": "class:TerracedWorldGenerator",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 105
   },
   {
-   "from": "Generator version 7 and phase end package",
+   "from": "Generator version 7: streams never climb",
    "to": "class:WorldDescriptor",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 105
   },
   {
-   "from": "Generator version 7 and phase end package",
-   "to": "code:game/tests/test_terrain_v6.gd",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 105
-  },
-  {
-   "from": "Generator version 7 and phase end package",
+   "from": "Generator version 7: streams never climb",
    "to": "Phase A4.7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 105
   },
   {
-   "from": "Water at lake level is the lake's",
-   "to": "class:TerrainContourWater",
-   "relation": "references",
+   "from": "Lava behaves like water; generator version 8",
+   "to": "Generator version 7: streams never climb",
+   "relation": "supersedes",
    "confidence": "EXTRACTED",
-   "line": 107
+   "line": 113
   },
   {
-   "from": "Water at lake level is the lake's",
-   "to": "class:TerrainShore",
+   "from": "Stone moss as low stepped organic mounds",
+   "to": "class:TerrainMoss",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 107
+   "line": 106
   },
   {
-   "from": "Water at lake level is the lake's",
+   "from": "Stone moss as low stepped organic mounds",
+   "to": "class:TerrainTexel",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 106
+  },
+  {
+   "from": "Stone moss as low stepped organic mounds",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 106
+  },
+  {
+   "from": "All water at lake level is the lake's; beds per biome",
    "to": "class:TerrainBare",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 107
   },
   {
-   "from": "Water at lake level is the lake's",
-   "to": "class:TerrainContourStream",
+   "from": "All water at lake level is the lake's; beds per biome",
+   "to": "class:TerrainContourWater",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 107
   },
   {
-   "from": "Water at lake level is the lake's",
-   "to": "class:GroundCoverClear",
+   "from": "All water at lake level is the lake's; beds per biome",
+   "to": "class:TerrainShore",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 107
   },
   {
-   "from": "Mobs in the ground cover",
+   "from": "All water at lake level is the lake's; beds per biome",
+   "to": "Streams from regional traces with waterfalls",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 107
+  },
+  {
+   "from": "Every mob leaves prints and pushes the ground cover",
    "to": "class:GroundCoverField",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 108
   },
   {
-   "from": "Ash-field ground cover",
+   "from": "Ash-field ground cover on a thin ash layer",
    "to": "class:GroundCover",
    "relation": "references",
    "confidence": "EXTRACTED",
@@ -409,36 +666,43 @@
    "line": 110
   },
   {
-   "from": "Depth variation A4.8",
+   "from": "Depth variation: gorges, craters, mountain lakes, depth to 16 m",
    "to": "Phase A4.8",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 111
   },
   {
-   "from": "Depth variation A4.8",
-   "to": "Edit rules and limits",
+   "from": "Depth variation: gorges, craters, mountain lakes, depth to 16 m",
+   "to": "Edit limits and edits blocked under props",
    "relation": "supersedes",
    "confidence": "INFERRED",
    "line": 111
   },
   {
-   "from": "A4.8 build decisions: lava, version 8, caves",
+   "from": "Magic and ash biomes as one package, mockups first",
+   "to": "Depth variation: gorges, craters, mountain lakes, depth to 16 m",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 112
+  },
+  {
+   "from": "Lava behaves like water; generator version 8",
    "to": "Phase A4.8",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 113
   },
   {
-   "from": "A4.8 build decisions: lava, version 8, caves",
-   "to": "Generator version 7 and phase end package",
-   "relation": "supersedes",
+   "from": "Lava behaves like water; generator version 8",
+   "to": "Water behaviour when editing",
+   "relation": "requires",
    "confidence": "INFERRED",
    "line": 113
   },
   {
-   "from": "A4.8 build decisions: lava, version 8, caves",
-   "to": "doc:Documentation/progress/alpha-a48-depth-water.md",
+   "from": "Lava behaves like water; generator version 8",
+   "to": "class:TerracedWorldGenerator",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 113
@@ -451,6 +715,13 @@
    "line": 114
   },
   {
+   "from": "Cliff drops and fall damage",
+   "to": "Cliff and ramp thresholds",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 58
+  },
+  {
    "from": "Player gaits via WorldGait",
    "to": "class:WorldGait",
    "relation": "references",
@@ -458,57 +729,57 @@
    "line": 115
   },
   {
-   "from": "Movement package: swim, pull-up, glide",
-   "to": "Phase A6",
+   "from": "Player gaits via WorldGait",
+   "to": "Water behaviour when editing",
    "relation": "requires",
    "confidence": "EXTRACTED",
-   "line": 116
+   "line": 115
   },
   {
-   "from": "Movement package: swim, pull-up, glide",
+   "from": "Movement package: swimming, ledge pull-up and glide",
    "to": "Phase A5",
    "relation": "rationale_for",
    "confidence": "EXTRACTED",
    "line": 116
   },
   {
-   "from": "World props batch 1: protected Blender ruins",
+   "from": "Movement package: swimming, ledge pull-up and glide",
+   "to": "Phase A6",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 116
+  },
+  {
+   "from": "World props batch 1: ruins and nature fillers",
    "to": "class:RuinSites",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 117
   },
   {
-   "from": "World props batch 1: protected Blender ruins",
+   "from": "World props batch 1: ruins and nature fillers",
+   "to": "class:TerrainLandmarks",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 117
+  },
+  {
+   "from": "World props batch 1: ruins and nature fillers",
    "to": "doc:Documentation/domains/art-and-presentation/prop-and-ground-decisions.md",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 117
   },
   {
-   "from": "World props batch 1: protected Blender ruins",
-   "to": "doc:Documentation/progress/world-props-batch1.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 117
-  },
-  {
-   "from": "World props batch 1: protected Blender ruins",
-   "to": "Landmarks: needles, mesas, rift sites, giant trees, ruins",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 117
-  },
-  {
-   "from": "Ruin site placement as pure functions",
+   "from": "Ruin placement as pure functions of seed and natural terrain",
    "to": "class:RuinSites",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 117
   },
   {
-   "from": "Ruin site placement as pure functions",
-   "to": "World props batch 1: protected Blender ruins",
+   "from": "Ruin placement as pure functions of seed and natural terrain",
+   "to": "World props batch 1: ruins and nature fillers",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 117
