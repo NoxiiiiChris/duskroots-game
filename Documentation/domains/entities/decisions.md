@@ -98,7 +98,7 @@
   gait-change and curve clips to both sides; standing turns in 45 degree steps;
   in motion the facing changes only at a foot's strike, at most 45 degrees per
   step; the body of a mob steps on with each pose (no gliding); a walking figure
-  stands on one pivot in every direction; review by browser compare page plus
+  stands on one pivot in every direction only where the user decides so for that figure (the Moosling does; asked per figure, user 2026-10-02); review by browser compare page plus
   stride strips from the game; open choices are built switchable and the losers
   deleted; the step sound of small mobs is decided per figure; for the
   Rifthollow both planted-feet variants sit behind a developer switch and the

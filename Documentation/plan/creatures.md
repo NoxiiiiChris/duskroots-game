@@ -333,7 +333,7 @@ out of the stance, a stop after the left and the right strike, gait-change
 clips and curve clips to both sides; standing turns go in 45 degree steps; in
 motion the facing changes only at a foot's strike, at most 45 degrees per step;
 the body of a mob steps on with each pose (no gliding between poses); a walking
-figure stands on one pivot in every direction (the per-direction pivot made a
+figure stands on one pivot in every direction where the user decides so for it (decided for the Moosling, asked again per figure, user 2026-10-02) (the per-direction pivot made a
 foot jump up to 4 px at each turn); the review is a browser compare page (old
 beside new, original size, eight directions, 100 ms playback) plus stride
 strips from the game; open choices are built switchable, the user picks and the
