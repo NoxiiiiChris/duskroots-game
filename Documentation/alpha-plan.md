@@ -295,11 +295,12 @@ Parallel work outside the phases, each in its own lane.
 
 Session: Ground cover for the next biome (swamp reeds first), which also runs the props queue.
 
-Status: The binding C+ look for all props; props of all six generated biomes and the structures rule are in main. World props batch 1 (ruins and nature fillers, incl. the magic variants) is built on branch `claude/funny-meitner-fd2c73`, in review, not merged.
+Status: The binding C+ look for all props; props of all six generated biomes and the structures rule are in main. Props sit in the ground (user-approved 2026-10-02): the seat check contour_seat.py measures how high a sprite's bottom contour hangs above the ground and sorts sprites into seated, check and hangs; new low props have to be seated on every turn and cap. World props batch 1 (ruins and nature fillers, incl. the magic variants; rubble seated) is built on branch `claude/funny-meitner-fd2c73`, in review, not merged.
 
 Queue:
 
 - A4.9: basalt and slag props, a basalt rock set for ash cliffs.
+- A4.9: seat the 17 existing rock sprites that hang above the ground (bp_crystal_18, bp_crystal_50, bp_rock_20 and the moss and swamp caps of bp_rock_03, 42, 49 and 52) as new reviewed versions (user 2026-10-02; contour_seat.py).
 - Replace the remaining tile-pack assets (lower terrace walls, overlays, particles) with own art before A9 (user 2026-09-30: removes the licence question).
 - A4.5 remainders: furniture batch 2 and the new chest look, batches 3-4, world props, final UI art for the placeholder icons.
 - Optional later (carried over from A4.7): foot rubble and rim tufts as scattered modules.
@@ -312,11 +313,11 @@ Queue:
 
 Session: Ground cover for the next biome (swamp reeds first).
 
-Status: Standing grass, swamp reeds, magic grass, snow and sand layers with tracks, stone moss cushions are in main. Every mob leaves prints in snow and sand, pushes the cover like the player and sinks at most a quarter of its height, the slime a tenth so its eyes stay free (binding for all mobs, user 2026-09-30; in main since b3d323aa; check with capture_cover_mobs.gd). The ash fields carry their own cover (user 2026-10-01): a thin ash layer with prints, the glowing cracks cut out, slag with embers and patches of charred scrub.
+Status: Standing grass, swamp reeds, magic grass, snow and sand layers with tracks, stone moss cushions are in main. Every mob leaves prints in snow and sand, pushes the cover like the player and sinks at most a quarter of its height, the slime a tenth so its eyes stay free (binding for all mobs, user 2026-09-30; in main since b3d323aa; check with capture_cover_mobs.gd). The ash fields carry their own cover (user 2026-10-01): a thin ash layer with prints, the glowing cracks cut out, slag with embers and patches of charred scrub. No cover grows through a world prop's paving (the plaza of the ruins' rune gate; 2026-10-02), like under player-built floors.
 
 Queue:
 
-- A4.8: no cover on water moved by edits (the A4.8 session's TerrainWater query), touched quadrants regrow.
+- A4.8: no cover on water moved by edits: wired by the A4.8 session on its branch and reviewed (2026-10-02); a dried stream bed stays bare in every biome (user 2026-10-02); its captures with moved water are still owed.
 - A4.8 part 5: every mob in every cover (with the A4.8 session).
 - Check the magic cover in the real biome once the generator makes magic ground.
 
@@ -324,10 +325,14 @@ Queue:
 
 Session: Rifthollow Charakter Animationen.
 
-Status: Rifthollow (with the 31 clips of 2026-09-30: turn, transitions, strike combo, idles, sits and gestures, integrated and approved) and the nine movement clips of 2026-10-01 (wading, trudging at 85 %, stagger, knockback, back-fall death with a rift-pixel dissolve, respawn, breaststroke swim; integrated and approved), Slime v3, Moosling v3, Fadenfuchs and the three fragment mobs are built through the Blender pipeline; the shared master-builder modules are in main.
+Status: Rifthollow (with the 31 clips of 2026-09-30: turn, transitions, strike combo, idles, sits and gestures, integrated and approved) and the nine movement clips of 2026-10-01 (wading, trudging at 85 %, stagger, knockback, back-fall death with a rift-pixel dissolve, respawn, breaststroke swim; integrated and approved), Slime v3, Moosling v3, Fadenfuchs and the three fragment mobs are built through the Blender pipeline; the shared master-builder modules are in main. The world-contact work (branch feature/actor-world-contact, three packages) is merged into main (2026-10-02). Package 1 (5c11aed1, 2026-10-01): Sylvaroth walks at the world's 100 ms beat with start and stop transitions and three gaits (walk, slow, march), per-foot ground contact and the shared Footfalls presenter (user 2026-10-01). Package 2 (949b9180): ActorContact, the shared world contact of every mob (ground following incl. rift edits, steps hopped where the way is free and drops fallen, wading, trudging and lava by the player's rule, the real body radius for terrain edits, the surface step sound with dust or splash for every stride and landing, the companion Moosling jumping to the player only beyond 30 m); the Ancient uses the same contact (no hops) and is stopped by cliffs, solid props, pieces and deep water. Package 3 (4bf99fc7, 2026-10-02, reviewed): abilities act on the world (user 2026-10-01). WorldImpacts resolves every ability as a blow: damage and knockback for the player and the creatures in reach, the cover swept or scarred, props rocking and tree crowns shedding leaves, splash in water and sparks in lava; only heavy blows dent the terrain, permanently like rift edits, and the world actor touches no column of any rift-core plot, the player's own included. User decisions 2026-10-02: the player is thrown back only by a hard blow (a push of 5 m/s or more), a lighter blow only nudges a small step with the hurt gesture; mobs do not strike each other on purpose but nobody blocks for good (BlowHold: a creature waits 0.6 s, then circles to a free side); a creature hit by anyone but the player flinches and goes on with what it was doing, only the player's blow turns it on the player; steady shots for captures (AncientStage.steady). Sylvaroth's blows run on the test stage only (test values, no health, hit reactions). Checked 2026-10-02: a stage check with 65 assertions passes, the prop stages are pixel-identical to before.
 
 Queue:
 
+- World contact (WP2 committed), open: ponds slow a body but do not count as water for the splash (the same as for the player); Moosling and Fadenfuchs cannot burn (no hurt or death path); MobFooting.HEADROOM (1.0 m) still assumes mobs no taller than the large slime (the 6 m Ancient would pass under a plate); mobs do not collide with each other; mobs without jump clips hop with their walk clip.
+- World contact (WP3 in main), open: a creature hurt by another creature does not fight back (mobs only know the player as a target; offered 2026-10-02, not chosen); with a bystander right beside the player a circle blow (stomp, wing beat) finds no free side and the creature keeps circling; the slag puddle still affects only the player; ponds do not splash; no knockback clip for mobs (they fly in their current pose; the fox shows its fall frames from its clip's min_height); the Ancient does not react to hits while walking; Sylvaroth's blow values are test values until his encounter is designed; CameraTremor has no settings entry; water has no ripple shader for blows (particles only); the new sounds of the blows (earth-break, prop rustle, body thud, lava sizzle, heavy footfalls, landings per creature, pond splash) come later with the audio package (user 2026-10-02).
+- Locomotion rework package (user 2026-10-02): the Rifthollow and every existing mob (Slime, Moosling, Fadenfuchs, Glutkäfer, Eisschnepfe, Kiesel-Molch) are brought to the locomotion quality rule in one package (100 ms beat, start and stop transitions, feet data, per-foot contact), in its own session. Every future mob, character and Ancient is built to it and to the world contact rule from its first version.
+- Open: a 45 degree facing snap at a walk's start when the way is one octant off (no 45 degree turn clip yet); charge has no start or stop clips; CameraTremor has no settings entry yet (accessibility).
 - With A4.8 (its session, user 2026-10-01): cliff drops and fall damage; the fall and heavy-landing clips exist, a hurt landing is added if the user wants one.
 - At the A4.8 merge: point WorldGait at the new water model (dug pits, diverted streams, lava).
 - Movement package II (user 2026-10-01): starts when A4.8 is merged (the A4.8 session starts a fresh session for it after its merge), runs alongside A4.9, done before A5. Swimming as a mechanic (deep water opens, never in lava; the clips, sounds and the swim gait exist; the last cliff rails, those over deep water, go with it), the ledge pull-up and the glide (mechanics and clips; both locked behind a test switch until A6 unlocks them). Asked at its start: swim speed, energy cost, the rift tool in water, mobs in deep water; pull-up heights per tier; the feel of the glide.
@@ -353,12 +358,15 @@ See: [Audio (§9)](plan/audio.md#9-audio); [Sound backlog](audio/sfx-backlog.md)
 
 Session: Duskroot Ancients rigging pipeline.
 
-Status: Palette v2 and the teasers of A3 are in. The Sylvaroth pilot is in main (2026-09-30): its own rig after the briefing, 17 clips and the environment-attack effect layer. Sylvaroth plays in the game on a promo/dev test stage only (branch feature/sylvaroth-integration, 2026-10-01): layered runtime export, AncientActor script API for the TikTok captures, a bounded grass-biome stage (--stage=ancient), 17 sound events; never in normal play (§14.3).
+Status: Palette v2 and the teasers of A3 are in. The Sylvaroth pilot is in main (2026-09-30): its own rig after the briefing, 17 clips and the environment-attack effect layer. Sylvaroth plays in the game on a promo/dev test stage only (in main since 2026-10-01): layered runtime export, AncientActor script API for the TikTok captures, a bounded grass-biome stage (--stage=ancient), 17 sound events; never in normal play (§14.3). Sylvaroth's locomotion is rebuilt (in main since 2026-10-02): the world's 100 ms beat, start and stop transitions, a slow stride and a brisk march, runtime export v2, per-foot ground contact; idle, emerge and the attacks stay as approved and move to the 100 ms beat with his fight design (user 2026-10-02). His abilities act on the world on the test stage (WP3, in main since 2026-10-02; test values, his fight is designed with the encounter): slam, swipe combo, root spikes, thorn volley, roar, charge, emerge and submerge are blows (damage and knockback for the player and the creatures in reach, dents in the terrain from the slam and the spikes, props rocking); he reacts to hits (hit_react, stagger) but has no health.
 
 Queue:
 
+- Sylvaroth: idle, emerge and the attacks stay at their approved slower beats until his fight is designed; they move to the 100 ms beat with it, in one pass with a new render and review (user 2026-10-02).
+- The other seven Ancients are built to the locomotion quality rule and the world contact rule from their first version (user 2026-10-02).
+- Sylvaroth's blows (WP3, creatures track) are built on the test stage with test values only; his fight is designed with the encounter. Known limit: he does not react to hits while walking.
 - The other seven Ancients after the user's review of the Sylvaroth pilot (Blender masters; sprites later).
-- Sylvaroth integration: the user's sound review, import and merge; then the TikTok clip 05 shot on the stage.
+- The TikTok clip 05 shot on the stage, after the user's release (no video before).
 - Teasers per §14.3: the element-core name (A6), the Moosling hint (A7), the ambience cue (audio); the store text comes with the store page at the alpha release.
 - Full resonance system and avatars after the alpha release.
 
@@ -379,6 +387,7 @@ See: [Promo README](../promo/tiktok/README.md).
 
 - Ask, don't decide: every open design, gameplay, art or scope point goes to the user (CLAUDE.md §1).
 - No performance checks during development (frame rate, edit latency, world start); the final performance test runs between the closed Playtest and the alpha release (CLAUDE.md §4 rule 5).
+- Locomotion quality (binding, user 2026-10-01; AGENTS.md, Locomotion quality rule): everything that walks and is built or rebuilt through the Blender pipeline (every Ancient, mob and player character) moves at the world's 100 ms beat with gaits as functions of time, start and stop transitions and turns in steps, so a foot never turns or slides on the ground; it exports its motion data with the sprites (feet_m, travel_m; tools/blender_pixel/creature_motion.py), and in the game its feet stay planted with per-foot ground contact (ActorFeet, Footfalls). Every future mob, character and Ancient meets it from its first version, like the world contact rule; the Rifthollow and the existing mobs that do not meet it yet are reworked in one package (user 2026-10-02).
 - Phase IDs stay (user 2026-09-30); new packages get an ID by their place (A4.9 magic and ash, A8.5 visual finish); A4.6 lives on as part 4 of A4.8.
 - Keep the roadmap current: edit Documentation/roadmap/roadmap.json and run `python3 tools/roadmap/build_roadmap.py`; after a merge into main also `--desktop`, which refreshes the user's page on the Desktop and keeps the notes.
 - The user writes notes in the Desktop page; read them at the start of a session with `python3 tools/roadmap/build_roadmap.py --notes`.

@@ -16,6 +16,8 @@ const STRONG_CORE := 0.5
 const STRONG_RIM := 0.28
 ## Materials per strength and fade step (0 full, 1 lighter, 2 faint).
 const FADES := [1.0,0.7,0.45]
+## The shadow lies this far above the ground it falls on (m).
+const GROUND_LIFT := 0.03
 static var _materials := {}
 var base_size := Vector2(0.5,0.25)
 var strong := false
@@ -57,7 +59,7 @@ static func create(size: Vector2, strong_core: bool = false) -> ContactShadow:
 	shadow.mesh = quad
 	shadow.material_override = material(strong_core)
 	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	shadow.position.y = 0.03
+	shadow.position.y = GROUND_LIFT
 	# The ellipse's long axis runs screen-horizontal.
 	shadow.rotation.y = CardinalFacing.SCREEN_YAW
 	shadow.scale = Vector3(size.x,1,size.y)

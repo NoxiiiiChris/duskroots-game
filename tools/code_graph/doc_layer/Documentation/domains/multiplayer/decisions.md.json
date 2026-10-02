@@ -1,0 +1,100 @@
+{
+ "source": "Documentation/domains/multiplayer/decisions.md",
+ "sha256": "e51e0c22eea57ddbbf35dec61675ee7a3d3ed9f98af0dcad62af82c6995b253b",
+ "summary": "Multiplayer decisions: M7 does not block local entities, protocol 2, co-op goal, host authority, no host migration claim, M7 world-descriptor contract.",
+ "nodes": [
+  {
+   "label": "M7 does not block local Entity and mob implementation",
+   "kind": "decision",
+   "line": 3,
+   "note": "Local records carry stable IDs/revisions and explicit authority seams so M7 can add host-owned spawn, AI, damage, sender binding, reconnect and duplicate prevention."
+  },
+  {
+   "label": "Protocol 2 removes legacy resource and action arguments",
+   "kind": "decision",
+   "line": 7,
+   "note": "R2: preserve sender binding, exact schema, bounded packets/rate/replay and private records; custom SceneMultiplayer needs an initialized root."
+  },
+  {
+   "label": "Co-op remains a product goal",
+   "kind": "decision",
+   "line": 12
+  },
+  {
+   "label": "Shared world and private player state are separate",
+   "kind": "rule",
+   "line": 13
+  },
+  {
+   "label": "Server/host owns canonical mutations and rewards",
+   "kind": "rule",
+   "line": 14
+  },
+  {
+   "label": "Host owns health, rift-energy and stamina transitions",
+   "kind": "rule",
+   "line": 15,
+   "note": "Clients receive bounded personal snapshots and cannot submit trusted resource values."
+  },
+  {
+   "label": "Host migration is not claimed without a tested implementation",
+   "kind": "rule",
+   "line": 17
+  },
+  {
+   "label": "New resource model must define its own replication contract",
+   "kind": "rule",
+   "line": 18,
+   "note": "The legacy inventory/storage payload is not retained as compatibility state."
+  },
+  {
+   "label": "Server-provided world descriptors are an M7 authority contract",
+   "kind": "decision",
+   "line": 20,
+   "note": "Before M7 a menu may only state that multiplayer is planned and must not expose a functional-looking connection path."
+  },
+  {
+   "label": "Phase M7",
+   "kind": "phase",
+   "line": 3,
+   "note": "Milestone for co-op."
+  }
+ ],
+ "edges": [
+  {
+   "from": "M7 does not block local Entity and mob implementation",
+   "to": "Phase M7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Server-provided world descriptors are an M7 authority contract",
+   "to": "Phase M7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Server-provided world descriptors are an M7 authority contract",
+   "to": "class:WorldDescriptor",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 20
+  },
+  {
+   "from": "Host owns health, rift-energy and stamina transitions",
+   "to": "class:PlayerVitalsState",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 15
+  },
+  {
+   "from": "Server/host owns canonical mutations and rewards",
+   "to": "Co-op remains a product goal",
+   "relation": "rationale_for",
+   "confidence": "INFERRED",
+   "line": 14
+  }
+ ]
+}

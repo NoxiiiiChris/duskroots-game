@@ -45,14 +45,10 @@ const SIT_CHANCE := 0.25
 const SLEEP_CHANCE := 0.15
 const POUNCE_CHANCE := 0.15
 const POUNCE_SPEED := 3.0
-## Terrain steps: mobs ray-snap over step faces (only cliffs collide). Rises
-## of at least HOP_MIN are jumped (phases of the jump clip), drops fall with
-## gravity; the fall clip plays from the clip's own min_height.
-const HOP_MIN := 0.4
-const HOP_MAX := 1.3
-const HOP_CLEARANCE := 0.15
-const HOP_LOOKAHEAD := 0.45
-const GRAVITY := 24.0
+## Footfall weight (Footfalls: 1 is the Rifthollow).
+const WEIGHT := 0.3
+## The fall clip shows its enter frame this long (s), then its hold frame.
+const FALL_ENTER_S := 0.2
 ## Body of an adult at the 0.9 m size, scaled by library.json variant_scale
 ## (user 2026-09-29: collision, depth and shadow follow the visible size).
 const BODY_RADIUS := 0.13
@@ -88,16 +84,14 @@ var frame_maps: Dictionary = {}
 var rest_kind := "sit"
 var rest_phase := ""
 var pounce_dir := Vector3.ZERO
-## Vertical motion over steps: "" on the ground, "windup", "jump", "fall", "land".
-var air := ""
-var air_vy := 0.0
-var air_time := 0.0
-var air_start_y := 0.0
-## Sprite height (world y) while hopping or falling; the body stays grounded.
-var air_y := 0.0
+## Its ground, steps, water and lava (the rule of every mob). Over steps the
+## fox shows its own clips: the jump clip's phases while it hops, the fall
+## clip from that clip's min_height, then the landing frames of `landing`
+## ("jump" or "fall", "" when none play).
+var contact: ActorContact
+var landing := ""
 var land_frames: Array = []
 var land_elapsed := 0.0
-var hop_motion := Vector3.ZERO
 var body_radius := BODY_RADIUS
 
 ## Called before add_child (the juvenile flag picks the sprite set in _ready);
@@ -172,6 +166,17 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position.y = capsule.height*0.5
 	add_child(shape)
+	contact = ActorContact.new(self,body_radius,ground_probe)
+	contact.touched_down.connect(_on_landed)
+	Footfalls.follow(self,contact,WEIGHT*scale_factor)
+	_voice.weight = WEIGHT*scale_factor
+
+## A blow threw it back (WorldImpacts): it is no fighter and takes no
+## damage, but it is startled and bolts (out of a rest at once).
+func knocked(from: Vector3, push: float) -> void:
+	contact.knock(from,push)
+	rest_phase = ""
+	state = State.WARY
 
 func _roll() -> float:
 	rng_state ^= rng_state<<13
@@ -246,19 +251,21 @@ func _physics_process(delta: float) -> void:
 			else:
 				move = -to_player.normalized()
 				speed = _speed(FLEE_SPEED)
-	if air=="windup" or air=="land": move = Vector3.ZERO
-	var target := Vector2(move.x,move.z)*speed
-	if air=="jump": target = Vector2(hop_motion.x,hop_motion.z)
+	if landing!="" or contact.lava_ahead(move): move = Vector3.ZERO
+	speed *= contact.pace()
+	var target := contact.steer(Vector2(move.x,move.z)*speed)
 	var eased := Vector2(velocity.x,velocity.z).move_toward(target,ACCELERATION*delta*(3.0 if state==State.POUNCE else 1.0))
 	velocity = Vector3(eased.x,0,eased.y)
 	var before := global_position
 	move_and_slide()
 	global_position.y = before.y
 	# Real ground speed after the footing guard (plate edges are no collision).
-	var travel := MobFooting.guard(self,before,body_radius,ground_probe)/delta
+	var travel := contact.guard(before)/delta
 	if move.length_squared()>0.0 and state!=State.POUNCE:
 		_face(move)
-	_update_vertical(delta,move)
+	# A pouncing or landing fox does not hop; without a jump clip none does.
+	contact.settle(delta,move,state!=State.POUNCE and landing=="" and data.get("phases",{}).has("jump"))
+	_air_frames(delta)
 	_animate(move.length_squared()>0.0 or Vector2(travel.x,travel.z).length()>0.15,Vector2(travel.x,travel.z).length())
 
 func _choose_idle_action() -> void:
@@ -297,94 +304,53 @@ func _apply_pivot() -> void:
 	var pivot: Array = data.get("pivot_by_direction",{}).get(facing,data.pivot)
 	visual.offset = Vector2(-float(pivot[0]),-(float(data.frame_size[1])-float(pivot[1])))
 
-func _ground_y(x: float, z: float) -> float:
-	if not ground_probe.is_valid(): return global_position.y
-	var hit: Dictionary = ground_probe.call(x,z,global_position.y)
-	return float(hit.position.y) if hit.has("position") else global_position.y
+## On the ground and not playing out a landing: its clips run by their own timing.
+func _on_ground() -> bool:
+	return contact.air==ActorContact.Air.NONE and landing==""
 
-## Steps: hop up rises of HOP_MIN..HOP_MAX ahead, fall down drops, snap the
-## rest. The body stays on the ground; the sprite rises by air_y - ground.
-func _update_vertical(delta: float, move: Vector3) -> void:
-	var previous := global_position.y
-	var here := _ground_y(global_position.x,global_position.z)
-	global_position.y = here
+## Back on the ground after a hop or a fall of `drop` m: the clip's landing
+## frames play out (a short drop has none).
+func _on_landed(drop: float, hopped: bool) -> void:
 	var phases: Dictionary = data.get("phases",{})
-	match air:
-		"":
-			if move.length_squared()>0.0 and state!=State.POUNCE and phases.has("jump"):
-				var ahead := global_position+move.normalized()*HOP_LOOKAHEAD*float(data.get("variant_scale",1.0))
-				var rise := _ground_y(ahead.x,ahead.z)-here
-				if rise>=HOP_MIN and rise<=HOP_MAX:
-					air = "windup"
-					air_time = 0.0
-					air_y = here
-					air_start_y = here
-					air_vy = sqrt(2.0*GRAVITY*(rise+HOP_CLEARANCE))
-					hop_motion = move.normalized()*maxf(1.6,Vector2(velocity.x,velocity.z).length())
-					_hold_frame("jump",int(phases.jump.get("ground",[0,0])[0]))
-					return
-			if previous-here>=HOP_MIN:
-				air = "fall"
-				air_vy = 0.0
-				air_time = 0.0
-				air_y = previous
-				air_start_y = previous
-		"windup":
-			air_y = here
-			air_time += delta
-			if air_time>=0.1:
-				air = "jump"
-				air_time = 0.0
-		"jump", "fall":
-			air_time += delta
-			air_vy -= GRAVITY*delta
-			air_y += air_vy*delta
-			if air_vy<0.0 and air_y<=here:
-				_land(here)
-		"land":
-			land_elapsed += delta
-			air_y = here
-	_air_frames()
-
-func _land(ground_y: float) -> void:
-	var phases: Dictionary = data.get("phases",{})
-	var drop := air_start_y-ground_y
-	air_y = ground_y
 	land_frames = []
-	if air=="jump":
+	if hopped:
 		land_frames = phases.get("jump",{}).get("landing",[])
 	elif phases.has("fall") and drop>=float(phases.fall.get("min_height",0.7)):
 		land_frames = phases.fall.get("land_heavy" if drop>=float(phases.fall.get("heavy_height",2.0)) else "land_light",[])
-	var clip := "jump" if air=="jump" else "fall"
-	air = "land" if not land_frames.is_empty() else ""
+	landing = "" if land_frames.is_empty() else ("jump" if hopped else "fall")
 	land_elapsed = 0.0
-	if air=="land": _hold_frame(clip,int(land_frames[0]))
+	if landing!="": _hold_frame(landing,int(land_frames[0]))
 
 ## Jump and fall frames follow the physics phase, not the clip timing.
-func _air_frames() -> void:
+func _air_frames(delta: float) -> void:
 	var phases: Dictionary = data.get("phases",{})
-	if air=="jump":
-		var p: Dictionary = phases.jump
-		var frame := int(p.takeoff[0]) if air_time<0.1 else int(p.rise_hold)
-		if absf(air_vy)<=float(p.get("apex_speed",1.4)): frame = int(p.apex)
-		elif air_vy<0.0: frame = int(p.fall_hold)
-		_hold_frame("jump",frame)
-	elif air=="fall" and phases.has("fall"):
-		var p: Dictionary = phases.fall
-		# Short drops keep the walk; the fall clip starts after its delay.
-		if air_start_y-global_position.y<float(p.get("min_height",0.7)) or air_time<float(p.get("start_delay",0.12)): return
-		_hold_frame("fall",int(p.enter) if air_time<0.2 else int(p.hold))
-	elif air=="land":
-		var clip := visual.animation.get_slice("_",0)
-		var durations: Array = data.timing_ms[clip]
-		var t := land_elapsed
-		for index in range(land_frames.size()):
-			var source := int(land_frames[index])
-			t -= float(durations[source])/1000.0
-			if t<0.0:
-				_hold_frame(clip,source)
-				return
-		air = ""
+	match contact.air:
+		ActorContact.Air.WINDUP:
+			_hold_frame("jump",int(phases.jump.get("ground",[0,0])[0]))
+		ActorContact.Air.JUMP:
+			var p: Dictionary = phases.jump
+			var frame := int(p.takeoff[0]) if contact.air_time<ActorContact.HOP_WINDUP_S else int(p.rise_hold)
+			if absf(contact.air_vy)<=float(p.get("apex_speed",1.4)): frame = int(p.apex)
+			elif contact.air_vy<0.0: frame = int(p.fall_hold)
+			_hold_frame("jump",frame)
+		ActorContact.Air.FALL:
+			if not phases.has("fall"): return
+			var p: Dictionary = phases.fall
+			# Short drops keep the walk; the fall clip starts after its delay.
+			if contact.air_start_y-global_position.y<float(p.get("min_height",0.7)) or contact.air_time<float(p.get("start_delay",0.12)): return
+			_hold_frame("fall",int(p.enter) if contact.air_time<FALL_ENTER_S else int(p.hold))
+		_:
+			if landing=="": return
+			var durations: Array = data.timing_ms[landing]
+			var t := land_elapsed
+			land_elapsed += delta
+			for index in range(land_frames.size()):
+				var source := int(land_frames[index])
+				t -= float(durations[source])/1000.0
+				if t<0.0:
+					_hold_frame(landing,source)
+					return
+			landing = ""
 
 func _hold_frame(clip: String, source: int) -> void:
 	var name := clip+"_"+facing
@@ -407,8 +373,8 @@ func _play(part: String, keep_frame: bool = false, restart: bool = false) -> voi
 	visual.frame = frame
 
 func _animate(moving: bool, speed: float) -> void:
-	_voice.update(self,STATE_NAMES[state],speed if moving and air=="" else 0.0,get_physics_process_delta_time())
-	if air!="": return
+	_voice.update(self,STATE_NAMES[state],speed if moving and _on_ground() else 0.0,get_physics_process_delta_time())
+	if not _on_ground(): return
 	var part := "idle"
 	match state:
 		State.REST:
@@ -440,7 +406,7 @@ func _process(_delta: float) -> void:
 	# The game lifts the sprite for the pounce (library.json height_px, game pixels).
 	var heights: Array = data.get("height_px",{}).get(clip,[])
 	var source := _source_frame()
-	visual.position.y = CardinalFacing.upright_metres(float(heights[source]),visual.pixel_size) if air=="" and source<heights.size() else maxf(0.0,air_y-global_position.y)
+	visual.position.y = (CardinalFacing.upright_metres(float(heights[source]),visual.pixel_size) if _on_ground() and source<heights.size() else 0.0)+contact.lift()
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
 	var texture := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame)

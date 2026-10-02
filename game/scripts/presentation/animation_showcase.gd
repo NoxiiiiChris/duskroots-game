@@ -9,9 +9,11 @@ const TYPES := ["idle","walk","run","jump","sprint_jump","fall",
 	"sit_down","sit","sit_up","rest_down","rest","sit_edge_down","sit_edge","sit_edge_up","sit_chair_down","sit_chair","sit_chair_up",
 	"wade","wade_idle","trudge","stagger","knockback","death","respawn","swim","swim_idle"]
 const DIRECTIONS := ["north","north-east","east","south-east","south","south-west","west","north-west"]
-## Ancients tab: the walk demo goes this far toward the camera and back (m);
-## crystal pulses (count, interval s); glow slider range and step.
+## Ancients tab: the walk demo goes this far toward the picked direction (m),
+## rests this long (s) and walks back; crystal pulses (count, interval s);
+## glow slider range and step.
 const ANCIENT_WALK_M := 8.0
+const ANCIENT_REST_S := 1.0
 const ANCIENT_PULSES := 3
 const ANCIENT_PULSE_S := 1.2
 const ANCIENT_GLOW_MAX := 3.0
@@ -57,6 +59,7 @@ var tabs: TabContainer
 var ancient_status: Label
 var ancient_clip_picker: OptionButton
 var ancient_direction_picker: OptionButton
+var ancient_gait_picker: OptionButton
 
 func layout_pixel_ui() -> void:
 	if panel == null:
@@ -242,6 +245,9 @@ func build_ancient_controls(column: VBoxContainer) -> void:
 	ancient_direction_picker.select(DIRECTIONS.find("south"))
 	column.add_child(app.label("Richtung",14))
 	column.add_child(ancient_direction_picker)
+	ancient_gait_picker = OptionButton.new()
+	column.add_child(app.label("Gangart",14))
+	column.add_child(ancient_gait_picker)
 	for entry: Array in [["Abspielen",_play_ancient],["Kristall-Puls",func() -> void: _with_ancient(func(actor: AncientActor) -> void: actor.pulse_crystal(ANCIENT_PULSES,ANCIENT_PULSE_S))],
 			["Gehen (hin und zurück)",_walk_ancient]]:
 		var button := Button.new()
@@ -276,6 +282,8 @@ func refresh_ancient() -> void:
 		return
 	ancient_status.text = "%s · Boden-Set %s" % [actor.ancient_id.capitalize(),actor.ground_set]
 	for clip_name: String in actor.clips(): ancient_clip_picker.add_item(clip_name)
+	ancient_gait_picker.clear()
+	for gait: String in actor.gaits(): ancient_gait_picker.add_item(gait)
 
 func _play_ancient() -> void:
 	_with_ancient(func(actor: AncientActor) -> void:
@@ -283,10 +291,17 @@ func _play_ancient() -> void:
 		actor.face(DIRECTIONS[ancient_direction_picker.selected])
 		actor.play(ancient_clip_picker.get_item_text(ancient_clip_picker.selected)))
 
+## There and back: toward the picked direction, a rest, then home again.
 func _walk_ancient() -> void:
 	_with_ancient(func(actor: AncientActor) -> void:
-		var start := actor.global_position
-		actor.walk_path([start+CardinalFacing.screen_to_world(Vector2(0,ANCIENT_WALK_M)),start]))
+		if actor.is_walking(): return
+		var home := actor.global_position
+		var gait := ancient_gait_picker.get_item_text(ancient_gait_picker.selected) if ancient_gait_picker.selected>=0 else ""
+		var away := CardinalFacing.screen_to_world(OctantFacing.screen_vector(DIRECTIONS[ancient_direction_picker.selected]))*ANCIENT_WALK_M
+		actor.walk_to(home+away,"",gait)
+		await actor.arrived
+		await get_tree().create_timer(ANCIENT_REST_S).timeout
+		if is_instance_valid(actor): actor.walk_to(home,"",gait))
 
 func tuning_caption(text: String) -> Label:
 	var caption: Label = app.label(text,13,Color("c9ceb5"))

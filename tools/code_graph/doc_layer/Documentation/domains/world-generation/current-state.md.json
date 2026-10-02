@@ -1,0 +1,113 @@
+{
+ "source": "Documentation/domains/world-generation/current-state.md",
+ "sha256": "fb7805942a3b4507722b0c0e09c9ca5798455ba7b8df53caafaf1fcc064eaef5",
+ "summary": "Codex-era current state of world generation: next R4 work package as one visible slice, R1 bootstrap and R3 typed contracts, sprite-driven target and the planned world-selection link.",
+ "nodes": [
+  {
+   "label": "Phase R4",
+   "kind": "phase",
+   "line": 13,
+   "note": "Next work package: the complete visible slice from Seed through generation/admission/ChunkManager to rendered terrain and safe player start (status Partially Implemented, 2026-09-12)."
+  },
+  {
+   "label": "R4 must not be split into further micro-contract sessions",
+   "kind": "rule",
+   "line": 15
+  },
+  {
+   "label": "R1 neutral collision-bearing WorldRoot",
+   "kind": "decision",
+   "line": 18,
+   "note": "One neutral 52x48 collision surface, spawn (0,0.1,5); valley construction removed."
+  },
+  {
+   "label": "R3 typed address, surface and connector contracts",
+   "kind": "system",
+   "line": 22,
+   "note": "WorldSeed, config, signed ChunkCoord, WorldAddress, surfaces/connectors/tile descriptors, canonical chunk data and bounded token/ready-state lifecycle; production attachment, streaming, mutations and origin rebasing Planned."
+  },
+  {
+   "label": "Compatibility renderer shadow-receiver failures",
+   "kind": "open_question",
+   "line": 27,
+   "note": "Compatibility shadow-receiver pixel tests fail while Forward+/Mobile diagnostics pass; full backend/visual acceptance open."
+  },
+  {
+   "label": "Sprite-driven 2.5D presentation architecture",
+   "kind": "decision",
+   "line": 35,
+   "note": "Binding target is high-quality 2D pixel art in isometric spatial 2.5D; Blender models and the reference-3D spike are diagnostic only; invisible 3D proxies stay valid."
+  },
+  {
+   "label": "World selection is Planned after R4",
+   "kind": "decision",
+   "line": 41,
+   "note": "Its immutable seed is the only source of per-world variation; preview globes are not generation input."
+  }
+ ],
+ "edges": [
+  {
+   "from": "R4 must not be split into further micro-contract sessions",
+   "to": "Phase R4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "class:ChunkManager",
+   "to": "Phase R4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 14
+  },
+  {
+   "from": "class:WorldSeed",
+   "to": "R3 typed address, surface and connector contracts",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "class:WorldGenerationConfig",
+   "to": "R3 typed address, surface and connector contracts",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 22
+  },
+  {
+   "from": "class:ChunkCoord",
+   "to": "R3 typed address, surface and connector contracts",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "class:WorldAddress",
+   "to": "R3 typed address, surface and connector contracts",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "class:WorldRoot",
+   "to": "R1 neutral collision-bearing WorldRoot",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 18
+  },
+  {
+   "from": "World selection is Planned after R4",
+   "to": "Phase R4",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "World selection is Planned after R4",
+   "to": "Seed-based world selection contract",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 41
+  }
+ ]
+}

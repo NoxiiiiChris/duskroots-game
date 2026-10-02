@@ -1,0 +1,99 @@
+{
+ "source": "Documentation/art-direction.md",
+ "sha256": "faec4889d37be51f5c8bd6f7fc0b076829347b886afcefff1f87be186ed556b4",
+ "summary": "Art and UI direction of the Codex era: mostly a historical record of the quality_v5 player, PixelLab, Asset Lab and Sprite-Fusion eras; only the presentation override, the 2D-by-default rules, the UI quality bar and the typography contract still apply.",
+ "nodes": [
+  {
+   "label": "Sprite-driven 2.5D presentation architecture",
+   "kind": "decision",
+   "line": 14,
+   "note": "Binding presentation override 2026-09-20: visible world content uses 2D sprites, tiles, sheets, decals or masks by default in a spatial 2.5D scene; Blender mesh and bake material below is diagnostic or historical."
+  },
+  {
+   "label": "Visible representation and collision are separate",
+   "kind": "rule",
+   "line": 223,
+   "note": "Lighting, shadows, atmosphere, collision, navigation, logical elevation and invisible shadow proxies may stay spatial; a sprite may use Node3D placement or a 3D collision volume without being a visible 3D production asset."
+  },
+  {
+   "label": "Sprites carry stable frame bounds, pivots and metadata",
+   "kind": "rule",
+   "line": 211,
+   "note": "Each living entity gets an importable sheet or atlas with stable frame dimensions, transparent bounds, feet/pivot, scale, sorting layer, frame rate, directions and animation names; art replacement must not change item IDs, save schemas or network contracts."
+  },
+  {
+   "label": "Animation follows real intent with no foot sliding",
+   "kind": "rule",
+   "line": 235,
+   "note": "State selection uses movement intent, velocity, facing, action state and authority-confirmed events; movement settles into idle cleanly and keeps correct 2.5D sorting."
+  },
+  {
+   "label": "UI quality bar for a finished commercial look",
+   "kind": "rule",
+   "line": 249,
+   "note": "Consistent type scale, spacing, icon language, colour semantics, focus treatment; compact HUD; progressive disclosure; debug FPS and network behind an explicit developer overlay; scalable text, keyboard navigation and future controller focus."
+  },
+  {
+   "label": "No revival of the bag, slot and shared-storage inventory UI",
+   "kind": "rule",
+   "line": 262,
+   "note": "Any future resource UI must make personal and shared ownership and available actions readable without bag, slot or shared-storage concepts."
+  },
+  {
+   "label": "Visual checks at 1280x800 and a smaller window",
+   "kind": "rule",
+   "line": 279,
+   "note": "Screenshots retained as review evidence; release UI contains no raw debug labels or placeholder controls."
+  },
+  {
+   "label": "Game typography: Rubik for UI, Pixelify Sans for lore",
+   "kind": "decision",
+   "line": 284,
+   "note": "Rubik for all screen UI, Pixelify Sans for lore, dialogue and Label3D world text; two-role typography contract."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Sprite-driven 2.5D presentation architecture",
+   "to": "doc:Documentation/architecture.md",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 14
+  },
+  {
+   "from": "Visible representation and collision are separate",
+   "to": "Sprite-driven 2.5D presentation architecture",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 217
+  },
+  {
+   "from": "Sprites carry stable frame bounds, pivots and metadata",
+   "to": "Sprite-driven 2.5D presentation architecture",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 211
+  },
+  {
+   "from": "Animation follows real intent with no foot sliding",
+   "to": "class:SpriteAnimationSystem",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 235
+  },
+  {
+   "from": "UI quality bar for a finished commercial look",
+   "to": "Game typography: Rubik for UI, Pixelify Sans for lore",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 250
+  },
+  {
+   "from": "Game typography: Rubik for UI, Pixelify Sans for lore",
+   "to": "doc:Documentation/domains/ui-and-input/typography.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 285
+  }
+ ]
+}

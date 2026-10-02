@@ -1,0 +1,28 @@
+{
+ "source": "Documentation/domains/narrative-and-cultures/known-issues.md",
+ "sha256": "4da3f77065773f2efec63f69f3915487e0658e7c7f219b09b7c57ff18aa88f15",
+ "summary": "Narrative known issues: history, mythology and cultures still planned; objective tracking absent; valley signposts note.",
+ "nodes": [
+  {
+   "label": "Species history, mythology and cultures remain planned",
+   "kind": "open_question",
+   "line": 4,
+   "note": "CONCEPT-001: species name and story boundary are fixed."
+  },
+  {
+   "label": "Objective tracking and mandatory house routing are absent from the active UI",
+   "kind": "decision",
+   "line": 5,
+   "note": "NARR-001, Implemented."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Objective tracking and mandatory house routing are absent from the active UI",
+   "to": "Species history, mythology and cultures remain planned",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 5
+  }
+ ]
+}

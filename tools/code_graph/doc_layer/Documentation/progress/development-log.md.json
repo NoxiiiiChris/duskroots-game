@@ -1,0 +1,851 @@
+{
+ "source": "Documentation/progress/development-log.md",
+ "sha256": "87b72331ca329e8efc3a6e58a0479d00eef159e76dae8200a05032cf120adda7",
+ "summary": "Reverse-chronological development log: current entries cover the 2026-09-30/10-01 plan restructure, archive follow-up, Rifthollow clip and movement packages, terrain job eviction fix, deferred performance and A4.7; the older Sept 2026 entries (R4 data contracts, Sprite-Fusion migration, PixelLab/Asset Lab) are historical and yield nothing.",
+ "nodes": [
+  {
+   "label": "Roadmap generated from roadmap.json",
+   "kind": "decision",
+   "line": 30,
+   "note": "The single-file alpha plan became the roadmap Documentation/alpha-plan.md, generated from Documentation/roadmap/roadmap.json by tools/roadmap/build_roadmap.py (user decisions 2026-09-30); its --check runs in tools/check.py."
+  },
+  {
+   "label": "tools/roadmap/build_roadmap.py",
+   "kind": "tool",
+   "line": 31,
+   "note": "Generates alpha-plan.md from roadmap.json; --notes prints the user's notes from the Desktop page."
+  },
+  {
+   "label": "tools/check.py",
+   "kind": "tool",
+   "line": 25,
+   "note": "Project check script; runs the roadmap --check; its naming audit excludes only the archived execution record (2026-09-30)."
+  },
+  {
+   "label": "Decisions and specifications live in Documentation/plan files",
+   "kind": "decision",
+   "line": 35,
+   "note": "Decisions and specifications moved from the old single-file plan into Documentation/plan/*.md with their section numbers; the old plan is archived."
+  },
+  {
+   "label": "Desktop roadmap page keeps the user's notes",
+   "kind": "feature",
+   "line": 38,
+   "note": "~/Desktop/Duskroot-Roadmap.html shows the roadmap, saves the user's notes into the file itself, refuses to save over a newer rebuild (build stamp) and shows notes whose stage, phase or track is gone."
+  },
+  {
+   "label": "Roadmap order after A4.7",
+   "kind": "decision",
+   "line": 40,
+   "note": "A4.8 (with the former A4.6 caves as part 4), A4.9 magic and ash, A5, A5.5, A6, A7, A7.5, A8.5 visual finish, A9 closed Playtest (private builds, Spring 2027), final performance test, alpha release (Steam Playtest app, store page, AI disclosure, Valve review)."
+  },
+  {
+   "label": "Resonance system and avatars after the alpha release",
+   "kind": "decision",
+   "line": 43,
+   "note": "The resonance system and the avatars follow the alpha release; the tracks run as lanes."
+  },
+  {
+   "label": "Phase A4.7",
+   "kind": "phase",
+   "line": 136,
+   "note": "Terrain v6; merged into main 2026-09-30 (c68c8cdc) and closed by the user."
+  },
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 40,
+   "note": "Depth and water; includes the former A4.6 caves as part 4."
+  },
+  {
+   "label": "Phase A4.9",
+   "kind": "phase",
+   "line": 40,
+   "note": "Magic and ash biomes."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 83,
+   "note": "Phase after A4.9; gets the respawn screen with a timer."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 84,
+   "note": "Phase where the pull-up and glide unlocks come."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 143,
+   "note": "Closed Playtest (private builds, Spring 2027)."
+  },
+  {
+   "label": "Codex-era documents archived",
+   "kind": "decision",
+   "line": 6,
+   "note": "User decisions 2026-09-30: Architecture v2 matrix, Codex-era changelog/milestone/validation/handoff logs, R0-R4 evidence, Codex prompts, Codex test strategy, 15 per-domain milestones.md files and project-state pages 01/02/04/05/07/08 moved to archive locations; every archived document carries an Ar…"
+  },
+  {
+   "label": "Master prompt, technical design paper and AI development contract kept with precedence banner",
+   "kind": "decision",
+   "line": 19,
+   "note": "Kept active by the user with a precedence banner; asset-pipeline/ stays because the registry is still read at runtime."
+  },
+  {
+   "label": "Godot licence and third-party notices ship with every exported build",
+   "kind": "rule",
+   "line": 21,
+   "note": "Carried over from the archive (user 2026-09-30); an A9 exit criterion in the roadmap."
+  },
+  {
+   "label": "Never overwrite saves or approved assets; no float32 world addresses; no topology rerolls",
+   "kind": "rule",
+   "line": 22,
+   "note": "The engineering never-rules on saves and approved assets, float32 world addresses and topology rerolls are kept in AGENTS.md (carried over 2026-09-30)."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 60,
+   "note": "Produces the Rifthollow clips (actions_body.py, actions_moves.py, actions_life.py, actions_sit.py on pose_kit.py)."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 58,
+   "note": "The player character, animated through the Blender pixel pipeline."
+  },
+  {
+   "label": "Rifthollow movement batch",
+   "kind": "phase",
+   "line": 56,
+   "note": "Nine clips (wade, wade idle, trudge, stagger, knockback, death, respawn, swim, swim idle) on feature/rifthollow-movement; approved and merged into main 2026-10-01."
+  },
+  {
+   "label": "Rifthollow death falls onto the back",
+   "kind": "decision",
+   "line": 63,
+   "note": "User rejected the curled-up death; death now falls onto the back and respawn is neutral."
+  },
+  {
+   "label": "Swim is a prone breaststroke with the body under water tinted",
+   "kind": "decision",
+   "line": 64,
+   "note": "Replaced an upright dog-paddle cut at the waterline; swim clips render whole and with a holdout water surface, pixelpost.submerge() tints what lies under it."
+  },
+  {
+   "label": "Trudging at 85 % speed",
+   "kind": "rule",
+   "line": 68,
+   "note": "WorldGait defines gaits and speed factors; trudging runs at 85 %."
+  },
+  {
+   "label": "WorldGait",
+   "kind": "system",
+   "line": 68,
+   "note": "Gaits and speed factors; the gait logic was moved out of generated_world.gd."
+  },
+  {
+   "label": "PlayerClips",
+   "kind": "system",
+   "line": 69,
+   "note": "Gait clips (movement batch); turn, transitions, idle variants and gestures (animation package)."
+  },
+  {
+   "label": "PlayerFate",
+   "kind": "system",
+   "line": 70,
+   "note": "Death, ordered pixel dissolve in the sprite shader, respawn on the session's timer."
+  },
+  {
+   "label": "PlayerBodyFx",
+   "kind": "system",
+   "line": 70,
+   "note": "Body effects of the player (movement batch)."
+  },
+  {
+   "label": "StatusFeedback",
+   "kind": "system",
+   "line": 71,
+   "note": "Stagger stars and knockback dust."
+  },
+  {
+   "label": "FootstepDust",
+   "kind": "system",
+   "line": 72,
+   "note": "Splashes, rings and chunks."
+  },
+  {
+   "label": "PlayerAirPoses",
+   "kind": "system",
+   "line": 72,
+   "note": "Split out of player.gd (1119 -> 1083 lines) to keep files under the size rule."
+  },
+  {
+   "label": "Cliff drops with fall damage",
+   "kind": "feature",
+   "line": 82,
+   "note": "Scheduled by the user 2026-10-01 (creatures track) inside A4.8."
+  },
+  {
+   "label": "Movement package (swimming, ledge pull-up, glide)",
+   "kind": "feature",
+   "line": 82,
+   "note": "Scheduled after the A4.8 merge and before A5."
+  },
+  {
+   "label": "Respawn screen with timer",
+   "kind": "feature",
+   "line": 83,
+   "note": "Scheduled for A5."
+  },
+  {
+   "label": "Pull-up and glide unlocks",
+   "kind": "feature",
+   "line": 84,
+   "note": "Scheduled for A6."
+  },
+  {
+   "label": "Rifthollow animation package",
+   "kind": "phase",
+   "line": 86,
+   "note": "31 new Rifthollow clips (turn, run turn, start/stop, strikes, idle variants, channel, hurt, interact, wave, four sits) plus game integration; merged into main 2026-09-30; 304 directional clips, 1184 frames."
+  },
+  {
+   "label": "Rifthollow clip styles chosen per group by the user",
+   "kind": "decision",
+   "line": 95,
+   "note": "Turn, run turn and all sits neutral, everything else deutlich (picked on the clip review page)."
+  },
+  {
+   "label": "PlayerSeat",
+   "kind": "system",
+   "line": 100,
+   "note": "Sit key C / pad Y, rest, edge sit, chair at E."
+  },
+  {
+   "label": "PlayerStrike",
+   "kind": "system",
+   "line": 101,
+   "note": "Two-hit combo; the rift tool's slash and hit fire at the contact frame."
+  },
+  {
+   "label": "Dead punch path and player sleeping state removed",
+   "kind": "decision",
+   "line": 103,
+   "note": "start_punch, attack_started/attack_ended, the MobDirector punch hit and the dead sleeping state were removed."
+  },
+  {
+   "label": "MobDirector",
+   "kind": "system",
+   "line": 104,
+   "note": "Its punch hit was removed with the dead punch path."
+  },
+  {
+   "label": "SpriteAnimationSystem",
+   "kind": "system",
+   "line": 105,
+   "note": "MAX_SEQUENCE_CLIPS raised from 128 to 512."
+  },
+  {
+   "label": "Wave has key V only, pad binding later",
+   "kind": "open_question",
+   "line": 110,
+   "note": "The wave gesture has only key V; the pad binding is not decided yet."
+  },
+  {
+   "label": "Evicted chunks drop their waiting terrain jobs",
+   "kind": "decision",
+   "line": 113,
+   "note": "Bug fix on fix/terrain-job-eviction; every queued job names its chunk (queue_job(name, chunk, job, first)) and _detach drops an evicted chunk's waiting jobs and edit-swap state; merge awaited the user's approval. Staging order, collision readiness, physics, movement and input unchanged."
+  },
+  {
+   "label": "GeneratedWorld",
+   "kind": "system",
+   "line": 115,
+   "note": "Main-thread job queue of the generated world."
+  },
+  {
+   "label": "TerrainPresenter",
+   "kind": "system",
+   "line": 121,
+   "note": "attach_floor/attach_sides received freed chunk bodies before the fix."
+  },
+  {
+   "label": "GroundCoverField",
+   "kind": "system",
+   "line": 127,
+   "note": "Its forget() already used the drop-on-evict pattern for cover builds."
+  },
+  {
+   "label": "No performance checks during development",
+   "kind": "rule",
+   "line": 141,
+   "note": "User decision 2026-09-30: no checks of frame rate, edit latency or world start during development; the 10 s start fail-safe in the code stays active (CLAUDE.md section 4 rule 5)."
+  },
+  {
+   "label": "Final performance test before the alpha release",
+   "kind": "decision",
+   "line": 143,
+   "note": "One final test between the closed Playtest of A9 and the alpha release; findings, method and levers in progress/performance.md."
+  },
+  {
+   "label": "Generator version 7 / world descriptor 3",
+   "kind": "decision",
+   "line": 153,
+   "note": "Stream traces never climb out of hollows (A4.7 phase end, commit 98b7122d); new headless test test_terrain_v6.gd."
+  },
+  {
+   "label": "Stone moss as low stepped mounds on a moss-free rock tile",
+   "kind": "decision",
+   "line": 155,
+   "note": "Ground-cover session's world moss field unchanged, painted as low stepped mounds; approved by the user (2026-09-30)."
+  },
+  {
+   "label": "All water at lake level is the lake's",
+   "kind": "rule",
+   "line": 157,
+   "note": "After the user's water review: streams fall into the lake, beds under the water per biome, falls as wide as their water, lakes in the streams' style, ground cover off bare ground and pool fronts."
+  },
+  {
+   "label": "Water behaviour when editing, depth and magic/ash package decided for later phases",
+   "kind": "decision",
+   "line": 164,
+   "note": "Decided in user interviews, none built, all after the A4.7 merge: water behaviour when editing, A4.8 Depth (gorges, craters, mountain lakes, depth up to 16 m), one package for the magic and ash biomes."
+  },
+  {
+   "label": "Terrain edit limit 48 m",
+   "kind": "rule",
+   "line": 174,
+   "note": "Introduced with the A4.7 mountains work package (d6b4b362)."
+  },
+  {
+   "label": "Streams end in dug basins with plunge pools and waterfall spray",
+   "kind": "decision",
+   "line": 175,
+   "note": "A4.7 work package eeb117e9: streams end in dug basins, plunge pools, waterfall curtain and spray, faint night shimmer; end ponds removed."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Roadmap generated from roadmap.json",
+   "to": "tools/roadmap/build_roadmap.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "tools/roadmap/build_roadmap.py",
+   "to": "Roadmap generated from roadmap.json",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "tools/roadmap/build_roadmap.py",
+   "to": "code:tools/roadmap/build_roadmap.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "tools/check.py",
+   "to": "code:tools/check.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "tools/check.py",
+   "to": "tools/roadmap/build_roadmap.py",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Roadmap generated from roadmap.json",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 30
+  },
+  {
+   "from": "Decisions and specifications live in Documentation/plan files",
+   "to": "Roadmap generated from roadmap.json",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 35
+  },
+  {
+   "from": "Desktop roadmap page keeps the user's notes",
+   "to": "tools/roadmap/build_roadmap.py",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 39
+  },
+  {
+   "from": "Roadmap order after A4.7",
+   "to": "Phase A4.8",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Roadmap order after A4.7",
+   "to": "Phase A4.9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Roadmap order after A4.7",
+   "to": "Phase A5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Roadmap order after A4.7",
+   "to": "Phase A6",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Roadmap order after A4.7",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 42
+  },
+  {
+   "from": "Resonance system and avatars after the alpha release",
+   "to": "Roadmap order after A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "Godot licence and third-party notices ship with every exported build",
+   "to": "Phase A9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Never overwrite saves or approved assets; no float32 world addresses; no topology rerolls",
+   "to": "doc:AGENTS.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "Codex-era documents archived",
+   "to": "Master prompt, technical design paper and AI development contract kept with precedence banner",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Rifthollow movement batch",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 56
+  },
+  {
+   "from": "Rifthollow movement batch",
+   "to": "Blender pixel pipeline",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "Rifthollow death falls onto the back",
+   "to": "Rifthollow movement batch",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 63
+  },
+  {
+   "from": "Swim is a prone breaststroke with the body under water tinted",
+   "to": "Rifthollow movement batch",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 64
+  },
+  {
+   "from": "Trudging at 85 % speed",
+   "to": "WorldGait",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 68
+  },
+  {
+   "from": "WorldGait",
+   "to": "class:WorldGait",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 68
+  },
+  {
+   "from": "WorldGait",
+   "to": "Rifthollow movement batch",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 68
+  },
+  {
+   "from": "WorldGait",
+   "to": "class:GeneratedWorld",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 73
+  },
+  {
+   "from": "PlayerClips",
+   "to": "class:PlayerClips",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 69
+  },
+  {
+   "from": "PlayerClips",
+   "to": "Rifthollow movement batch",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 69
+  },
+  {
+   "from": "PlayerFate",
+   "to": "class:PlayerFate",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "PlayerFate",
+   "to": "Rifthollow death falls onto the back",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 70
+  },
+  {
+   "from": "PlayerBodyFx",
+   "to": "class:PlayerBodyFx",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "StatusFeedback",
+   "to": "class:StatusFeedback",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 71
+  },
+  {
+   "from": "FootstepDust",
+   "to": "class:FootstepDust",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 72
+  },
+  {
+   "from": "PlayerAirPoses",
+   "to": "class:PlayerAirPoses",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 72
+  },
+  {
+   "from": "Cliff drops with fall damage",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 82
+  },
+  {
+   "from": "Movement package (swimming, ledge pull-up, glide)",
+   "to": "Phase A4.8",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 83
+  },
+  {
+   "from": "Movement package (swimming, ledge pull-up, glide)",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 83
+  },
+  {
+   "from": "Respawn screen with timer",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 83
+  },
+  {
+   "from": "Respawn screen with timer",
+   "to": "PlayerFate",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 83
+  },
+  {
+   "from": "Pull-up and glide unlocks",
+   "to": "Phase A6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 84
+  },
+  {
+   "from": "Pull-up and glide unlocks",
+   "to": "Movement package (swimming, ledge pull-up, glide)",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 84
+  },
+  {
+   "from": "Rifthollow animation package",
+   "to": "Blender pixel pipeline",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 90
+  },
+  {
+   "from": "Rifthollow animation package",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 86
+  },
+  {
+   "from": "Rifthollow animation package",
+   "to": "doc:docs/pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 111
+  },
+  {
+   "from": "Rifthollow clip styles chosen per group by the user",
+   "to": "Rifthollow animation package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 95
+  },
+  {
+   "from": "PlayerSeat",
+   "to": "class:PlayerSeat",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 100
+  },
+  {
+   "from": "PlayerSeat",
+   "to": "Rifthollow animation package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 100
+  },
+  {
+   "from": "PlayerStrike",
+   "to": "class:PlayerStrike",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 101
+  },
+  {
+   "from": "PlayerStrike",
+   "to": "class:RiftTool",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 102
+  },
+  {
+   "from": "PlayerStrike",
+   "to": "Rifthollow animation package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 101
+  },
+  {
+   "from": "Dead punch path and player sleeping state removed",
+   "to": "Rifthollow animation package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 103
+  },
+  {
+   "from": "Dead punch path and player sleeping state removed",
+   "to": "MobDirector",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 104
+  },
+  {
+   "from": "MobDirector",
+   "to": "class:MobDirector",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 104
+  },
+  {
+   "from": "SpriteAnimationSystem",
+   "to": "class:SpriteAnimationSystem",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 105
+  },
+  {
+   "from": "SpriteAnimationSystem",
+   "to": "Rifthollow animation package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 105
+  },
+  {
+   "from": "Wave has key V only, pad binding later",
+   "to": "Rifthollow animation package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 110
+  },
+  {
+   "from": "Evicted chunks drop their waiting terrain jobs",
+   "to": "GeneratedWorld",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 115
+  },
+  {
+   "from": "GeneratedWorld",
+   "to": "class:GeneratedWorld",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 115
+  },
+  {
+   "from": "TerrainPresenter",
+   "to": "class:TerrainPresenter",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 121
+  },
+  {
+   "from": "Evicted chunks drop their waiting terrain jobs",
+   "to": "TerrainPresenter",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 121
+  },
+  {
+   "from": "Evicted chunks drop their waiting terrain jobs",
+   "to": "GroundCoverField",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 127
+  },
+  {
+   "from": "GroundCoverField",
+   "to": "class:GroundCoverField",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 127
+  },
+  {
+   "from": "Final performance test before the alpha release",
+   "to": "No performance checks during development",
+   "relation": "supersedes",
+   "confidence": "INFERRED",
+   "line": 141
+  },
+  {
+   "from": "No performance checks during development",
+   "to": "doc:CLAUDE.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 145
+  },
+  {
+   "from": "Final performance test before the alpha release",
+   "to": "Phase A9",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 143
+  },
+  {
+   "from": "Final performance test before the alpha release",
+   "to": "doc:Documentation/progress/performance.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 147
+  },
+  {
+   "from": "Final performance test before the alpha release",
+   "to": "Phase A4.7",
+   "relation": "rationale_for",
+   "confidence": "INFERRED",
+   "line": 144
+  },
+  {
+   "from": "Generator version 7 / world descriptor 3",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 153
+  },
+  {
+   "from": "Stone moss as low stepped mounds on a moss-free rock tile",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 155
+  },
+  {
+   "from": "All water at lake level is the lake's",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 157
+  },
+  {
+   "from": "Water behaviour when editing, depth and magic/ash package decided for later phases",
+   "to": "Phase A4.8",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 164
+  },
+  {
+   "from": "Water behaviour when editing, depth and magic/ash package decided for later phases",
+   "to": "Phase A4.9",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 165
+  },
+  {
+   "from": "Terrain edit limit 48 m",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 174
+  },
+  {
+   "from": "Streams end in dug basins with plunge pools and waterfall spray",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 175
+  },
+  {
+   "from": "Phase A4.7",
+   "to": "doc:Documentation/progress/alpha-a47-terrain.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 168
+  }
+ ]
+}

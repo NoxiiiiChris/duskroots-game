@@ -1,0 +1,103 @@
+{
+ "source": "Documentation/domains/testing-and-performance/decisions.md",
+ "sha256": "faf80c4e1b32169a992ea7ca048aadb0c73b0ca5399a0c4fedb511ae65a8c122",
+ "summary": "Rebaseline-era testing decisions: test strategy, evidence separation, budgets, visible-evidence rule, requirement ID families and validation outcome vocabulary.",
+ "nodes": [
+  {
+   "label": "R2 test replacement keeps phase evidence in explicit archives",
+   "kind": "decision",
+   "line": 3,
+   "note": "Obsolete tests replaced by strict absence, minimal authority/clock, save safety and ENet loopback coverage; capture runners write a latest location, phase archives are explicit."
+  },
+  {
+   "label": "R1 uses isolated test-created colliders instead of production houses",
+   "kind": "decision",
+   "line": 8,
+   "note": "Preserves blocked-motion coverage; source absence, traversal and captures prove the clean-world boundary."
+  },
+  {
+   "label": "R0 uses SHA-256 snapshots outside Godot imports, restore only to a new directory",
+   "kind": "decision",
+   "line": 12,
+   "note": "Never overwrite user saves or the live project wholesale."
+  },
+  {
+   "label": "Test behaviour and failure cases, not implementation details",
+   "kind": "rule",
+   "line": 17
+  },
+  {
+   "label": "Separate source inspection, automated checks, builds, visual and live multiplayer acceptance",
+   "kind": "rule",
+   "line": 18
+  },
+  {
+   "label": "No milestone closes without validation evidence and updated records",
+   "kind": "rule",
+   "line": 20
+  },
+  {
+   "label": "Every phase ends with a dead-code and call-site audit under test time budgets",
+   "kind": "rule",
+   "line": 21,
+   "note": "Focused tests share 15 minutes per runtime slice, a complete phase gate 45; whole-project regression only at phase completion, shared integration or central save/authority change; obsolete tests are replaced, not weakened."
+  },
+  {
+   "label": "On budget expiry record FAIL, BLOCKED or NOT_RUN and continue",
+   "kind": "rule",
+   "line": 27,
+   "note": "Unless a genuine security, save, startup or data-integrity failure exists."
+  },
+  {
+   "label": "Every runtime slice requires visible or startable evidence",
+   "kind": "rule",
+   "line": 29
+  },
+  {
+   "label": "Animation-tool validation is reported independently from runtime acceptance",
+   "kind": "rule",
+   "line": 31
+  },
+  {
+   "label": "Architecture-v2 requirement IDs are stable",
+   "kind": "decision",
+   "line": 34,
+   "note": "GEN-*, SAVE-*, HEIGHT-*, LIGHT-*, ART-*, TERRAIN-*, DOC-*, DUN-*, PERF-*."
+  },
+  {
+   "label": "Validation outcomes are PASS, FAIL, NOT_RUN or BLOCKED",
+   "kind": "rule",
+   "line": 36,
+   "note": "Static, runtime, visual and target-hardware evidence are not interchangeable."
+  },
+  {
+   "label": "Asset counts use accepted unique semantic registry IDs only",
+   "kind": "rule",
+   "line": 39,
+   "note": "Technical raster PASS, agent review, human acceptance, runtime integration and gameplay acceptance stay distinct."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Every phase ends with a dead-code and call-site audit under test time budgets",
+   "to": "Every runtime slice requires visible or startable evidence",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 29
+  },
+  {
+   "from": "On budget expiry record FAIL, BLOCKED or NOT_RUN and continue",
+   "to": "Every phase ends with a dead-code and call-site audit under test time budgets",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "Validation outcomes are PASS, FAIL, NOT_RUN or BLOCKED",
+   "to": "Separate source inspection, automated checks, builds, visual and live multiplayer acceptance",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 36
+  }
+ ]
+}

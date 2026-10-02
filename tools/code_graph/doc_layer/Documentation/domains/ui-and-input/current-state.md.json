@@ -1,0 +1,118 @@
+{
+ "source": "Documentation/domains/ui-and-input/current-state.md",
+ "sha256": "c146589df0f37df20b468c1f81b7a10fbfe9ebdf43f90cc5727beb6df96962ed",
+ "summary": "UI and input status: HQ-v3 HUD framework implemented with placeholder values, planned world-selection and settings work, application-shell inventory, open pause policy.",
+ "nodes": [
+  {
+   "label": "HQ-v3 HUD framework is implemented as presentation",
+   "kind": "decision",
+   "line": 7,
+   "note": "Floating HUD with a 64x64-native portrait and three 124x12-native fluid bars; integer output scaling, Rubik typography; composite 424x200 physical px; fades to 80 % after 2.5 s idle, 0.2 s hover return."
+  },
+  {
+   "label": "HUD resource slots are health, rift energy and stamina",
+   "kind": "decision",
+   "line": 22,
+   "note": "Values and the player name are placeholders; time/XYZ/facing are live; state binding and energy/tool domain system remain Planned."
+  },
+  {
+   "label": "Level/element HUD binding and character setup after world selection are planned",
+   "kind": "open_question",
+   "line": 10,
+   "note": "Accent controls are presentation-only and do not write authoritative PlayerEntity element or a world-scoped profile."
+  },
+  {
+   "label": "Menus and tools use 560 px minimum width and 18 px minimum text",
+   "kind": "rule",
+   "line": 30
+  },
+  {
+   "label": "Seed-based local-world catalogue UI and a planned/empty multiplayer tab",
+   "kind": "open_question",
+   "line": 37,
+   "note": "Catalogue and deterministic preview cards Planned after R4; multiplayer tab shows an explicit planned or empty state until M7 and never implies an available host, join or discovery path."
+  },
+  {
+   "label": "Application shell contract and ordered slices",
+   "kind": "decision",
+   "line": 65,
+   "note": "Specification integrated 2026-09-12; new runtime work Planned only after accepted R4; central Settings, configuration persistence, display/audio adapters and real world loading do not exist yet."
+  },
+  {
+   "label": "Menu pause policy needs an explicit decision",
+   "kind": "open_question",
+   "line": 62,
+   "note": "The menu locks player controls but session time continues; policy must be decided before changing it."
+  },
+  {
+   "label": "Game typography: Rubik for screen UI, Pixelify Sans for lore, dialogue and world text",
+   "kind": "decision",
+   "line": 40,
+   "note": "Binding two-role typography contract."
+  },
+  {
+   "label": "Phase M7",
+   "kind": "phase",
+   "line": 38,
+   "note": "Milestone after which a multiplayer tab may become functional."
+  }
+ ],
+ "edges": [
+  {
+   "from": "HQ-v3 HUD framework is implemented as presentation",
+   "to": "class:DuskrootHud",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 7
+  },
+  {
+   "from": "HUD resource slots are health, rift energy and stamina",
+   "to": "class:PlayerVitalsState",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 22
+  },
+  {
+   "from": "HUD resource slots are health, rift energy and stamina",
+   "to": "class:DuskrootHud",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 22
+  },
+  {
+   "from": "Seed-based local-world catalogue UI and a planned/empty multiplayer tab",
+   "to": "Phase M7",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 38
+  },
+  {
+   "from": "Application shell contract and ordered slices",
+   "to": "doc:Documentation/domains/ui-and-input/decisions.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 65
+  },
+  {
+   "from": "Application shell contract and ordered slices",
+   "to": "class:DuskrootSession",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 59
+  },
+  {
+   "from": "Game typography: Rubik for screen UI, Pixelify Sans for lore, dialogue and world text",
+   "to": "doc:Documentation/domains/ui-and-input/typography.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 42
+  },
+  {
+   "from": "HQ-v3 HUD framework is implemented as presentation",
+   "to": "doc:Documentation/domains/ui-and-input/quality-v3.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 27
+  }
+ ]
+}

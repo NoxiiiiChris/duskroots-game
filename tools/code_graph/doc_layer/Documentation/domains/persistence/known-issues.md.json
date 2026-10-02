@@ -1,0 +1,60 @@
+{
+ "source": "Documentation/domains/persistence/known-issues.md",
+ "sha256": "1e3d7b8d899a6d5f242c1ea4d3a4f1a01958d68573ee92b3226ec32a437f30a6",
+ "summary": "Open persistence issues: entity delta store, vitals in save schema, reconnect ownership, architecture-v2 persistence, local-world catalogue.",
+ "nodes": [
+  {
+   "label": "No versioned Entity delta store or world-scoped PlayerEntity profile exists",
+   "kind": "open_question",
+   "line": 3,
+   "note": "ENTITY-001/002, Planned; protected schema-3/legacy paths must stay untouched."
+  },
+  {
+   "label": "PlayerVitalsState is not yet in the save schema",
+   "kind": "open_question",
+   "line": 9,
+   "note": "SAVE-001, Partially Implemented; new shared-world schema undefined."
+  },
+  {
+   "label": "Online reconnect ownership and credentials are unresolved",
+   "kind": "open_question",
+   "line": 10,
+   "note": "SAVE-002, Planned."
+  },
+  {
+   "label": "No architecture-v2 seed contract, mutation overlay, stable surface IDs or active-run persistence",
+   "kind": "open_question",
+   "line": 12,
+   "note": "SAVE-004, Planned."
+  },
+  {
+   "label": "No versioned local-world catalogue or WorldDescriptor persistence exists",
+   "kind": "open_question",
+   "line": 13,
+   "note": "SAVE-005, Planned; protected prior saves must remain untouched."
+  }
+ ],
+ "edges": [
+  {
+   "from": "PlayerVitalsState is not yet in the save schema",
+   "to": "class:PlayerVitalsState",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "No versioned local-world catalogue or WorldDescriptor persistence exists",
+   "to": "class:WorldDescriptor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "No versioned Entity delta store or world-scoped PlayerEntity profile exists",
+   "to": "class:PlayerEntity",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  }
+ ]
+}

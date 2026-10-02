@@ -35,6 +35,8 @@ var core_panel: CorePanel
 var chest_panel: ChestPanel
 ## Pixel particle engine of the open world (A3 feedback) and footstep puffs.
 var particles: PixelParticles
+## The view shakes under heavy footfalls and impacts (Footfalls).
+var tremor: CameraTremor
 var menu: Control
 var menu_scrim: ColorRect
 var menu_items: Control
@@ -163,6 +165,9 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	music = MusicDirector.new()
 	add_child(music)
+	tremor = CameraTremor.new()
+	tremor.configure(camera,func() -> Vector3: return focus)
+	add_child(tremor)
 	audio = AudioDirector.new()
 	add_child(audio)
 	ambience = AmbienceDirector.new()
@@ -298,22 +303,22 @@ func _configure_edit_authority() -> void:
 	if authority==null: return
 	authority.actor_position = func(actor: String) -> Variant:
 		return player.global_position if actor=="local" and player!=null and is_instance_valid(player) else null
-	authority.occupants = func() -> Array:
-		var result := []
-		if player!=null and is_instance_valid(player): result.append({"position":player.global_position,"radius":0.35})
-		if mobs!=null and is_instance_valid(mobs):
-			for body: Node in mobs.find_children("*","CharacterBody3D",true,false):
-				# A flier aloft does not stand on the ground below it.
-				if body.has_method("blocks_edits") and not body.blocks_edits(): continue
-				result.append({"position":(body as Node3D).global_position,"radius":0.35})
-		return result
+	authority.occupants = func() -> Array: return ActorContact.occupants(get_tree(),player)
 	# The rift tool (A2) replaces the punch and the A1 developer brush.
 	tool = RiftTool.new()
 	tool.name = "RiftTool"
 	world_root.add_child(tool)
 	particles = PixelParticles.new()
 	world_root.add_child(particles)
-	world_root.add_child(FootstepDust.create(self,particles))
+	var footfalls := Footfalls.new()
+	footfalls.configure(self,particles)
+	world_root.add_child(footfalls)
+	# Every ability's blow is resolved here (damage, knockback, dents) and shown by the footfalls.
+	var impacts := WorldImpacts.new()
+	impacts.configure(world_root,player,session.world)
+	world_root.add_child(impacts)
+	footfalls.watch(impacts)
+	world_root.add_child(FootstepDust.create(self,footfalls))
 	world_root.add_child(PlayerBodyFx.create(self,particles))
 	if world_root is GeneratedWorld:
 		var world_sounds := WorldSounds.new()

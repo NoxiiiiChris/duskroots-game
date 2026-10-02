@@ -1,0 +1,67 @@
+{
+ "source": "Documentation/domains/world-building/README.md",
+ "sha256": "c8f6a1616779d23ef7a539e9cf6b58a16820ca86e575395ad36b29ff599a1a25",
+ "summary": "Purpose and boundaries of the world-building domain: grid-based placement and alteration, sprite-only presentation of structures.",
+ "nodes": [
+  {
+   "label": "World building domain",
+   "kind": "system",
+   "line": 5,
+   "note": "Owns grid-based placement and alteration of paths, fields, structures, stations, bridges, fences and other persistent world changes."
+  },
+  {
+   "label": "Structures render only as 2D pixel-art sprites in isometric 2.5D",
+   "kind": "rule",
+   "line": 10,
+   "note": "Blender models are reference only; collision, clearance and traversal remain spatial contracts."
+  },
+  {
+   "label": "Sprite does not define footprint, collision, clearance or persistence",
+   "kind": "rule",
+   "line": 22
+  },
+  {
+   "label": "Persistent grid builder is Planned",
+   "kind": "open_question",
+   "line": 17,
+   "note": "Populated geometry construction was removed; world_root.gd supplies only the empty R1 bootstrap."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Structures render only as 2D pixel-art sprites in isometric 2.5D",
+   "to": "World building domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 10
+  },
+  {
+   "from": "Sprite does not define footprint, collision, clearance or persistence",
+   "to": "World building domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Sprite does not define footprint, collision, clearance or persistence",
+   "to": "doc:Documentation/asset-pipeline/world-asset-production.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Persistent grid builder is Planned",
+   "to": "World building domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "code:game/scripts/world/world_root.gd",
+   "to": "World building domain",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 17
+  }
+ ]
+}
