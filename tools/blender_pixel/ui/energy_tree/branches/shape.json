@@ -13,6 +13,16 @@
   "XXXXXXX",
   "......."
  ],
+ "deeds": [
+  {
+   "de": "Zwei Bauformen durch Zeichnen entdeckt.",
+   "en": "Two shapes discovered by drawing."
+  },
+  {
+   "de": "Ein Zuhause gebaut (erkannter Raum auf dem eigenen Grundstück).",
+   "en": "Built a home (recognized room on your own plot)."
+  }
+ ],
  "imprint": {
   "nature": {
    "de": "Geformtes treibt Wurzeln und hält fester.",
@@ -37,108 +47,285 @@
  },
  "nodes": [
   {
-   "id": "stairs",
+   "id": "reach",
    "ring": 1,
    "angle": 0,
    "from": [
     "core"
    ],
-   "ranks": 1,
+   "icon": "shape.reach",
    "name": {
-    "de": "Treppe",
-    "en": "Stairs"
+    "de": "Weiter Griff",
+    "en": "Wide Grasp"
    },
-   "base": {
-    "de": "Zieht Stufen bis zur Zielhöhe.",
-    "en": "Draws steps up to the target height."
-   }
+   "hint": {
+    "de": "Der Fokus könnte weiter greifen.",
+    "en": "The focus could reach farther."
+   },
+   "lore": {
+    "de": "Der Fokus formt nur, was dein Riss erreicht. Wer ihn übt, greift weiter.",
+    "en": "The focus shapes only what your rift reaches. Whoever trains it reaches farther."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Armlänge",
+      "en": "Arm's Length"
+     },
+     "text": {
+      "de": "Reichweite des Werkzeugs 7 → 9 m.",
+      "en": "Tool range 7 to 9 m."
+     }
+    },
+    {
+     "name": {
+      "de": "Wurfweite",
+      "en": "Throw Range"
+     },
+     "text": {
+      "de": "Reichweite des Werkzeugs 11 m.",
+      "en": "Tool range 11 m."
+     }
+    },
+    {
+     "name": {
+      "de": "Fernform",
+      "en": "Far Shape"
+     },
+     "text": {
+      "de": "Reichweite des Werkzeugs 14 m.",
+      "en": "Tool range 14 m."
+     }
+    }
+   ]
   },
   {
-   "id": "ramp",
+   "id": "lasso",
    "ring": 2,
    "angle": -14,
    "from": [
-    "stairs"
+    "reach"
    ],
-   "ranks": 3,
+   "icon": "shape.lasso",
    "name": {
-    "de": "Rampe",
-    "en": "Ramp"
+    "de": "Große Schlinge",
+    "en": "Large Loop"
    },
-   "base": {
-    "de": "Glatte Schräge statt Stufen.",
-    "en": "A smooth slope instead of steps."
-   }
+   "hint": {
+    "de": "Eine Schlinge kennt keine feste Größe.",
+    "en": "A loop has no fixed size."
+   },
+   "lore": {
+    "de": "Eine geschlossene Schlinge füllt ihr Inneres. Je ruhiger die Hand, desto größer darf sie sein.",
+    "en": "A closed loop fills its inside. The steadier the hand, the bigger it may be."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Feld",
+      "en": "Field"
+     },
+     "text": {
+      "de": "Größte Fläche je Zug 50 % größer.",
+      "en": "Largest area per stroke 50 percent larger."
+     }
+    },
+    {
+     "name": {
+      "de": "Acker",
+      "en": "Farmland"
+     },
+     "text": {
+      "de": "Größte Fläche je Zug doppelt so groß.",
+      "en": "Largest area per stroke twice as large."
+     }
+    },
+    {
+     "name": {
+      "de": "Platz",
+      "en": "Plaza"
+     },
+     "text": {
+      "de": "Größte Fläche je Zug dreimal so groß.",
+      "en": "Largest area per stroke three times as large."
+     }
+    }
+   ]
   },
   {
-   "id": "wall",
+   "id": "forms",
    "ring": 2,
    "angle": 14,
    "from": [
-    "stairs"
+    "reach"
    ],
-   "ranks": 3,
+   "icon": "shape.arch",
    "name": {
-    "de": "Mauer",
-    "en": "Wall"
+    "de": "Kühne Formen",
+    "en": "Bold Shapes"
    },
-   "base": {
-    "de": "Schmale Wand entlang der Linie.",
-    "en": "A narrow wall along the line."
-   }
+   "hint": {
+    "de": "Nicht jede Form entsteht aus einer Linie.",
+    "en": "Not every shape comes from a line."
+   },
+   "lore": {
+    "de": "Manche Formen entdeckst du durch Zeichnen. Andere muss der Riss erst tragen lernen.",
+    "en": "You discover some shapes by drawing. Others the rift must first learn to carry."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Bogen",
+      "en": "Arch"
+     },
+     "text": {
+      "de": "Neue Vorlage: Bogen als Öffnung in einer Mauer.",
+      "en": "New template: arch as an opening in a wall."
+     }
+    },
+    {
+     "name": {
+      "de": "Rund",
+      "en": "Round"
+     },
+     "text": {
+      "de": "Vorlagen Kreis und Rundturm.",
+      "en": "Templates circle and round tower."
+     }
+    },
+    {
+     "name": {
+      "de": "Kuppel",
+      "en": "Dome"
+     },
+     "text": {
+      "de": "Vorlage Kuppel über einem Raum.",
+      "en": "Template dome over a room."
+     }
+    }
+   ]
   },
   {
-   "id": "level",
+   "id": "span",
    "ring": 3,
    "angle": -19,
    "from": [
-    "ramp"
+    "lasso"
    ],
-   "ranks": 2,
+   "icon": "shape.span",
    "name": {
-    "de": "Planieren",
-    "en": "Level"
+    "de": "Tragwerk",
+    "en": "Framework"
    },
-   "base": {
-    "de": "Ebnet die Fläche in beide Richtungen.",
-    "en": "Levels the area in both directions."
-   }
+   "hint": {
+    "de": "Was hält eine Platte, die nichts berührt?",
+    "en": "What holds a plate that touches nothing?"
+   },
+   "lore": {
+    "de": "Eine Platte braucht Halt an Wand, Säule oder Boden. Tragwerk dehnt diesen Halt.",
+    "en": "A plate needs support from a wall, pillar or ground. Framework extends this support."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Sims",
+      "en": "Cornice"
+     },
+     "text": {
+      "de": "Platten ragen ein Feld weiter ohne Stütze.",
+      "en": "Plates reach one square farther without support."
+     }
+    },
+    {
+     "name": {
+      "de": "Ausleger",
+      "en": "Cantilever"
+     },
+     "text": {
+      "de": "Platten ragen zwei Felder weiter ohne Stütze.",
+      "en": "Plates reach two squares farther without support."
+     }
+    }
+   ]
+  },
+  {
+   "id": "layers",
+   "ring": 3,
+   "angle": 19,
+   "from": [
+    "forms"
+   ],
+   "icon": "shape.layers",
+   "name": {
+    "de": "Schichtkunde",
+    "en": "Layer Lore"
+   },
+   "hint": {
+    "de": "Eine Säule muss nicht aus einem Stoff sein.",
+    "en": "A pillar need not be made of one material."
+   },
+   "lore": {
+    "de": "Jede Säule merkt sich ihre Schichten. Was du löst, kommt genau so zurück.",
+    "en": "Every pillar remembers its layers. What you dissolve comes back exactly so."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Mischzug",
+      "en": "Mixed Stroke"
+     },
+     "text": {
+      "de": "Ein Zug baut zwei Materialien in Schichten (unten und oben).",
+      "en": "One stroke builds two materials in layers (bottom and top)."
+     }
+    },
+    {
+     "name": {
+      "de": "Musterzug",
+      "en": "Pattern Stroke"
+     },
+     "text": {
+      "de": "Zwei Materialien im Wechsel: Streifen oder Schachbrett.",
+      "en": "Two materials alternating: stripes or checkerboard."
+     }
+    }
+   ]
   },
   {
    "id": "bridge",
    "ring": 3,
    "angle": 0,
    "from": [
-    "ramp",
-    "wall"
+    "lasso",
+    "forms"
    ],
-   "ranks": 3,
+   "icon": "shape.bridge",
    "name": {
-    "de": "Brücke",
-    "en": "Bridge"
+    "de": "Rissbrücke",
+    "en": "Rift Bridge"
    },
-   "base": {
-    "de": "Freitragende Platte über Lücken, bis 4 m weit.",
-    "en": "A free-spanning plate across gaps, up to 4 m."
+   "hint": {
+    "de": "Auch Energie kann tragen, für eine Weile.",
+    "en": "Even energy can carry, for a while."
    },
-   "kind": "keystone"
-  },
-  {
-   "id": "pillar",
-   "ring": 3,
-   "angle": 19,
-   "from": [
-    "wall"
+   "lore": {
+    "de": "Was aus Rissenergie geformt ist, trägt, solange du es hältst. Materie bleibt, Energie vergeht.",
+    "en": "What is shaped from rift energy carries as long as you hold it. Matter stays, energy fades."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zauber",
+      "en": "Spell"
+     },
+     "text": {
+      "de": "Schaltet den Zauber Rissbrücke frei (Zeichnung).",
+      "en": "Unlocks the spell Rift Bridge (Drawing)."
+     }
+    }
    ],
-   "ranks": 2,
-   "name": {
-    "de": "Säule",
-    "en": "Pillar"
-   },
-   "base": {
-    "de": "Runde Stütze, trägt Platten.",
-    "en": "A round support that carries plates."
-   }
+   "kind": "keystone",
+   "spell": "rift_bridge"
   }
  ]
 }

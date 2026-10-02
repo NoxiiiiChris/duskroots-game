@@ -13,6 +13,16 @@
   ".X.X.X.",
   "...X..."
  ],
+ "deeds": [
+  {
+   "de": "Einen Rissrest genommen.",
+   "en": "Took a rift remnant."
+  },
+  {
+   "de": "Die erste Spur eines Uralten gefunden.",
+   "en": "Found the first trace of an Ancient."
+  }
+ ],
  "imprint": {
   "nature": {
    "de": "Sylvaroths Spuren antworten dir.",
@@ -43,102 +53,279 @@
    "from": [
     "core"
    ],
-   "ranks": 1,
+   "icon": "resonance.luck",
    "name": {
     "de": "Spürsinn",
-    "en": "Sense"
+    "en": "Tracking Sense"
    },
-   "base": {
-    "de": "Rissreste in der Nähe pulsieren.",
-    "en": "Rift remnants nearby pulse."
-   }
+   "hint": {
+    "de": "Etwas pulsiert, das du noch nicht hörst.",
+    "en": "Something pulses that you cannot hear yet."
+   },
+   "lore": {
+    "de": "Rissreste sind selten: etwa einer auf hundert Meter im Quadrat. Einmal genommen, sind sie fort.",
+    "en": "Rift remnants are rare: about one per 100 meters squared. Once taken, they are gone."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Ahnung",
+      "en": "Hunch"
+     },
+     "text": {
+      "de": "Rissreste pulsieren ab 30 m Entfernung.",
+      "en": "Rift remnants pulse from 30 m away."
+     }
+    },
+    {
+     "name": {
+      "de": "Fährte",
+      "en": "Trail"
+     },
+     "text": {
+      "de": "Ein Randpfeil zeigt sie ab 60 m.",
+      "en": "An edge arrow shows them from 60 m."
+     }
+    },
+    {
+     "name": {
+      "de": "Fernsinn",
+      "en": "Far Sense"
+     },
+     "text": {
+      "de": "Ab 120 m, und der Pfeil zeigt die Art des Rests.",
+      "en": "From 120 m, and the arrow shows the kind of remnant."
+     }
+    }
+   ]
   },
   {
-   "id": "trace",
+   "id": "view",
    "ring": 2,
    "angle": -14,
    "from": [
     "sense"
    ],
-   "ranks": 3,
+   "icon": "resonance.map",
    "name": {
-    "de": "Spurlesen",
-    "en": "Trace Reading"
+    "de": "Weiter Blick",
+    "en": "Wide View"
    },
-   "base": {
-    "de": "Spuren der Uralten leuchten auf.",
-    "en": "Traces of the Ancients light up."
-   }
+   "hint": {
+    "de": "Die Karte zeigt nur, was du siehst.",
+    "en": "The map shows only what you see."
+   },
+   "lore": {
+    "de": "Die Karte merkt sich, was du gesehen hast. Ein Kartentisch teilt sie mit anderen.",
+    "en": "The map remembers what you have seen. A map table shares it with others."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Ausblick",
+      "en": "Outlook"
+     },
+     "text": {
+      "de": "Die Karte deckt 50 statt 40 m um dich auf.",
+      "en": "The map reveals 50 instead of 40 m around you."
+     }
+    },
+    {
+     "name": {
+      "de": "Weitblick",
+      "en": "Far View"
+     },
+     "text": {
+      "de": "Die Karte deckt 60 m um dich auf.",
+      "en": "The map reveals 60 m around you."
+     }
+    },
+    {
+     "name": {
+      "de": "Fernblick",
+      "en": "Distant View"
+     },
+     "text": {
+      "de": "Die Karte deckt 75 m um dich auf.",
+      "en": "The map reveals 75 m around you."
+     }
+    }
+   ]
   },
   {
-   "id": "map",
+   "id": "eager",
    "ring": 2,
    "angle": 14,
    "from": [
     "sense"
    ],
-   "ranks": 3,
+   "icon": "resonance.eager",
    "name": {
-    "de": "Kartenblick",
-    "en": "Map Sight"
+    "de": "Lerneifer",
+    "en": "Eager Learner"
    },
-   "base": {
-    "de": "Deckt die Karte weiter auf.",
-    "en": "Reveals more of the map."
-   }
+   "hint": {
+    "de": "Wer hinsieht, lernt schneller.",
+    "en": "Whoever looks closely learns faster."
+   },
+   "lore": {
+    "de": "Erfahrung kommt vom Entdecken, Kämpfen und Erkunden. Nicht vom Bauen.",
+    "en": "Experience comes from discovering, fighting and exploring. Not from building."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Neugier",
+      "en": "Curiosity"
+     },
+     "text": {
+      "de": "Entdeckungen geben 10 % mehr Erfahrung.",
+      "en": "Discoveries give 10 percent more experience."
+     }
+    },
+    {
+     "name": {
+      "de": "Wissbegier",
+      "en": "Inquisitive"
+     },
+     "text": {
+      "de": "Entdeckungen geben 20 % mehr Erfahrung.",
+      "en": "Discoveries give 20 percent more experience."
+     }
+    },
+    {
+     "name": {
+      "de": "Forschergeist",
+      "en": "Researcher's Spirit"
+     },
+     "text": {
+      "de": "Entdeckungen geben 30 % mehr Erfahrung.",
+      "en": "Discoveries give 30 percent more experience."
+     }
+    }
+   ]
+  },
+  {
+   "id": "fusion",
+   "ring": 3,
+   "angle": -19,
+   "from": [
+    "view"
+   ],
+   "icon": "resonance.fusion",
+   "name": {
+    "de": "Fusionssinn",
+    "en": "Fusion Sense"
+   },
+   "hint": {
+    "de": "Zutaten verraten, wozu sie passen.",
+    "en": "Ingredients reveal what they fit with."
+   },
+   "lore": {
+    "de": "Ein falsches Paar kostet nichts. Ein richtiges bleibt für immer im Buch.",
+    "en": "A wrong pair costs nothing. A right one stays in the book forever."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Ahnung",
+      "en": "Hunch"
+     },
+     "text": {
+      "de": "Am Altar glimmt eine Zutat, wenn sie zu einem unentdeckten Rezept gehört.",
+      "en": "At the altar an ingredient glimmers if it belongs to an undiscovered recipe."
+     }
+    },
+    {
+     "name": {
+      "de": "Gespür",
+      "en": "Instinct"
+     },
+     "text": {
+      "de": "Je Zutat steht die Zahl der noch offenen Rezepte dabei.",
+      "en": "Each ingredient shows the number of recipes still open."
+     }
+    }
+   ]
   },
   {
    "id": "echo",
    "ring": 3,
-   "angle": -19,
+   "angle": 19,
    "from": [
-    "trace"
+    "eager"
    ],
-   "ranks": 2,
+   "icon": "resonance.echo",
    "name": {
-    "de": "Echo",
-    "en": "Echo"
+    "de": "Langes Echo",
+    "en": "Long Echo"
    },
-   "base": {
-    "de": "Entdeckungen geben mehr Erfahrung.",
-    "en": "Discoveries give more experience."
-   }
+   "hint": {
+    "de": "Was du verlierst, verblasst langsamer, wenn du es kennst.",
+    "en": "What you lose fades more slowly if you know it."
+   },
+   "lore": {
+    "de": "Stirbst du, bleibt ein Zehntel deiner Materie als Echo zurück. Es verblasst mit der Zeit.",
+    "en": "If you die, a tenth of your matter stays behind as an echo. It fades over time."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Nachhall",
+      "en": "Reverb"
+     },
+     "text": {
+      "de": "Das Materie-Echo hält zwei Tage statt einem.",
+      "en": "The matter echo lasts two days instead of one."
+     }
+    },
+    {
+     "name": {
+      "de": "Treues Echo",
+      "en": "True Echo"
+     },
+     "text": {
+      "de": "Drei Tage, und sein Randpfeil zeigt aus jeder Entfernung.",
+      "en": "Three days, and its edge arrow points from any distance."
+     }
+    }
+   ]
   },
   {
-   "id": "whisper",
+   "id": "sight",
    "ring": 3,
    "angle": 0,
    "from": [
-    "trace",
-    "map"
+    "view",
+    "eager"
    ],
-   "ranks": 3,
+   "icon": "resonance.sense",
    "name": {
-    "de": "Flüstern",
-    "en": "Whisper"
+    "de": "Rissblick",
+    "en": "Rift Sight"
    },
-   "base": {
-    "de": "Rissreste geben eine zweite Zeile preis.",
-    "en": "Rift remnants give up a second line."
+   "hint": {
+    "de": "Der Riss sieht mehr als du.",
+    "en": "The rift sees more than you."
    },
-   "kind": "keystone"
-  },
-  {
-   "id": "luck",
-   "ring": 3,
-   "angle": 19,
-   "from": [
-    "map"
+   "lore": {
+    "de": "Wer lange genug hinsieht, sieht, was der Riss sieht: das Verborgene unter und hinter den Dingen.",
+    "en": "Whoever looks long enough sees what the rift sees: the hidden beneath and behind things."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zauber",
+      "en": "Spell"
+     },
+     "text": {
+      "de": "Schaltet den Zauber Rissblick frei (Aura).",
+      "en": "Unlocks the spell Rift Sight (Aura)."
+     }
+    }
    ],
-   "ranks": 2,
-   "name": {
-    "de": "Fundglück",
-    "en": "Finder's Luck"
-   },
-   "base": {
-    "de": "Seltene Materialien zeigen sich öfter.",
-    "en": "Rare materials show more often."
-   }
+   "kind": "keystone",
+   "spell": "rift_sight"
   }
  ]
 }

@@ -78,25 +78,30 @@ class Surface {
 
 const Font = {
   expand(text) { return String(text).toUpperCase().replace(/ß/g, 'SS'); },
-  glyph(ch) { return ch === ' ' ? null : D.font.glyphs[ch] || D.font.glyphs['?']; },
-  width(text) {
+  // runes: letters and digits in the codex's rune script (things not yet discovered)
+  glyph(ch, runes) {
+    if (ch === ' ') return null;
+    if (runes && /[A-Z0-9ÄÖÜ]/.test(ch)) return D.font.runes[ch.codePointAt(0) % D.font.runes.length];
+    return D.font.glyphs[ch] || D.font.glyphs['?'];
+  },
+  width(text, runes = false) {
     let w = 0;
-    for (const ch of Font.expand(text)) { const g = Font.glyph(ch); w += (g ? g[0].length : D.font.spaceW) + D.font.spacing; }
+    for (const ch of Font.expand(text)) { const g = Font.glyph(ch, runes); w += (g ? g[0].length : D.font.spaceW) + D.font.spacing; }
     return Math.max(0, w - D.font.spacing);
   },
-  draw(s, x, y, text, c) {
+  draw(s, x, y, text, c, runes = false) {
     for (const ch of Font.expand(text)) {
-      const g = Font.glyph(ch);
+      const g = Font.glyph(ch, runes);
       if (!g) { x += D.font.spaceW + D.font.spacing; continue; }
       s.stamp(x, y, g, {X: c});
       x += g[0].length + D.font.spacing;
     }
   },
-  wrap(text, width) {
+  wrap(text, width, runes = false) {
     const lines = []; let line = '';
     for (const word of text.split(' ')) {
       const test = (line + ' ' + word).trim();
-      if (Font.width(test) <= width) line = test; else { if (line) lines.push(line); line = word; }
+      if (Font.width(test, runes) <= width) line = test; else { if (line) lines.push(line); line = word; }
     }
     return lines.concat([line]);
   },

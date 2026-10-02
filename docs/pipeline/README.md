@@ -754,7 +754,7 @@ decisions 2026-09-29, each asked with options:
 | View / size | orthographic from the South at **70°**; open book ~380×256 native px at **2×** as its own full menu (everything else hidden) |
 | Clips | open, close, turn forward/back (variant **sanft**, 7 × 100 ms), fast flip both ways, idle (livelier: rift cracks and runes breathe, energy pixels rise, ribbon sways, page corner lifts) |
 | Look | rift artefact: navy leather, bronze corner caps (rivets) and clasp, teal rift crystal in a bevelled bronze medallion with prongs, **glowing energy-charged rift cracks** out of the medallion ending in crystal shards, short cracks on the open book's margins, tooled roots from the corners, stitched seam, glowing rune lines; parchment pages, gilt edges, navy outline |
-| Chapters | table of contents over ten chapters with **coloured tabs** on both page blocks (the game shows each on the side its chapter lies on): Chronik, Wesen, Gefährten, Materialien & Fusionen, Bauformen, Elemente, Zauber, Orte & Spuren, Uralte & Lore, Avatare (last, user). Tabs travel **in perspective** with the page a turn or flip carries across and with the cover while the book opens or closes; the closed book shows all tabs. Spells and avatars (bonds with the Ancients) and their abilities come later |
+| Chapters | table of contents over ten chapters with **coloured tabs** on both page blocks (the game shows each on the side its chapter lies on): Chronik, Wesen, Gefährten, Materialien & Fusionen, Bauformen, Elemente, Rissgeflecht (the energy tree and the spells; "Zauber" until 2026-10-02), Orte & Spuren, Uralte & Lore, Avatare (last, user). Tabs travel **in perspective** with the page a turn or flip carries across and with the cover while the book opens or closes; the closed book shows all tabs. Spells and avatars (bonds with the Ancients) and their abilities come later |
 | Scaling | data-driven (user): a new being, Ancient or chapter plugs in without code; entries are JSON files, the Ancients come from the game's `AncientRegistry`, findings live apart (the save) |
 | Pages | a spread per being ("Pokédex": profile + details); important beings (Ancients) take several spreads of long text; undiscovered things in a rune script, everything else in an own 5×7 pixel font; the element matrix after the user's circle reference, subtly animated |
 
@@ -794,34 +794,47 @@ at other findings than `entries/_progress.json` (a promo clip's state).
 Undiscovered Ancients are concealed: runes and question marks only, no
 portrait; a fragment the player already knows stays readable.
 
-## Energy tree (UI prototype in the Dämmerkodex, started 2026-10-01, review, not integrated)
+## Riftweave: the energy tree and its spells (UI prototype in the Dämmerkodex, started 2026-10-01, review, not integrated)
 
-The A6 energy tree (plan/progression.md §6.1) as pages of the Dämmerkodex,
-on branch `feature/energy-tree-design`. User decisions 2026-10-01: a root
-wheel (element core, six verb branches as sectors, rings as tiers, seam
-nodes on the borders, the Ancients' eight sealed sockets), an overview
+The A6 energy tree (plan/progression.md §6.1), named **Rissgeflecht** (EN
+"Riftweave") by the user, as pages of the Dämmerkodex in the chapter that was
+"Zauber", on branch `feature/energy-tree-design`. User decisions 2026-10-01/02:
+a root wheel (element core, six verb branches as sectors, rings as tiers,
+seam nodes on the borders, the Ancients' eight sealed sockets), an overview
 spread plus one spread per branch, root growth, element imprint, seam nodes
-and a turning ring; look: the overview as a rift across the spread, branch
-spreads as navy cards, painted pixel icons. All node content is example
-content.
+and a rigidly coupled turning ring; named stages instead of ranks, rune
+script for what no root reaches yet, a knowledge line per node, rings opened
+by deeds; spells with their own pages (five casting forms, levelled by use
+plus an ingredient, combined with element, material, other spells and
+companions, plus combos); look: the overview as a rift across the spread,
+all other spreads as navy cards, painted pixel icons. Nodes, stages and
+spells follow the proposal the user sent into the prototype on 2026-10-02;
+their values are start values.
 
 | Part | What |
 |---|---|
-| `tools/blender_pixel/ui/energy_tree/tree.json`, `branches/<id>.json` | The tree as data: rings, seams, the ring's lenses, UI strings and the starting progress; one file per branch (order on the wheel, 7x7 glyph, an imprint line per terrestrial element, nodes with ring, angle in the sector, parents, ranks, de/en name and base text). A new node is one entry, a new branch one file |
-| `tree_model.py` | Loads, checks (ids, parents, neighbours of a seam, every text in every book language) and flattens the data for the view |
-| `icon_kit.py`, `icons/<branch>.py` | Icons as 21x21 **tone maps** (element ramp 1-6 for rift energy, neutral ramp a-e for matter), one drawing function per node; the page colours them by the core's element and the node's state. `icon_kit.py [modules]` writes the contact sheet `build/energy_tree/icons*.png` |
-| `view/raster.js`, `rules.js`, `pages.js`, `overview.js`, `branch.js`, `app.js` | The runtime side, a model for the game's page renderer: a hard-edged pixel surface with the codex font and the C+ ramp (a port of `world_props.ramp`, guarded by `prototype.check_ramp`), the rules apart from all drawing (plain serialisable state, checked intents), the two page kinds, and the book: every book pixel takes its page texel through the frame's UV map and tone, as the codex review does; idle and page-turn clips of the book; pointer input through the same UV map |
+| `tools/blender_pixel/ui/energy_tree/tree.json`, `branches/<id>.json`, `spells/<id>.json` | The data: rings, seams, the ring's lens seats, the core's ranks (stages set → lenses and spell slots), casting forms, roles, the spell level steps (uses and ingredient), UI strings and the starting progress; one file per branch (order on the wheel, glyph, an imprint line per terrestrial element, a deed per ring after the first, nodes with ring, angle, parents, icon, hint, knowledge line, named stages and an optional spell) and one per spell (form, role, source, icon, effect, level texts, imprints, socket, fusion, companion, combo, chain). A new node, branch or spell is one entry or file |
+| `tree_model.py` | Loads, checks (ids, parents, neighbours of a seam, spell sources, the starting progress, every text in every book language and printable in the codex pixel font) and flattens the data for the view |
+| `icon_kit.py`, `icons/<module>.py` | Icons as 21x21 **tone maps** (element ramp 1-6 for rift energy, neutral ramp a-e for matter), one drawing function per icon, referenced from the data as `<module>.<name>`; the page colours them by the core's element and the state. `icon_kit.py [modules]` writes the contact sheet `build/energy_tree/icons*.png`. An icon nothing uses, or a missing one, stops the build |
+| `view/raster.js`, `rules.js`, `pages.js`, `overview.js`, `branch.js`, `spells.js`, `spreads.js`, `app.js` | The runtime side, a model for the game's page renderer: a hard-edged pixel surface with the codex font (rune script included) and the C+ ramp (a port of `world_props.ramp`, checked against it by the snapshot run), the rules apart from all drawing (plain serialisable state, checked intents by id: stages, rings by deeds, the core's rank, the ring, spells with use, level-up, slots and mastery), the page kinds (overview, branch with a stages tab and a knowledge tab, spell index, spell with level / socket / bond / combo tabs), which spread shows what, and the book: every book pixel takes its page texel through the frame's UV map and tone, as the codex review does; idle and page-turn clips of the book; pointer input through the same UV map |
 | `prototype.py` | Builds `build/energy_tree/review.html` (launch config `energy-tree-review`, port 8771) with the data, the page kit's sizes, colours and font, the icons and the book frames |
-| `snapshot.py`, `view/snapshot.js` | Still images of every spread in the open book (`build/energy_tree/snapshots/`), drawn headless by the view's own code in node |
+| `snapshot.py`, `view/snapshot.js` | Still images of every spread in the open book (`build/energy_tree/snapshots/`), drawn headless by the view's own code in node; `--element`, `--lang`, `--tab`, `--spell-tab` |
+
+The codex kit gained the glyphs `; % + × →` (`pixelfont.G`) and the chapter
+`weave` (was `spells`) in `codex.json`.
 
 ```text
 python3 tools/blender_pixel/ui/dusk_codex/build.py --clips static_open idle turn_fwd turn_back   # once: the book (rewrites the tracked master .blend: restore it with git checkout)
 python3 tools/blender_pixel/ui/energy_tree/prototype.py
-python3 tools/blender_pixel/ui/energy_tree/snapshot.py --element frost --lang en
+python3 tools/blender_pixel/ui/energy_tree/snapshot.py --element frost --lang en --tab lore --spell-tab combo
 ```
 
-Checked 2026-10-02: every spread renders in German and English and with
-another element; in the browser a point is spent and taken back through
-the UV hit test, a dormant node and a seam with one branch refuse a point,
-a node with grown children refuses the refund, the ring turns, a branch
-name turns the pages, the core returns to the overview.
+Checked 2026-10-02: all 26 spreads render in German and English and with
+another element; in the browser, through the UV hit test: a stage is spent
+and taken back, a sealed node (ring not opened) and a dormant one refuse a
+point, a deed opens the ring, a seam with one branch refuses, a node with
+grown children refuses the refund, the ring turns, tabs switch, a keystone
+makes its spell known, cast fills the bar, level-up raises it, a full slot
+row or a second spell of one form refuses to equip, the spell's icon leads
+back to its node.
+

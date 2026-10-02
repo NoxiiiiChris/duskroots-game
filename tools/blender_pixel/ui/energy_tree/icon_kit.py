@@ -82,6 +82,27 @@ class Icon:
                 self.px(x + dx, y + dy, "5")
         self.px(x, y, "6")
 
+    def ellipse(self, box: tuple, tone: str) -> None:
+        self.d.ellipse(box, fill=TONES.index(tone))
+
+    def slab(self, box: tuple) -> None:
+        """A stone block lit from the top left: highlight row, light left face, dark right face."""
+        x0, y0, x1, y1 = box
+        self.rect(box, "c")
+        self.rect((x0, y0, x1, y0), "e")
+        self.line([(x0, y0 + 1), (x0, y1)], "d")
+        self.line([(x1, y0 + 1), (x1, y1)], "b")
+
+    def chunk(self, x: int, y: int, w: int = 2) -> None:
+        """A loose stone fragment, w wide and 2 tall."""
+        self.rect((x, y, x + w - 1, y + 1), "c")
+        self.rect((x, y, x + w - 1, y), "d")
+        self.px(x, y, "e")
+
+    def focus(self, x: int, y: int) -> None:
+        """The focus: a floating stone octahedron, 5 wide and 7 tall, lit from the top left, an energy core."""
+        self.rows(x, y, ["  e  ", " ed  ", " edc ", "ed6cb", " dcb ", "  cb ", "  b  "])
+
     def ground(self, x0: int = 2, x1: int = 18, y: int = 18) -> None:
         """The glow on the ground a motif stands on: a shadow line and a shorter deep one below."""
         self.line([(x0, y), (x1, y)], "3")
@@ -126,7 +147,11 @@ def state_tones(state: str) -> dict:
 def branch_icons(only: list[str] | None = None) -> dict:
     """Every icon as tone rows, by "<branch>.<node>" (and "seam.<a>|<b>"): the modules in icons/."""
     out = {}
-    for path in sorted((HERE / "icons").glob("*.py")):
+    modules = sorted((HERE / "icons").glob("*.py"))
+    unknown = set(only or ()) - {path.stem for path in modules}
+    if unknown:
+        raise SystemExit(f"no icon module named {sorted(unknown)} in icons/")
+    for path in modules:
         if only and path.stem not in only:
             continue
         module = importlib.import_module(f"icons.{path.stem}")

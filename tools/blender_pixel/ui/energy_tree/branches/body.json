@@ -13,6 +13,16 @@
   "..X.X..",
   ".X...X."
  ],
+ "deeds": [
+  {
+   "de": "Einen Sturz aus mehr als vier Metern überlebt.",
+   "en": "Survived a fall from more than four meters."
+  },
+  {
+   "de": "Einen Berggipfel erreicht.",
+   "en": "Reached a mountain summit."
+  }
+ ],
  "imprint": {
   "nature": {
    "de": "Erholt Leben, solange du stillstehst.",
@@ -43,102 +53,279 @@
    "from": [
     "core"
    ],
-   "ranks": 1,
+   "icon": "body.pullup",
    "name": {
     "de": "Klimmzug",
     "en": "Pull-up"
    },
-   "base": {
-    "de": "Zieht dich an niedrigen Kanten hoch.",
-    "en": "Pulls you up low ledges."
-   }
+   "hint": {
+    "de": "Manche Kante ist nur einen Griff entfernt.",
+    "en": "Some ledges are only one grip away."
+   },
+   "lore": {
+    "de": "Jeder Klimmzug kostet Rissenergie. Treppen und Wege bleiben der sichere Weg.",
+    "en": "Every pull-up costs rift energy. Stairs and paths remain the safe way."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Niedrige Kante",
+      "en": "Low Ledge"
+     },
+     "text": {
+      "de": "Zieht dich an Kanten bis 1,5 m hoch.",
+      "en": "Pulls you up onto ledges up to 1.5 m high."
+     }
+    },
+    {
+     "name": {
+      "de": "Hohe Kante",
+      "en": "High Ledge"
+     },
+     "text": {
+      "de": "Zieht dich an Kanten bis 2,5 m hoch.",
+      "en": "Pulls you up onto ledges up to 2.5 m high."
+     }
+    },
+    {
+     "name": {
+      "de": "Überhang",
+      "en": "Overhang"
+     },
+     "text": {
+      "de": "Bis 3,5 m, auch an Simsen und Platten.",
+      "en": "Up to 3.5 m, also on cornices and plates."
+     }
+    }
+   ]
   },
   {
-   "id": "swim",
+   "id": "step",
    "ring": 2,
    "angle": -14,
    "from": [
     "pullup"
    ],
-   "ranks": 3,
+   "icon": "body.foot",
    "name": {
-    "de": "Schwimmzug",
-    "en": "Swim Stroke"
+    "de": "Fester Tritt",
+    "en": "Firm Footing"
    },
-   "base": {
-    "de": "Schneller und länger schwimmen.",
-    "en": "Swim faster and longer."
-   }
+   "hint": {
+    "de": "Wasser, Schnee und Sumpf lassen sich lernen.",
+    "en": "Water, snow and swamp can be learned."
+   },
+   "lore": {
+    "de": "Wasser, Schnee und Sumpf bremsen jeden Schritt. Der Körper lernt, damit zu gehen.",
+    "en": "Water, snow and swamp slow every step. The body learns to walk through them."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Furt",
+      "en": "Ford"
+     },
+     "text": {
+      "de": "Im flachen Wasser 70 statt 55 % Tempo.",
+      "en": "In shallow water 70 instead of 55 percent speed."
+     }
+    },
+    {
+     "name": {
+      "de": "Schneeschuh",
+      "en": "Snowshoe"
+     },
+     "text": {
+      "de": "Schnee und Sumpf bremsen nur halb so stark.",
+      "en": "Snow and swamp slow you only half as much."
+     }
+    },
+    {
+     "name": {
+      "de": "Schwimmer",
+      "en": "Swimmer"
+     },
+     "text": {
+      "de": "20 % schneller schwimmen.",
+      "en": "Swim 20 percent faster."
+     }
+    }
+   ]
   },
   {
-   "id": "climb",
+   "id": "fall",
    "ring": 2,
    "angle": 14,
    "from": [
     "pullup"
    ],
-   "ranks": 3,
+   "icon": "body.leap",
    "name": {
-    "de": "Hochzug",
-    "en": "High Pull"
+    "de": "Weicher Fall",
+    "en": "Soft Fall"
    },
-   "base": {
-    "de": "Auch hohe Kanten sind erreichbar.",
-    "en": "High ledges come within reach too."
-   }
+   "hint": {
+    "de": "Fallen ist eine Frage der Landung.",
+    "en": "Falling is a matter of landing."
+   },
+   "lore": {
+    "de": "Ab vier Metern schmerzt der Fall, ab zwölf tötet er. Wasser fängt dich immer auf.",
+    "en": "From four meters the fall hurts, from twelve it kills. Water always catches you."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Abrollen",
+      "en": "Roll Out"
+     },
+     "text": {
+      "de": "Kein Fallschaden bis 5 statt 4 m.",
+      "en": "No fall damage up to 5 instead of 4 m."
+     }
+    },
+    {
+     "name": {
+      "de": "Federn",
+      "en": "Spring"
+     },
+     "text": {
+      "de": "Kein Fallschaden bis 6 m.",
+      "en": "No fall damage up to 6 m."
+     }
+    },
+    {
+     "name": {
+      "de": "Katzenfall",
+      "en": "Cat Fall"
+     },
+     "text": {
+      "de": "Bis 7 m; tödlich erst ab 15 statt 12 m.",
+      "en": "Up to 7 m. Deadly only from 15 instead of 12 m."
+     }
+    }
+   ]
   },
   {
-   "id": "leap",
+   "id": "tough",
    "ring": 3,
    "angle": -19,
    "from": [
-    "swim"
+    "step"
    ],
-   "ranks": 2,
+   "icon": "body.tough",
    "name": {
-    "de": "Sprungkraft",
-    "en": "Leap"
+    "de": "Zähigkeit",
+    "en": "Toughness"
    },
-   "base": {
-    "de": "Höher und weiter springen.",
-    "en": "Jump higher and further."
-   }
+   "hint": {
+    "de": "Ein Körper gewöhnt sich an den Riss.",
+    "en": "A body gets used to the rift."
+   },
+   "lore": {
+    "de": "Leben kehrt zu Hause am schnellsten zurück: in einem Raum mit Tür und Dach.",
+    "en": "Health returns fastest at home: in a room with a door and a roof."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zäh",
+      "en": "Tough"
+     },
+     "text": {
+      "de": "115 statt 100 Leben.",
+      "en": "115 instead of 100 health."
+     }
+    },
+    {
+     "name": {
+      "de": "Unbeugsam",
+      "en": "Unbowed"
+     },
+     "text": {
+      "de": "130 statt 100 Leben.",
+      "en": "130 instead of 100 health."
+     }
+    }
+   ]
+  },
+  {
+   "id": "reserve",
+   "ring": 3,
+   "angle": 19,
+   "from": [
+    "fall"
+   ],
+   "icon": "body.reserve",
+   "name": {
+    "de": "Tiefe Reserve",
+    "en": "Deep Reserve"
+   },
+   "hint": {
+    "de": "Der Riss in dir ist tiefer, als er scheint.",
+    "en": "The rift within you is deeper than it seems."
+   },
+   "lore": {
+    "de": "Rissenergie füllt sich von selbst. Zu Hause doppelt so schnell.",
+    "en": "Rift energy refills by itself. Twice as fast at home."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Reserve",
+      "en": "Reserve"
+     },
+     "text": {
+      "de": "115 statt 100 Rissenergie.",
+      "en": "115 instead of 100 rift energy."
+     }
+    },
+    {
+     "name": {
+      "de": "Quell",
+      "en": "Wellspring"
+     },
+     "text": {
+      "de": "Sie füllt sich in 50 statt 60 Sekunden.",
+      "en": "It refills in 50 instead of 60 seconds."
+     }
+    }
+   ]
   },
   {
    "id": "glide",
    "ring": 3,
    "angle": 0,
    "from": [
-    "swim",
-    "climb"
+    "step",
+    "fall"
    ],
-   "ranks": 3,
+   "icon": "body.glide",
    "name": {
     "de": "Gleiten",
     "en": "Glide"
    },
-   "base": {
-    "de": "Sanftes Sinken: kein Fallschaden.",
-    "en": "A soft sinking: no fall damage."
+   "hint": {
+    "de": "Zwischen Fallen und Fliegen liegt das Sinken.",
+    "en": "Between falling and flying lies sinking."
    },
-   "kind": "keystone"
-  },
-  {
-   "id": "foot",
-   "ring": 3,
-   "angle": 19,
-   "from": [
-    "climb"
+   "lore": {
+    "de": "Der Riss kann dich nicht tragen, aber bremsen. Solange Energie fließt, sinkst du statt zu fallen.",
+    "en": "The rift cannot carry you, but it can slow you. As long as energy flows, you sink instead of falling."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zauber",
+      "en": "Spell"
+     },
+     "text": {
+      "de": "Schaltet den Zauber Gleiten frei (Aura): sanftes Sinken ohne Fallschaden.",
+      "en": "Unlocks the spell Glide (Aura): gentle sinking without fall damage."
+     }
+    }
    ],
-   "ranks": 2,
-   "name": {
-    "de": "Trittfest",
-    "en": "Sure Step"
-   },
-   "base": {
-    "de": "Weniger Tempoverlust in Schnee und Sumpf.",
-    "en": "Less slowdown in snow and swamp."
-   }
+   "kind": "keystone",
+   "spell": "glide"
   }
  ]
 }

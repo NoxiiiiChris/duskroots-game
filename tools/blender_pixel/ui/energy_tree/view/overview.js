@@ -7,7 +7,7 @@ const WHEEL = {ring: 14, radii: [31, 48, 65], glyph: 79, seals: 93, node: 3};
 const WHEEL_ROTATION = 30;   // no branch axis on the spine
 const RIFT = {r: 93, jag: 4, points: 90, rim: ['inkSoft', 'ink', 'burn'], bg: [16, 19, 32]};
 const RIFT_CRACK = {every: 5, spread: 12, min: 6, more: 10};   // short cracks running out into the paper
-const WEDGE_LIFT = 9, GUIDE_LIFT = 16;   // lens sector and guide dots: lifted from the rift's dark
+const WEDGE_LIFT = 9;        // a lens sector: lifted from the rift's dark
 const SEAL_START = 180 / D.ancients.length;   // half a step: no socket on the spine's vertical
 const SEAL_R = 5;
 const CORE_RIM = 2;          // roots leave the core this far outside the ring
@@ -18,6 +18,7 @@ const NODE_HIT = 5, LABEL_PAD = 2;
 const LABEL_RISE = 9, LABEL_MID = 3;   // a name above its anchor, or centred on it beside the rift
 const MARGIN = 4;            // ink texts this far inside the card edge
 const HOVER_GAP = 4;         // the hovered thing's lines below the core line
+const RUNE_NAME = 9;         // letters of an unrevealed name that fit the margin
 
 function wheelRadius(ring) {   // a fractional ring lies between two rings
   const low = Math.floor(ring), r = WHEEL.radii;
@@ -45,7 +46,8 @@ function drawOverview(s, state, view) {
 
   // the sectors the ring's lenses point at, guides
   const turn = ringTurn(state, view), reach = WHEEL.glyph + ICON_HALF + 2;
-  const lensAngles = D.tree.lenses.filter(l => l !== null).map(l => WHEEL_ROTATION + (l + turn) * sector);
+  const lenses = Rules.core(state).lenses;
+  const lensAngles = D.tree.lenses.slice(0, lenses).map(seat => WHEEL_ROTATION + (seat + turn) * sector);
   const wedge = lift(RIFT.bg, WEDGE_LIFT), guide = lift(RIFT.bg, GUIDE_LIFT);
   for (let y = cy - reach; y <= cy + reach; y++) for (let x = cx - reach; x <= cx + reach; x++) {
     const r = Math.hypot(x - cx, y - cy);
@@ -75,7 +77,7 @@ function drawOverview(s, state, view) {
     s.stamp(gx - half, gy - half, branch.glyph, {X: isHover(view, 'branch', 'branch', bi) ? C.text : lit.includes(bi) ? st.base : C.dim});
     hits.push({kind: 'branch', branch: bi, x0: gx - half - 1, y0: gy - half - 1, x1: gx + half + 1, y1: gy + half + 1});
   });
-  drawRingAndCore(s, cx, cy, WHEEL.ring, WHEEL_ROTATION, turn, st);
+  drawRingAndCore(s, cx, cy, WHEEL.ring, WHEEL_ROTATION, turn, lenses, st);
   for (const dir of [-1, 1]) hits.push({kind: 'ring', dir, test: (x, y) => {
     const r = Math.hypot(x - cx, y - cy);
     return r <= WHEEL.ring + 3 && r > WHEEL.ring - 4 && (x - cx) * dir > 0;
@@ -88,7 +90,7 @@ function drawOverview(s, state, view) {
 // A node on the wheel: square, keystone (larger, cut corners) or seam (diamond).
 function drawPip(s, x, y, node, state, st, view) {
   const ns = Rules.nodeState(state, node.id), taken = ns === Rules.TAKEN, h = WHEEL.node;
-  const edge = taken ? st.base : ns === Rules.OPEN ? st.shadow : C.bevel;
+  const edge = taken ? st.base : ns === Rules.OPEN ? st.shadow : ns === Rules.SEALED ? C.bronzeDark : C.border;
   const fill = fresh(node, view) ? st.hot : taken ? st.base : C.outline;
   const body = () => {
     if (node.kind === 'seam') { s.diamond(x, y, h + 1, edge); s.diamond(x, y, h, fill); }
@@ -97,7 +99,7 @@ function drawPip(s, x, y, node, state, st, view) {
       s.rect(x - k, y - k, x + k, y + k, edge); s.rect(x - k + 1, y - k + 1, x + k - 1, y + k - 1, fill);
       for (const sx of [-1, 1]) for (const sy of [-1, 1]) s.px(x + sx * k, y + sy * k, RIFT.bg);
     } else { s.rect(x - h, y - h, x + h, y + h, edge); s.rect(x - h + 1, y - h + 1, x + h - 1, y + h - 1, fill); }
-    if (ns !== Rules.DORMANT) s.px(x, y, taken ? st.hot : st.shadow);
+    if (taken || ns === Rules.OPEN) s.px(x, y, taken ? st.hot : st.shadow);
   };
   if (taken) s.lit(body); else body();
   if (isHover(view, 'node', 'id', node.id)) brackets(s, x, y, h, C.text);
@@ -127,11 +129,12 @@ function drawRiftLabels(s, cx, cy, state, view, st, hits) {
     hits.push({kind: 'branch', branch: bi, x0: tx - LABEL_PAD, y0: ty - LABEL_PAD, x1: tx + w + LABEL_PAD, y1: ty + D.font.height + LABEL_PAD});
   });
   const left = P.card[0] + MARGIN, rightEdge = SPREAD_W - P.card[0] - MARGIN, y = cy + INFO_DROP;
-  Font.draw(s, left, y, ui('CORE_RANK', view, {element: T(D.elementNames[state.element], view), rank: ROMAN[state.coreRank - 1]}), C.inkSoft);
-  const free = ui('FREE', view, {free: state.free});
-  Font.draw(s, rightEdge - Font.width(free), y, free, C.inkSoft);
-  const lines = hoverLines(state, view);
-  lines.forEach((line, k) => Font.draw(s, left, y + (k + 1) * P.line + HOVER_GAP, line, k ? C.inkSoft : st.shadow));
+  Font.draw(s, left, y, ui('CORE_RANK', view, {element: T(D.elementNames[state.element], view), rank: ROMAN[Rules.coreRank(state) - 1]}), C.inkSoft);
+  const right = [ui('FREE', view, {free: state.free}),
+                 ui('KNOWLEDGE', view, {have: Rules.knowledge(state), all: Object.keys(D.tree.nodes).length})];
+  right.forEach((line, k) => Font.draw(s, rightEdge - Font.width(line), y + k * P.line, line, C.inkSoft));
+  const runes = isHover(view, 'node', 'id', view.hover && view.hover.id) && !Rules.revealed(state, view.hover.id);
+  hoverLines(state, view).forEach((line, k) => Font.draw(s, left, y + (k + 1) * P.line + HOVER_GAP, line, k ? C.inkSoft : st.shadow, runes && k === 0));
 }
 
 // Name and state of what the pointer is on, wrapped to the left margin.
@@ -139,8 +142,9 @@ function hoverLines(state, view) {
   const hover = view.hover, width = P.w - RIFT.r - P.card[0] - 2 * MARGIN;
   if (!hover) return [];
   if (hover.kind === 'node') {
-    const node = D.tree.nodes[hover.id];
-    return Font.wrap(T(node.name, view), width).concat([`${Rules.rank(state, node.id)} / ${node.ranks}`]);
+    const node = D.tree.nodes[hover.id];   // a node no root reaches yet: its name stays in runes, on one line
+    if (!Rules.revealed(state, node.id)) return [T(node.name, view).slice(0, RUNE_NAME), '?'];
+    return Font.wrap(T(node.name, view), width).concat([`${Rules.rank(state, node.id)} / ${node.stages.length}`]);
   }
   if (hover.kind === 'seal') {
     const ancient = D.ancients[hover.ancient], bond = state.bondsOpen.includes(ancient.element);

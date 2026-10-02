@@ -1,8 +1,8 @@
 {
- "_notes": "Energy tree (alpha-plan §6.1), prototype data (user 2026-10-01: root wheel, overview spread + one spread per branch, root growth, element imprint, seam nodes, turning ring). The branches live in branches/<id>.json (one file per branch; a new node is one entry there, a new branch one file), node icons in icons/. All names and texts are EXAMPLE CONTENT; the real nodes are asked in A6. Angles are degrees inside a branch's sector; a seam sits on the border between its two branches and grows from the nearest node of each on the ring below. ring_lenses: the turning ring's lens seats as branch steps on the ring (the ring turns as a whole); null is an empty lens socket, drawn at ring_lens_gap.",
+ "_notes": "Riftweave (the energy tree, alpha-plan §6.1): root wheel, overview spread + one spread per branch, root growth, element imprint, seam nodes, turning ring, spells. The branches live in branches/<id>.json (a new node is one entry there, a new branch one file), the spells in spells/<id>.json, the icons in icons/. Nodes, stages and spells follow the proposal the user sent into the prototype on 2026-10-02; values are start values. Angles are degrees inside a branch's sector; a seam sits on the border between its two branches and grows from the nearest node of each on the ring below. ring_lenses: the turning ring's lens seats as branch steps (the ring turns as a whole); core: per rank the stages that must be set, the lenses then active and the spell slots. spell_levels: per step up the effective uses and the ingredient (named only).",
  "title": {
-  "de": "Energiebaum",
-  "en": "Energy Tree"
+  "de": "Rissgeflecht",
+  "en": "Riftweave"
  },
  "rings": 3,
  "seam_ring": 2.5,
@@ -16,10 +16,27 @@
     "de": "Umformen",
     "en": "Reshape"
    },
-   "base": {
-    "de": "Auflösen und Formen in einem Zug.",
-    "en": "Dissolve and shape in one stroke."
-   }
+   "hint": {
+    "de": "Formen und Auflösen in einer Bewegung.",
+    "en": "Shaping and dissolving in one motion."
+   },
+   "lore": {
+    "de": "Formen und Auflösen sind dieselbe Bewegung in zwei Richtungen.",
+    "en": "Shaping and dissolving are the same motion in two directions."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Umformen",
+      "en": "Reshape"
+     },
+     "text": {
+      "de": "Was die Schlinge umschließt, wandert in einem Zug an den Zielort. Kostet Energie wie Auflösen.",
+      "en": "What the loop encloses moves to the target in one stroke. Costs energy like dissolving."
+     }
+    }
+   ],
+   "spell": "reshape"
   },
   {
    "between": [
@@ -30,10 +47,26 @@
     "de": "Splitterstoß",
     "en": "Shard Burst"
    },
-   "base": {
-    "de": "Aufgelöstes schleudert Splitter auf Gegner.",
-    "en": "Dissolved ground hurls shards at enemies."
-   }
+   "hint": {
+    "de": "Gelöste Materie hat Wucht.",
+    "en": "Dissolved matter has force."
+   },
+   "lore": {
+    "de": "Gelöste Materie hat Wucht, bevor sie im Gedächtnis ankommt.",
+    "en": "Dissolved matter has force before it reaches memory."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Splitterstoß",
+      "en": "Shard Burst"
+     },
+     "text": {
+      "de": "Auflösen direkt neben Gegnern schleudert Splitter: Schaden je gelöster Stufe.",
+      "en": "Dissolving right next to enemies hurls shards: damage per dissolved step."
+     }
+    }
+   ]
   },
   {
    "between": [
@@ -41,13 +74,30 @@
     "body"
    ],
    "name": {
-    "de": "Sturmlauf",
-    "en": "Charge"
+    "de": "Rissschild",
+    "en": "Rift Shield"
    },
-   "base": {
-    "de": "Aus dem Sprint trifft der erste Hieb härter.",
-    "en": "Out of a sprint the first slash hits harder."
-   }
+   "hint": {
+    "de": "Den Riss vor sich halten.",
+    "en": "Hold the rift in front of you."
+   },
+   "lore": {
+    "de": "Abwehr ist keine Fokusform. Sie ist der Körper, der den Riss vor sich hält.",
+    "en": "Defense is not a focus form. It is the body holding the rift before it."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Rissschild",
+      "en": "Rift Shield"
+     },
+     "text": {
+      "de": "Gehalten fängt er einen Treffer ab. Im letzten Moment gehoben wirft er den Angreifer zurück.",
+      "en": "Held, it catches a hit. Raised at the last moment, it throws the attacker back."
+     }
+    }
+   ],
+   "spell": "rift_shield"
   },
   {
    "between": [
@@ -55,13 +105,29 @@
     "bind"
    ],
    "name": {
-    "de": "Fährte",
-    "en": "Trail"
+    "de": "Gleichschritt",
+    "en": "In Step"
    },
-   "base": {
-    "de": "Du hältst mit fliehenden Wesen Schritt.",
-    "en": "You keep pace with fleeing beings."
-   }
+   "hint": {
+    "de": "Ein Band wirkt in beide Richtungen.",
+    "en": "A bond works both ways."
+   },
+   "lore": {
+    "de": "Ein Band wirkt in beide Richtungen: Der Gefährte folgt dir, und du gehst leichter.",
+    "en": "A bond works both ways: the companion follows you, and you move more easily."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Gleichschritt",
+      "en": "In Step"
+     },
+     "text": {
+      "de": "Der Gefährte hält bei Sprint, Schwimmen und Gleiten mit. Neben ihm kostet ein Klimmzug die Hälfte.",
+      "en": "The companion keeps up when you sprint, swim and glide. Beside it a pull-up costs half."
+     }
+    }
+   ]
   },
   {
    "between": [
@@ -72,10 +138,27 @@
     "de": "Seelenruf",
     "en": "Soul Call"
    },
-   "base": {
-    "de": "Gebundene Wesen spüren Rissreste auf.",
-    "en": "Bound beings sniff out rift remnants."
-   }
+   "hint": {
+    "de": "Dein Gefährte spürt mehr als du.",
+    "en": "Your companion senses more than you."
+   },
+   "lore": {
+    "de": "Fragment-Wesen tragen einen Splitter eines Uralten in sich. Sie spüren, was ihm gehört.",
+    "en": "Fragment beings carry a shard of an Ancient. They sense what belongs to it."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Seelenruf",
+      "en": "Soul Call"
+     },
+     "text": {
+      "de": "Schickt den Gefährten los. Er spürt den nächsten Rissrest oder die nächste Spur auf.",
+      "en": "Sends the companion off. It tracks down the nearest rift remnant or trace."
+     }
+    }
+   ],
+   "spell": "soul_call"
   },
   {
    "between": [
@@ -83,44 +166,297 @@
     "shape"
    ],
    "name": {
-    "de": "Erinnerte Form",
-    "en": "Remembered Form"
+    "de": "Abdruck",
+    "en": "Imprint Seal"
    },
-   "base": {
-    "de": "Entdeckte Bauformen kosten weniger Materie.",
-    "en": "Discovered shapes cost less matter."
-   }
+   "hint": {
+    "de": "Das Werkzeug erinnert sich.",
+    "en": "The tool remembers."
+   },
+   "lore": {
+    "de": "Das Werkzeug erinnert sich an Materie. Mit Übung erinnert es sich auch an Formen.",
+    "en": "The tool remembers matter. With practice it also remembers shapes."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Abdruck",
+      "en": "Imprint Seal"
+     },
+     "text": {
+      "de": "Merkt sich eine gebaute Form (bis 4 × 4 Felder) und setzt sie an anderer Stelle aus Materie erneut.",
+      "en": "Remembers a built shape (up to 4 by 4 squares) and places it again elsewhere from matter."
+     }
+    }
+   ],
+   "spell": "imprint"
   }
  ],
- "seam_ranks": 1,
  "ring_lenses": [
   0,
   3,
-  null
+  5
  ],
- "ring_lens_gap": 5,
+ "core": [
+  {
+   "at": 0,
+   "lenses": 0,
+   "slots": 2
+  },
+  {
+   "at": 12,
+   "lenses": 1,
+   "slots": 2
+  },
+  {
+   "at": 30,
+   "lenses": 2,
+   "slots": 3
+  },
+  {
+   "at": 55,
+   "lenses": 2,
+   "slots": 4
+  },
+  {
+   "at": 80,
+   "lenses": 3,
+   "slots": 4
+  }
+ ],
+ "forms": [
+  {
+   "id": "burst",
+   "glyph": [
+    "...X...",
+    "X..X..X",
+    ".X.X.X.",
+    "..XXX..",
+    ".X.X.X.",
+    "X..X..X",
+    "...X..."
+   ],
+   "name": {
+    "de": "Stoß",
+    "en": "Burst"
+   },
+   "how": {
+    "de": "Sofort, vom Fokus aus.",
+    "en": "Instant, from the focus."
+   },
+   "mastery": {
+    "de": "10 % weniger Energie je Meisterschaftsstufe.",
+    "en": "10 percent less energy per mastery stage."
+   }
+  },
+  {
+   "id": "drawing",
+   "glyph": [
+    "......X",
+    ".....X.",
+    "..XX.X.",
+    ".X..X..",
+    ".X..X..",
+    "..XX...",
+    "......."
+   ],
+   "name": {
+    "de": "Zeichnung",
+    "en": "Drawing"
+   },
+   "how": {
+    "de": "Mit dem Werkzeug gezogen, wie eine Schlinge oder Linie.",
+    "en": "Drawn with the tool, like a loop or line."
+   },
+   "mastery": {
+    "de": "10 % längere Linie je Stufe.",
+    "en": "10 percent longer line per stage."
+   }
+  },
+  {
+   "id": "aura",
+   "glyph": [
+    "..XXX..",
+    ".X...X.",
+    "X..X..X",
+    "X.XXX.X",
+    "X..X..X",
+    ".X...X.",
+    "..XXX.."
+   ],
+   "name": {
+    "de": "Aura",
+    "en": "Aura"
+   },
+   "how": {
+    "de": "Um dich herum, solange du sie hältst.",
+    "en": "Around you, as long as you hold it."
+   },
+   "mastery": {
+    "de": "10 % längere Dauer je Stufe.",
+    "en": "10 percent longer duration per stage."
+   }
+  },
+  {
+   "id": "call",
+   "glyph": [
+    "X......",
+    "XX..X..",
+    "XXX..X.",
+    "XXX..X.",
+    "XXX..X.",
+    "XX..X..",
+    "X......"
+   ],
+   "name": {
+    "de": "Ruf",
+    "en": "Call"
+   },
+   "how": {
+    "de": "Auf Wesen und Gefährten gerichtet.",
+    "en": "Aimed at beings and companions."
+   },
+   "mastery": {
+    "de": "10 % größere Reichweite je Stufe.",
+    "en": "10 percent greater range per stage."
+   }
+  },
+  {
+   "id": "seal",
+   "glyph": [
+    "..XXX..",
+    ".X.X.X.",
+    "X..X..X",
+    "XXXXXXX",
+    "X..X..X",
+    ".X.X.X.",
+    "..XXX.."
+   ],
+   "name": {
+    "de": "Siegel",
+    "en": "Seal"
+   },
+   "how": {
+    "de": "An einem Ort platziert, bleibt dort.",
+    "en": "Placed at a spot, it stays there."
+   },
+   "mastery": {
+    "de": "Ein zweites Siegel gleichzeitig ab Stufe III, ein drittes ab V.",
+    "en": "A second seal at the same time from stage III, a third from V."
+   }
+  }
+ ],
+ "roles": {
+  "movement": {
+   "de": "Bewegung",
+   "en": "Movement"
+  },
+  "area": {
+   "de": "Fläche",
+   "en": "Area"
+  },
+  "form": {
+   "de": "Je Form",
+   "en": "By form"
+  },
+  "control": {
+   "de": "Kontrolle",
+   "en": "Control"
+  },
+  "sense": {
+   "de": "Wahrnehmung",
+   "en": "Perception"
+  },
+  "build": {
+   "de": "Bau",
+   "en": "Building"
+  },
+  "defence": {
+   "de": "Abwehr",
+   "en": "Defense"
+  }
+ },
+ "spell_levels": [
+  {
+   "uses": 25,
+   "cost": {
+    "de": "3 Rift-Essenz.",
+    "en": "3 rift essence."
+   }
+  },
+  {
+   "uses": 75,
+   "cost": {
+    "de": "6 Rift-Essenz und eine Fragment-Zutat (Glimmender Splitter, Frostdaune oder Sedimentkern).",
+    "en": "6 rift essence and a fragment ingredient (Glimmering Shard, Frost Down or Sediment Core)."
+   }
+  },
+  {
+   "uses": 150,
+   "cost": {
+    "de": "10 Rift-Essenz und 20 Einheiten eines verfeinerten Materials, das zum Zauber passt.",
+    "en": "10 rift essence and 20 units of a refined material that fits the spell."
+   }
+  },
+  {
+   "uses": 300,
+   "cost": {
+    "de": "15 Rift-Essenz und ein Zaubersplitter (Weltfund).",
+    "en": "15 rift essence and a spell shard (world find)."
+   }
+  }
+ ],
  "progress": {
-  "_notes": "Starting state of the prototype (the save later): per-player, serialisable.",
-  "core_rank": 2,
+  "_notes": "Starting state of the prototype (the save later): per player, serialisable. deeds: the highest open ring per branch.",
   "free_points": 6,
   "ring_turn": 0,
   "bonds_open": [
    "nature"
   ],
   "taken": {
-   "shape.stairs": 1,
-   "shape.ramp": 3,
-   "shape.wall": 2,
+   "shape.reach": 2,
+   "shape.lasso": 1,
+   "shape.forms": 2,
    "shape.bridge": 1,
    "dissolve.cut": 1,
-   "dissolve.wide": 2,
-   "fight.strike": 1,
+   "dissolve.harvest": 2,
+   "fight.blade": 2,
    "body.pullup": 1,
-   "body.climb": 1,
+   "body.fall": 1,
    "resonance.sense": 1,
-   "resonance.map": 1,
+   "resonance.view": 1,
    "seam.shape|dissolve": 1
-  }
+  },
+  "deeds": {
+   "shape": 3,
+   "dissolve": 2,
+   "fight": 2,
+   "body": 2,
+   "bind": 1,
+   "resonance": 2
+  },
+  "spells": {
+   "rift_bridge": {
+    "level": 2,
+    "uses": 40
+   },
+   "reshape": {
+    "level": 1,
+    "uses": 5
+   },
+   "ember_breath": {
+    "level": 1,
+    "uses": 10
+   },
+   "light_seed": {
+    "level": 1,
+    "uses": 0
+   }
+  },
+  "equipped": [
+   "rift_bridge",
+   "light_seed"
+  ]
  },
  "strings": {
   "FREE": {
@@ -130,6 +466,10 @@
   "CORE_RANK": {
    "de": "{element} · {rank}",
    "en": "{element} · {rank}"
+  },
+  "KNOWLEDGE": {
+   "de": "Wissen {have} / {all}",
+   "en": "Lore {have} / {all}"
   },
   "KIND_node": {
    "de": "Knoten",
@@ -151,13 +491,29 @@
    "de": "Ring {ring}",
    "en": "Ring {ring}"
   },
-  "RANK": {
-   "de": "Rang {rank} / {ranks}",
-   "en": "Rank {rank} / {ranks}"
+  "STAGE": {
+   "de": "Stufe {rank} / {stages}",
+   "en": "Stage {rank} / {stages}"
   },
-  "BASE": {
-   "de": "Grund",
-   "en": "Base"
+  "TAB_STAGES": {
+   "de": "Stufen",
+   "en": "Stages"
+  },
+  "TAB_LORE": {
+   "de": "Wissen",
+   "en": "Lore"
+  },
+  "HINT": {
+   "de": "Hinweis",
+   "en": "Hint"
+  },
+  "LORE": {
+   "de": "Wissen",
+   "en": "Lore"
+  },
+  "DEED": {
+   "de": "Ring {ring} öffnet sich durch:",
+   "en": "Ring {ring} opens by:"
   },
   "IMPRINT": {
    "de": "Prägung · {element}",
@@ -182,6 +538,126 @@
   "TAKE": {
    "de": "Setzen",
    "en": "Spend"
+  },
+  "TO_SPELL": {
+   "de": "Zum Zauber",
+   "en": "To the spell"
+  },
+  "SPELLS": {
+   "de": "Zauber",
+   "en": "Spells"
+  },
+  "SPELL_BOOK": {
+   "de": "Zauberbuch",
+   "en": "Spell book"
+  },
+  "SLOTS": {
+   "de": "Plätze",
+   "en": "Slots"
+  },
+  "MASTERY": {
+   "de": "Meisterschaft",
+   "en": "Mastery"
+  },
+  "LEVEL": {
+   "de": "Stufe {level} / {max}",
+   "en": "Level {level} / {max}"
+  },
+  "USES": {
+   "de": "Einsätze {uses} / {needed}",
+   "en": "Uses {uses} / {needed}"
+  },
+  "NEXT_LEVEL": {
+   "de": "Nächste Stufe",
+   "en": "Next level"
+  },
+  "COST": {
+   "de": "Zutat",
+   "en": "Ingredient"
+  },
+  "MAX_LEVEL": {
+   "de": "Höchste Stufe erreicht.",
+   "en": "Highest level reached."
+  },
+  "CAST": {
+   "de": "Wirken",
+   "en": "Cast"
+  },
+  "LEVEL_UP": {
+   "de": "Aufstieg",
+   "en": "Level up"
+  },
+  "EQUIP": {
+   "de": "Ausrüsten",
+   "en": "Equip"
+  },
+  "UNEQUIP": {
+   "de": "Ablegen",
+   "en": "Unequip"
+  },
+  "IN_ELEMENT_MODE": {
+   "de": "Liegt im Element-Modus des Werkzeugs.",
+   "en": "Lies in the tool's Element mode."
+  },
+  "TAB_LEVEL": {
+   "de": "Stufe",
+   "en": "Level"
+  },
+  "TAB_SOCKET": {
+   "de": "Sockel",
+   "en": "Socket"
+  },
+  "TAB_BOND": {
+   "de": "Bund",
+   "en": "Bond"
+  },
+  "TAB_COMBO": {
+   "de": "Kombo",
+   "en": "Combo"
+  },
+  "SOCKET": {
+   "de": "Sockel",
+   "en": "Socket"
+  },
+  "FUSION": {
+   "de": "Verschmelzung",
+   "en": "Fusion"
+  },
+  "COMPANION": {
+   "de": "Gefährte",
+   "en": "Companion"
+  },
+  "COMBO": {
+   "de": "Abfolge",
+   "en": "Sequence"
+  },
+  "CHAIN": {
+   "de": "Kette",
+   "en": "Chain"
+  },
+  "SOURCE_node": {
+   "de": "Aus dem Geflecht",
+   "en": "From the weave"
+  },
+  "SOURCE_element": {
+   "de": "Aus dem Kern",
+   "en": "From the core"
+  },
+  "SOURCE_find": {
+   "de": "Weltfund",
+   "en": "World find"
+  },
+  "UNKNOWN_node": {
+   "de": "Ein Knoten im Geflecht schaltet diesen Zauber frei.",
+   "en": "A node in the weave unlocks this spell."
+  },
+  "UNKNOWN_element": {
+   "de": "Dieser Zauber gehört einem anderen Element.",
+   "en": "This spell belongs to another element."
+  },
+  "UNKNOWN_find": {
+   "de": "Irgendwo in der Welt liegt ein Zaubersplitter.",
+   "en": "Somewhere in the world lies a spell shard."
   }
  }
 }

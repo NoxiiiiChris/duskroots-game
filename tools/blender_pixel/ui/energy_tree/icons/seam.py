@@ -5,22 +5,12 @@ from icon_kit import Icon
 BLOCK_TOP, BLOCK_BOTTOM = 7, 13
 
 
-def _ground(i: Icon, x0: int = 6, x1: int = 14, y: int = 15) -> None:
-    """The ground glow, kept inside the seam's diamond."""
-    i.ground(x0, x1, y)
-
-
 def _block_half(i: Icon, x0: int, x1: int) -> None:
     """The solid half of the Shape branch's stone block."""
     i.rect((x0, BLOCK_TOP, x1, BLOCK_BOTTOM), "c")
     i.rect((x0, BLOCK_TOP, x1, BLOCK_TOP + 1), "e")
     i.line([(x0, BLOCK_TOP + 2), (x0, BLOCK_BOTTOM)], "d")
     i.line([(x0 + 1, BLOCK_BOTTOM), (x1, BLOCK_BOTTOM)], "b")
-
-
-def _figure(i: Icon, x: int, y: int) -> None:
-    """The player: a compact dark body with a round head, running right."""
-    i.rows(x, y, ["  dcb", "  ccb", "  cbb", " cccb", " ccb ", " ccb ", " ccb ", "c   b", "c   b"])
 
 
 def reshape(i: Icon) -> None:
@@ -30,7 +20,7 @@ def reshape(i: Icon) -> None:
     i.arc((4, 4, 16, 16), 195, 350, "4")   # the particles curving round to re-form it
     i.px(16, 10, "3")
     i.rows(3, 8, ["5 ", "65"])
-    _ground(i)
+    i.ground(6, 14, 15)
 
 
 def shard_burst(i: Icon) -> None:
@@ -45,18 +35,17 @@ def shard_burst(i: Icon) -> None:
     i.rows(9, 12, [" 6 ", "565", " 5 "])
 
 
-def charge(i: Icon) -> None:
-    _figure(i, 6, 5)
+def rift_shield(i: Icon) -> None:
+    i.poly([(7, 5), (13, 5), (16, 10), (13, 15), (7, 15), (4, 10)], "c")   # the rim
+    i.line([(4, 10), (7, 5), (13, 5)], "e")
+    i.line([(4, 10), (7, 15)], "d")
+    i.line([(16, 10), (13, 15), (7, 15)], "b")
     i.outline()
-    i.px(8, 9, "5")   # the glowing cracks
-    i.px(9, 6, "5")
-    i.line([(2, 9), (5, 9)], "3")   # the streak behind
-    i.line([(3, 11), (5, 11)], "2")
-    i.line([(4, 7), (5, 7)], "4")
-    i.arc((5, 5, 15, 15), -60, 60, "5")   # the slash crescent in front
-    i.arc((4, 4, 16, 16), -40, 40, "4")
-    i.px(15, 10, "6")
-    i.px(16, 10, "6")
+    i.poly([(8, 7), (12, 7), (14, 10), (12, 13), (8, 13), (6, 10)], "4")   # the energy fill
+    i.line([(6, 10), (8, 7), (12, 7)], "5")
+    i.line([(14, 10), (12, 13), (8, 13)], "3")
+    i.px(9, 8, "6")
+    i.rows(17, 8, ["5", " ", "6", " ", "5"])   # the impact tick on the right side
 
 
 def trail(i: Icon) -> None:
@@ -96,8 +85,8 @@ def remembered(i: Icon) -> None:
     for y in (9, 11):
         i.px(15, y, "5")
     i.px(13, 10, "3")
-    _ground(i)
+    i.ground(6, 14, 15)
 
 
-ICONS = {"shape|dissolve": reshape, "dissolve|fight": shard_burst, "fight|body": charge,
+ICONS = {"shape|dissolve": reshape, "dissolve|fight": shard_burst, "fight|body": rift_shield,
          "body|bind": trail, "bind|resonance": soul_call, "resonance|shape": remembered}

@@ -3,7 +3,6 @@ from icon_kit import Icon
 
 
 FOX = [" b     b ", " cc   cc ", "dcccccccb", "dccacaccb", "ccccccccb", " bcccccb ", "  bbbbb  "]
-SLIME = ["   dcc  ", " dccccc ", "dccacacb", "cccccccb", " bbbbbb "]
 PAW = ["    dcc dcc    ", "    ccb ccb    ", "dcc cbb cbb dcc", "ccb         ccb", "cbb         cbb",
        "               ", "    dcccccc    ", "   dcccccccb   ", "   dcccccccb   ", "   ccccccccb   ",
        "    bbbbbbb    "]
@@ -48,17 +47,21 @@ def bond(i: Icon) -> None:
     i.px(17, 15, "5")
 
 
-def pack(i: Icon) -> None:
-    i.rows(1, 9, FOX)
-    i.rows(12, 10, SLIME)
-    i.outline()
-    i.arc((5, 3, 15, 13), 200, 340, "4")     # one thread between the two
-    i.arc((5, 3, 15, 13), 240, 300, "5")
-    i.px(10, 3, "6")
-    i.px(5, 7, "5")
-    i.px(15, 8, "5")
-    i.ground()
-    i.spark(18, 3)
+def quick(i: Icon) -> None:
+    loops = ((4, 7, 18, 11), (4, 10, 18, 14))
+    for box in loops:                     # the loops' far ends, slipping behind the creature
+        i.arc(box, 190, 225, "3")
+        i.arc(box, 315, 350, "3")
+    i.rows(7, 5, FOX)
+    i.outline(only="abcde")
+    for box in loops:                     # their near halves, tight round it
+        i.arc(box, 0, 180, "4")
+        i.arc(box, 110, 160, "5")
+    i.px(5, 10, "6")
+    i.px(18, 12, "6")
+    for y, tone in ((7, "3"), (10, "4"), (13, "3")):   # motion ticks
+        i.line([(1, y), (2, y)], tone)
+    i.ground(5, 17, 18)
 
 
 def gift(i: Icon) -> None:
@@ -72,4 +75,4 @@ def gift(i: Icon) -> None:
     i.ground(3, 17, 19)
 
 
-ICONS = {"circle": circle, "calm": calm, "lure": lure, "bond": bond, "pack": pack, "gift": gift}
+ICONS = {"circle": circle, "quick": quick, "calm": calm, "bond": bond, "gift": gift, "lure": lure}

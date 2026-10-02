@@ -2,13 +2,6 @@
 from icon_kit import Icon
 
 
-def _pressed(i: Icon, x: int, y: int, rows: list[str]) -> None:
-    """A shape pressed into stone: its dark bed ringed by a glowing rim."""
-    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        i.rows(x + dx, y + dy, [r.replace("b", "4") for r in rows])
-    i.rows(x, y, rows)
-
-
 def sense(i: Icon) -> None:
     i.poly([(4, 10), (8, 7), (12, 7), (16, 10), (12, 13), (8, 13)], "c")   # eye-shaped shard
     i.line([(4, 10), (8, 7), (12, 7)], "e")
@@ -22,17 +15,13 @@ def sense(i: Icon) -> None:
     i.arc((1, 1, 19, 19), 65, 115, "3")
 
 
-def trace(i: Icon) -> None:
-    i.rect((2, 2, 18, 17), "c")   # the stone slab
-    i.rect((2, 2, 18, 3), "e")
-    i.line([(2, 4), (2, 17)], "d")
-    i.line([(18, 4), (18, 17)], "b")
-    i.line([(3, 17), (18, 17)], "b")
+def eager(i: Icon) -> None:
+    i.rows(2, 10, ["ed             dc", "edddd       ddddc", "edcccddd dddcccdc", "ddddddddbddddddcc",
+                   "dcccccccbcccccccb", " bbbbbbbbbbbbbbb "])   # the open book, a line of script on each page
     i.outline()
-    _pressed(i, 5, 5, ["bb  bbb  bb", "bb  bbb  bb", " bbbbbbbbb ", " bbbbbbbbb ", "  bbbbbbb  ",
-                       "  bbbbbbb  ", "  bbbbbbb  ", "   bbbbb   ", "   bbbbb   ", "    bbb    "])
-    i.ground()
-    i.spark(16, 5)
+    i.rows(10, 9, ["3", "4", "5", "4"])   # the glow rising out of the fold
+    i.spark(10, 6)
+    i.ground(4, 16, 18)
 
 
 def map_sight(i: Icon) -> None:
@@ -61,17 +50,19 @@ def echo(i: Icon) -> None:
         i.arc((5 - r, 10 - r, 5 + r, 10 + r), -50, 50, tone)
 
 
-def whisper(i: Icon) -> None:
-    i.poly([(10, 2), (13, 6), (13, 12), (10, 16), (7, 12), (7, 6)], "c")   # the floating shard
-    i.line([(10, 2), (7, 6), (7, 12)], "e")
-    i.line([(8, 6), (8, 12)], "d")
-    i.line([(13, 6), (13, 12), (10, 16)], "b")
+CRUCIBLE = ["edddddc", "d     c", "dcccccb", "dcccccb", " ccccb ", "  bbb  "]   # its content row left open
+
+
+def fusion(i: Icon) -> None:
+    i.rows(2, 10, CRUCIBLE)
+    i.rows(3, 11, ["bbbbb"])              # the cold ore in the left bowl
+    i.rows(12, 10, CRUCIBLE)
+    i.rows(13, 11, ["45654"])             # the glowing melt in the right bowl
     i.outline()
-    i.rows(10, 5, ["5", "6", "5", "4", "5", "6", "4"])   # the light vein inside
-    i.rows(15, 3, ["55 ", "   ", "555", "   ", " 44"])   # rune dashes drifting out
-    i.rows(2, 9, [" 55", "   ", "44 "])
-    i.ground(6, 14, 18)
-    i.spark(3, 4)
+    i.spark(10, 11)                       # the glint between the two
+    i.rows(9, 7, [" 3 ", "   ", " 4 "])   # the heat rising over it
+    i.rows(14, 7, [" 3", "4 "])
+    i.ground(2, 18, 17)
 
 
 def luck(i: Icon) -> None:
@@ -93,4 +84,4 @@ def luck(i: Icon) -> None:
     i.spark(3, 7)
 
 
-ICONS = {"sense": sense, "trace": trace, "map": map_sight, "echo": echo, "whisper": whisper, "luck": luck}
+ICONS = {"luck": luck, "map": map_sight, "eager": eager, "fusion": fusion, "echo": echo, "sense": sense}

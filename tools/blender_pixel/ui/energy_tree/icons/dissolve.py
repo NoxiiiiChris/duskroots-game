@@ -2,54 +2,49 @@
 from icon_kit import Icon
 
 
-def _block(i: Icon, box: tuple) -> None:
-    """A stone block lit from the top left: highlight row, light left face, dark right face."""
-    x0, y0, x1, y1 = box
-    i.rect(box, "c")
-    i.rect((x0, y0, x1, y0), "e")
-    i.line([(x0, y0 + 1), (x0, y1)], "d")
-    i.line([(x1, y0 + 1), (x1, y1)], "b")
-
-
-def _chunk(i: Icon, x: int, y: int, w: int = 2) -> None:
-    """A loose stone fragment, w wide and 2 tall."""
-    i.rect((x, y, x + w - 1, y + 1), "c")
-    i.rect((x, y, x + w - 1, y), "d")
-    i.px(x, y, "e")
-
-
 def cut(i: Icon) -> None:
-    _block(i, (3, 8, 17, 16))
-    _chunk(i, 7, 4)
-    _chunk(i, 12, 2)
+    i.slab((3, 8, 17, 16))
+    i.chunk(7, 4)
+    i.chunk(12, 2)
     i.outline()
     i.rows(9, 8, ["363", "363", "353", "353", "252", "242", " 4 ", " 3 "])   # the cut, white-hot at the lip
     i.ground()
     i.spark(16, 5)
 
 
-def wide(i: Icon) -> None:
-    _block(i, (2, 10, 18, 16))
+def harvest(i: Icon) -> None:
+    i.slab((2, 9, 8, 16))   # the stump
+    i.rows(2, 9, ["eeeeeee", "edddddb"])   # its cut face
+    i.line([(6, 12), (6, 16)], "b")   # the bark
+    i.rows(1, 16, ["c"])   # the roots
+    i.rows(9, 16, ["c"])
+    i.slab((10, 12, 18, 16))   # the log
+    i.rows(16, 13, ["ed", "dc", "cb"])   # its end grain
+    i.rows(12, 10, ["dcc", "cbb"])   # the rock chunk on it
+    i.chunk(4, 6)
+    i.chunk(15, 7)
     i.outline()
-    i.rect((4, 10, 16, 10), "3")
-    i.rect((4, 11, 16, 11), "2")
-    i.rect((4, 12, 16, 12), "4")
-    i.rows(7, 12, ["5556555"])
-    i.px(6, 8, "4")
+    for x, y, tone in ((6, 4, "4"), (8, 3, "5"), (12, 4, "5"), (14, 5, "4")):   # fragments turning to energy
+        i.px(x, y, tone)
     i.ground()
-    i.spark(16, 6)
+    i.spark(10, 2)
 
 
-def fine(i: Icon) -> None:
-    _block(i, (3, 12, 17, 16))
-    _block(i, (3, 6, 17, 7))
+def sieve(i: Icon) -> None:
+    i.slab((2, 13, 18, 16))
+    for x, y in ((2, 3), (15, 2), (2, 9), (17, 7), (5, 11), (14, 11)):   # the crumbs falling
+        i.px(x, y, "d")
+        i.px(x + 1, y, "c")
+    i.px(6, 6, "c")
+    i.px(16, 5, "c")
     i.outline()
-    i.line([(5, 9), (15, 9)], "3")
-    i.line([(4, 10), (16, 10)], "5")
-    for x in (7, 10, 13):
-        i.px(x, 10, "6")
+    i.poly([(10, 2), (14, 7), (10, 12), (6, 7)], "4")   # the essence crystal
+    i.line([(6, 7), (10, 2), (14, 7)], "5")
+    i.line([(6, 7), (10, 12)], "3")
+    i.rows(9, 4, ["66", "6"])
+    i.line([(5, 13), (15, 13)], "3")
+    i.px(10, 12, "5")
     i.ground()
-    i.spark(16, 2)
 
 
 def tunnel(i: Icon) -> None:
@@ -67,28 +62,23 @@ def tunnel(i: Icon) -> None:
     i.spark(16, 3)
 
 
-def siphon(i: Icon) -> None:
-    for x, y in ((2, 2), (15, 2), (16, 15), (2, 15)):   # the big fragments far out
-        _chunk(i, x, y, 3)
-        i.px(x, y + 2, "c")
-        i.px(x + 1, y + 2, "b")
-    for x, y in ((6, 6), (13, 4), (14, 13), (5, 14)):   # the small ones nearly in
-        i.px(x, y, "d")
-        i.px(x + 1, y, "c")
+def fine(i: Icon) -> None:
+    i.slab((3, 12, 17, 16))
+    i.slab((3, 6, 17, 7))
     i.outline()
-    i.arc((5, 4, 15, 14), 180, 320, "4")
-    i.arc((5, 6, 15, 16), 0, 140, "4")
-    i.arc((2, 3, 16, 17), 230, 320, "3")
-    i.arc((4, 3, 18, 17), 50, 140, "3")
-    i.disc((10, 10), 2, "5")
-    i.rows(9, 9, ["565", "666", "565"])
+    i.line([(5, 9), (15, 9)], "3")
+    i.line([(4, 10), (16, 10)], "5")
+    for x in (7, 10, 13):
+        i.px(x, 10, "6")
+    i.ground()
+    i.spark(16, 2)
 
 
 def burst(i: Icon) -> None:
-    _block(i, (2, 12, 18, 16))
-    _chunk(i, 4, 6)
-    _chunk(i, 9, 2, 3)
-    _chunk(i, 14, 6)
+    i.slab((2, 12, 18, 16))
+    i.chunk(4, 6)
+    i.chunk(9, 2, 3)
+    i.chunk(14, 6)
     i.outline()
     i.line([(10, 12), (7, 16)], "3")
     i.line([(10, 12), (13, 16)], "3")
@@ -100,4 +90,4 @@ def burst(i: Icon) -> None:
     i.ground()
 
 
-ICONS = {"cut": cut, "wide": wide, "fine": fine, "tunnel": tunnel, "siphon": siphon, "burst": burst}
+ICONS = {"cut": cut, "harvest": harvest, "sieve": sieve, "tunnel": tunnel, "fine": fine, "burst": burst}

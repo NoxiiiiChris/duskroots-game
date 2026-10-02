@@ -1,0 +1,16 @@
+{
+ "name": {
+  "de": "Glutatem",
+  "en": "Ember Breath"
+ },
+ "form": "burst",
+ "role": "area",
+ "source": {
+  "element": "flame"
+ },
+ "icon": "spell.ember_breath",
+ "text": {
+  "de": "Brennt Bewuchs weg, härtet Lehm zu Ziegel, setzt in Brand.",
+  "en": "Burns away vegetation, hardens clay into brick, sets on fire."
+ }
+}

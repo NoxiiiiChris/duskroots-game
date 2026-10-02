@@ -13,6 +13,16 @@
   ".X.X...",
   "X...X.."
  ],
+ "deeds": [
+  {
+   "de": "Zehn Wesen besiegt.",
+   "en": "Ten beings defeated."
+  },
+  {
+   "de": "Ein Fragment-Wesen besiegt (Glutkäfer, Eisschnepfe oder Kiesel-Molch).",
+   "en": "Defeated a fragment being (Ember Beetle, Frost Snipe or Pebble Newt)."
+  }
+ ],
  "imprint": {
   "nature": {
    "de": "Hiebe schlagen Wurzeln: Gegner hängen fest.",
@@ -37,108 +47,301 @@
  },
  "nodes": [
   {
-   "id": "strike",
+   "id": "blade",
    "ring": 1,
    "angle": 0,
    "from": [
     "core"
    ],
-   "ranks": 1,
+   "icon": "fight.strike",
    "name": {
-    "de": "Dritter Hieb",
-    "en": "Third Strike"
+    "de": "Klinge",
+    "en": "Blade"
    },
-   "base": {
-    "de": "Die Kombo bekommt einen dritten Schlag.",
-    "en": "The combo gains a third strike."
+   "hint": {
+    "de": "Der Fokus kann schneiden.",
+    "en": "The focus can cut."
+   },
+   "lore": {
+    "de": "Die Klinge ist die erste Form des Fokus: schnell, nah, für einzelne Gegner.",
+    "en": "The blade is the first form of the focus: fast, close, for single enemies."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Geschärft",
+      "en": "Sharpened"
+     },
+     "text": {
+      "de": "Der Hieb der Klinge trifft mit 26 statt 22 Schaden.",
+      "en": "The Blade's slash hits for 26 instead of 22 damage."
+     }
+    },
+    {
+     "name": {
+      "de": "Dritter Hieb",
+      "en": "Third Slash"
+     },
+     "text": {
+      "de": "Die Zweierkombo bekommt einen dritten Schlag.",
+      "en": "The two-slash combo gets a third strike."
+     }
+    },
+    {
+     "name": {
+      "de": "Gleißend",
+      "en": "Gleaming"
+     },
+     "text": {
+      "de": "Schaden 30, Reichweite 1,9 → 2,3 m.",
+      "en": "Damage 30, range 1.9 to 2.3 m."
+     }
+    }
+   ],
+   "tag": {
+    "de": "Fokusform · Nahkampf",
+    "en": "Focus Form · Melee"
    }
   },
   {
-   "id": "reach",
+   "id": "wedge",
    "ring": 2,
    "angle": -14,
    "from": [
-    "strike"
+    "blade"
    ],
-   "ranks": 3,
-   "name": {
-    "de": "Weite",
-    "en": "Reach"
-   },
-   "base": {
-    "de": "Der Hieb reicht weiter.",
-    "en": "The slash reaches further."
-   }
-  },
-  {
-   "id": "force",
-   "ring": 2,
-   "angle": 14,
-   "from": [
-    "strike"
-   ],
-   "ranks": 3,
+   "icon": "fight.force",
    "name": {
     "de": "Wucht",
     "en": "Force"
    },
-   "base": {
-    "de": "Treffer stoßen Gegner zurück.",
-    "en": "Hits push enemies back."
+   "hint": {
+    "de": "Manches bricht nur unter Gewicht.",
+    "en": "Some things only break under weight."
+   },
+   "lore": {
+    "de": "Was sich einrollt oder verschanzt, gibt einer Klinge nicht nach. Wucht schon.",
+    "en": "What curls up or digs in does not yield to a blade. Force does."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Wuchtform",
+      "en": "Force Form"
+     },
+     "text": {
+      "de": "Der Fokus wird zum Keil: langsam, schwer, trifft im Halbkreis.",
+      "en": "The focus becomes a wedge: slow, heavy, hits in a half circle."
+     }
+    },
+    {
+     "name": {
+      "de": "Erschütterung",
+      "en": "Concussion"
+     },
+     "text": {
+      "de": "Treffer der Wucht lassen taumeln.",
+      "en": "Hits of the Force make targets stagger."
+     }
+    },
+    {
+     "name": {
+      "de": "Brecher",
+      "en": "Breaker"
+     },
+     "text": {
+      "de": "Bricht Deckung, etwa den eingerollten Kiesel-Molch.",
+      "en": "Breaks guard, such as the curled-up Pebble Newt."
+     }
+    }
+   ],
+   "tag": {
+    "de": "Fokusform · Fläche",
+    "en": "Focus Form · Area"
    }
   },
   {
-   "id": "guard",
+   "id": "thread",
+   "ring": 2,
+   "angle": 14,
+   "from": [
+    "blade"
+   ],
+   "icon": "fight.thread",
+   "name": {
+    "de": "Faden",
+    "en": "Thread"
+   },
+   "hint": {
+    "de": "Die Linie, die bindet, kann auch halten.",
+    "en": "The line that binds can also hold."
+   },
+   "lore": {
+    "de": "Der Faden ist dieselbe Linie, mit der du Wesen bindest. Im Kampf hält er sie auf Abstand.",
+    "en": "The thread is the same line you bind beings with. In combat it holds them at a distance."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Fadenform",
+      "en": "Thread Form"
+     },
+     "text": {
+      "de": "Der Fokus wird zur Peitsche mit 4 m Reichweite.",
+      "en": "The focus becomes a whip with 4 m range."
+     }
+    },
+    {
+     "name": {
+      "de": "Fessel",
+      "en": "Shackle"
+     },
+     "text": {
+      "de": "Vom Faden Getroffene sind 2 s verlangsamt.",
+      "en": "Targets hit by the Thread are slowed for 2 s."
+     }
+    },
+    {
+     "name": {
+      "de": "Zug",
+      "en": "Pull"
+     },
+     "text": {
+      "de": "Der Faden zieht kleine Wesen heran.",
+      "en": "The Thread pulls small beings in."
+     }
+    }
+   ],
+   "tag": {
+    "de": "Fokusform · Kontrolle",
+    "en": "Focus Form · Control"
+   }
+  },
+  {
+   "id": "shard",
    "ring": 3,
    "angle": -19,
    "from": [
-    "reach"
+    "wedge"
    ],
-   "ranks": 2,
+   "icon": "fight.shard",
    "name": {
-    "de": "Schild",
-    "en": "Guard"
+    "de": "Splitter",
+    "en": "Shard"
    },
-   "base": {
-    "de": "Ein Rissschild fängt einen Treffer.",
-    "en": "A rift shield catches one hit."
+   "hint": {
+    "de": "Nicht jeder Gegner kommt zu dir.",
+    "en": "Not every enemy comes to you."
+   },
+   "lore": {
+    "de": "Was fliegt oder flieht, holt nur ein Wurf ein.",
+    "en": "What flies or flees is only caught by a throw."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Splitterform",
+      "en": "Shard Form"
+     },
+     "text": {
+      "de": "Der Fokus wirft Risssplitter bis 8 m weit.",
+      "en": "The focus throws rift shards up to 8 m."
+     }
+    },
+    {
+     "name": {
+      "de": "Salve",
+      "en": "Volley"
+     },
+     "text": {
+      "de": "Der Fokus wirft drei Splitter im Fächer.",
+      "en": "The focus throws three shards in a fan."
+     }
+    }
+   ],
+   "tag": {
+    "de": "Fokusform · Fernkampf",
+    "en": "Focus Form · Ranged"
    }
   },
   {
-   "id": "blade",
-   "ring": 3,
-   "angle": 0,
-   "from": [
-    "reach",
-    "force"
-   ],
-   "ranks": 3,
-   "name": {
-    "de": "Rissklinge",
-    "en": "Rift Blade"
-   },
-   "base": {
-    "de": "Geladener Hieb durch mehrere Gegner.",
-    "en": "A charged slash through several enemies."
-   },
-   "kind": "keystone"
-  },
-  {
-   "id": "counter",
+   "id": "breath",
    "ring": 3,
    "angle": 19,
    "from": [
-    "force"
+    "thread"
    ],
-   "ranks": 2,
+   "icon": "fight.breath",
    "name": {
-    "de": "Konter",
-    "en": "Counter"
+    "de": "Ruhiger Atem",
+    "en": "Steady Breath"
    },
-   "base": {
-    "de": "Nach dem Schild trifft der nächste Hieb härter.",
-    "en": "After the shield the next slash hits harder."
-   }
+   "hint": {
+    "de": "Ein ruhiger Fokus schlägt länger.",
+    "en": "A calm focus strikes longer."
+   },
+   "lore": {
+    "de": "Jeder Hieb kostet Rissenergie. Ist sie leer, schweigt der Fokus.",
+    "en": "Every slash costs rift energy. When it is empty, the focus falls silent."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Atem",
+      "en": "Breath"
+     },
+     "text": {
+      "de": "Ein voller Energievorrat reicht für 100 statt 80 Hiebe.",
+      "en": "A full energy supply lasts for 100 instead of 80 slashes."
+     }
+    },
+    {
+     "name": {
+      "de": "Gleichmut",
+      "en": "Composure"
+     },
+     "text": {
+      "de": "Ein voller Energievorrat reicht für 125 Hiebe.",
+      "en": "A full energy supply lasts for 125 slashes."
+     }
+    }
+   ]
+  },
+  {
+   "id": "discharge",
+   "ring": 3,
+   "angle": 0,
+   "from": [
+    "wedge",
+    "thread"
+   ],
+   "icon": "fight.blade",
+   "name": {
+    "de": "Rissentladung",
+    "en": "Rift Discharge"
+   },
+   "hint": {
+    "de": "Gehaltene Kraft will irgendwohin.",
+    "en": "Held power wants to go somewhere."
+   },
+   "lore": {
+    "de": "Energie, die du hältst statt sie zu schlagen, entlädt sich in der Form, die der Fokus gerade trägt.",
+    "en": "Energy you hold instead of striking with discharges in the form the focus currently carries."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zauber",
+      "en": "Spell"
+     },
+     "text": {
+      "de": "Schaltet den Zauber Rissentladung frei (Stoß), der sich nach der aktiven Fokusform richtet.",
+      "en": "Unlocks the spell Rift Discharge (Burst), which follows the active focus form."
+     }
+    }
+   ],
+   "kind": "keystone",
+   "spell": "discharge"
   }
  ]
 }

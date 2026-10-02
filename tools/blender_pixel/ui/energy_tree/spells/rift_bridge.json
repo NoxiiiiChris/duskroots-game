@@ -1,0 +1,72 @@
+{
+ "name": {
+  "de": "Rissbrücke",
+  "en": "Rift Bridge"
+ },
+ "form": "drawing",
+ "role": "movement",
+ "source": {
+  "node": "shape.bridge"
+ },
+ "icon": "shape.bridge",
+ "text": {
+  "de": "Eine gezogene Linie wird zu einer begehbaren Bahn aus Rissenergie: 12 m lang, 20 Sekunden.",
+  "en": "A drawn line becomes a walkable path of rift energy: 12 m long, 20 seconds."
+ },
+ "levels": [
+  {
+   "de": "Die Bahn wird 16 m lang.",
+   "en": "The path becomes 16 m long."
+  },
+  {
+   "de": "Die Bahn hält 30 Sekunden.",
+   "en": "The path lasts 30 seconds."
+  },
+  {
+   "de": "Die Bahn trägt auch Wesen und Gefährten.",
+   "en": "The path also carries beings and companions."
+  },
+  {
+   "de": "Die Bahn bleibt, solange du darauf stehst.",
+   "en": "The path stays as long as you stand on it."
+  }
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Wurzelsteg, hält doppelt so lang.",
+   "en": "Root walkway, lasts twice as long."
+  },
+  "earth": {
+   "de": "Bricht nicht unter Treffern, trägt schwere Wesen.",
+   "en": "Does not break under hits, carries heavy beings."
+  },
+  "water": {
+   "de": "Löscht Feuer, über Wasser schwimmt sie.",
+   "en": "Puts out fire, floats on water."
+  },
+  "flame": {
+   "de": "Glutbahn: verbrennt Gegner, die sie betreten.",
+   "en": "Ember path: burns enemies who step on it."
+  },
+  "frost": {
+   "de": "Über Wasser gezogen friert sie es zu begehbarem Eis, das bis zum Morgen bleibt.",
+   "en": "Drawn over water it freezes it into walkable ice that stays until morning."
+  }
+ },
+ "socket": {
+  "de": "Glas: doppelt so lang, halb so haltbar · Stein: bekommt ein Geländer · Holz: halbe Energiekosten.",
+  "en": "Glass: twice as long, half as durable · Stone: gets a railing · Wood: half the energy cost."
+ },
+ "fusion": {
+  "de": "Mit Abdruck: Stehende Brücke, die Bahn wird aus Materie fest gebaut.",
+  "en": "With Imprint Seal: standing bridge, the path is built firmly from matter."
+ },
+ "companion": {
+  "de": "Fadenfuchs: läuft voraus und verlängert die Bahn um 4 m.",
+  "en": "Threadfox: runs ahead and extends the path by 4 m."
+ },
+ "combo": {
+  "de": "Rissbrücke, dann Rissentladung: die Entladung läuft die ganze Bahn entlang.",
+  "en": "Rift Bridge, then Rift Discharge: the discharge runs along the whole path."
+ }
+}

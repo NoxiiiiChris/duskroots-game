@@ -14,30 +14,24 @@ def pullup(i: Icon) -> None:
     i.spark(17, 9)
 
 
-def swim(i: Icon) -> None:
-    i.rows(2, 11, ["  55    55    55 ", "44  4444  4444  4", "33333333333333333",
-                   "33333333333333333", "22222222222222222", " 222222222222222 "])
-    i.rows(6, 4, ["          dc", "         cc ", "dcc     cc  ", "ccb    cc   ", "cbb   cc    ",
-                  "ccccccccc   ", " bc6ccb     "])
-    i.rows(3, 12, ["bb"])                # the trailing feet under the surface
-    i.outline(only="abcde")
-    i.spark(3, 7)
+def tough(i: Icon) -> None:
+    i.rows(2, 2, ["        dcc      ", "       dcccb     ", "       dcccb     ", "       cccbb     ",
+                  "        cbb      ", "        ccc      ", "    dcccccccccb  ", "   dcc3ccccc3ccb ",
+                  "  dcccc3ccc3ccccb", " dccccccc5cccccb ", " cccccc45654cccbb", " ccccccc454ccccbb",
+                  " ccccc3cc3cc3cccb", " bccc3ccccccc3ccb", " bbbbbbbbbbbbbbb "])   # the bust, its core lit
+    i.outline()                         # the cracks run from the core out to the shoulders
+    i.ground(4, 16, 19)
+    i.spark(17, 4)
 
 
-def climb(i: Icon) -> None:
-    i.rect((12, 2, 18, 17), "c")        # the cliff face
-    i.rect((12, 2, 18, 2), "e")
-    i.line([(12, 3), (12, 17)], "d")
-    i.line([(18, 3), (18, 17)], "b")
-    i.line([(14, 8), (17, 8)], "b")
-    i.line([(13, 13), (16, 13)], "b")
-    i.rows(4, 4, ["    d", "    c", "    c", "    c", "    c", " dccc", " ccbc", " cbbc", "ccccc",
-                  "bc6cb", "bcccb", " bbb ", " b b ", " b b "])
+def reserve(i: Icon) -> None:
+    i.rows(4, 1, ["    edddd    ", "    dcccb    ", "   edcccbb   ", "     dab     ", "     dab     ",
+                  "    daaab    ", "   daaaaab   ", "  d6555554b  ", " e555444444b ", " e544444444b ",
+                  " e444444443b ", " d444443333b ", " d433333332b ", " d333322222b ", " d322222222b ",
+                  " b222222222b ", "  bbbbbbbbb  "])   # the stoppered vial, full to the shoulder
     i.outline()
-    i.ground()
-    i.line([(10, 15), (10, 4)], "4")    # the upward streak
-    i.line([(10, 4), (10, 9)], "5")
-    i.rows(9, 3, [" 6 ", "5 5"])
+    i.ground(5, 15, 19)
+    i.spark(17, 4)
 
 
 def leap(i: Icon) -> None:
@@ -87,4 +81,4 @@ def foot(i: Icon) -> None:
     i.spark(17, 5)
 
 
-ICONS = {"pullup": pullup, "swim": swim, "climb": climb, "leap": leap, "glide": glide, "foot": foot}
+ICONS = {"pullup": pullup, "foot": foot, "leap": leap, "tough": tough, "reserve": reserve, "glide": glide}

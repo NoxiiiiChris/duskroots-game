@@ -1,0 +1,76 @@
+{
+ "name": {
+  "de": "Lockruf",
+  "en": "Lure"
+ },
+ "form": "call",
+ "role": "control",
+ "source": {
+  "node": "bind.lure"
+ },
+ "icon": "bind.lure",
+ "text": {
+  "de": "Ein Ruf, der wilde Wesen in 12 m heranlockt und feindliche drei Sekunden beruhigt.",
+  "en": "A call that lures wild beings within 12 m and calms hostile ones for three seconds."
+ },
+ "levels": [
+  {
+   "de": "Der Ruf reicht 16 m weit.",
+   "en": "The call reaches 16 m."
+  },
+  {
+   "de": "Der Ruf beruhigt fünf Sekunden lang.",
+   "en": "The call calms for five seconds."
+  },
+  {
+   "de": "Der Ruf lockt zwei Wesen.",
+   "en": "The call lures two beings."
+  },
+  {
+   "de": "Beruhigte Wesen greifen die Schlinge nicht an.",
+   "en": "Calmed beings do not attack the loop."
+  }
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Naturwesen folgen dir danach eine Weile.",
+   "en": "Nature beings follow you for a while afterward."
+  },
+  "earth": {
+   "de": "Erdwesen rollen sich aus.",
+   "en": "Earth beings uncurl."
+  },
+  "water": {
+   "de": "Wasserwesen kommen aus dem Wasser.",
+   "en": "Water beings come out of the water."
+  },
+  "flame": {
+   "de": "Flammenwesen lassen von ihrer Beute ab.",
+   "en": "Flame beings let go of their prey."
+  },
+  "frost": {
+   "de": "Frostwesen verlassen ihren Lauerplatz.",
+   "en": "Frost beings leave their lurking place."
+  }
+ },
+ "socket": {
+  "de": "Kein Material-Sockel: Rufe tragen einen Gefährten-Sockel.",
+  "en": "No material socket: Calls carry a companion socket."
+ },
+ "fusion": {
+  "de": "Mit Lichtkeim: Leuchtfeuer, der Keim ruft von selbst alle paar Sekunden.",
+  "en": "With Light Seed: beacon, the seed calls by itself every few seconds."
+ },
+ "companion": {
+  "de": "Moosling: sein Ruf klingt mit, die Reichweite verdoppelt sich.",
+  "en": "Moosling: its call joins in, the range doubles."
+ },
+ "combo": {
+  "de": "Lockruf, dann Schlinge: die erste Schlaufe zählt doppelt.",
+  "en": "Lure, then loop: the first loop counts double."
+ },
+ "chain": {
+  "de": "Faden-Kette: zwei Fadentreffer, dann Lockruf: das Wesen kommt bis vor deine Füße.",
+  "en": "Thread chain: two thread hits, then Lure: the being comes right up to your feet."
+ }
+}

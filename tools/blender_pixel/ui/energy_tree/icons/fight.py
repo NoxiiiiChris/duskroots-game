@@ -1,22 +1,5 @@
-"""Icons of the Fight branch: crescent slashes of rift energy and the rift shield."""
+"""Icons of the Fight branch: crescent slashes of rift energy, the thread, the shards and the calm focus."""
 from icon_kit import Icon
-
-
-def _slab(i: Icon, box: tuple) -> None:
-    """A stone slab lit from the top left."""
-    x0, y0, x1, y1 = box
-    i.rect(box, "c")
-    i.rect((x0, y0, x1, y0), "e")
-    i.line([(x0, y0 + 1), (x0, y1)], "d")
-    i.line([(x1, y0 + 1), (x1, y1)], "b")
-
-
-def _crescent(i: Icon, centre: tuple, r: float, shift: tuple, tone: str) -> None:
-    """A slash crescent: a disc minus the same disc moved by `shift`, so the bulge faces away from the shift."""
-    scratch = Icon()
-    scratch.disc(centre, r, tone)
-    scratch.disc((centre[0] + shift[0], centre[1] + shift[1]), r, ".")
-    i.rows(0, 0, [row.replace(".", " ") for row in scratch.tone_rows()])
 
 
 def _slash(i: Icon, x: int, y: int, tones: str) -> None:
@@ -25,19 +8,21 @@ def _slash(i: Icon, x: int, y: int, tones: str) -> None:
     i.rows(x, y, [f"{a}{b} ", f" {b}{c}", f"  {c}", f"  {c}", f"  {c}", f" {b}{c}", f"{a}{b} "])
 
 
-def _shield(i: Icon, cx: int, cy: int, w: int, h: int) -> None:
-    """A rift shield: a stone rim round a hexagon with its point down, lit from the top left."""
-    top, bottom = (cx, cy - h), (cx, cy + h)
-    tl, tr, bl, br = (cx - w, cy - h // 2), (cx + w, cy - h // 2), (cx - w, cy + h // 2), (cx + w, cy + h // 2)
-    i.poly([top, tr, br, bottom, bl, tl], "c")
-    i.line([tl, bl, bottom], "d")
-    i.line([top, tl], "e")
-    i.line([top, tr], "d")
-    i.line([tr, br, bottom], "b")
+def _shard(i: Icon, root: tuple, tip: tuple, half: float) -> None:
+    """A pointed energy shard from root to tip, `half` wide at the root, its upper edge lit."""
+    dx, dy = tip[0] - root[0], tip[1] - root[1]
+    n = (dx * dx + dy * dy) ** 0.5
+    px, py = -dy / n * half, dx / n * half
+    a, b = (root[0] + px, root[1] + py), (root[0] - px, root[1] - py)
+    lit, dark = (a, b) if a[1] < b[1] else (b, a)
+    i.poly([a, tip, b], "4")
+    i.line([lit, tip], "5")
+    i.line([dark, tip], "3")
+    i.px(*tip, "6")
 
 
 def strike(i: Icon) -> None:
-    _slab(i, (2, 14, 18, 17))
+    i.slab((2, 14, 18, 17))
     i.outline()
     _slash(i, 3, 4, "234")
     _slash(i, 8, 4, "345")
@@ -45,17 +30,8 @@ def strike(i: Icon) -> None:
     i.spark(17, 2)
 
 
-def reach(i: Icon) -> None:
-    _slab(i, (2, 14, 18, 17))
-    i.outline()
-    _crescent(i, (10, 17), 8, (0, 1), "3")   # the motion trail
-    _crescent(i, (10, 14), 9, (0, 2), "5")
-    i.arc((1, 5, 19, 23), 250, 290, "6")
-    i.spark(17, 3)
-
-
 def force(i: Icon) -> None:
-    _slab(i, (2, 14, 18, 17))
+    i.slab((2, 14, 18, 17))
     i.rows(14, 2, ["dcc", "ccb", "cbb"])   # the chunk knocked away
     i.rows(11, 4, ["dc"])
     i.outline()
@@ -68,14 +44,35 @@ def force(i: Icon) -> None:
     i.ground()
 
 
-def guard(i: Icon) -> None:
-    _shield(i, 10, 10, 7, 8)
+def thread(i: Icon) -> None:
+    i.rows(11, 8, [" dcc ", "dcccb", "dccbb", " cbb "])   # the stone blob caught
     i.outline()
-    i.poly([(10, 5), (14, 7), (14, 12), (10, 15), (6, 12), (6, 7)], "4")
-    i.line([(6, 12), (6, 7), (10, 5)], "5")
-    i.px(7, 7, "6")
-    i.px(8, 6, "6")
-    i.line([(14, 12), (10, 15)], "3")
+    i.line([(1, 19), (3, 15), (6, 11), (9, 7), (12, 5)], "4")   # the thread from the lower left
+    i.line([(6, 11), (9, 7), (12, 5)], "5")
+    i.arc((8, 4, 19, 15), 270, 100, "5")   # curling round the blob
+    i.arc((8, 4, 19, 15), 330, 60, "6")
+    i.px(12, 15, "6")
+    i.spark(3, 4)
+
+
+def shard(i: Icon) -> None:
+    i.focus(1, 13)   # the small crystal they fly from
+    i.outline()
+    _shard(i, (6, 9), (8, 1), 1.3)
+    _shard(i, (8, 12), (17, 3), 1.3)
+    _shard(i, (9, 15), (19, 11), 1.3)
+    i.px(5, 11, "3")   # the trails
+    i.px(7, 14, "3")
+    i.px(8, 17, "3")
+
+
+def breath(i: Icon) -> None:
+    i.focus(8, 7)
+    i.outline()
+    i.ring((10, 10), 5, "4")   # the soft rings
+    i.ring((10, 10), 8, "3")
+    i.arc((5, 5, 15, 15), 190, 260, "5")
+    i.arc((2, 2, 18, 18), 200, 250, "4")
     i.spark(17, 3)
 
 
@@ -92,14 +89,4 @@ def blade(i: Icon) -> None:
     i.spark(3, 4)
 
 
-def counter(i: Icon) -> None:
-    _shield(i, 6, 10, 4, 5)
-    i.outline()
-    i.poly([(6, 7), (8, 8), (8, 12), (6, 14), (4, 12), (4, 8)], "4")
-    i.line([(4, 12), (4, 8), (6, 7)], "5")
-    _crescent(i, (11, 10), 7, (-2, 0), "5")   # the slash thrown back
-    _crescent(i, (11, 10), 7, (-1, 0), "6")
-    i.spark(16, 2)
-
-
-ICONS = {"strike": strike, "reach": reach, "force": force, "guard": guard, "blade": blade, "counter": counter}
+ICONS = {"strike": strike, "force": force, "thread": thread, "shard": shard, "breath": breath, "blade": blade}
