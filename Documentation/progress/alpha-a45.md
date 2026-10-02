@@ -296,12 +296,20 @@ backup `~/Desktop/Duskroot_Archive/2026-10-02_rocks_before_seat/`). Seat check
 of all 210 rock and ruin sprites: 150 seated, 60 to check, 0 hang; of the 17:
 13 seated, 4 to check (`bp_rock_49`, `bp_rock_52`, moss and swamp: leaves at
 the rim). Prop stage size check passed (`capture_prop_stage.gd`, tag
-`seated_rocks`: all seven models factor 1.00). Open (released game starts,
-queued, so far hit the 10 s world start fail-safe under load): stone cover
-check (`capture_cover_props.gd`, `COVER_BIOMES=stone`), paving capture
-(`capture_cover_mobs.gd`, `COVER_BIOME=snow COVER_PAVING=1`). User
-decisions: `bp_bush_44` is replaced by a new self-modelled bush (not built
-yet); the tree rework follows right after, before the basalt and slag props.
+`seated_rocks`: all seven models factor 1.00). Later results the same day:
+the stone cover check (`capture_cover_props.gd`, `COVER_BIOMES=stone`) ran,
+48 of 50 props pass (the three seated bare ones: `bp_crystal_18_bare` foot
+97 %, `bp_crystal_50_bare` 90 %, `bp_rock_20_bare` 80 %); the two failures are
+`bp_bush_44` (36 %, expected, it has left the game) and `bp_rock_05_bare` with
+0 % foot (untouched; the capture shows no foot pixels were counted, which
+looks like a measuring fault; a single re-run, `COVER_ONLY=bp_rock_05_bare`,
+is a game start the user has not released: open). The owed paving capture
+(`capture_cover_mobs.gd`, `COVER_BIOME=snow COVER_PAVING=1 COVER_KINDS=slime`)
+ran and is fine: the paving lies bare in the snow, the player stands on it
+unsunk, off the paving player and slime sink as before. Closed. User
+decisions: `bp_bush_44` is replaced by a new self-modelled bush (built, see
+the woodland set below); the tree rework follows right after, before the
+basalt and slag props.
 Details: `Documentation/domains/art-and-presentation/prop-and-ground-decisions.md`.
 
 ## Ten trees re-rendered with a new crown look (2026-10-02, props queue)
@@ -318,8 +326,63 @@ bark rule. `bp_tree_00`, `01`, `02`, `03`, `04`, `08`, `09`, `10`, `17`, `18`
 were rebuilt in place after the user approved all ten before/after sheets
 ("Passt soweit alles"); silhouette, size, anchor, normal map and catalogue
 entries are unchanged (backup `~/Desktop/Duskroot_Archive/2026-10-02_trees_before_rework/`).
-Not yet seen in the game. Next: turns for all trees (open: how many, and
-whether turned trees stop being mirrored), the new self-modelled trees and the
-berry bush (replacing `bp_bush_44`) after the world props branch is in main,
-forest composition as the second package. Details:
+Prop stage size check of the ten (`bp_tree_00, 01, 02, 03, 04, 08, 09, 10,
+17, 18`, `artifacts/prop-stage/trees_rework_a/b_*`): factor 1.00 to 1.02, all
+ok. Not yet seen in the game. Next: turns for the remaining GLB trees (three
+per model, never mirrored, decided; today `world_props.py` renders them
+unturned and mirrored), forest composition as the second package. Details:
 `Documentation/domains/art-and-presentation/prop-and-ground-decisions.md`.
+
+## Woodland set: self-modelled trees, stumps and the berry bush (2026-10-02, props queue)
+
+Commit "props: self-modelled trees, stumps and the berry bush (woodland set)"
+on `claude/reverent-stonebraker-7154da`, not in main yet. The world props
+branch is in main (51863444) and main was merged into this branch (3da6d9df);
+its session reported its owed numbers: all runs passed, six of its 20 bare
+rubble sprites have 55-64 % foot on stone (above the 50 % gate).
+
+New prop set `woodland` (id prefix `wood_`): `tools/blender_pixel/props/tree_props.py`
+(set tool) and `tree_models.py` (Blender models); 17 models (two slim
+conifers, a young conifer, round broadleaf, oak, young broadleaf, birch, egg
+tree, weeping tree, palm, two bare trees, three charred stumps, two berry
+bushes), each in three turns (0, 120, 240 degrees, never mirrored; user
+2026-10-02), 51 sprites in `game/assets/runtime/world/props/woodland/`, 51
+catalogue entries (status review). Look decided by the user on two mockup
+rounds (bark and leaf patterns, finer leaves, needle sprays; conifers show
+their trunk), then "Ja, einbauen" on the real sprites. Biomes by the user's
+decision (palm in the desert only, charred stumps in the ash fields at about
+one prop in six). No triangle limit for trees (the largest model has about
+28k). `bp_tree_05`, `15`, `16` and `bp_bush_44` are replaced and gone from the
+game (backup `~/Desktop/Duskroot_Archive/2026-10-02_trees_05_15_16_bush_44_replaced/`);
+existing worlds get partly different trees at the same spots.
+
+Shared changes: `model_kit.py` part `limb` and `Kit.export(..., max_triangles)`;
+`prop_sets.py` spec key `look` (top light pass, `tree_look.stylise`), trunk
+collision for category tree, `depth_strength` per spec; `tree_look.py` options
+`texture`, `bark_clusters`, `bark_tones`, `accents` (the ten reworked trees are
+unchanged); `world_props.share_pack_weights`: every main-layer tree and bush of
+a biome shares the pack's weight sum of its category (grass 55/51, grove 38/23,
+magic 24/6, forest 46/21, swamp 27/24, snow 62/6, stone 22 trees, desert 23
+trees), so the density per biome is unchanged and only the mix changed; the
+ash fields' stumps carry their own weight (4 per turn, 36 together).
+
+Checks without a game start: the catalogue loads headless with all 1018 props
+(51 `wood_`, none of the four replaced); seat check `contour_seat.py --ids
+wood_`: 51 sprites, 45 seated, 6 to check (five berry bush turns, one oak
+turn), 0 hang (the berry bush was lowered until its lowest leaves reach the
+ground; the first build hung 10-13 cm). Sonnet code review before the commit:
+one blocker (the three turns of a prop shared one `biomes` dict, so the weight
+split was lost), fixed and verified by the sums above; typing, named pattern
+constants and stale comments fixed too.
+
+Open: game starts the user has not released (prop stage size check of the 17
+models, cover checks of the berry bush in grass, forest and swamp, a look at
+the new trees in the game, the single re-run for `bp_rock_05_bare`); three
+turns for the remaining GLB trees; forest composition (about seven cover props
+per 16 m chunk in the green biomes now) as the second package; ash crystals
+take the flame element with the next reviewed rock build. Unchanged: recolour
+the existing rocks to the ruins' stone, basalt and slag props and a basalt rock
+set (mockups first), plants for stone, snow, desert and ash, the stale
+`bp_crystal_50_{bare,snow}_crystal.png`, splitting
+`game/scripts/world/cover/ground_cover.gd`, the magic cover check, A4.8's
+moved-water captures.

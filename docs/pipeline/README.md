@@ -676,9 +676,9 @@ python3 tools/blender_pixel/props/world_props.py build --only rocks_bushes_03,ro
 ```
 
 Known review points: the magic biome is built but not generated yet, so its
-trees and most crystals are not seen in normal play; there are no flowers or
-ferns as ground cover and no wood props (logs, stumps) until they get a
-3D source; the unregistered folders `game/assets/runtime/world/props/{barrels_crates_a,fence_a,fence_post_a,lantern_post_a,log_mossy_a,log_mossy_b,signpost_a,stump_*}` are not used by the catalogue (kept, user to decide).
+trees and most crystals are not seen in normal play; flowers and ferns
+(flora set) and charred stumps (woodland set) exist since 2026-10-02; there are
+still no logs; the unregistered folders `game/assets/runtime/world/props/{barrels_crates_a,fence_a,fence_post_a,lantern_post_a,log_mossy_a,log_mossy_b,signpost_a,stump_*}` are not used by the catalogue (kept, user to decide).
 
 ### Furniture (A4.5, batch 1 built 2026-09-29)
 
@@ -730,11 +730,14 @@ Tools in `tools/blender_pixel/props/`:
 | `ruin_props.py` | Prop table and pattern textures of the ruins |
 | `ruin_models.py` | The ruins' Blender models |
 | `flora_props.py` | Plants and round bushes |
-| `world_props.py` | Gained the ash and magic caps (ruins only; the rocks keep `ROCK_CAPS`) and a `look` hook in `stylise` |
+| `tree_props.py` | Set tool of the woodland set (self-modelled trees, stumps, berry bush): materials, bark and leaf patterns, looks, prop table |
+| `tree_models.py` | The woodland set's Blender models |
+| `world_props.py` | Gained the ash and magic caps (ruins only; the rocks keep `ROCK_CAPS`) and a `look` hook in `stylise`; since 2026-10-02 also `share_pack_weights` (see the woodland set below) |
 
 ```text
 python3 tools/blender_pixel/props/ruin_props.py build [--post-only] [--review-only] [--only id,id]
 python3 tools/blender_pixel/props/flora_props.py build [--post-only] [--review-only] [--only id,id]
+python3 tools/blender_pixel/props/tree_props.py build [--post-only] [--review-only] [--only id,id]
 ```
 
 `--review-only` writes sprites and a sheet to `build/props/<set>/review/` only
@@ -801,6 +804,63 @@ Game code: `game/scripts/world/props/ruin_sites.gd` (`RuinSites`),
 `game/tests/capture_ruin_sites.gd`, `capture_cover_props.gd`,
 `capture_prop_stage.gd` (presets `ruins`, `ruins_gate`, `ruins_walls`,
 `ruins_turns`, `flora`).
+
+### Woodland set: self-modelled trees (2026-10-02, review pending)
+
+Own Blender models of 17 trees, stumps and berry bushes, on branch
+`claude/reverent-stonebraker-7154da` (not in main yet; decisions in
+[prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-02--tree-rework-the-self-modelled-trees-woodland-set)).
+Built like the ruins and flora with `model_kit.py` and `prop_sets.py`, with
+these differences:
+
+- **No triangle limit** for trees (user 2026-10-02); `Kit.export(...,
+  max_triangles)` takes the limit as an argument. The largest model has about
+  28k triangles.
+- **Part `limb`** in `model_kit.py`: trunks, branches and roots, with optional
+  bark ridges and a broken end (charred stumps).
+- **Spec key `look`** in the prop table: a spec with a `look` renders the extra
+  top light pass (`tree_look.TOP_LIGHT`) and is post-processed by
+  `tree_look.stylise`. A prop of the category "tree" collides with its trunk;
+  `depth_strength` is set per spec. `tree_look.py` gained the look options
+  `texture` (tone step from the leaf pattern), `bark_clusters` (the trunk's
+  colours found apart from the crown's), `bark_tones` (tones of a trunk whose
+  hue is not a bark brown: pale, lilac, charred) and `accents` (colours a
+  crown keeps: berries). The ten reworked GLB trees are unchanged by this.
+- **Three turns per model** (`yaws` 0, 120, 240), each its own sprite, never
+  mirrored: ids `wood_<model>_r0..r2`, catalogue `mirror` false.
+- **Scatter weights:** `world_props.share_pack_weights` makes every main-layer
+  tree and bush of a biome, whichever tool built it, share the pack's weight
+  sum of its category there (`PACK_WEIGHTS`): equal per model, a model's share
+  split over its turns, whole numbers by largest remainder, at least 1.
+  `world_props.post` and `prop_sets.write_catalogue` both call it. The ash
+  fields have no pack tree sum; the charred stumps carry their own weight.
+
+Models: `conifer_slim_a`, `conifer_slim_b`, `conifer_young`,
+`broadleaf_round_a`, `broadleaf_oak_a`, `broadleaf_young`, `birch_a`,
+`egg_tree`, `weeping_a`, `palm_a`, `bare_a`, `bare_b`, `charred_a`,
+`charred_b`, `charred_c`, `berry_bush_a`, `berry_bush_b`. Source
+`art/blender/props/woodland/source/woodland_split.glb` (+ `.json`, `tex/`);
+runtime `game/assets/runtime/world/props/woodland/` (51 sprites, normal maps,
+`provenance.json`); 51 catalogue entries in
+`game/assets/registry/biome_props.json` (status review). A crown is a dark core
+covered with leaf tufts, a conifer a stack of serrated bough tiers with needle
+sprays showing the trunk under the lowest boughs, a bare tree a forking limb,
+the palm fronds of a rib with leaflets, the weeping tree strands hung from the
+crown's rim, the berry bush low leaf masses with berries.
+
+`bp_tree_05`, `15`, `16` and `bp_bush_44` were replaced by it (removed from
+`world_props.TREES` and `BUSHES`; backup
+`~/Desktop/Duskroot_Archive/2026-10-02_trees_05_15_16_bush_44_replaced/`).
+
+```text
+python3 tools/blender_pixel/props/tree_props.py build [--post-only] [--review-only] [--only id,id]
+python3 tools/blender_pixel/props/contour_seat.py --ids wood_   # 51 sprites: 45 seated, 6 to check, 0 hang
+```
+
+Not yet done: the prop stage size check of the 17 models, the cover checks of
+the berry bush and a look in the game (game starts not released); three turns
+for the remaining GLB trees (`world_props.py` still renders them unturned and
+mirrored).
 
 ### Prop sizes against the player (binding, 2026-09-29)
 

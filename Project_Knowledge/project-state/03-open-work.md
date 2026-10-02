@@ -28,14 +28,18 @@ what is open right now.
     the user has not released; the owed paving capture ran and is fine), the
     tree rework (A4.9, user 2026-10-02: ten trees, `bp_tree_00`, `01`, `02`,
     `03`, `04`, `08`, `09`, `10`, `17`, `18`, re-rendered with a new crown
-    look, approved and checked on the prop stage with factor 1.00-1.02; left:
-    three turns per tree without mirroring (user 2026-10-02), the new
-    self-modelled trees on the model kit (first mockups are with the user),
-    forest composition as the second package; the audit and decisions are in
-    `prop-and-ground-decisions.md`), the replacement of `bp_bush_44` by a
-    berry bush (user 2026-10-02, a dense low bush with orange berries, mockup
-    with the user; bush 44 leaves with the swap), the ash fields' crystal
-    rocks taking the flame element with the next reviewed rock build
+    look, approved and checked on the prop stage with factor 1.00-1.02; the
+    woodland set is built and committed on the branch, not in main yet: 17
+    self-modelled models (conifers, broadleaf trees, birch, egg and weeping
+    tree, palm, bare trees, charred stumps, berry bushes), three turns each
+    (0, 120, 240 degrees, never mirrored; user 2026-10-02), 51 sprites `wood_*`,
+    `bp_tree_05`, `15`, `16` and `bp_bush_44` replaced, checked without a game
+    start only (seat check 45 of 51 seated, 6 to check, 0 hang); left: the
+    prop stage size check of the 17 models, the cover checks of the berry bush
+    and a look in the game (starts not released), three turns for the
+    remaining GLB trees, forest composition as the second package; the audit
+    and decisions are in `prop-and-ground-decisions.md`), the ash fields'
+    crystal rocks taking the flame element with the next reviewed rock build
     (`BIOME_FORCE` carries it since the world props merge), the stale unused
     `bp_crystal_50_{bare,snow}_crystal.png` files to clean up, the replacement
     of the remaining tile-pack assets with own art before A9;
