@@ -7,9 +7,9 @@ placement and gate rule: [plan/world.md §3.2](../plan/world.md) (row "World
 props batch 1"); build tools and commands:
 [docs/pipeline/README.md](../../docs/pipeline/README.md#self-modelled-prop-sets-ruins-and-flora-2026-10-02-review-pending).
 
-Status (2026-10-02): **built, in review, not merged.** Open: the user's
-in-game review of the density (the final numbers are tuned on in-game
-captures before any merge). See [Open points](#open-points).
+Status (2026-10-02): **merged into main** on the user's word, after the
+user's density review on a map and in-game captures. Follow-ups: see
+[Open points](#open-points).
 
 ## Scope (user, 2026-10-01)
 
@@ -50,6 +50,8 @@ are out of scope. Looks approved on mockups ("Passt, so bauen").
 | 2026-10-02 | Plaza in deep snow | Lies in a shallow hollow, the snow layer ends just outside the paving: "Passt so" |
 | 2026-10-02 | Blue magic flower | Both variants are built and share the flower's weight: pale blossoms, and the violet moss settled on the blossoms ("Baue beide ein") |
 | 2026-10-02 | Hum | One hum for all biomes; generated only after the user's release |
+| 2026-10-02 | Density review | On a map of seed 1 and in-game captures: the ruins fit ("Passt so"); "Mehr Pflanzen": the cover density doubled (grass, grove and magic 0.14, forest 0.12, swamp 0.08: about seven plants per 16 m chunk, six in forest, four in swamp) |
+| 2026-10-02 | Ash crystals | The ash fields' element is flame for the rocks' crystals too ("Flammen Element passt für das Aschebiome und die Kristalle"); they take the tint with the props queue's next rock build |
 | 2026-10-02 | Stone steps on the plaza | Yes, as a follow-up task in the sound backlog, not in this package |
 | 2026-10-02 | Rubble seat | The five rubble pieces sit in the ground like the rocks (plan approved by the user in the cover session): blocks are built deeper than the ground line and cut there, the fallen shaft sinks with its far end; proven with the seat check `tools/blender_pixel/props/contour_seat.py` (the cover session's tool and rule) |
 
@@ -145,8 +147,9 @@ are out of scope. Looks approved on mockups ("Passt, so bauen").
 
 ## Open points
 
-- The user's in-game review of the density, then the merge.
 - Follow-ups, not started: recolour the existing rocks to the ruins' stone
-  (user 2026-10-01; mockup first); fitting plants for stone, snow, desert
-  and ash (user 2026-10-02; mockups first); the hum of the glowing ruin
-  parts and stone steps on the plaza (sound backlog, on the user's release).
+  (user 2026-10-01; mockup first; recorded in the cover and props queue);
+  fitting plants for stone, snow, desert and ash (user 2026-10-02; mockups
+  first; no session yet); stone steps on the plaza (sound backlog).
+- Six of the 20 bare rubble sprites stand at 55 to 64 % foot in the stone
+  cover check: over its 50 % gate, under the props queue's 65 % target.

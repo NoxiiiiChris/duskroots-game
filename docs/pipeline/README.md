@@ -587,7 +587,7 @@ Godot --path game --script res://tests/capture_prop_stage.gd -- furniture   # ~3
 World props batch 1 (user decisions 2026-10-01/02:
 [prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-02--world-props-batch-1-ruins-and-nature-fillers-user-decisions);
 log: [world-props-batch1.md](../../Documentation/progress/world-props-batch1.md)).
-Built on branch `claude/funny-meitner-fd2c73`, in review, not merged. Both
+In main since 2026-10-02 (the props keep status `review`). Both
 sets are modelled in Blender from primitives (hard limit 10,000 triangles per
 prop) and rendered in the binding C+ look; there is no external original, and
 no Meshy credits are spent.

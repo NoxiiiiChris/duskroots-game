@@ -76,10 +76,10 @@ PLANT_PROP = {"stylise": "bush", "category": "plant", "wind": 0.6, "layer": "cov
 MAGIC_WEIGHTS = {"bush_round_a": 2, "bush_round_b": 2, "bush_round_c": 1, "flower_white": 3, "flower_blue": 1,
                  "flower_pink": 2, "fern_a": 2, "fern_b": 2, "leafy_a": 2, "leafy_b": 2}
 MOSSY = "flower_blue_mossy"
-# Scatter weights per turn and biome (user 2026-10-01, "dezent": about four
-# cover props per 16 m chunk in the green biomes, tile_pack/catalog.py
-# cover_density; these are the cover layer's only props there, about one in
-# four of them a round bush).
+# Scatter weights per turn and biome (user 2026-10-02, "Mehr Pflanzen":
+# about seven cover props per 16 m chunk in the green biomes,
+# tile_pack/catalog.py cover_density; these are the cover layer's only props
+# there, about one in four of them a round bush).
 WEIGHTS = {
     "bush_round_a": {"grass": 2, "grove": 2, "forest": 2}, "bush_round_b": {"grass": 2, "grove": 2, "forest": 1},
     "bush_round_c": {"grass": 1, "grove": 1},

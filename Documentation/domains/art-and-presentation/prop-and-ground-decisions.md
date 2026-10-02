@@ -204,8 +204,9 @@ place.
 
 ## 2026-10-02 — World props batch 1: ruins and nature fillers (user decisions)
 
-Status: built on branch `claude/funny-meitner-fd2c73`, in review, not
-merged; the user's in-game review of the density comes before any merge.
+Status: merged into main 2026-10-02 (the user reviewed the density on
+in-game captures and gave the word); the props keep status `review` in the
+registry.
 User decisions of 2026-10-01 (each asked with options) and 2026-10-02,
 binding:
 
@@ -229,10 +230,12 @@ binding:
   No Meshy credits are spent.
 - **Placement.** Both scattered small groups and composed ruin sites on the
   landmark regions reserved for ruins. Density "dezent": a small ruin group
-  about every 100 m, one composed site on every ruin landmark region, about
-  four cover plants per 16 m chunk in the green biomes, round bushes about
-  one in four of them. The final numbers are tuned by the user on in-game
-  captures before any merge.
+  about every 100 m and one composed site on every ruin landmark region
+  (measured: about one site per 325 m). The user reviewed it on a map and
+  in-game captures (2026-10-02): the ruins fit ("Passt so"); the plants
+  were doubled ("Mehr Pflanzen") to about seven cover plants per 16 m chunk
+  in grass, grove and magic, six in forest and four in swamp, round bushes
+  about one in four of them.
 - **Orientations.** Props stand in different orientations: four real
   rendered turns (0, 45, 90, 135 degrees), never mirrored, so the baked
   light stays true ("Varianz, nicht wie aufgeklebt; Licht und Schatten

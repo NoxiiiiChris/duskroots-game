@@ -8,12 +8,11 @@ what is open right now.
 - A4.8 depth, water and caves: in progress (session "Build phase A4.8 Depth
   and water"); cave mockup questions open.
 - A4.9 the rest of the magic and ash biomes: next, mockups first.
-- World props batch 1 (ruins and nature fillers): built on branch
-  `claude/funny-meitner-fd2c73`; open: the user's in-game review of the
-  density, then the merge. Follow-ups, not started: recolour the existing
-  rocks to the ruins' stone (mockup first), fitting plants for stone, snow,
-  desert and ash (mockups first), the hum of the glowing ruin parts and
-  stone steps on the plaza (sound backlog, on the user's release).
+- World props batch 1 (ruins and nature fillers): in main since 2026-10-02.
+  Follow-ups, not started: recolour the existing rocks to the ruins' stone
+  (mockup first; in the cover and props queue), fitting plants for stone,
+  snow, desert and ash (mockups first), stone steps on the plaza (sound
+  backlog).
 - Then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures,
   A7.5 villages and NPCs, A8.5 visual finish, A9 closed Playtest (Spring
   2027), the final performance test, the alpha release.

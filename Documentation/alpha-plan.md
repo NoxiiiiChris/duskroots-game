@@ -295,7 +295,7 @@ Parallel work outside the phases, each in its own lane.
 
 Session: Ground cover for the next biome (swamp reeds first), which also runs the props queue.
 
-Status: The binding C+ look for all props; props of all six generated biomes and the structures rule are in main. Props sit in the ground (user-approved 2026-10-02): the seat check contour_seat.py measures how high a sprite's bottom contour hangs above the ground and sorts sprites into seated, check and hangs; new low props have to be seated on every turn and cap. World props batch 1 (ruins and nature fillers, incl. the magic variants; rubble seated) is built on branch `claude/funny-meitner-fd2c73`, in review, not merged.
+Status: The binding C+ look for all props; props of all six generated biomes and the structures rule are in main. Props sit in the ground (user-approved 2026-10-02): the seat check contour_seat.py measures how high a sprite's bottom contour hangs above the ground and sorts sprites into seated, check and hangs; new low props have to be seated on every turn and cap. World props batch 1 (ruins and nature fillers, incl. the magic variants; rubble seated; the hum of the glowing parts) is in main since 2026-10-02.
 
 Queue:
 
@@ -304,10 +304,9 @@ Queue:
 - Replace the remaining tile-pack assets (lower terrace walls, overlays, particles) with own art before A9 (user 2026-09-30: removes the licence question).
 - A4.5 remainders: furniture batch 2 and the new chest look, batches 3-4, world props, final UI art for the placeholder icons.
 - Optional later (carried over from A4.7): foot rubble and rim tufts as scattered modules.
-- World props batch 1: the user's in-game review of the density, then the merge.
 - Recolour the existing rocks to the ruins' stone (user 2026-10-01; mockup first).
 - Fitting plants for stone, snow, desert and ash (user 2026-10-02; follow-up package, mockups first).
-- Hum of the glowing ruin parts and stone steps on the plaza (sound backlog; on the user's release).
+- Stone steps on the ruin plaza (sound backlog; user 2026-10-02: a follow-up task).
 
 ### Ground cover
 

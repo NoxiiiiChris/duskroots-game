@@ -4,7 +4,7 @@
   "biomes": {
     "grass": {
       "density": 0.34,
-      "cover_density": 0.07,
+      "cover_density": 0.14,
       "ruin_cap": "moss",
       "particles": [
         "leaf_green",
@@ -16,7 +16,7 @@
     },
     "grove": {
       "density": 0.4,
-      "cover_density": 0.07,
+      "cover_density": 0.14,
       "ruin_cap": "moss",
       "particles": [
         "leaf_orange",
@@ -28,7 +28,7 @@
     },
     "forest": {
       "density": 0.5,
-      "cover_density": 0.06,
+      "cover_density": 0.12,
       "ruin_cap": "moss",
       "particles": [
         "needle"
@@ -68,7 +68,7 @@
     },
     "swamp": {
       "density": 0.34,
-      "cover_density": 0.04,
+      "cover_density": 0.08,
       "ruin_cap": "swamp",
       "particles": [
         "leaf_green"
@@ -79,7 +79,7 @@
     },
     "magic": {
       "density": 0.3,
-      "cover_density": 0.07,
+      "cover_density": 0.14,
       "ruin_cap": "magic",
       "particles": [
         "spark_blue",
