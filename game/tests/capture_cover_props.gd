@@ -36,6 +36,8 @@ const FRAMES := 12
 ## Channel limits of a debug render's flat marker colours.
 const FLAG_HIGH := 0.7
 const FLAG_LOW := 0.3
+## Besides the ruins' first turns a default run tests this turned piece.
+const TURNED_RUIN := "ruin_arch_r1_"
 ## A prop's screen rectangle is taken this much wider (px).
 const RECT_PAD_PX := 2.0
 
@@ -143,7 +145,7 @@ func run() -> void:
 		set_cover_parameter("debug_flat",false)
 		var row: Dictionary
 		if flat:
-			row = measure_paving(ground,bare,flagged,ground_rect(sprite,bare.get_size()))
+			row = measure_paving(ground,bare,flagged,size,ground_rect(sprite,bare.get_size()))
 		else:
 			# Which prop pixels stand on the ground (true depth): only those are
 			# its foot; fronds and crowns hanging above the grass are not.
@@ -190,22 +192,30 @@ func tested(prop: Dictionary, only: String) -> bool:
 func is_flagged(colour: Color) -> bool:
 	return colour.r>FLAG_HIGH and colour.g<FLAG_LOW and colour.b>FLAG_HIGH
 
-## A ruin's first turn (or its only sprite) with the first biome's cap.
+## A ruin's first turn (or its only sprite) with the first biome's cap, and
+## TURNED_RUIN (a piece whose colliders are turned and off its anchor).
 func first_turn_ruin(prop: Dictionary) -> bool:
 	var id := str(prop.id)
-	return prop.category==RuinSites.CATEGORY and id.ends_with("_"+world.props.ruin_cap(biomes[0])) and (id.contains("_r0_") or prop.get("flat",false))
+	return prop.category==RuinSites.CATEGORY and id.ends_with("_"+world.props.ruin_cap(biomes[0])) and (id.contains("_r0_") or id.begins_with(TURNED_RUIN) or prop.get("flat",false))
 
 ## Paving: its pixels (bare vs ground) inside `limit` and the share of them
-## the cover hides (through); it has no foot to stand in the cover.
-func measure_paving(ground: Image, bare: Image, flagged: Image, limit: Rect2i) -> Dictionary:
+## the cover hides (through); it has no foot to stand in the cover. A tuft
+## rooted in front of the paving rises over its near edge without growing
+## through it: per column, the pixels within the tallest tuft's screen height
+## of the paving's lowest pixel do not count.
+func measure_paving(ground: Image, bare: Image, flagged: Image, size: float, limit: Rect2i) -> Dictionary:
 	var pixels := 0
 	var hidden := 0
 	var box := Rect2i()
 	var area := limit.intersection(Rect2i(Vector2i.ZERO,bare.get_size()))
-	for y in range(area.position.y,area.end.y):
-		for x in range(area.position.x,area.end.x):
+	var rim_px := ceili(through_metres*bare.get_height()/size*CardinalFacing.VIEW_COS)
+	for x in range(area.position.x,area.end.x):
+		var lowest := -1
+		for y in range(area.end.y-1,area.position.y-1,-1):
 			if not differs(ground.get_pixel(x,y),bare.get_pixel(x,y)): continue
 			box = box.expand(Vector2i(x,y)) if box.size!=Vector2i.ZERO else Rect2i(x,y,1,1)
+			if lowest<0: lowest = y
+			if lowest-y<rim_px: continue
 			pixels += 1
 			if is_flagged(flagged.get_pixel(x,y)): hidden += 1
 	return {"foot":1.0,"through":float(hidden)/maxf(1.0,pixels),"box":box}

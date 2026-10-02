@@ -211,8 +211,10 @@ static func validated(entry: Variant, texture_root: String, problems: Array[Stri
 			problems.append("Invalid prop colliders: "+id)
 			return {}
 	var flat: bool = entry.get("flat",false)==true
-	if flat and footprint==Vector2.ZERO:
-		problems.append("Flat prop without a footprint: "+id)
+	# Paving lies round its anchor: its cover-free disc and the ground it
+	# protects are one place.
+	if flat and (footprint==Vector2.ZERO or offset!=Vector2.ZERO):
+		problems.append("Flat prop without a centred footprint: "+id)
 		return {}
 	return {"id":id,"category":str(entry.category),"texture":texture,"anchor":Vector2(ax,ay),
 		"mirror":entry.get("mirror",true)!=false,"flat":flat,"colliders":colliders,

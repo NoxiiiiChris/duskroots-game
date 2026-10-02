@@ -80,6 +80,10 @@ KEY_MIN = 0.7             # saturation and value above this
 EDGE_HUE = (0.425, 0.59)  # blended edges of a glow face: towards the stone's blue ...
 EDGE_SAT = 0.3            # ... but clearly off the stone's own hue
 STRAY_KEY = (96, 100, 112)  # a key pixel outside the mask without a neighbour to copy
+# Element whose tint a glow face takes per biome (WorldRemnants.BIOME_FORCE).
+# The ash fields' flame is this module's own: the rocks' crystals there stay
+# untinted until the user decides otherwise (world_props.BIOME_FORCE).
+FORCE = {**wp.BIOME_FORCE, "ash": "flame"}
 # The magic biome's cap: violet moss on stone, violet plants, pale blossoms.
 # Leaves take the magic ground's hue (tile_pack/terrain_art.py, 4a3a82) and
 # LEAF_SAT, LEAF_VALUE of their own saturation and value (lighter than the
@@ -257,10 +261,9 @@ def cap_biomes() -> dict:
     result: dict = {}
     for biome, entry in json.loads(wp.REGISTRY.read_text())["biomes"].items():
         cap = entry.get("ruin_cap")
-        if cap not in wp.CAPS or biome not in wp.BIOME_FORCE:
+        if cap not in wp.CAPS or biome not in FORCE:
             raise SystemExit(f"biome {biome}: no ruin cap or element; set ruin_cap in tools/tile_pack/catalog.py "
-                             "(a cap of world_props.CAPS), run it, and name the biome's element in "
-                             "world_props.BIOME_FORCE")
+                             "(a cap of world_props.CAPS), run it, and name the biome's element in prop_sets.FORCE")
         result.setdefault(cap, []).append(biome)
     return result
 
@@ -458,7 +461,7 @@ def entries(pset: PropSet, built: dict) -> list[dict]:
         entry.update({"normal_texture": f"{pset.res_root}/{stem}_n.png", "depth_strength": 1.0})
         if b["mask"]:
             entry["crystal_mask"] = f"{pset.res_root}/{stem}_crystal.png"
-            entry["crystal_elements"] = {biome: wp.BIOME_FORCE[biome] for biome in biomes}
+            entry["crystal_elements"] = {biome: FORCE[biome] for biome in biomes}
         if b["glow"]:
             entry.update({"glow_mask": f"{pset.res_root}/{stem}_glow.png", "glow_strength": MAGIC_GLOW})
         entry.update(b["depth"])
@@ -554,8 +557,12 @@ def build(pset: PropSet, table: dict, tool_file: str, write_textures) -> None:
                         "--blender-models"], check=True)
         job_file = pset.build_dir / "jobs.json"
         job_file.write_text(json.dumps(jobs_for(pset, chosen)))
+        meta_file = pset.build_dir / "render.json"
+        rendered = json.loads(meta_file.read_text()) if meta_file.exists() else {}
         subprocess.run([wp.BLENDER, "--background", "--factory-startup", "--python", wp.__file__, "--", "--blender",
                         str(job_file), str(pset.build_dir)], check=True)
+        # An `--only` render keeps the other props' render data for later `--post-only` runs.
+        meta_file.write_text(json.dumps({**rendered, **json.loads(meta_file.read_text())}))
     folder = pset.build_dir / "review" if review else pset.runtime
     built = post(pset, chosen, folder)
     if whole_set:

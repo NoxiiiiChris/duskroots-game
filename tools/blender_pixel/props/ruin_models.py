@@ -62,10 +62,12 @@ PIER_WALL = 1.7
 # Rubble sits in the ground (the seat rule, tools/blender_pixel/props/
 # contour_seat.py): a tilted block resting on the ground line reads as
 # hovering on hard ground, where the cover is too short to hide the gap.
-# A block is built RUBBLE_ROOT (m) deeper than its height (more than its
-# tilt lifts a corner), the fallen shaft sinks until the highest point of
-# its underside lies RUBBLE_SEAT under the ground; what ends below the
-# ground is cut off.
+# A block tilts by up to RUBBLE_TILT (rad) and is built RUBBLE_ROOT (m)
+# deeper than its height (more than the tilt lifts a corner), the fallen
+# shaft sinks until the highest point of its underside lies RUBBLE_SEAT
+# under the ground (a margin for the stones' roughness, well under a sprite
+# texel's 3.4 cm of height); what ends below the ground is cut off.
+RUBBLE_TILT = 0.12
 RUBBLE_ROOT = 0.15
 RUBBLE_SEAT = 0.01
 GROUND_CUT = ((0.0, 0.0, 0.0), (0.0, 0.0, -1.0))   # the ground plane for `cut`
@@ -248,6 +250,7 @@ def build(pset: prop_sets.PropSet) -> None:
         """A tilted block of `size` above the ground at `at` (x, y), rooted
         in the ground or, with `rest`, in the blocks it lies on at that height."""
         rnd = b.rnd("chunk", key)
+        assert (size[0] + size[1]) / 2 * math.sin(RUBBLE_TILT) < RUBBLE_ROOT, f"{b.name}: a tilted corner would hover"
         lo = (-size[0] / 2, -size[1] / 2, -RUBBLE_ROOT)
         hi = (size[0] / 2, size[1] / 2, size[2])
         part = b.block(lo, hi, mat, bevel=0.035, rough=0.03)
@@ -255,7 +258,8 @@ def build(pset: prop_sets.PropSet) -> None:
             sx, sy = rnd.choice((-1, 1)), rnd.choice((-1, 1))
             no = Vector((sx * rnd.uniform(0.5, 1.0), sy * rnd.uniform(0.5, 1.0), rnd.uniform(0.4, 1.0))).normalized()
             cut(part, Vector((sx * size[0] / 2, sy * size[1] / 2, size[2])) - no * rnd.uniform(0.25, 0.4) * min(size), no)
-        turn(part, (rnd.uniform(-0.12, 0.12), rnd.uniform(-0.12, 0.12), rnd.uniform(0.0, math.pi)))
+        turn(part, (rnd.uniform(-RUBBLE_TILT, RUBBLE_TILT), rnd.uniform(-RUBBLE_TILT, RUBBLE_TILT),
+                    rnd.uniform(0.0, math.pi)))
         move(part, (at[0], at[1], rest))
         cut(part, *GROUND_CUT)
 
