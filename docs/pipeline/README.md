@@ -394,6 +394,40 @@ python3 tools/blender_pixel/compare.py --creature <id>           # build/sprites
 python3 tools/blender_pixel/creature_export.py <id> --version v1
 ```
 
+## Ancients: order and production pattern (user 2026-09-30, 2026-10-02)
+
+The eight Ancients are built one after another in the order of `AncientRegistry`, each in its own fresh
+session (user 2026-09-30: when one is completely finished it is documented and the next one is handed over,
+same pattern). Sylvaroth is the worked example for every step; the user's briefing with each Ancient's rig
+archetype is [ancients_briefing.md](ancients_briefing.md). No Ancient appears in normal play
+([plan §14.3](../../Documentation/plan/ancients.md)): everything below ends on the promo/dev test stage.
+
+| # | Ancient | Force | Archetype (briefing) | State |
+|---|---|---|---|---|
+| 1 | Sylvaroth | nature | heavy humanoid biped | **complete** (2026-10-02): master, 29 clips, FX layer, C+ look, runtime v2, test stage and script API, 17 sounds, locomotion and world contact. Open: idle, emerge and the attacks move to the 100 ms beat with his fight design |
+| 2 | Gaiathyr | earth | four-armed colossus (golem) | **next**, handed to its own session 2026-10-02 |
+| 3 | Nerevyth | water | serpentine leviathan, no legs | queued (source: back too flat, 15 joints) |
+| 4 | Pyrathos | flame | four-legged volcanic reptile | queued |
+| 5 | Iskariel | frost | slender quadruped, antlers | queued |
+| 6 | Aurelion | sun | four-winged bird, floating | queued |
+| 7 | Selunara | moon | floating moth / manta | queued |
+| 8 | Astravae | star | abstract cosmic organism | queued |
+
+The pattern per Ancient. Design, art and scope points are asked, never decided (skill
+`duskroot-blender-sprites` §1); each phase is committed after its code check and merged only with the user's OK.
+
+| Phase | What | Sylvaroth reference |
+|---|---|---|
+| 1. Blender master and review (fresh session, own worktree) | Ask first: size, clip list (movement, combat, calming), gaits, environment attacks and their effects, glow parts. Inspect the source in Blender. `tools/blender_pixel/characters/<id>/` with the rig after the briefing's archetype, a natural stance, procedural-then-stepped clips, locomotion by the locomotion quality rule (gaits as functions of time at 100 ms, start and stop, step turns, `"travel": true`), the FX layer, the data pass and the C+ look (`creature_cplus.py derive <id> --write`). Review page `ancients_preview.py --render --only <id>`; the user reviews, then the merge | "Ancients pilot: Sylvaroth", "Locomotion" row, "Environment attacks with self-modelled effects" |
+| 2. Game integration and sounds (fresh session) | `creature_export.py <id> --version v1 --layers` (layered strips with `feet_m`, `travel_m`, `cues`, `abilities`) into `game/assets/runtime/ancients/<id>/v1/`; `AncientActor` on the test stage (`--stage=ancient --ancient=<id>`) with the `runtime` block (gaits, feet, turns, hit clips), ground contact through `ActorContact` / `ActorFeet` / `Footfalls`, abilities as blows through `WorldImpacts` with test values; the stage and prop-stage captures as evidence; sounds through the `duskroot-audio` skill (asked, then generated); the TikTok session gets the commit hash | "Sylvaroth in the game", "World contact of every mob", "Abilities act on the world" |
+| 3. Documentation and handover | The state table above, [art/blender/ancients/README.md](../../art/blender/ancients/README.md), `Documentation/plan/ancients.md`, the Ancients lane in `Documentation/roadmap/roadmap.json` (then `build_roadmap.py`, after the merge `--desktop`), the document layer; then the next Ancient goes to a fresh session | this section |
+
+Shared code first: what a new Ancient needs and Sylvaroth's modules already hold (gait machinery, pose parts,
+FX motion, the stage and the actor) is lifted into the shared modules instead of copied; a change to the
+shared creature kit needs the pixel-identity check of every approved character. Sylvaroth's locomotion and
+world contact were added after his first version (2026-10-01/02); for the other seven both are part of
+phases 1 and 2 from the start.
+
 ## Ancients pilot: Sylvaroth (branch `feature/ancients-pilot`, 2026-09-30, Blender master only)
 
 User decisions 2026-09-30 (the user's "rig and animate the 8 Ancients" briefing, reshaped in two question

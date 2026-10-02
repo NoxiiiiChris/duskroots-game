@@ -2,7 +2,8 @@
 
 The user's original briefing for the eight Ancients, kept verbatim below as the reference for each Ancient's
 rig archetype, bone names and animation suite. **Binding decisions that replace parts of it** (question rounds
-2026-09-30, see `docs/pipeline/README.md` "Ancients pilot" and skill `duskroot-blender-sprites` §2 and §4C):
+2026-09-30 and the rules of 2026-10-01/02, see `docs/pipeline/README.md` "Ancients: order and production
+pattern" and "Ancients pilot", and skill `duskroot-blender-sprites` §2, §4C and §5):
 
 - **No animated GLB export to Godot**: Blender masters through the Blender pixel pipeline, 2.5D sprites in the
   game (the sprite rule stands); the Ancients are built one after another, each in its own fresh session.
@@ -10,10 +11,16 @@ rig archetype, bone names and animation suite. **Binding decisions that replace 
   the four-armed rig), built as our own rig from the UniRig guide joints (`creature_master` / `creature_rig`).
 - **Motion**: procedural (harmonics, envelopes, springs), sampled at the key poses and keyed stepped (CONSTANT),
   on a natural stance, never on the rig's T/A-pose.
+- **Locomotion** (AGENTS.md, locomotion quality rule): gaits as functions of time at the world's 100 ms beat,
+  start and stop transitions, turns in steps so a foot never turns or slides on the ground, motion data
+  exported with the sprites (`feet_m`, `travel_m`); from the first version of every Ancient.
 - **Clips**: the briefing's suite (Idle_Ambient, Resonance_Awaken, Attack_Primordial, locomotion) plus movement
-  and combat clips per Ancient (Sylvaroth: 17), boss fights end with calming, never death.
+  and combat clips per Ancient (Sylvaroth: 29 with his gaits), boss fights end with calming, never death.
 - **Environment attacks**: self-modelled FX layer (triangles, 5-10k per effect group, rigged where sensible,
   ground-torn parts wear the ground), mandatory for every Ancient.
+- **World contact** (AGENTS.md, world contact rule): the body stands in the world through `ActorContact`,
+  footfalls through `Footfalls`, every ability is a blow through `WorldImpacts` (`character.json` `abilities`);
+  on the test stage only, with test values.
 - **Look**: Duskroot pixel look C+ for the FX layer and (Sylvaroth's pick) the body.
 
 ---
