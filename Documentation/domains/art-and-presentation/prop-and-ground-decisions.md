@@ -186,10 +186,15 @@ check: **seated** (median up to 3 cm, upper quartile up to 4.5 cm: foot
 decides), **hangs** (median above 5 cm: foot 30-69 %, all five failures).
 New low props (rubble, low rocks) have to be seated on every turn and cap.
 
-The rubble is seated per block by its own geometry (lowered until the
-highest point of its tilted underside lies under the ground, then cut at
-the ground line), not by one flat depth: a flat sink would bury half of the
-small chunks. Built by the world props session; five models, 140 sprites.
+The rubble is rooted, not sunk (built by the world props session; five
+models, 140 sprites): each block is modelled deeper than its height, tilted
+about its ground point and cut at the ground line, so its top stays where it
+was and nothing hangs. Sinking the blocks instead (by one flat depth, or
+each until its underside lay under the ground) buried the small chunks,
+because the blocks' surface roughness lifts single underside points as much
+as the tilt does. The fallen pillar shaft is lowered until its underside
+lies under the ground. Result: all 140 sprites seated (worst median 2.3 cm,
+worst upper quartile 4.0 cm; before: medians of 3.1-7.2 cm).
 
 17 existing sprites hang too (`bp_crystal_18`, `bp_crystal_50`,
 `bp_rock_20`, the moss and swamp caps of `bp_rock_03`, `_42`, `_49`,

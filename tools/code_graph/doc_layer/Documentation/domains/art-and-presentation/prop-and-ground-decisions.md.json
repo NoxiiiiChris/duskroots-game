@@ -1,6 +1,6 @@
 {
  "source": "Documentation/domains/art-and-presentation/prop-and-ground-decisions.md",
- "sha256": "2b3c14852886671636292a76599e6ec769d9ca7ac5947d7cd7c345acf5574cd2",
+ "sha256": "95f1b03dec4cc7ccb0f6bbf0e4541cdbe5ee2e11e495b1afe47d1dcae371f49b",
  "summary": "Binding user decisions on world props and ground cover: the C+ prop look, the standing-cover rule per biome, mobs and structures in the cover, the seat check for props, and size/projection rules checked against the player.",
  "nodes": [
   {
@@ -94,69 +94,75 @@
    "note": "A prop's base lies in the ground; measured by contour_seat.py as seated, check or hangs; new low props must be seated on every turn and cap; stone pebbles stay as approved (user-approved 2026-10-02)."
   },
   {
+   "label": "Rubble blocks are rooted, not sunk",
+   "kind": "decision",
+   "line": 189,
+   "note": "Each rubble block is modelled deeper than its height, tilted about its ground point and cut at the ground line; sinking them buried the small chunks. Result: all 140 sprites seated (2026-10-02)."
+  },
+  {
    "label": "Seat the 17 hanging rock sprites as new reviewed versions",
    "kind": "decision",
-   "line": 194,
+   "line": 199,
    "note": "User decision 2026-10-02: seat the 17 existing hanging sprites in A4.9 (props queue) as new reviewed versions of approved art with a dated backup, never overwritten in place."
   },
   {
    "label": "Props show at their rendered size",
    "kind": "rule",
-   "line": 206,
+   "line": 211,
    "note": "A prop quad's texel rows stand pixel_size / cos(elevation) tall so texels are square on screen (WorldPropScatter.row_metres); wind shader, nests and rim tufts use the same rows (user 2026-09-29)."
   },
   {
    "label": "Rifthollow reads as a 1.75 m figure: frame 3.4 m",
    "kind": "decision",
-   "line": 214,
+   "line": 219,
    "note": "One 192 px frame is 3.4 m; camera zoom default 21 (range 14.5-24, step 1.2); locomotion cycle metres scale with it (user 2026-09-29)."
   },
   {
    "label": "Model every new prop, piece and creature at real metric size",
    "kind": "rule",
-   "line": 221,
+   "line": 226,
    "note": "Check it on the prop stage against the player; on-screen factor within 1 +/- 0.15."
   },
   {
    "label": "Furniture sizes: bed on four posts, floor lamp 1.5 m",
    "kind": "decision",
-   "line": 226,
+   "line": 231,
    "note": "Mattress top 0.35 m for the approved sleep clips (A4.5, 2026-09-29)."
   },
   {
    "label": "Creature sizes beside the player",
    "kind": "decision",
-   "line": 231,
+   "line": 236,
    "note": "Fox ~0.9 m (juvenile 0.63 m), moosling ~0.9 m, slimes 0.5 / 0.7 / 1.0 m; sprites stand square like props (user 2026-09-29)."
   },
   {
    "label": "Creatures wander slower, only the calm pace follows size",
    "kind": "decision",
-   "line": 235,
+   "line": 240,
    "note": "Fox 0.75 to 0.3 m/s, moosling 1.1 to 0.58 m/s; flee, pounce, catch-up, follow and slime hops stay; walk cycles rescaled so feet stay planted."
   },
   {
    "label": "Creature body follows size",
    "kind": "decision",
-   "line": 243,
+   "line": 248,
    "note": "Collision capsules, sprite depth radius, grass push and trail, contact shadows, ledge guard and taming prompt follow size; each slime class has its own body."
   },
   {
    "label": "Slime lunge contact follows the body radii",
    "kind": "decision",
-   "line": 246,
+   "line": 251,
    "note": "Touches at both body radii plus 0.27 m; attack start, sensing, leash and follow distances stay (user: keep)."
   },
   {
    "label": "Player attacks reach from the target's edge",
    "kind": "decision",
-   "line": 251,
+   "line": 256,
    "note": "Punch reaches 1.04 m and rift slash 1.94 m beyond a slime's body; smaller slimes are hit from closer."
   },
   {
    "label": "Creatures keep finer texels until the A7 re-render",
    "kind": "decision",
-   "line": 254,
+   "line": 259,
    "note": "Fox and moosling have about 2x the player's texel density; A7 re-renders them at the player's density with longer strides."
   },
   {
@@ -186,31 +192,31 @@
   {
    "label": "Rifthollow",
    "kind": "entity",
-   "line": 214,
+   "line": 219,
    "note": "Player character, sized as a ~1.75 m figure."
   },
   {
    "label": "Moosling",
    "kind": "entity",
-   "line": 231,
+   "line": 236,
    "note": "Creature, ~0.9 m beside the player."
   },
   {
    "label": "Fadenfuchs",
    "kind": "entity",
-   "line": 231,
+   "line": 236,
    "note": "The fox creature, ~0.9 m (juvenile 0.63 m)."
   },
   {
    "label": "Slime",
    "kind": "entity",
-   "line": 232,
+   "line": 237,
    "note": "Creature in three size classes 0.5 / 0.7 / 1.0 m."
   },
   {
    "label": "Phase A7",
    "kind": "phase",
-   "line": 254,
+   "line": 259,
    "note": "Creatures phase; re-renders creatures at the player's texel density."
   },
   {
@@ -222,7 +228,7 @@
   {
    "label": "Phase A4.9",
    "kind": "phase",
-   "line": 196,
+   "line": 201,
    "note": "Magic and ash biomes phase; props queue."
   }
  ],
@@ -368,102 +374,109 @@
    "line": 180
   },
   {
+   "from": "Rubble blocks are rooted, not sunk",
+   "to": "Props sit in the ground (seat check)",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 189
+  },
+  {
    "from": "Props sit in the ground (seat check)",
    "to": "Seat the 17 hanging rock sprites as new reviewed versions",
    "relation": "rationale_for",
    "confidence": "EXTRACTED",
-   "line": 194
+   "line": 199
   },
   {
    "from": "Seat the 17 hanging rock sprites as new reviewed versions",
    "to": "Phase A4.9",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 196
+   "line": 201
   },
   {
    "from": "Props show at their rendered size",
    "to": "class:WorldPropScatter",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 210
+   "line": 215
   },
   {
    "from": "Rifthollow reads as a 1.75 m figure: frame 3.4 m",
    "to": "Rifthollow",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 214
+   "line": 219
   },
   {
    "from": "Rifthollow reads as a 1.75 m figure: frame 3.4 m",
    "to": "code:tools/blender_pixel/godot_export.py",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 215
+   "line": 220
   },
   {
    "from": "Model every new prop, piece and creature at real metric size",
    "to": "code:game/tests/capture_prop_stage.gd",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 202
+   "line": 207
   },
   {
    "from": "Creature sizes beside the player",
    "to": "Fadenfuchs",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 231
+   "line": 236
   },
   {
    "from": "Creature sizes beside the player",
    "to": "Moosling",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 231
+   "line": 236
   },
   {
    "from": "Creature sizes beside the player",
    "to": "Slime",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 232
+   "line": 236
   },
   {
    "from": "Creatures wander slower, only the calm pace follows size",
    "to": "Creature sizes beside the player",
    "relation": "part_of",
    "confidence": "INFERRED",
-   "line": 235
+   "line": 240
   },
   {
    "from": "Creature body follows size",
    "to": "Creature sizes beside the player",
    "relation": "part_of",
    "confidence": "INFERRED",
-   "line": 243
+   "line": 248
   },
   {
    "from": "Creature body follows size",
    "to": "class:GroundCoverField",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 244
+   "line": 249
   },
   {
    "from": "Slime lunge contact follows the body radii",
    "to": "Creature body follows size",
    "relation": "part_of",
    "confidence": "INFERRED",
-   "line": 246
+   "line": 251
   },
   {
    "from": "Creatures keep finer texels until the A7 re-render",
    "to": "Phase A7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 254
+   "line": 259
   },
   {
    "from": "Swamp lake banks become mud with reeds",
