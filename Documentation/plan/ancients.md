@@ -81,6 +81,9 @@ values, no dungeons.
 Decisions for the test-stage Ancients (promo/dev only; §14.3 stays: no Ancient
 in normal play):
 
+The other seven Ancients are built to the same locomotion quality and world
+contact from their first version (user 2026-10-02; AGENTS.md, both rules).
+
 | Topic | Decision |
 |---|---|
 | Beat | Locomotion plays at the world's **100 ms beat** like the Moosling, so it fits the style of the world and does not look like stop-motion; still pixel art |
