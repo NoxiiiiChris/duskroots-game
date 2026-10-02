@@ -60,6 +60,10 @@ mockups first, look and details still open (below).
 | Combos (user 2026-10-02) | **both kinds**: spell sequences (a spell shortly after another spell or an action gets an addition) and attack chains (strikes in a set order or rhythm end in a finisher a spell can be built into) |
 | Proposal (user 2026-10-02) | the node and spell proposal (36 nodes with named stages in six branches, six seams, 18 spells in five casting forms, deeds per ring, core ranks, mastery, levelling ingredients; review page `artifacts/energy-tree/vorschlag.html`) **goes into the prototype** as its data and is corrected there. Its values are start values, not balance decisions |
 | Spell look reference (user 2026-10-02) | a pixel-art sheet of spell projectiles the user supplied in chat: a round core with the element's motif and a trail of pixel clumps behind it (flame, frost with flakes, leaves, embers in rock, a wind spiral, bubbles, rock chunks, a dark orb, a crescent blade slash). Reference for the burst and shard spells and for the later effects in the game; the file lies in the user's inspiration folder, `art/references/inspo/vfx/d6340b5f38f9d0e857a9152c9ebaeac8.jpg` (third-party image: reference only, never shipped) |
+| Branch order (user 2026-10-02, on the prototype) | **as built**: Shape, Dissolve, Fight, Body, Bind, Resonance round the wheel; the six seams follow from these neighbours |
+| Turning the ring (user 2026-10-02) | **in the book, outside a fight**, free of cost |
+| Point sources (user 2026-10-02) | **levels + deeds + finds**: a point every second player level, a point for every deed that opens a ring, and a point per trace of an Ancient and per spell shard found (about 70 of the 90 stages, depending on the world) |
+| Casting (user 2026-10-02) | the equipped spells are cast from a **radial menu in the fight mode** of the rift tool |
 | Room to grow (user 2026-10-02) | never rigid or closed: rings, nodes per sector, branches and spell pages stay pure data, no rule may assume a fixed count |
 
 The prototype carries the proposal's nodes, stages, spells and icons; their
@@ -77,11 +81,12 @@ casting form; when a refund lowers the core's rank, the last equipped
 spells leave their slots; a spell keeps its level when its node is taken
 back and set again; mastery of a form is a level per three spell levels.
 
-Open (ask the user): the branch order round the wheel, the lenses in detail
-(what "amplified" does, when the ring may be turned), the exact point
-sources and the respec price, the deed per ring and the values of every
-stage, how the four spell slots are bound to keys, the attack chains per
-focus form, and the confirmation of each node and spell on the prototype
-(A6). Note for A6: "stairs, ramp, wall, pillar" are **discovered** shapes
-(§5.1), not tree unlocks; the tree's Shape branch carries reach, lasso size,
-new templates, plate span and layered strokes instead.
+Open (ask the user): what a lens's "amplified" does in numbers, the respec
+price, the deed per ring and the values of every stage, the fight-mode
+radial in detail (how the four focus forms and the four spell slots share
+it, and whether building spells such as the Rift Bridge are cast from it
+too), the attack chains per focus form, and the confirmation of each node
+and spell on the prototype (A6). Note for A6: "stairs, ramp, wall, pillar"
+are **discovered** shapes (§5.1), not tree unlocks; the tree's Shape branch
+carries reach, lasso size, new templates, plate span and layered strokes
+instead.
