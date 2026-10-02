@@ -1,11 +1,12 @@
 import { AbsoluteFill, CalculateMetadataFunction, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Lang, VIDEO } from "../../brand";
-import { Caption } from "../../Caption";
+import { Caption, TitleWord } from "../../Caption";
 import { Endcard } from "../../Endcard";
 import { Bloom, Flash, Haze, Letterbox, LightRays, Particles } from "../../fx/Atmosphere";
+import { RuneCircle } from "../../fx/Runes";
 import { Bed, Cue, game, Mix, trailer } from "./mix";
 import { CROSSFADE, LaidScene, layout, montageCuts, MONTAGE_SHOTS, TEXT, Timing } from "./plan";
-import { clipSeconds, RiftOpen, RuneCircle, Shot, shotFolder, ShotView, SylvarothTeaser, TitleWord } from "./scenes";
+import { clipSeconds, RiftOpen, Shot, shotFolder, ShotView, SylvarothTeaser } from "./scenes";
 
 /**
  * Clip 05 "The Rifthollow": a narrated, cinematic trailer from ten game shots

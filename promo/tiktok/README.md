@@ -1,8 +1,10 @@
 # Duskroot TikTok clips (Remotion)
 
 Portrait promo clips (1080x1920, 60 fps), one composition per clip and language:
-`Waterfall-EN/DE` (clip 03, cozy night) and `Rifthollow-EN/DE` (clip 05, a
-narrated cinematic trailer: the Rifthollow's origin saga and a Sylvaroth teaser). Delivered clips are archived outside
+`Waterfall-EN/DE` (clip 03, cozy night), `Rifthollow-EN/DE` (clip 05, a
+narrated cinematic trailer: the Rifthollow's origin saga and a Sylvaroth teaser;
+delivered and closed) and `Sylvaroth-EN/DE` (clip 06, the Warden of Roots
+introduced in one performance on the Ancients' test stage). Delivered clips are archived outside
 the project with their scripts once posted (`~/Desktop/Duskroot_Archive/`:
 `2026-09-29_tiktok_promo_clips_01_02.zip`, `2026-09-30_tiktok_promo_clip_04.zip`).
 
@@ -67,6 +69,26 @@ Book pages or cards (Dämmerkodex) for a clip are rendered per language with
   `tests/promo/promo_rifthollow.gd` SHOTS), each copied to
   `public/footage/rifthollow_<name>/`. The Sylvaroth teaser uses his pilot frames
   (`public/footage/sylvaroth_pilot/`) until his game integration lands.
+
+## Clip 06 "Sylvaroth" (user 2026-10-02)
+
+- One scripted performance on the Ancients' test stage, only the Ancient in the
+  picture (`tests/promo/promo_sylvaroth.gd`): his heart under the soil, rising,
+  awakening, a walk, his wrath (five clips), calmed, sinking back. The same
+  performance is recorded once per camera:
+  `capture_promo_clip.gd -- sylvaroth shot=vista|hero|chest`; link each pass
+  instead of copying it (`ln -s ../../../../artifacts/promo/sylvaroth_<camera>
+  public/footage/sylvaroth_<camera>`, about 6.5 GB per pass).
+- `src/clips/sylvaroth/plan.ts` cuts between the cameras along the performance;
+  the narration (`narration/sylvaroth.json`, takes in
+  `public/narration/sylvaroth/`) sets how long each calm stretch lasts. His
+  rising and his wrath have no narration.
+- Sound rule of this clip (user): nothing may clash with the narrator and his
+  own sounds must be heard. No ambience bed; his game sounds sit on the cues the
+  capture recorded (`cue:<id>` in `events.json`) and are turned down while a
+  line is spoken; the user's track `public/music/rifthollow_descent.mp3` lies
+  under the middle of the clip. Render with a lift and the limiter:
+  `CRF=18 tools/render_chunked.sh Sylvaroth-DE <out.mp4> <frames> 5`.
 
 ## Preview and render
 

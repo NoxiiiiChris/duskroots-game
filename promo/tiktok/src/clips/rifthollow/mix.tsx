@@ -1,6 +1,7 @@
 import { Audio } from "@remotion/media";
 import { interpolate, staticFile, useVideoConfig } from "remotion";
 import { Lang } from "../../brand";
+import { Cue } from "../../sound";
 import { LaidScene } from "./plan";
 
 /**
@@ -9,11 +10,9 @@ import { LaidScene } from "./plan";
  * public/game_audio) and the trailer effects generated for this clip (public/sfx/clip05).
  */
 
-export type Cue = { src: string; at: number; volume: number };
+export type { Cue } from "../../sound";
+export { game, trailer } from "../../sound";
 export type Bed = { src: string; from: number; to: number; volume: number };
-
-export const game = (id: string, take = 1) => `game_audio/sfx/${id}/${id}_${String(take).padStart(2, "0")}.ogg`;
-export const trailer = (id: string, take = 1) => `sfx/clip05/${id}/${id}_${String(take).padStart(2, "0")}.mp3`;
 
 const MUSIC = {
   morning: { src: "game_audio/music/sun_dappled_glade.mp3", seconds: 68.49 },

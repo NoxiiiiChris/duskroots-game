@@ -67,3 +67,31 @@ export const Caption: React.FC<{
     </div>
   );
 };
+
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+
+/** The big title word with a rift-green glow and letters settling in. */
+export const TitleWord: React.FC<{ text: string; from: number; to: number; size?: number; top?: number; color?: string }> = ({
+  text, from, to, size = 150, top = 760, color = COLORS.cream,
+}) => {
+  const frame = useCurrentFrame();
+  if (frame < from || frame > to) return null;
+  const k = frame - from;
+  const out = to - from;
+  return (
+    <div
+      style={{
+        position: "absolute", top, left: 0, right: 0, textAlign: "center",
+        fontFamily: PIXEL_FONT,
+        // Pixelify Sans has no fi/fl ligature glyphs: keep the letters apart.
+        fontVariantLigatures: "none", fontSize: size, color,
+        letterSpacing: interpolate(k, [0, 40], [42, 10], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) }),
+        textShadow: `${pixelOutline(Math.round(size / 22))}, 0 0 40px #7dffa8, 0 0 90px #3dcf78`,
+        opacity: interpolate(k, [0, 10, out - 14, out], [0, 1, 1, 0], clamp),
+        scale: interpolate(k, [0, out], [1.06, 1], clamp),
+      }}
+    >
+      {text}
+    </div>
+  );
+};

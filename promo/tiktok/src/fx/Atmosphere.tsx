@@ -156,3 +156,20 @@ export const shake = (frame: number, from: number, to: number, amplitude: number
   const y = (random(`sy${frame}`) - 0.5) * 2 * amplitude * env;
   return `${Math.round(x / TEXEL_PX) * TEXEL_PX}px ${Math.round(y / TEXEL_PX) * TEXEL_PX}px`;
 };
+
+/** A blow that shakes the picture: its frame, the first swing (px) and how long it rings (frames). */
+export type Impact = { at: number; amplitude: number; length: number };
+
+/** How hard the impacts still ring on a frame (px): each decays from its amplitude to nothing. */
+export const impactEnergy = (frame: number, impacts: Impact[]): number =>
+  impacts.reduce((sum, hit) => {
+    const k = (frame - hit.at) / hit.length;
+    return k < 0 || k > 1 ? sum : sum + hit.amplitude * (1 - k) ** 2;
+  }, 0);
+
+/** Camera shake offset (px) from impacts, snapped to texels. */
+export const impactShake = (frame: number, impacts: Impact[]): string => {
+  const energy = impactEnergy(frame, impacts);
+  const snap = (v: number) => Math.round(((random(v > 0 ? `ix${frame}` : `iy${frame}`) - 0.5) * 2 * energy) / TEXEL_PX) * TEXEL_PX;
+  return `${snap(1)}px ${snap(-1)}px`;
+};

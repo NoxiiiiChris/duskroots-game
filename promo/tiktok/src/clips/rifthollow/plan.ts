@@ -1,4 +1,5 @@
 import { Lang } from "../../brand";
+import { Timing } from "../../narration";
 
 /**
  * Clip 05 "The Rifthollow": a narrated trailer. The narration (Bill, promo/tiktok/narrator.json)
@@ -6,8 +7,7 @@ import { Lang } from "../../brand";
  * and German cuts each fit their own read. Measured by tools/narration_timing.py.
  */
 
-export type LineTiming = { seconds: number; pauses: [number, number][] };
-export type Timing = Record<Lang, Record<string, LineTiming>>;
+export type { LineTiming, Timing } from "../../narration";
 
 export type SceneId =
   | "open" | "establish" | "veins" | "wake" | "walk" | "montage"
@@ -92,6 +92,3 @@ export const TEXT: Record<Lang, Record<string, string>> = {
     runes: "Weitere Geschichten folgen.",
   },
 };
-
-/** Force runes of the finale, in the order of the Ancients (public/runes, tools/rune_glyphs.py). */
-export const FORCES = ["nature", "earth", "water", "flame", "frost", "sun", "moon", "star"] as const;

@@ -9,13 +9,13 @@ extends RefCounted
 ## cues ("cue:<id>") and his blows ("blow:<clip>") for the mix and the effects.
 
 const ANCIENT := "sylvaroth"
-## Per camera: ortho height (m; 28.8 / 19.2 / 11.52 / 7.2 show his texels at
-## exactly 2x / 3x / 5x / 8x), how far ahead of his feet the frame looks
-## (screen metres toward the camera: room for what his blows do to the ground)
-## and how far up his body (m). The vista shows the trees round his glade.
+## Per camera: ortho height (m; 28.8 / 11.52 / 7.2 show his texels at exactly
+## 2x / 5x / 8x), how far ahead of his feet the frame looks (screen metres
+## toward the camera: room for what his blows do to the ground) and how far up
+## his body (m). The vista shows the trees round his glade; the edit crops it
+## by 1.5 for the 3x wide shot.
 const CAMERAS := {
 	"vista":{"zoom":28.8,"ahead":2.0,"lift":2.0},
-	"wide":{"zoom":19.2,"ahead":2.5,"lift":2.0},
 	"hero":{"zoom":11.52,"ahead":0.5,"lift":2.8},
 	"chest":{"zoom":7.2,"ahead":0.0,"lift":4.1},
 }
@@ -23,35 +23,37 @@ const CAMERAS := {
 ## over this many recorded frames.
 const MINUTE_FROM := 1000
 const MINUTE_TO := 1210
-const LIGHT_FRAMES := 1800
+const LIGHT_FRAMES := 2000
 ## The invisible Rifthollow stands beside the Ancient's spot (screen metres:
 ## right, down), dropped from PLAYER_LIFT_M onto the ground.
 const PLAYER_ASIDE := Vector2(9.0,-3.0)
 const PLAYER_LIFT_M := 1.0
 ## The glade before anything happens (frames), then his heart under the soil.
 const DARK_FRAMES := 120
-const PULSES := 6
+const PULSES := 9
 const PULSE_S := 1.2
 ## Awakening: from this pose on his glow flares and eases back (share per frame).
 const AWAKEN_CLIP := "resonance_awaken"
 const AWAKEN_FLARE_POSE := 5
 const GLOW_FLARE := 2.2
 const GLOW_EASE := 0.04
-## Breathing loops after the awakening (name card, tags) and between the acts.
-const INTRO_LOOPS := 3
-const PAUSE_LOOPS := 1
+## Breathing loops (the narrator's room): after the awakening (name card,
+## tags), after the walk and before he is calmed.
+const INTRO_LOOPS := 4
+const PAUSE_LOOPS := 3
+const STILL_LOOPS := 1
 ## His walk toward the camera (m) and the frames a walk may take at most.
-const WALK_M := 4.5
+const WALK_M := 5.5
 const WALK_LIMIT_FRAMES := 1200
 ## His wrath, in this order, with a breath in the stance between two clips.
 const WRATH := ["roar","swipe_combo","root_spikes","thorn_volley","attack_primordial"]
 const BETWEEN_FRAMES := 60
 ## Calmed: frames resting in the bow before he sinks back.
-const REST_FRAMES := 150
+const REST_FRAMES := 60
 ## The empty glade afterwards, his heart beating on under the soil.
-const AFTER_PULSES := 4
+const AFTER_PULSES := 6
 const AFTER_PULSE_S := 1.6
-const AFTER_FRAMES := 480
+const AFTER_FRAMES := 600
 
 var cap
 var app: Node
@@ -103,7 +105,7 @@ func run() -> bool:
 		await _play(clip)
 		actor.play(str(actor.runtime.rest_clip))
 		await _hold(BETWEEN_FRAMES)
-	await _breathe("still",PAUSE_LOOPS)
+	await _breathe("still",STILL_LOOPS)
 	await _play("calm")
 	await _hold(REST_FRAMES)
 	await _play("submerge")

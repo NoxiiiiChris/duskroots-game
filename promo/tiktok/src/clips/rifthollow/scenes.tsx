@@ -1,9 +1,9 @@
-import { AbsoluteFill, CanvasImage, Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { COLORS, PIXEL_FONT, pixelOutline } from "../../brand";
+import { AbsoluteFill, CanvasImage, Easing, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { COLORS } from "../../brand";
 import { Bloom, Particles, shake } from "../../fx/Atmosphere";
 import { Footage } from "../../Footage";
-import { GRADES, gradeEffects } from "./grade";
-import { FORCES } from "./plan";
+import { gradeEffects } from "../../fx/grade";
+import { GRADES } from "./grade";
 
 /** A captured shot: its frame count and the frames of its beats (events.json). */
 export type Shot = { frames: number; marks: Record<string, number> };
@@ -84,32 +84,6 @@ export const RiftOpen: React.FC<{ tearAt: number; tearFor: number; flareAt: numb
   );
 };
 
-/** The big title word with a rift-green glow and letters settling in. */
-export const TitleWord: React.FC<{ text: string; from: number; to: number; size?: number; top?: number; color?: string }> = ({
-  text, from, to, size = 150, top = 760, color = COLORS.cream,
-}) => {
-  const frame = useCurrentFrame();
-  if (frame < from || frame > to) return null;
-  const k = frame - from;
-  const out = to - from;
-  return (
-    <div
-      style={{
-        position: "absolute", top, left: 0, right: 0, textAlign: "center",
-        fontFamily: PIXEL_FONT,
-        // Pixelify Sans has no fi/fl ligature glyphs: keep the letters apart.
-        fontVariantLigatures: "none", fontSize: size, color,
-        letterSpacing: interpolate(k, [0, 40], [42, 10], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) }),
-        textShadow: `${pixelOutline(Math.round(size / 22))}, 0 0 40px #7dffa8, 0 0 90px #3dcf78`,
-        opacity: interpolate(k, [0, 10, out - 14, out], [0, 1, 1, 0], clamp),
-        scale: interpolate(k, [0, out], [1.06, 1], clamp),
-      }}
-    >
-      {text}
-    </div>
-  );
-};
-
 /** Pilot frames (s facing) of an Ancient clip: frame durations in ms, played once. */
 const SYLVAROTH = {
   emerge: [400, 300, 300, 300, 300, 300, 400, 400, 500, 600],
@@ -185,36 +159,6 @@ export const SylvarothTeaser: React.FC<{
       </AbsoluteFill>
       <Bloom x={from[0] / 1080} y={(feet - 180) / 1920} radius={260} color="#7dffa8" strength={pulse * 0.9 + flare * 0.5} />
       <Particles kind="fireflies" seed="sylvaroth" opacity={interpolate(t, [riseAt, riseAt + 2], [0, 0.8], clamp)} scatter={interpolate(t, [riseAt, riseAt + 1.5], [0, 1], clamp)} />
-    </AbsoluteFill>
-  );
-};
-
-/** Finale: the eight force runes light up in a circle, one after another (s, scene-local). */
-export const RuneCircle: React.FC<{ startAt: number; step: number }> = ({ startAt, step }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
-  const radius = 300;
-  const scale = 12;
-  return (
-    <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 46%, #141024 0%, #040308 70%)" }}>
-      {FORCES.map((force, i) => {
-        const angle = -Math.PI / 2 + (i / FORCES.length) * Math.PI * 2;
-        const on = interpolate(t, [startAt + i * step, startAt + i * step + 0.4], [0.12, 1], clamp);
-        return (
-          <Img
-            key={force}
-            src={staticFile(`runes/${force}.png`)}
-            style={{
-              position: "absolute", width: 7 * scale, height: 9 * scale,
-              left: 540 + Math.cos(angle) * radius - 3.5 * scale, top: 880 + Math.sin(angle) * radius - 4.5 * scale,
-              imageRendering: "pixelated", opacity: on,
-              filter: `drop-shadow(0 0 ${on * 22}px rgba(255,255,255,${on * 0.5}))`,
-            }}
-          />
-        );
-      })}
-      <Particles kind="motes" seed="runes" opacity={0.5} />
     </AbsoluteFill>
   );
 };

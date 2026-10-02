@@ -49,6 +49,10 @@ const START_WAIT_MSEC := 180000
 const SETTLE_FRAMES := 240
 ## Writes per frame before a missing PNG is reported.
 const SAVE_TRIES := 3
+## PNG frames are compressed by worker threads (on the main thread a long
+## clip ran at 2 frames per second); with more than this many waiting the
+## capture waits for the oldest (memory: one frame is 8 MB).
+const MAX_PENDING_SAVES := 48
 ## Hops toward the spot so streaming keeps the ground resident (as capture_terrain_spots).
 const HOP_METRES := 10.0
 const HOP_LIFT := 2.0
@@ -82,6 +86,8 @@ var keep_mob: Node = null
 var track_node: Node3D = null
 var track_lift := 0.0
 var track: Array = []
+## Worker tasks still writing a frame, oldest first.
+var _saves: Array[int] = []
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -151,6 +157,7 @@ func run() -> void:
 		push_error("Promo clip %s failed; no events.json written" % clip)
 		quit(1)
 		return
+	_reap(true)
 	var file := FileAccess.open(directory+"/events.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify({"clip":clip,"shot":shot,"fps":FPS,"frames":frame,"stride":stride,"events":events,"track":track},"\t"))
 	file.close()
@@ -220,13 +227,22 @@ func _save() -> void:
 		var at := eye.unproject_position(track_node.global_position+Vector3.UP*track_lift)
 		track.append([roundi(at.x),roundi(at.y)])
 	if frame%stride==0:
-		var path := "%s/f_%05d.png" % [directory,frame]
-		var image := sub.get_texture().get_image()
-		# A busy disk can fail a write: retry, and report a frame that stays missing.
-		for attempt in range(SAVE_TRIES):
-			if image.save_png(path)==OK: break
-			if attempt==SAVE_TRIES-1: push_error("Promo frame not saved: "+path)
+		_saves.append(WorkerThreadPool.add_task(_write.bind(sub.get_texture().get_image(),"%s/f_%05d.png" % [directory,frame])))
+		_reap(false)
 	frame += 1
+
+## Writes one frame (on a worker thread). A busy disk can fail a write:
+## retry, and report a frame that stays missing.
+func _write(image: Image, path: String) -> void:
+	for attempt in range(SAVE_TRIES):
+		if image.save_png(path)==OK: return
+	push_error("Promo frame not saved: "+path)
+
+## Frees finished frame writes; waits for the oldest while too many are
+## pending, or for every one (`all`: before the capture ends).
+func _reap(all: bool) -> void:
+	while not _saves.is_empty() and (all or _saves.size()>MAX_PENDING_SAVES or WorkerThreadPool.is_task_completed(_saves[0])):
+		WorkerThreadPool.wait_for_task_completion(_saves.pop_front())
 
 ## Waits (real time) until the ground under the player is streamed in and the
 ## player stands on it: a fixed frame rate runs frames faster than streaming.
