@@ -56,6 +56,11 @@ const OWN_FOOTFALLS_META := "cover_own_footfalls"
 ## radius (across and along the way walked).
 const FOOT_ACROSS := 0.8
 const FOOT_ALONG := 1.2
+## Scars: where a blow struck the ground the standing cover lies flat and
+## stands up again over SCAR_SECONDS (user 2026-10-01: what abilities leave
+## regenerates with time); the newest MAX_SCARS are kept.
+const MAX_SCARS := 12
+const SCAR_SECONDS := 40.0
 ## Default push radius round a foot, trail stamp spacing and radius.
 const PUSH_METRES := 0.5
 const TRAIL_STEP := 0.35
@@ -105,6 +110,8 @@ const QUADRANT_METRES := 8.0
 var world: GeneratedWorld
 var _trail: Array[Vector4] = []
 var _next_trail := 0
+var _scars: Array[Vector4] = []
+var _next_scar := 0
 var _last_stamp: Dictionary = {}     # instance id -> Vector2 (last trail stamp)
 var _last_print: Dictionary = {}     # instance id -> Vector2 (last print in a layer)
 var _airborne: Dictionary = {}       # instance id -> fastest fall (m/s) while in the air
@@ -122,6 +129,8 @@ func configure(owner_world: GeneratedWorld) -> void:
 	GroundCover.layer_materials()
 	_trail.resize(MAX_TRAIL)
 	_trail.fill(Vector4.ZERO)
+	_scars.resize(MAX_SCARS)
+	_scars.fill(Vector4.ZERO)
 
 func _process(delta: float) -> void:
 	if world==null: return
@@ -191,8 +200,7 @@ func _process(delta: float) -> void:
 			_last_print.erase(id)
 		if covered and not in_air and GroundCover.has_tufts(sets[1]) and (not _last_stamp.has(id) or (_last_stamp[id] as Vector2).distance_to(here)>=TRAIL_STEP*ratio):
 			_last_stamp[id] = here
-			_trail[_next_trail] = Vector4(feet.x,feet.z,now,TRAIL_METRES*ratio)
-			_next_trail = (_next_trail+1)%MAX_TRAIL
+			_flatten(feet,TRAIL_METRES*ratio,now)
 		_particles(actor,id,sets[0],sets[1])
 	for id: int in _emitters.keys():
 		if not seen.has(id):
@@ -216,10 +224,13 @@ func _process(delta: float) -> void:
 			material.set_shader_parameter("actor_depth_width",widths)
 	for material: ShaderMaterial in layers: material.set_shader_parameter("actor_sink",sinks)
 	for material: ShaderMaterial in layers: material.set_shader_parameter("now_ticks",ticks)
+	var scars := PackedVector4Array(_scars)
 	for material: ShaderMaterial in tufts:
 		material.set_shader_parameter("trail",trail)
+		material.set_shader_parameter("scars",scars)
 		material.set_shader_parameter("now",now)
 		material.set_shader_parameter("trail_seconds",TRAIL_SECONDS)
+		material.set_shader_parameter("scar_seconds",SCAR_SECONDS)
 
 ## Built or removed structures reshape the cover (user 2026-09-29: never
 ## through pieces or floors): only the quadrants whose padded build area
@@ -387,13 +398,40 @@ func footfall(at: Vector3, radius: float, heading: Vector2, burst: bool) -> void
 	var covered := ground_sets(at)[1]
 	if covered.is_empty(): return
 	var now := Time.get_ticks_msec()/1000.0
-	if GroundCover.has_tufts(covered):
-		_trail[_next_trail] = Vector4(at.x,at.z,now,radius)
-		_next_trail = (_next_trail+1)%MAX_TRAIL
+	if GroundCover.has_tufts(covered): _flatten(at,radius,now)
 	if not GroundCover.has_layer(covered): return
 	var style := GroundCover.style_of(covered)
 	GroundCover.trail().stamp(at.x,at.z,radius*FOOT_ACROSS,radius*FOOT_ALONG,heading,float(style.print_depth),now,float(style.drift_seconds))
 	if burst and style.has("burst"): _burst(at,covered)
+
+## The standing cover within `radius` m of `at` lies flat from `now` (s) for
+## TRAIL_SECONDS: one stamp of the trail.
+func _flatten(at: Vector3, radius: float, now: float) -> void:
+	_trail[_next_trail] = Vector4(at.x,at.z,now,radius)
+	_next_trail = (_next_trail+1)%MAX_TRAIL
+
+## Something swept low over the ground round `at` (a slash, a gust): the
+## standing cover within `radius` m lies flat for a moment, like a trail.
+func sweep(at: Vector3, radius: float) -> void:
+	if world==null: return
+	var covered := ground_sets(at)[1]
+	if not covered.is_empty() and GroundCover.has_tufts(covered): _flatten(at,radius,Time.get_ticks_msec()/1000.0)
+
+## A blow struck the ground round `at` over `radius` m: the standing cover
+## there lies flat for a while (a scar), a layer takes its round print and
+## throws its snow or sand aside.
+func scar(at: Vector3, radius: float) -> void:
+	if world==null: return
+	var covered := ground_sets(at)[1]
+	if covered.is_empty(): return
+	var now := Time.get_ticks_msec()/1000.0
+	if GroundCover.has_tufts(covered):
+		_scars[_next_scar] = Vector4(at.x,at.z,now,radius)
+		_next_scar = (_next_scar+1)%MAX_SCARS
+	if not GroundCover.has_layer(covered): return
+	var style := GroundCover.style_of(covered)
+	GroundCover.trail().stamp(at.x,at.z,radius,radius,Vector2.ZERO,float(style.print_depth),now,float(style.drift_seconds))
+	if style.has("burst"): _burst(at,covered)
 
 ## Presses an actor's prints into a layer set (see PRINT_*) and, when it
 ## lands hard, a crater and a burst.

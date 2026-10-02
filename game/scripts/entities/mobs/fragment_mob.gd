@@ -7,11 +7,11 @@ extends CharacterBody3D
 ## the fixed element tint), ground footing, health through the Entity record,
 ## a small state machine and clip events. The subclasses hold only their AI.
 ##
-## Authority: a mob never touches the world state. It emits `struck` (damage +
-## status effects on the player) and `defeated`; MobDirector applies them
-## through DuskrootWorld, so the same mob code can run on a host.
+## Authority: a mob never touches the world state. Its attacks are blows it
+## hands to WorldImpacts (damage and status effects on the player through
+## DuskrootWorld, on other creatures by their own rules), and it emits
+## `defeated`; so the same mob code can run on a host.
 
-signal struck(mob: FragmentMob, damage: float, effects: Array)
 signal defeated(mob: FragmentMob)
 
 const CRACK_SHADER := preload("res://art/shaders/character/dr_creature_crack_glow.gdshader")
@@ -27,8 +27,9 @@ const WALK_MAX_RATE := 1.2
 const RUN_MAX_RATE := 4.0
 ## Seconds a corpse stays before the spawner removes it.
 const CORPSE_SECONDS := 2.4
-## Hit reaction: the body is shoved this far from the attacker (m).
-const HIT_SHOVE := 0.25
+## Its blows throw whoever they hit back at this speed per point of damage
+## (m/s), unless the attack sets its own push.
+const PUSH_PER_DAMAGE := 0.2
 ## A flier this high passes over cliffs, does not block terrain edits and is
 ## out of reach of fists and the rift tool (m).
 const FLIGHT_CLEARANCE := 1.0
@@ -107,6 +108,12 @@ var impact_sounds: Dictionary = {}
 var strike_sounds: Dictionary = {}
 var hurt_sound := &""
 var death_sound := &""
+## state -> the state it goes on in after a flinch (a blow from anyone but
+## the player, _flinch); a state not named here is resumed itself, "" means
+## it does not flinch there. Set by the subclass in _init.
+var flinch_resume: Dictionary = {}
+## Its blows wait while another creature stands in them (BlowHold).
+var hold := BlowHold.new()
 
 ## State machine: the subclass implements _tick_<state>(delta) and optionally
 ## _enter_<state>(); `state_time` counts seconds in the current state.
@@ -116,6 +123,8 @@ var state_time := 0.0
 var clip_ms := 0.0
 var _clip_ms_before := 0.0
 var _clip := ""
+## The state a flinch returns to ("" after the player's blow: _after_recoil).
+var _resume := ""
 var _backwards := false
 var _tick := Callable()
 ## The corpse reported `defeated` (once; queue_free lands at the frame end).
@@ -224,10 +233,21 @@ func _first_state() -> String:
 func damage_factor(_element: String) -> float:
 	return 1.0
 
-## Hit while not dead: interrupts everything with the hurt clip ("recoil"),
-## then continues in _after_recoil(); the subclass may react differently.
+## Hit by the player while not dead: interrupts everything with the hurt
+## clip ("recoil"), then continues in _after_recoil(); the subclass may react
+## differently.
 func _on_hurt(_from: Vector3) -> void:
+	_resume = ""
 	set_state("recoil")
+
+## Hit by anyone but the player (another creature's blow, an Ancient's): it
+## flinches with the hurt clip and then goes on with what it was doing (user
+## 2026-10-02); it does not turn on the player for it.
+func _flinch() -> void:
+	# A recoil from the player's blow runs on to its own end.
+	if state=="recoil" and _resume.is_empty(): return
+	if state!="recoil": _resume = str(flinch_resume.get(state,state))
+	if not _resume.is_empty(): set_state("recoil")
 
 func _after_recoil() -> String:
 	return _first_state()
@@ -237,10 +257,14 @@ func _enter_recoil() -> void:
 
 func _tick_recoil(delta: float) -> void:
 	drive(Vector3.ZERO,0.0,delta)
-	if clip_done("hurt"): set_state(_after_recoil())
+	if not clip_done("hurt"): return
+	var next := _after_recoil() if _resume.is_empty() else _resume
+	_resume = ""
+	set_state(next)
 
-## Whether the body blocks terrain edits under it (fliers aloft do not).
-func blocks_edits() -> bool:
+## Whether the body is down where terrain edits and blows on the ground
+## reach it (a flier aloft is not).
+func grounded() -> bool:
 	return altitude<FLIGHT_CLEARANCE
 
 # --- state machine ---------------------------------------------------------------
@@ -277,20 +301,24 @@ func _tick_dead(delta: float) -> void:
 
 # --- hits ------------------------------------------------------------------------
 
-## A hit from the player (fist or rift tool). Returns the damage dealt.
-func take_hit(amount: float, from: Vector3, element: String = "") -> float:
+## A blow met it (WorldImpacts: the player's slash, another creature's attack,
+## an Ancient): damage by its resistances and thrown back at `push` (m/s).
+## Only the player's blow (no `attacker` counts as the player's) turns it on
+## the player (_on_hurt); from anyone else it flinches and goes on as before
+## (_flinch). Returns the damage dealt.
+func take_hit(amount: float, from: Vector3, element: String = "", push: float = 0.0, attacker: Node = null) -> float:
 	if not alive(): return 0.0
 	var dealt := amount*damage_factor(element)
 	# An immune creature shrugs it off: no shove, no hurt reaction.
+	if amount>0.0 and dealt<=0.0: return 0.0
+	contact.knock(from,push)
 	if dealt<=0.0: return 0.0
-	var away := global_position-from
-	away.y = 0.0
-	if not away.is_zero_approx(): move_and_collide(away.normalized()*HIT_SHOVE)
 	if entity.damage(dealt):
 		_die()
-	else:
-		_sound(hurt_sound)
-		_on_hurt(from)
+		return dealt
+	_sound(hurt_sound)
+	if attacker==null or attacker==player: _on_hurt(from)
+	else: _flinch()
 	return dealt
 
 ## Lava burns a mob on the ground like the player (DuskrootWorld.LAVA_DPS),
@@ -302,6 +330,7 @@ func _lava(delta: float) -> void:
 
 func _die() -> void:
 	_sound(death_sound)
+	contact.leave()
 	set_state("dead")
 	velocity = Vector3.ZERO
 	play_once("death")
@@ -323,16 +352,51 @@ func player_near(radius: float) -> bool:
 func _player_level() -> bool:
 	return is_instance_valid(player) and absf(player.global_position.y-global_position.y)<=MobFooting.CLIMB
 
-## Damage and the strength of burns and pushes grow with the size.
-func strike(damage: float, effects: Array = []) -> void:
+## A blow of this creature (WorldImpacts): `damage` and the strength of burns
+## and pushes grow with its size. It meets the player it struck at (its AI
+## tested the reach) and every creature within `reach` (m beyond its body,
+## inside the arc round its facing). `answer` adds what else the blow is
+## (WorldImpacts keys: ground, weight, shake, push; "spare_player": its AI's
+## test found the player out of it, the blow only meets the creatures and the
+## ground it lands on).
+func strike(damage: float, effects: Array = [], reach: float = 0.0, arc_cos: float = -1.0, answer: Dictionary = {}) -> void:
 	var scaled := []
 	for effect: Dictionary in effects:
 		var copy := effect.duplicate()
 		if StatusEffects.kind(str(effect.id)) in SCALED_EFFECT_KINDS:
 			copy.magnitude = float(effect.magnitude)*size_factor
 		scaled.append(copy)
-	_sound(strike_sounds.get(state,&""))
-	struck.emit(self,damage*size_factor,scaled)
+	var aimed := not bool(answer.get("spare_player",false))
+	if aimed: _sound(strike_sounds.get(state,&""))
+	var impacts := WorldImpacts.dealing(self)
+	if impacts==null: return
+	var blow := _blow(reach,arc_cos)
+	blow.merge({"damage":damage*size_factor,"effects":scaled,"push":damage*size_factor*PUSH_PER_DAMAGE,"element":entity.primary_element,
+		"name":entity.archetype_id,"weight":footfall_weight*size_factor,"ground":false,"player":aimed})
+	blow.merge(answer,true)
+	blow.erase("spare_player")
+	if aimed and is_instance_valid(player): blow["sure"] = [player]
+	impacts.strike(blow)
+
+## Whether a blow of `reach` and `arc_cos` at the player may be dealt now: no
+## other creature stands in it (mobs do not strike each other on purpose,
+## user 2026-10-01). While it is held, circle_player moves the creature on.
+func strike_clear(reach: float, arc_cos: float, delta: float) -> bool:
+	return hold.clear(_blow(reach,arc_cos),to_player(),delta)
+
+## A blow held too long: the creature circles the player at `speed` to a free
+## side, its eyes on the player, in the looping `clip`. False while it waits.
+func circle_player(speed: float, delta: float, clip: String) -> bool:
+	var to := to_player()
+	var step := hold.sidestep(to)
+	if step.is_zero_approx(): return false
+	play_loop(clip,drive(step,speed,delta))
+	face(to)
+	return true
+
+## The area of a blow from this body: `reach` beyond its edge, round its facing.
+func _blow(reach: float, arc_cos: float) -> Dictionary:
+	return WorldImpacts.area(self,reach*size_factor+body_radius,CardinalFacing.screen_to_world(OctantFacing.screen_vector(facing)),arc_cos)
 
 ## Plays a sound at the body (presentation only; none outside the game).
 func _sound(id: StringName) -> void:

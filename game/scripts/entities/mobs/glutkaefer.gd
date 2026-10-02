@@ -79,6 +79,7 @@ func _init() -> void:
 	impact_sounds = {"bite":&"sfx_cr_glut_stab"}
 	hurt_sound = &"sfx_cr_glut_hurt"
 	death_sound = &"sfx_cr_glut_death"
+	flinch_resume = {"hiss":"chase","bite":"chase","spit":"chase"}
 
 func _first_state() -> String:
 	heading = roll()*TAU
@@ -162,8 +163,11 @@ func _tick_chase(delta: float) -> void:
 		set_state("spit")
 		return
 	if player_in_reach(BITE_REACH,BITE_ARC_COS) and cooldown<=0.0:
-		set_state("bite")
-		return
+		if strike_clear(BITE_REACH,BITE_ARC_COS,delta):
+			set_state("bite")
+			return
+		# It holds its bite while another creature stands in it, then circles.
+		if circle_player(CHASE_SPEED,delta,"walk"): return
 	var speed := drive(to,CHASE_SPEED if not player_in_reach(BITE_REACH) else 0.0,delta)
 	if speed>MOVING_SPEED: play_loop("walk",speed)
 	else:
@@ -178,7 +182,7 @@ func _tick_bite(delta: float) -> void:
 	var lunge := clip_weight()
 	drive(to_player() if lunge>0.0 else Vector3.ZERO,CHASE_SPEED*lunge,delta,ACCELERATION,false)
 	if event_now("impact_ms") and player_in_reach(BITE_REACH,BITE_ARC_COS):
-		strike(GLUTSPORN_DAMAGE,[{"id":"burn","duration":BURN_SECONDS,"magnitude":BURN_DPS}])
+		strike(GLUTSPORN_DAMAGE,[{"id":"burn","duration":BURN_SECONDS,"magnitude":BURN_DPS}],BITE_REACH,BITE_ARC_COS)
 	if clip_done("glutsporn"):
 		cooldown = BITE_COOLDOWN
 		set_state("chase")

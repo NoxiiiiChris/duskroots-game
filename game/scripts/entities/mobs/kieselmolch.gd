@@ -44,6 +44,13 @@ const RAM_OVERSHOOT := 1.5
 const RAM_COOLDOWN := 3.0
 const STOMP_RADIUS := 2.0
 const STOMP_DAMAGE := 10.0
+## How the world answers the stomp and a ram that ends at something solid
+## (Footfalls weights; from 3 the ground shakes) and how far props rock (m).
+const STOMP_WEIGHT := 3.0
+const STOMP_SHAKE := 4.0
+const RAM_CRASH_WEIGHT := 2.0
+const RAM_CRASH_REACH := 0.6
+const RAM_CRASH_SHAKE := 2.5
 const STAGGER_SECONDS := 0.8
 const STOMP_COOLDOWN := 2.5
 ## Kiesel-Panzer below this health share, once per fight, for CURL_SECONDS.
@@ -88,6 +95,8 @@ func _init() -> void:
 	strike_sounds = {"ram":&"sfx_cr_newt_ram"}
 	hurt_sound = &"sfx_cr_newt_hurt"
 	death_sound = &"sfx_cr_newt_death"
+	# Curled up it does not flinch (and only the player's blows make it curl).
+	flinch_resume = {"windup":"fight","ram":"fight","stomp":"fight","curl":"","curled":"","uncurl":""}
 
 func _first_state() -> String:
 	return "calm"
@@ -160,13 +169,16 @@ func _tick_fight(delta: float) -> void:
 	if calm_timer>=CALM_DOWN:
 		set_state("calm")
 		return
+	var stomping := player_near(STOMP_RADIUS) and stomp_cooldown<=0.0
+	var clear := stomping and strike_clear(STOMP_RADIUS,-1.0,delta)
+	# It holds its stomp while another creature stands in it, then circles.
+	if stomping and not clear and circle_player(WALK_SPEED,delta,"walk"): return
 	face(to_player())
 	drive(Vector3.ZERO,0.0,delta)
 	play_loop("idle")
-	var stomp_reach := STOMP_RADIUS*size_factor
-	if player_near(STOMP_RADIUS) and stomp_cooldown<=0.0:
+	if clear:
 		set_state("stomp")
-	elif distance>stomp_reach and distance<CALM_DISTANCE and ram_cooldown<=0.0:
+	elif distance>STOMP_RADIUS*size_factor and distance<CALM_DISTANCE and ram_cooldown<=0.0:
 		set_state("windup")
 
 func _enter_windup() -> void:
@@ -189,11 +201,14 @@ func _tick_ram(delta: float) -> void:
 	play_loop("ram",speed)
 	if player_in_reach(RAM_REACH,RAM_ARC_COS):
 		var push := Vector2(ram_dir.x,ram_dir.z)
-		strike(RAM_DAMAGE,[{"id":"knockback","duration":KNOCKBACK_SECONDS,"magnitude":KNOCKBACK_SPEED,"dir":[push.x,push.y]}])
+		strike(RAM_DAMAGE,[{"id":"knockback","duration":KNOCKBACK_SECONDS,"magnitude":KNOCKBACK_SPEED,"dir":[push.x,push.y]}],RAM_REACH,RAM_ARC_COS,{"push":KNOCKBACK_SPEED})
 		_end_ram()
 		return
 	var past := (global_position-ram_target).dot(ram_dir)
-	if state_time>=RAM_SECONDS or past>=RAM_OVERSHOOT or (state_time>RAM_STALL_SECONDS and speed<RAM_STALL_SPEED):
+	var stalled := state_time>RAM_STALL_SECONDS and speed<RAM_STALL_SPEED
+	# Stopped by something solid: the skull crashes into it (a tree rocks).
+	if stalled: strike(0.0,[],RAM_CRASH_REACH,RAM_ARC_COS,{"spare_player":true,"ground":true,"weight":RAM_CRASH_WEIGHT,"shake":RAM_CRASH_SHAKE,"push":0.0})
+	if state_time>=RAM_SECONDS or past>=RAM_OVERSHOOT or stalled:
 		_end_ram()
 
 func _end_ram() -> void:
@@ -206,8 +221,10 @@ func _enter_stomp() -> void:
 
 func _tick_stomp(delta: float) -> void:
 	drive(Vector3.ZERO,0.0,delta)
-	if event_now("impact_ms") and player_near(STOMP_RADIUS):
-		strike(STOMP_DAMAGE,[{"id":"stagger","duration":STAGGER_SECONDS,"magnitude":1.0}])
+	# The stomp strikes the ground whether it meets the player or not.
+	if event_now("impact_ms"):
+		strike(STOMP_DAMAGE,[{"id":"stagger","duration":STAGGER_SECONDS,"magnitude":1.0}],STOMP_RADIUS,-1.0,
+			{"ground":true,"weight":STOMP_WEIGHT,"shake":STOMP_SHAKE,"spare_player":not player_near(STOMP_RADIUS)})
 	if clip_done("stomp"):
 		stomp_cooldown = STOMP_COOLDOWN
 		set_state("fight")

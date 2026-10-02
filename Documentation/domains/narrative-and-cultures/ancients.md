@@ -188,6 +188,8 @@ beat in three gaits (walk, slow stride, brisk march) with start and stop
 transitions and quarter turns, and each foot has its own ground contact
 (shadow, push in the cover, step sound, dust, print), built on branch
 `feature/actor-world-contact`, not merged (user 2026-10-01; idle, emerge and
-the attacks keep their approved beat).
+the attacks keep their approved beat). On the test stage his clips deal blows
+through `WorldImpacts` (test values; branch `feature/actor-world-contact`, not
+merged into main).
 Technical details:
 [docs/pipeline/README.md](../../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01).

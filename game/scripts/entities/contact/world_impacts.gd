@@ -1,0 +1,191 @@
+class_name WorldImpacts
+extends Node
+## What a blow does to whoever stands in it and to the ground it lands on:
+## one rule for every ability (user 2026-10-01), the player's slash, a mob's
+## bite, ram or stomp, an Ancient's slam. A blow is plain data:
+##   at       where it lands (world; the ground point for one that strikes it)
+##   reach    its radius (m), measured to a body's edge; inner: bodies that
+##            lie wholly closer than this are spared (a ring, a far volley)
+##   forward  with arc_cos: only bodies inside the arc around it count (a
+##            blow without them is a full circle); near: closer than this a
+##            body is hit in any direction
+##   damage   with element (resistances), effects (status effects on a
+##            player: [{id, duration, magnitude[, dir]}]) and push (knockback
+##            away from `at`, m/s: a creature is thrown by its own rule,
+##            ActorContact.launch; a player is thrown from THROW_MIN_PUSH up
+##            and only nudged a step by a lighter blow, user 2026-10-02)
+##   source   the body that deals it (never hit) and its name (the effects'
+##            source); sure: bodies hit whatever the area says (the
+##            attacker's own, finer test); spare: bodies it passes over (one
+##            volley's earlier blows hit them already)
+##   player   false spares the players, mobs: false spares the creatures,
+##            fighters_only: true spares the peaceful ones (no take_hit)
+##   weight   how hard the world answers (Footfalls weights); ground: true
+##            when it strikes the ground (cover, dust or splash, tremor);
+##            shake: props within this radius rock (m)
+##   dent     {radius (m), steps (0.25 m each)}: a heavy blow's bowl in the
+##            terrain, permanent like a rift edit
+## Host side: strike() decides who is hit and applies damage, status effects
+## and knockback through the world authority and the bodies' own rules
+## (take_hit, knocked), and submits a dent to the terrain authority as the
+## world actor (never on a plot, under a prop or a structure). What is seen
+## and heard follows `landed` (Footfalls).
+
+## A blow was resolved: its data and {hit: bodies, player: bool}.
+signal landed(blow: Dictionary, report: Dictionary)
+
+const GROUP := "world_impacts"
+const Player := preload("res://scripts/gameplay/player.gd")
+## The local player's id at the world authority (co-op attribution comes with A5).
+const LOCAL := "local"
+## A push of this speed or more (m/s) throws a player back (StatusEffects
+## "knockback": the knockback clip, over ActorContact.PUSH_SECONDS like a
+## creature); a lighter blow only nudges (StatusEffects "nudge": a small
+## step over NUDGE_SECONDS, the hurt gesture stays).
+const THROW_MIN_PUSH := 5.0
+const NUDGE_SECONDS := 0.15
+## A dent's bowl never spans more than this (m): the square round it stays
+## inside one intent's area (TerrainEditAuthority.MAX_AREA columns; 7.5 m),
+## which also lies within an intent's reach from its centre.
+const DENT_MAX_RADIUS := floorf((sqrt(float(TerrainEditAuthority.MAX_AREA))-1.0)*0.5)*TerrainEdits.COLUMN_METRES
+
+var world: WorldRoot
+## The player blows meet (null: none, a capture that keeps the player out).
+var player: CharacterBody3D
+var authority: DuskrootWorld
+var _dents := 0
+static var _missed := false
+
+func configure(world_root: WorldRoot, local_player: CharacterBody3D, world_authority: DuskrootWorld) -> void:
+	name = "WorldImpacts"
+	world = world_root
+	player = local_player
+	authority = world_authority
+	add_to_group(GROUP)
+
+## The impacts of the scene tree `node` lives in, or null (tests, tools).
+static func of(node: Node) -> WorldImpacts:
+	if node==null or not node.is_inside_tree(): return null
+	return node.get_tree().get_first_node_in_group(GROUP) as WorldImpacts
+
+## The impacts a blow of `node` is dealt through; where there are none (a
+## stage or tool without them) the blow does nothing, said once.
+static func dealing(node: Node) -> WorldImpacts:
+	var impacts := of(node)
+	if impacts==null and not _missed:
+		_missed = true
+		push_warning("WorldImpacts: none in this scene, blows do nothing")
+	return impacts
+
+## The area of a blow dealt by `source` from where it stands: `reach` (m),
+## round `forward` inside the arc (cosine; -1 a full circle), in any
+## direction closer than `near`.
+static func area(source: Node3D, reach: float, forward: Vector3 = Vector3.ZERO, arc_cos: float = -1.0, near: float = 0.0) -> Dictionary:
+	return {"at":source.global_position,"reach":reach,"forward":forward,"arc_cos":arc_cos,"near":near,"source":source}
+
+## Whether a body at `offset` from a blow (ground plane) is hit: its edge
+## within `reach`, inside the arc around `forward` (cosine) or closer than
+## `near` (any direction).
+static func _in_arc(offset: Vector3, body_radius: float, reach: float, forward: Vector3, arc_cos: float, near: float) -> bool:
+	var flat := Vector3(offset.x,0.0,offset.z)
+	var distance := flat.length()
+	return distance<=reach+body_radius and (distance<near or arc_cos<=-1.0 or flat.normalized().dot(forward)>=arc_cos)
+
+## Resolves a blow (see the class notes) and reports what it did.
+func strike(blow: Dictionary) -> Dictionary:
+	var report := {"hit":[],"player":false}
+	if bool(blow.get("player",true)) and is_instance_valid(player) and _reaches(blow,player,Player.BODY_RADIUS): _hit_player(blow,report)
+	if bool(blow.get("mobs",true)):
+		for body: Node3D in bystanders(blow): _hit_body(blow,body,report)
+	if blow.has("dent"): _dent(blow.at,blow.dent)
+	landed.emit(blow,report)
+	return report
+
+## The creatures a blow would hit now (a mob holds its attack while another
+## stands in it: BlowHold). The dead are not among them (ActorContact.leave).
+func bystanders(blow: Dictionary) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	for node: Node in get_tree().get_nodes_in_group(ActorContact.GROUP):
+		var body := node as Node3D
+		# A hidden body is not there (a stage keeps its fauna switched off).
+		if body==null or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
+		# A flier aloft is out of reach of what happens on the ground.
+		if body.has_method("grounded") and not body.grounded(): continue
+		if bool(blow.get("fighters_only",false)) and not body.has_method("take_hit"): continue
+		if _reaches(blow,body,float(body.get_meta(ActorContact.RADIUS_META,0.0))): result.append(body)
+	return result
+
+func _reaches(blow: Dictionary, body: Node3D, radius: float) -> bool:
+	if body==blow.get("source") or body in blow.get("spare",[]): return false
+	if body in blow.get("sure",[]): return true
+	var offset: Vector3 = body.global_position-blow.at
+	# On the same level only (a floor above, a ledge below stay out of it).
+	if absf(offset.y)>MobFooting.CLIMB: return false
+	if Vector2(offset.x,offset.z).length()+radius<float(blow.get("inner",0.0)): return false
+	return _in_arc(offset,radius,float(blow.reach),_forward(blow),float(blow.get("arc_cos",-1.0)),float(blow.get("near",0.0)))
+
+func _forward(blow: Dictionary) -> Vector3:
+	var forward: Vector3 = blow.get("forward",Vector3.ZERO)
+	return Vector3(forward.x,0.0,forward.z).normalized()
+
+## The ground direction a blow pushes a body standing at `to`: away from
+## where it landed, along its forward for a body right on that spot.
+func _away(blow: Dictionary, to: Vector3) -> Vector3:
+	var away: Vector3 = to-blow.at
+	away.y = 0.0
+	if away.length_squared()>0.0001: return away.normalized()
+	var forward := _forward(blow)
+	return forward if forward.length_squared()>0.0 else Vector3.BACK
+
+func _hit_player(blow: Dictionary, report: Dictionary) -> void:
+	report.player = true
+	if authority==null: return
+	var damage := float(blow.get("damage",0.0))
+	if damage>0.0 and authority.damage_player(LOCAL,damage) and player.has_method("show_hurt"): player.show_hurt(blow.at)
+	var source := str(blow.get("name",""))
+	var shoved := false
+	for effect: Dictionary in blow.get("effects",[]):
+		var dir: Array = effect.get("dir",[0.0,0.0])
+		authority.apply_effect(LOCAL,str(effect.id),float(effect.duration),float(effect.magnitude),source,Vector2(float(dir[0]),float(dir[1])))
+		shoved = shoved or StatusEffects.kind(str(effect.id))=="push"
+	# A blow with a push moves the player, unless its own effects do: a hard
+	# one throws, a light one nudges.
+	var push := minf(float(blow.get("push",0.0)),float(StatusEffects.KIND_LIMITS.push.y))
+	if push<=0.0 or shoved: return
+	var away := _away(blow,player.global_position)
+	var dir := Vector2(away.x,away.z)
+	if push>=THROW_MIN_PUSH: authority.apply_effect(LOCAL,"knockback",ActorContact.PUSH_SECONDS,push,source,dir)
+	else: authority.apply_effect(LOCAL,"nudge",NUDGE_SECONDS,push,source,dir)
+
+## A creature in the blow: one that fights takes the hit by its own rule
+## (take_hit(damage, from, element, push, attacker): damage by its
+## resistances, its hurt reaction, its knockback); a peaceful one is only
+## thrown back and startled (knocked(from, push)).
+func _hit_body(blow: Dictionary, body: Node3D, report: Dictionary) -> void:
+	(report.hit as Array).append(body)
+	var damage := float(blow.get("damage",0.0))
+	var push := float(blow.get("push",0.0))
+	if body.has_method("take_hit"):
+		if damage>0.0 or push>0.0: body.take_hit(damage,blow.at,str(blow.get("element","")),push,blow.get("source"))
+	elif push>0.0 and body.has_method("knocked"): body.knocked(blow.at,push)
+
+## Lowers the terrain round `at` into a bowl (deepest in the middle), where
+## the ground is not protected or blocked.
+func _dent(at: Vector3, dent: Dictionary) -> void:
+	var generated := world as GeneratedWorld
+	if generated==null or generated.authority==null: return
+	var radius := minf(float(dent.radius),DENT_MAX_RADIUS)
+	var centre := TerrainEdits.column_at(at.x,at.z)
+	var span := ceili(radius/TerrainEdits.COLUMN_METRES)
+	var targets := []
+	for dz in range(-span,span+1):
+		for dx in range(-span,span+1):
+			var column := centre+Vector2i(dx,dz)
+			var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+			var share := Vector2(middle.x-at.x,middle.y-at.z).length()/radius
+			var cut := roundi(float(dent.steps)*(1.0-share*share)) if share<1.0 else 0
+			if cut>0: targets.append([column.x,column.y,generated.authority.height(column)-cut])
+	if targets.is_empty(): return
+	_dents += 1
+	generated.submit_world_edit({"intent_id":"impact_%d_%d" % [Time.get_ticks_usec(),_dents],"actor":TerrainEditAuthority.WORLD_ACTOR,
+		"op":"set","center":[centre.x,centre.y],"size":1,"style":"soft","base_revision":generated.authority.revision(),"targets":targets,"fit":"cut"})

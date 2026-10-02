@@ -178,6 +178,12 @@ func follow() -> void:
 	state = State.FOLLOW
 	entity.faction_id = "player_companion"
 
+## A blow threw it back (WorldImpacts): it is no fighter and takes no
+## damage, but a wild one is startled and flees.
+func knocked(from: Vector3, push: float) -> void:
+	contact.knock(from,push)
+	if state!=State.FOLLOW: state = State.WARY
+
 func _roll() -> float:
 	rng_state ^= rng_state<<13
 	rng_state ^= rng_state>>7

@@ -40,6 +40,8 @@ const DIVE_START := 3.5
 const STRIKE_ALTITUDE := 0.4
 const STRIKE_REACH := 0.4
 const DIVE_DAMAGE := 29.0
+## The dive sweeps low over the ground: how the world answers it (Footfalls weight).
+const DIVE_WEIGHT := 1.0
 ## Frost wing beat: hovers this close and high, then beats.
 const HOVER_DISTANCE := 1.3
 const HOVER_ALTITUDE := 1.1
@@ -98,6 +100,7 @@ func _init() -> void:
 	impact_sounds = {"frostfieder":&"sfx_cr_snipe_wing"}
 	hurt_sound = &"sfx_cr_snipe_hurt"
 	death_sound = &"sfx_cr_snipe_death"
+	flinch_resume = {"dive":"stalk","frostfieder":"stalk"}
 
 func _first_state() -> String:
 	return "perch"
@@ -217,11 +220,17 @@ func _tick_stalk(delta: float) -> void:
 	if to.length()<=DIVE_START and altitude>=CRUISE_ALTITUDE*DIVE_HEIGHT_SHARE and roll()<DIVE_CHANCE:
 		set_state("dive")
 		return
-	if to.length()<=HOVER_DISTANCE+HOVER_SLACK:
-		set_state("frostfieder")
-		return
 	_climb(CRUISE_ALTITUDE if to.length()>DIVE_START else HOVER_ALTITUDE,delta)
-	drive(to,GLIDE_SPEED,delta)
+	if to.length()<=HOVER_DISTANCE+HOVER_SLACK:
+		if strike_clear(WING_REACH,-1.0,delta):
+			set_state("frostfieder")
+			return
+		# It holds its wing beat while another creature stands in it (hovering
+		# where it is), then circles the player.
+		if circle_player(GLIDE_SPEED,delta,"flap"): return
+		drive(Vector3.ZERO,0.0,delta)
+		face(to)
+	else: drive(to,GLIDE_SPEED,delta)
 	play_loop("flap")
 
 func _enter_dive() -> void:
@@ -234,8 +243,9 @@ func _tick_dive(delta: float) -> void:
 	# Sinks from cruise height to the strike height until the impact event.
 	var impact := maxf(event_ms("impact_ms"),1.0)
 	altitude = STRIKE_ALTITUDE+(CRUISE_ALTITUDE-STRIKE_ALTITUDE)*clampf(1.0-clip_ms/impact,0.0,1.0) if clip_ms<=impact else move_toward(altitude,HOVER_ALTITUDE,CLIMB_SPEED*delta)
-	if event_now("impact_ms") and player_in_reach(STRIKE_REACH):
-		strike(DIVE_DAMAGE)
+	# The dive strikes the ground whether it meets the player or not.
+	if event_now("impact_ms"):
+		strike(DIVE_DAMAGE,[],STRIKE_REACH,-1.0,{"ground":true,"weight":DIVE_WEIGHT,"spare_player":not player_in_reach(STRIKE_REACH)})
 	if clip_done("dive"):
 		attacks_left -= 1
 		set_state("stalk")
@@ -249,7 +259,7 @@ func _tick_frostfieder(delta: float) -> void:
 	drive(Vector3.ZERO,0.0,delta)
 	face(to_player())
 	if event_now("impact_ms") and player_in_reach(WING_REACH):
-		strike(WING_DAMAGE,[{"id":"chilled","duration":CHILL_SECONDS,"magnitude":CHILL_SLOW}])
+		strike(WING_DAMAGE,[{"id":"chilled","duration":CHILL_SECONDS,"magnitude":CHILL_SLOW}],WING_REACH)
 	if clip_done("frostfieder"):
 		attacks_left -= 1
 		set_state("stalk")

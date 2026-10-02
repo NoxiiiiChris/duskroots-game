@@ -171,6 +171,13 @@ func _ready() -> void:
 	Footfalls.follow(self,contact,WEIGHT*scale_factor)
 	_voice.weight = WEIGHT*scale_factor
 
+## A blow threw it back (WorldImpacts): it is no fighter and takes no
+## damage, but it is startled and bolts (out of a rest at once).
+func knocked(from: Vector3, push: float) -> void:
+	contact.knock(from,push)
+	rest_phase = ""
+	state = State.WARY
+
 func _roll() -> float:
 	rng_state ^= rng_state<<13
 	rng_state ^= rng_state>>7

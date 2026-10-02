@@ -15,8 +15,17 @@ const LEASH_RADIUS := 14.0
 const ATTACK_RANGE := 2.4
 const ATTACK_COOLDOWN := 1.4
 const CORPSE_SECONDS := 2.2
+## A hit slime flashes this long (s).
+const HURT_FLASH_S := 0.12
 const BASE_HEALTH := 60.0
 const CONTACT_DAMAGE := 12.0
+## Its lunge throws whoever it touches back at this speed (m/s, times its reach).
+const CONTACT_PUSH := 3.0
+## A lunge's lane: another creature inside this arc (cosine) round the way to
+## the target, or within LANE_NEAR body radii of the slime in any direction,
+## stands in it.
+const LANE_ARC_COS := 0.94
+const LANE_NEAR := 2.0
 
 var entity: Entity
 var size_class := "normal"
@@ -33,6 +42,8 @@ var flash := 0.0
 var contact: ActorContact
 ## Where the body stood after the last footing pass (guards its next move).
 var footing := Vector3.INF
+## Its lunge waits while another creature stands in its lane (BlowHold).
+var hold := BlowHold.new()
 var rng_state := 0
 ## (point) -> bool: ground the slime avoids (A4: rift-core plots). It never
 ## chases into it, turns back at its edge and does not wander there.
@@ -48,6 +59,7 @@ func configure(slime: SlimeMotion, record: Entity, size: String, player: Node3D,
 	motion.element_tint = Entity.ELEMENT_TINTS.get(entity.primary_element,Color.WHITE)
 	motion.set_body_scale(float(SIZES[size_class].scale))
 	contact = ActorContact.new(motion,motion.body_radius,ground)
+	motion.hit_handler = take_hit
 	Footfalls.follow(motion,contact,motion.footfall_weight())
 	motion.play_spawn()
 	motion.contact_targets = [player] as Array[Node3D]
@@ -63,20 +75,27 @@ func _roll() -> float:
 	rng_state ^= rng_state<<17
 	return float(absi(rng_state)%10000)/10000.0
 
-func take_hit(amount: float, from: Vector3) -> void:
-	if state==State.DEAD: return
-	flash = 0.12
+## A blow met it (WorldImpacts): thrown back at `push` (m/s), hurt by
+## `amount`; a slime that lives through its target's blow gives chase.
+## Returns the damage dealt.
+func take_hit(amount: float, from: Vector3, _element: String = "", push: float = 0.0, attacker: Node = null) -> float:
+	if state==State.DEAD: return 0.0
+	contact.knock(from,push)
+	if amount<=0.0: return 0.0
+	flash = HURT_FLASH_S
 	motion.play_hurt()
-	var away := motion.global_position-from
-	away.y = 0.0
-	if away.length_squared()>0.0001:
-		motion.move_and_collide(away.normalized()*0.35)
 	if entity.damage(amount): _die()
-	elif state!=State.CHASE and is_instance_valid(target):
+	elif state!=State.CHASE and is_instance_valid(target) and (attacker==null or attacker==target):
 		state = State.CHASE
+	return amount
+
+## The lane of a lunge along `to_target` (a WorldImpacts area).
+func _lane(to_target: Vector3) -> Dictionary:
+	return WorldImpacts.area(motion,to_target.length(),to_target,LANE_ARC_COS,motion.body_radius*LANE_NEAR)
 
 func _die() -> void:
 	state = State.DEAD
+	contact.leave()
 	timer = CORPSE_SECONDS
 	motion.request_walk(Vector3.ZERO)
 	motion.kill()
@@ -136,9 +155,13 @@ func _physics_process(delta: float) -> void:
 					or avoid.call(target.global_position) or avoid.call(ahead):
 				state = State.RETURN
 			elif to_target.length()<=ATTACK_RANGE*reach():
-				motion.request_walk(Vector3.ZERO)
-				if cooldown<=0.0 and motion.request_attack(to_target):
-					cooldown = ATTACK_COOLDOWN
+				# It holds its lunge while another creature stands in the lane
+				# (mobs do not strike each other on purpose), then hops round.
+				if cooldown<=0.0 and not hold.clear(_lane(to_target),to_target,delta):
+					_walk(hold.sidestep(to_target))
+				else:
+					motion.request_walk(Vector3.ZERO)
+					if cooldown<=0.0 and motion.request_attack(to_target): cooldown = ATTACK_COOLDOWN
 			else:
 				_walk(to_target)
 		State.RETURN:

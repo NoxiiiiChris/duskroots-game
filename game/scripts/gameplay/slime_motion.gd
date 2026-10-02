@@ -65,6 +65,9 @@ var body_scale := 1.0
 ## while it falls down a drop or eases after a step (m).
 var pace := 1.0
 var ground_lift := 0.0
+## (amount, from, element, push, attacker) -> float damage dealt: what a blow
+## does to this slime (SlimeBrain.take_hit); unset: nothing.
+var hit_handler: Callable
 var body_radius := BODY_RADIUS
 var capsule := CapsuleShape3D.new()
 var body_shape := CollisionShape3D.new()
@@ -126,6 +129,10 @@ func _apply_body() -> void:
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,body_radius)
 	set_meta(GroundCoverField.PUSH_RADIUS_META,PUSH_RADIUS*body_scale)
 	set_meta(GroundCoverField.SINK_META,capsule.height*COVER_SINK_SHARE)
+
+## A blow met the body (WorldImpacts): its driver decides what it does.
+func take_hit(amount: float, from: Vector3, element: String = "", push: float = 0.0, attacker: Node = null) -> float:
+	return float(hit_handler.call(amount,from,element,push,attacker)) if hit_handler.is_valid() else 0.0
 
 ## Its footfall weight (Footfalls), grown with its size class.
 func footfall_weight() -> float:

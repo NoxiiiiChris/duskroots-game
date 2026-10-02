@@ -4,7 +4,8 @@ extends RefCounted
 ## 2026-10-01): it stands on the ground under it, also when a rift edit moves
 ## that ground; it hops up steps and falls down drops instead of jumping with
 ## them; it wades and trudges as slowly as the player (WorldGait), keeps out of
-## lava or burns in it, and blocks terrain edits by its real body radius.
+## lava or burns in it, is thrown back by a blow (launch) and blocks terrain
+## edits by its real body radius.
 ## Pure rules on the body's place and the world's queries (MobFooting,
 ## WorldRoot), so the same runs on a host; what is seen and heard follows its
 ## signals (Footfalls.follow) and its lift().
@@ -39,6 +40,12 @@ const LAVA_LOOKAHEAD := 0.3
 ## A step into water counts after this long on dry ground (s): no splashing
 ## along a shoreline, none for a body set down in water.
 const DRY_S := 1.0
+## Knockback: a thrown body is shoved at the blow's speed, fading over
+## PUSH_SECONDS; from LAUNCH_MIN_SPEED (m/s) it also leaves the ground in a
+## low arc, rising at LAUNCH_UP_SHARE of that speed.
+const PUSH_SECONDS := 0.3
+const LAUNCH_MIN_SPEED := 3.0
+const LAUNCH_UP_SHARE := 0.4
 
 var body: CharacterBody3D
 var radius: float
@@ -58,6 +65,8 @@ var _hop_motion := Vector3.ZERO
 var _ease := 0.0
 var _wet := false
 var _dry_s := 0.0
+var _push := Vector3.ZERO
+var _push_left := 0.0
 
 func _init(owner_body: CharacterBody3D, body_radius: float, ground_probe: Callable) -> void:
 	body = owner_body
@@ -65,6 +74,18 @@ func _init(owner_body: CharacterBody3D, body_radius: float, ground_probe: Callab
 	ground = ground_probe
 	body.add_to_group(GROUP)
 	body.set_meta(RADIUS_META,radius)
+
+## Whoever stands in the world of `tree` blocks terrain edits under it by its
+## body radius ([{position, radius}]): the player and every creature on the
+## ground (a flier aloft does not stand on the ground below it).
+static func occupants(tree: SceneTree, player: Node3D) -> Array:
+	var result := []
+	if player!=null and is_instance_valid(player): result.append({"position":player.global_position,"radius":PlayerScript.BODY_RADIUS})
+	for standing: Node in tree.get_nodes_in_group(GROUP):
+		# A hidden body is not there (a stage keeps its fauna switched off).
+		if not (standing as Node3D).is_visible_in_tree() or (standing.has_method("grounded") and not standing.grounded()): continue
+		result.append({"position":(standing as Node3D).global_position,"radius":float(standing.get_meta(RADIUS_META,0.0))})
+	return result
 
 ## The world the body lives in (null outside one: tools, stages without it).
 func _world() -> WorldRoot:
@@ -89,6 +110,32 @@ func reset() -> void:
 	air = Air.NONE
 	_ease = 0.0
 	_dry_s = 0.0
+	_push_left = 0.0
+
+## The body died: blows pass over it and terrain edits ignore it (it still
+## comes down where it fell: settle).
+func leave() -> void:
+	body.remove_from_group(GROUP)
+
+## A blow that landed at `from` throws the body away from it at `push` (m/s).
+func knock(from: Vector3, push: float) -> void:
+	var away := body.global_position-from
+	away.y = 0.0
+	if push>0.0 and not away.is_zero_approx(): launch(away.normalized()*push)
+
+## A blow throws the body along `velocity` (ground plane, m/s): settle()
+## carries it on, a hard one through the air (a body already in the air keeps
+## its height).
+func launch(velocity: Vector3) -> void:
+	_push = Vector3(velocity.x,0.0,velocity.z)
+	_push_left = PUSH_SECONDS
+	if aloft or _push.length()<LAUNCH_MIN_SPEED: return
+	if not airborne():
+		air_y = body.global_position.y
+		air_start_y = air_y
+	air = Air.FALL
+	air_time = 0.0
+	air_vy = _push.length()*LAUNCH_UP_SHARE
 
 ## The ground velocity the body takes this step for the wanted one: none
 ## while it gathers for a hop, the hop's own while it is in the air.
@@ -103,6 +150,7 @@ func steer(wanted: Vector2) -> Vector2:
 ## a creature that hops by its own clips, an attack that must not break
 ## off); a drop makes it fall; smaller steps the sprite eases.
 func settle(delta: float, move: Vector3 = Vector3.ZERO, may_hop: bool = true) -> void:
+	if _push_left>0.0: _shove(delta)
 	var previous := body.global_position.y
 	var here := ground_y(body.global_position.x,body.global_position.z)
 	body.global_position.y = here
@@ -133,6 +181,14 @@ func settle(delta: float, move: Vector3 = Vector3.ZERO, may_hop: bool = true) ->
 			air_vy -= PlayerScript.GRAVITY*delta
 			air_y += air_vy*delta
 			if air_vy<0.0 and air_y<=here: _land(here)
+
+## The knockback's motion this step: against whatever stops the body, on its
+## footing.
+func _shove(delta: float) -> void:
+	var before := body.global_position
+	body.move_and_collide(_push*(_push_left/PUSH_SECONDS)*delta)
+	guard(before)
+	_push_left -= delta
 
 ## Begins a hop when the ground ahead rises by a step the body can climb; it
 ## flies on at the pace it had, at least HOP_MIN_SPEED.

@@ -6,7 +6,8 @@ extends Node3D
 ## chunks, one or a pair), Kiesel-Molch on stone (15 % of the stone chunks,
 ## alone). Spawn identity is deterministic (seed + chunk + index); defeated
 ## individuals wait for the same cooldown as slimes (MobDirector.record_defeat).
-## Strikes, slag puddles and drops go through the DuskrootWorld authority.
+## Slag puddles and drops go through the DuskrootWorld authority (the
+## creatures' strikes through WorldImpacts).
 ## A kind without its runtime export (library.json) does not spawn.
 
 ## kind -> spawn rule: the chunk biome at the spawn point, chance per chunk,
@@ -95,7 +96,6 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> void:
 	add_child(mob)
 	mob.global_position = hit.position
 	mob.home = hit.position
-	mob.struck.connect(_on_struck)
 	mob.defeated.connect(_on_defeated.bind(id,kind))
 	mobs[id] = mob
 	chunk_spawns[key] = chunk_spawns.get(key,[])+[id]
@@ -118,20 +118,6 @@ func clear() -> void:
 	for child: Node in get_children():
 		if child is SlagPuddle: child.queue_free()
 
-## Every live fragment within `reach` of `origin` (body edge) inside the arc
-## around `forward` (or closer than `near`) takes `damage` (MobDirector.in_arc),
-## unless it flies out of reach or stands on another level. Returns the count.
-func hit_arc(origin: Vector3, forward: Vector3, reach: float, arc_cos: float, near: float, damage: float, element: String) -> int:
-	var hits := 0
-	for mob: FragmentMob in mobs.values():
-		if not is_instance_valid(mob) or not mob.alive() or mob.altitude>=FragmentMob.FLIGHT_CLEARANCE: continue
-		var offset := mob.global_position-origin
-		if absf(offset.y)>MobFooting.CLIMB: continue
-		if MobDirector.in_arc(offset,mob.body_radius,reach,forward,arc_cos,near):
-			mob.take_hit(damage,origin,element)
-			hits += 1
-	return hits
-
 ## Mining noise at `at` (the dissolved materials): beetles hear any mining,
 ## the Eisschnepfe smashed ice, snow and crystal.
 func noise(at: Vector3, materials: Array) -> void:
@@ -141,22 +127,16 @@ func noise(at: Vector3, materials: Array) -> void:
 		if mob is Glutkaefer: (mob as Glutkaefer).hear_noise(at)
 		elif mob is Eisschnepfe and frosty: (mob as Eisschnepfe).hear_noise(at)
 
-func _on_struck(mob: FragmentMob, damage: float, effects: Array) -> void:
-	var authority := director.authority
-	if authority==null or not mob.alive(): return
-	var kind := mob.entity.archetype_id
-	if authority.damage_player("local",damage) and director.player.has_method("show_hurt"):
-		director.player.show_hurt(mob.global_position)
-	for effect: Dictionary in effects:
-		var dir: Array = effect.get("dir",[0.0,0.0])
-		authority.apply_effect("local",str(effect.id),float(effect.duration),float(effect.magnitude),kind,Vector2(float(dir[0]),float(dir[1])))
-
-func _on_spat(_mob: Glutkaefer, at: Vector3) -> void:
+func _on_spat(mob: Glutkaefer, at: Vector3) -> void:
 	var puddle := SlagPuddle.new()
 	add_child(puddle)
 	var hit := director.world.terrain_ray(at.x,at.z)
 	puddle.global_position = hit.position if not hit.is_empty() else at
 	puddle.configure(director.player,director.authority)
+	# The slag splats on the ground (the puddle itself burns who stands in it).
+	var impacts := WorldImpacts.of(self)
+	if impacts!=null: impacts.strike({"at":puddle.global_position,"reach":SlagPuddle.RADIUS,"source":mob,"player":false,"mobs":false,
+		"element":"flame","weight":SlagPuddle.SPLAT_WEIGHT,"ground":true})
 
 func _on_defeated(mob: FragmentMob, id: String, kind: String) -> void:
 	if mobs.get(id)!=mob: return

@@ -161,7 +161,7 @@ driven by `PlayerStrike` (`game/scripts/gameplay/player_strike.gd`). The click
 calls `start_strike(world_direction, release)`; the two hands alternate as a
 two-hit combo. The rift tool's element slash and the hit leave the hand at the
 contact frame (`release` callback, about 120 ms after the click, sounds via
-`RiftTool._release_slash`). The body stops for the strike; from the `cancel`
+`RiftToolFight._release`). The body stops for the strike; from the `cancel`
 frame on, movement or the next strike cuts it. A staggered player cannot
 strike. Busy clicks are dropped, never queued.
 

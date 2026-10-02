@@ -8,7 +8,7 @@
  "source_model": "art/blender/ancients/sylvaroth/source/sylvaroth_source.glb",
  "source_model_sha256": "a122c83acb3f7ac24d19a453fce6af86aa48ac263282cf12c71cd0e9a44374c9",
  "profile": "duskroot_pixel_creature_320",
- "pipeline_commit": "1f07ba0ec1169e175202d00c2b8e0157c509ea51",
+ "pipeline_commit": "3141451885bbc5544569e56296bea8a875e512e3",
  "build": "python3 tools/blender_pixel/ancients_preview.py --render --only sylvaroth; python3 tools/blender_pixel/creature_export.py sylvaroth --version v2 --layers",
  "files": {
   "res://assets/runtime/ancients/sylvaroth/v2/stance/south.png": "dcd849dc8dad107ee44107e73b861308e0f011734cb823677fbe7c61a9661470",

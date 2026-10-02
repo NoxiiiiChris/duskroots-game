@@ -31,7 +31,7 @@
  ],
  "crop_margin": 3,
  "runtime": {
-  "note": "game presentation of the Ancient on the stage (AncientActor, exported into library.json runtime; user 2026-09-30): the 6 m body (collision, sprite depth and its window's half width in the cover), its feet (each its own contact: push radius in the cover, contact shadow, footfall weight in Footfalls weights where 1 is the Rifthollow, the surface step sound's trim under his own; user 2026-10-01), the chest crystal (stance frames: its glow ~113 px above the feet, ~20 px in front in the side views) and its green light, the crystal pulse sound, the quarter turns (octant steps, measured on the last frame against the stance), the gaits and the clips the scripts fall back to; glow 0.75 + halo 0.3 keep the core in the mint of the review (1.4 + 0.45 burned to white in game, 2026-10-01); push_radius_m is the body's own small push between the feet",
+  "note": "game presentation of the Ancient on the stage (AncientActor, exported into library.json runtime; user 2026-09-30): the 6 m body (collision, sprite depth and its window's half width in the cover), its feet (each its own contact: push radius in the cover, contact shadow, footfall weight in Footfalls weights where 1 is the Rifthollow, the surface step sound's trim under his own; user 2026-10-01), the chest crystal (stance frames: its glow ~113 px above the feet, ~20 px in front in the side views) and its green light, the crystal pulse sound, the quarter turns (octant steps, measured on the last frame against the stance), the gaits and the clips the scripts fall back to; glow 0.75 + halo 0.3 keep the core in the mint of the review (1.4 + 0.45 burned to white in game, 2026-10-01); push_radius_m is the body's own small push between the feet; hit_clip / stagger_clip: his answer to a blow while he stands (stagger from stagger_damage up; he has no health)",
   "body_radius_m": 1.0,
   "body_height_m": 6.0,
   "push_radius_m": 0.4,
@@ -87,7 +87,10 @@
    }
   },
   "default_gait": "walk",
-  "gaits_note": "a gait: its loop, the start out of the rest clip and the stops (each begins on the loop pose of the same frame semantic, a foot strike); a gait without them starts and ends on the loop"
+  "gaits_note": "a gait: its loop, the start out of the rest clip and the stops (each begins on the loop pose of the same frame semantic, a foot strike); a gait without them starts and ends on the loop",
+  "hit_clip": "hit_react",
+  "stagger_clip": "stagger",
+  "stagger_damage": 30.0
  },
  "loop": {
   "stance": false,
@@ -5765,6 +5768,265 @@
   "hit_react": {
    "0": [
     "sfx_cr_sylv_hurt"
+   ]
+  }
+ },
+ "abilities": {
+  "charge": {
+   "0": [
+    {
+     "forward_m": 1.4,
+     "reach_m": 1.6,
+     "arc_deg": 140,
+     "damage": 40,
+     "push": 12,
+     "weight": 6,
+     "ground": false
+    }
+   ],
+   "6": [
+    {
+     "forward_m": 1.4,
+     "reach_m": 1.6,
+     "arc_deg": 140,
+     "damage": 40,
+     "push": 12,
+     "weight": 6,
+     "ground": false
+    }
+   ]
+  },
+  "emerge": {
+   "1": [
+    {
+     "reach_m": 2.5,
+     "damage": 0,
+     "push": 5,
+     "weight": 9,
+     "ground": true,
+     "shake_m": 14
+    }
+   ],
+   "5": [
+    {
+     "reach_m": 3.0,
+     "damage": 0,
+     "push": 4,
+     "weight": 7,
+     "ground": true,
+     "shake_m": 10
+    }
+   ]
+  },
+  "submerge": {
+   "3": [
+    {
+     "reach_m": 2.5,
+     "damage": 0,
+     "push": 0,
+     "weight": 7,
+     "ground": true,
+     "shake_m": 10
+    }
+   ]
+  },
+  "attack_primordial": {
+   "5": [
+    {
+     "forward_m": 1.7,
+     "reach_m": 5.0,
+     "damage": 50,
+     "push": 11,
+     "weight": 12,
+     "ground": true,
+     "shake_m": 16,
+     "dent": {
+      "radius_m": 2.4,
+      "steps": 2
+     },
+     "effects": [
+      {
+       "id": "stagger",
+       "duration": 1.2,
+       "magnitude": 1.0
+      }
+     ]
+    }
+   ]
+  },
+  "swipe_combo": {
+   "2": [
+    {
+     "reach_m": 3.2,
+     "arc_deg": 150,
+     "damage": 30,
+     "push": 8,
+     "weight": 4,
+     "ground": false
+    }
+   ],
+   "6": [
+    {
+     "reach_m": 3.2,
+     "arc_deg": 150,
+     "damage": 30,
+     "push": 8,
+     "weight": 4,
+     "ground": false
+    }
+   ]
+  },
+  "root_spikes": {
+   "3": [
+    {
+     "forward_m": 0.7,
+     "reach_m": 2.4,
+     "damage": 15,
+     "push": 5,
+     "weight": 9,
+     "ground": true,
+     "shake_m": 12,
+     "effects": [
+      {
+       "id": "stagger",
+       "duration": 0.8,
+       "magnitude": 1.0
+      }
+     ]
+    }
+   ],
+   "4": [
+    {
+     "forward_m": 2.0,
+     "left_m": -0.4,
+     "reach_m": 0.9,
+     "damage": 35,
+     "push": 7,
+     "weight": 5,
+     "ground": true,
+     "dent": {
+      "radius_m": 0.8,
+      "steps": 1
+     },
+     "volley": "spikes"
+    },
+    {
+     "forward_m": 3.4,
+     "left_m": 0.4,
+     "reach_m": 0.9,
+     "damage": 35,
+     "push": 7,
+     "weight": 5,
+     "ground": true,
+     "dent": {
+      "radius_m": 0.8,
+      "steps": 1
+     },
+     "volley": "spikes"
+    }
+   ],
+   "5": [
+    {
+     "forward_m": 4.7,
+     "left_m": -0.4,
+     "reach_m": 0.9,
+     "damage": 35,
+     "push": 7,
+     "weight": 5,
+     "ground": true,
+     "dent": {
+      "radius_m": 0.8,
+      "steps": 1
+     },
+     "volley": "spikes"
+    },
+    {
+     "forward_m": 6.1,
+     "left_m": 0.4,
+     "reach_m": 0.9,
+     "damage": 35,
+     "push": 7,
+     "weight": 5,
+     "ground": true,
+     "dent": {
+      "radius_m": 0.8,
+      "steps": 1
+     },
+     "volley": "spikes"
+    }
+   ],
+   "6": [
+    {
+     "forward_m": 7.4,
+     "left_m": -0.4,
+     "reach_m": 0.9,
+     "damage": 35,
+     "push": 7,
+     "weight": 5,
+     "ground": true,
+     "dent": {
+      "radius_m": 0.8,
+      "steps": 1
+     },
+     "volley": "spikes"
+    }
+   ]
+  },
+  "thorn_volley": {
+   "4": [
+    {
+     "inner_m": 0.0,
+     "reach_m": 2.9,
+     "arc_deg": 70,
+     "damage": 18,
+     "push": 3,
+     "weight": 1,
+     "ground": false,
+     "volley": "thorns"
+    }
+   ],
+   "5": [
+    {
+     "inner_m": 2.9,
+     "reach_m": 4.7,
+     "arc_deg": 70,
+     "damage": 18,
+     "push": 3,
+     "weight": 1,
+     "ground": false,
+     "volley": "thorns"
+    }
+   ],
+   "6": [
+    {
+     "inner_m": 4.7,
+     "reach_m": 7.3,
+     "arc_deg": 70,
+     "damage": 18,
+     "push": 3,
+     "weight": 1,
+     "ground": false,
+     "volley": "thorns"
+    }
+   ]
+  },
+  "roar": {
+   "3": [
+    {
+     "reach_m": 8.0,
+     "damage": 0,
+     "push": 7,
+     "weight": 8,
+     "ground": true,
+     "shake_m": 20,
+     "effects": [
+      {
+       "id": "stagger",
+       "duration": 1.0,
+       "magnitude": 1.0
+      }
+     ]
+    }
    ]
   }
  },

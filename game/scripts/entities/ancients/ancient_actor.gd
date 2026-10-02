@@ -13,8 +13,10 @@ extends CharacterBody3D
 ## pose changes, by the distance its planted foot travels in that pose
 ## (travel_m), so the feet never slide (user 2026-10-01); each foot has its
 ## own ground contact (ActorFeet), the body stands in the world by the rule
-## of every mob (ActorContact). AncientLook shows it. Never an Entity with
-## health (AncientRegistry): a presence.
+## of every mob (ActorContact). Its clips act on the world: the blows of a
+## pose (library.json abilities) go through WorldImpacts, the rule of every
+## ability (AncientBlows). AncientLook shows it. Never an Entity with health
+## (AncientRegistry): a presence; a blow makes it flinch, nothing more.
 
 ## A one-shot clip played by play() reached its last pose (a quarter turn has
 ## turned by then).
@@ -26,6 +28,8 @@ signal arrived
 ## through the gait's stop (scripts may route round it; like `arrived` it
 ## comes at the end of the frame).
 signal blocked(at: Vector3)
+## A blow of the clip was dealt (WorldImpacts: its data and what it met).
+signal struck(blow: Dictionary, report: Dictionary)
 ## A sound cue of the pose just shown (library.json cues), a crystal pulse or
 ## a foot set down ("footfall"); the capture marks it for the edit.
 signal cue(id: String, semantic: String, at: Vector3)
@@ -98,6 +102,9 @@ var _pulse := 0.0
 ## rendered at a flatter angle than the game's view).
 var _depth_share := 1.0
 var _teleported := true
+## Flinching or staggering from a blow: the idle clip follows by itself.
+var _reacting := false
+var _blows := AncientBlows.new(self)
 
 ## Adds the Ancient to the world at `at` (ground snapped) facing `face`
 ## (OctantFacing name); `hidden` keeps the figure out of sight until play().
@@ -208,6 +215,16 @@ func is_done() -> bool:
 func is_walking() -> bool:
 	return _walk!=Walk.NONE
 
+## A blow met him (WorldImpacts). He has no health (a presence, alpha-plan
+## §14.3) and is not thrown back, but standing free (no walk, no held pose)
+## he shows it: a flinch, or a stagger under a blow of runtime.stagger_damage
+## or more. Returns the damage dealt: none.
+func take_hit(amount: float, _from: Vector3, _element: String = "", _push: float = 0.0, _attacker: Node = null) -> float:
+	if amount>0.0 and shown and _walk==Walk.NONE and _held<0 and clip in [str(runtime.rest_clip),str(runtime.idle_clip)]:
+		_start(str(runtime.stagger_clip) if amount>=float(runtime.stagger_damage) else str(runtime.hit_clip))
+		_reacting = true
+	return 0.0
+
 ## Sets the Ancient down on the ground under `at` (probed from `at` down)
 ## without a step or footfall.
 func teleport(at: Vector3) -> void:
@@ -268,13 +285,16 @@ func _start(clip_name: String, carry: bool = false) -> void:
 	_done = false
 	pose = 0
 	shown = true
+	_reacting = false
+	_blows.reset()
 	_enter_pose()
 
 func _step_clip(delta: float) -> void:
 	if _held>=0:
 		if pose!=_held:
 			pose = _held
-			_enter_pose()
+			# A still: its cue sounds, its blows are not dealt.
+			_enter_pose(false)
 		return
 	if _done: return
 	_pose_ms += delta*1000.0*speed
@@ -300,9 +320,11 @@ func _leave_pose() -> void:
 	pose = 0 if last else pose+1
 	_enter_pose()
 
-func _enter_pose() -> void:
+## `played`: the clock reached the pose (its blows are dealt).
+func _enter_pose(played: bool = true) -> void:
 	_cues()
 	_pick_ground()
+	if played: _blows.deal()
 
 ## The end of a one-shot: a quarter turn turns the facing and rests in the
 ## stance, so the next clip starts where the turn ended; a walk goes on.
@@ -319,6 +341,9 @@ func _finish() -> void:
 		Walk.START: _enter_loop()
 		Walk.STOP: _arrive()
 		_:
+			if _reacting:
+				_start(str(runtime.idle_clip))
+				return
 			_done = true
 			clip_finished.emit(finished)
 

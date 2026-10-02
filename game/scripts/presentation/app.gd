@@ -303,15 +303,7 @@ func _configure_edit_authority() -> void:
 	if authority==null: return
 	authority.actor_position = func(actor: String) -> Variant:
 		return player.global_position if actor=="local" and player!=null and is_instance_valid(player) else null
-	# Whoever stands in the world blocks edits under it by its body radius.
-	authority.occupants = func() -> Array:
-		var result := []
-		if player!=null and is_instance_valid(player): result.append({"position":player.global_position,"radius":Player.BODY_RADIUS})
-		for body: Node in get_tree().get_nodes_in_group(ActorContact.GROUP):
-			# A flier aloft does not stand on the ground below it.
-			if body.has_method("blocks_edits") and not body.blocks_edits(): continue
-			result.append({"position":(body as Node3D).global_position,"radius":float(body.get_meta(ActorContact.RADIUS_META,0.0))})
-		return result
+	authority.occupants = func() -> Array: return ActorContact.occupants(get_tree(),player)
 	# The rift tool (A2) replaces the punch and the A1 developer brush.
 	tool = RiftTool.new()
 	tool.name = "RiftTool"
@@ -321,6 +313,11 @@ func _configure_edit_authority() -> void:
 	var footfalls := Footfalls.new()
 	footfalls.configure(self,particles)
 	world_root.add_child(footfalls)
+	# Every ability's blow is resolved here (damage, knockback, dents) and shown by the footfalls.
+	var impacts := WorldImpacts.new()
+	impacts.configure(world_root,player,session.world)
+	world_root.add_child(impacts)
+	footfalls.watch(impacts)
 	world_root.add_child(FootstepDust.create(self,footfalls))
 	world_root.add_child(PlayerBodyFx.create(self,particles))
 	if world_root is GeneratedWorld:
