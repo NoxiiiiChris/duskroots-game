@@ -32,7 +32,7 @@ for (( start=0; start<FRAMES; start+=CHUNK )); do
 done
 if [[ ! -s "$WORK/audio.m4a" ]]; then
   npx remotion render "$ID" "$WORK/mix.wav" --log=error
-  ffmpeg -hide_banner -loglevel error -y -i "$WORK/mix.wav" -af "volume=${GAIN_DB}dB,alimiter=limit=$CEILING:level=disabled" -c:a aac -b:a $AUDIO_RATE "$WORK/audio.m4a"
+  ffmpeg -hide_banner -loglevel error -y -i "$WORK/mix.wav" -af "volume=${GAIN_DB}dB,alimiter=limit=${CEILING}:level=disabled" -c:a aac -b:a $AUDIO_RATE "$WORK/audio.m4a"
 fi
 ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i "$WORK/list.txt" -i "$WORK/audio.m4a" -map 0:v -map 1:a -c copy -movflags +faststart "$OUT"
 rm -rf "${WORK:?}"
