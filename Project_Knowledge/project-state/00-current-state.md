@@ -103,9 +103,15 @@ target Spring 2027), then the only performance test, then the alpha release
     ([docs/pipeline/README.md](../../docs/pipeline/README.md#abilities-act-on-the-world-worldimpacts-user-2026-10-01)).
   - Binding since 2026-10-01 (AGENTS.md, Locomotion quality rule): the
     quality of Sylvaroth's locomotion holds for everything that walks and is
-    built or rebuilt through the Blender pipeline; several existing mobs and
-    the Rifthollow do not meet it yet and are reworked later, which ones and
-    when is asked, not decided.
+    built or rebuilt through the Blender pipeline. The rework of the
+    Rifthollow and the six existing mobs runs figure by figure, each in its
+    own session (user 2026-10-02): the shared foundation (step planner, gait
+    walker, motion-data export) and the Moosling (runtime v4, four gaits) are
+    done and approved 2026-10-02 (`76d1353b`, branch
+    `claude/charming-yalow-d31da3`); the Rifthollow, Fadenfuchs, Kiesel-Molch,
+    Glutkäfer, Eisschnepfe and Slime do not meet the rule yet
+    ([docs/pipeline/README.md](../../docs/pipeline/README.md) "Planned
+    locomotion").
 - In progress: A4.8 depth, water and caves (the former A4.6 is its part 4),
   branch `claude/jovial-lamarr-218ce6`.
 - In main since 2026-10-02: world props batch 1 (ruins and nature fillers,

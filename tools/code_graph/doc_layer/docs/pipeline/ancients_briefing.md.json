@@ -1,0 +1,405 @@
+{
+ "source": "docs/pipeline/ancients_briefing.md",
+ "sha256": "ef2c0cd9fde3fff2b616a7f4ac9123e641d5192c636476713ed31af6408c0dd8",
+ "summary": "The user's original rigging and animation briefing for the eight Ancients (2026-09-30), kept as the reference for each Ancient's rig archetype, bones and clip suite, with a header of binding decisions that replace its GLB-export and batch-script parts.",
+ "nodes": [
+  {
+   "label": "Ancients",
+   "kind": "entity",
+   "line": 3,
+   "note": "The eight primordial Ancients of Duskroot; each has its own rig archetype and animation suite in this briefing."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 42,
+   "note": "Nature Ancient, heavy humanoid forest colossus (treant biped). Bones: Root, Hips, Spine_01..03, Chest, Neck, Head, antlers, arms, legs, 4 dangling root bones. Attack: ground slam; locomotion Walk_Heavy."
+  },
+  {
+   "label": "Gaiathyr",
+   "kind": "entity",
+   "line": 48,
+   "note": "Earth Ancient, four-armed subterranean colossus (a golem, line 10); primary fists, small secondary arms, short thick legs, integrated head. Attack: tectonic shockwave; locomotion Walk_Heavy."
+  },
+  {
+   "label": "Nerevyth",
+   "kind": "entity",
+   "line": 54,
+   "note": "Water Ancient, serpentine aquatic leviathan without legs: 16-24 spine bones with diminishing scale, head with 4 fin/whisker bones, 4 bones per large fin. Attack: coiling strike and tidal surge; Swim_Serpentine."
+  },
+  {
+   "label": "Pyrathos",
+   "kind": "entity",
+   "line": 59,
+   "note": "Fire Ancient, heavy quadrupedal volcanic reptile with low centre of gravity: 4 sprawled legs, 6-bone tail, heavy neck, lower jaw, 2 dorsal breather bones. Attack: rears up, stomps in eruption; Prowl_Quadruped."
+  },
+  {
+   "label": "Iskariel",
+   "kind": "entity",
+   "line": 65,
+   "note": "Ice Ancient, slender frost cervid with enormous hierarchical antler trees, long 3-bone neck, ungulate legs with high hocks, 4 mist-strand tail bones. Attack: lowered antlers, frost pulse; Gallop_Graceful."
+  },
+  {
+   "label": "Aurelion",
+   "kind": "entity",
+   "line": 70,
+   "note": "Sun Ancient, floating four-winged bird of light: 4 independent wing rigs of 4 bones each, 5 streamer tail bones, 2 hanging talons. Attack: solar corona discharge; Fly_Drift; hover-bob idle."
+  },
+  {
+   "label": "Selunara",
+   "kind": "entity",
+   "line": 76,
+   "note": "Moon Ancient, floating moth/manta flyer: mask head, antenna chains, 2 crescent wings with 3 radial spine bones, 4 veil chains of 5 bones each. Attack: eclipse burst; Fly_Drift; hover-bob idle."
+  },
+  {
+   "label": "Astravae",
+   "kind": "entity",
+   "line": 81,
+   "note": "Star Ancient, abstract cosmic organism: pulsing central nova core, 6-8 orbiting satellite shards, 3 ribbon spline chains. Attack: shards collapse into the core, then nova explosion; Fly_Drift; hover-bob idle."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 8,
+   "note": "The only asset production path; the Ancients are Blender masters rendered to 2.5D sprites through it."
+  },
+  {
+   "label": "Ancients are 2.5D sprites; no animated GLB export to Godot",
+   "kind": "decision",
+   "line": 8,
+   "note": "Binding (question rounds 2026-09-30): Blender masters go through the Blender pixel pipeline, the game shows 2.5D sprites (sprite rule stands). The briefing's GLB export and batch script are replaced."
+  },
+  {
+   "label": "Ancients are built one after another, each in its own fresh session",
+   "kind": "decision",
+   "line": 9,
+   "note": "Production order and pattern from question rounds 2026-09-30; see docs/pipeline/README.md 'Ancients: order and production pattern'."
+  },
+  {
+   "label": "Briefing's per-archetype rigs and bone names apply to every Ancient",
+   "kind": "decision",
+   "line": 10,
+   "note": "Gaiathyr is a golem with the four-armed rig. Rigs are built as our own rig from the UniRig guide joints (creature_master / creature_rig)."
+  },
+  {
+   "label": "Ancient motion is procedural, keyed stepped on a natural stance",
+   "kind": "rule",
+   "line": 12,
+   "note": "Procedural motion (harmonics, envelopes, springs), sampled at the key poses and keyed stepped (CONSTANT), on a natural stance, never on the rig's T/A-pose."
+  },
+  {
+   "label": "Ancient locomotion meets the locomotion quality rule from the first version",
+   "kind": "rule",
+   "line": 14,
+   "note": "Gaits as functions of time at the world's 100 ms beat, start/stop transitions, turns in steps so a foot never turns or slides, motion data (feet_m, travel_m) exported with the sprites."
+  },
+  {
+   "label": "Ancient clip suite",
+   "kind": "decision",
+   "line": 17,
+   "note": "Briefing suite (Idle_Ambient, Resonance_Awaken, Attack_Primordial, locomotion) plus movement and combat clips per Ancient (Sylvaroth: 29 with his gaits)."
+  },
+  {
+   "label": "Boss fights end with calming, never death",
+   "kind": "rule",
+   "line": 18,
+   "note": "Binding for Ancient boss fights: they conclude with the Ancient being calmed, never killed."
+  },
+  {
+   "label": "Self-modelled FX layer for Ancient environment attacks is mandatory",
+   "kind": "rule",
+   "line": 19,
+   "note": "Triangles, 5-10k per effect group, rigged where sensible; ground-torn parts wear the ground. Mandatory for every Ancient."
+  },
+  {
+   "label": "Ancients meet the world contact rule",
+   "kind": "rule",
+   "line": 21,
+   "note": "Body stands in the world through ActorContact, footfalls through Footfalls, every ability is a blow through WorldImpacts (character.json abilities); on the test stage only, with test values."
+  },
+  {
+   "label": "Pixel look C+ for Ancient FX layer and body",
+   "kind": "decision",
+   "line": 24,
+   "note": "Duskroot pixel look C+ for the FX layer and, as Sylvaroth's pick, for the body."
+  },
+  {
+   "label": "Idle_Ambient",
+   "kind": "asset",
+   "line": 89,
+   "note": "Looping 3-5 s idle clip: slow primordial breathing, antlers/fins/feathers sway, stone shifts with weight; floating Ancients (Nerevyth, Aurelion, Selunara, Astravae) get undulating hover bobbing."
+  },
+  {
+   "label": "Resonance_Awaken",
+   "kind": "asset",
+   "line": 93,
+   "note": "One-shot 4-6 s clip: the Ancient reacts to player resonance, rears back, expands, raises its head, pulses power outward, ends in an elevated alert stance."
+  },
+  {
+   "label": "Attack_Primordial",
+   "kind": "asset",
+   "line": 97,
+   "note": "One-shot 3-5 s signature elemental attack telegraph (also named Manifestation_Cast), specific to each Ancient (slam, tidal surge, eruption, frost pulse, solar corona, eclipse burst, nova)."
+  },
+  {
+   "label": "Ancient locomotion clips",
+   "kind": "asset",
+   "line": 106,
+   "note": "Looping 2-4 s: Walk_Heavy (Sylvaroth, Gaiathyr), Prowl_Quadruped (Pyrathos), Gallop_Graceful (Iskariel), Swim_Serpentine (Nerevyth), Fly_Drift (Aurelion, Selunara, Astravae)."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Sylvaroth",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 42
+  },
+  {
+   "from": "Gaiathyr",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 48
+  },
+  {
+   "from": "Nerevyth",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 54
+  },
+  {
+   "from": "Pyrathos",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 59
+  },
+  {
+   "from": "Iskariel",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 65
+  },
+  {
+   "from": "Aurelion",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "Selunara",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 76
+  },
+  {
+   "from": "Astravae",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 81
+  },
+  {
+   "from": "Ancients are 2.5D sprites; no animated GLB export to Godot",
+   "to": "Blender pixel pipeline",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "Ancients are 2.5D sprites; no animated GLB export to Godot",
+   "to": "Ancients",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "Ancients are 2.5D sprites; no animated GLB export to Godot",
+   "to": "doc:docs/pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Ancients are built one after another, each in its own fresh session",
+   "to": "Ancients",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "Ancients are built one after another, each in its own fresh session",
+   "to": "doc:docs/pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Briefing's per-archetype rigs and bone names apply to every Ancient",
+   "to": "Ancients",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 10
+  },
+  {
+   "from": "Briefing's per-archetype rigs and bone names apply to every Ancient",
+   "to": "Gaiathyr",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 10
+  },
+  {
+   "from": "Ancient motion is procedural, keyed stepped on a natural stance",
+   "to": "Ancients",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Ancient motion is procedural, keyed stepped on a natural stance",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 12
+  },
+  {
+   "from": "Ancient locomotion meets the locomotion quality rule from the first version",
+   "to": "doc:AGENTS.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 14
+  },
+  {
+   "from": "Ancient locomotion meets the locomotion quality rule from the first version",
+   "to": "Ancients",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Ancient locomotion meets the locomotion quality rule from the first version",
+   "to": "Ancient locomotion clips",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 14
+  },
+  {
+   "from": "Ancient clip suite",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "Ancient clip suite",
+   "to": "Ancients",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Idle_Ambient",
+   "to": "Ancient clip suite",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 89
+  },
+  {
+   "from": "Resonance_Awaken",
+   "to": "Ancient clip suite",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 93
+  },
+  {
+   "from": "Attack_Primordial",
+   "to": "Ancient clip suite",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 97
+  },
+  {
+   "from": "Ancient locomotion clips",
+   "to": "Ancient clip suite",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 106
+  },
+  {
+   "from": "Boss fights end with calming, never death",
+   "to": "Ancient clip suite",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "Self-modelled FX layer for Ancient environment attacks is mandatory",
+   "to": "Ancients",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Self-modelled FX layer for Ancient environment attacks is mandatory",
+   "to": "Attack_Primordial",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 19
+  },
+  {
+   "from": "Ancients meet the world contact rule",
+   "to": "class:ActorContact",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Ancients meet the world contact rule",
+   "to": "class:Footfalls",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Ancients meet the world contact rule",
+   "to": "class:WorldImpacts",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Ancients meet the world contact rule",
+   "to": "doc:AGENTS.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Ancients meet the world contact rule",
+   "to": "Ancients",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Pixel look C+ for Ancient FX layer and body",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 24
+  },
+  {
+   "from": "Pixel look C+ for Ancient FX layer and body",
+   "to": "Self-modelled FX layer for Ancient environment attacks is mandatory",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 24
+  }
+ ]
+}

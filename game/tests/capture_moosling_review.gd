@@ -10,9 +10,11 @@ const SHOTS := [
 	{"name":"ab_noon","minute":720,"clip":"idle","dirs":["south"],"frames":[0],"ab":true},
 	{"name":"ab_night","minute":1380,"clip":"idle","dirs":["south"],"frames":[0],"ab":true},
 	{"name":"idle_dirs_noon","minute":720,"clip":"idle","dirs":["south","south-east","east","north-east","north","north-west","west","south-west"],"frames":[0]},
-	{"name":"walk_se_noon","minute":720,"clip":"walk","dirs":["south-east"],"frames":[0,1,2,3,4,5,6,7]},
+	{"name":"walk_se_noon","minute":720,"clip":"walk","dirs":["south-east"],"frames":[0,1,2,3,4,5]},
+	{"name":"trot_se_noon","minute":720,"clip":"trot","dirs":["south-east"],"frames":[0,1,2,3]},
 	{"name":"tame_s_noon","minute":720,"clip":"tame","dirs":["south"],"frames":[0,1,2,3,4,5,6]},
-	{"name":"flee_e_noon","minute":720,"clip":"flee","dirs":["east"],"frames":[0,1,2,3,4,5]},
+	{"name":"flee_e_noon","minute":720,"clip":"flee","dirs":["east"],"frames":[0,1,2,3]},
+	{"name":"sprint_e_noon","minute":720,"clip":"sprint","dirs":["east"],"frames":[0,1,2,3]},
 	{"name":"curious_s_noon","minute":720,"clip":"curious","dirs":["south"],"frames":[0,1,2,3,4,5,6,7]},
 	{"name":"idle_dirs_evening","minute":1110,"clip":"idle","dirs":["south","south-east","east","north-east","north","north-west","west","south-west"],"frames":[0]},
 	{"name":"idle_dirs_night","minute":1380,"clip":"idle","dirs":["south","south-east","east","north-east","north","north-west","west","south-west"],"frames":[0]},
@@ -62,6 +64,7 @@ func run() -> void:
 		moosling.set_physics_process(false)
 		row.append(moosling)
 	var own_frames := row[0].visual.sprite_frames
+	var own_offset := row[0].visual.offset
 	for shot: Dictionary in SHOTS:
 		app.session.world.state.minute = shot.minute
 		var ab: bool = shot.get("ab",false)
@@ -78,9 +81,10 @@ func run() -> void:
 			var hit: Dictionary = world.terrain_ray(at.x,at.z)
 			moosling.global_position = hit.position if not hit.is_empty() else at
 			moosling.visual.sprite_frames = own_frames  # the A/B shot swaps in the old reference image
+			moosling.visual.offset = own_offset
 			if moosling.visual.has_node("WorldSpriteLight"): moosling.visual.get_node("WorldSpriteLight").free()
 			moosling.facing = shot.dirs[mini(i,shot.dirs.size()-1)]
-			moosling._apply_pivot()
+			moosling.shown_clip = shot.clip
 			moosling.visual.play(shot.clip+"_"+moosling.facing)
 			moosling.visual.pause()
 			moosling.visual.frame = shot.frames[mini(i,shot.frames.size()-1)]

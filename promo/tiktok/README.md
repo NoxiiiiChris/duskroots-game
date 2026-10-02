@@ -1,7 +1,10 @@
 # Duskroot TikTok clips (Remotion)
 
 Portrait promo clips (1080x1920, 60 fps), one composition per clip and language:
-`Waterfall-EN/DE` (clip 03, cozy night). Delivered clips are archived outside
+`Waterfall-EN/DE` (clip 03, cozy night), `Rifthollow-EN/DE` (clip 05, a
+narrated cinematic trailer: the Rifthollow's origin saga and a Sylvaroth teaser;
+delivered and closed) and `Sylvaroth-EN/DE` (clip 06, the Warden of Roots
+introduced in one performance on the Ancients' test stage). Delivered clips are archived outside
 the project with their scripts once posted (`~/Desktop/Duskroot_Archive/`:
 `2026-09-29_tiktok_promo_clips_01_02.zip`, `2026-09-30_tiktok_promo_clip_04.zip`).
 
@@ -14,9 +17,13 @@ the project with their scripts once posted (`~/Desktop/Duskroot_Archive/`:
 - End card: only the logo and the localised date of the closed Playtest
   ("Spring 2027" / "Frühjahr 2027"; user 2026-09-30: Spring 2027 is the
   private closed Playtest, the alpha release follows it; the profile is to read
-  "Closed Playtest: Spring 2027").
-- Videos ship **silent**: sound is made outside. Every clip folder gets a
-  music prompt, ElevenLabs sound-effect prompts, a description and hashtags.
+  "Closed Playtest: Spring 2027"; the end card text itself stays as it is).
+- Videos ship **silent** unless the user asks for sound in a clip: then it is
+  made here (clip 05: narrator, the user's own music, trailer sounds). Silent
+  clips get a music prompt and ElevenLabs sound-effect prompts in their folder;
+  every clip gets a description and hashtags.
+- Captures only after the user's release; music is never generated (only the
+  user's own pieces from `game/assets/runtime/audio/music/`).
 - Delivered clips are never edited again.
 
 Setup: `npm install` in this folder. `public/fonts/PixelifySans.ttf` is the
@@ -43,6 +50,45 @@ seed 1): capture from a checkout of that state.
 Book pages or cards (Dämmerkodex) for a clip are rendered per language with
 `DUSK_CODEX_LANG=en|de` and the clip's findings in `DUSK_CODEX_PROGRESS`
 (`tools/blender_pixel/ui/dusk_codex/cards.py`).
+
+## Narration, sounds and music (clip 05)
+
+- Narrator: `narrator.json` (the channel's voice, chosen by the user). A
+  narration script (`narration/<clip>.json`, one line per beat, `en` and `de`)
+  is voiced with `python3 tools/audio/elevenlabs_voice.py
+  promo/tiktok/narration/rifthollow.json --out promo/tiktok/public/narration/rifthollow`
+  (about one credit per character; `--dry-run` counts first), then measured with
+  `python3 tools/narration_timing.py public/narration/rifthollow` (line lengths
+  and pauses: the edit times every scene and cut to the read of each language).
+- Trailer sounds: rows in `sfx/<clip>.md` (the game catalogue's format), made
+  with `python3 tools/audio/elevenlabs_sfx.py --plan promo/tiktok/sfx/clip05.md
+  --out promo/tiktok/public/sfx/clip05`. Game sounds and music come through the
+  link `public/game_audio` (-> `game/assets/runtime/audio`).
+- Force runes for the finale: `python3 tools/rune_glyphs.py`.
+- Shots: `capture_promo_clip.gd -- rifthollow shot=<name>` (see
+  `tests/promo/promo_rifthollow.gd` SHOTS), each copied to
+  `public/footage/rifthollow_<name>/`. The Sylvaroth teaser uses his pilot frames
+  (`public/footage/sylvaroth_pilot/`) until his game integration lands.
+
+## Clip 06 "Sylvaroth" (user 2026-10-02)
+
+- One scripted performance on the Ancients' test stage, only the Ancient in the
+  picture (`tests/promo/promo_sylvaroth.gd`): his heart under the soil, rising,
+  awakening, a walk, his wrath (five clips), calmed, sinking back. The same
+  performance is recorded once per camera:
+  `capture_promo_clip.gd -- sylvaroth shot=vista|hero|chest`; link each pass
+  instead of copying it (`ln -s ../../../../artifacts/promo/sylvaroth_<camera>
+  public/footage/sylvaroth_<camera>`, about 6.5 GB per pass).
+- `src/clips/sylvaroth/plan.ts` cuts between the cameras along the performance;
+  the narration (`narration/sylvaroth.json`, takes in
+  `public/narration/sylvaroth/`) sets how long each calm stretch lasts. His
+  rising and his wrath have no narration.
+- Sound rule of this clip (user): nothing may clash with the narrator and his
+  own sounds must be heard. No ambience bed; his game sounds sit on the cues the
+  capture recorded (`cue:<id>` in `events.json`) and are turned down while a
+  line is spoken; the user's track `public/music/rifthollow_descent.mp3` lies
+  under the middle of the clip. Render with a lift and the limiter:
+  `CRF=18 tools/render_chunked.sh Sylvaroth-DE <out.mp4> <frames> 5`.
 
 ## Preview and render
 

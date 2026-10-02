@@ -98,8 +98,7 @@ var _pulses_left := 0
 var _pulse_interval := 0.0
 var _pulse_clock := 0.0
 var _pulse := 0.0
-## World metres on the ground per metre of depth the sprites show (they are
-## rendered at a flatter angle than the game's view).
+## World metres on the ground per metre of depth the sprites show (GaitMotion).
 var _depth_share := 1.0
 var _teleported := true
 ## Flinching or staggering from a blow: the idle clip follows by itself.
@@ -138,7 +137,7 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	runtime = data.runtime
-	_depth_share = sin(deg_to_rad(float(data.camera_elevation_deg)))/CardinalFacing.VIEW_SIN
+	_depth_share = GaitMotion.depth_share(float(data.camera_elevation_deg))
 	look = AncientLook.new()
 	add_child(look)
 	look.configure(DATA_ROOT % ancient_id,entry)
@@ -147,7 +146,7 @@ func _ready() -> void:
 	add_child(feet)
 	var shadow: Array = runtime.foot_shadow_m
 	feet.configure((data.feet_m[str(runtime.rest_clip)][0] as Array).size(),float(runtime.foot_radius_m),float(runtime.footfall_weight),Vector2(shadow[0],shadow[1]),float(runtime.footfall_surface_db))
-	feet.landed.connect(func(_index: int, at: Vector3) -> void: cue.emit("","footfall",at))
+	feet.landed.connect(func(_index: int, at: Vector3, _sounded: bool) -> void: cue.emit("","footfall",at))
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = float(runtime.body_radius_m)
@@ -307,7 +306,7 @@ func _step_clip(delta: float) -> void:
 ## The pose's time is up: the body travels what its planted foot did in it,
 ## then the next pose, the loop's first, the walk's next phase or the end.
 func _leave_pose() -> void:
-	if _walk in [Walk.START,Walk.LOOP,Walk.STOP]: _travel(float(data.travel_m.get(clip,[])[pose]) if data.travel_m.has(clip) else 0.0)
+	if _walk in [Walk.START,Walk.LOOP,Walk.STOP]: _travel(GaitMotion.pose_travel(data,clip,pose).y)
 	if _walk==Walk.LOOP:
 		_loop_left -= 1
 		if _loop_left<=0:
@@ -516,7 +515,7 @@ func _way_travel() -> float:
 	return needed
 
 func _clip_travel(clip_name: String) -> float:
-	return data.travel_m.get(clip_name,[]).reduce(func(sum: float, metres: Variant) -> float: return sum+float(metres),0.0)
+	return GaitMotion.clip_travel(data,clip_name)
 
 ## World metres the body moves per metre its planted foot slides in the
 ## sprite: the sprites show depth flatter than the game's view, so a stride
@@ -526,15 +525,12 @@ func _ground_gain() -> float:
 	return _gain_of(facing)
 
 func _gain_of(direction: String) -> float:
-	var ahead := OctantFacing.screen_vector(direction)
-	return Vector2(ahead.x,ahead.y*_depth_share).length()
+	return GaitMotion.gain(direction,_depth_share)
 
 ## Where a point `left` m to the figure's left and `forward` m ahead of its
 ## ground centre lies in the world, as its sprite shows it.
 func ground_offset(left: float, forward: float) -> Vector3:
-	var ahead := OctantFacing.screen_vector(facing)
-	var screen := ahead*forward+Vector2(ahead.y,-ahead.x)*left
-	return CardinalFacing.screen_to_world(Vector2(screen.x,screen.y*_depth_share))
+	return GaitMotion.ground_offset(facing,left,forward,_depth_share)
 
 # --- ground ----------------------------------------------------------------------
 
@@ -552,11 +548,7 @@ func _pick_ground() -> void:
 func _place_feet() -> void:
 	# Out of the ground far enough to stand on it (emerge, submerge).
 	var standing := shown and look.share(clip,facing,pose)>=CONTACT_MIN_SHARE
-	var spots: Array[Vector3] = []
-	for foot: Array in data.feet_m[clip][pose]:
-		var offset := ground_offset(float(foot[0]),float(foot[1]))
-		spots.append(Vector3(global_position.x+offset.x,float(foot[2]),global_position.z+offset.z))
-	feet.place(spots,contact.ground_y,_heading,standing,_teleported)
+	feet.place(GaitMotion.foot_spots(data.feet_m[clip][pose],facing,global_position,_depth_share),contact.ground_y,_heading,standing,_teleported)
 	_teleported = false
 	if standing and not is_in_group(GroundCoverField.ACTOR_GROUP): add_to_group(GroundCoverField.ACTOR_GROUP)
 	elif not standing and is_in_group(GroundCoverField.ACTOR_GROUP): remove_from_group(GroundCoverField.ACTOR_GROUP)

@@ -274,6 +274,9 @@ The Duskroot post filter was removed (see `Documentation/domains/art-and-present
 
 ## Moosling (Phase 2, integrated 2026-09-26)
 
+Locomotion since the rework (approved 2026-10-02): see "Planned locomotion" below; the walk and flee clips, the
+per-direction pivot and the runtime v3 of this section are replaced by runtime v4.
+
 User decisions 2026-09-26, each asked with options (full list in
 `tools/blender_pixel/characters/moosling/character.json` "decisions"):
 
@@ -394,6 +397,40 @@ python3 tools/blender_pixel/compare.py --creature <id>           # build/sprites
 python3 tools/blender_pixel/creature_export.py <id> --version v1
 ```
 
+## Ancients: order and production pattern (user 2026-09-30, 2026-10-02)
+
+The eight Ancients are built one after another in the order of `AncientRegistry`, each in its own fresh
+session (user 2026-09-30: when one is completely finished it is documented and the next one is handed over,
+same pattern). Sylvaroth is the worked example for every step; the user's briefing with each Ancient's rig
+archetype is [ancients_briefing.md](ancients_briefing.md). No Ancient appears in normal play
+([plan §14.3](../../Documentation/plan/ancients.md)): everything below ends on the promo/dev test stage.
+
+| # | Ancient | Force | Archetype (briefing) | State |
+|---|---|---|---|---|
+| 1 | Sylvaroth | nature | heavy humanoid biped | **complete** (2026-10-02): master, 29 clips, FX layer, C+ look, runtime v2, test stage and script API, 17 sounds, locomotion and world contact. Open: idle, emerge and the attacks move to the 100 ms beat with his fight design |
+| 2 | Gaiathyr | earth | four-armed colossus (golem) | **next**, handed to its own session 2026-10-02 |
+| 3 | Nerevyth | water | serpentine leviathan, no legs | queued (source: back too flat, 15 joints) |
+| 4 | Pyrathos | flame | four-legged volcanic reptile | queued |
+| 5 | Iskariel | frost | slender quadruped, antlers | queued |
+| 6 | Aurelion | sun | four-winged bird, floating | queued |
+| 7 | Selunara | moon | floating moth / manta | queued |
+| 8 | Astravae | star | abstract cosmic organism | queued |
+
+The pattern per Ancient. Design, art and scope points are asked, never decided (skill
+`duskroot-blender-sprites` §1); each phase is committed after its code check and merged only with the user's OK.
+
+| Phase | What | Sylvaroth reference |
+|---|---|---|
+| 1. Blender master and review (fresh session, own worktree) | Ask first: size, clip list (movement, combat, calming), gaits, environment attacks and their effects, glow parts. Inspect the source in Blender. `tools/blender_pixel/characters/<id>/` with the rig after the briefing's archetype, a natural stance, procedural-then-stepped clips, locomotion by the locomotion quality rule (gaits as functions of time at 100 ms, start and stop, step turns, `"travel": true`), the FX layer, the data pass and the C+ look (`creature_cplus.py derive <id> --write`). Review page `ancients_preview.py --render --only <id>`; the user reviews, then the merge | "Ancients pilot: Sylvaroth", "Locomotion" row, "Environment attacks with self-modelled effects" |
+| 2. Game integration and sounds (fresh session) | `creature_export.py <id> --version v1 --layers` (layered strips with `feet_m`, `travel_m`, `cues`, `abilities`) into `game/assets/runtime/ancients/<id>/v1/`; `AncientActor` on the test stage (`--stage=ancient --ancient=<id>`) with the `runtime` block (gaits, feet, turns, hit clips), ground contact through `ActorContact` / `ActorFeet` / `Footfalls`, abilities as blows through `WorldImpacts` with test values; the stage and prop-stage captures as evidence; sounds through the `duskroot-audio` skill (asked, then generated); the TikTok session gets the commit hash | "Sylvaroth in the game", "World contact of every mob", "Abilities act on the world" |
+| 3. Documentation and handover | The state table above, [art/blender/ancients/README.md](../../art/blender/ancients/README.md), `Documentation/plan/ancients.md`, the Ancients lane in `Documentation/roadmap/roadmap.json` (then `build_roadmap.py`, after the merge `--desktop`), the document layer; then the next Ancient goes to a fresh session | this section |
+
+Shared code first: what a new Ancient needs and Sylvaroth's modules already hold (gait machinery, pose parts,
+FX motion, the stage and the actor) is lifted into the shared modules instead of copied; a change to the
+shared creature kit needs the pixel-identity check of every approved character. Sylvaroth's locomotion and
+world contact were added after his first version (2026-10-01/02); for the other seven both are part of
+phases 1 and 2 from the start.
+
 ## Ancients pilot: Sylvaroth (branch `feature/ancients-pilot`, 2026-09-30, Blender master only)
 
 User decisions 2026-09-30 (the user's "rig and animate the 8 Ancients" briefing, reshaped in two question
@@ -438,6 +475,51 @@ asks (Blender frames and review images are allowed).
 | Stage | `AncientStage` (`--stage=ancient [--ancient=<id>]`, or a script sets `app.developer_stage = AncientStage.ID` before `app.open_world(null)`): seed 1, `TerracedWorldGenerator.forced_climate = "grass"` (generator identity carries it), streaming pinned to the spawn anchor, the player within 28 m, mobs disabled, a 6.5 m prop-free glade round `AncientStage.spot(app)` (8 m screen-up of the centre). The Animation Lab (F6) has an "Ancients" tab (clip, direction, crystal pulse, walk, glow) |
 | Evidence | `tests/capture_ancient_stage.gd -- sheets` (every clip x 8 directions x pose at 1 texel = 1 px, night and noon), `-- sequence` (the promo choreography through the API, every frame + events.json with the cues), `-- strides` (per gait and direction one cell per pose at a fixed camera), `-- contact` (48 consecutive game frames cropped round the feet: frame differences only at pose changes and at the grass wind step) and `-- blows` (per clip a strip of stills of his blows, see "Abilities act on the world"; `--steady` for steady shots: view tremor off and the player out of the blows, `AncientStage.steady(app)`); `tests/capture_prop_stage.gd -- ancients` for the size check (unchanged: reads 6.58 m, target 6). The Animation Lab (F6) tab "Ancients" has a gait picker and "Gehen (hin und zurück)", which walks toward the picked direction in the picked gait and back. The user approved the new gaits on 2026-10-01 ("Die Animationen sind sehr gut geworden") and wants this quality for all other Ancients and for all mobs and characters |
 | Sounds | 17 events `sfx_cr_sylv_*` (Documentation/audio/sfx-master-plan.md §4.10), cued per pose semantic and played positionally through `AudioDirector` |
+
+## Planned locomotion: the step planner and the gait walker (locomotion rework, user 2026-10-02)
+
+The locomotion rework package (branch `claude/charming-yalow-d31da3`) brings the Rifthollow and the six mobs to the
+locomotion quality rule (AGENTS.md; [creatures §8.2](../../Documentation/plan/creatures.md)). Its shared foundation
+and the **Moosling pilot** are built and approved (user 2026-10-02); the other figures follow one by one (Rifthollow,
+Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime), each with its own questions, review and approval.
+
+User decisions 2026-10-02 (binding for every figure of the package unless a figure's review says otherwise):
+
+- every gait gets a start out of the stance, a stop after the left and the right strike, gait-change clips and
+  curve clips to both sides; on the spot a figure turns in 45 degree steps; in motion its facing changes only at a
+  foot's strike, at most 45 degrees per step;
+- **the body steps on with each pose** (like Sylvaroth; no gliding between two poses), for all mobs;
+- the review is a browser page (old beside new, original size, eight directions, 100 ms playback) plus stride strips
+  from the game; open choices are built switchable, decided by the user, and the losers are deleted;
+- the step sound of the small mobs is decided per figure.
+
+| Part | How |
+|---|---|
+| Step planner | `tools/blender_pixel/creature_gait.py` (pure Python, any leg count): a clip is a `Motion`, the body's travel and heading as functions of time plus each foot's steps. A foot keeps its world spot while it is planted and swings from its lift to its landing, so planted feet hold by construction. `Pattern(period, speed, stance, lift, strikes)` describes a gait's footfalls; `loop`, `start` (out of the rest), `stop` (after a given strike, braking), `change` (from one gait into another on a strike, with a free cycle clock; `change_fits` says what fits), `curve` (an eighth turn about the planted foot while walking) and `step_turn` (an eighth turn on the spot) build the motions. The pace is integrated exactly (power-shaped ramps solved for a target travel); a landing reaches half of the body's travel during the coming stance. `gap()` measures how far the feet planted in both of two poses are apart where clips meet, `slide()` the drift of a planted foot; a foot in the air at a join may be aimed at another landing than the clip before had it (no key pose shows that moment). `game_per_master(char, profile)` converts the game's paces into master metres |
+| Character side | `characters/<id>/gaits.py` (pure): the gaits as data (`Gait`: pace, period, reach, lift, how the body rides it, `hop_turn`), the clip list (`<gait>`, `<gait>_start`, `<gait>_stop_l/_r`, `<gait>_left_l/_r`, `<gait>_right_l/_r`, `<a>_to_<b>_l/_r`, `turn_left`, `turn_right`, `turn_hop`, `stance`), `pose_at(clip, t)` (the planned feet plus the body's ride), `travel(clip)`, `specs()`, `runtime()` and `check()` (no slide inside a clip, none where two clips meet or a loop closes, stops end on the rest spots). `characters/<id>/poses.py` holds the pose helpers (`p`, `turned`, `planned_feet`); `actions.py` keys the planned clips beside the hand-keyed ones through `creature_actions` |
+| Specs | `python3 tools/blender_pixel/gait_specs.py <id> [--check]` writes the generated clip specs (`"travel": true`, 100 ms per pose) into character.json `animations` and the gait table into `runtime`; it refuses to write while `gaits.check()` reports a fault, and removes generated clips that no longer exist |
+| Export | `creature_export.py` schema 2 (the mobs' loose frames) now carries the motion data of a creature with `travel` clips, like the layered export of the Ancients: `feet_m`, `travel_m`, `travel_side_m` (the body's way to its right per pose: curves), `pixel_size`, `camera_elevation_deg`, `ground_anchor` (the frame pixel of the figure's ground centre, which the feet are measured from) and the character.json `runtime` block. Creatures without `travel` clips export as before |
+| Gait table | library.json `runtime`: `gaits.<gait>` = `speed_mps`, `loop`, `start`, `hop_turn`, `exits` {loop pose a foot strikes on: `stop`, `left`, `right`, `to` {gait: clip}}; `enters` {one-shot clip: [gait, loop pose it leads into]}; `turns` {clip: octants, -1 = left; `OctantFacing.DIRECTIONS` runs clockwise}; `stand_turns` {`left`, `right`, `hop`, `hop_pose`}; `rest_clip`; `foot_radius_m`, `footfall_surface_db`, `foot_planted_m` |
+| One pivot | the Moosling stands on **one pivot in every direction** (library.json `pivot`; user 2026-10-02; asked again for each further figure, it is not a standard): its feet keep their place on the ground through a turn. `GaitMotion.ground_centre` reads that one pivot. The older per-direction pivot (`pivot_by_direction`, the lowest row of each rest frame; still used by the mobs not reworked yet) made a foot jump up to 4 px at each 45 degree turn. The feet are measured from the frame's ground anchor, the sprite stands on its pivot row (3 rows below for the 112 px creature profile): `GaitMotion.ground_centre` |
+| `GaitMotion` | `game/scripts/entities/contact/gait_motion.gd` (shared by `AncientActor` and the mobs): the motion data read in the world: `depth_share` (sprites are rendered at 25 degrees, the game looks steeper: a stride in depth covers less ground), `ground_offset`, `gain`, `ground_centre`, `foot_spots`, `clip_travel`, `pose_travel` |
+| `GaitWalker` | `game/scripts/entities/contact/gait_walker.gd` (pure rules on clip, pose and facing): plays the gait table at the 100 ms beat and tells its owner how far the body moves with each pose change. Out of the rest it turns on the spot and starts the gait; a turn of two octants or more is one hop when the creature is in a hurry (the gait it sets out in has `hop_turn`), else it turns in steps (user 2026-10-02). In the loop, on each pose a foot strikes on, it may stop, change the gait or curve one octant; a way three octants or more off the facing is a stop and a turn; a gait change without its own clip goes through the stop. The body walks along its facing's axis, so the feet stay planted in all eight directions; the way wanted only picks the facing. `stop_reach(gait)` is the way it still makes when told to stop (a creature looks that far ahead for lava: `ActorContact.lava_ahead(direction, reach)`). `lead(way, gait, look)` / `release()` let a stage, a capture or the Animation Lab lead the creature (group `gait_walkers`) |
+| `ActorFeet` for small mobs | no foot shadows and no cover slots of their own (the body's shadow and push cover them; the owner is marked with `GroundCoverField.OWN_PRINTS_META`: the body keeps its trail, the feet press the prints); `step_gap_m`: the creature's own step sound is heard every so many metres (prints, dust and splashes fall with every foot); `planted_m`: how close to its rest height a foot of the data stands (planned gaits: exactly 0, so a tight value); `place(..., body_lift)`: the feet are in the air with a hopping or falling body |
+| Animation Lab | F6, tab "Gangarten": a demo walk of the nearest creature that walks by its gaits (gait, direction, there and back) |
+| Review page | `python3 tools/blender_pixel/gait_review.py <id>` -> `build/gait_review/<id>/index.html` (launch config `gait-review`, port 8772): replays the exported runtime the way the walker does (loop, start and stop, curves, gait changes, turns on the spot) in eight directions with the body's travel applied; the marks show where a foot stands by the motion data, a grid lies on the ground every 25 cm. Before a figure's approval its old look runs beside it as the game played it (character.json `gait_review`: old version, clip and playback rate per gait) |
+| Evidence | `game/tests/capture_gait_review.gd -- [strides|contact|scenario] [creature=<id>] [--cover]` on the grass stage with the creature led by script: stride strips per gait and direction (one cell per pose, each row's view fixed on the ground), contact sheets of consecutive game frames, a scenario smoke run that prints every clip the walk shows -> `artifacts/gait-review/<id>/` |
+| Lesson | a pose helper must never hand out a shared pose dict: the first build of the turns wrote the head's look into the module's stance and each later clip inherited it (found by the code review; `poses.turned` and `gaits.pose_at` now always return new dicts) |
+
+### Moosling (runtime v4, approved 2026-10-02)
+
+| Topic | State |
+|---|---|
+| Decisions | user 2026-10-02: speeds stay, four gaits; the waddle has 6 poses (picked over a 4-pose variant); the body steps with each pose; its own step sound every 0.3 m of the way (not every foot); one pivot for all directions; on the spot it turns in steps when it is calm and with the hop when it is in a hurry; the companion's follow distances stay as built; no new sounds for the hop turn and the sprint |
+| Gaits | `walk` waddle 0.58 m/s (6 poses, 0.348 m per cycle), `trot` 1.1 m/s behind the player (4 poses, short flights), `flee` 1.65 m/s (4 poses, crouched, the moss blown back), `sprint` 4.4 m/s (4 poses, bounding; its stop runs out over 6 poses). Per gait: start (2 or 3 poses), stop after the left and the right strike, curves left and right on either strike (one cycle each), changes walk <-> trot, walk <-> flee, trot <-> sprint (2 poses); `turn_left` / `turn_right` (4 poses per 45 degrees), `turn_hop` (4 poses, the game lifts 5 px and turns in the air), `stance`. 48 planned clips, 162 poses, all at 100 ms; trot, flee and sprint have `hop_turn` |
+| Master | `characters/moosling/poses.py`, `gaits.py`; `actions.py` keeps idle, tame and curious as hand-keyed tables (hash-identical to v3). `game_pivot_by_direction` is gone from character.json |
+| Runtime | `game/assets/runtime/creatures/moosling/v4/`; v3 is removed from the repo. Backups: `~/Desktop/Duskroot_Archive/2026-10-02_moosling_master_before_locomotion.blend`, `2026-10-02_moosling_v3_runtime.zip` (sha256 `65a756f8ea025c266f82d09c3638774914bc8fa1a55f3f7288a0668577f42a0a`, 608 files) |
+| Game | `moosling.gd` walks by `GaitWalker`: its mind (`_think`) only says where it wants to go in which gait (wander and curious approach: walk; wary: flee; companion: trot, sprint), `_walk` moves the body by the walker's travel through `ActorContact` (wading and trudging slow the beat). A companion sets out beyond 3.2 m, trots up to 2.0 m and sprints beyond 4.5 m until it is back within 3.2 m (before: speed scaled with the distance). Curious, it steps up to 2.4 m and sets out again only beyond 2.9 m. Near lava it only waddles (it looks ahead as far as its gait needs to stop), at the edge it takes no step. Each foot lands by itself (`ActorFeet`: print, dust, surface sound); after a hop or a fall the contact's landing speaks for the feet |
+| Checked | `gaits.check()` clean; exported motion data: a planted foot drifts at most 0.1 mm in all 46 travel clips; after the code-review fixes only `turn_left` and `turn_right` changed against the first approved frames (the head no longer keeps turning; re-approved 2026-10-02), the other 49 clips hash-identical; scenario run in the real game (start, curve, trot, sprint, back, reversal by a hop turn, flee, stop, calm turns in steps) without errors; prop stage "creatures": day pixel-identical to the baseline before the package, night identical except the player's pulsing glow (channel difference 1), no differing pixel at the Moosling |
+| Commands | `python3 tools/blender_pixel/gait_specs.py moosling`; `Blender --background --factory-startup --python tools/blender_pixel/characters/moosling/build_master.py -- --save`; `python3 tools/blender_pixel/build.py moosling <clips>`; `python3 tools/blender_pixel/creature_export.py moosling --version v4`; `python3 tools/blender_pixel/gait_review.py moosling` |
 
 ## World contact of every mob (`ActorContact`, user 2026-10-01)
 

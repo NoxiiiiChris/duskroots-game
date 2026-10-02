@@ -1,54 +1,54 @@
 {
  "source": "Documentation/domains/narrative-and-cultures/README.md",
- "sha256": "0ef30cddcf2b6339360a87da0dd3cce1fab445ded72824672c3a9edaa3307321",
- "summary": "Narrative domain overview: species history, mythology, cultures and story state; discovery-led, no quest journal; points to the Ancients canon.",
+ "sha256": "371c26b2065dcb9eea0026950b161b85f4a9f7a121a5242cca4ede5ad8af0db5",
+ "summary": "Domain overview of narrative and cultures: purpose, the discovery-led boundary and pointers to the Ancients and the Rifthollow origin saga.",
  "nodes": [
   {
-   "label": "Narrative and cultures",
-   "kind": "system",
-   "line": 3,
-   "note": "Owns species history, moon/stars mythology, mystical cultures, discoveries, rituals, dialogue and story state."
-  },
-  {
-   "label": "Narrative is discovered through world and dungeons, no quest journal or house routes",
+   "label": "Narrative is discovery-led, no mandatory quest journal",
    "kind": "rule",
-   "line": 11,
-   "note": "No mandatory quest journal or house-visit route system."
+   "line": 13,
+   "note": "Narrative is discovered through the world and dungeons; the domain owns no mandatory quest journal or house-visit route system."
   },
   {
-   "label": "Ancients",
+   "label": "Rifthollow origin saga",
+   "kind": "decision",
+   "line": 9,
+   "note": "The Rifthollow's origin saga is canon (2026-09-30), kept in rifthollow-origin.md."
+  },
+  {
+   "label": "The eight Ancients",
    "kind": "entity",
    "line": 8,
-   "note": "The eight Ancients, canonical mythology (2026-09-26)."
+   "note": "Canonical mythology of the eight Ancients (2026-09-26), kept in ancients.md."
   },
   {
-   "label": "Legacy sign and discovery presentation removed from the clean runtime",
-   "kind": "decision",
-   "line": 15,
-   "note": "Legacy sign/discovery presentation removed from app.gd; R1 removes the deprecated valley's physical signposts rather than converting them into objectives."
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 9,
+   "note": "The player species; its origin saga lives in this domain."
   }
  ],
  "edges": [
   {
-   "from": "Narrative and cultures",
-   "to": "Ancients",
+   "from": "Rifthollow origin saga",
+   "to": "doc:Documentation/domains/narrative-and-cultures/rifthollow-origin.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 8
+   "line": 9
   },
   {
-   "from": "Ancients",
+   "from": "The eight Ancients",
    "to": "doc:Documentation/domains/narrative-and-cultures/ancients.md",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 8
   },
   {
-   "from": "Narrative is discovered through world and dungeons, no quest journal or house routes",
-   "to": "Narrative and cultures",
+   "from": "Rifthollow origin saga",
+   "to": "Rifthollow",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 11
+   "line": 9
   }
  ]
 }

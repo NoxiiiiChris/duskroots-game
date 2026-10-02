@@ -5,19 +5,19 @@
  "direction_root": "MOOSLING_ROOT",
  "rig": "MOOSLING_RIG",
  "prefix": "MOOSLING",
- "game_pivot_by_direction": "static",
  "decisions": {
   "note": "User decisions 2026-09-26, each asked with options",
   "rig": "own named rig with procedural symmetric weights; the GLB UniRig only as a joint-position guide (source_model.unirig_guide)",
   "directions": "8 directions, OctantFacing",
   "frame": "112x112, game pivot (56,102), game PIXEL_SIZE 0.02 (unchanged moosling.gd contract; 0.0105 since the 2026-09-29 size check)",
   "colour": "full colour from the baked texture, toon light steps quantised to a palette derived from the reference; the cracks are energy lines that glow in the game, tinted by element (nature/moon/star)",
-  "clips": "idle, walk, tame (one-shot on tamed), flee (own run in WARY), curious (near the player in CURIOUS)",
+  "clips": "idle, tame (one-shot on tamed), curious (near the player in CURIOUS), and the planned locomotion (gaits.py, user 2026-10-02): waddle, trot, flee, sprint with starts, stops, gait changes, curves, turns on the spot and the hop turn",
   "size": "model gate shows both normalisations (height 81 px, width 67 px) next to the reference",
   "interpolation": "all keys CONSTANT (stepped), checked per fcurve after building the actions",
   "model_gate_2026_09_26": "size = height 81 px (source_model target hoehe); feet: game pivot per direction (library.json, moosling.gd sets the offset on a direction change); flowers reduced (large patches become moss, small groups stay); cracks = GLB cracks + the South reference Y crack projected onto the chest (South wins)",
   "rig_gate_2026_09_26": "rig approved; jump height is game-driven (clips animate in place, the game lifts the sprite per frame like the Slime height_px); frame stays 112x112, stretch limited to ~+8 % (side-view antlers reach row 11)",
-  "integration_2026_09_26": "overwrite runtime v3 in place (no parallel v4); crack glow = element tint with a soft 2-px halo (lit body, unlit cracks); walk/flee playback coupled to ground speed (feet planted); pivot per direction from the static rest frame"
+  "integration_2026_09_26": "overwrite runtime v3 in place (no parallel v4); crack glow = element tint with a soft 2-px halo (lit body, unlit cracks); walk/flee playback coupled to ground speed (feet planted); pivot per direction from the static rest frame",
+  "pivot": "one game pivot (profile game_pivot) in every direction (user 2026-10-02): the feet keep their place on the ground through a turn; the per-direction pivot of the 2026-09-26 rebuild (lowest row of the rest frame) is gone"
  },
  "source_model": {
   "file": "art/blender/creatures/moosling/source/moosling_source.glb",
@@ -87,7 +87,9 @@
     0.297,
     0.694
    ]
-  }
+  },
+  "game_pixel_size": 0.0105,
+  "game_pixel_size_note": "game AnimatedSprite3D pixel_size (user 2026-09-29 size check: ~0.9 m beside the player); game metres = master metres x game_pixel_size / (profile metres per px)"
  },
  "cracks": {
   "note": "Crack mask from the baked base colour at source resolution (2048): texels at least ridge_delta brighter than the mean luma within ridge_radius (a bright line, also inside the brown glow halo) with luma >= min_luma, not within area_radius of a large bright area (share of luma >= area_luma above max_area_share: the face mask and its edge), and with at most max_moss_share moss around (excludes the flowers). Reduced to texture_size by max-pooling and widened by `dilate` texels. Not where more than max_colour_share of the texels within colour_radius are saturated (sat >= colour_sat, luma >= 0.12): highlights on moss and antler brown (in-game review 2026-09-26: they glowed as specks at night).",
@@ -245,74 +247,6 @@
    },
    "pose_style_level": "neutral (user 2026-09-26)"
   },
-  "walk": {
-   "action": "MOOSLING_WALK",
-   "frame_start": 1,
-   "frame_end": 16,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7,
-    9,
-    11,
-    13,
-    15
-   ],
-   "fps": 10,
-   "loop": true,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "contact_L",
-    "down_L",
-    "passing_L",
-    "up_L",
-    "contact_R",
-    "down_R",
-    "passing_R",
-    "up_R"
-   ],
-   "frame_count_rationale": "User 2026-09-26: waddle, 8 poses x 100 ms = 0.8 s per double step (today 8 x 120 ms, off the 10 fps grid)",
-   "ground_cycle_m": 0.2205,
-   "ground_cycle_note": "game metres per loop: the stance foot slides 2*A (actions.A, master m) per half cycle; x 0.0105/(1.28/96) = x0.7875 converts master metres to game metres (game PIXEL_SIZE 0.0105 vs render px; was 0.02 until the 2026-09-29 size check). moosling.gd WALK_CYCLE_METRES; scales with pose_style stride",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1
-    ]
-   },
-   "pose_style_level": "deutlich (user 2026-09-26)",
-   "pose_style": {
-    "body": 1.3,
-    "squash": 1.3,
-    "stride": 1.4
-   }
-  },
   "tame": {
    "action": "MOOSLING_TAME",
    "frame_start": 1,
@@ -368,64 +302,6 @@
     ]
    },
    "pose_style_level": "neutral (user 2026-09-26)"
-  },
-  "flee": {
-   "action": "MOOSLING_FLEE",
-   "frame_start": 1,
-   "frame_end": 12,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7,
-    9,
-    11
-   ],
-   "fps": 10,
-   "loop": true,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "contact_L",
-    "push_L",
-    "passing_L",
-    "contact_R",
-    "push_R",
-    "passing_R"
-   ],
-   "frame_count_rationale": "User 2026-09-26: crouched hasty run in WARY, 6 poses x 100 ms = 0.6 s",
-   "ground_cycle_m": 0.2646,
-   "ground_cycle_note": "game metres per loop (4 * actions.AF, master m -> game m, x0.7875 at PIXEL_SIZE 0.0105); at FLEE_SPEED 1.65 m/s the playback reaches moosling.gd MAX_ANIMATION_RATE (longer strides with the A7 re-render)",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     1,
-     1,
-     1,
-     1,
-     1,
-     1
-    ]
-   },
-   "pose_style_level": "deutlich (user 2026-09-26)",
-   "pose_style": {
-    "body": 1.3,
-    "squash": 1.3,
-    "stride": 1.4
-   }
   },
   "curious": {
    "action": "MOOSLING_CURIOUS",
@@ -487,6 +363,1822 @@
     ]
    },
    "pose_style_level": "neutral (user 2026-09-26)"
+  },
+  "stance": {
+   "action": "MOOSLING_STANCE",
+   "frame_start": 1,
+   "frame_end": 2,
+   "sample_frames": [
+    1
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100
+   ],
+   "frame_semantics": [
+    "stance"
+   ],
+   "frame_count_rationale": "the rest pose every clip starts from and ends in",
+   "game": {
+    "height_px": [
+     0
+    ],
+    "movement_weights": [
+     0
+    ]
+   }
+  },
+  "walk": {
+   "action": "MOOSLING_WALK",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "stand_L",
+    "stand_L.2",
+    "strike_R",
+    "stand_R",
+    "stand_R.2"
+   ],
+   "frame_count_rationale": "6 poses at the world's 100 ms beat: 0.58 m/s in the game",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_start": {
+   "action": "MOOSLING_WALK_START",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_LR",
+    "stand_R",
+    "stand_R.2"
+   ],
+   "frame_count_rationale": "out of the stance: the body gathers speed, the left foot steps out and strikes on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_stop_l": {
+   "action": "MOOSLING_WALK_STOP_L",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "stand_L",
+    "stand_L.2"
+   ],
+   "frame_count_rationale": "out of the gait after this foot's strike: the body brakes over it, the other foot sets down beside it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_left_l": {
+   "action": "MOOSLING_WALK_LEFT_L",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "stand_L",
+    "stand_L.2",
+    "strike_R",
+    "stand_R",
+    "stand_R.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_right_l": {
+   "action": "MOOSLING_WALK_RIGHT_L",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "stand_L",
+    "stand_L.2",
+    "strike_R",
+    "stand_R",
+    "stand_R.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_stop_r": {
+   "action": "MOOSLING_WALK_STOP_R",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "stand_R",
+    "stand_R.2"
+   ],
+   "frame_count_rationale": "out of the gait after this foot's strike: the body brakes over it, the other foot sets down beside it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_left_r": {
+   "action": "MOOSLING_WALK_LEFT_R",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "stand_R",
+    "stand_R.2",
+    "strike_L",
+    "stand_L",
+    "stand_L.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_right_r": {
+   "action": "MOOSLING_WALK_RIGHT_R",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "stand_R",
+    "stand_R.2",
+    "strike_L",
+    "stand_L",
+    "stand_L.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot": {
+   "action": "MOOSLING_TROT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "stand_L",
+    "strike_R",
+    "stand_R"
+   ],
+   "frame_count_rationale": "4 poses at the world's 100 ms beat: 1.1 m/s in the game",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_start": {
+   "action": "MOOSLING_TROT_START",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_LR",
+    "stand_R"
+   ],
+   "frame_count_rationale": "out of the stance: the body gathers speed, the left foot steps out and strikes on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_stop_l": {
+   "action": "MOOSLING_TROT_STOP_L",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "stand_L"
+   ],
+   "frame_count_rationale": "out of the gait after this foot's strike: the body brakes over it, the other foot sets down beside it",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_left_l": {
+   "action": "MOOSLING_TROT_LEFT_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "stand_L",
+    "strike_R",
+    "stand_R"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_right_l": {
+   "action": "MOOSLING_TROT_RIGHT_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "stand_L",
+    "strike_R",
+    "stand_R"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_stop_r": {
+   "action": "MOOSLING_TROT_STOP_R",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "stand_R"
+   ],
+   "frame_count_rationale": "out of the gait after this foot's strike: the body brakes over it, the other foot sets down beside it",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_left_r": {
+   "action": "MOOSLING_TROT_LEFT_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "stand_R",
+    "strike_L",
+    "stand_L"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_right_r": {
+   "action": "MOOSLING_TROT_RIGHT_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "stand_R",
+    "strike_L",
+    "stand_L"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee": {
+   "action": "MOOSLING_FLEE",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "flight",
+    "strike_R",
+    "flight.2"
+   ],
+   "frame_count_rationale": "4 poses at the world's 100 ms beat: 1.65 m/s in the game",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_start": {
+   "action": "MOOSLING_FLEE_START",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_LR",
+    "flight"
+   ],
+   "frame_count_rationale": "out of the stance: the body gathers speed, the left foot steps out and strikes on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_stop_l": {
+   "action": "MOOSLING_FLEE_STOP_L",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "stand_L"
+   ],
+   "frame_count_rationale": "out of the gait after this foot's strike: the body brakes over it, the other foot sets down beside it",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_left_l": {
+   "action": "MOOSLING_FLEE_LEFT_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "flight",
+    "strike_R",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_right_l": {
+   "action": "MOOSLING_FLEE_RIGHT_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "flight",
+    "strike_R",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_stop_r": {
+   "action": "MOOSLING_FLEE_STOP_R",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "stand_R"
+   ],
+   "frame_count_rationale": "out of the gait after this foot's strike: the body brakes over it, the other foot sets down beside it",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_left_r": {
+   "action": "MOOSLING_FLEE_LEFT_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "flight",
+    "strike_L",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_right_r": {
+   "action": "MOOSLING_FLEE_RIGHT_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "flight",
+    "strike_L",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "sprint": {
+   "action": "MOOSLING_SPRINT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "flight",
+    "strike_R",
+    "flight.2"
+   ],
+   "frame_count_rationale": "4 poses at the world's 100 ms beat: 4.4 m/s in the game",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "sprint_start": {
+   "action": "MOOSLING_SPRINT_START",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_LR",
+    "flight"
+   ],
+   "frame_count_rationale": "out of the stance: the body gathers speed, the left foot steps out and strikes on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "sprint_stop_l": {
+   "action": "MOOSLING_SPRINT_STOP_L",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "flight",
+    "strike_R",
+    "flight.2",
+    "strike_L.2",
+    "stand_L"
+   ],
+   "frame_count_rationale": "out of the gait after this foot's strike: the body brakes over it, the other foot sets down beside it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "sprint_left_l": {
+   "action": "MOOSLING_SPRINT_LEFT_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "flight",
+    "strike_R",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "sprint_right_l": {
+   "action": "MOOSLING_SPRINT_RIGHT_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "flight",
+    "strike_R",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "sprint_stop_r": {
+   "action": "MOOSLING_SPRINT_STOP_R",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "flight",
+    "strike_L",
+    "flight.2",
+    "strike_R.2",
+    "stand_R"
+   ],
+   "frame_count_rationale": "out of the gait after this foot's strike: the body brakes over it, the other foot sets down beside it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "sprint_left_r": {
+   "action": "MOOSLING_SPRINT_LEFT_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "flight",
+    "strike_L",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "sprint_right_r": {
+   "action": "MOOSLING_SPRINT_RIGHT_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "flight",
+    "strike_L",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the standing foot, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_to_trot_l": {
+   "action": "MOOSLING_WALK_TO_TROT_L",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "stand_L"
+   ],
+   "frame_count_rationale": "one step in which the pace and the body's motion change",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_to_trot_r": {
+   "action": "MOOSLING_WALK_TO_TROT_R",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "stand_R"
+   ],
+   "frame_count_rationale": "one step in which the pace and the body's motion change",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_to_walk_l": {
+   "action": "MOOSLING_TROT_TO_WALK_L",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "stand_L"
+   ],
+   "frame_count_rationale": "one step in which the pace and the body's motion change",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_to_walk_r": {
+   "action": "MOOSLING_TROT_TO_WALK_R",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "stand_R"
+   ],
+   "frame_count_rationale": "one step in which the pace and the body's motion change",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_to_flee_l": {
+   "action": "MOOSLING_WALK_TO_FLEE_L",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "stand_L"
+   ],
+   "frame_count_rationale": "one step in which the pace and the body's motion change",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_to_flee_r": {
+   "action": "MOOSLING_WALK_TO_FLEE_R",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "stand_R"
+   ],
+   "frame_count_rationale": "one step in which the pace and the body's motion change",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_to_walk_l": {
+   "action": "MOOSLING_FLEE_TO_WALK_L",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "stand_L"
+   ],
+   "frame_count_rationale": "one step in which the pace and the body's motion change",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_to_walk_r": {
+   "action": "MOOSLING_FLEE_TO_WALK_R",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "stand_R"
+   ],
+   "frame_count_rationale": "one step in which the pace and the body's motion change",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_to_sprint_l": {
+   "action": "MOOSLING_TROT_TO_SPRINT_L",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "flight"
+   ],
+   "frame_count_rationale": "one step in which the pace and the body's motion change",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_to_sprint_r": {
+   "action": "MOOSLING_TROT_TO_SPRINT_R",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "flight"
+   ],
+   "frame_count_rationale": "one step in which the pace and the body's motion change",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "sprint_to_trot_l": {
+   "action": "MOOSLING_SPRINT_TO_TROT_L",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L",
+    "flight"
+   ],
+   "frame_count_rationale": "one step in which the pace and the body's motion change",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "sprint_to_trot_r": {
+   "action": "MOOSLING_SPRINT_TO_TROT_R",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R",
+    "flight"
+   ],
+   "frame_count_rationale": "one step in which the pace and the body's motion change",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_left": {
+   "action": "MOOSLING_TURN_LEFT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_LR",
+    "stand_R",
+    "strike_L",
+    "stand_L"
+   ],
+   "frame_count_rationale": "an octant on the spot in two steps, the inner foot first",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_right": {
+   "action": "MOOSLING_TURN_RIGHT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_LR",
+    "stand_L",
+    "strike_R",
+    "stand_R"
+   ],
+   "frame_count_rationale": "an octant on the spot in two steps, the inner foot first",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_hop": {
+   "action": "MOOSLING_TURN_HOP",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "crouch",
+    "air",
+    "air.2",
+    "landing"
+   ],
+   "frame_count_rationale": "a hop on the spot: the game turns the facing while the feet are in the air",
+   "game": {
+    "height_px": [
+     0,
+     5,
+     5,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   }
  },
  "palette": [
@@ -858,6 +2550,281 @@
     0.38,
     0.48
    ]
-  }
+  },
+  "legs": [
+   {
+    "ik": "IK_FOOT.L"
+   },
+   {
+    "ik": "IK_FOOT.R"
+   }
+  ],
+  "legs_note": "the foot controls in the order of the planned feet (gaits.py, poses.SIDES); creature_motion.py reads them for feet_m",
+  "pole_ahead_m": 0.4
+ },
+ "runtime": {
+  "note": "game presentation of the Moosling's locomotion (moosling.gd, exported into library.json runtime): the rest clip, each foot's own ground contact (push radius in the cover, the surface step sound's trim under its own step, how close to its rest height a foot in the motion data stands on the ground) and the gait table written by tools/blender_pixel/gait_specs.py from gaits.py (gaits, enters, turns, stand_turns)",
+  "rest_clip": "stance",
+  "foot_radius_m": 0.07,
+  "footfall_surface_db": -6.0,
+  "gaits": {
+   "walk": {
+    "speed_mps": 0.58,
+    "loop": "walk",
+    "start": "walk_start",
+    "exits": {
+     "0": {
+      "stop": "walk_stop_l",
+      "left": "walk_left_l",
+      "right": "walk_right_l",
+      "to": {
+       "trot": "walk_to_trot_l",
+       "flee": "walk_to_flee_l"
+      }
+     },
+     "3": {
+      "stop": "walk_stop_r",
+      "left": "walk_left_r",
+      "right": "walk_right_r",
+      "to": {
+       "trot": "walk_to_trot_r",
+       "flee": "walk_to_flee_r"
+      }
+     }
+    },
+    "hop_turn": false
+   },
+   "trot": {
+    "speed_mps": 1.1,
+    "loop": "trot",
+    "start": "trot_start",
+    "exits": {
+     "0": {
+      "stop": "trot_stop_l",
+      "left": "trot_left_l",
+      "right": "trot_right_l",
+      "to": {
+       "walk": "trot_to_walk_l",
+       "sprint": "trot_to_sprint_l"
+      }
+     },
+     "2": {
+      "stop": "trot_stop_r",
+      "left": "trot_left_r",
+      "right": "trot_right_r",
+      "to": {
+       "walk": "trot_to_walk_r",
+       "sprint": "trot_to_sprint_r"
+      }
+     }
+    },
+    "hop_turn": true
+   },
+   "flee": {
+    "speed_mps": 1.65,
+    "loop": "flee",
+    "start": "flee_start",
+    "exits": {
+     "0": {
+      "stop": "flee_stop_l",
+      "left": "flee_left_l",
+      "right": "flee_right_l",
+      "to": {
+       "walk": "flee_to_walk_l"
+      }
+     },
+     "2": {
+      "stop": "flee_stop_r",
+      "left": "flee_left_r",
+      "right": "flee_right_r",
+      "to": {
+       "walk": "flee_to_walk_r"
+      }
+     }
+    },
+    "hop_turn": true
+   },
+   "sprint": {
+    "speed_mps": 4.4,
+    "loop": "sprint",
+    "start": "sprint_start",
+    "exits": {
+     "0": {
+      "stop": "sprint_stop_l",
+      "left": "sprint_left_l",
+      "right": "sprint_right_l",
+      "to": {
+       "trot": "sprint_to_trot_l"
+      }
+     },
+     "2": {
+      "stop": "sprint_stop_r",
+      "left": "sprint_left_r",
+      "right": "sprint_right_r",
+      "to": {
+       "trot": "sprint_to_trot_r"
+      }
+     }
+    },
+    "hop_turn": true
+   }
+  },
+  "enters": {
+   "walk_start": [
+    "walk",
+    0
+   ],
+   "walk_left_l": [
+    "walk",
+    0
+   ],
+   "walk_right_l": [
+    "walk",
+    0
+   ],
+   "walk_left_r": [
+    "walk",
+    3
+   ],
+   "walk_right_r": [
+    "walk",
+    3
+   ],
+   "trot_start": [
+    "trot",
+    0
+   ],
+   "trot_left_l": [
+    "trot",
+    0
+   ],
+   "trot_right_l": [
+    "trot",
+    0
+   ],
+   "trot_left_r": [
+    "trot",
+    2
+   ],
+   "trot_right_r": [
+    "trot",
+    2
+   ],
+   "flee_start": [
+    "flee",
+    0
+   ],
+   "flee_left_l": [
+    "flee",
+    0
+   ],
+   "flee_right_l": [
+    "flee",
+    0
+   ],
+   "flee_left_r": [
+    "flee",
+    2
+   ],
+   "flee_right_r": [
+    "flee",
+    2
+   ],
+   "sprint_start": [
+    "sprint",
+    0
+   ],
+   "sprint_left_l": [
+    "sprint",
+    0
+   ],
+   "sprint_right_l": [
+    "sprint",
+    0
+   ],
+   "sprint_left_r": [
+    "sprint",
+    2
+   ],
+   "sprint_right_r": [
+    "sprint",
+    2
+   ],
+   "walk_to_trot_l": [
+    "trot",
+    2
+   ],
+   "walk_to_trot_r": [
+    "trot",
+    0
+   ],
+   "trot_to_walk_l": [
+    "walk",
+    3
+   ],
+   "trot_to_walk_r": [
+    "walk",
+    0
+   ],
+   "walk_to_flee_l": [
+    "flee",
+    2
+   ],
+   "walk_to_flee_r": [
+    "flee",
+    0
+   ],
+   "flee_to_walk_l": [
+    "walk",
+    3
+   ],
+   "flee_to_walk_r": [
+    "walk",
+    0
+   ],
+   "trot_to_sprint_l": [
+    "sprint",
+    2
+   ],
+   "trot_to_sprint_r": [
+    "sprint",
+    0
+   ],
+   "sprint_to_trot_l": [
+    "trot",
+    2
+   ],
+   "sprint_to_trot_r": [
+    "trot",
+    0
+   ]
+  },
+  "turns": {
+   "walk_left_l": -1,
+   "walk_right_l": 1,
+   "walk_left_r": -1,
+   "walk_right_r": 1,
+   "trot_left_l": -1,
+   "trot_right_l": 1,
+   "trot_left_r": -1,
+   "trot_right_r": 1,
+   "flee_left_l": -1,
+   "flee_right_l": 1,
+   "flee_left_r": -1,
+   "flee_right_r": 1,
+   "sprint_left_l": -1,
+   "sprint_right_l": 1,
+   "sprint_left_r": -1,
+   "sprint_right_r": 1,
+   "turn_left": -1,
+   "turn_right": 1
+  },
+  "stand_turns": {
+   "left": "turn_left",
+   "right": "turn_right",
+   "hop": "turn_hop",
+   "hop_pose": 1
+  },
+  "foot_planted_m": 0.002
  }
 }

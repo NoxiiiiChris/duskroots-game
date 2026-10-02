@@ -86,12 +86,14 @@ static func of(node: Node) -> Footfalls:
 ## (ground plane, may be zero); a radius of 0 leaves no print (the cover
 ## field presses that actor's prints by distance). `volume_db` trims the step
 ## sound, `puff` scales the puff of a stride on dry ground (a sprint);
-## `gait` is how the ground there is crossed (WorldGait; null: looked up).
-func land(at: Vector3, weight: float = 1.0, radius: float = 0.0, heading: Vector3 = Vector3.ZERO, volume_db: float = 0.0, puff: float = 1.0, gait: Variant = null) -> void:
+## `gait` is how the ground there is crossed (WorldGait; null: looked up);
+## `silent` leaves the step sound out (ActorFeet: the quick feet of a small
+## creature are not all heard).
+func land(at: Vector3, weight: float = 1.0, radius: float = 0.0, heading: Vector3 = Vector3.ZERO, volume_db: float = 0.0, puff: float = 1.0, gait: Variant = null, silent: bool = false) -> void:
 	var world: WorldRoot = app.world_root
 	var crossed: String = str(gait) if gait!=null else (world.gait_at(at) if world!=null else "")
 	var heavy := weight>=HEAVY
-	step_sound(crossed,at,volume_db)
+	if not silent: step_sound(crossed,at,volume_db)
 	_puff(at,weight,heading,puff,crossed)
 	var generated := world as GeneratedWorld
 	if generated!=null and generated.cover!=null and radius>0.0: generated.cover.footfall(at,radius,Vector2(heading.x,heading.z),heavy)

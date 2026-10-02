@@ -1,0 +1,274 @@
+{
+  "de/01.mp3": {
+    "generated": "2026-10-02T08:24:02+00:00",
+    "id": "01",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "b8f08fe0c4fd07da20318169977efe094810eeb94c39c75244384ff1a136f3e8",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Man sagt, der Wald habe ein Herz. Und in stillen Nächten, wenn selbst der Wind den Atem anhält, kann man es schlagen hören.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/02.mp3": {
+    "generated": "2026-10-02T08:24:03+00:00",
+    "id": "02",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "ffb85e0cb23b0c39769213f72049bf582c0698e33f914e3f1364ecf081f2353b",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Sylvaroth. Der Hüter der Wurzeln.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/03.mp3": {
+    "generated": "2026-10-02T08:24:06+00:00",
+    "id": "03",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "6a82b8a59aac0c6c076b31c5444b3f5556bf9cb31546c63df31d9b2adcd78edd",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Er ist kein Gott, und er ist kein Tier. Er ist älter als beides: uraltes Holz, Stein und Moos, und in seiner Brust ein Kern aus lebendigem Grün.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/04.mp3": {
+    "generated": "2026-10-02T08:24:09+00:00",
+    "id": "04",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "f51486f372d9563db60a3ae82a03df17337232d924eedec8fd79990f94d8a321",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Die Alten sagen, jeder Baum im Wald sei nur ein Finger derselben Hand. Und wo der Hüter geht, da geht der Wald mit ihm.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/05.mp3": {
+    "generated": "2026-10-02T08:24:11+00:00",
+    "id": "05",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "ccc01e955cd9e1ab48e7e6081edd5eefbee92271bab81c38b9c707f238f47808",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Er richtet nicht, und er hasst nicht. Doch wer dem Wald eine Wunde schlägt, der weckt ihn.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/06.mp3": {
+    "generated": "2026-10-02T08:24:13+00:00",
+    "id": "06",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "32ce21770395b0d171047ef7d7701c20dcf5cbeb245f9aba94ab89ad27761f16",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Besiegen kann man ihn nicht. Man kann ihn nur besänftigen. Dann neigt er das Haupt und sinkt zurück in die Erde, aus der er kam.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/07.mp3": {
+    "generated": "2026-10-02T08:24:16+00:00",
+    "id": "07",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "697a176611076b8e4242d5d9cecfefce8ae121c985c233be434deff96fdd44f5",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Manche erzählen, der Hüter sei längst gestorben. Aber warum wächst das Moos dann immer nach Norden, zu den Wurzeln hin?",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/08.mp3": {
+    "generated": "2026-10-02T08:24:17+00:00",
+    "id": "08",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "270671ec772d1db9b5a553b0aef4532075f69896d18787289b76d6e56cc08a59",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Er ist einer von acht. Die anderen schlafen noch.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/01.mp3": {
+    "generated": "2026-10-02T08:23:45+00:00",
+    "id": "01",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "e10d06c60c88fa5580ff07df7dfbea5b3be8a40ba600a5c1fe5acd6910651fad",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "They say the forest has a heart. And on still nights, when even the wind holds its breath, you can hear it beating.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/02.mp3": {
+    "generated": "2026-10-02T08:23:46+00:00",
+    "id": "02",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "b24d42d9d56a93281440bee362f73d9b2ec75c6c107312f48078c23181020c01",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Sylvaroth. The Warden of Roots.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/03.mp3": {
+    "generated": "2026-10-02T08:23:49+00:00",
+    "id": "03",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "32a7bb83ea5cfa6e11a31025cf65e5c23d208e91d57326d5dda46530ef6f6aea",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "He is no god, and he is no beast. He is older than both: ancient wood, stone and moss, and in his chest, a core of living green.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/04.mp3": {
+    "generated": "2026-10-02T08:23:52+00:00",
+    "id": "04",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "3b53ff81c39b8bdcff667f4ee1906085c32c98dcecca3cdedaa1f8de6c39096c",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "The old ones say every tree in the forest is but a finger of the same hand. And where the Warden walks, the forest walks with him.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/05.mp3": {
+    "generated": "2026-10-02T08:23:53+00:00",
+    "id": "05",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "7dda858a465db7173927a2beb768714c236f458647666b751fbffdf7afc5f242",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "He does not judge, and he does not hate. But whoever wounds the forest, wakes him.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/06.mp3": {
+    "generated": "2026-10-02T08:23:56+00:00",
+    "id": "06",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "87f663c8305e67af008e7c56e8ac9c1d7d7ed707dcb42fb05c556ec1ae0aaf5c",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "He cannot be defeated. He can only be calmed. Then he bows his head, and sinks back into the earth he came from.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/07.mp3": {
+    "generated": "2026-10-02T08:23:58+00:00",
+    "id": "07",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "0098fe533c872b205a79c0d0c22268a50c3b202e229acad82f3eaa3ef6c332e4",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Some say the Warden died long ago. Then why does the moss always grow north, toward the roots?",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/08.mp3": {
+    "generated": "2026-10-02T08:24:00+00:00",
+    "id": "08",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "ce8d91d762bdfd37be597ac09eca1c846f429cf65d56618c4f56b43f899d6c30",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "He is one of eight. The others are still sleeping.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  }
+}

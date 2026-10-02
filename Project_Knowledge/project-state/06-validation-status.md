@@ -119,5 +119,27 @@
     (load average ~15 on 10 cores) the 10 s start fail-safe tripped on some
     first attempts, before and after the fix alike; those runs were
     repeated.
+- 2026-10-02 locomotion rework, shared foundation + Moosling (branch
+  `claude/charming-yalow-d31da3`, `76d1353b`; approved by the user):
+  - Planner self-check clean: no slide in any clip, clips meet, loops close,
+    stops end on the rest spots. Exported motion data: a planted foot drifts at
+    most 0.1 mm in all 46 travel clips.
+  - After the final re-render only `turn_left` and `turn_right` changed
+    against the frames the user approved (a code-review finding: the head kept
+    turning through the turn clips; fixed; the user approved the two
+    corrected clips on 2026-10-02); the other 49 clips are hash-identical.
+  - Scenario run in the real game on the grass stage (start, curve, trot,
+    sprint, back, reversal by a hop turn, flee, stop, calm turns in steps)
+    without errors, also after merging `main` into the branch.
+  - Prop stage "creatures": day image pixel-identical to the baseline before
+    the package, night identical except the player's pulsing glow (channel
+    difference 1), no differing pixel in the Moosling's columns. Headless
+    import without script errors.
+  - Code review by Sonnet (two reviewers: GDScript, Python); findings fixed
+    before the commit (among them: lava look-ahead too short for the sprint, a
+    shared pose dict mutated by the turn clips, dead code, duplicated helpers).
+    `python3 tools/check.py` passed after merging `main` into the branch
+    (Godot import, the file audits, terrain v6: 41 checks, 0 failures); it has
+    no locomotion test of its own.
 
 Older state (2026-09-23 and before): [history/2026-09-23/06-validation-status.md](history/2026-09-23/06-validation-status.md).

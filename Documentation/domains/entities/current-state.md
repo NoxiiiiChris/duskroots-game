@@ -51,8 +51,13 @@ resident chunks:
   jumps to the player only beyond 30 m; blocked by a cliff or wall it waits 2 s
   and tries again (branch `feature/actor-world-contact`, merged into main 2026-10-02). The
   companion persists (`DuskrootWorld.set_companion`) and is restored after load
-  (`MobDirector.restore_companion`). Runtime art: Blender rebuild v3
-  (`game/assets/runtime/creatures/moosling/v3/`).
+  (`MobDirector.restore_companion`). Since the locomotion rework (2026-10-02,
+  `76d1353b`) it walks by its gaits through `GaitWalker` (waddle 0.58, trot
+  1.1, flee 1.65, sprint 4.4 m/s; its own step sound every 0.3 m; calm turns
+  in steps, a hop turn in a hurry; the companion sets out beyond 3.2 m,
+  trots up to 2.0 m and sprints beyond 4.5 m until back within 3.2 m; near
+  lava it only waddles and stops at the edge). Runtime art: Blender rebuild
+  v4 (`game/assets/runtime/creatures/moosling/v4/`; v3 is removed).
 - **Fadenfuchs (wild):** `Fadenfuchs` (`fadenfuchs.gd`) state machine
   IDLE/WANDER/CURIOUS/WARY/REST/POUNCE with sit/sleep rests, mouse pounce and
   terrain-step jump/fall (the shared `ActorContact` rule on the branch
@@ -60,7 +65,7 @@ resident chunks:
   frames); 30 % juveniles (`v1_juvenile`). Taming and companion
   behaviour are not implemented; the exported tame clip is unused.
 - **Facing:** Slime, Moosling and Fadenfuchs all use `OctantFacing`
-  (`slime_motion.gd:141`, `moosling.gd:237`, `fadenfuchs.gd:260`).
+  (`slime_motion.gd:141`, the Moosling through its `GaitWalker` (`gait_walker.gd`), `fadenfuchs.gd:260`).
 - **World contact (every mob; branch `feature/actor-world-contact`, 2026-10-01,
   committed as `949b9180`, merged into main 2026-10-02; `main` merged in, `31414518`):**
   Moosling, Fadenfuchs, the fragment mobs and the Slime (through `SlimeBrain`)

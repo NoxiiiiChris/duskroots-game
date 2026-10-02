@@ -1,0 +1,166 @@
+{
+ "source": "Documentation/domains/narrative-and-cultures/rifthollow-origin.md",
+ "sha256": "ba764f94b1ede2d1ea4eadc96c4298db2c91a00b19ecb78b2b671c336c27c7e2",
+ "summary": "Canonical folk saga of the Rifthollow's origin (accepted by the user 2026-09-30), with its core points, the DE canon text and open points for later.",
+ "nodes": [
+  {
+   "label": "Rifthollow origin saga",
+   "kind": "decision",
+   "line": 3,
+   "note": "Accepted as canon (user 2026-09-30), a mix of 'rift breath' and 'vessels of the Ancients'; first told in TikTok clip 05. Told as folk tradition, not necessarily the complete truth."
+  },
+  {
+   "label": "Rifts breathe and leave a Rifthollow behind at dusk",
+   "kind": "decision",
+   "line": 13,
+   "note": "Where the Ancients' power flowed, rifts remained as veins of light; when a rift breathes out at dusk something stays: a Rifthollow, neither animal nor human."
+  },
+  {
+   "label": "Rifthollow wakes alone without name or memory",
+   "kind": "rule",
+   "line": 17,
+   "note": "A body dark as dusk with a glow running through it like a second heartbeat."
+  },
+  {
+   "label": "Rifthollow is a vessel, hollow on purpose",
+   "kind": "decision",
+   "line": 19,
+   "note": "The Ancients shaped it from their own breath, made to be filled; it keeps whatever it touches (stone, water, root, ash)."
+  },
+  {
+   "label": "Matter memory",
+   "kind": "feature",
+   "line": 21,
+   "note": "The saga is the in-world reason for the matter memory (A3) and for discovery-led play."
+  },
+  {
+   "label": "Every vessel waits for an answer",
+   "kind": "decision",
+   "line": 23,
+   "note": "Folk belief: one day one of the old forces returns to see what became of its breath; the bridge to bonds and the resonance forms (avatars)."
+  },
+  {
+   "label": "The eight Ancients",
+   "kind": "entity",
+   "line": 11,
+   "note": "They gave the land its roots, the mountains their weight and the water its course; the saga extends the Ancients mythology."
+  },
+  {
+   "label": "Rifts are natural life channels",
+   "kind": "rule",
+   "line": 5,
+   "note": "Rift-energy rule that the saga extends."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 26,
+   "note": "The Warden of Roots, deep in the forest where the oldest roots sleep; never stopped watching."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 15,
+   "note": "The player species, born of a rift's breath."
+  },
+  {
+   "label": "Saga open points: cultures, number of Rifthollows, an answered vessel",
+   "kind": "open_question",
+   "line": 30,
+   "note": "Open for later: cultures, how many Rifthollows exist, what happens when a vessel is 'answered'."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Rifthollow origin saga",
+   "to": "The eight Ancients",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Rifthollow origin saga",
+   "to": "Rifts are natural life channels",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Rifts are natural life channels",
+   "to": "doc:Documentation/domains/rift-energy/decisions.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Rifts breathe and leave a Rifthollow behind at dusk",
+   "to": "Rifthollow origin saga",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Rifthollow wakes alone without name or memory",
+   "to": "Rifthollow origin saga",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Rifthollow is a vessel, hollow on purpose",
+   "to": "Rifthollow origin saga",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Rifthollow is a vessel, hollow on purpose",
+   "to": "Matter memory",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Rifthollow is a vessel, hollow on purpose",
+   "to": "Phase A3",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Every vessel waits for an answer",
+   "to": "Rifthollow origin saga",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "Every vessel waits for an answer",
+   "to": "doc:Documentation/plan/avatars.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "Rifthollow origin saga",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Rifthollow origin saga",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Saga open points: cultures, number of Rifthollows, an answered vessel",
+   "to": "Rifthollow origin saga",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 30
+  }
+ ]
+}

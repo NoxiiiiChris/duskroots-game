@@ -1,165 +1,186 @@
 {
  "source": "Documentation/domains/entities/current-state.md",
- "sha256": "d83311f7289025472dc44061cd7f089dd19dce9979cce5a4e555ebc646aa3552",
- "summary": "Implemented state of the Entity foundation, PlayerEntity and the live mobs (Slime, Moosling, Fadenfuchs), including the shared world contact and blow systems.",
+ "sha256": "e627619745c86c0a71c93a8d0dcc8a873a608a0c8b1149a2cd02459e3d478240",
+ "summary": "Code-derived status of the entity foundation and the live mobs (Slime, Moosling, Fadenfuchs), their world contact and blow mechanics, persisted state and what is not yet implemented.",
  "nodes": [
   {
-   "label": "Entity",
+   "label": "Entity foundation and PlayerEntity",
    "kind": "system",
    "line": 8,
-   "note": "Shared Entity record with element and faction matrices, growth profile 1 (level 1-100), lifecycle and strict persistence validation."
+   "note": "Shared Entity record, versioned element and faction matrices, growth profile 1 (level 1-100, XP curve 40*level^1.6), lifecycle and sleep, strict persistence validation, world-scoped PlayerEntity."
   },
   {
-   "label": "PlayerEntity",
+   "label": "MobDirector spawns mobs deterministically per seed and chunk",
    "kind": "system",
-   "line": 11
+   "line": 20,
+   "note": "Spawns Slime, Moosling and Fadenfuchs on resident chunks; flat chance per chunk, not ecology profiles; no spawns on rift-core plots; a starter Moosling stands near the spawn."
   },
   {
-   "label": "MobDirector",
-   "kind": "system",
-   "line": 20
-  },
-  {
-   "label": "Mob spawns deterministic per world seed and chunk",
+   "label": "Wild mobs reconstruct from seed on revisit",
    "kind": "rule",
-   "line": 26,
-   "note": "Flat chance per chunk, not biome or ecology profiles; no spawns on rift-core plots; Moosling always nature; a starter Moosling stands near the spawn."
-  },
-  {
-   "label": "Wild mobs freed on chunk eviction and rebuilt from seed",
-   "kind": "rule",
-   "line": 30
+   "line": 30,
+   "note": "Wild mobs are freed when their chunk is evicted and reconstructed from seed on revisit; unchanged wild mobs are not persisted."
   },
   {
    "label": "Slime",
    "kind": "entity",
    "line": 32,
-   "note": "Hostile mob; state machine IDLE/WANDER/CHASE/RETURN/DEAD in SlimeBrain, presentation in SlimeMotion (Slime v3, eight directions)."
+   "note": "Hostile; SlimeBrain state machine IDLE/WANDER/CHASE/RETURN/DEAD, three size classes, contact damage through the DuskrootWorld authority; SlimeMotion is the presentation adapter (Slime v3, eight directions); burns in lava, flame slime at half."
   },
   {
    "label": "Moosling",
    "kind": "entity",
    "line": 47,
-   "note": "Friendly mob, tameable with E once it trusts the player; no attack, no damage; companion persists across saves. Blender rebuild v3."
+   "note": "Friendly; state machine IDLE/WANDER/CURIOUS/WARY/FOLLOW; trust grows from calm proximity, E tames it; no attack or damage; follows as companion (faction player_companion) and persists via DuskrootWorld.set_companion."
+  },
+  {
+   "label": "Moosling walks by gaits through GaitWalker",
+   "kind": "decision",
+   "line": 54,
+   "note": "Since the locomotion rework (2026-10-02, 76d1353b): waddle 0.58, trot 1.1, flee 1.65, sprint 4.4 m/s, own step sound every 0.3 m, hop turn in a hurry; runtime art Blender v4, v3 removed."
   },
   {
    "label": "Fadenfuchs",
    "kind": "entity",
-   "line": 56,
-   "note": "Wild animal with sit/sleep rests, mouse pounce, 30 % juveniles; taming and companion behaviour not implemented."
+   "line": 61,
+   "note": "Wild; state machine IDLE/WANDER/CURIOUS/WARY/REST/POUNCE, sit/sleep rests, mouse pounce, 30 % juveniles; taming and companion behaviour not implemented, the exported tame clip is unused."
   },
   {
-   "label": "Slime burns in lava, flame slime at half",
+   "label": "Kiesel-Molch",
+   "kind": "entity",
+   "line": 86,
+   "note": "Fragment mob; footfall weight 0.8 (times its size) in the shared world contact."
+  },
+  {
+   "label": "Glutkäfer",
+   "kind": "entity",
+   "line": 86,
+   "note": "Fragment mob; footfall weight 0.4 (times its size)."
+  },
+  {
+   "label": "Eisschnepfe",
+   "kind": "entity",
+   "line": 86,
+   "note": "Fragment mob; footfall weight 0.3 (times its size)."
+  },
+  {
+   "label": "Facing: Slime, Moosling and Fadenfuchs use OctantFacing",
+   "kind": "decision",
+   "line": 67,
+   "note": "Slime through slime_motion.gd, the Moosling through GaitWalker, Fadenfuchs in fadenfuchs.gd."
+  },
+  {
+   "label": "World contact of every mob via ActorContact",
+   "kind": "decision",
+   "line": 69,
+   "note": "Merged 2026-10-02 (949b9180): each mob owns an ActorContact; body follows ground under rift edits, hops steps of 0.4 m where free, falls drops of 0.4 m or more; wades and trudges by WorldGait; lava burns by flame factor; edits count every world_actors body by radius."
+  },
+  {
+   "label": "Abilities act on the world via WorldImpacts",
+   "kind": "decision",
+   "line": 93,
+   "note": "Merged into main 2026-10-02: every ability is a blow resolved on the host: damage and status effects through DuskrootWorld, knockback or nudge for the player (THROW_MIN_PUSH 5 m/s), take_hit or knocked for creatures, a terrain dent for heavy blows, then landed(blow, report)."
+  },
+  {
+   "label": "Heavy-blow dents are made by the world actor and never on a plot",
    "kind": "rule",
-   "line": 40,
-   "note": "DuskrootWorld.LAVA_DPS and FLAME_LAVA_FACTOR; a flame slime is not immune."
+   "line": 105,
+   "note": "TerrainEditAuthority.WORLD_ACTOR: submit refuses the name, only host code edits through submit_as_world; the world actor touches no column on any rift-core plot, the player's own included (StructureAuthority.terrain_locked); saved like any edit."
   },
   {
-   "label": "Companion Moosling jumps to the player only beyond 30 m",
-   "kind": "decision",
-   "line": 51,
-   "note": "Blocked by a cliff or wall it waits 2 s and tries again."
-  },
-  {
-   "label": "Mobs use OctantFacing",
+   "label": "Mobs do not strike each other on purpose (BlowHold)",
    "kind": "rule",
-   "line": 62,
-   "note": "Slime, Moosling and Fadenfuchs all face eight directions."
+   "line": 115,
+   "note": "User 2026-10-02: a creature holds its blow while another stands in it, waits 0.6 s, then circles to the free side; a creature hit by anyone but the player flinches and resumes; only the player's blow turns it on the player."
   },
   {
-   "label": "World contact of every mob",
-   "kind": "decision",
-   "line": 64,
-   "note": "One ActorContact per mob body follows the ground, hops steps of 0.4 m up to MobFooting.CLIMB where free, falls drops of 0.4 m or more, wades and trudges by WorldGait, keeps out of lava, counts real body radius in terrain edits (user 2026-10-01)."
-  },
-  {
-   "label": "Abilities act on the world",
-   "kind": "decision",
-   "line": 88,
-   "note": "WorldImpacts resolves every ability as a blow: damage, status effects, push, creature take_hit or knocked, terrain dent for heavy blows (user 2026-10-01, built 2026-10-02)."
-  },
-  {
-   "label": "Player thrown back only by a push of 5 m/s or more",
-   "kind": "decision",
-   "line": 94,
-   "note": "WorldImpacts.THROW_MIN_PUSH gives the effect knockback with the clip; a lighter blow is the quiet effect nudge, about 0.2 m (user 2026-10-02)."
-  },
-  {
-   "label": "World actor never edits rift-core plots",
+   "label": "Persisted mob state lives in DuskrootWorld.state.mobs",
    "kind": "rule",
-   "line": 100,
-   "note": "TerrainEditAuthority.WORLD_ACTOR: submit refuses the name, only host code edits through submit_as_world; no column of any rift-core plot is touched, the player's own included."
+   "line": 140,
+   "note": "Only the companion and defeated cooldowns (empty_mobs() in duskroot_world.gd); unchanged wild mobs are not persisted."
   },
   {
-   "label": "Mobs hold blows for each other but nobody blocks for good",
-   "kind": "decision",
-   "line": 110,
-   "note": "BlowHold: a creature holds its blow while another stands in it, waits 0.6 s, then circles to the free side (user 2026-10-02)."
-  },
-  {
-   "label": "Creature hit by anyone but the player flinches and goes on",
-   "kind": "decision",
-   "line": 114,
-   "note": "Only the player's blow turns a creature on the player (user 2026-10-02)."
-  },
-  {
-   "label": "Sylvaroth blows are test values on the test stage only",
-   "kind": "rule",
-   "line": 117,
-   "note": "Dealt by AncientBlows; he reacts with hit_react or stagger and has no health."
-  },
-  {
-   "label": "Persisted mob state is companion and defeated cooldowns only",
-   "kind": "rule",
-   "line": 135,
-   "note": "Unchanged wild mobs are not persisted; stored in DuskrootWorld.state.mobs."
-  },
-  {
-   "label": "Known limits of mob world contact",
+   "label": "Mob world contact known limits",
    "kind": "open_question",
-   "line": 83,
-   "note": "Ponds slow but do not splash; MobFooting.HEADROOM assumes mobs no taller than the large slime; mobs do not collide with each other; no knockback clip for mobs; a creature hurt by another does not fight back."
+   "line": 87,
+   "note": "Ponds slow a body but do not count as water for the splash; MobFooting.HEADROOM (1.0 m) assumes mobs no taller than the large slime; mobs do not collide with each other; mobs without jump clips hop with their walk clip."
   },
   {
-   "label": "Not yet implemented mob features",
+   "label": "Blow mechanics known limits",
    "kind": "open_question",
-   "line": 147,
-   "note": "Ecological spawn profiles, hierarchical FSM, line-of-sight sensors, Surface-Graph navigation, Fadenfuchs taming, multiple Mooslings, companion talent tree, Moosling K.O., multiplayer authority (M7)."
+   "line": 129,
+   "note": "A creature hurt by another does not fight back; a circle blow finds no free side with a bystander beside the player; slag puddle affects only the player; no mob knockback clip; the Ancient ignores hits while walking; CameraTremor has no settings entry."
   },
   {
-   "label": "Phase A7",
-   "kind": "phase",
-   "line": 147
+   "label": "Not yet implemented in the entity layer",
+   "kind": "open_question",
+   "line": 150,
+   "note": "Component/archetype registry, ecological spawn profiles, hierarchical FSM, sensors beyond distance, Surface-Graph navigation, Fadenfuchs taming, multiple owned Mooslings, companion talent tree, visible Moosling K.O., multiplayer authority (M7)."
   }
  ],
  "edges": [
   {
-   "from": "PlayerEntity",
-   "to": "Entity",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 11
-  },
-  {
-   "from": "Entity",
+   "from": "Entity foundation and PlayerEntity",
    "to": "class:Entity",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 8
   },
   {
-   "from": "PlayerEntity",
+   "from": "Entity foundation and PlayerEntity",
    "to": "class:PlayerEntity",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 11
+   "line": 8
   },
   {
-   "from": "MobDirector",
+   "from": "Entity foundation and PlayerEntity",
+   "to": "class:ElementMatrix",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "Entity foundation and PlayerEntity",
+   "to": "class:FactionMatrix",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "MobDirector spawns mobs deterministically per seed and chunk",
    "to": "class:MobDirector",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 20
+  },
+  {
+   "from": "MobDirector spawns mobs deterministically per seed and chunk",
+   "to": "Slime",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "MobDirector spawns mobs deterministically per seed and chunk",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "MobDirector spawns mobs deterministically per seed and chunk",
+   "to": "Fadenfuchs",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Wild mobs reconstruct from seed on revisit",
+   "to": "MobDirector spawns mobs deterministically per seed and chunk",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 30
   },
   {
    "from": "Slime",
@@ -183,158 +204,214 @@
    "line": 47
   },
   {
+   "from": "Moosling walks by gaits through GaitWalker",
+   "to": "Moosling",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 54
+  },
+  {
+   "from": "Moosling walks by gaits through GaitWalker",
+   "to": "class:GaitWalker",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "Moosling walks by gaits through GaitWalker",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 54
+  },
+  {
    "from": "Fadenfuchs",
    "to": "class:Fadenfuchs",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 56
+   "line": 61
   },
   {
-   "from": "Mob spawns deterministic per world seed and chunk",
-   "to": "class:MobDirector",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 26
-  },
-  {
-   "from": "Wild mobs freed on chunk eviction and rebuilt from seed",
-   "to": "class:MobDirector",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 30
-  },
-  {
-   "from": "Slime burns in lava, flame slime at half",
-   "to": "Slime",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 40
-  },
-  {
-   "from": "Companion Moosling jumps to the player only beyond 30 m",
-   "to": "Moosling",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 51
-  },
-  {
-   "from": "Mobs use OctantFacing",
+   "from": "Facing: Slime, Moosling and Fadenfuchs use OctantFacing",
    "to": "class:OctantFacing",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 62
+   "line": 67
   },
   {
-   "from": "World contact of every mob",
-   "to": "class:ActorContact",
+   "from": "Facing: Slime, Moosling and Fadenfuchs use OctantFacing",
+   "to": "Eight-direction facing via OctantFacing",
    "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 66
+   "line": 67
   },
   {
-   "from": "World contact of every mob",
+   "from": "World contact of every mob via ActorContact",
+   "to": "class:ActorContact",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 73
+  },
+  {
+   "from": "World contact of every mob via ActorContact",
    "to": "class:MobFooting",
-   "relation": "requires",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 75
+  },
+  {
+   "from": "World contact of every mob via ActorContact",
+   "to": "class:WorldGait",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 79
+  },
+  {
+   "from": "World contact of every mob via ActorContact",
+   "to": "World contact rule",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 69
   },
   {
-   "from": "World contact of every mob",
-   "to": "class:WorldGait",
-   "relation": "requires",
+   "from": "World contact of every mob via ActorContact",
+   "to": "Kiesel-Molch",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 74
+   "line": 86
   },
   {
-   "from": "Abilities act on the world",
+   "from": "World contact of every mob via ActorContact",
+   "to": "Glutkäfer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 86
+  },
+  {
+   "from": "World contact of every mob via ActorContact",
+   "to": "Eisschnepfe",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 86
+  },
+  {
+   "from": "Abilities act on the world via WorldImpacts",
    "to": "class:WorldImpacts",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 91
-  },
-  {
-   "from": "Abilities act on the world",
-   "to": "World contact of every mob",
-   "relation": "requires",
-   "confidence": "INFERRED",
-   "line": 90
-  },
-  {
-   "from": "Player thrown back only by a push of 5 m/s or more",
-   "to": "Abilities act on the world",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 94
-  },
-  {
-   "from": "World actor never edits rift-core plots",
-   "to": "class:TerrainEditAuthority",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 100
+   "line": 93
   },
   {
-   "from": "World actor never edits rift-core plots",
-   "to": "class:StructureAuthority",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 103
-  },
-  {
-   "from": "Mobs hold blows for each other but nobody blocks for good",
-   "to": "class:BlowHold",
+   "from": "Abilities act on the world via WorldImpacts",
+   "to": "World contact rule",
    "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 113
+   "line": 93
   },
   {
-   "from": "Mobs hold blows for each other but nobody blocks for good",
-   "to": "Abilities act on the world",
-   "relation": "part_of",
+   "from": "Abilities act on the world via WorldImpacts",
+   "to": "class:DuskrootWorld",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 110
+   "line": 96
   },
   {
-   "from": "Creature hit by anyone but the player flinches and goes on",
-   "to": "Abilities act on the world",
-   "relation": "part_of",
+   "from": "Abilities act on the world via WorldImpacts",
+   "to": "class:Footfalls",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 126
+  },
+  {
+   "from": "Abilities act on the world via WorldImpacts",
+   "to": "class:AncientBlows",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 123
+  },
+  {
+   "from": "Abilities act on the world via WorldImpacts",
+   "to": "class:FragmentMob",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 112
+  },
+  {
+   "from": "Abilities act on the world via WorldImpacts",
+   "to": "class:RiftToolFight",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 114
   },
   {
-   "from": "Sylvaroth blows are test values on the test stage only",
-   "to": "class:AncientBlows",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 119
-  },
-  {
-   "from": "Sylvaroth blows are test values on the test stage only",
-   "to": "Abilities act on the world",
+   "from": "Heavy-blow dents are made by the world actor and never on a plot",
+   "to": "Abilities act on the world via WorldImpacts",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 117
+   "line": 105
   },
   {
-   "from": "Persisted mob state is companion and defeated cooldowns only",
+   "from": "Heavy-blow dents are made by the world actor and never on a plot",
+   "to": "class:TerrainEditAuthority",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 105
+  },
+  {
+   "from": "Heavy-blow dents are made by the world actor and never on a plot",
+   "to": "class:StructureAuthority",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 109
+  },
+  {
+   "from": "Mobs do not strike each other on purpose (BlowHold)",
+   "to": "class:BlowHold",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 115
+  },
+  {
+   "from": "Mobs do not strike each other on purpose (BlowHold)",
+   "to": "Mobs hold a blow while another creature stands in it",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 115
+  },
+  {
+   "from": "Mobs do not strike each other on purpose (BlowHold)",
+   "to": "Abilities act on the world via WorldImpacts",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 115
+  },
+  {
+   "from": "Persisted mob state lives in DuskrootWorld.state.mobs",
    "to": "class:DuskrootWorld",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 135
+   "line": 140
   },
   {
-   "from": "Known limits of mob world contact",
-   "to": "World contact of every mob",
+   "from": "Mob world contact known limits",
+   "to": "World contact of every mob via ActorContact",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 83
+   "line": 87
   },
   {
-   "from": "Not yet implemented mob features",
-   "to": "Phase A7",
-   "relation": "conceptually_related_to",
-   "confidence": "INFERRED",
-   "line": 147
+   "from": "Blow mechanics known limits",
+   "to": "Abilities act on the world via WorldImpacts",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 129
+  },
+  {
+   "from": "Not yet implemented in the entity layer",
+   "to": "Entity foundation and PlayerEntity",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 150
   }
  ]
 }

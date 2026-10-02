@@ -42,9 +42,16 @@ what is open right now.
   `31414518`) and WP3 (abilities act on the world, `WorldImpacts`: damage and
   knockback, cover and props, terrain, water and lava; Ancients on the test
   stage only) is built on top, reviewed and committed on the branch
-  (2026-10-02); all three are merged into main 2026-10-02. Planned (user 2026-10-02): one locomotion rework package for the Rifthollow
-  and every existing mob, in its own session; every future mob, character and
-  Ancient is built to the locomotion quality rule and the world contact rule
+  (2026-10-02); all three are merged into main 2026-10-02. Locomotion rework package (user 2026-10-02) in progress, worked figure
+  by figure, each figure in its own session with its own questions, review and
+  approval: the shared foundation and the Moosling are done and approved
+  2026-10-02 (`76d1353b`, branch `claude/charming-yalow-d31da3`); open, in this
+  order: Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime
+  (per figure the user is asked how the rule reads for it); known limits: a
+  gait pair without its own change clip goes through stop and start (Moosling:
+  trot to flee), a way less than about 30 degrees off the facing does not
+  curve, the mobs not reworked yet keep their per-direction pivot until their
+  turn. Every future mob, character and Ancient is built to the locomotion quality rule and the world contact rule
   from its first version
   ([creatures.md §8.2](../../Documentation/plan/creatures.md)).
   Open points of WP2 (known limits): ponds slow a body but do not count as
