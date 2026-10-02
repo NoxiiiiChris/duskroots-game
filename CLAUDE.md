@@ -61,6 +61,11 @@ Hard rules for every change, whoever writes it:
    presentation, and there is no hidden local-only global state (co-op and
    dedicated-server plans in the alpha plan).
 7. Preserve physics, movement and input unless the user asked for the change.
+8. **Typed new code** (user decision 2026-10-02). A new script gets a
+   `class_name`; new members, parameters and return values get a declared
+   type, with the script's own class instead of `Node` where one exists.
+   Existing code is not retyped for this. The code graph (§7) resolves typed
+   code exactly and can only guess at untyped code.
 
 **Code check per work package, before its commit:** a Sonnet reviewer inspects
 the diff for quality, dead code, duplication, maintainability and the rules
@@ -159,9 +164,10 @@ ids, tests), the links between tools and game, and the current documentation.
 The output is generated, ignored by git and exists per checkout.
 
 - **Build / refresh:** `uv run tools/code_graph/build.py` (about 15 s on an
-  idle machine, local, no LLM). Run it at the start of a session (a fresh
-  worktree has no graph) and after a work package that adds, renames or
-  removes files, classes, functions or signals. Do not run `graphify update`
+  idle machine, local, no LLM). A SessionStart hook (`.claude/settings.json`)
+  runs it in the background when a session starts; run it yourself after a
+  work package that adds, renames or removes files, classes, functions or
+  signals, and when `graphify-out/` is still missing. Do not run `graphify update`
   or `graphify extract` yourself: a plain update drops the data and document
   nodes until the next build and leaves the game nodes stale.
 - **Query first.** Before an analysis, refactoring or feature, whoever does
