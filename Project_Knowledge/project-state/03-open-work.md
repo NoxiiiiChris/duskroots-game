@@ -14,7 +14,9 @@ what is open right now.
 - Tracks (lanes in the roadmap):
   - props and world art: the A4.5 remainders (furniture batch 2 and the new
     chest look, batches 3-4, world props, final UI art for the placeholder
-    icons), basalt and slag props for A4.9, the replacement of the remaining
+    icons), basalt and slag props for A4.9, seating the 17 existing rock
+    sprites that hang above the ground (A4.9, `contour_seat.py`, user
+    2026-10-02), the replacement of the remaining
     tile-pack assets with own art before A9, ruins as Blender props;
   - ground cover: the ash-field cover (A4.9);
   - creatures and animation: a gamepad binding for the wave emote (key V

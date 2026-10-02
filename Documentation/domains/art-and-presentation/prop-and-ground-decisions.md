@@ -191,10 +191,11 @@ highest point of its tilted underside lies under the ground, then cut at
 the ground line), not by one flat depth: a flat sink would bury half of the
 small chunks. Built by the world props session; five models, 140 sprites.
 
-**Open (user):** 17 existing sprites hang too (`bp_crystal_18`,
-`bp_crystal_50`, `bp_rock_20`, the moss and swamp caps of `bp_rock_03`,
-`_42`, `_49`, `_52`). Seating them is a new version of approved art and
-waits for the user's word (props queue, A4.9).
+17 existing sprites hang too (`bp_crystal_18`, `bp_crystal_50`,
+`bp_rock_20`, the moss and swamp caps of `bp_rock_03`, `_42`, `_49`,
+`_52`). **User 2026-10-02: seat them as well, in A4.9** (props queue): new
+reviewed versions of approved art with a dated backup, never overwritten in
+place.
 
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 

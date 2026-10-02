@@ -1,244 +1,242 @@
 {
  "source": "Project_Knowledge/project-state/03-open-work.md",
- "sha256": "1c60ed2389fd7c2f3bd4abb29cc11ce289d2bbbac096d2fde2def97b9bf0b507",
- "summary": "List of what is open right now as of 2026-10-01: current and next phases, work tracks and the known limits of the world-contact packages.",
+ "sha256": "e25531eecf33890eec93083d9530d8d429e73cfd06419efc03f27f20e73264b3",
+ "summary": "Short status page naming what is open right now: the next phases, the track lanes, the world-contact and locomotion work with its known limits, and carried-over points.",
  "nodes": [
   {
    "label": "Phase A4.8",
    "kind": "phase",
    "line": 8,
-   "note": "Depth, water and caves in progress; cave mockup questions open."
+   "note": "Depth, water and caves: in progress; cave mockup questions open."
   },
   {
    "label": "Phase A4.9",
    "kind": "phase",
    "line": 10,
-   "note": "Rest of the magic and ash biomes, next, mockups first."
+   "note": "The rest of the magic and ash biomes: next, mockups first."
   },
   {
    "label": "Phase A5",
    "kind": "phase",
    "line": 11,
-   "note": "Co-op core."
-  },
-  {
-   "label": "Phase A5.5",
-   "kind": "phase",
-   "line": 11,
-   "note": "Map and compass."
-  },
-  {
-   "label": "Phase A6",
-   "kind": "phase",
-   "line": 11,
-   "note": "Progression."
-  },
-  {
-   "label": "Phase A7",
-   "kind": "phase",
-   "line": 11,
-   "note": "Creatures."
-  },
-  {
-   "label": "Phase A7.5",
-   "kind": "phase",
-   "line": 11,
-   "note": "Villages and NPCs."
-  },
-  {
-   "label": "Phase A8.5",
-   "kind": "phase",
-   "line": 11,
-   "note": "Visual finish."
+   "note": "Co-op core, first of the later phases A5 to A9."
   },
   {
    "label": "Phase A9",
    "kind": "phase",
-   "line": 11,
+   "line": 12,
    "note": "Closed Playtest, Spring 2027."
   },
   {
-   "label": "Props and world art track",
-   "kind": "phase",
-   "line": 15,
-   "note": "A4.5 remainders, basalt and slag props for A4.9, replacing remaining tile-pack assets with own art before A9, ruins as Blender props."
-  },
-  {
-   "label": "Ash-field ground cover for A4.9",
-   "kind": "feature",
-   "line": 19
-  },
-  {
-   "label": "Creatures and animation open points",
-   "kind": "open_question",
-   "line": 20,
-   "note": "Gamepad binding for the wave emote (key V today), whether a sleep clip comes, creature re-render for A7."
-  },
-  {
-   "label": "Audio check at every phase end",
+   "label": "Final performance test is the only performance check",
    "kind": "rule",
-   "line": 23,
-   "note": "Open questions for blow sounds: prop rustle, earth-break for a dent, body thud for a thrown creature, lava sizzle for sparks."
+   "line": 66,
+   "note": "Performance is deferred to the final test between the closed Playtest and the alpha release."
   },
   {
-   "label": "Ancients track",
-   "kind": "phase",
-   "line": 27,
-   "note": "Teasers, models last; TikTok clip 05 on the stage after the user's release; the other seven Ancients after that."
+   "label": "Open: cave mockup questions",
+   "kind": "open_question",
+   "line": 9,
+   "note": "Cave mockup questions are open for A4.8."
   },
   {
-   "label": "TikTok clip 03 waits for the user's capture release",
+   "label": "Seat the 17 hanging rock sprites as new reviewed versions",
    "kind": "decision",
-   "line": 30
+   "line": 17,
+   "note": "A4.9, contour_seat.py, user 2026-10-02."
   },
   {
-   "label": "Locomotion rework package for Rifthollow and existing mobs",
+   "label": "Open: gamepad binding for the wave emote",
+   "kind": "open_question",
+   "line": 22,
+   "note": "Key V today; later an emote wheel; also whether a sleep clip comes."
+  },
+  {
+   "label": "Open: sounds for the world-contact blows",
+   "kind": "open_question",
+   "line": 26,
+   "note": "Prop rustle, earth-break, body thud, lava sizzle; see the sound backlog."
+  },
+  {
+   "label": "Shared world contact for every mob",
+   "kind": "rule",
+   "line": 35,
+   "note": "ActorContact (WP2) and the locomotion work merged into main 2026-10-02."
+  },
+  {
+   "label": "Abilities act on the world as blows",
+   "kind": "rule",
+   "line": 37,
+   "note": "WP3, WorldImpacts: damage and knockback, cover and props, terrain, water and lava; Ancients on the test stage only; merged 2026-10-02."
+  },
+  {
+   "label": "Locomotion rework package for Rifthollow and every existing mob",
    "kind": "decision",
-   "line": 38,
-   "note": "One package in its own session (user 2026-10-02); future mobs, characters and Ancients are built to the locomotion quality rule and world contact rule from the first version."
+   "line": 40,
+   "note": "One package in its own session (user 2026-10-02); every future mob, character and Ancient is built to the locomotion quality rule and the world contact rule from its first version."
   },
   {
-   "label": "Actor world contact work packages",
-   "kind": "phase",
-   "line": 31,
-   "note": "WP1, WP2, WP3 on feature/actor-world-contact, all merged into main 2026-10-02."
+   "label": "Locomotion quality rule",
+   "kind": "rule",
+   "line": 40,
+   "note": "Future mobs, characters and Ancients meet it from the first version (creatures.md section 8.2)."
   },
   {
-   "label": "Known limits of mob world contact",
+   "label": "Open: MobFooting.HEADROOM assumes mobs no taller than the large slime",
    "kind": "open_question",
-   "line": 43,
-   "note": "Ponds do not count as water for the splash; Moosling and Fadenfuchs cannot burn; HEADROOM assumes mobs no taller than the large slime; mobs do not collide with each other; mobs without jump clips hop with their walk clip."
+   "line": 46,
+   "note": "The 6 m Ancient would pass under a plate."
   },
   {
-   "label": "Known limits of blows",
+   "label": "Open: other known limits of the world contact",
    "kind": "open_question",
-   "line": 48,
-   "note": "A creature hurt by another does not fight back (offered 2026-10-02, not chosen); circle blow finds no free side with a bystander beside the player; slag puddle affects only the player; no knockback clip for mobs; Ancient does not react while walking; no ripple shader; Sylvaroth numbers are test val…"
+   "line": 45,
+   "note": "Ponds do not count as water for the splash; Moosling and Fadenfuchs cannot burn; mobs do not collide with each other; mobs without jump clips hop with their walk clip."
   },
   {
-   "label": "Other open animation points",
+   "label": "Open: a creature hurt by another creature does not fight back",
    "kind": "open_question",
-   "line": 57,
-   "note": "45 degree facing snap at a walk's start; charge has no start or stop clips; Sylvaroth's idle, emerge and attacks keep slower beats; CameraTremor has no settings entry (accessibility)."
+   "line": 50,
+   "note": "Mobs only know the player as a target; offered 2026-10-02, not chosen."
   },
   {
-   "label": "Carried over from A4.7 and not decided",
+   "label": "Open: CameraTremor has no settings entry yet",
    "kind": "open_question",
    "line": 62,
-   "note": "Ruins as Blender props (mockups first), material warm-up at world start, starter reachability for A7."
+   "note": "Accessibility."
   },
   {
-   "label": "Performance deferred to the final test",
-   "kind": "decision",
+   "label": "Open: 45 degree facing snap at a walk's start",
+   "kind": "open_question",
+   "line": 59,
+   "note": "No 45 degree turn clip yet; charge has no start or stop clips."
+  },
+  {
+   "label": "Open: ruins as Blender props, material warm-up, starter reachability",
+   "kind": "open_question",
    "line": 64,
-   "note": "Between the closed Playtest and the alpha release."
+   "note": "Carried over from A4.7, not decided; ruins need mockups first."
   }
  ],
  "edges": [
   {
-   "from": "Phase A4.9",
+   "from": "Open: cave mockup questions",
    "to": "Phase A4.8",
-   "relation": "requires",
-   "confidence": "INFERRED",
-   "line": 10
-  },
-  {
-   "from": "Phase A5",
-   "to": "Phase A4.9",
-   "relation": "requires",
-   "confidence": "INFERRED",
-   "line": 11
-  },
-  {
-   "from": "Props and world art track",
-   "to": "Phase A4.9",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 15
+   "line": 9
   },
   {
-   "from": "Props and world art track",
-   "to": "Phase A9",
-   "relation": "conceptually_related_to",
+   "from": "Seat the 17 hanging rock sprites as new reviewed versions",
+   "to": "Phase A4.9",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 17
   },
   {
-   "from": "Ash-field ground cover for A4.9",
-   "to": "Phase A4.9",
+   "from": "Seat the 17 hanging rock sprites as new reviewed versions",
+   "to": "code:tools/blender_pixel/props/contour_seat.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "Shared world contact for every mob",
+   "to": "class:ActorContact",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 36
+  },
+  {
+   "from": "Abilities act on the world as blows",
+   "to": "class:WorldImpacts",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 37
+  },
+  {
+   "from": "Open: sounds for the world-contact blows",
+   "to": "Abilities act on the world as blows",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 19
-  },
-  {
-   "from": "Creatures and animation open points",
-   "to": "Phase A7",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 22
-  },
-  {
-   "from": "Audio check at every phase end",
-   "to": "doc:Documentation/audio/sfx-backlog.md",
-   "relation": "references",
-   "confidence": "INFERRED",
    "line": 26
   },
   {
-   "from": "Locomotion rework package for Rifthollow and existing mobs",
+   "from": "Locomotion rework package for Rifthollow and every existing mob",
+   "to": "Locomotion quality rule",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Locomotion rework package for Rifthollow and every existing mob",
+   "to": "Shared world contact for every mob",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Locomotion quality rule",
    "to": "doc:Documentation/plan/creatures.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 42
+   "line": 44
   },
   {
-   "from": "Actor world contact work packages",
-   "to": "Locomotion rework package for Rifthollow and existing mobs",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 38
-  },
-  {
-   "from": "Known limits of mob world contact",
-   "to": "Actor world contact work packages",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 43
-  },
-  {
-   "from": "Known limits of blows",
-   "to": "Actor world contact work packages",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 48
-  },
-  {
-   "from": "Known limits of mob world contact",
+   "from": "Open: MobFooting.HEADROOM assumes mobs no taller than the large slime",
    "to": "class:MobFooting",
    "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 47
+  },
+  {
+   "from": "Open: MobFooting.HEADROOM assumes mobs no taller than the large slime",
+   "to": "Shared world contact for every mob",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 45
   },
   {
-   "from": "Other open animation points",
+   "from": "Open: other known limits of the world contact",
+   "to": "Shared world contact for every mob",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 45
+  },
+  {
+   "from": "Open: a creature hurt by another creature does not fight back",
+   "to": "Abilities act on the world as blows",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 50
+  },
+  {
+   "from": "Open: CameraTremor has no settings entry yet",
    "to": "class:CameraTremor",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 60
+   "line": 62
   },
   {
-   "from": "Carried over from A4.7 and not decided",
-   "to": "Phase A7",
-   "relation": "conceptually_related_to",
+   "from": "Final performance test is the only performance check",
+   "to": "Phase A9",
+   "relation": "requires",
    "confidence": "EXTRACTED",
-   "line": 63
+   "line": 66
   },
   {
-   "from": "Performance deferred to the final test",
+   "from": "Final performance test is the only performance check",
    "to": "doc:Documentation/progress/performance.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 66
+   "line": 68
+  },
+  {
+   "from": "Phase A4.8",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 8
   }
  ]
 }
