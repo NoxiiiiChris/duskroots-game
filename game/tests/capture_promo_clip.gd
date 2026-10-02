@@ -7,7 +7,9 @@ extends SceneTree
 ## Clips (their choreography in tests/promo/promo_<clip>.gd):
 ## waterfall (a quiet night beside a waterfall in the stone country; needs
 ## the A4.7 connected water and seed 1); rifthollow (clip 05 trailer, one
-## shot per run: shot=<name>, see promo_rifthollow.gd SHOTS); scout.
+## shot per run: shot=<name>, see promo_rifthollow.gd SHOTS); sylvaroth (clip
+## 06, the Ancient on its test stage, one camera per run: shot=<name>, see
+## promo_sylvaroth.gd CAMERAS); scout.
 ## Binding for every clip (user 2026-09-29): no HUD, no world UI labels, the
 ## flashlight off, the rift tool away; mobs off unless the clip is about one.
 ## Clips 01, 02 and 04 (terraform, Dämmerkodex, Moosling) are archived
@@ -28,6 +30,9 @@ const CLIPS := {
 	"scout":{"script":preload("res://tests/promo/promo_scout.gd"),"minute":600,"zoom":18.0},
 	# Clip 05 trailer: each shot sets its own time and zoom (promo_rifthollow.gd).
 	"rifthollow":{"script":preload("res://tests/promo/promo_rifthollow.gd"),"minute":600,"zoom":11.33},
+	# Clip 06: the Ancient's performance on its test stage ("stage": the world
+	# is that stage instead of a seed), one camera per run (promo_sylvaroth.gd).
+	"sylvaroth":{"script":preload("res://tests/promo/promo_sylvaroth.gd"),"minute":1380,"zoom":19.2,"stage":AncientStage.ID},
 }
 ## World UI (Label3D prompts, tags) moves to this render layer, which the
 ## portrait camera does not draw; swept every UI_SWEEP_FRAMES frames.
@@ -105,7 +110,8 @@ func run() -> void:
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await step()
-	app.developer_seed = WorldDescriptor.seed_from_input(seed_text)
+	if CLIPS[clip].has("stage"): app.developer_stage = str(CLIPS[clip].stage)
+	else: app.developer_seed = WorldDescriptor.seed_from_input(seed_text)
 	app.open_world(null)
 	var waiting := Time.get_ticks_msec()
 	while not app.world_ready and Time.get_ticks_msec()-waiting<START_WAIT_MSEC:
