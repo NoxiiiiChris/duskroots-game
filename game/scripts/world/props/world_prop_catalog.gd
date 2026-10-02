@@ -14,13 +14,25 @@ extends RefCounted
 ## Optional crystal mask (crystal_mask, same size as the sprite) with an
 ## element per biome (crystal_elements): the prop shader tints the masked
 ## texels with that element and lets them glow (Blender props, queue 4).
+## Self-modelled prop sets (prop_sets.py, 2026-10-01), all optional: mirror
+## (false: the scatter never mirrors the sprite, its baked light stays true),
+## colliders ([{size [width, depth], offset [x, z], yaw_deg}]: several boxes,
+## each turned on its own, e.g. an arch's two legs; collision_footprint_m is
+## then the box round them; only with mirror false, the boxes are not
+## mirrored), flat (a walkable ground quad, e.g. paving; its footprint's
+## width is the paved disc the cover stays off) and
+## glow_mask with glow_strength (masked texels keep their colour and glow;
+## strength 0 or absent: the prop shader's own).
 
 const MANIFEST_PATH := "res://assets/registry/biome_props.json"
 const SCHEMA := 3
 const ANY := "*"
 ## "review": the user chose these assets; screenshot sign-off still pending.
 const LOADABLE := ["approved","review"]
-const CATEGORIES := ["tree","rock","bush","plant","prop"]
+## "ruin": protected stone (MaterialRegistry.prop_yield gives nothing for it).
+const CATEGORIES := ["tree","rock","bush","plant","prop","ruin"]
+const MAX_COLLIDERS := 4
+const MAX_GLOW := 2.0
 const RUNTIME_ROOT := "res://assets/runtime/world/"
 const LAYERS := ["main","cover"]
 
@@ -28,9 +40,10 @@ var props: Array[Dictionary] = []
 var density := 0.0
 var cover_density := 0.0
 var errors: PackedStringArray = []
-var biomes: Dictionary = {}      # biome -> {density, cover_density, particles, night_particles}
+var biomes: Dictionary = {}      # biome -> {density, cover_density, ruin_cap, particles, night_particles}
 var particles: Dictionary = {}   # group -> Array[Texture2D]
 var _total_weight := {}          # "layer/biome" -> int
+var _by_id := {}                 # id -> prop
 
 static func load_default() -> WorldPropCatalog:
 	return from_file(MANIFEST_PATH, RUNTIME_ROOT)
@@ -45,6 +58,7 @@ static func from_file(path: String, texture_root: String = RUNTIME_ROOT) -> Worl
 func parse(data: Variant, texture_root: String) -> void:
 	props.clear()
 	_total_weight = {}
+	_by_id = {}
 	var schema := int(data.get("schema",0)) if data is Dictionary and typeof(data.get("schema")) in [TYPE_INT,TYPE_FLOAT] else 0
 	if schema not in [1,2,SCHEMA]:
 		errors.append("World prop manifest must be a schema-1 to schema-%d object" % SCHEMA)
@@ -58,6 +72,7 @@ func parse(data: Variant, texture_root: String) -> void:
 			var entry: Variant = data.biomes[biome]
 			if not DuskrootsAssetContract.safe_id(str(biome)) or not entry is Dictionary: continue
 			biomes[str(biome)] = {"density":_unit(entry.get("density",0.0)),"cover_density":_unit(entry.get("cover_density",0.0)),
+				"ruin_cap":entry.ruin_cap if entry.get("ruin_cap") is String else "",
 				"particles":_strings(entry.get("particles",[])),"night_particles":_strings(entry.get("night_particles",[]))}
 	particles.clear()
 	if data.get("particles") is Dictionary:
@@ -74,6 +89,7 @@ func parse(data: Variant, texture_root: String) -> void:
 		if prop.is_empty() or seen.has(prop.id): continue
 		seen[prop.id] = true
 		props.append(prop)
+		_by_id[prop.id] = prop
 		for biome: String in prop.biomes:
 			var key: String = prop.layer+"/"+biome
 			_total_weight[key] = int(_total_weight.get(key,0))+int(prop.biomes[biome])
@@ -174,10 +190,51 @@ static func validated(entry: Variant, texture_root: String, problems: Array[Stri
 		for biome: Variant in entry.crystal_elements:
 			var element := str(entry.crystal_elements[biome])
 			if Entity.ELEMENT_TINTS.has(element): crystal_elements[str(biome)] = element
+	# Glow mask (blossoms of the magic plants): its texels keep their colour
+	# and glow; a missing or mis-sized mask falls back to the plain sprite.
+	var glow: Texture2D = null
+	var glow_path := str(entry.get("glow_mask",""))
+	if not glow_path.is_empty():
+		if not glow_path.begins_with(texture_root) or glow_path.contains(".."):
+			problems.append("Invalid prop glow mask: "+id)
+			return {}
+		if ResourceLoader.exists(glow_path): glow = load(glow_path) as Texture2D
+		if glow!=null and glow.get_size()!=size: glow = null
+	var glow_strength := _number(entry.get("glow_strength"),0.0,MAX_GLOW)
+	if is_nan(glow_strength):
+		problems.append("Invalid prop glow strength: "+id)
+		return {}
+	var colliders: Array[Dictionary] = []
+	if entry.has("colliders"):
+		colliders = _colliders(entry.colliders)
+		if colliders.is_empty() or footprint==Vector2.ZERO or entry.get("mirror",true)!=false:
+			problems.append("Invalid prop colliders: "+id)
+			return {}
+	var flat: bool = entry.get("flat",false)==true
+	# Paving lies round its anchor: its cover-free disc and the ground it
+	# protects are one place.
+	if flat and (footprint==Vector2.ZERO or offset!=Vector2.ZERO):
+		problems.append("Flat prop without a centred footprint: "+id)
+		return {}
 	return {"id":id,"category":str(entry.category),"texture":texture,"anchor":Vector2(ax,ay),
+		"mirror":entry.get("mirror",true)!=false,"flat":flat,"colliders":colliders,
 		"pixel_size":height/size.y,"collision_radius":radius,"footprint":footprint,"footprint_offset":offset,
-		"normal_texture":normal,"depth_strength":depth,"depth_metres":depth_metres,"depth_origin":depth_origin,"crystal_mask":crystal,"crystal_elements":crystal_elements,
+		"normal_texture":normal,"depth_strength":depth,"depth_metres":depth_metres,"depth_origin":depth_origin,"crystal_mask":crystal,"crystal_elements":crystal_elements,"glow_mask":glow,"glow_strength":glow_strength,
 		"weight":weight,"layer":layer,"wind":wind,"biomes":weights}
+
+## [{size, offset (Vector2, metres along the screen axes), yaw (radians)}];
+## empty when any box is invalid.
+static func _colliders(value: Variant) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not value is Array or value.is_empty() or value.size()>MAX_COLLIDERS: return result
+	for item: Variant in value:
+		if not item is Dictionary: return []
+		var size := _pair(item.get("size"),0.0,8.0)
+		var offset := _pair(item.get("offset",[0.0,0.0]),-8.0,8.0)
+		var yaw := _number(item.get("yaw_deg"),-360.0,360.0)
+		if not size.is_finite() or not offset.is_finite() or size.x<=0.0 or size.y<=0.0 or is_nan(yaw): return []
+		result.append({"size":size,"offset":offset,"yaw":deg_to_rad(yaw)})
+	return result
 
 ## A number within [low, high]; NAN when invalid, 0 when absent.
 static func _number(value: Variant, low: float, high: float) -> float:
@@ -211,11 +268,14 @@ func layer_density(layer: String, biome: String = ANY) -> float:
 func _weights_key(layer: String, biome: String) -> String:
 	return layer+"/"+(biome if _total_weight.has(layer+"/"+biome) else ANY)
 
+## The cap of the ruin sprites standing in a biome (RuinSites; ids
+## ruin_<name>[_r<turn>]_<cap>), "" where no ruins stand.
+func ruin_cap(biome: String) -> String:
+	return str(biomes.get(biome,{}).get("ruin_cap",""))
+
 ## A catalogue prop by id (e.g. Ancient trace art, placed outside the scatter).
 func by_id(id: String) -> Dictionary:
-	for prop: Dictionary in props:
-		if prop.id==id: return prop
-	return {}
+	return _by_id.get(id,{})
 
 func is_empty() -> bool:
 	return props.is_empty()

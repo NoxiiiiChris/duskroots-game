@@ -1,27 +1,40 @@
 {
  "source": "Documentation/domains/narrative-and-cultures/current-state.md",
- "sha256": "cbc496da9f65d178b72105dce97aab4d1f0fc624dce481b1534f6005c3b88182",
- "summary": "Narrative state: species named the Rifthollow, history and cultures not final, objective UI route absent.",
+ "sha256": "0a9f804c950c3723decebf3e731224114aacf0b80d62a3d087c539b06d04990f",
+ "summary": "Short status page: the species name and origin saga are canon, cultures and the central story are not final.",
  "nodes": [
   {
-   "label": "Rifthollow",
-   "kind": "entity",
+   "label": "Rifthollow origin saga",
+   "kind": "decision",
    "line": 5,
-   "note": "The species name; history, cultures and central story are not final."
+   "note": "Canon since 2026-09-30: born from a rift's breath, a vessel the Ancients left empty to be filled."
   },
   {
-   "label": "Objective UI route absent from the active play path",
-   "kind": "decision",
+   "label": "Rifthollow cultures and central story are not final",
+   "kind": "open_question",
    "line": 7,
-   "note": "Physical signs remain optional world dressing without tracked goals."
+   "note": "The species' cultures and the central story are undecided; only the name, the discovery-led boundary and the origin saga are settled."
+  },
+  {
+   "label": "Narrative is discovery-led, no mandatory quest journal",
+   "kind": "rule",
+   "line": 8,
+   "note": "The former objective UI route is absent from the active play path; physical signs remain optional world dressing without tracked goals."
   }
  ],
  "edges": [
   {
-   "from": "Objective UI route absent from the active play path",
+   "from": "Rifthollow origin saga",
+   "to": "doc:Documentation/domains/narrative-and-cultures/rifthollow-origin.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "Rifthollow cultures and central story are not final",
    "to": "Rifthollow",
-   "relation": "conceptually_related_to",
-   "confidence": "INFERRED",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
    "line": 7
   }
  ]

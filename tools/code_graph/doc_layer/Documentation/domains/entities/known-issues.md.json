@@ -1,100 +1,60 @@
 {
  "source": "Documentation/domains/entities/known-issues.md",
- "sha256": "e1c88c28e18073d96ac8265e3349fd64986632beacbe21acf1ee3264bc5d56eb",
- "summary": "Known-issue list of the entities domain: Entity foundation status, Moosling and Slime mobs, missing Moosling K.O. clip (updated 2026-09-28).",
+ "sha256": "b32bb3ad858c1a353a101d6d3abf9da913828bf8509d053aeb2eb9473d93e56b",
+ "summary": "Entity-domain issue register (updated 2026-09-28): what exists, what is absent, and the blocked Moosling K.O. clip.",
  "nodes": [
   {
-   "label": "Entity foundation partially implemented",
+   "label": "ENTITY-001 registry, spawn profiles, hierarchical FSM and navigation absent",
    "kind": "open_question",
    "line": 5,
-   "note": "ENTITY-001: Entity record, element/faction matrices, progression and lifecycle exist; component/archetype registry, ecological spawn profiles, hierarchical FSM and Surface-Graph navigation are absent."
+   "note": "Partially implemented, P1: Entity record, matrices, progression and lifecycle exist; component/archetype registry, ecological spawn profiles, hierarchical FSM and Surface-Graph navigation are still absent."
   },
   {
-   "label": "PlayerEntity",
-   "kind": "system",
-   "line": 9,
-   "note": "ENTITY-002 implemented: the player has a persistent PlayerEntity with level, XP and element."
-  },
-  {
-   "label": "Moosling",
-   "kind": "entity",
-   "line": 12,
-   "note": "MOB-001 implemented: live friendly Entity with trust, taming and follow."
-  },
-  {
-   "label": "Slime",
-   "kind": "entity",
+   "label": "SlimeBrain has no dedicated regression test",
+   "kind": "open_question",
    "line": 15,
-   "note": "MOB-002 implemented: live hostile Entity (SlimeBrain plus SlimeMotion, spawned by MobDirector); SlimeBrain decisions have no dedicated regression test."
+   "note": "MOB-002: the Slime is implemented as a live hostile Entity (slime_brain.gd, slime_motion.gd, mob_director.gd); its decisions have no dedicated test."
   },
   {
-   "label": "Moosling has no reviewed K.O. clip",
+   "label": "ANIM-MOOS-001 no reviewed Moosling K.O. clip",
    "kind": "open_question",
    "line": 18,
-   "note": "ANIM-MOOS-001 blocked, P2: Moosling v3 clips are idle, walk, flee, curious, tame; it takes no damage, so this blocks only a future visible K.O."
+   "note": "Blocked, P2: Moosling v4 has idle, curious, tame and locomotion clips but no K.O. clip; the Moosling takes no damage, so only a future visible K.O. is blocked."
   }
  ],
  "edges": [
   {
-   "from": "Entity foundation partially implemented",
+   "from": "ENTITY-001 registry, spawn profiles, hierarchical FSM and navigation absent",
+   "to": "Not yet implemented in the entity layer",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 5
+  },
+  {
+   "from": "ENTITY-001 registry, spawn profiles, hierarchical FSM and navigation absent",
    "to": "class:Entity",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 5
   },
   {
-   "from": "Entity foundation partially implemented",
-   "to": "class:ElementMatrix",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 5
-  },
-  {
-   "from": "Entity foundation partially implemented",
-   "to": "class:FactionMatrix",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 5
-  },
-  {
-   "from": "PlayerEntity",
-   "to": "class:PlayerEntity",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 9
-  },
-  {
-   "from": "Moosling",
-   "to": "class:Moosling",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 12
-  },
-  {
-   "from": "Slime",
+   "from": "SlimeBrain has no dedicated regression test",
    "to": "class:SlimeBrain",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 15
-  },
-  {
-   "from": "Slime",
-   "to": "class:SlimeMotion",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 15
-  },
-  {
-   "from": "Slime",
-   "to": "class:MobDirector",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 16
+   "line": 15
   },
   {
-   "from": "Moosling has no reviewed K.O. clip",
+   "from": "SlimeBrain has no dedicated regression test",
+   "to": "class:SlimeMotion",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "ANIM-MOOS-001 no reviewed Moosling K.O. clip",
    "to": "Moosling",
-   "relation": "part_of",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 18
   }

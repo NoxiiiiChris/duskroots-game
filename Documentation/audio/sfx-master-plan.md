@@ -415,6 +415,7 @@ base pitch; the player uses the neutral set.
 | `sfx_mys_rift_pulse` | rift spot pulse (3D) | 3 | 3 | no | 0.3 | Ambience | P | Deep slow magical pulse from a tear in the world, low throbbing resonance with a warped glassy shimmer, eerie |
 | `sfx_mys_trace_hush` | near a trace (silence cue) | 2 | 4 | no | 0.3 | Ambience | P | Nature sounds abruptly dampening into a hush, then a clearly audible high thin ringing tone and a soft low hum, uncanny stillness |
 | `sfx_mys_remnant` | remnant crackle | 3 | 1.5 | no | 0.4 | SFX | P | Faint crackling of residual magic, tiny electric-like crystal sparks fizzing and fading, dry |
+| `sfx_mys_ruin_hum` | glowing ruin runes and crystals (3D; one hum for all biomes, user 2026-10-02) | 1 | 15 | yes | 0.3 | Ambience | P | Continuous warm low resonant hum of ancient glowing rune stones, clearly audible steady soft drone with a gentle slow pulse, rounded low-mid tone, calm and soothing, full and present, no glass, no shimmer, no high frequencies, no music, no voices |
 | `sfx_mys_distant_voice` | distant voice (night / rift) | 6 | 3 | no | 0.3 | Ambience | P | A clearly audible human voice whispering unintelligible words, sounding far away across a forest, carried and smeared by the wind, eerie |
 | `sfx_mys_night_branch` | night stinger: branch snaps | 4 | 1 | no | 0.5 | Ambience | P | A single dry branch snapping somewhere in a dark forest, distant, followed by silence |
 | `sfx_mys_night_call` | night stinger: far call | 3 | 3 | no | 0.3 | Ambience | P | A strange lonely animal call far away in the night, hollow and unidentifiable, eerie |
@@ -474,6 +475,7 @@ resource system).
 | `WorldSounds` | Listens to `terrain_edited` / `structures_changed`: raise + placement family, dissolve, swap, water scoop, dissolved props, pieces, plates, removal, doors |
 | `GroundSurface` | Surface under a position (water, plate/floor, built material, biome) → `sfx_step_<surface>` |
 | `CreatureVoice` | State-change, step and idle sounds for wandering creatures (Moosling, Fadenfuchs) |
+| `SpotLoops` | Positional loops at the nearest spots around the local player (budget per kind, spacing, gliding anchors, muffled at home); base of `LiquidSounds` (streams, lake shores, waterfalls, lava) and `RuinSounds` (the hum at the nearest glowing ruin piece, `sfx_mys_ruin_hum`) |
 
 Hooks: footsteps, landing and wading (`FootstepDust`), rift tool (lasso
 loop, confirm/refusal, energy, slash and hits, undo/redo, radial,

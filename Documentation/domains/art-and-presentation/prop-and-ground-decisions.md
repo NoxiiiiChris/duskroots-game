@@ -165,8 +165,8 @@ it, and an actor on it stands in no cover (no prints, no particles). A snow,
 sand or ash layer ends one grid step outside the paving, so the paving lies
 in a shallow hollow like a floor laid in deep snow. Checked with a synthetic
 paved disc in grass, snow and desert (`capture_cover_mobs.gd`,
-`COVER_PAVING=1`). **Open:** the hollow round the real plaza in deep snow is
-shown to the user by the world props session; the look is not approved yet.
+`COVER_PAVING=1`). The hollow round the real plaza in deep snow fits (user 2026-10-02, on
+the world props session's capture: "Passt so").
 
 ## 2026-10-02 — Props sit in the ground: the seat check (user-approved plan)
 
@@ -394,6 +394,114 @@ game (no game start for it yet).
   footprint offset, an unnamed tilt bound) were sent and, per that session,
   fixed in `e5fa8196`. Still owed from that session: the stone foot numbers
   of the 20 bare rubble variants, the control runs and the prop stage factor.
+
+## 2026-10-02 — World props batch 1: ruins and nature fillers (user decisions)
+
+Status: merged into main 2026-10-02 (the user reviewed the density on
+in-game captures and gave the word); the props keep status `review` in the
+registry.
+User decisions of 2026-10-01 (each asked with options) and 2026-10-02,
+binding:
+
+- **Scope.** A first batch of new world props from four reference images of
+  the user (archived read-only in
+  `~/Desktop/Duskroot_Archive/source_models/2026-10-01_world_props_references/`
+  with `SHA256SUMS`). They are third-party style and shape references only:
+  nothing is copied, traced or shipped. Houses and settlements are out of
+  scope. The world should feel fuller, "jedoch nicht übertrieben". The looks
+  of the ruins and plants were approved on mockups ("Passt, so bauen").
+- **Ruin motifs, all four.** A pillar kit (three heights, each intact /
+  chipped / broken / split) with rubble (five pieces); a free-standing
+  stone arch; a rune gate on a round paved plaza with crystal pedestals;
+  ruined wall pieces (long wall, wall with an arched window, low wall, pier
+  with a wall stub).
+- **Nature fillers.** Flower clumps (white, red, blue, pink, yellow), ferns
+  and leafy plants (two each), round leafy bushes (three sizes). No pond
+  clearing (terrain, the A4.8 session's area).
+- **3D source.** Everything is self-modelled in Blender from primitives with
+  a hard limit of 10,000 triangles per prop (the largest built has 4,858).
+  No Meshy credits are spent.
+- **Placement.** Both scattered small groups and composed ruin sites on the
+  landmark regions reserved for ruins. Density "dezent": a small ruin group
+  about every 100 m and one composed site on every ruin landmark region
+  (measured: about one site per 325 m). The user reviewed it on a map and
+  in-game captures (2026-10-02): the ruins fit ("Passt so"); the plants
+  were doubled ("Mehr Pflanzen") to about seven cover plants per 16 m chunk
+  in grass, grove and magic, six in forest and four in swamp, round bushes
+  about one in four of them.
+- **Orientations.** Props stand in different orientations: four real
+  rendered turns (0, 45, 90, 135 degrees), never mirrored, so the baked
+  light stays true ("Varianz, nicht wie aufgeklebt; Licht und Schatten
+  müssen sauber berechnet werden, auch bei den Rotationen"). The rule
+  applies to the new props only for now. Wide pieces (gate, arch, walls)
+  never stand with their narrow end to the camera, because the 90 degree
+  turn reads as a post (user 2026-10-02): their 90 degree sprites stay in
+  the stock but are not placed. Pillars, rubble and pedestals use all turns.
+- **Biomes.** Ruins stand in every biome, and the stone takes a cap per
+  biome like the rocks: moss, swamp moss, snow, sand dust, ash dust, bare.
+  Snow caps lie in soft patches (drifts) instead of speckles (user
+  2026-10-02). Stone colour: the ruins' own blue-grey in grass, grove,
+  forest, swamp and snow; the game's stone tones in stone, desert and ash.
+  Every biome gets its props, also biomes generated later (user 2026-10-02:
+  "Achte drauf, dass auch wenn die anderen Biome später generiert werden
+  (Magie bspw.) dort auch die passenden Props gesetzt werden"). Mechanism:
+  the biome table `BIOMES` in `tools/tile_pack/catalog.py` names for every
+  biome its `ruin_cap` (a cap of `world_props.CAPS`) and its `cover_density`
+  (0.0 means no plants there); `tools/blender_pixel/props/prop_sets.py`
+  refuses a build when a biome has no ruin cap or element, or when a biome's
+  cover density and its cover props disagree; the game reads the cap from
+  the catalogue (`WorldPropCatalog.ruin_cap`), and `RuinSites` hard-codes no
+  biome list.
+- **Magic biome** (built, not generated yet): ruins in the blue-grey stone
+  with a violet moss cap (moss and ivy violet), and own magic plant
+  variants with violet leaves and pale blossoms that glow softly like the
+  magic cover's tips (catalogue fields `glow_mask`, `glow_strength`).
+  Approved on mockups ("Passt, so bauen"). Ten of the twelve plants grow
+  there (not the red and yellow flowers). The blue flower grows there in
+  two variants that share its weight (user 2026-10-02, "Baue beide ein"):
+  with pale blossoms, and with the violet moss settled on its blossoms.
+- **Bare biomes.** Stone, snow, desert and ash get no plants from this
+  package (cover density 0.0 there).
+- **Glow.** Rune glyphs and pedestal crystals glow in the element of the
+  biome (the existing crystal mask and element tint of the prop shader; ash
+  glows in flame). The ash fields' element is flame for the rocks' crystals
+  too (user 2026-10-02: "Flammen Element passt für das Aschebiome und die
+  Kristalle"; `world_props.BIOME_FORCE`): they take the tint with the props
+  queue's next build of the rocks.
+- **Protection.** Ruins are protected: the catalogue category `ruin` yields
+  no matter, and every piece blocks terrain edits under its foot (the plaza
+  under exactly its paved disc). Scattered props keep clear of the ruins,
+  trees by a crown's width more; no ruin piece stands in the spawn clearing.
+- **Rubble sits in the ground.** The five rubble pieces follow the seat rule
+  for low props (the cover session's seat check
+  `tools/blender_pixel/props/contour_seat.py`, plan approved by the user
+  2026-10-02): their blocks are built deeper than the ground line and cut
+  there, so no tilted block hovers on hard ground.
+- **The rune gate is decoration now** and is recorded as the place of the
+  later rift sites; it has no function. A portal that does something is
+  gameplay and stays the user's decision; the Ancients stay teased only.
+- **The plaza is paving.** The ground cover stays off it by the cover's
+  paving rule (`GroundCoverProps.PAVED_GROUP`, commit `8cc04007`).
+- **Sound.** The glowing parts get a quiet hum: one hum for all biomes
+  (user 2026-10-02). It is a row in the sound backlog and is generated only
+  after the user's release. Steps on the plaza sound like stone: a follow-up
+  task in the sound backlog (user 2026-10-02), not part of this package.
+- **The plaza in deep snow** lies in a shallow hollow: the snow layer ends
+  just outside the paving (user 2026-10-02: "Passt so").
+
+How it is built: `tools/blender_pixel/props/` (`model_kit.py`,
+`prop_sets.py`, `ruin_props.py`, `ruin_models.py`, `flora_props.py`) models
+the sets in Blender and renders them in the C+ look; `RuinSites`
+(`game/scripts/world/props/ruin_sites.gd`) places the ruin sites and groups
+as pure functions of world seed and natural terrain; the plants stand on the
+scatter's cover layer. Details and commands:
+[docs/pipeline/README.md](../../../docs/pipeline/README.md#self-modelled-prop-sets-ruins-and-flora-2026-10-02-review-pending),
+progress log [world-props-batch1.md](../../progress/world-props-batch1.md).
+
+Follow-ups after this package, not started: recolour the existing rocks to
+the ruins' stone (user 2026-10-01; mockup first), and fitting plants for the
+bare biomes stone, snow, desert and ash (user 2026-10-02; a follow-up
+package, mockups first).
 
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 

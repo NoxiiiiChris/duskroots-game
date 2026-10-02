@@ -22,11 +22,19 @@ const CONTACT_WIDTH := 0.85
 const CONTACT_FORWARD := 0.3
 ## Height of the contact shadow above the ground (m).
 const CONTACT_LIFT := 0.03
+## A contact shadow is this share as deep as wide; under one of several
+## colliders it is this much wider than the collider's longer side.
+const CONTACT_DEPTH := 0.5
+const COLLIDER_CONTACT := 1.5
+## Prop colliders are this tall (m); the first is named FOOTPRINT, further
+## ones FOOTPRINT + "2", ... (GroundCoverProps reads them by this prefix).
+const COLLIDER_HEIGHT := 2.0
+const FOOTPRINT := GroundCoverProps.FOOTPRINT_PREFIX
 const WIND_SHADER := "res://scripts/world/props/world_prop_wind.gdshader"
 ## Spare texels left and right of each sprite for swayed rows.
 const WIND_PAD := 4
 ## Largest sway (texels at the top row) per category at wind 1.0.
-const SWAY_PX := {"tree":3.0,"bush":1.5,"plant":1.0,"rock":0.0,"prop":0.0}
+const SWAY_PX := {"tree":3.0,"bush":1.5,"plant":1.0,"rock":0.0,"prop":0.0,"ruin":0.0}
 ## Trees take their true depth up to this height (above the tallest grass,
 ## GroundCover); their crowns keep the volume model. Compact props (rocks,
 ## bushes, traces) take it at every height.
@@ -94,7 +102,7 @@ static func _layer(result: Array[Dictionary], seed: WorldSeed, catalog: WorldPro
 			if Vector2(x-clearing.x,z-clearing.z).length()<clearing_radius: continue
 			var prop := catalog.pick(digest.substr(21,7).hex_to_int(),layer,biome)
 			if prop.is_empty(): continue
-			var flip := digest.substr(28,1).hex_to_int()%2==1
+			var flip: bool = prop.get("mirror",true) and digest.substr(28,1).hex_to_int()%2==1
 			result.append({"prop":prop,"x":x,"z":z,"flip":flip,"biome":biome,"key":layer+":"+coord.key()+"/"+str(gx)+","+str(gy),
 				"priority":digest.substr(35,7).hex_to_int()})
 
@@ -153,6 +161,8 @@ static func wind_material(prop: Dictionary, mirrored: bool, element: String = ""
 	if glow!=null:
 		material.set_shader_parameter("glow_tex",glow)
 		material.set_shader_parameter("has_glow",true)
+		var strength := float(prop.get("glow_strength",0.0))
+		if strength>0.0: material.set_shader_parameter("glow_strength",strength)
 	if element!="":
 		material.set_shader_parameter("crystal_tex",crystal)
 		material.set_shader_parameter("has_crystal",true)
@@ -180,13 +190,24 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 	body.name = "Prop_"+str(prop.id)
 	body.position = Vector3(candidate.x,y,candidate.z)
 	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
-	var solid := footprint!=Vector2.ZERO or float(prop.collision_radius)>0.0
+	var flat: bool = prop.get("flat",false)
+	var solid := not flat and (footprint!=Vector2.ZERO or float(prop.collision_radius)>0.0)
 	body.collision_layer = 2 if solid else 0
 	body.set_meta("prop_id",prop.id)
 	body.set_meta("flip",bool(candidate.flip))
+	if flat:
+		# Paving is the ground itself: nobody collides with it (layer 0); its
+		# footprint shape only tells the cover where to stay away (tufts and
+		# the snow, sand and ash layers: GroundCoverProps' paving rule reads
+		# the group and the shape).
+		body.add_child(ground_quad(prop))
+		body.add_child(_cylinder(footprint.x/2.0))
+		body.add_to_group(GroundCoverProps.PAVED_GROUP)
+		return body
 	var elements: Dictionary = prop.get("crystal_elements",{})
 	body.add_child(sprite(prop,candidate.flip,str(elements.get(candidate.get("biome",""),""))))
-	if prop.layer=="main":
+	# Bodies stand in their ground; small cover plants only grow in it.
+	if prop.layer=="main" or solid:
 		var at := footprint_offset(prop,candidate.flip) if footprint!=Vector2.ZERO else Vector2.ZERO
 		# The ground the prop stands in (user 2026-09-27: really connected).
 		var decal := PropGroundDecal.create(prop,str(candidate.get("biome","")),str(candidate.get("key","")))
@@ -198,10 +219,47 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 		# The ground it sits in (user 2026-09-28: grass round the stand).
 		var nest := PropGroundNest.create(prop,str(candidate.get("biome","")),str(candidate.get("key","")),candidate.flip)
 		if nest!=null: body.add_child(nest)
-		body.add_child(contact_shadow(prop,candidate.flip))
+		for shadow: Node3D in contact_shadows(prop,candidate.flip): body.add_child(shadow)
 	if solid:
-		body.add_child(collision_shape(prop,candidate.flip))
+		for shape: CollisionShape3D in collision_shapes(prop,candidate.flip): body.add_child(shape)
 	return body
+
+## A flat prop (paving) as a quad lying on the ground: its sprite is rendered
+## at the game camera's elevation, so one texel row covers pixel_size /
+## sin(elevation) of ground depth and the paving shows at its rendered size
+## with square texels, like the terrain's own screen-aligned texels. Lit and
+## shadowed like the ground; the anchor texel lies on the node origin.
+static func ground_quad(prop: Dictionary) -> MeshInstance3D:
+	var texture: Texture2D = prop.texture
+	var size := Vector2(texture.get_size())
+	var anchor: Vector2 = prop.anchor
+	var pixel: float = prop.pixel_size
+	var row := pixel/CardinalFacing.VIEW_SIN
+	var quad := QuadMesh.new()
+	quad.orientation = PlaneMesh.FACE_Y
+	quad.size = Vector2(size.x*pixel,size.y*row)
+	quad.center_offset = Vector3((size.x/2.0-anchor.x)*pixel,0.0,(size.y/2.0-anchor.y)*row)
+	var visual := MeshInstance3D.new()
+	visual.name = "Ground"
+	visual.mesh = quad
+	visual.rotation.y = CardinalFacing.SCREEN_YAW
+	visual.position.y = PropGroundDecal.LIFT
+	visual.material_override = _ground_material(prop)
+	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return visual
+
+static func _ground_material(prop: Dictionary) -> StandardMaterial3D:
+	var key: String = prop.id+"/ground"
+	if _materials.has(key): return _materials[key]
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = prop.texture
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	material.alpha_scissor_threshold = 0.5
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	material.roughness = 1.0
+	material.metallic_specular = 0.0
+	_materials[key] = material
+	return material
 
 ## World metres per texel row of a prop's upright quad. The sprites are
 ## rendered at the game camera's elevation, pixel_size metres per texel in
@@ -233,16 +291,32 @@ static func sprite(prop: Dictionary, flip: bool, element: String = "") -> MeshIn
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	return visual
 
-## The small contact shadow the sun shadow grows out of (world props and
-## furniture), round the footprint centre, shifted toward the camera so it
-## shows below the sprite's base instead of hiding behind it (user
-## 2026-09-27: props looked pasted on).
+## The small contact shadows the sun shadow grows out of (world props and
+## furniture): one round the footprint centre, shifted toward the camera so
+## it shows below the sprite's base instead of hiding behind it (user
+## 2026-09-27: props looked pasted on); a prop of several colliders (an
+## arch's legs) gets one under each. Their names begin with
+## GroundCoverProps.CONTACT_PREFIX (the cover shades its tufts under them).
+static func contact_shadows(prop: Dictionary, flip: bool) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	var colliders: Array = prop.get("colliders",[])
+	if colliders.size()<2:
+		result.append(contact_shadow(prop,flip))
+		return result
+	for collider: Dictionary in colliders:
+		var box: Vector2 = collider.size
+		var width := maxf(box.x,box.y)*COLLIDER_CONTACT
+		result.append(_contact(Vector2(width,width*CONTACT_DEPTH),collider.offset,result.size()))
+	return result
+
 static func contact_shadow(prop: Dictionary, flip: bool) -> Node3D:
 	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
-	var at := footprint_offset(prop,flip) if footprint!=Vector2.ZERO else Vector2.ZERO
-	at.y += contact_size(prop).y*CONTACT_FORWARD
-	var contact := ContactShadow.create(contact_size(prop),true)
-	contact.position = Vector3(at.x,CONTACT_LIFT,at.y).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
+	return _contact(contact_size(prop),footprint_offset(prop,flip) if footprint!=Vector2.ZERO else Vector2.ZERO,0)
+
+static func _contact(size: Vector2, at: Vector2, index: int) -> Node3D:
+	var contact := ContactShadow.create(size,true)
+	contact.name = _numbered(GroundCoverProps.CONTACT_PREFIX,index)
+	contact.position = Vector3(at.x,CONTACT_LIFT,at.y+size.y*CONTACT_FORWARD).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
 	return contact
 
 ## Contact shadow ellipse: trees around the trunk and roots, everything else
@@ -251,7 +325,7 @@ static func contact_size(prop: Dictionary) -> Vector2:
 	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
 	var width: float = prop.texture.get_width()*float(prop.pixel_size)*CONTACT_WIDTH
 	if prop.category=="tree" and footprint!=Vector2.ZERO: width = maxf(1.2,footprint.x*2.4)
-	return Vector2(width,width*0.5)
+	return Vector2(width,width*CONTACT_DEPTH)
 
 ## Footprint centre relative to the anchor; mirrored sprites mirror it.
 static func footprint_offset(prop: Dictionary, flip: bool) -> Vector2:
@@ -260,29 +334,48 @@ static func footprint_offset(prop: Dictionary, flip: bool) -> Vector2:
 
 ## Collision matching the sprite's ground footprint (schema 3): a trunk
 ## cylinder for trees, a box along the screen axes for rocks, bushes and
-## wood. Schema-2 props keep their centred cylinder.
-static func collision_shape(prop: Dictionary, flip: bool) -> CollisionShape3D:
+## wood, or the prop's own turned boxes (colliders). Schema-2 props keep
+## their centred cylinder. The first shape is named "Footprint", further
+## ones "Footprint2", ... (GroundCoverProps keeps their cores free of cover).
+static func collision_shapes(prop: Dictionary, flip: bool) -> Array[CollisionShape3D]:
+	var result: Array[CollisionShape3D] = []
 	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
-	var collision := CollisionShape3D.new()
-	collision.name = "Footprint"
-	collision.position.y = 1.0
+	var colliders: Array = prop.get("colliders",[])
 	if footprint==Vector2.ZERO:
-		var cylinder := CylinderShape3D.new()
-		cylinder.radius = prop.collision_radius
-		cylinder.height = 2.0
-		collision.shape = cylinder
-		return collision
-	var offset := footprint_offset(prop,flip)
-	if prop.category=="tree":
-		var trunk := CylinderShape3D.new()
-		trunk.radius = footprint.x/2.0
-		trunk.height = 2.0
-		collision.shape = trunk
+		result.append(_cylinder(prop.collision_radius))
+	elif not colliders.is_empty():
+		for collider: Dictionary in colliders:
+			result.append(_box(collider.size,collider.offset,collider.yaw,_numbered(FOOTPRINT,result.size())))
+	elif prop.category=="tree":
+		var trunk := _cylinder(footprint.x/2.0)
+		var offset := footprint_offset(prop,flip)
+		trunk.position = Vector3(offset.x,COLLIDER_HEIGHT/2.0,offset.y).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
+		result.append(trunk)
 	else:
-		var box := BoxShape3D.new()
-		box.size = Vector3(footprint.x,2.0,footprint.y)
-		collision.shape = box
-		# Box axes follow the screen axes (isometric: rotated 45°).
-		collision.rotation.y = CardinalFacing.SCREEN_YAW
-	collision.position = Vector3(offset.x,1.0,offset.y).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
+		result.append(_box(footprint,footprint_offset(prop,flip),0.0,FOOTPRINT))
+	return result
+
+## The first node of a kind carries the bare name, the next ones "2", "3", ...
+static func _numbered(name: String, index: int) -> String:
+	return name if index==0 else name+str(index+1)
+
+static func _cylinder(radius: float) -> CollisionShape3D:
+	var cylinder := CylinderShape3D.new()
+	cylinder.radius = radius
+	cylinder.height = COLLIDER_HEIGHT
+	var collision := CollisionShape3D.new()
+	collision.name = FOOTPRINT
+	collision.shape = cylinder
+	collision.position.y = COLLIDER_HEIGHT/2.0
+	return collision
+
+## A box along the screen axes (isometric: rotated 45°), turned by `yaw`.
+static func _box(size: Vector2, offset: Vector2, yaw: float, name: String) -> CollisionShape3D:
+	var box := BoxShape3D.new()
+	box.size = Vector3(size.x,COLLIDER_HEIGHT,size.y)
+	var collision := CollisionShape3D.new()
+	collision.name = name
+	collision.shape = box
+	collision.rotation.y = CardinalFacing.SCREEN_YAW+yaw
+	collision.position = Vector3(offset.x,COLLIDER_HEIGHT/2.0,offset.y).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
 	return collision

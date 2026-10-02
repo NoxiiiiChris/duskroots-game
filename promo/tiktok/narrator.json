@@ -1,0 +1,7 @@
+{
+  "_notes": "The channel's narrator (user 2026-09-30: Bill, chosen from the George/Brian/Bill samples). tools/audio/elevenlabs_voice.py uses this voice, model and settings for every promo narration.",
+  "name": "Bill - Wise, Mature, Balanced",
+  "voice_id": "pqHfZKP75CvOlQylNhV4",
+  "model_id": "eleven_multilingual_v2",
+  "voice_settings": {"stability": 0.55, "similarity_boost": 0.75, "style": 0.15, "use_speaker_boost": true}
+}

@@ -8,6 +8,11 @@ what is open right now.
 - A4.8 depth, water and caves: in progress (session "Build phase A4.8 Depth
   and water"); cave mockup questions open.
 - A4.9 the rest of the magic and ash biomes: next, mockups first.
+- World props batch 1 (ruins and nature fillers): in main since 2026-10-02.
+  Follow-ups, not started: recolour the existing rocks to the ruins' stone
+  (mockup first; in the cover and props queue), fitting plants for stone,
+  snow, desert and ash (mockups first), stone steps on the plaza (sound
+  backlog).
 - Then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures,
   A7.5 villages and NPCs, A8.5 visual finish, A9 closed Playtest (Spring
   2027), the final performance test, the alpha release.
@@ -15,24 +20,25 @@ what is open right now.
   - props and world art: the A4.5 remainders (furniture batch 2 and the new
     chest look, batches 3-4, world props, final UI art for the placeholder
     icons), basalt and slag props for A4.9, seating the 17 existing rock
-    sprites (seated 2026-10-02 by a seat step in `world_props.py`, 0 hang;
-    the prop stage size check passed with factor 1.00; open: the stone cover
-    check and the owed paving capture, two released game starts that so far
-    hit the 10 s world start fail-safe under load), the tree rework (A4.9,
-    user 2026-10-02: ten trees, `bp_tree_00`, `01`, `02`, `03`, `04`, `08`,
-    `09`, `10`, `17`, `18`, re-rendered with a new crown look and approved,
-    not yet seen in the game; left: turns for all trees (open: how many,
-    whether turned trees stop being mirrored), the new self-modelled trees
-    after the world props branch is in main, forest composition as the second
-    package; the audit and decisions are in `prop-and-ground-decisions.md`),
-    the replacement of `bp_bush_44` by a berry bush (user 2026-10-02, a dense
-    low bush with orange berries, mockup first; bush 44 leaves with the swap),
-    the ash fields' crystal rocks taking the flame element (reported by the
-    world props session, applied with the next reviewed rock build after that
-    branch is in main), the stale unused
+    sprites (seated 2026-10-02 by a seat step in `world_props.py`, 0 hang, on
+    the props queue's branch; the prop stage size check passed with factor
+    1.00; the stone cover check ran with 48 of 50 passing: `bp_bush_44` fails
+    as expected and is being replaced, `bp_rock_05_bare`, untouched, measured
+    0 % foot, which looks like a measuring fault and awaits a single re-run
+    the user has not released; the owed paving capture ran and is fine), the
+    tree rework (A4.9, user 2026-10-02: ten trees, `bp_tree_00`, `01`, `02`,
+    `03`, `04`, `08`, `09`, `10`, `17`, `18`, re-rendered with a new crown
+    look, approved and checked on the prop stage with factor 1.00-1.02; left:
+    three turns per tree without mirroring (user 2026-10-02), the new
+    self-modelled trees on the model kit (first mockups are with the user),
+    forest composition as the second package; the audit and decisions are in
+    `prop-and-ground-decisions.md`), the replacement of `bp_bush_44` by a
+    berry bush (user 2026-10-02, a dense low bush with orange berries, mockup
+    with the user; bush 44 leaves with the swap), the ash fields' crystal
+    rocks taking the flame element with the next reviewed rock build
+    (`BIOME_FORCE` carries it since the world props merge), the stale unused
     `bp_crystal_50_{bare,snow}_crystal.png` files to clean up, the replacement
-    of the remaining tile-pack assets with own art before A9, ruins as Blender
-    props;
+    of the remaining tile-pack assets with own art before A9;
   - ground cover: the ash-field cover (A4.9);
   - creatures and animation: a gamepad binding for the wave emote (key V
     today; later an emote wheel), whether a sleep clip comes (the dead
@@ -52,9 +58,16 @@ what is open right now.
   `31414518`) and WP3 (abilities act on the world, `WorldImpacts`: damage and
   knockback, cover and props, terrain, water and lava; Ancients on the test
   stage only) is built on top, reviewed and committed on the branch
-  (2026-10-02); all three are merged into main 2026-10-02. Planned (user 2026-10-02): one locomotion rework package for the Rifthollow
-  and every existing mob, in its own session; every future mob, character and
-  Ancient is built to the locomotion quality rule and the world contact rule
+  (2026-10-02); all three are merged into main 2026-10-02. Locomotion rework package (user 2026-10-02) in progress, worked figure
+  by figure, each figure in its own session with its own questions, review and
+  approval: the shared foundation and the Moosling are done and approved
+  2026-10-02 (`76d1353b`, branch `claude/charming-yalow-d31da3`); open, in this
+  order: Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime
+  (per figure the user is asked how the rule reads for it); known limits: a
+  gait pair without its own change clip goes through stop and start (Moosling:
+  trot to flee), a way less than about 30 degrees off the facing does not
+  curve, the mobs not reworked yet keep their per-direction pivot until their
+  turn. Every future mob, character and Ancient is built to the locomotion quality rule and the world contact rule
   from its first version
   ([creatures.md §8.2](../../Documentation/plan/creatures.md)).
   Open points of WP2 (known limits): ponds slow a body but do not count as
@@ -76,8 +89,9 @@ what is open right now.
   clips; Sylvaroth's idle, emerge and attacks keep their approved slower beats
   (the user decides later); `CameraTremor` has no settings entry yet
   (accessibility).
-- Carried over from A4.7, not decided: ruins as Blender props (mockups
-  first), material warm-up at world start, starter reachability for A7.
+- Carried over from A4.7, not decided: material warm-up at world start,
+  starter reachability for A7 (the ruins as Blender props are built, see the
+  world props batch 1 item above).
 - Performance: deferred to the final test between the closed Playtest and
   the alpha release
   ([performance.md](../../Documentation/progress/performance.md)).
