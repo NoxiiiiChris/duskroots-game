@@ -2,20 +2,23 @@ class_name WorldGait
 extends RefCounted
 ## How the ground of a GeneratedWorld is crossed: "wade" (shallow water, the
 ## lake's water over edited ground, pools of the water model), "stream"
-## (water at lake level that wades visibly but never slowed,
-## Field.holds_lake), "pond" (ponds, lava, also the water model's), "swim"
-## (deep water), "trudge" (snow and swamp ground, built snow) or "" (plain
-## ground, flowing stream water). The gait sets the player's speed factor
+## (a stream's water at lake level, Field.holds_lake: it wades visibly),
+## "brook" (flowing stream water, a generated stream's or a course of the
+## water model: the plain clips, with splashes), "pond" (ponds, lava, also
+## the water model's), "swim" (deep water), "trudge" (snow and swamp ground,
+## built snow) or "" (plain ground). The gait sets the player's speed factor
 ## and gait clip.
 
 ## Wading speed factor on shallow water cells; ponds and lava slow a little less.
 const SHALLOW_SPEED := 0.55
 const POND_SPEED := 0.7
-## Snow and swamp slow the stride.
+## Snow and swamp slow the stride, and so does stream water (user
+## 2026-10-01: everywhere, also at lake level).
 const TRUDGE_SPEED := 0.85
+const STREAM_SPEED := 0.85
 ## Speed factor per gait. Deep water is closed off; swimming keeps the full
 ## speed until its mechanic is decided.
-const SPEED := {"":1.0,"wade":SHALLOW_SPEED,"pond":POND_SPEED,"stream":1.0,"trudge":TRUDGE_SPEED,"swim":1.0}
+const SPEED := {"":1.0,"wade":SHALLOW_SPEED,"pond":POND_SPEED,"stream":STREAM_SPEED,"brook":STREAM_SPEED,"trudge":TRUDGE_SPEED,"swim":1.0}
 ## Biomes and built materials whose ground is trudged through.
 const TRUDGE_BIOMES := ["snow","swamp"]
 const TRUDGE_MATERIALS := ["snow"]
@@ -28,7 +31,8 @@ static func at(world: GeneratedWorld, position: Vector3) -> String:
 	if liquid!=null:
 		var flags := (liquid as Vector4i).z
 		if flags&TerrainWater.FLAG_LAVA: return "pond"
-		return "wade" if flags&TerrainWater.FLAG_POOL else ""
+		if flags&TerrainWater.FLAG_POOL: return "wade"
+		return "brook" if _in_stream(position,(liquid as Vector4i).x) else ""
 	if world.edits.has_column(column):
 		# Edited ground: flooded columns wade like a shallow shore.
 		var value := world.edits.column(column)
@@ -41,7 +45,20 @@ static func at(world: GeneratedWorld, position: Vector3) -> String:
 	if kind=="water_shallow":
 		return "stream" if cell.has("stream") and str(cell.get("biome",""))!="water" else "wade"
 	if TerrainAsh.live_lava(world,cell) or world.pool_at(position.x,position.z).get("kind","")=="pond": return "pond"
+	if _brook(world,cell) and _in_stream(position,int(cell.level)): return "brook"
 	return "trudge" if str(cell.get("biome","")) in TRUDGE_BIOMES and _on_terrain(world,position) else ""
+
+## Whether a resident cell is a generated stream's that still carries open
+## water (not lava, not frozen: a snow stream or a bed in a frozen lake, not
+## dried by the water model).
+static func _brook(world: GeneratedWorld, cell: Dictionary) -> bool:
+	if not cell.has("stream") or cell.has("lava") or str(cell.get("kind",""))=="ice" or TerrainContourStream.frozen(cell): return false
+	return world.water==null or not world.water.dry.has(Vector2i(int(cell.x),int(cell.y)))
+
+## Whether a body at `position` stands in the water of a stream bed at
+## `level` (its banks inside the cell, and a plate over it, lie higher).
+static func _in_stream(position: Vector3, level: int) -> bool:
+	return position.y<=TerrainContourStream.surface(level)
 
 ## Standing on the terrain itself, not on a built plate or floor above it.
 static func _on_terrain(world: GeneratedWorld, position: Vector3) -> bool:

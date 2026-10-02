@@ -15,6 +15,7 @@ const FIELD_METRES := TerrainContourMesher.FIELD_METRES
 const FAR := TerrainContourMesher.FAR
 const WATER_SURFACE := TerrainContourMesher.WATER_SURFACE
 const NO_LEVEL := TerrainContourField.NO_LEVEL
+const NO_FIELD := TerrainContourField.NO_FIELD
 ## A triangle draws a surface when a corner's field lies above this (the
 ## field falls about 1 per FIELD_METRES away from the water).
 const NEAR_FIELD := -0.25
@@ -33,6 +34,8 @@ const CHANNEL_MEMO := "channel_"
 ## How far (field units) the lake cells' smoothed field reaches past its own
 ## outline, so the ground below the water's level draws the shore there.
 const LAKE_REACH := 0.35
+## The other surface a lake may hold beside each one (part of it frozen).
+const OTHER := {"water":"ice","ice":"water"}
 ## The shore field saturates inside a lake (the fields stop growing about a
 ## metre from the shore): from this value on the water shader reads its
 ## per-chunk shore distance instead (a CELL-wide distance), so stepped beds
@@ -53,9 +56,11 @@ static func lake(m: TerrainContourMesher, corners: Array, kind: String, flood: b
 		level = maxi(level,int(sample.water_level))
 		if flooded: level = maxi(level,int(sample.flood_level))
 	if not near or level==NO_LEVEL: return
+	# Vertex = [x, z, the surface's field, its shore field, its part of a
+	# lake that is frozen in part].
 	var outline := []
-	for sample: Dictionary in corners: outline.append([sample.point.x,sample.point.y,wet(m,sample,key,flooded),shore(m,sample,key,flooded)])
-	var piece := TerrainContourMesher.clip(outline,2,true)
+	for sample: Dictionary in corners: outline.append([sample.point.x,sample.point.y,wet(m,sample,key,flooded),shore(m,sample,key,flooded),_part(sample,key,flooded)])
+	var piece := TerrainContourMesher.clip(TerrainContourMesher.clip(outline,2,true),4,true)
 	if piece.size()<3: return
 	var y := float(level)*STEP+WATER_SURFACE
 	var points := []
@@ -71,13 +76,15 @@ static func lake(m: TerrainContourMesher, corners: Array, kind: String, flood: b
 ## Lake field (water or ice) at a sample: where the ground lies below the
 ## water's level near the lake cells (their smoothed field reaches LAKE_REACH
 ## past its outline, so the bank's contour is the shore), reaching up to the
-## banks of the stream beds at the lake's level (_channel). Flood water fills
+## banks of the stream beds at the lake's level (_channel). A lake that is
+## frozen in part is one lake to both surfaces (its shore is theirs; _part
+## divides it between them). Flood water fills
 ## exactly where the ground (edits included) lies below its surface near
 ## flooded columns, so its shoreline, foam and the dug pit's rounded edge are
 ## the same contour.
 static func wet(m: TerrainContourMesher, sample: Dictionary, key: String, flooded: bool) -> float:
 	var lake := float(sample[key])
-	if lake>-1.0 and int(sample.water_level)!=NO_LEVEL: lake = minf(lake+LAKE_REACH,-m.fields.g(sample,int(sample.water_level)))
+	if lake>NO_FIELD and int(sample.water_level)!=NO_LEVEL: lake = minf(float(sample.lake)+LAKE_REACH,-m.fields.g(sample,int(sample.water_level)))
 	var value := maxf(lake,_channel(m,sample,key))
 	if not flooded or int(sample.flood_level)==NO_LEVEL: return value
 	var reach := float(sample.flood)+FLOOD_SPILL/FIELD_METRES
@@ -86,6 +93,15 @@ static func wet(m: TerrainContourMesher, sample: Dictionary, key: String, floode
 	# ground between them, so trench and lake join into one surface.
 	var bridge := minf(minf(float(sample.flood)+LAKE_BRIDGE_METRES/FIELD_METRES,-m.fields.g(sample,int(sample.flood_level)+1)),value+LAKE_BRIDGE)
 	return maxf(value,maxf(minf(reach,below),bridge))
+
+## A surface's part of a lake that is frozen in part, as a field (0 and
+## above: its own): the ice lies where the lake cells' frost margin holds,
+## the open water where it does not, so they meet along one smooth line (no
+## ice over open water). FAR where the lake is one surface's alone, and for
+## flood water (a pool is never ice).
+static func _part(sample: Dictionary, key: String, flooded: bool) -> float:
+	if float(sample[OTHER[key]])<=NO_FIELD or (flooded and int(sample.flood_level)!=NO_LEVEL): return FAR
+	return float(sample.frost) if key=="ice" else -float(sample.frost)
 
 ## The flood-water part of `wet` alone (trench plus its join with the
 ## lake); -FAR without flood water nearby.

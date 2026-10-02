@@ -22,6 +22,18 @@ const SIGMA := 0.55
 const REACH := 2
 const NOISE_AMP := 0.13
 const NOISE_FREQ := 0.45
+## Hood flags of a cell: lake water, ice, a stream's bed.
+const FLAG_WATER := 1
+const FLAG_ICE := 2
+const FLAG_BED := 4
+## Two stream cells within this share of each other's weight tie for a
+## sample (bed_owner: the higher bed takes it).
+const OWNER_TIE := 0.0001
+## Sample keys of bed_owner's memo (the owning cell's index, NO_OWNER
+## without one) and of whether the sample lies on a bank.
+const OWNER_MEMO := "owner"
+const BANK_MEMO := "bank"
+const NO_OWNER := -1
 ## Edit columns (TerrainEdits): search reach around a sample (columns), soft
 ## kernel and field scale, edge wobble.
 const EDIT_REACH := 3
@@ -34,8 +46,10 @@ const SOFT_BLEND := 0.5
 ## per-threshold membership bits, lookup-table cap.
 const WINDOW := EDIT_REACH*2+1
 const NONE := -2147483648
-## "No water level" of a sample (water_level, flood_level).
+## "No water level" of a sample (water_level, flood_level), and its lake
+## and flood fields (water, ice, lake, flood) with none round it.
 const NO_LEVEL := -999
+const NO_FIELD := -1.0
 const CENTRE := EDIT_REACH*WINDOW+EDIT_REACH
 const RAISE_SOFT := 1
 const RAISE_HARD := 2
@@ -63,8 +77,9 @@ var _samples := {}
 ## Memo of changed() per column.
 var _changed := {}
 ## The 5x5 cells around a home cell, shared by all its samples: [levels,
-## flags (1 water, 2 ice), lake level within one cell or NO_LEVEL, sorted
-## distinct levels].
+## flags (FLAG_WATER, FLAG_ICE, FLAG_BED), lake level within one cell or
+## NO_LEVEL, sorted distinct levels, whether a stream bed lies among them,
+## the lake cells' frost margins (TerracedWorldGenerator.Field.frost)].
 var _hoods := {}
 
 ## The packed 7x7 edit window around a column, shared by the samples of that
@@ -141,10 +156,11 @@ func changed(column: Vector2i) -> bool:
 
 ## Natural level and water level at a column centre: Vector2i(level, water
 ## level or NO_WATER). A lake column reports its bed and the water over it
-## (A4.8: real beds); only ground below the water's level holds it.
+## (A4.8: real beds); the ground below the water's level near the lake holds
+## it, as the mesh draws it (TerrainContourWater.wet).
 func natural_column(column: Vector2i) -> Vector2i:
 	var sample := natural_at((Vector2(column)+Vector2(0.5,0.5))*COLUMN)
-	var wet := maxf(float(sample.water),float(sample.ice))>=0.0 and int(sample.level)<int(sample.water_level)
+	var wet := float(sample.lake)+TerrainContourWater.LAKE_REACH>=0.0 and int(sample.level)<int(sample.water_level)
 	return Vector2i(int(sample.level),int(sample.water_level) if wet else NO_WATER)
 
 ## Natural fields only.
@@ -154,20 +170,30 @@ func natural_at(point: Vector2) -> Dictionary:
 	var levels: PackedFloat32Array = hood[0]
 	var flags: PackedByteArray = hood[1]
 	var weights := _natural_table(point-Vector2(home)*CELL)
+	var frosts: PackedFloat32Array = hood[5]
 	var water := 0.0
 	var ice := 0.0
+	var frost := 0.0
 	var total := 0.0
 	for index in range(weights.size()):
 		var weight: float = weights[index]
 		total += weight
 		var flag := flags[index]
-		if flag & 1: water += weight
-		elif flag & 2: ice += weight
+		if flag & FLAG_WATER: water += weight
+		elif flag & FLAG_ICE: ice += weight
+		else: continue
+		frost += weight*frosts[index]
 	var shift := noise.get_noise_2dv(point)*NOISE_AMP
 	var wet := water_noise.get_noise_2dv(point)*NOISE_AMP if water>0.0 or ice>0.0 else 0.0
+	# The lake cells' fields: open water, ice, and both together (one lake,
+	# part of it frozen: its shore is the whole lake's, and its ice ends
+	# where the lake cells' frost margin, weighed like the fields, turns
+	# negative: a smooth line between the cells).
 	var sample := {"point":point,"weights":weights,"levels":levels,"total":total,"shift":shift,
-		"water":water/total+wet-0.5 if water>0.0 else -1.0,"ice":ice/total+wet-0.5 if ice>0.0 else -1.0,
-		"water_level":hood[2],"g":{},"edited":false,"flood":-1.0,"flood_level":NO_LEVEL}
+		"water":water/total+wet-0.5 if water>0.0 else NO_FIELD,"ice":ice/total+wet-0.5 if ice>0.0 else NO_FIELD,
+		"lake":(water+ice)/total+wet-0.5 if water>0.0 or ice>0.0 else NO_FIELD,"frost":frost/(water+ice) if water>0.0 or ice>0.0 else 0.0,
+		"water_level":hood[2],"g":{},"edited":false,"flood":NO_FIELD,"flood_level":NO_LEVEL}
+	if hood[4]: sample.flags = flags
 	_levels_sorted(sample,hood[3])
 	return sample
 
@@ -175,20 +201,26 @@ func _hood(home: Vector2i) -> Array:
 	if _hoods.has(home): return _hoods[home]
 	var levels := PackedFloat32Array()
 	var flags := PackedByteArray()
+	var frosts := PackedFloat32Array()
 	var water_level := NO_LEVEL
 	var distinct := {}
+	var beds := false
 	for dy in range(-REACH,REACH+1):
 		for dx in range(-REACH,REACH+1):
 			var info := cell(home+Vector2i(dx,dy))
 			levels.append(float(info.level))
 			var kind := str(info.get("kind",""))
-			var flag := 1 if kind in WATER_KINDS else (2 if kind=="ice" else 0)
-			flags.append(flag)
+			var flag := FLAG_WATER if kind in WATER_KINDS else (FLAG_ICE if kind=="ice" else 0)
 			distinct[int(info.level)] = true
 			if flag!=0 and absi(dx)<=1 and absi(dy)<=1: water_level = maxi(water_level,int(info.get("water",info.level)))
+			if info.has("stream"):
+				flag |= FLAG_BED
+				beds = true
+			flags.append(flag)
+			frosts.append(float(info.get("frost",0.0)))
 	var sorted := distinct.keys()
 	sorted.sort()
-	var hood := [levels,flags,water_level,sorted]
+	var hood := [levels,flags,water_level,sorted,beds,frosts]
 	_hoods[home] = hood
 	return hood
 
@@ -297,19 +329,146 @@ func _edit_window(home: Vector2i) -> Array:
 	_edit_windows[home] = window
 	return window
 
-## Terrace field for threshold t: smoothed [level >= t] plus noise, minus 0.5.
+## Stream beds are not smoothed into each other: a sample near a stream
+## belongs to the bed of the stream cell that holds most of it (two cells
+## within OWNER_TIE of each other: the higher one). The stream cells count
+## toward a threshold only up to that bed's level, only where they hold the
+## sample against the open ground below the threshold, and never on a bank
+## (a sample the open ground above its bed holds on its own). So the lip of
+## a cascade is the blunt line between its two beds for every step of the
+## fall at once, a bank's wall runs as one line through the end of a lip,
+## and no thin ledge of a bed runs on along the walls of the next one or
+## along the outside of its bank (user 2026-10-01: water crept along them
+## and its falls wrapped round the corners of the lip). A lip that wanders
+## off the cell border (tried 2026-10-02: the owner read from a warped
+## point, a smooth lip field) left wedges of the upper bed where it ran
+## into its bank; the straight lip is the one that fits everywhere.
+## Returns the owning cell's index in the sample's 5x5 cells, memoised on
+## the sample with whether the sample lies on a bank; NO_OWNER without one.
+func bed_owner(sample: Dictionary) -> int:
+	var cached: Variant = sample.get(OWNER_MEMO)
+	if cached!=null: return cached
+	var owner := NO_OWNER
+	var flags: Variant = sample.get("flags")
+	if flags!=null:
+		var levels: PackedFloat32Array = sample.levels
+		var weights: PackedFloat32Array = sample.weights
+		var bed_flags: PackedByteArray = flags
+		var heaviest := 0.0
+		for i in range(levels.size()):
+			if not bed_flags[i]&FLAG_BED: continue
+			var tie := heaviest*OWNER_TIE
+			if weights[i]>heaviest+tie or (owner!=NO_OWNER and weights[i]>=heaviest-tie and levels[i]>levels[owner]):
+				heaviest = maxf(heaviest,weights[i])
+				owner = i
+		if owner!=NO_OWNER:
+			var above := 0.0
+			for i in range(levels.size()):
+				if not bed_flags[i]&FLAG_BED and levels[i]>levels[owner]+EPSILON: above += weights[i]
+			sample[BANK_MEMO] = above/float(sample.total)+float(sample.shift)>=0.5
+	sample[OWNER_MEMO] = owner
+	return owner
+
+## The weights of a sample with stream cells in its 5x5 cells, for
+## threshold t: Vector3(open ground at t or above, stream cells, open ground
+## below t).
+func bed_shares(sample: Dictionary, t: int) -> Vector3:
+	var levels: PackedFloat32Array = sample.levels
+	var weights: PackedFloat32Array = sample.weights
+	var flags: PackedByteArray = sample.flags
+	var result := Vector3.ZERO
+	for i in range(levels.size()):
+		if flags[i]&FLAG_BED: result.y += weights[i]
+		elif levels[i]>=float(t)-EPSILON: result.x += weights[i]
+		else: result.z += weights[i]
+	return result
+
+## The sample grid's square over a point: its lowest sample's index.
+static func square_of(point: Vector2) -> Vector2i:
+	return Vector2i(floori(point.x*FINE/CELL),floori(point.y*FINE/CELL))
+
+## Terrace field for threshold t: smoothed [level >= t] plus noise, minus
+## 0.5; near streams the stream cells count as their owning bed
+## (bed_owner).
 func g(sample: Dictionary, t: int) -> float:
 	var cache: Dictionary = sample.g
 	if cache.has(t): return cache[t]
 	var above := 0.0
 	var levels: PackedFloat32Array = sample.levels
 	var weights: PackedFloat32Array = sample.weights
-	for i in range(levels.size()):
-		if levels[i]>=float(t)-EPSILON: above += weights[i]
-	var value: float = above/float(sample.total)+float(sample.shift)-0.5
+	var total := float(sample.total)
+	var owner := bed_owner(sample)
+	if owner==NO_OWNER:
+		for i in range(levels.size()):
+			if levels[i]>=float(t)-EPSILON: above += weights[i]
+	else:
+		# Summed apart, so the thresholds between two beds get exactly the
+		# same field (one wall, no hair-thin band from rounding).
+		var shares := bed_shares(sample,t)
+		above = shares.x
+		if levels[owner]>=float(t)-EPSILON and shares.y>=shares.z and not bool(sample[BANK_MEMO]): above += shares.y
+	var value: float = above/total+float(sample.shift)-0.5
 	if sample.edited: value = _carve(sample,t,value)
 	cache[t] = value
 	return value
+
+## The mesh's triangle over a point: [its three samples, the point's shares
+## of them] (TerrainContourMesher._contour_cell's alternating diagonal).
+func triangle_at(point: Vector2) -> Array:
+	var step := CELL/FINE
+	var low := square_of(point)
+	var u := point.x/step-float(low.x)
+	var v := point.y/step-float(low.y)
+	var corners: Array
+	var shares: Vector3
+	# The mesher alternates by the sample's place in its cell: the same
+	# parity, as a cell holds an even number of samples (FINE).
+	if posmod(low.x+low.y,2)==0:
+		if u>=v:
+			corners = [low,low+Vector2i(1,0),low+Vector2i(1,1)]
+			shares = Vector3(1.0-u,u-v,v)
+		else:
+			corners = [low,low+Vector2i(1,1),low+Vector2i(0,1)]
+			shares = Vector3(1.0-v,u,v-u)
+	elif u+v<=1.0:
+		corners = [low,low+Vector2i(1,0),low+Vector2i(0,1)]
+		shares = Vector3(1.0-u-v,u,v)
+	else:
+		corners = [low+Vector2i(1,0),low+Vector2i(1,1),low+Vector2i(0,1)]
+		shares = Vector3(1.0-v,u+v-1.0,1.0-u)
+	return [[sample_at(corners[0]),sample_at(corners[1]),sample_at(corners[2])],shares]
+
+## The level of the terrain's top at a point as meshed: the threshold
+## fields read between the three samples of the mesh's triangle there, as
+## TerrainContourMesher._bands draws it. (`evaluate` reads the fields at the
+## point itself: near a lip they step where the mesh runs straight on
+## between two samples.)
+func level_at(point: Vector2) -> int:
+	var triangle := triangle_at(point)
+	var a: Dictionary = triangle[0][0]
+	var b: Dictionary = triangle[0][1]
+	var c: Dictionary = triangle[0][2]
+	var shares: Vector3 = triangle[1]
+	var level := mini(int(a.level),mini(int(b.level),int(c.level)))
+	var high := maxi(int(a.level),maxi(int(b.level),int(c.level)))
+	if level==high: return level
+	var union := {}
+	for sample: Dictionary in [a,b,c]:
+		for t: int in sample.thresholds:
+			if t>level and t<=high: union[t] = true
+	var sorted := union.keys()
+	sorted.sort()
+	for t: int in sorted:
+		if g(a,t)*shares.x+g(b,t)*shares.y+g(c,t)*shares.z>=0.0: level = t
+	return level
+
+## The wall topped at `top` in the mesh's triangle over a point, as
+## TerrainContourWalls.crossing gives it ({} where threshold `top`'s field
+## does not cross that triangle).
+func wall_at(point: Vector2, top: int) -> Dictionary:
+	var polygon := []
+	for sample: Dictionary in triangle_at(point)[0]: polygon.append([sample.point.x,sample.point.y,g(sample,top)])
+	return TerrainContourWalls.crossing(polygon,2)
 
 ## CSG of the edit columns into threshold field t (see the class comment),
 ## one pass over the packed window.

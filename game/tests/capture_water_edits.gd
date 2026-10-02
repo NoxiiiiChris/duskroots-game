@@ -15,14 +15,18 @@ extends SceneTree
 ##            lake: its water runs down the slope as a stream
 ##   lava     a pit dug into the bed of the nearest lava stream (it fills
 ##            with lava), then the stream diverted above it like the water
+##   snow     the nearest stream bend in the snow diverted: the course in a
+##            cover layer, and its dried bed there
 ## Prints the water model's courses per edit (TerrainWater state).
 ## Usage: Godot --path game --script res://tests/capture_water_edits.gd -- [seed] [--only=step,step]
 ## Writes artifacts/water-edits/seed_<seed>_<step>_<before|after>.png (1280x800).
 
 const DEFAULT_SEED := "1"
 ## --only=<step,step>: divert (with undo, pit and fill), channel, outflow,
-## lava.
-const STEPS := ["divert","channel","outflow","lava"]
+## lava, snow.
+const STEPS := ["divert","channel","outflow","lava","snow"]
+## Stream regions searched for a bend in the snow (it lies high up).
+const SNOW_REGIONS := 14
 const HOP_METRES := 10.0
 const HOP_LIFT := 2.0
 const HOP_FRAMES := 30
@@ -119,6 +123,9 @@ func run() -> void:
 		await _pit(lava,"lava_pit")
 		await _divert(lava,"lava")
 	elif steps.has("lava"): print("no lava bend found")
+	var snow: Variant = _bend(generator,false,"snow",SNOW_REGIONS) if steps.has("snow") else null
+	if snow!=null: await _divert(snow,"snow")
+	elif steps.has("snow"): print("no stream bend in the snow found")
 	quit(0)
 
 # --- steps --------------------------------------------------------------------
@@ -217,16 +224,17 @@ func _outflow(lake: Dictionary) -> void:
 
 # --- finding spots ---------------------------------------------------------------
 
-## The nearest stream (or lava) bend on dry ground: {cells (the bend), beds
+## The nearest stream (or lava) bend on dry ground (all of it in `climate`
+## when given, searched `regions` stream regions round the spawn): {cells (the bend), beds
 ## (their bed levels), after (the trace's cells below it)}, or null.
-func _bend(generator: TerracedWorldGenerator, lava: bool) -> Variant:
+func _bend(generator: TerracedWorldGenerator, lava: bool, climate: String = "", regions: int = REGIONS) -> Variant:
 	var field := TerracedWorldGenerator.Field.new(generator)
 	var spawn := Vector2(world.spawn_anchor.x,world.spawn_anchor.z)
 	var home := Vector2i(floori(spawn.x/2.0/TerrainStreams.REGION_CELLS),floori(spawn.y/2.0/TerrainStreams.REGION_CELLS))
 	var best: Variant = null
 	var best_distance := INF
-	for ry in range(-REGIONS,REGIONS+1):
-		for rx in range(-REGIONS,REGIONS+1):
+	for ry in range(-regions,regions+1):
+		for rx in range(-regions,regions+1):
 			var cells := generator.stream_network().trace(generator,home+Vector2i(rx,ry),lava)
 			for k in range(1,cells.size()):
 				for m in range(BEND_CELLS.x,BEND_CELLS.y+1):
@@ -238,7 +246,7 @@ func _bend(generator: TerracedWorldGenerator, lava: bool) -> Variant:
 					if distance>=best_distance: continue
 					var dry := true
 					for cell: Vector2i in cells.slice(k-1,k+m+PIT_OFFSET+4):
-						if field.holds_lake(cell.x,cell.y): dry = false
+						if field.holds_lake(cell.x,cell.y) or (not climate.is_empty() and field.climate(cell.x,cell.y)!=climate): dry = false
 					if not dry: continue
 					var beds := []
 					for cell: Vector2i in part: beds.append(field.level(cell.x,cell.y))

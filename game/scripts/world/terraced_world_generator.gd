@@ -15,9 +15,10 @@ extends RefCounted
 ## Every seed samples the noise at its own far-away domain offset: Simplex is
 ## 0 at the origin for any seed, so without it every world spawned on the
 ## same flat 2 m meadow.
-## Climate fields pick biomes; lakes keep the cell grid as their shore (frozen
-## in snow) over real, stepped beds below it (A4.8, user 2026-09-30: visible
-## through the water); rounded ponds and puddles are placed per chunk;
+## Climate fields pick biomes; lakes keep the cell grid as their shore
+## (frozen where the snow climate reaches their surface, Field.frost) over
+## real, stepped beds below it (A4.8, user 2026-09-30: visible through the
+## water); rounded ponds and puddles are placed per chunk;
 ## streams run from springs down to the lakes in a bed one step deep
 ## (TerrainStreams). The stone mountains hold ash fields of uneven ground
 ## whose lava runs on the same traces into lava lakes (TerrainStreams, a
@@ -56,6 +57,10 @@ const STONE_MASK := 0.45
 const STONE_METRES := 9.0
 const SNOW_METRES := 17.0
 const COLD := -0.42
+## The temperature falls this much per metre of height.
+const LAPSE := 0.03
+## Frost margin (Field.frost) of water above the snow line.
+const FROZEN := 1.0
 ## Noise domain offsets per seed lie within this many metres of the origin.
 const DOMAIN_SPAN := 50000
 const LAYERS := ["continent","detail","temperature","moisture","grove","mountain_mask","mountain","massif","cliff_zone","passes","stairs","micro","ash","ash_relief"]
@@ -337,7 +342,8 @@ class Field:
 				if not is_water(x+dx,y+dy): return false
 		return true
 
-	## Climate biome of a cell, ignoring water (lakes take it for ice).
+	## Climate biome of a cell, ignoring water (the ground's own; a lake's ice
+	## is decided at its surface, frost).
 	func climate(x: int, y: int) -> String:
 		var key := Vector2i(x,y)
 		if biomes.has(key): return biomes[key]
@@ -348,7 +354,7 @@ class Field:
 		var wx := at.x
 		var wz := at.y
 		var h := height(x,y)
-		var t := temperature.get_noise_2d(wx,wz)-h*0.03
+		var t := temperature.get_noise_2d(wx,wz)-h*LAPSE
 		var m := moisture.get_noise_2d(wx,wz)
 		var result := "grass"
 		var rocky := shape(x,y).y>STONE_MASK or h>STONE_METRES
@@ -364,17 +370,38 @@ class Field:
 	## Surface biome: lakes are water/ice, banks next to open water are beach;
 	## swamp banks stay swamp (mud and reeds to the water, user 2026-09-29).
 	func biome(x: int, y: int) -> String:
+		if is_water(x,y): return "ice" if frozen(x,y) else "water"
 		var own := climate(x,y)
-		if is_water(x,y): return "ice" if own=="snow" else "water"
 		if own!="swamp" and bank(x,y): return "beach"
 		return own
 
-	## Dry ground beside open water (not frozen), at most BANK_STEPS above it:
-	## a lake's bank.
+	## Whether a cell's water is frozen: the snow climate at the height of its
+	## water's surface, not of the ground it lies in (user 2026-10-01: a
+	## mountain lake at the snow line showed square ice patches, its cells
+	## froze by their own heights). So a lake freezes as a whole, or along
+	## the smooth line where the cold ends (frost).
+	func frozen(x: int, y: int) -> bool:
+		return frost(x,y)>=0.0
+
+	## How far a cell's water lies inside the snow climate (0 and above:
+	## frozen), in the units of the temperature noise and the mountain mask:
+	## smooth across a lake, so the mesher draws the ice's edge between the
+	## cells (TerrainContourField "frost").
+	func frost(x: int, y: int) -> float:
+		if not owner.forced_climate.is_empty(): return FROZEN if owner.forced_climate=="snow" else -FROZEN
+		var surface := float(water_table(x,y))*STEP_METRES
+		if surface>SNOW_METRES: return FROZEN
+		var at := _centre(x,y)
+		var cold := COLD-(temperature.get_noise_2d(at.x,at.y)-surface*LAPSE)
+		return cold if surface>STONE_METRES else minf(cold,shape(x,y).y-STONE_MASK)
+
+	## Dry ground beside open water (not frozen, and no snow ground), at most
+	## BANK_STEPS above it: a lake's bank.
 	func bank(x: int, y: int) -> bool:
 		if is_water(x,y) or climate(x,y)=="snow" or terrain_level(x,y)>water_table(x,y)+BANK_STEPS: return false
 		for dir: String in DIRS:
-			if is_water(x+DIRS[dir].x,y+DIRS[dir].y): return true
+			var other: Vector2i = Vector2i(x,y)+DIRS[dir]
+			if is_water(other.x,other.y) and not frozen(other.x,other.y): return true
 		return false
 
 	func cell(x: int, y: int) -> Dictionary:
@@ -382,13 +409,14 @@ class Field:
 		var surface := biome(x,y)
 		if surface=="ice": kind = "ice"
 		elif is_deep(x,y): kind = "water_deep"
-		elif holds_lake(x,y): kind = "ice" if climate(x,y)=="snow" else "water_shallow"
+		elif holds_lake(x,y): kind = "ice" if frozen(x,y) else "water_shallow"
 		var result := {"x":x,"y":y,"level":level(x,y),"kind":kind,"biome":surface}
 		# The climate picks the bed under the water (TerrainBare.LAKE_BEDS);
 		# the water stands at its table's level over the bed.
 		if kind!="ground":
 			result["climate"] = climate(x,y)
 			result["water"] = water_table(x,y)
+			result["frost"] = frost(x,y)
 		if stream(x,y)>0:
 			# Traces through the cell and along its edges (TerrainContourStream;
 			# the rock walls stay flat where it falls, TerrainContourWalls).

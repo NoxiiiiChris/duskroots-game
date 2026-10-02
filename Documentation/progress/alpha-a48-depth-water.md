@@ -19,7 +19,7 @@ with captures per form for the user's approval first, then the full build.
 | Lava when editing | **Like water, everywhere**: lava follows the new water model (digging diverts it, dug pits fill with it and it flows on, channels from lava lakes carry it, no damming) without a boundary: a dug channel can lead lava out of the ash field into other biomes. Chosen over "like water, kept inside the ash field" (recommended) and "lava stays fixed" |
 | Generator version | **Count up, `CONTRACT` stays**: `TerracedWorldGenerator.VERSION` 7 -> 8, `WorldDescriptor.GENERATOR_VERSION` 3 -> 4; existing worlds are listed as unsupported and left untouched; a seed keeps its base landscape, only the new forms are added |
 | Extra exit criteria | **Headless water tests** (same terrain gives the same water in any edit order, undo or refilling a trench restores the old course, streams never climb, lakes stay full, reach ~128 m), **headless form tests** (frequency per biome, every gorge and crater walkable in and out, depth at most 16 m, spawn clear) and **save/load exact** (after save and load water and forms are identical; the water is recomputed from the terrain, not stored) |
-| Structures and water | **Solid pieces block water**: walls, blocks and pillars count as high ground for the water, which flows around them (as around filled ground, without damming); floors and plates over water let it pass beneath |
+| Structures and water | **Solid pieces block water**: walls, blocks and pillars count as high ground for the water, which flows around them (as around filled ground, without damming); floors and plates over water let it pass beneath. Refined on 2026-10-02 (section "Water decisions"): only walls and plates hold water back |
 
 ## Caves pulled into A4.8 (user 2026-09-30)
 
@@ -102,8 +102,12 @@ Built on the branch (no code check yet; `main` merged up to `b3d323aa`):
   after 256 columns, and comes back to its own bed below the diversion
   (the generator water resumes there); lake gates: a pit dug below a
   neighbouring lake's level fills to it, a channel down to lower ground
-  carries a stream; lava follows the same rules. Rendering: courses draw as
-  stream water on the columns (`TerrainContourStream.fine_at`), pools as
+  carries a stream; lava follows the same rules (work package 3 changed
+  two of these: a course on ground at a lake's level runs on to the lake,
+  and a pit never fills above the ground its water came over). Rendering:
+  courses draw as stream water on the columns
+  (`TerrainContourStream.fine_at`; from their samples out to the banks
+  since work package 3, `_course`), pools as
   flood water (`TerrainWater.merge_pools`), dried generator stream cells
   draw none (`dry`). The A1 one-time flooding (`_flood`) and the rule
   "edited stream cells hide their water" are gone.
@@ -188,7 +192,8 @@ The spike went through the code check (Sonnet reviewer on the whole diff:
   a filled-in pond or shallow no longer slows).
 - **Solid pieces** (phase-start decision) were not wired: a solid piece or a
   plate standing on a column's ground is high ground for the water
-  (`StructureLayer.blocks_ground`, `solid_columns` for the load), and
+  (`StructureLayer.blocks_ground`, `solid_columns` for the load; since
+  work package 3 only plates and wall-like pieces, `dam_columns`), and
   placing, removing and undoing pieces moves the water.
 - **Authority layer**: the water model belongs to the terrain edit
   authority (`TerrainEditAuthority.liquids`); terrain edits, structure
@@ -232,3 +237,235 @@ Known and open after this package (water physics, next packages):
   built now (doors, fences, furniture) is asked.
 - A mountain lake that lies on the border of snow and another climate shows
   square ice patches (the ice follows the cells).
+
+## Merges of main and added scope (2026-10-01)
+
+- Main merged up to `c492e30b`. `WorldGait` (the Rifthollow movement
+  package) replaced `speed_scale_at`; it reads the water model now (a
+  filled pit wades, lava slows like a pond, a pool's surface is the water
+  level), `WorldGround.speed_scale_at` is gone. A stream bed at a lake's
+  level keeps the lake's water when its stream is diverted.
+- **Cliff drops and fall damage** joined A4.8 (user 2026-10-01, recorded by
+  the Rifthollow session in `roadmap.json` and `plan/world.md` §3.2): drop
+  from every cliff, gorge and crater edge (the rail stays only where the
+  drop ends in deep water, until the movement package opens it); no damage
+  below 4 m, rising evenly, lethal from about 12 m; landing in water (not
+  lava) none, a deep snow layer halves it; mobs never walk off a cliff by
+  themselves, a shove knocks them over and they take fall damage.
+- **Stream water slows to 85 %** everywhere (user 2026-10-01): gait
+  `stream` stays the lake-level stream cells (wade clip), shallow flowing
+  water gets a new gait `brook` (plain clips; agreed with the Rifthollow
+  session).
+- **Ground cover** follows the water model (`2e0676b5`, `4469b06c`; reviewed
+  by the ground-cover session): no tuft and no layer on a wet column, the
+  ash layer keeps its clearance from lava that still flows and from the
+  water model's lava (`WorldGround.lava_near`, skipped while the model
+  holds no lava). A dried stream bed stays bare; the user decides that
+  look from a capture of a dried bed in the snow.
+- After the A4.8 merge this session starts the fresh session "Movement
+  package II" (swimming, ledge pull-up, glide), after confirming with the
+  user (user wish relayed by the Rifthollow session).
+
+## Work package 2: water fit on generated terrain (2026-10-01/02)
+
+The user's main complaint, with a screenshot of a stream whose water sheet
+stood out past its bank: "no water standing past its ground", wanted
+everywhere, and the fault class kept coming back. `game/tests/test_water_fit.gd`
+measures it on the chunk meshes (headless, no game start): every outer edge
+of every liquid surface (lake and flood water, ice, stream water, lava) must
+end at more of the same liquid, at a bank, at a falling sheet or as a film
+that has run out; every falling sheet must hang between its liquid and its
+landing (kinds: flush, drop, step, bare; source, hang, lost, cut, double).
+It never passes on a world without liquid (`MIN_EDGES`, `MIN_SHEETS`). First
+run on seed 1 (9 x 9 chunks): 198 faults on 2851 outer edges, all on streams.
+Causes and fixes:
+
+- **Banks** (`TerrainStreams.level_of`, `BANK_REACH`): at a cascade the bank
+  of the lower cell stood exactly level with the bed above it, and a bed
+  beside lower ground had no bank at all. Dry ground at or below a
+  neighbouring bed now rises a step above the highest such bed, and no dry
+  ground within two cells of a bed lies exactly at that bed's level.
+- **Beds own their ground** (`TerrainContourField.bed_owner`): a sample near
+  a stream belongs to the bed of the stream cell with the heaviest weight
+  (tie: the higher bed); the stream cells count toward a threshold only up
+  to that bed's level, only against the open ground below it, and never on
+  a bank. A lip is one straight line for every step of a fall, and no bed
+  apron runs along the next bed's walls. A lip that wanders off the cell
+  border (three attempts) left wedges where it met its bank and was dropped.
+- **Whose water** (`TerrainContourStream.bed_of`, `band_bed`): a band at a
+  bed's level carries that bed's water when one of the marching triangle's
+  own corner samples is the bed's, the same samples the terrain draws the
+  band from.
+- **Falls** (`TerrainContourStream.fall`): every open edge of a stream's
+  water is a lip and pours; a sheet lands on what the mesh shows right in
+  front of it (`TerrainContourField.level_at`), on the lake's surface over a
+  lake, not at all in a slot; a fall that lands on a dry ledge under its lip
+  runs on over the ledge's edge (`_ledge_source`, `wall_at`).
+- Sonnet review done, findings fixed (one weight sum `bed_shares`,
+  `square_of`, integer ledge steps, the audit's `COVER` and `_doubled`).
+
+Verified: seeds 1, 2 and 3 at 17 x 17 chunks, 0 faults each.
+
+## Water decisions (user 2026-10-02)
+
+Asked with the capture `artifacts/water-edits/seed_1_snow_after.png`:
+
+| Question | Answer |
+|---|---|
+| A dried stream bed (its stream was diverted) | **Bare bed** in every biome: the dark gravel and earth bed stays visible (no cover layer, no tufts), so the old course reads and comes back with an undo. |
+| Water with two open ways (a side channel at bed level that leads downhill) | **It splits, every open way**: side channels at bed level become arms of their own, pits with a connection fill; a deeper channel still takes the whole stream. A high technical safety cap (about 16 arms per stream). |
+| Pieces that hold water back | **Walls and plates only**: walls, floors, foundations and stairs; doors and windows count as wall. Fences, furniture, chests, lamps and plants let it through and stand in the water. |
+| Diverted water on level ground with no channel | **A thin film that runs out at its edge**: the surface thins toward its free edge and ends at ground height; nothing floats or stands past its ground. A real bed is a dug channel. |
+
+The home core (a solid block of 3 x 3 columns) is treated as wall: the
+water flows round it. Since 2026-10-02 the user wants no game starts for
+testing until further notice: this package was verified headless only.
+
+## Work package 3: edit water (2026-10-02)
+
+The four decisions above in the model, and the same fit on edited terrain.
+
+**Model** (`TerrainWater`, `TerrainWaterCourse`):
+
+- Only plates and wall-like pieces hold water (`StructureLayer` "dams",
+  `dam_columns`, `blocks_ground`).
+- A course takes every near way off a flat as an arm of its own (`WAYS`,
+  `SPREAD`, `MAX_ARMS`; arms merge where they meet), and dug ground level
+  with the water and joined to it fills from wall to wall (`_still`).
+- **A pool never rises above the flat that feeds it.** Before, a pit dug
+  beside a bed filled past the bed's level, flooded the bed and ran off over
+  the ground a step higher. Now the pit stands level with the bed (`full`)
+  and the flat is searched again for its other ways (`feeders`). A course's
+  first flat is capped at its own level too: a bed with no way on ends in a
+  puddle, also when a pit beside it is full or a column of it was dug.
+- A pool's water leaves over the ground level with its surface as over any
+  flat (the same band, the same ways); before, a single column was wet, and
+  none at all where the course ended there (a pit in a level lava bed left
+  the bed dry between the pit and the rejoin).
+- A blocked bed's puddle reaches the block (`HOLLOW_REACH` is a cell and
+  `NEAR` columns).
+- A course on ground at a lake's level runs on to the lake's water (the
+  old "mouth at the water table" rule left it ending in a fall onto dry
+  beach). The ground level with a gate's lake is its dry shore: only what
+  was dug below it takes the lake's water.
+- A natural column holds lake water where the mesh draws it
+  (`TerrainContourField.natural_column` with
+  `TerrainContourWater.LAKE_REACH`); before, low shore columns beside a lake
+  counted as dry ground and drew courses into them. The same value is the
+  edit authority's natural water (`TerrainEditAuthority.water`), so the
+  player's water level, the wet footstep and the rift tool's strokes now
+  count those shore columns as lake too, as they look.
+
+**Mesh** (`TerrainContourStream`, `TerrainContourMesher`,
+`TerrainContourWalls`):
+
+- **Course water is drawn from the samples** on its columns (`_course` in
+  `bed_of`), like a generator bed: it covers its columns and the band on to
+  the bank's own contour. Before, the triangle's middle picked a column and
+  the water ended at the column border short of its bank. Cells round a
+  course are always contoured (`flow_zone`).
+- **The thin film** (`lift_at`, `_wetness`): where the model's water ends on
+  ground level with its bed (a dried bed beside it, a band on open ground, a
+  puddle) the surface runs out to ground height within a sample. A fall's
+  top follows the water's edge (it slants where a film runs out along the
+  lip; no sheet where the film has run out). The film exists only near the
+  model's water (`film_zone`), so generated water looks the same in a chunk
+  with edits elsewhere as in its neighbour without.
+- **One surface at a level pool**: where stream water borders a pool that
+  stands level with its bed (a full pit beside a stream, a pool's outflow)
+  it meets the pool's surface (`POOL`); before, a 10 cm sheet stood between
+  them, at an outflow even facing the wrong way.
+- **Wall normals** (`TerrainContourWalls.crossing`): a hard edit's wall runs
+  through its high corner samples, whose middle is the wall's own, so the
+  "face the low side" test was undecided and half of all hard walls faced
+  uphill (in the code since A1). Falls into dug pits were missing because
+  of it; the walls' facing and their dug-step materials are now the same on
+  all four sides of a pit. **The collision is unchanged**: it keeps reading
+  the ground across such a wall along the wall's line (`across`), as it
+  always has, so a steep dug staircase is a railed cliff or a climbable
+  step depending on its direction, as before. The cliff-drop package
+  (rails go, the player drops) decides that.
+- **Flood water** covers exactly what lies under it: ground below a pool's
+  level beside the pool keeps its own look and a stream on it keeps its
+  water (`_flat_triangle`, `_bands`: before, all lower ground within 1.5 m
+  of a pool took the lake-bed look and lost its stream water).
+
+**Audit** (`test_water_fit.gd -- --edits`, eight scenes from
+`game/tests/water_scenes.gd`: a pit in a bed, a diverting trench, a filled
+bed, a side channel with a pit, a level dead-end channel, a pit joined to a
+bed, a trench from a lake, a pit in a lava stream): first run 354 faults in
+8 of 8 scenes. The audit itself learnt: sheets with a slanted top (read from
+both triangles), a film that has run out, a shared edge is more liquid
+(a probe 6 cm beyond a thin triangle read the wrong plane), and a wall
+rising from the edge is a bank (a hard edit can leave a natural rim without
+width between a bed and a pit; the collision walls show it).
+
+Known and left: such a rim without width (a paper-thin wall of the natural
+bank, up to a step high) stands where a hard pit cuts into a bank within a
+sample of its contour. It is terrain from A1's hard edits, not water; the
+water ends at it correctly.
+
+Sonnet review of this package (a Python port of the course solver, fuzzed
+on about 9,000 scenes; the mesh side by reading): no endless loop, pools
+never above their cap. Fixed after it: the first flat's cap (above), a
+bound on the flats an arm crosses, arms flow into another arm's dry ground,
+each way queued and each end noted once, the collision kept as it was, the
+film near the model's water only, one overlap test for `occupied` and
+`blocks_ground`, the every-open-way scenes shared by both tests
+(`WaterScenes`), a test of which pieces hold water back, a minimum of
+measured edges per edit scene, dead code and stale docs.
+
+Verified (headless, no game start), on the tree with work package 4:
+`test_terrain_v6.gd` 45 checks, `test_water_model.gd` 66 checks,
+`test_water_fit.gd` 23 checks (seeds 1, 2 and 3 at 9 x 9 chunks and the
+eight edit scenes), 0 failures each; before the review fixes the wide run
+(17 x 17 chunks per seed plus the edit scenes) was clean too. The fit suite
+needs about four minutes of CPU; under the load of other sessions' renders
+it ran 24 minutes and past the 480 s limit of `tools/check.py`, which is a
+limit of wall time (the suite itself passed).
+
+Owed when game starts are allowed again: before/after captures of the
+cascades for the user, the moved-water captures (tufts, sand, ash, snow) for
+the cover and props session, the mob check in every cover at the phase end.
+
+## Work package 4: water leftovers without a game start (2026-10-02)
+
+The parts of the water list that can be verified headless (the look parts
+need captures and wait for the user's word, see the open points):
+
+- **Stream water slows to 85 %** (user 2026-10-01): `WorldGait` gait
+  `brook` for flowing stream water (a generated stream that still carries
+  open water, not lava, not frozen, not dried by the water model; a course
+  of the model), while the body stands in it (the banks inside a stream
+  cell and a plate over the water lie higher). Plain clips, with splashes
+  and rings at the water's surface (`FootstepDust`), the catalogue's
+  shallow-water step `sfx_step_water`. Gait `stream` (stream cells at lake
+  level, wade clip) slows to 85 % too.
+- **Plunge pools under stacked falls** (`TerrainStreams._basins`,
+  `FALL_STEPS`): falls of 0.5 m or more in cells one after the other that
+  drop 1 m only together end in a plunge pool like one tall fall (a tall
+  fall has its own pool; the stack starts anew below it). On the developer
+  seeds about 13, 10 and 2 more pools within 13 x 13 stream regions;
+  `test_terrain_v6.gd` checks them (`_stacks`).
+- **A lake freezes as a whole** (the open point "square ice patches"):
+  whether a lake cell is ice came from the snow climate of its own natural
+  height, so a mountain lake at the snow line froze cell by cell. Now the
+  climate at the height of the water's surface decides
+  (`TerracedWorldGenerator.Field.frozen`, `frost`), and where the cold ends
+  inside a lake the mesher draws the ice's edge along the smooth frost line
+  between the cells (`TerrainContourField` "frost",
+  `TerrainContourWater._part`: a second clip of the lake's polygon): no ice
+  over open water any more (the two surfaces overlapped by about 1.5 m at
+  the same height), no stepped edge. A beach forms only beside open water.
+  Seen in top views of the meshes (seed 2 at 320 / 604, seed 1 at 240 / 800).
+
+A second Sonnet review read the changes since the first one (the fixes and
+this package): the collision is bit for bit as before, no loop without
+bound, no recursion through the frost margin. Fixed after it: a stream bed
+frozen with its lake is no brook, the stack rule above, the exact division
+of a partly frozen lake, shared helpers (`mark_around`, `_column_at`,
+`StructureLayer._is`, one `frozen`), the named `NO_FIELD`.
+
+Not done here, they need captures: clear water with normal maps, the fill
+animation, crust and steam where lava meets water, ponds in desert (oasis)
+and snow (frozen).

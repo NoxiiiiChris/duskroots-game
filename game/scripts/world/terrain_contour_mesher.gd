@@ -96,11 +96,20 @@ var stream_zone := {}
 var lake_zone := {}
 var wet := false
 ## The water model of the edits (TerrainWater.window): column -> Vector4i of
-## the courses' water, and the generator stream cells whose water is gone.
+## the courses' water, and the generator stream cells whose water is gone;
+## the cells round the courses (TerrainContourStream.flow_zone: their water
+## follows the samples, so these cells are always contoured).
 var flows := {}
 var dry := {}
-## A course's column as a stream cell (TerrainContourStream.fine_at).
+var flow_zone := {}
+## The cells where the model's water may run out as a film
+## (TerrainContourStream.film_zone).
+var film_zone := {}
+## A course's column as a stream cell (fine_info).
 var _fine := {}
+## The corner samples of the marching triangle being emitted (empty in a
+## uniform cell): TerrainContourStream.band_bed reads them.
+var band_corners: Array = []
 
 ## `cells`: Vector2i -> generator cell dictionary covering this chunk plus at
 ## least one ring (three for exact seams). `edits`: see `columns` (with the
@@ -125,11 +134,13 @@ static func create(source: Dictionary, seed: int, edits: Dictionary = {}, water:
 	mesher.flows = water.get("columns",{})
 	mesher.dry = water.get("dry",{})
 	mesher.stream_zone = TerrainContourStream.zone(source)
-	mesher.stream_zone.merge(TerrainContourStream.flow_zone(mesher.flows))
+	mesher.flow_zone = TerrainContourStream.flow_zone(mesher.flows)
+	mesher.film_zone = TerrainContourStream.film_zone(mesher.flow_zone,mesher.dry)
+	mesher.stream_zone.merge(mesher.flow_zone)
 	mesher.lake_zone = TerrainContourStream.zone(source,true)
 	return mesher
 
-## A course's column as a stream cell (TerrainContourStream.fine_at),
+## A course's column as a stream cell (TerrainContourStream._course),
 ## memoised: its cell's biome, its flow, its liquid.
 func fine_info(column: Vector2i, value: Vector4i) -> Dictionary:
 	var cached: Variant = _fine.get(column)
@@ -161,12 +172,13 @@ static func merge(source: Dictionary) -> Dictionary:
 ## Cells an edit of `changed` columns can alter (for dirty rebuilds).
 static func reach_cells(changed: Array) -> Dictionary:
 	var result := {}
-	for column: Vector2i in changed:
-		var home := Vector2i(floori(column.x/float(CELL_COLUMNS)),floori(column.y/float(CELL_COLUMNS)))
-		for dy in range(-1,2):
-			for dx in range(-1,2):
-				result[home+Vector2i(dx,dy)] = true
+	for column: Vector2i in changed: mark_around(result,Vector2i(floori(column.x/float(CELL_COLUMNS)),floori(column.y/float(CELL_COLUMNS))))
 	return result
+
+## Marks a cell and its eight neighbours in `cells` (cell -> true).
+static func mark_around(cells: Dictionary, cell: Vector2i) -> void:
+	for dy in range(-1,2):
+		for dx in range(-1,2): cells[cell+Vector2i(dx,dy)] = true
 
 func _build(only: Array = []) -> void:
 	for y in range(cy,cy+8):
@@ -176,8 +188,10 @@ func _build(only: Array = []) -> void:
 			piece = {"surfaces":{},"floor":PackedVector3Array(),"steps":PackedVector3Array(),"walls":PackedVector3Array(),"falls":[]}
 			pieces[at] = piece
 			wet = stream_zone.has(at)
+			band_corners = []
 			var info := fields.cell(at)
-			if fields.edited_cells.has(at):
+			if flow_zone.has(at): _contour_cell(at)
+			elif fields.edited_cells.has(at):
 				if not _flat_interior(at,info): _contour_cell(at)
 			elif not _uniform(at,info):
 				_contour_cell(at)
@@ -258,7 +272,8 @@ func _contour_cell(at: Vector2i) -> void:
 			var b := fields.sample_at(base+Vector2i(i+1,j))
 			var c := fields.sample_at(base+Vector2i(i+1,j+1))
 			var d := fields.sample_at(base+Vector2i(i,j+1))
-			# Alternate the diagonal so contours do not lean one way.
+			# Alternate the diagonal so contours do not lean one way
+			# (TerrainContourField.triangle_at reads the same triangles).
 			if (i+j)%2==0:
 				_triangle([a,b,c])
 				_triangle([a,c,d])
@@ -267,6 +282,7 @@ func _contour_cell(at: Vector2i) -> void:
 				_triangle([b,c,d])
 
 func _triangle(corners: Array) -> void:
+	band_corners = corners
 	if not _flat_triangle(corners[0],corners[1],corners[2]): _bands(corners)
 	var lava := _lava_flood(corners)
 	TerrainContourWater.lake(self,corners,"water",not lava)
@@ -295,8 +311,8 @@ func _lava_flood(corners: Array) -> bool:
 func _flat_triangle(a: Dictionary, b: Dictionary, c: Dictionary) -> bool:
 	var level := int(a.level)
 	if int(b.level)!=level or int(c.level)!=level: return false
-	var flood_level := maxi(maxi(int(a.flood_level),int(b.flood_level)),int(c.flood_level))
-	if level==flood_level: return false
+	# Ground a pool of flood water may cover is split along its shore (_bands).
+	if level<=maxi(maxi(int(a.flood_level),int(b.flood_level)),int(c.flood_level)): return false
 	var above := mini(mini(_above(a,level),_above(b,level)),_above(c,level))
 	var y := float(level)*STEP
 	var ga := fields.g(a,above) if above<NO_ABOVE else -FAR
@@ -305,7 +321,7 @@ func _flat_triangle(a: Dictionary, b: Dictionary, c: Dictionary) -> bool:
 	var rims := Vector3(_rim(fields.g(a,level)),_rim(fields.g(b,level)),_rim(fields.g(c,level)))
 	var feet := Vector3(_foot(ga),_foot(gb),_foot(gc))
 	var reals := Vector3(_rim(fields.g(a,level-1)),_rim(fields.g(b,level-1)),_rim(fields.g(c,level-1)))
-	_top_triangle(Vector3(a.point.x,y,a.point.y),Vector3(b.point.x,y,b.point.y),Vector3(c.point.x,y,c.point.y),level,rims,feet,reals,level<flood_level)
+	_top_triangle(Vector3(a.point.x,y,a.point.y),Vector3(b.point.x,y,b.point.y),Vector3(c.point.x,y,c.point.y),level,rims,feet,reals)
 	return true
 
 ## A top's distance to an edge (m) from the field of the level that ends
@@ -368,14 +384,15 @@ func _bands(corners: Array) -> void:
 		if part.size()>=3:
 			var y := float(levels[band])*STEP
 			var fields_at := Vector3i(1+band if band>0 else own_low,2+band if band<levels.size()-1 else own_above,reals+band)
-			# Ground under flood water takes the lake-bed look. At the lake
-			# level itself (the beach a trench cuts through) only the part the
-			# flood water covers does, so the mouth shows no sand bar.
-			if int(levels[band])==flood_level:
+			# Ground under flood water takes the lake-bed look: the part the
+			# flood water covers (at the lake level itself, the beach a trench
+			# cuts through, the mouth shows no sand bar; lower ground beside a
+			# pool stays dry ground, and a stream on it keeps its water).
+			if int(levels[band])<=flood_level:
 				for covered: bool in [true,false]:
 					_band_top(clip(part,own_above+1,covered),y,fields_at,int(levels[band]),covered)
 			else:
-				_band_top(part,y,fields_at,int(levels[band]),int(levels[band])<flood_level)
+				_band_top(part,y,fields_at,int(levels[band]),false)
 		if band>0: walls.append([1+band,float(levels[band-1]),float(levels[band])])
 	TerrainContourWalls.build(self,polygon,walls,float(low),corners)
 
@@ -478,17 +495,18 @@ static func _top_u(level: int, bed: bool) -> float:
 ## One top triangle straight into the piece's packed arrays (_flat_triangle;
 ## no per-triangle Arrays): the same output as _top_polygon over three
 ## points with emit_full's geometric normal and winding, so the three must
-## change together. `rims`, `feet` and `reals` per corner.
-func _top_triangle(p0: Vector3, p1: Vector3, p2: Vector3, level: int, rims: Vector3, feet: Vector3, reals: Vector3, bed: bool) -> void:
+## change together. `rims`, `feet` and `reals` per corner. Never flooded
+## ground (_flat_triangle).
+func _top_triangle(p0: Vector3, p1: Vector3, p2: Vector3, level: int, rims: Vector3, feet: Vector3, reals: Vector3) -> void:
 	var tone := Color.WHITE.darkened(shade(level))
 	var key := "top:blend"
-	if not bed and not fields.columns.is_empty():
+	if not fields.columns.is_empty():
 		var centre := Vector2.ZERO
 		centre += Vector2(p0.x,p0.z)
 		centre += Vector2(p1.x,p1.z)
 		centre += Vector2(p2.x,p2.z)
 		key = _top_surface(centre/TRIANGLE,level)
-	var u := _top_u(level,bed)
+	var u := _top_u(level,false)
 	var winding := (p2-p0).cross(p1-p0)
 	var n := winding.normalized()
 	if n.dot(Vector3.UP)<0.0: n = -n
@@ -534,7 +552,7 @@ func _top_triangle(p0: Vector3, p1: Vector3, p2: Vector3, level: int, rims: Vect
 	faces.append(p0)
 	faces.append(p1)
 	faces.append(p2)
-	if wet and not bed: TerrainContourStream.water(self,p0,p1,p2,level,feet)
+	if wet: TerrainContourStream.water(self,p0,p1,p2,level,feet)
 
 ## The piece's vertex arrays of surface `key` (created on first use).
 func _surface(key: String) -> Dictionary:

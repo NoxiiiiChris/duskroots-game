@@ -108,7 +108,7 @@ func _ready() -> void:
 	authority.ceiling = builds.terrain_ceiling
 	water = TerrainWater.create(runtime.generator,authority.natural,edits)
 	water.blocked = structures.blocks_ground
-	water.blockers = structures.solid_columns
+	water.blockers = structures.dam_columns
 	authority.liquids = water
 	water.solve_all()
 	runtime.water = water

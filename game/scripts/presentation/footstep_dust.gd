@@ -23,7 +23,7 @@ const SPLASH_COOLDOWN_S := 1.0
 ## Wading and trudging (user 2026-09-30): stronger splashes and water rings
 ## per step in water, rings now and then while standing in it, snow or mud
 ## kicked up per trudging step. Gaits come from Player.gait.
-const WATER_GAITS := ["wade","stream","pond","swim"]
+const WATER_GAITS := ["wade","stream","brook","pond","swim"]
 const WADE_SPLASH_SCALE := 1.8
 const WADE_RIPPLE_SCALE := 1.0
 const TRUDGE_KICK_SCALE := 0.5
@@ -34,8 +34,9 @@ const SURFACE_LIFT := 0.02
 const RIPPLE_IDLE_SECONDS := 1.1
 const RIPPLE_IDLE_SCALE := 0.6
 ## Gaits with their own step sound instead of the surface's (wading at a lake
-## shore, a swimming stroke), and the sound of staying on the spot in them.
-const GAIT_STEP_SOUNDS := {"wade":&"sfx_step_wade","swim":&"sfx_step_swim"}
+## shore, a step in a brook's shallow water, a swimming stroke), and the
+## sound of staying on the spot in them.
+const GAIT_STEP_SOUNDS := {"wade":&"sfx_step_wade","brook":&"sfx_step_water","swim":&"sfx_step_swim"}
 const GAIT_IDLE_SOUNDS := {"swim":&"sfx_step_tread"}
 const WATER_COLOUR := Color("4f8fd0")
 const RIPPLE_COLOURS := [Color("a8d4f0"),Color("e6f4fa")]
@@ -101,10 +102,12 @@ func _physics_process(delta: float) -> void:
 	if wading: _ripple(at,WADE_RIPPLE_SCALE)
 	elif gait=="trudge": particles.emit("chunks",at,colours,TRUDGE_KICK_SCALE,-along*TRUDGE_KICK_BACK)
 
-## A water ring at the surface round `at`.
+## A water ring at the surface round `at` (a brook's lies over the bed the
+## player stands on).
 func _ripple(at: Vector3, scale: float) -> void:
 	var level: float = app.player.water_level
-	particles.emit("ripple",Vector3(at.x,(at.y if is_nan(level) else level)+SURFACE_LIFT,at.z),RIPPLE_COLOURS,scale)
+	if is_nan(level): level = app.player.global_position.y+TerrainContourStream.LIFT if app.player.gait=="brook" else at.y
+	particles.emit("ripple",Vector3(at.x,level+SURFACE_LIFT,at.z),RIPPLE_COLOURS,scale)
 
 func _idle_ripples(gait: String, feet: Vector3, delta: float) -> void:
 	_ripple_wait -= delta

@@ -12,14 +12,19 @@ extends RefCounted
 ##     old bed dries, unless the course comes back to it or another source's
 ##     water joins it there (it then runs on as generated).
 ##   * Dug pits fill from a stream or a fall up to their rim (the lowest
-##     column round them), then the water flows on from there.
+##     column round them), then the water flows on from there; a pit never
+##     fills higher than the ground its water came over (it stands level
+##     with that and the water takes its other ways).
 ##   * Channels dug from a lake carry its water: a lake is an unlimited source
 ##     at its level (it never drops); a pit joined to it fills to its level, a
-##     channel down to lower ground carries a stream (a lake gate).
+##     channel down to lower ground carries a stream (a lake gate). The
+##     ground level with the lake stays its dry shore.
 ##   * No damming: filled ground turns the water to the next lowest way;
 ##     where there is none the course ends in a puddle, as the generator's
 ##     streams end in a hollow.
-##   * Solid building pieces count as high ground (`blocked`).
+##   * Walls and plates count as high ground (`blocked`; doors, windows,
+##     stairs and the home core with them); fences and furniture stand in
+##     the water (user 2026-10-02).
 ##   * Lava follows the same rules (user 2026-09-30: "wie Wasser, überall");
 ##     a liquid ends where it meets the other still flowing.
 ## Every source (a diverted trace, a lake gate) is solved from the terrain
@@ -53,8 +58,9 @@ const NONE := Vector2i(2147483647,2147483647)
 const HIGH := 2147483647
 ## Source keys of lake gates (TerrainStreams keys the traces).
 const GATE_PREFIX := "g"
-## A solid piece or plate within this many steps above a column's ground
-## blocks it (the `blocked` hook's caller, StructureAuthority).
+## A plate or a wall-like piece within this many steps above a column's
+## ground holds the water back (StructureLayer.blocks_ground, the `blocked`
+## hook).
 const BLOCK_STEPS := 1
 ## A source is solved at most this often in one update (its dependencies run
 ## downhill; more would mean a tie on a flat).
@@ -63,9 +69,9 @@ const RESOLVE_ROUNDS := 4
 var generator: TerracedWorldGenerator
 var natural: TerrainNaturalField
 var edits: TerrainEdits
-## (column: Vector2i, ground: int) -> bool: a solid building piece stands on
-## the column's ground; () -> Array of the columns that may hold one (every
-## source near them is solved at a load).
+## (column: Vector2i, ground: int) -> bool: a wall or plate stands on the
+## column's ground (StructureLayer.blocks_ground); () -> Array of the columns
+## that may hold one (every source near them is solved at a load).
 var blocked := func(_column: Vector2i, _ground: int) -> bool: return false
 var blockers := func() -> Array: return []
 ## The composed state: column -> Vector4i (see above), and the generator
@@ -79,9 +85,9 @@ var lava_columns := 0
 ## The generator's field of the current solve (TerrainWaterCourse reads it).
 var field: TerracedWorldGenerator.Field
 ## source key -> {columns, dry (its trace's cells), cells (the 2 m cells its
-## course read), joins (stream cells its water joins), ends (how its courses
-## ended), lava, and its definition: trace (the TerrainStreams record) or
-## gate ({columns, level})}.
+## course read), joins (stream cells its water joins), ends (the ways its
+## courses ended, each kind once), lava, and its definition: trace (the
+## TerrainStreams record) or gate ({columns, level})}.
 var _sources := {}
 ## Indexes, each -> {source key: true}: 2 m cell read, column held, trace
 ## cell dried, stream cell joined, cell of a source's trace.
@@ -249,7 +255,7 @@ func at(column: Vector2i) -> Variant:
 	return columns.get(column)
 
 ## How every source's courses ended (source key -> [TerrainWaterCourse.END_*,
-## ...]; tests and review tools).
+## ...], each kind once; tests and review tools).
 func ends() -> Dictionary:
 	var result := {}
 	for key: String in _sources: result[key] = _sources[key].ends
@@ -345,8 +351,8 @@ func _trace_source(trace: Dictionary) -> Dictionary:
 		var upstream := {}
 		for k in range(index): upstream[cells[k]] = true
 		var bed := field.level(start.x,start.y)
-		var course := TerrainWaterCourse.run(self,_bed_columns(start,bed),bed,{"lava":lava,"lake":TerrainEdits.NO_WATER,"own":own,"upstream":upstream},result)
-		var until := cells.size() if int(course.rejoin)<0 else int(course.rejoin)
+		var rejoin := TerrainWaterCourse.run(self,_bed_columns(start,bed),bed,{"lava":lava,"lake":TerrainEdits.NO_WATER,"own":own,"upstream":upstream},result)
+		var until := cells.size() if rejoin<0 else rejoin
 		for k in range(index+1,until):
 			if own.has(cells[k]) and _joined(cells[k],key):
 				until = k
