@@ -8,7 +8,9 @@ game camera's elevation (35.26 deg) from the front, orthographic, 4x
 supersampled. Passes per prop: albedo (texture colour as emission), light
 (white clay under the sun), depth (near = white), normal (camera space, the
 sprite normal map), up (world normal z, for biome caps) and, on crystal
-rocks, crystal (planar prism facets).
+rocks, crystal (planar prism facets). Reworked trees (tree_look.py) add
+toplight (white clay under a sun from the upper left) and take their crown
+look from there.
 
 Binding look "C+" (user 2026-09-27, for ALL props, also future ones): world
 pixel art at 24 px per metre that reads hand-drawn and fits Duskroot. The
@@ -111,6 +113,10 @@ CRYSTAL_PART_SHARE = 0.3  # facet share of a loose part that makes it crystal
 # so pine skirts and willow curtains stay walk-past.
 TRUNK_BAND = 0.05
 TRUNK_MAX_SHARE = 0.45
+# Light of the light pass: the sun's rotation (XYZ euler, degrees), its energy
+# and the ambient strength. A job's "top_light" (tree_look.TOP_LIGHT) adds a
+# second light pass in the same format.
+PROP_LIGHT = {"sun_deg": (40.0, 0.0, -35.0), "energy": 1.6, "ambient": 0.12}
 # Ground contact (user 2026-09-27: props looked pasted on): pixels whose
 # surface lies below FOOT_M get no outline towards the ground and one tone
 # darker (contact occlusion); rock pixels below BOUNCE_M pick up the colour
@@ -215,9 +221,13 @@ def split_index(name: str) -> int:
 
 
 def jobs_from_sources() -> list[dict]:
+    import tree_look
     jobs = []
     for i, (height, _) in TREES.items():
-        jobs.append({"set": "trees", "object": f"trees_{i:02d}", "category": "tree", "height": height})
+        job = {"set": "trees", "object": f"trees_{i:02d}", "category": "tree", "height": height}
+        if tree_look.look_of(i):
+            job["top_light"] = tree_look.TOP_LIGHT
+        jobs.append(job)
     index = json.loads((REPO / "art/blender/props/rocks_bushes/source/rocks_bushes_split.json").read_text())
     for entry in index["objects"]:
         i = split_index(entry["id"])
@@ -366,7 +376,7 @@ def blender_main(jobs: list[dict], out: Path) -> None:
     world = bpy.data.worlds.new("ambient")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.12
+    ambient = world.node_tree.nodes["Background"].inputs["Strength"]
     scene.world = world
 
     def data_material(name: str):
@@ -424,8 +434,6 @@ def blender_main(jobs: list[dict], out: Path) -> None:
     cl.new(attribute.outputs["Fac"], ce.inputs["Color"])
 
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
-    sun.data.energy = 1.6
-    sun.rotation_euler = (math.radians(40), 0, math.radians(-35))
     scene.collection.objects.link(sun)
     camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     camera.data.type = "ORTHO"
@@ -435,6 +443,11 @@ def blender_main(jobs: list[dict], out: Path) -> None:
 
     loaded: dict[str, list] = {}
     meta = {}
+
+    def shine(light: dict) -> None:
+        sun.rotation_euler = [math.radians(angle) for angle in light["sun_deg"]]
+        sun.data.energy = light["energy"]
+        ambient.default_value = light["ambient"]
 
     def render(name: str, override, raw: bool) -> None:
         bpy.context.view_layer.material_override = override
@@ -464,6 +477,7 @@ def blender_main(jobs: list[dict], out: Path) -> None:
                 obj.hide_render = True
         target = bpy.data.objects[job["object"]]
         target.hide_render = False
+        shine(PROP_LIGHT)
         hang = sink = 0.0
         if "yaw_deg" in job:
             # Metric model (furniture_props.py): its pivot on the origin, turned
@@ -514,6 +528,9 @@ def blender_main(jobs: list[dict], out: Path) -> None:
         name = job.get("render_name", job["object"])
         render(f"{name}_albedo", None, False)
         render(f"{name}_light", clay, False)
+        if "top_light" in job:
+            shine(job["top_light"])
+            render(f"{name}_toplight", clay, False)
         render(f"{name}_depth", depth, True)
         render(f"{name}_normal", normal, True)
         render(f"{name}_up", up, True)
@@ -589,7 +606,7 @@ def load_passes(name: str, size: int, folder: Path = BUILD):
     albedo colour and the mean of every data pass."""
     from PIL import Image
     raw = {}
-    for key in ("albedo", "light", "depth", "normal", "up", "height", "crystal"):
+    for key in ("albedo", "light", "toplight", "depth", "normal", "up", "height", "crystal"):
         path = folder / f"{name}_{key}.png"
         raw[key] = Image.open(path).convert("RGBA").load() if path.exists() else None
     n = SUPERSAMPLE
@@ -606,6 +623,7 @@ def load_passes(name: str, size: int, folder: Path = BUILD):
             k = len(samples)
             info = {"albedo": best,
                     "light": sum(luma(raw["light"][s]) for s in samples) / k / 255.0,
+                    "toplight": sum(luma(raw["toplight"][s]) for s in samples) / k / 255.0 if raw["toplight"] else None,
                     "depth": max(raw["depth"][s][0] for s in samples) / 255.0,
                     "normal": tuple(sum(raw["normal"][s][i] for s in samples) / k / 255.0 * 2 - 1 for i in range(3)),
                     "up": sum(raw["up"][s][0] for s in samples) / k / 255.0,
@@ -889,7 +907,7 @@ def post(jobs: list[dict], partial: bool = False) -> None:
     """`partial` (--only): the built props cannot share out the biome weights among
     themselves, so their catalogue entries keep the weights and the place they have
     (a prop the catalogue does not know yet needs a full build for its weights)."""
-    from PIL import Image
+    import tree_look
     meta = json.loads((BUILD / "render.json").read_text())
     RUNTIME.mkdir(parents=True, exist_ok=True)
     registry = json.loads(REGISTRY.read_text())
@@ -912,7 +930,8 @@ def post(jobs: list[dict], partial: bool = False) -> None:
         px = load_passes(name, info["size"])
         i = split_index(name)
         category = job["category"]
-        if category == "tree" and i not in NO_BARK_TREES:
+        look = tree_look.look_of(i) if category == "tree" else None
+        if category == "tree" and i not in NO_BARK_TREES and (look or {}).get("bark", True):
             bark(px)
         depth = depth_fields(px, info, job["height"])
         if category == "rock":
@@ -920,8 +939,11 @@ def post(jobs: list[dict], partial: bool = False) -> None:
         else:
             caps = [None]
         for cap in caps:
-            art, crystal = stylise(px, info["size"], info["depth_m"], cap, name, category, GLOW.get(job.get("id")),
-                                   job["height"])
+            if look:
+                art, crystal = tree_look.stylise(px, info["size"], info["depth_m"], job["height"], look), set()
+            else:
+                art, crystal = stylise(px, info["size"], info["depth_m"], cap, name, category, GLOW.get(job.get("id")),
+                                       job["height"])
             foot = {p for p, v in px.items() if v["height"] * job["height"] < FOOT_M}
             final, normal, mask, box = outline_and_crop(art, px, crystal, foot)
             if category == "trace":

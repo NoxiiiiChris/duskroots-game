@@ -560,6 +560,27 @@ loose parts and would change the crystal mask. The sink is recorded per
 sprite in `provenance.json` as `seat_sink_m`. Only the category rock is
 seated (bushes, trees and Ancient traces are not).
 
+Tree look (2026-10-02, `tree_look.py`, `world_props.py`): the ten reworked
+trees (`bp_tree_00`, `01`, `02`, `03`, `04`, `08`, `09`, `10`, `17`, `18`) take
+their tones from a light of their own instead of the props' nearly frontal sun
+(`PROP_LIGHT`). A job with `"top_light"` renders an extra light pass
+`<name>_toplight` with `tree_look.TOP_LIGHT` (a sun from the upper left,
+steeper than `PROP_LIGHT`); `load_passes` reads it as the optional key
+`"toplight"`, and `post()` calls `tree_look.stylise` for a tree listed in
+`tree_look.REWORKED` (`LOOKS` holds the per-tree values, `look_of` resolves
+them). Broadleaf crowns get clear clumps (light on top, dark underneath, dark
+gaps, light at the upper left to dark at the lower right, a wide five-tone
+ramp); conifers get the calmer variant (more lights, hardly any hue swing) and
+skip the bark rule `world_props.bark`. Trunk and roots keep the C+ look with
+the frontal light. A reworked tree needs a full build, because of the top
+light pass; `--post-only` works only while that pass exists in
+`build/props/world`. The ten trees were rebuilt in place (same ids, backup in
+`~/Desktop/Duskroot_Archive/2026-10-02_trees_before_rework/`):
+
+```text
+python3 tools/blender_pixel/props/world_props.py build --only trees_00,trees_01,trees_02,trees_03,trees_04,trees_08,trees_09,trees_10,trees_17,trees_18
+```
+
 `build --only a,b` keeps the biome weights (`biomes`, `crystal_elements`) and
 the list position of the catalogue's existing entries; before, a partial
 build shared the weights out among the built props only. A prop the catalogue

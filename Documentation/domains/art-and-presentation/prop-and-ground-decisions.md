@@ -244,12 +244,16 @@ rows lower, the footprints within 1 cm); biome weights and order are
 unchanged. Backup of the old sprites, registry and provenance with
 `SHA256SUMS`: `~/Desktop/Duskroot_Archive/2026-10-02_rocks_before_seat/`.
 
-**Open checks (user released the three game starts on 2026-10-02; they run
-when the machine load allows, results are added then, none has run yet):**
-the prop stage size check of the seated rocks (factor 1 ± 0.15), the stone
-cover check of them (`capture_cover_props.gd`, `COVER_BIOMES=stone`), and
-the owed paving capture on main's code (`capture_cover_mobs.gd`,
-`COVER_BIOME=snow COVER_PAVING=1`).
+**Checks (user released the three game starts on 2026-10-02).** The prop
+stage size check ran (`game/tests/capture_prop_stage.gd`, tag `seated_rocks`):
+all seven seated rock models read factor 1.00 (ok; limit 1 ± 0.15). Still
+open: the stone cover check of them (`capture_cover_props.gd`,
+`COVER_BIOMES=stone`) and the owed paving capture on main's code
+(`capture_cover_mobs.gd`, `COVER_BIOME=snow COVER_PAVING=1`); both are queued
+and so far hit the 10 s world start fail-safe under machine load, so no result
+exists yet. `capture_prop_stage.gd` now keeps its window always on top like
+the other capture tools (a background window stops drawing on macOS and the
+run stalled).
 
 **`bp_bush_44` (user 2026-10-02).** The seat step does not help a leafy
 plant: bush 44 measured 9.6 cm before and 8.6 cm after in a mockup, and all
@@ -257,8 +261,10 @@ six bushes measure 6.7-12.3 cm because their leaves spread over the ground.
 Bush 44 failed the stone cover check only because it is the only bush on
 stone, where the cover is 2-4 px pebbles. Decision: remove `bp_bush_44`
 completely and model and texture a new bush in Blender in its place (own
-model, mockup first; its look and its biomes are asked). Not built yet; bush
-44 stays in the game until its replacement is approved.
+model, mockup first). Decided on 2026-10-02: the replacement is a berry bush,
+a dense low bush with orange berries as in the forest benchmark (mockup
+first); `bp_bush_44` leaves the game with that swap, not before. Not built
+yet.
 
 **Leftover.** A stale unused file pair `bp_crystal_50_{bare,snow}_crystal.png`
 exists in the runtime props folder; crystal 50 has no crystal mask in the
@@ -302,6 +308,92 @@ build-up; 17 is restless; 05 has grey blotches in the crown; the bare trees
 - Mockups first: one conifer and one broadleaf tree are shown before the
   rest is built. Approved trees are replaced as new reviewed versions with a
   dated backup.
+
+### 2026-10-02 — Tree rework: cause of the old look
+
+The old tree sprites took their tones from the props' nearly frontal sun
+(`PROP_LIGHT`), so a crown had hardly any light and dark of its own and the
+tone steps fell like noise: the crowns read speckled. The bark rule
+(`world_props.bark`: dull greens in the lower 42 % of the tree turn bark brown)
+coloured the conifers' lower boughs brown.
+
+### 2026-10-02 — Tree rework: the new look (user decision on mockups)
+
+The user chose on mockups on 2026-10-02 ("2 für Laub, 3 für Nadel"):
+
+- **Broadleaf trees:** clear clumps. Every leaf clump is light on top and dark
+  underneath, with dark gaps between the clumps, and the whole crown runs from
+  light at the upper left to dark at the lower right. Two to three leaf
+  colours per crown with a wide five-tone ramp.
+- **Conifers:** the calmer variant, with more lights and hardly any hue swing
+  (the needles stay teal); they skip the bark rule.
+- Rejected: variant 1 ("lebhaft", the old texturing with volume, restless).
+  A leaf-scale pattern in screen space was tried and dropped (it reads as
+  stripes).
+
+### 2026-10-02 — Tree rework: implementation
+
+New module `tools/blender_pixel/props/tree_look.py` (tables `LOOKS` and
+`REWORKED`, `look_of`, `stylise`). `world_props.py` renders an extra light
+pass `<name>_toplight` for a job with `"top_light"` (`tree_look.TOP_LIGHT`: a
+sun from the upper left, steeper than the props' sun `PROP_LIGHT`);
+`load_passes` reads it as the optional key `"toplight"`, and `post()` uses
+`tree_look.stylise` for a reworked tree.
+
+A leaf pixel's light is the clump light (the top light mixed with the
+surface's up-facing share) mixed with the crown's form (the blurred depth of
+the crown as an envelope, rounded towards the silhouette, lit from the upper
+left). Trunk and roots keep the C+ look with the frontal light, darkened in
+the crown's shadow.
+
+Per-tree values: the blossom trees 08 and 09 have hardly any hue swing (pink
+would turn salmon, white cream); 10 and 17 are damped (no neon greens); 18
+keeps the pale rune on its trunk (`crown_from`); 02 and 09 keep white as a
+material of its own ("snow"). A reworked tree needs a full build (the top
+light pass); `--post-only` works only while that pass exists in
+`build/props/world`.
+
+### 2026-10-02 — Tree rework: result
+
+The user approved all ten before/after sheets on 2026-10-02 ("Passt soweit
+alles"). Rebuilt in place under the same ids: `bp_tree_00`, `01`, `02`, `03`,
+`04`, `08`, `09`, `10`, `17`, `18`. Silhouette, size, anchor, normal map and
+catalogue entries are unchanged; only the sprites' colours and the hashes in
+`provenance.json` changed. Backup of the old sprites, registry and provenance
+with `SHA256SUMS`: `~/Desktop/Duskroot_Archive/2026-10-02_trees_before_rework/`.
+Review pictures: `artifacts/tree-rework/` (not tracked). Not yet seen in the
+game (no game start for it yet).
+
+### 2026-10-02 — Tree rework: next steps and decisions
+
+- **Turns.** The user wants the trees rendered from several positions so that
+  forests have more variety ("du kannst die Bäume auch gerne aus
+  verschiedenen Positionen rendern um dort für Wälder etc. mehr Möglichkeiten
+  zu haben"). They are built with the turn mechanism of the world props
+  branch (`yaw_deg` render jobs, `_r<k>` ids, `"mirror": false` entries picked
+  by the scatter's ordinary weighted pick; weights count per turn). Open: how
+  many turns, and whether turned trees stop being mirrored.
+- **New self-modelled trees** (05 birch, 15 and 16 bare trees, slim conifers,
+  young trees, charred stumps, a palm, the pink weeping tree, the blue-green
+  egg-shaped tree) and the berry bush build on the world props branch's model
+  kit (`model_kit.py`, `prop_sets.py`). The user decided that the world props
+  branch (`claude/funny-meitner-fd2c73`) goes into main first; this queue then
+  merges main and builds on it. The word for that merge is given in the world
+  props session.
+- **`bp_bush_44`** is replaced by the berry bush (see above) and leaves the
+  game with that swap.
+- **Forest composition** stays the second package after the sprites.
+- **Crystal rocks in the ash fields** (reported by the world props session;
+  the user decided it there on 2026-10-02: "Flammen Element passt für das
+  Aschebiome und die Kristalle"): they take the flame element. To be applied
+  with this queue's next reviewed rock build after the world props branch is
+  in main (the catalogue field `crystal_elements` gains ash).
+- **Peer review** (read-only, 2026-10-02): the world props branch at
+  `f2d89164` was reviewed from the cover side, no blocker. Three points (the
+  paving measurement counting tufts in front of the near rim, a flat prop's
+  footprint offset, an unnamed tilt bound) were sent and, per that session,
+  fixed in `e5fa8196`. Still owed from that session: the stone foot numbers
+  of the 20 bare rubble variants, the control runs and the prop stage factor.
 
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 

@@ -295,9 +295,31 @@ and list order. The seven models were rebuilt with user approval (same ids,
 backup `~/Desktop/Duskroot_Archive/2026-10-02_rocks_before_seat/`). Seat check
 of all 210 rock and ruin sprites: 150 seated, 60 to check, 0 hang; of the 17:
 13 seated, 4 to check (`bp_rock_49`, `bp_rock_52`, moss and swamp: leaves at
-the rim). Open (released game starts, not run yet): prop stage size check,
-stone cover check (`capture_cover_props.gd`, `COVER_BIOMES=stone`), paving
-capture (`capture_cover_mobs.gd`, `COVER_BIOME=snow COVER_PAVING=1`). User
+the rim). Prop stage size check passed (`capture_prop_stage.gd`, tag
+`seated_rocks`: all seven models factor 1.00). Open (released game starts,
+queued, so far hit the 10 s world start fail-safe under load): stone cover
+check (`capture_cover_props.gd`, `COVER_BIOMES=stone`), paving capture
+(`capture_cover_mobs.gd`, `COVER_BIOME=snow COVER_PAVING=1`). User
 decisions: `bp_bush_44` is replaced by a new self-modelled bush (not built
 yet); the tree rework follows right after, before the basalt and slag props.
 Details: `Documentation/domains/art-and-presentation/prop-and-ground-decisions.md`.
+
+## Ten trees re-rendered with a new crown look (2026-10-02, props queue)
+
+The old tree sprites took their tones from the props' nearly frontal sun, so
+crowns read speckled, and the bark rule coloured the conifers' lower boughs
+brown. New module `tools/blender_pixel/props/tree_look.py` (`LOOKS`,
+`REWORKED`, `look_of`, `stylise`); `world_props.py` renders an extra light
+pass `<name>_toplight` (`tree_look.TOP_LIGHT`, a sun from the upper left) for
+a job with `"top_light"`. Look chosen by the user on mockups ("2 für Laub, 3
+für Nadel"): broadleaf trees with clear light-on-top, dark-underneath clumps
+and a wide five-tone ramp, conifers calmer with hardly any hue swing and no
+bark rule. `bp_tree_00`, `01`, `02`, `03`, `04`, `08`, `09`, `10`, `17`, `18`
+were rebuilt in place after the user approved all ten before/after sheets
+("Passt soweit alles"); silhouette, size, anchor, normal map and catalogue
+entries are unchanged (backup `~/Desktop/Duskroot_Archive/2026-10-02_trees_before_rework/`).
+Not yet seen in the game. Next: turns for all trees (open: how many, and
+whether turned trees stop being mirrored), the new self-modelled trees and the
+berry bush (replacing `bp_bush_44`) after the world props branch is in main,
+forest composition as the second package. Details:
+`Documentation/domains/art-and-presentation/prop-and-ground-decisions.md`.

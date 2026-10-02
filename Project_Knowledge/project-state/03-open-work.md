@@ -16,12 +16,20 @@ what is open right now.
     chest look, batches 3-4, world props, final UI art for the placeholder
     icons), basalt and slag props for A4.9, seating the 17 existing rock
     sprites (seated 2026-10-02 by a seat step in `world_props.py`, 0 hang;
-    open: the prop stage size check, the stone cover check and the owed
-    paving capture, three released game starts), the tree rework (A4.9,
-    user 2026-10-02: some of the 20 trees re-rendered and re-textured, forests
-    and clearings; the audit and the user's scope decisions are in
-    `prop-and-ground-decisions.md`), the replacement of `bp_bush_44` by a new
-    self-modelled bush (user 2026-10-02, mockup first), the stale unused
+    the prop stage size check passed with factor 1.00; open: the stone cover
+    check and the owed paving capture, two released game starts that so far
+    hit the 10 s world start fail-safe under load), the tree rework (A4.9,
+    user 2026-10-02: ten trees, `bp_tree_00`, `01`, `02`, `03`, `04`, `08`,
+    `09`, `10`, `17`, `18`, re-rendered with a new crown look and approved,
+    not yet seen in the game; left: turns for all trees (open: how many,
+    whether turned trees stop being mirrored), the new self-modelled trees
+    after the world props branch is in main, forest composition as the second
+    package; the audit and decisions are in `prop-and-ground-decisions.md`),
+    the replacement of `bp_bush_44` by a berry bush (user 2026-10-02, a dense
+    low bush with orange berries, mockup first; bush 44 leaves with the swap),
+    the ash fields' crystal rocks taking the flame element (reported by the
+    world props session, applied with the next reviewed rock build after that
+    branch is in main), the stale unused
     `bp_crystal_50_{bare,snow}_crystal.png` files to clean up, the replacement
     of the remaining tile-pack assets with own art before A9, ruins as Blender
     props;

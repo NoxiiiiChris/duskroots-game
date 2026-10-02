@@ -6,7 +6,7 @@
         156,
         139
       ],
-      "sha256": "11c65ea4ba0ecee125ea0e4278ad8dcb5b58fc7da448cdce8f06a0d172c01cb0",
+      "sha256": "3ff9a19690a75d9b1e9ce4a28f79c52a96f0cdd7d3cfbabdcfe4626b4e7c6629",
       "height_m": 6.0
     },
     "bp_rock_07_moss": {
@@ -87,7 +87,7 @@
         134,
         175
       ],
-      "sha256": "c6b6b0f93405c2cacb8534962b1c637c6f389f69809970469c6dc4486c5baefe",
+      "sha256": "b840b9f1c2cb7236361bd5024329e26c50fd593f464eeccf424062aab1fb8493",
       "height_m": 8.0
     },
     "bp_tree_01": {
@@ -96,7 +96,7 @@
         114,
         143
       ],
-      "sha256": "0d33c7d556ed900078d070c10f9e25a63d9a6f7c67284e230707e13f79702864",
+      "sha256": "32bcfe1428c82c56611f4a0a64c88c0d093dd685d58f1f0c606fd5aab8b7f82c",
       "height_m": 6.5
     },
     "bp_tree_02": {
@@ -105,7 +105,7 @@
         118,
         154
       ],
-      "sha256": "677045765ec095740cb313767c732499b92e905c04b620ca92e16b36790f6ba9",
+      "sha256": "234ede2df1d11d4c04a4fffed2823cda265a12d8ecb63ea2d8884ba7e4d659be",
       "height_m": 7.0
     },
     "bp_tree_04": {
@@ -114,7 +114,7 @@
         144,
         127
       ],
-      "sha256": "ca7d6cc16326c82a56fe21a29a5ed7e1d1537f44c1e3241e425f881673220689",
+      "sha256": "446fd83b581e7f5dc1c9750c9b669893383c52a03ce5f17a03bc59d04dfd67e0",
       "height_m": 6.0
     },
     "bp_tree_05": {
@@ -150,7 +150,7 @@
         111,
         107
       ],
-      "sha256": "ddb108924b79fbbc5a21c5c121cd448f4ae353fab5535a38baf063e37d44e740",
+      "sha256": "2522e40e1fd8844439d7b44ed9c3b9634bca39681d9a370ae0f9094e3875f817",
       "height_m": 5.0
     },
     "bp_tree_09": {
@@ -159,7 +159,7 @@
         112,
         108
       ],
-      "sha256": "0733ffab2b7622b033fa9f55808776dd057ca11ee633a7b986836ef0a2e6e7bc",
+      "sha256": "ad93c2e9f953249c0ca07c317f312d53b64a709e6cc2f0649eb801aa9c1d2b60",
       "height_m": 5.0
     },
     "bp_tree_10": {
@@ -168,7 +168,7 @@
         123,
         120
       ],
-      "sha256": "eafaa20ea0d0c8fcb2bf3495867543b4b09cd163e5cc0ebd1337a6c52df236a9",
+      "sha256": "14bd35193a5b29d361cf6a24413f9144a84e1f8ce47122d7ff08002564e4fae8",
       "height_m": 5.5
     },
     "bp_tree_11": {
@@ -231,7 +231,7 @@
         138,
         166
       ],
-      "sha256": "a5461bfbbf740ec67fa630a15ce57d1a051b0df668ff80de4ac71d14bf61fb90",
+      "sha256": "cbc0f3e6af37c428901d8779a0120142901a0b15960ed7791391f0234ce33f81",
       "height_m": 6.5
     },
     "bp_tree_18": {
@@ -240,7 +240,7 @@
         152,
         155
       ],
-      "sha256": "a60dbf3762bef590a8e5315c69d3985e95f6242177c7f2a77f6f2bc52fca622a",
+      "sha256": "30968c91969018613da74868f1f958227dba84729e06934e4089a8fa13323cbd",
       "height_m": 6.5
     },
     "bp_tree_19": {
