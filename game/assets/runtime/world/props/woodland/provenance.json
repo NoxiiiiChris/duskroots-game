@@ -1,0 +1,519 @@
+{
+  "tool": "tools/blender_pixel/props/tree_props.py",
+  "look": "C+ (user 2026-09-27)",
+  "px_per_metre": 24,
+  "source": "art/blender/props/woodland/source/woodland_split.glb",
+  "source_sha256": "06220d66f2748a069a8bff7ac94252096f735d9f8fd70ddd841bf143cecaee67",
+  "assets": {
+    "wood_conifer_slim_a_r0": {
+      "object": "woodland_conifer_slim_a",
+      "yaw_deg": 0.0,
+      "size": [
+        81,
+        165
+      ],
+      "sha256": "5329ab01540f12e8aa150315669e5b64322ee806c23c6f96bc9c9802e553f702",
+      "height_m": 8.034
+    },
+    "wood_conifer_slim_a_r1": {
+      "object": "woodland_conifer_slim_a",
+      "yaw_deg": 120.0,
+      "size": [
+        78,
+        167
+      ],
+      "sha256": "943e0d8c3747d043b912158b00ae246b07820f78559cadb3ce757ab4365fc6ca",
+      "height_m": 8.034
+    },
+    "wood_conifer_slim_a_r2": {
+      "object": "woodland_conifer_slim_a",
+      "yaw_deg": 240.0,
+      "size": [
+        77,
+        168
+      ],
+      "sha256": "ff009a62163fd925025e8df22a5a756cbde0ad404b94367885afde3d009918d7",
+      "height_m": 8.034
+    },
+    "wood_conifer_slim_b_r0": {
+      "object": "woodland_conifer_slim_b",
+      "yaw_deg": 0.0,
+      "size": [
+        65,
+        134
+      ],
+      "sha256": "cfb15d617a217069e9bd26d35afb2297c4c70565643222cfc776d6c07c7d905e",
+      "height_m": 6.386
+    },
+    "wood_conifer_slim_b_r1": {
+      "object": "woodland_conifer_slim_b",
+      "yaw_deg": 120.0,
+      "size": [
+        68,
+        133
+      ],
+      "sha256": "f0214c721d8b0e880339107a8c735e99ea256789b4d78bd2381c118708badfb0",
+      "height_m": 6.386
+    },
+    "wood_conifer_slim_b_r2": {
+      "object": "woodland_conifer_slim_b",
+      "yaw_deg": 240.0,
+      "size": [
+        67,
+        135
+      ],
+      "sha256": "7460c621c3fbc06417ce5f16dee7738277a098726222951a6d7502d7e4b4461d",
+      "height_m": 6.386
+    },
+    "wood_conifer_young_r0": {
+      "object": "woodland_conifer_young",
+      "yaw_deg": 0.0,
+      "size": [
+        52,
+        77
+      ],
+      "sha256": "9ae30ca6c64a57f13ea01734ac63fe5d80f26ed5dadd6dfe1a772734c40f6c8b",
+      "height_m": 3.502
+    },
+    "wood_conifer_young_r1": {
+      "object": "woodland_conifer_young",
+      "yaw_deg": 120.0,
+      "size": [
+        51,
+        76
+      ],
+      "sha256": "8e1a4cd70ed2b72d9464ed9bee0d280e369ebd0e94cc7148e210bad1553fe6d2",
+      "height_m": 3.502
+    },
+    "wood_conifer_young_r2": {
+      "object": "woodland_conifer_young",
+      "yaw_deg": 240.0,
+      "size": [
+        54,
+        77
+      ],
+      "sha256": "845b9503019cc8ed00afc261a5dafe94937aefef710048618c5d6ff66e52e9ad",
+      "height_m": 3.502
+    },
+    "wood_broadleaf_round_a_r0": {
+      "object": "woodland_broadleaf_round_a",
+      "yaw_deg": 0.0,
+      "size": [
+        125,
+        150
+      ],
+      "sha256": "98cc9913157087f4e22d5ac72012ead96be2871dad2cba2ab111ebdea3db8a3b",
+      "height_m": 6.138
+    },
+    "wood_broadleaf_round_a_r1": {
+      "object": "woodland_broadleaf_round_a",
+      "yaw_deg": 120.0,
+      "size": [
+        122,
+        148
+      ],
+      "sha256": "f5e64eabd6b798305c86e3d5628f5db10325d6ce8ac159e46ca35910a3ffd199",
+      "height_m": 6.138
+    },
+    "wood_broadleaf_round_a_r2": {
+      "object": "woodland_broadleaf_round_a",
+      "yaw_deg": 240.0,
+      "size": [
+        121,
+        148
+      ],
+      "sha256": "d1e7d43dc4b9bef2a32437c2ce32cc99be6ed276d8bae5a2e377acb0d9e00b70",
+      "height_m": 6.138
+    },
+    "wood_broadleaf_oak_a_r0": {
+      "object": "woodland_broadleaf_oak_a",
+      "yaw_deg": 0.0,
+      "size": [
+        123,
+        134
+      ],
+      "sha256": "fdb65e37d1f3ba33fc240edf04fd778b856d3b9c7b6056de7bd96f488d37bf25",
+      "height_m": 4.837
+    },
+    "wood_broadleaf_oak_a_r1": {
+      "object": "woodland_broadleaf_oak_a",
+      "yaw_deg": 120.0,
+      "size": [
+        114,
+        133
+      ],
+      "sha256": "2695facc7a1f21bc6fca79105fa6d9ba531c2ad7e79f74bbf4d96f8ca2d10819",
+      "height_m": 4.837
+    },
+    "wood_broadleaf_oak_a_r2": {
+      "object": "woodland_broadleaf_oak_a",
+      "yaw_deg": 240.0,
+      "size": [
+        116,
+        132
+      ],
+      "sha256": "af990ac426e3c3e570e8b7a4131601cfcf0e6c9c7834dad848bf164b390de834",
+      "height_m": 4.837
+    },
+    "wood_broadleaf_young_r0": {
+      "object": "woodland_broadleaf_young",
+      "yaw_deg": 0.0,
+      "size": [
+        57,
+        76
+      ],
+      "sha256": "18d55d1c82928c164eee3887c05ce896afaefadd40dc02b350ed696d7b8773a2",
+      "height_m": 3.232
+    },
+    "wood_broadleaf_young_r1": {
+      "object": "woodland_broadleaf_young",
+      "yaw_deg": 120.0,
+      "size": [
+        57,
+        76
+      ],
+      "sha256": "a28890b8f45ad8f72373458da66fccab993798be5c02e46d85e3ad0969d82d79",
+      "height_m": 3.232
+    },
+    "wood_broadleaf_young_r2": {
+      "object": "woodland_broadleaf_young",
+      "yaw_deg": 240.0,
+      "size": [
+        59,
+        76
+      ],
+      "sha256": "1a0a143287d4574207a72117d90c2a47b4b9bc66deeeeb990d18cf94b0c87185",
+      "height_m": 3.232
+    },
+    "wood_birch_a_r0": {
+      "object": "woodland_birch_a",
+      "yaw_deg": 0.0,
+      "size": [
+        95,
+        140
+      ],
+      "sha256": "fa5136cc0ea42123a0ed63ce69aa3dcc4a803ece77dbba9a2641e821d41e86be",
+      "height_m": 6.543
+    },
+    "wood_birch_a_r1": {
+      "object": "woodland_birch_a",
+      "yaw_deg": 120.0,
+      "size": [
+        77,
+        142
+      ],
+      "sha256": "ea2b0868eab329245ab2ad8b0466dde3e7d83a3c758e878472f467748e82e818",
+      "height_m": 6.543
+    },
+    "wood_birch_a_r2": {
+      "object": "woodland_birch_a",
+      "yaw_deg": 240.0,
+      "size": [
+        75,
+        139
+      ],
+      "sha256": "c2557717591f2a193c253c68ec406c347461bea76b8f1a0c0c6454b1c2f0a59c",
+      "height_m": 6.543
+    },
+    "wood_egg_tree_r0": {
+      "object": "woodland_egg_tree",
+      "yaw_deg": 0.0,
+      "size": [
+        93,
+        134
+      ],
+      "sha256": "84171b374831c851374c5d748de67b81894a54a14920ea34b05f7c73aef15480",
+      "height_m": 5.825
+    },
+    "wood_egg_tree_r1": {
+      "object": "woodland_egg_tree",
+      "yaw_deg": 120.0,
+      "size": [
+        91,
+        131
+      ],
+      "sha256": "0bef602c86d8fdbe7835718d5c2747e72bf1cfe6c6397ed0fabe40807219e3e4",
+      "height_m": 5.825
+    },
+    "wood_egg_tree_r2": {
+      "object": "woodland_egg_tree",
+      "yaw_deg": 240.0,
+      "size": [
+        89,
+        130
+      ],
+      "sha256": "7dedb6429dba961a2fd1c3ab75f72b94ba7465a78605e62ca8ca0543b4232297",
+      "height_m": 5.825
+    },
+    "wood_weeping_a_r0": {
+      "object": "woodland_weeping_a",
+      "yaw_deg": 0.0,
+      "size": [
+        133,
+        131
+      ],
+      "sha256": "87a74e4acf13fb051622cba7e299223c5af6262965107f50d67c70a0b0e84059",
+      "height_m": 5.645
+    },
+    "wood_weeping_a_r1": {
+      "object": "woodland_weeping_a",
+      "yaw_deg": 120.0,
+      "size": [
+        95,
+        129
+      ],
+      "sha256": "962303c036fd96c8894db12152dda5445aad29fe2c9d86661b27d45bf070a1f9",
+      "height_m": 5.645
+    },
+    "wood_weeping_a_r2": {
+      "object": "woodland_weeping_a",
+      "yaw_deg": 240.0,
+      "size": [
+        109,
+        131
+      ],
+      "sha256": "b9b975dead912b9bfa763a14dc683a10a36ab7deaafbf612cb5403d2fb5eed72",
+      "height_m": 5.645
+    },
+    "wood_palm_a_r0": {
+      "object": "woodland_palm_a",
+      "yaw_deg": 0.0,
+      "size": [
+        103,
+        126
+      ],
+      "sha256": "b9d51cb94d242ca0b32fe26da3a1f52d943ab938a9d44154117c62f574cd4a95",
+      "height_m": 5.275
+    },
+    "wood_palm_a_r1": {
+      "object": "woodland_palm_a",
+      "yaw_deg": 120.0,
+      "size": [
+        98,
+        137
+      ],
+      "sha256": "3f4b1c70792b02aad4170da2ef97ed04b3e405abb1402a84536be7d706b1a728",
+      "height_m": 5.275
+    },
+    "wood_palm_a_r2": {
+      "object": "woodland_palm_a",
+      "yaw_deg": 240.0,
+      "size": [
+        102,
+        117
+      ],
+      "sha256": "2d45643c56da84c73f9556fb8ba6361eddae2a1babff9946615e58f658b234cd",
+      "height_m": 5.275
+    },
+    "wood_bare_a_r0": {
+      "object": "woodland_bare_a",
+      "yaw_deg": 0.0,
+      "size": [
+        91,
+        142
+      ],
+      "sha256": "5ba5cb2a1ae4d4b10066f1a1c661d39ded7ee13a9e30d1148383c5fe7e58157f",
+      "height_m": 5.275
+    },
+    "wood_bare_a_r1": {
+      "object": "woodland_bare_a",
+      "yaw_deg": 120.0,
+      "size": [
+        132,
+        113
+      ],
+      "sha256": "f889bea6a059436bb915bffa9f47fa23e01481666d98f5966b84c25871faf214",
+      "height_m": 5.275
+    },
+    "wood_bare_a_r2": {
+      "object": "woodland_bare_a",
+      "yaw_deg": 240.0,
+      "size": [
+        110,
+        123
+      ],
+      "sha256": "dbc920458b9fe3f64f4a95718ef08b64dba3f084449509b52576f6134c9a0c6c",
+      "height_m": 5.275
+    },
+    "wood_bare_b_r0": {
+      "object": "woodland_bare_b",
+      "yaw_deg": 0.0,
+      "size": [
+        38,
+        101
+      ],
+      "sha256": "d072a939d4018de74bc7fa92651e75d4ae82de0dd0d135c40a65883977f292fb",
+      "height_m": 3.776
+    },
+    "wood_bare_b_r1": {
+      "object": "woodland_bare_b",
+      "yaw_deg": 120.0,
+      "size": [
+        57,
+        90
+      ],
+      "sha256": "cdff720e118d1ff66c24df0821d11d561f43fc1000c085efad7824d0f0f3f976",
+      "height_m": 3.776
+    },
+    "wood_bare_b_r2": {
+      "object": "woodland_bare_b",
+      "yaw_deg": 240.0,
+      "size": [
+        74,
+        86
+      ],
+      "sha256": "32cca2213c45b3107bdc37121761de7eedc7e94496d4a3930963caa8d6629445",
+      "height_m": 3.776
+    },
+    "wood_charred_a_r0": {
+      "object": "woodland_charred_a",
+      "yaw_deg": 0.0,
+      "size": [
+        36,
+        74
+      ],
+      "sha256": "adb3206374339c766f15b5c197ac7c92efe0c2f418e5f0c9192e1e6cef9a9baa",
+      "height_m": 3.058
+    },
+    "wood_charred_a_r1": {
+      "object": "woodland_charred_a",
+      "yaw_deg": 120.0,
+      "size": [
+        34,
+        67
+      ],
+      "sha256": "7096270e986b3a6100467093d804e59c408862deb5a45fc09259db4938ad7ccb",
+      "height_m": 3.058
+    },
+    "wood_charred_a_r2": {
+      "object": "woodland_charred_a",
+      "yaw_deg": 240.0,
+      "size": [
+        32,
+        72
+      ],
+      "sha256": "885d3080e3a14eb70759a712811ebd1b14746813aa22d62e2e805cb293baaba4",
+      "height_m": 3.058
+    },
+    "wood_charred_b_r0": {
+      "object": "woodland_charred_b",
+      "yaw_deg": 0.0,
+      "size": [
+        32,
+        37
+      ],
+      "sha256": "f505c6c857616f5ff0b6dd2e1847eec961970df214ff40cebf1bd17bce84731c",
+      "height_m": 1.42
+    },
+    "wood_charred_b_r1": {
+      "object": "woodland_charred_b",
+      "yaw_deg": 120.0,
+      "size": [
+        28,
+        43
+      ],
+      "sha256": "05a7c829e9338ab4b9eb950802c8ab4584fa8f99b518479a35c246590d49e4e0",
+      "height_m": 1.42
+    },
+    "wood_charred_b_r2": {
+      "object": "woodland_charred_b",
+      "yaw_deg": 240.0,
+      "size": [
+        29,
+        36
+      ],
+      "sha256": "97e825bd114e01ac8eb54abab9f9431654245194ad3122c0a257c2c9bea4ca0b",
+      "height_m": 1.42
+    },
+    "wood_charred_c_r0": {
+      "object": "woodland_charred_c",
+      "yaw_deg": 0.0,
+      "size": [
+        35,
+        32
+      ],
+      "sha256": "b94a5eb90006684b72ce9f07a917039cf6bac6e44479581222b4ee9739419e93",
+      "height_m": 0.765
+    },
+    "wood_charred_c_r1": {
+      "object": "woodland_charred_c",
+      "yaw_deg": 120.0,
+      "size": [
+        31,
+        30
+      ],
+      "sha256": "21dd64da86e84332d6be74885d66d247b0bd5f4d65228873bf655c19ed48c403",
+      "height_m": 0.765
+    },
+    "wood_charred_c_r2": {
+      "object": "woodland_charred_c",
+      "yaw_deg": 240.0,
+      "size": [
+        34,
+        29
+      ],
+      "sha256": "2abef71a3e807f89a2c8a819b1b777e9cf867c194c420778dec9f57a809a2849",
+      "height_m": 0.765
+    },
+    "wood_berry_bush_a_r0": {
+      "object": "woodland_berry_bush_a",
+      "yaw_deg": 0.0,
+      "size": [
+        50,
+        39
+      ],
+      "sha256": "85e3b3bc9e2caad24cdeb09aac0f67914856982b197ab670247d955d0c63a1ca",
+      "height_m": 1.024
+    },
+    "wood_berry_bush_a_r1": {
+      "object": "woodland_berry_bush_a",
+      "yaw_deg": 120.0,
+      "size": [
+        48,
+        42
+      ],
+      "sha256": "a4132d97ad53119937bc510616e9bb4953dc48287bf0899f0af9e94e57f56d75",
+      "height_m": 1.024
+    },
+    "wood_berry_bush_a_r2": {
+      "object": "woodland_berry_bush_a",
+      "yaw_deg": 240.0,
+      "size": [
+        48,
+        39
+      ],
+      "sha256": "f3c049d2fbd890c3c3bae6e520e57f70f8d11276178899d965433649d6aabbb2",
+      "height_m": 1.024
+    },
+    "wood_berry_bush_b_r0": {
+      "object": "woodland_berry_bush_b",
+      "yaw_deg": 0.0,
+      "size": [
+        83,
+        46
+      ],
+      "sha256": "ba99e762d59a91726ff2938427e053138f735bb5bb9b8169a967229a105574f5",
+      "height_m": 1.19
+    },
+    "wood_berry_bush_b_r1": {
+      "object": "woodland_berry_bush_b",
+      "yaw_deg": 120.0,
+      "size": [
+        66,
+        55
+      ],
+      "sha256": "427d01b6886a452cebf9192379eb93dafc0c04164e5ab0b78d9736f821356f97",
+      "height_m": 1.19
+    },
+    "wood_berry_bush_b_r2": {
+      "object": "woodland_berry_bush_b",
+      "yaw_deg": 240.0,
+      "size": [
+        65,
+        56
+      ],
+      "sha256": "d44cbc734f777eb833787878e2cfea85ef1c76b11e93a4ab2d952093ad63d17e",
+      "height_m": 1.19
+    }
+  }
+}

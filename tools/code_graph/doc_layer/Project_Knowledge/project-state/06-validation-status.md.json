@@ -1,159 +1,103 @@
 {
  "source": "Project_Knowledge/project-state/06-validation-status.md",
- "sha256": "f9a3f9c6935b4e4890c696077e8af99d0d85f2c6682fc8c29c66824d4ff3674c",
- "summary": "Dated log of what was verified for A4.5, A4.7 and the locomotion rework (suites, captures, measurements, reviews) and what the checks do and do not cover.",
+ "sha256": "9d98bfbc4e2dd3cedbdbd203a3972cb023add0ce4c284e72f026f3bf03f0a5db",
+ "summary": "Dated log of what was verified how in phases A4.5, A4.7, world props batch 1, the terrain job queue fix and the Moosling locomotion rework, including the deferral of performance checks and the rebuilt lean tools/check.py.",
  "nodes": [
+  {
+   "label": "Test suites deleted and tools/check.py rebuilt lean",
+   "kind": "decision",
+   "line": 9,
+   "note": "Old suites deleted 2026-09-29; at the A4.7 phase end (2026-09-30, 98b7122d) check.py was rebuilt: Godot import, file audits, test_terrain_v6.gd; it guards the terrain only, each later phase adds its own tests."
+  },
   {
    "label": "Phase A4.5",
    "kind": "phase",
    "line": 3,
-   "note": "Review captures checked at native and zoomed scale on 2026-09-29; last suites green before their deletion; follow-ups on the prop stage presets."
+   "note": "Verified by 17 review captures (capture_a45_review.gd) at native and zoomed scale on 2026-09-29; last suites passed before deletion."
   },
   {
    "label": "Phase A4.7",
    "kind": "phase",
-   "line": 9,
-   "note": "Terrain v6 phase: verified 2026-09-29/30 by generator maps, cliff shots, connected water, landmarks, stone moss and water rework; user approved water, moss and landmark look."
+   "line": 14,
+   "note": "Terrain v6: generator maps for seeds 1-3, cliff shots, connected water, landmarks (reachability survey 41/55/67 % within 30 m); phase end test_terrain_v6 41/41 checks green; user approved water and stone moss."
   },
   {
-   "label": "Old test suites deleted 2026-09-29",
-   "kind": "decision",
-   "line": 9,
-   "note": "All old test suites were deleted on 2026-09-29; each later phase adds its own tests."
-  },
-  {
-   "label": "check.py rebuilt lean at A4.7 phase end",
-   "kind": "decision",
-   "line": 10,
-   "note": "2026-09-30: tools/check.py rebuilt lean as Godot import, the file audits and test_terrain_v6; it guards the terrain only, each later phase adds its own tests."
-  },
-  {
-   "label": "Terrain v6 test",
-   "kind": "tool",
-   "line": 12,
-   "note": "Headless test_terrain_v6: 41 checks on seeds 1-3 (determinism, edit limit, open spawn, streams downhill with plunge pools and end basins, no dry cell level with a neighbouring bed, mouths kept, streams reach lakes)."
-  },
-  {
-   "label": "Performance deferred to final test before alpha release",
-   "kind": "decision",
-   "line": 65,
-   "note": "User deferred performance after the A4.7 check: no checks of frame rate, edit latency or world start during development; one final test before the alpha release (documented in performance.md)."
-  },
-  {
-   "label": "60 fps floor missed at A4.7 phase end",
-   "kind": "open_question",
-   "line": 55,
-   "note": "2026-09-30 check: frame time 18-21 ms at 1280x800; shadows cost ~8 ms; shadow atlas size dominates; resolution-independent frame time; main thread waits 68-76 % in the GL timestamp query."
-  },
-  {
-   "label": "World start deadline 10 s",
-   "kind": "rule",
-   "line": 28,
-   "note": "World start is checked against a 10 s deadline (measured 3.1-8.5 s across A4.5/A4.7 checks); under heavy machine load the 10 s fail-safe tripped on some first attempts."
-  },
-  {
-   "label": "Stone moss shader cost moved to final test",
-   "kind": "decision",
-   "line": 43,
-   "note": "The stone moss shader's performance cost moved to the final test before the alpha release (2026-09-30)."
-  },
-  {
-   "label": "Terrain job queue fix",
-   "kind": "feature",
-   "line": 69,
-   "note": "2026-09-30 fix/terrain-job-eviction: before, a lagging job queue gave freed lambda captures, script errors, untracked terrain bodies and 'Stale collision completion'; after, 0 of each and world READY in every run."
-  },
-  {
-   "label": "Sonnet code review per work package",
-   "kind": "rule",
-   "line": 29,
-   "note": "Work packages (A4.7 water, landmarks, the locomotion rework) had a Sonnet code review; findings were fixed or listed as follow-ups before the commit."
-  },
-  {
-   "label": "Prop stage",
-   "kind": "tool",
-   "line": 45,
-   "note": "capture_prop_stage.gd presets: furniture and world on factor 1 +/- 0.15, creatures on target heights (0.51/0.69/1.00/0.89/0.90/0.61 m); also used as pixel-identity baseline for the locomotion rework."
-  },
-  {
-   "label": "Landmarks approved by user",
-   "kind": "decision",
-   "line": 29,
-   "note": "Mountain landmarks on seeds 1-3 (reachability 41/55/67 % within 30 m) checked with capture_landmarks.gd; the user approved the landmark look (2026-09-29)."
-  },
-  {
-   "label": "Locomotion rework package",
+   "label": "World props batch 1",
    "kind": "phase",
+   "line": 45,
+   "note": "Ruins and nature fillers verified on the prop stage (factor 0.99-1.01), real-game site layouts and gate probe, survey over seeds 1-3, seat check 140 of 140 rubble sprites seated, three Sonnet reviews."
+  },
+  {
+   "label": "Performance deferred, 60 fps floor missed at A4.7 end",
+   "kind": "decision",
    "line": 89,
-   "note": "2026-10-02 shared foundation plus Moosling pilot, commit 76d1353b, approved by the user; planner self-check clean, scenario run in the real game without errors."
+   "note": "Phase-end check 2026-09-30: frame time 18-21 ms at 1280x800 (shadows ~8 ms); first performance-session findings; then the user deferred performance to a final test before the alpha release."
+  },
+  {
+   "label": "World start fail-safe 10 s",
+   "kind": "rule",
+   "line": 12,
+   "note": "World start measured 3.1-4.1 s on a quiet machine, up to 7.5-8.5 s under load, against the 10 s deadline."
+  },
+  {
+   "label": "Terrain job queue eviction fix",
+   "kind": "decision",
+   "line": 108,
+   "note": "fix/terrain-job-eviction (2026-09-30): after the fix 0 freed captures, 0 script errors, 0 untracked bodies and world READY in every stress run (headless and windowed, with 40 and 80 ms extra load)."
+  },
+  {
+   "label": "Locomotion rework verified: foundation and Moosling",
+   "kind": "decision",
+   "line": 128,
+   "note": "Planner self-check clean, planted foot drifts at most 0.1 mm in all 46 travel clips, only turn_left and turn_right changed after re-render; scenario run in the real game without errors; Sonnet code review findings fixed; check.py passed."
+  },
+  {
+   "label": "Stone steps on the plaza check",
+   "kind": "feature",
+   "line": 74,
+   "note": "Headless check on the gate site: GroundSurface is stone on the whole paved disc, plain gait and speed factor 1.0 on the plaza, stone puff colours."
+  },
+  {
+   "label": "No locomotion test in tools/check.py yet",
+   "kind": "open_question",
+   "line": 148,
+   "note": "check.py has no locomotion test of its own; it passed after merging main into the locomotion branch (terrain v6: 41 checks)."
   },
   {
    "label": "Moosling",
    "kind": "entity",
-   "line": 89,
-   "note": "Pilot creature of the locomotion rework: no slide in any clip, planted foot drifts at most 0.1 mm in all 46 travel clips."
-  },
-  {
-   "label": "Moosling turn clips corrected",
-   "kind": "decision",
-   "line": 94,
-   "note": "Review finding: the head kept turning through the turn clips; turn_left and turn_right fixed and approved by the user on 2026-10-02; the other 49 clips are hash-identical to the approved frames."
-  },
-  {
-   "label": "Locomotion rework has no test of its own",
-   "kind": "open_question",
-   "line": 108,
-   "note": "tools/check.py passes after merging main (import, file audits, terrain v6: 41 checks) but has no locomotion test."
-  },
-  {
-   "label": "Locomotion quality rule",
-   "kind": "rule",
-   "line": 91,
-   "note": "The rule the locomotion rework package realises: no slide, planted feet, clips meeting and looping."
+   "line": 128,
+   "note": "First figure of the locomotion rework, approved by the user 2026-10-02."
   }
  ],
  "edges": [
   {
-   "from": "Terrain v6 test",
-   "to": "check.py rebuilt lean at A4.7 phase end",
+   "from": "Test suites deleted and tools/check.py rebuilt lean",
+   "to": "Phase A4.7",
    "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 12
-  },
-  {
-   "from": "check.py rebuilt lean at A4.7 phase end",
-   "to": "Old test suites deleted 2026-09-29",
-   "relation": "supersedes",
    "confidence": "EXTRACTED",
    "line": 10
   },
   {
-   "from": "check.py rebuilt lean at A4.7 phase end",
-   "to": "Phase A4.7",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 9
-  },
-  {
-   "from": "check.py rebuilt lean at A4.7 phase end",
+   "from": "Test suites deleted and tools/check.py rebuilt lean",
    "to": "code:tools/check.py",
-   "relation": "implements",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 10
+   "line": 11
   },
   {
-   "from": "Terrain v6 test",
+   "from": "Test suites deleted and tools/check.py rebuilt lean",
    "to": "code:game/tests/test_terrain_v6.gd",
-   "relation": "implements",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 12
+   "line": 13
   },
   {
-   "from": "Terrain v6 test",
-   "to": "Phase A4.7",
-   "relation": "part_of",
+   "from": "Phase A4.7",
+   "to": "doc:Documentation/progress/alpha-a47-terrain.md",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 31
+   "line": 44
   },
   {
    "from": "Phase A4.5",
@@ -163,144 +107,81 @@
    "line": 3
   },
   {
-   "from": "Prop stage",
-   "to": "Phase A4.5",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 45
-  },
-  {
-   "from": "Performance deferred to final test before alpha release",
-   "to": "60 fps floor missed at A4.7 phase end",
-   "relation": "rationale_for",
-   "confidence": "EXTRACTED",
-   "line": 65
-  },
-  {
-   "from": "60 fps floor missed at A4.7 phase end",
-   "to": "Phase A4.7",
-   "relation": "part_of",
+   "from": "World props batch 1",
+   "to": "code:game/tests/capture_ruin_sites.gd",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 50
   },
   {
-   "from": "60 fps floor missed at A4.7 phase end",
-   "to": "doc:Documentation/progress/alpha-a47-terrain.md",
+   "from": "World props batch 1",
+   "to": "code:game/tests/capture_prop_stage.gd",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 58
+   "line": 46
   },
   {
-   "from": "Performance deferred to final test before alpha release",
-   "to": "doc:Documentation/progress/performance.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 68
-  },
-  {
-   "from": "Stone moss shader cost moved to final test",
-   "to": "Performance deferred to final test before alpha release",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 43
-  },
-  {
-   "from": "Stone moss shader cost moved to final test",
-   "to": "class:TerrainMoss",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 43
-  },
-  {
-   "from": "Stone moss shader cost moved to final test",
+   "from": "Performance deferred, 60 fps floor missed at A4.7 end",
    "to": "Phase A4.7",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 31
-  },
-  {
-   "from": "World start deadline 10 s",
-   "to": "Performance deferred to final test before alpha release",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 65
-  },
-  {
-   "from": "Terrain job queue fix",
-   "to": "Phase A4.7",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 69
-  },
-  {
-   "from": "Landmarks approved by user",
-   "to": "Phase A4.7",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 28
-  },
-  {
-   "from": "Sonnet code review per work package",
-   "to": "Phase A4.7",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 29
-  },
-  {
-   "from": "Sonnet code review per work package",
-   "to": "Locomotion rework package",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 105
-  },
-  {
-   "from": "Moosling",
-   "to": "Locomotion rework package",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 89
   },
   {
-   "from": "Moosling turn clips corrected",
-   "to": "Locomotion rework package",
-   "relation": "part_of",
+   "from": "Performance deferred, 60 fps floor missed at A4.7 end",
+   "to": "doc:Documentation/progress/performance.md",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 94
+   "line": 107
   },
   {
-   "from": "Moosling turn clips corrected",
+   "from": "World start fail-safe 10 s",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 12
+  },
+  {
+   "from": "Terrain job queue eviction fix",
+   "to": "Phase A4.7",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 108
+  },
+  {
+   "from": "Locomotion rework verified: foundation and Moosling",
    "to": "Moosling",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 94
+   "line": 128
   },
   {
-   "from": "Prop stage",
-   "to": "Locomotion rework package",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 101
-  },
-  {
-   "from": "Locomotion rework has no test of its own",
-   "to": "Locomotion rework package",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 108
-  },
-  {
-   "from": "Locomotion rework has no test of its own",
+   "from": "Locomotion rework verified: foundation and Moosling",
    "to": "code:tools/check.py",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 108
+   "line": 146
   },
   {
-   "from": "Locomotion rework package",
-   "to": "Locomotion quality rule",
-   "relation": "implements",
-   "confidence": "INFERRED",
-   "line": 91
+   "from": "No locomotion test in tools/check.py yet",
+   "to": "Locomotion rework verified: foundation and Moosling",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 148
+  },
+  {
+   "from": "Stone steps on the plaza check",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 74
+  },
+  {
+   "from": "Stone steps on the plaza check",
+   "to": "class:GroundSurface",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 75
   }
  ]
 }

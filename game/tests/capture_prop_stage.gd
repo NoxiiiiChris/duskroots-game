@@ -138,6 +138,8 @@ func _initialize() -> void:
 func run() -> void:
 	var entries := _entries()
 	root.size = VIEWPORT
+	# A background window stops drawing on macOS: keep this one on top.
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame

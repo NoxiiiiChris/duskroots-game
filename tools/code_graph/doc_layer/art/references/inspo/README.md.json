@@ -1,67 +1,73 @@
 {
  "source": "art/references/inspo/README.md",
- "sha256": "73eeb24348694dc1145bf8f9cf1fa4f0479fd585b0afa59120d76a3cd92e9053",
- "summary": "Index of the user's inspiration image folders (style references only, never shipped) and the roadmap items each one feeds.",
+ "sha256": "9393beb0055afaa9cdb1c076bf3ed583128680efa5e08973057bf28a1aecc413",
+ "summary": "Index of the user's inspiration reference folders (style references only, never shipped) and which phases or work each folder feeds.",
  "nodes": [
   {
-   "label": "Inspiration references are style references only, never shipped",
+   "label": "Inspiration references are style references only and never shipped",
    "kind": "rule",
-   "line": 4,
-   "note": "Everything built from them is adapted to the Duskroot look (C+ prop look); nothing is copied into the game; third-party images are never shipped."
-  },
-  {
-   "label": "C+ prop look",
-   "kind": "decision",
    "line": 5,
-   "note": "Binding look adapted from the inspiration references; see prop-and-ground-decisions.md."
-  },
-  {
-   "label": "Cliff and water inspiration",
-   "kind": "asset",
-   "line": 11,
-   "note": "terrain_cliffs/ (rounded rock bands, grass lip, mesa, pit wall, basalt cliff, second set 2026-09-29) and water_waterfalls/ feed A4.7 cliffs, streams and waterfalls."
+   "note": "Everything built from them is adapted to the Duskroot C+ prop look; nothing is copied into the game; third-party images are never shipped."
   },
   {
    "label": "Phase A4.7",
    "kind": "phase",
    "line": 11,
-   "note": "Terrain v6 cliffs, streams, waterfalls and landmarks use these references."
+   "note": "Terrain cliffs, waterfalls and ruins/monuments references feed A4.7 cliffs, streams and landmarks."
   },
   {
-   "label": "Furniture and chest inspiration",
+   "label": "Terrain cliffs references",
+   "kind": "asset",
+   "line": 11,
+   "note": "Cliff plateaus, a meadow mesa, a pit wall and a basalt cliff (second set 2026-09-29); used for A4.7 cliffs."
+  },
+  {
+   "label": "Water and waterfalls references",
+   "kind": "asset",
+   "line": 12,
+   "note": "Stepped waterfalls, teal water, stone bridge; used for A4.7 streams and waterfalls."
+  },
+  {
+   "label": "Ruins and monuments references",
+   "kind": "asset",
+   "line": 13,
+   "note": "Broken walls, pillars, portal gate, arch guide; used for A4.7 landmarks and world props batch 1 (shapes only, self-modelled)."
+  },
+  {
+   "label": "World props batch 1",
+   "kind": "phase",
+   "line": 13,
+   "note": "Fed by the ruins_monuments and props_rocks_foliage references (2026-10-01)."
+  },
+  {
+   "label": "Furniture interior references",
    "kind": "asset",
    "line": 14,
-   "note": "furniture_interior/ feeds A4.5 furniture batch 2; the user singled out the chest (2026-09-29)."
+   "note": "Iso room, tavern props, chest, signs, barrel; used for A4.5 furniture batch 2; the user singled out the chest (2026-09-29)."
   },
   {
-   "label": "Generated villages with NPCs scope",
+   "label": "Villages and market stalls scope",
    "kind": "open_question",
    "line": 15,
-   "note": "village_houses/ and market_stalls/ feed a generated village with NPCs; scope to be asked."
+   "note": "village_houses and market_stalls feed a generated village with NPCs; scope to be asked."
   },
   {
-   "label": "Biome inspiration set",
+   "label": "Props, rocks and foliage references",
    "kind": "asset",
-   "line": 23,
-   "note": "biomes/ holds 24 iso biome tiles (user 2026-09-29) used for the ash fields of the Glutkäfer (Firelands, Obsidian Wastes, Infernal, Sulfur Barrens) and every future biome."
+   "line": 17,
+   "note": "Rocks, crystals, bushes, plants, iso ground pieces, flower and bush sheet (2026-10-01), tree set and forest clearing benchmark (2026-10-02) for the tree rework."
   },
   {
-   "label": "Dämmerkodex",
-   "kind": "entity",
-   "line": 22,
-   "note": "codex/ holds a pixel BESTIARY book spread and creature cards (2026-09-29) as reference for the Dämmerkodex (alpha-plan 15.2)."
+   "label": "Tree rework (A4.9 art queue)",
+   "kind": "phase",
+   "line": 17,
+   "note": "Fed by the 2026-10-02 tree set reference and the forest clearing benchmark for how trees form forests and clearings."
   },
   {
-   "label": "Avatars",
-   "kind": "feature",
-   "line": 24,
-   "note": "avatars/ shows the eight avatar costumes on the player figure (nature, earth, water, flame, frost, sun, moon, star; user 2026-09-29), cracks glow in the force colour (alpha-plan 17)."
-  },
-  {
-   "label": "Creature inspiration for A7",
+   "label": "Creatures references",
    "kind": "asset",
    "line": 18,
-   "note": "creatures/ (elementals, skeletons, slimes) feeds A7 creatures."
+   "note": "Elementals, skeletons, slimes; used for A7 creatures."
   },
   {
    "label": "Phase A7",
@@ -70,68 +76,140 @@
    "note": "Creatures."
   },
   {
-   "label": "Ruins and monuments inspiration",
+   "label": "Items and icons references",
    "kind": "asset",
-   "line": 13,
-   "note": "ruins_monuments/ (broken walls, pillars, portal gate, arch guide) feeds A4.7 landmarks (ruins, stone circles, rift sites)."
+   "line": 19,
+   "note": "Gem and material icons; used for UI and matter memory."
+  },
+  {
+   "label": "Dungeons and caves references",
+   "kind": "asset",
+   "line": 20,
+   "note": "A dungeon map; used for A4.6 caves."
+  },
+  {
+   "label": "Effects references",
+   "kind": "asset",
+   "line": 21,
+   "note": "Spell and element effects; used for the rift tool and element effects."
+  },
+  {
+   "label": "Codex references",
+   "kind": "asset",
+   "line": 22,
+   "note": "A pixel BESTIARY book spread and creature cards (2026-09-29); used for the Daemmerkodex (alpha-plan section 15.2)."
+  },
+  {
+   "label": "Biomes references",
+   "kind": "asset",
+   "line": 23,
+   "note": "Fantasy Biomes: 24 iso terrain tiles (user 2026-09-29); used for the ash fields of the Glutkaefer (Firelands, Obsidian Wastes, Infernal, Sulfur Barrens) and every future biome."
+  },
+  {
+   "label": "Avatars references",
+   "kind": "asset",
+   "line": 24,
+   "note": "Eight avatar costumes on the player figure (nature, earth, water, flame, frost, sun, moon, star; user 2026-09-29); used for Avatars (alpha-plan section 17)."
   }
  ],
  "edges": [
   {
-   "from": "C+ prop look",
-   "to": "doc:Documentation/domains/art-and-presentation/prop-and-ground-decisions.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 6
-  },
-  {
-   "from": "Inspiration references are style references only, never shipped",
-   "to": "C+ prop look",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 5
-  },
-  {
-   "from": "Cliff and water inspiration",
+   "from": "Terrain cliffs references",
    "to": "Phase A4.7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 11
   },
   {
-   "from": "Ruins and monuments inspiration",
+   "from": "Water and waterfalls references",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Ruins and monuments references",
    "to": "Phase A4.7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 13
   },
   {
-   "from": "Creature inspiration for A7",
+   "from": "Ruins and monuments references",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Ruins and monuments references",
+   "to": "code:tools/blender_pixel/props/ruin_props.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Props, rocks and foliage references",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Props, rocks and foliage references",
+   "to": "Tree rework (A4.9 art queue)",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Props, rocks and foliage references",
+   "to": "code:tools/blender_pixel/props/flora_props.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Furniture interior references",
+   "to": "doc:Documentation/plan/base-and-housing.md",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 14
+  },
+  {
+   "from": "Creatures references",
    "to": "Phase A7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 18
   },
   {
-   "from": "Biome inspiration set",
-   "to": "Glutkäfer",
+   "from": "Villages and market stalls scope",
+   "to": "Phase A7",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 15
+  },
+  {
+   "from": "Inspiration references are style references only and never shipped",
+   "to": "Terrain cliffs references",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 5
+  },
+  {
+   "from": "Biomes references",
+   "to": "Glutkaefer",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 23
   },
   {
-   "from": "Dämmerkodex",
-   "to": "Inspiration references are style references only, never shipped",
-   "relation": "conceptually_related_to",
+   "from": "Codex references",
+   "to": "doc:Documentation/plan/qol.md",
+   "relation": "references",
    "confidence": "INFERRED",
    "line": 22
-  },
-  {
-   "from": "Avatars",
-   "to": "Inspiration references are style references only, never shipped",
-   "relation": "conceptually_related_to",
-   "confidence": "INFERRED",
-   "line": 24
   }
  ]
 }
