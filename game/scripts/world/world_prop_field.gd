@@ -95,7 +95,9 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 		world.queue_job("ruin",key,func() -> void:
 			var hit := _standing_hit(body,piece.x,piece.z)
 			if hit.is_empty(): return
-			body.add_child(WorldPropScatter.build(piece,hit.position.y))
+			var node := WorldPropScatter.build(piece,hit.position.y)
+			if piece.prop.crystal_mask!=null: node.add_to_group(RuinSites.GLOW_GROUP)
+			body.add_child(node)
 			_claim_prop_columns(key,piece))
 	# Ancient trace sites: only once their pipeline art is in the catalogue.
 	var trace := WorldRemnants.trace_candidate(world.runtime.seed,coord,_spacing_biome)

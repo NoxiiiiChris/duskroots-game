@@ -86,6 +86,7 @@ func run() -> void:
 			await CoverSpot.go(self,app,_stand(spots[name]))
 			print("  %s: standing ruin pieces %s" % [name,_standing(spots[name])])
 			await _shots("%s_%s" % [seed_text,name],WORLD_ZOOM)
+			print("  %s: hum loop %s" % [name,"on" if app.audio.is_looping(StringName(RuinSounds.LOOP_PREFIX+SpotLoops.slot_key(RuinSounds.HUM,0))) else "off"])
 	quit(0)
 
 func _freeze() -> void:

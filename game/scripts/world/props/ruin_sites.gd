@@ -29,6 +29,9 @@ extends RefCounted
 ## Ruins stand in every biome the catalogue gives a ruin cap
 ## (WorldPropCatalog.ruin_cap; the sprite pipeline refuses a biome without).
 const CATEGORY := "ruin"
+## Group of the standing pieces with glowing parts (rune glyphs, crystals:
+## a crystal mask); RuinSounds hums at the nearest one.
+const GLOW_GROUP := &"ruin_glow"
 ## Rendered turns per piece at most (ruin_props.YAWS: 45 degrees apart over
 ## half a turn, the other half shows the same sprites); a site or group
 ## stands in one of SITE_TURNS turns of 45 degrees.
