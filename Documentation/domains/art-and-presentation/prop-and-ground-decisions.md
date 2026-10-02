@@ -268,7 +268,10 @@ binding:
   package (cover density 0.0 there).
 - **Glow.** Rune glyphs and pedestal crystals glow in the element of the
   biome (the existing crystal mask and element tint of the prop shader; ash
-  glows in flame).
+  glows in flame). The ash fields' element is flame for the rocks' crystals
+  too (user 2026-10-02: "Flammen Element passt für das Aschebiome und die
+  Kristalle"; `world_props.BIOME_FORCE`): they take the tint with the props
+  queue's next build of the rocks.
 - **Protection.** Ruins are protected: the catalogue category `ruin` yields
   no matter, and every piece blocks terrain edits under its foot (the plaza
   under exactly its paved disc). Scattered props keep clear of the ruins,

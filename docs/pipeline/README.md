@@ -649,7 +649,7 @@ Biome guards (user 2026-10-02): the biome table `BIOMES` in
 `tools/tile_pack/catalog.py` names each biome's `ruin_cap` (a cap of
 `world_props.CAPS`) and its `cover_density` (0.0: no plants there);
 `prop_sets.py` refuses a build when a biome has no ruin cap or element
-(`prop_sets.FORCE`), or when a biome's cover density and its cover
+(`world_props.BIOME_FORCE`), or when a biome's cover density and its cover
 props disagree (checked before a whole-set build writes anything). The game
 reads the cap from the catalogue (`WorldPropCatalog.ruin_cap`).
 

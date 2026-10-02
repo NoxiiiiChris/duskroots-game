@@ -127,7 +127,7 @@ CAPS = {
 ROCK_CAPS = ["moss", "swamp", "snow", "sand", "bare"]
 CRYSTAL_GREYS = [(58, 62, 78), (104, 110, 128), (158, 166, 184), (206, 214, 228), (240, 244, 252)]
 BIOME_FORCE = {"grass": "nature", "grove": "nature", "forest": "nature", "swamp": "nature", "magic": "nature",
-               "stone": "earth", "beach": "water", "desert": "flame", "snow": "frost"}
+               "stone": "earth", "beach": "water", "desert": "flame", "snow": "frost", "ash": "flame"}
 
 # User decisions 2026-09-27: tree heights like the pack, tree biomes.
 TREES = {
