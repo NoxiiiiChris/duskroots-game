@@ -9,20 +9,21 @@ extends RefCounted
 ## cues ("cue:<id>") and his blows ("blow:<clip>") for the mix and the effects.
 
 const ANCIENT := "sylvaroth"
-## Per camera: ortho height (m; 19.2 / 11.52 / 7.2 show his texels at exactly
-## 3x / 5x / 8x), how far ahead of his feet the frame looks (screen metres
-## toward the camera: room for what his blows do to the ground) and how far up
-## his body (m).
+## Per camera: ortho height (m; 28.8 / 19.2 / 11.52 / 7.2 show his texels at
+## exactly 2x / 3x / 5x / 8x), how far ahead of his feet the frame looks
+## (screen metres toward the camera: room for what his blows do to the ground)
+## and how far up his body (m). The vista shows the trees round his glade.
 const CAMERAS := {
+	"vista":{"zoom":28.8,"ahead":2.0,"lift":2.0},
 	"wide":{"zoom":19.2,"ahead":2.5,"lift":2.0},
 	"hero":{"zoom":11.52,"ahead":0.5,"lift":2.8},
 	"chest":{"zoom":7.2,"ahead":0.0,"lift":4.1},
 }
 ## The light falls from dusk into night while he rises: minutes of the day
 ## over this many recorded frames.
-const MINUTE_FROM := 1070
-const MINUTE_TO := 1230
-const LIGHT_FRAMES := 1500
+const MINUTE_FROM := 1000
+const MINUTE_TO := 1210
+const LIGHT_FRAMES := 1800
 ## The invisible Rifthollow stands beside the Ancient's spot (screen metres:
 ## right, down), dropped from PLAYER_LIFT_M onto the ground.
 const PLAYER_ASIDE := Vector2(9.0,-3.0)
