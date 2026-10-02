@@ -17,9 +17,20 @@ extends RefCounted
 ## grows between).
 const ROCK_CORE := 0.5
 const TRUNK_CORE := 0.45
+## Share of a round footprint and of paving kept free: all of it.
+const WHOLE := 1.0
 ## Props this far outside a quadrant still shape its cover (stands reach
 ## across chunk borders).
 const PROP_REACH := 4.0
+## A prop's ground shapes are its CollisionShape3D children named with this
+## prefix (WorldPropScatter's "Footprint"; a gate's second leg "Footprint2"),
+## cylinders and boxes only.
+const FOOTPRINT_PREFIX := "Footprint"
+## Props whose footprint is paving lying on the ground (a ruin's plaza) join
+## this group. No cover grows through paving (user rule 2026-09-29 for built
+## floors, here for world props): no tuft, rim or layer on the footprint, no
+## tussock round the prop, and an actor on it stands in no cover.
+const PAVED_GROUP := "cover_paved"
 ## Stand zone (short grass round a low prop): past the base's half width
 ## and in front of its front edge.
 const STAND_MARGIN := 0.2
@@ -69,9 +80,7 @@ static func buckets(from: Vector2, size: float, solid_list: Array, stands: Array
 			for i in range(maxi(low.x,0),mini(high.x,cells-1)+1):
 				(result[j*cells+i][kind] as Array).append(element)
 	for solid: Array in solid_list:
-		var shape: Shape3D = solid[1]
-		var reach: float = (shape as CylinderShape3D).radius if shape is CylinderShape3D else Vector2((shape as BoxShape3D).size.x,(shape as BoxShape3D).size.z).length()*0.5
-		sorted.call(0,solid,(solid[0] as Transform3D).affine_inverse().origin,reach*float(solid[2]))
+		sorted.call(0,solid,(solid[0] as Transform3D).affine_inverse().origin,_reach(solid[1])*float(solid[2]))
 	for zone: Array in stands:
 		var stand: Dictionary = zone[1]
 		sorted.call(1,zone,zone[0],absf(float(stand.x))+float(stand.half)*(1.0+TUSSOCK_BACK)+STAND_MARGIN+absf(float(stand.front))+STAND_FRONT+STAND_BEHIND)
@@ -86,19 +95,62 @@ static func bucket_of(origin: Vector2, size: float, x: float, z: float) -> int:
 
 ## The ground kept free under the given props, in the chunk's space:
 ## [inverse transform, shape, share]. Trunk cores, rock box cores, bushes
-## nothing.
+## nothing; paved props are kept whole by paving().
 static func solids(props: Array, body: Node3D, catalog: WorldPropCatalog) -> Array:
 	var result: Array = []
 	var into := body.global_transform.affine_inverse()
 	for child: Node3D in props:
-		var footprint := child.get_node_or_null("Footprint") as CollisionShape3D
-		if footprint==null or footprint.shape==null: continue
-		var prop := catalog.by_id(str(child.get_meta("prop_id")))
-		var category := str(prop.get("category",""))
+		if child.is_in_group(PAVED_GROUP): continue
+		var shapes := footprints(child)
+		if shapes.is_empty(): continue
+		var category := str(catalog.by_id(str(child.get_meta("prop_id"))).get("category",""))
 		if category=="bush": continue
-		var share := TRUNK_CORE if category=="tree" else (1.0 if footprint.shape is CylinderShape3D else ROCK_CORE)
-		result.append([(into*child.global_transform*footprint.transform).affine_inverse(),footprint.shape,share])
+		for footprint: CollisionShape3D in shapes:
+			var share := TRUNK_CORE if category=="tree" else (WHOLE if footprint.shape is CylinderShape3D else ROCK_CORE)
+			result.append([(into*child.global_transform*footprint.transform).affine_inverse(),footprint.shape,share])
 	return result
+
+## A prop's ground shapes (FOOTPRINT_PREFIX).
+static func footprints(prop: Node) -> Array[CollisionShape3D]:
+	var result: Array[CollisionShape3D] = []
+	for child: Node in prop.get_children():
+		var footprint := child as CollisionShape3D
+		if footprint==null or not str(footprint.name).begins_with(FOOTPRINT_PREFIX): continue
+		if footprint.shape is CylinderShape3D or footprint.shape is BoxShape3D: result.append(footprint)
+	return result
+
+## The paving (PAVED_GROUP) that reaches the square area from `from` of
+## `span` m, as solids kept free whole, in the chunk's space. Read from the
+## group, not from props_near: a plaza is wider than PROP_REACH, and both
+## quadrants at a shared edge must see it.
+static func paving(tree: SceneTree, body: Node3D, from: Vector2, span: float) -> Array:
+	var result: Array = []
+	var into := body.global_transform.affine_inverse()
+	var area := Rect2(from,Vector2(span,span))
+	for prop: Node3D in _paved(tree):
+		for footprint: CollisionShape3D in footprints(prop):
+			var placed := prop.global_transform*footprint.transform
+			if area.grow(_reach(footprint.shape)).has_point(Vector2(placed.origin.x,placed.origin.z)): result.append([(into*placed).affine_inverse(),footprint.shape,WHOLE])
+	return result
+
+## True when a world position lies on paving (x/z only: paving lies on the
+## ground, so nothing stands above or below it).
+static func on_paving(tree: SceneTree, position: Vector3) -> bool:
+	for prop: Node3D in _paved(tree):
+		for footprint: CollisionShape3D in footprints(prop):
+			if _inside((prop.global_transform*footprint.transform).affine_inverse()*position,footprint.shape,WHOLE): return true
+	return false
+
+## The paved props that stand in the world (a dissolved prop is hidden).
+static func _paved(tree: SceneTree) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	for prop: Node in tree.get_nodes_in_group(PAVED_GROUP):
+		if prop is Node3D and (prop as Node3D).visible: result.append(prop)
+	return result
+
+## A shape's reach from its centre on the ground (m).
+static func _reach(shape: Shape3D) -> float:
+	return (shape as CylinderShape3D).radius if shape is CylinderShape3D else Vector2((shape as BoxShape3D).size.x,(shape as BoxShape3D).size.z).length()*0.5
 
 ## Props standing on the resident chunks round a quadrant (its own and its
 ## neighbours'), within PROP_REACH of it.
@@ -118,16 +170,18 @@ static func props_near(world: GeneratedWorld, origin: Vector2, size: float) -> A
 	return result
 
 ## True inside the free ground of a solid (cylinder or box, x/z only).
-static func inside_solid(solid_list: Array, point: Vector3) -> bool:
+static func inside_solid(solid_list: Array, point: Vector3, margin := 0.0) -> bool:
 	for solid: Array in solid_list:
-		var local: Vector3 = (solid[0] as Transform3D)*point
-		var shape: Shape3D = solid[1]
-		var share: float = solid[2] if solid.size()>2 else 1.0
-		if shape is CylinderShape3D:
-			if Vector2(local.x,local.z).length()<(shape as CylinderShape3D).radius*share: return true
-		elif shape is BoxShape3D:
-			var half := (shape as BoxShape3D).size*0.5*share
-			if absf(local.x)<half.x and absf(local.z)<half.z: return true
+		if _inside((solid[0] as Transform3D)*point,solid[1],solid[2],margin): return true
+	return false
+
+## True when a point in a shape's own space lies inside `share` of it grown
+## by `margin` metres (cylinder or box, x/z only).
+static func _inside(local: Vector3, shape: Shape3D, share: float, margin := 0.0) -> bool:
+	if shape is CylinderShape3D: return Vector2(local.x,local.z).length()<(shape as CylinderShape3D).radius*share+margin
+	if shape is BoxShape3D:
+		var half := (shape as BoxShape3D).size*0.5*share
+		return absf(local.x)<half.x+margin and absf(local.z)<half.z+margin
 	return false
 
 ## The props' contact shadows in the chunk's space: [inverse transform,
@@ -157,6 +211,8 @@ static func contact_shade(contact_list: Array, point: Vector3) -> float:
 static func stand_zones(props: Array, body: Node3D, catalog: WorldPropCatalog) -> Array:
 	var result: Array = []
 	for child: Node3D in props:
+		# Paving lies flat: no base to grow a tussock round.
+		if child.is_in_group(PAVED_GROUP): continue
 		var stand := stand_of(catalog.by_id(str(child.get_meta("prop_id"))),bool(child.get_meta("flip",false)))
 		if not stand.is_empty(): result.append([child.global_position-body.global_position,stand])
 	return result

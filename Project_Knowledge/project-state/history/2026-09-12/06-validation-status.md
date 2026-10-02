@@ -17,7 +17,7 @@ Curve math 107, headless spike 96 and projection math 209 checks. Final Mobile
 Compatibility `graphics-jqz5bvwp`: 404 checks / 24 known receiver failures only.
 Each archives 107 hash-verified files. GPU curve projection/restoration and
 unchanged-collision tests pass, not production curve/raster/shadow integration.
-[Full evidence and earlier failures](../../../../Documentation/rebaseline/R3-curve-presentation.md).
+[Full evidence and earlier failures](../../../../Documentation/archive/rebaseline/R3-curve-presentation.md).
 
 Eight forced input releases recover without changing player physics; Forward+
 also recovers one measured external action loss. All three final runs retain
@@ -36,7 +36,7 @@ unsnapped controls detect 7,019 changed-pixel occurrences. Actual player
 follow has zero floor misses and maximum observed correction 0.490366 px.
 Existing 93 runtime source/scene/data/registry/settings files match the prior
 R3 shadow checkpoint; 3,959 selected R0 baseline files remain unchanged.
-[Evidence and full ART-03 limits](../../../../Documentation/rebaseline/R3-render-backend-decision.md).
+[Evidence and full ART-03 limits](../../../../Documentation/archive/rebaseline/R3-render-backend-decision.md).
 
 ## R3 — measured shadow caster and roof cases
 
@@ -47,7 +47,7 @@ each. Compatibility `graphics-0jglops4`: 249 checks / 24 existing receiver
 failures, no new caster/roof failures. All 55 files per attempt hash-verified.
 LIGHT-02/03/04 now PASS their bounded geometric/pixel/collision scenarios;
 not production terrain, complete visual quality, cold-start or performance.
-[Exact scope and preserved failed attempts](../../../../Documentation/rebaseline/R3-render-backend-decision.md).
+[Exact scope and preserved failed attempts](../../../../Documentation/archive/rebaseline/R3-render-backend-decision.md).
 
 ## R3 — full Mobile/Forward+ graphical preservation
 
@@ -56,7 +56,7 @@ motion 272 and spike 139 = 606 checks / 136 fresh hash-verified files each.
 Attempts `graphics-xyzsbjmk` (Mobile) and `graphics-wmevczlb` (Forward+) under
 `artifacts/rebaseline/R3/`; Godot 4.5.2 / Metal / Apple M4. Selected image review
 is not exhaustive art approval. 3,959 R0 baseline hashes remain unchanged.
-[Backend evidence and next gates](../../../../Documentation/rebaseline/R3-render-backend-decision.md).
+[Backend evidence and next gates](../../../../Documentation/archive/rebaseline/R3-render-backend-decision.md).
 Production Compatibility remains unchanged and its known receiver test FAIL
 is not resolved by alternative-backend success. Performance, remaining visual
 cases, target hardware, multiplayer and export acceptance remain open.
@@ -79,7 +79,7 @@ Mobile/Metal graphics: 139 PASS, 27 fresh files in `graphics-r964n1t2`.
 Real camera/floor/visibility rays and bounded atomic commits pass for two
 same-XZ objects on different levels. Wrong level/tool/occlusion and replay
 are covered; programmatic screen actions do not rebind normal player input.
-Preservation: 3,959 selected R0 hashes unchanged. [Scope and limits](../../../../Documentation/rebaseline/R3-interaction-contract.md).
+Preservation: 3,959 selected R0 hashes unchanged. [Scope and limits](../../../../Documentation/archive/rebaseline/R3-interaction-contract.md).
 No production mutation/persistence, M7, full backend or release acceptance.
 
 ## R3 — isolated reference render diagnostic
@@ -94,7 +94,7 @@ Latest backend/traversal checkpoint supersedes the initial diagnostic below:
 71 headless checks; Forward+/Metal 118 graphical PASS with 24 pixel probes;
 Compatibility 118 checks / 24 FAIL. Eight real player walks pass with zero
 floor-contact misses. Production backend is unchanged; exact attempts and
-remaining gates in [backend qualification](../../../../Documentation/rebaseline/R3-render-backend-decision.md).
+remaining gates in [backend qualification](../../../../Documentation/archive/rebaseline/R3-render-backend-decision.md).
 
 Typed substrate: focused 186 checks PASS; prior aggregate 9 Python / 5,599
 Godot plus import/Asset Lab smoke PASS. Separate render-spike headless test:
@@ -106,7 +106,7 @@ artifacts remain. Visual acceptance FAIL; target hardware, multiplayer, export
 and production pixel-art acceptance NOT_RUN. No production art activation.
 The user mandates visible 2D world sprites with Blender as reference only and
 explicitly retains real-3D energy tools/magic. The 3D comparison is diagnostic.
-[R3 evidence and limitations](../../../../Documentation/rebaseline/R3-world-substrate.md).
+[R3 evidence and limitations](../../../../Documentation/archive/rebaseline/R3-world-substrate.md).
 
 ## R2 — inventory excision gate
 
@@ -117,7 +117,7 @@ window closes (confirmed), not accepted as PASS; fresh completion succeeded.
 Save 48 / session 39 / absence 33 / ENet loopback 32 are included in aggregate.
 Actual old saves deliberately not opened; sprites unchanged. Evidence,
 recovery, dead-code audit and separate M7/hardware/export limits:
-[R2 handoff](../../../../Documentation/rebaseline/R2-no-inventory.md).
+[R2 handoff](../../../../Documentation/archive/rebaseline/R2-no-inventory.md).
 
 Separate Moosling candidate audit: all 2,835 export hashes and 128 historical
 reviewed-frame hashes PASS; fresh Idle/Walk technical PASS, five audit safety
@@ -131,7 +131,7 @@ Asset Lab smoke. Graphical `PASS`: 31 clean-world, 272 motion, 82 HUD each at
 960×600 and 1440×900. New initial-layout regression fixes HUD output remaining
 0×0 until resize; no art changed. Source/tree/traversal/isolated wall and removed
 station negative tests pass. Day/night captures inspected; evidence, old-save
-boundary and remaining `NOT_RUN` checks: [R1 handoff](../../../../Documentation/rebaseline/R1-clean-shell.md).
+boundary and remaining `NOT_RUN` checks: [R1 handoff](../../../../Documentation/archive/rebaseline/R1-clean-shell.md).
 
 ## R0 — fresh preservation evidence
 
@@ -140,7 +140,7 @@ boundary and remaining `NOT_RUN` checks: [R1 handoff](../../../../Documentation/
 84 graphical HUD checks each at 960×600 and 1440×900. `FAIL`: historical
 animation register, 582 deviations (581 missing files, one scene hash mismatch).
 This supersedes register PASS claims below. User saves were not opened or
-modified. See [R0 handoff](../../../../Documentation/rebaseline/R0-baseline.md) for
+modified. See [R0 handoff](../../../../Documentation/archive/rebaseline/R0-baseline.md) for
 commands, artifact locations, sampled visual review and remaining `NOT_RUN` gates.
 
 ## 2026-09-11 — architecture-v2 documentation migration

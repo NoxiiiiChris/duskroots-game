@@ -1,0 +1,42 @@
+# Alpha plan — Co-op and servers
+
+Decisions and specifications of §10 of the former single-file alpha
+plan (split on 2026-09-30; section numbers kept, so references such as
+"alpha-plan §10.x" still resolve here). Order, status and open questions:
+the [roadmap](../alpha-plan.md). Every decision here was given by the user;
+open details are asked, not decided.
+
+## 10. Co-op and servers
+
+Host-authoritative now (listen server via Steam invites, GodotSteam/Steam
+networking), dedicated headless server with IP/port later. Edits, deltas and
+catches replicate by revision; join-in-progress receives chunk deltas on
+demand. Existing ENet transport tests are the starting point.
+
+### 10.1 Co-op and dedicated server decisions (user, 2026-09-28)
+
+Asked during the A4.5 planning (co-op timing in §7.2, phase split in §11).
+Starting point in the code: `scripts/networking/duskroot_transport.gd`
+(ENet, JSON packets, intent whitelist, per-peer rate windows) and a Linux
+export preset.
+
+| Topic | Decision |
+|---|---|
+| Server basis | **Godot headless, same code**: the dedicated server is the same project exported for Linux and run with `--headless` (no rendering, no meshing). All authorities already run without scenes; the world generator stays identical by construction (no seed desync). The listen server of the co-op core is the **same server code inside the game process**. Hot paths move into a GDExtension only when profiling shows a bottleneck |
+| Transport | **Steam relay + ENet/UDP behind one transport interface**: Steam networking (relay, no port forwarding) for invites; ENet/UDP for the dedicated server with IP:port; the existing ENet transport is the start; the dedicated server needs no Steam client |
+| Setup | **All four**: an official **Docker image** with one commented **`server.toml`** (name, port, password, seed, max players, whitelist, autosave, backups; worlds in a volume, updates per image tag); a **native Linux binary + install script with a systemd unit** (same `server.toml`); **console + admin commands** (also RCON); a small **web admin panel** (status, players, config, backups) |
+| PufferPanel (user requirement) | **Own official PufferPanel template** (JSON): installs the Linux release or uses the Docker image, maps every `server.toml` value to a panel variable (a form instead of file editing), commands via stdin, log/chat via stdout into the panel console, `stop` saves and then exits cleanly |
+| Scale | **One world per process**, several worlds as several processes/containers; Alpha target 2–4 players, **designed and measured up to 16** (per-player chunk interest, delta replication); a documented RAM/CPU budget per player for VPS plans |
+| Resources (user requirement) | Adjustable by the operator in `server.toml` (panel variables): **view/simulation distance** (chunk radius per player), **worker threads and tick rate**, **memory budget** for the chunk cache (far chunks unload before it is reached; Docker/PufferPanel add hard CPU/RAM limits) and an **idle pause** (no players → time, mobs and echo decay pause, CPU near 0) |
+| Identity | **Steam ID + auth ticket**, checked on the server (Steam Web API key in `server.toml`, no steamclient needed); optional password and whitelist; bans and admin rights bind to the Steam ID |
+| Player data | **Per world on the server** (Minecraft style): the server stores and owns every player's personal progress (level, matter, recipes, …) per world; another server starts fresh |
+| Movement | **Client + server plausibility**: the client moves immediately (movement/physics unchanged), the server checks speed, jumps, collision and teleports and resets violations; building, dissolving, combat and matter stay fully server-authoritative |
+| Versions | **Same protocol version**: client and server carry a protocol version; a mismatch shows a clear message ("Server v0.5.2, you v0.5.1") instead of failing; worlds migrate automatically on a server update, after a backup |
+| Chat (user requirement) | **Artefact chat bottom left**: a slim rune band in HUD style, new messages show briefly and fade (subtle, stepped); **Enter / T** opens, **/** opens with a command; pad: chat entry in the Start menu + Steam on-screen keyboard; system messages (join, death, server) coloured apart. Mockup before building |
+| Console log (user requirement) | Console (and PufferPanel): readable lines `[14:03:12] [CHAT] Name: text`, plus `[JOIN]`, `[LEAVE]`, `[CMD]`, `[WARN]` …; in parallel a **rotating JSON-lines log file** (date, Steam ID, category) for tools and the web panel |
+| Permissions (user) | **Three levels: console > admin > player** (no moderator level). The console and RCON may do everything; admins everything except stopping the server and granting admin; players `/help`, `/list`, `/msg`. Levels bind to Steam IDs in `server.toml` or by command; in Steam-invite co-op the **host is admin** |
+| Commands (user requirement) | The **same commands in chat (admins) and console**. First version, all four groups: **moderation** (kick, ban, unban, tempban, mute, whitelist add/remove, list, msg, say), **administration** (save, backup, stop with countdown, reload config, op/deop, plot trust, seed, help), **world** (time set/add, weather, tp to player/coordinates, set spawn), **cheats/debug** (give matter, heal, xp, fly/noclip; every use logged, switchable off in `server.toml`) |
+| Operations | **Automatic rotating backups** (interval/count in `server.toml`, also before every update/migration, `backup`/`restore`); **world upload/download** (single-player/co-op world to the server and back, same format, player data mapped per Steam ID); **scheduled restarts** (optional daily, chat warnings 10/5/1 min; after a crash Docker/systemd/PufferPanel restart it, the server writes a crash log); **status/metrics** (tick time, RAM, players, chunks via `status` and the web panel, overload warning) |
+| Connecting | **Direct + favourites**: a server list in the world menu (new menu style): enter IP:port, save as favourite, live ping/players/version; Steam invites stay for listen co-op; no public server list |
+| Phase split (user) | **A5 co-op core** builds the foundations every later piece relies on: transport interface (Steam relay + ENet), server core shared by listen and headless mode, Steam-ID identity + auth, protocol version, player data per world, movement plausibility, **chat + command system** (console/stdin and chat, permissions, log format), `server.toml` reader. **A9** packages and hardens: Docker image, native binary + systemd, PufferPanel template, RCON, web panel, backups/restore, scheduled restarts, metrics, world upload/download, reconnect polish, full adversarial suite |
+| Movement and respawn in co-op (user 2026-10-01) | The **movement package** (swimming, ledge pull-up, glide; §3.2) is done **before A5**, so the movement plausibility and the player replication know every mode from the start. The **host owns the respawn wait** and the timing of defeat, echo and respawn; the **respawn screen with a timer** is built in A5 (open: timer length, bed or core choice, what it shows, watching or reviving in co-op). The wave emote's gamepad binding with an **emote wheel** and the **sleep clip** for the co-op sleep rule come in A5 too |

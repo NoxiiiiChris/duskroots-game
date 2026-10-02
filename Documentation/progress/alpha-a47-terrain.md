@@ -1,6 +1,6 @@
 # Alpha A4.7 — Terrain v6 (decisions, 2026-09-29)
 
-Decisions: [alpha-plan §3.2](../alpha-plan.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47);
+Decisions: [alpha-plan §3.2](../plan/world.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47);
 scope and exit criteria: alpha-plan §11. A4.5 follow-ups decided in the same
 session: alpha-plan §7.2 ("Follow-up decisions after the A4.5 build").
 

@@ -1,6 +1,6 @@
 # ADR: Resource ownership — matter memory (A3)
 
-Status: `Accepted` (user decisions 2026-09-24 and 2026-09-26, [alpha-plan §5/§5.1](../../alpha-plan.md)).
+Status: `Accepted` (user decisions 2026-09-24 and 2026-09-26, [plan/resources.md §5/§5.1](../../plan/resources.md#51-a3-decisions-user-2026-09-26)).
 Replaces the "later resource model" placeholder in [architecture.md](../../architecture.md) and
 [decisions.md](decisions.md). Runtime: `game/scripts/gameplay/material_registry.gd`,
 `matter_memory.gd`, `duskroot_world.gd`, `save_schema.gd`; terrain side

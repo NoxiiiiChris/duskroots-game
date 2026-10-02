@@ -126,6 +126,16 @@ After A4.7 the stone ground is the natural rock tile: gravel follows its
 cracks, and the moss cushions take the painted moss's own tones (same
 colour as the ground).
 
+## 2026-10-01 — Ash fields: slag, embers and charred scrub on an ash layer (user decision)
+
+Until now the ash fields carried the stone cover (green moss cushions and
+grey gravel on ash). From three in-game looks (slag / slag with embers /
+charred scrub with embers) the user chose **slag with embers mixed with
+patches of charred scrub**, and **footprints**: a thin soft ash layer over
+the dark rock takes shallow prints like sand. The glowing cracks stay cut
+out of the layer and the rock next to lava stays bare, so the signature
+glow is never buried. Result approved in the game ("Passt").
+
 ## 2026-09-30 — Every mob in the cover (user decisions, binding)
 
 All mobs, not only slime, fox and moosling, leave prints in snow and sand
@@ -145,6 +155,52 @@ or rugs, for every current and future cover (user). They grow right up to a
 structure's edge; a floor or rug laid on the ground in deep snow or sand
 lies lower than the layer beside it, as if sunk in (user: "Passt", checked
 in grass, snow and desert). Removing a structure lets the cover grow back.
+
+### 2026-10-02 — The same rule for a world prop's paving
+
+The structures rule extends to paving that belongs to a world prop (first
+case: the plaza of the ruins' rune gate, world props batch 1). No tuft, rim
+tuft or layer grows through the paved footprint, no tussock stands round
+it, and an actor on it stands in no cover (no prints, no particles). A snow,
+sand or ash layer ends one grid step outside the paving, so the paving lies
+in a shallow hollow like a floor laid in deep snow. Checked with a synthetic
+paved disc in grass, snow and desert (`capture_cover_mobs.gd`,
+`COVER_PAVING=1`). **Open:** the hollow round the real plaza in deep snow is
+shown to the user by the world props session; the look is not approved yet.
+
+## 2026-10-02 — Props sit in the ground: the seat check (user-approved plan)
+
+Three of the ruins' rubble blocks failed the stone cover check (foot covered
+to 30-45 %). The cause was the model, not the cover: the blocks were lifted
+2 cm and tilted, so the sprite's bottom contour hung 6-7 cm above the
+ground, where stone's 2-4 px pebbles cannot reach (taller cover hides the
+gap in every other biome). The two long-known stone failures
+(`bp_crystal_18_bare`, `bp_bush_44`) have the same cause.
+
+Rule: a prop's base lies in the ground, like the rocks'. The stone look stays
+as approved; no taller or denser pebbles. Measured by
+`tools/blender_pixel/props/contour_seat.py` (true height of the bottom
+contour from the depth map), calibrated on 74 props against the stone cover
+check: **seated** (median up to 3 cm, upper quartile up to 4.5 cm: foot
+67-95 %), **check** (median up to 5 cm: foot 52-88 %, the cover check
+decides), **hangs** (median above 5 cm: foot 30-69 %, all five failures).
+New low props (rubble, low rocks) have to be seated on every turn and cap.
+
+The rubble is rooted, not sunk (built by the world props session; five
+models, 140 sprites): each block is modelled deeper than its height, tilted
+about its ground point and cut at the ground line, so its top stays where it
+was and nothing hangs. Sinking the blocks instead (by one flat depth, or
+each until its underside lay under the ground) buried the small chunks,
+because the blocks' surface roughness lifts single underside points as much
+as the tilt does. The fallen pillar shaft is lowered until its underside
+lies under the ground. Result: all 140 sprites seated (worst median 2.3 cm,
+worst upper quartile 4.0 cm; before: medians of 3.1-7.2 cm).
+
+17 existing sprites hang too (`bp_crystal_18`, `bp_crystal_50`,
+`bp_rock_20`, the moss and swamp caps of `bp_rock_03`, `_42`, `_49`,
+`_52`). **User 2026-10-02: seat them as well, in A4.9** (props queue): new
+reviewed versions of approved art with a dated backup, never overwritten in
+place.
 
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 

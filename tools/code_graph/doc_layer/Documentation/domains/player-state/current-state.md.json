@@ -1,0 +1,67 @@
+{
+ "source": "Documentation/domains/player-state/current-state.md",
+ "sha256": "76431689c6b6dcdaa60e46c4dcf3a3aa8ac6b3849f7c58af98ff53b8f4f5b173",
+ "summary": "Player-state status: Entity rebaseline and PlayerVitalsState planned; HUD slots are placeholders; inventory field deprecated.",
+ "nodes": [
+  {
+   "label": "Active player is not backed by a PlayerEntity",
+   "kind": "open_question",
+   "line": 3,
+   "note": "Level, XP, faction and persistent element are absent; accent/glow tuning is presentation-only and must not be reported as element state."
+  },
+  {
+   "label": "PlayerVitalsState is specified but not implemented",
+   "kind": "open_question",
+   "line": 11,
+   "note": "Health, rift energy and stamina; no runtime instance, save-schema fields or authoritative transition service; running currently spends no stamina."
+  },
+  {
+   "label": "HQ-v3 HUD resource values are static placeholders",
+   "kind": "open_question",
+   "line": 13,
+   "note": "HUD framework is Implemented as presentation but not a projection of domain state."
+  },
+  {
+   "label": "Legacy player inventory field is deprecated and removed in R2",
+   "kind": "decision",
+   "line": 21,
+   "note": "Not part of PlayerVitalsState or the target PrivatePlayerState."
+  },
+  {
+   "label": "Phase R2",
+   "kind": "phase",
+   "line": 23,
+   "note": "Rebaseline phase that removes the inventory field."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Active player is not backed by a PlayerEntity",
+   "to": "class:PlayerEntity",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "PlayerVitalsState is specified but not implemented",
+   "to": "class:PlayerVitalsState",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "HQ-v3 HUD resource values are static placeholders",
+   "to": "class:DuskrootHud",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 13
+  },
+  {
+   "from": "Legacy player inventory field is deprecated and removed in R2",
+   "to": "Phase R2",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 23
+  }
+ ]
+}

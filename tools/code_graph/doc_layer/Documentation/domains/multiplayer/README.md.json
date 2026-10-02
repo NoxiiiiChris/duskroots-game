@@ -1,0 +1,48 @@
+{
+ "source": "Documentation/domains/multiplayer/README.md",
+ "sha256": "e32556bd0a53dbf8a7b73d757cde6b426e90490a2034f8275379d4bfcd5fec3c",
+ "summary": "Multiplayer domain overview: transport, authority, replication, reconnect; networking transports intents and snapshots only.",
+ "nodes": [
+  {
+   "label": "Multiplayer",
+   "kind": "system",
+   "line": 3,
+   "note": "Owns transport binding, sender identity, authority, replication, contention, reconnect and host-exit behaviour for the shared world."
+  },
+  {
+   "label": "Networking transports intents and snapshots; domains own validation",
+   "kind": "rule",
+   "line": 10,
+   "note": "Private player state is never trusted from clients."
+  },
+  {
+   "label": "ENet and SceneMultiplayer transport groundwork",
+   "kind": "system",
+   "line": 15,
+   "note": "game/scripts/networking/duskroot_transport.gd; not accepted multiplayer gameplay."
+  }
+ ],
+ "edges": [
+  {
+   "from": "ENet and SceneMultiplayer transport groundwork",
+   "to": "class:DuskrootTransport",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "ENet and SceneMultiplayer transport groundwork",
+   "to": "Multiplayer",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Networking transports intents and snapshots; domains own validation",
+   "to": "Multiplayer",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 10
+  }
+ ]
+}

@@ -22,6 +22,13 @@ Size variants (e.g. the Fadenfuchs juvenile, a uniformly smaller render of the s
 reads build/sprites/<creature>_<variant>/exports and writes <version>_<variant>/; height_px
 and ground_cycle_m scale by source_model.targets.<variant>.height_px / source_model.target.height_px.
 Nothing outside the version folder is touched.
+
+Layered builds (the Ancients: body look + FX layer per ground set from creature_layers.py):
+
+    python3 tools/blender_pixel/creature_export.py sylvaroth --version v2 --layers
+
+writes game/assets/runtime/ancients/<creature>/<version>/ as strips of cropped frames (schema 3, see
+export_layers); the frames are exported exactly as posted (the reviewed pixel frames).
 """
 from __future__ import annotations
 
@@ -47,6 +54,26 @@ def sha256(path: Path) -> str:
 
 def git_head() -> str:
     return subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
+
+
+def _source_provenance(char: dict, prof: dict) -> dict:
+    """The provenance fields every export shares: source blend and model with hashes, profile, commit."""
+    return {"source_blend": char["blend"], "source_blend_sha256": sha256(REPO / char["blend"]),
+            "source_model": char.get("source_model", {}).get("file"),
+            "source_model_sha256": char.get("source_model", {}).get("sha256"),
+            "profile": prof["profile"], "pipeline_commit": git_head()}
+
+
+def _write_export(dst_root: Path, existing: set[Path], written: set[Path], library: dict, provenance: dict) -> None:
+    """Removes stale PNGs one by one (with their .import, so surviving frames keep their UIDs) and writes
+    library.json and provenance.json."""
+    for stale in sorted(existing - written):
+        stale.unlink()
+        imp = stale.with_name(stale.name + ".import")
+        if imp.exists():
+            imp.unlink()
+    (dst_root / "library.json").write_text(json.dumps(library, indent=1) + "\n")
+    (dst_root / "provenance.json").write_text(json.dumps(provenance, indent=1) + "\n")
 
 
 def export(creature: str, version: str, variant: str | None = None) -> dict:
@@ -123,23 +150,12 @@ def export(creature: str, version: str, variant: str | None = None) -> dict:
                 shutil.copyfile(s, t)
                 written.add(t)
                 files[f"res://{rel_root}/{clip}/{DIR_NAMES[d]}/frame_{i:02d}.png"] = sha256(t)
-    for stale in sorted(existing - written):
-        stale.unlink()
-        imp = stale.with_name(stale.name + ".import")
-        if imp.exists():
-            imp.unlink()
-    (dst_root / "library.json").write_text(json.dumps(library, indent=1) + "\n")
     provenance = {
         "provider": "duskroot_blender_pixel_pipeline",
         "creature": creature,
         "version": version,
         "variant": variant,
-        "source_blend": char["blend"],
-        "source_blend_sha256": sha256(REPO / char["blend"]),
-        "source_model": char.get("source_model", {}).get("file"),
-        "source_model_sha256": char.get("source_model", {}).get("sha256"),
-        "profile": prof["profile"],
-        "pipeline_commit": git_head(),
+        **_source_provenance(char, prof),
         "canonical_reference": char["canonical_reference"],
         "canonical_reference_sha256": char["canonical_reference_sha256"],
         "build": (f"python3 tools/blender_pixel/build.py {creature} {' '.join(clips)}" if not variant else
@@ -148,8 +164,202 @@ def export(creature: str, version: str, variant: str | None = None) -> dict:
                   f" {creature} static {' '.join(clips)} --blend build/variants/{creature}_{variant}.blend --out build/sprites/{creature}_{variant}"),
         "files": files,
     }
-    (dst_root / "provenance.json").write_text(json.dumps(provenance, indent=1) + "\n")
+    _write_export(dst_root, existing, written, library, provenance)
     return {"root": str(dst_root.relative_to(REPO)), "clips": clips, "frames": len(files)}
+
+
+# ---------------------------------------------------------------- layered builds (Ancients)
+LAYERED_GROUP = "ancients"   # runtime folder of the layered (creature_layers) exports
+LAYERED_SCHEMA = 3
+# Transparent texels kept round every cropped frame: the glow halo (radius up to 2 texels) draws there.
+CROP_MARGIN = 3
+# Transparent texels between two frames of a strip, so the halo never samples the neighbouring frame.
+STRIP_GAP = 3
+FX_OWN = "own"   # the FX strips of a clip without ground-torn parts
+
+
+def _crop_box(img, size: tuple[int, int]) -> tuple[tuple, tuple] | None:
+    """The frame's opaque bounding box grown by CROP_MARGIN (clamped to the canvas); None when it is empty."""
+    box = img.getchannel("A").getbbox()
+    if box is None:
+        return None
+    return (max(0, box[0] - CROP_MARGIN), max(0, box[1] - CROP_MARGIN),
+            min(size[0], box[2] + CROP_MARGIN), min(size[1], box[3] + CROP_MARGIN)), box
+
+
+def _pack_strip(paths: list[Path], size: tuple[int, int], out: Path) -> tuple[list, list[int | None]]:
+    """The frames of one layer in one direction as a strip of cropped frames (left to right, top aligned).
+    Returns the per-frame entries [strip_x, crop_x, crop_y, w, h] (None for an empty frame) and the top row
+    of each frame's opaque pixels (None when empty)."""
+    from PIL import Image
+    entries, tops, crops, x = [], [], [], 0
+    for path in paths:
+        img = Image.open(path).convert("RGBA")
+        if img.size != size:
+            raise SystemExit(f"{path}: {img.size}, expected {size}")
+        alphas = set(img.getchannel("A").getdata())
+        if not alphas <= {0, 255}:
+            raise SystemExit(f"{path}: alpha must be 0 or 255 (found {sorted(alphas)[:6]})")
+        found = _crop_box(img, size)
+        if found is None:
+            entries.append(None)
+            tops.append(None)
+            continue
+        box, tight = found
+        w, h = box[2] - box[0], box[3] - box[1]
+        crops.append((img.crop(box), x))
+        entries.append([x, box[0], box[1], w, h])
+        tops.append(tight[1])
+        x += w + STRIP_GAP
+    if crops:
+        strip = Image.new("RGBA", (x - STRIP_GAP, max(c.height for c, _ in crops)))
+        for crop, at in crops:
+            strip.paste(crop, (at, 0))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        strip.save(out, optimize=True)
+    return entries, tops
+
+
+def _frame_paths(folder: Path, count: int, what: str) -> list[Path]:
+    paths = sorted(folder.glob("*.png"))
+    if len(paths) != count:
+        raise SystemExit(f"{what}: {len(paths)} frames in {folder}, expected {count} (frame_durations_ms)")
+    return paths
+
+
+def _digest(paths: list[Path]) -> str:
+    """sha256 over the sha256 of every source frame (in order): the frames the strip was packed from."""
+    return hashlib.sha256("".join(sha256(p) for p in paths).encode()).hexdigest()
+
+
+def _motion(creature: str, char: dict) -> dict:
+    """creature_motion.py on the creature's master: {clip: {"feet": {control: [[left, forward, up]]}, "travel"}}."""
+    from build import BLENDER
+    cmd = [BLENDER, "--background", str(REPO / char["blend"]), "--python", str(TOOLS / "creature_motion.py"), "--",
+           "--character", creature]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    line = next((ln for ln in proc.stdout.splitlines() if ln.startswith("CREATURE_MOTION ")), None)
+    if proc.returncode != 0 or line is None:
+        raise SystemExit(f"creature_motion.py failed for {creature}:\n{(proc.stdout + proc.stderr)[-3000:]}")
+    return json.loads(line.split(" ", 1)[1])
+
+
+def export_layers(creature: str, version: str) -> dict:
+    """Export a layered build (creature_layers.post_character: body look "main" + FX layer per ground set,
+    build/sprites/<creature>/pixel/) to game/assets/runtime/ancients/<creature>/<version>/ (schema 3):
+      <clip>/<direction>.png                 body strip (cropped frames side by side)
+      fx/<clip>/<ground|own>/<direction>.png FX strip on the FX canvas (per ground set when it has ground parts)
+      library.json                           timing, semantics, crop entries, cues, blows, feet and travel per pose, glow
+      provenance.json                        sha256 per strip and of its source frames, source blend, commit
+    Every clip but the rig gate is exported; frame counts must match frame_durations_ms (10 fps grid)."""
+    from creature_layers import MAIN_LOOK
+    char = json.loads((TOOLS / "characters" / creature / "character.json").read_text())
+    prof = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
+    pixel = REPO / "build" / "sprites" / creature / "pixel"
+    motion = _motion(creature, char)
+    game_per_master = char["source_model"]["game_pixel_size"] / (prof["ortho_scale"] / prof["output_width"])
+    rel_root = f"assets/runtime/{LAYERED_GROUP}/{creature}/{version}"
+    dst_root = GAME / rel_root
+    existing = set(dst_root.rglob("*.png")) if dst_root.exists() else set()
+    written: set[Path] = set()
+    size = (prof["output_width"], prof["output_height"])
+    fx_scale = int(char.get("fx_canvas_scale", 1))
+    fx_size = (size[0] * fx_scale, size[1] * fx_scale)
+    fx_offset = [(fx_size[0] - size[0]) // 2, (fx_size[1] - size[1]) // 2]
+    grounds = char.get("fx_ground", {}).get("preview_sets", [])
+    default_ground = char.get("fx_ground", {}).get("default")
+    pivot = prof.get("game_pivot", prof["frame_anchor"])
+    tokens = {DIR_NAMES[d]: prof["direction_file_tokens"][d] for d in GAME_DIRECTION_ORDER}
+    clips = [a for a in char["animations"] if a != "rig_stress"]
+    library = {"schema_version": LAYERED_SCHEMA, "layout": "layered_strips", "character": creature,
+               "version": version, "source": "duskroot_blender_pixel_pipeline", "profile": prof["profile"],
+               "frame_size": list(size), "pivot": pivot, "pixel_size": char["source_model"]["game_pixel_size"],
+               "directions": list(tokens), "glow_colour": char["bands"][char["style"]["energy_band"]],
+               "crop_margin": CROP_MARGIN, "runtime": char.get("runtime", {}), "loop": {}, "timing_ms": {},
+               "frame_semantics": {},
+               "camera_elevation_deg": prof["camera_elevation_deg"], "travel_m": {}, "feet_m": {},
+               "cues": {}, "abilities": {}, "body": {}, "visible_px": {},
+               "fx": {"canvas_size": list(fx_size), "offset": fx_offset, "default_ground": default_ground,
+                      "grounds": grounds, "clips": {}}}
+    files, sources = {}, {}
+
+    def strip(paths: list[Path], rel: str, canvas: tuple[int, int]) -> tuple[list, list[int | None]]:
+        entries, tops = _pack_strip(paths, canvas, dst_root / rel)
+        if any(entries):
+            written.add(dst_root / rel)
+            files[f"res://{rel_root}/{rel}"] = sha256(dst_root / rel)
+        sources[rel] = _digest(paths)
+        return entries, tops
+
+    unknown_clips = sorted({k for k, v in char.get("abilities", {}).items() if isinstance(v, list)} - set(clips))
+    if unknown_clips:
+        raise SystemExit(f"abilities name unknown clips {unknown_clips}")
+    for clip in clips:
+        spec = char["animations"][clip]
+        durations = spec["frame_durations_ms"]
+        n = len(durations)
+        if any(d % 100 for d in durations):
+            raise SystemExit(f"{clip}: durations must sit on the 10 fps grid (multiples of 100 ms)")
+        semantics = spec.get("frame_semantics") or []
+        library["loop"][clip] = bool(spec["loop"])
+        library["timing_ms"][clip] = durations
+        library["frame_semantics"][clip] = semantics
+        # game metres: each foot per pose [left, forward, up] and, for gaits, the body's travel at each pose
+        # change that keeps the planted foot in place (creature_motion.py, master metres)
+        library["feet_m"][clip] = [[[round(v * game_per_master, 4) for v in foot[i]] for foot in
+                                    motion[clip]["feet"].values()] for i in range(n)]
+        if spec.get("travel"):
+            library["travel_m"][clip] = [round(m * game_per_master, 4) for m in motion[clip]["travel"]]
+        if spec.get("cues"):
+            unknown = [s for s in spec["cues"] if s not in semantics]
+            if unknown:
+                raise SystemExit(f"{clip}: cues name unknown frame semantics {unknown}")
+            library["cues"][clip] = {str(semantics.index(s)): ids for s, ids in spec["cues"].items()}
+        # the clip's blows per pose (character.json "abilities": what the clip does to the world)
+        for blow in char.get("abilities", {}).get(clip, []):
+            if blow["pose"] not in semantics:
+                raise SystemExit(f"{clip}: abilities name the unknown frame semantic {blow['pose']}")
+            if not isinstance(blow.get("reach_m"), (int, float)) or blow["reach_m"] <= 0:
+                raise SystemExit(f"{clip}: the blow at {blow['pose']} needs a positive reach_m")
+            if "arc_deg" in blow and not 0 < blow["arc_deg"] <= 360:
+                raise SystemExit(f"{clip}: the blow at {blow['pose']} has an arc_deg outside 0..360")
+            dent = blow.get("dent")
+            if dent is not None and not (isinstance(dent, dict) and dent.get("radius_m", 0) > 0
+                                         and isinstance(dent.get("steps"), int) and dent["steps"] >= 1):
+                raise SystemExit(f"{clip}: the dent at {blow['pose']} needs a positive radius_m and whole steps")
+            library["abilities"].setdefault(clip, {}).setdefault(str(semantics.index(blow["pose"])), []).append(
+                {k: v for k, v in blow.items() if k != "pose"})
+        body, visible = {}, {}
+        for direction, tok in tokens.items():
+            paths = _frame_paths(pixel / MAIN_LOOK / clip / tok, n, f"{clip}/{direction}")
+            body[direction], tops = strip(paths, f"{clip}/{direction}.png", size)
+            visible[direction] = [pivot[1] - t if t is not None else 0 for t in tops]
+        library["body"][clip] = body
+        library["visible_px"][clip] = visible
+        if not spec.get("fx"):
+            continue
+        sets = {g: f"{clip}_ground_{g}" if g != default_ground else clip for g in grounds} \
+            if spec.get("fx_ground") else {FX_OWN: clip}
+        layers = {}
+        for key, layer in sets.items():
+            layers[key] = {}
+            for direction, tok in tokens.items():
+                paths = _frame_paths(pixel / "fx" / layer / tok, n, f"fx {layer}/{direction}")
+                layers[key][direction], _ = strip(paths, f"fx/{clip}/{key}/{direction}.png", fx_size)
+        library["fx"]["clips"][clip] = {"ground": bool(spec.get("fx_ground")), "frames": layers}
+    provenance = {
+        "provider": "duskroot_blender_pixel_pipeline",
+        "creature": creature,
+        "version": version,
+        "layout": "layered_strips",
+        **_source_provenance(char, prof),
+        "build": f"python3 tools/blender_pixel/ancients_preview.py --render --only {creature}; "
+                 f"python3 tools/blender_pixel/creature_export.py {creature} --version {version} --layers",
+        "files": files,
+        "source_frames_sha256": sources,
+    }
+    _write_export(dst_root, existing, written, library, provenance)
+    return {"root": str(dst_root.relative_to(REPO)), "clips": clips, "strips": len(files)}
 
 
 if __name__ == "__main__":
@@ -157,6 +367,9 @@ if __name__ == "__main__":
     ap.add_argument("creature")
     ap.add_argument("--version", required=True)
     ap.add_argument("--variant", help="size variant rendered to build/sprites/<creature>_<variant>")
+    ap.add_argument("--layers", action="store_true",
+                    help="a layered build (body look + FX layer, creature_layers.py) -> runtime/ancients/")
     a = ap.parse_args()
-    print(json.dumps(export(a.creature, a.version, a.variant), indent=1))
+    result = export_layers(a.creature, a.version) if a.layers else export(a.creature, a.version, a.variant)
+    print(json.dumps(result, indent=1))
     sys.exit(0)

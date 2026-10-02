@@ -1,0 +1,28 @@
+{
+ "source": "Documentation/domains/rift-energy/tool-designs/README.md",
+ "sha256": "109d0c9e712d9b5b6e661cd3588ffc9f7f938b42e66c5c6e37b45a5b421b3100",
+ "summary": "Required fields of every energy tool design record and the real-3D requirement for final tools.",
+ "nodes": [
+  {
+   "label": "Every rift-energy tool gets a design record before it is final",
+   "kind": "rule",
+   "line": 3,
+   "note": "A tool is final only when record, runtime path, visual evidence and behaviour tests agree; the record lists EnergyToolId, verbs, silhouette, shader stages, cost, cooldown, fallback, performance budget, accessibility and validation."
+  },
+  {
+   "label": "Final energy tools use real 3D geometry and shader materials",
+   "kind": "rule",
+   "line": 28,
+   "note": "A 2D sprite or billboard is not an accepted final substitute."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Final energy tools use real 3D geometry and shader materials",
+   "to": "Every rift-energy tool gets a design record before it is final",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 28
+  }
+ ]
+}

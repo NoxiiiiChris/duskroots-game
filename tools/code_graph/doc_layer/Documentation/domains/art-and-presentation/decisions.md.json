@@ -1,0 +1,104 @@
+{
+ "source": "Documentation/domains/art-and-presentation/decisions.md",
+ "sha256": "25bfce32d412984114883b022ac60cdfd46300976a964ed59b583c502db6aaeb",
+ "summary": "Art and presentation decisions: the binding sprite-driven 2.5D presentation, shader and terrain-contour rules, and the 2026-09-24 terrace edge readability decision; many entries are retained history of retired pipelines.",
+ "nodes": [
+  {
+   "label": "Sprite-driven spatial 2.5D presentation",
+   "kind": "decision",
+   "line": 3,
+   "note": "Accepted 2026-09-20: visible world content defaults to 2D sprites in a spatially composed 2.5D scene; Node3D, logical height, collision and proxies stay as technical infrastructure."
+  },
+  {
+   "label": "True visible 3D needs a documented technical exception",
+   "kind": "rule",
+   "line": 17,
+   "note": "True visible 3D requires a later concrete documented technical exception; none was granted by the decision."
+  },
+  {
+   "label": "Element is gameplay data, visuals only project it",
+   "kind": "rule",
+   "line": 25,
+   "note": "Character rifts, Slime palettes and rare Moosling auras only visualize element state and cannot mutate it."
+  },
+  {
+   "label": "Curve deformation is presentation-only",
+   "kind": "rule",
+   "line": 49,
+   "note": "Curve deformation does not change collision; physical roots stay unchanged."
+  },
+  {
+   "label": "Logical tiles resolve into organic contour families",
+   "kind": "rule",
+   "line": 65,
+   "note": "Visible cube, voxel or isolated-floor-plate terrain is rejected."
+  },
+  {
+   "label": "Authored animation metadata over artificial motion",
+   "kind": "rule",
+   "line": 67,
+   "note": "Authored animation metadata is preferred over artificial motion substitutes."
+  },
+  {
+   "label": "assets.json is the canonical 2D asset runtime contract",
+   "kind": "decision",
+   "line": 71,
+   "note": "game/assets/registry/assets.json is canonical; the former manifest is a retained legacy import source."
+  },
+  {
+   "label": "PixelPlanets globe previews",
+   "kind": "feature",
+   "line": 83,
+   "note": "If adopted post-R4: commit-pinned MIT shader for isolated preview globes only; output is seeded presentation, never terrain, gameplay or authority data."
+  },
+  {
+   "label": "Shader sway is bounded and cannot change gameplay",
+   "kind": "rule",
+   "line": 91,
+   "note": "Environmental sway/pulse uses bounded versioned shaders over static sprites, stable WorldAddress phase, offscreen suspension and reduced motion; cannot change gameplay, collision, navigation or authority."
+  },
+  {
+   "label": "Terrace edge outline and contact shading",
+   "kind": "decision",
+   "line": 95,
+   "note": "2026-09-24 user request, implemented and accepted: terrace tops carry distance to drop edge and wall foot; terrain_top.gdshader draws a 0.07 m dark outline, a light lip and a 0.5 m contact shade; geometric, no screen-space pass."
+  }
+ ],
+ "edges": [
+  {
+   "from": "True visible 3D needs a documented technical exception",
+   "to": "Sprite-driven spatial 2.5D presentation",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Sprite-driven spatial 2.5D presentation",
+   "to": "doc:Documentation/architecture.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "assets.json is the canonical 2D asset runtime contract",
+   "to": "code:game/assets/registry/assets.json",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 71
+  },
+  {
+   "from": "Shader sway is bounded and cannot change gameplay",
+   "to": "class:WorldAddress",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 92
+  },
+  {
+   "from": "Terrace edge outline and contact shading",
+   "to": "class:TerrainContourMesher",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 98
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "source": "Project_Knowledge/project-state/06-validation-status.md",
+ "sha256": "8bf5e5f34953a994fd4ad7359eebf5783a4b552640841970025eb5235ea41a5c",
+ "summary": "Validation page: results of the A4.5 and A4.7 checks, the lean tools/check.py rebuild after the old suites were deleted, and the 2026-09-30 performance and job-queue measurements (largely historical evidence).",
+ "nodes": [
+  {
+   "label": "Old test suites deleted 2026-09-29",
+   "kind": "decision",
+   "line": 10,
+   "note": "The old test suites were deleted; their last results (A4.5 branch) are kept only as history."
+  },
+  {
+   "label": "Lean tools/check.py suite",
+   "kind": "tool",
+   "line": 11,
+   "note": "Rebuilt at the A4.7 phase end (2026-09-30): Godot import, file audits and game/tests/test_terrain_v6.gd; guards the terrain only, each later phase adds its own tests."
+  },
+  {
+   "label": "tools/check.py",
+   "kind": "tool",
+   "line": 12,
+   "note": "Project check script."
+  },
+  {
+   "label": "Phase A4.7",
+   "kind": "phase",
+   "line": 14,
+   "note": "Terrain v6: generator maps, cliffs, connected water, landmarks, stone moss; test_terrain_v6 41/41 green, user approved water and stone moss."
+  },
+  {
+   "label": "Phase A4.5",
+   "kind": "phase",
+   "line": 3,
+   "note": "Structures, furniture and QOL; review captures and prop stage presets checked 2026-09-29."
+  },
+  {
+   "label": "Prop stage capture presets",
+   "kind": "tool",
+   "line": 45,
+   "note": "capture_prop_stage.gd presets furniture and world (factor 1 +/- 0.15) and creatures (target heights 0.51 / 0.69 / 1.00 / 0.89 / 0.90 / 0.61 m)."
+  },
+  {
+   "label": "10 s start fail-safe (START_DEADLINE_USEC)",
+   "kind": "system",
+   "line": 35,
+   "note": "World start measured 3.1-8.5 s against the 10 s deadline; under heavy machine load the fail-safe tripped on some first attempts."
+  },
+  {
+   "label": "Performance checks deferred to the final test before the alpha release",
+   "kind": "decision",
+   "line": 65,
+   "note": "After the A4.7 phase-end check (frame 18-21 ms, 60 fps floor missed) the user deferred performance to a final test before the alpha release."
+  },
+  {
+   "label": "Evicted terrain chunks drop their waiting jobs",
+   "kind": "decision",
+   "line": 69,
+   "note": "Fix on fix/terrain-job-eviction verified with a scratch hop script: 0 freed captures, 0 script errors, world READY in every run."
+  },
+  {
+   "label": "Terrain job queue eviction fix verification script",
+   "kind": "tool",
+   "line": 70,
+   "note": "Scratch SceneTree script outside the repo, hops the player 10 m every 30 physics frames, optional extra main-thread load."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Lean tools/check.py suite",
+   "to": "Old test suites deleted 2026-09-29",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 10
+  },
+  {
+   "from": "Lean tools/check.py suite",
+   "to": "code:game/tests/test_terrain_v6.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Lean tools/check.py suite",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Phase A4.7",
+   "to": "doc:Documentation/progress/alpha-a47-terrain.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "Prop stage capture presets",
+   "to": "code:game/tests/capture_prop_stage.gd",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 45
+  },
+  {
+   "from": "Performance checks deferred to the final test before the alpha release",
+   "to": "doc:Documentation/progress/performance.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 68
+  },
+  {
+   "from": "Evicted terrain chunks drop their waiting jobs",
+   "to": "Terrain job queue eviction fix verification script",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "Evicted terrain chunks drop their waiting jobs",
+   "to": "class:TerrainPresenter",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 74
+  }
+ ]
+}

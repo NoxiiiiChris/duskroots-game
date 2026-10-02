@@ -1,0 +1,60 @@
+{
+ "source": "Documentation/domains/art-and-presentation/known-issues.md",
+ "sha256": "18157bb365ee96316c38b1a37b8d70e4f7782bfcdae41bf88a644ebec22b6e5e",
+ "summary": "Art and presentation known-issue register, dominated by R3 render spike failures, deprecated PixelLab-era items and the planned PixelPlanets and world-asset programmes.",
+ "nodes": [
+  {
+   "label": "R3 pixel investigation deferred by user",
+   "kind": "decision",
+   "line": 6,
+   "note": "User-directed deferral 2026-09-12: no further pixel investigation of the checker boundary changes; R3 stays Partially Implemented, full ART-03 NOT_RUN."
+  },
+  {
+   "label": "Phase R4",
+   "kind": "phase",
+   "line": 11,
+   "note": "Independent R4 data work is authorized by the R3 deferral decision."
+  },
+  {
+   "label": "Compatibility receiver fails 24 light/height probes",
+   "kind": "open_question",
+   "line": 9,
+   "note": "The separate 24 Compatibility receiver failures remain open."
+  },
+  {
+   "label": "ART-009 combined raster failures",
+   "kind": "open_question",
+   "line": 16,
+   "note": "Combined curve/raster fixture adds three raster-equality failures (four checker pixels) on Forward+ and Compatibility; ART-009 stays Partially Implemented."
+  },
+  {
+   "label": "PixelPlanets globe previews",
+   "kind": "feature",
+   "line": 31,
+   "note": "ART-010 Planned: no reviewed provenance, pinned commit, import or compile evidence, or bounded-cost globe preview exists."
+  }
+ ],
+ "edges": [
+  {
+   "from": "R3 pixel investigation deferred by user",
+   "to": "Phase R4",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Compatibility receiver fails 24 light/height probes",
+   "to": "R3 pixel investigation deferred by user",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 9
+  },
+  {
+   "from": "ART-009 combined raster failures",
+   "to": "Compatibility receiver fails 24 light/height probes",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 16
+  }
+ ]
+}

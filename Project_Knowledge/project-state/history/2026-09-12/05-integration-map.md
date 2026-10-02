@@ -1,6 +1,6 @@
 # Deprecated historical record — archived 2026-09-12
 
-This is the superseded contents of [05-integration-map.md](../../05-integration-map.md).
+This is the superseded contents of [05-integration-map.md](../2026-09-23/05-integration-map.md).
 Do not use historical “current/latest” claims as present runtime evidence.
 Relative Markdown links have been rebased; the original text and old results
 are retained for traceability. See [archive policy](README.md).
@@ -18,7 +18,7 @@ main-world non-player placements and removes inventory/storage across every
 layer. R3/R4 then add
 `world_root -> chunk_manager -> world_generator -> chunk_presenter` with pure
 global-coordinate Perlin data and bounded lifecycle. Exact gates are in
-[`Documentation/rebaseline-clean-world-plan.md`](../../../../Documentation/rebaseline-clean-world-plan.md).
+[`Documentation/rebaseline-clean-world-plan.md`](../../../../Documentation/archive/rebaseline-clean-world-plan.md).
 
 Architecture-v2 target:
 `WorldSeed -> hierarchical generator -> surfaces/connectors -> semantic tile resolver -> feature-flagged presenter`.

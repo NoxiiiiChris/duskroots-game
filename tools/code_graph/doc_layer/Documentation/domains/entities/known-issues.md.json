@@ -1,0 +1,102 @@
+{
+ "source": "Documentation/domains/entities/known-issues.md",
+ "sha256": "e1c88c28e18073d96ac8265e3349fd64986632beacbe21acf1ee3264bc5d56eb",
+ "summary": "Known-issue list of the entities domain: Entity foundation status, Moosling and Slime mobs, missing Moosling K.O. clip (updated 2026-09-28).",
+ "nodes": [
+  {
+   "label": "Entity foundation partially implemented",
+   "kind": "open_question",
+   "line": 5,
+   "note": "ENTITY-001: Entity record, element/faction matrices, progression and lifecycle exist; component/archetype registry, ecological spawn profiles, hierarchical FSM and Surface-Graph navigation are absent."
+  },
+  {
+   "label": "PlayerEntity",
+   "kind": "system",
+   "line": 9,
+   "note": "ENTITY-002 implemented: the player has a persistent PlayerEntity with level, XP and element."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 12,
+   "note": "MOB-001 implemented: live friendly Entity with trust, taming and follow."
+  },
+  {
+   "label": "Slime",
+   "kind": "entity",
+   "line": 15,
+   "note": "MOB-002 implemented: live hostile Entity (SlimeBrain plus SlimeMotion, spawned by MobDirector); SlimeBrain decisions have no dedicated regression test."
+  },
+  {
+   "label": "Moosling has no reviewed K.O. clip",
+   "kind": "open_question",
+   "line": 18,
+   "note": "ANIM-MOOS-001 blocked, P2: Moosling v3 clips are idle, walk, flee, curious, tame; it takes no damage, so this blocks only a future visible K.O."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Entity foundation partially implemented",
+   "to": "class:Entity",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Entity foundation partially implemented",
+   "to": "class:ElementMatrix",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Entity foundation partially implemented",
+   "to": "class:FactionMatrix",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "PlayerEntity",
+   "to": "class:PlayerEntity",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "Moosling",
+   "to": "class:Moosling",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Slime",
+   "to": "class:SlimeBrain",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Slime",
+   "to": "class:SlimeMotion",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Slime",
+   "to": "class:MobDirector",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Moosling has no reviewed K.O. clip",
+   "to": "Moosling",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 18
+  }
+ ]
+}

@@ -2,6 +2,7 @@ class_name WorldRoot
 extends Node3D
 ## Explicit bounded bootstrap; no content or generation is implied.
 
+const GROUP := "world_root"
 const SPAWN := TerracedWorldGenerator.SPAWN
 const BOUNDS := Vector4(-24, 24, -22, 20)
 const SURFACE_SIZE := Vector3(52, 1, 48)
@@ -40,15 +41,25 @@ func prepare_spawn_for(_player: CharacterBody3D) -> void:
 func has_ground(_position: Vector3) -> bool:
 	return true
 
-func speed_scale_at(_position: Vector3) -> float:
-	return 1.0
+## Gait under the feet (GeneratedWorld: WorldGait).
+func gait_at(_position: Vector3) -> String:
+	return ""
+
+func water_level_at(_position: Vector3) -> float:
+	return NAN
 
 ## Inside lava (GeneratedWorld has it; a plain world has none).
 func lava_at(_position: Vector3) -> bool:
 	return false
 
+## The world of the scene tree `node` lives in, or null (tools, stages).
+static func of(node: Node) -> WorldRoot:
+	if node==null or not node.is_inside_tree(): return null
+	return node.get_tree().get_first_node_in_group(GROUP) as WorldRoot
+
 func _ready() -> void:
 	name = "WorldRoot"
+	add_to_group(GROUP)
 	var floor_body := StaticBody3D.new()
 	floor_body.name = "BootstrapSurface"
 	floor_body.position.y = -0.5

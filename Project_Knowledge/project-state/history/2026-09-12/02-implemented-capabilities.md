@@ -1,6 +1,6 @@
 # Deprecated historical record — archived 2026-09-12
 
-This is the superseded contents of [02-implemented-capabilities.md](../../02-implemented-capabilities.md).
+This is the superseded contents of [02-implemented-capabilities.md](../2026-09-23/02-implemented-capabilities.md).
 Do not use historical “current/latest” claims as present runtime evidence.
 Relative Markdown links have been rebased; the original text and old results
 are retained for traceability. See [archive policy](README.md).

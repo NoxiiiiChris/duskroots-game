@@ -23,11 +23,16 @@ and only the components required by their archetype.
 
 - [Current state](current-state.md)
 - [Entity, element and mob contract](entity-contract.md)
-- [Milestones](milestones.md)
+- [Milestones (archived, M0-M8)](../../archive/domains/entities/milestones.md)
 - [Known issues](known-issues.md)
 - [Decisions](decisions.md)
 
 Code lives in `res://scripts/entities/` (Entity record, matrices,
-`PlayerEntity`, `AncientRegistry`) and `res://scripts/entities/mobs/`
-(`MobDirector`, `SlimeBrain`, `Moosling`, `Fadenfuchs`). `res://data/entities/`
-and a component/archetype registry do not exist yet (`ENTITY-001`).
+`PlayerEntity`, `AncientRegistry`), `res://scripts/entities/mobs/`
+(`MobDirector`, `SlimeBrain`, `Moosling`, `Fadenfuchs`) and
+`res://scripts/entities/contact/` (`ActorContact`, the shared world contact of
+every mob, `ActorFeet`, `WorldImpacts`, which resolves every ability as a
+blow, and `BlowHold`, which keeps mobs from striking each other for good; on
+branch `feature/actor-world-contact`, merged into main 2026-10-02; what is seen and
+heard of them is `Footfalls` in `res://scripts/presentation/`). `res://data/entities/` and a component/archetype registry do not exist
+yet (`ENTITY-001`).

@@ -1415,6 +1415,344 @@
         "NW"
       ],
       "pose_style_level": "neutral (user 2026-09-30)"
+    },
+    "wade": {
+      "action": "RIFTHOLLOW_WADE",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "contact",
+        "down",
+        "passing",
+        "up",
+        "contact (other leg)",
+        "down",
+        "passing",
+        "up"
+      ],
+      "frame_count_rationale": "the walk's 8-pose footfall with high lifted feet and arms out; speed-scaled to the wading speed",
+      "ground_cycle_m": 0.304,
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-01)"
+    },
+    "wade_idle": {
+      "action": "RIFTHOLLOW_WADE_IDLE",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        300,
+        300,
+        300,
+        300
+      ],
+      "frame_semantics": [
+        "sway left",
+        "centre",
+        "sway right",
+        "centre, up"
+      ],
+      "frame_count_rationale": "standing in water: a slow weight shift, arms held above the surface",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-01)"
+    },
+    "trudge": {
+      "action": "RIFTHOLLOW_TRUDGE",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "contact",
+        "down",
+        "passing",
+        "up",
+        "contact (other leg)",
+        "down",
+        "passing",
+        "up"
+      ],
+      "frame_count_rationale": "heavy high-knee steps in deep snow, mud and swamp; speed-scaled like the walk",
+      "ground_cycle_m": 0.323,
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-01)"
+    },
+    "stagger": {
+      "action": "RIFTHOLLOW_STAGGER",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "wobble left",
+        "head drops",
+        "wobble right",
+        "head up"
+      ],
+      "frame_count_rationale": "stunned loop; pixel stars circle over the head in the game",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-01)"
+    },
+    "knockback": {
+      "action": "RIFTHOLLOW_KNOCKBACK",
+      "frame_start": 1,
+      "frame_end": 7,
+      "sample_frames": [
+        1,
+        4,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "thrown back",
+        "skidding crouch",
+        "recover"
+      ],
+      "frame_count_rationale": "a shove reads in 0.5 s while the status pushes the body",
+      "pose_style": {
+        "arms": 1.5,
+        "arm_out": 8.0,
+        "stride": 1.4,
+        "body": 1.3,
+        "squash": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-01)"
+    },
+    "death": {
+      "action": "RIFTHOLLOW_DEATH",
+      "frame_start": 1,
+      "frame_end": 13,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        200,
+        200,
+        200,
+        400
+      ],
+      "frame_semantics": [
+        "hit, thrown back",
+        "toppling backward",
+        "impact on the back",
+        "settling",
+        "lying still on the back"
+      ],
+      "frame_count_rationale": "falls onto the back (user 2026-10-01): hit, topple, impact, settle, lie; the last pose holds before the dissolve",
+      "pose_style_level": "neutral (user 2026-10-01)"
+    },
+    "respawn": {
+      "action": "RIFTHOLLOW_RESPAWN",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        300,
+        200,
+        300,
+        200
+      ],
+      "frame_semantics": [
+        "curled crouch (assembled from rift pixels)",
+        "rising",
+        "arms open, chest up",
+        "settled"
+      ],
+      "frame_count_rationale": "reappearing at the core or bed",
+      "pose_style_level": "neutral (user 2026-10-01)"
+    },
+    "swim": {
+      "action": "RIFTHOLLOW_SWIM",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        100,
+        100,
+        100,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "glide",
+        "hands part",
+        "pull, chest rises",
+        "tuck, heels up",
+        "arms shoot, feet out",
+        "kick, surge"
+      ],
+      "frame_count_rationale": "breaststroke: glide, outsweep, pull, tuck, whip, kick; the glide and the kick hold longer",
+      "extras": [
+        {
+          "water_level": 0.0
+        }
+      ],
+      "submerged": {
+        "mode": "tint",
+        "colour": [
+          65,
+          147,
+          164
+        ],
+        "mix": 0.5
+      },
+      "pose_style_level": "neutral, underwater look tint (user 2026-10-01)"
+    },
+    "swim_idle": {
+      "action": "RIFTHOLLOW_SWIM_IDLE",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        300,
+        200,
+        300,
+        200
+      ],
+      "frame_semantics": [
+        "scull left ahead, right leg down",
+        "arms level, bob up",
+        "scull right ahead, left leg down",
+        "arms level, bob down"
+      ],
+      "frame_count_rationale": "treading water: alternating sculls and a slow bob",
+      "extras": [
+        {
+          "water_level": 0.0
+        }
+      ],
+      "submerged": {
+        "mode": "tint",
+        "colour": [
+          65,
+          147,
+          164
+        ],
+        "mix": 0.5
+      },
+      "pose_style_level": "neutral, underwater look tint (user 2026-10-01)"
     }
   },
   "pose_styles_note": "Per-animation pose exaggeration (user decision 2026-09-25): walk and idle 'deutlich', everything else neutral (no pose_style = neutral)."

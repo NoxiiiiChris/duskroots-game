@@ -56,7 +56,7 @@ func run() -> void:
 		quit(1)
 		return
 	world = app.world_root
-	texture_set = TerrainPresenter.SURFACES[biomes[0]][0]
+	texture_set = GroundCover.cover_id(biomes[0])
 	# Above the cover's highest point nothing of it can stand in front.
 	through_metres = GroundCover.cover_height(texture_set)+THROUGH_MARGIN
 	if GroundCover.has_tufts(texture_set):

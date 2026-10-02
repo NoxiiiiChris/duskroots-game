@@ -1,0 +1,138 @@
+{
+ "source": "Documentation/plan/audio.md",
+ "sha256": "cb79f7faaa5eb9629a7f0adc19744e5ee7a3318c0b35b5121f38a2a18d61410b",
+ "summary": "Audio decisions: music style and pieces, SFX sourcing and in-game audio systems, volume sliders and the 20-minute day length.",
+ "nodes": [
+  {
+   "label": "Calm, magical audio style",
+   "kind": "decision",
+   "line": 11,
+   "note": "Soft ambient/folk music with lots of space, dreamy at night, plus UI, ambience and effect sounds."
+  },
+  {
+   "label": "Sound effects from the ElevenLabs Sound Effects API",
+   "kind": "decision",
+   "line": 14,
+   "note": "User decision 2026-09-30; per-take manifest is the licence proof. CC0 libraries and code-synthesised sounds stay allowed; no AI music service for now."
+  },
+  {
+   "label": "Title theme A Chapter Of Cold Ink",
+   "kind": "asset",
+   "line": 18,
+   "note": "Composed by the user. Title menu: plays, rests 12 s, plays again. In the world: first after 3-6 min, then every 10-20 min, 10 dB below the title, 8 s fade-in; fades out on world start."
+  },
+  {
+   "label": "MusicDirector",
+   "kind": "system",
+   "line": 23,
+   "note": "Handles the title theme fade-out on world start and the music scheduling."
+  },
+  {
+   "label": "Time-of-day music",
+   "kind": "decision",
+   "line": 24,
+   "note": "Morning 06:00-10:00 Sun Dappled Glade, day 10:00-17:00 Midday at the Hollow Creek, dusk and night the title theme; dusk/dawn crossfades 8 s; user 2026-09-30."
+  },
+  {
+   "label": "Volume sliders for Master, Music, Ambience, Effects and Interface",
+   "kind": "feature",
+   "line": 30,
+   "note": "Master has mute; music has its own slider in the audio settings."
+  },
+  {
+   "label": "Sound effects in the game",
+   "kind": "decision",
+   "line": 32,
+   "note": "User sign-off 2026-09-30: all 638 Playtest takes; import pipeline, AudioDirector, AmbienceDirector, world and creature hooks."
+  },
+  {
+   "label": "AudioDirector",
+   "kind": "system",
+   "line": 33,
+   "note": "In-game SFX playback."
+  },
+  {
+   "label": "AmbienceDirector",
+   "kind": "system",
+   "line": 33,
+   "note": "In-game ambience playback."
+  },
+  {
+   "label": "Game day lasts 20 real minutes",
+   "kind": "decision",
+   "line": 36,
+   "note": "User 2026-09-30: was 6 minutes; mob respawn stays 2 real minutes."
+  },
+  {
+   "label": "Audio bus layout Master/Music/Ambience/SFX/UI",
+   "kind": "decision",
+   "line": 38,
+   "note": "Bus layout sits behind the existing audio settings; Codex CLI may be the second implementer, Claude reviews."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Sound effects from the ElevenLabs Sound Effects API",
+   "to": "doc:Documentation/audio/sfx-master-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Title theme A Chapter Of Cold Ink",
+   "to": "code:game/assets/runtime/audio/music/a_chapter_of_cold_ink.mp3",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "MusicDirector",
+   "to": "Title theme A Chapter Of Cold Ink",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "MusicDirector",
+   "to": "class:MusicDirector",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "MusicDirector",
+   "to": "Time-of-day music",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 24
+  },
+  {
+   "from": "AudioDirector",
+   "to": "Sound effects in the game",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "AmbienceDirector",
+   "to": "Sound effects in the game",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Sound effects in the game",
+   "to": "doc:Documentation/audio/sfx-master-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 34
+  },
+  {
+   "from": "Volume sliders for Master, Music, Ambience, Effects and Interface",
+   "to": "Audio bus layout Master/Music/Ambience/SFX/UI",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 38
+  }
+ ]
+}

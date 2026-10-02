@@ -1,0 +1,94 @@
+{
+ "source": "Documentation/domains/ui-and-input/README.md",
+ "sha256": "efb1b6cd062977459dd129e156568d61d83558d935fcda1226bc6e571e8e2d7a",
+ "summary": "UI and input domain overview: input abstraction, HUD, settings, accessibility; boundaries, current code paths, typography decision and planned world-selection contract.",
+ "nodes": [
+  {
+   "label": "UI and input",
+   "kind": "system",
+   "line": 5,
+   "note": "Owns input abstraction, HUD, interaction feedback, settings, accessibility and removal of legacy objective UI."
+  },
+  {
+   "label": "UI requests domain actions and never mutates state directly",
+   "kind": "rule",
+   "line": 12,
+   "note": "UI does not mutate resources, energy or world state; developer diagnostics remain separate from player UI."
+  },
+  {
+   "label": "Game typography: Rubik for screen UI, Pixelify Sans for lore, dialogue and world text",
+   "kind": "decision",
+   "line": 28,
+   "note": "Binding; both SIL OFL, Regular 400 / Bold 700; Pixelify Sans for lore, dialogue and Label3D world text; two-role typography contract."
+  },
+  {
+   "label": "Seed-based local-world selection contract is planned after R4",
+   "kind": "open_question",
+   "line": 20,
+   "note": "Reuses the title logo, UI scale, typography and panel/button contracts; no scene switch or new global manager without a later architecture decision."
+  },
+  {
+   "label": "Settings core and runtime slices wait for accepted R4",
+   "kind": "decision",
+   "line": 34,
+   "note": "Application startup, user settings and local load orchestration are specified in the application-shell contract; M0 specification documented; runtime belongs to the post-R4/M2 follow-up."
+  },
+  {
+   "label": "HQ-v3 HUD is the current HUD contract",
+   "kind": "decision",
+   "line": 25,
+   "note": "Generation, sizing and hover/input contracts in quality-v3.md; minimal-hud.md (v2) is historical context only."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Game typography: Rubik for screen UI, Pixelify Sans for lore, dialogue and world text",
+   "to": "class:DuskrootTypography",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 28
+  },
+  {
+   "from": "Game typography: Rubik for screen UI, Pixelify Sans for lore, dialogue and world text",
+   "to": "doc:Documentation/domains/ui-and-input/typography.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 30
+  },
+  {
+   "from": "UI and input",
+   "to": "class:InputBindings",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "HQ-v3 HUD is the current HUD contract",
+   "to": "class:DuskrootHud",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 25
+  },
+  {
+   "from": "HQ-v3 HUD is the current HUD contract",
+   "to": "doc:Documentation/domains/ui-and-input/quality-v3.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "Settings core and runtime slices wait for accepted R4",
+   "to": "doc:Documentation/domains/ui-and-input/decisions.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "UI requests domain actions and never mutates state directly",
+   "to": "UI and input",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 12
+  }
+ ]
+}

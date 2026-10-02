@@ -1,0 +1,425 @@
+{
+ "source": "docs/pipeline/DUSKROOT_BLENDER_PIXEL_PIPELINE.md",
+ "sha256": "6ddc2aec56e935c204d712115cc347d76a5281aff0a1ee9a37d217adb6a7a890",
+ "summary": "Canonical Phase 1 brief of the Blender pixel-art production pipeline: Rifthollow as first vertical slice, the 3D-to-8-direction-sprite architecture, binding pixel/render/export rules and quality gates, and Phase 2 deferral.",
+ "nodes": [
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 1,
+   "note": "Reproducible chain reference, 3D model, texture, rig, animation, 8-direction render, pixel processing, frames, strips, sheets, metadata for Godot; this file is the canonical implementation brief and must not be shortened."
+  },
+  {
+   "label": "Pipeline Phase 1: Rifthollow vertical slice",
+   "kind": "phase",
+   "line": 112,
+   "note": "Rifthollow plus pipeline, reusable rig, animation foundation, 8-direction renderer, pixel processing, frame/strip/sheet export, metadata and a minimal Godot preview."
+  },
+  {
+   "label": "Pipeline Phase 2: other mobs and world props",
+   "kind": "phase",
+   "line": 144,
+   "note": "Other characters, mobs, trees, rocks, houses and props; must not start until the Rifthollow pipeline is complete (lines 185, 2271, 2854)."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 100,
+   "note": "First and only production target of Phase 1; its Blender master is the long-term source of truth."
+  },
+  {
+   "label": "Blender master is the source of truth, sprites are build artefacts",
+   "kind": "rule",
+   "line": 102,
+   "note": "Rendered sprites are generated and reproducible from source (.blend, textures, configuration, scripts); do not hand-generate every facing and frame."
+  },
+  {
+   "label": "Single canonical Rifthollow master file",
+   "kind": "rule",
+   "line": 195,
+   "note": "art/blender/characters/rifthollow/rifthollow_master.blend, modified only by this workstream; no variants like final2 or REAL_final; .blend files are binary and unmergeable."
+  },
+  {
+   "label": "South view is the Rifthollow reference, no ears",
+   "kind": "rule",
+   "line": 302,
+   "note": "The South idle defines head, silhouette, proportions and white markings; if another direction conflicts South wins; the ear-like shapes are generation artefacts and must not be modelled."
+  },
+  {
+   "label": "Rifthollow is a real volumetric 3D model, not an extruded sprite",
+   "kind": "rule",
+   "line": 347,
+   "note": "Must work from all eight directions; no paper-thin cutout, no fake single-camera geometry."
+  },
+  {
+   "label": "Rifthollow white markings are anchored in the 3D source",
+   "kind": "rule",
+   "line": 787,
+   "note": "Stable across directions, deforming with animation, never painted per exported sprite."
+  },
+  {
+   "label": "Small nearest-filtered pixel textures",
+   "kind": "rule",
+   "line": 728,
+   "note": "No 4K PBR; textures of 32, 64 or 128 px with Closest/Nearest filtering; base colour sRGB, data masks Non-Color."
+  },
+  {
+   "label": "Fixed orthographic DUSKROOT_SPRITE_CAMERA",
+   "kind": "decision",
+   "line": 868,
+   "note": "Permanent orthographic camera, top-down/3/4 2.5D elevation chosen once from the existing game art and treated as a pipeline constant."
+  },
+  {
+   "label": "Rotate the character, not the camera",
+   "kind": "rule",
+   "line": 953,
+   "note": "Camera and lights stay fixed; a character direction root rotates, for consistent framing and deterministic output."
+  },
+  {
+   "label": "Eight directions come from 3D rotation, no mirroring, no image rotation",
+   "kind": "rule",
+   "line": 1978,
+   "note": "Render every direction N, NE, E, SE, S, SW, W, NW from the 3D model; never rotate a rendered PNG or mirror SW to get SE; direction mapping is stored centrally."
+  },
+  {
+   "label": "Native low-resolution render with integer nearest-neighbour upscale",
+   "kind": "rule",
+   "line": 1004,
+   "note": "No high-res-first render plus pixel filter; initial candidate 64x64 logical render to 256x256 at 4x, alternatives 80, 96, 128 only if needed; no fractional scaling or interpolation."
+  },
+  {
+   "label": "Sprite alpha is 0 or 255",
+   "kind": "rule",
+   "line": 1103,
+   "note": "Final sprites preferably use binary alpha via an alpha threshold; clean pixel clusters."
+  },
+  {
+   "label": "Deterministic palette reduction without dithering",
+   "kind": "rule",
+   "line": 1111,
+   "note": "Starting point 16-32 effective colours for Rifthollow, visual quality wins; no dithering by default."
+  },
+  {
+   "label": "Fixed canvas and stable anchor, no per-frame crop",
+   "kind": "rule",
+   "line": 1519,
+   "note": "All frames share one canvas (256x256 if still the project standard) and a stable anchor (bottom-centre, [128,192] if still the standard); the canvas never chases the bounding box."
+  },
+  {
+   "label": "One rig, one animation, eight directions",
+   "kind": "rule",
+   "line": 1308,
+   "note": "Each animation exists once as a Blender Action (RIFTHOLLOW_WALK); eight directional sprite animations come from eight rotations, never separate authored directional actions."
+  },
+  {
+   "label": "Stepped animation with sampled export frames",
+   "kind": "rule",
+   "line": 1362,
+   "note": "Evaluate stepped/constant keys and animation on twos or threes; the exported sprite animation may sample only selected frames; motion blur is always off (line 1383)."
+  },
+  {
+   "label": "DUSKROOT_PIXEL_PROFILE central profile",
+   "kind": "system",
+   "line": 1591,
+   "note": "One canonical profile holds logical and output size, integer scale, camera values, direction order and angles, alpha threshold, palette limit, render engine, samples, frame anchor and output format; no magic numbers spread over scripts."
+  },
+  {
+   "label": "Sprite sheets: directions as rows, frames as columns, canonical direction order",
+   "kind": "rule",
+   "line": 1710,
+   "note": "Canonical order N, NE, E, SE, S, SW, W, NW; dimensions are calculated, never hardcoded; every sheet gets metadata JSON generated from configuration."
+  },
+  {
+   "label": "Deterministic pixel post-processing in separate stages",
+   "kind": "rule",
+   "line": 1880,
+   "note": "Raw logical render, alpha cleanup, palette quantisation, optional outline cleanup, integer upscale, frame validation, sheet assembly; raw, logical and final outputs are kept separate (line 1906)."
+  },
+  {
+   "label": "No manual Aseprite cleanup in the production pipeline",
+   "kind": "rule",
+   "line": 1854,
+   "note": "Aseprite is only for inspection; final sprites must stay regenerable after rig, animation, material, camera or lighting changes; no hand-editing of generated frames as the canonical workflow."
+  },
+  {
+   "label": "No generative image model for final sprites",
+   "kind": "rule",
+   "line": 2366,
+   "note": "Final animation sprites must come from the 3D master; AI may write code, control Blender, assist modelling, analyse references and QA."
+  },
+  {
+   "label": "Pixel QA plus visual contact-sheet review",
+   "kind": "rule",
+   "line": 1926,
+   "note": "Automated checks of dimensions, frame count, directions, alpha, empty frames, integer upscale, canvas, anchor and naming; contact sheets are inspected critically (line 1958); a milestone is not PASS only because the script completed (line 2645)."
+  },
+  {
+   "label": "Turnaround and static 8-direction quality gates",
+   "kind": "rule",
+   "line": 699,
+   "note": "Before rigging a turnaround must clearly read as the same Rifthollow as South; a static 8-direction contact sheet is a hard gate before the full idle (line 1435, 1479)."
+  },
+  {
+   "label": "Visual success criterion: pixel-art first impression",
+   "kind": "rule",
+   "line": 2391,
+   "note": "Fail if it reads as generic low poly, voxel, smooth toon, CGI with mosaic filter or plastic toy; success when it reads as pixel art and only on closer look as 3D-rendered."
+  },
+  {
+   "label": "Character light rig and separate shadow layer",
+   "kind": "decision",
+   "line": 2014,
+   "note": "Reusable DUSKROOT_CHARACTER_LIGHT_RIG, deterministic, no HDRI; evaluate a separate shadow layer rather than baking a ground plane into sprites."
+  },
+  {
+   "label": "Godot sprites keep Nearest filtering without mipmaps",
+   "kind": "rule",
+   "line": 2093,
+   "note": "Avoid invasive integration into the live player scene; first produce exports, metadata, preview and integration notes."
+  },
+  {
+   "label": "Headless Blender CLI rendering with EEVEE",
+   "kind": "decision",
+   "line": 2448,
+   "note": "Prefer EEVEE over Cycles; batch production must not depend on UI clicks; Blender MCP is the authoring/control interface (line 500)."
+  },
+  {
+   "label": "Parallel-session git safety",
+   "kind": "rule",
+   "line": 9,
+   "note": "Work on a dedicated branch/worktree, never reset, clean or overwrite unknown work, stage only owned files, re-check git state at meaningful boundaries (line 2742)."
+  },
+  {
+   "label": "Do not glue community add-ons into production",
+   "kind": "rule",
+   "line": 460,
+   "note": "Community projects are reference implementations; prefer Blender Python, bpy and small maintainable scripts after license review."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Pipeline Phase 1: Rifthollow vertical slice",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 112
+  },
+  {
+   "from": "Pipeline Phase 2: other mobs and world props",
+   "to": "Pipeline Phase 1: Rifthollow vertical slice",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 185
+  },
+  {
+   "from": "Rifthollow",
+   "to": "Pipeline Phase 1: Rifthollow vertical slice",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 98
+  },
+  {
+   "from": "Blender master is the source of truth, sprites are build artefacts",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 102
+  },
+  {
+   "from": "Single canonical Rifthollow master file",
+   "to": "code:art/blender/characters/rifthollow/rifthollow_master.blend",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 198
+  },
+  {
+   "from": "Single canonical Rifthollow master file",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 195
+  },
+  {
+   "from": "South view is the Rifthollow reference, no ears",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 302
+  },
+  {
+   "from": "Rifthollow is a real volumetric 3D model, not an extruded sprite",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 347
+  },
+  {
+   "from": "Rifthollow white markings are anchored in the 3D source",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 787
+  },
+  {
+   "from": "Small nearest-filtered pixel textures",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 728
+  },
+  {
+   "from": "Fixed orthographic DUSKROOT_SPRITE_CAMERA",
+   "to": "DUSKROOT_PIXEL_PROFILE central profile",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 909
+  },
+  {
+   "from": "Rotate the character, not the camera",
+   "to": "Fixed orthographic DUSKROOT_SPRITE_CAMERA",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 953
+  },
+  {
+   "from": "Eight directions come from 3D rotation, no mirroring, no image rotation",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1978
+  },
+  {
+   "from": "Native low-resolution render with integer nearest-neighbour upscale",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1004
+  },
+  {
+   "from": "Sprite alpha is 0 or 255",
+   "to": "Deterministic pixel post-processing in separate stages",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1103
+  },
+  {
+   "from": "Deterministic palette reduction without dithering",
+   "to": "Deterministic pixel post-processing in separate stages",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1111
+  },
+  {
+   "from": "Fixed canvas and stable anchor, no per-frame crop",
+   "to": "DUSKROOT_PIXEL_PROFILE central profile",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1519
+  },
+  {
+   "from": "One rig, one animation, eight directions",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1308
+  },
+  {
+   "from": "Stepped animation with sampled export frames",
+   "to": "One rig, one animation, eight directions",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 1362
+  },
+  {
+   "from": "DUSKROOT_PIXEL_PROFILE central profile",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1591
+  },
+  {
+   "from": "Sprite sheets: directions as rows, frames as columns, canonical direction order",
+   "to": "DUSKROOT_PIXEL_PROFILE central profile",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 1710
+  },
+  {
+   "from": "Deterministic pixel post-processing in separate stages",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1880
+  },
+  {
+   "from": "No manual Aseprite cleanup in the production pipeline",
+   "to": "Blender master is the source of truth, sprites are build artefacts",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 1860
+  },
+  {
+   "from": "No generative image model for final sprites",
+   "to": "Blender master is the source of truth, sprites are build artefacts",
+   "relation": "rationale_for",
+   "confidence": "INFERRED",
+   "line": 2381
+  },
+  {
+   "from": "Pixel QA plus visual contact-sheet review",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1926
+  },
+  {
+   "from": "Turnaround and static 8-direction quality gates",
+   "to": "Pixel QA plus visual contact-sheet review",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 1471
+  },
+  {
+   "from": "Visual success criterion: pixel-art first impression",
+   "to": "Pixel QA plus visual contact-sheet review",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 2391
+  },
+  {
+   "from": "Character light rig and separate shadow layer",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 2014
+  },
+  {
+   "from": "Godot sprites keep Nearest filtering without mipmaps",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 2093
+  },
+  {
+   "from": "Headless Blender CLI rendering with EEVEE",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 2460
+  },
+  {
+   "from": "Parallel-session git safety",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 50
+  },
+  {
+   "from": "Do not glue community add-ons into production",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 460
+  }
+ ]
+}

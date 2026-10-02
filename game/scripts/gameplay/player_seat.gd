@@ -36,6 +36,9 @@ var _character := ""
 var variant := ""
 var phase := Phase.NONE
 var night := 0.0
+## Where the figure sits relative to the body (the edge sit's lip); the
+## Player applies it to the sprite.
+var offset := Vector3.ZERO
 var _elapsed := 0.0
 # Stand requested while still sitting down: the up clip follows the down clip.
 var _stand_queued := false
@@ -62,9 +65,9 @@ func begin() -> bool:
 	phase = Phase.DOWN
 	_elapsed = 0.0
 	_stand_queued = false
-	player.body_sound.emit(&"sit")
-	# The hips sit on the lip: the sprite moves there, the body stays.
-	player.visual.position = _forward(player.facing)*float(edge[0])+Vector3.UP*float(edge[1]) if not edge.is_empty() else Vector3.ZERO
+	player.body_event.emit(&"sit")
+	# The hips sit on the lip: the sprite moves there (offset), the body stays.
+	offset = _forward(player.facing)*float(edge[0])+Vector3.UP*float(edge[1]) if not edge.is_empty() else Vector3.ZERO
 	return true
 
 ## Starts standing up (movement input or the sit key again).
@@ -74,13 +77,13 @@ func stand() -> void:
 	elif phase==Phase.HOLD:
 		phase = Phase.UP
 		_elapsed = 0.0
-		player.body_sound.emit(&"rise")
+		player.body_event.emit(&"rise")
 
 ## Ends at once (scripted states, sleep, tool actions take the body).
 func clear() -> void:
 	phase = Phase.NONE
 	variant = ""
-	if player.visual!=null: player.visual.position = Vector3.ZERO
+	offset = Vector3.ZERO
 
 ## Shows the current frame; false once the up clip has played (sitting ends).
 func update(delta: float) -> bool:
@@ -90,7 +93,7 @@ func update(delta: float) -> bool:
 			if _play_once(variant+"_down"): return true
 			phase = Phase.UP if _stand_queued else Phase.HOLD
 			_elapsed = 0.0
-			if _stand_queued: player.body_sound.emit(&"rise")
+			if _stand_queued: player.body_event.emit(&"rise")
 			return update(0.0)
 		Phase.HOLD:
 			player.play_directional_state(variant,1.0)

@@ -1,0 +1,54 @@
+{
+ "source": "Documentation/domains/characters/known-issues.md",
+ "sha256": "d1b35bf00e251def2be1e914683c6983a80a833833be188a079c121fbf23af3e",
+ "summary": "Characters known-issue register; most CHAR entries concern the retired quality_v5 and PixelLab work, so only the Moosling K.O. block, the open Rifthollow concept and the Moosling M4 integration item are extracted.",
+ "nodes": [
+  {
+   "label": "ANIM-MOOS-001 Moosling K.O. clip missing",
+   "kind": "open_question",
+   "line": 3,
+   "note": "Blocked, P2: no dedicated reviewed Moosling K.O. clip; only visible K.O. is blocked, Idle/Walk M4 integration, taming and support behaviour remain Planned and unblocked."
+  },
+  {
+   "label": "CONCEPT-001 Rifthollow history, cultures and silhouette range open",
+   "kind": "open_question",
+   "line": 9,
+   "note": "Rifthollow is the fixed species name; history, cultures and final silhouette range remain open."
+  },
+  {
+   "label": "MOB-001 Moosling M4 runtime integration open",
+   "kind": "open_question",
+   "line": 16,
+   "note": "Friendly companion entity contract is specified; fresh visual and provenance gates and M4 runtime integration remain open."
+  },
+  {
+   "label": "Phase M4",
+   "kind": "phase",
+   "line": 16,
+   "note": "Milestone for Moosling runtime integration."
+  }
+ ],
+ "edges": [
+  {
+   "from": "MOB-001 Moosling M4 runtime integration open",
+   "to": "Phase M4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "ANIM-MOOS-001 Moosling K.O. clip missing",
+   "to": "MOB-001 Moosling M4 runtime integration open",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 3
+  },
+  {
+   "from": "MOB-001 Moosling M4 runtime integration open",
+   "to": "doc:Documentation/domains/characters/moosling-integration-contract.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 16
+  }
+ ]
+}

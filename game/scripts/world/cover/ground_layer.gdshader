@@ -1,6 +1,7 @@
 shader_type spatial;
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/cover/ground_cover_actors.gdshaderinc"
+#include "res://scripts/world/terrain_ash_cracks.gdshaderinc"
 // A continuous ground layer: thick snow, desert sand (user 2026-09-29:
 // natural snow, small hills, tracks that stay for a while and drift shut,
 // feet sink in). The mesh (GroundCoverLayer) lifts the ground by the
@@ -45,6 +46,15 @@ uniform float edge_fray_metres = 0.6;
 // A hollow round a sinking actor (actor_cap) keeps at least this much of
 // the layer (m, above the frayed edge), so its floor never shows the ground.
 uniform float cap_keep_metres = 0.08;
+// The layer's own tint over its ground tile, the tile greyed first by
+// `grey` (ash: the stone tile in grey, lighter than the rock under it).
+uniform vec3 tint : source_color = vec3(1.0);
+uniform float grey = 0.0;
+const vec3 LUMA = vec3(0.299, 0.587, 0.114);
+// Ash (user 2026-10-01): the ground's glowing cracks stay cut out of the
+// layer, crack_cut_widths crack widths wide, so they glow through the ash.
+uniform bool crack_cut = false;
+uniform float crack_cut_widths = 2.5;
 // Test aid (tests/capture_cover_props.gd): the layer flat magenta.
 uniform bool debug_flat = false;
 
@@ -108,13 +118,15 @@ void fragment() {
 	vec2 sp;
 	vec2 ground;
 	terrain_texel(p, sp, ground);
+	if (crack_cut && ash_crack(ground, 0.0) < crack_width_metres * crack_cut_widths) discard;
 	vec3 colour = texture(ground_tile, fract(sp / tile_metres)).rgb;
+	colour = mix(colour, vec3(dot(colour, LUMA)), grey);
 	float fresh = clamp(dent / dent_metres * 2.0, 0.0, 1.0);
 	// The layer drawn in front of an actor's feet (bias below) lies against
 	// its body, in the light: no contact shadow on it.
 	float bias = actor_depth_bias(world_pos, view_yaw);
 	float shade = bias > 0.0 ? 1.0 : actor_shade(p, view_yaw);
-	ALBEDO = colour * terrain_macro(ground) * step_shade * baked * shade * mix(vec3(1.0), dent_tint, step(0.5, fresh));
+	ALBEDO = colour * tint * terrain_macro(ground) * step_shade * baked * shade * mix(vec3(1.0), dent_tint, step(0.5, fresh));
 	if (debug_flat) {
 		ALBEDO = vec3(0.0);
 		EMISSION = vec3(1.0, 0.0, 1.0);

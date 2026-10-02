@@ -1,0 +1,482 @@
+{
+ "source": "Documentation/domains/ui-and-input/decisions.md",
+ "sha256": "1f7641c2683039fd9108f15a0df2056a8bcea66b34f89479c3a0b8d793b758ab",
+ "summary": "Decision log of the UI/input domain: menu redesign, local worlds and settings runtime (2026-09-24), HQ-v3 HUD, typography and the application-shell contract for settings, bootstrap and world loading.",
+ "nodes": [
+  {
+   "label": "Menu redesign: floating components, gold focus accent",
+   "kind": "decision",
+   "line": 3,
+   "note": "User chose mockup variant A (2026-09-24): menu components float without panels; focused entry turns HUD gold with soft blue glow and gem arrow; other entries plain Rubik text; in-game menus keep a dark scrim."
+  },
+  {
+   "label": "Menus switchable German and English",
+   "kind": "decision",
+   "line": 11,
+   "note": "Settings language System/English/Deutsch with a small localization table (ui.json, 212 keys); supersedes the clause that the German source is not a localization switch for menus."
+  },
+  {
+   "label": "Old saves retired",
+   "kind": "decision",
+   "line": 35,
+   "note": "Single save slot and read-only imports of schemas 3-5 and hearth.json removed from code; schemas other than 6 are incompatible and byte-preserved; the user deletes old files, agents never delete user data."
+  },
+  {
+   "label": "World catalogue under user://duskroot/worlds",
+   "kind": "decision",
+   "line": 41,
+   "note": "Each world has world.json + save.json under user://duskroot/worlds/<world_id>/ (WorldCatalogue, WorldDescriptor); worlds named World N by default; new world saved at once; delete is final after explicit confirmation."
+  },
+  {
+   "label": "Seeds accept digits or any words",
+   "kind": "decision",
+   "line": 42,
+   "note": "Digits strictly 0..2^64-1 without coercion; words go through SHA-256 to a 63-bit number shown to the player; empty means random, chosen once."
+  },
+  {
+   "label": "World flow: Title, Worlds, New world, Element, Loading, Play",
+   "kind": "decision",
+   "line": 47,
+   "note": "Loading shows measured start-area chunks with Cancel; pause menu offers Save and exit to title."
+  },
+  {
+   "label": "Catalogue world never falls back to bootstrap floor",
+   "kind": "rule",
+   "line": 48,
+   "note": "On load failure the menu shows the reason with Retry/Back."
+  },
+  {
+   "label": "World preview shows earth-like planets only",
+   "kind": "decision",
+   "line": 51,
+   "note": "Vendored PixelPlanets (MIT, commit 8ec6ee30), only Rivers and LandMasses in natural colours; seed varies type, mixture, land share, clouds, light, rotation; visual only (user refinement 2026-09-24)."
+  },
+  {
+   "label": "Calm pixel-art space backdrop behind menus",
+   "kind": "decision",
+   "line": 60,
+   "note": "Drifting twinkling stars and rare shooting stars behind title, world list and loading screen."
+  },
+  {
+   "label": "Settings scope: controller defaults, Master audio only, timed display confirmation",
+   "kind": "decision",
+   "line": 62,
+   "note": "Controller defaults not remappable yet; Escape and left mouse fixed; two slots per action; graphics mode/size/monitor/VSync/FPS cap with 15 s confirmation."
+  },
+  {
+   "label": "Complete menu rebuild in HUD style after App-Shell logic",
+   "kind": "decision",
+   "line": 67,
+   "note": "User rejected the interim menu visuals (2026-09-24); new own components derived from the accepted HUD; logo and Rubik/Pixelify roles kept; amends the shell contract clause about no new title design."
+  },
+  {
+   "label": "Accent colours restricted to chosen element palette",
+   "kind": "rule",
+   "line": 83,
+   "note": "Post-R4 setup persists a new PlayerEntity and one of five base elements (palette v2, 2026-09-26); UI cannot assign Sun, Moon or Star directly."
+  },
+  {
+   "label": "HUD projects authoritative vitals, never shader colour",
+   "kind": "rule",
+   "line": 86,
+   "note": "HUD shows authoritative health, energy, stamina, level and element and never derives gameplay element from shader colour."
+  },
+  {
+   "label": "Inventory modal removed completely in R2",
+   "kind": "decision",
+   "line": 89,
+   "note": "R2 removes the modal, input/action callbacks and icon adapters, not just visibility; the I key is unbound; removed resource state cannot return via UI."
+  },
+  {
+   "label": "HQ-v3 HUD layout",
+   "kind": "decision",
+   "line": 97,
+   "note": "212x100 native HUD, 64px portrait, 124x12 bars, 16px icons; DuskrootUiScale for all UI paths and an independent fade controller; reviewed generated slices supersede the low-resolution slices."
+  },
+  {
+   "label": "HUD hover uses geometric hover with IGNORE filter, not PASS",
+   "kind": "rule",
+   "line": 98,
+   "note": "PASS was rejected because it does not guarantee unhandled-input delivery to gameplay mouse."
+  },
+  {
+   "label": "UI renders PlayerVitalsState and never mutates resources",
+   "kind": "rule",
+   "line": 104,
+   "note": "The three HUD slots are health, rift energy and stamina; UI never computes or mutates resources."
+  },
+  {
+   "label": "No inventory UI until a new resource contract exists",
+   "kind": "decision",
+   "line": 106,
+   "note": "Purposeful HUD, energy, interaction and session feedback stay; the inventory/satchel UI is removed; future resource UI needs a new contract. No mandatory house-visit objective UI."
+  },
+  {
+   "label": "Player UI and developer diagnostics stay separate",
+   "kind": "rule",
+   "line": 108
+  },
+  {
+   "label": "Input uses named actions",
+   "kind": "rule",
+   "line": 109,
+   "note": "Preserves later controller support."
+  },
+  {
+   "label": "World selection preview globe is visual only",
+   "kind": "rule",
+   "line": 110,
+   "note": "Globe cannot select a planet type, mutate world data or claim network availability."
+  },
+  {
+   "label": "No invented UI click sounds without an audio contract",
+   "kind": "rule",
+   "line": 112
+  },
+  {
+   "label": "Two-role Rubik and Pixelify Sans typography",
+   "kind": "rule",
+   "line": 114,
+   "note": "Decision 2026-09-08: Rubik 400/700 for all screen UI via DuskrootTypography and global Theme; Pixelify Sans for dialogue/lore and Label3D world labels; no system fallback."
+  },
+  {
+   "label": "Application shell contract",
+   "kind": "decision",
+   "line": 130,
+   "note": "2026-09-12: specification for settings, bootstrap, world selection and loading; no new domain, phase or global manager; runtime slices belong to the post-R4/M2 follow-up."
+  },
+  {
+   "label": "app.gd stays composition root, no parallel WorldManager",
+   "kind": "rule",
+   "line": 166,
+   "note": "main.tscn -> app.gd is the composition root; extend via small typed collaborators; Settings state is independent of DuskrootWorld, SaveSchema and WorldGenerationConfig."
+  },
+  {
+   "label": "Settings keep Default, Saved, Draft and Applied snapshots",
+   "kind": "rule",
+   "line": 192,
+   "note": "Defaults changes only Draft; Cancel restores the pre-edit state; a pending restart value stays distinguishable from the active one."
+  },
+  {
+   "label": "Settings stored separately in user://duskroot/settings.cfg",
+   "kind": "decision",
+   "line": 196,
+   "note": "Proposed: versioned, bounded parsing, field-level validation, atomic commit; unreadable or unknown-version files are preserved; never migrates or deletes world saves."
+  },
+  {
+   "label": "Display changes need a timed confirmation",
+   "kind": "rule",
+   "line": 224,
+   "note": "Proposed 15 s confirmation that works during pause/focus loss; only confirmed settings persist; a crash restarts with confirmed values."
+  },
+  {
+   "label": "FPS caps never alter physics ticks",
+   "kind": "rule",
+   "line": 220,
+   "note": "Render FPS cap must not change physics ticks or simulation speed; graphics options expose only working capabilities."
+  },
+  {
+   "label": "Gameplay input locked until readiness barrier passes",
+   "kind": "rule",
+   "line": 175,
+   "note": "Gameplay input stays locked until the current request's readiness barrier passes."
+  },
+  {
+   "label": "World preparation is bounded and request-identified",
+   "kind": "rule",
+   "line": 257,
+   "note": "Descriptor -> validate versions -> seed/state -> bounded start area -> required chunks -> persistent changes -> collision/spawn -> GameplayReady; unique request identity through all jobs; late results cannot change active state; Session.request_id is not that protocol."
+  },
+  {
+   "label": "No eager whole-world load or silent terrain reroll",
+   "kind": "rule",
+   "line": 265,
+   "note": "No reset-to-new-world on failure and no silent terrain reroll for missing persisted mutations; unknown versions fail safely."
+  },
+  {
+   "label": "Phase R4",
+   "kind": "phase",
+   "line": 146,
+   "note": "Entry condition of every shell runtime slice: accepted R4."
+  },
+  {
+   "label": "Phase M2",
+   "kind": "phase",
+   "line": 146,
+   "note": "Post-R4/M2 application-shell follow-up owns the runtime slices."
+  },
+  {
+   "label": "Phase M7",
+   "kind": "phase",
+   "line": 152,
+   "note": "Multiplayer starts in M7; M7 client UI must never pause server peers."
+  },
+  {
+   "label": "Phase M8",
+   "kind": "phase",
+   "line": 153,
+   "note": "Target-hardware and export qualification."
+  }
+ ],
+ "edges": [
+  {
+   "from": "class:MenuStyle",
+   "to": "Menu redesign: floating components, gold focus accent",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "class:MenuLayout",
+   "to": "Menu redesign: floating components, gold focus accent",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "class:DuskrootLocale",
+   "to": "Menus switchable German and English",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Menus switchable German and English",
+   "to": "Application shell contract",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Old saves retired",
+   "to": "Application shell contract",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 37
+  },
+  {
+   "from": "Old saves retired",
+   "to": "doc:Documentation/domains/ui-and-input/world-selection-contract.md",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 37
+  },
+  {
+   "from": "class:WorldCatalogue",
+   "to": "World catalogue under user://duskroot/worlds",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "class:WorldDescriptor",
+   "to": "World catalogue under user://duskroot/worlds",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Catalogue world never falls back to bootstrap floor",
+   "to": "World flow: Title, Worlds, New world, Element, Loading, Play",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 48
+  },
+  {
+   "from": "class:PlanetPreview",
+   "to": "World preview shows earth-like planets only",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 51
+  },
+  {
+   "from": "class:SpaceBackdrop",
+   "to": "Calm pixel-art space backdrop behind menus",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 60
+  },
+  {
+   "from": "Complete menu rebuild in HUD style after App-Shell logic",
+   "to": "Application shell contract",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 80
+  },
+  {
+   "from": "class:PlayerEntity",
+   "to": "Accent colours restricted to chosen element palette",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 83
+  },
+  {
+   "from": "class:DuskrootHud",
+   "to": "HUD projects authoritative vitals, never shader colour",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 86
+  },
+  {
+   "from": "HUD projects authoritative vitals, never shader colour",
+   "to": "UI renders PlayerVitalsState and never mutates resources",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 86
+  },
+  {
+   "from": "UI renders PlayerVitalsState and never mutates resources",
+   "to": "class:PlayerVitalsState",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 104
+  },
+  {
+   "from": "HQ-v3 HUD layout",
+   "to": "class:DuskrootUiScale",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 98
+  },
+  {
+   "from": "HQ-v3 HUD layout",
+   "to": "class:DuskrootUiFadeController",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 98
+  },
+  {
+   "from": "HUD hover uses geometric hover with IGNORE filter, not PASS",
+   "to": "HQ-v3 HUD layout",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 98
+  },
+  {
+   "from": "class:DuskrootTypography",
+   "to": "Two-role Rubik and Pixelify Sans typography",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 116
+  },
+  {
+   "from": "Two-role Rubik and Pixelify Sans typography",
+   "to": "doc:Documentation/domains/ui-and-input/typography.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 122
+  },
+  {
+   "from": "Application shell contract",
+   "to": "Phase R4",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 146
+  },
+  {
+   "from": "Application shell contract",
+   "to": "Phase M2",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 146
+  },
+  {
+   "from": "Application shell contract",
+   "to": "Phase M7",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 152
+  },
+  {
+   "from": "Application shell contract",
+   "to": "Phase M8",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 153
+  },
+  {
+   "from": "app.gd stays composition root, no parallel WorldManager",
+   "to": "Application shell contract",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 166
+  },
+  {
+   "from": "Settings keep Default, Saved, Draft and Applied snapshots",
+   "to": "Application shell contract",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 192
+  },
+  {
+   "from": "Settings stored separately in user://duskroot/settings.cfg",
+   "to": "Application shell contract",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 196
+  },
+  {
+   "from": "class:SettingsStore",
+   "to": "Settings stored separately in user://duskroot/settings.cfg",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 196
+  },
+  {
+   "from": "Display changes need a timed confirmation",
+   "to": "Application shell contract",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 224
+  },
+  {
+   "from": "class:DisplaySettingsAdapter",
+   "to": "Display changes need a timed confirmation",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 224
+  },
+  {
+   "from": "FPS caps never alter physics ticks",
+   "to": "Application shell contract",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 220
+  },
+  {
+   "from": "Gameplay input locked until readiness barrier passes",
+   "to": "Application shell contract",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 175
+  },
+  {
+   "from": "World preparation is bounded and request-identified",
+   "to": "Application shell contract",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 257
+  },
+  {
+   "from": "World preparation is bounded and request-identified",
+   "to": "class:ChunkManager",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 268
+  },
+  {
+   "from": "class:DuskrootSession",
+   "to": "World preparation is bounded and request-identified",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 254
+  },
+  {
+   "from": "No eager whole-world load or silent terrain reroll",
+   "to": "World preparation is bounded and request-identified",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 265
+  }
+ ]
+}

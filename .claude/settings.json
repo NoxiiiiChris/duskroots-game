@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f \"$CLAUDE_PROJECT_DIR/tools/code_graph/session_start.sh\" ] && sh \"$CLAUDE_PROJECT_DIR/tools/code_graph/session_start.sh\" || true",
+            "timeout": 300,
+            "async": true,
+            "statusMessage": "Refreshing the code graph"
+          }
+        ]
+      }
+    ]
+  }
+}

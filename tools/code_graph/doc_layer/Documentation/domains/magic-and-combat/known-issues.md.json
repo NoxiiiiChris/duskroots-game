@@ -1,0 +1,40 @@
+{
+ "source": "Documentation/domains/magic-and-combat/known-issues.md",
+ "sha256": "4969e1cff15a9ed86f0b166bc8e6d907de17c97455dc2347453793f188c2b0a4",
+ "summary": "Open combat issues: Slime-v2 not integrated as first hostile Entity, no combat model or encounter content, balance unknown.",
+ "nodes": [
+  {
+   "label": "Slime-v2 is not integrated as the first hostile M6 Entity",
+   "kind": "open_question",
+   "line": 3,
+   "note": "MOB-002, P1: AI/damage authority and hit-window tests are absent."
+  },
+  {
+   "label": "Combat model and encounter content are not implemented",
+   "kind": "open_question",
+   "line": 7,
+   "note": "RPG-003, Planned."
+  },
+  {
+   "label": "Balance, accessibility and readability of effects are unknown",
+   "kind": "open_question",
+   "line": 8,
+   "note": "RPG-004, Unknown."
+  },
+  {
+   "label": "Phase M6",
+   "kind": "phase",
+   "line": 3,
+   "note": "Milestone for the first hostile Entity."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Slime-v2 is not integrated as the first hostile M6 Entity",
+   "to": "Phase M6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 3
+  }
+ ]
+}
