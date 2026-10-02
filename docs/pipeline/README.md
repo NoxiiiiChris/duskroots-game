@@ -173,7 +173,7 @@ eight directions:
 |---|---|---|---|---|
 | `wade` | 8 | yes | deutlich | gait in shallow water (lake shore, flooded columns, streams, ponds); high steps, arms out |
 | `wade_idle` | 4 | yes | deutlich | standing in shallow water |
-| `trudge` | 8 | yes | deutlich | gait in snow and swamp biomes and on built snow, 85 % speed; a sprint plays `run` |
+| `trudge` | 8 | yes | deutlich | gait in snow and swamp biomes and on built snow (never on a plate, a floor or a world prop's paving), 85 % speed; a sprint plays `run` |
 | `stagger` | 4 | yes | deutlich | while the stagger status lasts (pixel stars circle the head) |
 | `knockback` | 3 | no | deutlich | on a shove of 1 m/s or more, facing the source |
 | `death` | 5 | no | neutral | falls onto the back (user 2026-10-01), then the figure dissolves into rift pixels |

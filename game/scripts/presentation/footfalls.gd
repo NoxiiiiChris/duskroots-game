@@ -53,6 +53,9 @@ const BIOME_COLOURS := {"grass":[Color("5f8a34"),Color("6d5a3c")],"grove":[Color
 	"magic":[Color("7a6aa8"),Color("5a8a6a")],"ice":[Color("bfe0f0"),Color("e6f4fa")],
 	"ash":[Color("3a3a42"),Color("5a4640")]}
 const MATERIAL_SHADE := 0.2
+## A world prop's paving (a ruin's plaza) throws up stone dust (user
+## 2026-10-02).
+const PAVING_COLOURS: Array = BIOME_COLOURS["stone"]
 ## A blow that strikes the ground (WorldImpacts): a light one flattens the
 ## cover it sweeps for a moment; from HEAVY up it leaves a scar in the cover
 ## and throws up BLOW_RING puffs round it, at BLOW_RING_SHARE of its radius,
@@ -195,12 +198,14 @@ func _process(_delta: float) -> void:
 func _exit_tree() -> void:
 	WorldPropScatter.shake_clear()
 
-## Particle colours of the ground under `at`.
+## Particle colours of the ground under `at`: water, then a world prop's
+## paving, then a built terrain material, then the biome.
 func ground_colours(at: Vector3) -> Array:
 	var world: Variant = app.world_root
 	if not world is GeneratedWorld: return BIOME_COLOURS.grass
 	var generated: GeneratedWorld = world
 	if GroundSurface.is_water(generated,at): return WATER_COLOURS
+	if WorldGait.on_paving(generated,at): return PAVING_COLOURS
 	var top := generated.edits.top_material(TerrainEdits.column_at(at.x,at.z))
 	if top>0:
 		var colour: Color = MaterialRegistry.COLOURS.get(MaterialRegistry.id_of(top),Color.GRAY)

@@ -8,7 +8,7 @@ extends RefCounted
 ## biome's natural ground.
 
 const FALLBACK := "grass"
-## Surface of a world prop's paving (GroundCoverProps.PAVED_GROUP).
+## Surface of a world prop's paving (WorldGait.on_paving).
 const PAVING_SURFACE := "stone"
 const MATERIAL_SURFACE := {
 	"earth": "earth", "clay": "earth", "fibre": "earth",
@@ -33,7 +33,7 @@ static func at(world: GeneratedWorld, position: Vector3) -> String:
 	if world.builds!=null:
 		var floor := HousingRooms.floor_at(world.builds,position)
 		if floor!=terrain_top: return MATERIAL_SURFACE.get(world.builds.top_material(column,floor),FALLBACK)
-	if world.is_inside_tree() and GroundCoverProps.on_paving(world.get_tree(),position): return PAVING_SURFACE
+	if WorldGait.on_paving(world,position): return PAVING_SURFACE
 	var built := world.edits.top_material(column)
 	if built>0: return MATERIAL_SURFACE.get(MaterialRegistry.id_of(built),FALLBACK)
 	return BIOME_SURFACE.get(str(world.cell_at(position.x,position.z).get("biome",FALLBACK)),FALLBACK)

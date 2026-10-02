@@ -148,7 +148,12 @@ are out of scope. Looks approved on mockups ("Passt, so bauen").
   eight points 0.2 m inside its rim, the biome's surface (grass, snow) at
   eight points 1 m outside it, and the ground's own surface again when the
   plaza is hidden; the stone step and the stone sit, rise and skid events
-  build. One Sonnet code review, no finding to fix.
+  build. After the user's two decisions (stone dust, no trudging on paving)
+  the same check in grass, snow and swamp: on the plaza the gait is plain
+  and the speed factor 1.0 (0.85 on the snow and mud beside it), the puff
+  colours are the stone pair, and the player standing on it reads the plain
+  gait; 1 m outside nothing changed. Two Sonnet code reviews, no bug; one
+  comment extended.
 - Known cost, left for the final performance test
   ([performance.md](performance.md)): the search for a site's ground reads a
   few hundred terrain cells on the main thread once per site (measured 45 to
@@ -160,10 +165,14 @@ are out of scope. Looks approved on mockups ("Passt, so bauen").
   (user 2026-10-01; mockup first; recorded in the cover and props queue);
   fitting plants for stone, snow, desert and ash (user 2026-10-02; mockups
   first; no session yet).
-- Stone steps on the plaza are done (2026-10-02). Seen on the way and asked,
-  not changed: the puff under a foot keeps the biome's colours on the paving
-  (`Footfalls.ground_colours` knows neither paving nor plates), and the
-  paving in snow and swamp is still trudged (`WorldGait` reads the biome:
-  85 % speed, the trudge clip, kicked-up snow), though no snow lies on it.
+- Stone steps on the plaza are done (2026-10-02), with two user decisions
+  on what showed on the way: the puff under a foot is stone dust on the
+  paving, and paving is never trudged (snow and swamp: plain gait, full
+  speed). Left as it is: a foot on a structure plate or floor still throws
+  up the colours of the ground below (`Footfalls.ground_colours` knows no
+  plates), and the gait changes at the plaza's rim from one step to the
+  next, as at a plate's edge. For the final performance test: the paving
+  test walks the paved props per call (per footfall, and per frame for an
+  actor in snow or swamp).
 - Six of the 20 bare rubble sprites stand at 55 to 64 % foot in the stone
   cover check: over its 50 % gate, under the props queue's 65 % target.

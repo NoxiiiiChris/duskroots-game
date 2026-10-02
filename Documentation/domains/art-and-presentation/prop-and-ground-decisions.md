@@ -298,6 +298,11 @@ binding:
   and before a built terrain material and the biome, so the steps and
   landings of the player and of every mob and the player's sit, rise and
   skid sounds use the existing stone takes on the plaza; no new sound.
+  The paving is bare stone for the feet in every way (user 2026-10-02): the
+  puff under a foot is stone dust there, not the biome's colours
+  (`Footfalls.ground_colours`), and paving is never trudged: on the plaza in
+  snow and swamp the player and the mobs walk at full speed in their plain
+  gait (`WorldGait.on_paving`, the one test all three use).
 - **The plaza in deep snow** lies in a shallow hollow: the snow layer ends
   just outside the paving (user 2026-10-02: "Passt so").
 

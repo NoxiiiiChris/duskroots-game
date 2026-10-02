@@ -75,7 +75,9 @@
     in grass and in snow: `GroundSurface.at` is stone on the whole paved
     disc (centre and eight rim points), the biome's surface 1 m outside it,
     and the ground's own again when the plaza is hidden; the stone step and
-    body events build.
+    body events build. Grass, snow and swamp: plain gait and speed factor
+    1.0 on the plaza (trudge and 0.85 beside it in snow and swamp), stone
+    puff colours on it.
   - Known cost, left for the final performance test: the search for a
     site's ground reads a few hundred terrain cells on the main thread once
     per site (measured 45 to 110 ms under machine load, cached afterwards).
