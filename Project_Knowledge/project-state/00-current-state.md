@@ -1,4 +1,4 @@
-# Current state — 2026-09-30
+# Current state — 2026-10-01
 
 The binding plan is the roadmap
 [alpha-plan.md](../../Documentation/alpha-plan.md), restructured with the user
@@ -37,11 +37,75 @@ target Spring 2027), then the only performance test, then the alpha release
   creatures track): cliff drops with fall damage in A4.8, the movement
   package (swimming, ledge pull-up, glide) after the A4.8 merge and before
   A5, the respawn screen in A5, the pull-up and glide unlocks in A6.
-- In progress: Sylvaroth on the Ancient test stage (promo/dev only, never in
-  normal play): layered runtime export, `AncientActor` script API for the TikTok
-  captures, `--stage=ancient` grass-biome stage, 17 sound events; branch
-  `feature/sylvaroth-integration`, awaiting the user's merge OK
+- Sylvaroth on the Ancient test stage (promo/dev only, never in normal play):
+  layered runtime export, `AncientActor` script API for the TikTok captures,
+  `--stage=ancient` grass-biome stage, 17 sound events; merged into `main` on
+  2026-10-01 (`dd155438`)
   ([docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01)).
+- In progress: the world-contact work (branch `feature/actor-world-contact`,
+  2026-10-01, merged into main 2026-10-02).
+  - Work package 1, Sylvaroth locomotion and the shared actor ground contact
+    (committed, `5c11aed1`): the world's 100 ms beat, start and stop
+    transitions, three gaits (walk, slow, march), runtime export v2, per-foot
+    contact (`ActorFeet`, `Footfalls`, `CameraTremor`); the user approved the
+    gaits on 2026-10-01 and wants this quality for every actor
+    ([docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01),
+    [creatures.md §8.2](../../Documentation/plan/creatures.md)).
+  - Work package 2, the shared world contact of every mob (committed,
+    `949b9180`; `main` with the Rifthollow movement batch is merged into the
+    branch, `31414518`: mobs now use `WorldGait` like the player, so they also
+    trudge through snow and swamp at 0.85, `Footfalls` carries the gait
+    presentation for everyone, `FootstepDust` reports the player's strides
+    through it with main's values, and a step that is part of a cliff is a
+    wall: no hop against it): the new `ActorContact` keeps each mob body on
+    the ground under it (also under rift edits), hops steps where the way is
+    free and falls drops (a body killed in the air comes down), eases small
+    steps at 1.5 m/s, slows it where the player wades or trudges, keeps it out
+    of lava (the Slime now burns in it, a flame slime at half and not immune)
+    and gives terrain edits its real body radius; every creature stride and
+    landing carries the surface step sound with dust, snow or a splash
+    (footfall weights: Kiesel-Molch 0.8, Eisschnepfe 0.3, Glutkäfer 0.4); the
+    companion Moosling jumps to the player only beyond 30 m; the Ancient uses
+    the same contact (no hops) and is stopped by cliffs, solid props, pieces
+    and deep-water lids (`blocked(at)` before `arrived`).
+    Checked: prop stage "creatures" pixel-identical to the baseline, a scratch
+    run with the real game
+    ([docs/pipeline/README.md](../../docs/pipeline/README.md#world-contact-of-every-mob-actorcontact-user-2026-10-01)).
+  - Work package 3, abilities act on the world (built on top of work package
+    2; built, reviewed and committed on branch `feature/actor-world-contact`
+    2026-10-02, merged into main 2026-10-02; user decisions 2026-10-01 and
+    2026-10-02): the new `WorldImpacts` resolves every ability as a blow:
+    damage and knockback for the player and the creatures in reach (hit
+    creatures fly back; the player is thrown back only by a push of 5 m/s or
+    more, a lighter blow only nudges a step with the hurt gesture), the cover
+    swept or scarred, props rocking and tree crowns shedding leaves, splash in
+    water and sparks in lava; only heavy blows dent the terrain, permanently
+    like rift edits, and the world actor touches no column of any rift-core
+    plot, the player's own included (`submit` refuses the actor "world", host
+    code edits through `submit_as_world`); small mobs leave only marks that
+    regenerate. Mobs do not strike each other on purpose but nobody blocks for
+    good (`BlowHold`: a creature holds its blow while another stands in it,
+    waits 0.6 s, then circles to a free side); a creature hit by anyone but
+    the player flinches and goes on with what it was doing, only the player's
+    blow turns it on the player. The fragment mobs' attacks, the Slime's lunge
+    and the player's rift slash (`RiftToolFight`) are blows; Sylvaroth's slam,
+    swipes, root spikes, thorn volley, roar, charge, emerge and submerge
+    (`AncientBlows`) are blows on the test stage only (test values; he plays
+    hit_react or stagger when hit standing and has no health);
+    `AncientStage.steady(app)` gives steady captures (tremor off, the player
+    out of the blows). Checked (2026-10-02): a stage check with 64 assertions
+    passes (forged world intent refused, plot columns untouched, a light blow
+    nudges 0.20 m and a hard one throws 1.30 m, mobs wait, circle and bite,
+    flinch and resume), the prop stages "creatures", "world", "furniture" and
+    "ancients" (day and night) pixel-identical to before, the blows capture
+    runs for all eight clips with blows. Known limits: see
+    [03-open-work.md](03-open-work.md)
+    ([docs/pipeline/README.md](../../docs/pipeline/README.md#abilities-act-on-the-world-worldimpacts-user-2026-10-01)).
+  - Binding since 2026-10-01 (AGENTS.md, Locomotion quality rule): the
+    quality of Sylvaroth's locomotion holds for everything that walks and is
+    built or rebuilt through the Blender pipeline; several existing mobs and
+    the Rifthollow do not meet it yet and are reworked later, which ones and
+    when is asked, not decided.
 - In progress: A4.8 depth, water and caves (the former A4.6 is its part 4),
   branch `claude/jovial-lamarr-218ce6`.
 - Next: A4.9, the rest of the magic and ash biomes (mockups first).
