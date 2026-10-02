@@ -52,6 +52,10 @@ const SPRITE_WIDTH_SHARE := 1.5
 ## the field then leaves no prints and trail by distance for it.
 const DEPTH_WIDTH_META := "sprite_depth_half_width"
 const OWN_FOOTFALLS_META := "cover_own_footfalls"
+## A small creature with known feet (ActorFeet without slots of its own)
+## presses its own step prints (footfall()); the field keeps its body's
+## trail through the standing cover and the crater of a hard landing.
+const OWN_PRINTS_META := "cover_own_prints"
 ## A footfall's print in a layer: its oval's half axes as shares of the foot
 ## radius (across and along the way walked).
 const FOOT_ACROSS := 0.8
@@ -449,6 +453,7 @@ func _press(actor: Node3D, id: int, texture_set: String, ratio: float, now: floa
 		_burst(feet,texture_set)
 		_last_print[id] = here
 	_airborne.erase(id)
+	if actor.has_meta(OWN_PRINTS_META): return
 	if not _last_print.has(id):
 		_last_print[id] = here
 		return

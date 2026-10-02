@@ -230,13 +230,20 @@ func in_lava() -> bool:
 	var in_world := _world()
 	return in_world!=null and in_world.lava_at(body.global_position)
 
-## Lava ground just beyond the body's edge along `direction`; a body already
+## Lava ground just beyond the body's edge along `direction`, or anywhere
+## up to `reach` m beyond it (a body that needs way to stop); a body already
 ## in lava is free to walk (it must get out).
-func lava_ahead(direction: Vector3) -> bool:
+func lava_ahead(direction: Vector3, reach: float = LAVA_LOOKAHEAD) -> bool:
 	var in_world := _world() as GeneratedWorld
 	if in_world==null or direction.length_squared()<=0.0 or in_world.lava_cell(body.global_position.x,body.global_position.z): return false
-	var ahead := body.global_position+Vector3(direction.x,0.0,direction.z).normalized()*(radius+LAVA_LOOKAHEAD)
-	return in_world.lava_cell(ahead.x,ahead.z)
+	var along := Vector3(direction.x,0.0,direction.z).normalized()
+	var far := maxf(reach,LAVA_LOOKAHEAD)
+	var looked := 0.0
+	while looked<far:
+		looked = minf(looked+LAVA_LOOKAHEAD,far)
+		var ahead := body.global_position+along*(radius+looked)
+		if in_world.lava_cell(ahead.x,ahead.z): return true
+	return false
 
 func _watch_water(delta: float) -> void:
 	var wet := not aloft and GroundSurface.is_water(_world() as GeneratedWorld,body.global_position)

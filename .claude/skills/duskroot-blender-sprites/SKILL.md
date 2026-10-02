@@ -27,6 +27,7 @@ The user wants questions, not autonomous decisions, on anything visual or gamepl
 - Few, clearly different, held poses beat smooth motion (jump: 9 poses; fall: 6; run: 6; walk: 8; idle: 6). Squash and stretch stay at 2–3 px.
 - Airborne or held states are driven by game physics through `phases` metadata (jump: `ground`, `takeoff`, `rise_hold`, `apex`, `fall_hold`, `landing`, `step`; fall: `enter`, `hold`, `land_light`, `land_heavy`, `min_height`, `heavy_height`). Animate in place; the game moves the body.
 - Clips stand on a natural **stance**, never on the rig's rest pose: a GLB's T- or A-pose exists for rigging only (user 2026-09-30, "a permanent T-pose looks ridiculous"). Pose helpers add the stance, so clip values are offsets from it; keep a one-pose `stance` clip as the review rest pose.
+- Walking is planned, not keyed, and its poses are 100 ms each (section 4D; the Rifthollow's walk and run are reworked to it in the locomotion package).
 - Game playback: walk is capped at 12 fps (`player.gd` `MAX_LOCOMOTION_FPS`, `FPS_CAPPED_LOCOMOTION`); run stays coupled to ground speed. Landings plant the feet (no slide); steps are hopped, not teleported.
 
 ## 3. Look (fixed by the user)
@@ -64,6 +65,36 @@ A fixed, optional pipeline component: **mandatory for every Ancient**, and for t
 5. `blender_render_rig.render_character` renders a second **FX pass** per frame into `<anim>_fx/` on a canvas `fx_canvas_scale` times the frame (same texel density, the character frame centred), every body mesh as holdout, so the figure still covers what is behind it. The manifest carries `fx` (`frames`, `canvas_scale`, `frame_offset`).
 6. **The FX layer wears look C+**, the binding prop look (user 2026-09-30: "die Pixelart-Texturierung wie den Duskroot-Stil"): set `character.json` `data_pass: true` (each frame also renders the Raw data pass: toon light input, 16-bit view depth) and a `cplus` block (`clusters`, `ground_cuts`, `line_jump_px`, `deep_jump_px`, `foot_px`, `ground_px`, `ground_part_px`), run `creature_cplus.py derive <id> --write` on the rendered stance, and post with `creature_layers.post_character`. Ground-torn parts keep the exact terrain texel colours (flat ground stays the ground's colour), parts at the ground stand in it without outline, the effect's outline and the body's contour follow who is in front. The body's look is the user's pick: offer `style_variants` (each with a `post`: creature standard, C+, chunky), render all three, then keep the chosen one as `style` `post` and drop the variants (Sylvaroth: C+).
 7. Review with the character composited under its FX layer (`ancients_preview.py` for the Ancients: pixel sprites, look selector). Open for the sprite phase: FX sheets and export and the game shader (glow, element tint, the real ground under the attack).
+
+### D. Locomotion: everything that walks (binding quality standard, user 2026-10-01/02)
+The rule (AGENTS.md "Locomotion quality rule"): every figure that walks moves at the world's 100 ms beat with gaits authored as **functions of time**, has start and stop transitions, turns in steps so a foot never turns or slides on the ground, exports its motion data with the sprites, and in the game its feet stay planted with each foot its own ground contact. References: Sylvaroth (hand-written gait functions, `characters/sylvaroth/clips_move.py`) and the **Moosling (worked example for mobs, approved 2026-10-02)**: `characters/moosling/gaits.py`, `poses.py`, `game/scripts/entities/mobs/moosling.gd`. Details: docs/pipeline/README.md "Planned locomotion".
+
+**Never hand-key a walking pose.** Plan it with `creature_gait.py` (pure Python, any leg count): planted feet hold by construction, and `gaits.check()` proves it.
+
+1. **Ask first, with concrete numbers** (AskUserQuestion): the gaits and their paces (today's speeds stay unless the user changes them), poses per cycle (offer two variants in the review when unsure), which gait changes get their own clip, how it turns on the spot (steps, a hop, both and when), the step sound (every foot or by distance), and for a figure that does not simply walk (hopper, flier, galloper, rammer) how the rule is read for it. Already decided for all mobs (user 2026-10-02): the body **steps on with each pose** (no gliding); every gait gets start, stop after either strike, gait-change clips and curve clips to both sides; standing turns in 45 degree steps; in motion the facing changes only at a foot's strike, 45 degrees per step; a walking figure stands on **one pivot** in every direction.
+2. **Back up** the master and the runtime version before touching them (dated, outside `game/`, sha256 noted). Take the prop-stage baseline (`capture_prop_stage.gd -- creatures --tag=<before>`).
+3. **`characters/<id>/gaits.py`** (copy the Moosling's): `Gait` data per gait, `CLIPS` (`<gait>`, `_start`, `_stop_l/_r`, `_left_l/_r`, `_right_l/_r`, `<a>_to_<b>_l/_r`, `turn_left/right`, optional `turn_hop`, `stance`), `pose_at`, `travel`, `specs`, `runtime`, `check`. `poses.py` holds the pose helpers; hand-keyed clips (idle, gestures) stay in `actions.py` untouched. Then `python3 tools/blender_pixel/gait_specs.py <id>` (writes the clip specs and the gait table into character.json; refuses while `check()` reports a fault).
+4. Rebuild the master, render every clip (`build.py`, QA must pass), export a **new runtime version** (`creature_export.py <id> --version vN+1`; never overwrite the approved one). Prove with a hash compare that the clips that were not meant to change are identical to the old version.
+5. **Game:** the mob's mind only says where it wants to go in which gait; `GaitWalker` plays the gait table and returns the body's travel per pose change, `ActorContact` moves it, `ActorFeet` lands each foot (`planted_m` from `runtime.foot_planted_m`, `step_gap_m` for the step sound), `GaitMotion.ground_centre` places the feet under the sprite. Join the group `GaitWalker.GROUP`. Look ahead for lava by `walker.stop_reach(gait)`. No private copy of any of this.
+6. **Review:** `python3 tools/blender_pixel/gait_review.py <id>` (old beside new through a character.json `gait_review` block; launch config `gait-review`, port 8772), `capture_gait_review.gd -- strides|contact|scenario creature=<id>`, the prop stage against the baseline, and the Animation Lab (F6, tab "Gangarten") for the user's own look. Open choices are built switchable and decided by the user.
+7. **After the approval, in the same package:** delete the old runtime version (backup verified), the losing variants and their switches, the `gait_review` block; update docs/pipeline/README.md, the plan, the roadmap and the memory.
+
+Quality gates (all must hold before the review):
+- `gaits.check()` clean: no slide inside a clip, none where two clips meet or a loop closes, stops end on the rest spots.
+- Exported data: with `travel_m` / `travel_side_m` applied, a planted foot (`up` 0) of `feet_m` drifts at most 0.1 mm in every clip.
+- Every locomotion pose is 100 ms, keys CONSTANT; the paces measured in the game match the gaits (`scenario`).
+- The scenario run shows only planned clips: start, loop, curve, change, stop, turn; no clip is cut off outside a strike pose.
+- Standing figures unchanged where nothing was meant to change (prop stage diff; the player's pulsing glow differs by one channel step at night).
+
+Lessons (Moosling pilot):
+- A pose helper must never hand out a shared dict: a stance dict mutated by one clip leaked into every later clip (the head kept turning through the turn clips). Return new dicts; let the code review probe it.
+- The per-direction pivot of the first rebuilds (`pivot_by_direction`, the rest frame's lowest row) shifts the sprite 3 to 8 px against the feet data and makes a foot jump at every turn. A walking figure uses the one `pivot` and the exported `ground_anchor`.
+- Planned feet stand at exactly 0 and swing at 8 mm or more at a key pose: set `runtime.foot_planted_m` tight (0.002), or a low swing counts as a footfall.
+- A flight gait (stance below half the cycle) needs `reach`; a fast gait's stop runs out over more steps (`brake_travel: False`); a change into a slower gait with a longer stance may not fit (`change_fits`). A gait pair without its own change clip goes through stop and start.
+- Body and way turn together in a curve, about the planted foot; a foot only turns in the air. The body walks along its facing's axis in the game, so the way wanted only picks the facing.
+- `SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` is 512: clips x directions must stay below (Moosling: 51 x 8); share one library and one SpriteFrames per mob kind (static), they are read-only.
+- A changed input invalidates its review: clips re-rendered after a fix are shown to the user again, even after an approval.
+- zsh does not split `$CLIPS`: use `${=CLIPS}` when passing a clip list to `build.py`.
 
 ## 5. Game integration
 

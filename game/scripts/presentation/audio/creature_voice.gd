@@ -5,8 +5,9 @@ extends RefCounted
 ## steps by distance travelled and an occasional idle call (an empty step or
 ## idle id: none). Every step also falls on the ground it lands on
 ## (Footfalls: the surface's sound under the creature's own, a puff in the
-## ground's colours or a splash; user 2026-10-01). The creature keeps its AI;
-## this only listens.
+## ground's colours or a splash; user 2026-10-01). A creature with known feet
+## (ActorFeet) steps by them instead (step()) and passes no ground speed.
+## The creature keeps its AI; this only listens.
 
 ## state name -> sound id (or an Array of ids) on entering that state.
 var state_sounds: Dictionary
@@ -32,6 +33,12 @@ func _init(sounds: Dictionary, step: StringName, stride: float, idle: StringName
 	idle_min_s = idle_min
 	idle_max_s = idle_max
 	_idle_wait = randf_range(idle_min,idle_max)
+
+## The creature's own step sound for a foot set down at `at` (ActorFeet
+## lands it on the ground: the surface's sound, the puff, the print).
+func step(body: Node3D, at: Vector3) -> void:
+	var audio := AudioDirector.of(body)
+	if audio!=null and not step_id.is_empty(): audio.play(step_id,at)
 
 func update(body: Node3D, state: String, ground_speed: float, delta: float) -> void:
 	var audio := AudioDirector.of(body)
