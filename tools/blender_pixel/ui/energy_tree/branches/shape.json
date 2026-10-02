@@ -1,0 +1,144 @@
+{
+ "order": 0,
+ "name": {
+  "de": "Formen",
+  "en": "Shape"
+ },
+ "glyph": [
+  "...X...",
+  "..XXX..",
+  ".XXXXX.",
+  "...X...",
+  "XXXXXXX",
+  "XXXXXXX",
+  "......."
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Geformtes treibt Wurzeln und hält fester.",
+   "en": "Shaped ground roots itself and holds firmer."
+  },
+  "earth": {
+   "de": "Verdichtet: Geformtes trägt mehr Last.",
+   "en": "Compacted: shapes carry more load."
+  },
+  "water": {
+   "de": "Weicher Grund: Formen kostet weniger.",
+   "en": "Soft ground: shaping costs less."
+  },
+  "flame": {
+   "de": "Gebrannter Stein: hält doppelt so viel.",
+   "en": "Fired stone: takes twice as much."
+  },
+  "frost": {
+   "de": "Formt begehbares Eis auf Wasser.",
+   "en": "Shapes walkable ice on water."
+  }
+ },
+ "nodes": [
+  {
+   "id": "stairs",
+   "ring": 1,
+   "angle": 0,
+   "from": [
+    "core"
+   ],
+   "ranks": 1,
+   "name": {
+    "de": "Treppe",
+    "en": "Stairs"
+   },
+   "base": {
+    "de": "Zieht Stufen bis zur Zielhöhe.",
+    "en": "Draws steps up to the target height."
+   }
+  },
+  {
+   "id": "ramp",
+   "ring": 2,
+   "angle": -14,
+   "from": [
+    "stairs"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Rampe",
+    "en": "Ramp"
+   },
+   "base": {
+    "de": "Glatte Schräge statt Stufen.",
+    "en": "A smooth slope instead of steps."
+   }
+  },
+  {
+   "id": "wall",
+   "ring": 2,
+   "angle": 14,
+   "from": [
+    "stairs"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Mauer",
+    "en": "Wall"
+   },
+   "base": {
+    "de": "Schmale Wand entlang der Linie.",
+    "en": "A narrow wall along the line."
+   }
+  },
+  {
+   "id": "level",
+   "ring": 3,
+   "angle": -19,
+   "from": [
+    "ramp"
+   ],
+   "ranks": 2,
+   "name": {
+    "de": "Planieren",
+    "en": "Level"
+   },
+   "base": {
+    "de": "Ebnet die Fläche in beide Richtungen.",
+    "en": "Levels the area in both directions."
+   }
+  },
+  {
+   "id": "bridge",
+   "ring": 3,
+   "angle": 0,
+   "from": [
+    "ramp",
+    "wall"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Brücke",
+    "en": "Bridge"
+   },
+   "base": {
+    "de": "Freitragende Platte über Lücken, bis 4 m weit.",
+    "en": "A free-spanning plate across gaps, up to 4 m."
+   },
+   "kind": "keystone"
+  },
+  {
+   "id": "pillar",
+   "ring": 3,
+   "angle": 19,
+   "from": [
+    "wall"
+   ],
+   "ranks": 2,
+   "name": {
+    "de": "Säule",
+    "en": "Pillar"
+   },
+   "base": {
+    "de": "Runde Stütze, trägt Platten.",
+    "en": "A round support that carries plates."
+   }
+  }
+ ]
+}

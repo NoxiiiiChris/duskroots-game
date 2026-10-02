@@ -1,0 +1,144 @@
+{
+ "order": 1,
+ "name": {
+  "de": "Auflösen",
+  "en": "Dissolve"
+ },
+ "glyph": [
+  "XXXXXXX",
+  "XX.X.XX",
+  "...X...",
+  ".XXXXX.",
+  "..XXX..",
+  "...X...",
+  "......."
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Aufgelöstes wächst als Bewuchs nach.",
+   "en": "Dissolved ground grows back as cover."
+  },
+  "earth": {
+   "de": "Fels löst sich so leicht wie Erde.",
+   "en": "Rock dissolves as easily as soil."
+  },
+  "water": {
+   "de": "Spült lockeren Grund mit fort.",
+   "en": "Washes loose ground away too."
+  },
+  "flame": {
+   "de": "Brennt Bewuchs gleich mit weg.",
+   "en": "Burns the cover away with it."
+  },
+  "frost": {
+   "de": "Gefrorenes springt in großen Stücken.",
+   "en": "Frozen ground breaks off in large pieces."
+  }
+ },
+ "nodes": [
+  {
+   "id": "cut",
+   "ring": 1,
+   "angle": 0,
+   "from": [
+    "core"
+   ],
+   "ranks": 1,
+   "name": {
+    "de": "Tiefschnitt",
+    "en": "Deep Cut"
+   },
+   "base": {
+    "de": "Löst mehr Stufen auf einmal.",
+    "en": "Dissolves more steps at once."
+   }
+  },
+  {
+   "id": "wide",
+   "ring": 2,
+   "angle": -14,
+   "from": [
+    "cut"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Breitriss",
+    "en": "Wide Rift"
+   },
+   "base": {
+    "de": "Breitere Spur beim Auflösen.",
+    "en": "A wider track when dissolving."
+   }
+  },
+  {
+   "id": "fine",
+   "ring": 2,
+   "angle": 14,
+   "from": [
+    "cut"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Feinschnitt",
+    "en": "Fine Cut"
+   },
+   "base": {
+    "de": "Löst genau eine Schicht, randscharf.",
+    "en": "Dissolves exactly one layer, clean-edged."
+   }
+  },
+  {
+   "id": "tunnel",
+   "ring": 3,
+   "angle": -19,
+   "from": [
+    "wide"
+   ],
+   "ranks": 2,
+   "name": {
+    "de": "Stollen",
+    "en": "Tunnel"
+   },
+   "base": {
+    "de": "Gräbt waagerecht in den Hang.",
+    "en": "Digs level into the slope."
+   }
+  },
+  {
+   "id": "siphon",
+   "ring": 3,
+   "angle": 0,
+   "from": [
+    "wide",
+    "fine"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Materiesog",
+    "en": "Matter Pull"
+   },
+   "base": {
+    "de": "Aufgelöstes bringt mehr Materie.",
+    "en": "Dissolved ground yields more matter."
+   },
+   "kind": "keystone"
+  },
+  {
+   "id": "burst",
+   "ring": 3,
+   "angle": 19,
+   "from": [
+    "fine"
+   ],
+   "ranks": 2,
+   "name": {
+    "de": "Bruchwelle",
+    "en": "Break Wave"
+   },
+   "base": {
+    "de": "Löst eine ganze Fläche auf.",
+    "en": "Dissolves a whole area."
+   }
+  }
+ ]
+}

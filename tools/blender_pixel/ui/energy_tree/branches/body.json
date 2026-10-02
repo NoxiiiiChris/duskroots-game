@@ -1,0 +1,144 @@
+{
+ "order": 3,
+ "name": {
+  "de": "Körper",
+  "en": "Body"
+ },
+ "glyph": [
+  "..XXX..",
+  "..XXX..",
+  "...X...",
+  ".XXXXX.",
+  "...X...",
+  "..X.X..",
+  ".X...X."
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Erholt Leben, solange du stillstehst.",
+   "en": "Restores health while you stand still."
+  },
+  "earth": {
+   "de": "Rückstoß trifft dich schwächer.",
+   "en": "Knockback hits you less."
+  },
+  "water": {
+   "de": "Im Wasser kostet nichts Energie.",
+   "en": "In water nothing costs energy."
+  },
+  "flame": {
+   "de": "Aus dem Sprint springst du weiter.",
+   "en": "You jump further out of a sprint."
+  },
+  "frost": {
+   "de": "Leise Schritte auf Schnee und Eis.",
+   "en": "Silent steps on snow and ice."
+  }
+ },
+ "nodes": [
+  {
+   "id": "pullup",
+   "ring": 1,
+   "angle": 0,
+   "from": [
+    "core"
+   ],
+   "ranks": 1,
+   "name": {
+    "de": "Klimmzug",
+    "en": "Pull-up"
+   },
+   "base": {
+    "de": "Zieht dich an niedrigen Kanten hoch.",
+    "en": "Pulls you up low ledges."
+   }
+  },
+  {
+   "id": "swim",
+   "ring": 2,
+   "angle": -14,
+   "from": [
+    "pullup"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Schwimmzug",
+    "en": "Swim Stroke"
+   },
+   "base": {
+    "de": "Schneller und länger schwimmen.",
+    "en": "Swim faster and longer."
+   }
+  },
+  {
+   "id": "climb",
+   "ring": 2,
+   "angle": 14,
+   "from": [
+    "pullup"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Hochzug",
+    "en": "High Pull"
+   },
+   "base": {
+    "de": "Auch hohe Kanten sind erreichbar.",
+    "en": "High ledges come within reach too."
+   }
+  },
+  {
+   "id": "leap",
+   "ring": 3,
+   "angle": -19,
+   "from": [
+    "swim"
+   ],
+   "ranks": 2,
+   "name": {
+    "de": "Sprungkraft",
+    "en": "Leap"
+   },
+   "base": {
+    "de": "Höher und weiter springen.",
+    "en": "Jump higher and further."
+   }
+  },
+  {
+   "id": "glide",
+   "ring": 3,
+   "angle": 0,
+   "from": [
+    "swim",
+    "climb"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Gleiten",
+    "en": "Glide"
+   },
+   "base": {
+    "de": "Sanftes Sinken: kein Fallschaden.",
+    "en": "A soft sinking: no fall damage."
+   },
+   "kind": "keystone"
+  },
+  {
+   "id": "foot",
+   "ring": 3,
+   "angle": 19,
+   "from": [
+    "climb"
+   ],
+   "ranks": 2,
+   "name": {
+    "de": "Trittfest",
+    "en": "Sure Step"
+   },
+   "base": {
+    "de": "Weniger Tempoverlust in Schnee und Sumpf.",
+    "en": "Less slowdown in snow and swamp."
+   }
+  }
+ ]
+}

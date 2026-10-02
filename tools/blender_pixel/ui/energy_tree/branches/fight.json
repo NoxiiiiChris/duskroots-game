@@ -1,0 +1,144 @@
+{
+ "order": 2,
+ "name": {
+  "de": "Kampf",
+  "en": "Fight"
+ },
+ "glyph": [
+  "......X",
+  ".....X.",
+  "X...X..",
+  ".X.X...",
+  "..X....",
+  ".X.X...",
+  "X...X.."
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Hiebe schlagen Wurzeln: Gegner hängen fest.",
+   "en": "Slashes root enemies in place."
+  },
+  "earth": {
+   "de": "Treffer werfen Gegner um.",
+   "en": "Hits knock enemies down."
+  },
+  "water": {
+   "de": "Hiebe löschen und stoßen weit zurück.",
+   "en": "Slashes douse and push far back."
+  },
+  "flame": {
+   "de": "Treffer setzen in Brand.",
+   "en": "Hits set on fire."
+  },
+  "frost": {
+   "de": "Treffer verlangsamen.",
+   "en": "Hits slow down."
+  }
+ },
+ "nodes": [
+  {
+   "id": "strike",
+   "ring": 1,
+   "angle": 0,
+   "from": [
+    "core"
+   ],
+   "ranks": 1,
+   "name": {
+    "de": "Dritter Hieb",
+    "en": "Third Strike"
+   },
+   "base": {
+    "de": "Die Kombo bekommt einen dritten Schlag.",
+    "en": "The combo gains a third strike."
+   }
+  },
+  {
+   "id": "reach",
+   "ring": 2,
+   "angle": -14,
+   "from": [
+    "strike"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Weite",
+    "en": "Reach"
+   },
+   "base": {
+    "de": "Der Hieb reicht weiter.",
+    "en": "The slash reaches further."
+   }
+  },
+  {
+   "id": "force",
+   "ring": 2,
+   "angle": 14,
+   "from": [
+    "strike"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Wucht",
+    "en": "Force"
+   },
+   "base": {
+    "de": "Treffer stoßen Gegner zurück.",
+    "en": "Hits push enemies back."
+   }
+  },
+  {
+   "id": "guard",
+   "ring": 3,
+   "angle": -19,
+   "from": [
+    "reach"
+   ],
+   "ranks": 2,
+   "name": {
+    "de": "Schild",
+    "en": "Guard"
+   },
+   "base": {
+    "de": "Ein Rissschild fängt einen Treffer.",
+    "en": "A rift shield catches one hit."
+   }
+  },
+  {
+   "id": "blade",
+   "ring": 3,
+   "angle": 0,
+   "from": [
+    "reach",
+    "force"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Rissklinge",
+    "en": "Rift Blade"
+   },
+   "base": {
+    "de": "Geladener Hieb durch mehrere Gegner.",
+    "en": "A charged slash through several enemies."
+   },
+   "kind": "keystone"
+  },
+  {
+   "id": "counter",
+   "ring": 3,
+   "angle": 19,
+   "from": [
+    "force"
+   ],
+   "ranks": 2,
+   "name": {
+    "de": "Konter",
+    "en": "Counter"
+   },
+   "base": {
+    "de": "Nach dem Schild trifft der nächste Hieb härter.",
+    "en": "After the shield the next slash hits harder."
+   }
+  }
+ ]
+}

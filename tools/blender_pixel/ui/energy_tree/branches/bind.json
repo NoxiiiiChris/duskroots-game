@@ -1,0 +1,144 @@
+{
+ "order": 4,
+ "name": {
+  "de": "Binden",
+  "en": "Bind"
+ },
+ "glyph": [
+  ".XXXXX.",
+  "X.....X",
+  "X.XXX.X",
+  "X.X.X.X",
+  "X.XXX.X",
+  "X.....X",
+  ".XXXXX."
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Naturwesen lassen sich leichter binden.",
+   "en": "Nature beings bind more easily."
+  },
+  "earth": {
+   "de": "Erdwesen lassen sich leichter binden.",
+   "en": "Earth beings bind more easily."
+  },
+  "water": {
+   "de": "Wasserwesen lassen sich leichter binden.",
+   "en": "Water beings bind more easily."
+  },
+  "flame": {
+   "de": "Flammenwesen lassen sich leichter binden.",
+   "en": "Flame beings bind more easily."
+  },
+  "frost": {
+   "de": "Frostwesen lassen sich leichter binden.",
+   "en": "Frost beings bind more easily."
+  }
+ },
+ "nodes": [
+  {
+   "id": "circle",
+   "ring": 1,
+   "angle": 0,
+   "from": [
+    "core"
+   ],
+   "ranks": 1,
+   "name": {
+    "de": "Bannkreis",
+    "en": "Binding Circle"
+   },
+   "base": {
+    "de": "Der Fangkreis schließt sich schneller.",
+    "en": "The catching circle closes faster."
+   }
+  },
+  {
+   "id": "calm",
+   "ring": 2,
+   "angle": -14,
+   "from": [
+    "circle"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Ruhige Hand",
+    "en": "Steady Hand"
+   },
+   "base": {
+    "de": "Wesen erschrecken später.",
+    "en": "Beings startle later."
+   }
+  },
+  {
+   "id": "lure",
+   "ring": 2,
+   "angle": 14,
+   "from": [
+    "circle"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Lockruf",
+    "en": "Lure"
+   },
+   "base": {
+    "de": "Lockt ein Wesen ein Stück heran.",
+    "en": "Lures a being a little closer."
+   }
+  },
+  {
+   "id": "bond",
+   "ring": 3,
+   "angle": -19,
+   "from": [
+    "calm"
+   ],
+   "ranks": 2,
+   "name": {
+    "de": "Band",
+    "en": "Bond"
+   },
+   "base": {
+    "de": "Der Gefährte folgt weiter und treuer.",
+    "en": "The companion follows further and truer."
+   }
+  },
+  {
+   "id": "pack",
+   "ring": 3,
+   "angle": 0,
+   "from": [
+    "calm",
+    "lure"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Zweites Band",
+    "en": "Second Bond"
+   },
+   "base": {
+    "de": "Ein zweiter Gefährte begleitet dich.",
+    "en": "A second companion joins you."
+   },
+   "kind": "keystone"
+  },
+  {
+   "id": "gift",
+   "ring": 3,
+   "angle": 19,
+   "from": [
+    "lure"
+   ],
+   "ranks": 2,
+   "name": {
+    "de": "Feldgabe",
+    "en": "Field Gift"
+   },
+   "base": {
+    "de": "Gefährten nutzen ihre Gabe öfter.",
+    "en": "Companions use their gift more often."
+   }
+  }
+ ]
+}

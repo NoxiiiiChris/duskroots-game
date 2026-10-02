@@ -44,10 +44,18 @@ mockups first, look and details still open (below).
 | Element imprint | every node has a base effect plus an addition by the element in the core; raising the core strengthens all imprints |
 | Seam nodes | fusion nodes on the border between two neighbouring branches that need points in both |
 | Turning ring | a ring round the core that the player turns to point its amplification at branches of their choice |
-| First deliverable | static mockups (`tools/blender_pixel/ui/energy_tree/mockups.py`, output `build/energy_tree/mockups/`): the overview as card / rift across the spread / ink, a branch spread as card / parchment; node names and texts there are example content |
+| Look (user 2026-10-01, on mockups) | overview: **the rift** (the wheel as a dark rift torn across the spread, the core on the spine, the Ancients' seals on the rift's rim, branch names in ink round it); branch spreads: **navy cards** like the beings (left the tiers, right the selected node); node icons: **painted pixel icons** (not plain glyphs), drawn once as tone maps and coloured by the core's element and the node's state |
+| Deliverables | static mockups first (done, superseded), then a **clickable prototype**: `tools/blender_pixel/ui/energy_tree/prototype.py` builds `build/energy_tree/review.html` (launch config `energy-tree-review`, port 8771): spend and take back points, roots grow, the ring turns, pages turn with the book's own clips, element and language switch. Pipeline notes: [docs/pipeline/README.md](../../docs/pipeline/README.md) "Energy tree" |
 
-Open (ask the user): the look (overview and branch pages), the tree's name
-and chapter (a new tab or an existing one; ten tabs fit today), the branch
-order round the wheel, icon style (glyphs or painted pixel icons), how the
-turning ring's lenses work in detail, point sources and respec, and every
-real node (A6).
+The prototype's nodes, names, texts and icons (six per branch, six seams) are
+**example content** so the pages read like the real thing; none of them is a
+decision. Its rules as built, to confirm or change: a node opens when any
+parent is taken, a seam when both are; ranks cost one point each; a rank can
+be taken back while every other taken node keeps its roots; the ring turns
+as a whole in branch steps and its lenses mark the branches they point at.
+
+Open (ask the user): the tree's name and chapter (a new tab or an existing
+one; ten tabs fit today), the branch order round the wheel, how the turning
+ring's lenses work in detail (how many, fixed spacing, what "amplified"
+does, when it may be turned), point sources and respec cost, what raising
+the core costs, and every real node (A6).

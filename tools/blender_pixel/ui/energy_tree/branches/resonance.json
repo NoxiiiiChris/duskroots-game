@@ -1,0 +1,144 @@
+{
+ "order": 5,
+ "name": {
+  "de": "Resonanz",
+  "en": "Resonance"
+ },
+ "glyph": [
+  "...X...",
+  ".X.X.X.",
+  "X..X..X",
+  "X.XXX.X",
+  "X..X..X",
+  ".X.X.X.",
+  "...X..."
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Sylvaroths Spuren antworten dir.",
+   "en": "Sylvaroth's traces answer you."
+  },
+  "earth": {
+   "de": "Gaiathyrs Spuren antworten dir.",
+   "en": "Gaiathyr's traces answer you."
+  },
+  "water": {
+   "de": "Nerevyths Spuren antworten dir.",
+   "en": "Nerevyth's traces answer you."
+  },
+  "flame": {
+   "de": "Pyrathos' Spuren antworten dir.",
+   "en": "Pyrathos' traces answer you."
+  },
+  "frost": {
+   "de": "Iskariels Spuren antworten dir.",
+   "en": "Iskariel's traces answer you."
+  }
+ },
+ "nodes": [
+  {
+   "id": "sense",
+   "ring": 1,
+   "angle": 0,
+   "from": [
+    "core"
+   ],
+   "ranks": 1,
+   "name": {
+    "de": "Spürsinn",
+    "en": "Sense"
+   },
+   "base": {
+    "de": "Rissreste in der Nähe pulsieren.",
+    "en": "Rift remnants nearby pulse."
+   }
+  },
+  {
+   "id": "trace",
+   "ring": 2,
+   "angle": -14,
+   "from": [
+    "sense"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Spurlesen",
+    "en": "Trace Reading"
+   },
+   "base": {
+    "de": "Spuren der Uralten leuchten auf.",
+    "en": "Traces of the Ancients light up."
+   }
+  },
+  {
+   "id": "map",
+   "ring": 2,
+   "angle": 14,
+   "from": [
+    "sense"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Kartenblick",
+    "en": "Map Sight"
+   },
+   "base": {
+    "de": "Deckt die Karte weiter auf.",
+    "en": "Reveals more of the map."
+   }
+  },
+  {
+   "id": "echo",
+   "ring": 3,
+   "angle": -19,
+   "from": [
+    "trace"
+   ],
+   "ranks": 2,
+   "name": {
+    "de": "Echo",
+    "en": "Echo"
+   },
+   "base": {
+    "de": "Entdeckungen geben mehr Erfahrung.",
+    "en": "Discoveries give more experience."
+   }
+  },
+  {
+   "id": "whisper",
+   "ring": 3,
+   "angle": 0,
+   "from": [
+    "trace",
+    "map"
+   ],
+   "ranks": 3,
+   "name": {
+    "de": "Flüstern",
+    "en": "Whisper"
+   },
+   "base": {
+    "de": "Rissreste geben eine zweite Zeile preis.",
+    "en": "Rift remnants give up a second line."
+   },
+   "kind": "keystone"
+  },
+  {
+   "id": "luck",
+   "ring": 3,
+   "angle": 19,
+   "from": [
+    "map"
+   ],
+   "ranks": 2,
+   "name": {
+    "de": "Fundglück",
+    "en": "Finder's Luck"
+   },
+   "base": {
+    "de": "Seltene Materialien zeigen sich öfter.",
+    "en": "Rare materials show more often."
+   }
+  }
+ ]
+}

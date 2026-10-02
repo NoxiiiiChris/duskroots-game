@@ -793,3 +793,35 @@ entry of any layout lacks a language. `DUSK_CODEX_PROGRESS` points a build
 at other findings than `entries/_progress.json` (a promo clip's state).
 Undiscovered Ancients are concealed: runes and question marks only, no
 portrait; a fragment the player already knows stays readable.
+
+## Energy tree (UI prototype in the Dämmerkodex, started 2026-10-01, review, not integrated)
+
+The A6 energy tree (plan/progression.md §6.1) as pages of the Dämmerkodex,
+on branch `feature/energy-tree-design`. User decisions 2026-10-01: a root
+wheel (element core, six verb branches as sectors, rings as tiers, seam
+nodes on the borders, the Ancients' eight sealed sockets), an overview
+spread plus one spread per branch, root growth, element imprint, seam nodes
+and a turning ring; look: the overview as a rift across the spread, branch
+spreads as navy cards, painted pixel icons. All node content is example
+content.
+
+| Part | What |
+|---|---|
+| `tools/blender_pixel/ui/energy_tree/tree.json`, `branches/<id>.json` | The tree as data: rings, seams, the ring's lenses, UI strings and the starting progress; one file per branch (order on the wheel, 7x7 glyph, an imprint line per terrestrial element, nodes with ring, angle in the sector, parents, ranks, de/en name and base text). A new node is one entry, a new branch one file |
+| `tree_model.py` | Loads, checks (ids, parents, neighbours of a seam, every text in every book language) and flattens the data for the view |
+| `icon_kit.py`, `icons/<branch>.py` | Icons as 21x21 **tone maps** (element ramp 1-6 for rift energy, neutral ramp a-e for matter), one drawing function per node; the page colours them by the core's element and the node's state. `icon_kit.py [modules]` writes the contact sheet `build/energy_tree/icons*.png` |
+| `view/raster.js`, `rules.js`, `pages.js`, `overview.js`, `branch.js`, `app.js` | The runtime side, a model for the game's page renderer: a hard-edged pixel surface with the codex font and the C+ ramp (a port of `world_props.ramp`, guarded by `prototype.check_ramp`), the rules apart from all drawing (plain serialisable state, checked intents), the two page kinds, and the book: every book pixel takes its page texel through the frame's UV map and tone, as the codex review does; idle and page-turn clips of the book; pointer input through the same UV map |
+| `prototype.py` | Builds `build/energy_tree/review.html` (launch config `energy-tree-review`, port 8771) with the data, the page kit's sizes, colours and font, the icons and the book frames |
+| `snapshot.py`, `view/snapshot.js` | Still images of every spread in the open book (`build/energy_tree/snapshots/`), drawn headless by the view's own code in node |
+
+```text
+python3 tools/blender_pixel/ui/dusk_codex/build.py --clips static_open idle turn_fwd turn_back   # once: the book (rewrites the tracked master .blend: restore it with git checkout)
+python3 tools/blender_pixel/ui/energy_tree/prototype.py
+python3 tools/blender_pixel/ui/energy_tree/snapshot.py --element frost --lang en
+```
+
+Checked 2026-10-02: every spread renders in German and English and with
+another element; in the browser a point is spent and taken back through
+the UV hit test, a dormant node and a seam with one branch refuse a point,
+a node with grown children refuses the refund, the ring turns, a branch
+name turns the pages, the core returns to the overview.
