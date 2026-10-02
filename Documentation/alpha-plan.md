@@ -363,7 +363,6 @@ Queue:
 - Sylvaroth: idle, emerge and the attacks stay at their approved slower beats until his fight is designed; they move to the 100 ms beat with it, in one pass with a new render and review (user 2026-10-02).
 - The other seven Ancients are built to the locomotion quality rule and the world contact rule from their first version (user 2026-10-02).
 - Sylvaroth's blows (WP3, creatures track) are built on the test stage with test values only; his fight is designed with the encounter. Known limit: he does not react to hits while walking.
-- The TikTok clip 05 shot on the stage, after the user's release (no video before).
 - Teasers per §14.3: the element-core name (A6), the Moosling hint (A7), the ambience cue (audio); the store text comes with the store page at the alpha release.
 - Full resonance system and avatars after the alpha release.
 
@@ -371,7 +370,7 @@ See: [The Ancients (§14)](plan/ancients.md#14-the-ancients-user-decisions-2026-
 
 ### Promo (TikTok)
 
-Status: Clips 01, 02 and 04 delivered and archived; the Remotion project is in main.
+Status: Clips 01, 02 and 04 delivered and archived. Clip 05 "The Rifthollow" (narrated origin saga) and clip 06 "Sylvaroth" (the Warden of Roots introduced on the Ancients' test stage, three cameras, narrator, the user's track) are delivered and closed (2026-10-02). The Remotion project, the capture tool, the narrator pipeline (ElevenLabs voice, tools/audio/elevenlabs_voice.py) and the saga canon are in main.
 
 Queue:
 

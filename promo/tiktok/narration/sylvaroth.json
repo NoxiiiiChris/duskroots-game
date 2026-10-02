@@ -1,0 +1,29 @@
+{
+  "_notes": "Clip 06 'Sylvaroth' narration, told like a saga by the channel narrator (promo/tiktok/narrator.json). Built on the Ancients canon (Documentation/domains/narrative-and-cultures/ancients.md: no god, neither good nor evil, calmed and never killed, one of eight) and his teaser lines (ancient-teaser-lines.md: lines 04 and 07 quote them). DRAFT: awaits the user's approval before it is voiced. Each line belongs to one beat of the performance (game/tests/promo/promo_sylvaroth.gd); his rising and his wrath stay without words so his own sounds are heard.",
+  "lines": [
+    {"id": "01", "beat": "pulses",
+     "en": "They say the forest has a heart. And on still nights, when even the wind holds its breath, you can hear it beating.",
+     "de": "Man sagt, der Wald habe ein Herz. Und in stillen Nächten, wenn selbst der Wind den Atem anhält, kann man es schlagen hören."},
+    {"id": "02", "beat": "resonance_awaken",
+     "en": "Sylvaroth. The Warden of Roots.",
+     "de": "Sylvaroth. Der Hüter der Wurzeln."},
+    {"id": "03", "beat": "idle",
+     "en": "He is no god, and he is no beast. He is older than both: ancient wood, stone and moss, and in his chest, a core of living green.",
+     "de": "Er ist kein Gott, und er ist kein Tier. Er ist älter als beides: uraltes Holz, Stein und Moos, und in seiner Brust ein Kern aus lebendigem Grün."},
+    {"id": "04", "beat": "walk",
+     "en": "The old ones say every tree in the forest is but a finger of the same hand. And where the Warden walks, the forest walks with him.",
+     "de": "Die Alten sagen, jeder Baum im Wald sei nur ein Finger derselben Hand. Und wo der Hüter geht, da geht der Wald mit ihm."},
+    {"id": "05", "beat": "pause",
+     "en": "He does not judge, and he does not hate. But whoever wounds the forest, wakes him.",
+     "de": "Er richtet nicht, und er hasst nicht. Doch wer dem Wald eine Wunde schlägt, der weckt ihn."},
+    {"id": "06", "beat": "still",
+     "en": "He cannot be defeated. He can only be calmed. Then he bows his head, and sinks back into the earth he came from.",
+     "de": "Besiegen kann man ihn nicht. Man kann ihn nur besänftigen. Dann neigt er das Haupt und sinkt zurück in die Erde, aus der er kam."},
+    {"id": "07", "beat": "gone",
+     "en": "Some say the Warden died long ago. Then why does the moss always grow north, toward the roots?",
+     "de": "Manche erzählen, der Hüter sei längst gestorben. Aber warum wächst das Moos dann immer nach Norden, zu den Wurzeln hin?"},
+    {"id": "08", "beat": "end",
+     "en": "He is one of eight. The others are still sleeping.",
+     "de": "Er ist einer von acht. Die anderen schlafen noch."}
+  ]
+}

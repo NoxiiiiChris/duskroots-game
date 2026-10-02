@@ -1,0 +1,110 @@
+{
+  "sfx_promo_fireflies_scatter/sfx_promo_fireflies_scatter_01.mp3": {
+    "duration_seconds": 2.0,
+    "generated": "2026-09-30T19:32:53+00:00",
+    "id": "sfx_promo_fireflies_scatter",
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v2",
+    "output_format": "mp3_44100_128",
+    "prompt": "A flurry of tiny wings fluttering away at once with leaves rustling, night forest, close, no music, no voices",
+    "prompt_influence": 0.5,
+    "sha256": "a07dfef49e30cdcbed5120543160ef6eb20a8a605dd82dde91f4eaf5531ef7c0",
+    "source": "ElevenLabs Sound Effects API"
+  },
+  "sfx_promo_ground_tremor/sfx_promo_ground_tremor_01.mp3": {
+    "duration_seconds": 5.0,
+    "generated": "2026-09-30T19:32:50+00:00",
+    "id": "sfx_promo_ground_tremor",
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v2",
+    "output_format": "mp3_44100_128",
+    "prompt": "Earth tremor in a forest at night, deep rumbling ground, creaking roots and rustling leaves, small pebbles rattling, clearly audible, no music, no voices",
+    "prompt_influence": 0.35,
+    "sha256": "e70ceb0735b203fb9cdf8d0cf5ff2b08a9070795128c3a44bc1d1347fd0b2082",
+    "source": "ElevenLabs Sound Effects API"
+  },
+  "sfx_promo_heartbeat/sfx_promo_heartbeat_01.mp3": {
+    "duration_seconds": 8.0,
+    "generated": "2026-09-30T19:32:48+00:00",
+    "id": "sfx_promo_heartbeat",
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v2",
+    "output_format": "mp3_44100_128",
+    "prompt": "Slow deep heartbeat, two heavy muffled thumps per beat at about 50 beats per minute, resonant and woody, clearly audible, full and present, no music, no voices",
+    "prompt_influence": 0.6,
+    "sha256": "843bd8df40e14ea928c8cc8f2ebf3959bfa004631213813c8ff5df206a891a18",
+    "source": "ElevenLabs Sound Effects API"
+  },
+  "sfx_promo_rift_exhale/sfx_promo_rift_exhale_01.mp3": {
+    "duration_seconds": 3.0,
+    "generated": "2026-09-30T19:32:42+00:00",
+    "id": "sfx_promo_rift_exhale",
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v2",
+    "output_format": "mp3_44100_128",
+    "prompt": "A huge soft exhale of air rushing out of the earth, breathy wide whoosh with a warm low hum underneath, cinematic, clearly audible, no music, no voices",
+    "prompt_influence": 0.4,
+    "sha256": "63faff1f9795875187eb50c8ccac56d3921271dec361e600dfaa885b46ff6705",
+    "source": "ElevenLabs Sound Effects API"
+  },
+  "sfx_promo_rift_open/sfx_promo_rift_open_01.mp3": {
+    "duration_seconds": 3.0,
+    "generated": "2026-09-30T19:32:40+00:00",
+    "id": "sfx_promo_rift_open",
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v2",
+    "output_format": "mp3_44100_128",
+    "prompt": "Deep tearing crackle of glowing energy splitting the ground open, a rising electric hum over a low sub bass swell, cinematic, clearly audible, no music, no voices",
+    "prompt_influence": 0.4,
+    "sha256": "998c2e4a519ef90775b954104e10bce0fc60227b96b396c6aedde71dbf641779",
+    "source": "ElevenLabs Sound Effects API"
+  },
+  "sfx_promo_riser/sfx_promo_riser_01.mp3": {
+    "duration_seconds": 5.0,
+    "generated": "2026-09-30T19:32:46+00:00",
+    "id": "sfx_promo_riser",
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v2",
+    "output_format": "mp3_44100_128",
+    "prompt": "Cinematic tension riser, an airy whoosh and a low drone slowly swelling louder and stopping abruptly at the peak, no music, no voices",
+    "prompt_influence": 0.4,
+    "sha256": "28e42ea0c16fb7dfe0ac93e2f5b599b1a8415cf20f3ee5dd467c9c00b22286e2",
+    "source": "ElevenLabs Sound Effects API"
+  },
+  "sfx_promo_rune_glow/sfx_promo_rune_glow_01.mp3": {
+    "duration_seconds": 3.0,
+    "generated": "2026-09-30T19:32:55+00:00",
+    "id": "sfx_promo_rune_glow",
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v2",
+    "output_format": "mp3_44100_128",
+    "prompt": "Low warm resonant hum swelling up like glowing stone, soft woody tone with a breath of air, warm and rounded, no glass, no bells, no music, no voices",
+    "prompt_influence": 0.4,
+    "sha256": "ce6ce8cc7dccb20bd391549881fde85c57a83304a42182345005284735047bc7",
+    "source": "ElevenLabs Sound Effects API"
+  },
+  "sfx_promo_trailer_hit/sfx_promo_trailer_hit_01.mp3": {
+    "duration_seconds": 4.0,
+    "generated": "2026-09-30T19:32:44+00:00",
+    "id": "sfx_promo_trailer_hit",
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v2",
+    "output_format": "mp3_44100_128",
+    "prompt": "Cinematic trailer impact, one deep boom with a long low rumbling tail, powerful sub bass, full and present, no music, no voices",
+    "prompt_influence": 0.5,
+    "sha256": "74a5cdcd9a518a6eea9bf64ce1ff978be63cd59ba2e3bc43703324d9f8041929",
+    "source": "ElevenLabs Sound Effects API"
+  },
+  "sfx_promo_whoosh/sfx_promo_whoosh_01.mp3": {
+    "duration_seconds": 1.5,
+    "generated": "2026-09-30T19:32:51+00:00",
+    "id": "sfx_promo_whoosh",
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v2",
+    "output_format": "mp3_44100_128",
+    "prompt": "Soft cinematic transition whoosh, an airy swoosh passing close by, smooth and warm, no music, no voices",
+    "prompt_influence": 0.5,
+    "sha256": "e4cb1ba62b59061f58d2a4dd4c7f82882a211b0f1d9c252d3e3cafc10d03f56e",
+    "source": "ElevenLabs Sound Effects API"
+  }
+}
