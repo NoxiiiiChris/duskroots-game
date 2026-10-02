@@ -489,6 +489,7 @@ Blender --background --factory-startup --python tools/blender_pixel/props/split_
 python3 tools/blender_pixel/props/world_props.py build [--post-only | --depth-only] [--only trees_03,rocks_bushes_07]
 Godot --path game --script res://tests/capture_props_review.gd -- <tag>   # one shot per biome + crystal/tree and trace line-ups
 Godot --path game --script res://tests/capture_cover_props.gd             # every prop of a biome group in its standing cover (COVER_BIOMES=swamp, COVER_ONLY=id,id)
+python3 tools/blender_pixel/props/contour_seat.py --ids ruin_rubble --strict  # seat check: bottom contour's true height (SEATED / CHECK / HANGS), no Blender or Godot; --strict for new low props
 ```
 
 Known review points: the magic biome is built but not generated yet, so its

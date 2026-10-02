@@ -168,6 +168,34 @@ paved disc in grass, snow and desert (`capture_cover_mobs.gd`,
 `COVER_PAVING=1`). **Open:** the hollow round the real plaza in deep snow is
 shown to the user by the world props session; the look is not approved yet.
 
+## 2026-10-02 — Props sit in the ground: the seat check (user-approved plan)
+
+Three of the ruins' rubble blocks failed the stone cover check (foot covered
+to 30-45 %). The cause was the model, not the cover: the blocks were lifted
+2 cm and tilted, so the sprite's bottom contour hung 6-7 cm above the
+ground, where stone's 2-4 px pebbles cannot reach (taller cover hides the
+gap in every other biome). The two long-known stone failures
+(`bp_crystal_18_bare`, `bp_bush_44`) have the same cause.
+
+Rule: a prop's base lies in the ground, like the rocks'. The stone look stays
+as approved; no taller or denser pebbles. Measured by
+`tools/blender_pixel/props/contour_seat.py` (true height of the bottom
+contour from the depth map), calibrated on 74 props against the stone cover
+check: **seated** (median up to 3 cm, upper quartile up to 4.5 cm: foot
+67-95 %), **check** (median up to 5 cm: foot 52-88 %, the cover check
+decides), **hangs** (median above 5 cm: foot 30-69 %, all five failures).
+New low props (rubble, low rocks) have to be seated on every turn and cap.
+
+The rubble is seated per block by its own geometry (lowered until the
+highest point of its tilted underside lies under the ground, then cut at
+the ground line), not by one flat depth: a flat sink would bury half of the
+small chunks. Built by the world props session; five models, 140 sprites.
+
+**Open (user):** 17 existing sprites hang too (`bp_crystal_18`,
+`bp_crystal_50`, `bp_rock_20`, the moss and swamp caps of `bp_rock_03`,
+`_42`, `_49`, `_52`). Seating them is a new version of approved art and
+waits for the user's word (props queue, A4.9).
+
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 
 Found with the new prop stage (`game/tests/capture_prop_stage.gd`): props
