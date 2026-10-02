@@ -678,7 +678,7 @@ Tools in `tools/blender_pixel/props/`:
 
 | File | Role |
 |---|---|
-| `model_kit.py` | Shared Blender modelling kit: materials from pattern textures, box-projected UVs, part builders (blocks, blobs, blades, limbs, lathed bodies, crystals), GLB export with a triangle limit. `furniture_props.py` uses it too (its GLB is byte-identical) |
+| `model_kit.py` | Shared Blender modelling kit: materials from pattern textures, box-projected UVs, part builders (blocks, blobs, blades, twigs, lathed bodies, crystals), GLB export with a triangle limit. `furniture_props.py` uses it too (its GLB is byte-identical) |
 | `prop_sets.py` | Shared build steps of self-modelled sets: render jobs per turn, C+ post per biome cap, hewn-stone look, the game's grey stone look, magic look, crystal and glow masks, colliders per turn, catalogue entries, biome guards, contact sheet |
 | `prop_sheet.py` | The contact sheet of a set's sprites (last step of a build) |
 | `ruin_props.py` | Prop table and pattern textures of the ruins |

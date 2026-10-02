@@ -353,7 +353,7 @@ Status: built on branch `claude/gracious-panini-599ed5`, registry status
 
 How it is built: `tools/blender_pixel/props/flora_bare.py` (tables and
 builders; `flora_props.py` builds the flower clumps and rosettes among them
-with its own builders), two new parts in `model_kit.py` (`limb`, `lathe`)
+with its own builders), two new parts in `model_kit.py` (`twig`, `lathe`)
 and `split_end`, and two prop table fields in `prop_sets.py` (`dusted`,
 `glow`). A plant colour must not lie in the glow key's edge range (cyan to
 teal): such faces count as the blended edge of a glow face and lose their

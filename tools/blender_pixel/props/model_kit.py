@@ -6,7 +6,7 @@ A `Kit` owns the scene and the materials (a written pattern texture per
 material, or a flat colour); a `Piece` collects the geometry of one prop in
 metres (x across, y along, z up) and becomes one object with box-projected
 UVs. Stone and plant parts are small bmeshes (`hexa`, `blob`, `blade`,
-`limb`, `lathe`, `crystal`) shaped by a seeded `random.Random`, so every
+`twig`, `lathe`, `crystal`) shaped by a seeded `random.Random`, so every
 build gives the same model. `export` writes the split GLB and its index
 (size, height, triangles).
 """
@@ -128,7 +128,7 @@ class Piece:
         self._faces(v, f, mat)
 
     def add(self, part, mat: str) -> None:
-        """Takes over a part built on its own (hexa, blob, blade, limb, lathe, crystal)."""
+        """Takes over a part built on its own (hexa, blob, blade, twig, lathe, crystal)."""
         slot = self._slot(mat)
         made: dict = {}
         for face in part.faces:
@@ -274,8 +274,8 @@ def split_end(part, faces: int):
     return end
 
 
-def limb(start, end, radius: float, end_radius: float | None = None, sides: int = 4):
-    """A twig, stalk or branch: a prism from `start` to `end` in any
+def twig(start, end, radius: float, end_radius: float | None = None, sides: int = 4):
+    """A twig or stalk: a straight prism from `start` to `end` in any
     direction, tapering to `end_radius`."""
     bm = bmesh.new()
     a, b = Vector(start), Vector(end)

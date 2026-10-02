@@ -165,7 +165,7 @@ def props(base: dict) -> dict:
 def models(kit, objects: list, fold: float) -> None:
     """Blender side: the plants no builder of flora_props covers; `fold` is
     its leaves' midrib fold."""
-    from model_kit import Piece, blade, blob, lathe, limb, rng
+    from model_kit import Piece, blade, blob, lathe, rng, twig
 
     def whorl(p, rnd, at, count: int, length: float, width: float, rise: float, droop: float, mat: str,
               turn: float = 0.0) -> None:
@@ -180,7 +180,7 @@ def models(kit, objects: list, fold: float) -> None:
         every end."""
         end = (start[0] + math.cos(yaw) * lean * height, start[1] + math.sin(yaw) * lean * height * DEPTH_SHARE,
                start[2] + height)
-        p.add(limb(start, end, radius, radius * TWIG_TAPER), mat)
+        p.add(twig(start, end, radius, radius * TWIG_TAPER), mat)
         ends = [end]
         if forks:
             for share, turn in TWIG_FORKS:
@@ -238,8 +238,8 @@ def models(kit, objects: list, fold: float) -> None:
             x, y = math.cos(yaw) * reach, math.sin(yaw) * reach * DEPTH_SHARE
             top = height * rnd.uniform(0.7, 1.0)
             nod = 0.09 if i % 2 else -0.09
-            p.add(limb((x, y, 0.0), (x, y, top), 0.024), "drop_leaf")
-            p.add(limb((x, y, top), (x + nod, y - 0.03, top - 0.02), 0.02), "drop_leaf")
+            p.add(twig((x, y, 0.0), (x, y, top), 0.024), "drop_leaf")
+            p.add(twig((x, y, top), (x + nod, y - 0.03, top - 0.02), 0.02), "drop_leaf")
             p.add(blob((x + nod * 1.2, y - 0.04, top - 0.09), 0.08, rnd, 0.05, (0.85, 0.85, 1.25), 1), "drop")
             for k in range(2):
                 p.add(blade((x, y, 0.02), yaw + math.pi * k + rnd.uniform(-0.5, 0.5), rnd.uniform(0.16, 0.2), 0.06,
@@ -257,7 +257,7 @@ def models(kit, objects: list, fold: float) -> None:
     def seed_stalks(p, rnd) -> None:
         for x, y, lean, height in SEED_STALKS:
             top = (x + lean, y, height)
-            p.add(limb((x, y, 0.0), top, 0.03, 0.024), "straw")
+            p.add(twig((x, y, 0.0), top, 0.03, 0.024), "straw")
             p.add(lathe(top, SEED_HEAD, 6), "seed")
             p.add(blob((top[0], top[1], top[2] + SEED_HEAD[-1][1] - 0.01), 0.04, rnd, 0.1, (1.0, 1.0, 0.7), 1), "rime")
         whorl(p, rnd, (0.0, 0.0, 0.02), 4, 0.3, 0.06, 1.4, 3.2, "straw")
@@ -268,21 +268,21 @@ def models(kit, objects: list, fold: float) -> None:
         if arm:
             x, y, _, _, _ = bodies[0]
             leaves, reach, radius, height = COLUMN_ARM
-            p.add(limb((x, y, leaves), (x + reach, y, leaves + 0.02), radius, sides=8), "cactus")
+            p.add(twig((x, y, leaves), (x + reach, y, leaves + 0.02), radius, sides=8), "cactus")
             cactus(p, rnd, (x + reach, y, leaves - 0.03), radius, height, False)
 
     def desert_flower(p, rnd) -> None:
         whorl(p, rnd, (0.0, 0.0, 0.03), 8, 0.3, 0.16, 1.4, 1.0, "succulent")
         whorl(p, rnd, (0.0, 0.0, 0.06), 5, 0.2, 0.12, 2.4, 1.2, "succulent", 0.4)
         for x, y, height in DESERT_BLOOMS:
-            p.add(limb((x * 0.3, y * 0.3, 0.05), (x, y, height), 0.026), "succulent")
+            p.add(twig((x * 0.3, y * 0.3, 0.05), (x, y, height), 0.026), "succulent")
             p.add(blob((x, y, height + 0.03), 0.085, rnd, 0.1, (1.0, 1.0, 0.7), 1), "desert_bloom")
             p.add(blob((x, y - 0.045, height + 0.055), 0.035, rnd, 0.0, (1.0, 1.0, 0.8), 1), "desert_heart")
 
     def fireweed(p, rnd) -> None:
         for x, y, height in FIREWEED:
             lean = rnd.uniform(-0.06, 0.06)
-            p.add(limb((x, y, 0.0), (x + lean, y, height), 0.022, 0.016), "fire_stem")
+            p.add(twig((x, y, 0.0), (x + lean, y, height), 0.022, 0.016), "fire_stem")
             for k in range(SPIKE_BEADS):
                 t = k / (SPIKE_BEADS - 1)
                 share = 0.58 + 0.42 * t

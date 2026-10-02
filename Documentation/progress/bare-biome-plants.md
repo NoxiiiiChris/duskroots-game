@@ -33,7 +33,7 @@ in-game captures are open (see [Verification](#verification-2026-10-02)).
   `flora_props.py` covers); `flora_props.py` builds the new flower clumps
   and rosettes with its own builders (a stem colour for `flowers`, a tip of
   its own colour for `rosette`) and refuses flat colours in the glow key's
-  edge range; `model_kit.py` gained the parts `limb` (twigs, stalks) and
+  edge range; `model_kit.py` gained the parts `twig` (twigs, stalks) and
   `lathe` (cacti, mushroom caps, seed heads) and `split_end` (a blade's tip
   as a part of its own); `prop_sets.py` gained the prop table fields
   `dusted`, `dust_free` and `glow`; its contact sheet moved to
@@ -105,6 +105,20 @@ it):
 
 - The cacti changed after the mockup approval (full-width foot for the seat
   rule): shown to the user with the in-game captures.
-- Sound: see the sound backlog (per-phase audio check, 2026-10-02).
+- Sound (per-phase audio check, user 2026-10-02): nothing built; a plant
+  rustle and an ember crackle at the glowing ash plants are open rows in the
+  sound backlog.
+- Shared tools with the props queue's tree branch
+  (`claude/reverent-stonebraker-7154da`, agreed between the sessions
+  2026-10-02): its `model_kit.limb` is a tube through any number of points;
+  this package's straight `twig` is its two-point case. Whoever merges into
+  main second replaces `twig` by `limb([start, end], [radius, end_radius],
+  ...)` and deletes it; textual conflicts are expected in `prop_sets.post`
+  and `entries`.
+- Cleaner than the colour guard, not done (it is the ruins' path and needs
+  their sprites byte-identical as proof): limit the key-edge step in
+  `prop_sets.passes` to props that have glow key faces.
+- `contour_seat.py` checks the main layer only; a `--layers` option would
+  let it check the cover layer's hard-based plants (the cacti).
 - Merge into main only on the user's word (dated backup bundle first, then
   `python3 tools/roadmap/build_roadmap.py --desktop`).
