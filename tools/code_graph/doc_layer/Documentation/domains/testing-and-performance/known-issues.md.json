@@ -1,0 +1,59 @@
+{
+ "source": "Documentation/domains/testing-and-performance/known-issues.md",
+ "sha256": "1c2a2f62f6b40b0291d1da59a2db6d0469810c6f0cef45b38233eb9e2460d620",
+ "summary": "Testing known issues: historic over-testing, deferred R3 render failures, animation register gaps, unknown release performance, missing catalogue QA.",
+ "nodes": [
+  {
+   "label": "Historic workflow over-tested isolated contracts without visible runtime progress",
+   "kind": "open_question",
+   "line": 3,
+   "note": "QA-009, P1: the 15/45-minute budgets and narrow aggregate triggers are documented but not yet exercised by a runtime slice."
+  },
+  {
+   "label": "Combined curve and raster fixture shows raster-equality failures",
+   "kind": "open_question",
+   "line": 25,
+   "note": "ART-009/QA-004: three failures (four checker pixels) on Forward+ and Compatibility; Compatibility receiver failures remain explicit."
+  },
+  {
+   "label": "Historical animation register has 581 absent files and one hash mismatch",
+   "kind": "open_question",
+   "line": 32,
+   "note": "QA-005: resolve before reference-dependent authoring, not by regenerating user art during rebaseline."
+  },
+  {
+   "label": "Target-PC performance, export and release readiness are unknown",
+   "kind": "open_question",
+   "line": 33,
+   "note": "RELEASE-001, Unknown."
+  },
+  {
+   "label": "No 500-object catalogue counter, provenance validator or world-asset pixel QA exists",
+   "kind": "open_question",
+   "line": 38,
+   "note": "QA-006, Planned: also no duplicate/style-drift suite or shader-motion isolation test."
+  },
+  {
+   "label": "Synthetic input loss during unfocused graphics runs is resolved",
+   "kind": "decision",
+   "line": 39,
+   "note": "QA-007 implemented: test-owned holds recover each physics tick; production input and physics unchanged."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Historic workflow over-tested isolated contracts without visible runtime progress",
+   "to": "doc:Documentation/domains/testing-and-performance/decisions.md",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 3
+  },
+  {
+   "from": "Target-PC performance, export and release readiness are unknown",
+   "to": "doc:Documentation/domains/testing-and-performance/current-state.md",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 33
+  }
+ ]
+}

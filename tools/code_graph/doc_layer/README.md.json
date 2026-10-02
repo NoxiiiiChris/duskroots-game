@@ -1,0 +1,257 @@
+{
+ "source": "README.md",
+ "sha256": "e01f08f9c53faeadbe9c3ce4c4deb1cb71f941ba15473ca44b97bc771ffeda34",
+ "summary": "Project overview of Duskroots: what the game is, where the binding plan and documents live, how to run and check it, where saves live, and the typography contract.",
+ "nodes": [
+  {
+   "label": "Duskroots",
+   "kind": "entity",
+   "line": 1,
+   "note": "Co-op game about a changeable world, made in Godot as pixel-art sprites in a 2.5D world; characters and props come from a Blender pixel pipeline."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 4,
+   "note": "The player character, who breaks matter down with the rift tool and builds from it."
+  },
+  {
+   "label": "Rift tool",
+   "kind": "feature",
+   "line": 4,
+   "note": "Breaks matter down, keeps it in the tool's matter memory and builds terrain, blocks and structures from it."
+  },
+  {
+   "label": "Co-op play with friends",
+   "kind": "feature",
+   "line": 3,
+   "note": "Players can play alone or with friends."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 29,
+   "note": "Character, creature and prop pipeline: docs in docs/pipeline/, tools in tools/blender_pixel/, masters in art/blender/."
+  },
+  {
+   "label": "Roadmap alpha-plan.md is the binding plan",
+   "kind": "decision",
+   "line": 10,
+   "note": "Phases up to the closed Playtest (A9, target Spring 2027), then the final performance test and the alpha release."
+  },
+  {
+   "label": "alpha-plan.md is generated, never edited by hand",
+   "kind": "rule",
+   "line": 24,
+   "note": "Generated from Documentation/roadmap/roadmap.json via tools/roadmap/build_roadmap.py."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 12,
+   "note": "Closed Playtest, target Spring 2027."
+  },
+  {
+   "label": "Final performance test",
+   "kind": "phase",
+   "line": 12,
+   "note": "Follows the closed Playtest A9, before the alpha release."
+  },
+  {
+   "label": "Alpha release",
+   "kind": "phase",
+   "line": 13
+  },
+  {
+   "label": "Product name Duskroots, Duskroot identifiers stay stable",
+   "kind": "decision",
+   "line": 15,
+   "note": "The existing Duskroot project and save identifiers and the duskroot asset paths stay unchanged."
+  },
+  {
+   "label": "Desktop roadmap page with the user's notes",
+   "kind": "asset",
+   "line": 26,
+   "note": "~/Desktop/Duskroot-Roadmap.html, refreshed with build_roadmap.py --desktop."
+  },
+  {
+   "label": "Code graph of game, tools and documents",
+   "kind": "tool",
+   "line": 30,
+   "note": "Generated per checkout in graphify-out/, built with uv run tools/code_graph/build.py."
+  },
+  {
+   "label": "Run with tools/godot.sh",
+   "kind": "tool",
+   "line": 37,
+   "note": "Starts the game, or the editor with --editor; uses .tools/Godot.app (Godot 4.5.2, not tracked) or GODOT_BIN. The project renders with GL Compatibility."
+  },
+  {
+   "label": "Check suite tools/check.py",
+   "kind": "tool",
+   "line": 49,
+   "note": "Runs file audits (naming, roadmap, typography, HUD and surface assets), the Godot import and game/tests/test_terrain_v6.gd; logs go to artifacts/. Never run while the Godot editor is open on the same checkout."
+  },
+  {
+   "label": "Saves live under user://duskroot/",
+   "kind": "rule",
+   "line": 59,
+   "note": "Settings and worlds: settings.cfg and worlds/. Export presets for macOS, Linux and Windows are in game/export_presets.cfg; builds go to build/."
+  },
+  {
+   "label": "Two-role typography contract: Rubik and Pixelify Sans",
+   "kind": "rule",
+   "line": 63,
+   "note": "Rubik (SIL OFL), Regular 400 / Bold 700 for all screen UI; Pixelify Sans (SIL OFL), Regular 400 / Bold 700 for lore, dialogue and Label3D world text."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Rifthollow",
+   "to": "Rift tool",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "Rift tool",
+   "to": "class:RiftTool",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 4
+  },
+  {
+   "from": "Rift tool",
+   "to": "class:MatterMemory",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 5
+  },
+  {
+   "from": "Duskroots",
+   "to": "Blender pixel pipeline",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "Blender pixel pipeline",
+   "to": "doc:docs/pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "Roadmap alpha-plan.md is the binding plan",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Roadmap alpha-plan.md is the binding plan",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Roadmap alpha-plan.md is the binding plan",
+   "to": "Final performance test",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Roadmap alpha-plan.md is the binding plan",
+   "to": "Alpha release",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Final performance test",
+   "to": "Phase A9",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Alpha release",
+   "to": "Final performance test",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "alpha-plan.md is generated, never edited by hand",
+   "to": "code:tools/roadmap/build_roadmap.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 24
+  },
+  {
+   "from": "alpha-plan.md is generated, never edited by hand",
+   "to": "code:Documentation/roadmap/roadmap.json",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 24
+  },
+  {
+   "from": "Desktop roadmap page with the user's notes",
+   "to": "code:tools/roadmap/build_roadmap.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Code graph of game, tools and documents",
+   "to": "code:tools/code_graph/build.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 30
+  },
+  {
+   "from": "Code graph of game, tools and documents",
+   "to": "doc:CLAUDE.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 30
+  },
+  {
+   "from": "Run with tools/godot.sh",
+   "to": "code:tools/godot.sh",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 37
+  },
+  {
+   "from": "Check suite tools/check.py",
+   "to": "code:tools/check.py",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 49
+  },
+  {
+   "from": "Check suite tools/check.py",
+   "to": "code:game/tests/test_terrain_v6.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 53
+  },
+  {
+   "from": "Saves live under user://duskroot/",
+   "to": "Product name Duskroots, Duskroot identifiers stay stable",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 59
+  },
+  {
+   "from": "Two-role typography contract: Rubik and Pixelify Sans",
+   "to": "doc:Documentation/domains/ui-and-input/typography.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 65
+  }
+ ]
+}

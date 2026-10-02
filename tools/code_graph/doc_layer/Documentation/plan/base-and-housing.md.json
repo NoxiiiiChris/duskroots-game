@@ -1,0 +1,641 @@
+{
+ "source": "Documentation/plan/base-and-housing.md",
+ "sha256": "9832e8d8053e3d2acd991025ece4667dbdd6ea3a76460816726a7d15e0625ee8",
+ "summary": "Decisions for the rift core and plot, structure layer, pieces, housing, A4.5 ledges/floors/furnishing, furniture looks and later villages (section 7 of the former alpha plan).",
+ "nodes": [
+  {
+   "label": "Rift core",
+   "kind": "feature",
+   "line": 26,
+   "note": "Built from material, one per player; claims the plot, is the respawn point and keeps mobs away; can be dissolved (claim ends, material returns, builds stay). Cores with non-player owners (village:<id>) are only prepared in the data model."
+  },
+  {
+   "label": "Co-op: personal progress, shared world and base",
+   "kind": "decision",
+   "line": 14,
+   "note": "Personal level/tree/matter memory/material; shared world and shared base."
+  },
+  {
+   "label": "Phase A4",
+   "kind": "phase",
+   "line": 18,
+   "note": "Base and housing decisions of 2026-09-27: structure layer, rift core, plot, chest, housing."
+  },
+  {
+   "label": "Phase A4.5",
+   "kind": "phase",
+   "line": 55,
+   "note": "Interim phase between A4 and A5: free-standing ledges/cliffs, multi-storey bases, furnishing (decisions 2026-09-28; built, merge approved 2026-09-29)."
+  },
+  {
+   "label": "Phase A4.6",
+   "kind": "phase",
+   "line": 64,
+   "note": "Former own phase for caves; since 2026-09-30 part 4 of A4.8."
+  },
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 64,
+   "note": "Depth and water phase; caves are its part 4, built multiplayer-ready."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 88,
+   "note": "Co-op core directly after A4.5; also hosts the respawn screen with timer."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 29,
+   "note": "Energy tree; the stage-3 node condition is void until A6."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 88,
+   "note": "Built network-aware after the co-op core."
+  },
+  {
+   "label": "Phase A7.5",
+   "kind": "phase",
+   "line": 125,
+   "note": "Villages and NPCs: generated villages with NPCs, houses and market stalls, own question round."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 88,
+   "note": "Reconnect polish, dedicated server and the full adversarial suite move here."
+  },
+  {
+   "label": "Hybrid structure layer",
+   "kind": "decision",
+   "line": 25,
+   "note": "Blocks stay material columns in the terrain; pieces (door, window, plates, fence) and special objects (rift core, chest) are placements on the 0.5 m grid in a structure layer."
+  },
+  {
+   "label": "Plot grows in stages 16, 24 and 32 m",
+   "kind": "decision",
+   "line": 28,
+   "note": "Centred on the core; a 2D column area over all heights, the boundary follows the ground."
+  },
+  {
+   "label": "Plot stage upgrade needs level, material, essence and a node",
+   "kind": "decision",
+   "line": 29,
+   "note": "All three needed: stage 2 = level 5 + 40 stone + 20 brick + 10 rift essence; stage 3 = level 15 + 80 cobblestone + 30 glass + 25 essence + energy-tree node. Start values for balancing."
+  },
+  {
+   "label": "Rift essence",
+   "kind": "asset",
+   "line": 30,
+   "note": "Ingredient only, not buildable. Sources: dissolving natural ground in the magic biome, every rift remnant (+3-5), defeated Slimes (+1)."
+  },
+  {
+   "label": "Dissolving a piece refunds 100 %",
+   "kind": "rule",
+   "line": 31,
+   "note": "Applies to pieces and furniture; costs: core 30 stone + 10 glass + 5 essence, door 8 planks, chest 10 planks + 2 essence, plate 1 material per column."
+  },
+  {
+   "label": "All library blocks become building materials by fusion",
+   "kind": "decision",
+   "line": 32,
+   "note": "Fusion 2 to 1 as in A3, free trying, discovery XP (e.g. wood + wood -> planks, ember stone + water -> obsidian)."
+  },
+  {
+   "label": "Door is 1 m wide, everyone may open it",
+   "kind": "decision",
+   "line": 34,
+   "note": "User 2026-09-28: 2 columns wide, 2 m high, E opens/closes."
+  },
+  {
+   "label": "Mobs collide with structures and stand on plates",
+   "kind": "decision",
+   "line": 35,
+   "note": "User 2026-09-28: every mob collides with solid pieces; a closed door blocks, mobs never open doors; mobs stand on plates like the player; a stuck companion rejoins after 1.2 s."
+  },
+  {
+   "label": "Plates and roofs drawn with the lasso",
+   "kind": "decision",
+   "line": 36,
+   "note": "Roof templates flat, gable, hip; simple support: a plate must touch a wall/column top, terrain or a supported plate; checked only when placed, no collapse."
+  },
+  {
+   "label": "Plate overhang limit 6 m",
+   "kind": "decision",
+   "line": 65,
+   "note": "Was 3 m; still checked only when placing, no collapse."
+  },
+  {
+   "label": "Roof hidden and cutaway inside a building",
+   "kind": "decision",
+   "line": 37,
+   "note": "While the player is inside, the roof disappears and camera-facing walls are hidden above 1 m."
+  },
+  {
+   "label": "Bauten radial ring",
+   "kind": "feature",
+   "line": 38,
+   "note": "Placement UI in Shape mode: ghost at the cursor, R / LB rotates, LMB places, plates via lasso; Dissolve removes a piece."
+  },
+  {
+   "label": "Plot protection shared plus trust",
+   "kind": "decision",
+   "line": 39,
+   "note": "Owner and trusted players may build and use chests; Steam-invite co-op trusts everyone by default; no mobs spawn on a plot; plots keep at least 4 m between boundaries."
+  },
+  {
+   "label": "Stepped frame-by-frame motion, no interpolation",
+   "kind": "rule",
+   "line": 40,
+   "note": "User 2026-09-27: pylons, core crystal and echo hover in stepped pixel-art motion."
+  },
+  {
+   "label": "Chest is a material store",
+   "kind": "feature",
+   "line": 41,
+   "note": "Holds material amounts from the matter memory (no items, no slots); shared by trusted players; panel with lid, grid and the player's matter strip."
+  },
+  {
+   "label": "Core panel",
+   "kind": "feature",
+   "line": 42,
+   "note": "E at the core: plot size and stage, next stage costs, room count, trust list, dissolve core."
+  },
+  {
+   "label": "Respawn at core with matter echo",
+   "kind": "decision",
+   "line": 43,
+   "note": "Respawn at own core, else a trusted core, else world spawn; 10 % of every material stays as an echo at the place of death, anyone may take it, decays after 1 game day."
+  },
+  {
+   "label": "Room recognition and home bonus",
+   "kind": "decision",
+   "line": 44,
+   "note": "A closed room on a plot (walls >= 2 m, roof plates, a door) is a home: HP regen 2/s, rift energy refills twice as fast, no rain. Start values."
+  },
+  {
+   "label": "Every panel is a rift artefact",
+   "kind": "decision",
+   "line": 45,
+   "note": "User 2026-09-27: core = slate stele, chest = rune casket, fusion = altar; subtle motion, little text; assets from GPT Image 2.5, code placeholders until reviewed."
+  },
+  {
+   "label": "Sprites never sink into walls, blocks or objects",
+   "kind": "rule",
+   "line": 46,
+   "note": "Only when a character stands behind an object is the hidden part shown half-transparent."
+  },
+  {
+   "label": "Tool fixes: soft/hard glitch, cancel, never wedge",
+   "kind": "decision",
+   "line": 47,
+   "note": "Cancel a stroke with Esc, RMB or pad B; jump works with edge contact; a deep pit (> 1 m) is still built out."
+  },
+  {
+   "label": "Hard stepped shadows with a ground blob",
+   "kind": "decision",
+   "line": 48,
+   "note": "Every actor keeps a hard ground blob at the feet; sun/moon shadows hard and stepped (filter Hard, no blur)."
+  },
+  {
+   "label": "Doors swing in five hard frames",
+   "kind": "decision",
+   "line": 49,
+   "note": "Opening overshoots and swings back, closing knocks; no interpolation."
+  },
+  {
+   "label": "Fusion altar look",
+   "kind": "decision",
+   "line": 51,
+   "note": "Own inlaid channels lit faintly, one spark per channel, bursts only on a discovery."
+  },
+  {
+   "label": "Plate overhangs on a single-height terrain",
+   "kind": "decision",
+   "line": 62,
+   "note": "Terrain stays a single-height heightfield; overhangs, ledges and arches are structure-layer plates with a terrain look, placed by player and generator."
+  },
+  {
+   "label": "Natural rock forms as outcrops of natural plates",
+   "kind": "decision",
+   "line": 97,
+   "note": "Ledges, overhanging cliffs, arches and floating islands (magic biome, rare); about one form per 60 x 60 m, terrain unchanged."
+  },
+  {
+   "label": "Level targeting auto plus lock",
+   "kind": "decision",
+   "line": 67,
+   "note": "Surface under the cursor is the target; Q / pad R3 locks the current level so strokes continue over gaps."
+  },
+  {
+   "label": "Stairs piece and rope ladder reach upper floors",
+   "kind": "decision",
+   "line": 69,
+   "note": "Open wooden stairs (2 planks per step, automatic height); rope ladder (1 wood + 1 fibre per 0.5 m), E hooks on."
+  },
+  {
+   "label": "Climb and sleep clips fail closed until approved",
+   "kind": "rule",
+   "line": 70,
+   "note": "The ladder and the bed stay unusable until the Rifthollow climb and sleep clips are approved; both approved after pose rounds (integrated aafef0d9)."
+  },
+  {
+   "label": "Rooms recognised per floor, cellar allowed",
+   "kind": "decision",
+   "line": 71,
+   "note": "Upper floor is a home when connected by stairs/ladder to a room with a door; cellars are rooms; no floor limit except the world limit (+32 m)."
+  },
+  {
+   "label": "Floor and cellar cutaway",
+   "kind": "decision",
+   "line": 85,
+   "note": "Only the player's floor is open (camera-side walls hidden above floor + 1 m); cellar terrain in front is drawn half-transparent instead of cut."
+  },
+  {
+   "label": "Functional furniture: bed and light",
+   "kind": "decision",
+   "line": 74,
+   "note": "Bed (sleep until morning, in co-op all must sleep, afterwards rested) and lamps (real light, hostile mobs keep 4 m away, 8 nearest lights real); crystal lamp takes the builder's element colour."
+  },
+  {
+   "label": "Room comfort value",
+   "kind": "decision",
+   "line": 106,
+   "note": "4 steps by variety of decoration kinds; home bonus HP regen 2/2.5/3/4 per s, energy refill 2x/2.25x/2.5x/3x."
+  },
+  {
+   "label": "Furnishing ring on the own plot",
+   "kind": "decision",
+   "line": 77,
+   "note": "Separate ring held on G / pad L3, reachable only on the player's own plot; special pieces come from shape splinters, basic furniture is open."
+  },
+  {
+   "label": "Bed before core respawn",
+   "kind": "decision",
+   "line": 81,
+   "note": "A player respawns at the bed they last slept in; without it at the core."
+  },
+  {
+   "label": "Death presentation and respawn screen with timer",
+   "kind": "decision",
+   "line": 82,
+   "note": "Figure falls on its back, dissolves into rift pixels and assembles at the respawn point after 1.8 s (done 9dff2ffd). Planned respawn screen with timer: rules in A5, transition look with U3 in A8.5."
+  },
+  {
+   "label": "Furniture in C+ prop look",
+   "kind": "decision",
+   "line": 87,
+   "note": "Built through the Blender pipeline, four rotations; batch 1 (bed, table, chair, lamp) in the game; later batches: shelf, rug, plant, picture, lantern, crystal lamp, rift shelf, new chest look."
+  },
+  {
+   "label": "Co-op core directly after A4.5",
+   "kind": "decision",
+   "line": 88,
+   "note": "User co-op round: host authority, Steam invites, replication of terrain, structures, matter, players and day/night, join-in-progress, before A6/A7."
+  },
+  {
+   "label": "Binding prop sizes at rendered size",
+   "kind": "rule",
+   "line": 121,
+   "note": "Square texels, Rifthollow frame 3.4 m, camera zoom 21 (14.5-24); creature sizes and slower wander paces follow (2026-09-29)."
+  },
+  {
+   "label": "Ground-cover builds deferred to READY",
+   "kind": "decision",
+   "line": 117,
+   "note": "Measured 2026-09-29: cover builds start after READY, nearest first; start stays 3.2-4.0 s; START_DEADLINE_USEC stays 10 s; the contour mesher is optimised in A4.7."
+  },
+  {
+   "label": "Prop stage review tool",
+   "kind": "tool",
+   "line": 120,
+   "note": "Fast review (~3 s) of props beside the player in the game's camera and light, with size report."
+  },
+  {
+   "label": "Cutaway corner column cut with the near wall",
+   "kind": "decision",
+   "line": 118,
+   "note": "Corner column belongs to the camera-side wall and is cut at floor + 1 m."
+  },
+  {
+   "label": "Villages and NPCs after A7",
+   "kind": "decision",
+   "line": 125,
+   "note": "Own phase with generated villages; NPCs need AI, dialogue/trade and the A5 network; house and stall looks come earlier as C+ mockups."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Rift core",
+   "to": "Phase A4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "Hybrid structure layer",
+   "to": "Phase A4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "Hybrid structure layer",
+   "to": "class:StructureLayer",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 25
+  },
+  {
+   "from": "Rift core",
+   "to": "Hybrid structure layer",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "Plot grows in stages 16, 24 and 32 m",
+   "to": "Rift core",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "Plot stage upgrade needs level, material, essence and a node",
+   "to": "Rift essence",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "Plot stage upgrade needs level, material, essence and a node",
+   "to": "Phase A6",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "Dissolving a piece refunds 100 %",
+   "to": "Hybrid structure layer",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 31
+  },
+  {
+   "from": "Mobs collide with structures and stand on plates",
+   "to": "class:MobFooting",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 35
+  },
+  {
+   "from": "Roof hidden and cutaway inside a building",
+   "to": "class:StructureCutaway",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 37
+  },
+  {
+   "from": "Cutaway corner column cut with the near wall",
+   "to": "class:StructureCutaway",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 118
+  },
+  {
+   "from": "Floor and cellar cutaway",
+   "to": "Roof hidden and cutaway inside a building",
+   "relation": "supersedes",
+   "confidence": "INFERRED",
+   "line": 85
+  },
+  {
+   "from": "Plate overhang limit 6 m",
+   "to": "Plates and roofs drawn with the lasso",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 65
+  },
+  {
+   "from": "Plates and roofs drawn with the lasso",
+   "to": "Bauten radial ring",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 36
+  },
+  {
+   "from": "Plate overhangs on a single-height terrain",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 62
+  },
+  {
+   "from": "Natural rock forms as outcrops of natural plates",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 97
+  },
+  {
+   "from": "Level targeting auto plus lock",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 67
+  },
+  {
+   "from": "Stairs piece and rope ladder reach upper floors",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 69
+  },
+  {
+   "from": "Stairs piece and rope ladder reach upper floors",
+   "to": "Climb and sleep clips fail closed until approved",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "Functional furniture: bed and light",
+   "to": "Climb and sleep clips fail closed until approved",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 75
+  },
+  {
+   "from": "Rooms recognised per floor, cellar allowed",
+   "to": "Room recognition and home bonus",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 71
+  },
+  {
+   "from": "Room recognition and home bonus",
+   "to": "class:HousingRooms",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 44
+  },
+  {
+   "from": "Room comfort value",
+   "to": "Room recognition and home bonus",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 106
+  },
+  {
+   "from": "Furnishing ring on the own plot",
+   "to": "Functional furniture: bed and light",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 77
+  },
+  {
+   "from": "Bed before core respawn",
+   "to": "Respawn at core with matter echo",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 81
+  },
+  {
+   "from": "Death presentation and respawn screen with timer",
+   "to": "Phase A5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 82
+  },
+  {
+   "from": "Chest is a material store",
+   "to": "class:ChestPanel",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 41
+  },
+  {
+   "from": "Core panel",
+   "to": "class:CorePanel",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 42
+  },
+  {
+   "from": "Every panel is a rift artefact",
+   "to": "class:ArtefactPanel",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 45
+  },
+  {
+   "from": "Fusion altar look",
+   "to": "class:FusionPanel",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 51
+  },
+  {
+   "from": "Hard stepped shadows with a ground blob",
+   "to": "class:ContactShadow",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 48
+  },
+  {
+   "from": "Hard stepped shadows with a ground blob",
+   "to": "class:SpriteSunShadow",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 48
+  },
+  {
+   "from": "Furniture in C+ prop look",
+   "to": "code:tools/blender_pixel/props/furniture_props.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 119
+  },
+  {
+   "from": "Furniture in C+ prop look",
+   "to": "class:FurnitureSprites",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 119
+  },
+  {
+   "from": "Prop stage review tool",
+   "to": "code:game/tests/capture_prop_stage.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 120
+  },
+  {
+   "from": "Binding prop sizes at rendered size",
+   "to": "doc:Documentation/domains/art-and-presentation/prop-and-ground-decisions.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 121
+  },
+  {
+   "from": "Ground-cover builds deferred to READY",
+   "to": "class:GeneratedWorld",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 117
+  },
+  {
+   "from": "Co-op core directly after A4.5",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 88
+  },
+  {
+   "from": "Phase A4.6",
+   "to": "Phase A4.8",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 64
+  },
+  {
+   "from": "Villages and NPCs after A7",
+   "to": "Phase A7.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 125
+  },
+  {
+   "from": "Rift core",
+   "to": "Phase A7.5",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Co-op: personal progress, shared world and base",
+   "to": "Phase A5",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 14
+  },
+  {
+   "from": "Co-op core directly after A4.5",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 88
+  },
+  {
+   "from": "Co-op core directly after A4.5",
+   "to": "Phase A7",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 88
+  }
+ ]
+}

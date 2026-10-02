@@ -1,0 +1,72 @@
+{
+ "source": "Documentation/domains/magic-and-combat/current-state.md",
+ "sha256": "a69e5312e8326ec3d8a5d6bfd957dcaf6e6c3dc067d6c7bae0581e58b9921202",
+ "summary": "State of combat: alternating strikes and hooks exist; damage, hits and hostile AI are not implemented; Slime hostile AI planned for M6.",
+ "nodes": [
+  {
+   "label": "Alternating strikes with start/end/cancel hooks are implemented",
+   "kind": "feature",
+   "line": 3,
+   "note": "Single-click anatomical strikes tested in the real player; no damage, target hits, weapon rig or replicated combat result."
+  },
+  {
+   "label": "Hostile Slime AI, damage authority and hit windows are planned for M6",
+   "kind": "open_question",
+   "line": 11,
+   "note": "Slime-v2 presentation exists outside the main-world combat path; hostile AI, Entity state, perception, damage authority, hit windows, death and spawn cooldown are Planned."
+  },
+  {
+   "label": "Moosling is friendly and never attacks",
+   "kind": "rule",
+   "line": 13
+  },
+  {
+   "label": "Phase M6",
+   "kind": "phase",
+   "line": 11,
+   "note": "Milestone for hostile Slime AI and combat authority."
+  },
+  {
+   "label": "Slime",
+   "kind": "entity",
+   "line": 11,
+   "note": "First hostile reference Entity."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 13,
+   "note": "Friendly companion creature."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Hostile Slime AI, damage authority and hit windows are planned for M6",
+   "to": "Phase M6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Hostile Slime AI, damage authority and hit windows are planned for M6",
+   "to": "Slime",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Moosling is friendly and never attacks",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Alternating strikes with start/end/cancel hooks are implemented",
+   "to": "doc:Documentation/domains/characters/animation-integration.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 6
+  }
+ ]
+}

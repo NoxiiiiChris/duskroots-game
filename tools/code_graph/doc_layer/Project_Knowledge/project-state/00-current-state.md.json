@@ -1,0 +1,342 @@
+{
+ "source": "Project_Knowledge/project-state/00-current-state.md",
+ "sha256": "92fbbe9bec54288863134f4c07916486fbb3bd51ce689218e3524619f4d389a4",
+ "summary": "Project status as of 2026-10-01: release path, what is done and merged, work in progress (A4.8, world-contact packages) and the next phase.",
+ "nodes": [
+  {
+   "label": "Release path",
+   "kind": "decision",
+   "line": 13,
+   "note": "Closed Playtest A9 (private builds, Spring 2027), then the only performance test, then the alpha release (Steam Playtest app, date open) (user 2026-09-30)."
+  },
+  {
+   "label": "Roadmap is the binding plan",
+   "kind": "rule",
+   "line": 3,
+   "note": "Generated from Documentation/roadmap/roadmap.json by tools/roadmap/build_roadmap.py; Codex-era plans archived."
+  },
+  {
+   "label": "Phase A4.5",
+   "kind": "phase",
+   "line": 17,
+   "note": "Done."
+  },
+  {
+   "label": "Phase A4.7",
+   "kind": "phase",
+   "line": 17,
+   "note": "Terrain v6 merged 2026-09-30 (c68c8cdc) and closed by the user."
+  },
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 109,
+   "note": "Depth, water and caves, in progress; the former A4.6 is its part 4."
+  },
+  {
+   "label": "Phase A4.9",
+   "kind": "phase",
+   "line": 111,
+   "note": "Next: the rest of the magic and ash biomes, mockups first."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 39,
+   "note": "Respawn screen belongs here."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 39,
+   "note": "Pull-up and glide unlocks."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 13
+  },
+  {
+   "label": "Fragment mobs with lava on the stream system",
+   "kind": "feature",
+   "line": 20,
+   "note": "Merged into main (8ae9bd6d) with their A8 sounds."
+  },
+  {
+   "label": "Rifthollow animation package",
+   "kind": "asset",
+   "line": 26,
+   "note": "31 clips with PlayerClips, PlayerSeat, PlayerStrike and 32 sound events, merged 2026-09-30."
+  },
+  {
+   "label": "Rifthollow movement clips",
+   "kind": "asset",
+   "line": 29,
+   "note": "Wade, trudge at 85 %, stagger, knockback, back-fall death, respawn, swim; WorldGait, PlayerFate, PlayerBodyFx, PlayerAirPoses; merged 2026-10-01; deep water stays closed."
+  },
+  {
+   "label": "Movement package after A4.8 and before A5",
+   "kind": "decision",
+   "line": 36,
+   "note": "Cliff drops with fall damage in A4.8; swimming, ledge pull-up, glide after the A4.8 merge; respawn screen A5; pull-up and glide unlocks A6 (user 2026-10-01)."
+  },
+  {
+   "label": "Sylvaroth on the Ancient test stage",
+   "kind": "feature",
+   "line": 40,
+   "note": "Promo/dev only, never normal play; AncientActor script API, --stage=ancient, 17 sound events; merged 2026-10-01 (dd155438)."
+  },
+  {
+   "label": "Actor world contact work packages",
+   "kind": "phase",
+   "line": 45,
+   "note": "WP1 Sylvaroth locomotion, WP2 ActorContact, WP3 WorldImpacts on feature/actor-world-contact, merged into main 2026-10-02."
+  },
+  {
+   "label": "World contact of every mob",
+   "kind": "decision",
+   "line": 54,
+   "note": "ActorContact keeps each mob on the ground, hops steps, falls drops, wades and trudges, keeps out of lava, real body radius in terrain edits; Slime now burns in lava."
+  },
+  {
+   "label": "Abilities act on the world",
+   "kind": "decision",
+   "line": 74,
+   "note": "WorldImpacts resolves every ability as a blow; heavy blows dent terrain; BlowHold; flinch and go on."
+  },
+  {
+   "label": "World actor never edits rift-core plots",
+   "kind": "rule",
+   "line": 82,
+   "note": "submit refuses the actor world; host code edits through submit_as_world."
+  },
+  {
+   "label": "Locomotion quality rule",
+   "kind": "rule",
+   "line": 104,
+   "note": "Binding since 2026-10-01; Rifthollow and several mobs do not meet it yet; which ones and when is asked, not decided."
+  },
+  {
+   "label": "No performance checks during development",
+   "kind": "rule",
+   "line": 112,
+   "note": "Findings collected for the final test in Documentation/progress/performance.md."
+  },
+  {
+   "label": "Tests are rebuilt per phase",
+   "kind": "decision",
+   "line": 114,
+   "note": "Old suites deleted 2026-09-29; tools/check.py runs import, file audits, roadmap check and test_terrain_v6.gd; each phase adds the tests that guard it."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 40
+  }
+ ],
+ "edges": [
+  {
+   "from": "Roadmap is the binding plan",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Roadmap is the binding plan",
+   "to": "code:tools/roadmap/build_roadmap.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "Release path",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Phase A4.7",
+   "to": "Phase A4.5",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 17
+  },
+  {
+   "from": "Phase A4.9",
+   "to": "Phase A4.8",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 111
+  },
+  {
+   "from": "Fragment mobs with lava on the stream system",
+   "to": "doc:Documentation/progress/fragment-mobs.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Rifthollow animation package",
+   "to": "class:PlayerClips",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Rifthollow animation package",
+   "to": "class:PlayerSeat",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Rifthollow animation package",
+   "to": "class:PlayerStrike",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Rifthollow movement clips",
+   "to": "class:WorldGait",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Rifthollow movement clips",
+   "to": "class:PlayerFate",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Rifthollow movement clips",
+   "to": "class:PlayerBodyFx",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 34
+  },
+  {
+   "from": "Rifthollow movement clips",
+   "to": "class:PlayerAirPoses",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 34
+  },
+  {
+   "from": "Movement package after A4.8 and before A5",
+   "to": "Phase A4.8",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 37
+  },
+  {
+   "from": "Movement package after A4.8 and before A5",
+   "to": "Phase A5",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 38
+  },
+  {
+   "from": "Movement package after A4.8 and before A5",
+   "to": "Phase A6",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 39
+  },
+  {
+   "from": "Sylvaroth on the Ancient test stage",
+   "to": "class:AncientActor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Sylvaroth on the Ancient test stage",
+   "to": "Sylvaroth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "World contact of every mob",
+   "to": "class:ActorContact",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "World contact of every mob",
+   "to": "class:WorldGait",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "World contact of every mob",
+   "to": "Actor world contact work packages",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 54
+  },
+  {
+   "from": "Abilities act on the world",
+   "to": "class:WorldImpacts",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 77
+  },
+  {
+   "from": "Abilities act on the world",
+   "to": "class:BlowHold",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 87
+  },
+  {
+   "from": "Abilities act on the world",
+   "to": "class:RiftToolFight",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 91
+  },
+  {
+   "from": "Abilities act on the world",
+   "to": "Actor world contact work packages",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 74
+  },
+  {
+   "from": "World actor never edits rift-core plots",
+   "to": "class:StructureAuthority",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 82
+  },
+  {
+   "from": "Locomotion quality rule",
+   "to": "doc:AGENTS.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 104
+  },
+  {
+   "from": "No performance checks during development",
+   "to": "doc:Documentation/progress/performance.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 113
+  },
+  {
+   "from": "Tests are rebuilt per phase",
+   "to": "code:tools/check.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 116
+  }
+ ]
+}

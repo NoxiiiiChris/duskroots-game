@@ -1,0 +1,246 @@
+{
+ "source": "Documentation/domains/characters/animation-integration.md",
+ "sha256": "eba5695251c247b0d098a1f61407aad6030a835795f01bda0453d90e78b7f79b",
+ "summary": "Integration record for the Rifthollow clips: strike combo, PlayerClips and PlayerSeat (2026-09-30) and gaits, status, death, respawn (2026-10-01); the quality_v5 sections describe the retired duskroot_default player.",
+ "nodes": [
+  {
+   "label": "Strike combo",
+   "kind": "feature",
+   "line": 152,
+   "note": "strike_right and strike_left, 4 poses each (contact 1, cancel 3), two hands alternate as a two-hit combo; the old one-click punch was removed (2026-09-30)."
+  },
+  {
+   "label": "Strike release at the contact frame",
+   "kind": "rule",
+   "line": 160,
+   "note": "The rift tool's element slash and the hit leave the hand at the contact frame (about 120 ms after the click); the body stops; from the cancel frame movement or the next strike cuts it; a staggered player cannot strike; busy clicks are dropped, never queued."
+  },
+  {
+   "label": "PlayerClips owns presentation clips",
+   "kind": "decision",
+   "line": 168,
+   "note": "Turn steps, sprint turn, walk/run start/stop transitions, idle variants after 8-14 s with context, gestures hurt/interact/wave (key V, emote_wave), channel pose while a stroke is drawn."
+  },
+  {
+   "label": "PlayerSeat owns seated states",
+   "kind": "decision",
+   "line": 176,
+   "note": "Ground sit (C / pad Y), rest (night or after 6 s sprint), edge sit (drop of 0.75 m or more within 1 m ahead), chair (E, four diagonals only)."
+  },
+  {
+   "label": "Gait names by ground",
+   "kind": "system",
+   "line": 190,
+   "note": "WorldGait names wade, stream, pond, swim (still closed off), trudge (snow, swamp, built snow; only on terrain, not plates) with SPEED factors wade 0.55, pond 0.7, trudge 0.85; the App hands the gait to the Player each physics frame."
+  },
+  {
+   "label": "Gait clips sync to ground speed",
+   "kind": "rule",
+   "line": 200,
+   "note": "wade, trudge and swim clips sync to ground speed like the walk (wadeCycleMetres, trudgeCycleMetres in the registry); only swimming blocks sitting; a sprint in snow plays run."
+  },
+  {
+   "label": "Stagger and knockback status clips",
+   "kind": "feature",
+   "line": 204,
+   "note": "A stunned player plays the stagger loop with pixel stars; a shove of 1 m/s or more turns the body to its source and plays knockback with dust."
+  },
+  {
+   "label": "Death and respawn sequence",
+   "kind": "feature",
+   "line": 209,
+   "note": "Death sounds, PlayerFate.die(), RESPAWN_DELAY_SECONDS 1.8 s counted by the session (the planned respawn screen will own the wait); back fall, rift-pixel dissolve in four steps, then arrival and respawn clip; body held throughout, also in bed, chair or ladder."
+  },
+  {
+   "label": "Step presentation per gait",
+   "kind": "feature",
+   "line": 220,
+   "note": "FootstepDust splashes and rings per wading step, kicks snow or mud chunks per trudging step; sfx_step_wade, sfx_step_swim, sfx_step_tread; airborne poses live in PlayerAirPoses."
+  },
+  {
+   "label": "Movement scheduling",
+   "kind": "decision",
+   "line": 226,
+   "note": "User 2026-10-01: cliff drops with fall damage in A4.8; swim, pull-up and glide after the A4.8 merge before A5, last two unlocked in A6; respawn screen with timer in A5."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 150,
+   "note": "Player character whose clips this document integrates."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 156,
+   "note": "Binding clips and specs live in docs/pipeline/README.md."
+  },
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 226,
+   "note": "Depth, water and caves."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 228,
+   "note": "Co-op core."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 227,
+   "note": "Progression."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Strike combo",
+   "to": "class:PlayerStrike",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 154
+  },
+  {
+   "from": "Strike combo",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 152
+  },
+  {
+   "from": "Strike release at the contact frame",
+   "to": "Strike combo",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 160
+  },
+  {
+   "from": "Strike release at the contact frame",
+   "to": "class:RiftToolFight",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 162
+  },
+  {
+   "from": "PlayerClips owns presentation clips",
+   "to": "class:PlayerClips",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 168
+  },
+  {
+   "from": "PlayerSeat owns seated states",
+   "to": "class:PlayerSeat",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 176
+  },
+  {
+   "from": "Gait names by ground",
+   "to": "class:WorldGait",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 190
+  },
+  {
+   "from": "Gait clips sync to ground speed",
+   "to": "Gait names by ground",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 198
+  },
+  {
+   "from": "Gait clips sync to ground speed",
+   "to": "class:PlayerClips",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 196
+  },
+  {
+   "from": "Stagger and knockback status clips",
+   "to": "class:StatusFeedback",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 205
+  },
+  {
+   "from": "Stagger and knockback status clips",
+   "to": "class:PlayerStatusBody",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 206
+  },
+  {
+   "from": "Death and respawn sequence",
+   "to": "class:PlayerFate",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 210
+  },
+  {
+   "from": "Death and respawn sequence",
+   "to": "class:PlayerBodyFx",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 214
+  },
+  {
+   "from": "Death and respawn sequence",
+   "to": "Phase A5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 212
+  },
+  {
+   "from": "Step presentation per gait",
+   "to": "class:FootstepDust",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 220
+  },
+  {
+   "from": "Step presentation per gait",
+   "to": "class:PlayerAirPoses",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 224
+  },
+  {
+   "from": "Movement scheduling",
+   "to": "Phase A4.8",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 227
+  },
+  {
+   "from": "Movement scheduling",
+   "to": "Phase A5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 228
+  },
+  {
+   "from": "Movement scheduling",
+   "to": "Phase A6",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 228
+  },
+  {
+   "from": "Strike combo",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 156
+  },
+  {
+   "from": "Strike combo",
+   "to": "doc:docs/pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 156
+  }
+ ]
+}

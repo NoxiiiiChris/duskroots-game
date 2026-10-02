@@ -1,0 +1,67 @@
+{
+ "source": "Documentation/domains/farming/README.md",
+ "sha256": "d91f5becc0bf5e3ae139bd463854e3c972a16b8125327fe33a07289765908b64",
+ "summary": "Farming domain overview: purpose, boundaries (grid mutations via contracts, stamina validated by player-state) and removal of legacy farming code.",
+ "nodes": [
+  {
+   "label": "Farming",
+   "kind": "system",
+   "line": 5,
+   "note": "Owns soil, planting, watering, growth, harvesting, crop quality and resource production; an equal part of the daily loop."
+  },
+  {
+   "label": "Farming requests mutations through domain contracts",
+   "kind": "rule",
+   "line": 10,
+   "note": "Farming does not own UI, transport, rift progression or stamina; a farming action may declare a stamina cost but player-state validates and commits it."
+  },
+  {
+   "label": "Legacy farming code removed in R1/R2",
+   "kind": "decision",
+   "line": 16,
+   "note": "farming_system.gd, farming_presenter.gd and farming.json were removed; duskroot_world.gd is now a minimal clock/authority record."
+  },
+  {
+   "label": "Phase M3",
+   "kind": "phase",
+   "line": 18,
+   "note": "Milestone that defines the new grid/resource design for farming (Planned)."
+  },
+  {
+   "label": "Phase R2",
+   "kind": "phase",
+   "line": 16,
+   "note": "Rebaseline phase that removed the inventory-coupled farming."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Farming",
+   "to": "Phase M3",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "Legacy farming code removed in R1/R2",
+   "to": "Phase R2",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Farming requests mutations through domain contracts",
+   "to": "Farming",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 10
+  },
+  {
+   "from": "Farming",
+   "to": "class:DuskrootWorld",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 17
+  }
+ ]
+}

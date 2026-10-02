@@ -120,3 +120,22 @@ The shared world-contact rule behind the depth and ability decisions is in
 [docs/pipeline/README.md](../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01)
 and the blows
 ([Abilities act on the world](../../docs/pipeline/README.md#abilities-act-on-the-world-worldimpacts-user-2026-10-01)).
+
+### 14.6 Order and pattern of the eight Ancients (user 2026-09-30, 2026-10-02)
+
+Decisions for building the Ancients (test stage only; §14.3 stays):
+
+| Topic | Decision |
+|---|---|
+| Order | One after another in the order of `AncientRegistry`: Sylvaroth, Gaiathyr, Nerevyth, Pyrathos, Iskariel, Aurelion, Selunara, Astravae (user 2026-09-30). This replaces "built last in the Blender queue" of §14.1 |
+| Sessions | When an Ancient is completely finished it is documented, and the next one is handed to a fresh session with the same pattern (user 2026-09-30, repeated 2026-10-02) |
+| Pattern | Sylvaroth's: the Blender master with the briefing's rig, a natural stance, movement and combat clips with environment attacks and effects, the Duskroot pixel look C+, the user's review and the merge; then the game integration on the test stage with its sounds; then documentation and handover. Steps and references: [docs/pipeline/README.md](../../docs/pipeline/README.md#ancients-order-and-production-pattern-user-2026-09-30-2026-10-02) |
+| Rigs | The briefing's archetype per Ancient ([docs/pipeline/ancients_briefing.md](../../docs/pipeline/ancients_briefing.md)); Gaiathyr is a golem with the four-armed rig (user 2026-09-30) |
+| Quality | Every Ancient meets the locomotion quality rule and the world contact rule from its first version (§14.5, user 2026-10-02) |
+| Per Ancient | Size, clip list, gaits, effects, glow, sounds and the blows' test values are asked for each Ancient, not carried over from Sylvaroth |
+
+State: **Sylvaroth complete** (2026-10-02; open: idle, emerge and the attacks
+move to the 100 ms beat with his fight design, §14.5). **Gaiathyr next**
+(handed to its own session 2026-10-02). The others are queued; known source
+notes: Nerevyth's back is too flat and its source has only 15 joints
+(`art/blender/ancients/README.md`).

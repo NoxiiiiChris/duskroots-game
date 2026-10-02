@@ -1,0 +1,51 @@
+{
+ "source": "Documentation/domains/narrative-and-cultures/decisions.md",
+ "sha256": "9b29b73c363df580bfa224a5540962cb6b3fb316a8509186e85206d215c687ca",
+ "summary": "Narrative decisions: Rifthollow name is permanent, discovery-led story, no goal-list routing, EarthBound as tonal reference only.",
+ "nodes": [
+  {
+   "label": "The Rifthollow species name is canonical and permanent",
+   "kind": "decision",
+   "line": 3,
+   "note": "Working titles must not replace it."
+  },
+  {
+   "label": "Story is discovery-led",
+   "kind": "decision",
+   "line": 4
+  },
+  {
+   "label": "Player is not routed through individual houses by a goal list",
+   "kind": "rule",
+   "line": 5
+  },
+  {
+   "label": "EarthBound is a tonal reference only",
+   "kind": "decision",
+   "line": 6,
+   "note": "All narrative content is original."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 3,
+   "note": "Player species."
+  }
+ ],
+ "edges": [
+  {
+   "from": "The Rifthollow species name is canonical and permanent",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Player is not routed through individual houses by a goal list",
+   "to": "Story is discovery-led",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 5
+  }
+ ]
+}

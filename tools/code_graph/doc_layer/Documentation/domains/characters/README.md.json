@@ -1,0 +1,68 @@
+{
+ "source": "Documentation/domains/characters/README.md",
+ "sha256": "f37b694f7ea6d56f24d1211079fbae9d2f2cfa5bad8421a9c06c0baf9ea37298",
+ "summary": "Characters domain overview: ownership of the Rifthollow identity, movement, facing, animation states and presentation, with code paths; its animation description predates the Blender pipeline.",
+ "nodes": [
+  {
+   "label": "Characters domain",
+   "kind": "system",
+   "line": 3,
+   "note": "Owns the playable Rifthollow identity, movement, facing, animation states and character-specific presentation."
+  },
+  {
+   "label": "Characters own actor intent and presentation only",
+   "kind": "rule",
+   "line": 10,
+   "note": "Energy rules, farming mutations, networking and saves belong to their respective domains."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 5,
+   "note": "The playable character identity owned by the Characters domain."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 26,
+   "note": "The Moosling candidate becomes an entity-domain dependency only after revalidation and when the world phase permits mob integration."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Characters domain",
+   "to": "code:game/scripts/gameplay/player.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Characters own actor intent and presentation only",
+   "to": "Characters domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 10
+  },
+  {
+   "from": "Rifthollow",
+   "to": "Characters domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Characters domain",
+   "to": "doc:Documentation/domains/characters/animation-integration.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Moosling",
+   "to": "doc:Documentation/domains/entities/README.md",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 27
+  }
+ ]
+}

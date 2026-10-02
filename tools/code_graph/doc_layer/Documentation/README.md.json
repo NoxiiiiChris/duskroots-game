@@ -1,0 +1,81 @@
+{
+ "source": "Documentation/README.md",
+ "sha256": "455e99b77de1c740acfc07a5a60dbbeb7a233f4c9e0031e256798d1500fd1964",
+ "summary": "Navigation index of the documentation: plan, reference, Codex-era and archive sections plus the status vocabulary.",
+ "nodes": [
+  {
+   "label": "alpha-plan.md is generated, never edited by hand",
+   "kind": "rule",
+   "line": 11,
+   "note": "Roadmap generated from roadmap/roadmap.json by tools/roadmap/build_roadmap.py."
+  },
+  {
+   "label": "Plan decisions and specifications live in Documentation/plan",
+   "kind": "decision",
+   "line": 13,
+   "note": "One file per area (world, rift tool, resources, progression, base and housing, creatures, audio, co-op and servers, Ancients, QOL, visual finish, avatars); section numbers of the former single-file plan are kept."
+  },
+  {
+   "label": "Codex-era documents never override AGENTS.md, CLAUDE.md or the roadmap",
+   "kind": "rule",
+   "line": 45,
+   "note": "Kept in place, not maintained since 2026-09-23."
+  },
+  {
+   "label": "Retired plans live in the archive",
+   "kind": "decision",
+   "line": 62,
+   "note": "User decisions 2026-09-30: the former single-file alpha plan, R0-R4 clean-world plan, M0-M8, Architecture v2 matrix, Sprite-Fusion migration, Codex-era logs and old prompts are archived."
+  },
+  {
+   "label": "Status vocabulary for domain and state documents",
+   "kind": "rule",
+   "line": 68,
+   "note": "Active values only Implemented, Partially Implemented, Planned, Blocked, Unknown, Deprecated; roadmap phases use done, in progress, next, planned, absorbed; historical statements never override current files."
+  }
+ ],
+ "edges": [
+  {
+   "from": "alpha-plan.md is generated, never edited by hand",
+   "to": "code:tools/roadmap/build_roadmap.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Plan decisions and specifications live in Documentation/plan",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Codex-era documents never override AGENTS.md, CLAUDE.md or the roadmap",
+   "to": "doc:AGENTS.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 45
+  },
+  {
+   "from": "Codex-era documents never override AGENTS.md, CLAUDE.md or the roadmap",
+   "to": "doc:CLAUDE.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 45
+  },
+  {
+   "from": "Retired plans live in the archive",
+   "to": "doc:Documentation/archive/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 62
+  },
+  {
+   "from": "Status vocabulary for domain and state documents",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 72
+  }
+ ]
+}

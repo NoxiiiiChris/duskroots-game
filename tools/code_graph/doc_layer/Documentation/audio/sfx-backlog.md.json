@@ -1,0 +1,413 @@
+{
+ "source": "Documentation/audio/sfx-backlog.md",
+ "sha256": "6741a6fae8fc784d7fcdc75c240c2d8e35634e04f4ebd4479b7b4ca3f91ca105",
+ "summary": "Open list of sounds the game still needs, tracked per feature or phase with status wire/gen/new/todo, technical follow-ups and a done log.",
+ "nodes": [
+  {
+   "label": "Sound backlog check per phase",
+   "kind": "rule",
+   "line": 3,
+   "note": "Every phase that adds a feature checks the list with the duskroot-audio skill; new rows are added, finished rows move to Done; the catalogue itself stays in sfx-master-plan.md."
+  },
+  {
+   "label": "Backlog status vocabulary",
+   "kind": "rule",
+   "line": 10,
+   "note": "wire = takes exist, hook missing; gen = row in master plan, takes to generate; new = needs plan row, generation, import, hook; todo = technical task."
+  },
+  {
+   "label": "Weather sounds W1-W8",
+   "kind": "asset",
+   "line": 22,
+   "note": "Thunder near/far, heavy rain, wind gust, snow drift; takes exist, hooks missing; thunder delayed by distance (343 m/s)."
+  },
+  {
+   "label": "Cave sound family",
+   "kind": "asset",
+   "line": 26,
+   "note": "sfx_cave_* shallow/deep/drip/trickle/rumble/breath for A4.8 caves; reverb bus effect in caves."
+  },
+  {
+   "label": "Depth form sounds",
+   "kind": "asset",
+   "line": 27,
+   "note": "Gorge wind loop, sinkhole collapse, deep echo; collapse through terrain_edited."
+  },
+  {
+   "label": "Co-op sounds",
+   "kind": "asset",
+   "line": 28,
+   "note": "Player joined/left, chat, command feedback, invite; UI bus, warm style; WorldSounds needs the edit position in results."
+  },
+  {
+   "label": "Map and compass sounds",
+   "kind": "asset",
+   "line": 29,
+   "note": "sfx_map_* open/close/reveal/table/compass catalogued; pin placed/removed new."
+  },
+  {
+   "label": "Element ability sounds",
+   "kind": "asset",
+   "line": 30,
+   "note": "A6: energy tree unlock, cast and impact per element, terrain reactions; one family per element matching the Ancient timbres."
+  },
+  {
+   "label": "Creature catching sounds",
+   "kind": "asset",
+   "line": 31,
+   "note": "A7: catch throw/capture/success/fail, companion, sfx_cr_fox_purr (prio L)."
+  },
+  {
+   "label": "Dämmerkodex sounds",
+   "kind": "asset",
+   "line": 32,
+   "note": "sfx_codex_* book open/close/page/tab/new entry catalogued, hook missing."
+  },
+  {
+   "label": "Sylvaroth footfalls and creature strides sound packages",
+   "kind": "open_question",
+   "line": 36,
+   "note": "Decided 2026-10-02 (user): heavy-step variants, per-creature landings, pond splash, prop rustle, earth-break, body thud, lava sizzle come later with the audio package; then ask character and variation counts."
+  },
+  {
+   "label": "Avatar transform sounds",
+   "kind": "asset",
+   "line": 40,
+   "note": "Transform in/out per Ancient and aura loop; after the alpha release (user 2026-09-30)."
+  },
+  {
+   "label": "Single transition cue for U1-U3",
+   "kind": "decision",
+   "line": 45,
+   "note": "One shared rift-transition cue (open/close) and respawn rift pull, matching the plan's one rift style."
+  },
+  {
+   "label": "Swim dive and surface sounds",
+   "kind": "open_question",
+   "line": 46,
+   "note": "Dive and surface are new; strokes and treading exist and are wired; the swim mechanic is parked with the user."
+  },
+  {
+   "label": "Music is the user's own",
+   "kind": "decision",
+   "line": 48,
+   "note": "More music from the user; MusicDirector.PHASE_THEMES becomes playlists per context."
+  },
+  {
+   "label": "WorldSounds needs edit position for co-op",
+   "kind": "decision",
+   "line": 55,
+   "note": "Add a position to terrain_edited / structures_changed results (A5)."
+  },
+  {
+   "label": "LiquidSounds follows the A4.8 liquid query",
+   "kind": "decision",
+   "line": 60,
+   "note": "Today it reads the generator's stream/lava cells, falls and TerrainAsh.live_lava; switch to the A4.8 liquid query when water and lava follow edits."
+  },
+  {
+   "label": "import_sfx rebuilds from committed catalogue",
+   "kind": "decision",
+   "line": 71,
+   "note": "2026-10-01: starts from sfx_catalogue.json and provenance register; rebuilds only events with local takes; drops events whose plan row is gone."
+  },
+  {
+   "label": "Rifthollow body sounds",
+   "kind": "asset",
+   "line": 69,
+   "note": "2026-09-30: 32 events, 96 takes (sit, rise, skid per surface, chair, stretch, shiver); played via Player.body_event; strike swing/hit via RiftTool._release_slash."
+  },
+  {
+   "label": "Rifthollow movement sounds",
+   "kind": "asset",
+   "line": 72,
+   "note": "2026-10-01: wade step, swim stroke, tread, dissolve, assemble (5 events, 17 takes), no listening page by user decision."
+  },
+  {
+   "label": "Sylvaroth sounds",
+   "kind": "asset",
+   "line": 70,
+   "note": "2026-10-01: 17 sfx_cr_sylv_* events, 51 takes, cued per pose by AncientActor on the test stage only."
+  },
+  {
+   "label": "Fragment mob sounds",
+   "kind": "asset",
+   "line": 67,
+   "note": "2026-09-30: Glutkäfer, Eisschnepfe, Kiesel-Molch via CreatureVoice; liquid loops via LiquidSounds."
+  },
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 26,
+   "note": "Depth, water and caves."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 28,
+   "note": "Co-op core."
+  },
+  {
+   "label": "Phase A5.5",
+   "kind": "phase",
+   "line": 29,
+   "note": "Map and compass."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 30,
+   "note": "Progression."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 31,
+   "note": "Creatures."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 47,
+   "note": "Closed Playtest."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 70,
+   "note": "Ancient on the test stage."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 69,
+   "note": "Player character."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Sound backlog check per phase",
+   "to": "doc:Documentation/audio/sfx-master-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "Sound backlog check per phase",
+   "to": "Backlog status vocabulary",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 10
+  },
+  {
+   "from": "Cave sound family",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Depth form sounds",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "Depth form sounds",
+   "to": "class:WorldSounds",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "Weather sounds W1-W8",
+   "to": "class:AmbienceDirector",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Co-op sounds",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "WorldSounds needs edit position for co-op",
+   "to": "class:WorldSounds",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 55
+  },
+  {
+   "from": "WorldSounds needs edit position for co-op",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 55
+  },
+  {
+   "from": "Map and compass sounds",
+   "to": "Phase A5.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "Element ability sounds",
+   "to": "Phase A6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 30
+  },
+  {
+   "from": "Creature catching sounds",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "Dämmerkodex sounds",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "Sylvaroth footfalls and creature strides sound packages",
+   "to": "class:Footfalls",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 36
+  },
+  {
+   "from": "Sylvaroth footfalls and creature strides sound packages",
+   "to": "class:WorldImpacts",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 38
+  },
+  {
+   "from": "Sylvaroth footfalls and creature strides sound packages",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 36
+  },
+  {
+   "from": "Swim dive and surface sounds",
+   "to": "Rifthollow movement sounds",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 46
+  },
+  {
+   "from": "Single transition cue for U1-U3",
+   "to": "doc:Documentation/plan/visual-finish.md",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 45
+  },
+  {
+   "from": "Music is the user's own",
+   "to": "class:MusicDirector",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 48
+  },
+  {
+   "from": "LiquidSounds follows the A4.8 liquid query",
+   "to": "class:LiquidSounds",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "LiquidSounds follows the A4.8 liquid query",
+   "to": "class:TerrainAsh",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "LiquidSounds follows the A4.8 liquid query",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "import_sfx rebuilds from committed catalogue",
+   "to": "code:tools/audio/import_sfx.py",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 71
+  },
+  {
+   "from": "Rifthollow body sounds",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 69
+  },
+  {
+   "from": "Rifthollow body sounds",
+   "to": "class:RiftTool",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 69
+  },
+  {
+   "from": "Rifthollow movement sounds",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 72
+  },
+  {
+   "from": "Rifthollow movement sounds",
+   "to": "class:PlayerBodyFx",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 72
+  },
+  {
+   "from": "Sylvaroth sounds",
+   "to": "Sylvaroth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "Sylvaroth sounds",
+   "to": "class:AncientActor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "Fragment mob sounds",
+   "to": "class:CreatureVoice",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 67
+  },
+  {
+   "from": "Fragment mob sounds",
+   "to": "class:LiquidSounds",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 67
+  },
+  {
+   "from": "Phase A9",
+   "to": "Sound backlog check per phase",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 47
+  }
+ ]
+}

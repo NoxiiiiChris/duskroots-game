@@ -1,0 +1,126 @@
+{
+ "source": "Documentation/domains/magic-and-combat/decisions.md",
+ "sha256": "866bb3f60ec885fc728b004b717a305d41ba62413af57adeb2a57bb8e0640c40",
+ "summary": "Combat design decisions: real-time action, rift tools, Slime as first hostile entity, Moosling support role, Ancients never enemies, element matrix v2.",
+ "nodes": [
+  {
+   "label": "Combat is real-time action, not a turn-based battle scene",
+   "kind": "decision",
+   "line": 3
+  },
+  {
+   "label": "Rift tools can affect farming, combat, protection and the environment",
+   "kind": "decision",
+   "line": 4
+  },
+  {
+   "label": "Combat must not replace the farming and exploration loop",
+   "kind": "rule",
+   "line": 5
+  },
+  {
+   "label": "Slime is the first hostile M6 reference Entity",
+   "kind": "decision",
+   "line": 6,
+   "note": "Perception, AI, damage and hit-window authority stay outside the SlimeMotion presentation adapter."
+  },
+  {
+   "label": "Slime variants: eight elements, three sizes, no initial loot",
+   "kind": "decision",
+   "line": 8,
+   "note": "Eight elements (palette v2, 2026-09-26; celestial ones 0.9 %) and three authored sizes are deterministic gameplay variants; drops no loot initially."
+  },
+  {
+   "label": "Moosling has no offensive attack, future support is healing",
+   "kind": "decision",
+   "line": 10
+  },
+  {
+   "label": "Ancients are never enemies with health bars or element bosses",
+   "kind": "rule",
+   "line": 11,
+   "note": "They act through traces, resonance and manifestation."
+  },
+  {
+   "label": "Element matrix v2",
+   "kind": "decision",
+   "line": 13,
+   "note": "Each terrestrial element beats two and yields to two; sun > moon > star > sun; first pass, balanced in A6."
+  },
+  {
+   "label": "Phase M6",
+   "kind": "phase",
+   "line": 6,
+   "note": "Milestone for the first hostile Entity."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 15,
+   "note": "Roadmap phase that balances the element matrix."
+  },
+  {
+   "label": "Slime",
+   "kind": "entity",
+   "line": 6,
+   "note": "First hostile Entity."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 10,
+   "note": "Friendly creature."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Slime is the first hostile M6 reference Entity",
+   "to": "Phase M6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "Slime is the first hostile M6 reference Entity",
+   "to": "class:SlimeMotion",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 7
+  },
+  {
+   "from": "Slime is the first hostile M6 reference Entity",
+   "to": "Slime",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "Moosling has no offensive attack, future support is healing",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 10
+  },
+  {
+   "from": "Ancients are never enemies with health bars or element bosses",
+   "to": "doc:Documentation/domains/narrative-and-cultures/ancients.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Element matrix v2",
+   "to": "class:ElementMatrix",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 13
+  },
+  {
+   "from": "Element matrix v2",
+   "to": "Phase A6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 15
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "source": "Documentation/domains/persistence/current-state.md",
+ "sha256": "3bc28440f390764e128dd7dfef088b7e1c805a26cd99475dca4e4e66eb20b243",
+ "summary": "Persistence state: minimal schema-3 save implemented with protections; world catalogue, entity deltas, user settings and addressed loading are planned.",
+ "nodes": [
+  {
+   "label": "Minimal schema-3 local save is implemented",
+   "kind": "decision",
+   "line": 3,
+   "note": "user://duskroot/saves/rebaseline-v3.json holds strict clock/calendar/seed/revision and bounded private records; atomic write, checksum, size limits and two verified backup generations."
+  },
+  {
+   "label": "Schema 1/2 and unknown schemas return incompatibility, saving cannot replace them",
+   "kind": "rule",
+   "line": 17,
+   "note": "Preservation tests use synthetic incompatible files; no real legacy contents are inspected."
+  },
+  {
+   "label": "Old hearth.json path and suffixes are protected",
+   "kind": "rule",
+   "line": 18,
+   "note": "Normalised path rejects read/write/copy before FileAccess."
+  },
+  {
+   "label": "Entity delta storage and world-scoped PlayerEntity profile are planned",
+   "kind": "open_question",
+   "line": 7,
+   "note": "They require a new versioned boundary; protected schema-3 and legacy files are not migration targets."
+  },
+  {
+   "label": "Local-world catalogue and WorldDescriptor persistence are planned after R4",
+   "kind": "open_question",
+   "line": 21,
+   "note": "Needs stable world_id, immutable seed, display name, generator version, creation time and preview version on a new versioned path; must preserve existing saves byte-for-byte."
+  },
+  {
+   "label": "User settings storage is planned",
+   "kind": "open_question",
+   "line": 28,
+   "note": "Separate from the schema-3 save; the shell contract specifies version/validation/draft/application/commit; runtime begins only after accepted R4."
+  },
+  {
+   "label": "Backup-generation transaction semantics (CQ-03) are open",
+   "kind": "open_question",
+   "line": 33,
+   "note": "Per-file atomic writes are not a transaction across all generations."
+  },
+  {
+   "label": "Load session resets to bootstrap spawn",
+   "kind": "decision",
+   "line": 16,
+   "note": "Position still resets to the safe bootstrap spawn; address persistence belongs to R3/R4."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Local-world catalogue and WorldDescriptor persistence are planned after R4",
+   "to": "class:WorldDescriptor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Local-world catalogue and WorldDescriptor persistence are planned after R4",
+   "to": "class:WorldCatalogue",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 21
+  },
+  {
+   "from": "Entity delta storage and world-scoped PlayerEntity profile are planned",
+   "to": "class:PlayerEntity",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 7
+  },
+  {
+   "from": "Minimal schema-3 local save is implemented",
+   "to": "Old hearth.json path and suffixes are protected",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 18
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "source": "Documentation/domains/world-generation/README.md",
+ "sha256": "6204e42c15a0e3cf9b27455d05b10ea154d477379adb1cf4b868b270a788a41f",
+ "summary": "Purpose, boundaries and current paths of the world-generation domain: seeds, chunk coordinates, deterministic generation, and its separation from presentation and asset resolution.",
+ "nodes": [
+  {
+   "label": "World generation domain",
+   "kind": "system",
+   "line": 11,
+   "note": "Owns world seeds, signed large-world chunk coordinates, deterministic hierarchical terrain/content generation, semantic cells/surfaces/connectors, streaming, origin rebasing and resource/landmark placement."
+  },
+  {
+   "label": "Generation creates semantic data; simulation owns live mutations",
+   "kind": "rule",
+   "line": 19,
+   "note": "The resolver selects presentation assets."
+  },
+  {
+   "label": "Presentation must not alter stable world addresses",
+   "kind": "rule",
+   "line": 20,
+   "note": "Presentation may curve or rebase local render geometry only."
+  },
+  {
+   "label": "Perlin noise is an input, not the topology model",
+   "kind": "rule",
+   "line": 22
+  },
+  {
+   "label": "valley.json is a legacy palette reference only",
+   "kind": "asset",
+   "line": 27,
+   "note": "game/data/valley.json remains only as palette reference for game/art/3d/tools/dr/spec.py, not live content."
+  },
+  {
+   "label": "WorldDescriptor takes immutable seed and generator version from generation",
+   "kind": "rule",
+   "line": 33,
+   "note": "The selection UI never owns or modifies generator rules."
+  },
+  {
+   "label": "Asset generation never changes terrain topology or generator RNG",
+   "kind": "rule",
+   "line": 37,
+   "note": "Semantic generation selects only approved registry IDs from the world-asset production contract."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Generation creates semantic data; simulation owns live mutations",
+   "to": "World generation domain",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Presentation must not alter stable world addresses",
+   "to": "Generation creates semantic data; simulation owns live mutations",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "WorldDescriptor takes immutable seed and generator version from generation",
+   "to": "class:WorldDescriptor",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 34
+  },
+  {
+   "from": "Asset generation never changes terrain topology or generator RNG",
+   "to": "doc:Documentation/asset-pipeline/world-asset-production.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 37
+  },
+  {
+   "from": "World generation domain",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "valley.json is a legacy palette reference only",
+   "to": "code:game/art/3d/tools/dr/spec.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 27
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "source": "Documentation/domains/player-state/README.md",
+ "sha256": "a3ea644b2deb807f28ac4780640c1bdaadfd10fd6aed3e865771fccb0fb14114",
+ "summary": "Player-state domain overview: PlayerEntity, PlayerVitalsState and resource transitions; boundaries to characters, rift energy, persistence and UI.",
+ "nodes": [
+  {
+   "label": "Player state",
+   "kind": "system",
+   "line": 3,
+   "note": "Owns the canonical personal player-resource model, its invariants and the boundary between character actions, authority, persistence and HUD projection."
+  },
+  {
+   "label": "UI only renders authoritative player values",
+   "kind": "rule",
+   "line": 12,
+   "note": "Characters request actions; rift energy defines energy costs; persistence stores validated snapshots."
+  },
+  {
+   "label": "PlayerEntity",
+   "kind": "system",
+   "line": 22,
+   "note": "Target also owns stable Entity identity, level 1-100, XP, faction, primary element and revision; implementation tracked under ENTITY-002."
+  },
+  {
+   "label": "PlayerVitalsState",
+   "kind": "system",
+   "line": 10,
+   "note": "Health, rift-energy and stamina resource state; not yet implemented in the current player code."
+  }
+ ],
+ "edges": [
+  {
+   "from": "PlayerEntity",
+   "to": "class:PlayerEntity",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 10
+  },
+  {
+   "from": "PlayerVitalsState",
+   "to": "class:PlayerVitalsState",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 10
+  },
+  {
+   "from": "PlayerVitalsState",
+   "to": "code:game/scripts/gameplay/player.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "UI only renders authoritative player values",
+   "to": "class:DuskrootHud",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 19
+  }
+ ]
+}
