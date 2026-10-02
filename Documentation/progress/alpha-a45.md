@@ -328,9 +328,9 @@ were rebuilt in place after the user approved all ten before/after sheets
 entries are unchanged (backup `~/Desktop/Duskroot_Archive/2026-10-02_trees_before_rework/`).
 Prop stage size check of the ten (`bp_tree_00, 01, 02, 03, 04, 08, 09, 10,
 17, 18`, `artifacts/prop-stage/trees_rework_a/b_*`): factor 1.00 to 1.02, all
-ok. Not yet seen in the game. Next: turns for the remaining GLB trees (three
-per model, never mirrored, decided; today `world_props.py` renders them
-unturned and mirrored), forest composition as the second package. Details:
+ok. Not yet seen in the game. The remaining GLB trees stay unturned and
+mirrored at random (user decision 2026-10-02: their models have a front only,
+so they cannot be turned); forest composition is the second package. Details:
 `Documentation/domains/art-and-presentation/prop-and-ground-decisions.md`.
 
 ## Woodland set: self-modelled trees, stumps and the berry bush (2026-10-02, props queue)
@@ -375,10 +375,18 @@ one blocker (the three turns of a prop shared one `biomes` dict, so the weight
 split was lost), fixed and verified by the sums above; typing, named pattern
 constants and stale comments fixed too.
 
-Open: game starts the user has not released (prop stage size check of the 17
-models, cover checks of the berry bush in grass, forest and swamp, a look at
-the new trees in the game, the single re-run for `bp_rock_05_bare`); three
-turns for the remaining GLB trees; forest composition (about seven cover props
+Prop stage size check of the 17 new models (released by the user 2026-10-02):
+one turn each, factor 1.01 for the fifteen trees and stumps, 1.04 and 1.05 for
+the two berry bushes, all ok (results `artifacts/prop-stage/wood_a/b/c_sizes.txt`).
+The remaining GLB trees cannot be turned: a review build rendered the 17 of
+them at 0, 120 and 240 degrees (scratch only), and these relief models from
+image-to-3D have a front only (flat slabs and wrongly coloured backs). User
+decision 2026-10-02: they stay unturned and mirrored at random; the turn change
+in `world_props.py` was not committed.
+
+Open: game starts the user has not released (cover checks of the berry bush in
+grass, forest and swamp, a look at the new trees in the game, the single re-run
+for `bp_rock_05_bare`); forest composition (about seven cover props
 per 16 m chunk in the green biomes now) as the second package; ash crystals
 take the flame element with the next reviewed rock build. Unchanged: recolour
 the existing rocks to the ruins' stone, basalt and slag props and a basalt rock

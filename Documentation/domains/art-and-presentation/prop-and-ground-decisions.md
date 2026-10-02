@@ -388,9 +388,19 @@ still open.
   by the scatter's ordinary weighted pick; weights count per turn). Decided
   (user 2026-10-02): three turns per model (0, 120 and 240 degrees), each its
   own sprite, never mirrored. Done for the new self-modelled trees (next
-  section). Open: three turns for the remaining GLB trees (`bp_tree_00..19`
-  without 05, 15, 16); `world_props.py` renders them unturned and mirrored
-  today. Next package.
+  section). The remaining GLB trees (`bp_tree_00..19` without 05, 15, 16)
+  cannot be turned: a review build rendered the 17 of them at 0, 120 and 240
+  degrees (scratch only, nothing in the game; pictures
+  `artifacts/tree-rework/turns_old_trees_not_usable_a.png` and `_b.png`).
+  These models have a front only (relief models from image-to-3D); turned they
+  show flat slabs and wrongly coloured backs. The first turn of every tree was
+  bit-identical to the sprite in the game, so the turn step was right; the
+  models are the limit. The turn change in `world_props.py` was not committed
+  (it would be dead code). Decided (user 2026-10-02, asked with options): the
+  old trees stay as they are, unturned and mirrored at random as before;
+  variety in forests comes from the 17 self-modelled models with three turns
+  each. Not chosen: rebuilding the old species as own models, and deciding
+  with the forest composition.
 - **New self-modelled trees** (05 birch, 15 and 16 bare trees, slim conifers,
   young trees, charred stumps, a palm, the pink weeping tree, the blue-green
   egg-shaped tree) and the berry bush build on the world props branch's model
@@ -514,12 +524,17 @@ sums above. Typing, named pattern constants and stale comments were fixed too.
 
 **Open (tree side).**
 
-- Game starts that the user has not released yet: the prop stage size check
-  of the 17 new models, the cover checks of the berry bush in grass, forest
-  and swamp, and a look at the new trees in the game. Nothing of the woodland
-  set has been seen in the game or size-checked on the prop stage yet.
-- Three turns for the remaining GLB trees (`bp_tree_00..19` without 05, 15,
-  16): next package.
+- Game starts that the user has not released yet: the cover checks of the
+  berry bush in grass, forest and swamp, and a look at the new trees in the
+  game. The woodland set has not been seen in the game yet.
+- Done: the prop stage size check of the new models
+  (`game/tests/capture_prop_stage.gd`, released by the user 2026-10-02). All
+  17 models were checked on one turn each: factor 1.01 for the fifteen trees
+  and stumps, 1.04 and 1.05 for the two berry bushes, all ok (tolerance
+  1 +- 0.15). Results in `artifacts/prop-stage/wood_a/b/c_sizes.txt`,
+  pictures `wood_a/b/c_day.png` and `_night.png`.
+- Closed by the user's decision: the remaining GLB trees stay unturned (see
+  "Tree rework: next steps and decisions").
 - Forest composition (forests and clearings after the benchmark
   `2026-10-02_forest_clearing_benchmark_pinterest.jpg`) as the second package
   in `WorldPropScatter`.

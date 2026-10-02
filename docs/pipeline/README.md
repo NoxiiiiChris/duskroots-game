@@ -857,10 +857,18 @@ python3 tools/blender_pixel/props/tree_props.py build [--post-only] [--review-on
 python3 tools/blender_pixel/props/contour_seat.py --ids wood_   # 51 sprites: 45 seated, 6 to check, 0 hang
 ```
 
-Not yet done: the prop stage size check of the 17 models, the cover checks of
-the berry bush and a look in the game (game starts not released); three turns
-for the remaining GLB trees (`world_props.py` still renders them unturned and
-mirrored).
+Checked: the prop stage size check of the 17 models (2026-10-02, one turn
+each): factor 1.01 for the fifteen trees and stumps, 1.04 and 1.05 for the two
+berry bushes, all ok.
+
+Not yet done: the cover checks of the berry bush and a look in the game (game
+starts not released).
+
+The remaining GLB trees (`bp_tree_00..19` without 05, 15, 16) cannot be turned:
+their models have a front only (relief models from image-to-3D), and turned
+they show flat slabs and wrongly coloured backs. User decision 2026-10-02: they
+stay as they are, unturned and mirrored at random by `world_props.py`;
+variety in forests comes from the 17 self-modelled models with three turns each.
 
 ### Prop sizes against the player (binding, 2026-09-29)
 

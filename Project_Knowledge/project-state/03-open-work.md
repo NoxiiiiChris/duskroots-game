@@ -34,10 +34,11 @@ what is open right now.
     tree, palm, bare trees, charred stumps, berry bushes), three turns each
     (0, 120, 240 degrees, never mirrored; user 2026-10-02), 51 sprites `wood_*`,
     `bp_tree_05`, `15`, `16` and `bp_bush_44` replaced, checked without a game
-    start only (seat check 45 of 51 seated, 6 to check, 0 hang); left: the
-    prop stage size check of the 17 models, the cover checks of the berry bush
-    and a look in the game (starts not released), three turns for the
-    remaining GLB trees, forest composition as the second package; the audit
+    start only (seat check 45 of 51 seated, 6 to check, 0 hang); prop stage
+    size check of the 17 models passed (factor 1.01 to 1.05); the remaining
+    GLB trees stay unturned (user 2026-10-02: their models have a front only);
+    left: the cover checks of the berry bush and a look in the game (starts
+    not released), forest composition as the second package; the audit
     and decisions are in `prop-and-ground-decisions.md`), the ash fields'
     crystal rocks taking the flame element with the next reviewed rock build
     (`BIOME_FORCE` carries it since the world props merge), the stale unused
