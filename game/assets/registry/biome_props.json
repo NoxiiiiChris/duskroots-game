@@ -12,7 +12,12 @@
       ],
       "night_particles": [
         "firefly"
-      ]
+      ],
+      "groves": {
+        "cell_m": 14.0,
+        "cover": 0.3,
+        "threshold": 0.5898
+      }
     },
     "grove": {
       "density": 0.4,
@@ -24,7 +29,12 @@
       ],
       "night_particles": [
         "firefly"
-      ]
+      ],
+      "groves": {
+        "cell_m": 24.0,
+        "cover": 0.45,
+        "threshold": 0.5218
+      }
     },
     "forest": {
       "density": 0.5,
@@ -35,7 +45,12 @@
       ],
       "night_particles": [
         "firefly"
-      ]
+      ],
+      "groves": {
+        "cell_m": 24.0,
+        "cover": 0.45,
+        "threshold": 0.5218
+      }
     },
     "stone": {
       "density": 0.22,
@@ -44,7 +59,12 @@
       "particles": [
         "dust"
       ],
-      "night_particles": []
+      "night_particles": [],
+      "groves": {
+        "cell_m": 12.0,
+        "cover": 0.15,
+        "threshold": 0.6722
+      }
     },
     "snow": {
       "density": 0.26,
@@ -55,7 +75,12 @@
       ],
       "night_particles": [
         "snow"
-      ]
+      ],
+      "groves": {
+        "cell_m": 24.0,
+        "cover": 0.4,
+        "threshold": 0.5438
+      }
     },
     "desert": {
       "density": 0.1,
@@ -75,7 +100,12 @@
       ],
       "night_particles": [
         "wisp"
-      ]
+      ],
+      "groves": {
+        "cell_m": 14.0,
+        "cover": 0.3,
+        "threshold": 0.5898
+      }
     },
     "magic": {
       "density": 0.3,
@@ -87,7 +117,12 @@
       ],
       "night_particles": [
         "spark_purple"
-      ]
+      ],
+      "groves": {
+        "cell_m": 14.0,
+        "cover": 0.3,
+        "threshold": 0.5898
+      }
     },
     "ash": {
       "density": 0.08,
@@ -98,6 +133,19 @@
       ],
       "night_particles": []
     }
+  },
+  "grove_field": {
+    "octaves": [
+      [
+        1.0,
+        0.65
+      ],
+      [
+        2.3,
+        0.35
+      ]
+    ],
+    "edge": 0.07
   },
   "particles": {
     "leaf_green": [

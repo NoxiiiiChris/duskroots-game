@@ -10,7 +10,9 @@ Usage: python3 tools/tile_pack/catalog.py
 """
 from __future__ import annotations
 
+import functools
 import json
+import random
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -44,6 +46,50 @@ BIOMES = {
     "ash": {"density": 0.08, "cover_density": 0.0, "ruin_cap": "ash", "particles": ["dust"], "night_particles": []},
 }
 
+# Groves (forest composition, user 2026-10-03, chosen on mockups): the main
+# layer's trees stand in stands with clearings between them (WorldGroves; in
+# worlds of the A4.8 world format and later, user 2026-10-03: new worlds
+# only). Per biome: "cell_m" the size of the stands' pattern, "cover" the
+# share of the ground above the stands' threshold (the trees start a little
+# inside it, WorldGroves.INNER, so the ground under trees is a few points
+# less and the rim shows the edge bushes). Forest and grove: medium stands ("B"),
+# snow: medium conifer stands, grass, swamp and magic: small groups ("C"),
+# stone: a few small groups; desert and ash keep the scattered props.
+GROVES = {
+    "forest": {"cell_m": 24.0, "cover": 0.45}, "grove": {"cell_m": 24.0, "cover": 0.45},
+    "snow": {"cell_m": 24.0, "cover": 0.4}, "grass": {"cell_m": 14.0, "cover": 0.3},
+    "swamp": {"cell_m": 14.0, "cover": 0.3}, "magic": {"cell_m": 14.0, "cover": 0.3},
+    "stone": {"cell_m": 12.0, "cover": 0.15},
+}
+# The grove field: value noise in octaves of [scale, weight] (the second
+# finer by its scale), and how far below a stand's threshold its edge band
+# reaches (field units; the band ends where the trees start). WorldGroves
+# reads both from the registry; change them here and re-run this tool, the
+# thresholds depend on the octaves.
+GROVE_OCTAVES = [[1.0, 0.65], [2.3, 0.35]]
+GROVE_EDGE = 0.07
+GROVE_SAMPLES = 400000
+
+
+@functools.cache
+def grove_threshold(cover: float) -> float:
+    """The field value above which `cover` of the ground lies: the field's
+    quantile, sampled (value noise of uniform lattice values, smoothstep
+    blend; the same in every world, whatever its seed and cell size)."""
+    rnd = random.Random(0)
+    values = []
+    for _ in range(GROVE_SAMPLES):
+        total = 0.0
+        for _, weight in GROVE_OCTAVES:
+            fx, fz = rnd.random(), rnd.random()
+            sx, sz = fx * fx * (3 - 2 * fx), fz * fz * (3 - 2 * fz)
+            a, b, c, d = rnd.random(), rnd.random(), rnd.random(), rnd.random()
+            total += weight * ((a * (1 - sx) + b * sx) * (1 - sz) + (c * (1 - sx) + d * sx) * sz)
+        values.append(total)
+    values.sort()
+    return round(values[int(len(values) * (1.0 - cover))], 4)
+
+
 # Particle groups by the sheet row (source centre y) and colour column.
 def particle_group(box: list[int]) -> str | None:
     cx = (box[0] + box[2]) / 2
@@ -76,7 +122,10 @@ def main() -> None:
         if group and 3 <= w <= 16 and 3 <= h <= 16:
             particles.setdefault(group, []).append(sprite["texture"])
     props = json.loads(OUT.read_text())["props"] if OUT.exists() else []
-    data = {"schema": 3, "px_per_metre": manifest["px_per_metre"], "biomes": BIOMES,
+    biomes = {biome: {**entry, **({"groves": {**GROVES[biome], "threshold": grove_threshold(GROVES[biome]["cover"])}}
+                                  if biome in GROVES else {})} for biome, entry in BIOMES.items()}
+    data = {"schema": 3, "px_per_metre": manifest["px_per_metre"], "biomes": biomes,
+            "grove_field": {"octaves": GROVE_OCTAVES, "edge": GROVE_EDGE},
             "particles": particles, "props": [p for p in props if not p["id"].startswith("pack_")]}
     OUT.write_text(json.dumps(data, indent=2) + "\n")
     print(f"props kept {len(data['props'])}, particle groups " + ", ".join(f"{k}:{len(v)}" for k, v in sorted(particles.items())))

@@ -10,9 +10,22 @@ extends RefCounted
 ## within MAIN_SPACING, and ground cover keeps COVER_CLEARANCE from main props.
 ## Neighbours are judged with `spacing_biome` (terrain-only, no residency), so
 ## the result never depends on which chunks happen to be loaded.
+## Groves (2026-10-03, WorldGroves): in worlds that have them, trees stand in
+## stands on a "grove" layer of their own (a finer grid), the main layer
+## keeps only the open ground outside the stands and their edge bands, and
+## the cover keeps its clearance from the stands' trees too.
 
-const CELLS_PER_AXIS := {"main":4,"cover":8}
+const CELLS_PER_AXIS := {"main":4,"cover":8,"grove":6}
+## A grove candidate stays this share of its cell away from the cell's sides,
+## so two trees of neighbouring cells never stand closer than 2x that.
+const GROVE_JITTER := 0.2
 const CHUNK_METRES := 16.0
+## A candidate's rolls are slices of its cell's digest: ROLL_DIGITS hex
+## characters from these offsets, a unit roll divided by ROLL_SCALE ("mix"
+## is the grove layer's leading-model roll, "flip" one character).
+const ROLL_DIGITS := 7
+const ROLL_SCALE := 0x10000000
+const SLOTS := {"chance":0,"x":7,"z":14,"pick":21,"flip":28,"priority":35,"mix":42}
 const MARGIN := 0.6
 const MAIN_SPACING := 3.2
 const COVER_CLEARANCE := 1.5
@@ -50,30 +63,69 @@ static var _shakes := PackedVector4Array()
 static var _next_shake := 0
 static var _shake_end := -1.0
 
-static func candidates(seed: WorldSeed, catalog: WorldPropCatalog, coord: ChunkCoord, clearing: Vector3, clearing_radius: float, biome_at: Callable = Callable(), spacing_biome: Callable = Callable()) -> Array[Dictionary]:
+static func candidates(seed: WorldSeed, catalog: WorldPropCatalog, coord: ChunkCoord, clearing: Vector3, clearing_radius: float, biome_at: Callable = Callable(), spacing_biome: Callable = Callable(), groves: bool = WorldGroves.enabled()) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if seed==null or catalog==null or catalog.is_empty() or coord==null: return result
 	var judge := spacing_biome if spacing_biome.is_valid() else biome_at
-	# Main candidates of the 3x3 chunk neighbourhood (before local filters).
+	var field := WorldGroves.create(seed,catalog) if groves else null
+	# Main (and grove) candidates of the 3x3 chunk neighbourhood (before local filters).
 	var nearby: Array[Dictionary] = []
+	var stands: Array[Dictionary] = []
 	for dy in range(-1,2):
 		for dx in range(-1,2):
 			var other := ChunkCoord.create(coord.x+dx,coord.y+dy)
-			if other!=null: _layer(nearby,seed,catalog,other,Vector3.ZERO,0.0,"main",judge)
+			if other==null: continue
+			_layer(nearby,seed,catalog,other,Vector3.ZERO,0.0,"main",judge)
+			if field!=null: _grove_layer(stands,seed,catalog,field,other,Vector3.ZERO,0.0,judge)
 	var main: Array[Dictionary] = []
 	_layer(main,seed,catalog,coord,clearing,clearing_radius,"main",biome_at)
+	if field!=null:
+		nearby = _open(nearby,field)
+		main = _open(main,field)
 	for candidate: Dictionary in main:
 		if not _yields(candidate,nearby): result.append(candidate)
+	if field!=null: _grove_layer(result,seed,catalog,field,coord,clearing,clearing_radius,biome_at)
+	var blockers := nearby+stands
 	var cover: Array[Dictionary] = []
 	_layer(cover,seed,catalog,coord,clearing,clearing_radius,"cover",biome_at)
 	for candidate: Dictionary in cover:
 		var clear := true
-		for other: Dictionary in nearby:
+		for other: Dictionary in blockers:
 			if Vector2(candidate.x-other.x,candidate.z-other.z).length()<COVER_CLEARANCE:
 				clear = false
 				break
 		if clear: result.append(candidate)
 	return result
+
+## The main candidates on open ground: none in a stand or its edge band
+## (where the grove layer stands), all in a biome without groves.
+static func _open(layer: Array[Dictionary], field: WorldGroves) -> Array[Dictionary]:
+	return layer.filter(func(candidate: Dictionary) -> bool:
+		return field.zone_of(field.above(candidate.x,candidate.z,candidate.biome)) in [WorldGroves.Zone.NONE,WorldGroves.Zone.OPEN])
+
+## The grove layer of a chunk: on its own grid, a tree where a stand holds
+## one (WorldGroves.tree), a bush in a cell of a stand's edge band.
+static func _grove_layer(result: Array[Dictionary], seed: WorldSeed, catalog: WorldPropCatalog, field: WorldGroves, coord: ChunkCoord, clearing: Vector3, clearing_radius: float, biome_at: Callable) -> void:
+	var cells: int = CELLS_PER_AXIS.grove
+	var cell := CHUNK_METRES/cells
+	for gy in range(cells):
+		for gx in range(cells):
+			var cell_key := coord.key()+"/"+str(gx)+","+str(gy)
+			var digest := seed.domain_hash("props-grove",cell_key)
+			var chance := roll_unit(digest,"chance")
+			var x := coord.x*CHUNK_METRES+(gx+GROVE_JITTER+roll_unit(digest,"x")*(1.0-2.0*GROVE_JITTER))*cell
+			var z := coord.y*CHUNK_METRES+(gy+GROVE_JITTER+roll_unit(digest,"z")*(1.0-2.0*GROVE_JITTER))*cell
+			var biome := str(biome_at.call(x,z)) if biome_at.is_valid() else WorldPropCatalog.ANY
+			if biome.is_empty() or Vector2(x-clearing.x,z-clearing.z).length()<clearing_radius: continue
+			var above := field.above(x,z,biome)
+			var pick := roll(digest,"pick")
+			var prop := {}
+			match field.zone_of(above):
+				WorldGroves.Zone.STAND:
+					if chance<WorldGroves.tree_chance(above): prop = field.tree(x,z,biome,roll_unit(digest,"mix"),pick)
+				WorldGroves.Zone.EDGE:
+					if chance<WorldGroves.EDGE_BUSH: prop = catalog.pick_kind(pick,"bush","main",biome)
+			if not prop.is_empty(): result.append(_candidate(prop,x,z,biome,"grove:"+cell_key,digest))
 
 ## True when a stronger main candidate stands within MAIN_SPACING.
 static func _yields(candidate: Dictionary, nearby: Array[Dictionary]) -> bool:
@@ -91,20 +143,33 @@ static func _layer(result: Array[Dictionary], seed: WorldSeed, catalog: WorldPro
 	var domain := "props" if layer=="main" else "props-"+layer
 	for gy in range(cells):
 		for gx in range(cells):
-			var digest := seed.domain_hash(domain,coord.key()+"/"+str(gx)+","+str(gy))
-			var chance := digest.substr(0,7).hex_to_int()/float(0x10000000)
-			var jx := digest.substr(7,7).hex_to_int()/float(0x10000000)
-			var jz := digest.substr(14,7).hex_to_int()/float(0x10000000)
-			var x := coord.x*CHUNK_METRES+gx*cell+margin+jx*(cell-2.0*margin)
-			var z := coord.y*CHUNK_METRES+gy*cell+margin+jz*(cell-2.0*margin)
+			var cell_key := coord.key()+"/"+str(gx)+","+str(gy)
+			var digest := seed.domain_hash(domain,cell_key)
+			var x := coord.x*CHUNK_METRES+gx*cell+margin+roll_unit(digest,"x")*(cell-2.0*margin)
+			var z := coord.y*CHUNK_METRES+gy*cell+margin+roll_unit(digest,"z")*(cell-2.0*margin)
 			var biome := str(biome_at.call(x,z)) if biome_at.is_valid() else WorldPropCatalog.ANY
-			if biome.is_empty() or catalog.layer_empty(layer,biome) or chance>=catalog.layer_density(layer,biome): continue
+			if biome.is_empty() or catalog.layer_empty(layer,biome) or roll_unit(digest,"chance")>=catalog.layer_density(layer,biome): continue
 			if Vector2(x-clearing.x,z-clearing.z).length()<clearing_radius: continue
-			var prop := catalog.pick(digest.substr(21,7).hex_to_int(),layer,biome)
-			if prop.is_empty(): continue
-			var flip: bool = prop.get("mirror",true) and digest.substr(28,1).hex_to_int()%2==1
-			result.append({"prop":prop,"x":x,"z":z,"flip":flip,"biome":biome,"key":layer+":"+coord.key()+"/"+str(gx)+","+str(gy),
-				"priority":digest.substr(35,7).hex_to_int()})
+			var prop := catalog.pick(roll(digest,"pick"),layer,biome)
+			if not prop.is_empty(): result.append(_candidate(prop,x,z,biome,layer+":"+cell_key,digest))
+
+## A candidate of a cell: its prop at (x, z), mirrored by the digest's flip
+## roll where the prop may be, and its priority for the spacing rule.
+static func _candidate(prop: Dictionary, x: float, z: float, biome: String, key: String, digest: String) -> Dictionary:
+	var flip: bool = prop.get("mirror",true) and digest.substr(SLOTS.flip,1).hex_to_int()%2==1
+	return {"prop":prop,"x":x,"z":z,"flip":flip,"biome":biome,"key":key,"priority":roll(digest,"priority")}
+
+## A digest's roll in the named slot, in [0, ROLL_SCALE).
+static func roll(digest: String, slot: String) -> int:
+	return roll_at(digest,SLOTS[slot])
+
+## A digest's roll from the character offset `at`, in [0, ROLL_SCALE).
+static func roll_at(digest: String, at: int) -> int:
+	return digest.substr(at,ROLL_DIGITS).hex_to_int()
+
+## A digest's roll in the named slot, in [0, 1).
+static func roll_unit(digest: String, slot: String) -> float:
+	return roll(digest,slot)/float(ROLL_SCALE)
 
 ## Every prop within `radius` m of `at` rocks for SHAKE_SECONDS (a blow struck
 ## the ground there); `now` is the shake clock (s), fed on by shake_tick.
