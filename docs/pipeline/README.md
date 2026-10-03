@@ -40,7 +40,7 @@ from the brief. It does not replace the brief.
 - The Blender MCP sandbox forbids `read_factory_settings`; `master_common.reset_scene()` clears datablocks instead.
 - A save fails with "Unable to change object mode while transforming" if a transform is active in the Blender UI. Retry after the UI is idle.
 
-### Parallel-integration concerns
+### Parallel-integration concerns (historical, written before the merge of 2026-09-25)
 - Game mechanics on this branch (user decision 2026-09-24), now active with the Rifthollow: `asset_loader.gd` `clip_phases()`; `player.gd` reads jump phases (ground windup before the impulse, apex hang) and runs a ledge-fall state machine with height-dependent landing. Characters without `clip_phases` (the current `duskroot_default`) keep the exact legacy 8-frame jump. Godot tests on the branch pass: motion 246, sprite contract 4712, playable 20, art/UI 85, entity 57. The new phase path is exercised only once the Rifthollow is registered (integration).
 - Game files changed on this branch (user decision 2026-09-24): `game/art/shaders/character/dr_character_white_glow.gdshader` (new uniform `rift_radius`, the crack aura; `glow_radius` stays the outline halo; the default 6 reproduces the old look), `game/scripts/gameplay/player.gd` (`GLOW_DEFAULTS.rift_radius = 3.0` plus the uniform write), `game/scripts/presentation/animation_showcase.gd` (lab slider). Not yet verified in Godot, only through the WebGL translation. `test_art_ui.gd` checks the shader identifiers, which are all kept.
 - Nothing under `game/`, the shared `Documentation/` or `Project_Knowledge/` has been modified. `AGENTS.md` and `docs/animation-pipeline/standard.md` still state the 4-direction rule; they must be amended with the user's 8-direction decision in coordination with the main session.
@@ -51,12 +51,12 @@ from the brief. It does not replace the brief.
 ```text
 build_master.py (bpy)  geometry → box UV → rig → reference bake (marks) → toon material → rig → render rig → actions → .blend
 blender_entry.py        headless: character.json + profile → render_character() → raw logical PNGs + manifest
-build.py (Pillow)       raw (2× supersampled) → alpha {0,255} → pixelize (majority, 1-px lines, outline) → palette → NN ×2 → frames → strips → sheet → metadata → contact → QA → preview.html
+build.py (Pillow)       raw (2× supersampled) → alpha {0,255} → pixelize (majority, 1-px lines, outline) → palette → NN × the profile's `integer_scale` (1 for the active profile) → frames → strips → sheet → metadata → contact → QA → preview.html
 ```
 
 | Module | Purpose |
 |---|---|
-| `profiles/duskroot_pixel.json` | DUSKROOT_PIXEL_PROFILE: the only home of render and export constants |
+| `profiles/<profile>.json` | The only home of render and export constants; a character names its profile in `character.json` (`profile`). The Rifthollow uses `duskroot_pixel_192` |
 | `blender_render_rig.py` | Fixed ortho camera, fixed light rig, direction root rotation, `render_character()`, clay review |
 | `characters/rifthollow/character.json` | Blend path, object names, reference hash, per-animation sampling (`sample_frames`, `fps`, `loop`, rationale) |
 | `characters/rifthollow/build_master.py` | Reproducible master construction |
@@ -140,8 +140,8 @@ clip review page (neutral / deutlich).
 | `sit_edge_down`, `sit_edge`, `sit_edge_up` | edge sit | sit only | neutral | drop of 0.75 m or more within 1 m ahead; the sprite sits on the lip, the body stays |
 | `sit_chair_down`, `sit_chair`, `sit_chair_up` | chair sit | sit only | neutral | E at a chair (`BaseController`, scripted like the bed); **4 diagonals only** |
 
-- Modules: the shared `tools/blender_pixel/pose_kit.py` plus three clip
-  modules in `tools/blender_pixel/characters/rifthollow/`: `actions_moves.py`
+- Modules, all in `tools/blender_pixel/characters/rifthollow/`: `pose_kit.py`
+  (shared by the Rifthollow's clip modules) plus three clip modules: `actions_moves.py`
   (turn, transitions, strikes), `actions_life.py` (idles, gestures) and
   `actions_sit.py` (sits). Specs live in `character.json`
   (`pose_style_level` per clip).
@@ -211,15 +211,19 @@ eight directions:
 
 ## PIXEL_RENDER_PROFILE
 
+The Rifthollow's active profile, `tools/blender_pixel/profiles/duskroot_pixel_192.json`
+(named in its `character.json`; the 1552 runtime frames are 192×192). Creatures use
+the `duskroot_pixel_creature_*` profiles with the same pixel density.
+
 | Key | Value | Why |
 |---|---|---|
-| logical / output | 128² → 256² (NN ×2) | User choice. 64 lost the face and cracks. 80 and 96 do not scale to 256 by an integer, so the brief's candidates were not possible |
-| camera | ortho, fixed, elevation 25°, `ortho_scale` 2.56 (0.01 m per output px) | User choice. 35.264° (the game camera) flattened the head |
-| anchor | (128,192): the world origin maps to it through camera shift | Existing Duskroot standard |
+| logical / output | 192² native (`integer_scale` 1, no upscale) | User decision 2026-09-24, picked from the 128/160/192/256 comparison (`compare.py`). The game scales the frames through `pixel_size`. Alternatives kept: `duskroot_pixel.json` (128² → 256², NN ×2), `_160`, `_256` |
+| camera | ortho, fixed, elevation 25°, `ortho_scale` 2.56 (the frame spans 2.56 m, 0.0133 m per px: the pipeline pixel density) | User choice. 35.264° (the game camera) flattened the head |
+| anchor | (96,144): the world origin maps to it through camera shift | The same world framing as the former 256² frame's (128,192) |
 | directions | N NE E SE S SW W NW; the character rotates about Z (S 0°, SE 45°, E 90°, … SW 315°) | Brief: 8 real renders, no mirroring |
 | EEVEE | 1 sample, film filter 0, Standard view, transparent film, no motion blur | Native low-res composition, no AA |
 | supersample | render 2×, reduce with `pixelpost.pixelize` | Body: majority colour per 2×2 block (no point-sampling noise). Energy lines: coverage mask → Zhang-Suen 1-px skeleton, spurs ≤2 px pruned, components <3 px removed. Face: majority |
-| post | alpha ≥128 → 255 else 0; palette limit 24, no dither; `outline: inner_dark` (silhouette pixels → `deep`) | Pixel-art look close to the reference: 1-px lines and a dark contour (pending user review) |
+| post | alpha ≥128 → 255 else 0; palette limit 24, no dither; `outline: inner_dark` (silhouette pixels → `deep`), `outline_width` 2 | Pixel-art look close to the reference: 1-px lines and a dark 2-px contour |
 
 Community techniques adopted: native low-res render with AA off (KitagawaGameDev); Shader-to-RGB and constant ramp NPR (Blender Studio); rotating direction root with a fixed camera (DirectionalSpriteBatchRender, blender_renderActions); packing with rows as directions and columns as frames (blender_directional_spritesheets). Only the concepts were adopted; no third-party code or add-ons are used.
 
@@ -230,8 +234,8 @@ Community techniques adopted: native low-res render with AA off (KitagawaGameDev
 | Path | Contents |
 |---|---|
 | `renders/raw/<anim>/<dir>/` | Raw Blender output plus `manifest.json` |
-| `renders/logical/` | 128² cleaned and paletted frames |
-| `exports/frames/<anim>/<dir>/<char>_<anim>_<dir>_NNN.png` | 256² final frames |
+| `renders/logical/` | Cleaned and paletted frames at the profile's logical size (Rifthollow: 192²) |
+| `exports/frames/<anim>/<dir>/<char>_<anim>_<dir>_NNN.png` | Final frames at the profile's output size (Rifthollow: 192², equal to the logical size) |
 | `exports/strips/<char>_<anim>_<dir>_strip.png` | Per-direction strips |
 | `exports/sheets/<char>_<anim>_sheet.png` | Rows in canonical direction order; columns are the sampled frames |
 | `exports/sheets/<char>_<anim>_glow_sheet.png` | Energy-line mask (white), same layout as the sheet, for the Godot glow shader |
@@ -268,8 +272,7 @@ python3 tools/blender_pixel/creature_export.py slime --version v3
 ```
 
 Lessons: keep BODY+TOP lean below ~30 deg (more folds the cap into a knob); lobe
-weights must be broad; creature frames must be sampled as `source_color` and
-converted back to sRGB in the shader (the Compatibility renderer linearises them).
+weights must be broad. Colour space: see "Frame colours in creature shaders" below.
 The Duskroot post filter was removed (see `Documentation/domains/art-and-presentation/post-processing.md`).
 
 ## Moosling (Phase 2, integrated 2026-09-26)
@@ -305,10 +308,30 @@ World lighting (user request 2026-09-26): lit world sprites take the ground norm
 `game/art/shaders/README.md`). The Slime palette-ramp shader uses it too.
 
 Lessons: keep head + body forward pitch below ~8 deg (the moss cap hides the face
-mask at the 25 deg camera); in the Compatibility renderer the frame sampler returned
-the stored sRGB values here, so exact-colour matches in shaders test both the sampled
-and the linear_to_srgb values; the side-view antlers reach row 11, so jumps are
+mask at the 25 deg camera); exact-colour matches in shaders: see "Frame colours in
+creature shaders" below; the side-view antlers reach row 11, so jumps are
 game-driven and stretch stays below ~8 %.
+
+### Frame colours in creature shaders (one rule, measured 2026-10-03)
+
+In the Compatibility renderer (the project's renderer) a spatial shader's sampler
+returns the **stored sRGB values** of a frame, with and without the `source_color`
+hint, and `ALBEDO` and `EMISSION` are read as sRGB: the engine linearises them after
+`fragment()`. Measured with Godot 4.5.2 and 4.6 (ImageTexture, imported PNG,
+AtlasTexture; lit and unshaded). So a shader compares a frame's exact colour with
+the sampled value directly (`c.rgb * 255.0`) and writes sRGB colours to `ALBEDO`.
+
+What the shaders do today:
+- `dr_creature_crack_glow` and `dr_creature_crack_halo` match the crack colour on the
+  sampled value and also on its `linear_to_srgb` form. Only the first hits in this
+  renderer; the second is meant for a renderer that linearises `source_color`
+  samplers (Forward+, Mobile; not measured, the project does not use them).
+- `dr_creature_palette_ramp` (Slime) applies `linear_to_srgb` to the sampled grey and
+  writes `srgb_to_linear(col)` to `ALBEDO`. Both conversions are one too many here
+  and partly cancel: the grey reaches the ramp brighter than stored and the result is
+  shown darker than the ramp's colour. The Slime look approved in the game
+  (2026-09-26) is this shader's output; the ramp constants in `character.json`
+  therefore do not map the stored greys as their note describes.
 
 ## Fadenfuchs (Phase 2 queue 3, integrated 2026-09-27, wild only)
 

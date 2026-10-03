@@ -12,7 +12,7 @@ render_mode cull_disabled, depth_prepass_alpha, specular_disabled;
 
 // The exact crack colour is matched both on the sampled values and after
 // linear_to_srgb: depending on the renderer the source_color sampler returns the
-// stored sRGB values or linearised ones (verified in game 2026-09-26: stored values).
+// stored sRGB values (Compatibility, measured 2026-10-03) or linearised ones.
 // Unset (before the first frame is handed over) it draws nothing, never a white quad.
 uniform sampler2D frame_texture : source_color, filter_nearest, hint_default_transparent;
 uniform vec4 element_tint = vec4(1.0);
