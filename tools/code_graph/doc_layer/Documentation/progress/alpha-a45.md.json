@@ -1,573 +1,353 @@
 {
  "source": "Documentation/progress/alpha-a45.md",
- "sha256": "321ea0f6d2c347c6580f2e5fffef52bce86873a2eebb1763565b9ef4303ffbbb",
- "summary": "Progress log of phase A4.5 (ledges, floors, furnishing, QOL) and of the props and ground-cover queue that followed it, with the user decisions and verification state of each package.",
+ "sha256": "aeb2fbf92f1e4f36000de69d8076172dd06c8f40c6b2b023b2aba84cf8d6c8b8",
+ "summary": "Plan, build state and follow-up log of phase A4.5 (ledges, floors, furnishing) and the ground-cover and props queue 4 work that followed.",
  "nodes": [
   {
    "label": "Phase A4.5",
    "kind": "phase",
    "line": 1,
-   "note": "Ledges, floors, furnishing: 11 work packages, built 2026-09-29, merge into main approved by the user and done."
+   "note": "Ledges, floors, furnishing; WP1-WP11 built and merged into main (7e7a56f5)."
   },
   {
-   "label": "Plate data v2",
-   "kind": "feature",
+   "label": "Plates carry style and natural origin",
+   "kind": "decision",
    "line": 32,
-   "note": "Per plate a style (soft/hard) and natural origin; .dkst VERSION 2 (v1 still loads); partial dissolve in 0.25 m steps with exact refund; support 6 m (MAX_OVERHANG = 12)."
+   "note": "Plate data v2: per plate a style (soft/hard) and natural flag, .dkst VERSION 2 (v1 loads), partial dissolve with exact refund, support 6 m."
   },
   {
-   "label": "Higher-level targeting and level lock",
-   "kind": "feature",
-   "line": 36,
-   "note": "Cursor ray hits terrain and plates; strokes start on the hit surface; level lock (Q / R3) with a gold plane; pieces stand on the highest surface under their footprint."
+   "label": "Pieces stand on highest surface",
+   "kind": "rule",
+   "line": 38,
+   "note": "Pieces stand on the highest surface under their footprint (terrain or plate top); cursor ray hits terrain and plates; level lock toggle."
   },
   {
-   "label": "Plate look B",
-   "kind": "feature",
-   "line": 40,
-   "note": "Plate mesher with the terrain look: soft rounded outline, stepped underside, material side textures; hard plates stay square."
-  },
-  {
-   "label": "Natural overhangs",
-   "kind": "feature",
-   "line": 44,
-   "note": "Deterministic from seed and natural field: ledges, overhanging cliff edges, rare arches, rare floating islands (magic biome); dissolving records removal deltas and yields stone."
-  },
-  {
-   "label": "Floors, stairs and ladder",
+   "label": "Floors with per-floor cutaway",
    "kind": "feature",
    "line": 48,
-   "note": "Housing rooms per floor (floor = terrain or plate top, ceiling = next plate); stairs piece, rope ladder with climb state, cellar; a connected floor inherits home from a door room."
+   "note": "HousingRooms per floor, stairs, ladder piece, cellar; cut plane = player floor + 1 m, cellar terrain drawn half-transparent."
   },
   {
-   "label": "Cutaway per floor",
-   "kind": "feature",
-   "line": 54,
-   "note": "Cut plane = player floor + 1 m for camera-side walls, everything above the ceiling hidden, cut caps per floor; cellar terrain drawn half-transparent; far corner columns cut with the camera-side wall (2026-09-29)."
-  },
-  {
-   "label": "Furnishing",
+   "label": "Furnishing ring",
    "kind": "feature",
    "line": 61,
-   "note": "Own furnishing ring (hold G / pad L3, own plot only): bed, table, chair, shelf, rug, lamps, rift shelf; bed sleeps until morning and sets the respawn; comfort per room gives home-bonus steps."
+   "note": "Own ring (hold G / pad L3) on the own plot: bed, table, chair, shelf, rug, plant, picture, lamps; bed sleeps until morning, respawn at last bed; comfort bonuses."
   },
   {
-   "label": "Furniture C+ look",
-   "kind": "asset",
-   "line": 142,
-   "note": "Decided 2026-09-29: furniture C+ first batch (bed, table, chair, lamp, four rotations, native-size stills for approval) then the rest; batch 1 built, batch 2 and the chest next."
-  },
-  {
-   "label": "QOL package",
+   "label": "QOL package undo pipette swap chests pause",
    "kind": "feature",
    "line": 73,
-   "note": "Undo/redo of own strokes and placements, pipette, material swap, live lasso dimensions, grid, range ring, plot chests feeding building, quick-store, real pause in single player."
+   "note": "Undo/redo as authority intents (20 steps), pipette, material swap 1:1, grid, reach ring, plot chests feed building, quick-store, real pause in single player."
   },
   {
-   "label": "Undo rules",
+   "label": "Undo refused when others changed the area",
    "kind": "rule",
    "line": 100,
-   "note": "Undo 20 steps per session; refused when another actor changed an affected column/plate, when the reverse material or energy is missing, or when the step took a find (final)."
-  },
-  {
-   "label": "Chest supply and quick-store rules",
-   "kind": "rule",
-   "line": 105,
-   "note": "Chests on the own plot feed building and fusion (memory first, nearest chest next); quick-store keeps 20, nearby = 12 m on the same plot; real pause only in the pause menu, single player."
+   "note": "Undo refused when another actor changed an affected column/plate, reverse material or energy is missing, or the step took a find."
   },
   {
    "label": "All test suites deleted 2026-09-29",
    "kind": "decision",
-   "line": 127,
-   "note": "The user had all suites deleted as partly outdated (b0143833); a new test (at most two runs) and a clean tools/check.py follow at the end of the next phase."
+   "line": 126,
+   "note": "User had all suites deleted as partly outdated; a new test (at most two runs) and clean tools/check.py follow at the end of the next phase."
   },
   {
-   "label": "World start 10 s deadline",
+   "label": "World start deadline 10 s",
    "kind": "rule",
    "line": 131,
-   "note": "World start must stay inside the 10 s START_DEADLINE_USEC; ground-cover builds start at READY, nearest first; the contour mesher (~340 ms per chunk) is worker-bound."
+   "note": "START_DEADLINE_USEC 10 s stays; ground-cover builds start at READY, nearest first; contour mesher about 340 ms per chunk, mesher speed-up moved to A4.7."
   },
   {
-   "label": "Props at rendered size",
+   "label": "Binding size rule for props and creatures",
    "kind": "rule",
    "line": 158,
-   "note": "Binding size rule: props at their rendered size (square texels), Rifthollow frame 3.4 m, camera zoom 21 (14.5-24); checked on the prop stage."
+   "note": "Props at rendered size (square texels), Rifthollow frame 3.4 m, camera zoom 21; creature sizes fox ~0.9 m, moosling ~0.9 m, slimes 0.5/0.7/1.0 m."
   },
   {
-   "label": "Creature sizes",
-   "kind": "decision",
-   "line": 163,
-   "note": "User decisions: fox ~0.9 m (juvenile 0.63 m), moosling ~0.9 m, slimes 0.5 / 0.7 / 1.0 m; walk pace, bodies, shadows follow the size; finer creature texels until the A7 re-render."
-  },
-  {
-   "label": "Ground cover per biome",
-   "kind": "system",
+   "label": "Ground cover per biome styles",
+   "kind": "feature",
    "line": 181,
-   "note": "Standing cover per texture set via GroundCover.STYLES: swamp (sedge, cattails, reeds), magic (glowing tips), snow (continuous snow, tracks drift shut in 30 s), desert (thin sand, straw), stone (moss, gravel)."
+   "note": "Look decisions by the user for swamp, magic, snow, desert and stone cover, each with styles in GroundCover.STYLES, trails that drift shut in 30 s, particles."
   },
   {
    "label": "No cover through player-built structures",
    "kind": "rule",
-   "line": 240,
-   "note": "Binding for all cover (user 2026-09-29): no cover through player-built pieces, floors or rugs; it grows up to the edge and layers run down to the ground against a structure."
+   "line": 242,
+   "note": "Binding for all cover (user 2026-09-29): no cover through pieces, floors or rugs; it grows up to their edge and layers run down to ground."
   },
   {
-   "label": "Moss field shared contract with terrain",
-   "kind": "decision",
-   "line": 267,
-   "note": "Stone cover moss follows a world moss field on the tops' texel grid, a shared contract with the A4.7 terrain session, which paints the moss in terrain_top.gdshader."
+   "label": "World moss field shared contract",
+   "kind": "rule",
+   "line": 266,
+   "note": "Stone moss uses the world moss field terrain_moss.gdshaderinc / TerrainMoss on the TerrainTexel grid, shared between terrain and cover."
   },
   {
    "label": "Old hanging rocks seated",
    "kind": "decision",
    "line": 286,
-   "note": "2026-10-02: seven rock models rebuilt with user approval via a seat step in world_props.py (SEAT_MIN_M 2 cm, SEAT_MAX_M 0.15 m); 0 sprites hang; backup in Desktop/Duskroot_Archive."
+   "note": "2026-10-02: seat step in world_props.py (base_height, seat_in_ground); seven models rebuilt with user approval; bp_bush_44 replaced by a self-modelled bush."
   },
   {
-   "label": "Tree rework",
-   "kind": "phase",
+   "label": "Ten trees re-rendered with new crown look",
+   "kind": "decision",
    "line": 315,
-   "note": "Props queue package: ten trees re-rendered with a new crown look (broadleaf 2, conifer 3, chosen by the user 2026-10-02), then the woodland set, then forest composition."
+   "note": "User 2026-10-02: broadleaf option 2, conifer option 3; ten tree sprites rebuilt in place via tree_look.py with silhouette, size and anchor unchanged."
   },
   {
    "label": "Woodland set",
    "kind": "asset",
-   "line": 346,
-   "note": "17 self-modelled models (conifers, broadleaf, birch, palm, bare trees, charred stumps, berry bushes), three turns each (0, 120, 240 degrees, never mirrored), 51 wood_ sprites; merged into main 2026-10-02."
+   "line": 337,
+   "note": "17 self-modelled tree/stump/bush models, three turns each (0,120,240, never mirrored), 51 sprites wood_*; merged into main 2026-10-02."
   },
   {
-   "label": "Remaining GLB trees stay unturned",
+   "label": "GLB trees stay unturned and mirrored",
    "kind": "decision",
-   "line": 383,
-   "note": "User decision 2026-10-02: the image-to-3D relief trees have a front only, so they stay unturned and mirrored at random."
+   "line": 380,
+   "note": "User 2026-10-02: remaining image-to-3D relief trees have a front only, so they stay unturned and mirrored at random."
   },
   {
-   "label": "Forest composition (groves)",
-   "kind": "feature",
+   "label": "Forest composition groves",
+   "kind": "decision",
    "line": 401,
-   "note": "Main-layer trees stand in groves with clearings from a seeded two-octave noise field; per-biome sizes decided by the user 2026-10-03; one main species per stand; commit 63b5bc74, not merged."
+   "note": "User 2026-10-03: groves via WorldGroves with per-biome cell and cover; density stays as in the chosen mockup; dormant until the A4.8 branch (GENERATOR_VERSION >= 4) is merged."
   },
   {
-   "label": "Groves only for generator version 4 and up",
-   "kind": "rule",
-   "line": 427,
-   "note": "Groves are active only when WorldDescriptor.GENERATOR_VERSION >= 4 (WorldGroves.FIRST_GENERATOR_VERSION); main is at 3, so they stay dormant until the A4.8 merge; existing worlds keep the old scatter bit-identical."
+   "label": "Grove density review after A4.8",
+   "kind": "open_question",
+   "line": 447,
+   "note": "Open: the in-world look of the groves after the A4.8 merge; also berry bush cover checks, new trees in game, bp_rock_05_bare re-run (game starts not released)."
   },
   {
-   "label": "No performance work during development",
-   "kind": "rule",
-   "line": 438,
-   "note": "The grove tree counts are to be watched in the in-game look and in the final performance test before the alpha release (user rule 2026-09-30)."
-  },
-  {
-   "label": "Phase A4.7",
+   "label": "Basalt and slag props",
    "kind": "phase",
-   "line": 269,
-   "note": "Terrain v6 session; merged 2026-09-30; paints the stone moss in terrain_top.gdshader."
-  },
-  {
-   "label": "Phase A4.8",
-   "kind": "phase",
-   "line": 442,
-   "note": "Depth and water; its merge makes the world format (generator version 4) that activates the groves."
-  },
-  {
-   "label": "Final UI art for the placeholder icons",
-   "kind": "open_question",
-   "line": 137,
-   "note": "Placeholder comfort and furnishing-ring icons await final art (GPT sheet 2)."
-  },
-  {
-   "label": "Balancing of comfort bonuses and furniture costs",
-   "kind": "open_question",
-   "line": 138,
-   "note": "Start values are in place; the balancing is to be asked when reached."
-  },
-  {
-   "label": "In-world look of the groves",
-   "kind": "open_question",
-   "line": 441,
-   "note": "To review after the A4.8 merge or with a released capture; also berry bush cover checks, a look at the new trees and the bp_rock_05_bare re-run (game starts not released)."
+   "line": 450,
+   "note": "Next in the props queue: basalt and slag prop mockups first, rock recolour mockup, ground_cover.gd split, magic cover check."
   }
  ],
  "edges": [
   {
-   "from": "Plate data v2",
+   "from": "Plates carry style and natural origin",
    "to": "Phase A4.5",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 32
   },
   {
-   "from": "Higher-level targeting and level lock",
+   "from": "Plates carry style and natural origin",
+   "to": "class:StructureLayer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Pieces stand on highest surface",
+   "to": "class:StructureAuthority",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Pieces stand on highest surface",
    "to": "Phase A4.5",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 36
+   "line": 38
   },
   {
-   "from": "Plate look B",
-   "to": "Phase A4.5",
-   "relation": "part_of",
+   "from": "Floors with per-floor cutaway",
+   "to": "class:HousingRooms",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 40
+   "line": 48
   },
   {
-   "from": "Natural overhangs",
-   "to": "Phase A4.5",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 44
-  },
-  {
-   "from": "Floors, stairs and ladder",
+   "from": "Floors with per-floor cutaway",
    "to": "Phase A4.5",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 48
   },
   {
-   "from": "Cutaway per floor",
-   "to": "Phase A4.5",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 54
-  },
-  {
-   "from": "Furnishing",
+   "from": "Furnishing ring",
    "to": "Phase A4.5",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 61
   },
   {
-   "from": "QOL package",
+   "from": "Furnishing ring",
+   "to": "class:FurnitureSprites",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 155
+  },
+  {
+   "from": "QOL package undo pipette swap chests pause",
    "to": "Phase A4.5",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 73
   },
   {
-   "from": "Plate data v2",
-   "to": "class:StructureLayer",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 17
-  },
-  {
-   "from": "Plate data v2",
-   "to": "class:StructureAuthority",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 19
-  },
-  {
-   "from": "Higher-level targeting and level lock",
-   "to": "class:TerrainEdits",
+   "from": "QOL package undo pipette swap chests pause",
+   "to": "class:WorldUndo",
    "relation": "references",
    "confidence": "INFERRED",
-   "line": 36
+   "line": 73
   },
   {
-   "from": "Plate look B",
-   "to": "class:TerrainContourMesher",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 41
-  },
-  {
-   "from": "Plate look B",
-   "to": "class:PlateLook",
-   "relation": "implements",
-   "confidence": "INFERRED",
-   "line": 40
-  },
-  {
-   "from": "Floors, stairs and ladder",
-   "to": "class:HousingRooms",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 48
-  },
-  {
-   "from": "Cutaway per floor",
-   "to": "class:StructurePresenter",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 24
-  },
-  {
-   "from": "Cutaway per floor",
-   "to": "Floors, stairs and ladder",
-   "relation": "requires",
-   "confidence": "INFERRED",
-   "line": 54
-  },
-  {
-   "from": "Furniture C+ look",
-   "to": "class:FurnitureSprites",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 156
-  },
-  {
-   "from": "Furniture C+ look",
-   "to": "Furnishing",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 142
-  },
-  {
-   "from": "Undo rules",
-   "to": "QOL package",
+   "from": "Undo refused when others changed the area",
+   "to": "QOL package undo pipette swap chests pause",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 100
   },
   {
-   "from": "Chest supply and quick-store rules",
-   "to": "QOL package",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 105
-  },
-  {
    "from": "All test suites deleted 2026-09-29",
    "to": "Phase A4.5",
-   "relation": "conceptually_related_to",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 127
+   "line": 126
   },
   {
-   "from": "World start 10 s deadline",
-   "to": "code:tools/check.py",
-   "relation": "conceptually_related_to",
-   "confidence": "INFERRED",
-   "line": 129
-  },
-  {
-   "from": "Props at rendered size",
-   "to": "doc:Documentation/domains/art-and-presentation/prop-and-ground-decisions.md",
+   "from": "World start deadline 10 s",
+   "to": "class:GroundCoverField",
    "relation": "references",
    "confidence": "INFERRED",
+   "line": 131
+  },
+  {
+   "from": "World start deadline 10 s",
+   "to": "class:TerrainContourMesher",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 153
+  },
+  {
+   "from": "Binding size rule for props and creatures",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
    "line": 158
   },
   {
-   "from": "Creature sizes",
-   "to": "Props at rendered size",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 169
-  },
-  {
-   "from": "Ground cover per biome",
+   "from": "Ground cover per biome styles",
    "to": "class:GroundCover",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 189
-  },
-  {
-   "from": "Ground cover per biome",
-   "to": "class:GroundCoverAtlas",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 190
+   "line": 185
   },
   {
-   "from": "Ground cover per biome",
-   "to": "class:GroundCoverProps",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 190
-  },
-  {
-   "from": "Ground cover per biome",
+   "from": "Ground cover per biome styles",
    "to": "class:GroundCoverField",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 191
+   "line": 188
   },
   {
-   "from": "Ground cover per biome",
+   "from": "Ground cover per biome styles",
    "to": "class:GroundCoverLayer",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 211
-  },
-  {
-   "from": "Ground cover per biome",
-   "to": "class:GroundCoverTrail",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 212
+   "line": 213
   },
   {
    "from": "No cover through player-built structures",
    "to": "class:StructureLayer",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 244
-  },
-  {
-   "from": "No cover through player-built structures",
-   "to": "class:GroundCover",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 245
   },
   {
    "from": "No cover through player-built structures",
-   "to": "class:StructureRegionCodec",
+   "to": "class:GroundCover",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 253
+   "line": 246
   },
   {
    "from": "No cover through player-built structures",
-   "to": "Ground cover per biome",
-   "relation": "part_of",
+   "to": "class:StructureRegionCodec",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 242
+   "line": 254
   },
   {
-   "from": "Moss field shared contract with terrain",
+   "from": "World moss field shared contract",
    "to": "class:TerrainMoss",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 267
+   "line": 266
   },
   {
-   "from": "Moss field shared contract with terrain",
+   "from": "World moss field shared contract",
    "to": "class:TerrainTexel",
    "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 268
-  },
-  {
-   "from": "Moss field shared contract with terrain",
-   "to": "Phase A4.7",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 269
-  },
-  {
-   "from": "Moss field shared contract with terrain",
-   "to": "Ground cover per biome",
-   "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 267
   },
   {
    "from": "Old hanging rocks seated",
    "to": "code:tools/blender_pixel/props/world_props.py",
-   "relation": "implements",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 290
+   "line": 289
   },
   {
-   "from": "Tree rework",
+   "from": "Ten trees re-rendered with new crown look",
    "to": "code:tools/blender_pixel/props/tree_look.py",
-   "relation": "implements",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 318
   },
   {
    "from": "Woodland set",
-   "to": "Tree rework",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 334
-  },
-  {
-   "from": "Woodland set",
    "to": "code:tools/blender_pixel/props/tree_props.py",
-   "relation": "implements",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 346
   },
   {
-   "from": "Remaining GLB trees stay unturned",
-   "to": "Tree rework",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 383
-  },
-  {
-   "from": "Forest composition (groves)",
-   "to": "Tree rework",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 401
-  },
-  {
-   "from": "Forest composition (groves)",
+   "from": "Forest composition groves",
    "to": "class:WorldGroves",
-   "relation": "implements",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 407
+   "line": 414
   },
   {
-   "from": "Forest composition (groves)",
+   "from": "Forest composition groves",
    "to": "class:WorldPropScatter",
    "relation": "references",
    "confidence": "INFERRED",
-   "line": 415
+   "line": 420
   },
   {
-   "from": "Forest composition (groves)",
+   "from": "Forest composition groves",
    "to": "class:WorldPropCatalog",
    "relation": "references",
    "confidence": "INFERRED",
-   "line": 419
+   "line": 425
   },
   {
-   "from": "Forest composition (groves)",
-   "to": "code:tools/tile_pack/catalog.py",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 410
-  },
-  {
-   "from": "Groves only for generator version 4 and up",
-   "to": "Forest composition (groves)",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 427
-  },
-  {
-   "from": "Groves only for generator version 4 and up",
+   "from": "Forest composition groves",
    "to": "class:WorldDescriptor",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 428
-  },
-  {
-   "from": "Groves only for generator version 4 and up",
-   "to": "class:WorldGroves",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 429
-  },
-  {
-   "from": "Groves only for generator version 4 and up",
-   "to": "Phase A4.8",
    "relation": "requires",
    "confidence": "EXTRACTED",
-   "line": 429
+   "line": 433
   },
   {
-   "from": "In-world look of the groves",
-   "to": "Forest composition (groves)",
-   "relation": "part_of",
+   "from": "Grove density review after A4.8",
+   "to": "Forest composition groves",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 441
+   "line": 447
   },
   {
-   "from": "No performance work during development",
-   "to": "Forest composition (groves)",
-   "relation": "rationale_for",
-   "confidence": "EXTRACTED",
-   "line": 438
+   "from": "Basalt and slag props",
+   "to": "Forest composition groves",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 450
   }
  ]
 }
