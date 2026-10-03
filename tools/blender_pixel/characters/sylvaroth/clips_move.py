@@ -8,11 +8,9 @@ import math
 from dataclasses import dataclass
 
 import fx
-from creature_actions import FX_KEY, envelope as env, ring, wave
+from clip_motion import FX_KEY, burst, envelope as env, fall, fx_pose, merge, ring, swirl, wave
 from master_common import smoothstep
-from poses import (ANTLER_LAG, antlers, arms, body, burst, fall, feet, flutter, merge, moss, still_antlers,
-                   swirl, turned_foot)
-from poses import fx as fx_pose
+from poses import ANTLER_LAG, antlers, arms, body, feet, flutter, moss, still_antlers, turned_foot
 
 STEP_LIFT = 0.08          # a single weight-shifting step lifts the foot this high (m master)
 

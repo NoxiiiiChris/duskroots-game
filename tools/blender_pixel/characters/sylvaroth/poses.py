@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import math
 
-from creature_actions import FX_KEY
+from clip_motion import per_side
 
 SPINE = ("Spine_01", "Spine_02", "Spine_03", "Chest")
 SPINE_SHARE = (0.2, 0.25, 0.25, 0.3)       # how a spine bend spreads from the hips to the chest
@@ -61,10 +61,7 @@ def arms(**kw) -> dict:
     """Both arms alike; a key ending in _l / _r only applies to that side (e.g. swing_l=20)."""
     pose = {}
     for side in SIDES:
-        own = {k[:-2] + ("_" if k.startswith("raise_") else ""): v
-               for k, v in kw.items() if k.endswith("_" + side.lower())}  # raise_l -> raise_
-        common = {k: v for k, v in kw.items() if not k.endswith(("_l", "_r"))}
-        pose.update(arm(side, **{**common, **own}))
+        pose.update(arm(side, **per_side(kw, side)))
     return pose
 
 
@@ -115,78 +112,6 @@ def turned_foot(side: str, angle: float, up: float = 0.0, toe: float = 0.0) -> t
     dx, dy = nx - x, ny - y
     out = dx if side == "L" else -dx
     return (-dy, up, toe, out, angle)
-
-
-def fx(**objects) -> dict:
-    """FX object transforms for this pose: name = {"loc", "rot" (deg), "scale"} in direction-root space
-    (-Y = facing). Objects left out stay hidden (scale 0)."""
-    return {FX_KEY: objects}
-
-
-def merge(*parts: dict) -> dict:
-    out = {}
-    for p in parts:
-        for k, v in p.items():
-            out[k] = {**out.get(k, {}), **v} if k == FX_KEY else v
-    return out
-
-
-# ---------------------------------------------------------------- FX motion (pure functions of time)
-GRAVITY = 4.4        # m/s^2 in master metres (9.81 real / ~2.25 real m per master m)
-
-
-def burst(names: list[str], t: float, t0: float, centre: tuple, speed: float, lift: float, life: float,
-          spread: float = 360.0, heading: float = 0.0, spin: float = 360.0) -> dict:
-    """Chunks thrown from `centre` at t0: fanned over `spread` degrees around `heading` (0 = forward, -Y),
-    ballistic under GRAVITY, spinning; each hides again after `life` s or when it falls below the ground."""
-    out = {}
-    dt = t - t0
-    if dt < 0 or dt > life:
-        return out
-    n = len(names)
-    for i, name in enumerate(names):
-        a = math.radians(heading - spread / 2 + spread * (i + 0.5) / n)
-        v = speed * (0.75 + 0.5 * ((i * 7) % n) / max(n - 1, 1))
-        x = centre[0] + math.sin(a) * v * dt
-        y = centre[1] - math.cos(a) * v * dt
-        z = centre[2] + lift * (0.8 + 0.4 * (i % 2)) * dt - 0.5 * GRAVITY * dt * dt
-        if z < 0 and dt > 0:
-            continue
-        out[name] = {"loc": (x, y, z), "rot": (spin * dt, spin * 0.6 * dt + 40 * i, 17 * i)}
-    return out
-
-
-def swirl(names: list[str], t: float, t0: float, life: float, radius: tuple, height: tuple,
-          turns: float = 1.0, centre: tuple = (0.0, 0.0), scale: float = 1.0) -> dict:
-    """Leaves circling the body from t0 for `life` s: radius and height move from (start, end); they tumble
-    and shrink away in the last fifth."""
-    out = {}
-    u = (t - t0) / life
-    if u < 0 or u > 1:
-        return out
-    n = len(names)
-    fade = min(1.0, (1.0 - u) * 5.0)
-    for i, name in enumerate(names):
-        a = 2 * math.pi * (i / n + turns * u)
-        r = radius[0] + (radius[1] - radius[0]) * u * (0.8 + 0.4 * (i % 3) / 2)
-        z = height[0] + (height[1] - height[0]) * u + 0.15 * math.sin(3 * a)
-        out[name] = {"loc": (centre[0] + r * math.cos(a), centre[1] + r * math.sin(a), z),
-                     "rot": (40 + 90 * u * (1 + i % 2), 25 * i, math.degrees(a) + 90), "scale": scale * fade}
-    return out
-
-
-def fall(names: list[str], t: float, t0: float, life: float, top: float, spread: float = 0.8) -> dict:
-    """Leaves drifting down from `top` around the body (a quiet settle)."""
-    out = {}
-    u = (t - t0) / life
-    if u < 0 or u > 1:
-        return out
-    for i, name in enumerate(names):
-        a = 2.4 * i
-        sway = 0.15 * math.sin(2 * math.pi * (u * 1.5 + i * 0.3))
-        out[name] = {"loc": (spread * math.cos(a) + sway, spread * math.sin(a) * 0.6, top * (1 - u) + 0.05),
-                     "rot": (30 + 80 * u, 30 * i, 50 * i + 120 * u)}
-    return out
 
 
 FLUTTER_AMP = 28.0   # degrees a leaf's stem and tip bones curl back and forth
