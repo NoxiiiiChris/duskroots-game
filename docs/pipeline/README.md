@@ -865,7 +865,7 @@ Not yet done: the cover checks of the berry bush and a look in the game (game
 starts not released).
 
 **Groves (forest composition, 2026-10-03, on `claude/reverent-stonebraker-7154da`,
-not merged).** The woodland set's trees stand in stands with clearings between
+merged into main 2026-10-03).** The woodland set's trees stand in stands with clearings between
 them. Tooling: `tools/tile_pack/catalog.py` (`GROVES`, `GROVE_OCTAVES`,
 `GROVE_EDGE`, `grove_threshold`) writes each biome's `groves`
 `{cell_m, cover, threshold}` and the top-level `grove_field` into
@@ -873,8 +873,8 @@ them. Tooling: `tools/tile_pack/catalog.py` (`GROVES`, `GROVE_OCTAVES`,
 dumps the scatter of a 5x3 chunk strip (seed 4242) headless, and
 `tools/blender_pixel/props/grove_overview.py` renders `overview_<biome>.png`
 from it with the real sprites. Groves are active only when
-`WorldDescriptor.GENERATOR_VERSION >= 4` (dormant until the A4.8 branch is
-merged). Decisions and mechanism:
+`WorldDescriptor.GENERATOR_VERSION >= 4` (dormant in main until the A4.8 branch
+is merged; density stays as in the mockup, user 2026-10-03, looked at again once A4.8 is in). Decisions and mechanism:
 [prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-03--forest-composition-groves-user-decisions).
 
 ```text

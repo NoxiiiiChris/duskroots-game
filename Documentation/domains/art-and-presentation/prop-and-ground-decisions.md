@@ -542,15 +542,18 @@ sums above. Typing, named pattern constants and stale comments were fixed too.
   "Tree rework: next steps and decisions").
 - Done 2026-10-03: forest composition (forests and clearings after the
   benchmark `2026-10-02_forest_clearing_benchmark_pinterest.jpg`) as the
-  second package in `WorldPropScatter`; built on its branch, not merged, see
+  second package in `WorldPropScatter`; merged into main 2026-10-03, see
   "Forest composition: groves" below.
 - Ash crystals take the flame element with the next reviewed rock build.
 
 ## 2026-10-03 — Forest composition: groves (user decisions)
 
-Status: built on `claude/reverent-stonebraker-7154da` (commit 63b5bc74, "props:
-forest composition, trees stand in groves with clearings"), **not merged**
-(the merge waits for the user's word). Second package of the tree rework; the
+Status: **merged into main 2026-10-03** by fast-forward on the user's word
+(commit 63b5bc74, "props: forest composition, trees stand in groves with
+clearings"; main is at 5eaceda1; backup of the old main in
+`~/Desktop/Duskroot_Archive/2026-10-03_main_before_forest_composition_merge.bundle`).
+The groves stay dormant in main until the A4.8 branch (which raises
+`WorldDescriptor.GENERATOR_VERSION` to 4) is merged. Second package of the tree rework; the
 woodland set it composes is above.
 
 **User decisions of 2026-10-03 (each chosen on mockups with options).**
@@ -571,6 +574,13 @@ woodland set it composes is above.
   dormant until the A4.8 branch (which raises the version) is merged. Existing
   worlds keep their old scatter; with groves off the scatter is bit-identical
   to before.
+- **Density: "So lassen" (user 2026-10-03).** The grove density stays as in
+  the chosen mockup (6-12 times the old tree count, no rocks inside stands). It
+  is looked at again in the game once A4.8 is in, then tuned if needed.
+- **Next in the props queue (user 2026-10-03):** the basalt and slag prop
+  mockups. No game starts were released for the open visual checks (berry bush
+  cover check, the new trees in the world, the `bp_rock_05_bare` re-run); they
+  stay open.
 
 **Mechanism.**
 

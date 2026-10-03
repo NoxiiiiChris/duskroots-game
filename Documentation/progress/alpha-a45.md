@@ -401,8 +401,14 @@ moved-water captures.
 ## Forest composition: groves (2026-10-03, props queue)
 
 Commit 63b5bc74 "props: forest composition, trees stand in groves with
-clearings" on `claude/reverent-stonebraker-7154da`; not merged (waits for the
-user's word). Second package of the tree rework.
+clearings" on `claude/reverent-stonebraker-7154da`; merged into main on
+2026-10-03 by fast-forward on the user's word (main at 5eaceda1; backup of the
+old main `~/Desktop/Duskroot_Archive/2026-10-03_main_before_forest_composition_merge.bundle`);
+dormant until the A4.8 branch is merged. Second package of the tree rework.
+Decided by the user on 2026-10-03 ("So lassen"): the grove density stays as in
+the chosen mockup (6-12 times the old tree count, no rocks inside stands),
+looked at again in the game once A4.8 is in, then tuned if needed. Next in the
+props queue: the basalt and slag prop mockups.
 
 Trees of the main layer stand in groves with clearings between them: a seeded
 two-octave value-noise field per world (`WorldGroves`, new
