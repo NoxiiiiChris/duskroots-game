@@ -1,48 +1,49 @@
 {
  "source": "Documentation/domains/entities/decisions.md",
  "sha256": "8ff61208a2fb197ac5408e1aaedcbd04eff5265816ffb2f74c9a5a4951050364",
- "summary": "Entity architecture decisions plus the binding rules for mob world contact, abilities as world blows and the locomotion rework package.",
+ "summary": "Entity domain decisions: Entity model, elements, mob collision and footing, world contact, abilities as blows, and the locomotion rework package.",
  "nodes": [
   {
-   "label": "Entity is a serializable RefCounted domain parent",
+   "label": "Entity as serializable RefCounted domain parent",
    "kind": "decision",
    "line": 3,
-   "note": "Held by runtime nodes; not a universal Godot physics-node inheritance tree."
+   "note": "Entity is a serializable RefCounted held by runtime nodes, not a universal Godot physics-node inheritance tree."
   },
   {
-   "label": "Player, mobs, NPCs, plants, resources are Entities with archetype components",
-   "kind": "decision",
+   "label": "Entities use only their archetype's enabled components",
+   "kind": "rule",
    "line": 5,
-   "note": "Player, mobs, NPCs, plants, resources, projectiles and destructibles are Entities and use only their archetype's enabled components."
+   "note": "Player, mobs, NPCs, plants, resources, projectiles and destructibles are Entities and use only the components their archetype enables."
   },
   {
    "label": "Every Entity has level 1-100 and a primary element",
    "kind": "rule",
-   "line": 7,
+   "line": 8,
    "note": "XP is active only through a progression component."
   },
   {
-   "label": "Gameplay owns element state, shader colour is a projection",
+   "label": "Gameplay owns element state",
    "kind": "rule",
-   "line": 9,
+   "line": 10,
    "note": "Shader colour is a projection of the gameplay element state."
   },
   {
    "label": "One versioned element reaction matrix",
-   "kind": "rule",
-   "line": 10,
-   "note": "The document says six base and three special elements; palette v2 (2026-09-26) has five base plus sun, moon and star, so the count is stale."
+   "kind": "decision",
+   "line": 11,
+   "note": "Six base and three special elements share one versioned reaction matrix."
   },
   {
-   "label": "Persistent terrain reactions are explicit, bounded and allowlisted",
+   "label": "Persistent terrain reactions are bounded and allowlisted",
    "kind": "rule",
-   "line": 12
+   "line": 12,
+   "note": "Persistent terrain reactions must be explicit, bounded and allowlisted."
   },
   {
-   "label": "Wild identity is deterministic, only changed instances persist",
+   "label": "Wild identity is deterministic, unchanged wild reconstructs from seed",
    "kind": "rule",
    "line": 13,
-   "note": "Changed, tamed or unique instances persist; unchanged wild instances reconstruct from the seed."
+   "note": "Changed, tamed or unique instances persist; unchanged wild instances reconstruct from seed."
   },
   {
    "label": "Offscreen entities sleep",
@@ -51,255 +52,220 @@
    "note": "Offscreen entities sleep instead of running physics indefinitely."
   },
   {
-   "label": "Moosling and Slime rebuilt through the Blender pixel pipeline",
-   "kind": "decision",
-   "line": 20,
-   "note": "Slime v3 (2026-09-26), Moosling rebuild runtime creatures/moosling/v3/ (2026-09-26), v4 since the locomotion rework (2026-10-02); replaces the earlier v3/v2 art baseline."
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 15,
+   "note": "Friendly M4 reference Entity; rebuilt through the Blender pixel pipeline (v3 2026-09-26, runtime v4 since the locomotion rework 2026-10-02)."
   },
   {
-   "label": "Mobs collide on MOB_MASK and stand through MobFooting",
+   "label": "Slime",
+   "kind": "entity",
+   "line": 15,
+   "note": "First hostile M6 reference Entity; rebuilt as Slime v3 (2026-09-26)."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 104,
+   "note": "Player character; both planted-feet variants sit behind a developer switch in the rework."
+  },
+  {
+   "label": "Mobs collide on MOB_MASK and stand via MobFooting",
    "kind": "decision",
    "line": 24,
-   "note": "User 2026-09-28: mob bodies collide with cliffs, solid props, players and solid structure pieces, never walkable ground; they stand on terrain and plates through one shared MobFooting probe; closed doors block, open doors pass."
+   "note": "User 2026-09-28: mob bodies collide with cliffs, solid props, players and solid pieces, never walkable ground; they stand on terrain and plates through one shared MobFooting probe. Closed doors block, open pass."
   },
   {
    "label": "Companion jumps to the player only beyond 30 m",
    "kind": "decision",
    "line": 30,
-   "note": "Amended 2026-10-01: blocked by a cliff or wall the companion waits 2 s and tries again."
+   "note": "Amended 2026-10-01; blocked by a cliff or wall it waits 2 s and tries again."
   },
   {
    "label": "World contact rule",
    "kind": "rule",
    "line": 32,
-   "note": "User 2026-10-01 (creatures plan section 8.2, work package 2, merged 2026-10-02): one ActorContact per mob body keeps it on the ground under it every physics step, also when a rift edit moves the ground."
+   "note": "User 2026-10-01: one ActorContact per mob body keeps it on the ground, also under rift edits; simulation only; the Ancient uses it too (no hops). Merged into main 2026-10-02."
   },
   {
-   "label": "Mob hops a rise of 0.4 m or more only where the way is free",
+   "label": "Mob hop at 0.4 m rise, fall at 0.4 m drop",
    "kind": "decision",
-   "line": 38,
-   "note": "A rise of 0.4 m or more that MobFooting lets it climb (about 1 m without a plate overhead): the body gathers 0.1 s and hops, only if test_move finds the way free; attack movement does not break off for a hop."
-  },
-  {
-   "label": "Drops of 0.4 m or more are fallen with gravity",
-   "kind": "decision",
-   "line": 42,
-   "note": "A body killed in the air comes down; smaller steps are eased by the sprite at 1.5 m/s."
+   "line": 37,
+   "note": "A rise of 0.4 m or more that MobFooting allows is hopped (0.1 s gather) only where test_move says free; a drop of 0.4 m or more is fallen; smaller steps are eased at 1.5 m/s."
   },
   {
    "label": "Mobs wade and trudge by the player's rule",
    "kind": "decision",
    "line": 44,
-   "note": "WorldGait speeds: lake shore 0.55, pond and lava 0.7, snow and swamp 0.85."
+   "note": "WorldGait: lake shore 0.55, pond and lava 0.7, snow and swamp 0.85."
   },
   {
-   "label": "Mobs and lava",
+   "label": "Lava handling per mob kind",
    "kind": "decision",
-   "line": 46,
-   "note": "Fragment mobs burn by their flame factor and stop at the edge unless immune; the Slime burns and keeps out, a flame slime burns at half (FLAME_LAVA_FACTOR); Moosling and Fadenfuchs keep out of lava but take no damage."
+   "line": 45,
+   "note": "Fragment mobs burn by flame factor and stop at the edge unless immune; Slime burns and keeps out (flame slime at half); Moosling and Fadenfuchs keep out but take no damage."
   },
   {
-   "label": "Terrain edits count every world_actors body by its real radius",
+   "label": "Terrain edits count every world actor by real body radius",
    "kind": "decision",
    "line": 50,
-   "note": "Every body in the group world_actors counts with its real body radius (player 0.32 m; before 0.35 m for every body, and the Ancient was not counted)."
+   "note": "All bodies in group world_actors count with their real radius (player 0.32 m); before: 0.35 m for every body and the Ancient was not counted."
   },
   {
-   "label": "Footfall weights of the fragment mobs",
-   "kind": "decision",
-   "line": 53,
-   "note": "Kiesel-Molch 0.8, Eisschnepfe 0.3, Glutkäfer 0.4."
-  },
-  {
-   "label": "Every ability is a blow resolved by WorldImpacts",
+   "label": "Abilities act on the world as blows",
    "kind": "rule",
    "line": 56,
-   "note": "User 2026-10-01, binding (work package 3, merged 2026-10-02): every ability of every actor is a blow resolved by WorldImpacts, also as gameplay."
+   "note": "User 2026-10-01, binding: every ability of every actor is a blow resolved by WorldImpacts, also as gameplay; props only rock, trees shed leaves, water and lava answer."
   },
   {
-   "label": "Only heavy blows dent the terrain, as the world actor",
+   "label": "Only heavy blows dent terrain, as the world actor",
    "kind": "decision",
    "line": 60,
-   "note": "Ancients and future big mobs dent the terrain permanently like rift edits via TerrainEditAuthority.WORLD_ACTOR (submit refuses the name, only host code uses submit_as_world, no cost, no yield); small mobs leave marks that regenerate."
-  },
-  {
-   "label": "Rift-core plots stay protected from the world actor",
-   "kind": "rule",
-   "line": 65,
-   "note": "The world actor touches no column of any rift-core plot, the player's own included (StructureAuthority.terrain_locked)."
-  },
-  {
-   "label": "Props only rock, trees shed leaves",
-   "kind": "decision",
-   "line": 67,
-   "note": "Nothing breaks."
-  },
-  {
-   "label": "The Ancient reacts to hits but has no health",
-   "kind": "decision",
-   "line": 69,
-   "note": "Flinch and stagger only; an Ancient's blows hit the player and every mob in reach (test stage only)."
+   "note": "Dents are permanent like rift edits via submit_as_world (no cost, no yield); no column of any rift-core plot is touched; small mobs leave regenerating marks."
   },
   {
    "label": "Player thrown back only by a hard blow",
    "kind": "decision",
    "line": 76,
-   "note": "Decided 2026-10-02: a push of 5 m/s or more (WorldImpacts.THROW_MIN_PUSH) gives the knockback status effect (0.3 s, with the knockback clip); a lighter blow nudges about 0.2 m (status nudge, 0.15 s), the hurt gesture stays, no knockback clip, cue or dust."
+   "note": "User 2026-10-02: a push of 5 m/s or more applies knockback 0.3 s; lighter blows apply quiet nudge 0.15 s (about 0.2 m)."
   },
   {
-   "label": "Mobs hold a blow while another creature stands in it",
+   "label": "Mobs do not strike each other on purpose (BlowHold)",
    "kind": "decision",
-   "line": 81,
-   "note": "Decided 2026-10-02 (BlowHold): a creature holds its blow, waits 0.6 s, then circles its target to the side away from whoever stands in the way (the slime hops round a narrow lane)."
+   "line": 82,
+   "note": "User 2026-10-02: a creature holds its blow while another stands in it, waits 0.6 s, then circles to the free side; the slime hops round a narrow lane."
   },
   {
-   "label": "A creature hit by anyone but the player flinches and resumes",
+   "label": "Hit by anyone but the player: flinch and resume",
    "kind": "decision",
    "line": 84,
-   "note": "Decided 2026-10-02: hurt clip, thrown back, then it goes on with what it was doing; only the player's blow turns a creature on the player."
+   "note": "User 2026-10-02: only the player's blow turns a creature on the player; fighting back against the attacker was offered and not chosen."
   },
   {
-   "label": "Creature hurt by another creature fights back",
-   "kind": "open_question",
-   "line": 86,
-   "note": "Fighting back against the attacker was offered and not chosen; it would be its own package."
-  },
-  {
-   "label": "Steady shots for captures via AncientStage.steady",
+   "label": "Steady shots for captures",
    "kind": "decision",
    "line": 88,
-   "note": "Decided 2026-10-02: AncientStage.steady(app) switches the view tremor off and takes the player out of the blows; in the game and on the stage tremor and knockback stay on."
+   "note": "AncientStage.steady switches view tremor off and takes the player out of the blows; in game and on stage tremor and knockback stay on."
   },
   {
    "label": "Locomotion rework package",
    "kind": "phase",
    "line": 92,
-   "note": "User 2026-10-02 (creatures plan section 8.2): Rifthollow and six existing mobs brought to the locomotion quality rule figure by figure, each in its own session; order: foundation and Moosling (done), Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime."
+   "note": "User 2026-10-02: Rifthollow and six mobs brought to the locomotion quality rule figure by figure; order Moosling (done), Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime."
   },
   {
-   "label": "Locomotion clip set valid for every figure",
+   "label": "Locomotion quality rule",
    "kind": "rule",
-   "line": 96,
-   "note": "A start out of the stance, a stop after the left and right strike, gait-change and curve clips to both sides; standing turns in 45 degree steps; in motion the facing changes only at a foot's strike, at most 45 degrees per step; review by browser compare page plus stride strips."
+   "line": 92,
+   "note": "Each gait has start, stop after left and right strike, gait-change and curve clips, 45 degree standing turns, facing changes only at a foot strike."
   },
   {
-   "label": "Mob body steps on with each pose",
+   "label": "Body of a mob steps on with each pose",
    "kind": "decision",
    "line": 100,
-   "note": "The body of a mob steps on with each pose (no gliding)."
+   "note": "No gliding between poses (user 2026-10-02)."
   },
   {
    "label": "Pivot per figure is asked, not a standard",
    "kind": "decision",
    "line": 101,
-   "note": "A walking figure stands on one pivot in every direction only where the user decides so for that figure (the Moosling does; user 2026-10-02)."
-  },
-  {
-   "label": "Open choices built switchable, losers deleted after the pick",
-   "kind": "decision",
-   "line": 103,
-   "note": "Open choices are built switchable and the losers deleted."
-  },
-  {
-   "label": "Step sound of small mobs decided per figure",
-   "kind": "decision",
-   "line": 103
+   "note": "A walking figure stands on one pivot in every direction only where the user decides so (the Moosling does), user 2026-10-02."
   },
   {
    "label": "Rifthollow planted-feet variants behind a developer switch",
    "kind": "decision",
    "line": 104,
-   "note": "Both planted-feet variants sit behind a developer switch and the user picks in the game; physics and input untouched."
+   "note": "Pose advance coupled to distance versus sprite pose-locked with free body; the user picks in the game; physics and input untouched."
   }
  ],
  "edges": [
   {
-   "from": "Entity is a serializable RefCounted domain parent",
+   "from": "Entity as serializable RefCounted domain parent",
    "to": "class:Entity",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 3
   },
   {
-   "from": "Player, mobs, NPCs, plants, resources are Entities with archetype components",
-   "to": "Entity is a serializable RefCounted domain parent",
+   "from": "Entities use only their archetype's enabled components",
+   "to": "Entity as serializable RefCounted domain parent",
    "relation": "part_of",
-   "confidence": "INFERRED",
+   "confidence": "EXTRACTED",
    "line": 5
   },
   {
    "from": "Every Entity has level 1-100 and a primary element",
-   "to": "Entity is a serializable RefCounted domain parent",
+   "to": "Entity as serializable RefCounted domain parent",
    "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 7
+   "confidence": "EXTRACTED",
+   "line": 8
   },
   {
-   "from": "Gameplay owns element state, shader colour is a projection",
+   "from": "Gameplay owns element state",
    "to": "Every Entity has level 1-100 and a primary element",
    "relation": "conceptually_related_to",
-   "confidence": "INFERRED",
-   "line": 9
-  },
-  {
-   "from": "One versioned element reaction matrix",
-   "to": "class:ElementMatrix",
-   "relation": "references",
    "confidence": "INFERRED",
    "line": 10
   },
   {
-   "from": "Persistent terrain reactions are explicit, bounded and allowlisted",
+   "from": "class:ElementMatrix",
+   "to": "One versioned element reaction matrix",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 11
+  },
+  {
+   "from": "Persistent terrain reactions are bounded and allowlisted",
    "to": "One versioned element reaction matrix",
    "relation": "conceptually_related_to",
    "confidence": "INFERRED",
    "line": 12
   },
   {
-   "from": "Moosling and Slime rebuilt through the Blender pixel pipeline",
-   "to": "Blender pixel pipeline",
+   "from": "Moosling",
+   "to": "class:Moosling",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 21
+   "line": 15
   },
   {
-   "from": "Moosling and Slime rebuilt through the Blender pixel pipeline",
-   "to": "Moosling",
+   "from": "Slime",
+   "to": "class:SlimeBrain",
    "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 20
+   "confidence": "INFERRED",
+   "line": 15
   },
   {
-   "from": "Moosling and Slime rebuilt through the Blender pixel pipeline",
-   "to": "Slime",
-   "relation": "references",
+   "from": "Moosling",
+   "to": "Entity as serializable RefCounted domain parent",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 20
+   "line": 15
   },
   {
-   "from": "class:MobFooting",
-   "to": "Mobs collide on MOB_MASK and stand through MobFooting",
+   "from": "Slime",
+   "to": "Entity as serializable RefCounted domain parent",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "class:PhysicsLayers",
+   "to": "Mobs collide on MOB_MASK and stand via MobFooting",
    "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 24
   },
   {
-   "from": "Mobs collide on MOB_MASK and stand through MobFooting",
-   "to": "class:PhysicsLayers",
-   "relation": "references",
+   "from": "class:MobFooting",
+   "to": "Mobs collide on MOB_MASK and stand via MobFooting",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 24
   },
   {
    "from": "Companion jumps to the player only beyond 30 m",
-   "to": "Moosling",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 30
-  },
-  {
-   "from": "Companion jumps to the player only beyond 30 m",
-   "to": "Mobs collide on MOB_MASK and stand through MobFooting",
+   "to": "Mobs collide on MOB_MASK and stand via MobFooting",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 30
@@ -309,7 +275,7 @@
    "to": "World contact rule",
    "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 35
+   "line": 32
   },
   {
    "from": "code:game/scripts/entities/contact/actor_contact.gd",
@@ -320,38 +286,31 @@
   },
   {
    "from": "World contact rule",
-   "to": "doc:Documentation/plan/creatures.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 32
-  },
-  {
-   "from": "World contact rule",
    "to": "doc:docs/pipeline/README.md",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 55
   },
   {
-   "from": "Mob hops a rise of 0.4 m or more only where the way is free",
-   "to": "World contact rule",
-   "relation": "part_of",
+   "from": "World contact rule",
+   "to": "doc:Documentation/plan/creatures.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "World contact rule",
+   "to": "class:MobFooting",
+   "relation": "requires",
    "confidence": "EXTRACTED",
    "line": 38
   },
   {
-   "from": "Mob hops a rise of 0.4 m or more only where the way is free",
-   "to": "class:MobFooting",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 39
-  },
-  {
-   "from": "Drops of 0.4 m or more are fallen with gravity",
+   "from": "Mob hop at 0.4 m rise, fall at 0.4 m drop",
    "to": "World contact rule",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 42
+   "line": 37
   },
   {
    "from": "Mobs wade and trudge by the player's rule",
@@ -361,155 +320,85 @@
    "line": 44
   },
   {
-   "from": "Mobs wade and trudge by the player's rule",
-   "to": "class:WorldGait",
-   "relation": "references",
+   "from": "class:WorldGait",
+   "to": "Mobs wade and trudge by the player's rule",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 44
   },
   {
-   "from": "Mobs and lava",
+   "from": "Lava handling per mob kind",
    "to": "World contact rule",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 46
+   "line": 45
   },
   {
-   "from": "Mobs and lava",
+   "from": "Lava handling per mob kind",
    "to": "class:DuskrootWorld",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 47
   },
   {
-   "from": "Mobs and lava",
-   "to": "Slime",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 46
-  },
-  {
-   "from": "Mobs and lava",
-   "to": "Moosling",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 48
-  },
-  {
-   "from": "Mobs and lava",
-   "to": "Fadenfuchs",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 48
-  },
-  {
-   "from": "Terrain edits count every world_actors body by its real radius",
+   "from": "Terrain edits count every world actor by real body radius",
    "to": "World contact rule",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 50
   },
   {
-   "from": "Footfall weights of the fragment mobs",
-   "to": "World contact rule",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 53
-  },
-  {
-   "from": "Footfall weights of the fragment mobs",
-   "to": "Kiesel-Molch",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 53
-  },
-  {
-   "from": "Footfall weights of the fragment mobs",
-   "to": "Eisschnepfe",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 54
-  },
-  {
-   "from": "Footfall weights of the fragment mobs",
-   "to": "Glutkäfer",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 54
-  },
-  {
    "from": "class:WorldImpacts",
-   "to": "Every ability is a blow resolved by WorldImpacts",
+   "to": "Abilities act on the world as blows",
    "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 57
   },
   {
    "from": "code:game/scripts/entities/contact/world_impacts.gd",
-   "to": "Every ability is a blow resolved by WorldImpacts",
+   "to": "Abilities act on the world as blows",
    "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 57
   },
   {
-   "from": "Every ability is a blow resolved by WorldImpacts",
+   "from": "Abilities act on the world as blows",
+   "to": "doc:Documentation/plan/creatures.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "Abilities act on the world as blows",
    "to": "World contact rule",
    "relation": "part_of",
    "confidence": "INFERRED",
    "line": 56
   },
   {
-   "from": "Every ability is a blow resolved by WorldImpacts",
-   "to": "doc:docs/pipeline/README.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 75
-  },
-  {
-   "from": "Only heavy blows dent the terrain, as the world actor",
-   "to": "Every ability is a blow resolved by WorldImpacts",
+   "from": "Only heavy blows dent terrain, as the world actor",
+   "to": "Abilities act on the world as blows",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 60
   },
   {
-   "from": "Only heavy blows dent the terrain, as the world actor",
+   "from": "Only heavy blows dent terrain, as the world actor",
    "to": "class:TerrainEditAuthority",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 62
   },
   {
-   "from": "Rift-core plots stay protected from the world actor",
-   "to": "Only heavy blows dent the terrain, as the world actor",
-   "relation": "part_of",
+   "from": "Only heavy blows dent terrain, as the world actor",
+   "to": "class:StructureAuthority",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 65
   },
   {
-   "from": "Rift-core plots stay protected from the world actor",
-   "to": "class:StructureAuthority",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 66
-  },
-  {
-   "from": "Props only rock, trees shed leaves",
-   "to": "Every ability is a blow resolved by WorldImpacts",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 67
-  },
-  {
-   "from": "The Ancient reacts to hits but has no health",
-   "to": "Every ability is a blow resolved by WorldImpacts",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 69
-  },
-  {
    "from": "Player thrown back only by a hard blow",
-   "to": "Every ability is a blow resolved by WorldImpacts",
+   "to": "Abilities act on the world as blows",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 76
@@ -522,44 +411,37 @@
    "line": 78
   },
   {
-   "from": "class:BlowHold",
-   "to": "Mobs hold a blow while another creature stands in it",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 81
-  },
-  {
-   "from": "Mobs hold a blow while another creature stands in it",
-   "to": "Every ability is a blow resolved by WorldImpacts",
+   "from": "Mobs do not strike each other on purpose (BlowHold)",
+   "to": "Abilities act on the world as blows",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 81
+   "line": 82
   },
   {
-   "from": "A creature hit by anyone but the player flinches and resumes",
-   "to": "Every ability is a blow resolved by WorldImpacts",
+   "from": "class:BlowHold",
+   "to": "Mobs do not strike each other on purpose (BlowHold)",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 82
+  },
+  {
+   "from": "Hit by anyone but the player: flinch and resume",
+   "to": "Abilities act on the world as blows",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 84
   },
   {
-   "from": "Creature hurt by another creature fights back",
-   "to": "A creature hit by anyone but the player flinches and resumes",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 86
-  },
-  {
-   "from": "Steady shots for captures via AncientStage.steady",
-   "to": "class:AncientStage",
-   "relation": "references",
+   "from": "Steady shots for captures",
+   "to": "Abilities act on the world as blows",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 88
   },
   {
-   "from": "Steady shots for captures via AncientStage.steady",
-   "to": "Every ability is a blow resolved by WorldImpacts",
-   "relation": "part_of",
+   "from": "Steady shots for captures",
+   "to": "class:AncientStage",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 88
   },
@@ -567,8 +449,22 @@
    "from": "Locomotion rework package",
    "to": "Locomotion quality rule",
    "relation": "implements",
-   "confidence": "INFERRED",
-   "line": 92
+   "confidence": "EXTRACTED",
+   "line": 93
+  },
+  {
+   "from": "Locomotion rework package",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 95
+  },
+  {
+   "from": "Locomotion rework package",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 95
   },
   {
    "from": "Locomotion rework package",
@@ -578,14 +474,7 @@
    "line": 106
   },
   {
-   "from": "Locomotion clip set valid for every figure",
-   "to": "Locomotion rework package",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 96
-  },
-  {
-   "from": "Mob body steps on with each pose",
+   "from": "Body of a mob steps on with each pose",
    "to": "Locomotion rework package",
    "relation": "part_of",
    "confidence": "EXTRACTED",
@@ -597,27 +486,6 @@
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 101
-  },
-  {
-   "from": "Pivot per figure is asked, not a standard",
-   "to": "Moosling",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 101
-  },
-  {
-   "from": "Open choices built switchable, losers deleted after the pick",
-   "to": "Locomotion rework package",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 103
-  },
-  {
-   "from": "Step sound of small mobs decided per figure",
-   "to": "Locomotion rework package",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 103
   },
   {
    "from": "Rifthollow planted-feet variants behind a developer switch",

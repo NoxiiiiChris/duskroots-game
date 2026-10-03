@@ -1,73 +1,85 @@
 {
  "source": "Documentation/domains/art-and-presentation/prop-and-ground-decisions.md",
- "sha256": "95f1b03dec4cc7ccb0f6bbf0e4541cdbe5ee2e11e495b1afe47d1dcae371f49b",
- "summary": "Binding user decisions on world props and ground cover: the C+ prop look, the standing-cover rule per biome, mobs and structures in the cover, the seat check for props, and size/projection rules checked against the player.",
+ "sha256": "3313824d0d0c6739b48965d2f35804a04e5c4ed45fc36485a9358774c6ea7417",
+ "summary": "Binding user decisions on world props (look, seating, trees, ruins, groves), standing ground cover per biome, and prop and creature sizes.",
  "nodes": [
   {
    "label": "Binding prop look C+",
    "kind": "decision",
    "line": 8,
-   "note": "All world props follow one look: world pixel art at 24 px per metre, hand-drawn feel, five-tone ramps, navy outline (user 2026-09-27); every 2D pack prop removed the same day."
+   "note": "All world props follow one look: 24 px per metre world pixel art, material colour clusters, hard five-tone ramps, navy outline (user 2026-09-27)."
   },
   {
-   "label": "Props are scaled uniformly only, never randomly at scatter time",
+   "label": "Props scaled uniformly only, never randomly at scatter time",
    "kind": "rule",
-   "line": 8,
+   "line": 18,
    "note": "Keeps the pixel grid at 24 px/m."
   },
   {
-   "label": "Props and creatures stand in the ground cover, no decal on top",
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 21,
+   "note": "Props are rendered through tools/blender_pixel/props/world_props.py."
+  },
+  {
+   "label": "Standing ground cover: props stand in the grass",
    "kind": "rule",
    "line": 27,
-   "note": "Feet and bases are really covered by the grass; no double overlay; digging or dissolving leaves the biome's bare ground (user 2026-09-28, binding)."
+   "note": "Creatures and props stand IN the cover (feet and bases covered), no flat decal on top, bending grass, light stepped wind (user 2026-09-28, binding)."
+  },
+  {
+   "label": "Swamp ground cover: cattail reeds",
+   "kind": "decision",
+   "line": 46,
+   "note": "Look B: olive sedge tufts with cattail clumps; wet patches stay free (user 2026-09-29)."
   },
   {
    "label": "Free spots where water lies in every biome",
    "kind": "rule",
-   "line": 46,
-   "note": "Ponds and puddles carry no cover in any biome; reeds reach to the edge; props on free ground keep a tussock round the foot (user 2026-09-29, binding)."
+   "line": 51,
+   "note": "Ponds and puddles carry no cover in any biome, the cover reaches right to their edge (user 2026-09-29, binding for every biome)."
   },
   {
-   "label": "Swamp cover: cattail reeds, look B",
-   "kind": "decision",
-   "line": 46,
-   "note": "Olive sedge tufts with cattail clumps 0.8-1.0 m; wet tones stay free plus about 12 % clearings (user 2026-09-29)."
+   "label": "Tussock round a prop's foot on free ground",
+   "kind": "rule",
+   "line": 57,
+   "note": "A prop on free ground keeps a tussock round its foot so nothing stands pasted on bare ground."
   },
   {
-   "label": "Magic cover: violet grass with pale glowing tips, look C",
+   "label": "Magic ground cover: violet grass with glowing tips",
    "kind": "decision",
    "line": 66,
-   "note": "Violet grass, glowing joints kept free, glowing tips on about one tuft in eight; built before the generator makes magic ground (user 2026-09-29)."
+   "note": "Look C: violet grass, rift joints kept free, pale glowing tips on about one tuft in eight. Built before the generator makes magic ground."
   },
   {
-   "label": "Snow cover: continuous layer, tracks drift shut in 30 s",
+   "label": "Snow: a continuous layer with hills and tracks",
    "kind": "decision",
    "line": 84,
-   "note": "One fractal-noise layer, hills up to ~0.4 m, feet sink in, tracks drift shut in 30 s, look C (user 2026-09-29)."
+   "note": "One continuous natural snow layer (hills up to ~0.4 m), tracks drift shut in 30 s, landing crater, snow dust (user 2026-09-29)."
   },
   {
-   "label": "Desert cover: thin sand, shallow prints, sparse dry tufts",
+   "label": "Desert: thin sand, shallow prints, sparse dry tufts",
    "kind": "decision",
    "line": 99,
-   "note": "Look A: ~5 cm sand layer, prints drift shut in 30 s; deeper drifts rejected because the body walks on terrain (user 2026-09-29)."
+   "note": "Look A: ~5 cm sand layer, prints drift shut in 30 s; deeper drifts rejected because the body walks on the terrain (user 2026-09-29)."
   },
   {
-   "label": "Stone cover: moss follows painted moss, gravel in the joints",
+   "label": "Stone cover: moss on the moss, gravel in the joints",
    "kind": "decision",
    "line": 111,
-   "note": "Look A, stiff plus grains, hard ground with no prints; moss is a world-noise field, gravel in scree patches (user 2026-09-29)."
+   "note": "Moss follows the painted moss as a world-noise field, gravel in joints and scree patches; stiff ground, no prints (user 2026-09-29)."
   },
   {
-   "label": "Ash fields cover: slag with embers and charred scrub on a thin ash layer",
+   "label": "Ash fields: slag, embers and charred scrub",
    "kind": "decision",
    "line": 129,
-   "note": "A thin ash layer takes shallow prints like sand; glowing cracks and rock next to lava stay bare (user 2026-10-01)."
+   "note": "Slag with embers plus charred scrub on a thin ash layer with footprints; glowing cracks stay cut out (user 2026-10-01)."
   },
   {
-   "label": "Every mob leaves prints and sinks at most a quarter of its height",
+   "label": "Every mob leaves prints and pushes the cover",
    "kind": "rule",
    "line": 139,
-   "note": "Binding for all mobs incl. future: prints in snow and sand, pushes the cover, sinks at most a quarter of its height, slime a tenth (user 2026-09-30)."
+   "note": "All mobs, present and future, leave prints and push the cover like the player; creatures sink at most a quarter of their height, the slime a tenth (user 2026-09-30, binding)."
   },
   {
    "label": "No cover through structures",
@@ -79,418 +91,589 @@
    "label": "No cover through a world prop's paving",
    "kind": "rule",
    "line": 159,
-   "note": "Extends the structures rule to paving such as the rune gate plaza; the layer ends one grid step outside (2026-10-02)."
+   "note": "Extends the structures rule to a prop's paving (ruin plaza): no tufts, no prints, layer ends one grid step outside (user 2026-10-02)."
   },
   {
-   "label": "Open: look of the hollow round the rune gate plaza in deep snow",
-   "kind": "open_question",
-   "line": 168,
-   "note": "Shown to the user by the world props session; not approved yet."
-  },
-  {
-   "label": "Props sit in the ground (seat check)",
+   "label": "Props sit in the ground: the seat check",
    "kind": "rule",
    "line": 171,
-   "note": "A prop's base lies in the ground; measured by contour_seat.py as seated, check or hangs; new low props must be seated on every turn and cap; stone pebbles stay as approved (user-approved 2026-10-02)."
+   "note": "A prop's base lies in the ground; measured by contour_seat.py (seated / check / hangs). New low props must be seated on every turn and cap (user 2026-10-02)."
   },
   {
-   "label": "Rubble blocks are rooted, not sunk",
+   "label": "Old hanging rocks are seated",
    "kind": "decision",
-   "line": 189,
-   "note": "Each rubble block is modelled deeper than its height, tilted about its ground point and cut at the ground line; sinking them buried the small chunks. Result: all 140 sprites seated (2026-10-02)."
+   "line": 205,
+   "note": "17 sprites from seven rock models re-rendered with a seat step (SEAT_MIN_M, SEAT_ROOT_M); new reviewed versions with dated backup (user 2026-10-02)."
   },
   {
-   "label": "Seat the 17 hanging rock sprites as new reviewed versions",
+   "label": "Berry bush replaces bp_bush_44",
    "kind": "decision",
-   "line": 199,
-   "note": "User decision 2026-10-02: seat the 17 existing hanging sprites in A4.9 (props queue) as new reviewed versions of approved art with a dated backup, never overwritten in place."
+   "line": 268,
+   "note": "bp_bush_44 removed completely, replaced by a self-modelled berry bush (user 2026-10-02)."
   },
   {
-   "label": "Props show at their rendered size",
+   "label": "Tree rework scope",
+   "kind": "decision",
+   "line": 304,
+   "note": "Keep 06, 07, 11-14, 19; re-render 00-04, 08-10, 17, 18; new models for 05, 15, 16; own Blender models, no polygon limit (user 2026-10-02)."
+  },
+  {
+   "label": "Tree look: clear broadleaf clumps, calm conifers",
+   "kind": "decision",
+   "line": 332,
+   "note": "Broadleaf: light-on-top clumps with dark gaps, upper-left to lower-right gradient; conifers: calmer variant skipping the bark rule (user 2026-10-02)."
+  },
+  {
+   "label": "Three turns per tree model, never mirrored",
+   "kind": "decision",
+   "line": 391,
+   "note": "Self-modelled trees render at 0, 120 and 240 degrees, each its own sprite (user 2026-10-02)."
+  },
+  {
+   "label": "Old GLB trees stay unturned and mirrored",
+   "kind": "decision",
+   "line": 400,
+   "note": "The remaining GLB trees are front-only relief models; they stay as is, forest variety comes from the 17 self-modelled models (user 2026-10-02)."
+  },
+  {
+   "label": "Woodland set",
+   "kind": "asset",
+   "line": 432,
+   "note": "17 self-modelled tree, stump and berry bush models, 51 sprites, prop set prefix wood_; merged into main 2026-10-02; status review."
+  },
+  {
+   "label": "Tree and bush scatter weights share the pack sums",
+   "kind": "decision",
+   "line": 507,
+   "note": "world_props.share_pack_weights keeps each biome's tree and bush weight sums equal to the pack's, so density stays and only the mix changes."
+  },
+  {
+   "label": "Forest composition: groves",
+   "kind": "decision",
+   "line": 549,
+   "note": "Main-layer trees stand in groves with clearings from a seeded noise field; medium groves in forest, small groups in meadow biomes, desert and ash scattered (user 2026-10-03). Built, not merged."
+  },
+  {
+   "label": "Groves only in new worlds (generator version 4)",
+   "kind": "decision",
+   "line": 568,
+   "note": "Groves are active only when WorldDescriptor.GENERATOR_VERSION >= 4; dormant until the A4.8 branch merges; existing worlds keep their old scatter bit-identically."
+  },
+  {
+   "label": "One main species per stand",
+   "kind": "decision",
+   "line": 563,
+   "note": "Each stand has one leading model (70 % of its trees); the rest are any tree of the biome."
+  },
+  {
+   "label": "World props batch 1",
+   "kind": "phase",
+   "line": 623,
+   "note": "Ruins (pillar kit, arch, rune gate with plaza, walls) and nature fillers, self-modelled, max 10,000 triangles each; merged into main 2026-10-02."
+  },
+  {
+   "label": "Ruins are protected",
    "kind": "rule",
-   "line": 211,
-   "note": "A prop quad's texel rows stand pixel_size / cos(elevation) tall so texels are square on screen (WorldPropScatter.row_metres); wind shader, nests and rim tufts use the same rows (user 2026-09-29)."
+   "line": 696,
+   "note": "Category ruin yields no matter and every piece blocks terrain edits under its foot; scattered props keep clear of ruins."
   },
   {
-   "label": "Rifthollow reads as a 1.75 m figure: frame 3.4 m",
-   "kind": "decision",
-   "line": 219,
-   "note": "One 192 px frame is 3.4 m; camera zoom default 21 (range 14.5-24, step 1.2); locomotion cycle metres scale with it (user 2026-09-29)."
-  },
-  {
-   "label": "Model every new prop, piece and creature at real metric size",
+   "label": "Wide ruin pieces never stand with their narrow end to the camera",
    "kind": "rule",
-   "line": 226,
-   "note": "Check it on the prop stage against the player; on-screen factor within 1 +/- 0.15."
+   "line": 661,
+   "note": "Their 90 degree sprites stay in stock but are not placed (user 2026-10-02)."
   },
   {
-   "label": "Furniture sizes: bed on four posts, floor lamp 1.5 m",
+   "label": "Every biome gets its ruin cap and cover density",
+   "kind": "rule",
+   "line": 665,
+   "note": "The BIOMES table names each biome's ruin_cap and cover_density; a build is refused without them, so biomes generated later get fitting props (user 2026-10-02)."
+  },
+  {
+   "label": "Rune gate is decoration and the place of later rift sites",
    "kind": "decision",
-   "line": 231,
-   "note": "Mattress top 0.35 m for the approved sleep clips (A4.5, 2026-09-29)."
+   "line": 705,
+   "note": "The gate has no function; a portal that does something is gameplay and stays the user's decision; Ancients stay teased only."
   },
   {
-   "label": "Creature sizes beside the player",
+   "label": "Paving is bare stone for the feet",
+   "kind": "rule",
+   "line": 719,
+   "note": "On a ruin plaza steps sound like stone, the puff is stone dust, and paving is never trudged (user 2026-10-02)."
+  },
+  {
+   "label": "Crystal rocks in the ash fields take the flame element",
    "kind": "decision",
-   "line": 236,
-   "note": "Fox ~0.9 m (juvenile 0.63 m), moosling ~0.9 m, slimes 0.5 / 0.7 / 1.0 m; sprites stand square like props (user 2026-09-29)."
+   "line": 418,
+   "note": "Applied with the props queue's next reviewed rock build; BIOME_FORCE carries ash: flame (user 2026-10-02)."
   },
   {
-   "label": "Creatures wander slower, only the calm pace follows size",
-   "kind": "decision",
-   "line": 240,
-   "note": "Fox 0.75 to 0.3 m/s, moosling 1.1 to 0.58 m/s; flee, pounce, catch-up, follow and slime hops stay; walk cycles rescaled so feet stay planted."
+   "label": "Props show at their rendered size, texels square on screen",
+   "kind": "rule",
+   "line": 746,
+   "note": "A prop quad's texel rows stand pixel_size / cos(elevation) tall (WorldPropScatter.row_metres), so texels are square on screen (user 2026-09-29)."
   },
   {
-   "label": "Creature body follows size",
-   "kind": "decision",
-   "line": 248,
-   "note": "Collision capsules, sprite depth radius, grass push and trail, contact shadows, ledge guard and taming prompt follow size; each slime class has its own body."
-  },
-  {
-   "label": "Slime lunge contact follows the body radii",
-   "kind": "decision",
-   "line": 251,
-   "note": "Touches at both body radii plus 0.27 m; attack start, sensing, leash and follow distances stay (user: keep)."
-  },
-  {
-   "label": "Player attacks reach from the target's edge",
-   "kind": "decision",
-   "line": 256,
-   "note": "Punch reaches 1.04 m and rift slash 1.94 m beyond a slime's body; smaller slimes are hit from closer."
-  },
-  {
-   "label": "Creatures keep finer texels until the A7 re-render",
-   "kind": "decision",
-   "line": 259,
-   "note": "Fox and moosling have about 2x the player's texel density; A7 re-renders them at the player's density with longer strides."
-  },
-  {
-   "label": "Swamp lake banks become mud with reeds",
-   "kind": "decision",
-   "line": 80,
-   "note": "Instead of beach sand; built by the A4.7 terrain session (user approved)."
-  },
-  {
-   "label": "Volcano",
-   "kind": "entity",
-   "line": 78,
-   "note": "A new biome still to build; reference is the ash beetle and the fantasy biome style sheet; cover order: snow, desert, stone, then volcano."
-  },
-  {
-   "label": "Magic biome",
-   "kind": "entity",
-   "line": 66,
-   "note": "The world does not generate the magic biome yet; its cover is reviewed on a stage."
-  },
-  {
-   "label": "Ash fields",
-   "kind": "entity",
-   "line": 129,
-   "note": "Biome part with ash ground, lava and glowing cracks."
+   "label": "New props and creatures are checked on the prop stage against the player",
+   "kind": "rule",
+   "line": 760,
+   "note": "Model at real metric size, report on-screen factor within 1 +- 0.15 (artifacts/prop-stage/<tag>_sizes.txt)."
   },
   {
    "label": "Rifthollow",
    "kind": "entity",
-   "line": 219,
-   "note": "Player character, sized as a ~1.75 m figure."
+   "line": 757,
+   "note": "Reads as a ~1.75 m figure: one 192 px frame is 3.4 m, camera zoom default 21."
   },
   {
-   "label": "Moosling",
-   "kind": "entity",
-   "line": 236,
-   "note": "Creature, ~0.9 m beside the player."
+   "label": "Creature sizes and slower wander",
+   "kind": "decision",
+   "line": 771,
+   "note": "Fox ~0.9 m, moosling ~0.9 m, slimes 0.5/0.7/1.0 m; only the calm pace follows the size; bodies, contact and reach follow size (user 2026-09-29)."
   },
   {
-   "label": "Fadenfuchs",
-   "kind": "entity",
-   "line": 236,
-   "note": "The fox creature, ~0.9 m (juvenile 0.63 m)."
+   "label": "Open: bp_rock_05_bare stone cover check re-run",
+   "kind": "open_question",
+   "line": 261,
+   "note": "0 % foot looks like a measuring fault; a re-run needs a game start the user has not released."
   },
   {
-   "label": "Slime",
-   "kind": "entity",
-   "line": 237,
-   "note": "Creature in three size classes 0.5 / 0.7 / 1.0 m."
+   "label": "Open: look of the new trees and berry bush cover checks in the game",
+   "kind": "open_question",
+   "line": 532,
+   "note": "The woodland set has not been seen in the game; needs game starts the user has not released."
   },
   {
-   "label": "Phase A7",
-   "kind": "phase",
-   "line": 259,
-   "note": "Creatures phase; re-renders creatures at the player's texel density."
-  },
-  {
-   "label": "Phase A4.7",
-   "kind": "phase",
-   "line": 80,
-   "note": "Terrain v6 phase."
+   "label": "Open: basalt and slag props, rock recolour, plants for bare biomes",
+   "kind": "open_question",
+   "line": 619,
+   "note": "Next in the props queue, mockups first; rocks recolour to the ruins' stone and plants for stone, snow, desert and ash are follow-up packages."
   },
   {
    "label": "Phase A4.9",
    "kind": "phase",
    "line": 201,
-   "note": "Magic and ash biomes phase; props queue."
+   "note": "Props queue: seating the old rocks was assigned here (user 2026-10-02)."
+  },
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 569,
+   "note": "The world format that raises the generator version."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 795,
+   "note": "Re-renders the creatures at the player's density with longer strides."
   }
  ],
  "edges": [
+  {
+   "from": "Props scaled uniformly only, never randomly at scatter time",
+   "to": "Binding prop look C+",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
   {
    "from": "code:tools/blender_pixel/props/world_props.py",
    "to": "Binding prop look C+",
    "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 8
+   "line": 20
   },
   {
-   "from": "Props are scaled uniformly only, never randomly at scatter time",
+   "from": "Blender pixel pipeline",
    "to": "Binding prop look C+",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 8
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 20
   },
   {
-   "from": "Swamp cover: cattail reeds, look B",
-   "to": "Props and creatures stand in the ground cover, no decal on top",
+   "from": "Standing ground cover: props stand in the grass",
+   "to": "class:GroundCover",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 27
+  },
+  {
+   "from": "Swamp ground cover: cattail reeds",
+   "to": "Standing ground cover: props stand in the grass",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 46
   },
   {
-   "from": "Free spots where water lies in every biome",
-   "to": "Props and creatures stand in the ground cover, no decal on top",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 46
-  },
-  {
-   "from": "Magic cover: violet grass with pale glowing tips, look C",
-   "to": "Props and creatures stand in the ground cover, no decal on top",
+   "from": "Magic ground cover: violet grass with glowing tips",
+   "to": "Standing ground cover: props stand in the grass",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 66
   },
   {
-   "from": "Magic cover: violet grass with pale glowing tips, look C",
-   "to": "Magic biome",
+   "from": "Snow: a continuous layer with hills and tracks",
+   "to": "Standing ground cover: props stand in the grass",
    "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 66
-  },
-  {
-   "from": "Snow cover: continuous layer, tracks drift shut in 30 s",
-   "to": "Props and creatures stand in the ground cover, no decal on top",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
+   "confidence": "INFERRED",
    "line": 84
   },
   {
-   "from": "Desert cover: thin sand, shallow prints, sparse dry tufts",
-   "to": "Props and creatures stand in the ground cover, no decal on top",
+   "from": "Desert: thin sand, shallow prints, sparse dry tufts",
+   "to": "Standing ground cover: props stand in the grass",
    "relation": "part_of",
-   "confidence": "EXTRACTED",
+   "confidence": "INFERRED",
    "line": 99
   },
   {
-   "from": "Stone cover: moss follows painted moss, gravel in the joints",
-   "to": "Props and creatures stand in the ground cover, no decal on top",
+   "from": "Stone cover: moss on the moss, gravel in the joints",
+   "to": "Standing ground cover: props stand in the grass",
    "relation": "part_of",
-   "confidence": "EXTRACTED",
+   "confidence": "INFERRED",
    "line": 111
   },
   {
-   "from": "Ash fields cover: slag with embers and charred scrub on a thin ash layer",
-   "to": "Props and creatures stand in the ground cover, no decal on top",
+   "from": "Ash fields: slag, embers and charred scrub",
+   "to": "Standing ground cover: props stand in the grass",
    "relation": "part_of",
    "confidence": "INFERRED",
    "line": 129
   },
   {
-   "from": "Ash fields cover: slag with embers and charred scrub on a thin ash layer",
-   "to": "Ash fields",
+   "from": "Free spots where water lies in every biome",
+   "to": "Swamp ground cover: cattail reeds",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 129
+   "line": 51
   },
   {
-   "from": "Ash fields cover: slag with embers and charred scrub on a thin ash layer",
-   "to": "Phase A4.9",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 129
-  },
-  {
-   "from": "Every mob leaves prints and sinks at most a quarter of its height",
-   "to": "Props and creatures stand in the ground cover, no decal on top",
+   "from": "Tussock round a prop's foot on free ground",
+   "to": "Swamp ground cover: cattail reeds",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 139
+   "line": 57
   },
   {
-   "from": "Every mob leaves prints and sinks at most a quarter of its height",
-   "to": "Slime",
+   "from": "Every mob leaves prints and pushes the cover",
+   "to": "class:GroundCoverField",
    "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 147
-  },
-  {
-   "from": "No cover through structures",
-   "to": "Props and creatures stand in the ground cover, no decal on top",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 151
+   "confidence": "INFERRED",
+   "line": 139
   },
   {
    "from": "No cover through a world prop's paving",
    "to": "No cover through structures",
-   "relation": "part_of",
+   "relation": "conceptually_related_to",
    "confidence": "EXTRACTED",
    "line": 159
   },
   {
-   "from": "code:game/tests/capture_cover_mobs.gd",
-   "to": "No cover through a world prop's paving",
+   "from": "No cover through a world prop's paving",
+   "to": "class:GroundCoverProps",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 167
+   "line": 709
   },
   {
-   "from": "Open: look of the hollow round the rune gate plaza in deep snow",
-   "to": "No cover through a world prop's paving",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 168
-  },
-  {
-   "from": "Props sit in the ground (seat check)",
+   "from": "Props sit in the ground: the seat check",
    "to": "code:tools/blender_pixel/props/contour_seat.py",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 182
   },
   {
-   "from": "Props sit in the ground (seat check)",
-   "to": "Stone cover: moss follows painted moss, gravel in the joints",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 180
-  },
-  {
-   "from": "Rubble blocks are rooted, not sunk",
-   "to": "Props sit in the ground (seat check)",
+   "from": "Old hanging rocks are seated",
+   "to": "Props sit in the ground: the seat check",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 189
+   "line": 205
   },
   {
-   "from": "Props sit in the ground (seat check)",
-   "to": "Seat the 17 hanging rock sprites as new reviewed versions",
-   "relation": "rationale_for",
-   "confidence": "EXTRACTED",
-   "line": 199
-  },
-  {
-   "from": "Seat the 17 hanging rock sprites as new reviewed versions",
+   "from": "Old hanging rocks are seated",
    "to": "Phase A4.9",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 201
   },
   {
-   "from": "Props show at their rendered size",
+   "from": "Old hanging rocks are seated",
+   "to": "code:tools/blender_pixel/props/world_props.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 226
+  },
+  {
+   "from": "Berry bush replaces bp_bush_44",
+   "to": "Woodland set",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 276
+  },
+  {
+   "from": "Tree rework scope",
+   "to": "Phase A4.9",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 294
+  },
+  {
+   "from": "Tree look: clear broadleaf clumps, calm conifers",
+   "to": "code:tools/blender_pixel/props/tree_look.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 348
+  },
+  {
+   "from": "Tree look: clear broadleaf clumps, calm conifers",
+   "to": "Tree rework scope",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 332
+  },
+  {
+   "from": "Three turns per tree model, never mirrored",
+   "to": "Woodland set",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 441
+  },
+  {
+   "from": "Old GLB trees stay unturned and mirrored",
+   "to": "Three turns per tree model, never mirrored",
+   "relation": "rationale_for",
+   "confidence": "INFERRED",
+   "line": 400
+  },
+  {
+   "from": "Woodland set",
+   "to": "Tree rework scope",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 406
+  },
+  {
+   "from": "Woodland set",
+   "to": "code:tools/blender_pixel/props/tree_props.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 471
+  },
+  {
+   "from": "Tree and bush scatter weights share the pack sums",
+   "to": "Woodland set",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 507
+  },
+  {
+   "from": "Tree and bush scatter weights share the pack sums",
+   "to": "code:tools/blender_pixel/props/world_props.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 507
+  },
+  {
+   "from": "Forest composition: groves",
+   "to": "Tree rework scope",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 549
+  },
+  {
+   "from": "Forest composition: groves",
+   "to": "class:WorldGroves",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 586
+  },
+  {
+   "from": "Forest composition: groves",
    "to": "class:WorldPropScatter",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 215
+   "line": 591
   },
   {
-   "from": "Rifthollow reads as a 1.75 m figure: frame 3.4 m",
-   "to": "Rifthollow",
+   "from": "Forest composition: groves",
+   "to": "class:WorldPropCatalog",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 219
+   "line": 595
   },
   {
-   "from": "Rifthollow reads as a 1.75 m figure: frame 3.4 m",
-   "to": "code:tools/blender_pixel/godot_export.py",
+   "from": "Forest composition: groves",
+   "to": "code:tools/tile_pack/catalog.py",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 220
+   "line": 580
   },
   {
-   "from": "Model every new prop, piece and creature at real metric size",
-   "to": "code:game/tests/capture_prop_stage.gd",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 207
-  },
-  {
-   "from": "Creature sizes beside the player",
-   "to": "Fadenfuchs",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 236
-  },
-  {
-   "from": "Creature sizes beside the player",
-   "to": "Moosling",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 236
-  },
-  {
-   "from": "Creature sizes beside the player",
-   "to": "Slime",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 236
-  },
-  {
-   "from": "Creatures wander slower, only the calm pace follows size",
-   "to": "Creature sizes beside the player",
+   "from": "One main species per stand",
+   "to": "Forest composition: groves",
    "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 563
+  },
+  {
+   "from": "Groves only in new worlds (generator version 4)",
+   "to": "Forest composition: groves",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 568
+  },
+  {
+   "from": "Groves only in new worlds (generator version 4)",
+   "to": "class:WorldDescriptor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 569
+  },
+  {
+   "from": "Groves only in new worlds (generator version 4)",
+   "to": "class:WorldGroves",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 569
+  },
+  {
+   "from": "Groves only in new worlds (generator version 4)",
+   "to": "Phase A4.8",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 570
+  },
+  {
+   "from": "Ruins are protected",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 696
+  },
+  {
+   "from": "Wide ruin pieces never stand with their narrow end to the camera",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 661
+  },
+  {
+   "from": "Every biome gets its ruin cap and cover density",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 665
+  },
+  {
+   "from": "Every biome gets its ruin cap and cover density",
+   "to": "class:WorldPropCatalog",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 677
+  },
+  {
+   "from": "Every biome gets its ruin cap and cover density",
+   "to": "class:RuinSites",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 678
+  },
+  {
+   "from": "Rune gate is decoration and the place of later rift sites",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 705
+  },
+  {
+   "from": "Paving is bare stone for the feet",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 708
+  },
+  {
+   "from": "Paving is bare stone for the feet",
+   "to": "class:GroundSurface",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 714
+  },
+  {
+   "from": "Paving is bare stone for the feet",
+   "to": "class:Footfalls",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 720
+  },
+  {
+   "from": "Paving is bare stone for the feet",
+   "to": "class:WorldGait",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 722
+  },
+  {
+   "from": "World props batch 1",
+   "to": "class:RuinSites",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 730
+  },
+  {
+   "from": "Crystal rocks in the ash fields take the flame element",
+   "to": "Ash fields: slag, embers and charred scrub",
+   "relation": "conceptually_related_to",
    "confidence": "INFERRED",
-   "line": 240
+   "line": 418
   },
   {
-   "from": "Creature body follows size",
-   "to": "Creature sizes beside the player",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 248
-  },
-  {
-   "from": "Creature body follows size",
-   "to": "class:GroundCoverField",
+   "from": "Props show at their rendered size, texels square on screen",
+   "to": "class:WorldPropScatter",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 249
+   "line": 749
   },
   {
-   "from": "Slime lunge contact follows the body radii",
-   "to": "Creature body follows size",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 251
-  },
-  {
-   "from": "Creatures keep finer texels until the A7 re-render",
-   "to": "Phase A7",
+   "from": "New props and creatures are checked on the prop stage against the player",
+   "to": "Props show at their rendered size, texels square on screen",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 259
+   "line": 760
   },
   {
-   "from": "Swamp lake banks become mud with reeds",
-   "to": "Phase A4.7",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 82
-  },
-  {
-   "from": "Volcano",
-   "to": "Ash fields",
+   "from": "Rifthollow",
+   "to": "Props show at their rendered size, texels square on screen",
    "relation": "conceptually_related_to",
    "confidence": "EXTRACTED",
-   "line": 79
+   "line": 757
+  },
+  {
+   "from": "Creature sizes and slower wander",
+   "to": "Phase A7",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 795
+  },
+  {
+   "from": "Open: bp_rock_05_bare stone cover check re-run",
+   "to": "Stone cover: moss on the moss, gravel in the joints",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 257
+  },
+  {
+   "from": "Open: look of the new trees and berry bush cover checks in the game",
+   "to": "Woodland set",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 532
+  },
+  {
+   "from": "Open: basalt and slag props, rock recolour, plants for bare biomes",
+   "to": "Phase A4.9",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 619
   }
  ]
 }

@@ -1,0 +1,174 @@
+{
+  "objects": [
+    {
+      "id": "woodland_conifer_slim_a",
+      "size": [
+        3.238,
+        3.174,
+        8.086
+      ],
+      "height": 8.034,
+      "triangles": 11074
+    },
+    {
+      "id": "woodland_conifer_slim_b",
+      "size": [
+        2.564,
+        2.609,
+        6.434
+      ],
+      "height": 6.386,
+      "triangles": 6834
+    },
+    {
+      "id": "woodland_conifer_young",
+      "size": [
+        2.047,
+        2.087,
+        3.543
+      ],
+      "height": 3.502,
+      "triangles": 2514
+    },
+    {
+      "id": "woodland_broadleaf_round_a",
+      "size": [
+        5.095,
+        4.949,
+        6.205
+      ],
+      "height": 6.138,
+      "triangles": 28116
+    },
+    {
+      "id": "woodland_broadleaf_oak_a",
+      "size": [
+        4.984,
+        4.382,
+        4.906
+      ],
+      "height": 4.837,
+      "triangles": 21300
+    },
+    {
+      "id": "woodland_broadleaf_young",
+      "size": [
+        2.252,
+        2.134,
+        3.272
+      ],
+      "height": 3.232,
+      "triangles": 8572
+    },
+    {
+      "id": "woodland_egg_tree",
+      "size": [
+        3.707,
+        3.644,
+        5.879
+      ],
+      "height": 5.825,
+      "triangles": 28044
+    },
+    {
+      "id": "woodland_weeping_a",
+      "size": [
+        5.444,
+        4.055,
+        5.699
+      ],
+      "height": 5.645,
+      "triangles": 23700
+    },
+    {
+      "id": "woodland_birch_a",
+      "size": [
+        3.791,
+        2.492,
+        6.583
+      ],
+      "height": 6.543,
+      "triangles": 22340
+    },
+    {
+      "id": "woodland_palm_a",
+      "size": [
+        4.102,
+        3.847,
+        5.313
+      ],
+      "height": 5.275,
+      "triangles": 2644
+    },
+    {
+      "id": "woodland_bare_a",
+      "size": [
+        3.611,
+        5.198,
+        5.324
+      ],
+      "height": 5.275,
+      "triangles": 1496
+    },
+    {
+      "id": "woodland_bare_b",
+      "size": [
+        1.399,
+        2.951,
+        3.82
+      ],
+      "height": 3.776,
+      "triangles": 608
+    },
+    {
+      "id": "woodland_charred_a",
+      "size": [
+        1.411,
+        1.366,
+        3.118
+      ],
+      "height": 3.058,
+      "triangles": 266
+    },
+    {
+      "id": "woodland_charred_b",
+      "size": [
+        1.255,
+        1.164,
+        1.478
+      ],
+      "height": 1.42,
+      "triangles": 244
+    },
+    {
+      "id": "woodland_charred_c",
+      "size": [
+        1.401,
+        1.477,
+        0.833
+      ],
+      "height": 0.765,
+      "triangles": 222
+    },
+    {
+      "id": "woodland_berry_bush_a",
+      "size": [
+        1.909,
+        1.763,
+        1.177
+      ],
+      "height": 1.024,
+      "triangles": 6420
+    },
+    {
+      "id": "woodland_berry_bush_b",
+      "size": [
+        3.323,
+        2.03,
+        1.37
+      ],
+      "height": 1.19,
+      "triangles": 14672
+    }
+  ]
+}

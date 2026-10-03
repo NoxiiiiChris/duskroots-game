@@ -1,151 +1,96 @@
 {
  "source": "Project_Knowledge/project-state/06-validation-status.md",
- "sha256": "05ac9812458cd9193a3f4a80e6f70c3e4bcb26751396e3b96b9d4f49afea9611",
- "summary": "Validation record: which checks ran for which phase (terrain v6, job queue fix, locomotion rework, Gaiathyr phase 1) and what they found, including the performance findings deferred to the final test.",
+ "sha256": "9d98bfbc4e2dd3cedbdbd203a3972cb023add0ce4c284e72f026f3bf03f0a5db",
+ "summary": "Dated log of what was verified how in phases A4.5, A4.7, world props batch 1, the terrain job queue fix and the Moosling locomotion rework, including the deferral of performance checks and the rebuilt lean tools/check.py.",
  "nodes": [
   {
-   "label": "Old test suites deleted; check.py guards only what each phase adds",
+   "label": "Test suites deleted and tools/check.py rebuilt lean",
    "kind": "decision",
    "line": 9,
-   "note": "Old suites deleted 2026-09-29; at the A4.7 phase end (2026-09-30) tools/check.py was rebuilt lean: Godot import, file audits and test_terrain_v6.gd, which guards the terrain only; each later phase adds its own tests."
+   "note": "Old suites deleted 2026-09-29; at the A4.7 phase end (2026-09-30, 98b7122d) check.py was rebuilt: Godot import, file audits, test_terrain_v6.gd; it guards the terrain only, each later phase adds its own tests."
+  },
+  {
+   "label": "Phase A4.5",
+   "kind": "phase",
+   "line": 3,
+   "note": "Verified by 17 review captures (capture_a45_review.gd) at native and zoomed scale on 2026-09-29; last suites passed before deletion."
   },
   {
    "label": "Phase A4.7",
    "kind": "phase",
    "line": 14,
-   "note": "Terrain v6 validated by generator maps, cliff shots, connected water captures and the phase-end checks; user approved water, stone moss and the landmark look."
+   "note": "Terrain v6: generator maps for seeds 1-3, cliff shots, connected water, landmarks (reachability survey 41/55/67 % within 30 m); phase end test_terrain_v6 41/41 checks green; user approved water and stone moss."
   },
   {
-   "label": "test_terrain_v6 guards the terrain",
-   "kind": "system",
-   "line": 32,
-   "note": "41 checks green headless on seeds 1-3: determinism, edit limit, open spawn, streams downhill with plunge pools and end basins, mouths kept, streams reach lakes."
-  },
-  {
-   "label": "A4.7 water and stone moss approved by the user",
-   "kind": "decision",
-   "line": 40,
-   "note": "2026-09-30: the user approved the water and the stone moss."
-  },
-  {
-   "label": "Stone moss shader cost measured in the final test",
-   "kind": "decision",
-   "line": 42,
-   "note": "The stone moss shader's cost moved to the final test before the alpha release."
-  },
-  {
-   "label": "World start inside the 10 s deadline",
-   "kind": "rule",
-   "line": 27,
-   "note": "Measured world start 3.1-8.5 s against the 10 s deadline; the 10 s fail-safe tripped on some first attempts only under heavy load from other sessions."
-  },
-  {
-   "label": "Frame time 18-21 ms misses the 60 fps floor",
-   "kind": "open_question",
-   "line": 55,
-   "note": "A4.7 phase-end measurement at 1280x800: shadows cost about 8 ms, frame time is resolution-independent, the shadow atlas size dominates the shadow cost; deferred to the final test."
-  },
-  {
-   "label": "Performance deferred to one final test before the alpha release",
-   "kind": "decision",
-   "line": 65,
-   "note": "The user deferred performance to a final test before the alpha release: no checks of frame rate, edit latency or world start during development (2026-09-30)."
-  },
-  {
-   "label": "Terrain job queue drops the jobs of evicted chunks",
-   "kind": "decision",
-   "line": 69,
-   "note": "Fix fix/terrain-job-eviction (2026-09-30): evicted chunks drop their waiting jobs; verified by a scratch run with extra main-thread load: 0 freed captures, 0 script errors, 0 untracked bodies, world READY."
-  },
-  {
-   "label": "Locomotion rework package",
+   "label": "World props batch 1",
    "kind": "phase",
-   "line": 89,
-   "note": "Shared foundation plus Moosling validated 2026-10-02 and approved by the user; check.py passed after merging main, it has no locomotion test of its own."
-  },
-  {
-   "label": "Moosling locomotion rework approved",
-   "kind": "decision",
-   "line": 93,
-   "note": "User approved 2026-10-02; after the final re-render only turn_left and turn_right changed (head kept turning, fixed), the other 49 clips are hash-identical."
-  },
-  {
-   "label": "Planted feet never slide, checked by planner and motion data",
-   "kind": "rule",
-   "line": 91,
-   "note": "Planner self-check: no slide in any clip, clips meet, loops close, stops end on the rest spots; exported motion data: a planted foot drifts at most 0.1 mm in all 46 Moosling travel clips (0.09 mm in Gaiathyr's 17)."
-  },
-  {
-   "label": "Prop stage captures",
-   "kind": "tool",
    "line": 45,
-   "note": "capture_prop_stage.gd presets furniture and world on factor 1 +/- 0.15 and creatures on target heights; also the pixel baseline for creature changes (day image identical)."
+   "note": "Ruins and nature fillers verified on the prop stage (factor 0.99-1.01), real-game site layouts and gate probe, survey over seeds 1-3, seat check 140 of 140 rubble sprites seated, three Sonnet reviews."
   },
   {
-   "label": "Sonnet code review of every work package before its commit",
+   "label": "Performance deferred, 60 fps floor missed at A4.7 end",
+   "kind": "decision",
+   "line": 89,
+   "note": "Phase-end check 2026-09-30: frame time 18-21 ms at 1280x800 (shadows ~8 ms); first performance-session findings; then the user deferred performance to a final test before the alpha release."
+  },
+  {
+   "label": "World start fail-safe 10 s",
    "kind": "rule",
-   "line": 105,
-   "note": "Reviews found real defects (turn clips, lava look-ahead, mutated pose dict, five Gaiathyr clip defects, duplicated helpers); findings fixed before the commit."
+   "line": 12,
+   "note": "World start measured 3.1-4.1 s on a quiet machine, up to 7.5-8.5 s under load, against the 10 s deadline."
   },
   {
-   "label": "Gaiathyr phase 1",
-   "kind": "phase",
-   "line": 111,
-   "note": "2026-10-02, branch claude/amazing-neumann-ff3c25, not merged; the clips are not reviewed or approved by the user yet."
+   "label": "Terrain job queue eviction fix",
+   "kind": "decision",
+   "line": 108,
+   "note": "fix/terrain-job-eviction (2026-09-30): after the fix 0 freed captures, 0 script errors, 0 untracked bodies and world READY in every stress run (headless and windowed, with 40 and 80 ms extra load)."
   },
   {
-   "label": "Gaiathyr clip review and merge approval",
+   "label": "Locomotion rework verified: foundation and Moosling",
+   "kind": "decision",
+   "line": 128,
+   "note": "Planner self-check clean, planted foot drifts at most 0.1 mm in all 46 travel clips, only turn_left and turn_right changed after re-render; scenario run in the real game without errors; Sonnet code review findings fixed; check.py passed."
+  },
+  {
+   "label": "Stone steps on the plaza check",
+   "kind": "feature",
+   "line": 74,
+   "note": "Headless check on the gate site: GroundSurface is stone on the whole paved disc, plain gait and speed factor 1.0 on the plaza, stone puff colours."
+  },
+  {
+   "label": "No locomotion test in tools/check.py yet",
    "kind": "open_question",
-   "line": 111,
-   "note": "The clips are not reviewed or approved by the user yet; the branch is not merged."
+   "line": 148,
+   "note": "check.py has no locomotion test of its own; it passed after merging main into the locomotion branch (terrain v6: 41 checks)."
   },
   {
-   "label": "Limb reach check for every Gaiathyr pose",
-   "kind": "rule",
-   "line": 117,
-   "note": "creature_limbs.py reach check passes for all 882 poses."
-  },
-  {
-   "label": "Approved characters stay identical after shared tool changes",
-   "kind": "rule",
-   "line": 118,
-   "note": "Sylvaroth's master rebuilt with the changed tools is identical to the committed master and all his action keys are identical; the Moosling's 48 planned clips sample identically."
-  },
-  {
-   "label": "Gaiathyr phase 2",
-   "kind": "phase",
-   "line": 130,
-   "note": "Not done in phase 1; own session after the merge: runtime export, AncientActor on the test stage, ground contact, blows with test values, sounds."
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 128,
+   "note": "First figure of the locomotion rework, approved by the user 2026-10-02."
   }
  ],
  "edges": [
   {
-   "from": "code:tools/check.py",
-   "to": "Old test suites deleted; check.py guards only what each phase adds",
-   "relation": "implements",
+   "from": "Test suites deleted and tools/check.py rebuilt lean",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 10
+  },
+  {
+   "from": "Test suites deleted and tools/check.py rebuilt lean",
+   "to": "code:tools/check.py",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 11
   },
   {
-   "from": "code:game/tests/test_terrain_v6.gd",
-   "to": "test_terrain_v6 guards the terrain",
-   "relation": "implements",
+   "from": "Test suites deleted and tools/check.py rebuilt lean",
+   "to": "code:game/tests/test_terrain_v6.gd",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 12
-  },
-  {
-   "from": "test_terrain_v6 guards the terrain",
-   "to": "Old test suites deleted; check.py guards only what each phase adds",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 12
-  },
-  {
-   "from": "test_terrain_v6 guards the terrain",
-   "to": "Phase A4.7",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 32
+   "line": 13
   },
   {
    "from": "Phase A4.7",
@@ -155,172 +100,88 @@
    "line": 44
   },
   {
-   "from": "A4.7 water and stone moss approved by the user",
+   "from": "Phase A4.5",
+   "to": "code:game/tests/capture_a45_review.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "World props batch 1",
+   "to": "code:game/tests/capture_ruin_sites.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 50
+  },
+  {
+   "from": "World props batch 1",
+   "to": "code:game/tests/capture_prop_stage.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 46
+  },
+  {
+   "from": "Performance deferred, 60 fps floor missed at A4.7 end",
    "to": "Phase A4.7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 40
+   "line": 89
   },
   {
-   "from": "A4.7 water and stone moss approved by the user",
-   "to": "class:TerrainMoss",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 41
-  },
-  {
-   "from": "Stone moss shader cost measured in the final test",
-   "to": "class:TerrainMoss",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 42
-  },
-  {
-   "from": "Stone moss shader cost measured in the final test",
-   "to": "Final performance test",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 43
-  },
-  {
-   "from": "Frame time 18-21 ms misses the 60 fps floor",
-   "to": "Performance deferred to one final test before the alpha release",
-   "relation": "rationale_for",
-   "confidence": "INFERRED",
-   "line": 65
-  },
-  {
-   "from": "Frame time 18-21 ms misses the 60 fps floor",
-   "to": "doc:Documentation/progress/alpha-a47-terrain.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 58
-  },
-  {
-   "from": "Performance deferred to one final test before the alpha release",
-   "to": "Final performance test",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 65
-  },
-  {
-   "from": "Performance deferred to one final test before the alpha release",
+   "from": "Performance deferred, 60 fps floor missed at A4.7 end",
    "to": "doc:Documentation/progress/performance.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 68
+   "line": 107
   },
   {
-   "from": "Locomotion rework package",
-   "to": "class:Moosling",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 89
-  },
-  {
-   "from": "Moosling locomotion rework approved",
-   "to": "Locomotion rework package",
+   "from": "World start fail-safe 10 s",
+   "to": "Phase A4.7",
    "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 89
-  },
-  {
-   "from": "Moosling locomotion rework approved",
-   "to": "class:Moosling",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 93
-  },
-  {
-   "from": "Planted feet never slide, checked by planner and motion data",
-   "to": "Locomotion rework package",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 91
-  },
-  {
-   "from": "Planted feet never slide, checked by planner and motion data",
-   "to": "Gaiathyr phase 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 113
-  },
-  {
-   "from": "code:tools/blender_pixel/creature_gait.py",
-   "to": "Planted feet never slide, checked by planner and motion data",
-   "relation": "references",
    "confidence": "INFERRED",
-   "line": 91
+   "line": 12
   },
   {
-   "from": "code:tools/blender_pixel/creature_motion.py",
-   "to": "Planted feet never slide, checked by planner and motion data",
+   "from": "Terrain job queue eviction fix",
+   "to": "Phase A4.7",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 108
+  },
+  {
+   "from": "Locomotion rework verified: foundation and Moosling",
+   "to": "Moosling",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 115
+   "line": 128
   },
   {
-   "from": "Gaiathyr clip review and merge approval",
-   "to": "Gaiathyr phase 1",
+   "from": "Locomotion rework verified: foundation and Moosling",
+   "to": "code:tools/check.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 146
+  },
+  {
+   "from": "No locomotion test in tools/check.py yet",
+   "to": "Locomotion rework verified: foundation and Moosling",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 111
+   "line": 148
   },
   {
-   "from": "Limb reach check for every Gaiathyr pose",
-   "to": "Gaiathyr phase 1",
+   "from": "Stone steps on the plaza check",
+   "to": "World props batch 1",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 117
+   "line": 74
   },
   {
-   "from": "code:tools/blender_pixel/creature_limbs.py",
-   "to": "Limb reach check for every Gaiathyr pose",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 117
-  },
-  {
-   "from": "Approved characters stay identical after shared tool changes",
-   "to": "Gaiathyr phase 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 118
-  },
-  {
-   "from": "Approved characters stay identical after shared tool changes",
-   "to": "Sylvaroth",
+   "from": "Stone steps on the plaza check",
+   "to": "class:GroundSurface",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 118
-  },
-  {
-   "from": "Approved characters stay identical after shared tool changes",
-   "to": "class:Moosling",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 121
-  },
-  {
-   "from": "Gaiathyr phase 1",
-   "to": "Gaiathyr",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 111
-  },
-  {
-   "from": "Gaiathyr phase 2",
-   "to": "Gaiathyr clip review and merge approval",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 130
-  },
-  {
-   "from": "Gaiathyr phase 2",
-   "to": "class:AncientActor",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 131
+   "line": 75
   }
  ]
 }
