@@ -108,8 +108,7 @@
     `python3 tools/check.py` passed after merging `main` into the branch
     (Godot import, the file audits, terrain v6: 41 checks, 0 failures); it has
     no locomotion test of its own.
-- 2026-10-02 Gaiathyr phase 1 (branch `claude/amazing-neumann-ff3c25`, not
-  merged; the clips are not reviewed or approved by the user yet):
+- 2026-10-02/03 Gaiathyr phase 1 (approved by the user 2026-10-03, in main):
   - `gaits.check()` clean: no planted limb slides inside a clip, where two
     clips meet or where a loop closes; stops end on the rest spots.
   - Motion data (`creature_motion.py` on the master): with the travel applied a
@@ -127,7 +126,12 @@
     both fists on their rest spots; the fists step back after emerging instead
     of sliding; the crystal shards' buried tips are masked), duplicated code
     lifted into the shared modules, re-export shims removed.
-  - Not done in phase 1 (phase 2, own session after the merge): runtime
+  - Pixel review of every clip (contact sheets of the posted frames, 2026-10-03):
+    dust clouds made soft and earth-coloured, the boulder's landing brought
+    inside the FX canvas (a check of every FX frame finds no content on the
+    canvas edge); Sylvaroth's C+ post with the changed `creature_cplus.py` is
+    identical to the old one (224 frames, stance and slam on grass and snow).
+  - Not done in phase 1 (phase 2, own session): runtime
     export, `AncientActor` on the test stage, ground contact, blows with test
     values, sounds.
 

@@ -136,24 +136,24 @@ Decisions for building the Ancients (test stage only; §14.3 stays):
 
 State: **Sylvaroth complete** (2026-10-02; open: idle, emerge and the attacks
 move to the 100 ms beat with his fight design, §14.5). **Gaiathyr phase 1
-(Blender master, clips, FX layer, pixel look, review page) is built on branch
-`claude/amazing-neumann-ff3c25` and awaits the user's review; not merged, not
-in the game** (§14.7); phase 2 follows in its own session after the merge. The
+(Blender master, clips, FX layer, pixel look, review page) is approved by the
+user (2026-10-03) and in main; not in the game yet** (§14.7); phase 2 follows
+in its own session. The
 others are queued; known source notes: Nerevyth's back is too flat and its
 source has only 15 joints (`art/blender/ancients/README.md`).
 
 ### 14.7 Gaiathyr (user 2026-10-02)
 
 Decisions of the Gaiathyr build session (phase 1: the Blender master, clips,
-FX layer, pixel look and the review page; the user's review is open):
+FX layer, pixel look and the review page; approved by the user 2026-10-03):
 
 | Topic | Decision |
 |---|---|
 | Anatomy | The source model is **not four-armed**: a colossus on fists and feet (gorilla-like), two huge arms, two short pillar legs, no lower utility arms. It stays **two-armed as delivered**; the briefing's four-armed rig does not apply (replaces the four-armed rig of 2026-09-30) |
 | Size | **6 m** to the crystal tip in the knuckle stance (about 5.5 m wide, 4.3 m deep) |
 | Stance and gaits | **Knuckle-walker on fists and feet, four ground contacts.** A **four-beat** footfall (left foot, left fist, right foot, right fist; three limbs always stand) for the slow stride, the walk and the march; the charge is a **gallop** (both fists, then both feet). Paces: slow 0.45, walk 0.9, march 1.8, charge 4.2 m/s (cycles 4.0 / 3.2 / 2.0 / 1.0 s). Every gait has a start and stops, the charge too; on the spot he turns in steps of 45 degrees with the limbs in diagonal pairs. The locomotion quality rule (§14.5) holds from the first version |
-| Start and stop lengths | They follow from the planted limbs, not from a free choice: a limb that stands through a start must end where the loop has it, so the body has to cover the gait's reach meanwhile. Starts: slow 2.4 s, walk 1.8 s, march 1.0 s, charge 0.8 s; stops: slow 2.4 s, walk 1.8 s, march 1.2 s, charge 1.2 s. The 1.0 to 1.5 s first proposed is not reachable for the slow stride and the walk; reported to the user with the review, **to be confirmed (open)** |
-| Glow | The amber mineral veins, the chest core and the crystals. The baked texture has no bright chest core, so the glow rules take the orange seams of the chest front and the face as the core |
+| Start and stop lengths | They follow from the planted limbs, not from a free choice: a limb that stands through a start must end where the loop has it, so the body has to cover the gait's reach meanwhile. Starts: slow 2.4 s, walk 1.8 s, march 1.0 s, charge 0.8 s; stops: slow 2.4 s, walk 1.8 s, march 1.2 s, charge 1.2 s. The 1.0 to 1.5 s first proposed is not reachable for the slow stride and the walk; **kept as built** (user 2026-10-03) |
+| Glow | The amber mineral veins, the chest core and the crystals. The baked texture has no bright chest core, so the glow rules take the orange seams of the chest front and the face as the core (kept so, user 2026-10-03) |
 | Beat | **Every clip at the world's 100 ms beat from the start**, idle and attacks too (Sylvaroth's idle, emerge and attacks keep their approved slower beats, §14.5) |
 | Clips | 39 clips (882 poses): stance; idle_ambient 4.0 s loop; walk_slow, walk_heavy, march and charge, each with `_start`, `_stop_l`, `_stop_r`; turn_left/right_45 (0.8 s) and turn_left/right_90 (1.6 s); emerge 4.0 s; submerge 3.2 s; stagger 1.6 s; hit_react 0.6 s; calm 4.4 s; rock_shell_close 1.2 s, rock_shell_hold 1.6 s loop, rock_shell_open 1.4 s; tectonic_leap 3.0 s (travels about 4 m); resonance_awaken 5.0 s; attack_primordial 4.0 s (two-fist slam, tectonic shockwave); fist_combo 3.0 s; basalt_pillars 3.6 s; boulder_throw 3.6 s; crystal_volley 3.2 s; roar 3.5 s (with a quake); chest_drum 3.0 s |
 | Effects and dust | The FX layer (mandatory for every Ancient, [docs/pipeline/README.md](../../docs/pipeline/README.md#environment-attacks-with-self-modelled-effects-fx-layer-user-2026-09-30)): ground-torn parts wear the ground (debris, the shockwave's slabs and cracked ring, the mound, crack stars, the boulder, the slabs of the rock shell, rubble at the columns' feet); his own matter: hexagonal basalt columns with glowing seams, amber crystal shards, stone chips, the amber light ring; **modelled angular dust clouds** on the heavy impacts **in the ground's colours** |
@@ -162,10 +162,9 @@ FX layer, pixel look and the review page; the user's review is open):
 | Density | Sprite density `game_pixel_size` **0.030** like Sylvaroth |
 | FX polygon limit | **Lifted:** the Blender-rendered effects have no polygon limit, but are built efficiently (replaces the 5-10k triangles per effect group of 2026-09-30 for new work; Sylvaroth keeps his approved budget). Gaiathyr's effects total about 25k triangles |
 
-Built (phase 1, 2026-10-02): branch `claude/amazing-neumann-ff3c25`, awaits
-the user's review; not merged, not in the game. Open: the user's review of the
-clips and the start and stop lengths above, then the merge (only with the
-user's OK). Phase 2 in its own session after the merge: the runtime export,
+Built (phase 1, 2026-10-02) and approved by the user (2026-10-03: the clips,
+the look, the start and stop lengths and the chest core above); in main, not in
+the game yet. Phase 2 in its own session: the runtime export,
 `AncientActor` on the test stage, ground contact, blows with test values and
 the sounds (asked, then generated). State and technical details:
-[docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-built-2026-10-02-review-pending).
+[docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-approved-2026-10-03).

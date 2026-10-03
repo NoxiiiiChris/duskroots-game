@@ -113,8 +113,9 @@ target Spring 2027), then the only performance test, then the alpha release
     ([docs/pipeline/README.md](../../docs/pipeline/README.md) "Planned
     locomotion").
 - Gaiathyr, the second Ancient: phase 1 (Blender master, clips, FX layer,
-  pixel look, review page) is built on branch `claude/amazing-neumann-ff3c25`
-  (2026-10-02) and awaits the user's review; not merged, not in the game. The
+  pixel look, review page) was built on branch `claude/amazing-neumann-ff3c25`
+  (2026-10-02), approved by the user (2026-10-03: the clips, the look, the start
+  and stop lengths, the chest core) and merged into main; not in the game yet. The
   source model is a colossus on fists and feet and stays two-armed as
   delivered (user 2026-10-02; the briefing's four-armed rig does not apply).
   Own rig with all four limbs on IK (a free arm is authored as joint angles
@@ -127,10 +128,9 @@ target Spring 2027), then the only performance test, then the alpha release
   sprite density 0.030. Shared code lifted out of Sylvaroth's modules:
   `clip_motion.py`, `creature_limbs.py`; Sylvaroth and the Moosling are
   unchanged (checked, see [06-validation-status.md](06-validation-status.md)).
-  Open: the user's review of the clips, the start and stop lengths to confirm,
-  the merge, then phase 2 in its own session (runtime export, `AncientActor`
+  Next: phase 2 in its own session (runtime export, `AncientActor`
   on the test stage, ground contact, blows with test values, sounds)
-  ([docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-built-2026-10-02-review-pending),
+  ([docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-approved-2026-10-03),
   [plan §14.7](../../Documentation/plan/ancients.md)).
 - In progress: A4.8 depth, water and caves (the former A4.6 is its part 4),
   branch `claude/jovial-lamarr-218ce6`.

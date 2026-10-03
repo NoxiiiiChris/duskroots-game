@@ -54,13 +54,13 @@ looks). In the game he plays on the promo/dev test stage only (runtime `game/ass
 `AncientActor`, 17 sounds, locomotion and world contact). Details: `docs/pipeline/README.md` ("Ancients
 pilot", "Sylvaroth in the game", "Environment attacks").
 
-**Gaiathyr: phase 1 built** (2026-10-02, branch `claude/amazing-neumann-ff3c25`, awaits the user's review; not
-merged, not in the game): Blender master `gaiathyr/gaiathyr_master.blend` + `textures/`, built by
+**Gaiathyr: phase 1 done** (built 2026-10-02, approved by the user 2026-10-03, in main; not in the game
+yet): Blender master `gaiathyr/gaiathyr_master.blend` + `textures/`, built by
 `tools/blender_pixel/characters/gaiathyr/build_master.py`; its own rig after the briefing's hierarchy, all four limbs
 (fists and feet) on IK, 39 clips at the world's 100 ms beat (gaits planned with `creature_gait.py`), the FX layer,
 the C+ look and the review page. The model stays two-armed as delivered (user 2026-10-02): the briefing's
 four-armed rig does not apply to it. Phase 2 (runtime export, test stage, ground contact, blows, sounds) follows in
-its own session after the merge. Details: `docs/pipeline/README.md` "Gaiathyr", plan
+its own session. Details: `docs/pipeline/README.md` "Gaiathyr", plan
 `Documentation/plan/ancients.md` §14.7.
 
 Then Nerevyth, Pyrathos, Iskariel, Aurelion, Selunara and Astravae, each by the same pattern

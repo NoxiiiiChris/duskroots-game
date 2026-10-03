@@ -1,5 +1,25 @@
 # Development log
 
+## 2026-10-03 — Gaiathyr phase 1 approved and merged
+
+The user approved Gaiathyr's phase 1 (the 39 clips, the look) and kept the
+start and stop lengths as built (slow 2.4 s, walk 1.8 s, march 1.0 / 1.2 s,
+charge 0.8 / 1.2 s: they follow from the planted limbs) and the chest core from
+the chest and face seams. Merged into main.
+
+- Pixel review of every clip before the hand-over: the dust clouds read as pale
+  rocks, so the C+ post draws dust soft (no outline, no deep tone, no inner
+  lines) in a tone that keeps the ground's colour (earth-brown on grass, white
+  on snow, sand on desert); the boulder flew past the FX canvas in the side
+  views and now lands 3.5 m master (about 8 m) ahead.
+- `ancients_preview.py` posts only the clips whose pixel frames are older than
+  their renders (`--post` posts all), so a re-render of a few clips no longer
+  posts all 39 again.
+- A second Sonnet review of these changes; Sylvaroth's C+ post is identical
+  with the changed `creature_cplus.py` (224 frames).
+- Next: phase 2 in its own session (runtime export, `AncientActor` on the test
+  stage, ground contact, blows with test values, sounds).
+
 ## 2026-10-02 — Gaiathyr phase 1: Blender master, clips, FX layer, pixel look
 
 Branch `claude/amazing-neumann-ff3c25`, not merged; the second Ancient's phase 1
