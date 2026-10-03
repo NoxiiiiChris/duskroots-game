@@ -34,10 +34,22 @@ const PRESETS := {
 		"creature:fadenfuchs","creature:fadenfuchs@juvenile","creature:glutkaefer","creature:eisschnepfe","creature:kieselmolch"],
 	"fragments": ["creature:glutkaefer","creature:eisschnepfe","creature:kieselmolch"],
 	"ancients": ["ancient:sylvaroth"],
+	"ruins": ["prop:ruin_pillar_short_intact_r0_moss","prop:ruin_pillar_mid_chipped_r1_moss","prop:ruin_pillar_tall_intact_r0_moss",
+		"prop:ruin_pillar_tall_broken_r1_moss","prop:ruin_pillar_tall_split_r0_moss","prop:ruin_rubble_c_r0_moss",
+		"prop:ruin_rubble_d_r1_moss","prop:ruin_rubble_e_r0_moss","prop:ruin_pedestal_r0_moss"],
+	"ruins_gate": ["prop:ruin_arch_r0_moss","prop:ruin_arch_r1_moss","prop:ruin_gate_r0_moss"],
+	"ruins_walls": ["prop:ruin_wall_window_r1_moss","prop:ruin_wall_long_r0_moss","prop:ruin_wall_pier_r1_moss","prop:ruin_wall_low_r0_moss"],
+	"flora": ["prop:flora_bush_round_a_r0","prop:flora_bush_round_b_r1","prop:flora_bush_round_c_r2","prop:flora_fern_a_r0","prop:flora_fern_b_r3",
+		"prop:flora_leafy_a_r1","prop:flora_leafy_b_r2","prop:flora_flower_white_r0","prop:flora_flower_red_r1","prop:flora_flower_blue_r2",
+		"prop:flora_flower_pink_r3","prop:flora_flower_yellow_r0"],
+	"ruins_turns": ["prop:ruin_arch_r0_moss","prop:ruin_arch_r1_moss","prop:ruin_arch_r2_moss","prop:ruin_arch_r3_moss",
+		"prop:ruin_wall_window_r0_bare","prop:ruin_wall_window_r1_bare","prop:ruin_wall_window_r2_bare","prop:ruin_wall_window_r3_bare"],
 }
 const DEFAULT_PRESET := "furniture"
 ## Floor look per preset (StructureLooks keys: top, side); planks otherwise.
-const FLOORS := {"world":["ntop:grass","nside:grass"],"creatures":["ntop:grass","nside:grass"],"fragments":["ntop:grass","nside:grass"],"ancients":["ntop:grass","nside:grass"]}
+const GRASS_FLOOR := ["ntop:grass","nside:grass"]
+const FLOORS := {"world":GRASS_FLOOR,"creatures":GRASS_FLOOR,"fragments":GRASS_FLOOR,"ancients":GRASS_FLOOR,
+	"ruins":GRASS_FLOOR,"ruins_gate":GRASS_FLOOR,"ruins_walls":GRASS_FLOOR,"ruins_turns":GRASS_FLOOR,"flora":GRASS_FLOOR}
 const FLOOR_LOOK := ["top:"+StructureLooks.WOOD,"side:"+StructureLooks.WOOD]
 ## Plausible real heights (m) of a piece's top. The lamp stands on the floor
 ## as its own piece, so it is checked as a floor lamp.
@@ -59,13 +71,15 @@ const TOLERANCE := 0.15
 ## Texels per camera-plane metre of the Blender prop renders (world_props.py
 ## PX_PER_METRE), rendered at the game camera's elevation.
 const PROP_PX_PER_M := 24.0
-const PROVENANCE := "res://assets/runtime/world/props/blender/provenance.json"
+## Model heights of the catalogue props, per prop set (world_props.py, prop_sets.py).
+const PROVENANCES := ["res://assets/runtime/world/props/blender/provenance.json",
+	"res://assets/runtime/world/props/ruins/provenance.json","res://assets/runtime/world/props/flora/provenance.json"]
 ## Creature render profiles (camera elevation, ortho scale) of the pipeline.
 const PROFILES := "res://../tools/blender_pixel/profiles/"
 ## A creature's still frame: the first of these clips it has.
 const IDLE_CLIPS := ["idle_south","idle_loop_south","perch_south"]
 const CREATURES := {"slime":"res://assets/runtime/creatures/slime/v3/",
-	"moosling":"res://assets/runtime/creatures/moosling/v3/","fadenfuchs":"res://assets/runtime/creatures/fadenfuchs/v1/",
+	"moosling":Moosling.DATA_ROOT,"fadenfuchs":"res://assets/runtime/creatures/fadenfuchs/v1/",
 	"glutkaefer":Glutkaefer.DATA_ROOT,"eisschnepfe":Eisschnepfe.DATA_ROOT,"kieselmolch":Kieselmolch.DATA_ROOT}
 const VIEWPORT := Vector2i(1280,800)
 const GAP_M := 0.8
@@ -116,6 +130,8 @@ func _initialize() -> void:
 func run() -> void:
 	var entries := _entries()
 	root.size = VIEWPORT
+	# A background window stops drawing on macOS: keep this one on top.
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
@@ -175,7 +191,7 @@ func _groups(entries: Array) -> Array:
 			"prop":
 				if catalog_props.is_empty():
 					for prop: Dictionary in WorldPropCatalog.load_default().props: catalog_props[prop.id] = prop
-					provenance = _json(PROVENANCE).get("assets",{})
+					for path: String in PROVENANCES: provenance.merge(_json(path).get("assets",{}))
 				if catalog_props.has(name):
 					var prop: Dictionary = catalog_props[name]
 					group.append(_sprite_object(name.trim_prefix("bp_"),str(prop.category),prop,
@@ -197,7 +213,8 @@ func _sprite_object(name: String, kind: String, prop: Dictionary, model: float) 
 	# An upright quad: its height shows foreshortened by the camera.
 	var row_screen := WorldPropScatter.row_metres(prop)*cos_e
 	var node := WorldPropScatter.sprite(prop,false)
-	var shadow := WorldPropScatter.contact_shadow(prop,false)
+	var shadow := Node3D.new()
+	for contact: Node3D in WorldPropScatter.contact_shadows(prop,false): shadow.add_child(contact)
 	node.add_child(shadow)
 	return {"name":name,"kind":kind,"node":node,"shadow":shadow,"model_m":model,
 		"width_m":texture.get_width()*float(prop.pixel_size),"screen_m":texture.get_height()*row_screen,
@@ -271,13 +288,14 @@ func _ancient(id: String) -> Dictionary:
 		actor.queue_free()
 		return {}
 	actor.play(str(actor.runtime.rest_clip))
+	actor._physics_process(0.0)
 	actor._process(0.0)
 	var visual := actor.visual
 	var used := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame).get_image().get_used_rect()
 	var library := _json(AncientActor.DATA_ROOT % id+"library.json")
 	var profile := _json(PROFILES+str(library.get("profile",""))+".json")
 	# The master stands at the game texel density: its render texels are game texels.
-	return {"name":id,"kind":id,"node":actor,"shadow":actor.contact_shadow,"model_m":-1.0,
+	return {"name":id,"kind":id,"node":actor,"shadow":actor.feet,"model_m":-1.0,
 		"width_m":used.size.x*visual.pixel_size,"screen_m":used.size.y*visual.pixel_size*visual.scale.y*cos_e,"below_m":0.0,
 		"true_m":used.size.y*visual.pixel_size,"elevation":deg_to_rad(float(profile.get("camera_elevation_deg",35.264)))}
 

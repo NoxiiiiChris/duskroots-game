@@ -1,0 +1,280 @@
+{
+ "source": "Documentation/plan/coop-and-servers.md",
+ "sha256": "23dd1f58459eb7438fb3d038f9e3abebccc8adbbc38a54a5f982277ed41695c4",
+ "summary": "Co-op and dedicated-server decisions: host-authoritative architecture, transport, setup, permissions, chat/commands, operations and the split between A5 and A9.",
+ "nodes": [
+  {
+   "label": "Host-authoritative co-op",
+   "kind": "decision",
+   "line": 11,
+   "note": "Listen server via Steam invites now, dedicated headless server with IP/port later; edits, deltas and catches replicate by revision; join-in-progress receives chunk deltas on demand."
+  },
+  {
+   "label": "DuskrootTransport",
+   "kind": "system",
+   "line": 18,
+   "note": "Starting point in code: ENet, JSON packets, intent whitelist, per-peer rate windows."
+  },
+  {
+   "label": "Dedicated server is the same headless project",
+   "kind": "decision",
+   "line": 25,
+   "note": "Same project exported for Linux and run with --headless; the listen server is the same server code inside the game process; hot paths go to GDExtension only if profiling shows a bottleneck."
+  },
+  {
+   "label": "Steam relay and ENet behind one transport interface",
+   "kind": "decision",
+   "line": 26,
+   "note": "Steam networking for invites; ENet/UDP for the dedicated server with IP:port; no Steam client needed on the dedicated server."
+  },
+  {
+   "label": "Server setup: Docker, native binary, console, web panel",
+   "kind": "decision",
+   "line": 27,
+   "note": "Official Docker image with one commented server.toml, Linux binary with systemd unit, console + admin commands (also RCON), small web admin panel."
+  },
+  {
+   "label": "Own official PufferPanel template",
+   "kind": "decision",
+   "line": 28,
+   "note": "User requirement: maps every server.toml value to a panel variable, commands via stdin, log/chat via stdout, stop saves and exits cleanly."
+  },
+  {
+   "label": "One world per process, designed up to 16 players",
+   "kind": "decision",
+   "line": 29,
+   "note": "Alpha target 2-4 players, designed and measured up to 16; documented RAM/CPU budget per player."
+  },
+  {
+   "label": "Server resources adjustable in server.toml",
+   "kind": "rule",
+   "line": 30,
+   "note": "User requirement: view/simulation distance, worker threads and tick rate, chunk-cache memory budget, idle pause (no players: time, mobs and echo decay pause)."
+  },
+  {
+   "label": "Identity by Steam ID and auth ticket",
+   "kind": "decision",
+   "line": 31,
+   "note": "Checked on the server; optional password and whitelist; bans and admin rights bind to the Steam ID."
+  },
+  {
+   "label": "Player data per world on the server",
+   "kind": "decision",
+   "line": 32,
+   "note": "Server owns each player's personal progress per world; another server starts fresh."
+  },
+  {
+   "label": "Client movement with server plausibility checks",
+   "kind": "decision",
+   "line": 33,
+   "note": "Client moves immediately (movement/physics unchanged); server checks speed, jumps, collision, teleports; building, dissolving, combat and matter are fully server-authoritative."
+  },
+  {
+   "label": "Protocol version check",
+   "kind": "decision",
+   "line": 34,
+   "note": "Mismatch shows a clear message; worlds migrate automatically on a server update after a backup."
+  },
+  {
+   "label": "Artefact chat bottom left",
+   "kind": "decision",
+   "line": 35,
+   "note": "User requirement: slim rune band in HUD style; Enter/T opens, / opens a command; pad via Start menu and Steam on-screen keyboard; mockup before building."
+  },
+  {
+   "label": "Console log format and JSON-lines log",
+   "kind": "decision",
+   "line": 36,
+   "note": "Readable lines like [14:03:12] [CHAT] Name: text plus a rotating JSON-lines file."
+  },
+  {
+   "label": "Permissions console > admin > player",
+   "kind": "decision",
+   "line": 37,
+   "note": "No moderator level; admins may do everything except stop the server and grant admin; in Steam-invite co-op the host is admin."
+  },
+  {
+   "label": "Same commands in chat and console",
+   "kind": "decision",
+   "line": 38,
+   "note": "First version: moderation, administration, world and cheats/debug groups; every cheat use logged and switchable off in server.toml."
+  },
+  {
+   "label": "Server operations: backups, restarts, metrics, upload",
+   "kind": "decision",
+   "line": 39,
+   "note": "Rotating backups, world upload/download, scheduled restarts with chat warnings, status/metrics."
+  },
+  {
+   "label": "Direct connect with favourites",
+   "kind": "decision",
+   "line": 40,
+   "note": "Server list in the world menu with IP:port, favourites and live ping; no public server list."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 41,
+   "note": "Co-op core: transport interface, shared server core, Steam-ID identity, protocol version, player data per world, movement plausibility, chat + command system, server.toml reader."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 41,
+   "note": "Packages and hardens: Docker image, binary + systemd, PufferPanel template, RCON, web panel, backups, scheduled restarts, metrics, upload/download, reconnect polish, adversarial suite."
+  },
+  {
+   "label": "Movement package before A5",
+   "kind": "decision",
+   "line": 42,
+   "note": "User 2026-10-01: swimming, ledge pull-up and glide are done before A5 so movement plausibility and player replication know every mode."
+  },
+  {
+   "label": "Host owns the respawn wait",
+   "kind": "rule",
+   "line": 42,
+   "note": "The host owns the respawn wait and the timing of defeat, echo and respawn."
+  },
+  {
+   "label": "Respawn screen with timer details open",
+   "kind": "open_question",
+   "line": 42,
+   "note": "Built in A5; open: timer length, bed or core choice, what it shows, watching or reviving in co-op. Emote wheel and sleep clip also come in A5."
+  }
+ ],
+ "edges": [
+  {
+   "from": "DuskrootTransport",
+   "to": "class:DuskrootTransport",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "DuskrootTransport",
+   "to": "Steam relay and ENet behind one transport interface",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 26
+  },
+  {
+   "from": "Dedicated server is the same headless project",
+   "to": "Host-authoritative co-op",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "Own official PufferPanel template",
+   "to": "Server setup: Docker, native binary, console, web panel",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 28
+  },
+  {
+   "from": "Server resources adjustable in server.toml",
+   "to": "One world per process, designed up to 16 players",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 30
+  },
+  {
+   "from": "Same commands in chat and console",
+   "to": "Permissions console > admin > player",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 38
+  },
+  {
+   "from": "Artefact chat bottom left",
+   "to": "Same commands in chat and console",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 38
+  },
+  {
+   "from": "Console log format and JSON-lines log",
+   "to": "Server operations: backups, restarts, metrics, upload",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 39
+  },
+  {
+   "from": "Phase A5",
+   "to": "Host-authoritative co-op",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Server setup: Docker, native binary, console, web panel",
+   "to": "Phase A9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Own official PufferPanel template",
+   "to": "Phase A9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Same commands in chat and console",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Identity by Steam ID and auth ticket",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Player data per world on the server",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Client movement with server plausibility checks",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Protocol version check",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Movement package before A5",
+   "to": "Client movement with server plausibility checks",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 42
+  },
+  {
+   "from": "Host owns the respawn wait",
+   "to": "Respawn screen with timer details open",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 42
+  },
+  {
+   "from": "Respawn screen with timer details open",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 42
+  }
+ ]
+}

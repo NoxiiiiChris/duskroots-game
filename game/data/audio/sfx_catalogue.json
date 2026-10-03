@@ -1440,6 +1440,14 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_mys_ruin_hum": {
+  "bus": "Ambience",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_mys_ruin_hum/sfx_mys_ruin_hum_01.ogg"
+  ],
+  "loop": true,
+  "prio": "P"
+ },
  "sfx_mys_trace_hush": {
   "bus": "Ambience",
   "files": [

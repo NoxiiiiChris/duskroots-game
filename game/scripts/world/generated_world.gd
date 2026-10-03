@@ -343,8 +343,16 @@ func has_ground(position: Vector3) -> bool:
 ## Validates and applies one edit intent (see TerrainEditAuthority) and
 ## schedules the re-mesh of every cell it can reach.
 func submit_edit(intent: Dictionary) -> Dictionary:
+	return _edit(intent,false)
+
+## An edit by the world itself (host code only: a heavy blow's dent;
+## TerrainEditAuthority.submit_as_world).
+func submit_world_edit(intent: Dictionary) -> Dictionary:
+	return _edit(intent,true)
+
+func _edit(intent: Dictionary, by_world: bool) -> Dictionary:
 	if authority==null or status!="READY": return {"ok":false,"reason":"not_ready","revision":-1,"changed":[]}
-	var result := authority.submit(intent)
+	var result := authority.submit_as_world(intent) if by_world else authority.submit(intent)
 	if result.ok:
 		for key: String in result.get("removed_props",[]): prop_field.drop(key)
 		_schedule(result.changed,result.flowed)

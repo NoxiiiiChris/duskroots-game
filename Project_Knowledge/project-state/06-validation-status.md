@@ -42,6 +42,45 @@
   performance check followed (below); the stone moss shader's cost moved to
   the final test before the alpha release. Details:
   [alpha-a47-terrain.md](../../Documentation/progress/alpha-a47-terrain.md).
+- World props batch 1, ruins and nature fillers (2026-10-02, branch
+  `claude/funny-meitner-fd2c73`, uncommitted at the time of writing):
+  - Prop stage size check (`capture_prop_stage.gd`, presets `ruins`,
+    `ruins_gate`, `ruins_walls`, `ruins_turns`, `flora`): factor 0.99 to 1.01
+    for every tested ruin and plant (the player reads 1.75 m).
+  - In the real game (seed 1, `capture_ruin_sites.gd`): all four site layouts
+    and three groups stand; the gate passage is free and its legs solid
+    (collision probe) in grass, desert, snow and stone; no cover grows
+    through the plaza in grass, desert, snow and stone
+    (`capture_cover_props.gd`).
+  - Survey over seeds 1, 2, 3 on a 1.4 km square (`capture_ruin_sites.gd
+    --stats`): 19 to 21 standing sites of 23 to 26 ruin regions (about one
+    site per 325 m), 36 to 67 groups on a 656 m square (about one per 100 m).
+  - Stage captures (`--stage=<biome>`) for grass, desert, snow, stone,
+    swamp, ash and magic: every layout stands, the gate probe reads passage
+    free, leg blocked in each.
+  - Cover check of the ruins' first turns per biome
+    (`capture_cover_props.gd`): grass, snow, desert, ash and swamp pass, no
+    cover grows through the plaza (0 to 1 %); in stone three rubble pieces
+    failed (foot 30 to 45 %) and were then seated in the ground: seat check
+    `contour_seat.py --ids ruin_rubble --strict` exits 0 (140 of 140
+    SEATED).
+  - Three Sonnet code reviews, findings fixed.
+  - After the rubble seat and the hum: the stone cover check of all 20 bare rubble variants and the plaza passes
+    (foot 55 to 89 %, through 0 %; before the seat three failed at 30 to 45 %),
+    the rubble's first turns and the plaza pass in grass, snow, desert, ash and
+    swamp (foot 86 to 100 %), the prop stage reads factor 1.01 for the rubble,
+    arch, gate and both blue magic flowers, and in the real game (seed 1) the
+    hum loop runs at the gate site and at no other site or group.
+  - Stone steps on the plaza (2026-10-02): headless check on the gate site
+    in grass and in snow: `GroundSurface.at` is stone on the whole paved
+    disc (centre and eight rim points), the biome's surface 1 m outside it,
+    and the ground's own again when the plaza is hidden; the stone step and
+    body events build. Grass, snow and swamp: plain gait and speed factor
+    1.0 on the plaza (trudge and 0.85 beside it in snow and swamp), stone
+    puff colours on it.
+  - Known cost, left for the final performance test: the search for a
+    site's ground reads a few hundred terrain cells on the main thread once
+    per site (measured 45 to 110 ms under machine load, cached afterwards).
 - A4.5 follow-ups (2026-09-29): prop stage `capture_prop_stage.gd` presets
   `furniture` and `world` on factor 1 ± 0.15, `creatures` on the target
   heights (0.51 / 0.69 / 1.00 / 0.89 / 0.90 / 0.61 m);
@@ -86,5 +125,27 @@
     (load average ~15 on 10 cores) the 10 s start fail-safe tripped on some
     first attempts, before and after the fix alike; those runs were
     repeated.
+- 2026-10-02 locomotion rework, shared foundation + Moosling (branch
+  `claude/charming-yalow-d31da3`, `76d1353b`; approved by the user):
+  - Planner self-check clean: no slide in any clip, clips meet, loops close,
+    stops end on the rest spots. Exported motion data: a planted foot drifts at
+    most 0.1 mm in all 46 travel clips.
+  - After the final re-render only `turn_left` and `turn_right` changed
+    against the frames the user approved (a code-review finding: the head kept
+    turning through the turn clips; fixed; the user approved the two
+    corrected clips on 2026-10-02); the other 49 clips are hash-identical.
+  - Scenario run in the real game on the grass stage (start, curve, trot,
+    sprint, back, reversal by a hop turn, flee, stop, calm turns in steps)
+    without errors, also after merging `main` into the branch.
+  - Prop stage "creatures": day image pixel-identical to the baseline before
+    the package, night identical except the player's pulsing glow (channel
+    difference 1), no differing pixel in the Moosling's columns. Headless
+    import without script errors.
+  - Code review by Sonnet (two reviewers: GDScript, Python); findings fixed
+    before the commit (among them: lava look-ahead too short for the sprint, a
+    shared pose dict mutated by the turn clips, dead code, duplicated helpers).
+    `python3 tools/check.py` passed after merging `main` into the branch
+    (Godot import, the file audits, terrain v6: 41 checks, 0 failures); it has
+    no locomotion test of its own.
 
 Older state (2026-09-23 and before): [history/2026-09-23/06-validation-status.md](history/2026-09-23/06-validation-status.md).

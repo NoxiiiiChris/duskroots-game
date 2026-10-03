@@ -1,0 +1,356 @@
+{
+ "source": "Documentation/architecture.md",
+ "sha256": "6f7ac0611d839391b733b372089afdfc6811367a2e236680800bea1e84d42d8c",
+ "summary": "Binding sprite-driven 2.5D presentation decision with facing rules, the entity, world address and intent contracts, the application shell specification and the risk register; large parts still describe the Codex-era runtime.",
+ "nodes": [
+  {
+   "label": "Sprite-driven 2.5D presentation architecture",
+   "kind": "decision",
+   "line": 35,
+   "note": "Accepted 2026-09-20: Paper-Mario-like 2D-sprite-driven 2.5D; visible world content is 2D sprites, tiles or decals by default, depth from placement, layering, Y sorting, camera, scale, anchors, occlusion and shadows. Its Sprite-Fusion workflow was later replaced by the Blender pixel pipeline (see AG…"
+  },
+  {
+   "label": "Four-cardinal presentation directions",
+   "kind": "decision",
+   "line": 53,
+   "note": "Accepted 2026-09-21: direction-dependent assets use only N, S, E, W while diagonal movement stays normalized; partly superseded by the 2026-09-28 amendment for Blender-rebuilt actors."
+  },
+  {
+   "label": "Isometric camera with 45 degree yaw",
+   "kind": "decision",
+   "line": 61,
+   "note": "Amended 2026-09-23: isometric camera stays (SCREEN_YAW 45 degrees, screen input rotated into the world); a trial north-facing camera was reverted; camera orthographic with 35.264 degree elevation."
+  },
+  {
+   "label": "Last pressed key decides cardinal facing",
+   "kind": "decision",
+   "line": 63,
+   "note": "Amended 2026-09-23 in CardinalFacing: among held keys the most recently pressed contributing key wins; without key order the larger screen-axis component wins with KEEP_RATIO 0.85 hysteresis; zero input keeps last facing; South default."
+  },
+  {
+   "label": "Eight-direction facing for player and Blender-rebuilt creatures",
+   "kind": "decision",
+   "line": 83,
+   "note": "Amended 2026-09-28 (code state): player (since 2026-09-24) and all Blender-rebuilt creatures face eight directions through OctantFacing (game/scripts/gameplay/octant_facing.gd)."
+  },
+  {
+   "label": "Four-direction facing for actors not yet rebuilt",
+   "kind": "rule",
+   "line": 87,
+   "note": "The four-direction rule applies only to actors not yet rebuilt through the Blender pipeline; CardinalFacing keeps the camera yaw and world/screen conversion."
+  },
+  {
+   "label": "Visible 3D assets need a documented technical exception",
+   "kind": "rule",
+   "line": 92,
+   "note": "Node3D, logical height, collision, navigation, lighting, cameras and invisible proxies stay valid infrastructure; true visible 3D assets are not the default and need a later concrete exception."
+  },
+  {
+   "label": "No screen filter until rebuilt as post-processing",
+   "kind": "decision",
+   "line": 170,
+   "note": "The post_process.gd CanvasLayer overlay and dr_post_duskroot.gdshader pass were removed 2026-09-26 (user decision); rebuild must be real post-processing, never a UI overlay."
+  },
+  {
+   "label": "WorldRoot",
+   "kind": "system",
+   "line": 210,
+   "note": "Owns active chunk presentation roots and bootstrap traversal safety; none of the world classes owns UI, player identity, saves or networking."
+  },
+  {
+   "label": "ChunkManager",
+   "kind": "system",
+   "line": 211,
+   "note": "Owns bounded lifecycle, generation queues, cancellation, hysteresis and ready-state transitions; WorldGenerator is a pure deterministic semantic data generator."
+  },
+  {
+   "label": "Server never accepts client resource, vital or score results",
+   "kind": "rule",
+   "line": 206,
+   "note": "Planned networking translates ENet sender IDs into authorized intents and sends per-player snapshots."
+  },
+  {
+   "label": "PlayerVitalsState",
+   "kind": "system",
+   "line": 207,
+   "note": "Planned authority-owned boundary for health, rift energy and stamina (domains/player-state); HUD may render snapshots but never own or mutate them."
+  },
+  {
+   "label": "Entity composition architecture",
+   "kind": "system",
+   "line": 218,
+   "note": "Planned: Entity is a serializable RefCounted domain parent held by runtime nodes, not a CharacterBody inheritance root; archetypes carry stable identity, revision, level 1-100, primary element and only their components; presentation renders the authoritative element but never sets it; unloaded Enti…"
+  },
+  {
+   "label": "No global float32 transforms as persistent world addresses",
+   "kind": "rule",
+   "line": 245,
+   "note": "Target world address is (world_id, signed chunk_x/chunk_y, local_x/local_y, surface_id); stable IDs, negative floor division, shared-edge ownership and origin rebasing prevent float precision from becoming world identity."
+  },
+  {
+   "label": "Intents carry session epoch, request ID and expected revision",
+   "kind": "rule",
+   "line": 345,
+   "note": "Sender identity comes from transport, never the payload; authority checks rate, proximity, tool, ownership, capacity and resources before one atomic mutation; stale revisions are rejected without spending inputs."
+  },
+  {
+   "label": "Local saves use atomic writes and rotating backups",
+   "kind": "rule",
+   "line": 203,
+   "note": "Validated versioned state through temporary writes, atomic rename and rotating verified backups; online shared persistence and reconnect are planned extensions."
+  },
+  {
+   "label": "Earlier or unknown save schemas are incompatible and never overwritten",
+   "kind": "rule",
+   "line": 338,
+   "note": "Described state: strict schema 3 in the duskroot envelope; legacy hearth.json path rejects read, write and copy."
+  },
+  {
+   "label": "No host migration in the vertical slice",
+   "kind": "decision",
+   "line": 372,
+   "note": "Host departure ends the session clearly; the latest verified save stays recoverable."
+  },
+  {
+   "label": "Asset registry is the only runtime asset source",
+   "kind": "rule",
+   "line": 138,
+   "note": "New runtime code reads only game/assets/registry/assets.json; approved art loads only from res://assets/runtime/."
+  },
+  {
+   "label": "Game typography: Rubik for UI, Pixelify Sans for lore",
+   "kind": "decision",
+   "line": 400,
+   "note": "Rubik (SIL OFL) Regular and Bold for all screen UI; Pixelify Sans (SIL OFL) for lore, dialogue and Label3D world text."
+  },
+  {
+   "label": "No revival of the bag, slot and shared-storage inventory UI",
+   "kind": "rule",
+   "line": 312,
+   "note": "The inventory/satchel UI is deprecated and removed in R2; a future resource UI follows a new resource-domain contract."
+  },
+  {
+   "label": "Application shell contract",
+   "kind": "decision",
+   "line": 404,
+   "note": "Specification, not runtime integration: Settings model/store -> runtime adapters -> menu Settings UI -> bootstrap -> immutable WorldDescriptor -> chunk preparation -> readiness -> gameplay input; no autoload registered today; runtime follow-up planned after R4."
+  },
+  {
+   "label": "UI never owns world identity or generator rules",
+   "kind": "rule",
+   "line": 417,
+   "note": "Reuse WorldRoot and ChunkManager instead of a second world service; Settings truth and storage are independent of world generation and SaveSchema."
+  },
+  {
+   "label": "DuskrootSession",
+   "kind": "system",
+   "line": 412,
+   "note": "Local orchestration of clock, weather, HUD and save/menu flow; app.gd stays the composition root."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Sprite-driven 2.5D presentation architecture",
+   "to": "doc:AGENTS.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 111
+  },
+  {
+   "from": "Four-cardinal presentation directions",
+   "to": "Sprite-driven 2.5D presentation architecture",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 53
+  },
+  {
+   "from": "Isometric camera with 45 degree yaw",
+   "to": "Last pressed key decides cardinal facing",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 61
+  },
+  {
+   "from": "class:CardinalFacing",
+   "to": "Last pressed key decides cardinal facing",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 62
+  },
+  {
+   "from": "Last pressed key decides cardinal facing",
+   "to": "Four-cardinal presentation directions",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 61
+  },
+  {
+   "from": "Eight-direction facing for player and Blender-rebuilt creatures",
+   "to": "Four-cardinal presentation directions",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 83
+  },
+  {
+   "from": "class:OctantFacing",
+   "to": "Eight-direction facing for player and Blender-rebuilt creatures",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 84
+  },
+  {
+   "from": "Eight-direction facing for player and Blender-rebuilt creatures",
+   "to": "code:game/scripts/gameplay/octant_facing.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 84
+  },
+  {
+   "from": "Four-direction facing for actors not yet rebuilt",
+   "to": "class:CardinalFacing",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 89
+  },
+  {
+   "from": "Visible 3D assets need a documented technical exception",
+   "to": "Sprite-driven 2.5D presentation architecture",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 92
+  },
+  {
+   "from": "No screen filter until rebuilt as post-processing",
+   "to": "doc:Documentation/domains/art-and-presentation/post-processing.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 172
+  },
+  {
+   "from": "WorldRoot",
+   "to": "ChunkManager",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 211
+  },
+  {
+   "from": "Server never accepts client resource, vital or score results",
+   "to": "PlayerVitalsState",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 207
+  },
+  {
+   "from": "PlayerVitalsState",
+   "to": "class:DuskrootHud",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 207
+  },
+  {
+   "from": "Entity composition architecture",
+   "to": "class:Entity",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 220
+  },
+  {
+   "from": "Entity composition architecture",
+   "to": "doc:Documentation/domains/entities/entity-contract.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 238
+  },
+  {
+   "from": "No global float32 transforms as persistent world addresses",
+   "to": "class:WorldAddress",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 245
+  },
+  {
+   "from": "Intents carry session epoch, request ID and expected revision",
+   "to": "Server never accepts client resource, vital or score results",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 345
+  },
+  {
+   "from": "Earlier or unknown save schemas are incompatible and never overwritten",
+   "to": "Never overwrite, delete or silently migrate player saves",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 338
+  },
+  {
+   "from": "Local saves use atomic writes and rotating backups",
+   "to": "DuskrootSession",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 204
+  },
+  {
+   "from": "Asset registry is the only runtime asset source",
+   "to": "class:DuskrootsAssetRegistry",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 191
+  },
+  {
+   "from": "Asset registry is the only runtime asset source",
+   "to": "class:DuskrootsAssetLoader",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 191
+  },
+  {
+   "from": "Game typography: Rubik for UI, Pixelify Sans for lore",
+   "to": "doc:Documentation/domains/ui-and-input/typography.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 401
+  },
+  {
+   "from": "Game typography: Rubik for UI, Pixelify Sans for lore",
+   "to": "class:DuskrootTypography",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 400
+  },
+  {
+   "from": "Application shell contract",
+   "to": "doc:Documentation/domains/ui-and-input/decisions.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 406
+  },
+  {
+   "from": "Application shell contract",
+   "to": "DuskrootSession",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 412
+  },
+  {
+   "from": "UI never owns world identity or generator rules",
+   "to": "Application shell contract",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 417
+  },
+  {
+   "from": "UI never owns world identity or generator rules",
+   "to": "WorldRoot",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 418
+  },
+  {
+   "from": "UI never owns world identity or generator rules",
+   "to": "ChunkManager",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 418
+  }
+ ]
+}

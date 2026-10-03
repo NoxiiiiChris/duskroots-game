@@ -1,0 +1,152 @@
+{
+ "source": "Documentation/domains/narrative-and-cultures/ancient-teaser-lines.md",
+ "sha256": "d9fd0d17d32dfd0fd3d0c44c685732112f74810142bb96e79765e80f3a5f9e86",
+ "summary": "Approved tier-1 folk-belief teaser lines (DE/EN, three per Ancient) for the A3 teaser, how rift remnants deliver them and where the collection is stored.",
+ "nodes": [
+  {
+   "label": "Ancient teaser lines (tier 1)",
+   "kind": "asset",
+   "line": 1,
+   "note": "Approved by the user 2026-09-26; stored in ui.json as ANCIENT_<ID>_TITLE / ANCIENT_<ID>_LINE_1..3; each Ancient has three lines shown in order."
+  },
+  {
+   "label": "Tier-1 lines never state the truth or name mechanics",
+   "kind": "rule",
+   "line": 4,
+   "note": "Folk belief: partial, contradictory, often wrong; the truth is tier 3 (ancients.md section 6)."
+  },
+  {
+   "label": "Rift remnant carries the signature of the biome's terrestrial Ancient",
+   "kind": "decision",
+   "line": 9,
+   "note": "forest/grove/grass/swamp/magic -> Sylvaroth; stone -> Gaiathyr; lake shore/beach -> Nerevyth; desert -> Pyrathos; snow -> Iskariel. Taking it shows a lore card and adds the line to the collection."
+  },
+  {
+   "label": "Teaser line collection is stored in MatterMemory.lore, readable from A7",
+   "kind": "decision",
+   "line": 62,
+   "note": "Stored per player; user decision 2026-09-26."
+  },
+  {
+   "label": "Phase A3",
+   "kind": "phase",
+   "line": 4,
+   "note": "Roadmap phase of the Ancients teaser (alpha-plan 13.12, 14.3)."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 62,
+   "note": "Phase from which the collection becomes readable."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 15,
+   "note": "The Warden of Roots; nature Ancient."
+  },
+  {
+   "label": "Gaiathyr",
+   "kind": "entity",
+   "line": 24,
+   "note": "The Buried Colossus; earth Ancient."
+  },
+  {
+   "label": "Nerevyth",
+   "kind": "entity",
+   "line": 33,
+   "note": "The Everflowing One; water Ancient."
+  },
+  {
+   "label": "Pyrathos",
+   "kind": "entity",
+   "line": 42,
+   "note": "The Ember Sovereign; flame Ancient."
+  },
+  {
+   "label": "Iskariel",
+   "kind": "entity",
+   "line": 51,
+   "note": "The Silent Frost; frost Ancient."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Ancient teaser lines (tier 1)",
+   "to": "Phase A3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "Ancient teaser lines (tier 1)",
+   "to": "doc:Documentation/domains/narrative-and-cultures/ancients.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Teaser line collection is stored in MatterMemory.lore, readable from A7",
+   "to": "class:MatterMemory",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 62
+  },
+  {
+   "from": "Teaser line collection is stored in MatterMemory.lore, readable from A7",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 62
+  },
+  {
+   "from": "Rift remnant carries the signature of the biome's terrestrial Ancient",
+   "to": "Ancient teaser lines (tier 1)",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "Tier-1 lines never state the truth or name mechanics",
+   "to": "Ancient teaser lines (tier 1)",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "Ancient teaser lines (tier 1)",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Ancient teaser lines (tier 1)",
+   "to": "Gaiathyr",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 24
+  },
+  {
+   "from": "Ancient teaser lines (tier 1)",
+   "to": "Nerevyth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Ancient teaser lines (tier 1)",
+   "to": "Pyrathos",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 42
+  },
+  {
+   "from": "Ancient teaser lines (tier 1)",
+   "to": "Iskariel",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 51
+  }
+ ]
+}

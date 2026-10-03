@@ -1,0 +1,6379 @@
+{
+  "tool": "tools/blender_pixel/props/ruin_props.py",
+  "look": "C+ (user 2026-09-27)",
+  "px_per_metre": 24,
+  "source": "art/blender/props/ruins/source/ruins_split.glb",
+  "source_sha256": "277fa704278018e45f8b694070fedc49d1904f0745e016501074176726556766",
+  "assets": {
+    "ruin_pillar_short_intact_r0_moss": {
+      "object": "ruins_pillar_short_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "f6d8e9e0e293f920e350fbcfe6411649c26d1e27bec0f5d372d6c48eb79ad822",
+      "height_m": 1.308
+    },
+    "ruin_pillar_short_intact_r1_moss": {
+      "object": "ruins_pillar_short_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        41
+      ],
+      "sha256": "b4080b124715951dff7870275021ff3a7de14c4661675c9dcdeb8ebe38d2331e",
+      "height_m": 1.308
+    },
+    "ruin_pillar_short_intact_r0_bare": {
+      "object": "ruins_pillar_short_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "d3013d1db85327f7e034d70bd006991e5b2933502ccf3e0910394b8bcd0c2b44",
+      "height_m": 1.308
+    },
+    "ruin_pillar_short_intact_r1_bare": {
+      "object": "ruins_pillar_short_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        41
+      ],
+      "sha256": "9ed588d1377562df5a6c7510990e97262d3ce5c88f9fbc37723d33058853c9a5",
+      "height_m": 1.308
+    },
+    "ruin_pillar_short_intact_r0_snow": {
+      "object": "ruins_pillar_short_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "420fa84c40e829f026192d4aab53d45a23a45a0f854c857b6fa01a8a9bfab58e",
+      "height_m": 1.308
+    },
+    "ruin_pillar_short_intact_r1_snow": {
+      "object": "ruins_pillar_short_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        41
+      ],
+      "sha256": "d1f97cfc3cd1a827bbbb9abab840058c5571f67113226bfc8ca45f9a55f4f2f0",
+      "height_m": 1.308
+    },
+    "ruin_pillar_short_intact_r0_sand": {
+      "object": "ruins_pillar_short_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "3176b9287e7c36d713cd3845f594f4d5fd69f00e7cbca5e7bc375c4eb3068ca7",
+      "height_m": 1.308
+    },
+    "ruin_pillar_short_intact_r1_sand": {
+      "object": "ruins_pillar_short_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        41
+      ],
+      "sha256": "4b5a0072c69898e5a31a32a75afb35ef72aff9cb58e398698783d061a804f389",
+      "height_m": 1.308
+    },
+    "ruin_pillar_short_intact_r0_swamp": {
+      "object": "ruins_pillar_short_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "5d6a55cabe7d138bd2feb1d7890bd48d6e251372371725330cb105da35c7011e",
+      "height_m": 1.308
+    },
+    "ruin_pillar_short_intact_r1_swamp": {
+      "object": "ruins_pillar_short_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        41
+      ],
+      "sha256": "659a6c98d05a7f0094eebc0d15c45f175c0e9dc6748df4fc0fe2e7aad2493a1b",
+      "height_m": 1.308
+    },
+    "ruin_pillar_short_intact_r0_magic": {
+      "object": "ruins_pillar_short_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "66ca6f40c5932ff8d7955bb9b26788fd69d6a84c74d22d2218927f8b4027fb46",
+      "height_m": 1.308
+    },
+    "ruin_pillar_short_intact_r1_magic": {
+      "object": "ruins_pillar_short_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        41
+      ],
+      "sha256": "8edd5de77b92ef19e19618ba9849a8535219a8eb4876bada735ee5cf14fe207d",
+      "height_m": 1.308
+    },
+    "ruin_pillar_short_intact_r0_ash": {
+      "object": "ruins_pillar_short_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "d0143775716f885bcd61a2456b3faeaafa1657269925eb8ef4c7f9468f12f692",
+      "height_m": 1.308
+    },
+    "ruin_pillar_short_intact_r1_ash": {
+      "object": "ruins_pillar_short_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        41
+      ],
+      "sha256": "665f2660d7b1da776254b7db62a2f546314f173b3570a8e7a6f55881e20dd5fe",
+      "height_m": 1.308
+    },
+    "ruin_pillar_short_chipped_r0_moss": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "94baf6344876b4dc670db2c1cf5743c61fea23c9d49862f3b4995878035952ba",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r1_moss": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        41
+      ],
+      "sha256": "bff6032a7e71ac158c8470158648ba540bc7a9063ab06b06bb7fb45d093a12f2",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r2_moss": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "530cbc11e685499f71741f7f58e6f99363572c6afe3116889dc74d5f6b902b26",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r3_moss": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        37
+      ],
+      "sha256": "ea3f471909a1a628c3eddec7ba4dc17f6f85208fbab0a1cd9a697eb963d59a27",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r0_bare": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "e4a6d591928eb1fe329443f5d41ca0eae005be05bf81023efbf8adf0243facc4",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r1_bare": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        41
+      ],
+      "sha256": "1d7b7147e7316774c00f97abf2f462587fe2cf912c05a55ee0ae62d0e2993b97",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r2_bare": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "f0b2fe208c446fe43a3a10d2b0d92d780db22f58b36ac839837b0364e6aca7be",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r3_bare": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        37
+      ],
+      "sha256": "717b87cf9cfbc2a2282b1e0656f1b0febeb68a488d9c853d332a69475845d870",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r0_snow": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "da836424af41d0828b0c380250b27e32391c1ebd7e05bf36ed62bfbfa382d87d",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r1_snow": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        41
+      ],
+      "sha256": "44d5e9e08f1802aa9991c38830cf1a7d81bf5e58238189b15f9aa72cf0edeede",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r2_snow": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "d56e90f8f17752649d786a268ad24c76d2f8c8f62a8dc5d1ef3cca2de6480809",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r3_snow": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        37
+      ],
+      "sha256": "5bbaf9436e28a39b1ba1e46d78c5a041e2463fcb25cc0b961be5da6f3f10864d",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r0_sand": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "2bae53372b07f6523655f274a4b2d941b8e34cb9dd6510b4b9c29c728986d585",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r1_sand": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        41
+      ],
+      "sha256": "055ba4bbe0bd21f10d61bcc091bb517a583a39a1ee1fac377624aed56bebc048",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r2_sand": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "b9bf2172a36351c85b5b9973017bbd02c61e6626b6ee7707de6b5503cfaf30a4",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r3_sand": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        37
+      ],
+      "sha256": "6f5072723fc23e4c6e4dbab6bf5acd511e10be5b6198c72f5e5add83a0fb2109",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r0_swamp": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "1151e55a0214efe9319e5bb816b400e1bf50094d0500d386b4533fcc8c3a3a96",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r1_swamp": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        41
+      ],
+      "sha256": "d46aec05f6a6fa1e2b733ade49c71e354026f4453a3e26276dda29e024229719",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r2_swamp": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "2ea45a2cdfded34e189ff1af736ea0d1fcd8597a3a29270d28924cc9dcea6148",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r3_swamp": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        37
+      ],
+      "sha256": "34d3b4d75e2c7b6192b3f61cd47171ee1824662522527b6357542b08b7e478d4",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r0_magic": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "1f688adf168ddb0107adb2b1d8b8d9f269e08945851a8ab8f4cb1fc202c95fe6",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r1_magic": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        41
+      ],
+      "sha256": "acc45844ec29737da74ef287f95f664fb7a7881784d6b096aa89b2cc170b4e74",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r2_magic": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "430fcc7de67829e550ebecc7ab9b8912839b32454fc38ae94aa0f1646a43c09f",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r3_magic": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        37
+      ],
+      "sha256": "5d6de088099240b8d75d31d2e012af6f052cc795e97729d17cad98dc9b1828f7",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r0_ash": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "0e55a5789cb653b0057c0d538a78b8724fe56f08c7d429ee6bbe3811196a158a",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r1_ash": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        41
+      ],
+      "sha256": "65827deb1aa4d3913aded915e206e1a901c75bb313a9b70b2a6450aafe1979eb",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r2_ash": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        37
+      ],
+      "sha256": "8c3da3c1211050ff43bc5ec9f2d81ee98830263c28a226b2add2c70170be73e6",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_chipped_r3_ash": {
+      "object": "ruins_pillar_short_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        37
+      ],
+      "sha256": "4791c6933234b346908160ebefca2c6d70962cb282ff994da445d60da50be2c7",
+      "height_m": 1.306
+    },
+    "ruin_pillar_short_broken_r0_moss": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        33
+      ],
+      "sha256": "2c59eb6f675d67242c744faf5f8ec5b4ef68ce20330052a3e51c932588173582",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r1_moss": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        33
+      ],
+      "sha256": "60e7f681ef1206aa6ebb5aa8667c6a64e01fd5cca8de20f7b9e05ec1c1f1178c",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r2_moss": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        21,
+        30
+      ],
+      "sha256": "cea60f0c0e332a96fd983533b7c99fe2fec699f4457721cd9d6dc156b1865384",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r3_moss": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        33
+      ],
+      "sha256": "ce2ed123b06e225bb1aecbd9e6a12d6c606e5e5425d1ff30acb109662d0132ea",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r0_bare": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        33
+      ],
+      "sha256": "0e3ac0a4cea45d06f14f613fd834ac0c7dd71dd3fdfe4761ffe663e408732df7",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r1_bare": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        33
+      ],
+      "sha256": "f130e024ed8395d5a000b0e0cd2cc63bbee55bdace340b6548879233ca6f7895",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r2_bare": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        21,
+        30
+      ],
+      "sha256": "9454557eb581e0a610f2673408905803714f9b339899e9331611b29a178da4bd",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r3_bare": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        33
+      ],
+      "sha256": "85065a01e119746f6fe8bac6ffabdd4d9e0e2bcde34850d9865880250d9883fa",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r0_snow": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        33
+      ],
+      "sha256": "61c3cb0a9e8b44ad83ef4370f1df45962944bd63175bb371621b5c5595f20d04",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r1_snow": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        33
+      ],
+      "sha256": "81d40c19e1d154b2d693be9dc6b80b8005e31fc98339de3109dda47dbad466a7",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r2_snow": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        21,
+        30
+      ],
+      "sha256": "6b3e1ddbaae24c953e449365fdb5c67248abe8e5db4699b2da76799313302e16",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r3_snow": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        33
+      ],
+      "sha256": "e7fc40cf84d26a63bbd733afc6c1f785198f5190eb4a63f5b99bd43879b0a0d7",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r0_sand": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        33
+      ],
+      "sha256": "e61601a7b78a6de0a22ce1d1dfd180e140cfcb98fa60639d57f64410b6404825",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r1_sand": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        33
+      ],
+      "sha256": "3ae847387b1fe73eb36d080eca97abf0e258d4752f3eadca449d3ca259de661b",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r2_sand": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        21,
+        30
+      ],
+      "sha256": "5a96398963c00d24de407a0fef1f2fb5e8992a9e154462e5ecfab072df9095ff",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r3_sand": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        33
+      ],
+      "sha256": "e4da6e43a59a7f8013d937995ac39f7ebbbba990054c47de667f0bb61fd9487a",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r0_swamp": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        33
+      ],
+      "sha256": "f94b7bf4a7c0bb42bed6a0cd793e072f1099eac03b3a7841bbe2f37c949acf1c",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r1_swamp": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        33
+      ],
+      "sha256": "f439fc589cb4d6b73c5f3d912100939d0a1e641099d866499648744508d036d1",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r2_swamp": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        21,
+        30
+      ],
+      "sha256": "d72d80710390afc63f048f92977891493f14d2143a38afe81f15f81c2071ed9c",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r3_swamp": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        33
+      ],
+      "sha256": "9320953a87ab67b08ace8b88b03f84b2e000652221d8aa9ed0aa883b13db5ca5",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r0_magic": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        33
+      ],
+      "sha256": "a17ef7dc59f3f3e65365f0df1c25dac56b0c3c7f7bc1f82c6c1961386d9e0469",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r1_magic": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        33
+      ],
+      "sha256": "3ca41c4e29ebe36a4328e420fa153b68c212008f5fbd847ffb9507b067b95d3c",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r2_magic": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        21,
+        30
+      ],
+      "sha256": "edc0d73c0ee8abd03d18c8e900947e572885e62eb33eb4b21f00feb750c8e8b1",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r3_magic": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        33
+      ],
+      "sha256": "cf63e802ff4914e13347f9f7fc95abb38b24531b3ba2211a8ee1f0dc571771ad",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r0_ash": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        20,
+        33
+      ],
+      "sha256": "29150e7ea9c095ce5bcd472a08d5cd5a1392348555b3fbc3e36facd17617f023",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r1_ash": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        33
+      ],
+      "sha256": "9cca647f984ea8107e6b2affdc285e7572964cf404c84414aae3d522a25c6361",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r2_ash": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        21,
+        30
+      ],
+      "sha256": "b9e55c9a94d1155eb6f43df3eaa8adf5e2f5bf304bf0a7287b1d31c88f89b433",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_broken_r3_ash": {
+      "object": "ruins_pillar_short_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        33
+      ],
+      "sha256": "6c91435f79c5eadb6347fd7e5b02979900b1c597d07477fa1fe6238ab3ee6254",
+      "height_m": 1.085
+    },
+    "ruin_pillar_short_split_r0_moss": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 0.0,
+      "size": [
+        21,
+        36
+      ],
+      "sha256": "b8c3c13ed02c9c950cae8e2e2e29917ca2d646d3967aa97297e34687588e4f55",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r1_moss": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        34
+      ],
+      "sha256": "ba61891330be985bca9c94cb44aa7e3f8dc76bf1b6617e3a8ca48ded477809e0",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r2_moss": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        31
+      ],
+      "sha256": "9cf027d4990efa289a961ec7194fff4d54afdffef8d3b2f1e6512b5d34fbf48b",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r3_moss": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 135.0,
+      "size": [
+        27,
+        34
+      ],
+      "sha256": "9218e1e6d1cca6989ca17d788f37a274abfa6939e01fddbd583a007e0c9cf2dc",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r0_bare": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 0.0,
+      "size": [
+        21,
+        36
+      ],
+      "sha256": "44aa35ce96b1f0b45c7cd74b5d572d194bd943a90829eb957b59051a6c576b01",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r1_bare": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        34
+      ],
+      "sha256": "073e3d68855c45e08c9040f6e99ecef723aff41c83ba5e80a9ff818bd89326d3",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r2_bare": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        31
+      ],
+      "sha256": "8b0bb0d6ca4838501a84557e1c46363b4eb2e370c88cf6cc73a8be468c460261",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r3_bare": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 135.0,
+      "size": [
+        27,
+        34
+      ],
+      "sha256": "bdad1ccf3ccf9fdb18c150611fcd3f6482c1c4d021177ba92d79f141903a0c13",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r0_snow": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 0.0,
+      "size": [
+        21,
+        36
+      ],
+      "sha256": "f6c99cff7bafc5417331be7c02fa3fbe402cd296aaf5542cbde9f5adf5d9993a",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r1_snow": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        34
+      ],
+      "sha256": "642f196924060ac6ef201a185a0bcaff9325c61b8964e568bf070728ed81c709",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r2_snow": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        31
+      ],
+      "sha256": "af3c13ef3b2df937a81961fb7ee332c180e0a420e691ceeedc5cd953fe7ef506",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r3_snow": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 135.0,
+      "size": [
+        27,
+        34
+      ],
+      "sha256": "0a52e975247c5cf3c4b2f7823c9600f1c2eb92dec902e525cd498fe46c58e6f0",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r0_sand": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 0.0,
+      "size": [
+        21,
+        36
+      ],
+      "sha256": "3cecb837689ad326def26b7acca64f67e155f6f2ac19d4a1ae3ea009832acb18",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r1_sand": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        34
+      ],
+      "sha256": "a7f0aaa31aabae63c23d9f3f5a03c16ad185ac7f8f467aaeaecea3f0f4970b69",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r2_sand": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        31
+      ],
+      "sha256": "8f09643f8408c42a2266365b6fe9e27562bd3bef78535d27f52858f4bf826a32",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r3_sand": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 135.0,
+      "size": [
+        27,
+        34
+      ],
+      "sha256": "776394a9973a10d33e89548f80e95313f065050c945b6a760a022ac991669be9",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r0_swamp": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 0.0,
+      "size": [
+        21,
+        36
+      ],
+      "sha256": "d29e233427df295c303f6e394c3d951cc85d06327cc837549c4f3e594a9f4cdd",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r1_swamp": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        34
+      ],
+      "sha256": "3e0b73695f9edb434e4f1dc46f4c04536753054b9b8894d13feb942cb4c337ca",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r2_swamp": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        31
+      ],
+      "sha256": "b6c2d1c4b7c76ed70bbd11c9f0578c1c5b5df6833f20e15fefcaa5a612b45a9c",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r3_swamp": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 135.0,
+      "size": [
+        27,
+        34
+      ],
+      "sha256": "0dfe98f6295335b5f98fb1b0d1fb3b2b8294f69f9dc4ff50d79697a215181a58",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r0_magic": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 0.0,
+      "size": [
+        21,
+        36
+      ],
+      "sha256": "322fe8ea46307cc8ce5054f8593c2a78b8d194cde77254bff4312db8517a65da",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r1_magic": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        34
+      ],
+      "sha256": "199c21681e7647b5ca60811d5148630c439879e44fb82789c18a07140a6b1afe",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r2_magic": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        31
+      ],
+      "sha256": "6c1489333c92359e192d108191850202a7ead611654bfe88051a5b35a61bd48c",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r3_magic": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 135.0,
+      "size": [
+        27,
+        34
+      ],
+      "sha256": "f5864098fe99638a66ca64eece9f0c784b43e71e52a3c714f056254d9068ee94",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r0_ash": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 0.0,
+      "size": [
+        21,
+        36
+      ],
+      "sha256": "780046b60346ca7ac39665a5243d9b963cf9331860bf21b1309d1e9d4bd0ae09",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r1_ash": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        34
+      ],
+      "sha256": "034f5d2fff5d8986f2819e48d7242e701b9d07fe4f56bd4d43b43f1f16ddf211",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r2_ash": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        31
+      ],
+      "sha256": "92161156d669c49a6154f57f18cfa4eeaccf0c86ff70b94cb40d3cebfe138aa0",
+      "height_m": 1.27
+    },
+    "ruin_pillar_short_split_r3_ash": {
+      "object": "ruins_pillar_short_split",
+      "yaw_deg": 135.0,
+      "size": [
+        27,
+        34
+      ],
+      "sha256": "e08d86868cb531f57e7a253dbaac700749647003887dc37480d377adddda631c",
+      "height_m": 1.27
+    },
+    "ruin_pillar_mid_intact_r0_moss": {
+      "object": "ruins_pillar_mid_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        60
+      ],
+      "sha256": "62ef105ac2ee6edbe28677ad7d913f06c5b42c04319fa813ebfef4ffbcaac4b8",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_intact_r1_moss": {
+      "object": "ruins_pillar_mid_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        65
+      ],
+      "sha256": "fe50d892e827dd070de386f919d4f5bdc5ee765af7fcaa2511411700f76898f0",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_intact_r0_bare": {
+      "object": "ruins_pillar_mid_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        60
+      ],
+      "sha256": "afefd15d7ec57a6db7a37db95e21c063e4e302ccae6f9872e3f3fcffb7d82673",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_intact_r1_bare": {
+      "object": "ruins_pillar_mid_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        65
+      ],
+      "sha256": "61724ecddc53ef9165ca00300d596a2c8f939aa2b6055824f9d298a822edcc8d",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_intact_r0_snow": {
+      "object": "ruins_pillar_mid_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        60
+      ],
+      "sha256": "90f612b7a65502b75f43090a402fd5b88b688eb6d92be7a572acc05b072a8314",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_intact_r1_snow": {
+      "object": "ruins_pillar_mid_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        65
+      ],
+      "sha256": "4a289557226f0b73a9be01dae4d6870bff5bd8977d5ce62228bfa88f71a4eab6",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_intact_r0_sand": {
+      "object": "ruins_pillar_mid_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        60
+      ],
+      "sha256": "6d25a054b37cf5b8d343a7f69b5bb7d6d21095f777f1e08685db197082a93a24",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_intact_r1_sand": {
+      "object": "ruins_pillar_mid_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        65
+      ],
+      "sha256": "d60f8cdf4739237c61b6779708c6c72016a2ec640f6beaf54393afbecc00aada",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_intact_r0_swamp": {
+      "object": "ruins_pillar_mid_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        60
+      ],
+      "sha256": "1a025fcfd4f54776a152055923bdf5a844b49fe3f681db8478223d49ef4da1c6",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_intact_r1_swamp": {
+      "object": "ruins_pillar_mid_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        65
+      ],
+      "sha256": "c50fecd717f9ba6738eaed2e43203af70053846620d1fd98fb91ebfcef92a224",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_intact_r0_magic": {
+      "object": "ruins_pillar_mid_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        60
+      ],
+      "sha256": "1986f24769316a3246b8e4ac8aad21c746fd58a01574160a9cae7f2738ea343a",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_intact_r1_magic": {
+      "object": "ruins_pillar_mid_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        65
+      ],
+      "sha256": "1c5a89ef266140c00bbb0d96d72858e9f9db8f6da02935b9558b5ba04461af75",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_intact_r0_ash": {
+      "object": "ruins_pillar_mid_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        60
+      ],
+      "sha256": "b07e2053ef104000c086c19b4740b66559919ee6b1223c9b8ade05673fd3cffd",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_intact_r1_ash": {
+      "object": "ruins_pillar_mid_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        65
+      ],
+      "sha256": "13779be12cef45d091b2ed655c722545b14bd3d89a0e1738906bf285f77250d9",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r0_moss": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        60
+      ],
+      "sha256": "7a2331ec03b06f35eadca436429756045de866477612a9b8888aafeb3f596c28",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r1_moss": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        65
+      ],
+      "sha256": "fc2eeb3f132857ba9490cc594c36bc0c1789e0e5e7afc490e8d25eeccbd6df69",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r2_moss": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        61
+      ],
+      "sha256": "1b256b8efc7d7673f1489b974b6384a765e19f38ae1efde2b46363d5f0481f41",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r3_moss": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        63
+      ],
+      "sha256": "973d1d3141bee96830066a811cb6e19dd0c4e6e65c95ee43df10e14d2e8ce63e",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r0_bare": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        60
+      ],
+      "sha256": "0337695f24db864f33211874f1dfa6387bc27603d67058d4ee47c6bee2e213b1",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r1_bare": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        65
+      ],
+      "sha256": "35e7bd34ba4517bb235fd17980d258f6a3167fbdcfa72c039389954337b1cd15",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r2_bare": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        61
+      ],
+      "sha256": "6c0eac10866348a5ae0121b137a4bfdaf5dbb123f63a1ee52063bf7c1f0bb30c",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r3_bare": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        63
+      ],
+      "sha256": "64aa6910db1bbcdb9c9d7bfc3e0dc5320a8f3b2c2f6306f461479d34738a6761",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r0_snow": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        60
+      ],
+      "sha256": "29cb052fb5774d9a95eebd89103e3b244a8604b97516f583e02a9a8681837e37",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r1_snow": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        65
+      ],
+      "sha256": "2ee77c149b6d802d1913c59f07703cf0cc827f1fccea3af39f4b9408d5630d0a",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r2_snow": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        61
+      ],
+      "sha256": "abe27104932dfc3dc8edb95eaaec748eabeafb09f135093614b585f2e4f4871b",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r3_snow": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        63
+      ],
+      "sha256": "84e33ef2542f71352b3e0b7c32150b0f589eaee6f1bddee00629072c5eafc80f",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r0_sand": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        60
+      ],
+      "sha256": "eb859f4e947ab3f87dbb0e9551ee8322e124cbdbec4e717c252e9c592b8afebc",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r1_sand": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        65
+      ],
+      "sha256": "00e9978ec3b4f2a6168d2e886c50a79ec5e96649cb91be9297b6575bd95b3e54",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r2_sand": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        61
+      ],
+      "sha256": "90fc4eb46a3314b857e236f27e1b4e6b2a8dd61e3318ac317934aa86cad4a572",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r3_sand": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        63
+      ],
+      "sha256": "7190903f404ac2397c12b6a36422b9a47cafd2e8b63df4f32588c1ed438d79f7",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r0_swamp": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        60
+      ],
+      "sha256": "e80f6d88a8bba035c1d47c9c516d8479399095004341bb2254ab38f3889c25e4",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r1_swamp": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        65
+      ],
+      "sha256": "0909f1dfdeecf7ad59302aea2868c3b9b23020dccef4c1e20e824194bf2e9a09",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r2_swamp": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        61
+      ],
+      "sha256": "4d040983982a433128f792f98db7d7cf50569d56094dd6fed6cd5875e047a739",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r3_swamp": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        63
+      ],
+      "sha256": "68014ae60e5cf017b8e81d57a5658ca506dc1adf41acc917c64960f46b75c441",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r0_magic": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        60
+      ],
+      "sha256": "804ca9de4fc47bce972777fbffdbab0c35b3b4379367aec44a38ee2e56a112df",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r1_magic": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        65
+      ],
+      "sha256": "52b667ade72599fd275177cc652efde5e3ea6c3ae51ad9dbee33dc452b74d41a",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r2_magic": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        61
+      ],
+      "sha256": "536a7bcab3d7ed833a72ea8093bd9907f928d933405cb036559dbab8e2c5e272",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r3_magic": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        63
+      ],
+      "sha256": "43a9ac47f4bc29fea57ea4377963d35b91620e10531b4976d24908f88241be26",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r0_ash": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        60
+      ],
+      "sha256": "dc841ce8a4db1ea6836fe0a25056aab5d14ca3266aab33efb06437725c2cd3f4",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r1_ash": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        65
+      ],
+      "sha256": "62cc667b36f9c76cb1672030b69bb86d565d54fc685dd0c8e348497931090d70",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r2_ash": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        61
+      ],
+      "sha256": "024df0390782c61bceb916c2678fc505eaefb21220bbd3bef1066e4029bb0d39",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_chipped_r3_ash": {
+      "object": "ruins_pillar_mid_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        63
+      ],
+      "sha256": "6dcc37a64d54b3dca478185ec5f3be08e336e2684760b9313293c8b6cb13477b",
+      "height_m": 2.285
+    },
+    "ruin_pillar_mid_broken_r0_moss": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        30,
+        37
+      ],
+      "sha256": "e18213dbdf1ac400d9be18250b6a3a1c25e9ea7ad9d19dc59aabe6f68b92a29a",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r1_moss": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        41
+      ],
+      "sha256": "78e8ba440054c7a0d734527c4e13185eb9d8ff2c771fc0ee8101affc130eb60d",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r2_moss": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        37
+      ],
+      "sha256": "bb73103f573d02cb20de7e31fd94bf2bf8d401e67e1a3f97de81e251f8dd64b8",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r3_moss": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        38,
+        41
+      ],
+      "sha256": "9f48958dc7e4b80b3f922e0a071323954062577642f7beccdd6033048fb67001",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r0_bare": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        30,
+        37
+      ],
+      "sha256": "864f58b99c08a4d171d0c9eeef387736c1be1300c59de7c1c8e2e46bb947ccf6",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r1_bare": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        41
+      ],
+      "sha256": "6542d571b1dc5d151f9f582f83d33788512e6a7ed9631e8107a7bc546970fc1e",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r2_bare": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        37
+      ],
+      "sha256": "ec46ed864ebfda08ef0663a2f96990b12c744cb6fc33fb73ad8b0ed1d5925691",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r3_bare": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        38,
+        41
+      ],
+      "sha256": "cd705d8edd2e00f318b8480a6865e27c3cba4f8185172536b3ea350b08a810b8",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r0_snow": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        30,
+        37
+      ],
+      "sha256": "c2a35deb07d8ef629b68c1a4f25c0f8b0f4efd5928d7dda9eb791ccd4aac5575",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r1_snow": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        41
+      ],
+      "sha256": "6f683fe233429cd35aab585c70d96bda1a93a2807ec079c5e7ca035f029a15fd",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r2_snow": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        37
+      ],
+      "sha256": "f7314aa21c72f4b7d3b598a11f65363d8edeed92606987ed94499adefeb9fbca",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r3_snow": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        38,
+        41
+      ],
+      "sha256": "877c7dd392005a72f7a60065c0874923ec963fc53a116b8800fed0e7304ac276",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r0_sand": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        30,
+        37
+      ],
+      "sha256": "894ee82e712d3cf541e69b5014c0b408f807aaf4f1c6f1e4f3e3ffe19869aa95",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r1_sand": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        41
+      ],
+      "sha256": "c28dc7b62fb637897cade81a77ca6bc67934d4cd0496c63bf85fb5f54c462fa2",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r2_sand": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        37
+      ],
+      "sha256": "631823127922cea7177a61397208fdf5748c50ace5a597817137e29c7378f496",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r3_sand": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        38,
+        41
+      ],
+      "sha256": "7f54448d2c3ba2b6fb35ffa04cada2a4da4dee546224f13dd41c84550df9cdbc",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r0_swamp": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        30,
+        37
+      ],
+      "sha256": "422bc7f6d1faa40dc665c4d4badcd7b66a332aa148e80aba94e19ccf73b7388f",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r1_swamp": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        41
+      ],
+      "sha256": "50e1c74e3b62233e062c1df1a64b5bc5e699cbc2464637fe6eaf54efa9468299",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r2_swamp": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        37
+      ],
+      "sha256": "d2b6f45c36a2d4c566db64d64086882229cbddbcbb07b0561877acc916f425b2",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r3_swamp": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        38,
+        41
+      ],
+      "sha256": "ee84864f8d7c36a1c8f25cf220674aa53a37b3caf66ea07c664a3638ff69c9d5",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r0_magic": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        30,
+        37
+      ],
+      "sha256": "31ad76bcfa280cad4d2f91eb7ce2f21804092ed44d7189b126ebf110b750e89c",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r1_magic": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        41
+      ],
+      "sha256": "d44a1c2c7262a8d9178560d72402fc010016eff6ee745e85ed381783630a3b50",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r2_magic": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        37
+      ],
+      "sha256": "31b72b2168d45c9b3824a90fe8f8501d38e1dc221e33dab3118d2ea4fdf1c501",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r3_magic": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        38,
+        41
+      ],
+      "sha256": "1cf7e206256445ccc145d6a2dc892be874eb69bfbd1231bb0693fe2e0844eb5e",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r0_ash": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        30,
+        37
+      ],
+      "sha256": "240ddb85d6846a4d3b03a741278242b6a348c4d305aedcbbc7a67b67fbedbb41",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r1_ash": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        41
+      ],
+      "sha256": "6d093f981705443b416a24e87a5c9bb4958f40021fe75d4613aef55a4517d710",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r2_ash": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        37
+      ],
+      "sha256": "4711a03c413a4ebcaa2f45ab314aaea140c3b90d4c1a85f08687d4e05b5172b3",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_broken_r3_ash": {
+      "object": "ruins_pillar_mid_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        38,
+        41
+      ],
+      "sha256": "eb8c9cfba332e000874960b7d226eddcf11f52bd36639dcfd3c84f304acc2367",
+      "height_m": 1.187
+    },
+    "ruin_pillar_mid_split_r0_moss": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        43
+      ],
+      "sha256": "1f12fc79db516f1b4ddd8b044c08675d8b40742c147a49ba47fc19529d35af90",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r1_moss": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        40
+      ],
+      "sha256": "0ed348090b34c38bc59dad79e46b59216022402f20f74686760c8e0f56621911",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r2_moss": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        36
+      ],
+      "sha256": "77de93a67af62c5e29b0defb7948017ad6533c4ff319493532fa6738a5ff4a70",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r3_moss": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        41
+      ],
+      "sha256": "af1125bb183d1ac4d680dd19b0afa9c9b17409008fd2cce4408bc1faf25e61b4",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r0_bare": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        43
+      ],
+      "sha256": "fa2080080d3cd78de77e2c5c7df8f8c622e393ea4f1717fc8f9a581b2b5bff19",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r1_bare": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        40
+      ],
+      "sha256": "b3f7d612360678d618b7d011f41d5452dbf05307db468b1de0df02f566a6ff11",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r2_bare": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        36
+      ],
+      "sha256": "5286a0b0894b92306dd39689a80f15e16fbf424b0944ad900f232a036edecc73",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r3_bare": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        41
+      ],
+      "sha256": "bfec08ff7b509f3a8904a703ac04e1de2822c23fb037a2c4662ffaba3e130f7a",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r0_snow": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        43
+      ],
+      "sha256": "5645ca63438cae94c904293537ebe806283576558ee5f136dccbdcb5f5f7fc72",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r1_snow": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        40
+      ],
+      "sha256": "5f182aee837615e20822e4d6016318c05be8605139470a463ea99cb8be8cca07",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r2_snow": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        36
+      ],
+      "sha256": "8014c1ce511dbcc009bde3e8b963c8428d3a0e4e387f49a381af7a978f414cfa",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r3_snow": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        41
+      ],
+      "sha256": "0eb46493fe54ee7dbfec2a38e373abcd3042a5610ff8cbf2641ce8cc3a789ebf",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r0_sand": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        43
+      ],
+      "sha256": "4a846a1ec9f068477e6e3fe8a967184bf6b9500480ffd52b4dad976c6dd35dad",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r1_sand": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        40
+      ],
+      "sha256": "702cde1f80610d08c224cb70e0d31b32cc36a6b8a9504059a996e6b7bf0a024b",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r2_sand": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        36
+      ],
+      "sha256": "99942b01ecf85721f979be7fd0acd2923dca768f6c0017e6f1fc624e6a33e4f5",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r3_sand": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        41
+      ],
+      "sha256": "793e2bf9caaef50d1ea0eb2a2236dab42b145a9b645ad9dcde15529f38886750",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r0_swamp": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        43
+      ],
+      "sha256": "26dcca3ae05f0eefac1a7f5d343361c69eb503c98c2068fda6559342022f6202",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r1_swamp": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        40
+      ],
+      "sha256": "ad9f879eb70b542920b0a50cc04ade20c3289b60c6b7591d9c53b1bfa29a9cf6",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r2_swamp": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        36
+      ],
+      "sha256": "dc4ba3ded3acbce34d63e0872b83f25329304b23785e364e5245414d24fa4b8d",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r3_swamp": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        41
+      ],
+      "sha256": "b0c2fbd2406861e905380e7fa1dad81ed3d64ac1e6012274b58a1f865656665b",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r0_magic": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        43
+      ],
+      "sha256": "f232020a40fcdba6fad208bf2644e1024b2a4e04d638a6f479d826659eb54d7c",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r1_magic": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        40
+      ],
+      "sha256": "48797df52786858c012fb7af288e999c65e43ac43aed6812f5e99e4b00756e9e",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r2_magic": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        36
+      ],
+      "sha256": "fc47f870b34f75357cdafc3225a6f5ca23187553374d703f795f1eb6a9f8d014",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r3_magic": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        41
+      ],
+      "sha256": "aaa6988823a6529aeb46dc046aaba11a407e6c852166e8ee93c06d37e11594ef",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r0_ash": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        43
+      ],
+      "sha256": "78d7700fc2858202a7f138a22e8e8478021460a059d6db6a580845093444c625",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r1_ash": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        40
+      ],
+      "sha256": "5024f93626fa9e2b77b2549eb13b2dec3f00a7a042cb481c547111dc38740ed1",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r2_ash": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        36
+      ],
+      "sha256": "066758c6fcb9f06ff6982245bc1f0d9d7a976d3d472f190c5b2d79dc66688c94",
+      "height_m": 1.466
+    },
+    "ruin_pillar_mid_split_r3_ash": {
+      "object": "ruins_pillar_mid_split",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        41
+      ],
+      "sha256": "145932b712a30558006a6956f73828bcfbc55ba6a0521b4137dae4eb551fbbf2",
+      "height_m": 1.466
+    },
+    "ruin_pillar_tall_intact_r0_moss": {
+      "object": "ruins_pillar_tall_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "61775fbba6d280e728590e60a1898857e5a27fc0aa96a521dd8a3a972f0db1ea",
+      "height_m": 3.281
+    },
+    "ruin_pillar_tall_intact_r1_moss": {
+      "object": "ruins_pillar_tall_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        85
+      ],
+      "sha256": "92b0b4cf3d6ca63b873a2ab857baaf317634e2e3663ed4df180e33947eb7c498",
+      "height_m": 3.281
+    },
+    "ruin_pillar_tall_intact_r0_bare": {
+      "object": "ruins_pillar_tall_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "3ab2297f23e0814bc914914169e0f5b8bc55113e35a82e3e9204c7a66c034026",
+      "height_m": 3.281
+    },
+    "ruin_pillar_tall_intact_r1_bare": {
+      "object": "ruins_pillar_tall_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        85
+      ],
+      "sha256": "e99e8a71e73bfc14366c0590aef27080eea00b74232063cb13257782e47903bc",
+      "height_m": 3.281
+    },
+    "ruin_pillar_tall_intact_r0_snow": {
+      "object": "ruins_pillar_tall_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "20bf13b5d96b804855673eb7f2bed6caf5ae777f6ee3d116165febcdabd7366e",
+      "height_m": 3.281
+    },
+    "ruin_pillar_tall_intact_r1_snow": {
+      "object": "ruins_pillar_tall_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        85
+      ],
+      "sha256": "4a708db1dd3895202ecb42a908a366849963c4f832abb6cd98fbf7060de9a43f",
+      "height_m": 3.281
+    },
+    "ruin_pillar_tall_intact_r0_sand": {
+      "object": "ruins_pillar_tall_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "faf8ba7e69016e9895b5c70df4c1fb34064bafc52a0c1ded7ec7c6c25b6daf55",
+      "height_m": 3.281
+    },
+    "ruin_pillar_tall_intact_r1_sand": {
+      "object": "ruins_pillar_tall_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        85
+      ],
+      "sha256": "1d04de2f1537ad8e38797b0a2f3beb602186bf8fa6955aa9bf2da6860ca5dc65",
+      "height_m": 3.281
+    },
+    "ruin_pillar_tall_intact_r0_swamp": {
+      "object": "ruins_pillar_tall_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "0fd975cd3426dddb3209d5dff3f0e5a3c57ea5f0031090a1a72c1a7c75929205",
+      "height_m": 3.281
+    },
+    "ruin_pillar_tall_intact_r1_swamp": {
+      "object": "ruins_pillar_tall_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        85
+      ],
+      "sha256": "99e819d933976b8c22dee3ab26334b5bd01eb28b5854dace4a903bcb72c5e270",
+      "height_m": 3.281
+    },
+    "ruin_pillar_tall_intact_r0_magic": {
+      "object": "ruins_pillar_tall_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "87100c97a8cae8d905e2df215b5fef54f8a22beaaab358cbea7e8075123e1adf",
+      "height_m": 3.281
+    },
+    "ruin_pillar_tall_intact_r1_magic": {
+      "object": "ruins_pillar_tall_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        85
+      ],
+      "sha256": "7be08cf427be5150bead92b3b8eac40065371f08468e0e6a61968ea6c48ae621",
+      "height_m": 3.281
+    },
+    "ruin_pillar_tall_intact_r0_ash": {
+      "object": "ruins_pillar_tall_intact",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "318c2190ebf3756005b549339c63f22250672d86662ab0d708b44442aef36e8f",
+      "height_m": 3.281
+    },
+    "ruin_pillar_tall_intact_r1_ash": {
+      "object": "ruins_pillar_tall_intact",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        85
+      ],
+      "sha256": "8dc2e5da12a70cf0820835d4a54705b9afa7a007cb7009d4d172447e4ff8ac04",
+      "height_m": 3.281
+    },
+    "ruin_pillar_tall_chipped_r0_moss": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "31717d82e2be9af70b1ee5e38012f0496f44652db20e31683c924506d55baf1b",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r1_moss": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        85
+      ],
+      "sha256": "03ba40fd4c3962e203b37d2cba5d864dffca27f08ea60d1f4fb454bc4d9297f2",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r2_moss": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "376724e6e41edfe4ff5551c1f4dbdcfa0385a35038130167b300bf5daf0ce16f",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r3_moss": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        82
+      ],
+      "sha256": "7aeff618883a68da06d2d59e512947d79588c7ac7fb20a5127a37dbb38cdecf5",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r0_bare": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "a1ea870d78c1ad589f761c92b702a57ee06cd358835b597deb7db3aa16efcc60",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r1_bare": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        85
+      ],
+      "sha256": "fcb0752a616b257a9edc10a537b79eeb2a02cdf7e596da69bd37f3cef2889200",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r2_bare": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "7a49f4de1f95ac7a7e53e919615ced713f750e247dc6dc369975ece14206b082",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r3_bare": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        82
+      ],
+      "sha256": "3a940c0525791bb74362ba65a46897a5dc65adda5cf6d196d65aedd60e938f11",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r0_snow": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "2442a2ca849188ce9671b4a166e0dac7d74aaa5b972688dc8545043a801fbc85",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r1_snow": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        85
+      ],
+      "sha256": "d68ccfcb22be5b120549a7b066a8234bc1f06008a8124d7c15cd4e76222d6bba",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r2_snow": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "91648661949567bad6ac06d8aa3f42679abf01f46a8bff07c6ca0beb20d18d5e",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r3_snow": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        82
+      ],
+      "sha256": "b96989af30f824682f5b94f1f82b14de89e4384bbc3ec70468e1e379e9193f0a",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r0_sand": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "74201cf9a1fa162fffb0d203edee8dd99a2b25cedc07da296eeefa5fdfdebef3",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r1_sand": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        85
+      ],
+      "sha256": "aa161b841f88faf069398707b651697268b3f34f494df3b2bebab65a9500758f",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r2_sand": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "aaf41b325d04aeb73155e7e833549029d768a2f94e0c1b645125c0cdc6830deb",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r3_sand": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        82
+      ],
+      "sha256": "3cf388ae21cb4d8fec29161d643af077c9f078f7051c7feec37ae454cbc6b855",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r0_swamp": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "946c1853bcbcd4203c9da4921b6029c7ee3ad275116ef9df5de6d282c70e725c",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r1_swamp": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        85
+      ],
+      "sha256": "72a2762c4d444d4f4f66d43a6fb7bb3cd688c1f10286ef4d29b916aebceaa7e2",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r2_swamp": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "d6bba122bbbc1a77f140c2e9255c7ff8043054b310dd9c36c59c859db06c4222",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r3_swamp": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        82
+      ],
+      "sha256": "70d5e6c9d26b77674bfd651f3f3088211a4e0685ad17bd2e90a307b40b80b7d5",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r0_magic": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "f68b6f13a046e60169f51eaf60b5737004f8b7611538f8d358c277aaf98b0846",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r1_magic": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        85
+      ],
+      "sha256": "6d2bcaeb9b5ee773d0a0f6237011bd9e756a031011cdbd26518dcc0b7c149456",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r2_magic": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "d176d7c6365c70e9efc715e2bf059f36338c638240b6d9b3778a36248696d576",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r3_magic": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        82
+      ],
+      "sha256": "a57e4328b9959656e16a6c3a45cad53aa068ca0f1a8f05018069a787370fcaaf",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r0_ash": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "9110b23406377d362439e6f0636af5b81404b501a37105c35a2d812c06ce3cda",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r1_ash": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        85
+      ],
+      "sha256": "87347904c157fcbfc2cee1e214c28c6d93a6e5148a75c93b6e06ff19060f23fe",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r2_ash": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        80
+      ],
+      "sha256": "4214f6ff0183e94d95ddf7495d9d59aa392e567f7f489015662722d8bc5d9a3e",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_chipped_r3_ash": {
+      "object": "ruins_pillar_tall_chipped",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        82
+      ],
+      "sha256": "92a24f4dac2273a03af2b21f4d80594dc200e72e959d2d90e9aa583f5290ea45",
+      "height_m": 3.284
+    },
+    "ruin_pillar_tall_broken_r0_moss": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "c7838d956e77ca8278372315691579bb5b523a5166461fc0191623344cc8a083",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r1_moss": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        56
+      ],
+      "sha256": "60b699e0bb5b18d45268f0d33bd19fdbf34ae8f042922fe2e12e221beb7374d9",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r2_moss": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "40d570f6576481a72f461c92fd86df368f4b132d242466528bed4c1431238c8c",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r3_moss": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        52
+      ],
+      "sha256": "44718e9a07ec9f22b28bd6a730a81175a36a941a89e9dd5175eb49cc002eb101",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r0_bare": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "70a0584df6cc5afe521ed007ba3929eb3e076e81da765465fca4b0fa2179f093",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r1_bare": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        56
+      ],
+      "sha256": "656bd8ab5f5ab08141d50048a33ae70e5d30ff402342421ee73e1888980a421b",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r2_bare": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "f7139b7d58c792ceab9965e9db839fc048ea9eea80e77f75cf006d82a9c7e149",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r3_bare": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        52
+      ],
+      "sha256": "7893785b0747189784c826dba0e025a38d1055fa16929325260b17e0b9808c45",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r0_snow": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "b71988bc38df43d9d1ab29d1a39fd151ba7c2ae659682842a7de53afda8b780c",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r1_snow": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        56
+      ],
+      "sha256": "35a6e3ce4a14d8488587d0bd2efb0c5e586b6506973b12c49c6f26e41d213b12",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r2_snow": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "28d457b4c053e5ce472c3f9060f8a443ce0483cb94f0510d800f766ade3c47b9",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r3_snow": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        52
+      ],
+      "sha256": "06be782eb9d7c7f313135c3d99b2f065d58c7f87ff25c648efd987d13af32c95",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r0_sand": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "dfa0b22648c1125dbc7586e692caa0b921b64a126d0294b763b37419ed0f1619",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r1_sand": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        56
+      ],
+      "sha256": "fab32148566b931936b3aaed34ec2f22410995b854ba85e583ac6e42b75b0637",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r2_sand": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "b32cde3d59988754e2b97917e42e3ecbd86e76a669499d3905a3f51f8b491c62",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r3_sand": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        52
+      ],
+      "sha256": "c5bba4db7cb1b2db99621b8536866a99f77d2022c5d68235d0d982467c5daff3",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r0_swamp": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "dc0e93c23ed45e63c4d032aa05cae44c8d898e58fb344fcdf3c5ecb0ca63902f",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r1_swamp": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        56
+      ],
+      "sha256": "8a62ea9817451dec9af9312dac4ab7b417a6c1be1b7e86901f8e41e3f5780250",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r2_swamp": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "9ae71becbbb284537e55f7cb2ceef3d6536ff3af4ce686b49ad8dc61566ec206",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r3_swamp": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        52
+      ],
+      "sha256": "f2f36f7d904ec2a7c8b7fb5ab68629162bdb52b211df61489427cc58085e09ab",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r0_magic": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "cea9d3c5da88ad1b9479f731c63e88b6b3635845dc54fcb4996918bf0bc440eb",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r1_magic": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        56
+      ],
+      "sha256": "66c99abc215d963f7d5824aac592168d937b581b500b1bb04c9e0a846f8d7445",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r2_magic": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "46e0c295d2ea81f01af2f00e105c4a46ff03af05d3452e7885a3463448cd9270",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r3_magic": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        52
+      ],
+      "sha256": "b25bd2dd0bdd4fcbee9b7eef89c4eca3eea844a19c9c99ea9922cdc97a084f02",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r0_ash": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "b183fc5475e5b518cfaf1cba09d60b14f7fd165d17e519f3ea7696012818506b",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r1_ash": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        56
+      ],
+      "sha256": "3f1bf462fd2cffe84335e4b7a70ae941c8589546172798213baf13174cc9a59b",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r2_ash": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "d8a7f34c40c75beda6295b474028b77625ed56047584c8c706d46717b33ecf2f",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_broken_r3_ash": {
+      "object": "ruins_pillar_tall_broken",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        52
+      ],
+      "sha256": "23a2f780e362b7e9aa2032c39605a757c3de3e2aba8f4adbd355090ee20cb528",
+      "height_m": 1.927
+    },
+    "ruin_pillar_tall_split_r0_moss": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        58
+      ],
+      "sha256": "f9b63723683bbe14b3e14a9e3fba998f6fff89a55aff5552a4070bf789a355c7",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r1_moss": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        57
+      ],
+      "sha256": "c725f0ca7035d765e867179a1cb8bc97bbe2fea384ac7ba2f8613bad9933a5e9",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r2_moss": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        54
+      ],
+      "sha256": "c8b5979e540c0a81418ac9be150cd16ea29418ab42056dae9a8046c5f2ce45c1",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r3_moss": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        58
+      ],
+      "sha256": "be38724915b93a2f26099032d3fa76e9706adf5d5a620cc99a02e343c1743668",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r0_bare": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        58
+      ],
+      "sha256": "2ce670fcaa67fabf1641a7f42689bd77e6940cd603489bebe611b2d6d074aad4",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r1_bare": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        57
+      ],
+      "sha256": "3804dd94d93ea668b1422214405f4378fa163ee1d5042a71743d49224c46202f",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r2_bare": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        54
+      ],
+      "sha256": "9f9e43dbb848d94928bb6a23b7d5a04ae56ee6bf8737f874a4dd9f226c58c2ba",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r3_bare": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        58
+      ],
+      "sha256": "6ba0ab16b693a5bb86963e597ef821a2e33b04daf1ffaadcf4fe58b46c79a8be",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r0_snow": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        58
+      ],
+      "sha256": "37a88fd52830f1c8399cfb7382540fe5ee72979d8dbbf15054cbd41949262eb4",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r1_snow": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        57
+      ],
+      "sha256": "0897e0b436e2d03124e5654fff65b3561aca1fc0818c59a7212e5ae052d71ca5",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r2_snow": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        54
+      ],
+      "sha256": "5950d3b8023bf6e662ab69b9730f049c8aeb041855c7c0cfd7587bff1b61b912",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r3_snow": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        58
+      ],
+      "sha256": "422cbd42fa49a3eab06e7199b5db2261f17790c64012ae3218c7648bf3574099",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r0_sand": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        58
+      ],
+      "sha256": "3a5e9fab441efac809646311dfbbb2ce741e59976332610edbc0b9e504dec8a8",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r1_sand": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        57
+      ],
+      "sha256": "909e8194ad29cea54ca7a1372b56995a263d228d39fef7747f4dc33b1a145d64",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r2_sand": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        54
+      ],
+      "sha256": "0a7aa0d3feb3a6398e9d80432d3adbbd509a477e2cddf74145fbae3c6698445a",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r3_sand": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        58
+      ],
+      "sha256": "017a57f3dbb98690e6f757638a1f60381ccfc13ede0c720a6ccfd423bade3604",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r0_swamp": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        58
+      ],
+      "sha256": "a69aa83e1a165953cac9d5c8515300bf2b032e214779f12c4e77013046b11ddf",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r1_swamp": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        57
+      ],
+      "sha256": "599f45999018539b72a83873e988ba4293ba15f5a61a5511dbdc29e9bc34bc93",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r2_swamp": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        54
+      ],
+      "sha256": "a35757322f0a140a5a37dec012f9cc0a216e0d1c5be259e87883a3d9cbfe8c39",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r3_swamp": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        58
+      ],
+      "sha256": "1090eb69888b72307df621a2856a5502721053579b45b03f6ee3a2ed4c66b3a9",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r0_magic": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        58
+      ],
+      "sha256": "8c6f1e1f04cb641de5dc0392ef0f80113cbd9750d4573dfd4b04d4b5f173d6dc",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r1_magic": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        57
+      ],
+      "sha256": "72597cd360de334b00a6e40b316484e395ff012de32da14c818862bcd52d922b",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r2_magic": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        54
+      ],
+      "sha256": "f1fc534958535f81eafa4510af8b18806d252f56fd7cde038bc14c281128e454",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r3_magic": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        58
+      ],
+      "sha256": "6cb7768e31980e64b123ae8b5d8c6313f506b7a5d0a27c96cd44336ea36f31e9",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r0_ash": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        58
+      ],
+      "sha256": "f1fba85c661efab4101814e7a1ccd2c249dc66aaaa686413c7c31ebde3297f64",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r1_ash": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        57
+      ],
+      "sha256": "9460f969aebc5bee7189649c1bae3eeddf76c1a4d8b3bee7ed0058817e8c51fb",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r2_ash": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 90.0,
+      "size": [
+        29,
+        54
+      ],
+      "sha256": "7f511a4817c13681a730c31bf1a91986b601a5e3722f693b8d3acc0d45f2dbb3",
+      "height_m": 2.299
+    },
+    "ruin_pillar_tall_split_r3_ash": {
+      "object": "ruins_pillar_tall_split",
+      "yaw_deg": 135.0,
+      "size": [
+        37,
+        58
+      ],
+      "sha256": "afd660db7b635749fcba133639d508a7c078b9beea5bdcb33201f647c29b9378",
+      "height_m": 2.299
+    },
+    "ruin_rubble_a_r0_moss": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 0.0,
+      "size": [
+        25,
+        22
+      ],
+      "sha256": "7b8329a66d0ad2c43f958cb3d872a80d35247cb4b43d1a40e009ba38de7040a2",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r1_moss": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        23
+      ],
+      "sha256": "9449944ed724c52f4f64a2bab73577bbb0f1b67549e3a616a8827870bad321d8",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r2_moss": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 90.0,
+      "size": [
+        23,
+        22
+      ],
+      "sha256": "98a1931ccc17d017465b4c470fd38f0ce3b6fad9605c50310c923ef130a9288d",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r3_moss": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 135.0,
+      "size": [
+        25,
+        23
+      ],
+      "sha256": "89968edb98bce0435ebf4f87fe0e8299854ca7ae63d46c3ec86989e3a942d4e1",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r0_bare": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 0.0,
+      "size": [
+        25,
+        22
+      ],
+      "sha256": "e247f75f52b7567a18e899c0a1df55cd4e0f93a5ad73b7365e18021721501fd1",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r1_bare": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        23
+      ],
+      "sha256": "63f17fe455123adca6c4eca27b1a0a13e8489412b789c61a9ce08552e999fe78",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r2_bare": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 90.0,
+      "size": [
+        23,
+        22
+      ],
+      "sha256": "5c2970e117714ed822313c4b14ba465dc68037875b629c995e709324b907f08d",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r3_bare": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 135.0,
+      "size": [
+        25,
+        23
+      ],
+      "sha256": "e226aa1c4ba9fbe327b7ef72bd23a15a0b83c0278272baef7a777aad384ce16f",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r0_snow": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 0.0,
+      "size": [
+        25,
+        22
+      ],
+      "sha256": "b2716237809e3faf654e857f3a76a5860e3ef604cd752c84b0bbd910c279a52b",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r1_snow": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        23
+      ],
+      "sha256": "b9db63a6f43a61f649e5f63963197dfbde0db35c1ed5d4ca677732df6781017a",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r2_snow": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 90.0,
+      "size": [
+        23,
+        22
+      ],
+      "sha256": "c0da89f98cc421e39fe7be973eaf49344e1797c6656614acc7e25abff0bdb29c",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r3_snow": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 135.0,
+      "size": [
+        25,
+        23
+      ],
+      "sha256": "6486f33ac5d768e6354060783478f7413aae8269e65d9517e9ea4ac986e1e183",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r0_sand": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 0.0,
+      "size": [
+        25,
+        22
+      ],
+      "sha256": "4aa400991777a10353ec557bc84c67f301741610011458171a315023627fbec9",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r1_sand": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        23
+      ],
+      "sha256": "9a4c615dc94c9264a746a7bb6d797d6f8afd669d2e12d0f49880a1c710a317af",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r2_sand": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 90.0,
+      "size": [
+        23,
+        22
+      ],
+      "sha256": "4def92bb02d22c4ef74c20962afcf223293ffe4172a4ae6bdafa6868063a3677",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r3_sand": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 135.0,
+      "size": [
+        25,
+        23
+      ],
+      "sha256": "3d6164a42a405c4a959634c342662c466aaafb9a8ffc72a5a3b8d9d65f5d1467",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r0_swamp": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 0.0,
+      "size": [
+        25,
+        22
+      ],
+      "sha256": "5b2d022972175767bae2ae54202556e773237a3c423d1e0fb9163b50aa37d51e",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r1_swamp": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        23
+      ],
+      "sha256": "8eaef850cdbbb050b2727c0a738e72a4956c40cd9fcf91fb6fca248e4a932186",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r2_swamp": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 90.0,
+      "size": [
+        23,
+        22
+      ],
+      "sha256": "d8ad3a04c504dec00c81c8704ccbae55c1973058a5dc4da7c72ecec0b2aff57b",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r3_swamp": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 135.0,
+      "size": [
+        25,
+        23
+      ],
+      "sha256": "a8780e858a2aa211883df0e16a9737a9015f2f083608a480ce7174c9500bc33e",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r0_magic": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 0.0,
+      "size": [
+        25,
+        22
+      ],
+      "sha256": "9dd6c7cc2028f4373d05519be88a05932760403e8f576baf5f88fe22b70afdce",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r1_magic": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        23
+      ],
+      "sha256": "5b7c0aecb280c73adacdce6ea98403d970d684742550eaea088bc95d9de85fe1",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r2_magic": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 90.0,
+      "size": [
+        23,
+        22
+      ],
+      "sha256": "c27c657fbf8a117c5a0438aabfa55c2d48fa68acfed7e5eb5c78ff12f0c47aa1",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r3_magic": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 135.0,
+      "size": [
+        25,
+        23
+      ],
+      "sha256": "e32181dfb211372e68b7671a2880755491ecf3edf8f9d4c341528c43fe6ba6b0",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r0_ash": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 0.0,
+      "size": [
+        25,
+        22
+      ],
+      "sha256": "be4b1a4a55cd8af35846465b37727d1d22e04e7b5773a892671f5a60a48ac256",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r1_ash": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        23
+      ],
+      "sha256": "91fbcfb435a7f245c8dd3c37faf245173068b1ba21905f4d592521dc6edd76c1",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r2_ash": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 90.0,
+      "size": [
+        23,
+        22
+      ],
+      "sha256": "32748660a7a8186323edcdf4885aa087fdb2c31c82cdf2b965bfd9ede08fa009",
+      "height_m": 0.477
+    },
+    "ruin_rubble_a_r3_ash": {
+      "object": "ruins_rubble_a",
+      "yaw_deg": 135.0,
+      "size": [
+        25,
+        23
+      ],
+      "sha256": "310a0493b5f8c68ef007a05b6f5f969f69c478f69727c005134fd6b14fb0ab55",
+      "height_m": 0.477
+    },
+    "ruin_rubble_b_r0_moss": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 0.0,
+      "size": [
+        17,
+        12
+      ],
+      "sha256": "7a8f562b9da9bf7a3e60d219c5b91052a0954820c2326e3319c2589dd3bd4044",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r1_moss": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 45.0,
+      "size": [
+        17,
+        14
+      ],
+      "sha256": "92816dbdb139bd57fd8a696b4fbc90f38e0092c3a524c705deeabff1787b637c",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r2_moss": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 90.0,
+      "size": [
+        13,
+        13
+      ],
+      "sha256": "8576bc2534f98db0ec6bafc254da083d31a71c2fd447ed10f4e4e222bb041fcb",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r3_moss": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 135.0,
+      "size": [
+        15,
+        12
+      ],
+      "sha256": "a26fc14e2185ea6d69c25983dfb71336362625112855b39f110e6ceef9dc0c49",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r0_bare": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 0.0,
+      "size": [
+        17,
+        12
+      ],
+      "sha256": "b2d78416283ceb6d12a540a08591b1758bf275a83d8b528357a457ea7fad9dfa",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r1_bare": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 45.0,
+      "size": [
+        17,
+        14
+      ],
+      "sha256": "2ca9aca8489f37cfd53667eb610a4db2351bd90ff65c9d49142a8481a57fee6a",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r2_bare": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 90.0,
+      "size": [
+        13,
+        13
+      ],
+      "sha256": "bab0ec6ad8e16dc3304dc1f77ba5763455701a7b465e1b657ed664dc12456ab7",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r3_bare": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 135.0,
+      "size": [
+        15,
+        12
+      ],
+      "sha256": "f13f151250f7312e837c1defefbfbdf57ba7dbbd544d7f499dac26e917428785",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r0_snow": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 0.0,
+      "size": [
+        17,
+        12
+      ],
+      "sha256": "929a82a790f002ee070c2be7d32cbe64eea6293b7117997c550622a157a72839",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r1_snow": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 45.0,
+      "size": [
+        17,
+        14
+      ],
+      "sha256": "679cc1d057484bcf7638344a1a6500bebc019f53aa7e1702ee8a1208a8139e27",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r2_snow": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 90.0,
+      "size": [
+        13,
+        13
+      ],
+      "sha256": "f433ec1514f8603a3bcf4bd13e88a468b5b14a0ec2a119aac49f403381b9c79e",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r3_snow": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 135.0,
+      "size": [
+        15,
+        12
+      ],
+      "sha256": "09fe0def726b044c2685b632fa42c788533806e4b17e8eb394cfbc02ebb24e65",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r0_sand": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 0.0,
+      "size": [
+        17,
+        12
+      ],
+      "sha256": "88190d2da1dfa2317a6b151493d9ef6dd438dc4fca3fd42abaf3b325468895af",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r1_sand": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 45.0,
+      "size": [
+        17,
+        14
+      ],
+      "sha256": "49ec992b9019ca1086fd259ffc857d05d74d9acccabb223f47815449a5d83b90",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r2_sand": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 90.0,
+      "size": [
+        13,
+        13
+      ],
+      "sha256": "31e4b9c0583d97efaaf15c3a66479fe90afdbc70926a45b18db39f6d7dcf53bf",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r3_sand": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 135.0,
+      "size": [
+        15,
+        12
+      ],
+      "sha256": "88b7cbed56bf0455163b972781150a94d75cf0bda3921ad8589d381b93422864",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r0_swamp": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 0.0,
+      "size": [
+        17,
+        12
+      ],
+      "sha256": "b651a3ab2525b33f836f990d95c7ff312db0612f87397c7cd142baa5debd7e5c",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r1_swamp": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 45.0,
+      "size": [
+        17,
+        14
+      ],
+      "sha256": "9e16943891c4e51df8ec8e340ed1642e3897d1df3d5a1a248a5b1ede0627f61c",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r2_swamp": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 90.0,
+      "size": [
+        13,
+        13
+      ],
+      "sha256": "064c5779b594283e872cf1be20ec84b6eeba57b272fc66d259ba4808e644d952",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r3_swamp": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 135.0,
+      "size": [
+        15,
+        12
+      ],
+      "sha256": "a2a0988a09693a71d3907e848d62084e3288303c0e4bcfc5985366f0afbd8119",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r0_magic": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 0.0,
+      "size": [
+        17,
+        12
+      ],
+      "sha256": "ba189d521e0b096f06cc7629a9ce45a8045c303998b56881acd0274709e0d372",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r1_magic": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 45.0,
+      "size": [
+        17,
+        14
+      ],
+      "sha256": "e966b8d8f78d21f3e6af0727b03d7bc28d20bcaba931f3277643883f898b5c18",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r2_magic": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 90.0,
+      "size": [
+        13,
+        13
+      ],
+      "sha256": "1f5e20174c9c26e5bf1489cd69c4edab66176f81bf00c4171a0809a1fef72539",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r3_magic": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 135.0,
+      "size": [
+        15,
+        12
+      ],
+      "sha256": "4c35673145b665ece0e5f9fa464045474bc5a8499f8ff53ef661343c587f65af",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r0_ash": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 0.0,
+      "size": [
+        17,
+        12
+      ],
+      "sha256": "a509a649309015e58797d6b0e484b7818c1aa5099f218796ff1360888e012870",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r1_ash": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 45.0,
+      "size": [
+        17,
+        14
+      ],
+      "sha256": "26f8ad39a64f1ad6ab152e5c54999ffaa4738b67ff0f494d64212fd5245c291b",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r2_ash": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 90.0,
+      "size": [
+        13,
+        13
+      ],
+      "sha256": "4df144533fa6d66ed882aeda0d48d7156f97bbd388e55c9cf63be3b64ddfe427",
+      "height_m": 0.249
+    },
+    "ruin_rubble_b_r3_ash": {
+      "object": "ruins_rubble_b",
+      "yaw_deg": 135.0,
+      "size": [
+        15,
+        12
+      ],
+      "sha256": "a5cc3b4d81ef74a38552339ff36904d1c68ca70b06b1579a35644086d898d222",
+      "height_m": 0.249
+    },
+    "ruin_rubble_c_r0_moss": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 0.0,
+      "size": [
+        33,
+        22
+      ],
+      "sha256": "c687aa2ff8eba574fc04de0ac18efe59c3230e424bdd2991d0317524cd7d674a",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r1_moss": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 45.0,
+      "size": [
+        32,
+        21
+      ],
+      "sha256": "46df3b612d38deb90f78351c258913a6b0bdf6ed49011f7ceffc89f7a85a4d5e",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r2_moss": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        24
+      ],
+      "sha256": "b92ee58e2f55a23d36c8c53d1914b78a8473da02ee08038a0a62605ce93a45a1",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r3_moss": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 135.0,
+      "size": [
+        28,
+        25
+      ],
+      "sha256": "422f359d4399ba285cf1fdfb543c23cafe76f3221cac7179ffbbc0dcad035d24",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r0_bare": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 0.0,
+      "size": [
+        33,
+        22
+      ],
+      "sha256": "8574e2feea7a43889da3a37be0ec5abff5e3a3e8b9d57872a74560a9be6f80b9",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r1_bare": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 45.0,
+      "size": [
+        32,
+        21
+      ],
+      "sha256": "4d5b020b49eee6b141539dea5f1a20e51de0182f305870d9aab910e32397fd3a",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r2_bare": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        24
+      ],
+      "sha256": "526d0dc7b7d7328b10d53869f1a311fbc9dd9dc6b3d26d5b8abb95bb1eadc525",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r3_bare": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 135.0,
+      "size": [
+        28,
+        25
+      ],
+      "sha256": "7b96d3c71d83dfcd5e5b2ff7d14a022a8f865c2800ab00b811964ec55cf2b839",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r0_snow": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 0.0,
+      "size": [
+        33,
+        22
+      ],
+      "sha256": "71683f8679ba1aa3a8ffcf73ba41179bfc6dec9def9ad4d2e10f2eb65567e9d2",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r1_snow": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 45.0,
+      "size": [
+        32,
+        21
+      ],
+      "sha256": "f82ebde55e332275c666192ec3449bc2dbf172ae745d70768f735bcf6275e611",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r2_snow": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        24
+      ],
+      "sha256": "b0c12de770886d13b5e8cc640f76225ddba01f3cab82ae89355f8c18e1ad8758",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r3_snow": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 135.0,
+      "size": [
+        28,
+        25
+      ],
+      "sha256": "96f3ffe244bb5d993eed79d2f96e87ad86acad9ceae7d9265ed74127362fefd3",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r0_sand": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 0.0,
+      "size": [
+        33,
+        22
+      ],
+      "sha256": "dc7241daa42754bc92656a7d3a8a51e0187564b3e7388eb52734b1c096eb9178",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r1_sand": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 45.0,
+      "size": [
+        32,
+        21
+      ],
+      "sha256": "9ec631fb3061c19f5534b809ce871ca5956cdc0d9e45be7f9fb4305ccb0f6bd1",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r2_sand": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        24
+      ],
+      "sha256": "a03942249136d46129636c18111ff5e22df42deaae8511890a9a92820f081dfa",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r3_sand": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 135.0,
+      "size": [
+        28,
+        25
+      ],
+      "sha256": "370851789a53209107b2a3d8e60e4b54dccbc8fee9632be01eaaff25f626cda6",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r0_swamp": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 0.0,
+      "size": [
+        33,
+        22
+      ],
+      "sha256": "3b9437e47f7fb6a9e194919b380a31920838ece3b04d26580b9a10a37fd3e29d",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r1_swamp": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 45.0,
+      "size": [
+        32,
+        21
+      ],
+      "sha256": "c98323b91c96a5834632e5c0671bc96c939489951ac018d365355f3171e9cead",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r2_swamp": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        24
+      ],
+      "sha256": "287238a024001694fb27982e669f1815227413f6739ee7455ae3a310c16584f8",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r3_swamp": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 135.0,
+      "size": [
+        28,
+        25
+      ],
+      "sha256": "3187f76beb823db1721ec439e84ed6a63c3ec2afd3ff2e41cc281d93b303a9bb",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r0_magic": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 0.0,
+      "size": [
+        33,
+        22
+      ],
+      "sha256": "41df79c2abd037bffb746fca338a1ef2d12d0f8ad74c5a70d14c3fb9320419ba",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r1_magic": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 45.0,
+      "size": [
+        32,
+        21
+      ],
+      "sha256": "039727f9e258eef05fc5f850c2f7ffc000ce703b41c7754d813766311fd7b701",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r2_magic": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        24
+      ],
+      "sha256": "9725309955412cff5b82b04d289cce471d43a1d0602f0642ec6ccc28abdfd462",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r3_magic": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 135.0,
+      "size": [
+        28,
+        25
+      ],
+      "sha256": "112341a9d48c8fbc279f9df43778093b5ea10e454776ea2faaa73b1856a43fa6",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r0_ash": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 0.0,
+      "size": [
+        33,
+        22
+      ],
+      "sha256": "d0ff232f662f2a49a73b28c4cbf167ffe54e99858cc74f1a2e8477809e5da416",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r1_ash": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 45.0,
+      "size": [
+        32,
+        21
+      ],
+      "sha256": "ec4dc6c625c5562dbbceddd55a29ce9d15c3a9e37f8aa883f3af98322ca66c5c",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r2_ash": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        24
+      ],
+      "sha256": "852285b3be2092f9d9c6dab68f9aa72fcda54ce067560258806ca7ac7df2c75c",
+      "height_m": 0.447
+    },
+    "ruin_rubble_c_r3_ash": {
+      "object": "ruins_rubble_c",
+      "yaw_deg": 135.0,
+      "size": [
+        28,
+        25
+      ],
+      "sha256": "781da15252ccd9e97b70838e7418a3f94e64da70e30c04077e2c7f91d35f7443",
+      "height_m": 0.447
+    },
+    "ruin_rubble_d_r0_moss": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 0.0,
+      "size": [
+        41,
+        26
+      ],
+      "sha256": "8f915cc0655e67d7f9e1243e2c41760cc981108a7cbfd645e303f3d2bf39b5af",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r1_moss": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        28
+      ],
+      "sha256": "54161ab070e8e8fdcbd2b200a59389dd1d8374a2a53a1e3731bb38a027ac8202",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r2_moss": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 90.0,
+      "size": [
+        31,
+        30
+      ],
+      "sha256": "4e798da82c422e18853cfa717048b139b2565b0936a021c4289552803b6a5420",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r3_moss": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 135.0,
+      "size": [
+        38,
+        31
+      ],
+      "sha256": "e565efd52ed18459cf5242b6a0a45d29549c913f5f0af1297fa802f103747df3",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r0_bare": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 0.0,
+      "size": [
+        41,
+        26
+      ],
+      "sha256": "f08a24697141293f02c2f5cb417916e7b7ffad36854f3368fb37e57c417b0cf4",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r1_bare": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        28
+      ],
+      "sha256": "6e9ee9f4ecccaa6467304b3822abbafd9e80fdca2fbb937d93e254e10b2594bc",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r2_bare": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 90.0,
+      "size": [
+        31,
+        30
+      ],
+      "sha256": "a1ab6e2b8285631bdbebbfca7e6a5adb7952afe31a4ebd6dac6a4d6f171af6fa",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r3_bare": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 135.0,
+      "size": [
+        38,
+        31
+      ],
+      "sha256": "e1861b006fea3b5d14cdbd4687c904319a01c2f7f42b40ecb4fc991d90a9914b",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r0_snow": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 0.0,
+      "size": [
+        41,
+        26
+      ],
+      "sha256": "2366f805b24919d7f53e2884c4b8708bf232839aca62ff0bd60d4ef948cbeb0d",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r1_snow": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        28
+      ],
+      "sha256": "36818967e572080d3d2af266d84b6352b7b96f63b8c90ec979c3417384722b2e",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r2_snow": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 90.0,
+      "size": [
+        31,
+        30
+      ],
+      "sha256": "bd6d436ec2a7dc17e26684e20b4c56961f2d8857d2e2a3c9c7cf08ef1b8fe94a",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r3_snow": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 135.0,
+      "size": [
+        38,
+        31
+      ],
+      "sha256": "09f9b4a5a04009a5a96ac57388a5534bbb4eeb9dd3b4ebdfc2fdf50575de0407",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r0_sand": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 0.0,
+      "size": [
+        41,
+        26
+      ],
+      "sha256": "16104115babe65e5b2ae1d08b97a5ac1a16af15796155b142ec18f8aab30654f",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r1_sand": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        28
+      ],
+      "sha256": "60e288cab59c529d718e13c9693a2be542f0fd473ec506a7d367e8c345826ada",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r2_sand": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 90.0,
+      "size": [
+        31,
+        30
+      ],
+      "sha256": "679f8352b744f9ddff0d2f2282780108caf4d52db6d9527c72eb7300a157f7cb",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r3_sand": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 135.0,
+      "size": [
+        38,
+        31
+      ],
+      "sha256": "cbc798d111f8b0061e1c86c14c499cffc1803062f5b4181a63fbfb2aa2dd9438",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r0_swamp": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 0.0,
+      "size": [
+        41,
+        26
+      ],
+      "sha256": "d431543d4307d39ba685f20ab2e617d204275f557fcd29e54041d0cd6066e69b",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r1_swamp": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        28
+      ],
+      "sha256": "d2e5cf6593821d03ecdb27f44982d462f06dfe3afde8a06509f5a586b1d5074f",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r2_swamp": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 90.0,
+      "size": [
+        31,
+        30
+      ],
+      "sha256": "6f6c9fc9063c34bccc2eed35134e0782137babde1e3fcd4cc1c8e445e559c207",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r3_swamp": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 135.0,
+      "size": [
+        38,
+        31
+      ],
+      "sha256": "2f80f722c148d79730659cc331dc41ef8b11f587f55644a135cfcdad3e148fcc",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r0_magic": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 0.0,
+      "size": [
+        41,
+        26
+      ],
+      "sha256": "5264d7c30665757215b23cdaaf4f2ccecac2ad0ffcac5980c99e281e50997990",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r1_magic": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        28
+      ],
+      "sha256": "6003ec2d29056214b45c29a7f40489bcf92a0c662948a02c12c23ee37125480c",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r2_magic": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 90.0,
+      "size": [
+        31,
+        30
+      ],
+      "sha256": "fdc3921e969f6ce92ae2ce097fcde837c8ce2d8652889a1d7bde930d695a0182",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r3_magic": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 135.0,
+      "size": [
+        38,
+        31
+      ],
+      "sha256": "065183a2f32c340a493a11e576149ef1b49398e721f260b4fe167b8ca928109e",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r0_ash": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 0.0,
+      "size": [
+        41,
+        26
+      ],
+      "sha256": "a653fa8e299ef47fe282e9bf9e4ecc64fb638fd983c4e6bf48e70257131b9b69",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r1_ash": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 45.0,
+      "size": [
+        37,
+        28
+      ],
+      "sha256": "047033074c5866d1beddf3f0de6c6ac55279e8c746457799d21bf9246fd89ff5",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r2_ash": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 90.0,
+      "size": [
+        31,
+        30
+      ],
+      "sha256": "0c029355b8f1f6343dc15e5ca896f7acd29d03c66fb6b25b31a960bab879f354",
+      "height_m": 0.637
+    },
+    "ruin_rubble_d_r3_ash": {
+      "object": "ruins_rubble_d",
+      "yaw_deg": 135.0,
+      "size": [
+        38,
+        31
+      ],
+      "sha256": "c2baa239d2500d3e1c0effdd1e2e3477f3f45c9741bcd838d468a1db085928c7",
+      "height_m": 0.637
+    },
+    "ruin_rubble_e_r0_moss": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 0.0,
+      "size": [
+        39,
+        28
+      ],
+      "sha256": "1ab3e260e15cd59583544ecf9b387f40bc10f0e08d752ef8734cf9189098ee71",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r1_moss": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        29
+      ],
+      "sha256": "622f3b2f47aef77a6115ed8fc3f24b6fc50a1e40a17088651d62c729a0da1f6d",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r2_moss": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 90.0,
+      "size": [
+        31,
+        31
+      ],
+      "sha256": "e0a47d716c0b6cbee7a7fa0635447683c9d450088002380a86b7693ec8386009",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r3_moss": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 135.0,
+      "size": [
+        33,
+        30
+      ],
+      "sha256": "a492f2b924df38d1ab2288585c01a20add28b6a4f900c904e86e360f8c4d7735",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r0_bare": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 0.0,
+      "size": [
+        39,
+        28
+      ],
+      "sha256": "be86e2dbf19730532ee28cab6a05963d96b601b75eaeca8fe21ddd65b434512a",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r1_bare": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        29
+      ],
+      "sha256": "98f430351033eb4eeb6dfda165fdf6a3f9ad41c72bab343a4e179bca3afef87e",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r2_bare": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 90.0,
+      "size": [
+        31,
+        31
+      ],
+      "sha256": "95741b3eccd0846eb3c8e54be072c8623acfca351a8d4bc3f2e4df7b11ad4ec5",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r3_bare": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 135.0,
+      "size": [
+        33,
+        30
+      ],
+      "sha256": "d1cf9139311f6290b425496ca3ad79ebbf8cd5c401bc979401fd2048fe2c3df8",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r0_snow": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 0.0,
+      "size": [
+        39,
+        28
+      ],
+      "sha256": "28166d99f7e4c8cab3b3bfe8cf34ec8022ff76cf3c81fc5eadf6a6fc4c55ad65",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r1_snow": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        29
+      ],
+      "sha256": "3b87c7aaac061cadf977e34b5cec1efd345f6d79f1d201b4144fbc774c45e651",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r2_snow": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 90.0,
+      "size": [
+        31,
+        31
+      ],
+      "sha256": "c81004961bd068a81e3d4663fb6c73f72378d1724d899cc25a90975bbdfdf600",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r3_snow": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 135.0,
+      "size": [
+        33,
+        30
+      ],
+      "sha256": "eb56faa162623ff253154e430784ea6c9b6bcf0cd11afb87c6f12363af5615c1",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r0_sand": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 0.0,
+      "size": [
+        39,
+        28
+      ],
+      "sha256": "d45f7a94d1133b7298da15bab2fe88a8452fd32a1b40e7ae8d7e275aa103799e",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r1_sand": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        29
+      ],
+      "sha256": "8a6aaa7926b7aa1c271999a3be5b463323f9ec9079bff3510a123b92ef05470e",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r2_sand": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 90.0,
+      "size": [
+        31,
+        31
+      ],
+      "sha256": "3833509e16e1e224fea534a2ed5d4e1c0c6b0667fe15acd58fe1c7f4131c57e8",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r3_sand": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 135.0,
+      "size": [
+        33,
+        30
+      ],
+      "sha256": "7ff3c9188ab46cf26ef950dd06ae6d4261ce16928d38aa6642bb6356b2590c9a",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r0_swamp": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 0.0,
+      "size": [
+        39,
+        28
+      ],
+      "sha256": "708dab0317f9c660e209914c847a4f201df95edc1b5840ac6098f2af2b9d399f",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r1_swamp": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        29
+      ],
+      "sha256": "afd2dce97f48039bdc50bdf582dc823dc94f1b08fd2e94f5295c5add898054f7",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r2_swamp": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 90.0,
+      "size": [
+        31,
+        31
+      ],
+      "sha256": "6085557561bbee365928a713cc946e91cd7409cdf08fd99e03ecabce340f57db",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r3_swamp": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 135.0,
+      "size": [
+        33,
+        30
+      ],
+      "sha256": "8d7593fb15b1edef7743dca645078e61365d5c9b07138c1feb8db26d5a07dedb",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r0_magic": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 0.0,
+      "size": [
+        39,
+        28
+      ],
+      "sha256": "72cf7f152d18d1d0abc16c94d8ad66d25638484df4ec3a52a2c05f2d51a34ea7",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r1_magic": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        29
+      ],
+      "sha256": "8586d71bb39b82cfbaead586a2d912b0b64a3531e969ce1023f7947753509bc1",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r2_magic": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 90.0,
+      "size": [
+        31,
+        31
+      ],
+      "sha256": "a8fde4ff56bcb8cff0bd1f2f6c1444fe5a4f68ee5d5f56f40a962c8edf8c600a",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r3_magic": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 135.0,
+      "size": [
+        33,
+        30
+      ],
+      "sha256": "6b26a49b0afccef7de6e9a1137ed3606238eec976cffcdc7ed8e3c2783d3e5e0",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r0_ash": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 0.0,
+      "size": [
+        39,
+        28
+      ],
+      "sha256": "1adc7f01fad05a5c06d4fcfec1b46131efb3d133806802a694327b359079c6f9",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r1_ash": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 45.0,
+      "size": [
+        38,
+        29
+      ],
+      "sha256": "64b7e935f073567f031818a2243023efb7c7c428d4737f2a0a0af467d7c290a4",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r2_ash": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 90.0,
+      "size": [
+        31,
+        31
+      ],
+      "sha256": "a0523d6a7941a5c446e1e9862050d72181a8583af97b00dd12ebd838ed27f0b1",
+      "height_m": 0.691
+    },
+    "ruin_rubble_e_r3_ash": {
+      "object": "ruins_rubble_e",
+      "yaw_deg": 135.0,
+      "size": [
+        33,
+        30
+      ],
+      "sha256": "c9c5b16131eb1ba448feb3faaedaaf152a3eda37d299e8c7f004f0f4ad709721",
+      "height_m": 0.691
+    },
+    "ruin_arch_r0_moss": {
+      "object": "ruins_arch_green",
+      "yaw_deg": 0.0,
+      "size": [
+        91,
+        69
+      ],
+      "sha256": "0f37d81b8bdd11fc1e94f3abddd38b39365762f5417052bb294d54e595dfe379",
+      "height_m": 2.822
+    },
+    "ruin_arch_r1_moss": {
+      "object": "ruins_arch_green",
+      "yaw_deg": 45.0,
+      "size": [
+        78,
+        91
+      ],
+      "sha256": "993bfd801b0e0e11979a313f576f4cf5662362eb4647a8a0f5d65e95a309e228",
+      "height_m": 2.822
+    },
+    "ruin_arch_r2_moss": {
+      "object": "ruins_arch_green",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        99
+      ],
+      "sha256": "00316db86049bf680b8d9611ebe1a289bf41da3569791a6fc66ffc2687e7441b",
+      "height_m": 2.822
+    },
+    "ruin_arch_r3_moss": {
+      "object": "ruins_arch_green",
+      "yaw_deg": 135.0,
+      "size": [
+        78,
+        89
+      ],
+      "sha256": "bd036197dc6002070edf63e81140f413f1b6e6c02c5934644e119887e612ce2d",
+      "height_m": 2.822
+    },
+    "ruin_arch_r0_bare": {
+      "object": "ruins_arch",
+      "yaw_deg": 0.0,
+      "size": [
+        92,
+        67
+      ],
+      "sha256": "8792a567e9969e6f265ef0a3d5a69351fb2675ba1723900a04b1253c435276f4",
+      "height_m": 2.761
+    },
+    "ruin_arch_r1_bare": {
+      "object": "ruins_arch",
+      "yaw_deg": 45.0,
+      "size": [
+        78,
+        85
+      ],
+      "sha256": "37eeb64605f0995e84dac0facda84fb142e80293d8366dd0c90aed4d8deee368",
+      "height_m": 2.761
+    },
+    "ruin_arch_r2_bare": {
+      "object": "ruins_arch",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        90
+      ],
+      "sha256": "281f5528066582858473c9f934993daeb5043249f5a3b1211438566adaae1941",
+      "height_m": 2.761
+    },
+    "ruin_arch_r3_bare": {
+      "object": "ruins_arch",
+      "yaw_deg": 135.0,
+      "size": [
+        78,
+        85
+      ],
+      "sha256": "b06c47167d2fd75c8236ea088d6ac80c58932aa04313423e8dd493f081aa36e6",
+      "height_m": 2.761
+    },
+    "ruin_arch_r0_snow": {
+      "object": "ruins_arch",
+      "yaw_deg": 0.0,
+      "size": [
+        92,
+        67
+      ],
+      "sha256": "407b291939ad5c8ff32cff5bdbf4dcd98c3aa2f350288059917a0bd70332acba",
+      "height_m": 2.761
+    },
+    "ruin_arch_r1_snow": {
+      "object": "ruins_arch",
+      "yaw_deg": 45.0,
+      "size": [
+        78,
+        85
+      ],
+      "sha256": "2908dedcf2130ee716c7129e53021835c9f25c48e35af5adec48bb61453275e7",
+      "height_m": 2.761
+    },
+    "ruin_arch_r2_snow": {
+      "object": "ruins_arch",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        90
+      ],
+      "sha256": "e5b459bf407a47e7785b84e572165fc64623e29a7f8e74ed845716a2677de9d5",
+      "height_m": 2.761
+    },
+    "ruin_arch_r3_snow": {
+      "object": "ruins_arch",
+      "yaw_deg": 135.0,
+      "size": [
+        78,
+        85
+      ],
+      "sha256": "403ea882c56629f0ac20a0cca9fd779abe06fdc0fdd1d3faada59110b691540e",
+      "height_m": 2.761
+    },
+    "ruin_arch_r0_sand": {
+      "object": "ruins_arch",
+      "yaw_deg": 0.0,
+      "size": [
+        92,
+        67
+      ],
+      "sha256": "42755a7a79ce3f92bde185b31d87e0ac81a69b3d3e02fedee25befae6cbc19a3",
+      "height_m": 2.761
+    },
+    "ruin_arch_r1_sand": {
+      "object": "ruins_arch",
+      "yaw_deg": 45.0,
+      "size": [
+        78,
+        85
+      ],
+      "sha256": "aaf6e0b87ba26779ba861c2fcd64a0d5e875daf7c0bab1dc9e255b364454d6d5",
+      "height_m": 2.761
+    },
+    "ruin_arch_r2_sand": {
+      "object": "ruins_arch",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        90
+      ],
+      "sha256": "15534c2fcef52a2137e6461404d37457adf0db7140bdb261bd6de46bc288c217",
+      "height_m": 2.761
+    },
+    "ruin_arch_r3_sand": {
+      "object": "ruins_arch",
+      "yaw_deg": 135.0,
+      "size": [
+        78,
+        85
+      ],
+      "sha256": "4bd9fbaff6775513d87d9b7f6806afb15c66541d53b8960f9c97de4498ca9c33",
+      "height_m": 2.761
+    },
+    "ruin_arch_r0_swamp": {
+      "object": "ruins_arch_green",
+      "yaw_deg": 0.0,
+      "size": [
+        91,
+        69
+      ],
+      "sha256": "375a65776ac1ba0659f7fb71bf34d02a2406baf5e4e2afbbcd93a83072285246",
+      "height_m": 2.822
+    },
+    "ruin_arch_r1_swamp": {
+      "object": "ruins_arch_green",
+      "yaw_deg": 45.0,
+      "size": [
+        78,
+        91
+      ],
+      "sha256": "71555a390c80bc4fa4e9bd4f468986ee2350d2bd247170ccc97fcb2a24c630ec",
+      "height_m": 2.822
+    },
+    "ruin_arch_r2_swamp": {
+      "object": "ruins_arch_green",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        99
+      ],
+      "sha256": "53c8e52372c2bf93add760a0cf91be0f63ec3ac433d2165580245fff4f8f1ab8",
+      "height_m": 2.822
+    },
+    "ruin_arch_r3_swamp": {
+      "object": "ruins_arch_green",
+      "yaw_deg": 135.0,
+      "size": [
+        78,
+        89
+      ],
+      "sha256": "71819b0b61a8a588fdfa6b409d638309dd766ead1060812d2e26e495e07162e9",
+      "height_m": 2.822
+    },
+    "ruin_arch_r0_magic": {
+      "object": "ruins_arch_green",
+      "yaw_deg": 0.0,
+      "size": [
+        91,
+        69
+      ],
+      "sha256": "c48264012b976d64585eacba6a0fce3da49c88e2b6ff7b40f68b83bde7cb2840",
+      "height_m": 2.822
+    },
+    "ruin_arch_r1_magic": {
+      "object": "ruins_arch_green",
+      "yaw_deg": 45.0,
+      "size": [
+        78,
+        91
+      ],
+      "sha256": "46f34e4d73f28401b5e7c2970d240d90af9a6061d13a8c786802b2cc47b3a306",
+      "height_m": 2.822
+    },
+    "ruin_arch_r2_magic": {
+      "object": "ruins_arch_green",
+      "yaw_deg": 90.0,
+      "size": [
+        28,
+        99
+      ],
+      "sha256": "652d6c2591667451027aba3b8e7e54144cbfcf854cb875095d7eca110f1fdaa6",
+      "height_m": 2.822
+    },
+    "ruin_arch_r3_magic": {
+      "object": "ruins_arch_green",
+      "yaw_deg": 135.0,
+      "size": [
+        78,
+        89
+      ],
+      "sha256": "d5ee1daa2710695aca1f9fc3cc8283e3fc2644c2ffc6248c30b84e5c2efd1d14",
+      "height_m": 2.822
+    },
+    "ruin_arch_r0_ash": {
+      "object": "ruins_arch",
+      "yaw_deg": 0.0,
+      "size": [
+        92,
+        67
+      ],
+      "sha256": "c1282d70c63209404a392ef611e2ae02c38029467935d31c1bd32ffc354d22ba",
+      "height_m": 2.761
+    },
+    "ruin_arch_r1_ash": {
+      "object": "ruins_arch",
+      "yaw_deg": 45.0,
+      "size": [
+        78,
+        85
+      ],
+      "sha256": "7b0add45f86e6b7e7cf2768c7f6e877b1b8deed8887e45e5c6220ab3ef131206",
+      "height_m": 2.761
+    },
+    "ruin_arch_r2_ash": {
+      "object": "ruins_arch",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        90
+      ],
+      "sha256": "abbab4167a1bd837e29f2fd697be9e027ebee22a30c0aca28dc5dfaa32f41eb9",
+      "height_m": 2.761
+    },
+    "ruin_arch_r3_ash": {
+      "object": "ruins_arch",
+      "yaw_deg": 135.0,
+      "size": [
+        78,
+        85
+      ],
+      "sha256": "326283fca245e9c6f7abbb5a10d5e0b30b6c70104d3bdaefefca579a00103c6a",
+      "height_m": 2.761
+    },
+    "ruin_gate_r0_moss": {
+      "object": "ruins_gate_green",
+      "yaw_deg": 0.0,
+      "size": [
+        117,
+        98
+      ],
+      "sha256": "b0c8e14e6ab6fbcec5891ae5924eccbf2debc37f6d630179702f1c2a6c216f05",
+      "height_m": 3.961
+    },
+    "ruin_gate_r1_moss": {
+      "object": "ruins_gate_green",
+      "yaw_deg": 45.0,
+      "size": [
+        99,
+        130
+      ],
+      "sha256": "b9bf641817650d6e3d96a4e16cfc35581ce5a98cb0b22ca40c3c9a159a0e2b3a",
+      "height_m": 3.961
+    },
+    "ruin_gate_r2_moss": {
+      "object": "ruins_gate_green",
+      "yaw_deg": 90.0,
+      "size": [
+        35,
+        140
+      ],
+      "sha256": "7c01d06b28718845c0af2a5743f9c2ff731dab68aedb49db252e67544a5bb8ac",
+      "height_m": 3.961
+    },
+    "ruin_gate_r3_moss": {
+      "object": "ruins_gate_green",
+      "yaw_deg": 135.0,
+      "size": [
+        99,
+        130
+      ],
+      "sha256": "1abcb0eecd63284d73fa858c6a69868aa253c5b868301d207b6ef9c82abf437d",
+      "height_m": 3.961
+    },
+    "ruin_gate_r0_bare": {
+      "object": "ruins_gate",
+      "yaw_deg": 0.0,
+      "size": [
+        117,
+        94
+      ],
+      "sha256": "e76afe76c0b389191d73b0497541c24c4d828827901d43c6f742d79bcb111478",
+      "height_m": 3.96
+    },
+    "ruin_gate_r1_bare": {
+      "object": "ruins_gate",
+      "yaw_deg": 45.0,
+      "size": [
+        99,
+        130
+      ],
+      "sha256": "f865f9025066e5ac8cdae5fe73db44a76dd41e48eb6583287887170108e2064c",
+      "height_m": 3.96
+    },
+    "ruin_gate_r2_bare": {
+      "object": "ruins_gate",
+      "yaw_deg": 90.0,
+      "size": [
+        32,
+        141
+      ],
+      "sha256": "bbd7b0a8c0430b2737ace5e299b5d52aa8512329a296cffff3ce522263d0d2b6",
+      "height_m": 3.96
+    },
+    "ruin_gate_r3_bare": {
+      "object": "ruins_gate",
+      "yaw_deg": 135.0,
+      "size": [
+        99,
+        130
+      ],
+      "sha256": "06137b4d44ed414be7cd1b0bcf52347e5ca1b8af0aeb33424cb3bfcc7cacf824",
+      "height_m": 3.96
+    },
+    "ruin_gate_r0_snow": {
+      "object": "ruins_gate",
+      "yaw_deg": 0.0,
+      "size": [
+        117,
+        94
+      ],
+      "sha256": "5b9f674005fc5be160c1fe22cd204af5f15d74544c623903114288f8ad190f77",
+      "height_m": 3.96
+    },
+    "ruin_gate_r1_snow": {
+      "object": "ruins_gate",
+      "yaw_deg": 45.0,
+      "size": [
+        99,
+        130
+      ],
+      "sha256": "4a80a8b111c50fc7c36503ee25a756c27536908b515a6f28b9758bb54e789546",
+      "height_m": 3.96
+    },
+    "ruin_gate_r2_snow": {
+      "object": "ruins_gate",
+      "yaw_deg": 90.0,
+      "size": [
+        32,
+        141
+      ],
+      "sha256": "ecd2db7e901244c74ed79be9da59a935eb5b0d19f8794a331b82d6b8f1b3daa1",
+      "height_m": 3.96
+    },
+    "ruin_gate_r3_snow": {
+      "object": "ruins_gate",
+      "yaw_deg": 135.0,
+      "size": [
+        99,
+        130
+      ],
+      "sha256": "aa4fd798d910ab11a19b9b165917485f175efa4214472a79c5cf1837f30f4c40",
+      "height_m": 3.96
+    },
+    "ruin_gate_r0_sand": {
+      "object": "ruins_gate",
+      "yaw_deg": 0.0,
+      "size": [
+        117,
+        94
+      ],
+      "sha256": "be880468b11325a7d0c2d4285b98bd7212defc3d1524ae24cee5ab894e18f35f",
+      "height_m": 3.96
+    },
+    "ruin_gate_r1_sand": {
+      "object": "ruins_gate",
+      "yaw_deg": 45.0,
+      "size": [
+        99,
+        130
+      ],
+      "sha256": "4d76533d95849fa601d499d3a584d8ba6dfee01d3c049c2044d6e9e4526fc972",
+      "height_m": 3.96
+    },
+    "ruin_gate_r2_sand": {
+      "object": "ruins_gate",
+      "yaw_deg": 90.0,
+      "size": [
+        32,
+        141
+      ],
+      "sha256": "cb68bf90351a39e9716cd857aba94dcd090e46070379b1f46322e02677af49bd",
+      "height_m": 3.96
+    },
+    "ruin_gate_r3_sand": {
+      "object": "ruins_gate",
+      "yaw_deg": 135.0,
+      "size": [
+        99,
+        130
+      ],
+      "sha256": "cf2a85520758115f1e653095ba260c20e83ed6eb3f4edf67ae868f36c0717536",
+      "height_m": 3.96
+    },
+    "ruin_gate_r0_swamp": {
+      "object": "ruins_gate_green",
+      "yaw_deg": 0.0,
+      "size": [
+        117,
+        98
+      ],
+      "sha256": "21332d59d6e4e015dd757fbdcd704459baa0f56eae591c60852295e03c0ead81",
+      "height_m": 3.961
+    },
+    "ruin_gate_r1_swamp": {
+      "object": "ruins_gate_green",
+      "yaw_deg": 45.0,
+      "size": [
+        99,
+        130
+      ],
+      "sha256": "84f720456cd8b1f8d908e5fc2b1a9cd839461e367129c5dcf976bc97002fd35c",
+      "height_m": 3.961
+    },
+    "ruin_gate_r2_swamp": {
+      "object": "ruins_gate_green",
+      "yaw_deg": 90.0,
+      "size": [
+        35,
+        140
+      ],
+      "sha256": "38a80899221619b0249515a10e7e449796245c89e07be612f82edd14dd9c41f5",
+      "height_m": 3.961
+    },
+    "ruin_gate_r3_swamp": {
+      "object": "ruins_gate_green",
+      "yaw_deg": 135.0,
+      "size": [
+        99,
+        130
+      ],
+      "sha256": "75ee3bb24446cfe6069d0e99e04064391d9da9c767359e239ae56ea1b21e1133",
+      "height_m": 3.961
+    },
+    "ruin_gate_r0_magic": {
+      "object": "ruins_gate_green",
+      "yaw_deg": 0.0,
+      "size": [
+        117,
+        98
+      ],
+      "sha256": "9c4d21d3b38620cc874c765f3a92022694166e3e7b932a6093f58a9744275d39",
+      "height_m": 3.961
+    },
+    "ruin_gate_r1_magic": {
+      "object": "ruins_gate_green",
+      "yaw_deg": 45.0,
+      "size": [
+        99,
+        130
+      ],
+      "sha256": "138f918341d41288fbc20f90391a9fce1df2c64d122ece7e9f892e7d8bafb818",
+      "height_m": 3.961
+    },
+    "ruin_gate_r2_magic": {
+      "object": "ruins_gate_green",
+      "yaw_deg": 90.0,
+      "size": [
+        35,
+        140
+      ],
+      "sha256": "719955c8e2abf3c4efc22c425054197ba3b1b67ccb58bd59fb861008c3af3c41",
+      "height_m": 3.961
+    },
+    "ruin_gate_r3_magic": {
+      "object": "ruins_gate_green",
+      "yaw_deg": 135.0,
+      "size": [
+        99,
+        130
+      ],
+      "sha256": "7cd06dc4be465e3c8b78b3f8d32dc9f358513625f6df12003ee62515ab9609dd",
+      "height_m": 3.961
+    },
+    "ruin_gate_r0_ash": {
+      "object": "ruins_gate",
+      "yaw_deg": 0.0,
+      "size": [
+        117,
+        94
+      ],
+      "sha256": "cb3719207d3caa8e5275faa5065ad5637f5277dd9293c521f836ad7bad0a1434",
+      "height_m": 3.96
+    },
+    "ruin_gate_r1_ash": {
+      "object": "ruins_gate",
+      "yaw_deg": 45.0,
+      "size": [
+        99,
+        130
+      ],
+      "sha256": "b2304d3a861495caff48fff53a8a649fbfb94f8457bdfa9cffeb1bf3739ab9d5",
+      "height_m": 3.96
+    },
+    "ruin_gate_r2_ash": {
+      "object": "ruins_gate",
+      "yaw_deg": 90.0,
+      "size": [
+        32,
+        141
+      ],
+      "sha256": "4b1c44d1c6d9e1455dbdd5d71041b1e35f592bf5a20a58737581a18b4c5424dd",
+      "height_m": 3.96
+    },
+    "ruin_gate_r3_ash": {
+      "object": "ruins_gate",
+      "yaw_deg": 135.0,
+      "size": [
+        99,
+        130
+      ],
+      "sha256": "510726b138e084676b64ad366f0b25c41f44bd53067a45cb63d1791756e90520",
+      "height_m": 3.96
+    },
+    "ruin_plaza_moss": {
+      "object": "ruins_plaza",
+      "yaw_deg": 0.0,
+      "size": [
+        181,
+        109
+      ],
+      "sha256": "760b1cca0c2421d3214945a946d7ebc8df72c7473a5dcacc91e7de7ec0b3b5bb",
+      "height_m": 0.148
+    },
+    "ruin_plaza_bare": {
+      "object": "ruins_plaza",
+      "yaw_deg": 0.0,
+      "size": [
+        181,
+        109
+      ],
+      "sha256": "6d65617669019e7da9e42d702215df38361728aca78eeedb1713acabac048ac9",
+      "height_m": 0.148
+    },
+    "ruin_plaza_snow": {
+      "object": "ruins_plaza",
+      "yaw_deg": 0.0,
+      "size": [
+        181,
+        109
+      ],
+      "sha256": "d0a392e6b0de57fe4e3a4ec2c29e3154a59cef24ce0ff12546031e6b93bc7fc1",
+      "height_m": 0.148
+    },
+    "ruin_plaza_sand": {
+      "object": "ruins_plaza",
+      "yaw_deg": 0.0,
+      "size": [
+        181,
+        109
+      ],
+      "sha256": "1182e2c63b7bd930b399888f4419deb906f4d9798242174e8cd34f530461b385",
+      "height_m": 0.148
+    },
+    "ruin_plaza_swamp": {
+      "object": "ruins_plaza",
+      "yaw_deg": 0.0,
+      "size": [
+        181,
+        109
+      ],
+      "sha256": "4524029c1614a97ac7a06c66b7d6dec376d82455f77aa24b7f7bd9e90e1e8e6b",
+      "height_m": 0.148
+    },
+    "ruin_plaza_magic": {
+      "object": "ruins_plaza",
+      "yaw_deg": 0.0,
+      "size": [
+        181,
+        109
+      ],
+      "sha256": "6a500edcc88e95d21cf2ebd83dc73798a14f895e4c05e4ed3102b9f2dba8ad15",
+      "height_m": 0.148
+    },
+    "ruin_plaza_ash": {
+      "object": "ruins_plaza",
+      "yaw_deg": 0.0,
+      "size": [
+        181,
+        109
+      ],
+      "sha256": "764902f2a7c8df1bd93e62c427ec94923d634b4ce6d5e9fbc9f02cbd306fee8d",
+      "height_m": 0.148
+    },
+    "ruin_pedestal_r0_moss": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 0.0,
+      "size": [
+        23,
+        28
+      ],
+      "sha256": "5ea9e4de2e1794943bbd95bc3e660b4004ef77584ab851950d7cf3d950df0359",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r1_moss": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        30
+      ],
+      "sha256": "042d070b1d8d211344ce2cfaf655566530f9d38ee4dbd8faec384bb6f33b11f7",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r2_moss": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 90.0,
+      "size": [
+        21,
+        30
+      ],
+      "sha256": "5e75c3fb9ec041339b19978cc8f641258a9bf700e22269d3275bff5fea703170",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r3_moss": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 135.0,
+      "size": [
+        28,
+        32
+      ],
+      "sha256": "f18dc0fb69b5ef2da483fb465e77aa2e070dc77eedb22c05db0576cb4a406381",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r0_bare": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 0.0,
+      "size": [
+        23,
+        28
+      ],
+      "sha256": "c63fe2501263bb635b85740af54bec3739bda9f90d3656a7a06d5e5cf1be4093",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r1_bare": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        30
+      ],
+      "sha256": "44e956074f778f46cbb366b14642ee129c7b6765aba9f7b66b873e065afd3c91",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r2_bare": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 90.0,
+      "size": [
+        21,
+        30
+      ],
+      "sha256": "eb9e3e28b8edfbeb09e731f090115f06e6464ebc66690491a6e1b3c8349cae0f",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r3_bare": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 135.0,
+      "size": [
+        28,
+        32
+      ],
+      "sha256": "a0cc0bb11db59a0faaf224ec2ce8827990863289bf315a8f86ccd991cbd045ba",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r0_snow": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 0.0,
+      "size": [
+        23,
+        28
+      ],
+      "sha256": "f658416d7eba73f6c93bc0be9dcce06778893e4757339ca155817250ef1237a0",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r1_snow": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        30
+      ],
+      "sha256": "40cd7e01c0a5df7c032d0ed56766578388ac6e9abb4fed8a66a03330b45c7bf7",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r2_snow": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 90.0,
+      "size": [
+        21,
+        30
+      ],
+      "sha256": "3d70d20e929dc1efa5dc07863ce223ec93d2a0f4aae090517ce37009d665e001",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r3_snow": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 135.0,
+      "size": [
+        28,
+        32
+      ],
+      "sha256": "49a852ff2e58a495ba6dd87a7b64105dcbdf3179d9388699f0bc3b4e7d4a4736",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r0_sand": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 0.0,
+      "size": [
+        23,
+        28
+      ],
+      "sha256": "2f24cb859a581feb259e75f8ba8e4c0b30f99c9735ab356662504264f914c52b",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r1_sand": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        30
+      ],
+      "sha256": "eafcaebc1bb677e89959b8c3a0209566c289fbf76506e98e804a26e0e092e921",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r2_sand": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 90.0,
+      "size": [
+        21,
+        30
+      ],
+      "sha256": "ad977138944ccb2274c14ab7ac096396d83c123fcb0b0d68a03614aed1b2e728",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r3_sand": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 135.0,
+      "size": [
+        28,
+        32
+      ],
+      "sha256": "753219b69dd505bc5044652cb3b1c7dad65d75ebb9e136c4cd8bfc4b0753900b",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r0_swamp": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 0.0,
+      "size": [
+        23,
+        28
+      ],
+      "sha256": "04f7b116680854b23eebffa364f8053a8a6166906fdb5531fe1da4dbcd52372f",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r1_swamp": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        30
+      ],
+      "sha256": "2e96cdb7cb0969fc6d91d541e5cb208a7e5cc99a13d22e4455be51e32c3c2ac5",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r2_swamp": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 90.0,
+      "size": [
+        21,
+        30
+      ],
+      "sha256": "9dbea5cfb1ccae97bc2c2a991d7172cc00748b8dbb4c22b66964aa5e40a6ab26",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r3_swamp": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 135.0,
+      "size": [
+        28,
+        32
+      ],
+      "sha256": "bddd91684405f731dc2dabb5237ea6fa477a1e32101a42d0c341ab6a13e6dbf0",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r0_magic": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 0.0,
+      "size": [
+        23,
+        28
+      ],
+      "sha256": "2174086806d08ccee0c62fc4ed18108779b456b052547498c85f00816367e95d",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r1_magic": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        30
+      ],
+      "sha256": "0a37b5d4c935ef047b7f170a65bc56db82630b22febd27852be6e7feb0ca05e8",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r2_magic": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 90.0,
+      "size": [
+        21,
+        30
+      ],
+      "sha256": "1293c67c19f2065d40ba8979ca52cbf4c462f968f54482668235297632f9d095",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r3_magic": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 135.0,
+      "size": [
+        28,
+        32
+      ],
+      "sha256": "2c1f480a77a9278e325874c0f093e9c8b11f1950f4d53badb288fedd7cf5a6b4",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r0_ash": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 0.0,
+      "size": [
+        23,
+        28
+      ],
+      "sha256": "fe55a462263c01816bab9f4620aa0f4e2400ec8dda8f9408c536a1c303a18c1b",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r1_ash": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        30
+      ],
+      "sha256": "08c08c40eae11f5ae3a9182c54438bb2b6b4d70e389d5fc74fade75fd4bcce5d",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r2_ash": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 90.0,
+      "size": [
+        21,
+        30
+      ],
+      "sha256": "82c1d0b428bcb0ea397bd0fecfb65b192c600eb192255287713d9372ce66323a",
+      "height_m": 1.1
+    },
+    "ruin_pedestal_r3_ash": {
+      "object": "ruins_pedestal",
+      "yaw_deg": 135.0,
+      "size": [
+        28,
+        32
+      ],
+      "sha256": "a512c0abf19523acfd0683d6796ae2be5c8bd35b4a2c18298ec69860febe3746",
+      "height_m": 1.1
+    },
+    "ruin_wall_long_r0_moss": {
+      "object": "ruins_wall_long_green",
+      "yaw_deg": 0.0,
+      "size": [
+        80,
+        67
+      ],
+      "sha256": "ba95f5228f9bcae5a7e2bd26d74f1cedea32a6700ba6a32dadadf87a8462a3e6",
+      "height_m": 2.733
+    },
+    "ruin_wall_long_r1_moss": {
+      "object": "ruins_wall_long_green",
+      "yaw_deg": 45.0,
+      "size": [
+        68,
+        67
+      ],
+      "sha256": "570aa4d55f33d7abb54b72c0608cc54ab6446984c76e71daf66a1fd561d9d510",
+      "height_m": 2.733
+    },
+    "ruin_wall_long_r2_moss": {
+      "object": "ruins_wall_long_green",
+      "yaw_deg": 90.0,
+      "size": [
+        23,
+        68
+      ],
+      "sha256": "5f3805de225308f185a671b854934a083da2f1cf9b215ea85b28ebc3712d0294",
+      "height_m": 2.733
+    },
+    "ruin_wall_long_r3_moss": {
+      "object": "ruins_wall_long_green",
+      "yaw_deg": 135.0,
+      "size": [
+        68,
+        65
+      ],
+      "sha256": "46e27362a99583cc2811c639a27ebfcc601cca3e526b32a99eddc3ef3e7b3eab",
+      "height_m": 2.733
+    },
+    "ruin_wall_long_r0_bare": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 0.0,
+      "size": [
+        81,
+        64
+      ],
+      "sha256": "0243384ec87337a1488d6788a9b49e38e810e2ba5f60f37f1e4c7ddf8b4fdadf",
+      "height_m": 2.741
+    },
+    "ruin_wall_long_r1_bare": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 45.0,
+      "size": [
+        68,
+        67
+      ],
+      "sha256": "9986bfba059b17f1270a2ea517d2c49553b5e4df554503863a4d1323b28fc39f",
+      "height_m": 2.741
+    },
+    "ruin_wall_long_r2_bare": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        67
+      ],
+      "sha256": "b63d8eeb8c39ddb435de5032df5fc19fa168d8757490b3895508ead8b3ba36d1",
+      "height_m": 2.741
+    },
+    "ruin_wall_long_r3_bare": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 135.0,
+      "size": [
+        69,
+        68
+      ],
+      "sha256": "86be94c2d5d73c5f297bbc0e351d638de1c63ac7c47cf0298908751ba6cdcbf6",
+      "height_m": 2.741
+    },
+    "ruin_wall_long_r0_snow": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 0.0,
+      "size": [
+        81,
+        64
+      ],
+      "sha256": "57353ea94149d2cdaff982651d882c12473044662526c171930d5204553c0efc",
+      "height_m": 2.741
+    },
+    "ruin_wall_long_r1_snow": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 45.0,
+      "size": [
+        68,
+        67
+      ],
+      "sha256": "3c523f458a9eb28ddb81e5194b85750a227a4aa8d9482693b4f3f6e4c791b7de",
+      "height_m": 2.741
+    },
+    "ruin_wall_long_r2_snow": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        67
+      ],
+      "sha256": "0f63165adedca144bb8908dacaba347ff318eb3fcfe7348103f0f392850183d4",
+      "height_m": 2.741
+    },
+    "ruin_wall_long_r3_snow": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 135.0,
+      "size": [
+        69,
+        68
+      ],
+      "sha256": "639783677d23eff63dc86a4194caf9ee646cc61ba42386a3aac944a0b5f57006",
+      "height_m": 2.741
+    },
+    "ruin_wall_long_r0_sand": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 0.0,
+      "size": [
+        81,
+        64
+      ],
+      "sha256": "6932b56157174c6ab16cc8d0fb569c1753af75b437d83d370a42d7ee85fc2bd4",
+      "height_m": 2.741
+    },
+    "ruin_wall_long_r1_sand": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 45.0,
+      "size": [
+        68,
+        67
+      ],
+      "sha256": "5fe81d7652cfab33a465a32e179afbfccc44ee7bef10b4394f7ffb5b92bc6956",
+      "height_m": 2.741
+    },
+    "ruin_wall_long_r2_sand": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        67
+      ],
+      "sha256": "4acd5e8bb91758cbba9787102f419839c42778c39eb2969bfb8f0de8206325cf",
+      "height_m": 2.741
+    },
+    "ruin_wall_long_r3_sand": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 135.0,
+      "size": [
+        69,
+        68
+      ],
+      "sha256": "fa93a36475362e93ab40afe84f47540adb3698cebee15357ff10a4c9aff7af21",
+      "height_m": 2.741
+    },
+    "ruin_wall_long_r0_swamp": {
+      "object": "ruins_wall_long_green",
+      "yaw_deg": 0.0,
+      "size": [
+        80,
+        67
+      ],
+      "sha256": "29f895de00eadb5be5c6abb361a8da1bdfbbf84b761852896f06930d24e21c91",
+      "height_m": 2.733
+    },
+    "ruin_wall_long_r1_swamp": {
+      "object": "ruins_wall_long_green",
+      "yaw_deg": 45.0,
+      "size": [
+        68,
+        67
+      ],
+      "sha256": "1a928b4c16ad83ad507d5d5b667125ec1c9a3556d1dc5a89aaadf1bc17fa79c4",
+      "height_m": 2.733
+    },
+    "ruin_wall_long_r2_swamp": {
+      "object": "ruins_wall_long_green",
+      "yaw_deg": 90.0,
+      "size": [
+        23,
+        68
+      ],
+      "sha256": "0bde637bfaf0dcaf071045470a0ea16bc33528956f1145fdafc43987688b0adb",
+      "height_m": 2.733
+    },
+    "ruin_wall_long_r3_swamp": {
+      "object": "ruins_wall_long_green",
+      "yaw_deg": 135.0,
+      "size": [
+        68,
+        65
+      ],
+      "sha256": "8b2830846ecd7cbb942c246c6c1c3aab3ff51b1d4c1faedb36575b6f19a80758",
+      "height_m": 2.733
+    },
+    "ruin_wall_long_r0_magic": {
+      "object": "ruins_wall_long_green",
+      "yaw_deg": 0.0,
+      "size": [
+        80,
+        67
+      ],
+      "sha256": "2e71031a0d389053916dd5b805c2b9f43dc8c9e4ef1b134e432fe3f83dcc0fad",
+      "height_m": 2.733
+    },
+    "ruin_wall_long_r1_magic": {
+      "object": "ruins_wall_long_green",
+      "yaw_deg": 45.0,
+      "size": [
+        68,
+        67
+      ],
+      "sha256": "59855701d93bbcf7cfa3cfdcc29ec8a53071714dcb2ceccc912079d21e977dd3",
+      "height_m": 2.733
+    },
+    "ruin_wall_long_r2_magic": {
+      "object": "ruins_wall_long_green",
+      "yaw_deg": 90.0,
+      "size": [
+        23,
+        68
+      ],
+      "sha256": "aeb7c15fab581cb755b2463e68bac71b7ca666a1634e379a0516e469657d3b21",
+      "height_m": 2.733
+    },
+    "ruin_wall_long_r3_magic": {
+      "object": "ruins_wall_long_green",
+      "yaw_deg": 135.0,
+      "size": [
+        68,
+        65
+      ],
+      "sha256": "f0db8cefc4c697821e92ae2bdc6c107b0e10dcd695a5b17bca650498571d2081",
+      "height_m": 2.733
+    },
+    "ruin_wall_long_r0_ash": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 0.0,
+      "size": [
+        81,
+        64
+      ],
+      "sha256": "3d65e1d972b62dbf0dc2a1e0a89ba4b34713fad430b7f41371a67ffd290ccc5c",
+      "height_m": 2.741
+    },
+    "ruin_wall_long_r1_ash": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 45.0,
+      "size": [
+        68,
+        67
+      ],
+      "sha256": "2cf40c9487d94303b0597561bc60d9f1a48a798349e182a97e13aec562a5e83d",
+      "height_m": 2.741
+    },
+    "ruin_wall_long_r2_ash": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        67
+      ],
+      "sha256": "27e76e2b769828700340ea76c1a74a2ce5419d416e090b0e57ddad99b9a0ab11",
+      "height_m": 2.741
+    },
+    "ruin_wall_long_r3_ash": {
+      "object": "ruins_wall_long",
+      "yaw_deg": 135.0,
+      "size": [
+        69,
+        68
+      ],
+      "sha256": "9e0e2d41f760e8a8bb05f8f3f455a86c0bbc093ea2f2d0407b7e7da430257231",
+      "height_m": 2.741
+    },
+    "ruin_wall_window_r0_moss": {
+      "object": "ruins_wall_window_green",
+      "yaw_deg": 0.0,
+      "size": [
+        77,
+        80
+      ],
+      "sha256": "d61775c8e097cd3fb76ccde56d415c3ec7bfc6d774ea6ca9446bc4a899033290",
+      "height_m": 3.438
+    },
+    "ruin_wall_window_r1_moss": {
+      "object": "ruins_wall_window_green",
+      "yaw_deg": 45.0,
+      "size": [
+        69,
+        90
+      ],
+      "sha256": "6779c5f077b6c1231c65a8856a766127d6608d2c9f5626bf60601bfb7ff06db5",
+      "height_m": 3.438
+    },
+    "ruin_wall_window_r2_moss": {
+      "object": "ruins_wall_window_green",
+      "yaw_deg": 90.0,
+      "size": [
+        24,
+        95
+      ],
+      "sha256": "094c78e16619eeebd01fa0d7381b3c174281f54ffe5bb654c62d2d00aafd89aa",
+      "height_m": 3.438
+    },
+    "ruin_wall_window_r3_moss": {
+      "object": "ruins_wall_window_green",
+      "yaw_deg": 135.0,
+      "size": [
+        65,
+        90
+      ],
+      "sha256": "3d3b29796185d213e1eaae1942dea04d21cfb6fe553d90ac3c1f1b404d31ae8f",
+      "height_m": 3.438
+    },
+    "ruin_wall_window_r0_bare": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 0.0,
+      "size": [
+        76,
+        77
+      ],
+      "sha256": "7ab1204d1a11d8a31f5e125b5085cc668ad5b766ea1f9eb7545e771b92b01c24",
+      "height_m": 3.403
+    },
+    "ruin_wall_window_r1_bare": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 45.0,
+      "size": [
+        65,
+        88
+      ],
+      "sha256": "b4a381e65b048ec942f70e453a0e431f8668875330dc6be7488c2e0ee78573f8",
+      "height_m": 3.403
+    },
+    "ruin_wall_window_r2_bare": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        93
+      ],
+      "sha256": "61704e2f107362b311e950c47c56bacbf788fb98d9e3912115e3c7610ed3a535",
+      "height_m": 3.403
+    },
+    "ruin_wall_window_r3_bare": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 135.0,
+      "size": [
+        65,
+        88
+      ],
+      "sha256": "7c7cb57ed22acea476448bb18c7923a433d1ad1c5df9f145f70a25d068fd4cb4",
+      "height_m": 3.403
+    },
+    "ruin_wall_window_r0_snow": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 0.0,
+      "size": [
+        76,
+        77
+      ],
+      "sha256": "aeb34417e63a9e69ac0dc17f25ff83d48f290a7a836a72a4d0b2f98dfdc04e9e",
+      "height_m": 3.403
+    },
+    "ruin_wall_window_r1_snow": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 45.0,
+      "size": [
+        65,
+        88
+      ],
+      "sha256": "94702270927777db9594a7450c802bf0898d2330fdb2ecdaa734a64c69fdb8f0",
+      "height_m": 3.403
+    },
+    "ruin_wall_window_r2_snow": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        93
+      ],
+      "sha256": "55281765822db5fb3b4a55646fa1db998396d057ec20185688a0691ea779a3cd",
+      "height_m": 3.403
+    },
+    "ruin_wall_window_r3_snow": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 135.0,
+      "size": [
+        65,
+        88
+      ],
+      "sha256": "60e05342aa32692f62d108f65c0e10f95ec2909591d2e441d7fc34aadc3a4ef8",
+      "height_m": 3.403
+    },
+    "ruin_wall_window_r0_sand": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 0.0,
+      "size": [
+        76,
+        77
+      ],
+      "sha256": "54b3a95d1154d54acb5ffe950fcb8b136337b6089868205f4d08e88268f8f70e",
+      "height_m": 3.403
+    },
+    "ruin_wall_window_r1_sand": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 45.0,
+      "size": [
+        65,
+        88
+      ],
+      "sha256": "1f6c62dee42f29d629ca34eb3c7785ade388acd8f749305c8a3e9431e66c79f3",
+      "height_m": 3.403
+    },
+    "ruin_wall_window_r2_sand": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        93
+      ],
+      "sha256": "dd69a4e07981f0422f4ea8331e51712e700447c92caa12c4ab5605df35fc2ed2",
+      "height_m": 3.403
+    },
+    "ruin_wall_window_r3_sand": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 135.0,
+      "size": [
+        65,
+        88
+      ],
+      "sha256": "513cb9ef774c8b218ac174babfc679a812f64f17ac6102dbf416892051de8c64",
+      "height_m": 3.403
+    },
+    "ruin_wall_window_r0_swamp": {
+      "object": "ruins_wall_window_green",
+      "yaw_deg": 0.0,
+      "size": [
+        77,
+        80
+      ],
+      "sha256": "b966a2443545f7cb8d7af32c2fd7b993dc37880bf56fe88697876f9a5e7ac28d",
+      "height_m": 3.438
+    },
+    "ruin_wall_window_r1_swamp": {
+      "object": "ruins_wall_window_green",
+      "yaw_deg": 45.0,
+      "size": [
+        69,
+        90
+      ],
+      "sha256": "ee71503f14f8c5b10cc530e1489d0ebe763122abbf3ee4d078b3e1541d5a0693",
+      "height_m": 3.438
+    },
+    "ruin_wall_window_r2_swamp": {
+      "object": "ruins_wall_window_green",
+      "yaw_deg": 90.0,
+      "size": [
+        24,
+        95
+      ],
+      "sha256": "93e44d1b9a400b94a6da21538c61b5e85d700bedce195edb6f864b10160efa97",
+      "height_m": 3.438
+    },
+    "ruin_wall_window_r3_swamp": {
+      "object": "ruins_wall_window_green",
+      "yaw_deg": 135.0,
+      "size": [
+        65,
+        90
+      ],
+      "sha256": "97ff6b1cf09dc8dd3dbf10dc5cee5f632dbcd19a4349b6802e45fedfc541ab49",
+      "height_m": 3.438
+    },
+    "ruin_wall_window_r0_magic": {
+      "object": "ruins_wall_window_green",
+      "yaw_deg": 0.0,
+      "size": [
+        77,
+        80
+      ],
+      "sha256": "2666d401a0ac9f06b42a80c6aee912a62b5cddf65245f4e5abfe59a725dfac59",
+      "height_m": 3.438
+    },
+    "ruin_wall_window_r1_magic": {
+      "object": "ruins_wall_window_green",
+      "yaw_deg": 45.0,
+      "size": [
+        69,
+        90
+      ],
+      "sha256": "a2955b497ce30f3d24be5235436ab70e6960da2fd8b0c75190168b8e23f6478b",
+      "height_m": 3.438
+    },
+    "ruin_wall_window_r2_magic": {
+      "object": "ruins_wall_window_green",
+      "yaw_deg": 90.0,
+      "size": [
+        24,
+        95
+      ],
+      "sha256": "7d1b864f37af92e5dbaac8f5efb6ede1b9667dd1a0b81f916f93b6c1ce446378",
+      "height_m": 3.438
+    },
+    "ruin_wall_window_r3_magic": {
+      "object": "ruins_wall_window_green",
+      "yaw_deg": 135.0,
+      "size": [
+        65,
+        90
+      ],
+      "sha256": "7ea3b66d4001f9694b3d86c6a841696f2c126b8067adc7f9385872ce19a48321",
+      "height_m": 3.438
+    },
+    "ruin_wall_window_r0_ash": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 0.0,
+      "size": [
+        76,
+        77
+      ],
+      "sha256": "979dc47a4693a932259d0b701d7f5d3b9458adb1f1e160651d74d7305e7c4c75",
+      "height_m": 3.403
+    },
+    "ruin_wall_window_r1_ash": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 45.0,
+      "size": [
+        65,
+        88
+      ],
+      "sha256": "adcc590d930e2b5da7fd055a5305a6a4ed05fa8e9918e07f19c63f047121c5f5",
+      "height_m": 3.403
+    },
+    "ruin_wall_window_r2_ash": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        93
+      ],
+      "sha256": "3d2758de90700a9d210b7d89fbe62cb2b75d8cf95ff932a1bbd82a5e1814dbf1",
+      "height_m": 3.403
+    },
+    "ruin_wall_window_r3_ash": {
+      "object": "ruins_wall_window",
+      "yaw_deg": 135.0,
+      "size": [
+        65,
+        88
+      ],
+      "sha256": "c0adc3dc1e6d135d339388d54f3467fae2b04490e1587a69468e8df16c3fcac1",
+      "height_m": 3.403
+    },
+    "ruin_wall_low_r0_moss": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 0.0,
+      "size": [
+        66,
+        27
+      ],
+      "sha256": "669169a5f9a428b3ffbef1043cba56b0aadd0ec9b00a4c761189e07d4154bff9",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r1_moss": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 45.0,
+      "size": [
+        57,
+        48
+      ],
+      "sha256": "e67933a07bf596c1c024d6a64dfb6cb71d342041ca1526b6762cba4f7ab5b00e",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r2_moss": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        53
+      ],
+      "sha256": "83b9453e2abaa3f8224e56ef01aaa2adf9d46a255050d8b425f9eeb1acaa4883",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r3_moss": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 135.0,
+      "size": [
+        57,
+        46
+      ],
+      "sha256": "f9a2abbac0225f44e59805bfe3b602fe6fbda23b1fea70b9071d9ee6769ca817",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r0_bare": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 0.0,
+      "size": [
+        66,
+        27
+      ],
+      "sha256": "148b913cf5f09af3648a5b4c9d5ab87934df3ed3181b9f937fe4746bd49e4b7d",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r1_bare": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 45.0,
+      "size": [
+        57,
+        48
+      ],
+      "sha256": "44b378512deee5a628d5cb8bb2991d0e0ce7463507f90b4c2a232c5e44b39000",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r2_bare": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        53
+      ],
+      "sha256": "91a683583f252850a176d5f658b80361bf139231331f9a08a4b08cbcaef7d37b",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r3_bare": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 135.0,
+      "size": [
+        57,
+        46
+      ],
+      "sha256": "54c1326203ce817ba3fe481af8f177c2790ad48f1c00727fa295c5fa9cc29d15",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r0_snow": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 0.0,
+      "size": [
+        66,
+        27
+      ],
+      "sha256": "b085cf3dfd206cfb34cce685970b2cc43b1b8621292d83e14e758c66fe4ac2a5",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r1_snow": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 45.0,
+      "size": [
+        57,
+        48
+      ],
+      "sha256": "4ed89801705dff47e66b8ca92b38dbb52ef57cc485a603c8ff19f07cbf938df3",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r2_snow": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        53
+      ],
+      "sha256": "5ce7813bae3808ac4cff2d222716daf3906d23b403c03cf3553860141cedca43",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r3_snow": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 135.0,
+      "size": [
+        57,
+        46
+      ],
+      "sha256": "3866a7d9eb11cedc327bc81fd012e48a48216148ce4c5dbb62d3bf3edccb3420",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r0_sand": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 0.0,
+      "size": [
+        66,
+        27
+      ],
+      "sha256": "cf0bd6768ff7f8e157ff8fb05cb2db9863c3b3b00b782959e29ddd942201e463",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r1_sand": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 45.0,
+      "size": [
+        57,
+        48
+      ],
+      "sha256": "fc0ba3f3c073973e7382e9a0e3cc2ae52353a71d2f8bd94a0ddac5bb03d5d395",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r2_sand": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        53
+      ],
+      "sha256": "c65630991a90b98cbdaf4ee9ec0e07ad4767c8fa2d4c33d54e13517b6503457b",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r3_sand": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 135.0,
+      "size": [
+        57,
+        46
+      ],
+      "sha256": "7d138fc256ae7815a5406d31913ff08bbd21ca54f048849b3d94d8a6b1b05357",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r0_swamp": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 0.0,
+      "size": [
+        66,
+        27
+      ],
+      "sha256": "b6768e4da1cbc063d33367fb5990002164bf0c2ea8c5efdade672a3be181ca15",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r1_swamp": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 45.0,
+      "size": [
+        57,
+        48
+      ],
+      "sha256": "54248dbec4f2525fc8950c028bc58e90418c39674525d54e2d06e8ab775d9193",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r2_swamp": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        53
+      ],
+      "sha256": "ddeadb6f349abc3f7be2ae790ff65d7e633938f4d309b485f47e56578f51505f",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r3_swamp": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 135.0,
+      "size": [
+        57,
+        46
+      ],
+      "sha256": "727d2ed3c6f8621712a7d9cecf0c4657727f7c345f49628f673940af75b9fe3f",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r0_magic": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 0.0,
+      "size": [
+        66,
+        27
+      ],
+      "sha256": "b89b45a342ca66a2a98453512c7ea03bdb85f04b4f3b4e76dde8934fc903879a",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r1_magic": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 45.0,
+      "size": [
+        57,
+        48
+      ],
+      "sha256": "66f1f4cde9075bf3b2ad9c42939cdd04a30e48f7b4a4940fef520d97444f312c",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r2_magic": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        53
+      ],
+      "sha256": "295eea7250600c9b12941c0ad23853bb5a1198a250a9c245fef43e6824b6eaf5",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r3_magic": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 135.0,
+      "size": [
+        57,
+        46
+      ],
+      "sha256": "40cf4ad3c77d99241c0d71ab8c32e066e3f6d75bc8ac2abec8012bd7dda61ac1",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r0_ash": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 0.0,
+      "size": [
+        66,
+        27
+      ],
+      "sha256": "4be601582d825a04aee0b9c403f6563c4815b37eb8fe7b5d6ca4f6cd2a06ea80",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r1_ash": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 45.0,
+      "size": [
+        57,
+        48
+      ],
+      "sha256": "8c00af8229ec78e629c84c193519aa8e645a02dbebc832b70856f02f14234dfe",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r2_ash": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        53
+      ],
+      "sha256": "42c043f8f866ec102d06151a40e13380a4a7e55ecc1ec6181c27bd7fc700dec9",
+      "height_m": 0.771
+    },
+    "ruin_wall_low_r3_ash": {
+      "object": "ruins_wall_low",
+      "yaw_deg": 135.0,
+      "size": [
+        57,
+        46
+      ],
+      "sha256": "85c9221841f223c3a7bc697b31f15110df13ee0f27e6a57e31e3896d01c6a1f5",
+      "height_m": 0.771
+    },
+    "ruin_wall_pier_r0_moss": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 0.0,
+      "size": [
+        56,
+        79
+      ],
+      "sha256": "a5761740e024b0c346d26788d0e3862e64cf0afd884fb62e1b5b6312f287af86",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r1_moss": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 45.0,
+      "size": [
+        52,
+        77
+      ],
+      "sha256": "6eb14e6030dc7c3576e45d7009e94121876bc6311f65b098e328864cd184ab34",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r2_moss": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        74
+      ],
+      "sha256": "f69328f98a042928fbdd269e558d0a46b581adafe2bc12e08be5c035b7343f8e",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r3_moss": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 135.0,
+      "size": [
+        51,
+        80
+      ],
+      "sha256": "157e40b387443492200c2e51f8332887a1d39b18bb166d2d31c66912ee98a5b4",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r0_bare": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 0.0,
+      "size": [
+        56,
+        79
+      ],
+      "sha256": "652ecd2171db23a5a1130e417ef0e88ef0a61db6806487dd96b04d72f32bde78",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r1_bare": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 45.0,
+      "size": [
+        52,
+        77
+      ],
+      "sha256": "4beea5b179d130bb2d1a096e48e2bc5c088c5363066541ed5d61bb1471a4287d",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r2_bare": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        74
+      ],
+      "sha256": "27eea56c82b1f551ed309ed3c629bfdc6ef1d427c1de2d1bcdcaf0accf37a4a3",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r3_bare": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 135.0,
+      "size": [
+        51,
+        80
+      ],
+      "sha256": "871d106820710f38fc0d71690b38632aa0269cd4575959caf7dc3054d24dc571",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r0_snow": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 0.0,
+      "size": [
+        56,
+        79
+      ],
+      "sha256": "6100be43af31a41811363994b46ed10e8c696eaf8004f71046fa01487b824e2e",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r1_snow": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 45.0,
+      "size": [
+        52,
+        77
+      ],
+      "sha256": "386feff4e813f12ea05f3acd84a1ceb840724c235b51f9ce724210cf93a23c58",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r2_snow": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        74
+      ],
+      "sha256": "1dc9a7f45d296ad09f6c35f4dc0f5855f7da39ece040eb72e94e156132f8f73d",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r3_snow": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 135.0,
+      "size": [
+        51,
+        80
+      ],
+      "sha256": "df6abe754b9f61656d52a94db9173c56c17311b0e603e357700262d1a2323c84",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r0_sand": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 0.0,
+      "size": [
+        56,
+        79
+      ],
+      "sha256": "983d6be3d2b66513c747299ef8c9beabeeb9fb56309ef0bbfb3c7a5fa290d712",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r1_sand": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 45.0,
+      "size": [
+        52,
+        77
+      ],
+      "sha256": "41d36bf868d39ca1194500e76771e76bde19f258e2306ff22275bea37b7dcd44",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r2_sand": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        74
+      ],
+      "sha256": "66488a19643a5bf22d99c149eee390158f30d5bd06e314f5b94c678ead0252cb",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r3_sand": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 135.0,
+      "size": [
+        51,
+        80
+      ],
+      "sha256": "3676fdb8befeaf3de63a5cb6febe8cb09a8145f0dac77478e5e4ff19b0548518",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r0_swamp": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 0.0,
+      "size": [
+        56,
+        79
+      ],
+      "sha256": "2231ecad0bb5cd036bba70b8130d99513bc10b4a563dbe41c23b447b7c7a13a6",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r1_swamp": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 45.0,
+      "size": [
+        52,
+        77
+      ],
+      "sha256": "7259de73d35fc7ef6003a569c22ffc1b51727d3827832e892d90a06fa22a8a02",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r2_swamp": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        74
+      ],
+      "sha256": "8fcff429f92b545c124e67e336fc6ab7350480a85ab53b22c7dd42d195b86ff2",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r3_swamp": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 135.0,
+      "size": [
+        51,
+        80
+      ],
+      "sha256": "c4fe6e7518d5c93c3d1dbb412d3e8d4402ce0b4ec73901b8f1ff1beb976329d9",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r0_magic": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 0.0,
+      "size": [
+        56,
+        79
+      ],
+      "sha256": "e62ee8f00a529dcec7933455888d5ed0c7d97a73e4f86f5506cecccbbd54f14b",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r1_magic": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 45.0,
+      "size": [
+        52,
+        77
+      ],
+      "sha256": "e76a810a18317bee39d1856202ab97316ea34a8445c77d7baa40129c40359b79",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r2_magic": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        74
+      ],
+      "sha256": "eb6c2debeacecc5146677c7ba263b02d4e15ad106cbe17ca11c1a019a33d7973",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r3_magic": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 135.0,
+      "size": [
+        51,
+        80
+      ],
+      "sha256": "e4a704aaa97d7ffd9c1781d52a89fdd0478d56a6f5b83f61ade32010863ec226",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r0_ash": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 0.0,
+      "size": [
+        56,
+        79
+      ],
+      "sha256": "e38c5a6178b501337b249a3b6468187f5cc5f44841a5346fa445b505bcce1f0c",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r1_ash": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 45.0,
+      "size": [
+        52,
+        77
+      ],
+      "sha256": "c05b6103318b8b7bc5da031f3a5ae18c08eb6b89166ebd8579d5482af61305c0",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r2_ash": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        74
+      ],
+      "sha256": "c1e5a2341d76c1bcf21830d83ae4b3045ad61956003f8baec8b5c65ad71022a8",
+      "height_m": 3.371
+    },
+    "ruin_wall_pier_r3_ash": {
+      "object": "ruins_wall_pier",
+      "yaw_deg": 135.0,
+      "size": [
+        51,
+        80
+      ],
+      "sha256": "ffddbf303ddef3eef41858d7029ae4bf2303aabe0c074bb30f62c24a4966a27c",
+      "height_m": 3.371
+    }
+  }
+}

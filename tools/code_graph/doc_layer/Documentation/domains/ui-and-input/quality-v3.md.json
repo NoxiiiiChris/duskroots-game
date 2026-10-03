@@ -1,0 +1,145 @@
+{
+ "source": "Documentation/domains/ui-and-input/quality-v3.md",
+ "sha256": "25a156601513f89580fbd86a53c22ba1c4390952aa3b4f9777abd009db24d8f6",
+ "summary": "Implementation and evidence of the HQ-v3 HUD quality pass: native sizes, GUI scale, fade controller, click-through guard, art provenance and the runtime-registry fix.",
+ "nodes": [
+  {
+   "label": "HQ-v3 HUD layout",
+   "kind": "decision",
+   "line": 12,
+   "note": "212x100 native (424x200 at 2x), 64x64 portrait, 124x12 bars, 16x16 icons; integer physical bounds and Nearest; supersedes the earlier 176x84 sliced HUD guide."
+  },
+  {
+   "label": "GUI scale is floor of min(render width/960, render height/540)",
+   "kind": "rule",
+   "line": 21,
+   "note": "Minimum 1, independent of the HUD's 2x scale; uses the drawable viewport, not the OS window."
+  },
+  {
+   "label": "Minimum sizes: screen text 18 px, HUD text 10 px native, controls 44 px",
+   "kind": "rule",
+   "line": 29,
+   "note": "Minimum readable control sizes are never reduced; menus, Asset Lab and Animation Lab at least 560 px wide; long panels scroll."
+  },
+  {
+   "label": "HUD fade controller: idle 2.5 s, idle alpha 0.8, hover 1.0",
+   "kind": "feature",
+   "line": 34,
+   "note": "fade_duration 0.2 s; leaving the HUD restarts the grace period; alpha applies once to the composited output."
+  },
+  {
+   "label": "HUD hover uses geometric hover with IGNORE filter, not PASS",
+   "kind": "rule",
+   "line": 41,
+   "note": "PASS may still handle GUI mouse events; a synthetic mouse-event regression test verifies unhandled-input delivery through the HUD."
+  },
+  {
+   "label": "HQ-v3 slices built by tools/build_hud_hq.py",
+   "kind": "tool",
+   "line": 57,
+   "note": "Slices measured source regions with Nearest, binary alpha and source hashes; candidates are reviewed on contact sheets before copying."
+  },
+  {
+   "label": "HQ-v3 HUD art slices in game/art/2d/ui/hq_v3",
+   "kind": "asset",
+   "line": 60,
+   "note": "14 slices; old art retained as a manual rollback source."
+  },
+  {
+   "label": "No silent fallback for missing UI resources",
+   "kind": "rule",
+   "line": 61,
+   "note": "Missing new resources must not be masked by a fallback."
+  },
+  {
+   "label": "Runtime registry stays on production profile duskroots_rifthollow_v1",
+   "kind": "decision",
+   "line": 89,
+   "note": "A registry v2 / runtime-contract v1 mismatch had removed world actors and item icons; v2 stays an inactive staging profile."
+  },
+  {
+   "label": "HUD name and resource values still placeholders",
+   "kind": "open_question",
+   "line": 83,
+   "note": "Visual three-slot HUD is Implemented; binding authoritative PlayerVitalsState is Planned."
+  },
+  {
+   "label": "Two-role Rubik and Pixelify Sans typography",
+   "kind": "rule",
+   "line": 7,
+   "note": "Rubik mandatory for screen UI, Pixelify Sans for lore and world text."
+  }
+ ],
+ "edges": [
+  {
+   "from": "HQ-v3 HUD layout",
+   "to": "Minimal floating HUD v2 layout",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "HQ-v3 HUD layout",
+   "to": "class:DuskrootUiScale",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "class:DuskrootUiFadeController",
+   "to": "HUD fade controller: idle 2.5 s, idle alpha 0.8, hover 1.0",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 34
+  },
+  {
+   "from": "HUD hover uses geometric hover with IGNORE filter, not PASS",
+   "to": "HQ-v3 HUD layout",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 41
+  },
+  {
+   "from": "code:tools/build_hud_hq.py",
+   "to": "HQ-v3 slices built by tools/build_hud_hq.py",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "HQ-v3 slices built by tools/build_hud_hq.py",
+   "to": "HQ-v3 HUD art slices in game/art/2d/ui/hq_v3",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "No silent fallback for missing UI resources",
+   "to": "HQ-v3 slices built by tools/build_hud_hq.py",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 61
+  },
+  {
+   "from": "Runtime registry stays on production profile duskroots_rifthollow_v1",
+   "to": "class:DuskrootsAssetRegistry",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 91
+  },
+  {
+   "from": "HUD name and resource values still placeholders",
+   "to": "class:PlayerVitalsState",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 85
+  },
+  {
+   "from": "Two-role Rubik and Pixelify Sans typography",
+   "to": "doc:Documentation/domains/ui-and-input/typography.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 7
+  }
+ ]
+}

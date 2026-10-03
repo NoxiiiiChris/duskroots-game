@@ -245,7 +245,11 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 	var offset := body.global_position
 	var near := GroundCoverProps.props_near(world,origin,size)
 	var stands := GroundCoverProps.stand_zones(near,body,world.props)
-	var buckets := GroundCoverProps.buckets(origin-Vector2(offset.x,offset.z),size,GroundCoverProps.solids(near,body,world.props),stands,GroundCoverProps.contacts(near,body))
+	# Paving keeps tufts, rims and layers off its whole footprint; a layer
+	# ends one grid step outside it, so its stepped edge lies on the ground
+	# (GRID_PAD covers the layer's padded grid plus that step).
+	var paving := GroundCoverProps.paving(world.get_tree(),body,from,size+2.0*GRID_PAD)
+	var buckets := GroundCoverProps.buckets(origin-Vector2(offset.x,offset.z),size,GroundCoverProps.solids(near,body,world.props)+paving,stands,GroundCoverProps.contacts(near,body))
 	var cells := _ground_cells(world,origin,size)
 	var chunk := TerrainEdits.chunk_of(TerrainEdits.column_at(origin.x,origin.y))
 	var edited: Dictionary = (world.edits.chunks.get(chunk,{}) as Dictionary).get("columns",{})
@@ -272,7 +276,7 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 		var reach := cover_height(texture_set)
 		if has_layer(texture_set):
 			# A continuous layer (snow, sand) under or instead of the tufts.
-			var blocked := Callable() if built.is_empty() else func(x: float, z: float, y: float) -> bool: return _blocks(structures,built,x,z,y,reach)
+			var blocked := Callable() if built.is_empty() and paving.is_empty() else func(x: float, z: float, y: float) -> bool: return _blocks(structures,built,x,z,y,reach) or GroundCoverProps.inside_solid(paving,Vector3(x-offset.x,0.0,z-offset.z),GroundCoverLayer.STEP)
 			var ground := {"grid":grid,"n":n,"from":from}
 			var covered := _layer_columns(world,texture_set,origin,size)
 			var surface: Variant = GroundCoverLayer.surface(style,origin,size,ground,covered,blocked)
@@ -380,7 +384,7 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 			if not edited.is_empty() and edited.has(column-edited_base): continue
 			var y := height_at(grid,n,world_at.x-from.x,world_at.z-from.y)
 			if is_nan(y): continue
-			if _blocks(structures,built,world_at.x,world_at.z,y,cover_height(cell[0])): continue
+			if _blocks(structures,built,world_at.x,world_at.z,y,cover_height(cell[0])) or GroundCoverProps.inside_solid(paving,local): continue
 			if layers.has(cell[0]): y += GroundCoverLayer.depth_at(layers[cell[0]],world_at.x,world_at.z)
 			local.y = y-offset.y
 			var pick := _hash(index,roundi(world_at.x*8.0),roundi(world_at.z*8.0))

@@ -1,0 +1,42 @@
+{
+ "source": "Documentation/issues/regressions.md",
+ "sha256": "c2d782bf03810390c638dba664359e1699aa2fb0d6e44e39f22a6bfd43e6e2f7",
+ "summary": "Regression register: no regression found in the documentation-only pass; the next code change must keep the aggregate gate and log its result.",
+ "nodes": [
+  {
+   "label": "Code changes preserve the existing aggregate gate",
+   "kind": "rule",
+   "line": 4,
+   "note": "Runtime checks were not rerun in the documentation-only pass."
+  },
+  {
+   "label": "Check results are logged in the phase log and validation status",
+   "kind": "rule",
+   "line": 5,
+   "note": "Phase log under Documentation/progress/ and Project_Knowledge/project-state/06-validation-status.md (CLAUDE.md section 5)."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Check results are logged in the phase log and validation status",
+   "to": "Code changes preserve the existing aggregate gate",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "Check results are logged in the phase log and validation status",
+   "to": "doc:Project_Knowledge/project-state/06-validation-status.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Check results are logged in the phase log and validation status",
+   "to": "doc:CLAUDE.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 6
+  }
+ ]
+}

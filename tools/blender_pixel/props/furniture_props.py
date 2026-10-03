@@ -3,15 +3,16 @@ bed, table, chair, lamp; four rotations; stills for approval first).
 
     python3 tools/blender_pixel/props/furniture_props.py build [--post-only] [--only bed,chair]
 
-Models: built here in Blender from boxes, prisms and octahedra after the
-approved A4.5 mockup look B (local, gitignored: `artifacts/a45-mockups/
+Models: built here in Blender (`model_kit.py`) from boxes, prisms and
+octahedra after the approved A4.5 mockup look B (local, gitignored: `artifacts/a45-mockups/
 a45_furniture_looks.png`, bed look B after `a45_bed_looks.png`) at the game's
 footprints (`StructureLayer.KINDS` sizes, mirrored in PIECES and checked by
 `FurnitureSprites` through the manifest's `size`): metres, the piece's
 local frame a (across) x l (along) x h, the bed's headboard at l = 0. Their
 16 px patterns (`source/tex/`, 32 px/m like the game's MaterialLooks) are
 written here: boards with seams only (MaterialLooks planks palettes), flat
-linen, blanket and brass, so the C+ post draws clean cloth and planks. Exported as `art/blender/props/furniture/source/furniture_split.glb`
+linen, blanket and brass, so the C+ post draws clean cloth and planks.
+Exported as `art/blender/props/furniture/source/furniture_split.glb`
 (+ `.json` with sizes), one object per piece.
 
 Render: `world_props.py`'s Blender pass (same camera, sun, passes and 24 px/m)
@@ -82,101 +83,9 @@ FLAT = {"sheet_white": (214, 218, 226), "blanket_teal": (44, 104, 128), "brass":
 # Blender side: the models
 
 def blender_models(only: list[str]) -> None:
-    import bmesh
-    import bpy
+    from model_kit import Kit, Piece
 
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    scene = bpy.context.scene
-    materials: dict = {}
-
-    def material(name: str):
-        """A pattern texture (tex/<name>.png) or a flat glow colour."""
-        if name in materials:
-            return materials[name]
-        m = bpy.data.materials.new(name)
-        m.use_nodes = True
-        bsdf = [n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"][0]
-        bsdf.inputs["Roughness"].default_value = 1.0
-        if name in ("rift", "warm"):
-            rgb = RIFT if name == "rift" else WARM
-            bsdf.inputs["Base Color"].default_value = tuple((c / 255.0) ** 2.2 for c in rgb) + (1.0,)
-        else:
-            image = m.node_tree.nodes.new("ShaderNodeTexImage")
-            image.image = bpy.data.images.load(str(SOURCE / "tex" / f"{name}.png"))
-            image.interpolation = "Closest"
-            m.node_tree.links.new(image.outputs["Color"], bsdf.inputs["Base Color"])
-        materials[name] = m
-        return m
-
-    class Piece:
-        def __init__(self, name: str):
-            self.name = name
-            self.bm = bmesh.new()
-            self.uv = self.bm.loops.layers.uv.new("UVMap")
-            self.slots: list[str] = []
-
-        def _slot(self, mat: str) -> int:
-            if mat not in self.slots:
-                self.slots.append(mat)
-            return self.slots.index(mat)
-
-        def _faces(self, verts: list, faces: list, mat: str) -> None:
-            vs = [self.bm.verts.new(v) for v in verts]
-            slot = self._slot(mat)
-            for f in faces:
-                face = self.bm.faces.new([vs[i] for i in f])
-                face.material_index = slot
-
-        def box(self, a0, l0, h0, a1, l1, h1, mat):
-            if a1 <= a0 or l1 <= l0 or h1 <= h0:
-                return
-            v = [(x, y, z) for z in (h0, h1) for y in (l0, l1) for x in (a0, a1)]
-            self._faces(v, [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)], mat)
-
-        def poly(self, pts, h0, h1, mat):
-            n = len(pts)
-            v = [(x, y, h0) for x, y in pts] + [(x, y, h1) for x, y in pts]
-            f = [tuple(reversed(range(n))), tuple(range(n, 2 * n))]
-            f += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-            self._faces(v, f, mat)
-
-        def prism(self, a, l, radius, h0, h1, sides, mat, top_radius=None):
-            top = radius if top_radius is None else top_radius
-            v = []
-            for i in range(sides):
-                ang = 2 * math.pi * (i + 0.5) / sides
-                v.append((a + radius * math.cos(ang), l + radius * math.sin(ang), h0))
-                v.append((a + top * math.cos(ang), l + top * math.sin(ang), h1))
-            f = [(2 * i, 2 * ((i + 1) % sides), 2 * ((i + 1) % sides) + 1, 2 * i + 1) for i in range(sides)]
-            f += [tuple(2 * i for i in reversed(range(sides))), tuple(2 * i + 1 for i in range(sides))]
-            self._faces(v, f, mat)
-
-        def octa(self, a, l, h, size, mat, stretch=1.6, spin=0.3):
-            tall = size * stretch
-            v = [(a, l, h + tall), (a, l, h - tall)]
-            v += [(a + size * math.cos(spin + math.pi / 2 * i), l + size * math.sin(spin + math.pi / 2 * i), h)
-                  for i in range(4)]
-            f = [(0, 2 + i, 2 + (i + 1) % 4) for i in range(4)] + [(1, 2 + (i + 1) % 4, 2 + i) for i in range(4)]
-            self._faces(v, f, mat)
-
-        def finish(self):
-            # Box-projected UVs: one pattern per TEX_METRES on the face's plane.
-            self.bm.normal_update()
-            for face in self.bm.faces:
-                n = face.normal
-                axis = max(range(3), key=lambda i: abs(n[i]))
-                keep = [i for i in range(3) if i != axis]
-                for loop in face.loops:
-                    co = loop.vert.co
-                    loop[self.uv].uv = (co[keep[0]] / TEX_METRES, co[keep[1]] / TEX_METRES)
-            mesh = bpy.data.meshes.new(self.name)
-            self.bm.to_mesh(mesh)
-            self.bm.free()
-            for mat in self.slots:
-                mesh.materials.append(material(mat))
-            obj = bpy.data.objects.new(self.name, mesh)
-            scene.collection.objects.link(obj)
-            return obj
+    kit = Kit(SOURCE / "tex", TEX_METRES, {"rift": RIFT, "warm": WARM})
 
     def rrect(a0, l0, a1, l1, r, seg=3):
         pts = []
@@ -257,18 +166,12 @@ def blender_models(only: list[str]) -> None:
         p.prism(c, c, 0.035, shade + 0.3, LAMP_HEIGHT, 6, "brass", 0.015)
 
     builders = {"bed": bed, "table": table, "chair": chair, "lamp": lamp}
-    index = []
+    objects = []
     for name in only:
-        piece = Piece(f"furniture_{name}")
+        piece = Piece(kit, f"furniture_{name}")
         builders[name](piece)
-        obj = piece.finish()
-        points = [obj.matrix_world @ v.co for v in obj.data.vertices]
-        index.append({"id": obj.name, "size": [round(max(p[i] for p in points) - min(p[i] for p in points), 3)
-                                              for i in range(3)],
-                      "height": round(max(p.z for p in points), 3)})
-    SOURCE.mkdir(parents=True, exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=str(GLB), export_format="GLB")
-    (SOURCE / "furniture_split.json").write_text(json.dumps({"objects": index}, indent=2) + "\n")
+        objects.append(piece.finish())
+    index = kit.export(GLB, SOURCE / "furniture_split.json", objects)
     print("exported", GLB, [e["id"] for e in index])
 
 

@@ -1,0 +1,294 @@
+{
+  "objects": [
+    {
+      "id": "ruins_pillar_short_intact",
+      "size": [
+        0.677,
+        0.676,
+        1.317
+      ],
+      "height": 1.308,
+      "triangles": 324
+    },
+    {
+      "id": "ruins_pillar_short_chipped",
+      "size": [
+        0.673,
+        0.674,
+        1.314
+      ],
+      "height": 1.306,
+      "triangles": 380
+    },
+    {
+      "id": "ruins_pillar_short_broken",
+      "size": [
+        0.677,
+        0.674,
+        1.095
+      ],
+      "height": 1.085,
+      "triangles": 248
+    },
+    {
+      "id": "ruins_pillar_short_split",
+      "size": [
+        0.675,
+        0.676,
+        1.277
+      ],
+      "height": 1.27,
+      "triangles": 262
+    },
+    {
+      "id": "ruins_pillar_mid_intact",
+      "size": [
+        1.023,
+        1.038,
+        2.294
+      ],
+      "height": 2.285,
+      "triangles": 680
+    },
+    {
+      "id": "ruins_pillar_mid_chipped",
+      "size": [
+        1.05,
+        1.023,
+        2.287
+      ],
+      "height": 2.285,
+      "triangles": 696
+    },
+    {
+      "id": "ruins_pillar_mid_broken",
+      "size": [
+        1.065,
+        1.019,
+        1.197
+      ],
+      "height": 1.187,
+      "triangles": 456
+    },
+    {
+      "id": "ruins_pillar_mid_split",
+      "size": [
+        1.037,
+        1.009,
+        1.474
+      ],
+      "height": 1.466,
+      "triangles": 470
+    },
+    {
+      "id": "ruins_pillar_tall_intact",
+      "size": [
+        1.022,
+        1.028,
+        3.29
+      ],
+      "height": 3.281,
+      "triangles": 680
+    },
+    {
+      "id": "ruins_pillar_tall_chipped",
+      "size": [
+        1.017,
+        1.009,
+        3.292
+      ],
+      "height": 3.284,
+      "triangles": 696
+    },
+    {
+      "id": "ruins_pillar_tall_broken",
+      "size": [
+        1.03,
+        1.014,
+        1.936
+      ],
+      "height": 1.927,
+      "triangles": 456
+    },
+    {
+      "id": "ruins_pillar_tall_split",
+      "size": [
+        1.025,
+        1.023,
+        2.304
+      ],
+      "height": 2.299,
+      "triangles": 456
+    },
+    {
+      "id": "ruins_rubble_a",
+      "size": [
+        0.907,
+        0.773,
+        0.477
+      ],
+      "height": 0.477,
+      "triangles": 98
+    },
+    {
+      "id": "ruins_rubble_b",
+      "size": [
+        0.589,
+        0.414,
+        0.249
+      ],
+      "height": 0.249,
+      "triangles": 178
+    },
+    {
+      "id": "ruins_rubble_c",
+      "size": [
+        1.237,
+        0.906,
+        0.447
+      ],
+      "height": 0.447,
+      "triangles": 268
+    },
+    {
+      "id": "ruins_rubble_d",
+      "size": [
+        1.552,
+        1.157,
+        0.637
+      ],
+      "height": 0.637,
+      "triangles": 442
+    },
+    {
+      "id": "ruins_rubble_e",
+      "size": [
+        1.466,
+        1.132,
+        0.691
+      ],
+      "height": 0.691,
+      "triangles": 394
+    },
+    {
+      "id": "ruins_arch",
+      "size": [
+        3.66,
+        0.847,
+        2.77
+      ],
+      "height": 2.761,
+      "triangles": 1144
+    },
+    {
+      "id": "ruins_gate",
+      "size": [
+        4.714,
+        1.14,
+        3.967
+      ],
+      "height": 3.96,
+      "triangles": 2664
+    },
+    {
+      "id": "ruins_wall_long",
+      "size": [
+        3.21,
+        0.666,
+        2.754
+      ],
+      "height": 2.741,
+      "triangles": 2520
+    },
+    {
+      "id": "ruins_wall_window",
+      "size": [
+        3.026,
+        0.697,
+        3.416
+      ],
+      "height": 3.403,
+      "triangles": 3958
+    },
+    {
+      "id": "ruins_arch_green",
+      "size": [
+        3.617,
+        0.958,
+        2.841
+      ],
+      "height": 2.822,
+      "triangles": 2016
+    },
+    {
+      "id": "ruins_gate_green",
+      "size": [
+        4.72,
+        1.271,
+        4.106
+      ],
+      "height": 3.961,
+      "triangles": 3364
+    },
+    {
+      "id": "ruins_wall_long_green",
+      "size": [
+        3.195,
+        0.803,
+        2.806
+      ],
+      "height": 2.733,
+      "triangles": 3172
+    },
+    {
+      "id": "ruins_wall_window_green",
+      "size": [
+        3.073,
+        0.813,
+        3.487
+      ],
+      "height": 3.438,
+      "triangles": 4858
+    },
+    {
+      "id": "ruins_wall_low",
+      "size": [
+        2.605,
+        0.642,
+        0.785
+      ],
+      "height": 0.771,
+      "triangles": 740
+    },
+    {
+      "id": "ruins_wall_pier",
+      "size": [
+        2.129,
+        0.853,
+        3.384
+      ],
+      "height": 3.371,
+      "triangles": 1978
+    },
+    {
+      "id": "ruins_plaza",
+      "size": [
+        7.398,
+        7.34,
+        0.156
+      ],
+      "height": 0.148,
+      "triangles": 3964
+    },
+    {
+      "id": "ruins_pedestal",
+      "size": [
+        0.819,
+        0.716,
+        1.123
+      ],
+      "height": 1.1,
+      "triangles": 184
+    }
+  ]
+}

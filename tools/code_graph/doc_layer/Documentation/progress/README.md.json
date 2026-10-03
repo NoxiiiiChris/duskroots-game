@@ -1,0 +1,107 @@
+{
+ "source": "Documentation/progress/README.md",
+ "sha256": "48cc7d91057b38c38b31a14a4670a301c687906805d191c8ad32aa17b16ec240",
+ "summary": "Index of the per-phase progress logs, with the current logs and the archived Codex-era logs.",
+ "nodes": [
+  {
+   "label": "Every phase keeps its own progress log",
+   "kind": "rule",
+   "line": 3,
+   "note": "Order and status of phases are in the roadmap alpha-plan.md; every meaningful implementation change updates the affected domain and the matching log (CLAUDE.md section 5)."
+  },
+  {
+   "label": "Codex-era logs are archived historical evidence",
+   "kind": "rule",
+   "line": 23,
+   "note": "Changelog, milestone log, validation log and session handoffs have no entries after their listed dates (archived 2026-09-30)."
+  },
+  {
+   "label": "Phase A4.7",
+   "kind": "phase",
+   "line": 18,
+   "note": "Has the progress log alpha-a47-terrain.md."
+  },
+  {
+   "label": "Phase A4.5",
+   "kind": "phase",
+   "line": 19,
+   "note": "Has the progress log alpha-a45.md (ledges, floors, furnishing)."
+  },
+  {
+   "label": "Phase A4",
+   "kind": "phase",
+   "line": 20,
+   "note": "Has the progress log alpha-a4.md (structures and base)."
+  },
+  {
+   "label": "World props batch 1",
+   "kind": "phase",
+   "line": 16,
+   "note": "Ruins and nature fillers log (2026-10-01/02), listed here as in review and not merged."
+  },
+  {
+   "label": "Final performance test",
+   "kind": "phase",
+   "line": 12,
+   "note": "Findings and method are logged in performance.md for the test before the alpha release."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Every phase keeps its own progress log",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "Every phase keeps its own progress log",
+   "to": "doc:CLAUDE.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 6
+  },
+  {
+   "from": "Phase A4.7",
+   "to": "doc:Documentation/progress/alpha-a47-terrain.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 18
+  },
+  {
+   "from": "Phase A4.5",
+   "to": "doc:Documentation/progress/alpha-a45.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Phase A4",
+   "to": "doc:Documentation/progress/alpha-a4.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "World props batch 1",
+   "to": "doc:Documentation/progress/world-props-batch1.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Final performance test",
+   "to": "doc:Documentation/progress/performance.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Codex-era logs are archived historical evidence",
+   "to": "doc:Documentation/archive/progress/CHANGELOG.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 28
+  }
+ ]
+}

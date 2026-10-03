@@ -1,0 +1,512 @@
+{
+ "source": "Documentation/progress/alpha-a45.md",
+ "sha256": "cc39dcdd1438e1954d76461b696e122f4af7f845de6267fa78e55ba4f2ed4998",
+ "summary": "Progress log of phase A4.5 (ledges, floors, furnishing, QOL) with its work packages, build state, and the follow-up props queue 4 work (ground cover per biome, seated rocks, tree rework, woodland set).",
+ "nodes": [
+  {
+   "label": "Phase A4.5",
+   "kind": "phase",
+   "line": 1,
+   "note": "Ledges, floors, furnishing; built 2026-09-29 on feature/a4.5-ledges-floors-furnishing, merge into main approved by the user and done (7e7a56f5)."
+  },
+  {
+   "label": "Plate data v2 and 6 m support",
+   "kind": "feature",
+   "line": 33,
+   "note": "Per plate a style (soft/hard) and natural origin, .dkst VERSION 2 (v1 still loads), partial dissolve in 0.25 m steps with exact refund, support 6 m (MAX_OVERHANG = 12)."
+  },
+  {
+   "label": "Higher-level targeting with level lock",
+   "kind": "feature",
+   "line": 35,
+   "note": "Cursor ray hits terrain and plates, strokes start on the hit surface, level lock (Q / R3) with gold plane; pieces stand on the highest surface under their footprint."
+  },
+  {
+   "label": "Plate look B",
+   "kind": "feature",
+   "line": 40,
+   "note": "Plate mesher with the terrain look: soft rounded outline, stepped underside, material side textures; hard plates stay square. Budget at the time: edit visible <= ~100 ms."
+  },
+  {
+   "label": "Natural overhangs",
+   "kind": "feature",
+   "line": 46,
+   "note": "Deterministic from seed + natural field: ledges on >=1.5 m cliffs, overhanging edges, rare arches and floating islands (magic biome); dissolving records removal deltas and yields stone."
+  },
+  {
+   "label": "Floors, stairs and ladder",
+   "kind": "feature",
+   "line": 50,
+   "note": "HousingRooms per floor (floor = terrain or plate top, ceiling = next plate above), stairs piece, ladder piece with climb state (fails closed until the climb clip was approved), cellar; core panel counts floors as rooms."
+  },
+  {
+   "label": "Cutaway per floor",
+   "kind": "feature",
+   "line": 57,
+   "note": "Cut plane = player floor + 1 m for camera-side walls, everything above the floor's ceiling hidden; cellar draws camera-side terrain half-transparent; far corner columns are cut with the camera-side wall (bc967c27)."
+  },
+  {
+   "label": "Furnishing and bed",
+   "kind": "feature",
+   "line": 61,
+   "note": "Own ring (hold G / pad L3, own plot only): bed, table, chair, shelf, rug, plant, picture, lamp, lantern, crystal lamp, rift shelf. Bed: E sleeps until morning, rested, respawn at last bed; comfort per room gives home-bonus steps."
+  },
+  {
+   "label": "QOL package (undo, pipette, swap, chests, pause)",
+   "kind": "feature",
+   "line": 73,
+   "note": "Undo/redo as authority intents, pipette, material swap with 1:1 refund, lasso dimensions, grid, range ring, plot chests feed building, quick-store, real pause in single player (user 2026-09-28)."
+  },
+  {
+   "label": "Undo: 20 steps, refused when others changed it",
+   "kind": "decision",
+   "line": 100,
+   "note": "Undo 20 steps per session; refused when another actor changed an affected column/plate, when reverse material or energy is missing, or when the step took a find. Pipette middle click / pad LB+Y; grid N / pad Back held."
+  },
+  {
+   "label": "Chest supply and quick-store rules",
+   "kind": "decision",
+   "line": 105,
+   "note": "Chests on the own plot feed building and fusion (memory first, nearest chest next); quick-store keeps 20, nearby = 12 m on the same plot; real pause only in the pause menu, single player."
+  },
+  {
+   "label": "All test suites deleted 2026-09-29",
+   "kind": "decision",
+   "line": 126,
+   "note": "The user had all suites deleted as partly outdated (b0143833); a new test (at most two runs) and a clean tools/check.py follow at the end of the next phase."
+  },
+  {
+   "label": "World start deadline 10 s (START_DEADLINE_USEC)",
+   "kind": "rule",
+   "line": 131,
+   "note": "World start measured headless 6.9-7.5 s under load against the 10 s deadline; ground-cover builds start at READY, nearest first (337395d1); the contour mesher (~340 ms per chunk) stays worker-bound."
+  },
+  {
+   "label": "Final UI art for placeholder icons",
+   "kind": "open_question",
+   "line": 137,
+   "note": "Placeholder icons in game/art/2d/ui/a45/ await final art (GPT sheet 2)."
+  },
+  {
+   "label": "Comfort bonus and furniture cost balancing",
+   "kind": "open_question",
+   "line": 138,
+   "note": "Start values are in place; balancing is to be asked when reached."
+  },
+  {
+   "label": "Props at rendered size, Rifthollow frame 3.4 m, camera zoom 21",
+   "kind": "rule",
+   "line": 159,
+   "note": "Binding size rule (2026-09-29): props at their rendered size with square texels, Rifthollow frame 3.4 m, camera zoom 21 (14.5-24); checked on the prop stage capture_prop_stage.gd."
+  },
+  {
+   "label": "Creature sizes: fox 0.9 m, moosling 0.9 m, slimes 0.5/0.7/1.0 m",
+   "kind": "decision",
+   "line": 163,
+   "note": "User decisions (alpha-plan 7.2): sprites square like props; wander pace, walk cycles, bodies, depth radii and shadows follow the size; flee/pounce speeds and AI radii stay; player attacks reach from the target's body edge."
+  },
+  {
+   "label": "Swamp ground cover",
+   "kind": "feature",
+   "line": 181,
+   "note": "Look B (sedge and cattail clumps), free spots where water lies, reeds to the water's edge, a tussock round every prop's foot on free ground (user, 2026-09-29)."
+  },
+  {
+   "label": "Magic ground cover",
+   "kind": "feature",
+   "line": 197,
+   "note": "Look C: free rift joints, pale violet glowing tips, a little taller than grass, blade bits plus glowing sparks; reviewed on a stage because the magic biome is not generated."
+  },
+  {
+   "label": "Snow ground cover",
+   "kind": "feature",
+   "line": 208,
+   "note": "Natural continuous snow via fBm (look C), tracks drift shut in 30 s, bursts on landing; the see-through silhouette must not show feet through cover; cover inside structures was open and then solved."
+  },
+  {
+   "label": "Desert ground cover",
+   "kind": "feature",
+   "line": 225,
+   "note": "Look A: thin sand about 5 cm with low waves plus sparse straw tufts; tracks drift shut in 30 s; stream cells carry no cover."
+  },
+  {
+   "label": "Stone ground cover",
+   "kind": "feature",
+   "line": 259,
+   "note": "Look A: moss cushions on the moss, gravel in the joints, rare pebbles; the world moss field is a shared contract with the A4.7 terrain (TerrainMoss, TerrainTexel)."
+  },
+  {
+   "label": "No cover through player-built structures",
+   "kind": "rule",
+   "line": 241,
+   "note": "Binding for all cover (user 2026-09-29): no cover through pieces, floors or rugs; it grows up to their edge and layers run down to the ground against a structure."
+  },
+  {
+   "label": "Old hanging rocks seated",
+   "kind": "decision",
+   "line": 286,
+   "note": "17 hanging rock sprites from seven models were rebuilt with a seat step in world_props.py (user approval 2026-10-02); seat check of 210 rock and ruin sprites: 0 hang. bp_bush_44 replaced by a new bush; tree rework before basalt and slag props."
+  },
+  {
+   "label": "Ten trees re-rendered with a new crown look",
+   "kind": "decision",
+   "line": 316,
+   "note": "bp_tree_00,01,02,03,04,08,09,10,17,18 rebuilt in place with tree_look.py after the user approved the before/after sheets (2026-10-02); remaining GLB trees stay unturned and mirrored at random."
+  },
+  {
+   "label": "Woodland set (wood_ props)",
+   "kind": "asset",
+   "line": 336,
+   "note": "17 self-modelled tree, stump and berry bush models, three turns each (0, 120, 240 degrees, never mirrored), 51 sprites merged into main 2026-10-02; replaces bp_tree_05, 15, 16 and bp_bush_44."
+  },
+  {
+   "label": "Palm in desert only, charred stumps in ash fields",
+   "kind": "decision",
+   "line": 353,
+   "note": "Biomes of the woodland set by user decision; share_pack_weights keeps the per-biome density unchanged and only changes the mix."
+  },
+  {
+   "label": "Forest composition second package",
+   "kind": "open_question",
+   "line": 389,
+   "note": "About seven cover props per 16 m chunk in the green biomes now; composition is the second package. Also open: game starts not released, bp_rock_05_bare re-run, basalt/slag props, splitting ground_cover.gd."
+  },
+  {
+   "label": "Phase A4.7",
+   "kind": "phase",
+   "line": 267,
+   "note": "Terrain v6 phase; the stone moss field is shared with it."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Plate data v2 and 6 m support",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Plate data v2 and 6 m support",
+   "to": "class:StructureLayer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Plate data v2 and 6 m support",
+   "to": "class:StructureAuthority",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Higher-level targeting with level lock",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 35
+  },
+  {
+   "from": "Plate look B",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Plate look B",
+   "to": "class:TerrainContourMesher",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Natural overhangs",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 46
+  },
+  {
+   "from": "Floors, stairs and ladder",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 50
+  },
+  {
+   "from": "Floors, stairs and ladder",
+   "to": "class:HousingRooms",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 50
+  },
+  {
+   "from": "Cutaway per floor",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "Cutaway per floor",
+   "to": "class:StructurePresenter",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "Cutaway per floor",
+   "to": "Floors, stairs and ladder",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 57
+  },
+  {
+   "from": "Furnishing and bed",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 61
+  },
+  {
+   "from": "Furnishing and bed",
+   "to": "class:FurnitureSprites",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 155
+  },
+  {
+   "from": "Furnishing and bed",
+   "to": "Floors, stairs and ladder",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 61
+  },
+  {
+   "from": "QOL package (undo, pipette, swap, chests, pause)",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 73
+  },
+  {
+   "from": "Undo: 20 steps, refused when others changed it",
+   "to": "QOL package (undo, pipette, swap, chests, pause)",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 100
+  },
+  {
+   "from": "Chest supply and quick-store rules",
+   "to": "QOL package (undo, pipette, swap, chests, pause)",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 105
+  },
+  {
+   "from": "All test suites deleted 2026-09-29",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 126
+  },
+  {
+   "from": "World start deadline 10 s (START_DEADLINE_USEC)",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 131
+  },
+  {
+   "from": "Final UI art for placeholder icons",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 137
+  },
+  {
+   "from": "Comfort bonus and furniture cost balancing",
+   "to": "Furnishing and bed",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 138
+  },
+  {
+   "from": "Props at rendered size, Rifthollow frame 3.4 m, camera zoom 21",
+   "to": "Furnishing and bed",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 159
+  },
+  {
+   "from": "Creature sizes: fox 0.9 m, moosling 0.9 m, slimes 0.5/0.7/1.0 m",
+   "to": "Props at rendered size, Rifthollow frame 3.4 m, camera zoom 21",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 163
+  },
+  {
+   "from": "Creature sizes: fox 0.9 m, moosling 0.9 m, slimes 0.5/0.7/1.0 m",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 164
+  },
+  {
+   "from": "Swamp ground cover",
+   "to": "class:GroundCoverField",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 189
+  },
+  {
+   "from": "Swamp ground cover",
+   "to": "class:GroundCoverAtlas",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 188
+  },
+  {
+   "from": "Swamp ground cover",
+   "to": "class:GroundCoverProps",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 188
+  },
+  {
+   "from": "Magic ground cover",
+   "to": "class:GroundCoverField",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 204
+  },
+  {
+   "from": "Snow ground cover",
+   "to": "class:GroundCoverLayer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 214
+  },
+  {
+   "from": "Snow ground cover",
+   "to": "class:GroundCoverTrail",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 215
+  },
+  {
+   "from": "Snow ground cover",
+   "to": "class:GeneratedWorld",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 218
+  },
+  {
+   "from": "Desert ground cover",
+   "to": "class:GroundCoverLayer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 231
+  },
+  {
+   "from": "No cover through player-built structures",
+   "to": "class:StructureLayer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 244
+  },
+  {
+   "from": "No cover through player-built structures",
+   "to": "class:GroundCover",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 245
+  },
+  {
+   "from": "No cover through player-built structures",
+   "to": "class:GroundCoverField",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 246
+  },
+  {
+   "from": "No cover through player-built structures",
+   "to": "class:StructureRegionCodec",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 253
+  },
+  {
+   "from": "Stone ground cover",
+   "to": "class:TerrainMoss",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 267
+  },
+  {
+   "from": "Stone ground cover",
+   "to": "class:TerrainTexel",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 268
+  },
+  {
+   "from": "Stone ground cover",
+   "to": "Phase A4.7",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 269
+  },
+  {
+   "from": "Old hanging rocks seated",
+   "to": "code:tools/blender_pixel/props/world_props.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 290
+  },
+  {
+   "from": "Ten trees re-rendered with a new crown look",
+   "to": "code:tools/blender_pixel/props/tree_look.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 319
+  },
+  {
+   "from": "Woodland set (wood_ props)",
+   "to": "code:tools/blender_pixel/props/tree_props.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 341
+  },
+  {
+   "from": "Woodland set (wood_ props)",
+   "to": "code:tools/blender_pixel/props/tree_models.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 342
+  },
+  {
+   "from": "Palm in desert only, charred stumps in ash fields",
+   "to": "Woodland set (wood_ props)",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 353
+  },
+  {
+   "from": "Woodland set (wood_ props)",
+   "to": "Ten trees re-rendered with a new crown look",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 336
+  },
+  {
+   "from": "Forest composition second package",
+   "to": "Woodland set (wood_ props)",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 389
+  }
+ ]
+}

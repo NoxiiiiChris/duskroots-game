@@ -1,0 +1,107 @@
+{
+ "source": "Documentation/domains/ui-and-input/minimal-hud.md",
+ "sha256": "8b993f1489e3cc038b9b955f6d65a5566392871bd21861be12394a8d12777d6f",
+ "summary": "Historical v2 guide to the minimal floating HUD (node tree, fluid-bar shader, slicing); superseded as runtime by HQ-v3, kept for the bar shader and clip-mask mechanics.",
+ "nodes": [
+  {
+   "label": "Minimal floating HUD v2 layout",
+   "kind": "system",
+   "line": 6,
+   "note": "Historical v2 layout and atlas slicing guide (176x84 native, 52x52 portrait, 106x10 bars); current runtime uses HQ-v3."
+  },
+  {
+   "label": "HUD resource slots: health, rift energy, stamina",
+   "kind": "feature",
+   "line": 33,
+   "note": "Stamina bar still has the legacy internal node name ManaPlaceholder."
+  },
+  {
+   "label": "Fluid bar shader dr_ui_fluid_bar",
+   "kind": "asset",
+   "line": 57,
+   "note": "Canonical shader of the HUD bars: UV quantized to integer cells, time in 12 steps/s, wavy meniscus, rising bubbles; endpoints exact; every bar owns its own ShaderMaterial."
+  },
+  {
+   "label": "Alpha clip via CLIP_CHILDREN_ONLY, never nested",
+   "kind": "rule",
+   "line": 95,
+   "note": "An empty Control is no mask; the clip nodes must not sit under another clip node or CanvasGroup."
+  },
+  {
+   "label": "HUD slicing tool",
+   "kind": "tool",
+   "line": 103,
+   "note": "tools/slice_hud.py slices the 1254x1254 source with nearest neighbour only; Pillow is dev-only, no runtime Pillow or network."
+  },
+  {
+   "label": "HUD output at integer physical pixels, root stretch cancelled",
+   "kind": "rule",
+   "line": 47,
+   "note": "Output layer cancels the root canvas stretch and uses integer position and size to avoid subpixel output at 960x600."
+  },
+  {
+   "label": "HUD name and resource values still placeholders",
+   "kind": "open_question",
+   "line": 170,
+   "note": "Name and the health/energy/stamina values are placeholders; time, XYZ and facing are live; localization, accessibility and target-device acceptance remain open."
+  }
+ ],
+ "edges": [
+  {
+   "from": "class:DuskrootHud",
+   "to": "Minimal floating HUD v2 layout",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 61
+  },
+  {
+   "from": "class:DuskrootHudBar",
+   "to": "Fluid bar shader dr_ui_fluid_bar",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "code:game/art/shaders/ui/dr_ui_fluid_bar.gdshader",
+   "to": "Fluid bar shader dr_ui_fluid_bar",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "code:tools/slice_hud.py",
+   "to": "HUD slicing tool",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 105
+  },
+  {
+   "from": "Alpha clip via CLIP_CHILDREN_ONLY, never nested",
+   "to": "Fluid bar shader dr_ui_fluid_bar",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 96
+  },
+  {
+   "from": "HUD output at integer physical pixels, root stretch cancelled",
+   "to": "Minimal floating HUD v2 layout",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 47
+  },
+  {
+   "from": "HUD resource slots: health, rift energy, stamina",
+   "to": "Minimal floating HUD v2 layout",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "HUD name and resource values still placeholders",
+   "to": "HUD resource slots: health, rift energy, stamina",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 170
+  }
+ ]
+}

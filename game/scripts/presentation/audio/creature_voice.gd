@@ -3,7 +3,11 @@ extends RefCounted
 ## Sounds of a wandering creature (A8), driven from its animation update:
 ## a sound when its behaviour state changes (startle, curiosity, …), paw
 ## steps by distance travelled and an occasional idle call (an empty step or
-## idle id: none). The creature keeps its AI; this only listens.
+## idle id: none). Every step also falls on the ground it lands on
+## (Footfalls: the surface's sound under the creature's own, a puff in the
+## ground's colours or a splash; user 2026-10-01). A creature with known feet
+## (ActorFeet) steps by them instead (step()) and passes no ground speed.
+## The creature keeps its AI; this only listens.
 
 ## state name -> sound id (or an Array of ids) on entering that state.
 var state_sounds: Dictionary
@@ -13,6 +17,8 @@ var idle_id: StringName
 var idle_states: PackedStringArray
 var idle_min_s: float
 var idle_max_s: float
+## The creature's footfall weight (Footfalls: 1 is the Rifthollow).
+var weight := 0.5
 
 var _state := ""
 var _travel := 0.0
@@ -28,6 +34,12 @@ func _init(sounds: Dictionary, step: StringName, stride: float, idle: StringName
 	idle_max_s = idle_max
 	_idle_wait = randf_range(idle_min,idle_max)
 
+## The creature's own step sound for a foot set down at `at` (ActorFeet
+## lands it on the ground: the surface's sound, the puff, the print).
+func step(body: Node3D, at: Vector3) -> void:
+	var audio := AudioDirector.of(body)
+	if audio!=null and not step_id.is_empty(): audio.play(step_id,at)
+
 func update(body: Node3D, state: String, ground_speed: float, delta: float) -> void:
 	var audio := AudioDirector.of(body)
 	if audio==null: return
@@ -40,6 +52,9 @@ func update(body: Node3D, state: String, ground_speed: float, delta: float) -> v
 	if not step_id.is_empty() and stride_m>0.0 and _travel>=stride_m:
 		_travel = 0.0
 		audio.play(step_id,body.global_position)
+		var falls := Footfalls.of(body)
+		var heading := (body as CharacterBody3D).velocity if body is CharacterBody3D else Vector3.ZERO
+		if falls!=null: falls.land(body.global_position,weight,0.0,Vector3(heading.x,0.0,heading.z),Footfalls.CREATURE_STEP_DB)
 	if not idle_id.is_empty() and state in idle_states:
 		_idle_wait -= delta
 		if _idle_wait<=0.0:

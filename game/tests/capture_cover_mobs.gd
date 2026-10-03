@@ -8,7 +8,10 @@ extends SceneTree
 ## the screen by hand (same speed, ground from the terrain) and shoots the
 ## trails they leave.
 ## COVER_KINDS=slime,fadenfuchs picks creatures (close-up when one).
-## Usage: COVER_BIOME=snow [COVER_KINDS=slime] Godot --path game --script res://tests/capture_cover_mobs.gd
+## COVER_PAVING=1 lays a paved disc (GroundCoverProps.PAVED_GROUP, a ruin's
+## plaza) across the middle of the walk: no cover grows on it and the trails
+## break on it.
+## Usage: COVER_BIOME=snow [COVER_KINDS=slime] [COVER_PAVING=1] Godot --path game --script res://tests/capture_cover_mobs.gd
 ## Writes artifacts/cover-mobs/<biome>_<stand|walked>.png.
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
@@ -23,6 +26,12 @@ const SPACING := 1.3
 const AHEAD := 1.6
 const WALK_METRES := 3.0
 const WALK_FRAMES := 150
+## The paved disc: radius and thickness (m), colour, and how long the cover
+## may take to regrow round it.
+const PAVING_RADIUS := 1.2
+const PAVING_THICKNESS := 0.02
+const PAVING_COLOUR := Color(0.5,0.5,0.56)
+const REGROW_SECONDS := 20.0
 
 var app: Node
 var world: GeneratedWorld
@@ -65,12 +74,14 @@ func run() -> void:
 		var mob := _creature(kinds[index])
 		mob.global_position = _ground(at)
 		mobs.append(mob)
+	var paved := not OS.get_environment("COVER_PAVING").is_empty()
+	if paved: await _pave(feet+down*(AHEAD-WALK_METRES*0.5))
 	var zoom := CLOSE_ZOOM if kinds.size()==1 else ZOOM
 	app.zoom_target = zoom
 	app.camera.size = zoom
 	# A lone creature stands in the middle of the shot.
 	if kinds.size()==1: app.focus = mobs[0].global_position
-	var prefix := "%s/%s%s" % [directory,biome,"" if picked.is_empty() else "_"+picked.replace(",","_")]
+	var prefix := "%s/%s%s%s" % [directory,biome,"" if picked.is_empty() else "_"+picked.replace(",","_"),"_paving" if paved else ""]
 	await _shoot(prefix+"_stand.png")
 	var up := -down
 	for frame in range(WALK_FRAMES):
@@ -115,6 +126,41 @@ func _creature(kind: String) -> Node3D:
 			node = mob
 	node.set_physics_process(false)
 	return node
+
+## A paved disc on the ground at a point, the cover regrown round it.
+func _pave(at: Vector3) -> void:
+	var paving := StaticBody3D.new()
+	paving.collision_layer = 0
+	paving.add_to_group(GroundCoverProps.PAVED_GROUP)
+	var footprint := CollisionShape3D.new()
+	footprint.name = GroundCoverProps.FOOTPRINT_PREFIX
+	var shape := CylinderShape3D.new()
+	shape.radius = PAVING_RADIUS
+	footprint.shape = shape
+	paving.add_child(footprint)
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = PAVING_RADIUS
+	mesh.bottom_radius = PAVING_RADIUS
+	mesh.height = PAVING_THICKNESS
+	var material := StandardMaterial3D.new()
+	material.albedo_color = PAVING_COLOUR
+	mesh.material = material
+	var disc := MeshInstance3D.new()
+	disc.mesh = mesh
+	disc.position.y = PAVING_THICKNESS*0.5
+	paving.add_child(disc)
+	world.add_child(paving)
+	paving.global_position = _ground(at)
+	# The paving's own chunk and its neighbours regrow.
+	var home := ChunkRuntimeCoordinator.coord_for_position(paving.global_position)
+	for dy in range(-1,2):
+		for dx in range(-1,2):
+			var coord := ChunkCoord.create(home.x+dx,home.y+dy)
+			var body: Variant = world.terrain.get(ChunkRuntimeCoordinator.key_for(coord))
+			if body!=null: world.cover.queue(body,coord)
+	var deadline := Time.get_ticks_msec()+int(REGROW_SECONDS*1000.0)
+	while world.cover.has_queued() and Time.get_ticks_msec()<deadline: await process_frame
+	if world.cover.has_queued(): push_warning("The cover round the paving did not finish regrowing")
 
 ## The terrain under a point (the feet stand on it, under snow or sand),
 ## past the creature's own body.

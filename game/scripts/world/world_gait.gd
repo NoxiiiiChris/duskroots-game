@@ -6,8 +6,8 @@ extends RefCounted
 ## "brook" (flowing stream water, a generated stream's or a course of the
 ## water model: the plain clips, with splashes), "pond" (ponds, lava, also
 ## the water model's), "swim" (deep water), "trudge" (snow and swamp ground,
-## built snow) or "" (plain ground). The gait sets the player's speed factor
-## and gait clip.
+## built snow; never a plate, a floor or a world prop's paving) or "" (plain
+## ground). The gait sets the player's speed factor and gait clip.
 
 ## Wading speed factor on shallow water cells; ponds and lava slow a little less.
 const SHALLOW_SPEED := 0.55
@@ -60,16 +60,31 @@ static func _brook(world: GeneratedWorld, cell: Dictionary) -> bool:
 static func _in_stream(position: Vector3, level: int) -> bool:
 	return position.y<=TerrainContourStream.surface(level)
 
-## Standing on the terrain itself, not on a built plate or floor above it.
+## Standing on the terrain itself: not on a built plate or floor above it
+## and not on paving (user 2026-10-02: no snow or mud lies on it).
 static func _on_terrain(world: GeneratedWorld, position: Vector3) -> bool:
 	var column := TerrainEdits.column_at(position.x,position.z)
-	return world.builds==null or HousingRooms.floor_at(world.builds,position)==world.authority.height(column)
+	if world.builds!=null and HousingRooms.floor_at(world.builds,position)!=world.authority.height(column): return false
+	return not on_paving(world,position)
 
-## Water surface height over `position` (NAN without water).
+## Standing on a world prop's paving (a ruin's plaza: bare stone lying on
+## the ground, GroundCoverProps.PAVED_GROUP).
+static func on_paving(world: GeneratedWorld, position: Vector3) -> bool:
+	return world.is_inside_tree() and GroundCoverProps.on_paving(world.get_tree(),position)
+
+## Water surface height over `position` (NAN without water): a lake's or a
+## pool's, and a brook's over its bed (TerrainContourStream.surface).
 static func water_level(world: GeneratedWorld, position: Vector3) -> float:
 	var column := TerrainEdits.column_at(position.x,position.z)
 	var liquid: Variant = world.ground.liquid_at(column)
 	var water: int = world.authority.water(column)
-	# A pool of the water model stands at its own surface.
-	if liquid!=null and (liquid as Vector4i).z&TerrainWater.FLAG_POOL: water = (liquid as Vector4i).x
+	if liquid!=null:
+		var value: Vector4i = liquid
+		# A pool of the water model stands at its own surface, a course's
+		# water over its ground.
+		if value.z&TerrainWater.FLAG_POOL: water = value.x
+		elif water==TerrainEdits.NO_WATER and value.z&TerrainWater.FLAG_LAVA==0: return TerrainContourStream.surface(value.x)
+	elif water==TerrainEdits.NO_WATER:
+		var cell := world.cell_at(position.x,position.z)
+		if _brook(world,cell): return TerrainContourStream.surface(int(cell.level))
 	return NAN if water==TerrainEdits.NO_WATER else float(water)*TerrainEdits.STEP_METRES

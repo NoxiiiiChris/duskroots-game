@@ -1,0 +1,32 @@
+{
+ "source": "Documentation/domains/rift-dungeons/known-issues.md",
+ "sha256": "2e1b7995b2737675f7315c9431fd172d28171df3b3370e4fd7e163960f805fb1",
+ "summary": "Open dungeon issues: no generation or registry, reward and reconnect semantics, visit reservation and anti-repeat, validation and claim ledger.",
+ "nodes": [
+  {
+   "label": "Dungeon generation and registry are absent",
+   "kind": "open_question",
+   "line": 4,
+   "note": "DUNGEON-001, Planned."
+  },
+  {
+   "label": "Dungeon reward and reconnect semantics are not implemented",
+   "kind": "open_question",
+   "line": 5,
+   "note": "DUNGEON-002, Planned."
+  },
+  {
+   "label": "Atomic visit reservation, exact active-run resume and anti-repeat bounds are unimplemented",
+   "kind": "open_question",
+   "line": 6,
+   "note": "DUNGEON-003, Planned."
+  },
+  {
+   "label": "No reachability validation or idempotent per-run claim ledger exists",
+   "kind": "open_question",
+   "line": 7,
+   "note": "DUNGEON-004, Planned."
+  }
+ ],
+ "edges": []
+}

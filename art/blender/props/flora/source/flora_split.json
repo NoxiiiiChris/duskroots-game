@@ -1,0 +1,124 @@
+{
+  "objects": [
+    {
+      "id": "flora_bush_round_a",
+      "size": [
+        1.087,
+        0.968,
+        0.816
+      ],
+      "height": 0.904,
+      "triangles": 1280
+    },
+    {
+      "id": "flora_bush_round_b",
+      "size": [
+        1.845,
+        1.288,
+        0.935
+      ],
+      "height": 1.046,
+      "triangles": 2560
+    },
+    {
+      "id": "flora_bush_round_c",
+      "size": [
+        2.484,
+        1.278,
+        0.967
+      ],
+      "height": 1.045,
+      "triangles": 3360
+    },
+    {
+      "id": "flora_flower_white",
+      "size": [
+        0.96,
+        0.72,
+        0.742
+      ],
+      "height": 0.742,
+      "triangles": 420
+    },
+    {
+      "id": "flora_flower_red",
+      "size": [
+        0.921,
+        0.661,
+        0.787
+      ],
+      "height": 0.787,
+      "triangles": 256
+    },
+    {
+      "id": "flora_flower_blue",
+      "size": [
+        0.762,
+        0.612,
+        0.773
+      ],
+      "height": 0.773,
+      "triangles": 416
+    },
+    {
+      "id": "flora_flower_pink",
+      "size": [
+        0.927,
+        0.674,
+        0.71
+      ],
+      "height": 0.71,
+      "triangles": 420
+    },
+    {
+      "id": "flora_flower_yellow",
+      "size": [
+        0.888,
+        0.718,
+        0.594
+      ],
+      "height": 0.594,
+      "triangles": 384
+    },
+    {
+      "id": "flora_fern_a",
+      "size": [
+        1.255,
+        1.183,
+        0.596
+      ],
+      "height": 0.615,
+      "triangles": 384
+    },
+    {
+      "id": "flora_fern_b",
+      "size": [
+        0.774,
+        0.832,
+        0.394
+      ],
+      "height": 0.415,
+      "triangles": 312
+    },
+    {
+      "id": "flora_leafy_a",
+      "size": [
+        0.944,
+        0.891,
+        0.385
+      ],
+      "height": 0.393,
+      "triangles": 264
+    },
+    {
+      "id": "flora_leafy_b",
+      "size": [
+        0.747,
+        0.807,
+        0.796
+      ],
+      "height": 0.821,
+      "triangles": 312
+    }
+  ]
+}

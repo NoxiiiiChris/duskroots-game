@@ -1,0 +1,337 @@
+{
+ "source": "Project_Knowledge/project-state/03-open-work.md",
+ "sha256": "da13bb47346f91beaae215651e0d9770f36250d4f8fe000744b65f0f9a3f546a",
+ "summary": "Current list of open work as of 2026-10-01 (updated through 2026-10-02): active phases, props and world art tracks, locomotion rework order, world contact open points, and deferred performance.",
+ "nodes": [
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 8,
+   "note": "Depth, water and caves: in progress; cave mockup questions open."
+  },
+  {
+   "label": "Phase A4.9",
+   "kind": "phase",
+   "line": 10,
+   "note": "The rest of the magic and ash biomes: next, mockups first."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 18,
+   "note": "Co-op core; follows A4.9."
+  },
+  {
+   "label": "Phase A5.5",
+   "kind": "phase",
+   "line": 18,
+   "note": "Map and compass."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 18,
+   "note": "Progression."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 18,
+   "note": "Creatures (includes the creature re-render)."
+  },
+  {
+   "label": "Phase A7.5",
+   "kind": "phase",
+   "line": 18,
+   "note": "Villages and NPCs."
+  },
+  {
+   "label": "Phase A8.5",
+   "kind": "phase",
+   "line": 18,
+   "note": "Visual finish."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 18,
+   "note": "Closed Playtest (Spring 2027), then the final performance test and the alpha release."
+  },
+  {
+   "label": "World props batch 1",
+   "kind": "phase",
+   "line": 11,
+   "note": "Ruins and nature fillers in main since 2026-10-02; follow-ups not started: recolour the existing rocks to the ruins' stone, fitting plants for stone, snow, desert, ash (mockups first)."
+  },
+  {
+   "label": "Stone dust and no trudging on paving",
+   "kind": "decision",
+   "line": 14,
+   "note": "Stone steps on the plaza done (2026-10-02): stone dust under the feet and no trudging on the paving in snow and swamp (user 2026-10-02)."
+  },
+  {
+   "label": "Props and world art track",
+   "kind": "phase",
+   "line": 21,
+   "note": "Furniture batch 2 and chest look, batches 3-4, final UI art, basalt and slag props for A4.9, seated rocks, tree rework, replacing remaining tile-pack assets with own art before A9."
+  },
+  {
+   "label": "Woodland set (wood_ props)",
+   "kind": "asset",
+   "line": 32,
+   "note": "17 self-modelled models, three turns (0, 120, 240 degrees, never mirrored), 51 sprites in main since 2026-10-02; remaining GLB trees stay unturned (their models have a front only); left: berry bush cover checks, forest composition second package."
+  },
+  {
+   "label": "Ground cover track: ash-field cover",
+   "kind": "feature",
+   "line": 47,
+   "note": "Ash-field ground cover is open for A4.9."
+  },
+  {
+   "label": "Creatures and animation track",
+   "kind": "phase",
+   "line": 48,
+   "note": "Gamepad binding for the wave emote (key V today, later emote wheel), whether a sleep clip comes, creature re-render for A7."
+  },
+  {
+   "label": "Audio check at every phase end",
+   "kind": "rule",
+   "line": 51,
+   "note": "Open sound questions for world-contact blows (prop rustle, earth-break, thrown-creature thud, lava sizzle); see the sound backlog; more music from the user."
+  },
+  {
+   "label": "Ancients: teasers only, models last",
+   "kind": "decision",
+   "line": 55,
+   "note": "TikTok clip 05 shot on the stage after the user's release, the other seven Ancients after that."
+  },
+  {
+   "label": "Locomotion rework package figure by figure",
+   "kind": "decision",
+   "line": 66,
+   "note": "User 2026-10-02: each figure in its own session with its own questions, review and approval; foundation and Moosling done; open order: Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkaefer, Eisschnepfe, Slime."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 69,
+   "note": "Locomotion rework done and approved 2026-10-02 (76d1353b)."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 70,
+   "note": "Next figure in the locomotion rework."
+  },
+  {
+   "label": "Fadenfuchs",
+   "kind": "entity",
+   "line": 70,
+   "note": "Locomotion rework figure after Rifthollow."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 60,
+   "note": "WP1 of the world contact work: locomotion with per-foot contact; his blow numbers are test values, his fight is designed with the encounter."
+  },
+  {
+   "label": "Locomotion rework known limits",
+   "kind": "open_question",
+   "line": 72,
+   "note": "A gait pair without its own change clip goes through stop and start; a way less than about 30 degrees off the facing does not curve; unreworked mobs keep per-direction pivot."
+  },
+  {
+   "label": "World contact WP2 known limits",
+   "kind": "open_question",
+   "line": 78,
+   "note": "Ponds slow a body but do not count as water for the splash; Moosling and Fadenfuchs cannot burn; MobFooting.HEADROOM 1.0 m assumes mobs no taller than the large slime; mobs do not collide with each other; mobs without jump clips hop with the walk clip."
+  },
+  {
+   "label": "World contact WP3 known limits",
+   "kind": "open_question",
+   "line": 83,
+   "note": "A creature hurt by another does not fight back (offered, not chosen); circle blows with a bystander next to the player find no free side; slag puddle affects only the player; no knockback clip for mobs; no ripple shader for blows."
+  },
+  {
+   "label": "Other open locomotion points",
+   "kind": "open_question",
+   "line": 91,
+   "note": "45 degree facing snap at walk start (no 45 degree turn clip); charge has no start/stop clips; Sylvaroth's slower beats kept until the user decides; CameraTremor has no settings entry (accessibility)."
+  },
+  {
+   "label": "Locomotion quality rule and world contact rule for all new creatures",
+   "kind": "rule",
+   "line": 75,
+   "note": "Every future mob, character and Ancient is built to both rules from its first version (creatures.md 8.2)."
+  },
+  {
+   "label": "Carried over from A4.7: material warm-up and starter reachability",
+   "kind": "open_question",
+   "line": 97,
+   "note": "Material warm-up at world start and starter reachability for A7 are not decided."
+  },
+  {
+   "label": "Performance deferred to the final test",
+   "kind": "decision",
+   "line": 100,
+   "note": "Performance is deferred to the final test between the closed Playtest and the alpha release."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Phase A4.9",
+   "to": "Phase A4.8",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 10
+  },
+  {
+   "from": "Phase A5",
+   "to": "Phase A4.9",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 18
+  },
+  {
+   "from": "Phase A9",
+   "to": "Performance deferred to the final test",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 100
+  },
+  {
+   "from": "Stone dust and no trudging on paving",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 14
+  },
+  {
+   "from": "Props and world art track",
+   "to": "World props batch 1",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Props and world art track",
+   "to": "Phase A4.9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "Woodland set (wood_ props)",
+   "to": "Props and world art track",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "Ground cover track: ash-field cover",
+   "to": "Phase A4.9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 47
+  },
+  {
+   "from": "Creatures and animation track",
+   "to": "Phase A7",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 50
+  },
+  {
+   "from": "Locomotion rework package figure by figure",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 68
+  },
+  {
+   "from": "Locomotion rework package figure by figure",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "Locomotion rework package figure by figure",
+   "to": "Fadenfuchs",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "Locomotion rework known limits",
+   "to": "Locomotion rework package figure by figure",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 72
+  },
+  {
+   "from": "World contact WP2 known limits",
+   "to": "class:ActorContact",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 62
+  },
+  {
+   "from": "World contact WP2 known limits",
+   "to": "class:MobFooting",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 80
+  },
+  {
+   "from": "World contact WP3 known limits",
+   "to": "class:WorldImpacts",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 63
+  },
+  {
+   "from": "World contact WP3 known limits",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 90
+  },
+  {
+   "from": "Other open locomotion points",
+   "to": "class:CameraTremor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 95
+  },
+  {
+   "from": "Other open locomotion points",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 93
+  },
+  {
+   "from": "Locomotion quality rule and world contact rule for all new creatures",
+   "to": "doc:Documentation/plan/creatures.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 77
+  },
+  {
+   "from": "Performance deferred to the final test",
+   "to": "doc:Documentation/progress/performance.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 102
+  },
+  {
+   "from": "Carried over from A4.7: material warm-up and starter reachability",
+   "to": "World props batch 1",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 98
+  }
+ ]
+}

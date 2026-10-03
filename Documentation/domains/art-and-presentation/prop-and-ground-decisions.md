@@ -156,6 +156,511 @@ structure's edge; a floor or rug laid on the ground in deep snow or sand
 lies lower than the layer beside it, as if sunk in (user: "Passt", checked
 in grass, snow and desert). Removing a structure lets the cover grow back.
 
+### 2026-10-02 — The same rule for a world prop's paving
+
+The structures rule extends to paving that belongs to a world prop (first
+case: the plaza of the ruins' rune gate, world props batch 1). No tuft, rim
+tuft or layer grows through the paved footprint, no tussock stands round
+it, and an actor on it stands in no cover (no prints, no particles). A snow,
+sand or ash layer ends one grid step outside the paving, so the paving lies
+in a shallow hollow like a floor laid in deep snow. Checked with a synthetic
+paved disc in grass, snow and desert (`capture_cover_mobs.gd`,
+`COVER_PAVING=1`). The hollow round the real plaza in deep snow fits (user 2026-10-02, on
+the world props session's capture: "Passt so").
+
+## 2026-10-02 — Props sit in the ground: the seat check (user-approved plan)
+
+Three of the ruins' rubble blocks failed the stone cover check (foot covered
+to 30-45 %). The cause was the model, not the cover: the blocks were lifted
+2 cm and tilted, so the sprite's bottom contour hung 6-7 cm above the
+ground, where stone's 2-4 px pebbles cannot reach (taller cover hides the
+gap in every other biome). The two long-known stone failures
+(`bp_crystal_18_bare`, `bp_bush_44`) have the same cause.
+
+Rule: a prop's base lies in the ground, like the rocks'. The stone look stays
+as approved; no taller or denser pebbles. Measured by
+`tools/blender_pixel/props/contour_seat.py` (true height of the bottom
+contour from the depth map), calibrated on 74 props against the stone cover
+check: **seated** (median up to 3 cm, upper quartile up to 4.5 cm: foot
+67-95 %), **check** (median up to 5 cm: foot 52-88 %, the cover check
+decides), **hangs** (median above 5 cm: foot 30-69 %, all five failures).
+New low props (rubble, low rocks) have to be seated on every turn and cap.
+
+The rubble is rooted, not sunk (built by the world props session; five
+models, 140 sprites): each block is modelled deeper than its height, tilted
+about its ground point and cut at the ground line, so its top stays where it
+was and nothing hangs. Sinking the blocks instead (by one flat depth, or
+each until its underside lay under the ground) buried the small chunks,
+because the blocks' surface roughness lifts single underside points as much
+as the tilt does. The fallen pillar shaft is lowered until its underside
+lies under the ground. Result: all 140 sprites seated (worst median 2.3 cm,
+worst upper quartile 4.0 cm; before: medians of 3.1-7.2 cm).
+
+17 existing sprites hang too (`bp_crystal_18`, `bp_crystal_50`,
+`bp_rock_20`, the moss and swamp caps of `bp_rock_03`, `_42`, `_49`,
+`_52`). **User 2026-10-02: seat them as well, in A4.9** (props queue): new
+reviewed versions of approved art with a dated backup, never overwritten in
+place.
+
+### 2026-10-02 — The old hanging rocks are seated
+
+**Cause.** The 17 sprites come from seven source models (`rocks_bushes_03`,
+`18`, `20`, `42`, `49`, `50`, `52` in
+`art/blender/props/rocks_bushes/source/rocks_bushes_split.glb`): `bp_crystal_18`
+and `bp_crystal_50` (bare, snow), `bp_rock_20` in five caps, and the moss and
+swamp caps of `bp_rock_03`, `42`, `49`, `52`. The rock-and-plant groups 03,
+42, 49 and 52 exist only with a moss and a swamp cap, which is why only those
+caps were listed. In each of the seven models the real base lies 2.5 to
+11.1 cm above the model's lowest point: a small loose part (a splinter, a
+pebble, a leaf tip of the rock-and-plant groups) reaches under the base, and
+the render step that puts the lowest vertex on the ground lifts the whole
+model. Anchor, `depth_origin_m` and the caps were right. Measured base
+heights: 18: 11.1 cm, 42: 8.5, 49: 8.4, 52: 8.2, 50: 7.6, 03: 7.1, 20: 2.5;
+every other rock model: 1.3 cm or less.
+
+**Fix (renderer, `tools/blender_pixel/props/world_props.py`).** A seat step
+for rocks. After the uniform scale the build measures the base
+(`base_height`: lowest vertex per 6 cm footprint cell, cells whose lowest
+vertex is above 0.25 m ignored, lower quartile). A base higher than 2 cm
+(`SEAT_MIN_M`) is lowered to the ground plus 2 cm root depth (`SEAT_ROOT_M`),
+and everything under the ground is cut away (`seat_in_ground`, a plane cut in
+Blender). A base above 0.15 m (`SEAT_MAX_M`) stops the build. Rocks at or
+below 2 cm take the old path and render unchanged. Crystal facets are judged
+on the whole model before the cut, because the cut splits loose parts and
+would otherwise change the crystal mask. The sink is recorded per sprite in
+`provenance.json` as `seat_sink_m`. Only the category rock is seated; bushes,
+trees and Ancient traces are not.
+
+**Result (user approved the before/after mockups on 2026-10-02: same ids,
+dated backup, new versions replace the old ones).** Sinks: 03 9.1 cm, 18 13.1,
+20 4.5, 42 10.5, 49 10.4, 50 9.6, 52 10.2. Seat check after the build: of
+all 210 rock and ruin sprites 150 are seated, 60 to check, 0 hang. Of the 17,
+13 are SEATED and 4 CHECK (`bp_rock_49` and `bp_rock_52`, moss and swamp:
+median 1.4-1.6 cm, upper quartile 4.6-5.6 cm; the leaves at the rim reach
+out, the rocks themselves sit). In the catalogue only `anchor_px`,
+`world_height_m`, `depth_m`, `depth_origin_m`, `collision_footprint_m` and
+`collision_radius_m` of these 17 entries changed (the sprites are 1-2 texel
+rows lower, the footprints within 1 cm); biome weights and order are
+unchanged. Backup of the old sprites, registry and provenance with
+`SHA256SUMS`: `~/Desktop/Duskroot_Archive/2026-10-02_rocks_before_seat/`.
+
+**Checks (user released the three game starts on 2026-10-02).** The prop
+stage size check ran (`game/tests/capture_prop_stage.gd`, tag `seated_rocks`):
+all seven seated rock models read factor 1.00 (ok; limit 1 ± 0.15).
+`capture_prop_stage.gd` now keeps its window always on top like the other
+capture tools (a background window stops drawing on macOS and the run
+stalled).
+
+**Later results (2026-10-02).** The stone cover check
+(`game/tests/capture_cover_props.gd`, `COVER_BIOMES=stone`) ran: 48 of 50 props
+pass. The three seated bare ones pass: `bp_crystal_18_bare` foot 97 %,
+`bp_crystal_50_bare` 90 %, `bp_rock_20_bare` 80 %. Two props fail:
+`bp_bush_44` (36 %, expected; it has now left the game, see below) and
+`bp_rock_05_bare` with 0 % foot. Rock 05 was not touched; the capture shows
+that the measure counted no foot pixels, which looks like a measuring fault.
+A single re-run (`COVER_ONLY=bp_rock_05_bare`) is a game start that the user
+has not released yet: open. The owed paving capture on main's code
+(`COVER_BIOME=snow COVER_PAVING=1 COVER_KINDS=slime`, `capture_cover_mobs.gd`)
+ran and is fine: the paving lies bare in the snow, the player stands on it
+unsunk, and off the paving the player and the slime sink into the snow as
+before. Closed.
+
+**`bp_bush_44` (user 2026-10-02).** The seat step does not help a leafy
+plant: bush 44 measured 9.6 cm before and 8.6 cm after in a mockup, and all
+six bushes measure 6.7-12.3 cm because their leaves spread over the ground.
+Bush 44 failed the stone cover check only because it is the only bush on
+stone, where the cover is 2-4 px pebbles. Decision: remove `bp_bush_44`
+completely and model and texture a new bush in Blender in its place (own
+model, mockup first). Decided on 2026-10-02: the replacement is a berry bush,
+a dense low bush with orange berries as in the forest benchmark (mockup
+first). Done: the berry bush is built (woodland set, see "Tree rework: the
+self-modelled trees") and `bp_bush_44` has left the game.
+
+**Leftover, removed.** A stale unused file pair
+`bp_crystal_50_{bare,snow}_crystal.png` lay in the runtime props folder;
+crystal 50 has no crystal mask in the catalogue. The two files were removed
+on 2026-10-02.
+
+## 2026-10-02 — Tree rework (user request and scope)
+
+Some of the 20 trees (`bp_tree_00` to `bp_tree_19`) are to be reworked,
+re-rendered and re-textured for higher quality and so that they form real
+forests and clearings. References (style, quality and composition only,
+nothing traced): `art/references/inspo/props_rocks_foliage/2026-10-02_tree_set_reference.jpg`
+(single trees) and `2026-10-02_forest_clearing_benchmark_pinterest.jpg` (the
+benchmark for forests and clearings); the originals are read-only in
+`~/Desktop/Duskroot_Archive/source_models/2026-10-02_tree_references/`.
+
+Order (user 2026-10-02): the tree rework comes right after the seated rocks,
+before the basalt and slag props.
+
+**Audit against the references** (contact sheet of the 20 runtime sprites,
+no game start): the conifers 00, 01 and 02 are as wide as they are tall and
+carry brown blotches in the lower branches; the crowns of 03, 04, 08, 09, 10
+and 18 read speckled instead of clear leaf clumps with a light-to-dark
+build-up; 17 is restless; 05 has grey blotches in the crown; the bare trees
+15 and 16 stand on root plates as wide as their crown.
+
+**Decided by the user on 2026-10-02:**
+
+- Scope: keep 06, 07, 11, 12, 13, 14 and 19; re-texture and re-render 00,
+  01, 02, 03, 04, 08, 09, 10, 17 and 18 from their models; new models for 05,
+  15 and 16.
+- New species, all four groups: slim conifers and young trees (so that stands
+  can overlap and edges can thin out), bare trees and charred stumps, a palm,
+  the pink weeping tree and the blue-green egg-shaped tree. Their biomes are
+  proposed with each mockup.
+- Model source: own Blender models, without a polygon limit, built
+  efficiently (no Meshy).
+- Forest composition (density, overlapping crowns, darker depth, clearings,
+  the mix per biome through the scatter weights) is in scope as a second
+  package after the sprites (the world props branch that changes the same
+  scatter code has since reached main, 51863444).
+- Mockups first: one conifer and one broadleaf tree are shown before the
+  rest is built. Approved trees are replaced as new reviewed versions with a
+  dated backup.
+
+### 2026-10-02 — Tree rework: cause of the old look
+
+The old tree sprites took their tones from the props' nearly frontal sun
+(`PROP_LIGHT`), so a crown had hardly any light and dark of its own and the
+tone steps fell like noise: the crowns read speckled. The bark rule
+(`world_props.bark`: dull greens in the lower 42 % of the tree turn bark brown)
+coloured the conifers' lower boughs brown.
+
+### 2026-10-02 — Tree rework: the new look (user decision on mockups)
+
+The user chose on mockups on 2026-10-02 ("2 für Laub, 3 für Nadel"):
+
+- **Broadleaf trees:** clear clumps. Every leaf clump is light on top and dark
+  underneath, with dark gaps between the clumps, and the whole crown runs from
+  light at the upper left to dark at the lower right. Two to three leaf
+  colours per crown with a wide five-tone ramp.
+- **Conifers:** the calmer variant, with more lights and hardly any hue swing
+  (the needles stay teal); they skip the bark rule.
+- Rejected: variant 1 ("lebhaft", the old texturing with volume, restless).
+  A leaf-scale pattern in screen space was tried and dropped (it reads as
+  stripes).
+
+### 2026-10-02 — Tree rework: implementation
+
+New module `tools/blender_pixel/props/tree_look.py` (tables `LOOKS` and
+`REWORKED`, `look_of`, `stylise`). `world_props.py` renders an extra light
+pass `<name>_toplight` for a job with `"top_light"` (`tree_look.TOP_LIGHT`: a
+sun from the upper left, steeper than the props' sun `PROP_LIGHT`);
+`load_passes` reads it as the optional key `"toplight"`, and `post()` uses
+`tree_look.stylise` for a reworked tree.
+
+A leaf pixel's light is the clump light (the top light mixed with the
+surface's up-facing share) mixed with the crown's form (the blurred depth of
+the crown as an envelope, rounded towards the silhouette, lit from the upper
+left). Trunk and roots keep the C+ look with the frontal light, darkened in
+the crown's shadow.
+
+Per-tree values: the blossom trees 08 and 09 have hardly any hue swing (pink
+would turn salmon, white cream); 10 and 17 are damped (no neon greens); 18
+keeps the pale rune on its trunk (`crown_from`); 02 and 09 keep white as a
+material of its own ("snow"). A reworked tree needs a full build (the top
+light pass); `--post-only` works only while that pass exists in
+`build/props/world`.
+
+### 2026-10-02 — Tree rework: result
+
+The user approved all ten before/after sheets on 2026-10-02 ("Passt soweit
+alles"). Rebuilt in place under the same ids: `bp_tree_00`, `01`, `02`, `03`,
+`04`, `08`, `09`, `10`, `17`, `18`. Silhouette, size, anchor, normal map and
+catalogue entries are unchanged; only the sprites' colours and the hashes in
+`provenance.json` changed. Backup of the old sprites, registry and provenance
+with `SHA256SUMS`: `~/Desktop/Duskroot_Archive/2026-10-02_trees_before_rework/`.
+Review pictures: `artifacts/tree-rework/` (not tracked). Not yet seen in the
+game (no game start for it yet). The prop stage size check of the ten
+re-rendered trees ran later on 2026-10-02 (`bp_tree_00, 01, 02, 03, 04, 08,
+09, 10, 17, 18`): factor 1.00 to 1.02, all ok
+(`artifacts/prop-stage/trees_rework_a/b_*`). A look at them in the game is
+still open.
+
+### 2026-10-02 — Tree rework: next steps and decisions
+
+- **Turns.** The user wants the trees rendered from several positions so that
+  forests have more variety ("du kannst die Bäume auch gerne aus
+  verschiedenen Positionen rendern um dort für Wälder etc. mehr Möglichkeiten
+  zu haben"). They are built with the turn mechanism of the world props
+  branch (`yaw_deg` render jobs, `_r<k>` ids, `"mirror": false` entries picked
+  by the scatter's ordinary weighted pick; weights count per turn). Decided
+  (user 2026-10-02): three turns per model (0, 120 and 240 degrees), each its
+  own sprite, never mirrored. Done for the new self-modelled trees (next
+  section). The remaining GLB trees (`bp_tree_00..19` without 05, 15, 16)
+  cannot be turned: a review build rendered the 17 of them at 0, 120 and 240
+  degrees (scratch only, nothing in the game; pictures
+  `artifacts/tree-rework/turns_old_trees_not_usable_a.png` and `_b.png`).
+  These models have a front only (relief models from image-to-3D); turned they
+  show flat slabs and wrongly coloured backs. The first turn of every tree was
+  bit-identical to the sprite in the game, so the turn step was right; the
+  models are the limit. The turn change in `world_props.py` was not committed
+  (it would be dead code). Decided (user 2026-10-02, asked with options): the
+  old trees stay as they are, unturned and mirrored at random as before;
+  variety in forests comes from the 17 self-modelled models with three turns
+  each. Not chosen: rebuilding the old species as own models, and deciding
+  with the forest composition.
+- **New self-modelled trees** (05 birch, 15 and 16 bare trees, slim conifers,
+  young trees, charred stumps, a palm, the pink weeping tree, the blue-green
+  egg-shaped tree) and the berry bush build on the world props branch's model
+  kit (`model_kit.py`, `prop_sets.py`). The world props branch
+  (`claude/funny-meitner-fd2c73`) is in main (51863444) and main was merged
+  into this branch (3da6d9df). Built, see the next section.
+- **`bp_bush_44`** is replaced by the berry bush (see above) and has left the
+  game with that swap.
+- **Forest composition** stays the second package after the sprites. Note from
+  the props session: the cover layer now has about seven cover props per 16 m
+  chunk in the green biomes.
+- **Crystal rocks in the ash fields** (reported by the world props session;
+  the user decided it there on 2026-10-02: "Flammen Element passt für das
+  Aschebiome und die Kristalle"): they take the flame element. To be applied
+  with this queue's next reviewed rock build (the catalogue field
+  `crystal_elements` gains ash; `BIOME_FORCE` carries `"ash": "flame"` since
+  the world props merge).
+- **Peer review** (read-only, 2026-10-02): the world props branch at
+  `f2d89164` was reviewed from the cover side, no blocker. Three points (the
+  paving measurement counting tufts in front of the near rim, a flat prop's
+  footprint offset, an unnamed tilt bound) were sent and, per that session,
+  fixed in `e5fa8196`. That session then reported its owed numbers: all its
+  runs passed; six of its 20 bare rubble sprites have 55-64 % foot on stone,
+  above the 50 % gate.
+
+### 2026-10-02 — Tree rework: the self-modelled trees (woodland set)
+
+Status: built on `claude/reverent-stonebraker-7154da` ("props: self-modelled
+trees, stumps and the berry bush (woodland set)"), merged into main on
+2026-10-02 on the user's word, together with the seated rocks and the ten
+re-rendered trees. The props keep status `review` in the registry; the user
+has not seen them in the game world yet.
+
+**User decisions of 2026-10-02 (each asked with options).**
+
+- **Turns.** Three turns per model (0, 120 and 240 degrees), each its own
+  sprite, never mirrored (the light stays on the same side).
+- **Look, by mockups.** First round: "the trees lack depth of detail in the
+  texture", so the trees got bark and leaf patterns, finer leaves and needle
+  sprays. Second round: "the long tree (the conifer) must have a visible
+  trunk", so conifers show their trunk under the lowest boughs. Then the user
+  said "Ja, einbauen" on the review sheet of the real sprites.
+- **Biomes.** Slim conifers and the young conifer in forest and stone. Round
+  broadleaf tree, lobed oak, young broadleaf tree and birch in grass and
+  forest. Egg tree in magic and grove. Weeping tree in grove. Palm in the
+  desert only (no prop biome is a beach). Bare trees in stone, desert and
+  swamp. Charred stumps in the ash fields, about one prop in six there. Berry
+  bush in grass, forest and swamp.
+- **Variants, as in the mockup.** Two slim conifers, two bare trees, two berry
+  bushes, three charred stumps, one each of the others: 17 models.
+- **Replaced.** `bp_tree_05`, `bp_tree_15`, `bp_tree_16` and `bp_bush_44`
+  leave the game: the birch replaces tree 05, the bare trees replace 15 and
+  16, the berry bush replaces bush 44. Dated backup:
+  `~/Desktop/Duskroot_Archive/2026-10-02_trees_05_15_16_bush_44_replaced/`
+  (sprites, normal maps, import files, registry, provenance, `SHA256SUMS`,
+  README). The user was told that existing worlds get partly different trees
+  at the same spots, because the scatter weights changed.
+- **No triangle limit** for trees (user 2026-10-02: own Blender models, no
+  polygon limit, work efficiently). The largest model has about 28k
+  triangles.
+
+**What was built.**
+
+- New prop set `woodland` (id prefix `wood_`). Set tool
+  `tools/blender_pixel/props/tree_props.py` (materials, bark and leaf
+  patterns, looks, prop table) and `tree_models.py` (the Blender side: the
+  models). Source: `art/blender/props/woodland/source/woodland_split.glb`
+  (with `.json` and `tex/`). Runtime: `game/assets/runtime/world/props/woodland/`
+  (51 sprites, normal maps, `provenance.json`). 51 catalogue entries in
+  `game/assets/registry/biome_props.json` (status review, `mirror` false).
+  Build: `python3 tools/blender_pixel/props/tree_props.py build [--post-only]
+  [--review-only] [--only id,id]`.
+- Models (17): `conifer_slim_a`, `conifer_slim_b`, `conifer_young`,
+  `broadleaf_round_a`, `broadleaf_oak_a`, `broadleaf_young`, `birch_a`,
+  `egg_tree`, `weeping_a`, `palm_a`, `bare_a`, `bare_b`, `charred_a`,
+  `charred_b`, `charred_c`, `berry_bush_a`, `berry_bush_b`; ids
+  `wood_<model>_r0..r2`.
+- How a model is made: a crown is a dark core covered with leaf tufts (fans of
+  pointed folded blades, rising on top, hanging at the sides: the leaf
+  shingles of the user's reference `2026-10-02_tree_set_reference.jpg`). A
+  conifer is a stack of tiers of boughs, each a serrated body with needle
+  sprays. A bare tree is a forking limb; a charred stump a broken limb. The
+  palm has fronds of a rib with leaflets. The weeping tree hangs long strands
+  from its crown's rim. The berry bush is low leaf masses with orange berries
+  among the leaf tips.
+- Patterns written by the tool: bark with furrows and a lit ridge, a birch's
+  dark marks, a palm's rings, a charred trunk's cracked blocks with ash
+  flecks; leaves in three tones per tree (palm two), each a pattern of
+  overlapping leaf scales.
+- Shared pipeline changes: `model_kit.py` got the part `limb` (trunks,
+  branches, roots; optional bark ridges and a broken end) and
+  `Kit.export(..., max_triangles)`. `prop_sets.py`: a prop spec with a `look`
+  renders the extra top light pass and is post-processed by
+  `tree_look.stylise`, a category "tree" collides with its trunk, and
+  `depth_strength` is set per spec. `tree_look.py`: new look options
+  `texture` (tone step from the leaf pattern), `bark_clusters` (the trunk's
+  colours found apart from the crown's), `bark_tones` (tones of a trunk whose
+  hue is not a bark brown: pale, lilac, charred) and `accents` (colours a
+  crown keeps: berries). The ten re-rendered trees are unchanged by this (a
+  Sonnet review confirmed that the old path is identical).
+- **Scatter weights.** New `world_props.share_pack_weights`: every main-layer
+  tree and bush of a biome, whichever tool built it, shares the pack's weight
+  sum of its category there (`PACK_WEIGHTS`): equal per model, a model's share
+  split over its turns, whole numbers by largest remainder, at least 1. Both
+  `world_props.post` and `prop_sets.write_catalogue` call it. The tree and
+  bush weight sums of every biome equal the pack sums exactly (grass 55/51,
+  grove 38/23, magic 24/6, forest 46/21, swamp 27/24, snow 62/6, stone 22
+  trees, desert 23 trees); the tree density per biome is unchanged, the mix
+  changed. The ash fields have no pack tree sum: the stumps carry their own
+  weight (4 per turn, 36 together beside 190 of rocks and crystals).
+- Removed from `world_props.TREES` and `BUSHES`: 5, 15, 16 and bush 44; their
+  sprites, registry entries and provenance records are gone from the game
+  (backup above).
+
+**Checks done without a game start.** The catalogue loads headless with all
+1018 props (51 `wood_`, none of the four replaced). Seat check
+`contour_seat.py --ids wood_`: 51 sprites, 45 seated, 6 to check (five berry
+bush turns, one oak turn), 0 hang; the berry bush was lowered until its lowest
+leaves reach the ground (the first build hung 10-13 cm). A Sonnet code review
+before the commit found one blocker (the three turns of a prop shared one
+`biomes` dict, so the weight split was lost); it was fixed and verified by the
+sums above. Typing, named pattern constants and stale comments were fixed too.
+
+**Open (tree side).**
+
+- Game starts that the user has not released yet: the cover checks of the
+  berry bush in grass, forest and swamp, and a look at the new trees in the
+  game. The woodland set has not been seen in the game yet.
+- Done: the prop stage size check of the new models
+  (`game/tests/capture_prop_stage.gd`, released by the user 2026-10-02). All
+  17 models were checked on one turn each: factor 1.01 for the fifteen trees
+  and stumps, 1.04 and 1.05 for the two berry bushes, all ok (tolerance
+  1 +- 0.15). Results in `artifacts/prop-stage/wood_a/b/c_sizes.txt`,
+  pictures `wood_a/b/c_day.png` and `_night.png`.
+- Closed by the user's decision: the remaining GLB trees stay unturned (see
+  "Tree rework: next steps and decisions").
+- Forest composition (forests and clearings after the benchmark
+  `2026-10-02_forest_clearing_benchmark_pinterest.jpg`) as the second package
+  in `WorldPropScatter`.
+- Ash crystals take the flame element with the next reviewed rock build.
+
+## 2026-10-02 — World props batch 1: ruins and nature fillers (user decisions)
+
+Status: merged into main 2026-10-02 (the user reviewed the density on
+in-game captures and gave the word); the props keep status `review` in the
+registry.
+User decisions of 2026-10-01 (each asked with options) and 2026-10-02,
+binding:
+
+- **Scope.** A first batch of new world props from four reference images of
+  the user (archived read-only in
+  `~/Desktop/Duskroot_Archive/source_models/2026-10-01_world_props_references/`
+  with `SHA256SUMS`). They are third-party style and shape references only:
+  nothing is copied, traced or shipped. Houses and settlements are out of
+  scope. The world should feel fuller, "jedoch nicht übertrieben". The looks
+  of the ruins and plants were approved on mockups ("Passt, so bauen").
+- **Ruin motifs, all four.** A pillar kit (three heights, each intact /
+  chipped / broken / split) with rubble (five pieces); a free-standing
+  stone arch; a rune gate on a round paved plaza with crystal pedestals;
+  ruined wall pieces (long wall, wall with an arched window, low wall, pier
+  with a wall stub).
+- **Nature fillers.** Flower clumps (white, red, blue, pink, yellow), ferns
+  and leafy plants (two each), round leafy bushes (three sizes). No pond
+  clearing (terrain, the A4.8 session's area).
+- **3D source.** Everything is self-modelled in Blender from primitives with
+  a hard limit of 10,000 triangles per prop (the largest built has 4,858).
+  No Meshy credits are spent.
+- **Placement.** Both scattered small groups and composed ruin sites on the
+  landmark regions reserved for ruins. Density "dezent": a small ruin group
+  about every 100 m and one composed site on every ruin landmark region
+  (measured: about one site per 325 m). The user reviewed it on a map and
+  in-game captures (2026-10-02): the ruins fit ("Passt so"); the plants
+  were doubled ("Mehr Pflanzen") to about seven cover plants per 16 m chunk
+  in grass, grove and magic, six in forest and four in swamp, round bushes
+  about one in four of them.
+- **Orientations.** Props stand in different orientations: four real
+  rendered turns (0, 45, 90, 135 degrees), never mirrored, so the baked
+  light stays true ("Varianz, nicht wie aufgeklebt; Licht und Schatten
+  müssen sauber berechnet werden, auch bei den Rotationen"). The rule
+  applies to the new props only for now. Wide pieces (gate, arch, walls)
+  never stand with their narrow end to the camera, because the 90 degree
+  turn reads as a post (user 2026-10-02): their 90 degree sprites stay in
+  the stock but are not placed. Pillars, rubble and pedestals use all turns.
+- **Biomes.** Ruins stand in every biome, and the stone takes a cap per
+  biome like the rocks: moss, swamp moss, snow, sand dust, ash dust, bare.
+  Snow caps lie in soft patches (drifts) instead of speckles (user
+  2026-10-02). Stone colour: the ruins' own blue-grey in grass, grove,
+  forest, swamp and snow; the game's stone tones in stone, desert and ash.
+  Every biome gets its props, also biomes generated later (user 2026-10-02:
+  "Achte drauf, dass auch wenn die anderen Biome später generiert werden
+  (Magie bspw.) dort auch die passenden Props gesetzt werden"). Mechanism:
+  the biome table `BIOMES` in `tools/tile_pack/catalog.py` names for every
+  biome its `ruin_cap` (a cap of `world_props.CAPS`) and its `cover_density`
+  (0.0 means no plants there); `tools/blender_pixel/props/prop_sets.py`
+  refuses a build when a biome has no ruin cap or element, or when a biome's
+  cover density and its cover props disagree; the game reads the cap from
+  the catalogue (`WorldPropCatalog.ruin_cap`), and `RuinSites` hard-codes no
+  biome list.
+- **Magic biome** (built, not generated yet): ruins in the blue-grey stone
+  with a violet moss cap (moss and ivy violet), and own magic plant
+  variants with violet leaves and pale blossoms that glow softly like the
+  magic cover's tips (catalogue fields `glow_mask`, `glow_strength`).
+  Approved on mockups ("Passt, so bauen"). Ten of the twelve plants grow
+  there (not the red and yellow flowers). The blue flower grows there in
+  two variants that share its weight (user 2026-10-02, "Baue beide ein"):
+  with pale blossoms, and with the violet moss settled on its blossoms.
+- **Bare biomes.** Stone, snow, desert and ash get no plants from this
+  package (cover density 0.0 there).
+- **Glow.** Rune glyphs and pedestal crystals glow in the element of the
+  biome (the existing crystal mask and element tint of the prop shader; ash
+  glows in flame). The ash fields' element is flame for the rocks' crystals
+  too (user 2026-10-02: "Flammen Element passt für das Aschebiome und die
+  Kristalle"; `world_props.BIOME_FORCE`): they take the tint with the props
+  queue's next build of the rocks.
+- **Protection.** Ruins are protected: the catalogue category `ruin` yields
+  no matter, and every piece blocks terrain edits under its foot (the plaza
+  under exactly its paved disc). Scattered props keep clear of the ruins,
+  trees by a crown's width more; no ruin piece stands in the spawn clearing.
+- **Rubble sits in the ground.** The five rubble pieces follow the seat rule
+  for low props (the cover session's seat check
+  `tools/blender_pixel/props/contour_seat.py`, plan approved by the user
+  2026-10-02): their blocks are built deeper than the ground line and cut
+  there, so no tilted block hovers on hard ground.
+- **The rune gate is decoration now** and is recorded as the place of the
+  later rift sites; it has no function. A portal that does something is
+  gameplay and stays the user's decision; the Ancients stay teased only.
+- **The plaza is paving.** The ground cover stays off it by the cover's
+  paving rule (`GroundCoverProps.PAVED_GROUP`, commit `8cc04007`).
+- **Sound.** The glowing parts get a quiet hum: one hum for all biomes
+  (user 2026-10-02). It is a row in the sound backlog and is generated only
+  after the user's release. Steps on the plaza sound like stone: a follow-up
+  task in the sound backlog (user 2026-10-02), not part of this package.
+  Done 2026-10-02: `GroundSurface.at` answers stone on paving
+  (`GroundCoverProps.on_paving`), after water and a structure plate or floor
+  and before a built terrain material and the biome, so the steps and
+  landings of the player and of every mob and the player's sit, rise and
+  skid sounds use the existing stone takes on the plaza; no new sound.
+  The paving is bare stone for the feet in every way (user 2026-10-02): the
+  puff under a foot is stone dust there, not the biome's colours
+  (`Footfalls.ground_colours`), and paving is never trudged: on the plaza in
+  snow and swamp the player and the mobs walk at full speed in their plain
+  gait (`WorldGait.on_paving`, the one test all three use).
+- **The plaza in deep snow** lies in a shallow hollow: the snow layer ends
+  just outside the paving (user 2026-10-02: "Passt so").
+
+How it is built: `tools/blender_pixel/props/` (`model_kit.py`,
+`prop_sets.py`, `ruin_props.py`, `ruin_models.py`, `flora_props.py`) models
+the sets in Blender and renders them in the C+ look; `RuinSites`
+(`game/scripts/world/props/ruin_sites.gd`) places the ruin sites and groups
+as pure functions of world seed and natural terrain; the plants stand on the
+scatter's cover layer. Details and commands:
+[docs/pipeline/README.md](../../../docs/pipeline/README.md#self-modelled-prop-sets-ruins-and-flora-2026-10-02-review-pending),
+progress log [world-props-batch1.md](../../progress/world-props-batch1.md).
+
+Follow-ups after this package, not started: recolour the existing rocks to
+the ruins' stone (user 2026-10-01; mockup first), and fitting plants for the
+bare biomes stone, snow, desert and ash (user 2026-10-02; a follow-up
+package, mockups first).
+
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 
 Found with the new prop stage (`game/tests/capture_prop_stage.gd`): props

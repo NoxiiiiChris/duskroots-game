@@ -14,7 +14,7 @@
   "elements": [
     "nature"
   ],
-  "sprite": "moosling/v3",
+  "sprite": "moosling/v4",
   "hearts": 3,
   "stats": [
     2,
@@ -23,12 +23,12 @@
   ],
   "variants": [
     {
-      "sprite": "moosling/v3",
+      "sprite": "moosling/v4",
       "element": "nature",
       "hidden": false
     },
     {
-      "sprite": "moosling/v3",
+      "sprite": "moosling/v4",
       "element": null,
       "hidden": true
     }

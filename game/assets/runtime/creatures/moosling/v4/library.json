@@ -1,0 +1,4208 @@
+{
+ "schema_version": 2,
+ "character": "moosling",
+ "version": "v4",
+ "source": "duskroot_blender_pixel_pipeline",
+ "profile": "duskroot_pixel_creature_112",
+ "frame_size": [
+  112,
+  112
+ ],
+ "pivot": [
+  56,
+  102
+ ],
+ "directions": [
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+  "north",
+  "north-east",
+  "east",
+  "south-east"
+ ],
+ "loop": {
+  "idle": true,
+  "tame": false,
+  "curious": true,
+  "stance": true,
+  "walk": true,
+  "walk_start": false,
+  "walk_stop_l": false,
+  "walk_left_l": false,
+  "walk_right_l": false,
+  "walk_stop_r": false,
+  "walk_left_r": false,
+  "walk_right_r": false,
+  "trot": true,
+  "trot_start": false,
+  "trot_stop_l": false,
+  "trot_left_l": false,
+  "trot_right_l": false,
+  "trot_stop_r": false,
+  "trot_left_r": false,
+  "trot_right_r": false,
+  "flee": true,
+  "flee_start": false,
+  "flee_stop_l": false,
+  "flee_left_l": false,
+  "flee_right_l": false,
+  "flee_stop_r": false,
+  "flee_left_r": false,
+  "flee_right_r": false,
+  "sprint": true,
+  "sprint_start": false,
+  "sprint_stop_l": false,
+  "sprint_left_l": false,
+  "sprint_right_l": false,
+  "sprint_stop_r": false,
+  "sprint_left_r": false,
+  "sprint_right_r": false,
+  "walk_to_trot_l": false,
+  "walk_to_trot_r": false,
+  "trot_to_walk_l": false,
+  "trot_to_walk_r": false,
+  "walk_to_flee_l": false,
+  "walk_to_flee_r": false,
+  "flee_to_walk_l": false,
+  "flee_to_walk_r": false,
+  "trot_to_sprint_l": false,
+  "trot_to_sprint_r": false,
+  "sprint_to_trot_l": false,
+  "sprint_to_trot_r": false,
+  "turn_left": false,
+  "turn_right": false,
+  "turn_hop": false
+ },
+ "timing_ms": {
+  "idle": [
+   300,
+   300,
+   300,
+   300,
+   300,
+   300
+  ],
+  "tame": [
+   200,
+   100,
+   100,
+   200,
+   100,
+   200,
+   100
+  ],
+  "curious": [
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "stance": [
+   100
+  ],
+  "walk": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "walk_start": [
+   100,
+   100,
+   100
+  ],
+  "walk_stop_l": [
+   100,
+   100,
+   100
+  ],
+  "walk_left_l": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "walk_right_l": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "walk_stop_r": [
+   100,
+   100,
+   100
+  ],
+  "walk_left_r": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "walk_right_r": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "trot": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "trot_start": [
+   100,
+   100
+  ],
+  "trot_stop_l": [
+   100,
+   100
+  ],
+  "trot_left_l": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "trot_right_l": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "trot_stop_r": [
+   100,
+   100
+  ],
+  "trot_left_r": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "trot_right_r": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "flee": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "flee_start": [
+   100,
+   100
+  ],
+  "flee_stop_l": [
+   100,
+   100
+  ],
+  "flee_left_l": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "flee_right_l": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "flee_stop_r": [
+   100,
+   100
+  ],
+  "flee_left_r": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "flee_right_r": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "sprint": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "sprint_start": [
+   100,
+   100
+  ],
+  "sprint_stop_l": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "sprint_left_l": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "sprint_right_l": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "sprint_stop_r": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "sprint_left_r": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "sprint_right_r": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "walk_to_trot_l": [
+   100,
+   100
+  ],
+  "walk_to_trot_r": [
+   100,
+   100
+  ],
+  "trot_to_walk_l": [
+   100,
+   100
+  ],
+  "trot_to_walk_r": [
+   100,
+   100
+  ],
+  "walk_to_flee_l": [
+   100,
+   100
+  ],
+  "walk_to_flee_r": [
+   100,
+   100
+  ],
+  "flee_to_walk_l": [
+   100,
+   100
+  ],
+  "flee_to_walk_r": [
+   100,
+   100
+  ],
+  "trot_to_sprint_l": [
+   100,
+   100
+  ],
+  "trot_to_sprint_r": [
+   100,
+   100
+  ],
+  "sprint_to_trot_l": [
+   100,
+   100
+  ],
+  "sprint_to_trot_r": [
+   100,
+   100
+  ],
+  "turn_left": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "turn_right": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "turn_hop": [
+   100,
+   100,
+   100,
+   100
+  ]
+ },
+ "height_px": {
+  "idle": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "tame": [
+   0,
+   3,
+   10,
+   12,
+   0,
+   0,
+   0
+  ],
+  "curious": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "stance": [
+   0
+  ],
+  "walk": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "walk_start": [
+   0,
+   0,
+   0
+  ],
+  "walk_stop_l": [
+   0,
+   0,
+   0
+  ],
+  "walk_left_l": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "walk_right_l": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "walk_stop_r": [
+   0,
+   0,
+   0
+  ],
+  "walk_left_r": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "walk_right_r": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trot": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "trot_start": [
+   0,
+   0
+  ],
+  "trot_stop_l": [
+   0,
+   0
+  ],
+  "trot_left_l": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "trot_right_l": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "trot_stop_r": [
+   0,
+   0
+  ],
+  "trot_left_r": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "trot_right_r": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "flee": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "flee_start": [
+   0,
+   0
+  ],
+  "flee_stop_l": [
+   0,
+   0
+  ],
+  "flee_left_l": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "flee_right_l": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "flee_stop_r": [
+   0,
+   0
+  ],
+  "flee_left_r": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "flee_right_r": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sprint": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sprint_start": [
+   0,
+   0
+  ],
+  "sprint_stop_l": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "sprint_left_l": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sprint_right_l": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sprint_stop_r": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "sprint_left_r": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sprint_right_r": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "walk_to_trot_l": [
+   0,
+   0
+  ],
+  "walk_to_trot_r": [
+   0,
+   0
+  ],
+  "trot_to_walk_l": [
+   0,
+   0
+  ],
+  "trot_to_walk_r": [
+   0,
+   0
+  ],
+  "walk_to_flee_l": [
+   0,
+   0
+  ],
+  "walk_to_flee_r": [
+   0,
+   0
+  ],
+  "flee_to_walk_l": [
+   0,
+   0
+  ],
+  "flee_to_walk_r": [
+   0,
+   0
+  ],
+  "trot_to_sprint_l": [
+   0,
+   0
+  ],
+  "trot_to_sprint_r": [
+   0,
+   0
+  ],
+  "sprint_to_trot_l": [
+   0,
+   0
+  ],
+  "sprint_to_trot_r": [
+   0,
+   0
+  ],
+  "turn_left": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "turn_right": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "turn_hop": [
+   0,
+   5,
+   5,
+   0
+  ]
+ },
+ "movement_weights": {
+  "idle": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "tame": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "curious": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "stance": [
+   0
+  ],
+  "walk": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "walk_start": [
+   0,
+   0,
+   0
+  ],
+  "walk_stop_l": [
+   0,
+   0,
+   0
+  ],
+  "walk_left_l": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "walk_right_l": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "walk_stop_r": [
+   0,
+   0,
+   0
+  ],
+  "walk_left_r": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "walk_right_r": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trot": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "trot_start": [
+   0,
+   0
+  ],
+  "trot_stop_l": [
+   0,
+   0
+  ],
+  "trot_left_l": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "trot_right_l": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "trot_stop_r": [
+   0,
+   0
+  ],
+  "trot_left_r": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "trot_right_r": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "flee": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "flee_start": [
+   0,
+   0
+  ],
+  "flee_stop_l": [
+   0,
+   0
+  ],
+  "flee_left_l": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "flee_right_l": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "flee_stop_r": [
+   0,
+   0
+  ],
+  "flee_left_r": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "flee_right_r": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sprint": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sprint_start": [
+   0,
+   0
+  ],
+  "sprint_stop_l": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "sprint_left_l": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sprint_right_l": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sprint_stop_r": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "sprint_left_r": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sprint_right_r": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "walk_to_trot_l": [
+   0,
+   0
+  ],
+  "walk_to_trot_r": [
+   0,
+   0
+  ],
+  "trot_to_walk_l": [
+   0,
+   0
+  ],
+  "trot_to_walk_r": [
+   0,
+   0
+  ],
+  "walk_to_flee_l": [
+   0,
+   0
+  ],
+  "walk_to_flee_r": [
+   0,
+   0
+  ],
+  "flee_to_walk_l": [
+   0,
+   0
+  ],
+  "flee_to_walk_r": [
+   0,
+   0
+  ],
+  "trot_to_sprint_l": [
+   0,
+   0
+  ],
+  "trot_to_sprint_r": [
+   0,
+   0
+  ],
+  "sprint_to_trot_l": [
+   0,
+   0
+  ],
+  "sprint_to_trot_r": [
+   0,
+   0
+  ],
+  "turn_left": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "turn_right": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "turn_hop": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "events": {},
+ "frame_semantics": {
+  "idle": [
+   "settle",
+   "rise",
+   "rise",
+   "full_breath",
+   "fall",
+   "settle"
+  ],
+  "tame": [
+   "crouch",
+   "takeoff",
+   "rise",
+   "apex",
+   "landing",
+   "antler_wiggle",
+   "settle"
+  ],
+  "curious": [
+   "look",
+   "tilt",
+   "hold",
+   "back",
+   "tilt_other",
+   "hold",
+   "lean_sniff",
+   "sniff"
+  ],
+  "stance": [
+   "stance"
+  ],
+  "walk": [
+   "strike_L",
+   "stand_L",
+   "stand_L.2",
+   "strike_R",
+   "stand_R",
+   "stand_R.2"
+  ],
+  "walk_start": [
+   "stand_LR",
+   "stand_R",
+   "stand_R.2"
+  ],
+  "walk_stop_l": [
+   "strike_L",
+   "stand_L",
+   "stand_L.2"
+  ],
+  "walk_left_l": [
+   "strike_L",
+   "stand_L",
+   "stand_L.2",
+   "strike_R",
+   "stand_R",
+   "stand_R.2"
+  ],
+  "walk_right_l": [
+   "strike_L",
+   "stand_L",
+   "stand_L.2",
+   "strike_R",
+   "stand_R",
+   "stand_R.2"
+  ],
+  "walk_stop_r": [
+   "strike_R",
+   "stand_R",
+   "stand_R.2"
+  ],
+  "walk_left_r": [
+   "strike_R",
+   "stand_R",
+   "stand_R.2",
+   "strike_L",
+   "stand_L",
+   "stand_L.2"
+  ],
+  "walk_right_r": [
+   "strike_R",
+   "stand_R",
+   "stand_R.2",
+   "strike_L",
+   "stand_L",
+   "stand_L.2"
+  ],
+  "trot": [
+   "strike_L",
+   "stand_L",
+   "strike_R",
+   "stand_R"
+  ],
+  "trot_start": [
+   "stand_LR",
+   "stand_R"
+  ],
+  "trot_stop_l": [
+   "strike_L",
+   "stand_L"
+  ],
+  "trot_left_l": [
+   "strike_L",
+   "stand_L",
+   "strike_R",
+   "stand_R"
+  ],
+  "trot_right_l": [
+   "strike_L",
+   "stand_L",
+   "strike_R",
+   "stand_R"
+  ],
+  "trot_stop_r": [
+   "strike_R",
+   "stand_R"
+  ],
+  "trot_left_r": [
+   "strike_R",
+   "stand_R",
+   "strike_L",
+   "stand_L"
+  ],
+  "trot_right_r": [
+   "strike_R",
+   "stand_R",
+   "strike_L",
+   "stand_L"
+  ],
+  "flee": [
+   "strike_L",
+   "flight",
+   "strike_R",
+   "flight.2"
+  ],
+  "flee_start": [
+   "stand_LR",
+   "flight"
+  ],
+  "flee_stop_l": [
+   "strike_L",
+   "stand_L"
+  ],
+  "flee_left_l": [
+   "strike_L",
+   "flight",
+   "strike_R",
+   "flight.2"
+  ],
+  "flee_right_l": [
+   "strike_L",
+   "flight",
+   "strike_R",
+   "flight.2"
+  ],
+  "flee_stop_r": [
+   "strike_R",
+   "stand_R"
+  ],
+  "flee_left_r": [
+   "strike_R",
+   "flight",
+   "strike_L",
+   "flight.2"
+  ],
+  "flee_right_r": [
+   "strike_R",
+   "flight",
+   "strike_L",
+   "flight.2"
+  ],
+  "sprint": [
+   "strike_L",
+   "flight",
+   "strike_R",
+   "flight.2"
+  ],
+  "sprint_start": [
+   "stand_LR",
+   "flight"
+  ],
+  "sprint_stop_l": [
+   "strike_L",
+   "flight",
+   "strike_R",
+   "flight.2",
+   "strike_L.2",
+   "stand_L"
+  ],
+  "sprint_left_l": [
+   "strike_L",
+   "flight",
+   "strike_R",
+   "flight.2"
+  ],
+  "sprint_right_l": [
+   "strike_L",
+   "flight",
+   "strike_R",
+   "flight.2"
+  ],
+  "sprint_stop_r": [
+   "strike_R",
+   "flight",
+   "strike_L",
+   "flight.2",
+   "strike_R.2",
+   "stand_R"
+  ],
+  "sprint_left_r": [
+   "strike_R",
+   "flight",
+   "strike_L",
+   "flight.2"
+  ],
+  "sprint_right_r": [
+   "strike_R",
+   "flight",
+   "strike_L",
+   "flight.2"
+  ],
+  "walk_to_trot_l": [
+   "strike_L",
+   "stand_L"
+  ],
+  "walk_to_trot_r": [
+   "strike_R",
+   "stand_R"
+  ],
+  "trot_to_walk_l": [
+   "strike_L",
+   "stand_L"
+  ],
+  "trot_to_walk_r": [
+   "strike_R",
+   "stand_R"
+  ],
+  "walk_to_flee_l": [
+   "strike_L",
+   "stand_L"
+  ],
+  "walk_to_flee_r": [
+   "strike_R",
+   "stand_R"
+  ],
+  "flee_to_walk_l": [
+   "strike_L",
+   "stand_L"
+  ],
+  "flee_to_walk_r": [
+   "strike_R",
+   "stand_R"
+  ],
+  "trot_to_sprint_l": [
+   "strike_L",
+   "flight"
+  ],
+  "trot_to_sprint_r": [
+   "strike_R",
+   "flight"
+  ],
+  "sprint_to_trot_l": [
+   "strike_L",
+   "flight"
+  ],
+  "sprint_to_trot_r": [
+   "strike_R",
+   "flight"
+  ],
+  "turn_left": [
+   "stand_LR",
+   "stand_R",
+   "strike_L",
+   "stand_L"
+  ],
+  "turn_right": [
+   "stand_LR",
+   "stand_L",
+   "strike_R",
+   "stand_R"
+  ],
+  "turn_hop": [
+   "crouch",
+   "air",
+   "air.2",
+   "landing"
+  ]
+ },
+ "pose_style": {
+  "idle": "neutral (user 2026-09-26)",
+  "tame": "neutral (user 2026-09-26)",
+  "curious": "neutral (user 2026-09-26)",
+  "stance": "neutral",
+  "walk": "neutral",
+  "walk_start": "neutral",
+  "walk_stop_l": "neutral",
+  "walk_left_l": "neutral",
+  "walk_right_l": "neutral",
+  "walk_stop_r": "neutral",
+  "walk_left_r": "neutral",
+  "walk_right_r": "neutral",
+  "trot": "neutral",
+  "trot_start": "neutral",
+  "trot_stop_l": "neutral",
+  "trot_left_l": "neutral",
+  "trot_right_l": "neutral",
+  "trot_stop_r": "neutral",
+  "trot_left_r": "neutral",
+  "trot_right_r": "neutral",
+  "flee": "neutral",
+  "flee_start": "neutral",
+  "flee_stop_l": "neutral",
+  "flee_left_l": "neutral",
+  "flee_right_l": "neutral",
+  "flee_stop_r": "neutral",
+  "flee_left_r": "neutral",
+  "flee_right_r": "neutral",
+  "sprint": "neutral",
+  "sprint_start": "neutral",
+  "sprint_stop_l": "neutral",
+  "sprint_left_l": "neutral",
+  "sprint_right_l": "neutral",
+  "sprint_stop_r": "neutral",
+  "sprint_left_r": "neutral",
+  "sprint_right_r": "neutral",
+  "walk_to_trot_l": "neutral",
+  "walk_to_trot_r": "neutral",
+  "trot_to_walk_l": "neutral",
+  "trot_to_walk_r": "neutral",
+  "walk_to_flee_l": "neutral",
+  "walk_to_flee_r": "neutral",
+  "flee_to_walk_l": "neutral",
+  "flee_to_walk_r": "neutral",
+  "trot_to_sprint_l": "neutral",
+  "trot_to_sprint_r": "neutral",
+  "sprint_to_trot_l": "neutral",
+  "sprint_to_trot_r": "neutral",
+  "turn_left": "neutral",
+  "turn_right": "neutral",
+  "turn_hop": "neutral"
+ },
+ "pixel_size": 0.0105,
+ "ground_anchor": [
+  56,
+  99
+ ],
+ "camera_elevation_deg": 25.0,
+ "runtime": {
+  "note": "game presentation of the Moosling's locomotion (moosling.gd, exported into library.json runtime): the rest clip, each foot's own ground contact (push radius in the cover, the surface step sound's trim under its own step, how close to its rest height a foot in the motion data stands on the ground) and the gait table written by tools/blender_pixel/gait_specs.py from gaits.py (gaits, enters, turns, stand_turns)",
+  "rest_clip": "stance",
+  "foot_radius_m": 0.07,
+  "footfall_surface_db": -6.0,
+  "gaits": {
+   "walk": {
+    "speed_mps": 0.58,
+    "loop": "walk",
+    "start": "walk_start",
+    "exits": {
+     "0": {
+      "stop": "walk_stop_l",
+      "left": "walk_left_l",
+      "right": "walk_right_l",
+      "to": {
+       "trot": "walk_to_trot_l",
+       "flee": "walk_to_flee_l"
+      }
+     },
+     "3": {
+      "stop": "walk_stop_r",
+      "left": "walk_left_r",
+      "right": "walk_right_r",
+      "to": {
+       "trot": "walk_to_trot_r",
+       "flee": "walk_to_flee_r"
+      }
+     }
+    },
+    "hop_turn": false
+   },
+   "trot": {
+    "speed_mps": 1.1,
+    "loop": "trot",
+    "start": "trot_start",
+    "exits": {
+     "0": {
+      "stop": "trot_stop_l",
+      "left": "trot_left_l",
+      "right": "trot_right_l",
+      "to": {
+       "walk": "trot_to_walk_l",
+       "sprint": "trot_to_sprint_l"
+      }
+     },
+     "2": {
+      "stop": "trot_stop_r",
+      "left": "trot_left_r",
+      "right": "trot_right_r",
+      "to": {
+       "walk": "trot_to_walk_r",
+       "sprint": "trot_to_sprint_r"
+      }
+     }
+    },
+    "hop_turn": true
+   },
+   "flee": {
+    "speed_mps": 1.65,
+    "loop": "flee",
+    "start": "flee_start",
+    "exits": {
+     "0": {
+      "stop": "flee_stop_l",
+      "left": "flee_left_l",
+      "right": "flee_right_l",
+      "to": {
+       "walk": "flee_to_walk_l"
+      }
+     },
+     "2": {
+      "stop": "flee_stop_r",
+      "left": "flee_left_r",
+      "right": "flee_right_r",
+      "to": {
+       "walk": "flee_to_walk_r"
+      }
+     }
+    },
+    "hop_turn": true
+   },
+   "sprint": {
+    "speed_mps": 4.4,
+    "loop": "sprint",
+    "start": "sprint_start",
+    "exits": {
+     "0": {
+      "stop": "sprint_stop_l",
+      "left": "sprint_left_l",
+      "right": "sprint_right_l",
+      "to": {
+       "trot": "sprint_to_trot_l"
+      }
+     },
+     "2": {
+      "stop": "sprint_stop_r",
+      "left": "sprint_left_r",
+      "right": "sprint_right_r",
+      "to": {
+       "trot": "sprint_to_trot_r"
+      }
+     }
+    },
+    "hop_turn": true
+   }
+  },
+  "enters": {
+   "walk_start": [
+    "walk",
+    0
+   ],
+   "walk_left_l": [
+    "walk",
+    0
+   ],
+   "walk_right_l": [
+    "walk",
+    0
+   ],
+   "walk_left_r": [
+    "walk",
+    3
+   ],
+   "walk_right_r": [
+    "walk",
+    3
+   ],
+   "trot_start": [
+    "trot",
+    0
+   ],
+   "trot_left_l": [
+    "trot",
+    0
+   ],
+   "trot_right_l": [
+    "trot",
+    0
+   ],
+   "trot_left_r": [
+    "trot",
+    2
+   ],
+   "trot_right_r": [
+    "trot",
+    2
+   ],
+   "flee_start": [
+    "flee",
+    0
+   ],
+   "flee_left_l": [
+    "flee",
+    0
+   ],
+   "flee_right_l": [
+    "flee",
+    0
+   ],
+   "flee_left_r": [
+    "flee",
+    2
+   ],
+   "flee_right_r": [
+    "flee",
+    2
+   ],
+   "sprint_start": [
+    "sprint",
+    0
+   ],
+   "sprint_left_l": [
+    "sprint",
+    0
+   ],
+   "sprint_right_l": [
+    "sprint",
+    0
+   ],
+   "sprint_left_r": [
+    "sprint",
+    2
+   ],
+   "sprint_right_r": [
+    "sprint",
+    2
+   ],
+   "walk_to_trot_l": [
+    "trot",
+    2
+   ],
+   "walk_to_trot_r": [
+    "trot",
+    0
+   ],
+   "trot_to_walk_l": [
+    "walk",
+    3
+   ],
+   "trot_to_walk_r": [
+    "walk",
+    0
+   ],
+   "walk_to_flee_l": [
+    "flee",
+    2
+   ],
+   "walk_to_flee_r": [
+    "flee",
+    0
+   ],
+   "flee_to_walk_l": [
+    "walk",
+    3
+   ],
+   "flee_to_walk_r": [
+    "walk",
+    0
+   ],
+   "trot_to_sprint_l": [
+    "sprint",
+    2
+   ],
+   "trot_to_sprint_r": [
+    "sprint",
+    0
+   ],
+   "sprint_to_trot_l": [
+    "trot",
+    2
+   ],
+   "sprint_to_trot_r": [
+    "trot",
+    0
+   ]
+  },
+  "turns": {
+   "walk_left_l": -1,
+   "walk_right_l": 1,
+   "walk_left_r": -1,
+   "walk_right_r": 1,
+   "trot_left_l": -1,
+   "trot_right_l": 1,
+   "trot_left_r": -1,
+   "trot_right_r": 1,
+   "flee_left_l": -1,
+   "flee_right_l": 1,
+   "flee_left_r": -1,
+   "flee_right_r": 1,
+   "sprint_left_l": -1,
+   "sprint_right_l": 1,
+   "sprint_left_r": -1,
+   "sprint_right_r": 1,
+   "turn_left": -1,
+   "turn_right": 1
+  },
+  "stand_turns": {
+   "left": "turn_left",
+   "right": "turn_right",
+   "hop": "turn_hop",
+   "hop_pose": 1
+  },
+  "foot_planted_m": 0.002
+ },
+ "feet_m": {
+  "idle": [
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ]
+  ],
+  "tame": [
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0079
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0079
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0354
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0354
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0354
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0354
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ]
+  ],
+  "curious": [
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ]
+  ],
+  "stance": [
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ]
+  ],
+  "walk": [
+   [
+    [
+     0.1181,
+     0.0949,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0791,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0369,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.034,
+     0.0341
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0211,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0498,
+     0.0341
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0791,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0949,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.034,
+     0.0341
+    ],
+    [
+     -0.1181,
+     0.0369,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0498,
+     0.0341
+    ],
+    [
+     -0.1181,
+     -0.0211,
+     0.0
+    ]
+   ]
+  ],
+  "walk_start": [
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0304,
+     0.0341
+    ],
+    [
+     -0.1181,
+     -0.0018,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0723,
+     0.0341
+    ],
+    [
+     -0.1181,
+     -0.0308,
+     0.0
+    ]
+   ]
+  ],
+  "walk_stop_l": [
+   [
+    [
+     0.1181,
+     0.0949,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0791,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0387,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0565,
+     0.0341
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0146,
+     0.0341
+    ]
+   ]
+  ],
+  "walk_left_l": [
+   [
+    [
+     0.1181,
+     0.0949,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0791,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.114,
+     0.0372,
+     0.0
+    ],
+    [
+     -0.0917,
+     -0.0195,
+     0.0341
+    ]
+   ],
+   [
+    [
+     0.0918,
+     -0.0161,
+     0.0
+    ],
+    [
+     -0.0428,
+     0.091,
+     0.0341
+    ]
+   ],
+   [
+    [
+     0.054,
+     -0.0599,
+     0.0
+    ],
+    [
+     -0.0165,
+     0.1506,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0791,
+     -0.0487,
+     0.0341
+    ],
+    [
+     -0.0575,
+     0.1096,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1256,
+     -0.0277,
+     0.0341
+    ],
+    [
+     -0.0984,
+     0.0686,
+     0.0
+    ]
+   ]
+  ],
+  "walk_right_l": [
+   [
+    [
+     0.1181,
+     0.0949,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0791,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1223,
+     0.0372,
+     0.0
+    ],
+    [
+     -0.1266,
+     -0.0628,
+     0.0341
+    ]
+   ],
+   [
+    [
+     0.1444,
+     -0.0161,
+     0.0
+    ],
+    [
+     -0.1422,
+     -0.0327,
+     0.0341
+    ]
+   ],
+   [
+    [
+     0.1822,
+     -0.0599,
+     0.0
+    ],
+    [
+     -0.1506,
+     -0.0165,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1392,
+     -0.0054,
+     0.0341
+    ],
+    [
+     -0.1096,
+     -0.0575,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0595,
+     0.096,
+     0.0341
+    ],
+    [
+     -0.0686,
+     -0.0984,
+     0.0
+    ]
+   ]
+  ],
+  "walk_stop_r": [
+   [
+    [
+     0.1181,
+     -0.0791,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0949,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0565,
+     0.0341
+    ],
+    [
+     -0.1181,
+     0.0387,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0146,
+     0.0341
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ]
+  ],
+  "walk_left_r": [
+   [
+    [
+     0.1181,
+     -0.0791,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0949,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1266,
+     -0.0628,
+     0.0341
+    ],
+    [
+     -0.1223,
+     0.0372,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1422,
+     -0.0327,
+     0.0341
+    ],
+    [
+     -0.1444,
+     -0.0161,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1506,
+     -0.0165,
+     0.0
+    ],
+    [
+     -0.1822,
+     -0.0599,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1096,
+     -0.0575,
+     0.0
+    ],
+    [
+     -0.1392,
+     -0.0054,
+     0.0341
+    ]
+   ],
+   [
+    [
+     0.0686,
+     -0.0984,
+     0.0
+    ],
+    [
+     -0.0595,
+     0.096,
+     0.0341
+    ]
+   ]
+  ],
+  "walk_right_r": [
+   [
+    [
+     0.1181,
+     -0.0791,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0949,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0917,
+     -0.0195,
+     0.0341
+    ],
+    [
+     -0.114,
+     0.0372,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0428,
+     0.091,
+     0.0341
+    ],
+    [
+     -0.0918,
+     -0.0161,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0165,
+     0.1506,
+     0.0
+    ],
+    [
+     -0.054,
+     -0.0599,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0575,
+     0.1096,
+     0.0
+    ],
+    [
+     -0.0791,
+     -0.0487,
+     0.0341
+    ]
+   ],
+   [
+    [
+     0.0984,
+     0.0686,
+     0.0
+    ],
+    [
+     -0.1256,
+     -0.0277,
+     0.0341
+    ]
+   ]
+  ],
+  "trot": [
+   [
+    [
+     0.1181,
+     0.0709,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0298,
+     0.0379
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0391,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0346,
+     0.0422
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0298,
+     0.0379
+    ],
+    [
+     -0.1181,
+     0.0709,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0346,
+     0.0422
+    ],
+    [
+     -0.1181,
+     -0.0391,
+     0.0
+    ]
+   ]
+  ],
+  "trot_start": [
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0394,
+     0.0473
+    ],
+    [
+     -0.1181,
+     -0.0196,
+     0.0
+    ]
+   ]
+  ],
+  "trot_stop_l": [
+   [
+    [
+     0.1181,
+     0.0709,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0431,
+     0.0379
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0203,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0105,
+     0.0422
+    ]
+   ]
+  ],
+  "trot_left_l": [
+   [
+    [
+     0.1181,
+     0.0709,
+     0.0
+    ],
+    [
+     -0.1002,
+     -0.0166,
+     0.0379
+    ]
+   ],
+   [
+    [
+     0.1021,
+     -0.0372,
+     0.0
+    ],
+    [
+     -0.0575,
+     0.0795,
+     0.0422
+    ]
+   ],
+   [
+    [
+     0.1028,
+     -0.0489,
+     0.0379
+    ],
+    [
+     -0.0334,
+     0.1336,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1225,
+     -0.039,
+     0.0422
+    ],
+    [
+     -0.1112,
+     0.0558,
+     0.0
+    ]
+   ]
+  ],
+  "trot_right_l": [
+   [
+    [
+     0.1181,
+     0.0709,
+     0.0
+    ],
+    [
+     -0.1214,
+     -0.0518,
+     0.0379
+    ]
+   ],
+   [
+    [
+     0.1341,
+     -0.0372,
+     0.0
+    ],
+    [
+     -0.1292,
+     -0.0401,
+     0.0422
+    ]
+   ],
+   [
+    [
+     0.1188,
+     -0.0137,
+     0.0379
+    ],
+    [
+     -0.1336,
+     -0.0334,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0642,
+     0.0805,
+     0.0422
+    ],
+    [
+     -0.0558,
+     -0.1112,
+     0.0
+    ]
+   ]
+  ],
+  "trot_stop_r": [
+   [
+    [
+     0.1181,
+     -0.0431,
+     0.0379
+    ],
+    [
+     -0.1181,
+     0.0709,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0105,
+     0.0422
+    ],
+    [
+     -0.1181,
+     0.0203,
+     0.0
+    ]
+   ]
+  ],
+  "trot_left_r": [
+   [
+    [
+     0.1214,
+     -0.0518,
+     0.0379
+    ],
+    [
+     -0.1181,
+     0.0709,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1292,
+     -0.0401,
+     0.0422
+    ],
+    [
+     -0.1341,
+     -0.0372,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1336,
+     -0.0334,
+     0.0
+    ],
+    [
+     -0.1188,
+     -0.0137,
+     0.0379
+    ]
+   ],
+   [
+    [
+     0.0558,
+     -0.1112,
+     0.0
+    ],
+    [
+     -0.0642,
+     0.0805,
+     0.0422
+    ]
+   ]
+  ],
+  "trot_right_r": [
+   [
+    [
+     0.1002,
+     -0.0166,
+     0.0379
+    ],
+    [
+     -0.1181,
+     0.0709,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0575,
+     0.0795,
+     0.0422
+    ],
+    [
+     -0.1021,
+     -0.0372,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0334,
+     0.1336,
+     0.0
+    ],
+    [
+     -0.1028,
+     -0.0489,
+     0.0379
+    ]
+   ],
+   [
+    [
+     0.1112,
+     0.0558,
+     0.0
+    ],
+    [
+     -0.1225,
+     -0.039,
+     0.0422
+    ]
+   ]
+  ],
+  "flee": [
+   [
+    [
+     0.1181,
+     0.0709,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0164,
+     0.0365
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0561,
+     0.0083
+    ],
+    [
+     -0.1181,
+     0.0413,
+     0.0326
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0164,
+     0.0365
+    ],
+    [
+     -0.1181,
+     0.0709,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0413,
+     0.0326
+    ],
+    [
+     -0.1181,
+     -0.0561,
+     0.0083
+    ]
+   ]
+  ],
+  "flee_start": [
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0394,
+     0.0394
+    ],
+    [
+     -0.1181,
+     -0.0161,
+     0.0083
+    ]
+   ]
+  ],
+  "flee_stop_l": [
+   [
+    [
+     0.1181,
+     0.0709,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0367,
+     0.0365
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0192,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0072,
+     0.0326
+    ]
+   ]
+  ],
+  "flee_left_l": [
+   [
+    [
+     0.1181,
+     0.0709,
+     0.0
+    ],
+    [
+     -0.0909,
+     0.0038,
+     0.0365
+    ]
+   ],
+   [
+    [
+     0.1062,
+     -0.0565,
+     0.0083
+    ],
+    [
+     -0.0528,
+     0.0897,
+     0.0326
+    ]
+   ],
+   [
+    [
+     0.1147,
+     -0.0493,
+     0.0365
+    ],
+    [
+     -0.0334,
+     0.1336,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1273,
+     -0.0387,
+     0.0326
+    ],
+    [
+     -0.1232,
+     0.0439,
+     0.0083
+    ]
+   ]
+  ],
+  "flee_right_l": [
+   [
+    [
+     0.1181,
+     0.0709,
+     0.0
+    ],
+    [
+     -0.1231,
+     -0.0499,
+     0.0365
+    ]
+   ],
+   [
+    [
+     0.1292,
+     -0.0543,
+     0.0083
+    ],
+    [
+     -0.1301,
+     -0.039,
+     0.0326
+    ]
+   ],
+   [
+    [
+     0.0992,
+     0.0045,
+     0.0365
+    ],
+    [
+     -0.1336,
+     -0.0334,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0557,
+     0.0899,
+     0.0326
+    ],
+    [
+     -0.0439,
+     -0.1232,
+     0.0083
+    ]
+   ]
+  ],
+  "flee_stop_r": [
+   [
+    [
+     0.1181,
+     -0.0367,
+     0.0365
+    ],
+    [
+     -0.1181,
+     0.0709,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0072,
+     0.0326
+    ],
+    [
+     -0.1181,
+     0.0192,
+     0.0
+    ]
+   ]
+  ],
+  "flee_left_r": [
+   [
+    [
+     0.1231,
+     -0.0499,
+     0.0365
+    ],
+    [
+     -0.1181,
+     0.0709,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1301,
+     -0.039,
+     0.0326
+    ],
+    [
+     -0.1292,
+     -0.0543,
+     0.0083
+    ]
+   ],
+   [
+    [
+     0.1336,
+     -0.0334,
+     0.0
+    ],
+    [
+     -0.0992,
+     0.0045,
+     0.0365
+    ]
+   ],
+   [
+    [
+     0.0439,
+     -0.1232,
+     0.0083
+    ],
+    [
+     -0.0557,
+     0.0899,
+     0.0326
+    ]
+   ]
+  ],
+  "flee_right_r": [
+   [
+    [
+     0.0909,
+     0.0038,
+     0.0365
+    ],
+    [
+     -0.1181,
+     0.0709,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0528,
+     0.0897,
+     0.0326
+    ],
+    [
+     -0.1062,
+     -0.0565,
+     0.0083
+    ]
+   ],
+   [
+    [
+     0.0334,
+     0.1336,
+     0.0
+    ],
+    [
+     -0.1147,
+     -0.0493,
+     0.0365
+    ]
+   ],
+   [
+    [
+     0.1232,
+     0.0439,
+     0.0083
+    ],
+    [
+     -0.1273,
+     -0.0387,
+     0.0326
+    ]
+   ]
+  ],
+  "sprint": [
+   [
+    [
+     0.1181,
+     0.0788,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0065,
+     0.0701
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.058,
+     0.038
+    ],
+    [
+     -0.1181,
+     0.0513,
+     0.0536
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0065,
+     0.0701
+    ],
+    [
+     -0.1181,
+     0.0788,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0513,
+     0.0536
+    ],
+    [
+     -0.1181,
+     -0.058,
+     0.038
+    ]
+   ]
+  ],
+  "sprint_start": [
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0433,
+     0.0709
+    ],
+    [
+     -0.1181,
+     0.0024,
+     0.038
+    ]
+   ]
+  ],
+  "sprint_stop_l": [
+   [
+    [
+     0.1181,
+     0.0788,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0229,
+     0.0701
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0583,
+     0.038
+    ],
+    [
+     -0.1181,
+     0.0201,
+     0.0536
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0333,
+     0.0701
+    ],
+    [
+     -0.1181,
+     0.0405,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0054,
+     0.0536
+    ],
+    [
+     -0.1181,
+     -0.0249,
+     0.038
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0125,
+     0.0701
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0013,
+     0.0536
+    ]
+   ]
+  ],
+  "sprint_left_l": [
+   [
+    [
+     0.1181,
+     0.0788,
+     0.0
+    ],
+    [
+     -0.0792,
+     0.0196,
+     0.0701
+    ]
+   ],
+   [
+    [
+     0.1171,
+     -0.0671,
+     0.038
+    ],
+    [
+     -0.0444,
+     0.1007,
+     0.0536
+    ]
+   ],
+   [
+    [
+     0.1254,
+     -0.0523,
+     0.0701
+    ],
+    [
+     -0.0279,
+     0.1392,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1347,
+     -0.0357,
+     0.0536
+    ],
+    [
+     -0.1246,
+     0.0425,
+     0.038
+    ]
+   ]
+  ],
+  "sprint_right_l": [
+   [
+    [
+     0.1181,
+     0.0788,
+     0.0
+    ],
+    [
+     -0.1272,
+     -0.0524,
+     0.0701
+    ]
+   ],
+   [
+    [
+     0.1132,
+     -0.0528,
+     0.038
+    ],
+    [
+     -0.1354,
+     -0.0358,
+     0.0536
+    ]
+   ],
+   [
+    [
+     0.081,
+     0.0196,
+     0.0701
+    ],
+    [
+     -0.1392,
+     -0.0279,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.045,
+     0.1007,
+     0.0536
+    ],
+    [
+     -0.0425,
+     -0.1246,
+     0.038
+    ]
+   ]
+  ],
+  "sprint_stop_r": [
+   [
+    [
+     0.1181,
+     -0.0229,
+     0.0701
+    ],
+    [
+     -0.1181,
+     0.0788,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0201,
+     0.0536
+    ],
+    [
+     -0.1181,
+     -0.0583,
+     0.038
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0405,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0333,
+     0.0701
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0249,
+     0.038
+    ],
+    [
+     -0.1181,
+     -0.0054,
+     0.0536
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0125,
+     0.0701
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0013,
+     0.0536
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ]
+  ],
+  "sprint_left_r": [
+   [
+    [
+     0.1272,
+     -0.0524,
+     0.0701
+    ],
+    [
+     -0.1181,
+     0.0788,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1354,
+     -0.0358,
+     0.0536
+    ],
+    [
+     -0.1132,
+     -0.0528,
+     0.038
+    ]
+   ],
+   [
+    [
+     0.1392,
+     -0.0279,
+     0.0
+    ],
+    [
+     -0.081,
+     0.0196,
+     0.0701
+    ]
+   ],
+   [
+    [
+     0.0425,
+     -0.1246,
+     0.038
+    ],
+    [
+     -0.045,
+     0.1007,
+     0.0536
+    ]
+   ]
+  ],
+  "sprint_right_r": [
+   [
+    [
+     0.0792,
+     0.0196,
+     0.0701
+    ],
+    [
+     -0.1181,
+     0.0788,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0444,
+     0.1007,
+     0.0536
+    ],
+    [
+     -0.1171,
+     -0.0671,
+     0.038
+    ]
+   ],
+   [
+    [
+     0.0279,
+     0.1392,
+     0.0
+    ],
+    [
+     -0.1254,
+     -0.0523,
+     0.0701
+    ]
+   ],
+   [
+    [
+     0.1246,
+     0.0425,
+     0.038
+    ],
+    [
+     -0.1347,
+     -0.0357,
+     0.0536
+    ]
+   ]
+  ],
+  "walk_to_trot_l": [
+   [
+    [
+     0.1181,
+     0.0949,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0791,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0239,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0041,
+     0.0394
+    ]
+   ]
+  ],
+  "walk_to_trot_r": [
+   [
+    [
+     0.1181,
+     -0.0791,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0949,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0041,
+     0.0394
+    ],
+    [
+     -0.1181,
+     0.0239,
+     0.0
+    ]
+   ]
+  ],
+  "trot_to_walk_l": [
+   [
+    [
+     0.1181,
+     0.0709,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0248,
+     0.0379
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0141,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0517,
+     0.0422
+    ]
+   ]
+  ],
+  "trot_to_walk_r": [
+   [
+    [
+     0.1181,
+     -0.0248,
+     0.0379
+    ],
+    [
+     -0.1181,
+     0.0709,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0517,
+     0.0422
+    ],
+    [
+     -0.1181,
+     -0.0141,
+     0.0
+    ]
+   ]
+  ],
+  "walk_to_flee_l": [
+   [
+    [
+     0.1181,
+     0.0949,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0791,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0102,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0041,
+     0.0394
+    ]
+   ]
+  ],
+  "walk_to_flee_r": [
+   [
+    [
+     0.1181,
+     -0.0791,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0949,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0041,
+     0.0394
+    ],
+    [
+     -0.1181,
+     0.0102,
+     0.0
+    ]
+   ]
+  ],
+  "flee_to_walk_l": [
+   [
+    [
+     0.1181,
+     0.0709,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0087,
+     0.0365
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0152,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0599,
+     0.0326
+    ]
+   ]
+  ],
+  "flee_to_walk_r": [
+   [
+    [
+     0.1181,
+     -0.0087,
+     0.0365
+    ],
+    [
+     -0.1181,
+     0.0709,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0599,
+     0.0326
+    ],
+    [
+     -0.1181,
+     -0.0152,
+     0.0
+    ]
+   ]
+  ],
+  "trot_to_sprint_l": [
+   [
+    [
+     0.1181,
+     0.0709,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0282,
+     0.0379
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0786,
+     0.0089
+    ],
+    [
+     -0.1181,
+     0.0402,
+     0.0422
+    ]
+   ]
+  ],
+  "trot_to_sprint_r": [
+   [
+    [
+     0.1181,
+     -0.0282,
+     0.0379
+    ],
+    [
+     -0.1181,
+     0.0709,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0402,
+     0.0422
+    ],
+    [
+     -0.1181,
+     -0.0786,
+     0.0089
+    ]
+   ]
+  ],
+  "sprint_to_trot_l": [
+   [
+    [
+     0.1181,
+     0.0788,
+     0.0
+    ],
+    [
+     -0.1181,
+     -0.0098,
+     0.0701
+    ]
+   ],
+   [
+    [
+     0.1181,
+     -0.0801,
+     0.0332
+    ],
+    [
+     -0.1181,
+     0.0449,
+     0.0536
+    ]
+   ]
+  ],
+  "sprint_to_trot_r": [
+   [
+    [
+     0.1181,
+     -0.0098,
+     0.0701
+    ],
+    [
+     -0.1181,
+     0.0788,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0449,
+     0.0536
+    ],
+    [
+     -0.1181,
+     -0.0801,
+     0.0332
+    ]
+   ]
+  ],
+  "turn_left": [
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1036,
+     -0.035,
+     0.0315
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0891,
+     -0.078,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0891,
+     -0.078,
+     0.0
+    ],
+    [
+     -0.098,
+     0.0485,
+     0.0315
+    ]
+   ]
+  ],
+  "turn_right": [
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1036,
+     -0.035,
+     0.0315
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.0891,
+     -0.078,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.098,
+     0.0485,
+     0.0315
+    ],
+    [
+     -0.0891,
+     -0.078,
+     0.0
+    ]
+   ]
+  ],
+  "turn_hop": [
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0354
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0354
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0354
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0354
+    ]
+   ],
+   [
+    [
+     0.1181,
+     0.0079,
+     0.0
+    ],
+    [
+     -0.1181,
+     0.0079,
+     0.0
+    ]
+   ]
+  ]
+ },
+ "travel_m": {
+  "walk": [
+   0.058,
+   0.058,
+   0.058,
+   0.058,
+   0.058,
+   0.058
+  ],
+  "walk_start": [
+   0.0097,
+   0.029,
+   0.0483
+  ],
+  "walk_stop_l": [
+   0.0562,
+   0.0308,
+   0.0
+  ],
+  "walk_left_l": [
+   0.0577,
+   0.0533,
+   0.0438,
+   0.041,
+   0.041,
+   0.041
+  ],
+  "walk_right_l": [
+   0.0577,
+   0.0533,
+   0.0438,
+   0.041,
+   0.041,
+   0.041
+  ],
+  "walk_stop_r": [
+   0.0562,
+   0.0308,
+   0.0
+  ],
+  "walk_left_r": [
+   0.0577,
+   0.0533,
+   0.0438,
+   0.041,
+   0.041,
+   0.041
+  ],
+  "walk_right_r": [
+   0.0577,
+   0.0533,
+   0.0438,
+   0.041,
+   0.041,
+   0.041
+  ],
+  "trot": [
+   0.11,
+   0.11,
+   0.11,
+   0.11
+  ],
+  "trot_start": [
+   0.0275,
+   0.0825
+  ],
+  "trot_stop_l": [
+   0.0506,
+   0.0124
+  ],
+  "trot_left_l": [
+   0.108,
+   0.0877,
+   0.0778,
+   0.0778
+  ],
+  "trot_right_l": [
+   0.108,
+   0.0877,
+   0.0778,
+   0.0778
+  ],
+  "trot_stop_r": [
+   0.0506,
+   0.0124
+  ],
+  "trot_left_r": [
+   0.108,
+   0.0877,
+   0.0778,
+   0.0778
+  ],
+  "trot_right_r": [
+   0.108,
+   0.0877,
+   0.0778,
+   0.0778
+  ],
+  "flee": [
+   0.165,
+   0.165,
+   0.165,
+   0.165
+  ],
+  "flee_start": [
+   0.0412,
+   0.1237
+  ],
+  "flee_stop_l": [
+   0.0516,
+   0.0114
+  ],
+  "flee_left_l": [
+   0.162,
+   0.1316,
+   0.1167,
+   0.1167
+  ],
+  "flee_right_l": [
+   0.162,
+   0.1316,
+   0.1167,
+   0.1167
+  ],
+  "flee_stop_r": [
+   0.0516,
+   0.0114
+  ],
+  "flee_left_r": [
+   0.162,
+   0.1316,
+   0.1167,
+   0.1167
+  ],
+  "flee_right_r": [
+   0.162,
+   0.1316,
+   0.1167,
+   0.1167
+  ],
+  "sprint": [
+   0.44,
+   0.44,
+   0.44,
+   0.44
+  ],
+  "sprint_start": [
+   0.11,
+   0.33
+  ],
+  "sprint_stop_l": [
+   0.385,
+   0.275,
+   0.165,
+   0.055,
+   0.0,
+   0.0
+  ],
+  "sprint_left_l": [
+   0.4321,
+   0.3508,
+   0.3111,
+   0.3111
+  ],
+  "sprint_right_l": [
+   0.4321,
+   0.3508,
+   0.3111,
+   0.3111
+  ],
+  "sprint_stop_r": [
+   0.385,
+   0.275,
+   0.165,
+   0.055,
+   0.0,
+   0.0
+  ],
+  "sprint_left_r": [
+   0.4321,
+   0.3508,
+   0.3111,
+   0.3111
+  ],
+  "sprint_right_r": [
+   0.4321,
+   0.3508,
+   0.3111,
+   0.3111
+  ],
+  "walk_to_trot_l": [
+   0.071,
+   0.097
+  ],
+  "walk_to_trot_r": [
+   0.071,
+   0.097
+  ],
+  "trot_to_walk_l": [
+   0.085,
+   0.065
+  ],
+  "trot_to_walk_r": [
+   0.085,
+   0.065
+  ],
+  "walk_to_flee_l": [
+   0.0848,
+   0.1383
+  ],
+  "walk_to_flee_r": [
+   0.0848,
+   0.1383
+  ],
+  "flee_to_walk_l": [
+   0.086,
+   0.064
+  ],
+  "flee_to_walk_r": [
+   0.086,
+   0.064
+  ],
+  "trot_to_sprint_l": [
+   0.1925,
+   0.3575
+  ],
+  "trot_to_sprint_r": [
+   0.1925,
+   0.3575
+  ],
+  "sprint_to_trot_l": [
+   0.3575,
+   0.1925
+  ],
+  "sprint_to_trot_r": [
+   0.3575,
+   0.1925
+  ],
+  "turn_left": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "turn_right": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "travel_side_m": {
+  "walk_left_l": [
+   -0.0042,
+   -0.0221,
+   -0.0379,
+   -0.041,
+   -0.041,
+   -0.041
+  ],
+  "walk_right_l": [
+   0.0042,
+   0.0221,
+   0.0379,
+   0.041,
+   0.041,
+   0.041
+  ],
+  "walk_left_r": [
+   -0.0042,
+   -0.0221,
+   -0.0379,
+   -0.041,
+   -0.041,
+   -0.041
+  ],
+  "walk_right_r": [
+   0.0042,
+   0.0221,
+   0.0379,
+   0.041,
+   0.041,
+   0.041
+  ],
+  "trot_left_l": [
+   -0.016,
+   -0.0651,
+   -0.0778,
+   -0.0778
+  ],
+  "trot_right_l": [
+   0.016,
+   0.0651,
+   0.0778,
+   0.0778
+  ],
+  "trot_left_r": [
+   -0.016,
+   -0.0651,
+   -0.0778,
+   -0.0778
+  ],
+  "trot_right_r": [
+   0.016,
+   0.0651,
+   0.0778,
+   0.0778
+  ],
+  "flee_left_l": [
+   -0.024,
+   -0.0976,
+   -0.1167,
+   -0.1167
+  ],
+  "flee_right_l": [
+   0.024,
+   0.0976,
+   0.1167,
+   0.1167
+  ],
+  "flee_left_r": [
+   -0.024,
+   -0.0976,
+   -0.1167,
+   -0.1167
+  ],
+  "flee_right_r": [
+   0.024,
+   0.0976,
+   0.1167,
+   0.1167
+  ],
+  "sprint_left_l": [
+   -0.064,
+   -0.2602,
+   -0.3111,
+   -0.3111
+  ],
+  "sprint_right_l": [
+   0.064,
+   0.2602,
+   0.3111,
+   0.3111
+  ],
+  "sprint_left_r": [
+   -0.064,
+   -0.2602,
+   -0.3111,
+   -0.3111
+  ],
+  "sprint_right_r": [
+   0.064,
+   0.2602,
+   0.3111,
+   0.3111
+  ]
+ }
+}
