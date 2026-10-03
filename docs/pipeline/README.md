@@ -864,6 +864,25 @@ berry bushes, all ok.
 Not yet done: the cover checks of the berry bush and a look in the game (game
 starts not released).
 
+**Groves (forest composition, 2026-10-03, on `claude/reverent-stonebraker-7154da`,
+not merged).** The woodland set's trees stand in stands with clearings between
+them. Tooling: `tools/tile_pack/catalog.py` (`GROVES`, `GROVE_OCTAVES`,
+`GROVE_EDGE`, `grove_threshold`) writes each biome's `groves`
+`{cell_m, cover, threshold}` and the top-level `grove_field` into
+`game/assets/registry/biome_props.json`; `game/tests/export_grove_scatter.gd`
+dumps the scatter of a 5x3 chunk strip (seed 4242) headless, and
+`tools/blender_pixel/props/grove_overview.py` renders `overview_<biome>.png`
+from it with the real sprites. Groves are active only when
+`WorldDescriptor.GENERATOR_VERSION >= 4` (dormant until the A4.8 branch is
+merged). Decisions and mechanism:
+[prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-03--forest-composition-groves-user-decisions).
+
+```text
+python3 tools/tile_pack/catalog.py   # rewrites biomes, groves and grove_field (keeps the registry's props)
+Godot --headless --path game --script res://tests/export_grove_scatter.gd -- forest,grass
+python3 tools/blender_pixel/props/grove_overview.py
+```
+
 The remaining GLB trees (`bp_tree_00..19` without 05, 15, 16) cannot be turned:
 their models have a front only (relief models from image-to-3D), and turned
 they show flat slabs and wrongly coloured backs. User decision 2026-10-02: they

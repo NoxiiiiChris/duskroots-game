@@ -38,8 +38,16 @@ what is open right now.
     start only (seat check 45 of 51 seated, 6 to check, 0 hang); prop stage
     size check of the 17 models passed (factor 1.01 to 1.05); the remaining
     GLB trees stay unturned (user 2026-10-02: their models have a front only);
-    left: the cover checks of the berry bush and a look in the game (starts
-    not released), forest composition as the second package; the audit
+    forest composition (groves) is built on its branch since 2026-10-03,
+    not merged: trees stand in groves with clearings, per biome decided by
+    the user on mockups, one main species per stand, active only in new
+    worlds (`WorldDescriptor.GENERATOR_VERSION >= 4`, so dormant until the
+    A4.8 branch is merged); open: the in-world look of the groves (after the
+    A4.8 merge or with a released capture), the cover checks of the berry
+    bush, a look at the new trees in the game and the `bp_rock_05_bare`
+    re-run (starts not released), then basalt and slag props (mockups
+    first), the rock recolour mockup, the `ground_cover.gd` split and the
+    magic cover check; the audit
     and decisions are in `prop-and-ground-decisions.md`), the ash fields'
     crystal rocks taking the flame element with the next reviewed rock build
     (`BIOME_FORCE` carries it since the world props merge), the replacement

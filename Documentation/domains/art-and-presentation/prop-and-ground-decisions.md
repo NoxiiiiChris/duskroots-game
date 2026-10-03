@@ -315,7 +315,8 @@ build-up; 17 is restless; 05 has grey blotches in the crown; the bare trees
 - Forest composition (density, overlapping crowns, darker depth, clearings,
   the mix per biome through the scatter weights) is in scope as a second
   package after the sprites (the world props branch that changes the same
-  scatter code has since reached main, 51863444).
+  scatter code has since reached main, 51863444). Built 2026-10-03 as groves,
+  see "2026-10-03 — Forest composition: groves (user decisions)".
 - Mockups first: one conifer and one broadleaf tree are shown before the
   rest is built. Approved trees are replaced as new reviewed versions with a
   dated backup.
@@ -410,9 +411,10 @@ still open.
   into this branch (3da6d9df). Built, see the next section.
 - **`bp_bush_44`** is replaced by the berry bush (see above) and has left the
   game with that swap.
-- **Forest composition** stays the second package after the sprites. Note from
-  the props session: the cover layer now has about seven cover props per 16 m
-  chunk in the green biomes.
+- **Forest composition** was the second package after the sprites; built
+  2026-10-03 (see "2026-10-03 — Forest composition: groves (user
+  decisions)"). Note from the props session: the cover layer now has about
+  seven cover props per 16 m chunk in the green biomes.
 - **Crystal rocks in the ash fields** (reported by the world props session;
   the user decided it there on 2026-10-02: "Flammen Element passt für das
   Aschebiome und die Kristalle"): they take the flame element. To be applied
@@ -538,10 +540,85 @@ sums above. Typing, named pattern constants and stale comments were fixed too.
   pictures `wood_a/b/c_day.png` and `_night.png`.
 - Closed by the user's decision: the remaining GLB trees stay unturned (see
   "Tree rework: next steps and decisions").
-- Forest composition (forests and clearings after the benchmark
-  `2026-10-02_forest_clearing_benchmark_pinterest.jpg`) as the second package
-  in `WorldPropScatter`.
+- Done 2026-10-03: forest composition (forests and clearings after the
+  benchmark `2026-10-02_forest_clearing_benchmark_pinterest.jpg`) as the
+  second package in `WorldPropScatter`; built on its branch, not merged, see
+  "Forest composition: groves" below.
 - Ash crystals take the flame element with the next reviewed rock build.
+
+## 2026-10-03 — Forest composition: groves (user decisions)
+
+Status: built on `claude/reverent-stonebraker-7154da` (commit 63b5bc74, "props:
+forest composition, trees stand in groves with clearings"), **not merged**
+(the merge waits for the user's word). Second package of the tree rework; the
+woodland set it composes is above.
+
+**User decisions of 2026-10-03 (each chosen on mockups with options).**
+
+- **Forest biome: "B: medium groves".** Forest and grove use a stand pattern
+  of cell 24 m with cover 0.45; snow uses medium conifer stands, cell 24 m,
+  cover 0.4.
+- **Meadow: "C: small groups".** Grass, swamp and magic use cell 14 m, cover
+  0.3. Stone gets a few small groups (cell 12 m, cover 0.15).
+- **Desert and ash keep the scattered props** (no groves).
+- **Mix: "one main species per stand".** Each stand has one leading model
+  (70 % of its trees, one of its three turns); the rest are any tree of the
+  biome. The stand is the blob around the coarse octave's dominant lattice
+  point, so one stand has one leading model.
+- **Old worlds: "only in new worlds"**, tied to the A4.8 world format. Groves
+  are active only when `WorldDescriptor.GENERATOR_VERSION >= 4`
+  (`WorldGroves.FIRST_GENERATOR_VERSION`). Main is at version 3, so groves stay
+  dormant until the A4.8 branch (which raises the version) is merged. Existing
+  worlds keep their old scatter; with groves off the scatter is bit-identical
+  to before.
+
+**Mechanism.**
+
+- **Field.** A seeded value-noise field per world in two octaves, `[scale,
+  weight]` = `[1.0, 0.65]` and `[2.3, 0.35]`, smoothstep blend, from the world
+  seed (`WorldSeed.domain_hash`, domain "groves"). Per biome a style holds
+  `cell_m` (size of the stand pattern) and `cover` (share of the ground above
+  the threshold). The threshold is the field's sampled quantile, computed by
+  `tools/tile_pack/catalog.py` (`GROVES`, `GROVE_OCTAVES`, `GROVE_EDGE` 0.07,
+  `grove_threshold`) and written into `game/assets/registry/biome_props.json`
+  as `biomes.<b>.groves` `{cell_m, cover, threshold}` and the top-level
+  `grove_field` `{octaves, edge}`.
+- **Runtime.** New `game/scripts/world/props/world_groves.gd` (class
+  `WorldGroves`): the field, the zones NONE / OPEN / EDGE / STAND, the tree
+  chance (0.55 plus 4.0 per field unit above the threshold, starting 0.02
+  inside), edge bushes (35 % per cell) and the leading model.
+  `world_prop_scatter.gd` gains a "grove" layer: a 6x6 grid per 16 m chunk,
+  keys `grove:<chunk>/<gx>,<gy>`, hash domain "props-grove". In stands it
+  places trees, in the edge band bushes such as the berry bush. The main layer
+  keeps only open ground: no main props, rocks included, inside stands and
+  edge bands, as in the chosen mockup. The cover layer keeps its 1.5 m
+  clearance from grove trees too. The digest slices are shared helpers now
+  (`roll`, `roll_at`, `roll_unit`, `SLOTS`). `world_prop_catalog.gd` reads
+  `groves` and `grove_field` (fails closed when a value is missing) and gains
+  `pick_kind`, `turns_of` and `model_of`.
+- **Tools and evidence.** `game/tests/export_grove_scatter.gd` (headless,
+  `Godot --headless --path game --script res://tests/export_grove_scatter.gd
+  -- forest,grass,...`) writes `artifacts/forest-composition/scatter_<biome>.json`
+  for a 5x3 chunk strip, seed 4242. `tools/blender_pixel/props/grove_overview.py`
+  renders `overview_<biome>.png` from it with the real sprites. No game start
+  was made.
+
+**Measured** (Sonnet code review, 400 chunks per biome, groves on versus old).
+Trees rise strongly, as the chosen mockup implies: forest 728 to 6173, snow
+784 to 5501, grass 604 to 3568, stone 140 to 1694. Rocks in the forest fall
+from 1431 to 461, because no main props stand inside stands. A point to watch
+in the in-game look and in the final performance test before the alpha release
+(no performance work now, user rule 2026-09-30).
+
+**Open.**
+
+- The in-world look of the groves: only possible after A4.8 is merged, or with
+  a released capture.
+- Berry bush cover checks, a look at the new trees in the game world, and the
+  `bp_rock_05_bare` re-run (all game starts the user has not released yet).
+- Next in this queue: basalt and slag props (mockups first), the rock recolour
+  mockup, the `ground_cover.gd` split, the magic cover check; ash crystals take
+  the flame element with the next rock build.
 
 ## 2026-10-02 — World props batch 1: ruins and nature fillers (user decisions)
 
