@@ -21,12 +21,13 @@ import actions_body  # noqa: E402
 import actions_life  # noqa: E402
 import actions_moves  # noqa: E402
 import actions_sit  # noqa: E402
+import gaits  # noqa: E402
 import pose_kit  # noqa: E402
 
 # Live MCP authoring re-runs build_master in one Blender session: pick up edits.
-for _module in (pose_kit, actions_moves, actions_life, actions_sit, actions_body):
+for _module in (pose_kit, actions_moves, actions_life, actions_sit, actions_body, gaits):
     importlib.reload(_module)
-from pose_kit import PELVIS, _arm, _feet, _limb, _pose, _run_phase, _walk_phase, spaced_keys  # noqa: E402
+from pose_kit import DEFAULT_STYLE, IDLE_POSES, PELVIS, _arm, _feet, _limb, spaced_keys, stylize  # noqa: E402
 
 
 # Pixel-art animation style (user 2026-09-25): every exported frame is its own
@@ -35,28 +36,7 @@ from pose_kit import PELVIS, _arm, _feet, _limb, _pose, _run_phase, _walk_phase,
 # so the silhouette keeps negative space. Exaggeration comes from STYLE
 # (character.json "pose_style"), applied to every pose by stylize().
 
-# --- IDLE: 6 stepped breathing poses (exhaled, rise, rise, inhaled, fall, fall), keys 3 apart.
-def _idle(bob, chest, head, arm_out, fore):
-    return _pose(COG={"loc": (0.0, bob, 0.0)}, CHEST={"rot": (chest, 0, 0)}, HEAD={"rot": (head, 0, 0)},
-                 **{"UPPERARM.L": {"rot": (0, 0, arm_out)}, "UPPERARM.R": {"rot": (0, 0, -arm_out)},
-                    "FOREARM.L": {"rot": (fore, 0, 0)}, "FOREARM.R": {"rot": (fore, 0, 0)}})
-
-
-IDLE_POSES = [
-    _idle(-0.016, 3, -2, 2, 4),    # exhaled
-    _idle(-0.006, 1, -1, 4, 2),    # rising
-    _idle(0.004, -1, 1, 6, 0),     # rising
-    _idle(0.010, -3, 2, 7, -2),    # inhaled (head leads)
-    _idle(0.002, -1, 1, 5, 1),     # falling
-    _idle(-0.010, 2, -1, 3, 3),    # falling
-]
 IDLE_KEYS = spaced_keys(IDLE_POSES)
-
-WALK_KEYS = {1 + 2 * i: _walk_phase("L", "R", i) for i in range(4)}
-WALK_KEYS.update({9 + 2 * i: _walk_phase("R", "L", i) for i in range(4)})
-
-RUN_KEYS = {1 + 2 * i: _run_phase("L", "R", i) for i in range(3)}
-RUN_KEYS.update({7 + 2 * i: _run_phase("R", "L", i) for i in range(3)})
 
 # --- JUMP (in place; player.gd moves the body). 12 calm key poses with small
 # pose deltas; held phases (rise, apex, fall) are driven by the game's physics.
@@ -256,49 +236,38 @@ GET_UP_POSES = [
 ]
 GET_UP_KEYS = spaced_keys(GET_UP_POSES)
 
-ACTION_KEYS = {"RIFTHOLLOW_CLIMB": CLIMB_KEYS, "RIFTHOLLOW_CLIMB_EXIT": CLIMB_EXIT_KEYS,
+def _planned_keys() -> dict:
+    """The planned locomotion (gaits.py: every clip in which the figure walks, sampled at its key-pose
+    times), keyed as it is: the body's travel is measured on these poses."""
+    specs = json.loads((HERE / "character.json").read_text())["animations"]
+    keys = {}
+    for name, clip in gaits.CLIPS.items():
+        if len(specs.get(name, {}).get("frame_durations_ms", [])) != len(clip.times):
+            raise ValueError(f"{name}: character.json is stale, run tools/blender_pixel/gait_specs.py rifthollow")
+        keys[specs[name]["action"]] = {frame: {**gaits.pose_at(name, t), "_fixed": True}
+                                       for frame, t in zip(specs[name]["sample_frames"], clip.times)}
+    return keys
+
+
+def travel(anim: str) -> list[list[float]]:
+    """Master metres the body moves from each key pose to the next, [forward, to its right], so the planted
+    foot stays where it stands (creature_motion.py -> motion.json travel_m)."""
+    return gaits.travel(anim)
+
+
+_KEYED = {"RIFTHOLLOW_CLIMB": CLIMB_KEYS, "RIFTHOLLOW_CLIMB_EXIT": CLIMB_EXIT_KEYS,
                "RIFTHOLLOW_LIE_DOWN": LIE_DOWN_KEYS, "RIFTHOLLOW_SLEEP": SLEEP_KEYS, "RIFTHOLLOW_GET_UP": GET_UP_KEYS,
-               "RIFTHOLLOW_IDLE": IDLE_KEYS, "RIFTHOLLOW_WALK": WALK_KEYS,
-               "RIFTHOLLOW_RUN": RUN_KEYS, "RIFTHOLLOW_JUMP": JUMP_KEYS, "RIFTHOLLOW_FALL": FALL_KEYS,
+               "RIFTHOLLOW_IDLE": IDLE_KEYS, "RIFTHOLLOW_JUMP": JUMP_KEYS, "RIFTHOLLOW_FALL": FALL_KEYS,
                "RIFTHOLLOW_SPRINT_JUMP": SPRINT_JUMP_KEYS,
                **actions_moves.KEYS, **actions_life.KEYS, **actions_sit.KEYS,
                **actions_body.KEYS}
+# The planned locomotion owns its actions; a keyed action of the same name would hide one.
+_PLANNED = _planned_keys()
+if set(_KEYED) & set(_PLANNED):
+    raise ValueError(f"keyed and planned actions clash: {sorted(set(_KEYED) & set(_PLANNED))}")
+ACTION_KEYS = {**_KEYED, **_PLANNED}
 
 CHANNELS = ("location", "rotation_euler", "scale")
-
-DEFAULT_STYLE = {"arms": 1.0, "arm_out": 0.0, "stride": 1.0, "body": 1.0, "squash": 1.0}
-
-
-def stylize(pose: dict, style: dict) -> dict:
-    """Exaggerate a key pose: limb angles, arm spread (negative space), stride, body, squash."""
-    out = {}
-    for bone, ch in pose.items():
-        ch = dict(ch)
-        if bone.startswith("UPPERARM"):
-            x, y, z = ch.get("rot", (0, 0, 0))
-            spread = style["arm_out"] if bone.endswith(".L") else -style["arm_out"]
-            # Clamped: raised arms (climbing, stretching) must not swing over the head.
-            # Raised arms go up sideways (z): past 90 deg forward (x) the side axis flips.
-            ch["rot"] = (max(-175.0, min(175.0, x * style["arms"])), y, max(-175.0, min(175.0, z * style["arms"] + spread)))
-        elif bone.startswith("FOREARM"):
-            x, y, z = ch.get("rot", (0, 0, 0))
-            ch["rot"] = (x * (1.0 + (style["arms"] - 1.0) * 0.5), y, z)
-        elif bone.startswith("IK_FOOT"):
-            lx, ly, lz = ch.get("loc", (0, 0, 0))
-            ch["loc"] = (lx, ly * style["stride"], lz * style["stride"])
-            if "rot" in ch:
-                rx, ry, rz = ch["rot"]
-                ch["rot"] = (rx * min(style["stride"], 1.5), ry, rz)
-        elif bone in ("SPINE", "CHEST", "HEAD", "NECK"):
-            ch["rot"] = tuple(a * style["body"] for a in ch.get("rot", (0, 0, 0)))
-        if bone == "COG":
-            lx, ly, lz = ch.get("loc", (0, 0, 0))
-            ch["loc"] = (lx * style["body"], ly * style["body"], lz)
-            if "scale" in ch:
-                ch["scale"] = tuple(1.0 + (v - 1.0) * style["squash"] for v in ch["scale"])
-        out[bone] = ch
-    return out
-
 
 def _set(pb, ch):
     pb.location = ch.get("loc", (0, 0, 0))
@@ -344,9 +313,21 @@ def build_action(rig, name: str, spec: dict, style: dict | None = None) -> bpy.t
     return action
 
 
+def _check_legs(rig) -> None:
+    """The leg measures the planned gaits rely on (pose_kit) against the rig as built."""
+    bones = rig.data.bones
+    measured = {"FOOT_OUT": bones["IK_FOOT.L"].head_local.x, "LEG": bones["THIGH.L"].length + bones["SHIN.L"].length,
+                "HIP_OUT": bones["THIGH.L"].head_local.x, "HIP_UP": bones["THIGH.L"].head_local.z,
+                "ANKLE_UP": bones["IK_FOOT.L"].head_local.z}
+    off = {name: round(value, 4) for name, value in measured.items() if abs(value - getattr(pose_kit, name)) > 5e-4}
+    if off:
+        raise ValueError(f"pose_kit leg measures differ from the rig: {off}")
+
+
 def build_all(rig, style: dict | None = None) -> list[str]:
     """style overrides every animation (comparison variants); otherwise each animation
     uses its own character.json "pose_style" (absent = neutral)."""
+    _check_legs(rig)
     char = json.loads((HERE / "character.json").read_text())
     return [build_action(rig, spec["action"], spec, style if style is not None else spec.get("pose_style")).name
             for spec in char["animations"].values()]

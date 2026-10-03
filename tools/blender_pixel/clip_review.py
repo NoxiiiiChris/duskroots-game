@@ -6,7 +6,7 @@ start -> walk -> walk stop), with a per-clip style choice the user copies back.
 
 review.json: {"styles": {"neutral": "build/sprites/rifthollow_style_neutral", ...},
               "context": "build/sprites/rifthollow_canon",
-              "groups": [{"title": "...", "clips": [{"clip": "turn", "label": "...", "sequence": "turn_left"}]}]}
+              "groups": [{"title": "...", "clips": [{"clip": "run_turn", "label": "...", "sequence": "run_turn"}]}]}
 Sheets are embedded as data URIs; sequences are defined in the page script (SEQUENCES).
 """
 from __future__ import annotations
@@ -99,12 +99,8 @@ function frames(src,name,d,style,only,rep=1){
   const s=src==="ctx"?DATA.context[name]:DATA.sheets[style][name];if(!s)return[];
   const out=[];for(let r=0;r<rep;r++)for(let f=0;f<s.n;f++){if(only&&!only.includes(f))continue;out.push({s,f,d:s.dirs.includes(d)?d:s.dirs[0],ms:s.ms[f]})}return out}
 const SEQUENCES={
- turn_left:(d,st)=>[...frames("ctx","idle",d,st,[0]),...[1,2,3].flatMap((k,i)=>frames("new","turn",rot(d,-k),st,[i%2])),...frames("ctx","idle",rot(d,4),st,[0,1,2])],
- turn_right:(d,st)=>[...frames("ctx","idle",d,st,[0]),...[1,2,3].flatMap((k,i)=>frames("new","turn",rot(d,k),st,[2+i%2])),...frames("ctx","idle",rot(d,4),st,[0,1,2])],
  run_turn:(d,st)=>[...frames("ctx","run",d,st,null,2),...frames("new","run_turn",rot(d,4),st),...frames("ctx","run",rot(d,4),st,null,2)],
- walk:(d,st)=>[...frames("ctx","idle",d,st,[0,1]),...frames("new","walk_start",d,st),...frames("ctx","walk",d,st,null,2),...frames("new","walk_stop",d,st),...frames("ctx","idle",d,st,[0,1])],
  run:(d,st)=>[...frames("ctx","idle",d,st,[0,1]),...frames("new","run_start",d,st),...frames("ctx","run",d,st,null,3),...frames("new","run_stop",d,st),...frames("ctx","idle",d,st,[0,1])],
- run_to_walk:(d,st)=>[...frames("ctx","run",d,st,null,2),...frames("new","run_to_walk",d,st),...frames("ctx","walk",d,st,null,2)],
  combo:(d,st)=>[...frames("ctx","idle",d,st,[0]),...frames("new","strike_right",d,st),...frames("new","strike_left",d,st),...frames("new","strike_right",d,st,[0,1,2,3]),...frames("ctx","idle",d,st,[0,1,2])],
  idle_variant:(d,st,c)=>[...frames("ctx","idle",d,st),...frames("new",c,d,st,null,c==="idle_shiver"?3:1),...frames("ctx","idle",d,st)],
  once:(d,st,c)=>[...frames("ctx","idle",d,st,[0,1]),...frames("new",c,d,st),...frames("ctx","idle",d,st,[0,1])],

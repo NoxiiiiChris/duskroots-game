@@ -12,20 +12,17 @@ const SPRITE_SHADER := preload("res://art/shaders/character/dr_character_sprite.
 const OCCLUDED_SHADER := preload("res://art/shaders/character/dr_character_occluded.gdshader")
 ## Body capsule radius (m); slime lunges measure their contact against it.
 const BODY_RADIUS := 0.32
+## The weight a foot sets down with (Footfalls: 1 is the Rifthollow).
+const FOOT_WEIGHT := 1.0
 const SPRITE_DEPTH_RADIUS := BODY_RADIUS
 ## Farthest drop the ground blob shadow follows (m).
 const SHADOW_REACH := 6.0
 const CHARACTER_ID := "rifthollow"
-## Ground speeds (m/s). Chosen with the clips so the feet never slide: the
-## walk cycle covers WALK_CYCLE_METRES per loop, so it plays at about 2x
-## (user decision 2026-09-23: calmer, grounded movement).
+## Ground speeds (m/s; user decision 2026-09-23: calmer, grounded movement).
+## The planned gaits are built for them (gaits.py): the figure's poses
+## advance with the way the body covers (PlayerStride).
 const WALK_SPEED := 1.9
 const RUN_SPEED := 3.9
-const WALK_ANIMATION_RATE := 1.0
-## Ground distance one full loop of each clip shows (two steps); fallbacks of
-## the registry values (godot_export.py) at the VISUAL_LOGICAL_HEIGHT frame.
-const WALK_CYCLE_METRES := 0.707
-const RUN_CYCLE_METRES := 0.903
 ## Speed changes ease in and out instead of snapping (m/s per second).
 const ACCELERATION := 14.0
 const DECELERATION := 20.0
@@ -43,17 +40,17 @@ const JUMP_COOLDOWN := 0.15
 ## Frame layout of jump clips without registry "clip_phases": 0-3 timed take-off,
 ## 4 held while rising, 5 held while falling, 6-7 landing (the original contract).
 const LEGACY_JUMP_PHASES := {"takeoff":[0,3],"rise_hold":4,"fall_hold":5,"landing":[6,7]}
-## Terrain steps up to this height are climbed without a ramp (0.5 m steps by
-## walking; 1.0 m ledges from a jump). Cliff rails stay out of reach.
-## Walking never plays faster than this (pixel-art cadence, 8-12 fps); the
-## feet may glide a little. Running stays coupled to its ground speed so the
-## feet stay planted (user decision 2026-09-25).
-const MAX_LOCOMOTION_FPS := 12.0
-const FPS_CAPPED_LOCOMOTION := ["walk","wade","trudge"]
-## Looping gaits whose step phase carries over when the gait changes.
-const LOCOMOTION_STATES := ["walk","run","wade","trudge","swim"]
+## Sprinting shows the run once the body is this much faster than a walk
+## (and from a stand, and for as long as the run is shown).
+const RUN_FROM_PACE := 1.15
 ## No sitting down in water.
 const NO_SIT_GAITS := ["swim"]
+## Gaits in which the feet touch no ground.
+const NO_FEET_GAITS := ["swim"]
+## How far off the ground the feet count while the body is in the air (m).
+const AIR_FEET_LIFT := 1.0
+## Terrain steps up to this height are climbed without a ramp (0.5 m steps by
+## walking; 1.0 m ledges from a jump). Cliff rails stay out of reach.
 const STEP_UP := 0.55
 ## A step is hopped, not teleported: the hop clears the step by this margin (m).
 const STEP_HOP_CLEARANCE := 0.12
@@ -119,8 +116,11 @@ var strike: PlayerStrike
 ## Read by the animals (a strike startles them).
 var attack_active: bool:
 	get: return strike!=null and strike.active
-## Presentation layers: turn steps, transitions, idle variants and gestures;
+## Presentation layers: the planned gaits (walking, turning, starting and
+## stopping) with each foot's own ground contact; idle variants and gestures;
 ## the sit variants; death and respawn.
+var stride: PlayerStride
+var feet: ActorFeet
 var clips: PlayerClips
 var seat: PlayerSeat
 var fate: PlayerFate
@@ -171,6 +171,9 @@ var rift_light: OmniLight3D
 var glow_elapsed := 0.0
 var glow_pulse := 1.0
 var visual_assets_ready := false
+# The feet were off the ground last step (they set down again without a footfall).
+var _feet_lifted := true
+static var _frames: SpriteFrames
 var _asset_error_reported := false
 # Development override so the animation lab can inspect the night glow at any
 # hour. Negative means "off"; the atmosphere keeps full authority.
@@ -210,7 +213,7 @@ func _ready() -> void:
 	rift_light.visible = false
 	add_child(rift_light)
 	visual = AnimatedSprite3D.new()
-	visual.sprite_frames = build_sprite_frames()
+	visual.sprite_frames = shared_sprite_frames()
 	visual_assets_ready = has_required_visual_assets()
 	if visual_assets_ready:
 		visual.animation = "idle_south"
@@ -237,6 +240,14 @@ func _ready() -> void:
 	add_child(contact_shadow)
 	build_white_glow_overlay()
 	visual.animation_finished.connect(_on_animation_finished)
+	stride = PlayerStride.new(self,AssetCatalog.motion("characters",CHARACTER_ID))
+	if stride.walks_planned():
+		# Each foot lands by itself (the print, the dust, the step); the
+		# body's shadow and its push in the cover cover both feet.
+		feet = ActorFeet.new()
+		add_child(feet)
+		feet.configure((stride.runtime.rest_feet_m as Array).size(),float(stride.runtime.foot_radius_m),FOOT_WEIGHT,Vector2.ZERO,float(stride.runtime.footfall_surface_db),false)
+		feet.planted_m = float(stride.runtime.foot_planted_m)
 	clips = PlayerClips.new(self,CHARACTER_ID)
 	strike = PlayerStrike.new(self,CHARACTER_ID)
 	fate = PlayerFate.new(self)
@@ -505,8 +516,12 @@ func set_night_preview(value: float) -> void:
 	night_preview = value
 	set_night_glow_factor(night_glow_factor)
 
-func build_sprite_frames() -> SpriteFrames:
-	return AssetCatalog.sprite_frames("characters",CHARACTER_ID)
+## The figure's frames, built once and shared by every player instance (the
+## sprite, its see-through outline and its glow read them; nothing changes
+## them once built). The App builds them while the title shows.
+static func shared_sprite_frames() -> SpriteFrames:
+	if _frames==null: _frames = AssetCatalog.sprite_frames("characters",CHARACTER_ID)
+	return _frames
 
 func play_tool_action(verb: String = "hoe") -> void:
 	if showcase_active or jump_active or jump_landing or attack_active:
@@ -773,51 +788,6 @@ func facing_for_input(input: Vector2) -> String:
 func facing_for_world_direction(world_direction: Vector3) -> String:
 	return OctantFacing.from_world(world_direction,facing)
 
-## Playback rate that keeps the feet planted: ground speed divided by the
-## speed the current clip shows at 1x (its cycle distance over its duration).
-func locomotion_speed_scale(horizontal_speed: float) -> float:
-	var shown := PlayerClips.state_of(str(visual.animation)) if visual!=null else "walk"
-	var state := shown if shown in LOCOMOTION_STATES else "walk"
-	var cap := max_locomotion_rate(state) if state in FPS_CAPPED_LOCOMOTION else 3.0
-	return clampf(horizontal_speed/cycle_speed(state),0.3,cap)
-
-## Playback multiplier at which the clip reaches MAX_LOCOMOTION_FPS.
-func max_locomotion_rate(state: String) -> float:
-	var clip := directional_animation(state)
-	if visual==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(clip):
-		return 3.0
-	var frames := visual.sprite_frames.get_frame_count(clip)
-	var seconds := 0.0
-	for index in range(frames):
-		seconds += clip_frame_seconds(clip,index)
-	return MAX_LOCOMOTION_FPS*seconds/maxf(1.0,float(frames))
-
-## Ground speed a locomotion clip shows at 1x playback (m/s).
-func cycle_speed(state: String) -> float:
-	var metres := AssetCatalog.locomotion_speed("characters",CHARACTER_ID,state+"CycleMetres",RUN_CYCLE_METRES if state=="run" else WALK_CYCLE_METRES)
-	var clip := directional_animation(state)
-	if visual==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(clip):
-		return metres/0.8
-	var seconds := 0.0
-	var fps := maxf(1.0,visual.sprite_frames.get_animation_speed(clip))
-	for index in range(visual.sprite_frames.get_frame_count(clip)):
-		seconds += visual.sprite_frames.get_frame_duration(clip,index)/fps
-	return metres/maxf(0.05,seconds)
-
-func play_locomotion(clip: String) -> void:
-	if visual.animation==clip and visual.is_playing():
-		return
-	var previous := str(visual.animation)
-	var preserve_phase := PlayerClips.state_of(previous) in LOCOMOTION_STATES and visual.sprite_frames.has_animation(previous)
-	# The step phase carries over proportionally, so walk and run clips may differ in length.
-	var old_count := visual.sprite_frames.get_frame_count(previous) if preserve_phase else 0
-	var phase := (float(visual.frame)+visual.frame_progress)/float(old_count) if old_count>0 else 0.0
-	visual.play(clip)
-	if preserve_phase:
-		var new_count := visual.sprite_frames.get_frame_count(clip)
-		var position_in_cycle := phase*float(new_count)
-		visual.set_frame_and_progress(int(position_in_cycle)%new_count,position_in_cycle-floorf(position_in_cycle))
-
 # Accepts a direction, never an externally supplied position/result.
 func movement_vector(direction: Vector2, running: bool) -> Vector3:
 	var limited := direction.limit_length(1.0)
@@ -865,9 +835,6 @@ func walk_speed() -> float:
 
 func run_speed() -> float:
 	return AssetCatalog.locomotion_speed("characters",CHARACTER_ID,"runSpeed",RUN_SPEED)
-
-func walk_animation_rate() -> float:
-	return AssetCatalog.locomotion_speed("characters",CHARACTER_ID,"walkAnimationRate",WALK_ANIMATION_RATE)
 
 func idle_breath_scale(elapsed: float) -> Vector3:
 	var breath := maxf(0.0,sin(elapsed*TAU*IDLE_BREATH_CYCLES_PER_SECOND))
@@ -945,6 +912,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= GRAVITY * delta
 	var horizontal := Vector3(velocity.x,0.0,velocity.z)
+	var before := global_position
 	move_and_slide()
 	_update_wedged()
 	if grounded() and not jump_active and not step_hop_active:
@@ -999,24 +967,29 @@ func _physics_process(delta: float) -> void:
 		pass   # the strike clip plays out (PlayerStrike ends it)
 	elif status.staggered and play_directional_state("stagger",1.0):
 		pass   # stunned: the stagger loop (StatusFeedback circles the stars)
-	elif not action_locked and moving:
-		# Run clip only once the body is actually faster than a walk.
-		var fast := sprinting() and Vector2(actual.x,actual.z).length()>walk_speed()*1.15
-		var gait_clip := clips.gait_state(gait,fast)
-		if not clips.present(gait_clip,delta):
-			play_locomotion(directional_animation(gait_clip))
-			visual.speed_scale = locomotion_speed_scale(Vector2(actual.x,actual.z).length())
 	elif not action_locked:
-		var idle_state := clips.idle_state(gait)
-		if not clips.present(idle_state,delta):
-			var idle_animation := directional_animation(idle_state)
-			if visual.animation!=idle_animation or not visual.is_playing():
-				visual.play(idle_animation)
+		# The gait under the feet while the key is held and the body moves. A
+		# sprint out of a walk shows the run only once the body is actually
+		# faster than a walk; a reversal or a slowed body keeps the run.
+		var pace := Vector2(actual.x,actual.z).length()
+		var fast := sprinting() and (pace>walk_speed()*RUN_FROM_PACE or stride.state()!="walk")
+		var role := clips.gait_state(gait,fast) if moving and move_input else ""
+		var walking := stride.walk(delta,global_position-before,role,facing,pace)
+		var state: String = stride.state() if walking else (role if not role.is_empty() else clips.idle_state(gait))
+		# An overlay (a gesture, an idle variant) shows over the figure's gait or stance.
+		if not clips.present(state,delta) and not walking:
+			var animation := directional_animation(state)
+			if visual.animation!=animation or not visual.is_playing():
+				visual.play(animation)
 			visual.speed_scale = 1.0
 	apply_idle_breathing(delta,not action_locked and not moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not step_hop_active and not step_land_active and not sitting and not showcase_active)
 	visual.rotation = Vector3.ZERO
-	# The edge sit moves the figure onto the lip; swimming floats it at the surface.
-	visual.position = seat.offset if sitting else clips.update_float()
+	# The edge sit moves the figure onto the lip; swimming floats it at the
+	# surface; a pose-locked stride stands where its pose began.
+	visual.position = seat.offset if sitting else clips.update_float()+stride.offset()
+	contact_shadow.position.x = visual.position.x
+	contact_shadow.position.z = visual.position.z
+	_place_feet()
 	sync_occlusion()
 	occluded_outline.flip_h = false
 	occluded_outline.rotation = Vector3.ZERO
@@ -1024,6 +997,22 @@ func _physics_process(delta: float) -> void:
 	occluded_outline.position = visual.position
 	if glow_overlay!=null:
 		sync_white_glow_geometry()
+
+## The feet where the pose shown has them: each sets down by itself (its
+## print, its dust or splash, the surface's step). In the air, seated or
+## afloat they touch nothing, and they come back down without a footfall
+## (the landing has its own sound, FootstepDust).
+func _place_feet() -> void:
+	if feet==null: return
+	var airborne := not grounded() or jump_active or step_hop_active
+	var standing := visual.visible and not sitting and not gait in NO_FEET_GAITS
+	var heading := CardinalFacing.screen_to_world(OctantFacing.screen_vector(stride.shown_facing))
+	feet.place(stride.foot_spots(),_floor_y,heading,standing,_feet_lifted,AIR_FEET_LIFT if airborne else 0.0)
+	_feet_lifted = airborne or not standing
+
+## The ground under a foot: the floor the body stands on (the feet are a step apart at most).
+func _floor_y(_x: float, _z: float) -> float:
+	return global_position.y
 
 func jump_phases() -> Dictionary:
 	var phases := AssetCatalog.clip_phases("characters",CHARACTER_ID,jump_state)

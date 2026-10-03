@@ -1,5 +1,52 @@
 # Development log
 
+## 2026-10-03 — Locomotion rework: Rifthollow
+
+Branch `claude/practical-vaughan-4f0ada`, built 2026-10-02/03; approved by the
+user 2026-10-03, merge into main pending the user's OK. Second figure of the
+locomotion rework package (after the Moosling); the player's character now
+meets the locomotion quality rule. Next: the Fadenfuchs, in a fresh session.
+
+- User decisions: paces stay (walk 1.9, run 3.9 m/s; physics, movement and
+  input untouched). The legs are short (hip to ankle 0.36 game m): every
+  planned gait strikes at most 0.125 master m ahead of the rest spot and the
+  hips drop until each leg reaches its foot (no true walk at 1.9 m/s, a float
+  of about 50 ms between two steps). Picked in the game, losers deleted: walk 4
+  poses (over 6), run 4 poses (over 6), trudge follows the walk, wade 6 poses,
+  the figure steps with each pose (over gliding), turns of 90 degrees or more
+  are a hop (over step turns). Stops out of every loop pose, turns by an octant
+  out of every loop pose (the way turns at once, the body yaw follows until the
+  next strike), 24 gait-change clips (all ordered pairs of walk, run, wade,
+  trudge), the approved sprint skids `run_stop` and `run_turn` unchanged, a
+  step sound and print, dust and splash at every foot's strike.
+- Pipeline: `creature_gait.py` gained `settle`, `veer` and the `way`/`seconds`
+  parameters (the Moosling's planned poses byte-identical); new
+  `characters/rifthollow/gaits.py`; `pose_kit.py` holds the pure pose helpers;
+  `creature_motion.py` resets the rig before measuring each clip;
+  `godot_export.py` exports the planned clips and `motion.json`;
+  `character.json` gained `game_frame_metres`, `rig_setup.legs` and `runtime`;
+  `gait_review.py` builds the player's page. Replaced keyed clips deleted with
+  their pose code: walk, run, wade, trudge, walk_start, walk_stop, run_start,
+  run_to_walk, turn.
+- Runtime v2: 65 planned clips, 104 poses, 2048 frames, 824 directional clips
+  (`SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` 1536); v1 removed from the repo.
+- Game: new `PlayerStride` (advances poses by the body's way; turns,
+  transitions and the stall tracking moved here from `PlayerClips`, which keeps
+  the overlays), `ActorFeet` on the player, shared player frames warmed up
+  while the title shows, `FootstepDust` keeps landings, water entry, idle
+  ripples and swim strokes; removed `MAX_LOCOMOTION_FPS`,
+  `FPS_CAPPED_LOCOMOTION`, `LOCOMOTION_STATES`, the cycle-metres playback and
+  the registry's walk, run, wade and trudge cycle metres and
+  `walkAnimationRate`.
+- Validated: in the game a standing foot stays within 4 mm walking straight, in
+  stops, turns on the spot and the hop; 29 mm per step on diagonals; at most
+  50 mm in a 45 degree turn; wading seen in the generated world; 42 approved
+  keyed clips bit-identical to v1; prop stage identical to the baseline (night:
+  only the player's glow). Details in
+  `Project_Knowledge/project-state/06-validation-status.md`.
+- Open: the merge into main; the Fadenfuchs next; trudging not seen in the game
+  yet; known limits: a standing foot moves 29 mm per step on diagonals.
+
 ## 2026-10-02 — Locomotion rework: foundation and Moosling
 
 Branch `claude/charming-yalow-d31da3`, commit `76d1353b`; approved by the user

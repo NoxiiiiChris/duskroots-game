@@ -180,6 +180,9 @@ func _ready() -> void:
 		if argument.begins_with("--stage="): developer_stage = argument.trim_prefix("--stage=")
 	show_menu()
 	music.play_title()
+	# The player's frames load while the title shows (about a second, once
+	# for every world opened later), not inside a world's start.
+	get_tree().process_frame.connect(Player.shared_sprite_frames,CONNECT_ONE_SHOT)
 	if "--play" in OS.get_cmdline_user_args():
 		begin()
 	if "--capture" in OS.get_cmdline_user_args():

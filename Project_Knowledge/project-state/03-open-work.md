@@ -1,4 +1,4 @@
-# Open work — 2026-10-01
+# Open work — 2026-10-03
 
 The ordered plan with status, exit criteria and the open questions per phase
 is the roadmap [alpha-plan.md](../../Documentation/alpha-plan.md) (the user's
@@ -40,13 +40,20 @@ what is open right now.
   (2026-10-02); all three are merged into main 2026-10-02. Locomotion rework package (user 2026-10-02) in progress, worked figure
   by figure, each figure in its own session with its own questions, review and
   approval: the shared foundation and the Moosling are done and approved
-  2026-10-02 (`76d1353b`, branch `claude/charming-yalow-d31da3`); open, in this
-  order: Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime
-  (per figure the user is asked how the rule reads for it); known limits: a
+  2026-10-02 (`76d1353b`, branch `claude/charming-yalow-d31da3`); the
+  Rifthollow is done and approved 2026-10-03 on branch
+  `claude/practical-vaughan-4f0ada`, its merge into main awaits the user's OK;
+  open, in this order: Fadenfuchs (next, in a fresh session), Kiesel-Molch,
+  Glutkäfer, Eisschnepfe, Slime (per figure the user is asked how the rule
+  reads for it); known limits: a
   gait pair without its own change clip goes through stop and start (Moosling:
   trot to flee), a way less than about 30 degrees off the facing does not
   curve, the mobs not reworked yet keep their per-direction pivot until their
-  turn. Every future mob, character and Ancient is built to the locomotion quality rule and the world contact rule
+  turn; Rifthollow: trudging was not seen in the game (the snow did not load
+  in time on the busy machine; its clips pass every plan check), a standing
+  foot moves 29 mm per step on diagonals (sprites rendered at 25 degrees, the
+  physics walks the true diagonal), no true walk at 1.9 m/s (a float of about
+  50 ms between two steps, the legs are short). Every future mob, character and Ancient is built to the locomotion quality rule and the world contact rule
   from its first version
   ([creatures.md §8.2](../../Documentation/plan/creatures.md)).
   Open points of WP2 (known limits): ponds slow a body but do not count as
