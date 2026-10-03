@@ -1,4 +1,4 @@
-# Current state — 2026-10-01
+# Current state — 2026-10-02
 
 The binding plan is the roadmap
 [alpha-plan.md](../../Documentation/alpha-plan.md), restructured with the user
@@ -112,6 +112,26 @@ target Spring 2027), then the only performance test, then the alpha release
     Glutkäfer, Eisschnepfe and Slime do not meet the rule yet
     ([docs/pipeline/README.md](../../docs/pipeline/README.md) "Planned
     locomotion").
+- Gaiathyr, the second Ancient: phase 1 (Blender master, clips, FX layer,
+  pixel look, review page) is built on branch `claude/amazing-neumann-ff3c25`
+  (2026-10-02) and awaits the user's review; not merged, not in the game. The
+  source model is a colossus on fists and feet and stays two-armed as
+  delivered (user 2026-10-02; the briefing's four-armed rig does not apply).
+  Own rig with all four limbs on IK (a free arm is authored as joint angles
+  through the new `creature_limbs.py`), 39 clips (882 poses) at the world's
+  100 ms beat with gaits planned by `creature_gait.py` (four-beat slow stride,
+  walk and march, a gallop for the charge, starts, stops, turns of 45 and 90
+  degrees), the FX layer (basalt columns, crystal shards, boulder, rock shell
+  slabs, modelled angular dust clouds in the ground's colours; no polygon
+  limit for effects since 2026-10-02) and the C+ look; 6 m to the crystal tip,
+  sprite density 0.030. Shared code lifted out of Sylvaroth's modules:
+  `clip_motion.py`, `creature_limbs.py`; Sylvaroth and the Moosling are
+  unchanged (checked, see [06-validation-status.md](06-validation-status.md)).
+  Open: the user's review of the clips, the start and stop lengths to confirm,
+  the merge, then phase 2 in its own session (runtime export, `AncientActor`
+  on the test stage, ground contact, blows with test values, sounds)
+  ([docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-built-2026-10-02-review-pending),
+  [plan §14.7](../../Documentation/plan/ancients.md)).
 - In progress: A4.8 depth, water and caves (the former A4.6 is its part 4),
   branch `claude/jovial-lamarr-218ce6`.
 - Next: A4.9, the rest of the magic and ash biomes (mockups first).

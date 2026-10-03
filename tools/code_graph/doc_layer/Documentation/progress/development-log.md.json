@@ -1,640 +1,1318 @@
 {
  "source": "Documentation/progress/development-log.md",
- "sha256": "7152d37ca2dd250d549fa2f80577eac72b99aacdde30bc5014466310c0e7566b",
- "summary": "Reverse-chronological development log; the current entries (2026-09-29 to 2026-10-02) record the locomotion rework, Rifthollow clip packages, terrain and roadmap decisions, while the older Codex-era R0-R4 and Sprite-Fusion entries are historical.",
+ "sha256": "c88c09ee1b8f0af487014c0d1445e210a32750a6091aebd9da821f13a36016ec",
+ "summary": "Reverse-chronological development log: the current entries (2026-09-30 to 2026-10-02) record Gaiathyr phase 1, the locomotion rework, the plan restructure and archive, Rifthollow clips, A4.7 terrain and the performance deferral; entries before 2026-09-24 are mostly retired Codex-era R0-R4 and Sprite-Fusion history.",
  "nodes": [
   {
-   "label": "Locomotion rework package",
-   "kind": "phase",
+   "label": "Gaiathyr",
+   "kind": "entity",
    "line": 3,
-   "note": "Work package (approved 2026-10-02) reworking Rifthollow, Slime, Moosling, Fadenfuchs, Glutkäfer, Eisschnepfe and Kiesel-Molch figure by figure, each in its own session."
+   "note": "Second Ancient. Phase 1 (Blender master, clips, FX layer, pixel look, review page) built 2026-10-02 on branch claude/amazing-neumann-ff3c25, not merged, awaits the user's review; not in the game."
   },
   {
-   "label": "Locomotion rework order: Moosling, Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime",
+   "label": "Gaiathyr stays two-armed as delivered",
    "kind": "decision",
-   "line": 9,
-   "note": "Shared foundation + Moosling done; then Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime (open)."
+   "line": 11,
+   "note": "The source GLB is a colossus on fists and feet (two huge arms, two short pillar legs, no lower utility arms); the user decided it stays two-armed, so the briefing's four-armed rig does not apply (2026-10-02)."
   },
   {
-   "label": "Step planner and gait foundation",
-   "kind": "tool",
+   "label": "Gaiathyr: 6 m knuckle-walker with four-beat footfall",
+   "kind": "decision",
    "line": 12,
-   "note": "creature_gait.py plans gaits as functions of time with planted feet by construction and self-checks; gait_specs.py, creature_export.py schema 2 with motion data (feet_m, travel_m), gait_review.py browser review page."
+   "note": "6 m to the crystal tip, sprite density 0.030, look C+; four ground contacts, four-beat footfall (slow 0.45, walk 0.9, march 1.8 m/s), gallop 4.2 m/s; amber glow; every clip at the 100 ms world beat from the start."
   },
   {
-   "label": "Locomotion rework user decisions for all figures",
+   "label": "FX polygon limit lifted for new Blender-rendered effects",
    "kind": "decision",
    "line": 18,
-   "note": "Start/stop clips, gait-change and curve clips to both sides, standing turns in 45 degree steps, facing changes only at a foot's strike, body steps on with each pose, one pivot per figure, compare page plus stride strips review, losers of open choices deleted."
+   "note": "User decision: Blender-rendered effects have no polygon limit but are built efficiently; replaces the 5-10k triangles per effect group of 2026-09-30 for new work. Sylvaroth keeps his budget in his character.json."
   },
   {
-   "label": "Both planted-feet variants for the Rifthollow behind a developer switch",
-   "kind": "decision",
+   "label": "Gaiathyr master and 39 clips",
+   "kind": "asset",
    "line": 22,
-   "note": "User decision for the Rifthollow rework: both planted-feet variants stay available behind a developer switch."
+   "note": "Own rig with all four limbs on IK (fists are ground contacts like the feet); 39 clips / 882 poses incl. gaits with starts and stops, 45 and 90 degree turns, emerge, submerge, stagger, slam, fist combo, boulder throw, crystal volley."
   },
   {
-   "label": "Moosling",
+   "label": "Shared Blender clip tooling: clip_motion and creature_limbs",
+   "kind": "tool",
+   "line": 30,
+   "note": "New clip_motion.py (curves, FX motions, pose merging, lifted out of Sylvaroth's modules, which import it) and creature_limbs.py (limbs on IK controls swung free, with a reach check); creature_gait.py gains clip_faults, step_turn groups, rounds, stop(cycles=), start(join=True)."
+  },
+  {
+   "label": "Gaiathyr start and stop lengths to confirm",
+   "kind": "open_question",
+   "line": 41,
+   "note": "Open: the user's review of the clips and the start and stop lengths; the 1.0 to 1.5 s first proposed is not reachable for the slow stride and the walk. Then the merge."
+  },
+  {
+   "label": "Gaiathyr phase 2",
+   "kind": "phase",
+   "line": 43,
+   "note": "Own session after the review and merge: runtime export, AncientActor on the test stage, ground contact, blows with test values, sounds."
+  },
+  {
+   "label": "Sylvaroth",
    "kind": "entity",
-   "line": 24,
-   "note": "Moosling v4 replaced v3: four gaits at the old speeds, 6-pose waddle, step sound every 0.3 m, hop turn when in a hurry, companion distances 3.2 / 2.0 / 4.5 m, 48 planned locomotion clips; near lava it only waddles and stops at the edge."
+   "line": 20,
+   "note": "Ancient. Keeps his FX budget in his character.json; his rebuilt master and keys stay identical after Gaiathyr's shared code (2026-10-02)."
   },
   {
    "label": "Rifthollow",
    "kind": "entity",
-   "line": 9,
-   "note": "Player character; next figure of the locomotion rework."
+   "line": 51,
+   "note": "Binding player character. Locomotion rework open: next figure after the Moosling, in its own session; its movement clips and animation package are merged into main."
   },
   {
-   "label": "Gait rework known limits",
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 51,
+   "note": "Mob. Locomotion reworked as v4 (done, approved 2026-10-02)."
+  },
+  {
+   "label": "Fadenfuchs",
+   "kind": "entity",
+   "line": 53,
+   "note": "Mob. Locomotion rework open: second in the order, after the Rifthollow."
+  },
+  {
+   "label": "Kiesel-Molch",
+   "kind": "entity",
+   "line": 54,
+   "note": "Mob. Locomotion rework open: third in the order."
+  },
+  {
+   "label": "Glutkäfer",
+   "kind": "entity",
+   "line": 54,
+   "note": "Mob. Locomotion rework open: fourth in the order."
+  },
+  {
+   "label": "Eisschnepfe",
+   "kind": "entity",
+   "line": 54,
+   "note": "Mob. Locomotion rework open: fifth in the order."
+  },
+  {
+   "label": "Slime",
+   "kind": "entity",
+   "line": 54,
+   "note": "Mob. Locomotion rework open: last in the order."
+  },
+  {
+   "label": "Locomotion rework package",
+   "kind": "phase",
+   "line": 50,
+   "note": "Worked figure by figure, each in its own session with its own questions, review and approval (2026-10-02). Order: shared foundation + Moosling (done), then Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime (open)."
+  },
+  {
+   "label": "Step planner and gait foundation",
+   "kind": "system",
+   "line": 56,
+   "note": "creature_gait.py step planner (gaits as functions of time, planted feet by construction), gait_specs.py, creature_export.py schema 2 with motion data (feet_m, travel_m, gait table), gait_review.py; in the game GaitMotion, GaitWalker, ActorFeet, ActorContact.lava_ahead."
+  },
+  {
+   "label": "Locomotion clips for every figure: starts, stops, gait changes, curves, 45-degree turns",
+   "kind": "decision",
+   "line": 62,
+   "note": "User decision for all figures (2026-10-02): start and stop clips, gait-change and curve clips to both sides, standing turns in 45 degree steps."
+  },
+  {
+   "label": "Facing changes only at a foot's strike; the body steps on with each pose",
+   "kind": "decision",
+   "line": 63,
+   "note": "User decision for all figures (2026-10-02)."
+  },
+  {
+   "label": "One pivot per figure",
+   "kind": "decision",
+   "line": 64,
+   "note": "Listed among the user decisions for all figures (2026-10-02); mobs not yet reworked keep their per-direction pivot until their turn."
+  },
+  {
+   "label": "Open choices switchable, losers deleted; review by compare page plus stride strips",
+   "kind": "decision",
+   "line": 65,
+   "note": "User decision for all figures (2026-10-02)."
+  },
+  {
+   "label": "Step sound of small mobs per figure",
+   "kind": "decision",
+   "line": 66,
+   "note": "User decision for all figures (2026-10-02): the step sound of small mobs is chosen per figure."
+  },
+  {
+   "label": "Rifthollow planted-feet variants behind a developer switch",
+   "kind": "decision",
+   "line": 66,
+   "note": "Both planted-feet variants for the Rifthollow are kept behind a developer switch (user decision 2026-10-02)."
+  },
+  {
+   "label": "Moosling v4",
+   "kind": "asset",
+   "line": 68,
+   "note": "v3 removed, backups in ~/Desktop/Duskroot_Archive/. Four gaits at the old speeds, 6-pose waddle, step sound every 0.3 m, hop turn when in a hurry, new companion distances (3.2 / 2.0 / 4.5 m), 48 planned locomotion clips."
+  },
+  {
+   "label": "Moosling near lava only waddles and stops at the edge",
+   "kind": "decision",
+   "line": 71,
+   "note": "Near lava the Moosling only waddles and stops at the edge (v4, 2026-10-02)."
+  },
+  {
+   "label": "Known limits of the locomotion rework",
    "kind": "open_question",
-   "line": 32,
-   "note": "A gait pair without its own change clip goes through stop and start (Moosling: trot to flee); a way under about 30 degrees off the facing does not curve; unreworked mobs keep their per-direction pivot until their turn."
+   "line": 76,
+   "note": "Listed as open: a gait pair without its own change clip goes through stop and start (Moosling: trot to flee); a way less than about 30 degrees off the facing does not curve; mobs not yet reworked keep their per-direction pivot."
   },
   {
    "label": "Codex-era documents archived 2026-09-30",
    "kind": "decision",
-   "line": 37,
-   "note": "Architecture v2 matrix, Codex-era logs, R0-R4 evidence, Codex prompts, test strategy and per-domain milestones moved to archive/ with banners; project-state pages 01,02,04,05,07,08 moved to history/2026-09-23/."
+   "line": 85,
+   "note": "User decision after the first move of eleven retired documents: Architecture v2 matrix, Codex-era changelog, milestone, validation and handoff logs, R0-R4 evidence, milestones.md files moved to archive/; project-state pages 01, 02, 04, 05, 07, 08 to history/2026-09-23, with banners."
+  },
+  {
+   "label": "asset-pipeline folder stays because the registry is read at runtime",
+   "kind": "decision",
+   "line": 96,
+   "note": "asset-pipeline/ stays in place because the registry is still read at runtime (user decisions 2026-09-30)."
+  },
+  {
+   "label": "Master prompt, technical design paper and AI development contract kept with a precedence banner",
+   "kind": "decision",
+   "line": 97,
+   "note": "User: these three Codex-era documents are kept, not archived, and carry a precedence banner."
   },
   {
    "label": "Godot licence and third-party notices ship with every exported build",
    "kind": "rule",
-   "line": 55,
-   "note": "Carried over from the archive (user 2026-09-30) as an A9 exit criterion in the roadmap."
+   "line": 99,
+   "note": "User, carried over from the archive: the Godot licence and third-party notices ship with every exported build; an A9 exit criterion in the roadmap."
   },
   {
-   "label": "Roadmap generated from roadmap.json, never edited by hand",
+   "label": "Engineering never rules carried into AGENTS.md",
+   "kind": "rule",
+   "line": 101,
+   "note": "Carried over from the archive (user, 2026-09-30): the engineering 'never' rules on saves and approved assets, float32 world addresses and topology rerolls are in AGENTS.md."
+  },
+  {
+   "label": "Roadmap generated from roadmap.json",
    "kind": "decision",
-   "line": 66,
-   "note": "Documentation/alpha-plan.md is generated from Documentation/roadmap/roadmap.json by tools/roadmap/build_roadmap.py (--check runs in tools/check.py); decisions live in Documentation/plan/*.md (user 2026-09-30)."
+   "line": 110,
+   "note": "The single-file alpha plan became the roadmap Documentation/alpha-plan.md, generated from Documentation/roadmap/roadmap.json by tools/roadmap/build_roadmap.py (--check runs in tools/check.py); decisions and specifications moved to Documentation/plan/*.md (2026-09-30)."
   },
   {
    "label": "Desktop roadmap page keeps the user's notes",
    "kind": "feature",
-   "line": 72,
-   "note": "~/Desktop/Duskroot-Roadmap.html shows the roadmap and stores the user's notes in the file; --notes prints them; it refuses to save over a newer rebuild."
+   "line": 116,
+   "note": "~/Desktop/Duskroot-Roadmap.html shows the roadmap to the user and keeps the user's notes saved in the file itself; --notes prints them; it refuses to save over a newer rebuild (build stamp) and shows notes whose stage, phase or track is gone."
   },
   {
-   "label": "Roadmap phase order after A4.7",
+   "label": "Roadmap order after A4.7",
    "kind": "decision",
-   "line": 74,
-   "note": "A4.8 (with former A4.6 caves as part 4), A4.9 magic and ash, A5, A5.5, A6, A7, A7.5, A8.5 visual finish, A9 closed Playtest (Spring 2027), final performance test, alpha release (Steam Playtest app)."
+   "line": 118,
+   "note": "A4.8 (with the former A4.6 caves as part 4), A4.9 magic and ash, A5, A5.5, A6, A7, A7.5, A8.5 visual finish, A9 closed Playtest (private builds, Spring 2027), the final performance test, the alpha release; the tracks run as lanes (user, 2026-09-30)."
   },
   {
    "label": "Resonance system and avatars follow the alpha release",
    "kind": "decision",
-   "line": 77,
-   "note": "Decided with the plan restructure 2026-09-30; the tracks run as lanes."
+   "line": 121,
+   "note": "The resonance system and the avatars follow the alpha release (user, 2026-09-30)."
+  },
+  {
+   "label": "M0-M8 milestone labels no longer used",
+   "kind": "decision",
+   "line": 125,
+   "note": "Part of the 2026-09-30 clean-up: M0-M8 is no longer used."
   },
   {
    "label": "Phase A4.7",
    "kind": "phase",
-   "line": 170,
-   "note": "Terrain v6, merged into main 2026-09-30 (c68c8cdc) and closed by the user."
+   "line": 214,
+   "note": "Terrain v6 (mountains, ledges, landmarks, connected water, stone moss, water rework). Merged into main 2026-09-30 (c68c8cdc) and closed by the user; its phase-end check read 18-21 ms per frame, performance then deferred."
   },
   {
    "label": "Phase A4.8",
    "kind": "phase",
-   "line": 74,
-   "note": "Depth and water, including the former A4.6 caves as part 4."
+   "line": 118,
+   "note": "Depth and water, with the former A4.6 caves as part 4. Decided in user interviews 2026-09-30 (none built then): water behaviour when editing; Depth (gorges, craters, mountain lakes, depth up to 16 m). Cliff drops with fall damage are scheduled here."
   },
   {
    "label": "Phase A4.9",
    "kind": "phase",
-   "line": 74,
-   "note": "Magic and ash biomes (one package)."
+   "line": 118,
+   "note": "Magic and ash: one package for the magic and ash biomes (decided in user interviews 2026-09-30)."
   },
   {
    "label": "Phase A5",
    "kind": "phase",
-   "line": 117,
-   "note": "Includes the respawn screen with a timer (scheduled 2026-10-01)."
+   "line": 119,
+   "note": "The respawn screen with a timer is scheduled here (user, 2026-10-01)."
+  },
+  {
+   "label": "Phase A5.5",
+   "kind": "phase",
+   "line": 119,
+   "note": "The A5.5 decisions came from their planning branch into plan/qol.md section 15.3 (2026-09-30)."
   },
   {
    "label": "Phase A6",
    "kind": "phase",
-   "line": 117,
-   "note": "Includes the pull-up and glide unlocks (scheduled 2026-10-01)."
+   "line": 162,
+   "note": "The pull-up and glide unlocks are scheduled here (user, 2026-10-01)."
+  },
+  {
+   "label": "Phase A8.5",
+   "kind": "phase",
+   "line": 119,
+   "note": "Visual finish."
   },
   {
    "label": "Phase A9",
    "kind": "phase",
-   "line": 77,
-   "note": "Closed Playtest with private builds, target Spring 2027."
-  },
-  {
-   "label": "Rifthollow movement clips",
-   "kind": "asset",
-   "line": 95,
-   "note": "Nine clips (wade, wade idle, trudge, stagger, knockback, death, respawn, swim, swim idle) via the Blender pixel pipeline, merged into main 2026-10-01; swim clips render whole and once more with a holdout water surface."
-  },
-  {
-   "label": "Rifthollow death falls onto the back and swim is a prone breaststroke",
-   "kind": "decision",
-   "line": 97,
-   "note": "User rejected the first versions (curled-up death, upright dog-paddle); the swim shows the tinted underwater body via pixelpost.submerge()."
-  },
-  {
-   "label": "Trudging through snow and swamp at 85 % speed",
-   "kind": "decision",
-   "line": 102,
-   "note": "WorldGait defines gaits and speed factors; trudging runs at 85 %."
-  },
-  {
-   "label": "Movement schedule: cliff drops in A4.8, movement package before A5, respawn screen in A5, unlocks in A6",
-   "kind": "decision",
-   "line": 115,
-   "note": "Scheduled by the user 2026-10-01 (roadmap, creatures track): cliff drops with fall damage in A4.8, movement package (swimming, ledge pull-up, glide) after the A4.8 merge, respawn screen with a timer in A5, pull-up and glide unlocks in A6."
-  },
-  {
-   "label": "Rifthollow animation package: 31 clips",
-   "kind": "asset",
-   "line": 124,
-   "note": "31 clips (turn, run turn, start/stop, strike, idle variants, gestures, sits), 304 directional clips, merged into main 2026-09-30; 11 older clips stayed bit-identical."
-  },
-  {
-   "label": "Rifthollow clip style chosen per group",
-   "kind": "decision",
-   "line": 129,
-   "note": "User picked on the clip review page: turn, run turn and all sits neutral; everything else deutlich."
-  },
-  {
-   "label": "Evicted chunks drop their waiting jobs",
-   "kind": "decision",
-   "line": 147,
-   "note": "Every queued GeneratedWorld job names its chunk; _detach drops an evicted chunk's waiting jobs and edit-swap state, as GroundCoverField.forget already did for cover builds (bug fix 2026-09-30)."
-  },
-  {
-   "label": "Performance checks deferred to the final test before the alpha release",
-   "kind": "decision",
-   "line": 168,
-   "note": "User 2026-09-30: no performance checks during development; one final test between the closed Playtest of A9 and the alpha release; the 10 s start fail-safe stays active."
+   "line": 119,
+   "note": "Closed Playtest with private builds, Spring 2027; shipping the Godot licence and third-party notices with every exported build is an exit criterion."
   },
   {
    "label": "Final performance test",
    "kind": "phase",
-   "line": 177,
-   "note": "The only performance test, between the closed Playtest A9 and the alpha release."
+   "line": 120,
+   "note": "One performance test between the closed Playtest of A9 and the alpha release; no performance checks during development (user, 2026-09-30)."
   },
   {
-   "label": "All water at lake level belongs to the lake and streams fall into it",
-   "kind": "decision",
-   "line": 190,
-   "note": "After the user's water review (A4.7): beds under the water per biome, falls as wide as their water, lakes in the streams' style, ground cover off bare ground and pool fronts."
+   "label": "Alpha release",
+   "kind": "phase",
+   "line": 120,
+   "note": "Steam Playtest app, store page, AI disclosure, Valve review."
   },
   {
-   "label": "Terrain generator version 7 and world descriptor 3",
+   "label": "Rifthollow movement clips",
+   "kind": "asset",
+   "line": 139,
+   "note": "Nine clips through the Blender pixel pipeline (actions_body.py): wade, wade idle, trudge, stagger, knockback (deutlich), death and respawn (neutral), swim and swim idle; merged into main 2026-10-01."
+  },
+  {
+   "label": "Rifthollow death falls onto the back",
    "kind": "decision",
-   "line": 188,
-   "note": "Stream traces never climb out of hollows; new headless test test_terrain_v6.gd; tools/check.py rebuilt lean."
+   "line": 142,
+   "note": "The user rejected a first version that curled up: death now falls onto the back, with an ordered pixel dissolve in the sprite shader and respawn on the session's timer (2026-10-01)."
+  },
+  {
+   "label": "Rifthollow swim is a prone breaststroke with the submerged body tinted",
+   "kind": "decision",
+   "line": 142,
+   "note": "The user rejected an upright dog-paddle cut at the waterline: the swim is a prone breaststroke with the body under water visible (tinted); clips render whole and once with a holdout water surface, pixelpost.submerge() tints what lies under it."
+  },
+  {
+   "label": "Trudging slows the player to 85 % speed",
+   "kind": "decision",
+   "line": 146,
+   "note": "WorldGait holds gaits and speed factors; trudging runs at 85 % (2026-10-01)."
+  },
+  {
+   "label": "Cliff drops with fall damage",
+   "kind": "feature",
+   "line": 160,
+   "note": "Scheduled by the user 2026-10-01 on the creatures track: cliff drops with fall damage in A4.8."
+  },
+  {
+   "label": "Movement package (swimming, ledge pull-up, glide)",
+   "kind": "phase",
+   "line": 160,
+   "note": "Scheduled by the user 2026-10-01: after the A4.8 merge and before A5."
+  },
+  {
+   "label": "Respawn screen with a timer",
+   "kind": "feature",
+   "line": 162,
+   "note": "Scheduled by the user 2026-10-01 for A5."
+  },
+  {
+   "label": "Pull-up and glide unlocks",
+   "kind": "feature",
+   "line": 162,
+   "note": "Scheduled by the user 2026-10-01 for A6."
+  },
+  {
+   "label": "Rifthollow animation package",
+   "kind": "asset",
+   "line": 168,
+   "note": "31 clips: turn, run turn, walk/run start and stop, run-to-walk, strike right/left, six idle variants, channel, hurt, interact, wave, four sits; 304 directional clips, 1184 frames; merged into main 2026-09-30. Wave has key V only (pad binding later)."
+  },
+  {
+   "label": "Rifthollow clip styles chosen per group",
+   "kind": "decision",
+   "line": 173,
+   "note": "The user picked the style per group on the clip review page: turn, run turn and all sits neutral, everything else deutlich (2026-09-30)."
+  },
+  {
+   "label": "Sitting with ground, rest, edge and chair sits",
+   "kind": "feature",
+   "line": 178,
+   "note": "Sit key C / pad Y, rest, edge sit, chair at E, owned by PlayerSeat (2026-09-30)."
+  },
+  {
+   "label": "Two-hit strike combo",
+   "kind": "feature",
+   "line": 179,
+   "note": "PlayerStrike runs a two-hit combo; the rift tool's slash and hit fire at the contact frame (2026-09-30)."
+  },
+  {
+   "label": "Evicted chunks drop their waiting jobs",
+   "kind": "rule",
+   "line": 202,
+   "note": "Every queued job of GeneratedWorld names its chunk (queue_job(name, chunk, job, first)); _detach drops an evicted chunk's waiting jobs and the state of a dropped edit swap, as GroundCoverField.forget already did for cover builds (fix 2026-09-30)."
+  },
+  {
+   "label": "Performance checks deferred to one final test before the alpha release",
+   "kind": "decision",
+   "line": 220,
+   "note": "User decision 2026-09-30: no performance checks during development; one final test between the closed Playtest of A9 and the alpha release; the 10 s start fail-safe in the code stays active. Measured: frame time is independent of resolution, shadow atlas size dominates shadow cost."
+  },
+  {
+   "label": "All water at lake level belongs to the lake",
+   "kind": "rule",
+   "line": 235,
+   "note": "After the user's water review (approved 'Sieht gut aus'): all water at lake level is the lake's and streams fall into it; beds under the water per biome; falls as wide as their water; ground cover off bare ground and pool fronts (2026-09-30)."
+  },
+  {
+   "label": "Stone moss as low stepped mounds on a moss-free rock tile",
+   "kind": "decision",
+   "line": 233,
+   "note": "The ground-cover session's world moss field stays unchanged and is painted as low stepped mounds on a moss-free rock tile; approved by the user ('Passt so', 2026-09-30)."
   },
   {
    "label": "Terrain edit limit 48 m",
    "kind": "rule",
-   "line": 207,
-   "note": "Set with the A4.7 mountains work package (2026-09-29)."
+   "line": 252,
+   "note": "A4.7 package with taller, more frequent, varied mountains (passes, rock stairs, ledges and overhangs, needles, mesas); terrain edit limit 48 m (2026-09-29)."
   },
   {
-   "label": "A4.8 depth: gorges, craters, mountain lakes, depth up to 16 m",
+   "label": "Streams end in dug basins with plunge pools and waterfall curtain",
    "kind": "decision",
-   "line": 197,
-   "note": "Decided in user interviews, built after the A4.7 merge; together with water behaviour when editing."
+   "line": 253,
+   "note": "Streams end in dug basins with plunge pools, a waterfall curtain and spray, faint night shimmer; the end ponds were removed (2026-09-29)."
   },
   {
-   "label": "One package for the magic and ash biomes",
+   "label": "2D-sprite-driven spatial 2.5D presentation",
    "kind": "decision",
-   "line": 199,
-   "note": "Decided in user interviews, built after the A4.7 merge."
+   "line": 334,
+   "note": "Binding 2D-sprite-driven 2.5D presentation recorded 2026-09-20; Node3D/world space and invisible spatial systems remain valid infrastructure; true visible 3D is non-default and needs a documented technical exception. The entry's Sprite-Fusion part is retired."
+  },
+  {
+   "label": "Energy tools are real 3D procedural meshes with flat shaders",
+   "kind": "decision",
+   "line": 1691,
+   "note": "Energy tools are real 3D procedural mesh/material runtime objects whose shaders give a flat, graphic, 2D-like look; ordinary characters, crops and items stay 2D (2026-09-07; restated 2026-09-11 as the user-confirmed real-3D energy-tool/magic exception)."
+  },
+  {
+   "label": "Rift-being RPG with farming, exploration and world-building pillars",
+   "kind": "decision",
+   "line": 1684,
+   "note": "Rebaselined 2026-09-07 from a valley-focused farming RPG to a rift-being RPG with equal farming, exploration and world-building pillars; EarthBound is a tonal reference only. The authored start village was superseded 2026-09-10."
+  },
+  {
+   "label": "Stamina authority, bounds and persistence contract",
+   "kind": "decision",
+   "line": 1639,
+   "note": "Canonical PlayerVitalsState contract (2026-09-08): stamina has explicit authority, bounds, running/action consumption, delayed recovery, sleep/rest restoration, persistence and negative-test requirements; a binding planned contract, not a claim of runtime implementation."
+  },
+  {
+   "label": "World selection: WorldDescriptor owns world identity, seed immutable",
+   "kind": "decision",
+   "line": 1514,
+   "note": "Seed-world selection (2026-09-11): WorldDescriptor owns identity, immutable seed, new isolated catalogue, protected saves, deterministic gameplay-independent preview, pinned MIT PixelPlanets review before use, no new autoload or scene switch; no host/join/discovery before M7."
   }
  ],
  "edges": [
   {
-   "from": "Locomotion rework user decisions for all figures",
-   "to": "Locomotion rework package",
+   "from": "Gaiathyr stays two-armed as delivered",
+   "to": "Gaiathyr",
    "relation": "part_of",
    "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Gaiathyr: 6 m knuckle-walker with four-beat footfall",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "FX polygon limit lifted for new Blender-rendered effects",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "INFERRED",
    "line": 18
   },
   {
-   "from": "Locomotion rework order: Moosling, Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime",
-   "to": "Locomotion rework package",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 9
-  },
-  {
-   "from": "Step planner and gait foundation",
-   "to": "Locomotion rework package",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 12
-  },
-  {
-   "from": "code:tools/blender_pixel/creature_gait.py",
-   "to": "Step planner and gait foundation",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 12
-  },
-  {
-   "from": "code:tools/blender_pixel/creature_export.py",
-   "to": "Step planner and gait foundation",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 13
-  },
-  {
-   "from": "code:tools/blender_pixel/gait_review.py",
-   "to": "Step planner and gait foundation",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 14
-  },
-  {
-   "from": "class:GaitMotion",
-   "to": "Step planner and gait foundation",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 14
-  },
-  {
-   "from": "class:GaitWalker",
-   "to": "Step planner and gait foundation",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 14
-  },
-  {
-   "from": "class:ActorFeet",
-   "to": "Step planner and gait foundation",
+   "from": "FX polygon limit lifted for new Blender-rendered effects",
+   "to": "Sylvaroth",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 14
+   "line": 20
   },
   {
-   "from": "class:ActorContact",
-   "to": "Moosling",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 15
-  },
-  {
-   "from": "Both planted-feet variants for the Rifthollow behind a developer switch",
-   "to": "Rifthollow",
+   "from": "Gaiathyr master and 39 clips",
+   "to": "Gaiathyr",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 22
   },
   {
-   "from": "Moosling",
-   "to": "Locomotion rework package",
+   "from": "Gaiathyr master and 39 clips",
+   "to": "Shared Blender clip tooling: clip_motion and creature_limbs",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 30
+  },
+  {
+   "from": "Gaiathyr master and 39 clips",
+   "to": "code:tools/blender_pixel/ancients_preview.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "code:tools/blender_pixel/fx_meshes.py",
+   "to": "Gaiathyr master and 39 clips",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 34
+  },
+  {
+   "from": "code:tools/blender_pixel/creature_cplus.py",
+   "to": "Gaiathyr master and 39 clips",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 34
+  },
+  {
+   "from": "code:tools/blender_pixel/clip_motion.py",
+   "to": "Shared Blender clip tooling: clip_motion and creature_limbs",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 30
+  },
+  {
+   "from": "code:tools/blender_pixel/creature_limbs.py",
+   "to": "Shared Blender clip tooling: clip_motion and creature_limbs",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "code:tools/blender_pixel/creature_gait.py",
+   "to": "Shared Blender clip tooling: clip_motion and creature_limbs",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "Shared Blender clip tooling: clip_motion and creature_limbs",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "Gaiathyr start and stop lengths to confirm",
+   "to": "Gaiathyr",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 24
+   "line": 41
+  },
+  {
+   "from": "Gaiathyr phase 2",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "Gaiathyr phase 2",
+   "to": "class:AncientActor",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 44
   },
   {
    "from": "Rifthollow",
    "to": "Locomotion rework package",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 9
+   "line": 50
   },
   {
-   "from": "Locomotion rework package",
-   "to": "Locomotion quality rule",
-   "relation": "implements",
-   "confidence": "INFERRED",
-   "line": 3
-  },
-  {
-   "from": "Gait rework known limits",
+   "from": "Slime",
    "to": "Locomotion rework package",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 32
+   "line": 50
   },
   {
-   "from": "Codex-era documents archived 2026-09-30",
-   "to": "doc:Documentation/archive/README.md",
+   "from": "Moosling",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 50
+  },
+  {
+   "from": "Fadenfuchs",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 51
+  },
+  {
+   "from": "Glutkäfer",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 51
+  },
+  {
+   "from": "Eisschnepfe",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 51
+  },
+  {
+   "from": "Kiesel-Molch",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 51
+  },
+  {
+   "from": "Step planner and gait foundation",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 53
+  },
+  {
+   "from": "Locomotion clips for every figure: starts, stops, gait changes, curves, 45-degree turns",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 62
+  },
+  {
+   "from": "Facing changes only at a foot's strike; the body steps on with each pose",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 63
+  },
+  {
+   "from": "One pivot per figure",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 64
+  },
+  {
+   "from": "Open choices switchable, losers deleted; review by compare page plus stride strips",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 65
+  },
+  {
+   "from": "Step sound of small mobs per figure",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 66
+  },
+  {
+   "from": "Rifthollow planted-feet variants behind a developer switch",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 66
+  },
+  {
+   "from": "Rifthollow planted-feet variants behind a developer switch",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 67
+  },
+  {
+   "from": "class:GaitMotion",
+   "to": "Step planner and gait foundation",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 59
+  },
+  {
+   "from": "class:GaitWalker",
+   "to": "Step planner and gait foundation",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "class:ActorFeet",
+   "to": "Step planner and gait foundation",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "class:ActorContact",
+   "to": "Step planner and gait foundation",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "code:tools/blender_pixel/creature_gait.py",
+   "to": "Step planner and gait foundation",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 56
+  },
+  {
+   "from": "code:tools/blender_pixel/gait_specs.py",
+   "to": "Step planner and gait foundation",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 57
+  },
+  {
+   "from": "code:tools/blender_pixel/creature_export.py",
+   "to": "Step planner and gait foundation",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 58
+  },
+  {
+   "from": "code:tools/blender_pixel/gait_review.py",
+   "to": "Step planner and gait foundation",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 59
+  },
+  {
+   "from": "Step planner and gait foundation",
+   "to": "code:game/tests/capture_gait_review.gd",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 61
+  },
+  {
+   "from": "Moosling v4",
+   "to": "Moosling",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 68
+  },
+  {
+   "from": "Moosling v4",
+   "to": "Step planner and gait foundation",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 53
+  },
+  {
+   "from": "class:Moosling",
+   "to": "Moosling v4",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 68
+  },
+  {
+   "from": "Moosling near lava only waddles and stops at the edge",
+   "to": "Moosling v4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 71
+  },
+  {
+   "from": "Moosling near lava only waddles and stops at the edge",
+   "to": "class:ActorContact",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 60
+  },
+  {
+   "from": "Known limits of the locomotion rework",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 76
+  },
+  {
+   "from": "Known limits of the locomotion rework",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 77
+  },
+  {
+   "from": "Known limits of the locomotion rework",
+   "to": "One pivot per figure",
    "relation": "references",
    "confidence": "INFERRED",
    "line": 79
   },
   {
-   "from": "Godot licence and third-party notices ship with every exported build",
-   "to": "Phase A9",
+   "from": "asset-pipeline folder stays because the registry is read at runtime",
+   "to": "Codex-era documents archived 2026-09-30",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 55
+   "line": 96
   },
   {
-   "from": "Godot licence and third-party notices ship with every exported build",
-   "to": "doc:AGENTS.md",
+   "from": "Master prompt, technical design paper and AI development contract kept with a precedence banner",
+   "to": "Codex-era documents archived 2026-09-30",
    "relation": "conceptually_related_to",
    "confidence": "INFERRED",
-   "line": 58
-  },
-  {
-   "from": "Roadmap generated from roadmap.json, never edited by hand",
-   "to": "doc:Documentation/alpha-plan.md",
-   "relation": "rationale_for",
-   "confidence": "EXTRACTED",
-   "line": 66
-  },
-  {
-   "from": "code:tools/roadmap/build_roadmap.py",
-   "to": "Roadmap generated from roadmap.json, never edited by hand",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 66
-  },
-  {
-   "from": "code:Documentation/roadmap/roadmap.json",
-   "to": "Roadmap generated from roadmap.json, never edited by hand",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 66
-  },
-  {
-   "from": "Desktop roadmap page keeps the user's notes",
-   "to": "Roadmap generated from roadmap.json, never edited by hand",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 72
-  },
-  {
-   "from": "Roadmap phase order after A4.7",
-   "to": "Phase A4.8",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 74
-  },
-  {
-   "from": "Roadmap phase order after A4.7",
-   "to": "Phase A4.9",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 74
-  },
-  {
-   "from": "Roadmap phase order after A4.7",
-   "to": "Phase A5",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 75
-  },
-  {
-   "from": "Roadmap phase order after A4.7",
-   "to": "Phase A6",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 75
-  },
-  {
-   "from": "Roadmap phase order after A4.7",
-   "to": "Phase A9",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 76
-  },
-  {
-   "from": "Roadmap phase order after A4.7",
-   "to": "Final performance test",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 77
-  },
-  {
-   "from": "Resonance system and avatars follow the alpha release",
-   "to": "Roadmap phase order after A4.7",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 77
-  },
-  {
-   "from": "Rifthollow movement clips",
-   "to": "Rifthollow",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 95
-  },
-  {
-   "from": "class:WorldGait",
-   "to": "Rifthollow movement clips",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 102
-  },
-  {
-   "from": "class:PlayerClips",
-   "to": "Rifthollow movement clips",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 104
-  },
-  {
-   "from": "class:PlayerFate",
-   "to": "Rifthollow movement clips",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 104
-  },
-  {
-   "from": "class:PlayerBodyFx",
-   "to": "Rifthollow movement clips",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 106
-  },
-  {
-   "from": "class:PlayerAirPoses",
-   "to": "Rifthollow movement clips",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 106
-  },
-  {
-   "from": "class:StatusFeedback",
-   "to": "Rifthollow movement clips",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 105
-  },
-  {
-   "from": "class:FootstepDust",
-   "to": "Rifthollow movement clips",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 105
-  },
-  {
-   "from": "Rifthollow death falls onto the back and swim is a prone breaststroke",
-   "to": "Rifthollow movement clips",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
    "line": 97
   },
   {
-   "from": "Trudging through snow and swamp at 85 % speed",
-   "to": "class:WorldGait",
+   "from": "Codex-era documents archived 2026-09-30",
+   "to": "doc:Documentation/archive/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 124
+  },
+  {
+   "from": "Godot licence and third-party notices ship with every exported build",
+   "to": "Phase A9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 100
+  },
+  {
+   "from": "Engineering never rules carried into AGENTS.md",
+   "to": "doc:AGENTS.md",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 102
   },
   {
-   "from": "Movement schedule: cliff drops in A4.8, movement package before A5, respawn screen in A5, unlocks in A6",
-   "to": "Phase A4.8",
+   "from": "code:tools/roadmap/build_roadmap.py",
+   "to": "Roadmap generated from roadmap.json",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 112
+  },
+  {
+   "from": "Roadmap generated from roadmap.json",
+   "to": "code:Documentation/roadmap/roadmap.json",
    "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 111
+  },
+  {
+   "from": "Roadmap generated from roadmap.json",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 110
+  },
+  {
+   "from": "Roadmap generated from roadmap.json",
+   "to": "doc:Documentation/archive/alpha-plan-2026-09-30.md",
+   "relation": "supersedes",
    "confidence": "EXTRACTED",
    "line": 115
   },
   {
-   "from": "Movement schedule: cliff drops in A4.8, movement package before A5, respawn screen in A5, unlocks in A6",
-   "to": "Phase A5",
+   "from": "Roadmap generated from roadmap.json",
+   "to": "code:tools/check.py",
    "relation": "references",
    "confidence": "EXTRACTED",
+   "line": 112
+  },
+  {
+   "from": "Desktop roadmap page keeps the user's notes",
+   "to": "Roadmap generated from roadmap.json",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 116
+  },
+  {
+   "from": "code:tools/roadmap/build_roadmap.py",
+   "to": "Desktop roadmap page keeps the user's notes",
+   "relation": "implements",
+   "confidence": "INFERRED",
    "line": 117
   },
   {
-   "from": "Movement schedule: cliff drops in A4.8, movement package before A5, respawn screen in A5, unlocks in A6",
-   "to": "Phase A6",
+   "from": "Roadmap order after A4.7",
+   "to": "Phase A4.8",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 118
   },
   {
-   "from": "Rifthollow animation package: 31 clips",
-   "to": "Rifthollow",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 124
-  },
-  {
-   "from": "class:PlayerClips",
-   "to": "Rifthollow animation package: 31 clips",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 133
-  },
-  {
-   "from": "class:PlayerSeat",
-   "to": "Rifthollow animation package: 31 clips",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 134
-  },
-  {
-   "from": "class:PlayerStrike",
-   "to": "Rifthollow animation package: 31 clips",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 135
-  },
-  {
-   "from": "class:SpriteAnimationSystem",
-   "to": "Rifthollow animation package: 31 clips",
+   "from": "Roadmap order after A4.7",
+   "to": "Phase A4.9",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 139
+   "line": 118
   },
   {
-   "from": "Rifthollow clip style chosen per group",
-   "to": "Rifthollow animation package: 31 clips",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 129
-  },
-  {
-   "from": "Evicted chunks drop their waiting jobs",
-   "to": "class:GeneratedWorld",
+   "from": "Roadmap order after A4.7",
+   "to": "Phase A5",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 148
+   "line": 119
   },
   {
-   "from": "Evicted chunks drop their waiting jobs",
-   "to": "class:TerrainPresenter",
+   "from": "Roadmap order after A4.7",
+   "to": "Phase A5.5",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 155
+   "line": 119
   },
   {
-   "from": "Evicted chunks drop their waiting jobs",
-   "to": "class:GroundCoverField",
+   "from": "Roadmap order after A4.7",
+   "to": "Phase A6",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 161
+   "line": 119
   },
   {
-   "from": "Performance checks deferred to the final test before the alpha release",
+   "from": "Roadmap order after A4.7",
+   "to": "Phase A8.5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 119
+  },
+  {
+   "from": "Roadmap order after A4.7",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 119
+  },
+  {
+   "from": "Roadmap order after A4.7",
    "to": "Final performance test",
-   "relation": "rationale_for",
-   "confidence": "EXTRACTED",
-   "line": 177
-  },
-  {
-   "from": "Performance checks deferred to the final test before the alpha release",
-   "to": "Phase A4.7",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 170
+   "line": 120
   },
   {
-   "from": "Performance checks deferred to the final test before the alpha release",
-   "to": "doc:Documentation/progress/performance.md",
+   "from": "Roadmap order after A4.7",
+   "to": "Alpha release",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 181
+   "line": 120
   },
   {
    "from": "Final performance test",
    "to": "Phase A9",
    "relation": "requires",
    "confidence": "EXTRACTED",
+   "line": 222
+  },
+  {
+   "from": "Alpha release",
+   "to": "Final performance test",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 222
+  },
+  {
+   "from": "Resonance system and avatars follow the alpha release",
+   "to": "Alpha release",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 121
+  },
+  {
+   "from": "M0-M8 milestone labels no longer used",
+   "to": "Roadmap order after A4.7",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 125
+  },
+  {
+   "from": "Phase A5.5",
+   "to": "doc:Documentation/plan/qol.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 130
+  },
+  {
+   "from": "Phase A4.8",
+   "to": "Phase A4.7",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 224
+  },
+  {
+   "from": "Rifthollow movement clips",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 139
+  },
+  {
+   "from": "code:tools/blender_pixel/characters/rifthollow/actions_body.py",
+   "to": "Rifthollow movement clips",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 139
+  },
+  {
+   "from": "class:PlayerClips",
+   "to": "Rifthollow movement clips",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 147
+  },
+  {
+   "from": "class:PlayerBodyFx",
+   "to": "Rifthollow movement clips",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 149
+  },
+  {
+   "from": "class:StatusFeedback",
+   "to": "Rifthollow movement clips",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 150
+  },
+  {
+   "from": "class:FootstepDust",
+   "to": "Rifthollow movement clips",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 150
+  },
+  {
+   "from": "Rifthollow death falls onto the back",
+   "to": "Rifthollow movement clips",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 142
+  },
+  {
+   "from": "class:PlayerFate",
+   "to": "Rifthollow death falls onto the back",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 148
+  },
+  {
+   "from": "Rifthollow swim is a prone breaststroke with the submerged body tinted",
+   "to": "Rifthollow movement clips",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 142
+  },
+  {
+   "from": "Trudging slows the player to 85 % speed",
+   "to": "Rifthollow movement clips",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 146
+  },
+  {
+   "from": "class:WorldGait",
+   "to": "Trudging slows the player to 85 % speed",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 146
+  },
+  {
+   "from": "Cliff drops with fall damage",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 160
+  },
+  {
+   "from": "Movement package (swimming, ledge pull-up, glide)",
+   "to": "Phase A4.8",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 161
+  },
+  {
+   "from": "Movement package (swimming, ledge pull-up, glide)",
+   "to": "Phase A5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 161
+  },
+  {
+   "from": "Respawn screen with a timer",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 162
+  },
+  {
+   "from": "Respawn screen with a timer",
+   "to": "class:PlayerFate",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 162
+  },
+  {
+   "from": "Pull-up and glide unlocks",
+   "to": "Phase A6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 162
+  },
+  {
+   "from": "Pull-up and glide unlocks",
+   "to": "Movement package (swimming, ledge pull-up, glide)",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 162
+  },
+  {
+   "from": "Rifthollow animation package",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 168
+  },
+  {
+   "from": "code:tools/blender_pixel/characters/rifthollow/actions_moves.py",
+   "to": "Rifthollow animation package",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 171
+  },
+  {
+   "from": "code:tools/blender_pixel/characters/rifthollow/actions_life.py",
+   "to": "Rifthollow animation package",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 172
+  },
+  {
+   "from": "code:tools/blender_pixel/characters/rifthollow/actions_sit.py",
+   "to": "Rifthollow animation package",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 172
+  },
+  {
+   "from": "Rifthollow animation package",
+   "to": "code:tools/blender_pixel/clip_review.py",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 173
+  },
+  {
+   "from": "class:PlayerClips",
+   "to": "Rifthollow animation package",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
    "line": 177
   },
   {
-   "from": "All water at lake level belongs to the lake and streams fall into it",
-   "to": "Phase A4.7",
+   "from": "Rifthollow clip styles chosen per group",
+   "to": "Rifthollow animation package",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 190
+   "line": 173
   },
   {
-   "from": "Terrain generator version 7 and world descriptor 3",
-   "to": "Phase A4.7",
+   "from": "Sitting with ground, rest, edge and chair sits",
+   "to": "Rifthollow animation package",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 188
+   "line": 178
   },
   {
-   "from": "code:game/tests/test_terrain_v6.gd",
-   "to": "Terrain generator version 7 and world descriptor 3",
+   "from": "class:PlayerSeat",
+   "to": "Sitting with ground, rest, edge and chair sits",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 178
+  },
+  {
+   "from": "Two-hit strike combo",
+   "to": "Rifthollow animation package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 179
+  },
+  {
+   "from": "class:PlayerStrike",
+   "to": "Two-hit strike combo",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 179
+  },
+  {
+   "from": "Two-hit strike combo",
+   "to": "class:RiftTool",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 180
+  },
+  {
+   "from": "class:GeneratedWorld",
+   "to": "Evicted chunks drop their waiting jobs",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 203
+  },
+  {
+   "from": "Evicted chunks drop their waiting jobs",
+   "to": "class:TerrainPresenter",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 188
+   "line": 198
+  },
+  {
+   "from": "Evicted chunks drop their waiting jobs",
+   "to": "class:GroundCoverField",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 205
+  },
+  {
+   "from": "Evicted chunks drop their waiting jobs",
+   "to": "Phase A4.7",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 202
+  },
+  {
+   "from": "Performance checks deferred to one final test before the alpha release",
+   "to": "Final performance test",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 222
+  },
+  {
+   "from": "Performance checks deferred to one final test before the alpha release",
+   "to": "doc:Documentation/progress/performance.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 225
+  },
+  {
+   "from": "Performance checks deferred to one final test before the alpha release",
+   "to": "doc:CLAUDE.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 223
+  },
+  {
+   "from": "Performance checks deferred to one final test before the alpha release",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 223
+  },
+  {
+   "from": "Performance checks deferred to one final test before the alpha release",
+   "to": "Phase A4.7",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 224
+  },
+  {
+   "from": "All water at lake level belongs to the lake",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 235
+  },
+  {
+   "from": "Stone moss as low stepped mounds on a moss-free rock tile",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 233
   },
   {
    "from": "Terrain edit limit 48 m",
    "to": "Phase A4.7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 207
+   "line": 252
   },
   {
-   "from": "A4.8 depth: gorges, craters, mountain lakes, depth up to 16 m",
-   "to": "Phase A4.8",
+   "from": "Streams end in dug basins with plunge pools and waterfall curtain",
+   "to": "Phase A4.7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 197
+   "line": 253
   },
   {
-   "from": "One package for the magic and ash biomes",
-   "to": "Phase A4.9",
-   "relation": "part_of",
+   "from": "Phase A4.7",
+   "to": "doc:Documentation/progress/alpha-a47-terrain.md",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 199
+   "line": 246
+  },
+  {
+   "from": "2D-sprite-driven spatial 2.5D presentation",
+   "to": "doc:Documentation/architecture.md",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 335
+  },
+  {
+   "from": "Energy tools are real 3D procedural meshes with flat shaders",
+   "to": "2D-sprite-driven spatial 2.5D presentation",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 1496
+  },
+  {
+   "from": "Energy tools are real 3D procedural meshes with flat shaders",
+   "to": "class:RiftTool",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 1691
+  },
+  {
+   "from": "Stamina authority, bounds and persistence contract",
+   "to": "class:PlayerVitalsState",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 1639
+  },
+  {
+   "from": "World selection: WorldDescriptor owns world identity, seed immutable",
+   "to": "class:WorldDescriptor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 1514
+  },
+  {
+   "from": "World selection: WorldDescriptor owns world identity, seed immutable",
+   "to": "class:WorldCatalogue",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 1515
+  },
+  {
+   "from": "World selection: WorldDescriptor owns world identity, seed immutable",
+   "to": "class:PlanetPreview",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 1516
+  },
+  {
+   "from": "World selection: WorldDescriptor owns world identity, seed immutable",
+   "to": "doc:Documentation/domains/ui-and-input/world-selection-contract.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 1518
   }
  ]
 }

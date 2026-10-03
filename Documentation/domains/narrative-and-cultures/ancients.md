@@ -34,7 +34,7 @@ exceptionally rare.
 | # | Force | Ancient | Title | Principle | Body plan (silhouette first) | Core |
 |---|---|---|---|---|---|---|
 | 1 | Nature / life | **Sylvaroth** | The Warden of Roots | growth → decay → return → new growth | humanoid nature colossus of ancient wood, stone, roots, moss; branch antlers like tree crowns | living green life core |
-| 2 | Earth / stone | **Gaiathyr** | The Buried Colossus | permanence, depth, matter (counterpart of water) | golem colossus with the briefing's four-armed rig (user 2026-09-30, replaces the earlier "quadruped, no humanoid golem"); basalt, granite, strata, mineral veins | mineral condensation |
+| 2 | Earth / stone | **Gaiathyr** | The Buried Colossus | permanence, depth, matter (counterpart of water) | golem colossus on fists and feet (two huge arms, two short pillar legs; the model stays two-armed as delivered, user 2026-10-02, which replaces the four-armed rig of 2026-09-30; the golem itself replaced the earlier "quadruped, no humanoid golem", user 2026-09-30); basalt, granite, strata, mineral veins | mineral condensation |
 | 3 | Water / change | **Nerevyth** | The Everflowing One | everything changes; flow, adaptation | serpentine, body dissolves into moving water | flowing sphere / water heart |
 | 4 | Fire / transformation | **Pyrathos** | The Ember Sovereign | transformation (wood → ash, ore → metal, old land → new soil) | low, heavy, many-limbed volcanic organism (salamander/insect); obsidian shell, fire only inside the cracks | white-hot ember |
 | 5 | Ice / preservation | **Iskariel** | The Silent Frost | preservation, stillness, memory | elegant quadruped (stag/wolf/spirit/crystal), long legs, crystal antlers | perfectly preserved crystal heart |
@@ -186,10 +186,9 @@ layer). In the final promo shot only the Ancient is visible. His runtime
 files ship in normal builds (user 2026-10-01). He walks at the world's 100 ms
 beat in three gaits (walk, slow stride, brisk march) with start and stop
 transitions and quarter turns, and each foot has its own ground contact
-(shadow, push in the cover, step sound, dust, print), built on branch
-`feature/actor-world-contact`, not merged (user 2026-10-01; idle, emerge and
-the attacks keep their approved beat). On the test stage his clips deal blows
-through `WorldImpacts` (test values; branch `feature/actor-world-contact`, not
-merged into main).
+(shadow, push in the cover, step sound, dust, print), in main since
+2026-10-02 (user 2026-10-01; idle, emerge and the attacks keep their approved
+beat). On the test stage his clips deal blows through `WorldImpacts` (test
+values; in main since 2026-10-02).
 Technical details:
 [docs/pipeline/README.md](../../../docs/pipeline/README.md#sylvaroth-in-the-game-test-stage-and-script-api-branch-featuresylvaroth-integration-2026-09-3010-01).
