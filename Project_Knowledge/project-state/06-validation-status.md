@@ -42,6 +42,54 @@
   performance check followed (below); the stone moss shader's cost moved to
   the final test before the alpha release. Details:
   [alpha-a47-terrain.md](../../Documentation/progress/alpha-a47-terrain.md).
+- Plants for the bare biomes (2026-10-04, with main merged in): the
+  whole-set flora build passes the cover guard and leaves every existing
+  flora sprite byte-identical; prop stage size check factor 1.00 to 1.02 for
+  all 17 models; cover check snow 4 of 4, desert 5 of 5, ash 4 of 4, stone 3
+  of 4 (dwarf heath at 50 %; accepted by the user for leafy plants); six of
+  the eight cactus sprites seated, two borderline (upper quartile 4.9 cm);
+  `tools/check.py` passes. The densities doubled afterwards (four table
+  values) were not run again in the game
+  ([bare-biome-plants.md](../../Documentation/progress/bare-biome-plants.md)).
+- World props batch 1, ruins and nature fillers (2026-10-02, branch
+  `claude/funny-meitner-fd2c73`, uncommitted at the time of writing):
+  - Prop stage size check (`capture_prop_stage.gd`, presets `ruins`,
+    `ruins_gate`, `ruins_walls`, `ruins_turns`, `flora`): factor 0.99 to 1.01
+    for every tested ruin and plant (the player reads 1.75 m).
+  - In the real game (seed 1, `capture_ruin_sites.gd`): all four site layouts
+    and three groups stand; the gate passage is free and its legs solid
+    (collision probe) in grass, desert, snow and stone; no cover grows
+    through the plaza in grass, desert, snow and stone
+    (`capture_cover_props.gd`).
+  - Survey over seeds 1, 2, 3 on a 1.4 km square (`capture_ruin_sites.gd
+    --stats`): 19 to 21 standing sites of 23 to 26 ruin regions (about one
+    site per 325 m), 36 to 67 groups on a 656 m square (about one per 100 m).
+  - Stage captures (`--stage=<biome>`) for grass, desert, snow, stone,
+    swamp, ash and magic: every layout stands, the gate probe reads passage
+    free, leg blocked in each.
+  - Cover check of the ruins' first turns per biome
+    (`capture_cover_props.gd`): grass, snow, desert, ash and swamp pass, no
+    cover grows through the plaza (0 to 1 %); in stone three rubble pieces
+    failed (foot 30 to 45 %) and were then seated in the ground: seat check
+    `contour_seat.py --ids ruin_rubble --strict` exits 0 (140 of 140
+    SEATED).
+  - Three Sonnet code reviews, findings fixed.
+  - After the rubble seat and the hum: the stone cover check of all 20 bare rubble variants and the plaza passes
+    (foot 55 to 89 %, through 0 %; before the seat three failed at 30 to 45 %),
+    the rubble's first turns and the plaza pass in grass, snow, desert, ash and
+    swamp (foot 86 to 100 %), the prop stage reads factor 1.01 for the rubble,
+    arch, gate and both blue magic flowers, and in the real game (seed 1) the
+    hum loop runs at the gate site and at no other site or group.
+  - Stone steps on the plaza (2026-10-02): headless check on the gate site
+    in grass and in snow: `GroundSurface.at` is stone on the whole paved
+    disc (centre and eight rim points), the biome's surface 1 m outside it,
+    and the ground's own again when the plaza is hidden; the stone step and
+    body events build. Grass, snow and swamp: plain gait and speed factor
+    1.0 on the plaza (trudge and 0.85 beside it in snow and swamp), stone
+    puff colours on it.
+  - Known cost, left for the final performance test: the search for a
+    site's ground reads a few hundred terrain cells on the main thread once
+    per site (measured 45 to 110 ms under machine load, cached afterwards).
 - A4.5 follow-ups (2026-09-29): prop stage `capture_prop_stage.gd` presets
   `furniture` and `world` on factor 1 ± 0.15, `creatures` on the target
   heights (0.51 / 0.69 / 1.00 / 0.89 / 0.90 / 0.61 m);
@@ -108,6 +156,32 @@
     `python3 tools/check.py` passed after merging `main` into the branch
     (Godot import, the file audits, terrain v6: 41 checks, 0 failures); it has
     no locomotion test of its own.
+- 2026-10-02/03 Gaiathyr phase 1 (approved by the user 2026-10-03, in main):
+  - `gaits.check()` clean: no planted limb slides inside a clip, where two
+    clips meet or where a loop closes; stops end on the rest spots.
+  - Motion data (`creature_motion.py` on the master): with the travel applied a
+    planted limb drifts at most 0.09 mm (master) in all 17 travel clips.
+  - Reach check (`creature_limbs.py`) passes for all 882 poses.
+  - Identity of the approved characters after the shared changes: Sylvaroth's
+    master rebuilt with the changed tools is identical to the committed master
+    (48 meshes with weights, 22 armatures, 5 materials, 74 objects, 137
+    actions) and all his action keys are identical; the Moosling's 48 planned
+    clips sample identically. Checked again after the code review's fixes
+    (same results).
+  - Code review by Sonnet of the package: five clip defects fixed (chest drum
+    beats moved onto the beat so every beat has its own landing pose; the fist
+    combo's third blow lifts from where the fists lay and the clip ends with
+    both fists on their rest spots; the fists step back after emerging instead
+    of sliding; the crystal shards' buried tips are masked), duplicated code
+    lifted into the shared modules, re-export shims removed.
+  - Pixel review of every clip (contact sheets of the posted frames, 2026-10-03):
+    dust clouds made soft and earth-coloured, the boulder's landing brought
+    inside the FX canvas (a check of every FX frame finds no content on the
+    canvas edge); Sylvaroth's C+ post with the changed `creature_cplus.py` is
+    identical to the old one (224 frames, stance and slam on grass and snow).
+  - Not done in phase 1 (phase 2, own session): runtime
+    export, `AncientActor` on the test stage, ground contact, blows with test
+    values, sounds.
 - 2026-10-03 locomotion rework, Rifthollow (runtime v2; branch
   `claude/practical-vaughan-4f0ada`; approved by the user 2026-10-03, merge
   into main pending):

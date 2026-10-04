@@ -17,7 +17,7 @@ above (a turn to the left). A clip's frame is where the body stands and faces at
     change(REST, walk_pattern, run_pattern, strike=0.0, seconds=0.2, cycles=0.5)
     curve(REST, pattern, strike=0.0, angle=45.0)  # one cycle that ends facing `angle` further left
     veer(REST, pattern, phase=0.0, angle=45.0, seconds=0.2)   # the way turns at once, the body follows
-    step_turn(REST, angle=45.0, seconds=0.4, lift=0.04, order=(0, 1))
+    step_turn(REST, angle=45.0, seconds=0.4, lift=0.04, order=(0, 1))   # ((0, 3), (1, 2)): in pairs
 
 What is guaranteed where two clips meet: every foot planted in both stands on the same spot (gap()). A foot
 in the air at a join may be aimed at another landing than the clip before had it (a curve, a stop, a gait
@@ -27,10 +27,13 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Callable
+from typing import Callable, Mapping, Protocol
 
 Vec = tuple[float, float]
 
+BEAT = 0.1                # s per key pose: the world's beat every planned and authored clip is sampled at
+KEY_GAP = 2               # timeline frames between two key poses (keys are CONSTANT, never neighbours)
+JOIN_EPS = 1e-3           # a planted foot may differ this much where two clips meet (m master)
 DT = 0.002                # simulation step (s); key poses sit on multiples of it
 PHASE_EPS = 1e-6          # a strike exactly on a sample counts as down
 REST_EPS = 5e-4           # a foot this close to its rest spot stands at rest (m; above the path's rounding)
@@ -184,14 +187,16 @@ def _ramped(v0: float, v1: float, seconds: float, travel: float | None = None) -
 
 def _plan(rest: tuple[Vec, ...], before: Pattern | None, after: Pattern | None, duration: float, phase0: float,
           pace: _Pace, heading: Callable[[float], float], stand: Callable[[float], float],
-          mix: Callable[[float], float], cycles: float | None = None,
+          mix: Callable[[float], float], cycles: float | None = None, join: bool = False,
           course: Callable[[float], float] | None = None) -> Motion:
     """Simulates the feet. `before` is the gait the clip starts in (None: out of the stance), `after` the gait
     it ends in (None: into the stance); phase0 is the cycle phase at t = 0 in the gait that schedules the
     clip's steps (`after`, or `before` for a stop). pace and heading (degrees the body and its way have
     turned to the left) are functions of the clip's time; `course` (None: the heading) turns the body's way
     on its own, the heading then only turns the body (a foot lands along the way, under the turned body);
-    `cycles` is how far the cycle clock runs during the clip (None: at the scheduling gait's own rate)."""
+    `cycles` is how far the cycle clock runs during the clip (None: at the scheduling gait's own rate);
+    `join`: a foot that lands in the clip and stands through its end is set down where the gait after the
+    clip has it then (it will lift that gait's reach behind its rest spot), not centred on its own stance."""
     gait = after or before
     lead = before or after
     pre = PRE_ROLL_CYCLES * before.period if before else 0.0
@@ -270,6 +275,8 @@ def _plan(rest: tuple[Vec, ...], before: Pattern | None, after: Pattern | None, 
                     else:
                         # a foot that lands before the clip lands as the loop it comes from has it
                         reach = before.reach() if land_i <= count_before else stance_way(k, land_i, lift_again) / 2.0
+                        if join and count_before <= land_i <= end_i < lift_again:
+                            reach = stance_way(k, land_i, lift_again) - after.reach()
                         if along is psi:
                             ahead = rot((r[0], r[1] + reach), psi[land_i])
                         else:
@@ -317,20 +324,23 @@ def loop(rest: tuple[Vec, ...], gait: Pattern) -> Motion:
                  lambda t: 0.0, lambda t: 0.0, lambda t: 0.0)
 
 
-def start(rest: tuple[Vec, ...], gait: Pattern, seconds: float, travel: float | None = None) -> Motion:
+def start(rest: tuple[Vec, ...], gait: Pattern, seconds: float, travel: float | None = None,
+          join: bool = False) -> Motion:
     """Out of the stance into the gait: the body gathers speed over `seconds` (covering `travel`) and the
-    clip ends on the loop's first pose."""
+    clip ends on the loop's first pose. `join` (a many-legged gait, in which several limbs step during the
+    start): every limb that lands in the clip is set down where the loop has it at the clip's end."""
     return _plan(rest, None, gait, seconds, 1.0 - seconds / gait.period, _ramped(0.0, gait.speed, seconds, travel),
-                 lambda t: 0.0, lambda t: 1.0 - smooth(t / seconds), lambda t: 0.0)
+                 lambda t: 0.0, lambda t: 1.0 - smooth(t / seconds), lambda t: 0.0, join=join)
 
 
 def stop(rest: tuple[Vec, ...], gait: Pattern, strike: float, brake: float, seconds: float,
-         travel: float | None = None) -> Motion:
+         travel: float | None = None, cycles: float | None = None) -> Motion:
     """Out of the gait after the strike at phase `strike`: the body brakes over `brake` s (covering
     `travel`), every foot not at rest takes a last step to it; the clip lasts `seconds` and ends in the
-    stance."""
+    stance. `cycles`: how far the cycle clock runs meanwhile (None: at the gait's own rate), for a slow
+    many-legged gait whose last steps would otherwise take most of a cycle."""
     return _plan(rest, gait, None, seconds, strike, _ramped(gait.speed, 0.0, brake, travel), lambda t: 0.0,
-                 lambda t: smooth(t / seconds), lambda t: 0.0)
+                 lambda t: smooth(t / seconds), lambda t: 0.0, cycles=cycles)
 
 
 def change(rest: tuple[Vec, ...], a: Pattern, b: Pattern, strike: float, seconds: float, cycles: float,
@@ -421,24 +431,32 @@ def veer(rest: tuple[Vec, ...], gait: Pattern, phase: float, angle: float, secon
                  lambda t: 0.0, lambda t: 0.0, course=lambda t: angle if t > 0.0 else 0.0)
 
 
-def step_turn(rest: tuple[Vec, ...], angle: float, seconds: float, lift: float, order: tuple[int, ...]) -> Motion:
-    """A turn on the spot by `angle` (left is positive): the feet step round one after the other in `order`,
-    each in its own share of `seconds`; the body turns with them."""
+def step_turn(rest: tuple[Vec, ...], angle: float, seconds: float, lift: float,
+              order: tuple[int | tuple[int, ...], ...], rounds: int = 1) -> Motion:
+    """A turn on the spot by `angle` (left is positive): the feet step round one after the other in `order`
+    (an entry may name several feet that step together), each step in its own share of `seconds`; with
+    `rounds` every foot steps that many times, an equal share of the angle each. The body turns with them."""
     count_end = int(round(seconds / DT))
     count = count_end + 1
     path: list[Vec] = [(0.0, 0.0)] * count
     theta = [angle * smooth(i / count_end) for i in range(count)]
     motion = Motion(seconds, rest, angle, 0.0, path, theta, [0.0] * count, lambda t: 1.0, lambda t: 0.0)
-    share = count_end // len(order)
+    groups = [(entry,) if isinstance(entry, int) else tuple(entry) for entry in order]
+    share = count_end // (len(groups) * rounds)
+    if share < 1:
+        raise ValueError(f"step_turn: {seconds} s leave no time for {len(groups) * rounds} steps")
     for k, r in enumerate(rest):
-        slot = order.index(k)
-        lift_i, land_i = slot * share, (slot + 1) * share
-        to = rot(r, angle)
+        slot = next(i for i, group in enumerate(groups) if k in group)
         spots, ups, swings = [], [], []
         for i in range(count):
-            u = min(max((i - lift_i) / (land_i - lift_i), 0.0), 1.0)
+            # the step this sample belongs to: the foot's last one that has begun
+            done = min(max((i // share - slot) // len(groups), 0), rounds - 1)
+            lift_i = (done * len(groups) + slot) * share
+            u = min(max((i - lift_i) / share, 0.0), 1.0)
             w = smooth(u)
-            spots.append(((r[0] + (to[0] - r[0]) * w, r[1] + (to[1] - r[1]) * w), angle * w))
+            a0, a1 = angle * done / rounds, angle * (done + 1) / rounds
+            at, to = (r if done == 0 else rot(r, a0)), rot(r, a1)
+            spots.append(((at[0] + (to[0] - at[0]) * w, at[1] + (to[1] - at[1]) * w), a0 + (a1 - a0) * w))
             ups.append(lift * math.sin(math.pi * u) if 0.0 < u < 1.0 else 0.0)
             swings.append(u if 0.0 < u < 1.0 else 0.0)
         motion._spots.append(spots)
@@ -479,3 +497,48 @@ def slide(motion: Motion, starts: list[float]) -> float:
                 worst = max(worst, math.hypot(fa.right + body_a[0] - fb.right - body_b[0],
                                               fa.forward + body_a[1] - fb.forward - body_b[1]))
     return worst
+
+
+class PlannedClip(Protocol):
+    """What clip_faults() reads of a character's planned clip."""
+    motion: Motion | None          # None: a clip that is not planned (keyed poses, no travel)
+    loop: bool
+    gait: str                      # the gait whose loop the clip leaves ("" = none)
+    strike: float                  # the cycle phase the clip starts on
+    enters: tuple | None           # (loop clip, loop pose) the clip leads into
+
+    def starts(self) -> list[float]: ...
+
+
+def clip_faults(clips: Mapping[str, PlannedClip], loop_of: Callable[[str], str], beat: float = BEAT) -> list[str]:
+    """The planted feet of a figure's planned clips: no slide inside a clip, none where two clips meet or a
+    loop closes, and every one-shot that ends in the stance ends standing on the rest spots. `loop_of` names
+    the loop clip of a clip's gait. Returns the faults."""
+    faults = []
+    for name, clip in clips.items():
+        motion = clip.motion
+        if motion is None:
+            continue
+        slid = slide(motion, clip.starts())
+        if slid > JOIN_EPS:
+            faults.append(f"{name}: a planted foot slides {slid * 1000:.1f} mm")
+        if clip.loop:
+            off = gap(motion.feet(0.0), motion.end_feet())
+            if off > JOIN_EPS:
+                faults.append(f"{name}: {off * 1000:.1f} mm off where the loop closes")
+        if clip.gait and not clip.loop and motion.stand(0.0) < 1.0:
+            before = clips[loop_of(clip.gait)].motion
+            off = gap(before.feet(clip.strike * before.duration), motion.feet(0.0))
+            if off > JOIN_EPS:
+                faults.append(f"{name}: {off * 1000:.1f} mm off the {clip.gait} loop at its start")
+        if clip.enters:
+            loop_clip, pose = clip.enters
+            off = gap(motion.end_feet(), clips[loop_clip].motion.feet(pose * beat))
+            if off > JOIN_EPS:
+                faults.append(f"{name}: {off * 1000:.1f} mm off the {loop_clip} loop at its end")
+        elif not clip.loop:
+            end = motion.end_feet()
+            off = max(math.hypot(f.right, f.forward) for f in end)
+            if off > JOIN_EPS or not all(f.planted for f in end):
+                faults.append(f"{name}: a foot ends {off * 1000:.1f} mm off its rest spot or in the air")
+    return faults

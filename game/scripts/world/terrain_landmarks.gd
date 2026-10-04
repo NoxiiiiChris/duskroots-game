@@ -6,8 +6,9 @@ extends RefCounted
 ## spire, a cluster of two to four, a broad flat-topped tower) and
 ## mesas (a flat-topped block with sheer walls and a scree tongue on one side
 ## that climbs to the top in quarter steps, so there is always a way up).
-## Stone circles and ruins (Blender props, protected) take their own sites
-## later; their share of the sites stays empty until then.
+## Ruins (Blender props, protected, user 2026-10-01) stand on the rest of the
+## sites: ruin_centre names them, RuinSites composes them; they are kind NONE
+## here (no terrain of their own).
 ## A landmark raises the terrain in whole 0.25 m steps above its base (the
 ## natural level at its centre); walls from 0.5 m get the natural rock
 ## (TerrainCliffRelief), streams may spring on top. Pure functions of the
@@ -16,7 +17,7 @@ extends RefCounted
 
 const REGION_CELLS := 64
 ## Share of regions with a site, and of those: needles, then mesas; the rest
-## are ruin sites (empty until their art exists).
+## are ruin sites (ruin_centre).
 const SITE_CHANCE := 0.85
 const NEEDLE_SHARE := 0.45
 const MESA_SHARE := 0.35
@@ -26,6 +27,11 @@ const MESA_SHARE := 0.35
 ## rock walls are the costliest geometry, and the start has a deadline).
 const MARGIN_CELLS := 20
 const SPAWN_CLEAR := 80.0
+## A ruin site's farthest piece from its region's rolled centre (m): the
+## site shifts to open ground nearby and its pieces reach out from there
+## (RuinSites.SHIFT, RuinSites.REACH); inside MARGIN_CELLS at the game's
+## 2 m cells, so it stays in its region.
+const RUIN_REACH := 32.0
 ## A landmark's top stays this many steps below the edit limit
 ## (TerrainEdits.MAX_HEIGHT), or the site stays empty.
 const HEADROOM := 4
@@ -80,12 +86,12 @@ func site(generator: TerracedWorldGenerator, region: Vector2i) -> Dictionary:
 	_lock.unlock()
 	if cached!=null: return cached
 	var result := {"kind":NONE}
-	var cells := REGION_CELLS-2*MARGIN_CELLS
-	var salt := generator.world_salt(SALT)
-	var at := region*REGION_CELLS+Vector2i(MARGIN_CELLS,MARGIN_CELLS)+Vector2i(int(_unit(region,1,salt)*cells),int(_unit(region,2,salt)*cells))
-	var centre := (Vector2(at)+Vector2(0.5,0.5))*generator.cell_metres()
-	var roll := _unit(region,3,salt)
-	if _unit(region,0,salt)<SITE_CHANCE:
+	var rolls := _rolls(generator,region)
+	var salt: int = rolls.salt
+	var at: Vector2i = rolls.at
+	var centre: Vector2 = rolls.centre
+	var roll: float = rolls.roll
+	if rolls.site:
 		var kind := NEEDLE if roll<NEEDLE_SHARE else (MESA if roll<NEEDLE_SHARE+MESA_SHARE else RUIN)
 		# Own field: a site reads the natural ground only.
 		if kind!=RUIN: result = _shape(TerracedWorldGenerator.Field.new(generator),region,kind,centre,at,salt)
@@ -171,6 +177,25 @@ func steps_at(generator: TerracedWorldGenerator, x: int, y: int, cache: Dictiona
 		if point.distance_squared_to(centre)>float(landmark.reach_squared): continue
 		best = maxi(best,_needle(landmark,point) if int(landmark.kind)==NEEDLE else _mesa(landmark,point))
 	return best
+
+## A region's rolls, the single source for site() and ruin_centre: {site
+## (the SITE_CHANCE roll), roll (the kind), at (cell), centre (m), salt}.
+static func _rolls(generator: TerracedWorldGenerator, region: Vector2i) -> Dictionary:
+	var cells := REGION_CELLS-2*MARGIN_CELLS
+	var salt := generator.world_salt(SALT)
+	var at := region*REGION_CELLS+Vector2i(MARGIN_CELLS,MARGIN_CELLS)+Vector2i(int(_unit(region,1,salt)*cells),int(_unit(region,2,salt)*cells))
+	return {"site":_unit(region,0,salt)<SITE_CHANCE,"roll":_unit(region,3,salt),"at":at,
+		"centre":(Vector2(at)+Vector2(0.5,0.5))*generator.cell_metres(),"salt":salt}
+
+## The rolled centre (m) of a region whose site is a ruin (the share of the
+## sites left by needles and mesas), clear of the spawn like every landmark;
+## null for every other region. The ruin itself is props (RuinSites) within
+## RUIN_REACH of it: nothing raises or flattens the ground.
+static func ruin_centre(generator: TerracedWorldGenerator, region: Vector2i) -> Variant:
+	var rolls := _rolls(generator,region)
+	if not rolls.site or float(rolls.roll)<NEEDLE_SHARE+MESA_SHARE: return null
+	if TerracedWorldGenerator.from_spawn(rolls.centre)-RUIN_REACH<SPAWN_CLEAR: return null
+	return rolls.centre
 
 static func _needle(landmark: Dictionary, point: Vector2) -> int:
 	var best := -1

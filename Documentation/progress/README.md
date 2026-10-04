@@ -13,6 +13,8 @@ implementation change updates the affected domain and the matching log
   performance test before the alpha release.
 - [Fragment mobs](fragment-mobs.md): Glutkäfer, Eisschnepfe and Kiesel-Molch
   (2026-09-29/30).
+- [World props batch 1](world-props-batch1.md): ruins and nature fillers
+  (2026-10-01/02, in review, not merged).
 - [A4.7 terrain v6](alpha-a47-terrain.md).
 - [A4.5 ledges, floors, furnishing](alpha-a45.md).
 - [A4 structures and base](alpha-a4.md).

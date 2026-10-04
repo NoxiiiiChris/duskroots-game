@@ -8,6 +8,15 @@ what is open right now.
 - A4.8 depth, water and caves: in progress (session "Build phase A4.8 Depth
   and water"); cave mockup questions open.
 - A4.9 the rest of the magic and ash biomes: next, mockups first.
+- World props batch 1 (ruins and nature fillers): in main since 2026-10-02.
+  Follow-ups, not started: recolour the existing rocks to the ruins' stone
+  (mockup first; in the cover and props queue). Stone steps on the plaza are
+  done (2026-10-02), with stone dust under the feet and no trudging on the
+  paving in snow and swamp (user 2026-10-02).
+- Plants for the bare biomes (stone, snow, desert, ash): in main since
+  2026-10-04. Follow-ups, not started: one `limb` part in `model_kit.py`
+  (replace the plants' straight `twig`; re-renders them), the plant rustle
+  and the ember crackle (sound backlog).
 - Then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures,
   A7.5 villages and NPCs, A8.5 visual finish, A9 closed Playtest (Spring
   2027), the final performance test, the alpha release.
@@ -15,9 +24,38 @@ what is open right now.
   - props and world art: the A4.5 remainders (furniture batch 2 and the new
     chest look, batches 3-4, world props, final UI art for the placeholder
     icons), basalt and slag props for A4.9, seating the 17 existing rock
-    sprites that hang above the ground (A4.9, `contour_seat.py`, user
-    2026-10-02), the replacement of the remaining
-    tile-pack assets with own art before A9, ruins as Blender props;
+    sprites (seated 2026-10-02 by a seat step in `world_props.py`, 0 hang, in
+    main since 2026-10-02; the prop stage size check passed with factor
+    1.00; the stone cover check ran with 48 of 50 passing: `bp_bush_44` fails
+    as expected and is being replaced, `bp_rock_05_bare`, untouched, measured
+    0 % foot, which looks like a measuring fault and awaits a single re-run
+    the user has not released; the owed paving capture ran and is fine), the
+    tree rework (A4.9, user 2026-10-02: ten trees, `bp_tree_00`, `01`, `02`,
+    `03`, `04`, `08`, `09`, `10`, `17`, `18`, re-rendered with a new crown
+    look, approved and checked on the prop stage with factor 1.00-1.02; the
+    woodland set is built and in main since 2026-10-02: 17
+    self-modelled models (conifers, broadleaf trees, birch, egg and weeping
+    tree, palm, bare trees, charred stumps, berry bushes), three turns each
+    (0, 120, 240 degrees, never mirrored; user 2026-10-02), 51 sprites `wood_*`,
+    `bp_tree_05`, `15`, `16` and `bp_bush_44` replaced, checked without a game
+    start only (seat check 45 of 51 seated, 6 to check, 0 hang); prop stage
+    size check of the 17 models passed (factor 1.01 to 1.05); the remaining
+    GLB trees stay unturned (user 2026-10-02: their models have a front only);
+    forest composition (groves) is in main since 2026-10-03 (fast-forward
+    to 5eaceda1 on the user's word): trees stand in groves with clearings, per biome decided by
+    the user on mockups, one main species per stand, active only in new
+    worlds (`WorldDescriptor.GENERATOR_VERSION >= 4`, so dormant until the
+    A4.8 branch is merged; density stays as in the mockup, user 2026-10-03,
+    looked at again once A4.8 is in); open: the in-world look of the groves
+    (after the A4.8 merge or with a released capture), the cover checks of the berry
+    bush, a look at the new trees in the game and the `bp_rock_05_bare`
+    re-run (starts not released), then basalt and slag props (mockups
+    next, user 2026-10-03), the rock recolour mockup, the `ground_cover.gd` split and the
+    magic cover check; the audit
+    and decisions are in `prop-and-ground-decisions.md`), the ash fields'
+    crystal rocks taking the flame element with the next reviewed rock build
+    (`BIOME_FORCE` carries it since the world props merge), the replacement
+    of the remaining tile-pack assets with own art before A9;
   - ground cover: the ash-field cover (A4.9);
   - creatures and animation: a gamepad binding for the wave emote (key V
     today; later an emote wheel), whether a sleep clip comes (the dead
@@ -26,9 +64,11 @@ what is open right now.
     world-contact work: a prop rustle when props rock, an earth-break sound
     for a dent, a body thud for a thrown creature's landing, a lava sizzle for
     sparks; see the sound backlog); more music from the user;
-  - Ancients: the teasers, models last; the TikTok clip 05 shot on the stage
-    (only the Ancient visible) after the user's release; the other seven
-    Ancients after that;
+  - Ancients: Sylvaroth is complete and the TikTok clips 05 and 06 are
+    delivered (merged into main 2026-10-02, `556a5708`); Gaiathyr phase 1
+    (Blender master) is approved (2026-10-03) and in main, his phase 2 (game
+    integration, sounds) is next; the other six Ancients follow one after
+    another;
   - promo: clip 03 waits for the user's capture release.
 - World contact and locomotion quality (user 2026-10-01; branch
   `feature/actor-world-contact`, merged into main 2026-10-02): WP1 (Sylvaroth locomotion,
@@ -75,8 +115,15 @@ what is open right now.
   clips; Sylvaroth's idle, emerge and attacks keep their approved slower beats
   (the user decides later); `CameraTremor` has no settings entry yet
   (accessibility).
-- Carried over from A4.7, not decided: ruins as Blender props (mockups
-  first), material warm-up at world start, starter reachability for A7.
+- Gaiathyr (the second Ancient; phase 1 approved by the user 2026-10-03 and in
+  main, not in the game yet): next is phase 2 in its own session: the runtime
+  export, `AncientActor` on the test stage, ground contact, blows with test
+  values and the sounds (asked, then generated; see the sound backlog); after
+  it the documentation and the handover of Nerevyth
+  ([docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-approved-2026-10-03)).
+- Carried over from A4.7, not decided: material warm-up at world start,
+  starter reachability for A7 (the ruins as Blender props are built, see the
+  world props batch 1 item above).
 - Performance: deferred to the final test between the closed Playtest and
   the alpha release
   ([performance.md](../../Documentation/progress/performance.md)).

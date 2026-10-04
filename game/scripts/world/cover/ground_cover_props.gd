@@ -26,6 +26,9 @@ const PROP_REACH := 4.0
 ## prefix (WorldPropScatter's "Footprint"; a gate's second leg "Footprint2"),
 ## cylinders and boxes only.
 const FOOTPRINT_PREFIX := "Footprint"
+## A prop's contact shadows are its children named with this prefix (one
+## under each leg of an arch).
+const CONTACT_PREFIX := "ContactShadow"
 ## Props whose footprint is paving lying on the ground (a ruin's plaza) join
 ## this group. No cover grows through paving (user rule 2026-09-29 for built
 ## floors, here for world props): no tuft, rim or layer on the footprint, no
@@ -190,10 +193,15 @@ static func contacts(props: Array, body: Node3D) -> Array:
 	var result: Array = []
 	var into := body.global_transform.affine_inverse()
 	for child: Node3D in props:
-		var shadow := child.get_node_or_null("ContactShadow") as Node3D
-		if shadow==null: continue
-		var strong := (shadow as ContactShadow).strong
-		result.append([(into*shadow.global_transform).affine_inverse(),ContactShadow.STRONG_CORE if strong else ContactShadow.CORE,ContactShadow.STRONG_RIM if strong else ContactShadow.RIM])
+		for shadow: ContactShadow in contact_shadows(child):
+			result.append([(into*shadow.global_transform).affine_inverse(),ContactShadow.STRONG_CORE if shadow.strong else ContactShadow.CORE,ContactShadow.STRONG_RIM if shadow.strong else ContactShadow.RIM])
+	return result
+
+## A prop's contact shadows (CONTACT_PREFIX).
+static func contact_shadows(prop: Node) -> Array[ContactShadow]:
+	var result: Array[ContactShadow] = []
+	for child: Node in prop.get_children():
+		if child is ContactShadow and str(child.name).begins_with(CONTACT_PREFIX): result.append(child)
 	return result
 
 ## Colour factor of a tuft rooted at `point` under the props' contact

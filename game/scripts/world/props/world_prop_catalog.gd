@@ -14,13 +14,30 @@ extends RefCounted
 ## Optional crystal mask (crystal_mask, same size as the sprite) with an
 ## element per biome (crystal_elements): the prop shader tints the masked
 ## texels with that element and lets them glow (Blender props, queue 4).
+## Self-modelled prop sets (prop_sets.py, 2026-10-01), all optional: mirror
+## (false: the scatter never mirrors the sprite, its baked light stays true),
+## colliders ([{size [width, depth], offset [x, z], yaw_deg}]: several boxes,
+## each turned on its own, e.g. an arch's two legs; collision_footprint_m is
+## then the box round them; only with mirror false, the boxes are not
+## mirrored), flat (a walkable ground quad, e.g. paving; its footprint's
+## width is the paved disc the cover stays off) and
+## glow_mask with glow_strength (masked texels keep their colour and glow;
+## strength 0 or absent: the prop shader's own).
+## Groves (2026-10-03, optional): a biome's `groves` {cell_m, threshold}
+## (the registry's `cover` is the tool's input, not read) and the manifest's
+## `grove_field` {octaves, edge} let WorldGroves stand the main layer's trees
+## in stands (tools/tile_pack/catalog.py); a style or field missing a value
+## loads as absent.
 
 const MANIFEST_PATH := "res://assets/registry/biome_props.json"
 const SCHEMA := 3
 const ANY := "*"
 ## "review": the user chose these assets; screenshot sign-off still pending.
 const LOADABLE := ["approved","review"]
-const CATEGORIES := ["tree","rock","bush","plant","prop"]
+## "ruin": protected stone (MaterialRegistry.prop_yield gives nothing for it).
+const CATEGORIES := ["tree","rock","bush","plant","prop","ruin"]
+const MAX_COLLIDERS := 4
+const MAX_GLOW := 2.0
 const RUNTIME_ROOT := "res://assets/runtime/world/"
 const LAYERS := ["main","cover"]
 
@@ -28,9 +45,16 @@ var props: Array[Dictionary] = []
 var density := 0.0
 var cover_density := 0.0
 var errors: PackedStringArray = []
-var biomes: Dictionary = {}      # biome -> {density, cover_density, particles, night_particles}
+var biomes: Dictionary = {}      # biome -> {density, cover_density, ruin_cap, particles, night_particles, groves}
+## The grove field: octaves [[scale, weight], ...] and the edge band (WorldGroves); empty without groves.
+var grove_field: Dictionary = {}
 var particles: Dictionary = {}   # group -> Array[Texture2D]
 var _total_weight := {}          # "layer/biome" -> int
+var _by_id := {}                 # id -> prop
+var _model := {}                 # prop id -> model id (the id without its "_r<k>" turn)
+var _turns := {}                 # model id -> [prop]
+var _kinds := {}                 # "layer/biome/category" -> {total, pool: [[prop, weight], ...]} (pick_kind, built on demand)
+static var _turn_suffix := RegEx.create_from_string("_r\\d+$")
 
 static func load_default() -> WorldPropCatalog:
 	return from_file(MANIFEST_PATH, RUNTIME_ROOT)
@@ -45,6 +69,10 @@ static func from_file(path: String, texture_root: String = RUNTIME_ROOT) -> Worl
 func parse(data: Variant, texture_root: String) -> void:
 	props.clear()
 	_total_weight = {}
+	_by_id = {}
+	_model = {}
+	_turns = {}
+	_kinds = {}
 	var schema := int(data.get("schema",0)) if data is Dictionary and typeof(data.get("schema")) in [TYPE_INT,TYPE_FLOAT] else 0
 	if schema not in [1,2,SCHEMA]:
 		errors.append("World prop manifest must be a schema-1 to schema-%d object" % SCHEMA)
@@ -58,7 +86,10 @@ func parse(data: Variant, texture_root: String) -> void:
 			var entry: Variant = data.biomes[biome]
 			if not DuskrootsAssetContract.safe_id(str(biome)) or not entry is Dictionary: continue
 			biomes[str(biome)] = {"density":_unit(entry.get("density",0.0)),"cover_density":_unit(entry.get("cover_density",0.0)),
-				"particles":_strings(entry.get("particles",[])),"night_particles":_strings(entry.get("night_particles",[]))}
+				"ruin_cap":entry.ruin_cap if entry.get("ruin_cap") is String else "",
+				"particles":_strings(entry.get("particles",[])),"night_particles":_strings(entry.get("night_particles",[])),
+				"groves":_groves(entry.get("groves"))}
+	grove_field = _grove_field(data.get("grove_field"))
 	particles.clear()
 	if data.get("particles") is Dictionary:
 		for group: Variant in data.particles:
@@ -74,6 +105,11 @@ func parse(data: Variant, texture_root: String) -> void:
 		if prop.is_empty() or seen.has(prop.id): continue
 		seen[prop.id] = true
 		props.append(prop)
+		_by_id[prop.id] = prop
+		var model := model_of(str(prop.id))
+		_model[prop.id] = model
+		if not _turns.has(model): _turns[model] = []
+		_turns[model].append(prop)
 		for biome: String in prop.biomes:
 			var key: String = prop.layer+"/"+biome
 			_total_weight[key] = int(_total_weight.get(key,0))+int(prop.biomes[biome])
@@ -174,10 +210,51 @@ static func validated(entry: Variant, texture_root: String, problems: Array[Stri
 		for biome: Variant in entry.crystal_elements:
 			var element := str(entry.crystal_elements[biome])
 			if Entity.ELEMENT_TINTS.has(element): crystal_elements[str(biome)] = element
+	# Glow mask (blossoms of the magic plants): its texels keep their colour
+	# and glow; a missing or mis-sized mask falls back to the plain sprite.
+	var glow: Texture2D = null
+	var glow_path := str(entry.get("glow_mask",""))
+	if not glow_path.is_empty():
+		if not glow_path.begins_with(texture_root) or glow_path.contains(".."):
+			problems.append("Invalid prop glow mask: "+id)
+			return {}
+		if ResourceLoader.exists(glow_path): glow = load(glow_path) as Texture2D
+		if glow!=null and glow.get_size()!=size: glow = null
+	var glow_strength := _number(entry.get("glow_strength"),0.0,MAX_GLOW)
+	if is_nan(glow_strength):
+		problems.append("Invalid prop glow strength: "+id)
+		return {}
+	var colliders: Array[Dictionary] = []
+	if entry.has("colliders"):
+		colliders = _colliders(entry.colliders)
+		if colliders.is_empty() or footprint==Vector2.ZERO or entry.get("mirror",true)!=false:
+			problems.append("Invalid prop colliders: "+id)
+			return {}
+	var flat: bool = entry.get("flat",false)==true
+	# Paving lies round its anchor: its cover-free disc and the ground it
+	# protects are one place.
+	if flat and (footprint==Vector2.ZERO or offset!=Vector2.ZERO):
+		problems.append("Flat prop without a centred footprint: "+id)
+		return {}
 	return {"id":id,"category":str(entry.category),"texture":texture,"anchor":Vector2(ax,ay),
+		"mirror":entry.get("mirror",true)!=false,"flat":flat,"colliders":colliders,
 		"pixel_size":height/size.y,"collision_radius":radius,"footprint":footprint,"footprint_offset":offset,
-		"normal_texture":normal,"depth_strength":depth,"depth_metres":depth_metres,"depth_origin":depth_origin,"crystal_mask":crystal,"crystal_elements":crystal_elements,
+		"normal_texture":normal,"depth_strength":depth,"depth_metres":depth_metres,"depth_origin":depth_origin,"crystal_mask":crystal,"crystal_elements":crystal_elements,"glow_mask":glow,"glow_strength":glow_strength,
 		"weight":weight,"layer":layer,"wind":wind,"biomes":weights}
+
+## [{size, offset (Vector2, metres along the screen axes), yaw (radians)}];
+## empty when any box is invalid.
+static func _colliders(value: Variant) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not value is Array or value.is_empty() or value.size()>MAX_COLLIDERS: return result
+	for item: Variant in value:
+		if not item is Dictionary: return []
+		var size := _pair(item.get("size"),0.0,8.0)
+		var offset := _pair(item.get("offset",[0.0,0.0]),-8.0,8.0)
+		var yaw := _number(item.get("yaw_deg"),-360.0,360.0)
+		if not size.is_finite() or not offset.is_finite() or size.x<=0.0 or size.y<=0.0 or is_nan(yaw): return []
+		result.append({"size":size,"offset":offset,"yaw":deg_to_rad(yaw)})
+	return result
 
 ## A number within [low, high]; NAN when invalid, 0 when absent.
 static func _number(value: Variant, low: float, high: float) -> float:
@@ -199,6 +276,26 @@ static func _strings(value: Variant) -> PackedStringArray:
 		if item is String: result.append(item)
 	return result
 
+## A biome's grove style, {} when invalid or absent.
+static func _groves(value: Variant) -> Dictionary:
+	if not value is Dictionary or not value.has("cell_m") or not value.has("threshold"): return {}
+	var cell := _number(value.get("cell_m"),1.0,1000.0)
+	var threshold := _number(value.get("threshold"),0.0,1.0)
+	if not is_finite(cell) or not is_finite(threshold) or cell<=0.0: return {}
+	return {"cell_m":cell,"threshold":threshold}
+
+## The grove field's octaves and edge band, {} when invalid or absent.
+static func _grove_field(value: Variant) -> Dictionary:
+	if not value is Dictionary or not value.get("octaves") is Array or not value.has("edge"): return {}
+	var octaves: Array[Vector2] = []
+	for octave: Variant in value.octaves:
+		var pair := _pair(octave,0.01,100.0)
+		if not pair.is_finite(): return {}
+		octaves.append(pair)
+	var edge := _number(value.get("edge"),0.0,1.0)
+	if octaves.is_empty() or not is_finite(edge): return {}
+	return {"octaves":octaves,"edge":edge}
+
 static func _unit(value: Variant) -> float:
 	return clampf(float(value),0.0,1.0) if (value is float or value is int) and is_finite(float(value)) else 0.0
 
@@ -211,17 +308,48 @@ func layer_density(layer: String, biome: String = ANY) -> float:
 func _weights_key(layer: String, biome: String) -> String:
 	return layer+"/"+(biome if _total_weight.has(layer+"/"+biome) else ANY)
 
+## The cap of the ruin sprites standing in a biome (RuinSites; ids
+## ruin_<name>[_r<turn>]_<cap>), "" where no ruins stand.
+func ruin_cap(biome: String) -> String:
+	return str(biomes.get(biome,{}).get("ruin_cap",""))
+
 ## A catalogue prop by id (e.g. Ancient trace art, placed outside the scatter).
 func by_id(id: String) -> Dictionary:
-	for prop: Dictionary in props:
-		if prop.id==id: return prop
-	return {}
+	return _by_id.get(id,{})
 
 func is_empty() -> bool:
 	return props.is_empty()
 
 func layer_empty(layer: String, biome: String = ANY) -> bool:
 	return int(_total_weight.get(_weights_key(layer,biome),0))<=0 or layer_density(layer,biome)<=0.0
+
+## A prop id without its turn ("bp_tree_03_r2" -> "bp_tree_03").
+static func model_of(id: String) -> String:
+	return _turn_suffix.sub(id,"")
+
+## Every turn of a prop's model (the prop alone when it has no turns).
+func turns_of(prop: Dictionary) -> Array:
+	return _turns.get(_model.get(prop.get("id",""),""),[prop])
+
+## Deterministic weighted pick among a layer's props of one category in a
+## biome (the groves' trees and edge bushes); {} when there is none.
+func pick_kind(roll: int, category: String, layer: String = "main", biome: String = ANY) -> Dictionary:
+	var key := layer+"/"+biome+"/"+category
+	if not _kinds.has(key):
+		var pool: Array = []
+		var sum := 0
+		for prop: Dictionary in props:
+			if prop.layer==layer and prop.category==category and int(prop.biomes.get(biome,0))>0:
+				pool.append([prop,int(prop.biomes[biome])])
+				sum += int(prop.biomes[biome])
+		_kinds[key] = {"total":sum,"pool":pool}
+	var total: int = _kinds[key].total
+	if total<=0: return {}
+	var target := roll % total
+	for entry: Array in _kinds[key].pool:
+		target -= int(entry[1])
+		if target<0: return entry[0]
+	return {}
 
 ## Deterministic weighted pick from a hash value in [0, 2^28).
 func pick(roll: int, layer: String = "main", biome: String = ANY) -> Dictionary:

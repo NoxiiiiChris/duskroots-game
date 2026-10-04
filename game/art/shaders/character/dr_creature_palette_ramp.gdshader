@@ -12,9 +12,11 @@ render_mode cull_disabled, depth_prepass_alpha, specular_disabled;
 #include "res://art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc"
 #include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
 
-// source_color: the sampler returns linear values in every renderer; the grey
-// band is recovered exactly with linear_to_srgb (without the hint the
-// Compatibility renderer still delivered linearised values).
+// Measured 2026-10-03: in the Compatibility renderer the sampler returns the
+// stored sRGB values (with and without source_color) and ALBEDO is read as sRGB.
+// The linear_to_srgb below and the srgb_to_linear on ALBEDO are each one too many
+// here and partly cancel; the approved Slime look is this output
+// (docs/pipeline/README.md "Frame colours in creature shaders").
 uniform sampler2D frame_texture : source_color, filter_nearest;
 uniform vec4 element_tint = vec4(1.0);
 uniform float flash : hint_range(0.0, 1.0) = 0.0;

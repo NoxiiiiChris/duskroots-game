@@ -5571,6 +5571,20 @@
   "source": "ElevenLabs Sound Effects API",
   "source_sha256": "c2850e3d791278a8ec1213774a769490c7ef5168d09b1481beed1ee408c9fbba"
  },
+ "res://assets/runtime/audio/sfx/sfx_mys_ruin_hum/sfx_mys_ruin_hum_01.ogg": {
+  "duration_seconds": 15.0,
+  "game_file": "res://assets/runtime/audio/sfx/sfx_mys_ruin_hum/sfx_mys_ruin_hum_01.ogg",
+  "game_sha256": "ba8f0aff0507d5ad1d672e186a9f0c26d700eefcfc3b936b14ff4a5b659f3f6a",
+  "generated": "2026-10-02T15:02:35+00:00",
+  "id": "sfx_mys_ruin_hum",
+  "loop": true,
+  "model_id": "eleven_text_to_sound_v2",
+  "output_format": "mp3_44100_128",
+  "prompt": "Continuous warm low resonant hum of ancient glowing rune stones, clearly audible steady soft drone with a gentle slow pulse, rounded low-mid tone, calm and soothing, full and present, no glass, no shimmer, no high frequencies, no music, no voices",
+  "prompt_influence": 0.3,
+  "source": "ElevenLabs Sound Effects API",
+  "source_sha256": "45e817fc7f66645be0a511d56d2fdd27e6c1dd3bc1274394c36c4ce046701078"
+ },
  "res://assets/runtime/audio/sfx/sfx_mys_trace_hush/sfx_mys_trace_hush_01.ogg": {
   "duration_seconds": 4.0,
   "game_file": "res://assets/runtime/audio/sfx/sfx_mys_trace_hush/sfx_mys_trace_hush_01.ogg",

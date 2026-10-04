@@ -328,8 +328,12 @@ func _configure_edit_authority() -> void:
 		world_sounds.configure(self,world_root)
 		world_root.add_child(world_sounds)
 		var liquid_sounds := LiquidSounds.new()
-		liquid_sounds.configure(self,world_root)
+		liquid_sounds.configure(self)
+		liquid_sounds.world = world_root
 		world_root.add_child(liquid_sounds)
+		var ruin_sounds := RuinSounds.new()
+		ruin_sounds.configure(self)
+		world_root.add_child(ruin_sounds)
 	tool.configure(self)
 	tool_hud.configure(tool)
 	base = BaseController.new()

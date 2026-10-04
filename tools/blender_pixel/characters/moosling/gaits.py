@@ -29,7 +29,7 @@ import poses  # noqa: E402
 CHAR = poses.CHAR
 _PROFILE = json.loads((TOOLS / "profiles" / f"{CHAR['profile']}.json").read_text())
 GAME_PER_MASTER = cg.game_per_master(CHAR, _PROFILE)
-BEAT = 0.1                 # s per key pose (the world's beat)
+BEAT, KEY_GAP, JOIN_EPS = cg.BEAT, cg.KEY_GAP, cg.JOIN_EPS
 REST = poses.FOOT_REST     # the feet's rest spots (left, right)
 STRIKES = (0.0, 0.5)       # cycle phase of the left and the right foot's strike
 FOOT_NAMES = ("l", "r")
@@ -38,8 +38,6 @@ TURN_DEG = 45.0            # one octant
 TURN_SECONDS = 0.4
 TURN_LIFT = 0.04
 CURVE_HEAD = 10.0          # deg the head looks into a curve or a turn
-JOIN_EPS = 1e-3            # a planted foot may differ this much where two clips meet (m master: 0.08 px)
-KEY_GAP = 2                # timeline frames between two key poses (creature_actions.keyed)
 STOP_SEARCH_CYCLES = 2.0   # a stop is looked for up to this many cycles after the brake
 
 
@@ -288,32 +286,7 @@ def runtime() -> dict:
 def check() -> list[str]:
     """Every clip's planted feet: no slide inside a clip, none where two clips meet or a loop closes, and
     every one-shot that ends in the stance ends on the rest spots. Returns the faults."""
-    faults = []
-    for name, clip in CLIPS.items():
-        if clip.motion is None:
-            continue
-        slid = cg.slide(clip.motion, clip.starts())
-        if slid > JOIN_EPS:
-            faults.append(f"{name}: a planted foot slides {slid * 1000:.1f} mm")
-        if clip.loop:
-            gap = cg.gap(clip.motion.feet(0.0), clip.motion.end_feet())
-            if gap > JOIN_EPS:
-                faults.append(f"{name}: {gap * 1000:.1f} mm off where the loop closes")
-        if clip.gait and not clip.loop and clip.motion.stand(0.0) < 1.0:
-            before = CLIPS[clip.gait].motion
-            gap = cg.gap(before.feet(clip.strike * before.duration), clip.motion.feet(0.0))
-            if gap > JOIN_EPS:
-                faults.append(f"{name}: {gap * 1000:.1f} mm off the {clip.gait} loop at its start")
-        if clip.enters:
-            gait, pose = clip.enters
-            gap = cg.gap(clip.motion.end_feet(), CLIPS[gait].motion.feet(pose * BEAT))
-            if gap > JOIN_EPS:
-                faults.append(f"{name}: {gap * 1000:.1f} mm off the {gait} loop at its end")
-        elif not clip.loop:
-            off = max(math.hypot(f.right, f.forward) for f in clip.motion.end_feet())
-            if off > JOIN_EPS:
-                faults.append(f"{name}: a foot ends {off * 1000:.1f} mm off its rest spot")
-    return faults
+    return cg.clip_faults(CLIPS, lambda gait: gait)
 
 
 if __name__ == "__main__":

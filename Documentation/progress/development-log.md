@@ -19,8 +19,8 @@ meets the locomotion quality rule. Next: the Fadenfuchs, in a fresh session.
   next strike), 24 gait-change clips (all ordered pairs of walk, run, wade,
   trudge), the approved sprint skids `run_stop` and `run_turn` unchanged, a
   step sound and print, dust and splash at every foot's strike.
-- Pipeline: `creature_gait.py` gained `settle`, `veer` and the `way`/`seconds`
-  parameters (the Moosling's planned poses byte-identical); new
+- Pipeline: `creature_gait.py` gained `settle`, `veer` and the `course`
+  parameter of `_plan` (the Moosling's planned poses byte-identical); new
   `characters/rifthollow/gaits.py`; `pose_kit.py` holds the pure pose helpers;
   `creature_motion.py` resets the rig before measuring each clip;
   `godot_export.py` exports the planned clips and `motion.json`;
@@ -46,6 +46,69 @@ meets the locomotion quality rule. Next: the Fadenfuchs, in a fresh session.
   `Project_Knowledge/project-state/06-validation-status.md`.
 - Open: the merge into main; the Fadenfuchs next; trudging not seen in the game
   yet; known limits: a standing foot moves 29 mm per step on diagonals.
+## 2026-10-03 — Gaiathyr phase 1 approved and merged
+
+The user approved Gaiathyr's phase 1 (the 39 clips, the look) and kept the
+start and stop lengths as built (slow 2.4 s, walk 1.8 s, march 1.0 / 1.2 s,
+charge 0.8 / 1.2 s: they follow from the planted limbs) and the chest core from
+the chest and face seams. Merged into main.
+
+- Pixel review of every clip before the hand-over: the dust clouds read as pale
+  rocks, so the C+ post draws dust soft (no outline, no deep tone, no inner
+  lines) in a tone that keeps the ground's colour (earth-brown on grass, white
+  on snow, sand on desert); the boulder flew past the FX canvas in the side
+  views and now lands 3.5 m master (about 8 m) ahead.
+- `ancients_preview.py` posts only the clips whose pixel frames are older than
+  their renders (`--post` posts all), so a re-render of a few clips no longer
+  posts all 39 again.
+- A second Sonnet review of these changes; Sylvaroth's C+ post is identical
+  with the changed `creature_cplus.py` (224 frames).
+- Next: phase 2 in its own session (runtime export, `AncientActor` on the test
+  stage, ground contact, blows with test values, sounds).
+
+## 2026-10-02 — Gaiathyr phase 1: Blender master, clips, FX layer, pixel look
+
+Branch `claude/amazing-neumann-ff3c25`, not merged; the second Ancient's phase 1
+(Blender master, clips, FX layer, pixel look, review page) awaits the user's
+review. Not in the game.
+
+- Source finding and user decisions: the source GLB is not four-armed but a
+  colossus on fists and feet (two huge arms, two short pillar legs, no lower
+  utility arms); the user decided that it stays two-armed as delivered (the
+  briefing's four-armed rig does not apply). 6 m to the crystal tip in the
+  knuckle stance, sprite density 0.030, body and FX look C+. Knuckle-walker with
+  four ground contacts: a four-beat footfall (slow 0.45, walk 0.9, march 1.8
+  m/s) and a gallop for the charge (4.2 m/s). Glow: amber veins, chest core and
+  crystals. Every clip at the world's 100 ms beat from the start, idle and
+  attacks too. Modelled angular dust clouds in the ground's colours.
+- FX polygon limit lifted (user): Blender-rendered effects have no polygon
+  limit, but are built efficiently; this replaces the 5-10k triangles per
+  effect group of 2026-09-30 for new work (Sylvaroth keeps his budget in his
+  character.json).
+- Master and clips: own rig with all four limbs on IK (fists are ground
+  contacts like the feet), 39 clips / 882 poses (gaits with starts and stops,
+  turns of 45 and 90 degrees, emerge, submerge, stagger, hit_react, calm, rock
+  shell, tectonic leap, resonance awaken, slam, fist combo, basalt pillars,
+  boulder throw, crystal volley, roar, chest drum); code in
+  `tools/blender_pixel/characters/gaiathyr/`, master in
+  `art/blender/ancients/gaiathyr/`, profile `duskroot_pixel_creature_384.json`.
+  Review page: `ancients_preview.py --only gaiathyr --jobs 5`.
+- Shared code: new `clip_motion.py` (curves, FX motions, pose merging, lifted
+  out of Sylvaroth's modules, which import it) and `creature_limbs.py` (limbs
+  on IK controls swung free, with a reach check); `creature_gait.py` gains
+  `clip_faults`, `step_turn` groups and `rounds`, `stop(cycles=)`,
+  `start(join=True)`; `fx_meshes.py` new generators; `creature_cplus.py` dust
+  tone by ground set; `ancients_preview.py --jobs N`. Sylvaroth's rebuilt master
+  and keys and the Moosling's 48 planned clips are identical to before.
+- Validated: planner self-check clean, a planted limb drifts at most 0.09 mm in
+  all 17 travel clips, reach check passes for all 882 poses, Sonnet code review
+  fixed before the review (details in
+  `Project_Knowledge/project-state/06-validation-status.md`).
+- Open: the user's review of the clips, the start and stop lengths to confirm
+  (the 1.0 to 1.5 s first proposed is not reachable for the slow stride and the
+  walk), the merge; then phase 2 in its own session (runtime export,
+  `AncientActor` on the test stage, ground contact, blows with test values,
+  sounds).
 
 ## 2026-10-02 — Locomotion rework: foundation and Moosling
 
