@@ -7,7 +7,7 @@
   "prefix": "GAIATHYR",
   "decisions": {
     "note": "Second Ancient (user decisions 2026-10-02, four question rounds in the build session; nothing carried over from Sylvaroth without asking)",
-    "scope": "Phase 1: Blender master, clips, FX layer, pixel look and the review page; the game integration on the test stage and the sounds follow in their own session after the merge",
+    "scope": "Phase 1: Blender master, clips, FX layer, pixel look and the review page (approved 2026-10-03). Phase 2 (2026-10-04): the runtime export v1, the test stage, ground contact, blows with test values and the sounds",
     "anatomy": "the source model is a colossus on fists and feet: two huge arms, two short pillar legs, no lower utility arms; it stays two-armed as delivered (user 2026-10-02), the briefing's four-armed rig does not apply",
     "technique": "creature_master pipeline: the Meshy GLB is the source, its UniRig skeleton only a guide; our own rig after the briefing's hierarchy (Root, Pelvis, Lower_Spine, Upper_Spine, Broad_Head with a Jaw; Clavicle/Shoulder/Elbow/Fist_L/R; Thigh/Knee/Ankle_L/R), all four limbs on IK (Root_Fist_L/R, Root_Foot_L/R with poles)",
     "motion": "procedural motion (harmonics, envelopes, damped springs), sampled at each key pose's start time and keyed CONSTANT (stepped); every clip at the world's 100 ms beat from the start, idle and attacks too (user 2026-10-02)",
@@ -755,7 +755,18 @@
         "settle.4",
         "settle.5"
       ],
-      "frame_count_rationale": "loop 4.0 s: slow primordial breathing, the weight wanders from fist to fist, one fist is reseated; stone shifting with immense weight"
+      "frame_count_rationale": "loop 4.0 s: slow primordial breathing, the weight wanders from fist to fist, one fist is reseated; stone shifting with immense weight",
+      "cues": {
+        "inhale": [
+          "sfx_cr_gaia_breath_in"
+        ],
+        "exhale": [
+          "sfx_cr_gaia_breath_out"
+        ],
+        "shift_fist": [
+          "sfx_cr_gaia_grind"
+        ]
+      }
     },
     "emerge": {
       "action": "Emerge",
@@ -915,7 +926,12 @@
         "Dust_6",
         "Dust_7",
         "Dust_8"
-      ]
+      ],
+      "cues": {
+        "rumble": [
+          "sfx_cr_gaia_emerge"
+        ]
+      }
     },
     "submerge": {
       "action": "Submerge",
@@ -1046,7 +1062,15 @@
         "Dust_6",
         "Dust_7",
         "Dust_8"
-      ]
+      ],
+      "cues": {
+        "crouch": [
+          "sfx_cr_gaia_grind"
+        ],
+        "ground_opens": [
+          "sfx_cr_gaia_submerge"
+        ]
+      }
     },
     "stagger": {
       "action": "Stagger",
@@ -1119,7 +1143,12 @@
         "Chip_6",
         "Dust_1",
         "Dust_2"
-      ]
+      ],
+      "cues": {
+        "struck": [
+          "sfx_cr_gaia_hurt"
+        ]
+      }
     },
     "hit_react": {
       "action": "Hit_React",
@@ -1156,7 +1185,12 @@
         "Chip_1",
         "Chip_2",
         "Chip_3"
-      ]
+      ],
+      "cues": {
+        "struck": [
+          "sfx_cr_gaia_hurt"
+        ]
+      }
     },
     "calm": {
       "action": "Calm",
@@ -1313,7 +1347,12 @@
         "Debris_10",
         "Dust_1",
         "Dust_2"
-      ]
+      ],
+      "cues": {
+        "sway": [
+          "sfx_cr_gaia_calm"
+        ]
+      }
     },
     "rock_shell_close": {
       "action": "Rock_Shell_Close",
@@ -1377,7 +1416,15 @@
         "Dust_2",
         "Dust_3",
         "Dust_4"
-      ]
+      ],
+      "cues": {
+        "tuck": [
+          "sfx_cr_gaia_grind"
+        ],
+        "plates_rise": [
+          "sfx_cr_gaia_shell_close"
+        ]
+      }
     },
     "rock_shell_hold": {
       "action": "Rock_Shell_Hold",
@@ -1519,7 +1566,12 @@
         "Dust_2",
         "Dust_3",
         "Dust_4"
-      ]
+      ],
+      "cues": {
+        "plates_sink": [
+          "sfx_cr_gaia_shell_open"
+        ]
+      }
     },
     "tectonic_leap": {
       "action": "Tectonic_Leap",
@@ -1648,7 +1700,18 @@
         "Dust_6",
         "Dust_7",
         "Dust_8"
-      ]
+      ],
+      "cues": {
+        "crouch": [
+          "sfx_cr_gaia_grind"
+        ],
+        "push_off": [
+          "sfx_cr_gaia_leap"
+        ],
+        "impact": [
+          "sfx_cr_gaia_slam"
+        ]
+      }
     },
     "resonance_awaken": {
       "action": "Resonance_Awaken",
@@ -1826,7 +1889,15 @@
         "Debris_12",
         "Dust_1",
         "Dust_2"
-      ]
+      ],
+      "cues": {
+        "stir": [
+          "sfx_cr_gaia_stir"
+        ],
+        "pulse": [
+          "sfx_cr_gaia_pulse"
+        ]
+      }
     },
     "attack_primordial": {
       "action": "Attack_Primordial",
@@ -1984,7 +2055,18 @@
         "Dust_6",
         "Dust_7",
         "Dust_8"
-      ]
+      ],
+      "cues": {
+        "ready": [
+          "sfx_cr_gaia_breath_in"
+        ],
+        "rear": [
+          "sfx_cr_gaia_grind"
+        ],
+        "impact": [
+          "sfx_cr_gaia_slam"
+        ]
+      }
     },
     "fist_combo": {
       "action": "Fist_Combo",
@@ -2108,7 +2190,18 @@
         "Dust_4",
         "Dust_5",
         "Dust_6"
-      ]
+      ],
+      "cues": {
+        "hit_R": [
+          "sfx_cr_gaia_fist"
+        ],
+        "hit_L": [
+          "sfx_cr_gaia_fist"
+        ],
+        "hit_both": [
+          "sfx_cr_gaia_fist"
+        ]
+      }
     },
     "basalt_pillars": {
       "action": "Basalt_Pillars",
@@ -2257,7 +2350,24 @@
         "Dust_5",
         "Dust_6",
         "Dust_7"
-      ]
+      ],
+      "cues": {
+        "raise_fist": [
+          "sfx_cr_gaia_grind"
+        ],
+        "ram": [
+          "sfx_cr_gaia_fist"
+        ],
+        "pillars_1_2": [
+          "sfx_cr_gaia_pillars"
+        ],
+        "pillars_3_4": [
+          "sfx_cr_gaia_pillars"
+        ],
+        "pillar_5": [
+          "sfx_cr_gaia_pillars"
+        ]
+      }
     },
     "boulder_throw": {
       "action": "Boulder_Throw",
@@ -2403,7 +2513,18 @@
         "Dust_4",
         "Dust_5",
         "Dust_6"
-      ]
+      ],
+      "cues": {
+        "tear_out": [
+          "sfx_cr_gaia_boulder_tear"
+        ],
+        "throw": [
+          "sfx_cr_gaia_grind"
+        ],
+        "boulder_lands": [
+          "sfx_cr_gaia_boulder_land"
+        ]
+      }
     },
     "crystal_volley": {
       "action": "Crystal_Volley",
@@ -2528,7 +2649,18 @@
         "Shard_10",
         "Shard_11",
         "Shard_12"
-      ]
+      ],
+      "cues": {
+        "brace": [
+          "sfx_cr_gaia_breath_in"
+        ],
+        "fire": [
+          "sfx_cr_gaia_shards"
+        ],
+        "shards_land": [
+          "sfx_cr_gaia_shards_land"
+        ]
+      }
     },
     "roar": {
       "action": "Roar",
@@ -2665,7 +2797,15 @@
         "Dust_4",
         "Dust_5",
         "Dust_6"
-      ]
+      ],
+      "cues": {
+        "inhale": [
+          "sfx_cr_gaia_breath_in"
+        ],
+        "roar": [
+          "sfx_cr_gaia_roar"
+        ]
+      }
     },
     "chest_drum": {
       "action": "Chest_Drum",
@@ -2781,7 +2921,24 @@
         "Chip_6",
         "Dust_1",
         "Dust_2"
-      ]
+      ],
+      "cues": {
+        "beat_R": [
+          "sfx_cr_gaia_drum"
+        ],
+        "beat_L": [
+          "sfx_cr_gaia_drum"
+        ],
+        "beat_R2": [
+          "sfx_cr_gaia_drum"
+        ],
+        "beat_L2": [
+          "sfx_cr_gaia_drum"
+        ],
+        "beat_both": [
+          "sfx_cr_gaia_drum"
+        ]
+      }
     },
     "walk_slow": {
       "action": "Walk_Slow",
@@ -3003,7 +3160,12 @@
         "strike_fist_R.9"
       ],
       "frame_count_rationale": "out of the stance: the body gathers speed, the first limbs step out and the clip ends on the loop's first pose",
-      "travel": true
+      "travel": true,
+      "cues": {
+        "start": [
+          "sfx_cr_gaia_grind"
+        ]
+      }
     },
     "walk_slow_stop_l": {
       "action": "Walk_Slow_Stop_L",
@@ -3357,7 +3519,12 @@
         "strike_fist_R.7"
       ],
       "frame_count_rationale": "out of the stance: the body gathers speed, the first limbs step out and the clip ends on the loop's first pose",
-      "travel": true
+      "travel": true,
+      "cues": {
+        "start": [
+          "sfx_cr_gaia_grind"
+        ]
+      }
     },
     "walk_heavy_stop_l": {
       "action": "Walk_Heavy_Stop_L",
@@ -3615,7 +3782,12 @@
         "strike_fist_R.4"
       ],
       "frame_count_rationale": "out of the stance: the body gathers speed, the first limbs step out and the clip ends on the loop's first pose",
-      "travel": true
+      "travel": true,
+      "cues": {
+        "start": [
+          "sfx_cr_gaia_grind"
+        ]
+      }
     },
     "march_stop_l": {
       "action": "March_Stop_L",
@@ -3808,7 +3980,12 @@
         "strike_foot_R.3"
       ],
       "frame_count_rationale": "out of the stance: the body gathers speed, the first limbs step out and the clip ends on the loop's first pose",
-      "travel": true
+      "travel": true,
+      "cues": {
+        "start": [
+          "sfx_cr_gaia_grind"
+        ]
+      }
     },
     "charge_stop_l": {
       "action": "Charge_Stop_L",
@@ -3948,7 +4125,12 @@
         "strike_fist_L_foot_R.2",
         "strike_fist_L_foot_R.3"
       ],
-      "frame_count_rationale": "45 degrees on the spot in steps of 45: a fist and the opposite foot step round together, then the other pair; a limb only turns in the air"
+      "frame_count_rationale": "45 degrees on the spot in steps of 45: a fist and the opposite foot step round together, then the other pair; a limb only turns in the air",
+      "cues": {
+        "turn": [
+          "sfx_cr_gaia_grind"
+        ]
+      }
     },
     "turn_right_45": {
       "action": "Turn_Right_45",
@@ -3986,7 +4168,12 @@
         "strike_fist_R_foot_L.2",
         "strike_fist_R_foot_L.3"
       ],
-      "frame_count_rationale": "45 degrees on the spot in steps of 45: a fist and the opposite foot step round together, then the other pair; a limb only turns in the air"
+      "frame_count_rationale": "45 degrees on the spot in steps of 45: a fist and the opposite foot step round together, then the other pair; a limb only turns in the air",
+      "cues": {
+        "turn": [
+          "sfx_cr_gaia_grind"
+        ]
+      }
     },
     "turn_left_90": {
       "action": "Turn_Left_90",
@@ -4048,7 +4235,12 @@
         "strike_fist_L_foot_R.2",
         "strike_fist_L_foot_R.3"
       ],
-      "frame_count_rationale": "90 degrees on the spot in steps of 45: a fist and the opposite foot step round together, then the other pair; a limb only turns in the air"
+      "frame_count_rationale": "90 degrees on the spot in steps of 45: a fist and the opposite foot step round together, then the other pair; a limb only turns in the air",
+      "cues": {
+        "turn": [
+          "sfx_cr_gaia_grind"
+        ]
+      }
     },
     "turn_right_90": {
       "action": "Turn_Right_90",
@@ -4110,7 +4302,12 @@
         "strike_fist_R_foot_L.2",
         "strike_fist_R_foot_L.3"
       ],
-      "frame_count_rationale": "90 degrees on the spot in steps of 45: a fist and the opposite foot step round together, then the other pair; a limb only turns in the air"
+      "frame_count_rationale": "90 degrees on the spot in steps of 45: a fist and the opposite foot step round together, then the other pair; a limb only turns in the air",
+      "cues": {
+        "turn": [
+          "sfx_cr_gaia_grind"
+        ]
+      }
     }
   },
   "clay_framing": {
@@ -4210,6 +4407,363 @@
     },
     "rest_clip": "stance",
     "idle_clip": "idle_ambient",
-    "gaits_note": "a gait: its loop, the start out of the rest clip and the stops (each begins on the loop pose of the same frame semantic, a strike: _l after the left foot's, _r after the right foot's; the charge: after the fists' and after the feet's)"
+    "gaits_note": "a gait: its loop, the start out of the rest clip and the stops (each begins on the loop pose of the same frame semantic, a strike: _l after the left foot's, _r after the right foot's; the charge: after the fists' and after the feet's)",
+    "note": "game presentation of the Ancient on the stage (AncientActor, exported into library.json runtime; fields as in Sylvaroth's): the body (collision, sprite depth and its window's half width in the cover), its four ground contacts in the order of rig_setup.legs (fist L, fist R, foot L, foot R; `feet`: each its push radius in the cover, contact shadow, footfall weight and its own step sound, played where the limb lands; user 2026-10-04: fists 10, feet 7), the chest core (stance frames: the glow about 100 px above the ground) and its amber light, the core pulse sound, the clips the scripts fall back to. travel_clips: one-shots that carry the body forward when played (travel_m). Glow, halo, light and the body sizes are first values of the integration session, to be confirmed on the captures.",
+    "body_radius_m": 2.0,
+    "body_height_m": 6.0,
+    "push_radius_m": 0.6,
+    "depth_half_width_m": 2.8,
+    "foot_radius_m": 0.55,
+    "foot_shadow_m": [
+      1.3,
+      0.7
+    ],
+    "footfall_weight": 7.0,
+    "footfall_surface_db": 4.0,
+    "feet": [
+      {
+        "radius_m": 0.7,
+        "shadow_m": [
+          1.7,
+          0.9
+        ],
+        "weight": 10.0,
+        "cue": "sfx_cr_gaia_step_fist"
+      },
+      {
+        "radius_m": 0.7,
+        "shadow_m": [
+          1.7,
+          0.9
+        ],
+        "weight": 10.0,
+        "cue": "sfx_cr_gaia_step_fist"
+      },
+      {
+        "radius_m": 0.55,
+        "shadow_m": [
+          1.3,
+          0.7
+        ],
+        "weight": 7.0,
+        "cue": "sfx_cr_gaia_step_foot"
+      },
+      {
+        "radius_m": 0.55,
+        "shadow_m": [
+          1.3,
+          0.7
+        ],
+        "weight": 7.0,
+        "cue": "sfx_cr_gaia_step_foot"
+      }
+    ],
+    "chest_height_m": 3.6,
+    "chest_forward_m": 1.0,
+    "light_energy": 1.2,
+    "light_range_m": 9.0,
+    "glow_strength": 0.75,
+    "halo_radius_px": 2,
+    "halo_strength": 0.3,
+    "pulse_cue": "sfx_cr_gaia_core",
+    "travel_clips": [
+      "tectonic_leap"
+    ],
+    "hit_clip": "hit_react",
+    "stagger_clip": "stagger",
+    "stagger_damage": 30.0
+  },
+  "abilities": {
+    "note": "what his clips do to the world on the test stage (AncientActor -> WorldImpacts; fields as in Sylvaroth's character.json abilities). Per clip its blows by frame semantic, in game metres from his ground centre as the sprite shows it (the clips' own geometry, clips_combat.py and clips_move.py, x 2.25). The numbers are test values (user 2026-10-04: the proposal of the integration session); his fight is designed with the encounter, not here. Dents (user 2026-10-04): the two-fist slam, the tectonic leap and the boulder throw (where it is torn out and where it lands); the columns and the fist combo leave the terrain as it is. The rock shell's rising slabs push away and the chest drum's last beat sends a pressure wave, both without damage (user 2026-10-04).",
+    "attack_primordial": [
+      {
+        "pose": "impact",
+        "forward_m": 2.5,
+        "reach_m": 3.5,
+        "damage": 60,
+        "push": 12,
+        "weight": 14,
+        "ground": true,
+        "shake_m": 18,
+        "dent": {
+          "radius_m": 3.0,
+          "steps": 2
+        },
+        "effects": [
+          {
+            "id": "stagger",
+            "duration": 1.2,
+            "magnitude": 1.0
+          }
+        ],
+        "volley": "wave"
+      },
+      {
+        "pose": "shockwave_hold",
+        "forward_m": 2.5,
+        "inner_m": 3.5,
+        "reach_m": 7.5,
+        "damage": 25,
+        "push": 9,
+        "weight": 6,
+        "ground": true,
+        "volley": "wave"
+      }
+    ],
+    "fist_combo": [
+      {
+        "pose": "hit_R",
+        "forward_m": 2.7,
+        "left_m": -1.3,
+        "reach_m": 1.6,
+        "damage": 30,
+        "push": 7,
+        "weight": 6,
+        "ground": true
+      },
+      {
+        "pose": "hit_L",
+        "forward_m": 2.4,
+        "left_m": 1.2,
+        "reach_m": 1.6,
+        "damage": 30,
+        "push": 7,
+        "weight": 6,
+        "ground": true
+      },
+      {
+        "pose": "hit_both",
+        "forward_m": 2.6,
+        "reach_m": 2.2,
+        "damage": 45,
+        "push": 10,
+        "weight": 9,
+        "ground": true,
+        "shake_m": 10
+      }
+    ],
+    "basalt_pillars": [
+      {
+        "pose": "ram",
+        "forward_m": 2.8,
+        "left_m": -1.0,
+        "reach_m": 1.5,
+        "damage": 20,
+        "push": 5,
+        "weight": 8,
+        "ground": true,
+        "shake_m": 12,
+        "effects": [
+          {
+            "id": "stagger",
+            "duration": 0.8,
+            "magnitude": 1.0
+          }
+        ]
+      },
+      {
+        "pose": "pillars_1_2",
+        "forward_m": 3.8,
+        "left_m": -0.7,
+        "reach_m": 1.1,
+        "damage": 35,
+        "push": 8,
+        "weight": 5,
+        "ground": true,
+        "volley": "pillars"
+      },
+      {
+        "pose": "pillars_1_2",
+        "forward_m": 5.4,
+        "left_m": 0.7,
+        "reach_m": 1.1,
+        "damage": 35,
+        "push": 8,
+        "weight": 5,
+        "ground": true,
+        "volley": "pillars"
+      },
+      {
+        "pose": "pillars_3_4",
+        "forward_m": 7.0,
+        "left_m": -0.7,
+        "reach_m": 1.1,
+        "damage": 35,
+        "push": 8,
+        "weight": 5,
+        "ground": true,
+        "volley": "pillars"
+      },
+      {
+        "pose": "pillars_3_4",
+        "forward_m": 8.6,
+        "left_m": 0.7,
+        "reach_m": 1.1,
+        "damage": 35,
+        "push": 8,
+        "weight": 5,
+        "ground": true,
+        "volley": "pillars"
+      },
+      {
+        "pose": "pillar_5",
+        "forward_m": 10.0,
+        "left_m": -0.7,
+        "reach_m": 1.1,
+        "damage": 35,
+        "push": 8,
+        "weight": 5,
+        "ground": true,
+        "volley": "pillars"
+      }
+    ],
+    "boulder_throw": [
+      {
+        "pose": "tear_out",
+        "forward_m": 2.6,
+        "reach_m": 1.6,
+        "damage": 0,
+        "push": 4,
+        "weight": 7,
+        "ground": true,
+        "shake_m": 10,
+        "dent": {
+          "radius_m": 1.4,
+          "steps": 1
+        }
+      },
+      {
+        "pose": "boulder_lands",
+        "forward_m": 7.9,
+        "reach_m": 2.2,
+        "damage": 55,
+        "push": 11,
+        "weight": 10,
+        "ground": true,
+        "shake_m": 14,
+        "dent": {
+          "radius_m": 1.6,
+          "steps": 1
+        }
+      }
+    ],
+    "crystal_volley": [
+      {
+        "pose": "shards_land",
+        "inner_m": 4.5,
+        "reach_m": 9.7,
+        "arc_deg": 70,
+        "damage": 20,
+        "push": 3,
+        "weight": 2,
+        "ground": true
+      }
+    ],
+    "roar": [
+      {
+        "pose": "quake",
+        "forward_m": 0.2,
+        "reach_m": 6.8,
+        "damage": 0,
+        "push": 7,
+        "weight": 9,
+        "ground": true,
+        "shake_m": 20,
+        "effects": [
+          {
+            "id": "stagger",
+            "duration": 1.0,
+            "magnitude": 1.0
+          }
+        ]
+      }
+    ],
+    "chest_drum": [
+      {
+        "pose": "beat_both",
+        "reach_m": 5.0,
+        "damage": 0,
+        "push": 4,
+        "weight": 5,
+        "ground": false,
+        "shake_m": 12
+      }
+    ],
+    "rock_shell_close": [
+      {
+        "pose": "plates_rise",
+        "reach_m": 3.5,
+        "damage": 0,
+        "push": 6,
+        "weight": 7,
+        "ground": true,
+        "shake_m": 10
+      }
+    ],
+    "tectonic_leap": [
+      {
+        "pose": "impact",
+        "reach_m": 6.0,
+        "damage": 50,
+        "push": 11,
+        "weight": 13,
+        "ground": true,
+        "shake_m": 16,
+        "dent": {
+          "radius_m": 2.4,
+          "steps": 2
+        },
+        "effects": [
+          {
+            "id": "stagger",
+            "duration": 1.2,
+            "magnitude": 1.0
+          }
+        ]
+      }
+    ],
+    "charge": [
+      {
+        "pose": "strike_fist_L",
+        "forward_m": 2.0,
+        "reach_m": 2.2,
+        "arc_deg": 140,
+        "damage": 45,
+        "push": 13,
+        "weight": 7,
+        "ground": false
+      }
+    ],
+    "emerge": [
+      {
+        "pose": "crest_breaks",
+        "reach_m": 3.0,
+        "damage": 0,
+        "push": 5,
+        "weight": 9,
+        "ground": true,
+        "shake_m": 14
+      },
+      {
+        "pose": "push_up",
+        "reach_m": 3.0,
+        "damage": 0,
+        "push": 4,
+        "weight": 7,
+        "ground": true,
+        "shake_m": 10
+      }
+    ],
+    "submerge": [
+      {
+        "pose": "ground_opens",
+        "reach_m": 3.0,
+        "damage": 0,
+        "push": 4,
+        "weight": 7,
+        "ground": true,
+        "shake_m": 10
+      }
+    ]
   }
 }
