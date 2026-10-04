@@ -1,4 +1,4 @@
-# Current state — 2026-10-01
+# Current state — 2026-10-02
 
 The binding plan is the roadmap
 [alpha-plan.md](../../Documentation/alpha-plan.md), restructured with the user
@@ -112,6 +112,26 @@ target Spring 2027), then the only performance test, then the alpha release
     Glutkäfer, Eisschnepfe and Slime do not meet the rule yet
     ([docs/pipeline/README.md](../../docs/pipeline/README.md) "Planned
     locomotion").
+- Gaiathyr, the second Ancient: phase 1 (Blender master, clips, FX layer,
+  pixel look, review page) was built on branch `claude/amazing-neumann-ff3c25`
+  (2026-10-02), approved by the user (2026-10-03: the clips, the look, the start
+  and stop lengths, the chest core) and merged into main; not in the game yet. The
+  source model is a colossus on fists and feet and stays two-armed as
+  delivered (user 2026-10-02; the briefing's four-armed rig does not apply).
+  Own rig with all four limbs on IK (a free arm is authored as joint angles
+  through the new `creature_limbs.py`), 39 clips (882 poses) at the world's
+  100 ms beat with gaits planned by `creature_gait.py` (four-beat slow stride,
+  walk and march, a gallop for the charge, starts, stops, turns of 45 and 90
+  degrees), the FX layer (basalt columns, crystal shards, boulder, rock shell
+  slabs, modelled angular dust clouds in the ground's colours; no polygon
+  limit for effects since 2026-10-02) and the C+ look; 6 m to the crystal tip,
+  sprite density 0.030. Shared code lifted out of Sylvaroth's modules:
+  `clip_motion.py`, `creature_limbs.py`; Sylvaroth and the Moosling are
+  unchanged (checked, see [06-validation-status.md](06-validation-status.md)).
+  Next: phase 2 in its own session (runtime export, `AncientActor`
+  on the test stage, ground contact, blows with test values, sounds)
+  ([docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-approved-2026-10-03),
+  [plan §14.7](../../Documentation/plan/ancients.md)).
 - In progress: A4.8 depth, water and caves (the former A4.6 is its part 4),
   branch `claude/jovial-lamarr-218ce6`.
 - In main since 2026-10-02: world props batch 1 (ruins and nature fillers,
@@ -119,10 +139,10 @@ target Spring 2027), then the only performance test, then the alpha release
   scattered groups, plants on the cover layer, the hum of the glowing ruin
   parts; props with status `review` in the registry
   ([world-props-batch1.md](../../Documentation/progress/world-props-batch1.md)).
-- Built 2026-10-02 on branch `claude/gracious-panini-599ed5`, not in main:
-  plants for the bare biomes (stone, snow, desert, ash; four kinds each, 17
-  models, one glowing detail per biome, each plant under its biome's cap);
-  look approved on mockups, in-game checks and the density review open
+- In main since 2026-10-04: plants for the bare biomes (stone, snow,
+  desert, ash; four kinds each, 17 models, one glowing detail per biome,
+  each plant under its biome's cap); look approved on mockups, density
+  doubled by the user on in-game captures; status `review` in the registry
   ([bare-biome-plants.md](../../Documentation/progress/bare-biome-plants.md)).
 - Next: A4.9, the rest of the magic and ash biomes (mockups first).
 - Performance: no checks during development; findings for the final test in

@@ -7,9 +7,8 @@ from __future__ import annotations
 import math
 
 import fx
-from creature_actions import envelope as env, ring
-from poses import antlers, arms, body, burst, fall, feet, flutter, merge, moss, swirl
-from poses import fx as fx_pose
+from clip_motion import burst, envelope as env, fall, fx_pose, merge, ring, shockwave, swirl
+from poses import antlers, arms, body, feet, flutter, moss
 
 CHEST = (0.0, -0.35, 1.75)       # the glowing chest core, where thorns and spores leave the body (m master)
 TIP_DECAY = 1.2                  # the lower tabard segment rings out slower after a jolt (1/s)
@@ -25,27 +24,9 @@ def _leaves(entries: dict, t: float) -> dict:
 
 
 # ---------------------------------------------------------------- the rigged shockwave (slam, stomp, roar)
-SLAB_LIFT = 0.18          # how high the ground slabs burst up (m master)
-SLAB_TILT = 34.0          # and how far they tip outward (deg)
-SLAB_POP_SPEED = 1.6      # the slabs burst up within the first 1 / SLAB_POP_SPEED of the wave's life
-
-
 def shock(t: float, t0: float, radius: float, life: float, centre: tuple) -> dict:
-    """The rigged shockwave from t0 for `life` s: the ring bone widens the cracked ground ring to `radius`, the
-    slab bones carry the slabs outward, burst them up and tip them outward, then let them settle."""
-    u = (t - t0) / life
-    if u < 0.0 or u > 1.0:
-        return {}
-    r = fx.SHOCK_RADIUS + (radius - fx.SHOCK_RADIUS) * (1.0 - (1.0 - u) ** 2)
-    s = r / fx.SHOCK_RADIUS
-    pop = math.sin(math.pi * min(u * SLAB_POP_SPEED, 1.0))
-    bones = {"Ring": {"scale": (s, 1.0, s)}}
-    for k, bone in enumerate(fx.SLAB_BONE_NAMES):
-        jitter = 0.7 + 0.3 * ((k * 5) % 7) / 6          # every slab a little different
-        # a slab bone points outward with local Z up: rot X - lifts its inner edge and tips its top outward
-        bones[bone] = {"loc": (0.0, r - fx.SHOCK_RADIUS, SLAB_LIFT * pop * jitter),
-                       "rot": (-SLAB_TILT * pop * jitter, 0, 0)}
-    return {"Shockwave": {"loc": centre, "bones": bones}}
+    """His shockwave from t0 for `life` s, widened to `radius` (clip_motion.shockwave)."""
+    return shockwave("Shockwave", "Ring", fx.SLAB_BONE_NAMES, fx.SHOCK_RADIUS, t, t0, radius, life, centre)
 
 
 # ---------------------------------------------------------------- RESONANCE_AWAKEN

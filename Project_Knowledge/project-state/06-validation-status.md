@@ -1,4 +1,4 @@
-# Validation — 2026-09-30
+# Validation — 2026-10-02
 
 - A4.5 review captures (`game/tests/capture_a45_review.gd`, 17 shots in
   `artifacts/a45-review/`) checked at native and zoomed scale on 2026-09-29.
@@ -42,14 +42,14 @@
   performance check followed (below); the stone moss shader's cost moved to
   the final test before the alpha release. Details:
   [alpha-a47-terrain.md](../../Documentation/progress/alpha-a47-terrain.md).
-- Plants for the bare biomes (2026-10-02, branch
-  `claude/gracious-panini-599ed5`): the whole-set flora build passes the
-  cover guard and leaves every existing flora sprite byte-identical; the
-  registry carries four kinds per biome with equal weights; six of the eight
-  cactus sprites are seated, two borderline (upper quartile 4.9 cm); prop
-  stage size check factor 1.00 to 1.02 for all 17 models. Not run yet
-  (released by the user, waiting for a calm machine): cover check per biome,
-  in-world density captures
+- Plants for the bare biomes (2026-10-04, with main merged in): the
+  whole-set flora build passes the cover guard and leaves every existing
+  flora sprite byte-identical; prop stage size check factor 1.00 to 1.02 for
+  all 17 models; cover check snow 4 of 4, desert 5 of 5, ash 4 of 4, stone 3
+  of 4 (dwarf heath at 50 %; accepted by the user for leafy plants); six of
+  the eight cactus sprites seated, two borderline (upper quartile 4.9 cm);
+  `tools/check.py` passes. The densities doubled afterwards (four table
+  values) were not run again in the game
   ([bare-biome-plants.md](../../Documentation/progress/bare-biome-plants.md)).
 - World props batch 1, ruins and nature fillers (2026-10-02, branch
   `claude/funny-meitner-fd2c73`, uncommitted at the time of writing):
@@ -156,5 +156,31 @@
     `python3 tools/check.py` passed after merging `main` into the branch
     (Godot import, the file audits, terrain v6: 41 checks, 0 failures); it has
     no locomotion test of its own.
+- 2026-10-02/03 Gaiathyr phase 1 (approved by the user 2026-10-03, in main):
+  - `gaits.check()` clean: no planted limb slides inside a clip, where two
+    clips meet or where a loop closes; stops end on the rest spots.
+  - Motion data (`creature_motion.py` on the master): with the travel applied a
+    planted limb drifts at most 0.09 mm (master) in all 17 travel clips.
+  - Reach check (`creature_limbs.py`) passes for all 882 poses.
+  - Identity of the approved characters after the shared changes: Sylvaroth's
+    master rebuilt with the changed tools is identical to the committed master
+    (48 meshes with weights, 22 armatures, 5 materials, 74 objects, 137
+    actions) and all his action keys are identical; the Moosling's 48 planned
+    clips sample identically. Checked again after the code review's fixes
+    (same results).
+  - Code review by Sonnet of the package: five clip defects fixed (chest drum
+    beats moved onto the beat so every beat has its own landing pose; the fist
+    combo's third blow lifts from where the fists lay and the clip ends with
+    both fists on their rest spots; the fists step back after emerging instead
+    of sliding; the crystal shards' buried tips are masked), duplicated code
+    lifted into the shared modules, re-export shims removed.
+  - Pixel review of every clip (contact sheets of the posted frames, 2026-10-03):
+    dust clouds made soft and earth-coloured, the boulder's landing brought
+    inside the FX canvas (a check of every FX frame finds no content on the
+    canvas edge); Sylvaroth's C+ post with the changed `creature_cplus.py` is
+    identical to the old one (224 frames, stance and slam on grass and snow).
+  - Not done in phase 1 (phase 2, own session): runtime
+    export, `AncientActor` on the test stage, ground contact, blows with test
+    values, sounds.
 
 Older state (2026-09-23 and before): [history/2026-09-23/06-validation-status.md](history/2026-09-23/06-validation-status.md).

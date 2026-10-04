@@ -18,12 +18,13 @@ from pathlib import Path
 
 import bpy
 
-from master_common import smoothstep
+from clip_motion import FX_KEY
+from creature_gait import KEY_GAP
 
 CHANNELS = ("location", "rotation_euler", "scale")
 DEFAULT_STYLE = {"body": 1.0, "squash": 1.0, "stride": 1.0}
 SCALE_LIMITS = (0.1, 2.2)
-MIN_KEY_GAP = 2
+MIN_KEY_GAP = KEY_GAP
 
 
 def squash(k: float) -> tuple[float, float, float]:
@@ -47,36 +48,10 @@ def sampled(pose_at, durations_ms: list[int]) -> list[dict]:
     return [pose_at(s) for s in starts]
 
 
-FX_KEY = "_fx"  # a pose's effect-object part (creature_fx.py), keyed on the FX objects, not the rig
-
-
 def split_fx(keys: dict[int, dict]) -> tuple[dict[int, dict], dict[int, dict]]:
     """{frame: pose} -> (rig poses, FX object poses)."""
     rig = {f: {b: ch for b, ch in p.items() if b != FX_KEY} for f, p in keys.items()}
     return rig, {f: p.get(FX_KEY, {}) for f, p in keys.items()}
-
-
-def wave(t: float, period: float, lag: float = 0.0) -> float:
-    """sin over `period` seconds, delayed by `lag` periods (follow-through down a chain)."""
-    return math.sin(2.0 * math.pi * (t / period - lag))
-
-
-def envelope(t: float, keys: list[tuple[float, float]]) -> float:
-    """Eased (smoothstep) curve through [(seconds, value), ...]; held before the first and after the last key."""
-    if t <= keys[0][0]:
-        return keys[0][1]
-    for (t0, v0), (t1, v1) in zip(keys, keys[1:]):
-        if t <= t1:
-            return v0 + (v1 - v0) * float(smoothstep(t0, t1, t))
-    return keys[-1][1]
-
-
-def ring(t: float, t0: float, amp: float, freq: float, decay: float) -> float:
-    """Damped spring answer to an impulse at t0 (overshoot of dangling parts after an impact)."""
-    if t < t0:
-        return 0.0
-    dt = t - t0
-    return amp * math.exp(-decay * dt) * math.sin(2.0 * math.pi * freq * dt)
 
 
 def stylize(pose: dict, style: dict, stride_bones: frozenset[str] = frozenset()) -> dict:

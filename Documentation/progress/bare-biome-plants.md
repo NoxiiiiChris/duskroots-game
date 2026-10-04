@@ -9,9 +9,9 @@ plants per biome as a follow-up package with mockups first"). Decisions
 build tools and commands:
 [docs/pipeline/README.md](../../docs/pipeline/README.md#self-modelled-prop-sets-ruins-and-flora-2026-10-02-review-pending).
 
-Status (2026-10-02): **built on the branch, not in main.** The look is
-approved on mockups; the in-game checks and the user's density review on
-in-game captures are open (see [Verification](#verification-2026-10-02)).
+Status (2026-10-04): **merged into main** on the user's word, after the
+in-game checks and the user's density review on in-game captures (see
+[Verification](#verification-2026-10-02)).
 
 ## Decisions (user, 2026-10-02)
 
@@ -19,7 +19,8 @@ in-game captures are open (see [Verification](#verification-2026-10-02)).
 |---|---|
 | Kinds | All sixteen proposed kinds, four per biome. Stone: alpine flower, houseleek, mountain grass, dwarf heath. Snow: snowdrop, frost fern, winterberry twigs, frosted seed stalks. Desert: barrel and column cacti (one kind, two models), agave, dry thorn bush, desert flower. Ash: ember bloom, fireweed, ember mushrooms, ash rose |
 | Glow | One faintly glowing detail per biome in the plant's own colour: ember bloom and ember mushrooms (0.5), frost fern tips (0.25), alpine flower and desert flower (0.15) |
-| Density | Staggered: about three plants per 16 m chunk in stone and snow, about two in desert and ash (`cover_density` 0.06 / 0.04); the final numbers on in-game captures |
+| Density | Staggered, stone and snow denser than desert and ash: first `cover_density` 0.06 / 0.04; on in-game captures (2026-10-04) the user doubled it to 0.12 / 0.08 ("Verdoppeln"); by the count below that is about 1 to 1.7 standing plants per chunk in stone, snow and ash against 2.2 in grass (the desert sample of 12 chunks counted high: 1.4 before the doubling) |
+| Stone plants' foot | The leaves of houseleek, dwarf heath and alpine flower stand a little above the hard ground, a patchy pebble ring grows round the foot (41 to 71 % covered): left as it is (user 2026-10-04), like the bushes; the cover check's 50 % gate is for hard-based props |
 | Biome cap on the plants | Shown in both variants on the mockups; decided "Alle mit Auflage": snow, sand dust and ash dust on the plants of those biomes (stone has no cap). The clean variants were not built |
 | Distribution | All kinds of a biome equally frequent |
 | Look | Approved on the mockup boards ("Passt, so bauen") |
@@ -92,19 +93,36 @@ Two findings on the way:
   moved further from the glow key's range (its four sprites re-rendered),
   one shared flat colour table with a name clash check.
 
-Open (in-game runs with a world start, released by the user, waiting for a
-calm machine: the 10 s world start fail-safe fails while other sessions load
-it):
+In-game runs with a world start (2026-10-04, on the branch with main merged
+in; they need a calm machine: a start in stone, snow or ash failed on the
+10 s start fail-safe at a load of 5 and more):
 
 - Cover check per biome (`capture_cover_props.gd`, `COVER_BIOMES=<biome>
-  COVER_ONLY=<ids>`).
-- In-world captures and the plant count per chunk for the user's density
-  review.
+  COVER_ONLY=<the kinds' first turns>`): snow 4 of 4 (foot 79 to 100 %),
+  desert 5 of 5 (90 to 100 %), ash 4 of 4 (71 to 93 %), nothing grows
+  through any plant. Stone 3 of 4: alpine flower 71 %, mountain grass 53 %,
+  houseleek 52 %, dwarf heath 50 % (fails the 50 % gate); an earlier run on
+  another spot gave 41 to 66 %, the pebbles lie in patches. Accepted by the
+  user for these leafy plants (see Decisions).
+- Prop stage after the merge of main: factor 1.00 to 1.02 for all 17.
+- `tools/check.py`: passes (import, 41 terrain checks).
+- Plants per 16 m chunk of a biome's ground round the spawn, counted in the
+  running world with a scratch capture (deleted afterwards), at the first
+  densities: stone 0.86, snow 0.62, desert 1.40, ash 0.49; grass counts 2.24
+  with the same counter (the "about seven" of batch 1 are candidates before
+  the clearance to main props and the ground tests). The user doubled the
+  four densities on these captures (`artifacts/bare-biome-plants/world_*`).
+  In snow the plants stand in the snow layer like the rocks and reach out
+  of it.
+- The doubled densities are a change of four table values; no sprite
+  changed (whole-set post: byte-identical) and no in-game run was repeated
+  for them.
 
 ## Open points
 
 - The cacti changed after the mockup approval (full-width foot for the seat
-  rule): shown to the user with the in-game captures.
+  rule) and the frost fern's dark green moved by a few steps: reported to
+  the user; the in-game captures show the final sprites.
 - Sound (per-phase audio check, user 2026-10-02): nothing built; a plant
   rustle and an ember crackle at the glowing ash plants are open rows in the
   sound backlog.
@@ -120,5 +138,4 @@ it):
   `prop_sets.passes` to props that have glow key faces.
 - `contour_seat.py` checks the main layer only; a `--layers` option would
   let it check the cover layer's hard-based plants (the cacti).
-- Merge into main only on the user's word (dated backup bundle first, then
-  `python3 tools/roadmap/build_roadmap.py --desktop`).
+- Props keep status `review` in the registry.

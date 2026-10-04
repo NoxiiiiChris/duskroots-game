@@ -330,7 +330,8 @@ Prop stage size check of the ten (`bp_tree_00, 01, 02, 03, 04, 08, 09, 10,
 17, 18`, `artifacts/prop-stage/trees_rework_a/b_*`): factor 1.00 to 1.02, all
 ok. Not yet seen in the game. The remaining GLB trees stay unturned and
 mirrored at random (user decision 2026-10-02: their models have a front only,
-so they cannot be turned); forest composition is the second package. Details:
+so they cannot be turned); forest composition was the second package (built
+2026-10-03, see the last section of this log). Details:
 `Documentation/domains/art-and-presentation/prop-and-ground-decisions.md`.
 
 ## Woodland set: self-modelled trees, stumps and the berry bush (2026-10-02, props queue)
@@ -388,10 +389,64 @@ in `world_props.py` was not committed.
 Open: game starts the user has not released (cover checks of the berry bush in
 grass, forest and swamp, a look at the new trees in the game, the single re-run
 for `bp_rock_05_bare`); forest composition (about seven cover props
-per 16 m chunk in the green biomes now) as the second package; ash crystals
+per 16 m chunk in the green biomes now) as the second package (built
+2026-10-03, see below); ash crystals
 take the flame element with the next reviewed rock build. Unchanged: recolour
 the existing rocks to the ruins' stone, basalt and slag props and a basalt rock
 set (mockups first), plants for stone, snow, desert and ash (built by its own
 session, not in main yet), splitting
 `game/scripts/world/cover/ground_cover.gd`, the magic cover check, A4.8's
 moved-water captures.
+
+## Forest composition: groves (2026-10-03, props queue)
+
+Commit 63b5bc74 "props: forest composition, trees stand in groves with
+clearings" on `claude/reverent-stonebraker-7154da`; merged into main on
+2026-10-03 by fast-forward on the user's word (main at 5eaceda1; backup of the
+old main `~/Desktop/Duskroot_Archive/2026-10-03_main_before_forest_composition_merge.bundle`);
+dormant until the A4.8 branch is merged. Second package of the tree rework.
+Decided by the user on 2026-10-03 ("So lassen"): the grove density stays as in
+the chosen mockup (6-12 times the old tree count, no rocks inside stands),
+looked at again in the game once A4.8 is in, then tuned if needed. Next in the
+props queue: the basalt and slag prop mockups.
+
+Trees of the main layer stand in groves with clearings between them: a seeded
+two-octave value-noise field per world (`WorldGroves`, new
+`game/scripts/world/props/world_groves.gd`, hash domain "groves"; octaves
+`[1.0, 0.65]` and `[2.3, 0.35]`, smoothstep blend) and a per-biome style
+`cell_m` / `cover`. `tools/tile_pack/catalog.py` (`GROVES`, `GROVE_OCTAVES`,
+`GROVE_EDGE` 0.07, `grove_threshold`) computes the threshold as the field's
+sampled quantile and writes `biomes.<b>.groves` and the top-level `grove_field`
+into `game/assets/registry/biome_props.json`. `world_prop_scatter.gd` gains a
+"grove" layer (6x6 grid per 16 m chunk, keys `grove:<chunk>/<gx>,<gy>`, hash
+domain "props-grove"; trees in stands, bushes such as the berry bush in the
+edge band); the main layer keeps only open ground (no main props, rocks
+included, inside stands and edge bands), the cover layer keeps 1.5 m clear of
+grove trees. `world_prop_catalog.gd` reads the new values (fails closed) and
+gains `pick_kind`, `turns_of`, `model_of`.
+
+User decisions 2026-10-03 (on mockups with options): forest and grove medium
+groves (cell 24 m, cover 0.45), snow medium conifer stands (24 m, 0.4), grass,
+swamp and magic small groups (14 m, 0.3), stone a few small groups (12 m,
+0.15), desert and ash keep the scattered props; one main species per stand
+(70 % of its trees, one of its three turns); only in new worlds, tied to the
+A4.8 world format: active when `WorldDescriptor.GENERATOR_VERSION >= 4`
+(`WorldGroves.FIRST_GENERATOR_VERSION`). Main is at 3, so groves stay dormant
+until the A4.8 branch is merged; existing worlds keep their old scatter,
+bit-identical with groves off.
+
+Evidence without a game start: `game/tests/export_grove_scatter.gd` (headless,
+seed 4242, 5x3 chunk strip, writes `artifacts/forest-composition/scatter_<biome>.json`)
+and `tools/blender_pixel/props/grove_overview.py` (`overview_<biome>.png` with
+the real sprites). Sonnet code review measured 400 chunks per biome, groves on
+versus old: trees forest 728 to 6173, snow 784 to 5501, grass 604 to 3568,
+stone 140 to 1694; rocks in the forest 1431 to 461 (no main props inside
+stands). A point to watch in the in-game look and in the final performance
+test before the alpha release (no performance work now, user rule 2026-09-30).
+
+Open: the in-world look of the groves (after the A4.8 merge, or with a
+released capture); berry bush cover checks, a look at the new trees in the
+game, the `bp_rock_05_bare` re-run (game starts not released). Next in this
+queue: basalt and slag props (mockups first), the rock recolour mockup, the
+`ground_cover.gd` split, the magic cover check; ash crystals take the flame
+element with the next rock build.

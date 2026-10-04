@@ -1,4 +1,4 @@
-# Open work — 2026-10-01
+# Open work — 2026-10-02
 
 The ordered plan with status, exit criteria and the open questions per phase
 is the roadmap [alpha-plan.md](../../Documentation/alpha-plan.md) (the user's
@@ -13,10 +13,10 @@ what is open right now.
   (mockup first; in the cover and props queue). Stone steps on the plaza are
   done (2026-10-02), with stone dust under the feet and no trudging on the
   paving in snow and swamp (user 2026-10-02).
-- Plants for the bare biomes (stone, snow, desert, ash): built on branch
-  `claude/gracious-panini-599ed5` (2026-10-02). Open: cover check per biome,
-  the user's density review on in-game captures, then the merge on the
-  user's word.
+- Plants for the bare biomes (stone, snow, desert, ash): in main since
+  2026-10-04. Follow-ups, not started: one `limb` part in `model_kit.py`
+  (replace the plants' straight `twig`; re-renders them), the plant rustle
+  and the ember crackle (sound backlog).
 - Then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures,
   A7.5 villages and NPCs, A8.5 visual finish, A9 closed Playtest (Spring
   2027), the final performance test, the alpha release.
@@ -41,8 +41,17 @@ what is open right now.
     start only (seat check 45 of 51 seated, 6 to check, 0 hang); prop stage
     size check of the 17 models passed (factor 1.01 to 1.05); the remaining
     GLB trees stay unturned (user 2026-10-02: their models have a front only);
-    left: the cover checks of the berry bush and a look in the game (starts
-    not released), forest composition as the second package; the audit
+    forest composition (groves) is in main since 2026-10-03 (fast-forward
+    to 5eaceda1 on the user's word): trees stand in groves with clearings, per biome decided by
+    the user on mockups, one main species per stand, active only in new
+    worlds (`WorldDescriptor.GENERATOR_VERSION >= 4`, so dormant until the
+    A4.8 branch is merged; density stays as in the mockup, user 2026-10-03,
+    looked at again once A4.8 is in); open: the in-world look of the groves
+    (after the A4.8 merge or with a released capture), the cover checks of the berry
+    bush, a look at the new trees in the game and the `bp_rock_05_bare`
+    re-run (starts not released), then basalt and slag props (mockups
+    next, user 2026-10-03), the rock recolour mockup, the `ground_cover.gd` split and the
+    magic cover check; the audit
     and decisions are in `prop-and-ground-decisions.md`), the ash fields'
     crystal rocks taking the flame element with the next reviewed rock build
     (`BIOME_FORCE` carries it since the world props merge), the replacement
@@ -55,9 +64,11 @@ what is open right now.
     world-contact work: a prop rustle when props rock, an earth-break sound
     for a dent, a body thud for a thrown creature's landing, a lava sizzle for
     sparks; see the sound backlog); more music from the user;
-  - Ancients: the teasers, models last; the TikTok clip 05 shot on the stage
-    (only the Ancient visible) after the user's release; the other seven
-    Ancients after that;
+  - Ancients: Sylvaroth is complete and the TikTok clips 05 and 06 are
+    delivered (merged into main 2026-10-02, `556a5708`); Gaiathyr phase 1
+    (Blender master) is approved (2026-10-03) and in main, his phase 2 (game
+    integration, sounds) is next; the other six Ancients follow one after
+    another;
   - promo: clip 03 waits for the user's capture release.
 - World contact and locomotion quality (user 2026-10-01; branch
   `feature/actor-world-contact`, merged into main 2026-10-02): WP1 (Sylvaroth locomotion,
@@ -97,6 +108,12 @@ what is open right now.
   clips; Sylvaroth's idle, emerge and attacks keep their approved slower beats
   (the user decides later); `CameraTremor` has no settings entry yet
   (accessibility).
+- Gaiathyr (the second Ancient; phase 1 approved by the user 2026-10-03 and in
+  main, not in the game yet): next is phase 2 in its own session: the runtime
+  export, `AncientActor` on the test stage, ground contact, blows with test
+  values and the sounds (asked, then generated; see the sound backlog); after
+  it the documentation and the handover of Nerevyth
+  ([docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-approved-2026-10-03)).
 - Carried over from A4.7, not decided: material warm-up at world start,
   starter reachability for A7 (the ruins as Blender props are built, see the
   world props batch 1 item above).
