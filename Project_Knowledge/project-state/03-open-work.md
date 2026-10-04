@@ -146,7 +146,15 @@ what is open right now.
   in the game and the losing set is deleted; still to see in the user's play test: trudging on snow and the swim
   gait's rest after the code review's fix; no game tests before the user
   releases that play test, user 2026-10-04);
-  open, in this order: Fadenfuchs (next, in a fresh session), Kiesel-Molch,
+  the Fadenfuchs (runtime v2) is done and approved by the user 2026-10-04
+  (branch `claude/great-mclaren-a7a115`, not yet merged into main; no Godot
+  window in that package by user decision, so still to see in the user's
+  play test: the walk in the generated world, the trot on wander legs, the
+  pounce's stepped leap, the hop turn out of a rest, landings on steps, the
+  one pivot against the old standing position; open audio question to the
+  user: own sounds for the fox's hop turn and its gallop, today its step
+  sound by distance and the surface's footfall per paw);
+  open, in this order: Kiesel-Molch (next, in a fresh session),
   Glutkäfer, Eisschnepfe, Slime (per figure the user is asked how the rule
   reads for it); known limits: a
   gait pair without its own change clip goes through stop and start (Moosling:

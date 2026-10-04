@@ -243,5 +243,26 @@
     no path on which a 6-pose gait name reaches code that expects a player
     state, the 4-pose path unchanged with the switch off.
   - Not seen in the game (no game tests until the user's play test).
+- 2026-10-04 locomotion rework, Fadenfuchs (runtime v2; branch
+  `claude/great-mclaren-a7a115`; approved by the user 2026-10-04, not yet
+  merged into main):
+  - `gaits.check()` clean (40 planned clips, 173 poses, all 100 ms);
+    `creature_rig.ik_misses` measures in Blender that every leg's tip is on
+    its paw control in every planned pose; the exported feet data: a planted
+    paw drifts at most 0.15 mm in all travel clips of the adult and the
+    juvenile. Before the tail wave was added, the nine keyed clips rendered
+    hash-identical to v1 from the rebuilt master (536 frames); the planned
+    motions of Moosling, Rifthollow and Gaiathyr sample identically after the
+    planner changes (fingerprint checked).
+  - New headless `game/tests/test_fadenfuchs_gaits.gd` (adult and juvenile
+    led over flat ground outside a world) passes: paces match the gait table,
+    only planned clips in the walk, gait changes use their own clips, a
+    reversal in flight is the hop turn, the sit ends, the pounce leaps and
+    ends. Sonnet code review done and its findings fixed.
+  - Not seen in the game (no Godot window in this package, user decision
+    2026-10-04: no prop-stage baseline, no captures). Open for the user's play
+    test: the walk in the generated world, the trot on wander legs, the
+    pounce's stepped leap, the hop turn out of a rest, landings on steps, the
+    one pivot against the old standing position.
 
 Older state (2026-09-23 and before): [history/2026-09-23/06-validation-status.md](history/2026-09-23/06-validation-status.md).

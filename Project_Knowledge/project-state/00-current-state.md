@@ -116,10 +116,20 @@ target Spring 2027), then the only performance test, then the alpha release
     pose (`PlayerStride` advances the poses by the body's way; paces, physics
     and input unchanged), turns of 90 degrees or more are a hop, 24
     gait-change clips, every foot has its own step sound, print, dust and
-    splash (`ActorFeet`); the Fadenfuchs, Kiesel-Molch, Glutkäfer,
-    Eisschnepfe and Slime do not meet the rule yet
+    splash (`ActorFeet`); the Fadenfuchs (runtime v2) is done and approved by
+    the user 2026-10-04 (branch `claude/great-mclaren-a7a115`, not yet merged
+    into main): `GaitWalker` with `ActorContact` and per-paw `ActorFeet`,
+    walk 0.3 m/s (8 poses), a new trot of 1.0 m/s (4 poses; wander legs of
+    3 m or more) and the gallop of the flight at 2.6 m/s (6 poses), 40
+    planned clips (173 poses, all 100 ms: starts, stops, curves, gait
+    changes, 45 degree step turns, a hop turn in a hurry), one pivot for
+    every direction, its own step sound every 0.3 m, the juvenile at 70 % of
+    the pace, a wave in the tail (also in the nine keyed clips, re-rendered
+    and approved again); runtime `fadenfuchs/v2` and `v2_juvenile` (v1
+    removed from the repo); Kiesel-Molch, Glutkäfer, Eisschnepfe and Slime do
+    not meet the rule yet, in this order, each in a fresh session
     ([docs/pipeline/README.md](../../docs/pipeline/README.md) "Planned
-    locomotion", "Rifthollow (runtime v2").
+    locomotion", "Rifthollow (runtime v2", "Fadenfuchs (runtime v2").
 - Gaiathyr, the second Ancient: phase 1 (Blender master, clips, FX layer,
   pixel look, review page) was built on branch `claude/amazing-neumann-ff3c25`
   (2026-10-02), approved by the user (2026-10-03: the clips, the look, the start
