@@ -63,7 +63,9 @@ what is open right now.
     sparks; see the sound backlog); more music from the user;
   - Ancients: Sylvaroth is complete and the TikTok clips 05 and 06 are
     delivered (merged into main 2026-10-02, `556a5708`); Gaiathyr phase 1
-    awaits the user's review; the other six Ancients follow one after another;
+    (Blender master) is approved (2026-10-03) and in main, his phase 2 (game
+    integration, sounds) is next; the other six Ancients follow one after
+    another;
   - promo: clip 03 waits for the user's capture release.
 - World contact and locomotion quality (user 2026-10-01; branch
   `feature/actor-world-contact`, merged into main 2026-10-02): WP1 (Sylvaroth locomotion,

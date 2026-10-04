@@ -1,121 +1,127 @@
 {
  "source": "art/blender/ancients/README.md",
- "sha256": "6848c5020c759e1068cc17f4af451c30bb3eac25770a5ecd0c6cbdc5bdc2604c",
- "summary": "README of the eight user-supplied Ancient source models: immutable inputs, Git LFS storage, rebuild order and status (Sylvaroth complete, Gaiathyr phase 1), known fixes and the lighting rule for their sprites.",
+ "sha256": "d737afb97a8ef43eead1ac80953014fd5db40dfb42cff675793aa464fa780e5b",
+ "summary": "Overview of the user-supplied source models of the eight Ancients (inputs, never runtime art): archive and Git LFS rules, per-Ancient data and rebuild state, build order, known fixes and the lighting rule for later sprites.",
  "nodes": [
   {
-   "label": "Ancient source models are inputs, not runtime art",
-   "kind": "rule",
-   "line": 7,
-   "note": "The user-supplied rigged and textured models (Desktop folder Duskroot_Models/Ancients, received 2026-09-26) are inputs for a Blender-pipeline rebuild; nothing here is runtime art. Never edit the sources in place; derived changes go into each asset's character.json."
+   "label": "Ancients",
+   "kind": "entity",
+   "line": 3,
+   "note": "Eight user-supplied rigged and textured Ancient models (received 2026-09-26): Sylvaroth, Gaiathyr, Nerevyth, Pyrathos, Iskariel, Aurelion, Selunara, Astravae; lore in Documentation/domains/narrative-and-cultures/ancients.md."
   },
   {
-   "label": "Source GLBs versioned with Git LFS",
-   "kind": "decision",
-   "line": 19,
-   "note": "User decision 2026-09-26: the source/*.glb files are Git LFS objects (about 330 MB, OID = sha256); run git lfs install once per clone; restore a missing GLB from the immutable archive and check its hash."
+   "label": "Ancient source models are inputs and are never edited in place",
+   "kind": "rule",
+   "line": 7,
+   "note": "The source models are inputs for a Blender-pipeline rebuild, nothing here is runtime art; never edit the sources in place, record derived changes in each asset's character.json."
   },
   {
    "label": "Ancients are rebuilt one after another, each in its own session",
    "kind": "decision",
    "line": 9,
-   "note": "Scheduled last on 2026-09-26; since the Sylvaroth pilot (user 2026-09-30) rebuilt in table order: Sylvaroth, Gaiathyr, Nerevyth, Pyrathos, Iskariel, Aurelion, Selunara, Astravae."
+   "note": "Scheduled last on 2026-09-26; since the Sylvaroth pilot (user 2026-09-30) they are rebuilt in table order (Sylvaroth, Gaiathyr, Nerevyth, Pyrathos, Iskariel, Aurelion, Selunara, Astravae), each in its own session."
+  },
+  {
+   "label": "Immutable originals stay read-only in the archive with SHA256SUMS",
+   "kind": "rule",
+   "line": 16,
+   "note": "Originals are kept read-only in ~/Desktop/Duskroot_Archive/source_models/2026-09-26_ancients/ with SHA256SUMS."
+  },
+  {
+   "label": "Ancient GLB sources are versioned with Git LFS",
+   "kind": "decision",
+   "line": 19,
+   "note": "User decision 2026-09-26: source/*.glb files use Git LFS (pattern in the root .gitattributes, about 330 MB); run git lfs install once per clone, restore a missing GLB from the archive and check its hash."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 8,
+   "note": "The later rebuild of the Ancients runs through it (duskroot-blender-sprites skill, docs/pipeline/)."
   },
   {
    "label": "Sylvaroth",
    "kind": "entity",
    "line": 26,
-   "note": "Nature Ancient; 34 joints, 24,739 verts; no reference PNG; rebuild complete 2026-10-02."
+   "note": "Force Nature; rebuilt first as the pilot, complete 2026-10-02: own rig after the user's Ancients briefing, 29 clips with self-modelled environment effects as FX layer, master sylvaroth/sylvaroth_master.blend; no reference PNG."
   },
   {
    "label": "Gaiathyr",
    "kind": "entity",
    "line": 27,
-   "note": "Earth Ancient; opened 2026-10-02: faces -Y, 1.70 GLB units tall to the crystal tip, one stray Icosphere object, two huge arms and two short legs (not four-armed); 25 joints."
+   "note": "Force Earth; source faces -Y, 1.70 GLB units tall to the crystal tip, 1.56 wide, 1.22 deep, one stray Icosphere; a colossus on fists and feet with two huge arms, two short pillar legs and no lower utility arms."
   },
   {
    "label": "Nerevyth",
    "kind": "entity",
    "line": 28,
-   "note": "Water Ancient (file says Storm/Water); 15 joints; no reference PNG."
+   "note": "Force Water (file says Storm/Water); no reference PNG; 15 joints."
   },
   {
    "label": "Pyrathos",
    "kind": "entity",
    "line": 29,
-   "note": "Fire Ancient; 94 joints, 20,633 verts."
+   "note": "Force Fire; 94 joints."
   },
   {
    "label": "Iskariel",
    "kind": "entity",
    "line": 30,
-   "note": "Ice Ancient; 57 joints, 27,690 verts."
+   "note": "Force Ice; 57 joints."
   },
   {
    "label": "Aurelion",
    "kind": "entity",
    "line": 31,
-   "note": "Sun Ancient; 26 joints, 24,359 verts."
+   "note": "Force Sun; 26 joints."
   },
   {
    "label": "Selunara",
    "kind": "entity",
    "line": 32,
-   "note": "Moon Ancient; 49 joints, 22,150 verts."
+   "note": "Force Moon; 49 joints."
   },
   {
    "label": "Astravae",
    "kind": "entity",
    "line": 33,
-   "note": "Star Ancient; 74 joints, 26,759 verts; no reference PNG."
+   "note": "Force Star; no reference PNG; 74 joints."
   },
   {
-   "label": "Six Ancient models not yet opened in Blender",
-   "kind": "open_question",
-   "line": 41,
-   "note": "Orientation, scale and stray objects of the six other models are unknown; only Sylvaroth and Gaiathyr have been opened."
-  },
-  {
-   "label": "Sylvaroth rebuilt first as the pilot Ancient",
-   "kind": "decision",
-   "line": 47,
-   "note": "Pilot decision 2026-09-30; complete 2026-10-02: own rig after the user's Ancients briefing, 29 procedural-then-stepped clips, self-modelled environment effects as an FX layer, master built by build_master.py."
-  },
-  {
-   "label": "Ancient frames are posted into Duskroot pixel sprites in the C+ look",
-   "kind": "decision",
-   "line": 50,
-   "note": "User 2026-09-30: the FX layer in the binding prop look C+, the body in C+ too (the user's pick from three looks)."
-  },
-  {
-   "label": "Sylvaroth plays on the promo/dev test stage only",
+   "label": "Sylvaroth test stage is promo and dev only, never in normal play",
    "kind": "decision",
    "line": 53,
-   "note": "Runtime game/assets/runtime/ancients/sylvaroth/v2/, AncientActor, 17 sounds, locomotion and world contact; not in normal play."
+   "note": "In the game Sylvaroth plays on the promo/dev test stage only (runtime game/assets/runtime/ancients/sylvaroth/v2/, AncientActor, 17 sounds, locomotion and world contact)."
+  },
+  {
+   "label": "Duskroot pixel look C+",
+   "kind": "asset",
+   "line": 51,
+   "note": "Sylvaroth's frames are posted into Duskroot pixel sprites (user 2026-09-30): the FX layer in the binding prop look C+, the body in C+ too (the user's pick from three looks)."
   },
   {
    "label": "Gaiathyr phase 1",
    "kind": "phase",
    "line": 57,
-   "note": "Built 2026-10-02 on branch claude/amazing-neumann-ff3c25: Blender master with textures, own rig, all four limbs on IK, 39 clips at the 100 ms beat, FX layer, C+ look, review page; awaits the user's review, not merged, not in the game."
-  },
-  {
-   "label": "Gaiathyr stays two-armed as delivered",
-   "kind": "decision",
-   "line": 60,
-   "note": "User 2026-10-02: the briefing's four-armed rig does not apply to Gaiathyr."
+   "note": "Built 2026-10-02, approved by the user 2026-10-03, in main, not in the game yet: Blender master, own rig with all four limbs on IK, 39 clips at the 100 ms beat (gaits planned with creature_gait.py), FX layer, C+ look, review page."
   },
   {
    "label": "Gaiathyr phase 2",
    "kind": "phase",
    "line": 62,
-   "note": "Runtime export, test stage, ground contact, blows and sounds follow in its own session after the merge."
+   "note": "Follows in its own session: runtime export, test stage, ground contact, blows, sounds."
+  },
+  {
+   "label": "Gaiathyr stays two-armed as delivered",
+   "kind": "decision",
+   "line": 61,
+   "note": "User 2026-10-02: the model stays two-armed as delivered; the briefing's four-armed rig does not apply to it."
   },
   {
    "label": "Briefing rigs apply to every Ancient except Gaiathyr",
    "kind": "decision",
    "line": 67,
-   "note": "User decisions 2026-09-30: the briefing's rigs apply to every Ancient; Gaiathyr is the exception."
+   "note": "User decisions 2026-09-30: the briefing's rigs (docs/pipeline/ancients_briefing.md) apply to every Ancient; Gaiathyr is the exception."
   },
   {
    "label": "Every Ancient gets combat clips with environment attacks and FX",
@@ -127,167 +133,173 @@
    "label": "Boss fights end in calming, never death",
    "kind": "decision",
    "line": 69,
-   "note": "User decision 2026-09-30 for all Ancients."
+   "note": "User decision 2026-09-30."
   },
   {
    "label": "Nerevyth back side is too flat",
    "kind": "open_question",
    "line": 73,
-   "note": "User note 2026-09-26: the back must be reshaped before or during the rebuild."
+   "note": "User note 2026-09-26: must be reshaped before or during the rebuild."
   },
   {
-   "label": "Nerevyth has too few joints for a serpent body",
+   "label": "Nerevyth has only 15 joints for a serpent body",
    "kind": "open_question",
    "line": 75,
-   "note": "Only 15 joints; likely too few for a flowing spine; to check in Blender."
+   "note": "Likely too few for a flowing spine; to check in Blender."
   },
   {
-   "label": "World-sprite ground lighting rule",
+   "label": "Orientation, scale and stray objects of the six unopened Ancients are unknown",
+   "kind": "open_question",
+   "line": 41,
+   "note": "Besides Sylvaroth and Gaiathyr, the other six are not yet opened in Blender."
+  },
+  {
+   "label": "World-sprite ground lighting rule for Ancient sprites",
    "kind": "rule",
    "line": 79,
-   "note": "Binding since merge ba99f42b (2026-09-26): Ancient sprites are lit like the ground they stand on via DR_SPRITE_WORLD_VERTEX/NORMAL or WorldSpriteLight.attach(sprite); never SpriteBase3D.shaded = true."
+   "note": "Ancient sprites are lit like the ground they stand on (merge ba99f42b, 2026-09-26) via dr_lighting_sprite_world.gdshaderinc (DR_SPRITE_WORLD_VERTEX + DR_SPRITE_WORLD_NORMAL) or WorldSpriteLight.attach(sprite); never SpriteBase3D.shaded = true."
   }
  ],
  "edges": [
   {
-   "from": "Ancient source models are inputs, not runtime art",
+   "from": "Ancients",
    "to": "doc:Documentation/domains/narrative-and-cultures/ancients.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 5
+   "line": 4
   },
   {
-   "from": "Source GLBs versioned with Git LFS",
-   "to": "code:.gitattributes",
-   "relation": "references",
+   "from": "Ancients are rebuilt one after another, each in its own session",
+   "to": "Ancients",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 20
+   "line": 9
+  },
+  {
+   "from": "Ancients are rebuilt one after another, each in its own session",
+   "to": "Blender pixel pipeline",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 8
   },
   {
    "from": "Ancients are rebuilt one after another, each in its own session",
    "to": "doc:docs/pipeline/README.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 12
+   "line": 11
   },
   {
    "from": "Ancients are rebuilt one after another, each in its own session",
    "to": "doc:Documentation/plan/ancients.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 13
+   "line": 12
+  },
+  {
+   "from": "Ancient source models are inputs and are never edited in place",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 7
+  },
+  {
+   "from": "Immutable originals stay read-only in the archive with SHA256SUMS",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Ancient GLB sources are versioned with Git LFS",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 19
   },
   {
    "from": "Sylvaroth",
-   "to": "Ancients are rebuilt one after another, each in its own session",
+   "to": "Ancients",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 26
   },
   {
    "from": "Gaiathyr",
-   "to": "Ancients are rebuilt one after another, each in its own session",
+   "to": "Ancients",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 27
   },
   {
    "from": "Nerevyth",
-   "to": "Ancients are rebuilt one after another, each in its own session",
+   "to": "Ancients",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 28
   },
   {
    "from": "Pyrathos",
-   "to": "Ancients are rebuilt one after another, each in its own session",
+   "to": "Ancients",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 29
   },
   {
    "from": "Iskariel",
-   "to": "Ancients are rebuilt one after another, each in its own session",
+   "to": "Ancients",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 30
   },
   {
    "from": "Aurelion",
-   "to": "Ancients are rebuilt one after another, each in its own session",
+   "to": "Ancients",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 31
   },
   {
    "from": "Selunara",
-   "to": "Ancients are rebuilt one after another, each in its own session",
+   "to": "Ancients",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 32
   },
   {
    "from": "Astravae",
-   "to": "Ancients are rebuilt one after another, each in its own session",
+   "to": "Ancients",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 33
   },
   {
-   "from": "Six Ancient models not yet opened in Blender",
-   "to": "Ancient source models are inputs, not runtime art",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 41
-  },
-  {
-   "from": "Sylvaroth rebuilt first as the pilot Ancient",
-   "to": "Sylvaroth",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 47
-  },
-  {
-   "from": "Sylvaroth rebuilt first as the pilot Ancient",
-   "to": "doc:docs/pipeline/ancients_briefing.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 48
-  },
-  {
    "from": "code:tools/blender_pixel/characters/sylvaroth/build_master.py",
-   "to": "Sylvaroth rebuilt first as the pilot Ancient",
+   "to": "Sylvaroth",
    "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 50
+   "line": 49
   },
   {
-   "from": "Ancient frames are posted into Duskroot pixel sprites in the C+ look",
-   "to": "Sylvaroth",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 50
-  },
-  {
-   "from": "Sylvaroth plays on the promo/dev test stage only",
+   "from": "Sylvaroth test stage is promo and dev only, never in normal play",
    "to": "Sylvaroth",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 53
   },
   {
-   "from": "Sylvaroth plays on the promo/dev test stage only",
-   "to": "class:AncientActor",
-   "relation": "references",
+   "from": "class:AncientActor",
+   "to": "Sylvaroth test stage is promo and dev only, never in normal play",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 54
   },
   {
-   "from": "Sylvaroth plays on the promo/dev test stage only",
-   "to": "doc:docs/pipeline/README.md",
+   "from": "Duskroot pixel look C+",
+   "to": "Sylvaroth",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 54
+   "line": 51
   },
   {
    "from": "Gaiathyr phase 1",
@@ -297,32 +309,32 @@
    "line": 57
   },
   {
+   "from": "Gaiathyr phase 2",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 62
+  },
+  {
+   "from": "Gaiathyr phase 2",
+   "to": "Gaiathyr phase 1",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 62
+  },
+  {
+   "from": "Gaiathyr phase 1",
+   "to": "Duskroot pixel look C+",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
    "from": "code:tools/blender_pixel/characters/gaiathyr/build_master.py",
    "to": "Gaiathyr phase 1",
    "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 59
-  },
-  {
-   "from": "Gaiathyr phase 1",
-   "to": "code:art/blender/ancients/gaiathyr/gaiathyr_master.blend",
-   "relation": "references",
-   "confidence": "EXTRACTED",
    "line": 58
-  },
-  {
-   "from": "Gaiathyr phase 1",
-   "to": "code:tools/blender_pixel/creature_gait.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 61
-  },
-  {
-   "from": "Gaiathyr phase 1",
-   "to": "doc:docs/pipeline/README.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 63
   },
   {
    "from": "Gaiathyr phase 1",
@@ -334,44 +346,37 @@
   {
    "from": "Gaiathyr stays two-armed as delivered",
    "to": "Gaiathyr",
-   "relation": "part_of",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 60
+   "line": 61
   },
   {
    "from": "Gaiathyr stays two-armed as delivered",
-   "to": "doc:docs/pipeline/ancients_briefing.md",
+   "to": "Briefing rigs apply to every Ancient except Gaiathyr",
    "relation": "supersedes",
    "confidence": "INFERRED",
    "line": 61
   },
   {
-   "from": "Gaiathyr phase 2",
-   "to": "Gaiathyr",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 62
-  },
-  {
-   "from": "Gaiathyr phase 2",
-   "to": "Gaiathyr clip review and merge approval",
-   "relation": "requires",
-   "confidence": "INFERRED",
-   "line": 62
-  },
-  {
    "from": "Briefing rigs apply to every Ancient except Gaiathyr",
    "to": "doc:docs/pipeline/ancients_briefing.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 67
+   "line": 48
   },
   {
-   "from": "Briefing rigs apply to every Ancient except Gaiathyr",
-   "to": "Gaiathyr",
-   "relation": "references",
+   "from": "Every Ancient gets combat clips with environment attacks and FX",
+   "to": "Ancients",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 67
+   "line": 68
+  },
+  {
+   "from": "Boss fights end in calming, never death",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 69
   },
   {
    "from": "Nerevyth back side is too flat",
@@ -381,22 +386,36 @@
    "line": 73
   },
   {
-   "from": "Nerevyth has too few joints for a serpent body",
+   "from": "Nerevyth has only 15 joints for a serpent body",
    "to": "Nerevyth",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 75
   },
   {
-   "from": "World-sprite ground lighting rule",
-   "to": "class:WorldSpriteLight",
-   "relation": "references",
+   "from": "Orientation, scale and stray objects of the six unopened Ancients are unknown",
+   "to": "Ancients",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 84
+   "line": 41
+  },
+  {
+   "from": "World-sprite ground lighting rule for Ancient sprites",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 79
+  },
+  {
+   "from": "class:WorldSpriteLight",
+   "to": "World-sprite ground lighting rule for Ancient sprites",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 83
   },
   {
    "from": "code:game/art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc",
-   "to": "World-sprite ground lighting rule",
+   "to": "World-sprite ground lighting rule for Ancient sprites",
    "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 82
