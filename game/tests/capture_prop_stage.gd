@@ -42,6 +42,12 @@ const PRESETS := {
 	"flora": ["prop:flora_bush_round_a_r0","prop:flora_bush_round_b_r1","prop:flora_bush_round_c_r2","prop:flora_fern_a_r0","prop:flora_fern_b_r3",
 		"prop:flora_leafy_a_r1","prop:flora_leafy_b_r2","prop:flora_flower_white_r0","prop:flora_flower_red_r1","prop:flora_flower_blue_r2",
 		"prop:flora_flower_pink_r3","prop:flora_flower_yellow_r0"],
+	# The bare biomes' plants (flora_bare.py), each on its biome's ground.
+	"flora_stone": ["prop:flora_alpine_flower_r0","prop:flora_houseleek_r1","prop:flora_mountain_grass_r2","prop:flora_dwarf_heath_r3"],
+	"flora_snow": ["prop:flora_snowdrop_r0_snow","prop:flora_frost_fern_r1_snow","prop:flora_winterberry_r2_snow","prop:flora_seed_stalks_r3_snow"],
+	"flora_desert": ["prop:flora_cactus_barrel_r0_sand","prop:flora_cactus_column_r1_sand","prop:flora_agave_r2_sand",
+		"prop:flora_thorn_bush_r3_sand","prop:flora_desert_flower_r0_sand"],
+	"flora_ash": ["prop:flora_ember_bloom_r0_ash","prop:flora_fireweed_r1_ash","prop:flora_ember_mushrooms_r2_ash","prop:flora_ash_rose_r3_ash"],
 	"ruins_turns": ["prop:ruin_arch_r0_moss","prop:ruin_arch_r1_moss","prop:ruin_arch_r2_moss","prop:ruin_arch_r3_moss",
 		"prop:ruin_wall_window_r0_bare","prop:ruin_wall_window_r1_bare","prop:ruin_wall_window_r2_bare","prop:ruin_wall_window_r3_bare"],
 }
@@ -50,6 +56,8 @@ const DEFAULT_PRESET := "furniture"
 const GRASS_FLOOR := ["ntop:grass","nside:grass"]
 const FLOORS := {"world":GRASS_FLOOR,"creatures":GRASS_FLOOR,"fragments":GRASS_FLOOR,"ancients":GRASS_FLOOR,
 	"ruins":GRASS_FLOOR,"ruins_gate":GRASS_FLOOR,"ruins_walls":GRASS_FLOOR,"ruins_turns":GRASS_FLOOR,"flora":GRASS_FLOOR}
+## Presets shown on a biome's own ground (TerrainPresenter.SURFACES: set and tone).
+const FLOOR_BIOMES := {"flora_stone":"stone","flora_snow":"snow","flora_desert":"desert","flora_ash":"ash"}
 const FLOOR_LOOK := ["top:"+StructureLooks.WOOD,"side:"+StructureLooks.WOOD]
 ## Plausible real heights (m) of a piece's top. The lamp stands on the floor
 ## as its own piece, so it is checked as a floor lamp.
@@ -352,6 +360,13 @@ func _add_player(row: int) -> Dictionary:
 	players.append(entry)
 	return entry
 
+## The natural floor look of a biome: its pack top and cliff side in its
+## tone (the keys of a natural plate, PlateLook).
+static func _biome_floor(biome: String) -> Array:
+	var surface: Array = TerrainPresenter._surface(biome)
+	var tone: String = ":"+(surface[1] as Color).to_html(false)
+	return ["ntop:"+str(surface[0])+tone,"nside:"+TerrainPresenter._side_set(str(surface[0]))+tone]
+
 func _add_floor() -> void:
 	var low := Vector3.INF
 	var high := -Vector3.INF
@@ -359,7 +374,7 @@ func _add_floor() -> void:
 		var at: Vector3 = (item.node as Node3D).position
 		low = low.min(at)
 		high = high.max(at)
-	var look: Array = FLOORS.get(preset,FLOOR_LOOK)
+	var look: Array = _biome_floor(str(FLOOR_BIOMES[preset])) if FLOOR_BIOMES.has(preset) else FLOORS.get(preset,FLOOR_LOOK)
 	var boxes := StructureBoxes.new()
 	boxes.box(Vector3(low.x-FLOOR_MARGIN_M,-TerrainEdits.STEP_METRES,low.z-FLOOR_MARGIN_M),
 		Vector3(high.x+FLOOR_MARGIN_M,0.0,high.z+FLOOR_MARGIN_M),str(look[0]),str(look[1]))

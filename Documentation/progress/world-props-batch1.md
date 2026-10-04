@@ -8,7 +8,9 @@ props batch 1"); build tools and commands:
 [docs/pipeline/README.md](../../docs/pipeline/README.md#self-modelled-prop-sets-ruins-and-flora-2026-10-02-review-pending).
 
 Status (2026-10-02): **merged into main** on the user's word, after the
-user's density review on a map and in-game captures. Follow-ups: see
+user's density review on a map and in-game captures. The user then looked at
+the merged state in the running game (2026-10-02, plants at the doubled
+density and the ruins): "Hat alles gepasst." Follow-ups: see
 [Open points](#open-points).
 
 ## Scope (user, 2026-10-01)
@@ -161,10 +163,10 @@ are out of scope. Looks approved on mockups ("Passt, so bauen").
 
 ## Open points
 
-- Follow-ups, not started: recolour the existing rocks to the ruins' stone
+- Follow-ups: recolour the existing rocks to the ruins' stone
   (user 2026-10-01; mockup first; recorded in the cover and props queue);
-  fitting plants for stone, snow, desert and ash (user 2026-10-02; mockups
-  first; no session yet).
+  the plants for stone, snow, desert and ash are built as their own package
+  ([bare-biome-plants.md](bare-biome-plants.md)).
 - Stone steps on the plaza are done (2026-10-02), with two user decisions
   on what showed on the way: the puff under a foot is stone dust on the
   paving, and paving is never trudged (snow and swamp: plain gait, full
