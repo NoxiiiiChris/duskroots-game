@@ -1,247 +1,302 @@
 {
  "source": "Documentation/audio/sfx-backlog.md",
- "sha256": "084bb386e4eb21c3262a67524bc8caa34871714929bfa389819bd29b799ad811",
- "summary": "The long-term list of sounds the game still needs, checked every phase with the duskroot-audio skill, with waiting rows per feature, technical follow-ups and a dated Done log.",
+ "sha256": "8c46bd0d32669a184c65af80918561096e4a0564ae64be41605c8cf9fb059124",
+ "summary": "Open list of sounds the game still needs, technical audio follow-ups and a log of finished audio work, checked at every phase end.",
  "nodes": [
   {
-   "label": "Sound backlog checked every phase",
+   "label": "Audio check at every phase end",
    "kind": "rule",
    "line": 3,
-   "note": "Every phase that adds a feature checks this list with the duskroot-audio skill; new rows are added, finished rows move to Done; the catalogue itself stays in sfx-master-plan.md."
+   "note": "Every phase that adds a feature checks this backlog with the duskroot-audio skill; new rows added, finished rows moved to Done."
   },
   {
-   "label": "Weather sounds",
+   "label": "Sound backlog",
+   "kind": "asset",
+   "line": 1,
+   "note": "Open list of missing sounds; catalogue itself (ids, prompts) stays in sfx-master-plan.md."
+  },
+  {
+   "label": "Weather sounds W1-W5 W8",
    "kind": "feature",
    "line": 22,
-   "note": "Thunder near/far, heavy rain, wind gust, snow drift: takes exist, only hooks missing; thunder delayed by distance (343 m/s); in AmbienceDirector.WEATHER_OUTDOOR."
+   "note": "Thunder, heavy rain, wind gust, snow drift wired to storm state; thunder delayed by distance (343 m/s); in AmbienceDirector.WEATHER_OUTDOOR."
   },
   {
-   "label": "Cave and depth sounds",
+   "label": "A4.8 cave sounds",
    "kind": "feature",
    "line": 26,
-   "note": "A4.8 caves: sfx_cave_* family by cave depth with reverb bus in caves; gorge wind, sinkhole collapse and deep echo are new rows."
+   "note": "Cave ambience family by depth, reverb bus effect in caves, footsteps get cave reverb."
   },
   {
-   "label": "Co-op sounds and edit position",
+   "label": "Gorge and sinkhole sounds",
    "kind": "feature",
+   "line": 27,
+   "note": "Collapse through terrain_edited; gorge wind as ambience layer by terrain depth."
+  },
+  {
+   "label": "Co-op sounds need edit position",
+   "kind": "rule",
    "line": 28,
-   "note": "A5: joined/left, chat, commands on the UI bus in warm style; WorldSounds needs the edit position in results (today the local player's position)."
+   "note": "WorldSounds needs the edit position in results (today the local player position); remote players reuse footsteps and vox via replicated events."
   },
   {
-   "label": "Progression sounds per element",
-   "kind": "feature",
-   "line": 30,
-   "note": "A6: unlock, cast and impact per element (8), terrain reactions; one family per element matching the Ancient timbres (sfx_mys_ancient_*)."
-  },
-  {
-   "label": "Open sound questions for creature work",
+   "label": "Sylvaroth footfalls heavy-step question",
    "kind": "open_question",
    "line": 36,
-   "note": "Decided 2026-10-02 (user): heavy Ancient footfalls, per-creature landings, pond splash, prop rustle, earth-break, body thud and lava sizzle come later with the audio package; then ask character and variation counts."
+   "note": "Surface step plays +4 dB under sfx_cr_sylv_step; heavy-step variants or a dedicated heavy footfall family come later with the audio package, counts asked then (user 2026-10-02)."
   },
   {
-   "label": "Surface step sound under creature steps",
-   "kind": "decision",
+   "label": "Creature stride and landing sounds question",
+   "kind": "open_question",
    "line": 37,
-   "note": "Each creature stride also plays the surface step sound 6 dB under the creature's own; landings 4 dB louder; stepping into lake water plays sfx_wx_splash_enter; ponds do not splash yet."
+   "note": "Surface step plays 6 dB under creature's own step, landing 4 dB louder; per-creature landings and a pond splash come later (user 2026-10-02)."
   },
   {
-   "label": "Blows are heard through Footfalls",
-   "kind": "decision",
+   "label": "Blow sounds question",
+   "kind": "open_question",
    "line": 38,
-   "note": "Every ability blow plays the ground's surface step sound (+4 dB when heavy) plus the creature's own attack cue; a light nudge on the player has no sound (user 2026-10-02)."
+   "note": "Every blow plays the surface step sound (+4 dB heavy); prop rustle, earth-break, body thud, lava sizzle open; light nudge has no sound (user 2026-10-02)."
   },
   {
-   "label": "Gaiathyr sounds",
-   "kind": "asset",
+   "label": "Gaiathyr",
+   "kind": "entity",
    "line": 39,
-   "note": "24 events sfx_cr_gaia_* (84 takes), generated, signed off, imported 2026-10-04 on branch claude/peaceful-shaw-dea9e4; heavy-step variants per surface remain open."
+   "note": "24 events sfx_cr_gaia_* generated, signed off and hooked 2026-10-04; heavy-step variants per surface still open."
   },
   {
-   "label": "Sylvaroth sounds",
-   "kind": "asset",
-   "line": 71,
-   "note": "17 events sfx_cr_sylv_*, 51 takes (2026-10-01); played per pose by AncientActor from character.json animation cues."
+   "label": "Gaiathyr sound character",
+   "kind": "decision",
+   "line": 77,
+   "note": "Stone with a deep voice: grinding rock, rumbling earth, deep mineral hum, low crystal ring; steps 4 variations, voice 5, rest 3; 84 takes (user 2026-10-04)."
   },
   {
-   "label": "Avatar sounds after the alpha release",
+   "label": "Gaiathyr step cues per limb",
+   "kind": "rule",
+   "line": 77,
+   "note": "A limb's step sound plays where that limb lands (runtime.feet cue); everything else per pose semantic through AncientActor."
+  },
+  {
+   "label": "Avatar sounds after alpha release",
    "kind": "decision",
    "line": 41,
-   "note": "Transform in/out per Ancient and idle aura loop, after the alpha release (user 2026-09-30)."
+   "note": "Transform sounds and aura loop come after the alpha release (user 2026-09-30)."
   },
   {
    "label": "Swimming dive and surface sounds",
    "kind": "open_question",
    "line": 47,
-   "note": "Strokes (sfx_step_swim) and treading (sfx_step_tread) exist and are wired; dive and surface wait until deep water becomes swimmable."
+   "note": "Strokes and treading exist and are wired; swim mechanic parked with the user."
   },
   {
-   "label": "Music playlist per context",
-   "kind": "feature",
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 48,
+   "note": "Tutorial prompt and bug-report confirm sounds; export smoke test of sfx_catalogue.json at the latest."
+  },
+  {
+   "label": "Playlist per context needs user music",
+   "kind": "open_question",
    "line": 49,
-   "note": "More music comes from the user; MusicDirector.PHASE_THEMES becomes lists per context (menu, day, night, biome, caves)."
+   "note": "MusicDirector.PHASE_THEMES becomes lists; music is the user's own."
   },
   {
    "label": "Back sound keyed on entry name",
-   "kind": "system",
-   "line": 55,
-   "note": "MenuEntry decides Back by name.ends_with(\"Back\"); should set press_sound = sfx_ui_back where Back entries are built."
-  },
-  {
-   "label": "Position in world-change results for co-op",
    "kind": "rule",
-   "line": 56,
-   "note": "Add a position to terrain_edited / structures_changed results so world-change sounds play at the edit (needed for A5)."
+   "line": 55,
+   "note": "Todo: set press_sound sfx_ui_back where Back entries are built instead of matching the name."
   },
   {
-   "label": "Liquid sounds follow the A4.8 water model",
-   "kind": "feature",
+   "label": "Liquid sounds follow A4.8 water model",
+   "kind": "decision",
    "line": 61,
-   "note": "LiquidSounds reads generator stream/lava cells today; switch to the A4.8 liquid query once water and lava follow edits."
+   "note": "LiquidSounds reads generator stream/lava cells; switch to the A4.8 liquid query once water and lava follow edits."
   },
   {
-   "label": "Ruin hum",
-   "kind": "asset",
-   "line": 75,
-   "note": "sfx_mys_ruin_hum, 15 s loop, one neutral warm hum for all biomes (user 2026-10-02), played at the nearest glowing ruin piece within 28 m, 4 dB below catalogue level."
-  },
-  {
-   "label": "Stone steps on the ruin plaza",
-   "kind": "decision",
-   "line": 76,
-   "note": "User 2026-10-02: GroundSurface.at answers stone on a world prop's paving; puff is stone dust; paving is never trudged (WorldGait plain gait and full speed on the plaza)."
-  },
-  {
-   "label": "import_sfx.py keeps committed catalogue",
-   "kind": "tool",
-   "line": 72,
-   "note": "2026-10-01: starts from committed sfx_catalogue.json and provenance register, rebuilds only events with local takes, so a worktree lacking other sessions' takes no longer loses their events."
-  },
-  {
-   "label": "Moosling step on the foot set down",
-   "kind": "decision",
-   "line": 74,
-   "note": "2026-10-02: sfx_cr_moos_walk plays on the foot set down every 0.3 m (CreatureVoice.step); hop turn and sprint need no sounds of their own (user)."
-  },
-  {
-   "label": "Rifthollow movement sounds",
-   "kind": "asset",
-   "line": 73,
-   "note": "2026-10-01: sfx_step_wade, sfx_step_swim, sfx_step_tread, sfx_ply_dissolve, sfx_ply_assemble; Player.body_event feeds PlayerBodyFx; no listening page for this batch (user)."
-  },
-  {
-   "label": "Phase A5",
-   "kind": "phase",
-   "line": 28,
-   "note": "Co-op core; see the roadmap."
+   "label": "Creature hurt sounds for co-op",
+   "kind": "rule",
+   "line": 60,
+   "note": "Remote puppets need hurt/death/strike sounds from state or WorldImpacts landed/defeated signals."
   },
   {
    "label": "Phase A4.8",
    "kind": "phase",
    "line": 26,
-   "note": "Depth, water and caves; see the roadmap."
+   "note": "Caves, depth forms and water model sounds waiting on the phase."
   },
   {
-   "label": "Phase A8.5",
+   "label": "Phase A5",
    "kind": "phase",
-   "line": 22,
-   "note": "Visual finish with weather; see the roadmap."
+   "line": 28,
+   "note": "Co-op sounds and position in world-change results."
+  },
+  {
+   "label": "Phase A5.5",
+   "kind": "phase",
+   "line": 29,
+   "note": "Map and compass sounds catalogued; pin sounds new."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 30,
+   "note": "Energy tree and element ability sounds, one family per element."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 31,
+   "note": "Catching, companion and Dämmerkodex sounds."
+  },
+  {
+   "label": "Phase A7.5",
+   "kind": "phase",
+   "line": 33,
+   "note": "NPC gibberish speech, village ambience, trade."
+  },
+  {
+   "label": "Ruin hum plays at nearest glowing ruin piece",
+   "kind": "decision",
+   "line": 75,
+   "note": "sfx_mys_ruin_hum, one neutral warm hum for all biomes, within 28 m, 4 dB below catalogue level, muffled at home (user 2026-10-02)."
+  },
+  {
+   "label": "Stone steps on ruin plaza",
+   "kind": "decision",
+   "line": 76,
+   "note": "GroundSurface.at answers stone on a world prop's paving, so steps, landings and body sounds use the stone family; stone dust; paving never trudged (user 2026-10-02)."
+  },
+  {
+   "label": "Moosling step on foot set down",
+   "kind": "decision",
+   "line": 74,
+   "note": "sfx_cr_moos_walk plays on the foot set down every 0.3 m; hop turn and sprint need no sounds of their own (user 2026-10-02)."
+  },
+  {
+   "label": "Rifthollow body foley in PlayerBodyFx",
+   "kind": "decision",
+   "line": 73,
+   "note": "Player.body_sound became body_event; foley moved from FootstepDust to PlayerBodyFx; wade, swim, tread, dissolve, assemble sounds wired 2026-10-01."
+  },
+  {
+   "label": "import_sfx keeps events without local takes",
+   "kind": "rule",
+   "line": 72,
+   "note": "import_sfx.py starts from the committed catalogue and provenance register and only rebuilds events that have local takes (2026-10-01)."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 71,
+   "note": "17 events sfx_cr_sylv_*, cued per pose by AncientActor, test stage only."
+  },
+  {
+   "label": "Level pass after long play sessions",
+   "kind": "open_question",
+   "line": 59,
+   "note": "Tune SfxCatalogue.CATEGORY_MIX with the user."
   }
  ],
  "edges": [
   {
-   "from": "Weather sounds",
+   "from": "Audio check at every phase end",
+   "to": "Sound backlog",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Co-op sounds need edit position",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "Co-op sounds need edit position",
+   "to": "class:WorldSounds",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "Weather sounds W1-W5 W8",
    "to": "class:AmbienceDirector",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 22
   },
   {
-   "from": "Weather sounds",
-   "to": "Phase A8.5",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 22
-  },
-  {
-   "from": "Cave and depth sounds",
+   "from": "A4.8 cave sounds",
    "to": "Phase A4.8",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 26
   },
   {
-   "from": "Co-op sounds and edit position",
-   "to": "Phase A5",
+   "from": "Gorge and sinkhole sounds",
+   "to": "Phase A4.8",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 28
+   "line": 27
   },
   {
-   "from": "Co-op sounds and edit position",
-   "to": "class:WorldSounds",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 28
-  },
-  {
-   "from": "Position in world-change results for co-op",
-   "to": "Phase A5",
+   "from": "Sylvaroth footfalls heavy-step question",
+   "to": "Sylvaroth",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 56
-  },
-  {
-   "from": "Position in world-change results for co-op",
-   "to": "class:WorldSounds",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 56
-  },
-  {
-   "from": "Open sound questions for creature work",
-   "to": "Sound backlog checked every phase",
-   "relation": "part_of",
-   "confidence": "INFERRED",
    "line": 36
   },
   {
-   "from": "Surface step sound under creature steps",
+   "from": "Creature stride and landing sounds question",
    "to": "class:Footfalls",
    "relation": "references",
    "confidence": "INFERRED",
    "line": 37
   },
   {
-   "from": "Blows are heard through Footfalls",
-   "to": "class:Footfalls",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 38
-  },
-  {
-   "from": "Blows are heard through Footfalls",
+   "from": "Blow sounds question",
    "to": "class:WorldImpacts",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 38
   },
   {
-   "from": "Gaiathyr sounds",
+   "from": "Blow sounds question",
+   "to": "class:Footfalls",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 38
+  },
+  {
+   "from": "Gaiathyr sound character",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 77
+  },
+  {
+   "from": "Gaiathyr step cues per limb",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 77
+  },
+  {
+   "from": "Gaiathyr step cues per limb",
    "to": "class:AncientActor",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 77
   },
   {
-   "from": "Sylvaroth sounds",
+   "from": "Sylvaroth",
    "to": "class:AncientActor",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 71
   },
   {
-   "from": "Music playlist per context",
+   "from": "Playlist per context needs user music",
    "to": "class:MusicDirector",
    "relation": "references",
    "confidence": "EXTRACTED",
@@ -255,88 +310,151 @@
    "line": 55
   },
   {
-   "from": "Liquid sounds follow the A4.8 water model",
+   "from": "Liquid sounds follow A4.8 water model",
    "to": "class:LiquidSounds",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 61
   },
   {
-   "from": "Liquid sounds follow the A4.8 water model",
+   "from": "Liquid sounds follow A4.8 water model",
    "to": "Phase A4.8",
-   "relation": "part_of",
+   "relation": "requires",
    "confidence": "EXTRACTED",
    "line": 61
   },
   {
-   "from": "Ruin hum",
+   "from": "Liquid sounds follow A4.8 water model",
+   "to": "class:TerrainAsh",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 61
+  },
+  {
+   "from": "Creature hurt sounds for co-op",
+   "to": "class:FragmentMob",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "Creature hurt sounds for co-op",
+   "to": "class:WorldImpacts",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "Creature hurt sounds for co-op",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "Ruin hum plays at nearest glowing ruin piece",
    "to": "class:RuinSounds",
-   "relation": "implements",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 75
   },
   {
-   "from": "Ruin hum",
+   "from": "Ruin hum plays at nearest glowing ruin piece",
    "to": "class:SpotLoops",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 75
   },
   {
-   "from": "Stone steps on the ruin plaza",
+   "from": "Ruin hum plays at nearest glowing ruin piece",
+   "to": "class:RuinSites",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 75
+  },
+  {
+   "from": "Stone steps on ruin plaza",
    "to": "class:GroundSurface",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 76
   },
   {
-   "from": "Stone steps on the ruin plaza",
+   "from": "Stone steps on ruin plaza",
+   "to": "class:GroundCoverProps",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 76
+  },
+  {
+   "from": "Stone steps on ruin plaza",
    "to": "class:WorldGait",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 76
   },
   {
-   "from": "Stone steps on the ruin plaza",
+   "from": "Stone steps on ruin plaza",
    "to": "class:PlayerBodyFx",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 76
   },
   {
-   "from": "Moosling step on the foot set down",
+   "from": "Moosling step on foot set down",
    "to": "class:CreatureVoice",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 74
   },
   {
-   "from": "Moosling step on the foot set down",
-   "to": "class:Footfalls",
+   "from": "Moosling step on foot set down",
+   "to": "class:ActorFeet",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 74
   },
   {
-   "from": "Rifthollow movement sounds",
+   "from": "Rifthollow body foley in PlayerBodyFx",
    "to": "class:PlayerBodyFx",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 73
   },
   {
-   "from": "Sound backlog checked every phase",
+   "from": "Rifthollow body foley in PlayerBodyFx",
+   "to": "class:FootstepDust",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 73
+  },
+  {
+   "from": "import_sfx keeps events without local takes",
+   "to": "code:tools/audio/import_sfx.py",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 72
+  },
+  {
+   "from": "Level pass after long play sessions",
+   "to": "class:SfxCatalogue",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 59
+  },
+  {
+   "from": "Phase A9",
+   "to": "Phase A8.5",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 48
+  },
+  {
+   "from": "Sound backlog",
    "to": "doc:Documentation/audio/sfx-master-plan.md",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 6
-  },
-  {
-   "from": "Sound backlog checked every phase",
-   "to": "code:.claude/skills/duskroot-audio/SKILL.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 5
   }
  ]
 }

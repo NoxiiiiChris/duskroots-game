@@ -1,25 +1,31 @@
 {
  "source": "Project_Knowledge/project-state/03-open-work.md",
- "sha256": "70356ffe8ec02732d60a50dab9e15daf506fd190059a4e8080143bdc44c0c3da",
- "summary": "List of what is open right now: phases, prop and world-art tracks, locomotion rework, Gaiathyr merge, known limits of the world-contact work.",
+ "sha256": "3e1975871967722d96ee7c48cf72b825d42a6aa99f281e818acda612f5f40bb8",
+ "summary": "List of what is open right now (2026-10-02, updated 2026-10-04): phases, tracks, locomotion rework, known limits of the world-contact work and Gaiathyr follow-ups.",
  "nodes": [
   {
    "label": "Phase A4.8",
    "kind": "phase",
    "line": 8,
-   "note": "Depth, water and caves: in progress; cave mockup questions open."
+   "note": "Depth, water and caves; in progress, cave mockup questions open."
   },
   {
    "label": "Phase A4.9",
    "kind": "phase",
    "line": 10,
-   "note": "The rest of the magic and ash biomes: next, mockups first."
+   "note": "The rest of the magic and ash biomes, mockups first."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 18,
+   "note": "Closed Playtest, Spring 2027, followed by the final performance test and the alpha release."
   },
   {
    "label": "Phase A5",
    "kind": "phase",
    "line": 18,
-   "note": "Co-op core; follows A4.9."
+   "note": "Co-op core."
   },
   {
    "label": "Phase A5.5",
@@ -40,335 +46,205 @@
    "note": "Creatures."
   },
   {
-   "label": "Phase A7.5",
-   "kind": "phase",
-   "line": 18,
-   "note": "Villages and NPCs."
-  },
-  {
    "label": "Phase A8.5",
    "kind": "phase",
    "line": 18,
    "note": "Visual finish."
   },
   {
-   "label": "Phase A9",
-   "kind": "phase",
-   "line": 19,
-   "note": "Closed Playtest, Spring 2027; followed by the final performance test and the alpha release."
-  },
-  {
    "label": "World props batch 1",
-   "kind": "phase",
+   "kind": "feature",
    "line": 11,
-   "note": "Ruins and nature fillers in main since 2026-10-02; follow-ups not started: rock recolour to the ruins' stone, plants for stone, snow, desert and ash (mockups first)."
-  },
-  {
-   "label": "Plaza stone steps and no trudging on paving",
-   "kind": "decision",
-   "line": 14,
-   "note": "User 2026-10-02: stone steps and stone dust under the feet on the plaza; no trudging on the paving in snow and swamp."
-  },
-  {
-   "label": "Woodland set of 17 tree models, three turns each",
-   "kind": "asset",
-   "line": 32,
-   "note": "Self-modelled, turns 0/120/240 degrees, never mirrored (user 2026-10-02); 51 sprites wood_*; bp_tree_05, 15, 16 and bp_bush_44 replaced; in main."
-  },
-  {
-   "label": "Remaining GLB trees stay unturned",
-   "kind": "decision",
-   "line": 40,
-   "note": "User 2026-10-02: their models have a front only."
+   "note": "Ruins and nature fillers in main since 2026-10-02; stone steps and stone dust on the plaza, no trudging on paving in snow and swamp (user 2026-10-02)."
   },
   {
    "label": "Forest groves active only in new worlds",
    "kind": "decision",
    "line": 41,
-   "note": "In main since 2026-10-03: trees in groves with clearings, one main species per stand; active only at WorldDescriptor.GENERATOR_VERSION >= 4, so dormant until A4.8 is merged; density as in the mockup (user 2026-10-03)."
+   "note": "Groves with clearings, per biome decided on mockups, one main species per stand; active when WorldDescriptor.GENERATOR_VERSION >= 4, so dormant until the A4.8 branch merges; density stays as in the mockup (user 2026-10-03)."
   },
   {
-   "label": "Basalt and slag props",
+   "label": "Existing GLB trees stay unturned",
+   "kind": "decision",
+   "line": 39,
+   "note": "User 2026-10-02: their models have a front only; the new woodland set has three turns (0, 120, 240 degrees, never mirrored)."
+  },
+  {
+   "label": "Basalt and slag props for A4.9",
    "kind": "open_question",
    "line": 49,
-   "note": "Mockups next (user 2026-10-03), for A4.9; also open: rock recolour mockup, ground_cover.gd split, magic cover check, bp_rock_05_bare re-run, in-world look of the groves."
+   "note": "Mockups next (user 2026-10-03); also open: rock recolour mockup, ground_cover.gd split, magic cover check, bp_rock_05_bare re-run (starts not released)."
   },
   {
-   "label": "Ash fields' crystal rocks take the flame element",
-   "kind": "decision",
-   "line": 54,
-   "note": "With the next reviewed rock build; BIOME_FORCE carries it since the world props merge."
+   "label": "Plants for stone, snow, desert and ash",
+   "kind": "open_question",
+   "line": 15,
+   "note": "Follow-up of world props batch 1, mockups first."
   },
   {
-   "label": "Replace remaining tile-pack assets with own art before A9",
+   "label": "Rock recolour to the ruins' stone",
+   "kind": "open_question",
+   "line": 13,
+   "note": "Follow-up, mockup first, in the cover and props queue."
+  },
+  {
+   "label": "Replace tile-pack assets with own art before A9",
    "kind": "decision",
    "line": 55,
-   "note": "Props and world art track."
+   "note": "Listed in the props and world art track."
   },
   {
-   "label": "Gamepad binding for the wave emote",
+   "label": "Wave emote gamepad binding",
    "kind": "open_question",
    "line": 58,
-   "note": "Key V today; later an emote wheel. Also open: whether a sleep clip comes, the creature re-render for A7."
+   "note": "Key V today; later an emote wheel. Also open: whether a sleep clip comes."
   },
   {
-   "label": "Sound backlog for world-contact blows",
-   "kind": "open_question",
-   "line": 61,
-   "note": "Open: prop rustle when props rock, earth-break sound for a dent, body thud for a thrown creature's landing, lava sizzle for sparks; checked at every phase end."
+   "label": "Audio check at every phase end",
+   "kind": "rule",
+   "line": 60,
+   "note": "Open sound questions for world-contact blows: prop rustle, earth-break dent sound, thrown creature's landing thud, lava sizzle for sparks."
   },
   {
-   "label": "Ancients are built one after another",
-   "kind": "decision",
-   "line": 64,
-   "note": "Sylvaroth complete, TikTok clips 05 and 06 delivered (merged 2026-10-02); Gaiathyr phase 1 approved 2026-10-03; the other six follow one at a time."
-  },
-  {
-   "label": "Sylvaroth",
-   "kind": "entity",
-   "line": 64,
-   "note": "First Ancient, complete."
-  },
-  {
-   "label": "Gaiathyr",
-   "kind": "entity",
-   "line": 108,
-   "note": "Second Ancient; phase 1 in main, phase 2 (integration and 24 sounds) built 2026-10-04 on branch claude/peaceful-shaw-dea9e4, not merged."
-  },
-  {
-   "label": "Gaiathyr merge and phase 3 await the user",
-   "kind": "open_question",
-   "line": 111,
-   "note": "Merge waits for the user; then phase 3 in its own session (state table, canon row, handover of Nerevyth)."
-  },
-  {
-   "label": "Gaiathyr known limits",
-   "kind": "open_question",
-   "line": 112,
-   "note": "Stage glade 6.5 m is narrow for his 2 m radius and 10 m column line; ancient_actor.gd at 590 lines (split with the next addition); export weighs 127 MB in git; heavy-step variants per surface come with the audio package."
-  },
-  {
-   "label": "Promo clip 03 waits for capture release",
+   "label": "Clip 03 waits for capture release",
    "kind": "open_question",
    "line": 69,
-   "note": "The user must release the capture."
+   "note": "TikTok promo clip 03 waits for the user's release."
   },
   {
-   "label": "Locomotion rework order",
+   "label": "Locomotion rework figure by figure",
    "kind": "decision",
    "line": 77,
-   "note": "Figure by figure, each in its own session (user 2026-10-02); foundation and Moosling done; open in order: Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime; per figure the user is asked how the rule reads."
+   "note": "User 2026-10-02: open in order Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkaefer, Eisschnepfe, Slime; each own session; foundation and Moosling done 2026-10-02."
   },
   {
-   "label": "Locomotion quality rule",
+   "label": "Locomotion rework known limits",
+   "kind": "open_question",
+   "line": 83,
+   "note": "A gait pair without change clip goes through stop and start; a way under ~30 degrees off the facing does not curve; unreworked mobs keep per-direction pivot."
+  },
+  {
+   "label": "Future creatures meet locomotion and world contact rules from version one",
    "kind": "rule",
    "line": 86,
    "note": "Every future mob, character and Ancient is built to the locomotion quality rule and the world contact rule from its first version."
   },
   {
-   "label": "Locomotion rework known limits",
-   "kind": "open_question",
-   "line": 82,
-   "note": "A gait pair without its own change clip goes through stop and start; a way under about 30 degrees off the facing does not curve; unreworked mobs keep their per-direction pivot."
-  },
-  {
    "label": "World contact WP2 known limits",
    "kind": "open_question",
    "line": 89,
-   "note": "Ponds slow but do not splash; Moosling and Fadenfuchs cannot burn; MobFooting.HEADROOM 1.0 m assumes mobs no taller than the large slime; mobs do not collide with each other; mobs without jump clips hop with the walk clip."
+   "note": "Ponds slow but do not count as water for splash; Moosling and Fadenfuchs cannot burn; MobFooting.HEADROOM 1.0 m assumes small mobs; mobs do not collide with each other; mobs without jump clips hop with walk clip."
   },
   {
    "label": "World contact WP3 known limits",
    "kind": "open_question",
    "line": 94,
-   "note": "A creature hurt by another does not fight back (offered 2026-10-02, not chosen); circle blows may find no free side; slag puddle affects only the player; no knockback clip for mobs; no ripple shader for blows; Sylvaroth's blow numbers are test values."
+   "note": "Hurt creatures do not fight back (offered 2026-10-02, not chosen); circle blows may find no free side; slag puddle affects only the player; no mob knockback clip; Ancient ignores hits while walking; Sylvaroth blow numbers are test values."
   },
   {
-   "label": "Other open points of the actor work",
+   "label": "Other locomotion open points",
    "kind": "open_question",
-   "line": 99,
-   "note": "45 degree snap at a walk's start (no 45 degree turn clip); charge has no start or stop clips; Sylvaroth's idle, emerge and attacks keep slower beats; CameraTremor has no settings entry yet (accessibility)."
+   "line": 102,
+   "note": "45 degree snap at walk start (no turn clip); charge has no start/stop clips; Sylvaroth keeps slower beats (user decides later); CameraTremor has no settings entry (accessibility)."
   },
   {
-   "label": "Carried over from A4.7: warm-up and starter reachability",
+   "label": "Gaiathyr phase 3",
+   "kind": "phase",
+   "line": 111,
+   "note": "Next, in its own session: state table, canon row, handover of Nerevyth. Open: ancient_actor.gd at 590 lines (split with next addition), 127 MB export in git, heavy-step variants per surface with the audio package."
+  },
+  {
+   "label": "Gaiathyr",
+   "kind": "entity",
+   "line": 108,
+   "note": "Second Ancient; phase 1 approved 2026-10-03, phase 2 merged 2026-10-04."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 64,
+   "note": "Complete; TikTok clips 05 and 06 delivered, merged 2026-10-02."
+  },
+  {
+   "label": "Material warm-up and starter reachability",
    "kind": "open_question",
-   "line": 117,
-   "note": "Material warm-up at world start and starter reachability for A7, not decided."
+   "line": 116,
+   "note": "Carried over from A4.7, not decided."
   },
   {
    "label": "Performance deferred to the final test",
    "kind": "decision",
-   "line": 120,
-   "note": "Between the closed Playtest and the alpha release; see performance.md."
+   "line": 119,
+   "note": "Deferred to the final test between the closed Playtest and the alpha release."
   },
   {
-   "label": "World contact and WorldImpacts work merged 2026-10-02",
-   "kind": "decision",
-   "line": 70,
-   "note": "WP1 (Sylvaroth locomotion, per-foot contact), WP2 (ActorContact), WP3 (WorldImpacts) all merged into main on 2026-10-02."
+   "label": "Locomotion quality rule",
+   "kind": "rule",
+   "line": 86,
+   "note": "Sylvaroth-level locomotion for every walking figure from its first version."
+  },
+  {
+   "label": "AncientActor",
+   "kind": "system",
+   "line": 112
   }
  ],
  "edges": [
   {
-   "from": "Phase A4.9",
-   "to": "Phase A4.8",
-   "relation": "requires",
-   "confidence": "INFERRED",
-   "line": 10
-  },
-  {
-   "from": "Phase A5",
-   "to": "Phase A4.9",
-   "relation": "requires",
-   "confidence": "INFERRED",
-   "line": 18
-  },
-  {
-   "from": "Phase A9",
-   "to": "Phase A8.5",
-   "relation": "requires",
-   "confidence": "INFERRED",
-   "line": 18
-  },
-  {
-   "from": "World props batch 1",
-   "to": "doc:Documentation/alpha-plan.md",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 11
-  },
-  {
-   "from": "Plaza stone steps and no trudging on paving",
-   "to": "World props batch 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 14
-  },
-  {
-   "from": "Woodland set of 17 tree models, three turns each",
-   "to": "Phase A4.9",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 30
-  },
-  {
-   "from": "Forest groves active only in new worlds",
-   "to": "class:WorldGroves",
-   "relation": "implements",
-   "confidence": "INFERRED",
-   "line": 41
-  },
-  {
    "from": "Forest groves active only in new worlds",
    "to": "class:WorldDescriptor",
-   "relation": "references",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "Forest groves active only in new worlds",
+   "to": "Phase A4.8",
+   "relation": "requires",
    "confidence": "EXTRACTED",
    "line": 44
   },
   {
    "from": "Forest groves active only in new worlds",
-   "to": "Phase A4.8",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 45
+   "to": "class:WorldGroves",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 41
   },
   {
-   "from": "Basalt and slag props",
+   "from": "Basalt and slag props for A4.9",
    "to": "Phase A4.9",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 22
   },
   {
-   "from": "Basalt and slag props",
-   "to": "doc:Documentation/progress/prop-and-ground-decisions.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 51
-  },
-  {
-   "from": "Ash fields' crystal rocks take the flame element",
-   "to": "Phase A4.9",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 54
-  },
-  {
-   "from": "Replace remaining tile-pack assets with own art before A9",
-   "to": "Phase A9",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 55
-  },
-  {
-   "from": "Sound backlog for world-contact blows",
-   "to": "doc:Documentation/audio/sfx-backlog.md",
+   "from": "World props batch 1",
+   "to": "doc:Documentation/progress/world-props-batch1.md",
    "relation": "references",
    "confidence": "INFERRED",
-   "line": 63
+   "line": 11
   },
   {
-   "from": "Sound backlog for world-contact blows",
-   "to": "class:WorldImpacts",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 61
-  },
-  {
-   "from": "Ancients are built one after another",
-   "to": "Sylvaroth",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 64
-  },
-  {
-   "from": "Ancients are built one after another",
-   "to": "Gaiathyr",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 65
-  },
-  {
-   "from": "Gaiathyr merge and phase 3 await the user",
-   "to": "Gaiathyr",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 108
-  },
-  {
-   "from": "Gaiathyr known limits",
-   "to": "Gaiathyr",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 108
-  },
-  {
-   "from": "Gaiathyr known limits",
-   "to": "class:AncientActor",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 113
-  },
-  {
-   "from": "Locomotion rework order",
+   "from": "Locomotion rework figure by figure",
    "to": "Locomotion quality rule",
    "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 77
   },
   {
-   "from": "Locomotion quality rule",
+   "from": "Locomotion rework known limits",
+   "to": "Locomotion rework figure by figure",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 83
+  },
+  {
+   "from": "Future creatures meet locomotion and world contact rules from version one",
    "to": "doc:Documentation/plan/creatures.md",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 88
-  },
-  {
-   "from": "Locomotion rework known limits",
-   "to": "Locomotion rework order",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 82
   },
   {
    "from": "World contact WP2 known limits",
@@ -393,45 +269,66 @@
   },
   {
    "from": "World contact WP3 known limits",
-   "to": "class:SlagPuddle",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 97
-  },
-  {
-   "from": "World contact WP3 known limits",
    "to": "Sylvaroth",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 102
+   "line": 104
   },
   {
-   "from": "Other open points of the actor work",
+   "from": "Other locomotion open points",
    "to": "class:CameraTremor",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 106
   },
   {
-   "from": "World contact and WorldImpacts work merged 2026-10-02",
-   "to": "class:ActorContact",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 72
+   "from": "Gaiathyr phase 3",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 108
   },
   {
-   "from": "World contact and WorldImpacts work merged 2026-10-02",
-   "to": "class:WorldImpacts",
+   "from": "Gaiathyr phase 3",
+   "to": "class:AncientActor",
    "relation": "references",
-   "confidence": "INFERRED",
-   "line": 74
+   "confidence": "EXTRACTED",
+   "line": 112
+  },
+  {
+   "from": "Gaiathyr phase 3",
+   "to": "code:docs/pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 115
+  },
+  {
+   "from": "Performance deferred to the final test",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 119
   },
   {
    "from": "Performance deferred to the final test",
    "to": "doc:Documentation/progress/performance.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 122
+   "line": 121
+  },
+  {
+   "from": "Phase A4.9",
+   "to": "Phase A4.8",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 10
+  },
+  {
+   "from": "Audio check at every phase end",
+   "to": "doc:Documentation/audio/sfx-backlog.md",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 62
   }
  ]
 }

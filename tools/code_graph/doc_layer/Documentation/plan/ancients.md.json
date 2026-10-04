@@ -1,247 +1,247 @@
 {
  "source": "Documentation/plan/ancients.md",
- "sha256": "cec1aa832aa9ba8c3020d3ac475b4587ac2a0d1eed8c7d46cf8df32e6d207c45",
- "summary": "Decisions and specifications for the eight Ancients: element palette v2, teasers, post-alpha resonance plans, Sylvaroth locomotion and world presence, build order and pattern, and the Gaiathyr build.",
+ "sha256": "bd64ab1d8e2ca0ef772409ddbfcba7819a65a17ed3be994599aed07a2d6506da",
+ "summary": "Decisions and specifications for the eight Ancients: element palette v2, teasers, post-alpha resonance, Sylvaroth locomotion and world presence, build order and pattern, and Gaiathyr.",
  "nodes": [
   {
    "label": "Element palette v2",
    "kind": "decision",
    "line": 19,
-   "note": "Light and Shadow removed, Storm becomes Water, Earth and Water added. Base: nature, earth, water, flame, frost. Special (evolution only): sun, moon, star."
+   "note": "Light and Shadow removed, Storm becomes Water, Earth and Water added. Base: nature, earth, water, flame, frost; special celestial: sun, moon, star."
   },
   {
-   "label": "Sun, Moon and Star extremely rare",
+   "label": "Sun moon star extremely rare",
    "kind": "rule",
    "line": 20,
-   "note": "Celestial elements are bound to lore; Slime spawns 0.9 % celestial instead of 6 %."
+   "note": "Celestial elements bound to lore (Slime spawns 0.9 % celestial instead of 6 %)."
   },
   {
-   "label": "ElementMatrix v2 rebuilt",
+   "label": "Element matrix v2",
    "kind": "decision",
    "line": 21,
-   "note": "Each terrestrial element beats two and yields to two; sun > moon > star > sun; first pass, balanced in A6."
+   "note": "Each terrestrial element beats two and yields to two; sun > moon > star > sun; balanced in A6."
   },
   {
-   "label": "Ancients only a teaser in the Alpha",
+   "label": "Ancients teaser only in the Alpha",
    "kind": "decision",
    "line": 22,
-   "note": "Full resonance system documented, built after the alpha release (user 2026-09-30). No Ancient appears in full in the Playtest or alpha."
+   "note": "Full resonance system documented and built after the alpha release (user 2026-09-30)."
   },
   {
-   "label": "Moosling is always nature",
-   "kind": "decision",
+   "label": "Moosling",
+   "kind": "entity",
    "line": 23,
-   "note": "Moosling is a fragment of Sylvaroth; former rare moon/star variants are gone."
+   "note": "Fragment of Sylvaroth; always nature."
   },
   {
-   "label": "Ancient teasers per phase",
+   "label": "Ancient models via Git LFS",
+   "kind": "decision",
+   "line": 24,
+   "note": "Models in art/blender/ancients/ under Git LFS; the 'built last' order is replaced by the one-by-one order of 14.6."
+  },
+  {
+   "label": "Alpha teasers",
    "kind": "feature",
-   "line": 47,
-   "note": "A3 remnants carry an Ancient's signature and a tier-1 lore line, trace props; A6 energy tree core names the Ancient; A7 Moosling hints; A8 ambience cue near traces; store text mentions Ancients as a mystery (confirmed 2026-09-26)."
+   "line": 34,
+   "note": "A3 remnants carry an Ancient's signature and a tier-1 lore line; A6 element core names the force; A7 Moosling hint; A8 ambience cue; store text mentions Ancients as a mystery only."
   },
   {
-   "label": "Ancient trace props",
-   "kind": "asset",
-   "line": 40,
-   "note": "Placement built, art requested from the Blender pipeline; they stay invisible until the art exists."
+   "label": "No Ancient appears in full in Playtest or alpha",
+   "kind": "rule",
+   "line": 53,
+   "note": "No manifestation, no resonance values, no dungeons in the closed Playtest or alpha release."
   },
   {
-   "label": "Resonance manager",
-   "kind": "system",
+   "label": "Resonance manager after alpha release",
+   "kind": "feature",
    "line": 58,
-   "note": "Post-alpha: per region a resonance value 0.0-1.0 per force, changed by player actions, persisted and authority-validated like terrain edits."
+   "note": "Per region resonance 0.0-1.0 per force, persisted, authority-validated like terrain edits; documented, not scheduled."
   },
   {
-   "label": "Ancient dungeons as resonance remnants",
-   "kind": "feature",
-   "line": 69,
-   "note": "Post-alpha, documented not scheduled: growing root network, living mountain, shifting waterways, heating/cooling chambers, etc."
-  },
-  {
-   "label": "Avatars",
+   "label": "Avatars as resonance forms",
    "kind": "feature",
    "line": 76,
-   "note": "Player's temporary resonance form of an Ancient (costume, crack colour, aura, signature skill), plan section 17."
+   "note": "The player's temporary resonance form of an Ancient, section 17."
   },
   {
-   "label": "Sylvaroth locomotion at the 100 ms beat",
+   "label": "Sylvaroth locomotion at 100 ms beat",
    "kind": "decision",
    "line": 89,
-   "note": "Locomotion plays at the world's 100 ms beat like the Moosling; scope is locomotion only; idle, emerge and attacks keep slower beats until his fight is designed (user 2026-10-02)."
+   "note": "Locomotion plays at the world's 100 ms beat, still pixel art (user 2026-10-01)."
   },
   {
-   "label": "Ancient abilities act on the world, test stage only",
+   "label": "Sylvaroth locomotion scope only",
    "kind": "decision",
+   "line": 90,
+   "note": "Idle, emerge and attacks keep their slower approved beats until his fight is designed, then move in one pass with new render and review (user 2026-10-02)."
+  },
+  {
+   "label": "Ancient abilities act on the world",
+   "kind": "rule",
    "line": 93,
-   "note": "Abilities are gameplay (damage, knockback, cover, props, terrain, water, lava) only on the test stage, built server-ready; blows hit player and mobs; Ancient reacts but has no health (user 2026-10-01)."
+   "note": "Abilities are gameplay blows with cover, props, terrain, water and lava reacting; for Ancients only on the test stage, built server-ready."
+  },
+  {
+   "label": "Ancient blows are test values",
+   "kind": "rule",
+   "line": 96,
+   "note": "Reach, damage, push and dents are test values; his fight is designed with the encounter. He has no health, reacts to hits only when standing."
   },
   {
    "label": "Only heavy blows dent terrain",
    "kind": "rule",
    "line": 95,
-   "note": "Heavy blows dent terrain permanently like rift edits; plots with a rift core stay protected; props only rock, trees shed leaves; small-mob traces regenerate."
+   "note": "Permanent like rift edits; rift-core plots stay protected; props only rock, trees shed leaves."
   },
   {
-   "label": "Ancient blow numbers are test values",
+   "label": "Ancient test stage only",
    "kind": "rule",
-   "line": 96,
-   "note": "Reach, damage, push and dents are test values; his fight is designed with the encounter."
+   "line": 52,
+   "note": "Test-stage Ancients are promo/dev only; no Ancient in normal play."
   },
   {
-   "label": "Sylvaroth blows built on the test stage",
-   "kind": "feature",
-   "line": 99,
-   "note": "Slam, swipe combo, root spikes, thorn volley, roar, charge, emerge/submerge dealt via WorldImpacts by AncientBlows; merged into main 2026-10-02."
-  },
-  {
-   "label": "Creature hit by Ancient flinches and resumes",
+   "label": "Locomotion quality rule",
    "kind": "rule",
-   "line": 112,
-   "note": "A hit creature flinches and goes on with what it was doing; the player is thrown back by a hard blow (7 to 12 m/s, from 5 m/s up) (user 2026-10-02)."
+   "line": 84,
+   "note": "The other seven Ancients are built to the same locomotion quality and world contact from their first version (user 2026-10-02)."
   },
   {
-   "label": "No promo video until the user asks",
+   "label": "World contact rule",
    "kind": "rule",
-   "line": 97,
-   "note": "Blender frames and review images are allowed."
+   "line": 118,
+   "note": "Shared rule behind depth and ability decisions, specified in creatures.md section 8.2."
   },
   {
-   "label": "Ancients built in AncientRegistry order, one per session",
+   "label": "Order of the eight Ancients",
    "kind": "decision",
    "line": 130,
-   "note": "Order: Sylvaroth, Gaiathyr, Nerevyth, Pyrathos, Iskariel, Aurelion, Selunara, Astravae; replaces 'built last' (user 2026-09-30); each handed to a fresh session (repeated 2026-10-02)."
+   "note": "Sylvaroth, Gaiathyr, Nerevyth, Pyrathos, Iskariel, Aurelion, Selunara, Astravae in AncientRegistry order (user 2026-09-30)."
   },
   {
-   "label": "Sylvaroth pattern for each Ancient",
+   "label": "One fresh session per Ancient",
+   "kind": "rule",
+   "line": 131,
+   "note": "When an Ancient is finished it is documented and the next is handed to a fresh session with the same pattern (user 2026-09-30, 2026-10-02)."
+  },
+  {
+   "label": "Sylvaroth pattern for Ancients",
    "kind": "rule",
    "line": 132,
-   "note": "Blender master with briefing rig, natural stance, movement and combat clips with FX, pixel look C+, user review and merge, game integration on test stage with sounds, documentation and handover."
+   "note": "Blender master with briefing rig, natural stance, movement and combat clips with FX, look C+, review and merge; then test-stage integration with sounds; then documentation and handover."
   },
   {
-   "label": "Every Ancient meets locomotion and world contact rules from the first version",
-   "kind": "rule",
-   "line": 134,
-   "note": "Locomotion quality rule and world contact rule apply to the other seven Ancients (user 2026-10-02)."
-  },
-  {
-   "label": "Per-Ancient values are asked, not carried over",
+   "label": "Per-Ancient values are asked",
    "kind": "rule",
    "line": 135,
-   "note": "Size, clip list, gaits, effects, glow, sounds and blow test values are asked for each Ancient."
-  },
-  {
-   "label": "Nerevyth source has a flat back and 15 joints",
-   "kind": "open_question",
-   "line": 144,
-   "note": "Known source notes in art/blender/ancients/README.md; Nerevyth is queued after Gaiathyr."
+   "note": "Size, clip list, gaits, effects, glow, sounds and blow test values are asked for each Ancient, not carried over."
   },
   {
    "label": "Sylvaroth",
    "kind": "entity",
    "line": 137,
-   "note": "Complete 2026-10-02; open: idle, emerge and attacks move to the 100 ms beat with his fight design."
+   "note": "Complete 2026-10-02; idle, emerge and attacks move to the 100 ms beat with his fight design."
   },
   {
    "label": "Gaiathyr",
    "kind": "entity",
    "line": 147,
-   "note": "Ancient 2: golem colossus on fists and feet; phase 1 approved 2026-10-03 and in main; phase 2 built 2026-10-04 on branch claude/peaceful-shaw-dea9e4, awaiting merge; phase 3 follows."
+   "note": "Ancient 2: two-armed knuckle-walker colossus, 6 m; phase 1 approved 2026-10-03, phase 2 merged 2026-10-04, phase 3 (state table, canon row, handover of Nerevyth) follows."
   },
   {
-   "label": "Gaiathyr is two-armed",
+   "label": "Nerevyth",
+   "kind": "entity",
+   "line": 144,
+   "note": "Known source notes: back too flat, source has only 15 joints."
+  },
+  {
+   "label": "Gaiathyr stays two-armed",
    "kind": "decision",
-   "line": 154,
-   "note": "Source stays two-armed as delivered; the briefing's four-armed rig does not apply (user 2026-10-02, replaces the 2026-09-30 four-armed rig)."
+   "line": 133,
+   "note": "The briefing's four-armed rig does not apply; replaces the four-armed rig of 2026-09-30 (user 2026-10-02)."
   },
   {
    "label": "Gaiathyr size 6 m",
    "kind": "decision",
    "line": 155,
-   "note": "6 m to the crystal tip in knuckle stance (about 5.5 m wide, 4.3 m deep)."
+   "note": "6 m to the crystal tip in knuckle stance, about 5.5 m wide and 4.3 m deep."
   },
   {
-   "label": "Gaiathyr four-beat knuckle-walker gaits",
+   "label": "Gaiathyr four-beat gaits",
    "kind": "decision",
    "line": 156,
-   "note": "Four ground contacts, four-beat footfall; charge is a gallop; paces 0.45/0.9/1.8/4.2 m/s; every gait has start and stops; turns in 45 degree steps."
+   "note": "Four ground contacts; four-beat footfall for slow, walk, march; charge is a gallop; paces 0.45/0.9/1.8/4.2 m/s; turns in 45 degree steps."
   },
   {
    "label": "Gaiathyr start and stop lengths kept as built",
    "kind": "decision",
    "line": 157,
-   "note": "Lengths follow from planted limbs; the 1.0-1.5 s first proposed is not reachable for slow stride and walk; kept as built (user 2026-10-03)."
+   "note": "Lengths follow from planted limbs; the proposed 1.0-1.5 s is unreachable for slow stride and walk; kept as built (user 2026-10-03)."
   },
   {
-   "label": "Gaiathyr glow uses chest and face seams as core",
+   "label": "Gaiathyr chest core glow from orange seams",
    "kind": "decision",
    "line": 158,
-   "note": "Baked texture has no bright chest core; orange seams of chest front and face serve as the core (user 2026-10-03)."
+   "note": "Baked texture has no bright chest core, so orange seams of chest front and face act as core; kept (user 2026-10-03)."
   },
   {
-   "label": "Gaiathyr clips at 100 ms beat",
+   "label": "Gaiathyr every clip at 100 ms beat",
    "kind": "decision",
    "line": 159,
-   "note": "Every clip at the 100 ms beat from the start; 39 clips, 882 poses."
+   "note": "Idle and attacks too, from the start; 39 clips (882 poses)."
   },
   {
-   "label": "FX layer mandatory for every Ancient",
+   "label": "FX layer mandatory for Ancients",
    "kind": "rule",
    "line": 161,
-   "note": "Ground-torn parts wear the ground, own matter shown, modelled angular dust clouds in the ground's colours."
+   "note": "Ground-torn parts wear the ground, own matter (basalt columns, amber shards), modelled angular dust in the ground's colours."
   },
   {
-   "label": "Gaiathyr look C+ and density 0.030",
+   "label": "Look C+ and density 0.030",
    "kind": "decision",
    "line": 163,
-   "note": "Body and FX layer in look C+ like Sylvaroth and props; game_pixel_size 0.030."
+   "note": "Body and FX look C+ like Sylvaroth and props; game_pixel_size 0.030."
   },
   {
-   "label": "Blender FX polygon limit lifted",
+   "label": "FX polygon limit lifted",
    "kind": "decision",
    "line": 165,
-   "note": "Rendered effects have no polygon limit but are built efficiently; replaces 5-10k triangles per group for new work; Sylvaroth keeps his budget."
+   "note": "Blender-rendered effects have no polygon limit but are built efficiently; Gaiathyr's effects about 25k triangles; Sylvaroth keeps his budget."
   },
   {
-   "label": "Gaiathyr phase 2 blows test values accepted",
+   "label": "Gaiathyr blow test values accepted",
    "kind": "decision",
    "line": 176,
    "note": "Dents only for two-fist slam, leap and boulder throw; rock shell and chest drum push without damage (user 2026-10-04)."
   },
   {
-   "label": "Gaiathyr footfall weights fists 10, feet 7",
+   "label": "Gaiathyr footfall weights",
    "kind": "decision",
    "line": 177,
-   "note": "Limb footfall weight (user 2026-10-04)."
+   "note": "Fists 10, feet 7 (user 2026-10-04)."
   },
   {
-   "label": "Gaiathyr sounds sfx_cr_gaia",
-   "kind": "asset",
+   "label": "Stage glade depends on the Ancient",
+   "kind": "decision",
    "line": 179,
-   "note": "24 events sfx_cr_gaia_*, 84 takes; stone with a deep voice; steps 4 variations, voice 5, rest 3; all signed off (user 2026-10-04)."
+   "note": "AncientStage.CLEARINGS_M gives Gaiathyr 11 m, others keep CLEARING_M 6.5 m; App.developer_ancient names it, set by --ancient=<id>."
   },
   {
-   "label": "Phase A3",
-   "kind": "phase",
-   "line": 47,
-   "note": "Ancient teaser: signature on rift remnants, tier-1 line, trace props."
+   "label": "Gaiathyr sounds",
+   "kind": "decision",
+   "line": 180,
+   "note": "Stone with a deep voice; 24 events sfx_cr_gaia_*, 84 takes, signed off (user 2026-10-04)."
   },
   {
    "label": "Phase A6",
    "kind": "phase",
-   "line": 48,
-   "note": "Energy tree core names the player's force and Ancient; element matrix balanced."
+   "line": 49,
+   "note": "Element core in the energy tree names the player's force; matrix balanced here."
   },
   {
    "label": "Phase A7",
    "kind": "phase",
    "line": 49,
-   "note": "Moosling Dämmerkodex entry hints at something old."
-  },
-  {
-   "label": "Phase A8",
-   "kind": "phase",
-   "line": 50,
-   "note": "Silence/ambience cue near traces."
+   "note": "Moosling Dämmerkodex entry hints at something very old."
   }
  ],
  "edges": [
@@ -253,32 +253,11 @@
    "line": 28
   },
   {
-   "from": "ElementMatrix v2 rebuilt",
-   "to": "class:ElementMatrix",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 21
-  },
-  {
-   "from": "ElementMatrix v2 rebuilt",
-   "to": "Phase A6",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 21
-  },
-  {
    "from": "Element palette v2",
    "to": "class:Entity",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 28
-  },
-  {
-   "from": "Element palette v2",
-   "to": "class:RiftFx",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 29
   },
   {
    "from": "Element palette v2",
@@ -288,221 +267,207 @@
    "line": 32
   },
   {
-   "from": "Sun, Moon and Star extremely rare",
+   "from": "Element palette v2",
+   "to": "class:RiftFx",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "Element matrix v2",
+   "to": "Element palette v2",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Element matrix v2",
+   "to": "Phase A6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Sun moon star extremely rare",
    "to": "Element palette v2",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 20
   },
   {
-   "from": "Moosling is always nature",
-   "to": "Moosling",
+   "from": "Alpha teasers",
+   "to": "Ancients teaser only in the Alpha",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 34
+  },
+  {
+   "from": "Alpha teasers",
+   "to": "class:AncientTrace",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 40
+  },
+  {
+   "from": "Alpha teasers",
+   "to": "doc:Documentation/domains/narrative-and-cultures/ancient-teaser-lines.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 23
+   "line": 38
   },
   {
-   "from": "Moosling is always nature",
-   "to": "Sylvaroth",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 23
-  },
-  {
-   "from": "Ancient teasers per phase",
-   "to": "Ancients only a teaser in the Alpha",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 47
-  },
-  {
-   "from": "Ancient teasers per phase",
-   "to": "Phase A3",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 47
-  },
-  {
-   "from": "Ancient teasers per phase",
-   "to": "Phase A6",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 48
-  },
-  {
-   "from": "Ancient teasers per phase",
+   "from": "Alpha teasers",
    "to": "Phase A7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 49
   },
   {
-   "from": "Ancient teasers per phase",
-   "to": "Phase A8",
+   "from": "Alpha teasers",
+   "to": "Phase A6",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 50
+   "line": 48
   },
   {
-   "from": "Ancient trace props",
-   "to": "doc:Documentation/domains/narrative-and-cultures/ancient-traces-brief.md",
+   "from": "No Ancient appears in full in Playtest or alpha",
+   "to": "Ancients teaser only in the Alpha",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 53
+  },
+  {
+   "from": "Resonance manager after alpha release",
+   "to": "Ancients teaser only in the Alpha",
+   "relation": "supersedes",
+   "confidence": "INFERRED",
+   "line": 58
+  },
+  {
+   "from": "Avatars as resonance forms",
+   "to": "doc:Documentation/plan/avatars.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 42
-  },
-  {
-   "from": "Ancient teasers per phase",
-   "to": "doc:Documentation/domains/narrative-and-cultures/ancient-teaser-lines.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 39
-  },
-  {
-   "from": "Resonance manager",
-   "to": "class:TerrainEditAuthority",
-   "relation": "conceptually_related_to",
-   "confidence": "INFERRED",
-   "line": 59
-  },
-  {
-   "from": "Avatars",
-   "to": "Resonance manager",
-   "relation": "requires",
-   "confidence": "INFERRED",
    "line": 76
   },
   {
-   "from": "Ancient dungeons as resonance remnants",
-   "to": "Resonance manager",
-   "relation": "requires",
-   "confidence": "INFERRED",
-   "line": 69
+   "from": "Moosling",
+   "to": "Sylvaroth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 23
   },
   {
-   "from": "Sylvaroth locomotion at the 100 ms beat",
+   "from": "Sylvaroth locomotion at 100 ms beat",
    "to": "Sylvaroth",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 89
   },
   {
-   "from": "Sylvaroth locomotion at the 100 ms beat",
-   "to": "Moosling",
+   "from": "Sylvaroth locomotion scope only",
+   "to": "Sylvaroth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 90
+  },
+  {
+   "from": "Ancient abilities act on the world",
+   "to": "class:WorldImpacts",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 89
-  },
-  {
-   "from": "Ancient abilities act on the world, test stage only",
-   "to": "class:WorldImpacts",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
    "line": 100
   },
   {
-   "from": "Sylvaroth blows built on the test stage",
+   "from": "Ancient abilities act on the world",
    "to": "class:AncientBlows",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 100
-  },
-  {
-   "from": "Sylvaroth blows built on the test stage",
-   "to": "class:WorldImpacts",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 100
-  },
-  {
-   "from": "Sylvaroth blows built on the test stage",
-   "to": "Ancient abilities act on the world, test stage only",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 99
-  },
-  {
-   "from": "Sylvaroth blows built on the test stage",
-   "to": "Ancient blow numbers are test values",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 101
   },
   {
-   "from": "Only heavy blows dent terrain",
-   "to": "Ancient abilities act on the world, test stage only",
+   "from": "Ancient blows are test values",
+   "to": "Ancient abilities act on the world",
    "relation": "part_of",
    "confidence": "EXTRACTED",
+   "line": 96
+  },
+  {
+   "from": "Only heavy blows dent terrain",
+   "to": "World contact rule",
+   "relation": "part_of",
+   "confidence": "INFERRED",
    "line": 95
   },
   {
-   "from": "Creature hit by Ancient flinches and resumes",
-   "to": "Sylvaroth blows built on the test stage",
+   "from": "Ancient abilities act on the world",
+   "to": "World contact rule",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 112
+   "line": 118
   },
   {
-   "from": "Sylvaroth blows built on the test stage",
+   "from": "Ancient test stage only",
    "to": "class:AncientStage",
    "relation": "references",
-   "confidence": "EXTRACTED",
+   "confidence": "INFERRED",
    "line": 115
   },
   {
-   "from": "Sylvaroth blows built on the test stage",
-   "to": "Sylvaroth",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 99
+   "from": "Locomotion quality rule",
+   "to": "Sylvaroth locomotion at 100 ms beat",
+   "relation": "supersedes",
+   "confidence": "INFERRED",
+   "line": 84
   },
   {
-   "from": "Ancient abilities act on the world, test stage only",
-   "to": "doc:Documentation/plan/creatures.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 119
-  },
-  {
-   "from": "Ancients built in AncientRegistry order, one per session",
+   "from": "Order of the eight Ancients",
    "to": "class:AncientRegistry",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 130
   },
   {
-   "from": "Sylvaroth pattern for each Ancient",
+   "from": "Order of the eight Ancients",
+   "to": "Ancient models via Git LFS",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 130
+  },
+  {
+   "from": "One fresh session per Ancient",
+   "to": "Order of the eight Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 131
+  },
+  {
+   "from": "Sylvaroth pattern for Ancients",
+   "to": "Sylvaroth",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 132
+  },
+  {
+   "from": "Sylvaroth pattern for Ancients",
    "to": "doc:docs/pipeline/README.md",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 132
   },
   {
-   "from": "Every Ancient meets locomotion and world contact rules from the first version",
-   "to": "Sylvaroth locomotion at the 100 ms beat",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 134
-  },
-  {
-   "from": "Nerevyth source has a flat back and 15 joints",
-   "to": "Ancients built in AncientRegistry order, one per session",
+   "from": "Per-Ancient values are asked",
+   "to": "Order of the eight Ancients",
    "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 144
+   "confidence": "EXTRACTED",
+   "line": 135
   },
   {
-   "from": "Gaiathyr is two-armed",
+   "from": "Gaiathyr stays two-armed",
    "to": "Gaiathyr",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 154
-  },
-  {
-   "from": "Gaiathyr is two-armed",
-   "to": "doc:docs/pipeline/ancients_briefing.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 133
   },
   {
    "from": "Gaiathyr size 6 m",
@@ -512,116 +477,109 @@
    "line": 155
   },
   {
-   "from": "Gaiathyr four-beat knuckle-walker gaits",
+   "from": "Gaiathyr four-beat gaits",
    "to": "Gaiathyr",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 156
   },
   {
-   "from": "Gaiathyr four-beat knuckle-walker gaits",
-   "to": "Every Ancient meets locomotion and world contact rules from the first version",
-   "relation": "references",
+   "from": "Gaiathyr four-beat gaits",
+   "to": "Locomotion quality rule",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 156
   },
   {
    "from": "Gaiathyr start and stop lengths kept as built",
-   "to": "Gaiathyr four-beat knuckle-walker gaits",
+   "to": "Gaiathyr four-beat gaits",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 157
   },
   {
-   "from": "Gaiathyr glow uses chest and face seams as core",
+   "from": "Gaiathyr chest core glow from orange seams",
    "to": "Gaiathyr",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 158
   },
   {
-   "from": "Gaiathyr clips at 100 ms beat",
+   "from": "Gaiathyr every clip at 100 ms beat",
    "to": "Gaiathyr",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 159
   },
   {
-   "from": "Gaiathyr clips at 100 ms beat",
-   "to": "Sylvaroth locomotion at the 100 ms beat",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 159
-  },
-  {
-   "from": "FX layer mandatory for every Ancient",
+   "from": "FX layer mandatory for Ancients",
    "to": "Gaiathyr",
-   "relation": "references",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 161
   },
   {
-   "from": "FX layer mandatory for every Ancient",
-   "to": "doc:docs/pipeline/README.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 161
-  },
-  {
-   "from": "Gaiathyr look C+ and density 0.030",
+   "from": "Look C+ and density 0.030",
    "to": "Gaiathyr",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 163
   },
   {
-   "from": "Blender FX polygon limit lifted",
-   "to": "FX layer mandatory for every Ancient",
+   "from": "FX polygon limit lifted",
+   "to": "FX layer mandatory for Ancients",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 165
   },
   {
-   "from": "Gaiathyr phase 2 blows test values accepted",
-   "to": "Gaiathyr",
-   "relation": "part_of",
+   "from": "Gaiathyr blow test values accepted",
+   "to": "Ancient blows are test values",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 176
   },
   {
-   "from": "Gaiathyr phase 2 blows test values accepted",
-   "to": "Ancient blow numbers are test values",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 176
-  },
-  {
-   "from": "Gaiathyr phase 2 blows test values accepted",
+   "from": "Gaiathyr blow test values accepted",
    "to": "class:AncientBlows",
    "relation": "references",
    "confidence": "INFERRED",
    "line": 176
   },
   {
-   "from": "Gaiathyr footfall weights fists 10, feet 7",
+   "from": "Gaiathyr footfall weights",
    "to": "Gaiathyr",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 177
   },
   {
-   "from": "Gaiathyr footfall weights fists 10, feet 7",
-   "to": "class:Footfalls",
+   "from": "Stage glade depends on the Ancient",
+   "to": "class:AncientStage",
    "relation": "references",
-   "confidence": "INFERRED",
-   "line": 177
+   "confidence": "EXTRACTED",
+   "line": 179
   },
   {
-   "from": "Gaiathyr sounds sfx_cr_gaia",
+   "from": "Stage glade depends on the Ancient",
    "to": "Gaiathyr",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 179
+  },
+  {
+   "from": "Gaiathyr sounds",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 180
+  },
+  {
+   "from": "Gaiathyr sounds",
+   "to": "doc:Documentation/audio/sfx-backlog.md",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 180
   },
   {
    "from": "Gaiathyr",
@@ -629,6 +587,13 @@
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 169
+  },
+  {
+   "from": "Nerevyth",
+   "to": "Gaiathyr",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 141
   }
  ]
 }

@@ -1,141 +1,106 @@
 {
  "source": "Project_Knowledge/project-state/06-validation-status.md",
- "sha256": "fbf5ab9d29c4b5609678ef5567012f9aa33076c70eb98fceecd32d73078048be",
- "summary": "Record of what was verified when for terrain v6, world props, performance, the job-queue fix, the locomotion rework and Gaiathyr phases 1 and 2.",
+ "sha256": "9f1561f1b175a4a58f2cc73549c2464fbf58fc3189aed7f566b702ba30141181",
+ "summary": "Record of how each recent package was verified (captures, headless checks, reviews) from A4.5 to Gaiathyr phase 2.",
  "nodes": [
-  {
-   "label": "Old test suites deleted 2026-09-29; check.py rebuilt lean",
-   "kind": "decision",
-   "line": 9,
-   "note": "At the A4.7 phase end (2026-09-30) tools/check.py was rebuilt: Godot import, file audits and test_terrain_v6.gd; each later phase adds its own tests."
-  },
   {
    "label": "Phase A4.7",
    "kind": "phase",
-   "line": 14,
-   "note": "Terrain v6 verified: generator maps, cliff stage, connected water, landmarks, stone moss, water rework; the user approved the water and the stone moss on 2026-09-30."
+   "line": 10,
+   "note": "Terrain v6; phase end 2026-09-30: test_terrain_v6 41/41 checks green, world start about 4.1 s, user approved water and stone moss."
   },
   {
-   "label": "test_terrain_v6 41 checks green",
-   "kind": "asset",
-   "line": 32,
-   "note": "Headless seeds 1-3: determinism, edit limit, open spawn, streams downhill with plunge pools and end basins, no dry cell level with a neighbouring bed, mouths kept, streams reach lakes."
+   "label": "Old test suites deleted 2026-09-29",
+   "kind": "decision",
+   "line": 10,
+   "note": "tools/check.py rebuilt lean at the A4.7 phase end: Godot import, file audits, test_terrain_v6.gd; each later phase adds its own tests."
   },
   {
-   "label": "World start deadline 10 s",
-   "kind": "rule",
-   "line": 27,
-   "note": "World start measured 3-8.5 s against the 10 s deadline; the fail-safe tripped under heavy machine load from other sessions."
+   "label": "Prop stage size check",
+   "kind": "tool",
+   "line": 47,
+   "note": "capture_prop_stage.gd with presets (ruins, flora, furniture, world, creatures, ancients); factor 1 within tolerance; the player reads 1.75 m."
   },
   {
-   "label": "World props batch 1",
-   "kind": "phase",
-   "line": 45,
-   "note": "Ruins and nature fillers: prop stage size factor 0.99-1.01, ruin site survey (about one site per 325 m, one group per 100 m), cover checks per biome, rubble seated in stone, gate passage free and legs solid, hum loop at the gate site only."
+   "label": "Phase-end performance check 2026-09-30",
+   "kind": "decision",
+   "line": 89,
+   "note": "Frame time 18-21 ms at 1280x800 missed the 60 fps floor; shadows cost about 8 ms; the user then deferred performance to a final test before the alpha release."
   },
   {
-   "label": "Plaza paving surface check",
-   "kind": "feature",
-   "line": 74,
-   "note": "GroundSurface.at is stone on the whole paved disc and the biome's surface 1 m outside; plain gait and speed factor 1.0 on the plaza, trudge 0.85 beside it in snow and swamp."
-  },
-  {
-   "label": "Known cost: ruin site ground search on the main thread",
-   "kind": "open_question",
-   "line": 81,
-   "note": "Reads a few hundred terrain cells once per site (45-110 ms under load, cached afterwards); left for the final performance test."
-  },
-  {
-   "label": "Performance deferred to the final test",
+   "label": "No performance checks during development",
    "kind": "decision",
    "line": 104,
-   "note": "User deferred performance to a final test before the alpha release after the A4.7 phase-end check found 18-21 ms frame time (60 fps floor missed); shadow atlas size dominates shadow cost."
+   "note": "User deferred frame rate, edit latency and world start checks to the final test before the alpha release."
   },
   {
-   "label": "Terrain job queue fix: evicted chunks drop waiting jobs",
+   "label": "Terrain job queue fix",
    "kind": "decision",
    "line": 108,
-   "note": "Branch fix/terrain-job-eviction: before the fix freed captures, script errors and stale collision under load; after the fix 0 errors and the world READY in every run."
+   "note": "Evicted chunks drop their waiting jobs; after the fix 0 freed captures, 0 script errors and the world READY in every run."
   },
   {
-   "label": "Locomotion rework foundation and Moosling verified",
-   "kind": "phase",
+   "label": "Locomotion rework verification",
+   "kind": "decision",
    "line": 128,
-   "note": "Planner self-check clean, planted feet drift at most 0.1 mm in all 46 travel clips, prop stage creatures pixel-identical; approved by the user 2026-10-02 (76d1353b)."
+   "note": "Planner self-check clean, planted foot drifts at most 0.1 mm in 46 travel clips; creatures stage pixel-identical; check.py has no locomotion test of its own."
   },
   {
    "label": "Moosling",
    "kind": "entity",
    "line": 128,
-   "note": "First figure of the locomotion rework; 51 clips, only turn_left and turn_right changed after the code review fix."
+   "note": "Reworked 2026-10-02 (branch claude/charming-yalow-d31da3, 76d1353b), approved; turn_left and turn_right re-rendered after a review finding."
   },
   {
    "label": "Gaiathyr",
    "kind": "entity",
    "line": 150,
-   "note": "Second Ancient; phase 1 verified and approved 2026-10-03, phase 2 verified 2026-10-04 on branch claude/peaceful-shaw-dea9e4, not merged."
+   "note": "Phase 1 approved 2026-10-03, in main; phase 2 verified headless 2026-10-04."
   },
   {
    "label": "Gaiathyr phase 1 verification",
-   "kind": "phase",
+   "kind": "decision",
    "line": 150,
-   "note": "gaits.check clean, planted limbs drift at most 0.09 mm in 17 travel clips, reach check passes for 882 poses, Sylvaroth's master and the Moosling's clips unchanged after shared tool changes, pixel review of every clip."
+   "note": "No limb slides, 0.09 mm drift in 17 travel clips, reach check passes 882 poses, Sylvaroth master and Moosling clips identical after shared changes."
   },
   {
-   "label": "Gaiathyr phase 2 verification",
+   "label": "Gaiathyr phase 2",
    "kind": "phase",
    "line": 175,
-   "note": "Headless scratch check with 0 faults; size check Gaiathyr 5.80 m (target 6), Sylvaroth 6.58 m unchanged; check.py not run (no test suites for this area); Sonnet review found no bugs."
+   "note": "Test-stage integration, merged into main 2026-10-04; headless check with 0 faults; check.py not run (no test suites for the area)."
   },
   {
-   "label": "Sylvaroth",
-   "kind": "entity",
-   "line": 158,
-   "note": "First Ancient; his master and 137 actions are identical after the shared tool changes."
+   "label": "Stage glade depends on the Ancient",
+   "kind": "decision",
+   "line": 183,
+   "note": "User decision 2026-10-04: 11 m for Gaiathyr, 6.5 m for the others (App.developer_ancient)."
   },
   {
-   "label": "A4.5 review captures",
-   "kind": "asset",
-   "line": 3,
-   "note": "17 shots from capture_a45_review.gd in artifacts/a45-review/, checked 2026-09-29."
+   "label": "Gaiathyr size 5.80 m against target 6",
+   "kind": "rule",
+   "line": 186,
+   "note": "Size check capture_prop_stage.gd -- ancients: Gaiathyr 5.80 m, Sylvaroth 6.58 m."
+  },
+  {
+   "label": "World props batch 1",
+   "kind": "feature",
+   "line": 45,
+   "note": "Verified 2026-10-02: size factor 0.99-1.01, gate passage free and legs solid, cover check per biome, rubble seated in stone, stone steps on the plaza."
+  },
+  {
+   "label": "Site ground search cost left for the final performance test",
+   "kind": "open_question",
+   "line": 81,
+   "note": "Search for a ruin site's ground reads a few hundred terrain cells on the main thread once per site (45-110 ms under load), cached afterwards."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 43,
+   "note": "Final performance test follows the closed Playtest (stone moss shader cost moved to the final test)."
   }
  ],
  "edges": [
-  {
-   "from": "Old test suites deleted 2026-09-29; check.py rebuilt lean",
-   "to": "code:tools/check.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 11
-  },
-  {
-   "from": "Old test suites deleted 2026-09-29; check.py rebuilt lean",
-   "to": "code:game/tests/test_terrain_v6.gd",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 12
-  },
-  {
-   "from": "test_terrain_v6 41 checks green",
-   "to": "Phase A4.7",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 32
-  },
-  {
-   "from": "test_terrain_v6 41 checks green",
-   "to": "code:game/tests/test_terrain_v6.gd",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 32
-  },
-  {
-   "from": "World start deadline 10 s",
-   "to": "Phase A4.7",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 27
-  },
   {
    "from": "Phase A4.7",
    "to": "doc:Documentation/progress/alpha-a47-terrain.md",
@@ -144,60 +109,67 @@
    "line": 44
   },
   {
-   "from": "World props batch 1",
+   "from": "Old test suites deleted 2026-09-29",
+   "to": "code:tools/check.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Old test suites deleted 2026-09-29",
+   "to": "code:game/tests/test_terrain_v6.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Prop stage size check",
    "to": "code:game/tests/capture_prop_stage.gd",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 47
   },
   {
-   "from": "Plaza paving surface check",
-   "to": "class:GroundSurface",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 75
-  },
-  {
-   "from": "Plaza paving surface check",
+   "from": "Prop stage size check",
    "to": "World props batch 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 74
+   "relation": "rationale_for",
+   "confidence": "INFERRED",
+   "line": 47
   },
   {
-   "from": "Known cost: ruin site ground search on the main thread",
-   "to": "Performance deferred to the final test",
-   "relation": "part_of",
+   "from": "Phase-end performance check 2026-09-30",
+   "to": "No performance checks during development",
+   "relation": "rationale_for",
    "confidence": "EXTRACTED",
-   "line": 81
+   "line": 104
   },
   {
-   "from": "Performance deferred to the final test",
+   "from": "No performance checks during development",
    "to": "doc:Documentation/progress/performance.md",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 107
   },
   {
-   "from": "Terrain job queue fix: evicted chunks drop waiting jobs",
+   "from": "No performance checks during development",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 43
+  },
+  {
+   "from": "Terrain job queue fix",
    "to": "class:ChunkManager",
    "relation": "references",
    "confidence": "INFERRED",
    "line": 108
   },
   {
-   "from": "Locomotion rework foundation and Moosling verified",
+   "from": "Locomotion rework verification",
    "to": "Moosling",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 128
-  },
-  {
-   "from": "Locomotion rework foundation and Moosling verified",
-   "to": "code:tools/check.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 146
   },
   {
    "from": "Gaiathyr phase 1 verification",
@@ -208,59 +180,66 @@
   },
   {
    "from": "Gaiathyr phase 1 verification",
-   "to": "Sylvaroth",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 158
-  },
-  {
-   "from": "Gaiathyr phase 1 verification",
    "to": "code:tools/blender_pixel/creature_motion.py",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 154
+   "line": 153
   },
   {
    "from": "Gaiathyr phase 1 verification",
    "to": "code:tools/blender_pixel/creature_limbs.py",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 157
+   "line": 156
   },
   {
-   "from": "Gaiathyr phase 2 verification",
+   "from": "Gaiathyr phase 2",
    "to": "Gaiathyr",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 175
   },
   {
-   "from": "Gaiathyr phase 2 verification",
-   "to": "Sylvaroth",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 184
-  },
-  {
-   "from": "Gaiathyr phase 2 verification",
-   "to": "Gaiathyr phase 1 verification",
-   "relation": "requires",
-   "confidence": "INFERRED",
-   "line": 173
-  },
-  {
-   "from": "Gaiathyr phase 2 verification",
-   "to": "code:game/tests/capture_prop_stage.gd",
-   "relation": "references",
+   "from": "Stage glade depends on the Ancient",
+   "to": "Gaiathyr phase 2",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 183
   },
   {
-   "from": "A4.5 review captures",
-   "to": "code:game/tests/capture_a45_review.gd",
+   "from": "Stage glade depends on the Ancient",
+   "to": "class:AncientStage",
    "relation": "references",
+   "confidence": "INFERRED",
+   "line": 183
+  },
+  {
+   "from": "Gaiathyr size 5.80 m against target 6",
+   "to": "Gaiathyr",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 3
+   "line": 186
+  },
+  {
+   "from": "Site ground search cost left for the final performance test",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 81
+  },
+  {
+   "from": "Site ground search cost left for the final performance test",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 81
+  },
+  {
+   "from": "Gaiathyr phase 2",
+   "to": "class:AncientActor",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 175
   }
  ]
 }
