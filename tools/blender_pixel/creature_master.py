@@ -35,8 +35,11 @@ TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
 import blender_render_rig  # noqa: E402
+import clip_motion  # noqa: E402
 import creature_actions  # noqa: E402
 import creature_fx  # noqa: E402
+import creature_gait  # noqa: E402
+import creature_limbs  # noqa: E402
 import creature_material  # noqa: E402
 import creature_rig  # noqa: E402
 import fx_materials  # noqa: E402
@@ -44,8 +47,8 @@ import fx_meshes  # noqa: E402
 import master_common  # noqa: E402
 
 # live MCP sessions keep modules cached between runs (dependencies first: the later ones import from them)
-for _module in (blender_render_rig, master_common, creature_material, creature_rig, creature_actions, fx_meshes,
-                fx_materials, creature_fx):
+for _module in (blender_render_rig, master_common, creature_material, creature_rig, creature_gait, clip_motion,
+                creature_actions, creature_limbs, fx_meshes, fx_materials, creature_fx):
     importlib.reload(_module)
 from creature_material import build_material, glow_mask  # noqa: E402
 from creature_rig import bind, build_rig  # noqa: E402

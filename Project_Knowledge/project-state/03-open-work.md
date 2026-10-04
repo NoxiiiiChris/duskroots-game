@@ -1,4 +1,4 @@
-# Open work — 2026-10-01
+# Open work — 2026-10-02
 
 The ordered plan with status, exit criteria and the open questions per phase
 is the roadmap [alpha-plan.md](../../Documentation/alpha-plan.md) (the user's
@@ -61,9 +61,11 @@ what is open right now.
     world-contact work: a prop rustle when props rock, an earth-break sound
     for a dent, a body thud for a thrown creature's landing, a lava sizzle for
     sparks; see the sound backlog); more music from the user;
-  - Ancients: the teasers, models last; the TikTok clip 05 shot on the stage
-    (only the Ancient visible) after the user's release; the other seven
-    Ancients after that;
+  - Ancients: Sylvaroth is complete and the TikTok clips 05 and 06 are
+    delivered (merged into main 2026-10-02, `556a5708`); Gaiathyr phase 1
+    (Blender master) is approved (2026-10-03) and in main, his phase 2 (game
+    integration, sounds) is next; the other six Ancients follow one after
+    another;
   - promo: clip 03 waits for the user's capture release.
 - World contact and locomotion quality (user 2026-10-01; branch
   `feature/actor-world-contact`, merged into main 2026-10-02): WP1 (Sylvaroth locomotion,
@@ -103,6 +105,12 @@ what is open right now.
   clips; Sylvaroth's idle, emerge and attacks keep their approved slower beats
   (the user decides later); `CameraTremor` has no settings entry yet
   (accessibility).
+- Gaiathyr (the second Ancient; phase 1 approved by the user 2026-10-03 and in
+  main, not in the game yet): next is phase 2 in its own session: the runtime
+  export, `AncientActor` on the test stage, ground contact, blows with test
+  values and the sounds (asked, then generated; see the sound backlog); after
+  it the documentation and the handover of Nerevyth
+  ([docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-approved-2026-10-03)).
 - Carried over from A4.7, not decided: material warm-up at world start,
   starter reachability for A7 (the ruins as Blender props are built, see the
   world props batch 1 item above).
