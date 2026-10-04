@@ -17,13 +17,27 @@ what is open right now.
   2026-10-04. Follow-ups, not started: one `limb` part in `model_kit.py`
   (replace the plants' straight `twig`; re-renders them), the plant rustle
   and the ember crackle (sound backlog).
+- Basalt and slag props for the ash fields (volcanic set, `volc_*`, 21
+  sprites, 2026-10-03/04): built and committed on branch
+  `claude/reverent-stonebraker-7154da` (eac800dd1, main merged in as
+  d979b62d6), NOT in main; the merge waits for the user's word. Open: the game
+  starts the user has not released (prop stage size check, cover check, the
+  in-game look, the night glow); asked, not decided: whether basalt props
+  yield basalt instead of stone when dissolved, whether the glowing slag and
+  the cone get a sound (sound backlog), whether basalt columns also stand
+  outside the ash fields. A basalt rock set for ash cliffs stays a roadmap
+  item. Still in the props queue: the rock recolour mockup, the
+  `ground_cover.gd` split, the magic cover check, the ash crystals taking the
+  flame element with the next rock build.
 - Then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures,
   A7.5 villages and NPCs, A8.5 visual finish, A9 closed Playtest (Spring
   2027), the final performance test, the alpha release.
 - Tracks (lanes in the roadmap):
   - props and world art: the A4.5 remainders (furniture batch 2 and the new
     chest look, batches 3-4, world props, final UI art for the placeholder
-    icons), basalt and slag props for A4.9, seating the 17 existing rock
+    icons), basalt and slag props for A4.9 (built as the volcanic set on
+    branch `claude/reverent-stonebraker-7154da`, not merged, see the bullet
+    below), seating the 17 existing rock
     sprites (seated 2026-10-02 by a seat step in `world_props.py`, 0 hang, in
     main since 2026-10-02; the prop stage size check passed with factor
     1.00; the stone cover check ran with 48 of 50 passing: `bp_bush_44` fails
@@ -49,8 +63,8 @@ what is open right now.
     looked at again once A4.8 is in); open: the in-world look of the groves
     (after the A4.8 merge or with a released capture), the cover checks of the berry
     bush, a look at the new trees in the game and the `bp_rock_05_bare`
-    re-run (starts not released), then basalt and slag props (mockups
-    next, user 2026-10-03), the rock recolour mockup, the `ground_cover.gd` split and the
+    re-run (starts not released), then (basalt and slag props: built, see
+    below) the rock recolour mockup, the `ground_cover.gd` split and the
     magic cover check; the audit
     and decisions are in `prop-and-ground-decisions.md`), the ash fields'
     crystal rocks taking the flame element with the next reviewed rock build
