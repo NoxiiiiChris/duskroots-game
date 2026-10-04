@@ -1,16 +1,16 @@
 {
  "source": "Project_Knowledge/project-state/00-current-state.md",
- "sha256": "4d82f1bc3b1866519cf8aa398230ccfc68622b41d6719fe21ba4f4ac2c32db64",
- "summary": "Snapshot of the project state on 2026-10-02 (updated 2026-10-04): what is merged into main, what is in progress and what comes next.",
+ "sha256": "b8f9b43962f5031f5f24dd5e639f0482f39c08d095ab22f3caf7f6104ef9e96f",
+ "summary": "Current project state as of 2026-10-03/04: what is merged into main, what is in progress and what comes next.",
  "nodes": [
   {
    "label": "Roadmap alpha-plan is the binding plan",
    "kind": "decision",
    "line": 3,
-   "note": "Documentation/alpha-plan.md is generated from roadmap.json by build_roadmap.py; restructured with the user on 2026-09-30; specs live in Documentation/plan/."
+   "note": "alpha-plan.md is generated from roadmap.json by build_roadmap.py; restructured with the user 2026-09-30; decisions live in Documentation/plan/."
   },
   {
-   "label": "Release path: closed Playtest, one performance test, alpha release",
+   "label": "Release path: closed Playtest A9, then performance test, then alpha",
    "kind": "decision",
    "line": 13,
    "note": "User 2026-09-30: closed Playtest A9 (private builds, target Spring 2027), then the only performance test, then the alpha release (Steam Playtest app, date open)."
@@ -24,164 +24,284 @@
   {
    "label": "Phase A4.8",
    "kind": "phase",
-   "line": 139,
+   "line": 146,
    "note": "Depth, water and caves (the former A4.6 is its part 4); in progress on branch claude/jovial-lamarr-218ce6."
   },
   {
    "label": "Phase A4.9",
    "kind": "phase",
-   "line": 146,
-   "note": "The rest of the magic and ash biomes; next, mockups first."
+   "line": 158,
+   "note": "Next: the rest of the magic and ash biomes, mockups first."
   },
   {
    "label": "Phase A5",
    "kind": "phase",
    "line": 39,
-   "note": "Respawn screen belongs here."
+   "note": "Respawn screen is scheduled here (user 2026-10-01)."
   },
   {
    "label": "Phase A6",
    "kind": "phase",
    "line": 39,
-   "note": "Ledge pull-up and glide unlocks belong here."
-  },
-  {
-   "label": "Phase A9",
-   "kind": "phase",
-   "line": 13,
-   "note": "Closed Playtest, target Spring 2027."
-  },
-  {
-   "label": "Movement package schedule",
-   "kind": "decision",
-   "line": 36,
-   "note": "User 2026-10-01: cliff drops with fall damage in A4.8, movement package (swimming, ledge pull-up, glide) after the A4.8 merge and before A5, respawn screen in A5, unlocks in A6. Deep water stays closed."
+   "note": "Pull-up and glide unlocks are scheduled here (user 2026-10-01)."
   },
   {
    "label": "Rifthollow",
    "kind": "entity",
-   "line": 24,
-   "note": "Player character; 31 animation clips plus nine movement clips (wade, trudge, stagger, knockback, death, respawn, swim) merged 2026-09-30 and 2026-10-01."
+   "line": 112,
+   "note": "Player character; locomotion rework (runtime v2) approved 2026-10-03 and merged into main 2026-10-04; planned gaits, 65 clips, step with each pose."
   },
   {
    "label": "Sylvaroth",
    "kind": "entity",
    "line": 40,
-   "note": "First Ancient; on the Ancient test stage only (promo/dev), never in normal play."
+   "note": "First Ancient; on the Ancient test stage only, never in normal play."
   },
   {
    "label": "Gaiathyr",
    "kind": "entity",
-   "line": 115,
-   "note": "Second Ancient; phase 1 approved 2026-10-03, phase 2 (test stage, ground contact, blows, 24 sounds) merged into main 2026-10-04; next phase 3 in its own session."
+   "line": 122,
+   "note": "Second Ancient; phases 1 and 2 merged into main; phase 3 (state table, canon row, Nerevyth handover) is next in its own session."
   },
   {
    "label": "Moosling",
    "kind": "entity",
-   "line": 110,
-   "note": "First mob reworked to the locomotion quality rule (runtime v4, four gaits), approved 2026-10-02."
+   "line": 109,
+   "note": "Locomotion rework done and approved 2026-10-02 (runtime v4, four gaits)."
   },
   {
-   "label": "Ancient test stage is promo and dev only",
+   "label": "Gaiathyr stays two-armed",
+   "kind": "decision",
+   "line": 130,
+   "note": "User 2026-10-02: the model stays two-armed as delivered; the briefing's four-armed rig does not apply (own rig with all four limbs on IK)."
+  },
+  {
+   "label": "Ancients appear on the test stage only",
    "kind": "rule",
    "line": 40,
-   "note": "Sylvaroth and Gaiathyr appear only on the test stage (--stage=ancient), with test values for blows; never in normal play."
-  },
-  {
-   "label": "One world contact for every mob",
-   "kind": "decision",
-   "line": 54,
-   "note": "ActorContact keeps each mob body on the ground (also under rift edits), hops steps, falls drops, slows where the player wades or trudges, keeps out of lava and gives terrain edits its real body radius."
-  },
-  {
-   "label": "Abilities are blows resolved by WorldImpacts",
-   "kind": "decision",
-   "line": 77,
-   "note": "User 2026-10-01/02: every ability deals damage and knockback, scars cover, rocks props, splashes water, sparks in lava; only heavy blows dent terrain, never on a rift-core plot."
-  },
-  {
-   "label": "Player is thrown back only by a hard blow",
-   "kind": "rule",
-   "line": 79,
-   "note": "A push of 5 m/s or more throws the player; a lighter blow only nudges a step with the hurt gesture."
-  },
-  {
-   "label": "Mobs hold a blow while another creature stands in it",
-   "kind": "rule",
-   "line": 87,
-   "note": "BlowHold: wait 0.6 s then circle to a free side; a creature hit by anyone but the player flinches and resumes, only the player's blow turns it on the player."
-  },
-  {
-   "label": "World actor never edits a rift-core plot",
-   "kind": "rule",
-   "line": 84,
-   "note": "submit refuses the actor world; host code edits through submit_as_world; no column of any plot, the player's own included, is touched."
+   "note": "Sylvaroth and Gaiathyr run on the promo/dev stage (--stage=ancient), never in normal play; their blow numbers are test values."
   },
   {
    "label": "Locomotion quality rule",
    "kind": "rule",
    "line": 104,
-   "note": "Binding since 2026-10-01: Sylvaroth-level locomotion for everything that walks and is built or rebuilt through the Blender pipeline."
+   "note": "Binding since 2026-10-01: Sylvaroth-level locomotion for everything that walks and is built through the Blender pipeline; the Fadenfuchs, Kiesel-Molch, Glutkaefer, Eisschnepfe and Slime do not meet it yet."
   },
   {
-   "label": "Locomotion rework figure by figure",
+   "label": "Locomotion rework runs figure by figure",
    "kind": "decision",
-   "line": 105,
-   "note": "User 2026-10-02: Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkaefer, Eisschnepfe and Slime each in own session; foundation and Moosling done."
+   "line": 107,
+   "note": "User 2026-10-02: Rifthollow and the six existing mobs are reworked each in its own session; foundation and Moosling done first."
   },
   {
-   "label": "Gaiathyr stays two-armed",
+   "label": "Abilities are blows resolved by WorldImpacts",
+   "kind": "rule",
+   "line": 77,
+   "note": "Every ability is a blow: damage and knockback, cover scarred, props rocking, splash and sparks; only heavy blows dent terrain and never a rift-core plot."
+  },
+  {
+   "label": "Player thrown back only by a push of 5 m/s or more",
    "kind": "decision",
-   "line": 123,
-   "note": "User 2026-10-02: the colossus on fists and feet stays two-armed as delivered; the briefing's four-armed rig does not apply."
+   "line": 80,
+   "note": "A lighter blow only nudges the player a step with the hurt gesture (user decisions 2026-10-01/02)."
   },
   {
-   "label": "No effect polygon limit since 2026-10-02",
+   "label": "Mobs hold blows while another creature stands in them",
+   "kind": "rule",
+   "line": 86,
+   "note": "Mobs do not strike each other on purpose; BlowHold waits 0.6 s then circles to a free side; a creature hit by anyone but the player flinches and resumes."
+  },
+  {
+   "label": "Shared actor world contact",
+   "kind": "system",
+   "line": 54,
+   "note": "ActorContact keeps each mob body on the ground (also under rift edits), hops steps, falls drops, keeps mobs out of lava and gives terrain edits the real body radius."
+  },
+  {
+   "label": "Deep water stays closed",
    "kind": "decision",
-   "line": 130,
-   "note": "FX layers (basalt columns, crystal shards, dust clouds) have no polygon limit."
-  },
-  {
-   "label": "World props batch 1",
-   "kind": "feature",
-   "line": 141,
-   "note": "Ruins and nature fillers incl. magic variants, self-modelled Blender props, in main since 2026-10-02; status review in the registry."
+   "line": 36,
+   "note": "Swimming clips exist, but deep water stays closed; the movement package (swim, ledge pull-up, glide) is scheduled after A4.8 and before A5."
   },
   {
    "label": "No performance checks during development",
    "kind": "decision",
-   "line": 147,
-   "note": "Findings for the final test are collected in Documentation/progress/performance.md."
+   "line": 159,
+   "note": "Findings are collected for the final test between the closed Playtest and the alpha release (performance.md)."
   },
   {
    "label": "Old test suites deleted 2026-09-29",
    "kind": "decision",
-   "line": 149,
-   "note": "tools/check.py runs the Godot import, file audits, roadmap check and test_terrain_v6.gd (41 checks); each phase adds the tests that guard it."
+   "line": 161,
+   "note": "tools/check.py runs the Godot import, file audits, roadmap check and test_terrain_v6.gd; each phase adds the tests that guard it."
   },
   {
-   "label": "ActorContact",
-   "kind": "system",
-   "line": 59
+   "label": "Plants for the bare biomes",
+   "kind": "feature",
+   "line": 153,
+   "note": "In main since 2026-10-04: 17 models for stone, snow, desert and ash, one glowing detail per biome; look approved on mockups, density doubled by the user."
   },
   {
-   "label": "WorldImpacts",
-   "kind": "system",
-   "line": 78
-  },
-  {
-   "label": "BlowHold",
-   "kind": "system",
-   "line": 87
+   "label": "World props batch 1",
+   "kind": "feature",
+   "line": 148,
+   "note": "Ruins and nature fillers incl. magic variants, self-modelled Blender props, in main since 2026-10-02; registry status review."
   }
  ],
  "edges": [
   {
-   "from": "Release path: closed Playtest, one performance test, alpha release",
-   "to": "Phase A9",
+   "from": "Phase A4.7",
+   "to": "Release path: closed Playtest A9, then performance test, then alpha",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 17
+  },
+  {
+   "from": "Rifthollow",
+   "to": "Locomotion quality rule",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 112
+  },
+  {
+   "from": "Moosling",
+   "to": "Locomotion quality rule",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 109
+  },
+  {
+   "from": "Locomotion rework runs figure by figure",
+   "to": "Locomotion quality rule",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 107
+  },
+  {
+   "from": "Locomotion quality rule",
+   "to": "class:GaitWalker",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 108
+  },
+  {
+   "from": "Rifthollow",
+   "to": "class:PlayerStride",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 13
+   "line": 116
+  },
+  {
+   "from": "Rifthollow",
+   "to": "class:ActorFeet",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 118
+  },
+  {
+   "from": "Abilities are blows resolved by WorldImpacts",
+   "to": "class:WorldImpacts",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 77
+  },
+  {
+   "from": "Player thrown back only by a push of 5 m/s or more",
+   "to": "class:WorldImpacts",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 80
+  },
+  {
+   "from": "Mobs hold blows while another creature stands in them",
+   "to": "class:BlowHold",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 86
+  },
+  {
+   "from": "Shared actor world contact",
+   "to": "class:ActorContact",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 54
+  },
+  {
+   "from": "Shared actor world contact",
+   "to": "class:Footfalls",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 58
+  },
+  {
+   "from": "Shared actor world contact",
+   "to": "class:WorldGait",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 56
+  },
+  {
+   "from": "Ancients appear on the test stage only",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Ancients appear on the test stage only",
+   "to": "Gaiathyr",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 127
+  },
+  {
+   "from": "Ancients appear on the test stage only",
+   "to": "class:AncientActor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Gaiathyr stays two-armed",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 130
+  },
+  {
+   "from": "Sylvaroth",
+   "to": "class:AncientBlows",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 91
+  },
+  {
+   "from": "Deep water stays closed",
+   "to": "Phase A4.8",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 36
+  },
+  {
+   "from": "Deep water stays closed",
+   "to": "Phase A5",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 38
+  },
+  {
+   "from": "Old test suites deleted 2026-09-29",
+   "to": "code:tools/check.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 162
+  },
+  {
+   "from": "Plants for the bare biomes",
+   "to": "Phase A4.9",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 153
   },
   {
    "from": "Roadmap alpha-plan is the binding plan",
@@ -198,277 +318,11 @@
    "line": 5
   },
   {
-   "from": "Movement package schedule",
-   "to": "Phase A4.8",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 36
-  },
-  {
-   "from": "Movement package schedule",
-   "to": "Phase A5",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 38
-  },
-  {
-   "from": "Movement package schedule",
-   "to": "Phase A6",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 39
-  },
-  {
-   "from": "Movement package schedule",
-   "to": "Rifthollow",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 36
-  },
-  {
-   "from": "Rifthollow",
-   "to": "class:PlayerClips",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 25
-  },
-  {
-   "from": "Rifthollow",
-   "to": "class:PlayerFate",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 33
-  },
-  {
-   "from": "Rifthollow",
-   "to": "class:WorldGait",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 33
-  },
-  {
-   "from": "Ancient test stage is promo and dev only",
-   "to": "Sylvaroth",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 40
-  },
-  {
-   "from": "Ancient test stage is promo and dev only",
-   "to": "class:AncientActor",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 42
-  },
-  {
-   "from": "Ancient test stage is promo and dev only",
-   "to": "class:AncientStage",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 97
-  },
-  {
-   "from": "Ancient test stage is promo and dev only",
-   "to": "Gaiathyr",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 119
-  },
-  {
-   "from": "One world contact for every mob",
-   "to": "ActorContact",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 61
-  },
-  {
-   "from": "ActorContact",
-   "to": "class:ActorContact",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 59
-  },
-  {
-   "from": "One world contact for every mob",
-   "to": "class:Footfalls",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 57
-  },
-  {
-   "from": "One world contact for every mob",
-   "to": "class:WorldGait",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 56
-  },
-  {
-   "from": "One world contact for every mob",
-   "to": "class:MobFooting",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 70
-  },
-  {
-   "from": "Abilities are blows resolved by WorldImpacts",
-   "to": "WorldImpacts",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 78
-  },
-  {
-   "from": "WorldImpacts",
-   "to": "class:WorldImpacts",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 78
-  },
-  {
-   "from": "Abilities are blows resolved by WorldImpacts",
-   "to": "class:AncientBlows",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 92
-  },
-  {
-   "from": "Abilities are blows resolved by WorldImpacts",
-   "to": "class:RiftToolFight",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 91
-  },
-  {
-   "from": "Player is thrown back only by a hard blow",
-   "to": "Abilities are blows resolved by WorldImpacts",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 79
-  },
-  {
-   "from": "World actor never edits a rift-core plot",
-   "to": "Abilities are blows resolved by WorldImpacts",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 84
-  },
-  {
-   "from": "Mobs hold a blow while another creature stands in it",
-   "to": "BlowHold",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 87
-  },
-  {
-   "from": "BlowHold",
-   "to": "class:BlowHold",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 87
-  },
-  {
-   "from": "Locomotion quality rule",
-   "to": "doc:Documentation/plan/creatures.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 53
-  },
-  {
-   "from": "Locomotion rework figure by figure",
-   "to": "Locomotion quality rule",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 105
-  },
-  {
-   "from": "Locomotion rework figure by figure",
-   "to": "Moosling",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 110
-  },
-  {
-   "from": "Locomotion rework figure by figure",
-   "to": "Rifthollow",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 111
-  },
-  {
-   "from": "Gaiathyr stays two-armed",
-   "to": "Gaiathyr",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 123
-  },
-  {
-   "from": "Gaiathyr",
-   "to": "code:tools/blender_pixel/creature_gait.py",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 128
-  },
-  {
-   "from": "Gaiathyr",
-   "to": "code:tools/blender_pixel/creature_limbs.py",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 125
-  },
-  {
-   "from": "Gaiathyr",
-   "to": "class:AncientActor",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 121
-  },
-  {
-   "from": "Gaiathyr",
-   "to": "doc:Documentation/plan/ancients.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 138
-  },
-  {
-   "from": "No effect polygon limit since 2026-10-02",
-   "to": "Gaiathyr",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 130
-  },
-  {
-   "from": "World props batch 1",
-   "to": "doc:Documentation/progress/world-props-batch1.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 145
-  },
-  {
    "from": "No performance checks during development",
    "to": "doc:Documentation/progress/performance.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 148
-  },
-  {
-   "from": "Old test suites deleted 2026-09-29",
-   "to": "code:tools/check.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 150
-  },
-  {
-   "from": "Phase A4.9",
-   "to": "Phase A4.8",
-   "relation": "conceptually_related_to",
-   "confidence": "INFERRED",
-   "line": 146
-  },
-  {
-   "from": "Phase A4.7",
-   "to": "doc:Documentation/progress/alpha-a47-terrain.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 19
+   "line": 160
   }
  ]
 }
