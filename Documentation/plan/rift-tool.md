@@ -31,7 +31,7 @@ open details are asked, not decided.
 
 | Topic | Decision |
 |---|---|
-| Modes (§13.4) | All five exist as a framework (Shape, Dissolve, Fight, Element, Bind); **Shape, Dissolve and Fight work in A2**, Element (A6) and Bind (A7) dock in later |
+| Modes (§13.4) | All five exist as a framework (Shape, Dissolve, Fight, Element, Bind); **Shape, Dissolve and Fight work in A2**, Element (A6) and Bind (A7) dock in later. Regrouped 2026-10-04 by the mode wheel (§4.2) |
 | Names | DE **Formen / Auflösen** (EN Shape / Dissolve); Kampf / Fight |
 | Tool look | **Floating focus**: a small glowing crystal/core hovers beside the player's hand and draws an energy beam to the target; no change to the character sprite |
 | Fight | **Replaces the punch** (the punch animation is dead): an energy slash with effects in a **2D pixel-art look** — built as real geometry with a pixel-quantised shader (keeps the rift-energy "3D + shader" rule) 2026-09-30: the body strikes with a two-hit combo (strike_right/strike_left); the slash and hit leave the hand in the contact frame. |
@@ -41,6 +41,36 @@ open details are asked, not decided.
 | Focus form | **Crystal** (octahedron with three orbiting chips), **a little larger** than the spike (`artifacts/a2-mockups/focus_sheet.png`) |
 | Energy colour | Base teal; **follows the player's element** (core and edges) |
 | Fight slash look | Reference: `Documentation/domains/rift-energy/tool-designs/references/slash_reference_2026-09-25.jpg` (pixel-art crescent slashes: crimson, ice-blue, jagged lightning, fire with flame spikes). **Every element gets its own small slash variant** matching its attribute |
-| UI (§13.1) | **Hybrid (mockup C)**: compact mode strip always visible at the bottom (1–5 / LB RB); brush options (form, size, soft/hard) in a small radial at the cursor while RMB / RT is held. Mockups: `artifacts/a2-mockups/` |
+| UI (§13.1) | **Hybrid (mockup C)**: compact mode strip always visible at the bottom (1–5 / LB RB); brush options (form, size, soft/hard) in a small radial at the cursor while RMB / RT is held. Mockups: `artifacts/a2-mockups/`. **Superseded 2026-10-04 by the mode wheel (§4.2)** |
 | Revision (user, 2026-09-25/26) | Supersedes Drawing/brush above. **Lasso on the 0.5 m column grid**: hold the use button and draw; a closed loop fills its inside. The result is always **flat**: target level = ground height where the stroke started **+ N steps** (N 1–16, `[` `]` / wheel while drawing / d-pad up-down). **Shape only fills up, Dissolve only cuts down**; built once on release (holding never stacks layers). **Radial = templates**: Free, Stairs (Treppe), Ramp (Rampe), Level (Planieren, both directions), Wall (Mauer), Pillar (Säule); selectable materials (A3) and buildings (A4) later. The crystal hangs **exactly at the mouse cursor** (on the camera ray). Slash: **5 hard frames** (constant interpolation), reach **2.4 m**, **80 slashes** per pool. **Sprint and sprint jump are free**; the stamina bar stays for later actions. Soft/hard stays on H. Columns under a solid prop are **skipped** instead of refusing the whole stroke (2026-09-26) |
 | Build latency (user, 2026-09-26) | Must feel **instant, also for large areas**: per-cell rebuilds run in parallel on the worker pool, fully covered cells are emitted as exact flat surfaces without sampling, neighbourhood/edit windows are cached per mesher. Measured in the app: 70–95 ms from release to visible terrain, also for a 7 × 7 m fill |
+
+### 4.2 Mode wheel (user, 2026-10-04)
+
+The radial had grown overloaded: up to 37 entries in three rings at once
+(7 templates, up to 20 materials, 10 builds), a furnishing ring of its own
+and the mode strip. One wheel in the lower right corner replaces all of
+them and gives fight and magic a place to choose the attack and the spell.
+Decided on a clickable HTML concept (`artifacts/hud-wheel/`, local and not
+tracked; preview server `hud-wheel`, port 8773). Built in phase A4.8.
+
+| Topic | Decision |
+|---|---|
+| Replaces | The mode strip (§4.1 UI), the template and material rings (resources §5.1), the ring "Bauten" (base and housing §7.1), the furnishing ring on G / L3 (§7.2) and the permanent matter list. The template "swap" (QOL §15.1) becomes an entry of the layer Vorlage |
+| Modes | **Bauen** (Shape and Dissolve merged), **Kampf**, **Magie**, **Binden** (locked until A7). Supersedes the five-mode strip of §4.1; Element is the layer of that name in Magie |
+| Structure | **Layers inside a mode**. Bauen: Werk (Formen / Auflösen), Vorlage, Material, Bauten, Einrichten. Kampf: focus form (Klinge, Wucht, Faden, Splitter). Magie: Zauber, Element. A structure with one mode per list (nine modes) was tried and dropped |
+| Shape or Dissolve | Picked on the layer **Werk**, not by a key of its own |
+| Form | **Quarter dial** in the corner: the hub shows the mode with one gem per mode, the band shows the entries of the active layer, the selected entry stays at a fixed pointer with its name beside it. A whole small wheel was tried and dropped |
+| At rest | After 2.5 s the wheel **collapses** to the hub and the selected entry (80 % opacity, like the vitals block) and opens again on input |
+| Input | The **mouse wheel turns the entries**; a key switches the mode and a second one the layer. The camera zoom moves to **Ctrl / Cmd + wheel** (`=` and `-` stay); while a stroke is drawn the wheel still sets the height. The keys themselves (proposal: Tab for the mode, right click for the layer, M held for the matter list) and the gamepad mapping are open |
+| Matter list | **In the wheel**: the stock stands at the material entry, gain and loss flash briefly, the full list shows on a held key |
+| Orientation | After a switch the names of all modes or layers show for about a second, then only icons. Dots along the band mark the position in long lists |
+| Status and cost | Beside the wheel: what the use button does now and **cost / stock** (warning colour when short); it does not repeat the entry's label |
+| Layers without effect | The layer switch **skips** them (Einrichten off the own plot; Material, Bauten and Einrichten while dissolving); their icons stay dimmed in place |
+| Fight mode | Right click stays free; decided with the fight system |
+| Spell icons | Direction from the user's references: a round core with a highlight and a trail of pixel clumps, one tonal ramp per element. The concept's icons are drawn in code and are no art |
+
+Open: the keys and the gamepad mapping, what Kampf and Magie show before A6
+brings the focus forms and spells, and how the wheel meets the Rissgeflecht
+draft (`feature/energy-tree-design`), which casts spells from a radial in
+fight mode.
