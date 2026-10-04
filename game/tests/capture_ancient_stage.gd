@@ -33,6 +33,9 @@ const NOON := 720
 ## and below the feet (the FX canvas reaches round it).
 const CELL := Vector2i(560,440)
 const CELL_BELOW := 180
+## The frame size those hold (px); a figure in a bigger frame gets a cell as
+## much bigger.
+const CELL_FRAME := 320.0
 const SETTLE_FRAMES := 120
 const POSE_FRAMES := 2
 ## Sequence beats (frames at 60 fps).
@@ -174,9 +177,12 @@ func _sheets(actor: AncientActor) -> void:
 		root.get_texture().get_image().save_png("%s/overview_%s.png" % [directory,tag])
 		_look(actor.global_position,SHEET_ZOOM,pass_minute)
 		await _frames(SETTLE_FRAMES)
+		var grown := float(actor.data.frame_size[1])/CELL_FRAME
+		var cell := Vector2i(Vector2(CELL)*grown)
+		var below := roundi(CELL_BELOW*grown)
 		for clip: String in actor.clips():
 			var poses: int = actor.data.timing_ms[clip].size()
-			var sheet := Image.create(CELL.x*poses,CELL.y*OctantFacing.DIRECTIONS.size(),false,Image.FORMAT_RGBA8)
+			var sheet := Image.create(cell.x*poses,cell.y*OctantFacing.DIRECTIONS.size(),false,Image.FORMAT_RGBA8)
 			for row in range(OctantFacing.DIRECTIONS.size()):
 				for column in range(poses):
 					actor.play(clip)
@@ -186,8 +192,8 @@ func _sheets(actor: AncientActor) -> void:
 					# The review camera looks at the feet: they sit at the image centre.
 					var shot := root.get_texture().get_image()
 					var feet := Vector2(shot.get_size())*0.5
-					var from := Vector2i(roundi(feet.x)-CELL.x/2,roundi(feet.y)-(CELL.y-CELL_BELOW))
-					sheet.blit_rect(shot,Rect2i(from,CELL),Vector2i(column*CELL.x,row*CELL.y))
+					var from := Vector2i(roundi(feet.x)-cell.x/2,roundi(feet.y)-(cell.y-below))
+					sheet.blit_rect(shot,Rect2i(from,cell),Vector2i(column*cell.x,row*cell.y))
 			sheet.save_png("%s/%s_%s_%s.png" % [directory,ancient_id,clip,tag])
 			print("sheet %s %s" % [clip,tag])
 

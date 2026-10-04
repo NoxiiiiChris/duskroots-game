@@ -12,7 +12,9 @@ extends CharacterBody3D
 ## stance, the loop, a stop after a foot strike): the body moves only when the
 ## pose changes, by the distance its planted foot travels in that pose
 ## (travel_m), so the feet never slide (user 2026-10-01); each foot has its
-## own ground contact (ActorFeet), the body stands in the world by the rule
+## own ground contact (ActorFeet; a knuckle-walker's fists are feet too, each
+## limb with its own size, weight and step sound: runtime.feet), the body
+## stands in the world by the rule
 ## of every mob (ActorContact). Its clips act on the world: the blows of a
 ## pose (library.json abilities) go through WorldImpacts, the rule of every
 ## ability (AncientBlows). AncientLook shows it. Never an Entity with health
@@ -34,7 +36,10 @@ signal struck(blow: Dictionary, report: Dictionary)
 ## a foot set down ("footfall"); the capture marks it for the edit.
 signal cue(id: String, semantic: String, at: Vector3)
 
-const DATA_ROOT := "res://assets/runtime/ancients/%s/v2/"
+const DATA_ROOT := "res://assets/runtime/ancients/%s/%s/"
+## The runtime export each Ancient is shown from (an Ancient without one is
+## not in the game yet).
+const VERSIONS := {"sylvaroth":"v2","gaiathyr":"v1"}
 const SCHEMA := 3
 ## A frame showing less of the figure than this share of its stance (emerge,
 ## submerge) has no ground contact: no foot shadows, no cover pushed.
@@ -104,12 +109,18 @@ var _teleported := true
 ## Flinching or staggering from a blow: the idle clip follows by itself.
 var _reacting := false
 var _blows := AncientBlows.new(self)
+## runtime.feet: each limb's own size, weight and step sound (none: all alike).
+var _limbs: Array = []
+
+## Where an Ancient's runtime export lies ("" for one without).
+static func data_root(id: String) -> String:
+	return DATA_ROOT % [id,VERSIONS[id]] if VERSIONS.has(id) else ""
 
 ## Adds the Ancient to the world at `at` (ground snapped) facing `face`
 ## (OctantFacing name); `hidden` keeps the figure out of sight until play().
 ## Null when its runtime export is missing (fails closed).
 static func spawn(app: Node, id: String, at: Vector3, face: String = "south", hidden: bool = false) -> AncientActor:
-	if not FileAccess.file_exists(DATA_ROOT % id+"library.json"): return null
+	if not FileAccess.file_exists(data_root(id)+"library.json"): return null
 	var actor := AncientActor.new()
 	actor.ancient_id = id
 	actor.world = app.world_root
@@ -129,7 +140,7 @@ func _ready() -> void:
 	# What stops a mob stops it too (the walk tests each stride against it),
 	# but not the player: the player has to step aside.
 	collision_mask = PhysicsLayers.MOB_MASK&~PhysicsLayers.PLAYER
-	var entry := AncientLook.library(DATA_ROOT % ancient_id,SCHEMA)
+	var entry := AncientLook.library(data_root(ancient_id),SCHEMA)
 	data = entry.data
 	if data.is_empty():
 		push_warning("AncientActor: no layered library for "+ancient_id)
@@ -140,13 +151,17 @@ func _ready() -> void:
 	_depth_share = GaitMotion.depth_share(float(data.camera_elevation_deg))
 	look = AncientLook.new()
 	add_child(look)
-	look.configure(DATA_ROOT % ancient_id,entry)
+	look.configure(data_root(ancient_id),entry)
 	visual = look.visual
 	feet = ActorFeet.new()
 	add_child(feet)
 	var shadow: Array = runtime.foot_shadow_m
 	feet.configure((data.feet_m[str(runtime.rest_clip)][0] as Array).size(),float(runtime.foot_radius_m),float(runtime.footfall_weight),Vector2(shadow[0],shadow[1]),float(runtime.footfall_surface_db))
-	feet.landed.connect(func(_index: int, at: Vector3, _sounded: bool) -> void: cue.emit("","footfall",at))
+	_limbs = runtime.get("feet",[])
+	for index in range(mini(_limbs.size(),feet.feet.size())):
+		var limb: Dictionary = _limbs[index]
+		feet.shape(index,float(limb.radius_m),float(limb.weight),Vector2(limb.shadow_m[0],limb.shadow_m[1]))
+	feet.landed.connect(_on_foot_landed)
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = float(runtime.body_radius_m)
@@ -307,6 +322,7 @@ func _step_clip(delta: float) -> void:
 ## then the next pose, the loop's first, the walk's next phase or the end.
 func _leave_pose() -> void:
 	if _walk in [Walk.START,Walk.LOOP,Walk.STOP]: _travel(GaitMotion.pose_travel(data,clip,pose).y)
+	elif clip in runtime.get("travel_clips",[]): _carry(GaitMotion.pose_travel(data,clip,pose).y)
 	if _walk==Walk.LOOP:
 		_loop_left -= 1
 		if _loop_left<=0:
@@ -353,9 +369,17 @@ func _cues() -> void:
 		_cue(id,str(data.frame_semantics[clip][pose]))
 
 func _cue(id: String, semantic: String) -> void:
+	_sound(id,semantic,global_position)
+
+func _sound(id: String, semantic: String, at: Vector3) -> void:
 	var audio := AudioDirector.of(self)
-	if audio!=null: audio.play(StringName(id),global_position)
-	cue.emit(id,semantic,global_position)
+	if audio!=null and not id.is_empty(): audio.play(StringName(id),at)
+	cue.emit(id,semantic,at)
+
+## A limb set down: its own step sound where it landed (runtime.feet cue;
+## an Ancient whose steps are cued by its poses has none).
+func _on_foot_landed(index: int, at: Vector3, _sounded: bool) -> void:
+	_sound(str(_limbs[index].get("cue","")) if index<_limbs.size() else "","footfall",at)
 
 func _step_pulse(delta: float) -> void:
 	_pulse = 0.0
@@ -381,12 +405,15 @@ func _set_out() -> void:
 	var wanted := OctantFacing.from_world(to,facing) if to.length()>ARRIVE_M else facing
 	var count := OctantFacing.DIRECTIONS.size()
 	var off := posmod(OctantFacing.DIRECTIONS.find(wanted)-OctantFacing.DIRECTIONS.find(facing)+count/2,count)-count/2
-	for turn: String in runtime.turns:
-		var steps := int(runtime.turns[turn])
-		if absi(off)>=absi(steps) and signi(off)==signi(steps):
-			_walk = Walk.TURN
-			_start(turn)
-			return
+	# The widest turn clip that does not turn past the way.
+	var turn := ""
+	for candidate: String in runtime.turns:
+		var steps := int(runtime.turns[candidate])
+		if absi(off)>=absi(steps) and signi(off)==signi(steps) and (turn.is_empty() or absi(steps)>absi(int(runtime.turns[turn]))): turn = candidate
+	if not turn.is_empty():
+		_walk = Walk.TURN
+		_start(turn)
+		return
 	facing = wanted
 	var needed := _way_travel()
 	if needed<MIN_WALK_M or not _fit_gait(needed):
@@ -500,6 +527,15 @@ func _travel(metres: float) -> void:
 	_heading.y = 0.0
 	# The pace of this pose, for what reads an actor's speed (cover particles).
 	velocity = _heading/maxf(float(data.timing_ms[clip][pose])/1000.0,MIN_POSE_S)
+
+## A played clip that carries the body (runtime.travel_clips: a leap) moves
+## it `metres` the way it faces; something solid in the way keeps it there.
+func _carry(metres: float) -> void:
+	var stride := ground_offset(0.0,metres)
+	if stride.is_zero_approx() or test_move(global_transform,stride): return
+	global_position += stride
+	# The way it lands along (its limbs' footfalls).
+	_heading = stride
 
 ## Stride metres the way to the last point needs.
 func _way_travel() -> float:
