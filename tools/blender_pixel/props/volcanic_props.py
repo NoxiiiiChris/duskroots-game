@@ -60,6 +60,8 @@ EMBER_GLOW = 0.8
 # Three turns per prop, never mirrored (as the woodland set, user 2026-10-02).
 YAWS = [0.0, 120.0, 240.0]
 ROCK = {"stylise": "rock", "category": "rock", "caps": CAPS, "yaws": YAWS}
+# Dissolved basalt columns yield basalt, slag stone like every rock (user 2026-10-04).
+BASALT_MATTER = {"matter": "basalt"}
 EMBERS = {"glow": {"colours": [models.EMBER], "strength": EMBER_GLOW, "unlit": True}}
 
 
@@ -72,9 +74,9 @@ def _prop(weight: int, **spec) -> dict:
 # crystals there (world_props.ROCKS_LIKE); the tall columns and the cone are
 # the rarer landmarks.
 PROPS = {
-    "basalt_tall": _prop(8, solids=[(0.0, 0.0, *models.TALL_SOLID)]),
-    "basalt_low": _prop(10, solids=[(0.0, 0.0, *models.LOW_SOLID)]),
-    "basalt_fallen": _prop(9),
+    "basalt_tall": _prop(8, solids=[(0.0, 0.0, *models.TALL_SOLID)], **BASALT_MATTER),
+    "basalt_low": _prop(10, solids=[(0.0, 0.0, *models.LOW_SOLID)], **BASALT_MATTER),
+    "basalt_fallen": _prop(9, **BASALT_MATTER),
     "slag_boulder": _prop(10, **EMBERS),
     "slag_boulder_cold": _prop(10),
     "slag_heap": _prop(10, footprint=None, **EMBERS),

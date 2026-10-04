@@ -39559,6 +39559,7 @@
         0.0,
         0.0
       ],
+      "matter": "basalt",
       "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_fallen_r0_ash_n.png",
       "depth_strength": 1.0,
       "depth_m": 1.333,
@@ -39590,6 +39591,7 @@
         0.0,
         0.0
       ],
+      "matter": "basalt",
       "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_fallen_r1_ash_n.png",
       "depth_strength": 1.0,
       "depth_m": 1.895,
@@ -39621,6 +39623,7 @@
         0.0,
         0.0
       ],
+      "matter": "basalt",
       "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_fallen_r2_ash_n.png",
       "depth_strength": 1.0,
       "depth_m": 1.76,
@@ -39665,6 +39668,7 @@
           "yaw_deg": 0.0
         }
       ],
+      "matter": "basalt",
       "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_low_r0_ash_n.png",
       "depth_strength": 1.0,
       "depth_m": 1.699,
@@ -39709,6 +39713,7 @@
           "yaw_deg": 120.0
         }
       ],
+      "matter": "basalt",
       "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_low_r1_ash_n.png",
       "depth_strength": 1.0,
       "depth_m": 1.799,
@@ -39753,6 +39758,7 @@
           "yaw_deg": 240.0
         }
       ],
+      "matter": "basalt",
       "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_low_r2_ash_n.png",
       "depth_strength": 1.0,
       "depth_m": 1.775,
@@ -39797,6 +39803,7 @@
           "yaw_deg": 0.0
         }
       ],
+      "matter": "basalt",
       "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_tall_r0_ash_n.png",
       "depth_strength": 1.0,
       "depth_m": 2.504,
@@ -39841,6 +39848,7 @@
           "yaw_deg": 120.0
         }
       ],
+      "matter": "basalt",
       "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_tall_r1_ash_n.png",
       "depth_strength": 1.0,
       "depth_m": 2.648,
@@ -39885,6 +39893,7 @@
           "yaw_deg": 240.0
         }
       ],
+      "matter": "basalt",
       "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_tall_r2_ash_n.png",
       "depth_strength": 1.0,
       "depth_m": 2.515,

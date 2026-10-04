@@ -23,6 +23,8 @@ extends RefCounted
 ## width is the paved disc the cover stays off) and
 ## glow_mask with glow_strength (masked texels keep their colour and glow;
 ## strength 0 or absent: the prop shader's own).
+## matter (optional, rocks): the buildable material a dissolved rock yields
+## instead of stone (basalt columns, user 2026-10-04; MaterialRegistry.prop_yield).
 ## Groves (2026-10-03, optional): a biome's `groves` {cell_m, threshold}
 ## (the registry's `cover` is the tool's input, not read) and the manifest's
 ## `grove_field` {octaves, edge} let WorldGroves stand the main layer's trees
@@ -230,6 +232,10 @@ static func validated(entry: Variant, texture_root: String, problems: Array[Stri
 		if colliders.is_empty() or footprint==Vector2.ZERO or entry.get("mirror",true)!=false:
 			problems.append("Invalid prop colliders: "+id)
 			return {}
+	var matter := str(entry.get("matter",""))
+	if not matter.is_empty() and not MaterialRegistry.buildable(matter):
+		problems.append("Invalid prop matter: "+id)
+		return {}
 	var flat: bool = entry.get("flat",false)==true
 	# Paving lies round its anchor: its cover-free disc and the ground it
 	# protects are one place.
@@ -240,7 +246,7 @@ static func validated(entry: Variant, texture_root: String, problems: Array[Stri
 		"mirror":entry.get("mirror",true)!=false,"flat":flat,"colliders":colliders,
 		"pixel_size":height/size.y,"collision_radius":radius,"footprint":footprint,"footprint_offset":offset,
 		"normal_texture":normal,"depth_strength":depth,"depth_metres":depth_metres,"depth_origin":depth_origin,"crystal_mask":crystal,"crystal_elements":crystal_elements,"glow_mask":glow,"glow_strength":glow_strength,
-		"weight":weight,"layer":layer,"wind":wind,"biomes":weights}
+		"matter":matter,"weight":weight,"layer":layer,"wind":wind,"biomes":weights}
 
 ## [{size, offset (Vector2, metres along the screen axes), yaw (radians)}];
 ## empty when any box is invalid.

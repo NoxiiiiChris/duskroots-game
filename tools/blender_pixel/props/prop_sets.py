@@ -44,6 +44,8 @@ Prop table, id -> spec:
              `glow_mask`, `glow_strength`: a plant's blossoms, slag's
              embers); with "unlit": True they show the flat colour itself,
              unshaded (embers)
+  matter     rocks: the material a dissolved prop yields instead of stone
+             (catalogue `matter`, MaterialRegistry.prop_yield)
   flat       lies on the ground (paving, catalogue `flat`: a walkable ground
              quad): no foot shading, tops a tone darker
   yaws       model turns in degrees, one sprite each (default [0]: the front
@@ -497,6 +499,8 @@ def entries(pset: PropSet, built: dict) -> list[dict]:
             entry["colliders"] = b["colliders"]
         if spec.get("flat"):
             entry["flat"] = True
+        if "matter" in spec:
+            entry["matter"] = spec["matter"]
         entry.update({"normal_texture": f"{pset.res_root}/{stem}_n.png", "depth_strength": spec.get("depth_strength", 1.0)})
         if b["mask"]:
             entry["crystal_mask"] = f"{pset.res_root}/{stem}_crystal.png"
