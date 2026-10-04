@@ -1,4 +1,4 @@
-# Open work — 2026-10-02
+# Open work — 2026-10-03
 
 The ordered plan with status, exit criteria and the open questions per phase
 is the roadmap [alpha-plan.md](../../Documentation/alpha-plan.md) (the user's
@@ -14,9 +14,8 @@ what is open right now.
   done (2026-10-02), with stone dust under the feet and no trudging on the
   paving in snow and swamp (user 2026-10-02).
 - Plants for the bare biomes (stone, snow, desert, ash): in main since
-  2026-10-04. Follow-ups, not started: one `limb` part in `model_kit.py`
-  (replace the plants' straight `twig`; re-renders them), the plant rustle
-  and the ember crackle (sound backlog).
+  2026-10-04. Follow-ups, not started: the plant rustle and the ember crackle
+  (sound backlog).
 - Basalt and slag props for the ash fields (volcanic set, `volc_*`, 21
   sprites, 2026-10-03/04): in main since 2026-10-04 (fast-forward on the
   user's word; package commits eac800dd1 and 6c8e2e1c8; backup bundle
@@ -110,13 +109,22 @@ what is open right now.
   (2026-10-02); all three are merged into main 2026-10-02. Locomotion rework package (user 2026-10-02) in progress, worked figure
   by figure, each figure in its own session with its own questions, review and
   approval: the shared foundation and the Moosling are done and approved
-  2026-10-02 (`76d1353b`, branch `claude/charming-yalow-d31da3`); open, in this
-  order: Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime
-  (per figure the user is asked how the rule reads for it); known limits: a
+  2026-10-02 (`76d1353b`, branch `claude/charming-yalow-d31da3`); the
+  Rifthollow is done, approved 2026-10-03 and merged into main 2026-10-04
+  (still to see in the user's play test: trudging on snow and the swim
+  gait's rest after the code review's fix; no game tests before the user
+  releases that play test, user 2026-10-04);
+  open, in this order: Fadenfuchs (next, in a fresh session), Kiesel-Molch,
+  Glutkäfer, Eisschnepfe, Slime (per figure the user is asked how the rule
+  reads for it); known limits: a
   gait pair without its own change clip goes through stop and start (Moosling:
   trot to flee), a way less than about 30 degrees off the facing does not
   curve, the mobs not reworked yet keep their per-direction pivot until their
-  turn. Every future mob, character and Ancient is built to the locomotion quality rule and the world contact rule
+  turn; Rifthollow: trudging was not seen in the game (the snow did not load
+  in time on the busy machine; its clips pass every plan check), a standing
+  foot moves 29 mm per step on diagonals (sprites rendered at 25 degrees, the
+  physics walks the true diagonal), no true walk at 1.9 m/s (a float of about
+  50 ms between two steps, the legs are short). Every future mob, character and Ancient is built to the locomotion quality rule and the world contact rule
   from its first version
   ([creatures.md §8.2](../../Documentation/plan/creatures.md)).
   Open points of WP2 (known limits): ponds slow a body but do not count as

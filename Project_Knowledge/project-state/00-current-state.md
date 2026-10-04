@@ -1,4 +1,4 @@
-# Current state — 2026-10-02
+# Current state — 2026-10-03
 
 The binding plan is the roadmap
 [alpha-plan.md](../../Documentation/alpha-plan.md), restructured with the user
@@ -108,10 +108,17 @@ target Spring 2027), then the only performance test, then the alpha release
     own session (user 2026-10-02): the shared foundation (step planner, gait
     walker, motion-data export) and the Moosling (runtime v4, four gaits) are
     done and approved 2026-10-02 (`76d1353b`, branch
-    `claude/charming-yalow-d31da3`); the Rifthollow, Fadenfuchs, Kiesel-Molch,
-    Glutkäfer, Eisschnepfe and Slime do not meet the rule yet
+    `claude/charming-yalow-d31da3`); the Rifthollow (runtime v2) is done and
+    approved by the user 2026-10-03 (branch `claude/practical-vaughan-4f0ada`,
+    merged into main 2026-10-04): walk, run, wade and trudge are
+    planned gaits (65 planned clips, 104 poses), the figure steps with each
+    pose (`PlayerStride` advances the poses by the body's way; paces, physics
+    and input unchanged), turns of 90 degrees or more are a hop, 24
+    gait-change clips, every foot has its own step sound, print, dust and
+    splash (`ActorFeet`); the Fadenfuchs, Kiesel-Molch, Glutkäfer,
+    Eisschnepfe and Slime do not meet the rule yet
     ([docs/pipeline/README.md](../../docs/pipeline/README.md) "Planned
-    locomotion").
+    locomotion", "Rifthollow (runtime v2").
 - Gaiathyr, the second Ancient: phase 1 (Blender master, clips, FX layer,
   pixel look, review page) was built on branch `claude/amazing-neumann-ff3c25`
   (2026-10-02), approved by the user (2026-10-03: the clips, the look, the start

@@ -3,11 +3,11 @@ extends CanvasLayer
 
 # Clips of the Rifthollow (Blender pixel pipeline). The chair clips exist for
 # the four diagonals only; other directions simply do not open.
-const TYPES := ["idle","walk","run","jump","sprint_jump","fall",
-	"turn","run_turn","walk_start","walk_stop","run_start","run_stop","run_to_walk","strike_right","strike_left","idle_look",
+const TYPES := ["idle","jump","sprint_jump","fall",
+	"run_turn","run_stop","strike_right","strike_left","idle_look",
 	"idle_stretch","idle_yawn","idle_hand","idle_shiver","idle_wipe","idle_shake","channel","hurt","interact","wave",
 	"sit_down","sit","sit_up","rest_down","rest","sit_edge_down","sit_edge","sit_edge_up","sit_chair_down","sit_chair","sit_chair_up",
-	"wade","wade_idle","trudge","stagger","knockback","death","respawn","swim","swim_idle"]
+	"wade_idle","stagger","knockback","death","respawn","swim","swim_idle"]
 const DIRECTIONS := ["north","north-east","east","south-east","south","south-west","west","north-west"]
 ## Ancients tab: the walk demo goes this far toward the picked direction (m),
 ## rests this long (s) and walks back; crystal pulses (count, interval s);
@@ -108,8 +108,7 @@ func configure(owner: Node3D) -> void:
 	clips.add_theme_constant_override("separation",10)
 	tabs.add_child(clips)
 	type_picker = OptionButton.new()
-	for animation_type: String in TYPES:
-		type_picker.add_item(animation_type.capitalize())
+	for animation_type: String in TYPES: _add_clip_type(animation_type)
 	type_picker.item_selected.connect(func(_index: int) -> void: refresh_preview())
 	clips.add_child(app.label("Animation type",14))
 	clips.add_child(type_picker)
@@ -340,6 +339,19 @@ func build_gait_controls(column: VBoxContainer) -> void:
 	button.pressed.connect(_walk_creature)
 	column.add_child(button)
 
+## One clip of the "Clips" tab (its name rides as the item's metadata).
+func _add_clip_type(animation_type: String) -> void:
+	type_picker.add_item(animation_type.capitalize())
+	type_picker.set_item_metadata(type_picker.item_count-1,animation_type)
+
+## The player's planned clips (motion.json: gaits, turns, changes) join the
+## "Clips" tab once the player's motion data names them.
+func list_planned_clips() -> void:
+	if app.player==null or not app.player.stride.walks_planned(): return
+	var listed: Array = range(type_picker.item_count).map(func(index: int) -> String: return str(type_picker.get_item_metadata(index)))
+	for clip: String in app.player.stride.data.timing_ms:
+		if not clip in listed: _add_clip_type(clip)
+
 ## The creature nearest to the player that walks by its gaits (GaitWalker.GROUP).
 func _nearest_walker() -> Node3D:
 	var nearest: Node3D = null
@@ -450,6 +462,7 @@ func open() -> void:
 	refresh_preview()
 	refresh_ancient()
 	refresh_walker()
+	list_planned_clips()
 
 func close() -> void:
 	if app!=null and app.player!=null:
@@ -468,7 +481,7 @@ func handle_input(event: InputEvent) -> bool:
 	return false
 
 func selected_clip() -> String:
-	return TYPES[type_picker.selected]+"_"+DIRECTIONS[direction_picker.selected]
+	return str(type_picker.get_item_metadata(type_picker.selected))+"_"+DIRECTIONS[direction_picker.selected]
 
 func selected_provenance() -> String:
 	return "Blender pixel pipeline (art/blender/characters/rifthollow/rifthollow_master.blend)"

@@ -1,323 +1,366 @@
 {
  "source": "art/blender/SOURCE_MODELS.md",
- "sha256": "d1b9ba1784dd0ecb92a969135a376077fbbc047329670f42e85d16bff75a9cd1",
- "summary": "Register of the original 3D files supplied by the user (and the self-modelled prop sets) that feed the Blender pixel pipeline rebuilds, with hashes, repo locations and uses.",
+ "sha256": "ff67c6acc21fa1cc4b35d7df00c4754fdb173408a3b2219e5a315385ad5a6739",
+ "summary": "Register of the user-supplied and self-modelled 3D source files used by the Blender pixel pipeline, with their repository locations and what each was used for.",
  "nodes": [
   {
-   "label": "Source models are never edited in place",
+   "label": "Source models are inputs, never edited in place",
    "kind": "rule",
-   "line": 8,
-   "note": "User-supplied originals are the input of each asset's build_master.py; never edit them in place, record every derived change (scale, shape, cleanup) in the asset's character.json."
+   "line": 6,
+   "note": "The originals are the input of each asset's build_master.py; every derived change (scale, shape, cleanup) is recorded in the asset's character.json."
   },
   {
-   "label": "Immutable source model originals archive",
-   "kind": "asset",
+   "label": "Immutable originals archived read-only with SHA256SUMS",
+   "kind": "rule",
    "line": 11,
-   "note": "All original files are kept read-only with SHA256SUMS under ~/Desktop/Duskroot_Archive/source_models/2026-09-25_user_attachments/ (fragment mobs in 2026-09-29_user_attachments)."
+   "note": "All original files are kept read-only with SHA256SUMS in the Desktop Duskroot_Archive source_models folders."
   },
   {
-   "label": "Ancients",
-   "kind": "entity",
-   "line": 3,
-   "note": "The eight Ancients (received 2026-09-26) have their own register in art/blender/ancients/README.md (Git LFS; built last in the queue)."
-  },
-  {
-   "label": "Large sources split per object, decimated, committed via Git LFS",
+   "label": "Trees and Rocks+Bushes originals stay outside Git, split per object into Git LFS",
    "kind": "decision",
    "line": 28,
-   "note": "Trees and Rocks+Bushes originals stay outside Git (Trees exceeds 100 MB); user decision 2026-09-27: split per object, decimated, committed via Git LFS with split_sources.py."
+   "note": "User decision 2026-09-27: Trees exceeds 100 MB, so the originals stay outside Git; they are split per object, decimated and committed via Git LFS by split_sources.py."
+  },
+  {
+   "label": "Creature source GLBs face glTF +Z, South in the pipeline",
+   "kind": "rule",
+   "line": 42,
+   "note": "Both creature GLBs face their front along glTF +Z (Blender -Y after import, South in the pipeline) like the slime; verify on the first clay turnaround. The fox was verified 2026-09-26."
+  },
+  {
+   "label": "Stray Icosphere in the Moosling and Fox GLBs is deleted on import",
+   "kind": "rule",
+   "line": 37,
+   "note": "Both rigged creature GLBs carry a stray Icosphere with no material that is deleted on import."
+  },
+  {
+   "label": "Self-modelled prop sets have no external original",
+   "kind": "decision",
+   "line": 47,
+   "note": "World props batch 1 (user 2026-10-01/02) is modelled in Blender from primitives; no original in the archive and no Meshy credits spent. The GLBs are in Git LFS with a split json and pattern textures, rewritten by a rebuild."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 6,
+   "note": "Rebuilds characters, creatures and props from the source models."
+  },
+  {
+   "label": "Ancients source register",
+   "kind": "asset",
+   "line": 3,
+   "note": "The eight Ancients (received 2026-09-26) have their own register, Git LFS, built last in the queue."
+  },
+  {
+   "label": "Slime_Modell.glb",
+   "kind": "asset",
+   "line": 17,
+   "note": "Source of Slime v3 (done 2026-09-26), in the repo as slime_source.glb; Slime_Texture.glb has the same faces with a plain white texture and is not needed."
+  },
+  {
+   "label": "Moosling-With-Rig.glb",
+   "kind": "asset",
+   "line": 19,
+   "note": "Source of the Moosling rebuild (queue 2, done 2026-09-26); auto-rigged with 16 generically named bones."
+  },
+  {
+   "label": "Fox.glb",
+   "kind": "asset",
+   "line": 20,
+   "note": "Source of the Fadenfuchs (queue 3, model gate 2026-09-26: GLB unchanged); 40 bones, ears, tail and pelvis deform badly."
+  },
+  {
+   "label": "Rocks+Bushes.glb",
+   "kind": "asset",
+   "line": 21,
+   "note": "Merged mesh of 57 props, split per object into rocks_bushes_split.glb (LFS, 20k faces each); used for bushes, rocks and crystal rocks (queue 4, built 2026-09-27)."
+  },
+  {
+   "label": "Trees.glb",
+   "kind": "asset",
+   "line": 23,
+   "note": "Merged mesh of 20 trees (7.7 M faces), split into trees_split.glb (LFS, 60k faces each); used for trees (queue 4, built 2026-09-27)."
+  },
+  {
+   "label": "Meshy relic model GLB (Ancient traces)",
+   "kind": "asset",
+   "line": 22,
+   "note": "Source of the six Ancient trace props, split per trace into ancient_traces_split.glb and rendered in the C+ look (2026-09-27)."
+  },
+  {
+   "label": "Glutkäfer source GLB",
+   "kind": "asset",
+   "line": 24,
+   "note": "Meshy character output from 2026-09-29 for the fragment mob Glutkäfer (LFS)."
+  },
+  {
+   "label": "Eisschnepfe source GLB",
+   "kind": "asset",
+   "line": 25,
+   "note": "Meshy character output from 2026-09-29 for the fragment mob Eisschnepfe (LFS)."
+  },
+  {
+   "label": "Kiesel-Molch source GLB",
+   "kind": "asset",
+   "line": 26,
+   "note": "Meshy character output from 2026-09-29 for the fragment mob Kiesel-Molch (LFS)."
+  },
+  {
+   "label": "ruins_split.glb",
+   "kind": "asset",
+   "line": 54,
+   "note": "Self-modelled ruins (29 objects, at most 4,858 triangles each): pillar kit, rubble, arch, rune gate, plaza, pedestal and wall pieces."
+  },
+  {
+   "label": "flora_split.glb",
+   "kind": "asset",
+   "line": 55,
+   "note": "Self-modelled flora (29 objects, at most 3,360 triangles each): flower clumps, ferns, leafy plants, round bushes and the bare-biome plants."
+  },
+  {
+   "label": "furniture_split.glb",
+   "kind": "asset",
+   "line": 57,
+   "note": "Furniture GLB built the same way with the shared modelling kit model_kit.py."
   },
   {
    "label": "Slime",
    "kind": "entity",
    "line": 17,
-   "note": "Slime v3 built from Slime_Modell.glb (done 2026-09-26); Slime_Texture.glb is archive only, not needed."
-  },
-  {
-   "label": "Moosling source model",
-   "kind": "asset",
-   "line": 19,
-   "note": "Moosling-With-Rig.glb (auto-rigged, 16 bones) kept as moosling_source.glb; used for the Moosling rebuild (queue 2, done 2026-09-26); a stray Icosphere is deleted on import."
+   "note": "Creature rebuilt as Slime v3."
   },
   {
    "label": "Moosling",
    "kind": "entity",
    "line": 19,
-   "note": "Rebuilt from its supplied rigged GLB (queue 2, done 2026-09-26)."
+   "note": "Creature rebuilt in queue 2."
   },
   {
    "label": "Fadenfuchs",
    "kind": "entity",
    "line": 20,
-   "note": "Fox rebuilt from Fox.glb (queue 3, model gate 2026-09-26: GLB unchanged); the model faces South (-Y), verified 2026-09-26."
-  },
-  {
-   "label": "Rocks+Bushes source model",
-   "kind": "asset",
-   "line": 21,
-   "note": "52 MB original archived; split per object into rocks_bushes_split.glb (LFS, 57 objects) for bushes, rocks and crystal rocks (queue 4, built 2026-09-27)."
-  },
-  {
-   "label": "Trees source model",
-   "kind": "asset",
-   "line": 23,
-   "note": "241 MB original archived; split into trees_split.glb (LFS, 20 trees) for trees (queue 4, built 2026-09-27)."
-  },
-  {
-   "label": "Ancient trace props source model",
-   "kind": "asset",
-   "line": 22,
-   "note": "Meshy relic GLB (2026-09-26) split per trace into ancient_traces_split.glb; the six Ancient trace props are rendered by world_props.py in the C+ look (2026-09-27)."
-  },
-  {
-   "label": "Fragment mobs",
-   "kind": "feature",
-   "line": 24,
-   "note": "Glutkäfer, Eisschnepfe and Kiesel-Molch were built from three Meshy GLBs supplied 2026-09-29 (LFS), described in fragment-mobs-brief.md."
+   "note": "Fox creature rebuilt in queue 3."
   },
   {
    "label": "Glutkäfer",
    "kind": "entity",
    "line": 24,
-   "note": "Fragment mob built from glutkaefer_source.glb."
+   "note": "Fragment mob."
   },
   {
    "label": "Eisschnepfe",
    "kind": "entity",
    "line": 25,
-   "note": "Fragment mob built from eisschnepfe_source.glb."
+   "note": "Fragment mob."
   },
   {
    "label": "Kiesel-Molch",
    "kind": "entity",
    "line": 26,
-   "note": "Fragment mob built from kieselmolch_source.glb."
+   "note": "Fragment mob."
   },
   {
-   "label": "Creature GLBs face glTF +Z, verify on first clay turnaround",
-   "kind": "rule",
-   "line": 42,
-   "note": "Both creature GLBs face their front along glTF +Z (Blender -Y after import, South in the pipeline) like the slime; verify on the first clay turnaround."
-  },
-  {
-   "label": "World props batch 1 modelled in Blender from primitives",
-   "kind": "decision",
-   "line": 47,
-   "note": "User 2026-10-01/02: ruins and flora are self-modelled, so there is no original in the archive and no Meshy credits were spent; the GLBs (Git LFS) are rebuilt by the tools."
-  },
-  {
-   "label": "Ruins prop set",
-   "kind": "asset",
-   "line": 54,
-   "note": "ruins_split.glb: 29 objects (pillar kit, rubble, arch, rune gate, plaza, pedestal, walls), built by ruin_props.py with ruin_models.py."
-  },
-  {
-   "label": "Flora prop set",
-   "kind": "asset",
-   "line": 55,
-   "note": "flora_split.glb: 29 objects (flowers, ferns, leafy plants, round bushes, bare-biome plants), built by flora_props.py with flora_bare.py."
-  },
-  {
-   "label": "Furniture prop set",
-   "kind": "asset",
-   "line": 57,
-   "note": "furniture_split.glb built the same way with the shared modelling kit model_kit.py."
-  },
-  {
-   "label": "Reference images are style references only",
-   "kind": "rule",
-   "line": 61,
-   "note": "The user's four reference images for batch 1 are third-party style and shape references only: nothing copied, traced or shipped; archived read-only with SHA256SUMS."
-  },
-  {
-   "label": "World props batch 1",
+   "label": "World props batch 1: ruins and nature fillers",
    "kind": "phase",
    "line": 47,
-   "note": "Ruins and flora/nature fillers, self-modelled in Blender (2026-10-01/02)."
+   "note": "Self-modelled from primitives, no external original."
+  },
+  {
+   "label": "Plants for the bare biomes: stone, snow, desert, ash",
+   "kind": "phase",
+   "line": 55,
+   "note": "Their plants are part of flora_split.glb."
   }
  ],
  "edges": [
   {
-   "from": "Source models are never edited in place",
-   "to": "Immutable source model originals archive",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 11
+   "from": "Source models are inputs, never edited in place",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 6
   },
   {
-   "from": "Ancients",
+   "from": "Ancients source register",
    "to": "doc:art/blender/ancients/README.md",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 3
   },
   {
-   "from": "Large sources split per object, decimated, committed via Git LFS",
-   "to": "code:tools/blender_pixel/props/split_sources.py",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 30
-  },
-  {
-   "from": "Large sources split per object, decimated, committed via Git LFS",
-   "to": "Trees source model",
+   "from": "Slime_Modell.glb",
+   "to": "Slime",
    "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 28
-  },
-  {
-   "from": "Large sources split per object, decimated, committed via Git LFS",
-   "to": "Rocks+Bushes source model",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 28
-  },
-  {
-   "from": "Slime",
-   "to": "code:art/blender/creatures/slime/source/slime_source.glb",
-   "relation": "requires",
    "confidence": "EXTRACTED",
    "line": 17
   },
   {
-   "from": "Moosling",
-   "to": "Moosling source model",
-   "relation": "requires",
+   "from": "Moosling-With-Rig.glb",
+   "to": "Moosling",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 19
   },
   {
-   "from": "Moosling source model",
-   "to": "code:art/blender/creatures/moosling/source/moosling_source.glb",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 19
-  },
-  {
-   "from": "Fadenfuchs",
-   "to": "code:art/blender/creatures/fadenfuchs/source/fox_source.glb",
-   "relation": "requires",
+   "from": "Fox.glb",
+   "to": "Fadenfuchs",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 20
   },
   {
-   "from": "Rocks+Bushes source model",
-   "to": "code:art/blender/props/rocks_bushes/source/rocks_bushes_split.glb",
-   "relation": "references",
+   "from": "Glutkäfer source GLB",
+   "to": "Glutkäfer",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 21
+   "line": 24
   },
   {
-   "from": "Trees source model",
-   "to": "code:art/blender/props/trees/source/trees_split.glb",
-   "relation": "references",
+   "from": "Eisschnepfe source GLB",
+   "to": "Eisschnepfe",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 23
+   "line": 25
   },
   {
-   "from": "Ancient trace props source model",
-   "to": "code:tools/blender_pixel/props/world_props.py",
-   "relation": "references",
+   "from": "Kiesel-Molch source GLB",
+   "to": "Kiesel-Molch",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 22
+   "line": 26
   },
   {
-   "from": "Ancient trace props source model",
-   "to": "class:AncientTrace",
-   "relation": "conceptually_related_to",
-   "confidence": "INFERRED",
-   "line": 22
-  },
-  {
-   "from": "Fragment mobs",
+   "from": "Glutkäfer source GLB",
    "to": "doc:Documentation/domains/entities/fragment-mobs-brief.md",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 24
   },
   {
-   "from": "Glutkäfer",
-   "to": "Fragment mobs",
-   "relation": "part_of",
+   "from": "code:tools/blender_pixel/props/split_sources.py",
+   "to": "Trees and Rocks+Bushes originals stay outside Git, split per object into Git LFS",
+   "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 24
+   "line": 30
   },
   {
-   "from": "Eisschnepfe",
-   "to": "Fragment mobs",
+   "from": "Rocks+Bushes.glb",
+   "to": "Trees and Rocks+Bushes originals stay outside Git, split per object into Git LFS",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 25
+   "line": 28
   },
   {
-   "from": "Kiesel-Molch",
-   "to": "Fragment mobs",
+   "from": "Trees.glb",
+   "to": "Trees and Rocks+Bushes originals stay outside Git, split per object into Git LFS",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 26
+   "line": 28
   },
   {
-   "from": "Creature GLBs face glTF +Z, verify on first clay turnaround",
-   "to": "Moosling",
+   "from": "Meshy relic model GLB (Ancient traces)",
+   "to": "code:tools/blender_pixel/props/world_props.py",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 42
+   "line": 22
   },
   {
-   "from": "Creature GLBs face glTF +Z, verify on first clay turnaround",
-   "to": "Fadenfuchs",
+   "from": "Creature source GLBs face glTF +Z, South in the pipeline",
+   "to": "Fox.glb",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 42
+   "line": 38
   },
   {
-   "from": "World props batch 1 modelled in Blender from primitives",
-   "to": "World props batch 1",
+   "from": "Stray Icosphere in the Moosling and Fox GLBs is deleted on import",
+   "to": "Moosling-With-Rig.glb",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 37
+  },
+  {
+   "from": "Stray Icosphere in the Moosling and Fox GLBs is deleted on import",
+   "to": "Fox.glb",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 38
+  },
+  {
+   "from": "ruins_split.glb",
+   "to": "Self-modelled prop sets have no external original",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 47
+   "line": 54
   },
   {
-   "from": "Ruins prop set",
-   "to": "World props batch 1 modelled in Blender from primitives",
+   "from": "flora_split.glb",
+   "to": "Self-modelled prop sets have no external original",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 47
+   "line": 55
   },
   {
-   "from": "Flora prop set",
-   "to": "World props batch 1 modelled in Blender from primitives",
+   "from": "furniture_split.glb",
+   "to": "Self-modelled prop sets have no external original",
    "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 47
+   "confidence": "INFERRED",
+   "line": 57
   },
   {
-   "from": "Ruins prop set",
-   "to": "code:tools/blender_pixel/props/ruin_props.py",
+   "from": "code:tools/blender_pixel/props/ruin_props.py",
+   "to": "ruins_split.glb",
    "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 54
   },
   {
-   "from": "Flora prop set",
-   "to": "code:tools/blender_pixel/props/flora_props.py",
+   "from": "code:tools/blender_pixel/props/ruin_models.py",
+   "to": "ruins_split.glb",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 54
+  },
+  {
+   "from": "code:tools/blender_pixel/props/flora_props.py",
+   "to": "flora_split.glb",
    "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 55
   },
   {
-   "from": "Furniture prop set",
-   "to": "code:tools/blender_pixel/props/model_kit.py",
-   "relation": "requires",
+   "from": "code:tools/blender_pixel/props/flora_bare.py",
+   "to": "flora_split.glb",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 55
+  },
+  {
+   "from": "code:tools/blender_pixel/props/model_kit.py",
+   "to": "furniture_split.glb",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 59
   },
   {
-   "from": "Reference images are style references only",
-   "to": "World props batch 1",
+   "from": "ruins_split.glb",
+   "to": "World props batch 1: ruins and nature fillers",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 61
+   "line": 47
+  },
+  {
+   "from": "flora_split.glb",
+   "to": "Plants for the bare biomes: stone, snow, desert, ash",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 55
+  },
+  {
+   "from": "Self-modelled prop sets have no external original",
+   "to": "World props batch 1: ruins and nature fillers",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 47
   }
  ]
 }

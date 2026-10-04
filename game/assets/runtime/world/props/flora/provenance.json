@@ -3,7 +3,7 @@
   "look": "C+ (user 2026-09-27)",
   "px_per_metre": 24,
   "source": "art/blender/props/flora/source/flora_split.glb",
-  "source_sha256": "2e33ef4e1b4942cedd25744f901ba7f59044ec610ee512e28231ee033d2df12a",
+  "source_sha256": "8d4947c7c22464d4de431cc307e47a353e787898a457b9a661397de9bc922926",
   "assets": {
     "flora_bush_round_a_r0": {
       "object": "flora_bush_round_a",
@@ -1092,8 +1092,8 @@
         17,
         18
       ],
-      "sha256": "0ddd1cc1351a4e6ec54db0c3d17fc1f73b2973b87b8011d93af40e22a50a42d4",
-      "height_m": 0.631
+      "sha256": "5e6f2cfcc608f5d876f58fd0c79fdb2e0d8297b3e86a93b77ec8f20708656ddb",
+      "height_m": 0.632
     },
     "flora_snowdrop_r1_snow": {
       "object": "flora_snowdrop",
@@ -1102,18 +1102,18 @@
         14,
         20
       ],
-      "sha256": "afde41dc397b888c6c578330ee93cef7b18c0224e9511addf72d256d9c101514",
-      "height_m": 0.631
+      "sha256": "e1e19fec73d453cf83bfdb0057a635d26248f90a5be0e5d3be47b940f72a518a",
+      "height_m": 0.632
     },
     "flora_snowdrop_r2_snow": {
       "object": "flora_snowdrop",
       "yaw_deg": 90.0,
       "size": [
-        15,
+        14,
         20
       ],
-      "sha256": "75d88b3b56b72cd100de99dcc3b6c0d31551276e35f8f818bad986230f8e6711",
-      "height_m": 0.631
+      "sha256": "14eb2edea64349a4d6620c035b988f9c756e77c9b4ede2adfe9dd906dc01084a",
+      "height_m": 0.632
     },
     "flora_snowdrop_r3_snow": {
       "object": "flora_snowdrop",
@@ -1122,8 +1122,8 @@
         18,
         19
       ],
-      "sha256": "7090b5eabeb94834b33c1d795f42e645482f15a3e4851bd086d05f0fc87a0a6c",
-      "height_m": 0.631
+      "sha256": "ba708464a15070c90ded6359d7d57d70033c5e88bfc5ac388372c7a999ddee85",
+      "height_m": 0.632
     },
     "flora_frost_fern_r0_snow": {
       "object": "flora_frost_fern",
@@ -1172,17 +1172,17 @@
         24,
         25
       ],
-      "sha256": "fc42d2433f35dba4ee6ee9fc64b743da5ba455c5f734b58341704a3c23ee1201",
+      "sha256": "2a1d2d61299d6194b2f4067dc65e35e5e57d45274e62034fbec413fd611373b8",
       "height_m": 0.917
     },
     "flora_winterberry_r1_snow": {
       "object": "flora_winterberry",
       "yaw_deg": 45.0,
       "size": [
-        22,
-        25
+        21,
+        24
       ],
-      "sha256": "838f1408b337fc480e58e809960bd53c735a82418adaf39a77012a46d31f2647",
+      "sha256": "8c695c6356f811e7dfd035754a686717406f623fe7ba7b8322a4c11b59713e29",
       "height_m": 0.917
     },
     "flora_winterberry_r2_snow": {
@@ -1192,7 +1192,7 @@
         19,
         26
       ],
-      "sha256": "df90242759a3b25ae84831f457089999b74162fed79347db61ef604cff79188a",
+      "sha256": "759fc052ce433ec1de333f917a562689fa2c1ffbfa8cf3622f01b4f5e634fafc",
       "height_m": 0.917
     },
     "flora_winterberry_r3_snow": {
@@ -1202,7 +1202,7 @@
         21,
         26
       ],
-      "sha256": "670a43806e1c0a0bdf61255f566256dadced8d712de68a649be5fb04fbfe56d3",
+      "sha256": "1a7daea69550590b6e98598eb689739aa329321863d64db6b8b7980af9cc3929",
       "height_m": 0.917
     },
     "flora_seed_stalks_r0_snow": {
@@ -1212,7 +1212,7 @@
         26,
         25
       ],
-      "sha256": "a75bab5422895ff04055f1d657bbf643449877aa0b235637a8920a8dae257cb2",
+      "sha256": "ec87e030a15aace50509bb6bed02fa603594550315de998a4a92b58e22dff460",
       "height_m": 1.069
     },
     "flora_seed_stalks_r1_snow": {
@@ -1222,7 +1222,7 @@
         20,
         27
       ],
-      "sha256": "63131460757f52fcc1585064cc277bb6ddc51b970e8f6c73a277b5ca0997ee7a",
+      "sha256": "b277d3bee08ca2fe4c0d19987494c37753135f66f1462711be6d76cf29a19e78",
       "height_m": 1.069
     },
     "flora_seed_stalks_r2_snow": {
@@ -1232,7 +1232,7 @@
         11,
         28
       ],
-      "sha256": "4353184b182b5693f04143615de8089006ab936ead3f372d7b47c85c2d2ef03d",
+      "sha256": "98fced51bfff4d753a18c72ca5a5add009ce6ff7f907666df94778b5d00386df",
       "height_m": 1.069
     },
     "flora_seed_stalks_r3_snow": {
@@ -1242,7 +1242,7 @@
         20,
         27
       ],
-      "sha256": "edc0091dd061feb6b26ec669bd46561854e5d96bafdc609e334dedf8f445be7e",
+      "sha256": "980cbccad0196948f4259f33a5354546b11b7ce093df952e080d8103493cf894",
       "height_m": 1.069
     },
     "flora_cactus_barrel_r0_sand": {
@@ -1292,7 +1292,7 @@
         21,
         24
       ],
-      "sha256": "7f1a13f835d6604f7095d2f7f7477b38b1e8e031861d65453dbf1311b59ac5c7",
+      "sha256": "a2f73775caa50d2e6af3b35cd69f6b4a7206e82fb99a4b704c47469caf29a471",
       "height_m": 0.935
     },
     "flora_cactus_column_r1_sand": {
@@ -1302,7 +1302,7 @@
         15,
         26
       ],
-      "sha256": "d151745646741c6a34fb712e4623846949eb32da48ac046a1be3d9944dbd6882",
+      "sha256": "8c914557f771564d121c9d079f3a6f7caa723934d5512a85dbbb855c129ac666",
       "height_m": 0.935
     },
     "flora_cactus_column_r2_sand": {
@@ -1372,8 +1372,8 @@
         29,
         22
       ],
-      "sha256": "b965a2eed6b8008e1d4bd8808094622fa12f21ce5424c00490fb8aaf350a1602",
-      "height_m": 0.66
+      "sha256": "a82c9cbb64ede4a4ab2004647d3654c738df92e2c9fc1c3063343728a510c7c6",
+      "height_m": 0.665
     },
     "flora_thorn_bush_r1_sand": {
       "object": "flora_thorn_bush",
@@ -1382,8 +1382,8 @@
         26,
         21
       ],
-      "sha256": "afef96b90e77ffa353f9297bd923e9b14d2b5660690104c2dede5049821503cb",
-      "height_m": 0.66
+      "sha256": "8a90e2ab3a61bfafa4a802583d8012d9f809b103c234c0763c15e59fbacbeab7",
+      "height_m": 0.665
     },
     "flora_thorn_bush_r2_sand": {
       "object": "flora_thorn_bush",
@@ -1392,8 +1392,8 @@
         24,
         22
       ],
-      "sha256": "7d2e869d1ebe158c0dd5d7b8c41ef0a7036e6066c954fd82d8b5c8e340d6d168",
-      "height_m": 0.66
+      "sha256": "74c5aa8c93cf97bba688f028c411419e5767ee37da722cf59f8c9e5474eac373",
+      "height_m": 0.665
     },
     "flora_thorn_bush_r3_sand": {
       "object": "flora_thorn_bush",
@@ -1402,8 +1402,8 @@
         26,
         21
       ],
-      "sha256": "70d66e2f2ce36d32f5a8b0368c132fb3260f30910a9bcf459215b522be6ce602",
-      "height_m": 0.66
+      "sha256": "915b07c05ca27426ca1e88d0a67d6f63082735fc424972ad253ac9f3f11063b2",
+      "height_m": 0.665
     },
     "flora_desert_flower_r0_sand": {
       "object": "flora_desert_flower",
@@ -1412,7 +1412,7 @@
         15,
         13
       ],
-      "sha256": "e79e50787bcf5baef13d9e6ef2847f4788b9ef8419d4509ed3e1a7d8af8e0471",
+      "sha256": "db111be8797055b27f2e3b4a0fed30312ef13016b4690dfef5c1e776175f173a",
       "height_m": 0.514
     },
     "flora_desert_flower_r1_sand": {
@@ -1422,7 +1422,7 @@
         12,
         14
       ],
-      "sha256": "f2388c7c7d62bb3b1207c29de9e72d53ec40d40be67a75cd75c721f45fef44a7",
+      "sha256": "2717f5f99b14c00aa1385bc864aab67d9f1e39e0e81a111933478219a08f3f72",
       "height_m": 0.514
     },
     "flora_desert_flower_r2_sand": {
@@ -1432,7 +1432,7 @@
         13,
         14
       ],
-      "sha256": "a3e42ff99619e476bfba4221651c08f2338e6724d28625a2b02feef06e4bd59b",
+      "sha256": "67265b965df4e2933d233ba343ea3aafb43f1876ba4fccf5edd60627b017b4d7",
       "height_m": 0.514
     },
     "flora_desert_flower_r3_sand": {
@@ -1442,7 +1442,7 @@
         15,
         15
       ],
-      "sha256": "3416d2f6d6f1d2aca84185ff8ec39bd086d97d298cbc230536100fe74930b65f",
+      "sha256": "2015257cf2c5243ce4b4ae98606b695fe269981603b9dc21c459dd31f4ca723f",
       "height_m": 0.514
     },
     "flora_ember_bloom_r0_ash": {
@@ -1492,7 +1492,7 @@
         15,
         19
       ],
-      "sha256": "a0e3a91279c96d496aa3efa9632d3daf0157674a0fe0f4707c680bf8bc7cf5f9",
+      "sha256": "2c97aaf127d23b3eb596b3a4fdd86c093563545f285e677e37bbfc4dd6537528",
       "height_m": 0.827
     },
     "flora_fireweed_r1_ash": {
@@ -1502,7 +1502,7 @@
         14,
         19
       ],
-      "sha256": "963cb5007400926fbefa46a868e7fb16b627fb1671de4ac4f147c869dac7e8fd",
+      "sha256": "7bc1041c65cf89b2eb3a5554f69efe25fd682d0040c2788bc334e3882ac6a766",
       "height_m": 0.827
     },
     "flora_fireweed_r2_ash": {
@@ -1512,7 +1512,7 @@
         14,
         22
       ],
-      "sha256": "4771e9eb339c45def336aa3d527549e8a3db6cce061ee8e9f46575d2c17169f7",
+      "sha256": "f6e9ad0d6b1f5873990125a2f42c51007670fd7d5bdf3a297c9a9dc8fad2082e",
       "height_m": 0.827
     },
     "flora_fireweed_r3_ash": {
@@ -1522,7 +1522,7 @@
         15,
         22
       ],
-      "sha256": "810966c72396232f1be8000d078df39a4eae8c55ae048381cfbbb564159c743a",
+      "sha256": "acc8a99753bf326fc524e43237682a1189087b4196cedbf6c33a6cd840c228d6",
       "height_m": 0.827
     },
     "flora_ember_mushrooms_r0_ash": {

@@ -15,8 +15,19 @@ Axes (build_master aligns the rolls, verified by renders):
 """
 from __future__ import annotations
 
+import math
 
 PELVIS = 0.37 * 1.13  # rest height of the COG (pelvis joint), master metres
+# The legs as build_master builds them (master metres; actions.build_all checks them against the rig): how
+# far each ankle (IK_FOOT) and each hip stand beside the centre line, their heights in the rest pose and the
+# length of a stretched leg (thigh and shin).
+FOOT_OUT = 0.118 * 1.13
+HIP_OUT = 0.100 * 1.13
+HIP_UP = 0.30 * 1.13
+ANKLE_UP = 0.058 * 1.13
+LEG = 0.2756
+SIDES = ("L", "R")   # the feet in the planner's order (creature_gait.py)
+DEFAULT_STYLE = {"arms": 1.0, "arm_out": 0.0, "stride": 1.0, "body": 1.0, "squash": 1.0}
 
 
 def _pose(**bones):
@@ -48,39 +59,81 @@ def _foot(side: str, y: float = 0.0, z: float = 0.0, pitch: float = 0.0, out: fl
     return {f"IK_FOOT.{side}": {"loc": (-out * m, y, z), "rot": (pitch, 0, yaw * m)}}
 
 
-# --- WALK (in place): 8 stepped poses, per leg contact / down / passing / up.
-STRIDE = 0.095  # IK_FOOT local +Y = forward (the bone points toward -Y world = facing)
-LIFT = 0.075     # >= 3 logical px so the step reads from the front (S/N) views too
-ARM = 24
-SWAY = 0.014     # hip shift toward the planted foot (COG local X = world X)
+def stylize(pose: dict, style: dict) -> dict:
+    """Exaggerate a key pose: limb angles, arm spread (negative space), stride, body, squash. A pose with the
+    key "_fixed" is keyed as it is (planned locomotion, gaits.py: the body's travel is measured on it)."""
+    if "_fixed" in pose:
+        return {bone: ch for bone, ch in pose.items() if bone != "_fixed"}
+    out = {}
+    for bone, ch in pose.items():
+        ch = dict(ch)
+        if bone.startswith("UPPERARM"):
+            x, y, z = ch.get("rot", (0, 0, 0))
+            spread = style["arm_out"] if bone.endswith(".L") else -style["arm_out"]
+            # Clamped: raised arms (climbing, stretching) must not swing over the head.
+            # Raised arms go up sideways (z): past 90 deg forward (x) the side axis flips.
+            ch["rot"] = (max(-175.0, min(175.0, x * style["arms"])), y, max(-175.0, min(175.0, z * style["arms"] + spread)))
+        elif bone.startswith("FOREARM"):
+            x, y, z = ch.get("rot", (0, 0, 0))
+            ch["rot"] = (x * (1.0 + (style["arms"] - 1.0) * 0.5), y, z)
+        elif bone.startswith("IK_FOOT"):
+            lx, ly, lz = ch.get("loc", (0, 0, 0))
+            ch["loc"] = (lx, ly * style["stride"], lz * style["stride"])
+            if "rot" in ch:
+                rx, ry, rz = ch["rot"]
+                ch["rot"] = (rx * min(style["stride"], 1.5), ry, rz)
+        elif bone in ("SPINE", "CHEST", "HEAD", "NECK"):
+            ch["rot"] = tuple(a * style["body"] for a in ch.get("rot", (0, 0, 0)))
+        if bone == "COG":
+            lx, ly, lz = ch.get("loc", (0, 0, 0))
+            ch["loc"] = (lx * style["body"], ly * style["body"], lz)
+            if "scale" in ch:
+                ch["scale"] = tuple(1.0 + (v - 1.0) * style["squash"] for v in ch["scale"])
+        out[bone] = ch
+    return out
 
 
-def _walk_phase(plant: str, swing: str, i: int):
-    """Half cycle: `plant` travels +STRIDE -> -STRIDE on the ground, `swing` passes forward."""
-    side = 1.0 if plant == "L" else -1.0
-    y_plant = STRIDE * (1.0 - 0.5 * i)
-    y_swing = -STRIDE + 0.5 * STRIDE * i
-    z_swing = (0.0, 0.6, 1.0, 0.5)[i] * LIFT
-    bob = (-0.014, -0.020, 0.006, 0.012)[i]
-    arm_phase = (1.0, 0.5, 0.0, -0.5)[i]
-    out_plant = 4 if plant == "L" else -4
-    out_swing = 4 if swing == "L" else -4
-    return _pose(**{
-        "COG": {"loc": (SWAY * side * (0.0, 0.6, 1.0, 0.6)[i], bob, 0.0)},
-        "SPINE": {"rot": (4, 5 * side * arm_phase, -3 * side * (0.0, 0.6, 1.0, 0.6)[i])},
-        "HEAD": {"rot": (-3, -4 * side * arm_phase, 2 * side * (0.0, 0.6, 1.0, 0.6)[i])},
-        f"IK_FOOT.{plant}": {"loc": (0.0, y_plant, 0.0), "rot": ((12, 0, -4, -10)[i], 0, 0)},
-        f"IK_FOOT.{swing}": {"loc": (0.0, y_swing, z_swing), "rot": ((-18, -10, -4, 8)[i], 0, 0)},
-        f"UPPERARM.{plant}": {"rot": (-ARM * arm_phase, 0, out_plant)},
-        f"UPPERARM.{swing}": {"rot": (ARM * arm_phase, 0, out_swing)},
-        f"FOREARM.{plant}": {"rot": (6 + 8 * max(0.0, -arm_phase), 0, 0)},
-        f"FOREARM.{swing}": {"rot": (6 + 14 * max(0.0, arm_phase), 0, 0)},
-    })
+# --- IDLE: 6 stepped breathing poses (exhaled, rise, rise, inhaled, fall, fall), keys 3 apart.
+def _idle(bob, chest, head, arm_out, fore):
+    return _pose(COG={"loc": (0.0, bob, 0.0)}, CHEST={"rot": (chest, 0, 0)}, HEAD={"rot": (head, 0, 0)},
+                 **{"UPPERARM.L": {"rot": (0, 0, arm_out)}, "UPPERARM.R": {"rot": (0, 0, -arm_out)},
+                    "FOREARM.L": {"rot": (fore, 0, 0)}, "FOREARM.R": {"rot": (fore, 0, 0)}})
 
 
-# --- RUN (in place): pixel-art 6-frame sprint (user 2026-09-24: 8 frames at
-# ground speed read as frantic). Longer stride, calmer upper body; per leg:
-# contact, passing (high knee), flight. Game contract: loop, scaled to speed.
+IDLE_POSES = [
+    _idle(-0.016, 3, -2, 2, 4),    # exhaled
+    _idle(-0.006, 1, -1, 4, 2),    # rising
+    _idle(0.004, -1, 1, 6, 0),     # rising
+    _idle(0.010, -3, 2, 7, -2),    # inhaled (head leads)
+    _idle(0.002, -1, 1, 5, 1),     # falling
+    _idle(-0.010, 2, -1, 3, 3),    # falling
+]
+
+
+SIDE_SIGNS = (-1.0, 1.0)   # the left foot stands to the left (planner coordinates: right, forward)
+
+
+def ankles(feet: list, yaw: float) -> list[tuple[float, float]]:
+    """Where each ankle of a planned motion (creature_gait.Foot per foot, in SIDES order) stands, (right,
+    forward) from the ground centre, as a body turned `yaw` degrees to its left has it (ROOT carries the
+    foot controls round with it)."""
+    a = math.radians(-yaw)
+    out = []
+    for sign, foot in zip(SIDE_SIGNS, feet):
+        right, forward = sign * FOOT_OUT + foot.right, foot.forward
+        out.append((right * math.cos(a) - forward * math.sin(a), right * math.sin(a) + forward * math.cos(a)))
+    return out
+
+
+def planned_feet(feet: list, yaw: float, pitch: list[float]) -> dict:
+    """The foot controls of a planned motion under a body turned `yaw` degrees to its left (set in ROOT's
+    turned frame, see ankles); `pitch` lifts each toe (degrees)."""
+    return {f"IK_FOOT.{side}": {"loc": (at[0] - sign * FOOT_OUT, at[1], foot.up), "rot": (toe, 0.0, foot.yaw - yaw)}
+            for side, sign, foot, at, toe in zip(SIDES, SIDE_SIGNS, feet, ankles(feet, yaw), pitch)}
+
+
+# --- RUN contact pose of the in-place sprint of 2026-09-24: the approved skid turn
+# (actions_moves RUN_TURN_POSES) ends on its first phase.
 R_STRIDE = 0.17
 R_LIFT = 0.14
 R_ARM = 30

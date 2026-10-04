@@ -1,206 +1,138 @@
 {
  "source": "Project_Knowledge/project-state/06-validation-status.md",
- "sha256": "05a995b8dc60a3d324b5b3ecfd35cae201b9038059e4ef15447bc973fd5ccdc7",
- "summary": "Log of what was verified per phase and package (suites, captures, surveys, reviews) and how the check suite stands after the 2026-09-29 deletion.",
+ "sha256": "ed002b35896b94b5a8733b19aadee28e97ddb739a97b325f91e8896151dd5dbd",
+ "summary": "Validation log: which checks, captures and reviews were run for each package (terrain, props, locomotion rework, Gaiathyr) and what the test tooling covers.",
  "nodes": [
   {
-   "label": "Phase A4.5",
-   "kind": "phase",
-   "line": 3,
-   "note": "Review captures (capture_a45_review.gd, 17 shots) checked at native and zoomed scale on 2026-09-29; suites passed before their deletion."
-  },
-  {
-   "label": "Old test suites deleted 2026-09-29",
+   "label": "tools/check.py scope after the 2026-09-29 test deletion",
    "kind": "decision",
    "line": 9,
-   "note": "The old test suites were deleted on 2026-09-29; outdated tests are not kept."
-  },
-  {
-   "label": "tools/check.py lean suite",
-   "kind": "tool",
-   "line": 10,
-   "note": "Rebuilt lean at the A4.7 phase end (2026-09-30): Godot import, file audits and test_terrain_v6; it guards the terrain only, each later phase adds its own tests."
+   "note": "Old suites deleted 2026-09-29; at the A4.7 phase end (2026-09-30) check.py was rebuilt lean: Godot import, file audits and test_terrain_v6.gd; it guards the terrain only, each later phase adds its own tests."
   },
   {
    "label": "Phase A4.7",
    "kind": "phase",
    "line": 14,
-   "note": "Terrain v6, connected water, mountains/landmarks, stone moss and water rework; verified by headless test_terrain_v6 (41 checks), captures and user approval (2026-09-29/30)."
+   "note": "Terrain v6 validated: test_terrain_v6 41/41 checks, world start about 4.1 s, user approved the water and the stone moss (2026-09-30)."
   },
   {
-   "label": "World start deadline 10 s",
+   "label": "Plants for the bare biomes",
+   "kind": "feature",
+   "line": 45,
+   "note": "Validated 2026-10-04: cover guard passes, existing flora sprites byte-identical, prop stage factor 1.00 to 1.02; stone cover check 3 of 4 (dwarf heath at 50 %, accepted by the user for leafy plants); the doubled densities were not run again in the game."
+  },
+  {
+   "label": "World props batch 1: ruins and nature fillers",
+   "kind": "feature",
+   "line": 54,
+   "note": "Validated 2026-10-02: prop stage factor 0.99 to 1.01, gate passage free and legs solid, no cover through the plaza, stone steps on the paved disc, rubble seated in the ground (seat check strict, 140 of 140)."
+  },
+  {
+   "label": "Stone plaza step surface check",
    "kind": "rule",
-   "line": 28,
-   "note": "World start is measured against the 10 s deadline (7.5-8.5 s under load, 3.1-4.1 s on a quiet machine); under heavy machine load the fail-safe tripped on some first attempts."
+   "line": 83,
+   "note": "GroundSurface.at is stone on the whole paved disc, the biome's surface 1 m outside it; grass, snow and swamp use plain gait and speed factor 1.0 on the plaza, trudge and 0.85 only beside it."
   },
   {
-   "label": "Performance deferred to one final test before the alpha release",
+   "label": "Performance deferred to the final test before the alpha release",
    "kind": "decision",
    "line": 111,
-   "note": "After a phase-end check showed 18-21 ms frame time (60 fps floor missed), the user deferred performance: no checks during development, one final test before the alpha release (2026-09-30)."
+   "note": "After the 2026-09-30 A4.7 phase-end check (frame time 18-21 ms, 60 fps floor missed) the user deferred performance to a final test before the alpha release (no checks of frame rate, edit latency or world start during development)."
   },
   {
-   "label": "Terrain job queue eviction fix",
-   "kind": "system",
+   "label": "Terrain job queue fix: evicted chunks drop their waiting jobs",
+   "kind": "decision",
    "line": 117,
-   "note": "Fix on fix/terrain-job-eviction (2026-09-30): under queue lag, freed lambda captures, script errors and a stale collision fallback occurred before; after the fix 0 in every run."
-  },
-  {
-   "label": "Locomotion rework",
-   "kind": "phase",
-   "line": 137,
-   "note": "Shared foundation plus Moosling (2026-10-02), approved by the user: planner self-check clean, planted foot drifts at most 0.1 mm in all 46 travel clips."
+   "note": "Branch fix/terrain-job-eviction, 2026-09-30: after the fix 0 freed captures, 0 script errors, 0 untracked bodies, world READY in every run; verified with a scratch script outside the repo."
   },
   {
    "label": "Moosling",
    "kind": "entity",
    "line": 137,
-   "note": "Locomotion reworked 2026-10-02; only turn_left and turn_right changed against approved frames (head kept turning, fixed and re-approved), 49 other clips hash-identical."
+   "note": "Locomotion rework validated 2026-10-02 (76d1353b): no slide in any clip, planted foot drifts at most 0.1 mm in all 46 travel clips; approved by the user."
   },
   {
-   "label": "No planted foot slides in any clip",
+   "label": "Locomotion rework validation: planner self-check and motion data",
    "kind": "rule",
    "line": 139,
-   "note": "Self-check requires no slide in any clip, at clip joins and loop closes; stops end on the rest spots. Applied to the Moosling and Gaiathyr (gaits.check)."
+   "note": "Planner self-check must show no slide in any clip, clips meeting, loops closing and stops ending on rest spots; check.py has no locomotion test of its own."
   },
   {
    "label": "Gaiathyr",
    "kind": "entity",
    "line": 159,
-   "note": "Ancient whose phase 1 (Blender master, clips) was approved by the user on 2026-10-03 and is in main."
+   "note": "Phase 1 approved 2026-10-03 and in main."
   },
   {
-   "label": "Gaiathyr phase 1",
-   "kind": "phase",
+   "label": "Gaiathyr phase 1 validation",
+   "kind": "feature",
    "line": 159,
-   "note": "Approved 2026-10-03: motion data drift at most 0.09 mm in all 17 travel clips, reach check passes for all 882 poses, pixel review of every clip."
+   "note": "gaits.check() clean, planted limb drifts at most 0.09 mm in 17 travel clips, reach check passes for 882 poses, Sylvaroth's master and the Moosling's 48 planned clips identical after the shared changes."
   },
   {
-   "label": "Gaiathyr phase 2",
+   "label": "Gaiathyr phase 2 in its own session",
    "kind": "phase",
    "line": 182,
-   "note": "Not done in phase 1, own session: runtime export, AncientActor on the test stage, ground contact, blows with test values, sounds."
-  },
-  {
-   "label": "Approved characters stay identical after shared tool changes",
-   "kind": "rule",
-   "line": 165,
-   "note": "After the shared changes Sylvaroth's rebuilt master and actions are identical to the committed ones, his C+ post is identical, and the Moosling's 48 planned clips sample identically."
+   "note": "Not done in phase 1: runtime export, AncientActor on the test stage, ground contact, blows with test values, sounds."
   },
   {
    "label": "Sylvaroth",
    "kind": "entity",
-   "line": 165,
-   "note": "Approved Ancient; used as the identity baseline for shared tool changes."
+   "line": 178,
+   "note": "His C+ post with the changed creature_cplus.py is identical to the old one (224 frames)."
   },
   {
-   "label": "Sonnet code review of every work package",
-   "kind": "rule",
-   "line": 21,
-   "note": "Packages (A4.7, world props, locomotion rework, Gaiathyr) each had a Sonnet code review with findings fixed before the commit."
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 185,
+   "note": "Locomotion rework (runtime v2) approved by the user 2026-10-03, merged into main 2026-10-04."
   },
   {
-   "label": "World props batch 1",
-   "kind": "phase",
-   "line": 54,
-   "note": "Ruins and nature fillers (2026-10-02): verified with prop stage size check factor 0.99-1.01, real-game site and group surveys on seeds 1-3, stage captures per biome and cover checks."
-  },
-  {
-   "label": "Ruin gate passage free and legs solid",
-   "kind": "rule",
-   "line": 61,
-   "note": "In grass, desert, snow and stone the gate passage is free and its legs block (collision probe)."
-  },
-  {
-   "label": "No ground cover grows through the plaza",
-   "kind": "rule",
-   "line": 62,
-   "note": "Cover check (capture_cover_props.gd) shows no cover through the plaza in grass, desert, snow, stone, ash and swamp (0 to 1 %)."
-  },
-  {
-   "label": "Ruin rubble seated in the ground for stone biome",
-   "kind": "decision",
-   "line": 72,
-   "note": "Three rubble pieces failed the stone cover check (foot 30-45 %) and were seated; contour_seat.py --ids ruin_rubble --strict exits 0 (140 of 140 SEATED)."
-  },
-  {
-   "label": "Ruin hum loop only at the gate site",
+   "label": "Rifthollow locomotion rework done, runtime v2",
    "kind": "feature",
-   "line": 80,
-   "note": "In the real game (seed 1) the hum loop runs at the gate site and at no other site or group."
+   "line": 185,
+   "note": "Standing foot within 4 mm walking straight; 29 mm per step on diagonals (sprites rendered at 25 degrees, physics unchanged); 65 planned clips, 104 poses, runtime v2 with 2048 frames and 824 directional clips; 42 approved keyed clips bit-identical to v1."
   },
   {
-   "label": "Plaza paving gives stone gait and sounds",
-   "kind": "decision",
-   "line": 83,
-   "note": "GroundSurface.at is stone on the whole paved disc; plain gait and speed factor 1.0 on the plaza (trudge 0.85 beside it in snow and swamp), stone puff colours (2026-10-02)."
+   "label": "Exported motion data refuses a planted foot drifting more than 0.5 mm",
+   "kind": "rule",
+   "line": 196,
+   "note": "godot_export.py refuses such data; the review page checks every row for a planted foot that moves; gaits.check() refuses a pose out of the legs' reach."
   },
   {
-   "label": "Site ground search cost left for the final performance test",
-   "kind": "decision",
-   "line": 90,
-   "note": "The ground search reads a few hundred terrain cells on the main thread per site (45-110 ms under load, cached afterwards)."
-  },
-  {
-   "label": "Plants for the bare biomes",
-   "kind": "phase",
-   "line": 45,
-   "note": "Flora build passes the cover guard, existing flora sprites byte-identical, prop stage factor 1.00-1.02 for 17 models (2026-10-04)."
-  },
-  {
-   "label": "Dwarf heath at 50 % cover accepted for leafy plants",
-   "kind": "decision",
-   "line": 49,
-   "note": "Stone cover check passed 3 of 4; dwarf heath at 50 % was accepted by the user for leafy plants."
-  },
-  {
-   "label": "Bare-biome plant densities doubled, not re-run in the game",
+   "label": "Rifthollow trudging not seen in the game",
    "kind": "open_question",
-   "line": 51,
-   "note": "The four density table values doubled afterwards were not run again in the game."
+   "line": 193,
+   "note": "The snow did not load in time on the busy machine; its clips pass every plan check. The swim fix is checked by review only (deep water is parked)."
   },
   {
-   "label": "Prop stage size check",
-   "kind": "tool",
-   "line": 93,
-   "note": "capture_prop_stage.gd presets furniture and world must read factor 1 +/- 0.15, creatures the target heights (2026-09-29)."
+   "label": "No game tests until the user's Rifthollow play test",
+   "kind": "decision",
+   "line": 214,
+   "note": "User 2026-10-04: the Godot part of tools/check.py was not run after merging main; the static checks pass."
   }
  ],
  "edges": [
   {
-   "from": "Old test suites deleted 2026-09-29",
-   "to": "tools/check.py lean suite",
-   "relation": "supersedes",
-   "confidence": "INFERRED",
-   "line": 10
-  },
-  {
-   "from": "tools/check.py lean suite",
+   "from": "tools/check.py scope after the 2026-09-29 test deletion",
    "to": "code:tools/check.py",
-   "relation": "implements",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 10
+   "line": 11
   },
   {
-   "from": "tools/check.py lean suite",
+   "from": "tools/check.py scope after the 2026-09-29 test deletion",
    "to": "code:game/tests/test_terrain_v6.gd",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 12
   },
   {
-   "from": "tools/check.py lean suite",
+   "from": "tools/check.py scope after the 2026-09-29 test deletion",
    "to": "Phase A4.7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 10
-  },
-  {
-   "from": "Phase A4.5",
-   "to": "code:game/tests/capture_a45_review.gd",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 3
   },
   {
    "from": "Phase A4.7",
@@ -210,160 +142,6 @@
    "line": 44
   },
   {
-   "from": "Performance deferred to one final test before the alpha release",
-   "to": "doc:Documentation/progress/performance.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 116
-  },
-  {
-   "from": "Performance deferred to one final test before the alpha release",
-   "to": "Phase A4.7",
-   "relation": "rationale_for",
-   "confidence": "INFERRED",
-   "line": 98
-  },
-  {
-   "from": "Site ground search cost left for the final performance test",
-   "to": "Performance deferred to one final test before the alpha release",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 90
-  },
-  {
-   "from": "World start deadline 10 s",
-   "to": "Performance deferred to one final test before the alpha release",
-   "relation": "conceptually_related_to",
-   "confidence": "INFERRED",
-   "line": 28
-  },
-  {
-   "from": "Locomotion rework",
-   "to": "Moosling",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 137
-  },
-  {
-   "from": "No planted foot slides in any clip",
-   "to": "Locomotion rework",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 139
-  },
-  {
-   "from": "Gaiathyr phase 1",
-   "to": "Gaiathyr",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 159
-  },
-  {
-   "from": "Gaiathyr phase 2",
-   "to": "Gaiathyr",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 182
-  },
-  {
-   "from": "Gaiathyr phase 2",
-   "to": "Gaiathyr phase 1",
-   "relation": "requires",
-   "confidence": "INFERRED",
-   "line": 182
-  },
-  {
-   "from": "Gaiathyr phase 2",
-   "to": "class:AncientActor",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 182
-  },
-  {
-   "from": "No planted foot slides in any clip",
-   "to": "Gaiathyr phase 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 160
-  },
-  {
-   "from": "Approved characters stay identical after shared tool changes",
-   "to": "Sylvaroth",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 165
-  },
-  {
-   "from": "Approved characters stay identical after shared tool changes",
-   "to": "Moosling",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 169
-  },
-  {
-   "from": "Approved characters stay identical after shared tool changes",
-   "to": "Gaiathyr phase 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 165
-  },
-  {
-   "from": "Sonnet code review of every work package",
-   "to": "Gaiathyr phase 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 171
-  },
-  {
-   "from": "Sonnet code review of every work package",
-   "to": "World props batch 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 76
-  },
-  {
-   "from": "Ruin gate passage free and legs solid",
-   "to": "World props batch 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 61
-  },
-  {
-   "from": "No ground cover grows through the plaza",
-   "to": "World props batch 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 62
-  },
-  {
-   "from": "Ruin rubble seated in the ground for stone biome",
-   "to": "World props batch 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 72
-  },
-  {
-   "from": "Ruin hum loop only at the gate site",
-   "to": "World props batch 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 80
-  },
-  {
-   "from": "Plaza paving gives stone gait and sounds",
-   "to": "class:GroundSurface",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 84
-  },
-  {
-   "from": "Plaza paving gives stone gait and sounds",
-   "to": "World props batch 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 83
-  },
-  {
    "from": "Plants for the bare biomes",
    "to": "doc:Documentation/progress/bare-biome-plants.md",
    "relation": "references",
@@ -371,25 +149,116 @@
    "line": 53
   },
   {
-   "from": "Dwarf heath at 50 % cover accepted for leafy plants",
-   "to": "Plants for the bare biomes",
-   "relation": "part_of",
+   "from": "Stone plaza step surface check",
+   "to": "class:GroundSurface",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 49
+   "line": 84
   },
   {
-   "from": "Bare-biome plant densities doubled, not re-run in the game",
-   "to": "Plants for the bare biomes",
+   "from": "Stone plaza step surface check",
+   "to": "World props batch 1: ruins and nature fillers",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 51
+   "line": 83
   },
   {
-   "from": "Prop stage size check",
-   "to": "World props batch 1",
+   "from": "Performance deferred to the final test before the alpha release",
+   "to": "doc:Documentation/progress/performance.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 116
+  },
+  {
+   "from": "Performance deferred to the final test before the alpha release",
+   "to": "Phase A4.7",
+   "relation": "rationale_for",
+   "confidence": "INFERRED",
+   "line": 98
+  },
+  {
+   "from": "Terrain job queue fix: evicted chunks drop their waiting jobs",
+   "to": "Phase A4.7",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 117
+  },
+  {
+   "from": "Locomotion rework validation: planner self-check and motion data",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 138
+  },
+  {
+   "from": "Locomotion rework validation: planner self-check and motion data",
+   "to": "code:tools/check.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 156
+  },
+  {
+   "from": "Gaiathyr phase 1 validation",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 159
+  },
+  {
+   "from": "Gaiathyr phase 1 validation",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 167
+  },
+  {
+   "from": "Gaiathyr phase 1 validation",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 169
+  },
+  {
+   "from": "Gaiathyr phase 2 in its own session",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 182
+  },
+  {
+   "from": "Rifthollow locomotion rework done, runtime v2",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 185
+  },
+  {
+   "from": "Exported motion data refuses a planted foot drifting more than 0.5 mm",
+   "to": "Rifthollow locomotion rework done, runtime v2",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 196
+  },
+  {
+   "from": "Exported motion data refuses a planted foot drifting more than 0.5 mm",
+   "to": "code:tools/blender_pixel/godot_export.py",
    "relation": "references",
    "confidence": "INFERRED",
-   "line": 55
+   "line": 196
+  },
+  {
+   "from": "Rifthollow trudging not seen in the game",
+   "to": "Rifthollow locomotion rework done, runtime v2",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 193
+  },
+  {
+   "from": "No game tests until the user's Rifthollow play test",
+   "to": "code:tools/check.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 213
   }
  ]
 }

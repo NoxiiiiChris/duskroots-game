@@ -1,144 +1,156 @@
 {
  "source": "AGENTS.md",
- "sha256": "d4c448dc6e168731721ea96edcc8a5875ad9a00c2d6682638c7765cea02ee488",
- "summary": "Binding project guidance: roadmap, Blender pixel pipeline, facing, locomotion and world contact rules, integration gates, engineering rules and the post-processing decision.",
+ "sha256": "e7a7a171deaca97cf5e9f8a0b798488220ccc0115d0f52a8835be01fbe3f6dc7",
+ "summary": "Project guidance for agents: binding roadmap, the Blender pixel pipeline as the only character path, facing, locomotion and world contact rules, integration gates and engineering rules.",
  "nodes": [
   {
-   "label": "Binding roadmap alpha-plan",
-   "kind": "decision",
+   "label": "Binding product plan: the roadmap",
+   "kind": "rule",
    "line": 5,
-   "note": "The roadmap Documentation/alpha-plan.md is the binding product plan (restructured 2026-09-30); generated from roadmap.json by build_roadmap.py, never edited by hand; open points are asked, not decided."
+   "note": "Documentation/alpha-plan.md is the binding plan (restructured with the user 2026-09-30), generated from roadmap.json, never edited by hand; open points are asked, not decided."
   },
   {
-   "label": "Sprite-driven spatial 2.5D presentation",
+   "label": "Sprite-driven 2.5D presentation architecture",
    "kind": "decision",
    "line": 9,
-   "note": "Duskroots targets 2D-sprite-driven spatial 2.5D presentation (accepted 2026-09-20 as a documentation decision, not runtime or asset implementation)."
+   "note": "Duskroots targets 2D-sprite-driven spatial 2.5D presentation (binding presentation decision 2026-09-20); an accepted documentation decision, not runtime or asset implementation."
   },
   {
    "label": "Blender pixel pipeline",
    "kind": "tool",
    "line": 13,
-   "note": "The only character and asset production path (binding 2026-09-24); tools in tools/blender_pixel/; the old PixelLab, Asset Lab, Sprite-Fusion and animation_pipeline paths are archived."
+   "note": "Canonical pipeline for characters and assets; tools in tools/blender_pixel/, brief in docs/pipeline/."
+  },
+  {
+   "label": "Blender pixel pipeline is the only character and asset production path",
+   "kind": "rule",
+   "line": 13,
+   "note": "Binding 2026-09-24. The old duskroot_default player and the old pipelines (PixelLab, Asset Lab generation, Sprite-Fusion, tools/animation_pipeline) are archived."
   },
   {
    "label": "Rifthollow",
    "kind": "entity",
    "line": 13,
-   "note": "The binding player character, built with the Blender pixel pipeline; runtime game/assets/runtime/characters/rifthollow/v1/."
+   "note": "The binding player character; master rifthollow_master.blend, runtime game/assets/runtime/characters/rifthollow/v2/, exported by tools/blender_pixel/godot_export.py."
   },
   {
-   "label": "Moosling",
-   "kind": "entity",
-   "line": 15,
-   "note": "Blender-rebuilt creature using OctantFacing; runtime v4 since the locomotion rework."
+   "label": "Individual frame count per animation",
+   "kind": "rule",
+   "line": 13,
+   "note": "Choose and document a frame count per animation from its motion phases; explicit user counts win."
   },
   {
-   "label": "Slime",
-   "kind": "entity",
+   "label": "OctantFacing for the player and Blender-rebuilt creatures",
+   "kind": "rule",
    "line": 15,
-   "note": "Slime v3, Blender-rebuilt creature using OctantFacing (slime_motion.gd)."
+   "note": "Player and all Blender-rebuilt creatures (Slime v3, Moosling, Fadenfuchs) face eight directions with hysteresis near octant boundaries (amended 2026-09-24, confirmed 2026-09-28)."
   },
   {
-   "label": "Fadenfuchs",
-   "kind": "entity",
+   "label": "CardinalFacing for actors not yet rebuilt",
+   "kind": "rule",
    "line": 15,
-   "note": "Blender-rebuilt fox using OctantFacing (fadenfuchs.gd), confirmed 2026-09-28."
-  },
-  {
-   "label": "Eight-direction facing for player and Blender-rebuilt creatures",
-   "kind": "decision",
-   "line": 15,
-   "note": "Amended 2026-09-24: player and all Blender-rebuilt creatures face eight directions (OctantFacing, hysteresis near octant boundaries); not-yet-rebuilt actors keep four-direction CardinalFacing, which also owns camera yaw."
+   "note": "Directional actors not yet rebuilt through the Blender pipeline keep four-direction facing; CardinalFacing also owns the camera yaw and the world/screen conversion."
   },
   {
    "label": "Locomotion quality rule",
    "kind": "rule",
    "line": 17,
-   "note": "Binding, user 2026-10-01: everything that walks moves at the 100 ms beat, gaits as functions of time, start/stop transitions, step-wise turns, exported feet_m/travel_m, planted feet with per-foot ground contact. Reference: Sylvaroth."
+   "note": "Binding 2026-10-01: every walking Ancient, mob and player character moves at the world's 100 ms beat, with gaits as functions of time, start/stop transitions, stepped turns, exported feet_m/travel_m data and planted feet with per-foot ground contact."
   },
   {
    "label": "Locomotion rework package",
    "kind": "phase",
    "line": 17,
-   "note": "Brings the Rifthollow and existing mobs to the locomotion quality rule, figure by figure, each in its own session (user 2026-10-02). Done: foundation and Moosling. Open: Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime."
+   "note": "Rifthollow and existing mobs reworked figure by figure, one session each (user 2026-10-02). Done and approved: shared foundation, Moosling, Rifthollow (2026-10-03)."
   },
   {
-   "label": "Body of a mob steps on with each pose",
-   "kind": "decision",
+   "label": "Open locomotion rework figures: Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime",
+   "kind": "open_question",
    "line": 17,
-   "note": "User 2026-10-02, for all mobs: no gliding; open choices are built switchable and the losers deleted after the user's pick."
+   "note": "These figures are still to be reworked to the locomotion quality rule."
   },
   {
-   "label": "Pivot per figure is asked, not a standard",
+   "label": "Standing on one pivot per figure is asked",
+   "kind": "open_question",
+   "line": 17,
+   "note": "Whether a figure stands on one pivot in every direction (the Moosling does) is asked per figure (user 2026-10-02)."
+  },
+  {
+   "label": "Mobs step on with each pose, open choices built switchable",
    "kind": "decision",
    "line": 17,
-   "note": "Whether a figure stands on one pivot in every direction is asked per figure (the Moosling does), user 2026-10-02."
+   "note": "User 2026-10-02 for all mobs: the body steps on with each pose (no gliding); open choices are built switchable and the losers deleted after the user's pick."
   },
   {
    "label": "World contact rule",
    "kind": "rule",
    "line": 19,
-   "note": "Binding, user 2026-10-01: every mob, Ancient and player character stands in the world via ActorContact, shows/sounds footfalls via Footfalls, and resolves every ability as a blow via WorldImpacts; no creature brings its own copy."
+   "note": "Binding 2026-10-01: every mob, Ancient and player character meets the world through ActorContact (body), Footfalls (strides, sound, dust, prints) and WorldImpacts (every ability is a blow); no creature brings its own copy."
   },
   {
    "label": "Mobs hold a blow while another creature stands in it",
    "kind": "rule",
    "line": 19,
-   "note": "Mobs do not strike each other on purpose; they hold the blow, then circle to a free side (BlowHold), so nobody blocks for good (user 2026-10-02)."
+   "note": "Mobs do not strike each other on purpose: they hold the blow, then circle to a free side (BlowHold), so nobody blocks for good."
   },
   {
-   "label": "Hit by anyone but the player: flinch and resume",
-   "kind": "rule",
+   "label": "A creature hit by anyone but the player flinches and resumes",
+   "kind": "decision",
    "line": 19,
-   "note": "A creature hit by anyone but the player flinches and goes on with what it was doing; only the player's blow turns it on the player (user 2026-10-02)."
+   "note": "Only the player's blow turns a creature on the player (user 2026-10-02)."
   },
   {
-   "label": "Player thrown back only by a hard blow",
-   "kind": "rule",
+   "label": "Player is thrown back only by a hard blow",
+   "kind": "decision",
    "line": 19,
-   "note": "A light blow only nudges a step beside the hurt gesture (user 2026-10-02)."
+   "note": "A light blow nudges a step beside the hurt gesture (user 2026-10-02)."
   },
   {
-   "label": "Integration gates for art",
+   "label": "No integration without technical PASS, review, evidence, hashes and backup",
    "kind": "rule",
    "line": 21,
-   "note": "Before integration: fresh technical PASS, resolved visual REVIEWs, original-size/NN/playback evidence per direction, exact hashes, authorized scope, verified dated backup outside game/. Preserve physics, movement, input; no duplicate Godot imports/UIDs; missing clips fail closed."
+   "note": "Before integration: fresh technical PASS, resolved visual REVIEWs, original-size/NN/playback evidence for every direction, exact hashes, authorized scope, verified dated backup outside game/. A changed input invalidates its review."
   },
   {
-   "label": "Never overwrite or silently migrate player saves",
+   "label": "Preserve physics, movement and input",
    "kind": "rule",
-   "line": 23,
-   "note": "Worlds the game can no longer load are listed and left untouched (user decision 2026-09-30)."
+   "line": 21,
+   "note": "Applies to every integration unless the user asks for the change."
   },
   {
-   "label": "Never overwrite approved assets in place",
+   "label": "Missing clips fail closed",
    "kind": "rule",
-   "line": 23,
-   "note": "A change to approved art is a new reviewed version with a dated backup (2026-09-30)."
+   "line": 21,
+   "note": "Strike combo, sits, turn, transitions, idles, gestures, gait, status, death, respawn and swim clips are integrated (user approvals 2026-09-30 and 2026-10-01); any missing clip still fails closed."
   },
   {
-   "label": "No global float32 transforms as world addresses",
+   "label": "Never overwrite or silently migrate saves or approved assets",
    "kind": "rule",
    "line": 23,
-   "note": "Global float32 transforms must not serve as persistent world addresses (2026-09-30)."
+   "note": "Engineering rule (2026-09-30): worlds the game can no longer load are listed and left untouched; a change to approved art is a new reviewed version with a dated backup."
   },
   {
-   "label": "Never reroll overworld topology or active dungeon run",
+   "label": "No global float32 transforms as persistent world addresses",
    "kind": "rule",
    "line": 23,
-   "note": "Not during streaming, revisit, reconnect or save/load (2026-09-30)."
+   "note": "Engineering rule carried over from the archived clean-world plan (2026-09-30)."
+  },
+  {
+   "label": "Never reroll overworld topology or an active dungeon run",
+   "kind": "rule",
+   "line": 23,
+   "note": "Not during streaming, revisit, reconnect or save/load (engineering rule, 2026-09-30)."
   },
   {
    "label": "No screen filter until rebuilt as post-processing",
    "kind": "decision",
    "line": 25,
-   "note": "The Duskroot full-frame filter is removed completely (user 2026-09-26); to be rebuilt later as proper post-processing, never as a UI overlay."
+   "note": "User decision 2026-09-26: the Duskroot full-frame filter (post_process.gd, dr_post_duskroot.gdshader) is removed completely; to be rebuilt later as proper post-processing, never as a UI overlay."
   }
  ],
  "edges": [
   {
-   "from": "Binding roadmap alpha-plan",
+   "from": "Binding product plan: the roadmap",
    "to": "doc:Documentation/alpha-plan.md",
    "relation": "references",
    "confidence": "EXTRACTED",
@@ -146,17 +158,38 @@
   },
   {
    "from": "code:tools/roadmap/build_roadmap.py",
-   "to": "Binding roadmap alpha-plan",
+   "to": "Binding product plan: the roadmap",
    "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 5
   },
   {
-   "from": "Sprite-driven spatial 2.5D presentation",
+   "from": "Sprite-driven 2.5D presentation architecture",
    "to": "doc:Documentation/architecture.md",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 9
+  },
+  {
+   "from": "Sprite-driven 2.5D presentation architecture",
+   "to": "doc:Documentation/domains/art-and-presentation/decisions.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "Blender pixel pipeline is the only character and asset production path",
+   "to": "Blender pixel pipeline",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Blender pixel pipeline",
+   "to": "doc:docs/pipeline/DUSKROOT_BLENDER_PIXEL_PIPELINE.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
   },
   {
    "from": "Blender pixel pipeline",
@@ -168,7 +201,7 @@
   {
    "from": "code:tools/blender_pixel/godot_export.py",
    "to": "Blender pixel pipeline",
-   "relation": "implements",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 13
   },
@@ -180,67 +213,25 @@
    "line": 13
   },
   {
-   "from": "Moosling",
-   "to": "class:Moosling",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 15
-  },
-  {
-   "from": "Slime",
-   "to": "class:SlimeMotion",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 15
-  },
-  {
-   "from": "Fadenfuchs",
-   "to": "class:Fadenfuchs",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 15
-  },
-  {
    "from": "class:OctantFacing",
-   "to": "Eight-direction facing for player and Blender-rebuilt creatures",
+   "to": "OctantFacing for the player and Blender-rebuilt creatures",
    "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 15
   },
   {
-   "from": "Eight-direction facing for player and Blender-rebuilt creatures",
-   "to": "class:CardinalFacing",
-   "relation": "references",
+   "from": "class:CardinalFacing",
+   "to": "CardinalFacing for actors not yet rebuilt",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 15
   },
   {
-   "from": "Eight-direction facing for player and Blender-rebuilt creatures",
-   "to": "Moosling",
+   "from": "OctantFacing for the player and Blender-rebuilt creatures",
+   "to": "Rifthollow",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 15
-  },
-  {
-   "from": "Eight-direction facing for player and Blender-rebuilt creatures",
-   "to": "Slime",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 15
-  },
-  {
-   "from": "Eight-direction facing for player and Blender-rebuilt creatures",
-   "to": "Fadenfuchs",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 15
-  },
-  {
-   "from": "Locomotion quality rule",
-   "to": "code:tools/blender_pixel/creature_motion.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 17
   },
   {
    "from": "class:ActorFeet",
@@ -257,58 +248,16 @@
    "line": 17
   },
   {
-   "from": "Locomotion quality rule",
-   "to": "doc:docs/pipeline/README.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 17
-  },
-  {
-   "from": "Locomotion quality rule",
-   "to": "World contact rule",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 17
-  },
-  {
-   "from": "Locomotion rework package",
+   "from": "code:tools/blender_pixel/creature_motion.py",
    "to": "Locomotion quality rule",
    "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 17
   },
   {
-   "from": "Locomotion rework package",
-   "to": "Rifthollow",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 17
-  },
-  {
-   "from": "Locomotion rework package",
-   "to": "Moosling",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 17
-  },
-  {
-   "from": "Locomotion rework package",
-   "to": "Fadenfuchs",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 17
-  },
-  {
-   "from": "Locomotion rework package",
-   "to": "Slime",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 17
-  },
-  {
-   "from": "Locomotion rework package",
-   "to": "code:tools/blender_pixel/creature_gait.py",
-   "relation": "references",
+   "from": "code:tools/blender_pixel/creature_gait.py",
+   "to": "Locomotion rework package",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 17
   },
@@ -327,23 +276,37 @@
    "line": 17
   },
   {
-   "from": "Body of a mob steps on with each pose",
+   "from": "class:PlayerStride",
+   "to": "Locomotion rework package",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Locomotion quality rule",
+   "to": "Locomotion rework package",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Open locomotion rework figures: Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime",
    "to": "Locomotion rework package",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 17
   },
   {
-   "from": "Pivot per figure is asked, not a standard",
+   "from": "Standing on one pivot per figure is asked",
    "to": "Locomotion rework package",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 17
   },
   {
-   "from": "Pivot per figure is asked, not a standard",
-   "to": "Moosling",
-   "relation": "references",
+   "from": "Mobs step on with each pose, open choices built switchable",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 17
   },
@@ -369,9 +332,9 @@
    "line": 19
   },
   {
-   "from": "World contact rule",
-   "to": "doc:Documentation/plan/creatures.md",
-   "relation": "references",
+   "from": "class:BlowHold",
+   "to": "Mobs hold a blow while another creature stands in it",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 19
   },
@@ -383,46 +346,32 @@
    "line": 19
   },
   {
-   "from": "class:BlowHold",
-   "to": "Mobs hold a blow while another creature stands in it",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 19
-  },
-  {
-   "from": "Hit by anyone but the player: flinch and resume",
+   "from": "A creature hit by anyone but the player flinches and resumes",
    "to": "World contact rule",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 19
   },
   {
-   "from": "Player thrown back only by a hard blow",
+   "from": "Player is thrown back only by a hard blow",
    "to": "World contact rule",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 19
   },
   {
-   "from": "Integration gates for art",
-   "to": "Rifthollow",
+   "from": "World contact rule",
+   "to": "doc:Documentation/plan/creatures.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 21
+   "line": 19
   },
   {
-   "from": "Integration gates for art",
-   "to": "doc:docs/pipeline/README.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 21
-  },
-  {
-   "from": "Never overwrite approved assets in place",
-   "to": "Integration gates for art",
-   "relation": "conceptually_related_to",
+   "from": "Missing clips fail closed",
+   "to": "No integration without technical PASS, review, evidence, hashes and backup",
+   "relation": "part_of",
    "confidence": "INFERRED",
-   "line": 23
+   "line": 21
   },
   {
    "from": "No screen filter until rebuilt as post-processing",

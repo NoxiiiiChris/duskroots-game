@@ -35039,7 +35039,7 @@
       "normal_texture": "res://assets/runtime/world/props/flora/flora_cactus_column_r1_sand_n.png",
       "depth_strength": 1.0,
       "depth_m": 0.695,
-      "depth_origin_m": 0.571
+      "depth_origin_m": 0.57
     },
     {
       "id": "flora_cactus_column_r2_sand",
@@ -35126,7 +35126,7 @@
       "glow_mask": "res://assets/runtime/world/props/flora/flora_desert_flower_r0_sand_glow.png",
       "glow_strength": 0.15,
       "depth_m": 0.448,
-      "depth_origin_m": 0.358
+      "depth_origin_m": 0.356
     },
     {
       "id": "flora_desert_flower_r1_sand",
@@ -35151,7 +35151,7 @@
       "glow_mask": "res://assets/runtime/world/props/flora/flora_desert_flower_r1_sand_glow.png",
       "glow_strength": 0.15,
       "depth_m": 0.412,
-      "depth_origin_m": 0.318
+      "depth_origin_m": 0.324
     },
     {
       "id": "flora_desert_flower_r2_sand",
@@ -35160,7 +35160,7 @@
       "texture": "res://assets/runtime/world/props/flora/flora_desert_flower_r2_sand.png",
       "anchor_px": [
         7.1,
-        13.1
+        13.0
       ],
       "world_height_m": 0.583,
       "collision_radius_m": 0.0,
@@ -35201,7 +35201,7 @@
       "glow_mask": "res://assets/runtime/world/props/flora/flora_desert_flower_r3_sand_glow.png",
       "glow_strength": 0.15,
       "depth_m": 0.402,
-      "depth_origin_m": 0.351
+      "depth_origin_m": 0.354
     },
     {
       "id": "flora_dwarf_heath_r0",
@@ -35886,7 +35886,7 @@
       "texture": "res://assets/runtime/world/props/flora/flora_fireweed_r0_ash.png",
       "anchor_px": [
         8.3,
-        17.3
+        17.2
       ],
       "world_height_m": 0.792,
       "collision_radius_m": 0.0,
@@ -35923,7 +35923,7 @@
       "normal_texture": "res://assets/runtime/world/props/flora/flora_fireweed_r1_ash_n.png",
       "depth_strength": 1.0,
       "depth_m": 0.705,
-      "depth_origin_m": 0.492
+      "depth_origin_m": 0.495
     },
     {
       "id": "flora_fireweed_r2_ash",
@@ -37544,7 +37544,7 @@
       "normal_texture": "res://assets/runtime/world/props/flora/flora_seed_stalks_r0_snow_n.png",
       "depth_strength": 1.0,
       "depth_m": 0.836,
-      "depth_origin_m": 0.67
+      "depth_origin_m": 0.668
     },
     {
       "id": "flora_seed_stalks_r1_snow",
@@ -37566,8 +37566,8 @@
       "mirror": false,
       "normal_texture": "res://assets/runtime/world/props/flora/flora_seed_stalks_r1_snow_n.png",
       "depth_strength": 1.0,
-      "depth_m": 0.887,
-      "depth_origin_m": 0.679
+      "depth_m": 0.886,
+      "depth_origin_m": 0.68
     },
     {
       "id": "flora_seed_stalks_r2_snow",
@@ -37589,8 +37589,8 @@
       "mirror": false,
       "normal_texture": "res://assets/runtime/world/props/flora/flora_seed_stalks_r2_snow_n.png",
       "depth_strength": 1.0,
-      "depth_m": 1.052,
-      "depth_origin_m": 0.758
+      "depth_m": 1.056,
+      "depth_origin_m": 0.753
     },
     {
       "id": "flora_seed_stalks_r3_snow",
@@ -37613,7 +37613,7 @@
       "normal_texture": "res://assets/runtime/world/props/flora/flora_seed_stalks_r3_snow_n.png",
       "depth_strength": 1.0,
       "depth_m": 0.941,
-      "depth_origin_m": 0.71
+      "depth_origin_m": 0.711
     },
     {
       "id": "flora_snowdrop_r0_snow",
@@ -37635,7 +37635,7 @@
       "mirror": false,
       "normal_texture": "res://assets/runtime/world/props/flora/flora_snowdrop_r0_snow_n.png",
       "depth_strength": 1.0,
-      "depth_m": 0.644,
+      "depth_m": 0.647,
       "depth_origin_m": 0.477
     },
     {
@@ -37658,8 +37658,8 @@
       "mirror": false,
       "normal_texture": "res://assets/runtime/world/props/flora/flora_snowdrop_r1_snow_n.png",
       "depth_strength": 1.0,
-      "depth_m": 0.716,
-      "depth_origin_m": 0.513
+      "depth_m": 0.715,
+      "depth_origin_m": 0.515
     },
     {
       "id": "flora_snowdrop_r2_snow",
@@ -37667,8 +37667,8 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/flora/flora_snowdrop_r2_snow.png",
       "anchor_px": [
-        7.7,
-        16.7
+        6.7,
+        16.6
       ],
       "world_height_m": 0.833,
       "collision_radius_m": 0.0,
@@ -37681,8 +37681,8 @@
       "mirror": false,
       "normal_texture": "res://assets/runtime/world/props/flora/flora_snowdrop_r2_snow_n.png",
       "depth_strength": 1.0,
-      "depth_m": 0.684,
-      "depth_origin_m": 0.492
+      "depth_m": 0.69,
+      "depth_origin_m": 0.495
     },
     {
       "id": "flora_snowdrop_r3_snow",
@@ -37704,8 +37704,8 @@
       "mirror": false,
       "normal_texture": "res://assets/runtime/world/props/flora/flora_snowdrop_r3_snow_n.png",
       "depth_strength": 1.0,
-      "depth_m": 0.574,
-      "depth_origin_m": 0.413
+      "depth_m": 0.573,
+      "depth_origin_m": 0.414
     },
     {
       "id": "flora_thorn_bush_r0_sand",
@@ -37727,8 +37727,8 @@
       "mirror": false,
       "normal_texture": "res://assets/runtime/world/props/flora/flora_thorn_bush_r0_sand_n.png",
       "depth_strength": 1.0,
-      "depth_m": 0.705,
-      "depth_origin_m": 0.615
+      "depth_m": 0.711,
+      "depth_origin_m": 0.611
     },
     {
       "id": "flora_thorn_bush_r1_sand",
@@ -37737,7 +37737,7 @@
       "texture": "res://assets/runtime/world/props/flora/flora_thorn_bush_r1_sand.png",
       "anchor_px": [
         14.3,
-        19.0
+        19.1
       ],
       "world_height_m": 0.875,
       "collision_radius_m": 0.0,
@@ -37750,8 +37750,8 @@
       "mirror": false,
       "normal_texture": "res://assets/runtime/world/props/flora/flora_thorn_bush_r1_sand_n.png",
       "depth_strength": 1.0,
-      "depth_m": 0.866,
-      "depth_origin_m": 0.768
+      "depth_m": 0.86,
+      "depth_origin_m": 0.77
     },
     {
       "id": "flora_thorn_bush_r2_sand",
@@ -37760,7 +37760,7 @@
       "texture": "res://assets/runtime/world/props/flora/flora_thorn_bush_r2_sand.png",
       "anchor_px": [
         12.4,
-        19.4
+        19.3
       ],
       "world_height_m": 0.917,
       "collision_radius_m": 0.0,
@@ -37773,7 +37773,7 @@
       "mirror": false,
       "normal_texture": "res://assets/runtime/world/props/flora/flora_thorn_bush_r2_sand_n.png",
       "depth_strength": 1.0,
-      "depth_m": 0.931,
+      "depth_m": 0.937,
       "depth_origin_m": 0.794
     },
     {
@@ -37782,8 +37782,8 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/flora/flora_thorn_bush_r3_sand.png",
       "anchor_px": [
-        11.9,
-        18.9
+        11.8,
+        19.1
       ],
       "world_height_m": 0.875,
       "collision_radius_m": 0.0,
@@ -37796,7 +37796,7 @@
       "mirror": false,
       "normal_texture": "res://assets/runtime/world/props/flora/flora_thorn_bush_r3_sand_n.png",
       "depth_strength": 1.0,
-      "depth_m": 0.795,
+      "depth_m": 0.785,
       "depth_origin_m": 0.697
     },
     {
@@ -37819,8 +37819,8 @@
       "mirror": false,
       "normal_texture": "res://assets/runtime/world/props/flora/flora_winterberry_r0_snow_n.png",
       "depth_strength": 1.0,
-      "depth_m": 0.821,
-      "depth_origin_m": 0.74
+      "depth_m": 0.824,
+      "depth_origin_m": 0.739
     },
     {
       "id": "flora_winterberry_r1_snow",
@@ -37828,10 +37828,10 @@
       "status": "review",
       "texture": "res://assets/runtime/world/props/flora/flora_winterberry_r1_snow.png",
       "anchor_px": [
-        10.8,
-        22.7
+        10.3,
+        22.2
       ],
-      "world_height_m": 1.042,
+      "world_height_m": 1.0,
       "collision_radius_m": 0.0,
       "layer": "cover",
       "wind": 0.6,
@@ -37842,8 +37842,8 @@
       "mirror": false,
       "normal_texture": "res://assets/runtime/world/props/flora/flora_winterberry_r1_snow_n.png",
       "depth_strength": 1.0,
-      "depth_m": 0.806,
-      "depth_origin_m": 0.704
+      "depth_m": 0.805,
+      "depth_origin_m": 0.71
     },
     {
       "id": "flora_winterberry_r2_snow",
@@ -37865,8 +37865,8 @@
       "mirror": false,
       "normal_texture": "res://assets/runtime/world/props/flora/flora_winterberry_r2_snow_n.png",
       "depth_strength": 1.0,
-      "depth_m": 0.785,
-      "depth_origin_m": 0.698
+      "depth_m": 0.786,
+      "depth_origin_m": 0.697
     },
     {
       "id": "flora_winterberry_r3_snow",
@@ -37889,7 +37889,7 @@
       "normal_texture": "res://assets/runtime/world/props/flora/flora_winterberry_r3_snow_n.png",
       "depth_strength": 1.0,
       "depth_m": 0.846,
-      "depth_origin_m": 0.761
+      "depth_origin_m": 0.76
     },
     {
       "id": "wood_bare_a_r0",

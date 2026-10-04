@@ -342,14 +342,7 @@ def build_compare() -> Path:
         anims = read_anims(vdir)
         for face in faces or {0}:
             variants[f"stil_{name}_{face}"] = {"anims": anims}
-        info = []
-        for clip, speed in (("walk", 1.9), ("run", 3.9)):
-            spec = char["animations"][clip]
-            dur = sum(spec["frame_durations_ms"]) / 1000.0
-            cycle = spec["ground_cycle_m"] * styles[name]["stride"] * 4.2 / 2.56
-            rate = min(speed / (cycle / dur), 12.0 * dur / len(spec["frame_durations_ms"]))
-            info.append(f"{'Walk' if clip == 'walk' else 'Run'} gleitet {max(0.0, 1 - rate * cycle / dur / speed) * 100:.0f} %")
-        style_labels[f"stil_{name}"] = [f"Stil: {name}", " · ".join(info)]
+        style_labels[f"stil_{name}"] = [f"Stil: {name}", ""]
         style_order.append(f"stil_{name}")
     order = style_order + order
     if active_anims:

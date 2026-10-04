@@ -6,7 +6,7 @@ A `Kit` owns the scene and the materials (a written pattern texture per
 material, or a flat colour); a `Piece` collects the geometry of one prop in
 metres (x across, y along, z up) and becomes one object with box-projected
 UVs. Stone and plant parts are small bmeshes (`hexa`, `blob`, `blade`,
-`twig`, `lathe`, `limb`, `crystal`) shaped by a seeded `random.Random`, so
+`lathe`, `limb`, `crystal`) shaped by a seeded `random.Random`, so
 every build gives the same model. `export` writes the split GLB and its
 index (size, height, triangles).
 """
@@ -134,7 +134,7 @@ class Piece:
         self._faces(v, f, mat)
 
     def add(self, part, mat: str) -> None:
-        """Takes over a part built on its own (hexa, blob, blade, twig, lathe, crystal)."""
+        """Takes over a part built on its own (hexa, blob, blade, lathe, limb, crystal)."""
         slot = self._slot(mat)
         made: dict = {}
         for face in part.faces:
@@ -278,26 +278,6 @@ def split_end(part, faces: int):
         end.faces.new([made[v] for v in face.verts])
     bmesh.ops.delete(part, geom=taken, context="FACES")
     return end
-
-
-def twig(start, end, radius: float, end_radius: float | None = None, sides: int = 4):
-    """A twig or stalk: a straight prism from `start` to `end` in any
-    direction, tapering to `end_radius`."""
-    bm = bmesh.new()
-    a, b = Vector(start), Vector(end)
-    along = (b - a).normalized()
-    across = along.orthogonal().normalized()
-    over = along.cross(across)
-    rings = []
-    for at, r in ((a, radius), (b, radius if end_radius is None else end_radius)):
-        rings.append([bm.verts.new(at + (across * math.cos(math.tau * i / sides) + over * math.sin(math.tau * i / sides)) * r)
-                      for i in range(sides)])
-    for i in range(sides):
-        j = (i + 1) % sides
-        bm.faces.new((rings[0][i], rings[0][j], rings[1][j], rings[1][i]))
-    bm.faces.new(tuple(reversed(rings[0])))
-    bm.faces.new(tuple(rings[1]))
-    return bm
 
 
 def lathe(centre, profile, sides: int = 8, ribs: float = 0.0, spin: float = 0.0):

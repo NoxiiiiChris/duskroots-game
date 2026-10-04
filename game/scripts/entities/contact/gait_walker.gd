@@ -63,6 +63,10 @@ func _init(library: Dictionary, start_facing: String) -> void:
 func resting() -> bool:
 	return phase==Phase.REST
 
+## It walks in a gait's loop (not starting, stopping, curving or turning).
+func looping() -> bool:
+	return phase==Phase.LOOP
+
 ## The pace of a gait (m/s).
 func speed_of(gait_name: String) -> float:
 	return float(runtime.gaits[gait_name].speed_mps)
@@ -123,14 +127,10 @@ func _pose_travel() -> Vector3:
 
 ## Octants from the facing to `direction`'s (negative: to the left).
 func _octants_to(direction: Vector3) -> int:
-	var names := OctantFacing.DIRECTIONS
-	var count := names.size()
-	var half := count>>1
-	return posmod(names.find(OctantFacing.from_world(direction,facing))-names.find(facing)+half,count)-half
+	return OctantFacing.steps(facing,OctantFacing.from_world(direction,facing))
 
 func _turned(octants: int) -> String:
-	var names := OctantFacing.DIRECTIONS
-	return names[posmod(names.find(facing)+octants,names.size())]
+	return OctantFacing.turned(facing,octants)
 
 func _play(clip_name: String) -> void:
 	phase = Phase.CLIP
