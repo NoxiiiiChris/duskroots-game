@@ -1,19 +1,19 @@
 {
  "source": "Project_Knowledge/project-state/03-open-work.md",
- "sha256": "26414c1cbd6c26bfc8a8564805159c096aedc712153236f2cdcba84ed831140f",
- "summary": "List of what is open right now: phases in progress, follow-ups, art/props queue, locomotion rework, known limits of the world-contact work and the Ancients.",
+ "sha256": "7f4b768962c5c3fbb9af1569e0b05fa07bde808e9cda29ba9c9e831bcf8aa3e7",
+ "summary": "List of what is open right now (2026-10-03/04): active and next phases, follow-ups per track, locomotion rework and world-contact known limits, Gaiathyr phase 2.",
  "nodes": [
   {
    "label": "Phase A4.8",
    "kind": "phase",
    "line": 8,
-   "note": "Depth, water and caves, in progress; cave mockup questions open."
+   "note": "Depth, water and caves: in progress; cave mockup questions open."
   },
   {
    "label": "Cave mockup questions",
    "kind": "open_question",
    "line": 9,
-   "note": "Open for A4.8 caves."
+   "note": "Open questions about the cave mockups in phase A4.8."
   },
   {
    "label": "Phase A4.9",
@@ -42,7 +42,7 @@
   {
    "label": "Phase A7",
    "kind": "phase",
-   "line": 20,
+   "line": 21,
    "note": "Creatures."
   },
   {
@@ -64,190 +64,261 @@
    "note": "Closed Playtest (Spring 2027), followed by the final performance test and the alpha release."
   },
   {
-   "label": "Final performance test",
-   "kind": "rule",
-   "line": 120,
-   "note": "Deferred to the test between the closed Playtest and the alpha release; findings collected in Documentation/progress/performance.md."
+   "label": "Final performance test before the alpha release",
+   "kind": "decision",
+   "line": 129,
+   "note": "Performance is deferred to one test between the closed Playtest and the alpha release; findings are collected in Documentation/progress/performance.md."
   },
   {
    "label": "World props batch 1: ruins and nature fillers",
-   "kind": "phase",
+   "kind": "feature",
    "line": 11,
-   "note": "In main since 2026-10-02; stone steps on the plaza done with stone dust and no trudging on paving in snow and swamp (user 2026-10-02)."
+   "note": "In main since 2026-10-02; stone steps on the plaza done 2026-10-02 with stone dust and no trudging on the paving in snow and swamp (user 2026-10-02)."
   },
   {
-   "label": "Recolour the existing rocks to the ruins' stone",
+   "label": "Recolour existing rocks to the ruins' stone",
    "kind": "open_question",
-   "line": 12,
-   "note": "Follow-up, not started, mockup first, in the cover and props queue."
+   "line": 13,
+   "note": "Follow-up, not started: mockup first, in the cover and props queue."
   },
   {
    "label": "Plants for the bare biomes",
-   "kind": "phase",
+   "kind": "feature",
    "line": 16,
-   "note": "In main since 2026-10-04."
+   "note": "In main since 2026-10-04 (stone, snow, desert, ash)."
   },
   {
-   "label": "Replace the plants' twig by one limb part in model_kit.py",
+   "label": "Bare-biome plants follow-ups: limb part, plant rustle, ember crackle",
    "kind": "open_question",
    "line": 17,
-   "note": "Follow-up, not started; re-renders the plants."
+   "note": "Not started: one limb part in model_kit.py to replace the plants' straight twig (re-renders them), the plant rustle and the ember crackle (sound backlog)."
   },
   {
-   "label": "Plant rustle and ember crackle sounds",
-   "kind": "open_question",
-   "line": 18,
-   "note": "Open in the sound backlog."
-  },
-  {
-   "label": "Basalt and slag props for A4.9",
-   "kind": "open_question",
-   "line": 25,
-   "note": "Mockups next (user 2026-10-03)."
-  },
-  {
-   "label": "Tree rework and woodland set",
-   "kind": "asset",
-   "line": 32,
-   "note": "Ten trees re-rendered with a new crown look and a 17-model woodland set (three turns each, never mirrored) in main since 2026-10-02; remaining GLB trees stay unturned because their models have a front only."
-  },
-  {
-   "label": "Forest groves dormant until the A4.8 merge",
-   "kind": "decision",
+   "label": "Forest composition: groves with clearings",
+   "kind": "feature",
    "line": 44,
-   "note": "In main since 2026-10-03; trees stand in groves with clearings, active only in new worlds (GENERATOR_VERSION 4 or higher); density stays as in the mockup and is looked at again once A4.8 is in."
+   "note": "In main since 2026-10-03: trees stand in groves with clearings, per biome decided by the user on mockups, one main species per stand; active only in new worlds (GENERATOR_VERSION >= 4), dormant until A4.8 is merged."
   },
   {
-   "label": "bp_rock_05_bare cover check re-run",
-   "kind": "open_question",
-   "line": 30,
-   "note": "Measured 0 % foot, probably a measuring fault; awaits a single re-run the user has not released."
+   "label": "Groves density stays as in the mockup, looked at again after A4.8",
+   "kind": "decision",
+   "line": 48,
+   "note": "User 2026-10-03."
   },
   {
-   "label": "Ground-cover work: ash-field cover and ground_cover.gd split",
+   "label": "Woodland set: 17 self-modelled tree models with three turns each",
+   "kind": "asset",
+   "line": 35,
+   "note": "In main since 2026-10-02; turns 0, 120, 240 degrees, never mirrored (user 2026-10-02); 51 sprites wood_*; replaced bp_tree_05, 15, 16 and bp_bush_44."
+  },
+  {
+   "label": "Remaining GLB trees stay unturned",
+   "kind": "decision",
+   "line": 43,
+   "note": "User 2026-10-02: their models have a front only."
+  },
+  {
+   "label": "Basalt and slag props: mockups next",
    "kind": "open_question",
    "line": 52,
-   "note": "Ash-field cover belongs to A4.9; the ground_cover.gd split and the magic cover check are open."
+   "note": "User 2026-10-03: mockups next; belongs to A4.9."
+  },
+  {
+   "label": "Open tree and prop checks: in-world grove look, berry bush cover check, bp_rock_05_bare re-run",
+   "kind": "open_question",
+   "line": 49,
+   "note": "Starts not released; also open: the rock recolour mockup, the ground_cover.gd split and the magic cover check."
+  },
+  {
+   "label": "Ash fields' crystal rocks take the flame element with the next reviewed rock build",
+   "kind": "decision",
+   "line": 55,
+   "note": "BIOME_FORCE carries it since the world props merge."
   },
   {
    "label": "Replace remaining tile-pack assets with own art before A9",
    "kind": "decision",
-   "line": 57,
-   "note": "Listed under the props and world art track."
+   "line": 58
+  },
+  {
+   "label": "Ash-field ground cover",
+   "kind": "phase",
+   "line": 59,
+   "note": "Ground cover track item, scheduled in A4.9."
   },
   {
    "label": "Creatures and animation open items",
    "kind": "open_question",
    "line": 60,
-   "note": "Gamepad binding for the wave emote (key V today, later an emote wheel), whether a sleep clip comes, the creature re-render for A7."
+   "note": "Gamepad binding for the wave emote (key V today; later an emote wheel), whether a sleep clip comes (the dead sleeping state was removed), the creature re-render for A7."
   },
   {
    "label": "Audio check at every phase end",
    "kind": "rule",
    "line": 63,
-   "note": "Open sound questions for the blows of the world-contact work: prop rustle, earth-break sound, body thud, lava sizzle; more music from the user."
+   "note": "Open sound questions of the world-contact work: prop rustle when props rock, earth-break sound for a dent, body thud for a thrown creature's landing, lava sizzle for sparks; see the sound backlog."
   },
   {
-   "label": "Ancients order: Gaiathyr phase 2 next",
-   "kind": "phase",
+   "label": "Ancients are produced one after another",
+   "kind": "decision",
    "line": 67,
-   "note": "Sylvaroth complete, TikTok clips 05 and 06 delivered; Gaiathyr phase 1 approved 2026-10-03 and in main; phase 2 (runtime export, AncientActor on the test stage, ground contact, blows with test values, sounds) next; Nerevyth handover after; other Ancients follow."
+   "note": "Sylvaroth complete (TikTok clips 05 and 06 delivered, merged 2026-10-02); Gaiathyr phase 1 approved 2026-10-03; the other six Ancients follow one after another."
   },
   {
-   "label": "Promo clip 03 waits for capture release",
+   "label": "TikTok clip 03 waits for the user's capture release",
    "kind": "open_question",
-   "line": 72,
-   "note": "Waits for the user's capture release."
+   "line": 72
   },
   {
-   "label": "World contact and locomotion quality work",
+   "label": "World contact work packages WP1 to WP3",
    "kind": "phase",
    "line": 73,
-   "note": "WP1 Sylvaroth locomotion, WP2 shared mob world contact (ActorContact), WP3 abilities as blows (WorldImpacts) are merged into main 2026-10-02; locomotion rework runs figure by figure."
+   "note": "Branch feature/actor-world-contact, all three merged into main 2026-10-02: WP1 Sylvaroth locomotion, WP2 shared mob world contact (ActorContact), WP3 abilities as blows (WorldImpacts)."
   },
   {
-   "label": "Locomotion rework order",
+   "label": "Locomotion quality rule",
+   "kind": "rule",
+   "line": 98,
+   "note": "Every future mob, character and Ancient is built to the locomotion quality rule and the world contact rule from its first version (creatures.md section 8.2)."
+  },
+  {
+   "label": "Locomotion rework figure by figure, each in its own session",
    "kind": "decision",
-   "line": 83,
-   "note": "Foundation and Moosling done 2026-10-02; open in this order: Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime; per figure the user is asked how the rule reads for it."
-  },
-  {
-   "label": "Rifthollow",
-   "kind": "entity",
-   "line": 84,
-   "note": "First open figure of the locomotion rework."
+   "line": 80,
+   "note": "User 2026-10-02: each figure in its own session with its own questions, review and approval; foundation and Moosling done 2026-10-02."
   },
   {
    "label": "Moosling",
    "kind": "entity",
    "line": 83,
-   "note": "Reworked and approved 2026-10-02."
+   "note": "Locomotion rework done and approved 2026-10-02."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 84,
+   "note": "Locomotion rework done, approved 2026-10-03, merged into main 2026-10-04."
+  },
+  {
+   "label": "No game tests before the user releases the Rifthollow play test",
+   "kind": "decision",
+   "line": 86,
+   "note": "User 2026-10-04; still to see in the play test: trudging on snow and the swim gait's rest after the code review's fix."
+  },
+  {
+   "label": "Locomotion rework order: Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime",
+   "kind": "open_question",
+   "line": 88,
+   "note": "Open, in this order; Fadenfuchs next in a fresh session; per figure the user is asked how the rule reads for it."
   },
   {
    "label": "Fadenfuchs",
    "kind": "entity",
-   "line": 84,
-   "note": "Open figure of the locomotion rework."
+   "line": 88,
+   "note": "Next in the locomotion rework."
   },
   {
    "label": "Kiesel-Molch",
    "kind": "entity",
-   "line": 84,
-   "note": "Open figure of the locomotion rework."
+   "line": 88
   },
   {
    "label": "Glutkäfer",
    "kind": "entity",
-   "line": 84,
-   "note": "Open figure of the locomotion rework."
+   "line": 89
   },
   {
    "label": "Eisschnepfe",
    "kind": "entity",
-   "line": 84,
-   "note": "Open figure of the locomotion rework."
+   "line": 89
   },
   {
    "label": "Slime",
    "kind": "entity",
-   "line": 84,
-   "note": "Open figure of the locomotion rework."
+   "line": 89
+  },
+  {
+   "label": "Locomotion rework known limits",
+   "kind": "open_question",
+   "line": 90,
+   "note": "A gait pair without its own change clip goes through stop and start; a way under about 30 degrees off the facing does not curve; unreworked mobs keep their per-direction pivot; Rifthollow: trudging not seen in game, a standing foot moves 29 mm per step on diagonals, no true walk at 1.9 m/s."
+  },
+  {
+   "label": "WP2 known limits: ponds, MobFooting headroom, mob-mob collision",
+   "kind": "open_question",
+   "line": 101,
+   "note": "Ponds slow a body but do not count as water for the splash; Moosling and Fadenfuchs cannot burn; MobFooting.HEADROOM (1.0 m) assumes mobs no taller than the large slime; mobs do not collide with each other; mobs without jump clips hop with their walk clip."
+  },
+  {
+   "label": "WP3 known limits: no fight-back, no knockback clip, no ripple shader",
+   "kind": "open_question",
+   "line": 106,
+   "note": "A creature hurt by another does not fight back (offered 2026-10-02, not chosen); circle blows next to a bystander find no free side; slag puddle affects only the player; no knockback clip for mobs; no water ripple shader for blows; Sylvaroth's blow numbers are test values."
+  },
+  {
+   "label": "Other open locomotion points: 45 degree snap, charge clips, Sylvaroth beats, CameraTremor settings",
+   "kind": "open_question",
+   "line": 115,
+   "note": "A 45 degree facing snap at a walk's start (no 45 degree turn clip yet); charge has no start or stop clips; Sylvaroth's idle, emerge and attacks keep their slower beats (user decides later); CameraTremor has no settings entry yet (accessibility)."
   },
   {
    "label": "Gaiathyr",
    "kind": "entity",
-   "line": 111,
-   "note": "Second Ancient; phase 2 in its own session next."
+   "line": 120,
+   "note": "Second Ancient; phase 1 approved 2026-10-03 and in main, not in the game yet."
   },
   {
-   "label": "Sylvaroth",
+   "label": "Gaiathyr phase 2 in its own session",
+   "kind": "phase",
+   "line": 122,
+   "note": "Runtime export, AncientActor on the test stage, ground contact, blows with test values, sounds (asked, then generated); after it the documentation and the handover of Nerevyth."
+  },
+  {
+   "label": "Nerevyth",
    "kind": "entity",
-   "line": 67,
-   "note": "First Ancient; complete."
+   "line": 124,
+   "note": "The next Ancient after Gaiathyr."
   },
   {
-   "label": "Mob world-contact known limits",
+   "label": "Carried over from A4.7: material warm-up at world start, starter reachability for A7",
    "kind": "open_question",
-   "line": 92,
-   "note": "Ponds slow but do not splash; Moosling and Fadenfuchs cannot burn; MobFooting.HEADROOM (1.0 m) assumes mobs no taller than the large slime; mobs do not collide with each other; mobs without jump clips hop with their walk clip."
+   "line": 126,
+   "note": "Not decided."
   },
   {
-   "label": "Blow known limits",
-   "kind": "open_question",
-   "line": 96,
-   "note": "A creature hurt by another creature does not fight back (offered 2026-10-02, not chosen); no free side for circle blows beside a bystander; no knockback clip for mobs; water has no ripple shader; Sylvaroth's blow numbers are test values."
+   "label": "ActorContact",
+   "kind": "system",
+   "line": 75
   },
   {
-   "label": "Locomotion known limits",
-   "kind": "open_question",
-   "line": 105,
-   "note": "45 degree facing snap at a walk's start, charge has no start or stop clips, Sylvaroth keeps approved slower beats (user decides later), CameraTremor has no settings entry yet (accessibility)."
+   "label": "WorldImpacts",
+   "kind": "system",
+   "line": 77
   },
   {
-   "label": "Carried over from A4.7: material warm-up and starter reachability",
-   "kind": "open_question",
-   "line": 117,
-   "note": "Not decided: material warm-up at world start, starter reachability for A7."
+   "label": "MobFooting",
+   "kind": "system",
+   "line": 103
+  },
+  {
+   "label": "CameraTremor",
+   "kind": "system",
+   "line": 118
+  },
+  {
+   "label": "WorldDescriptor",
+   "kind": "system",
+   "line": 47
+  },
+  {
+   "label": "AncientActor",
+   "kind": "system",
+   "line": 122
+  },
+  {
+   "label": "GroundCover",
+   "kind": "system",
+   "line": 53
   }
  ],
  "edges": [
@@ -261,212 +332,331 @@
   {
    "from": "Phase A4.9",
    "to": "Phase A4.8",
-   "relation": "requires",
+   "relation": "conceptually_related_to",
    "confidence": "INFERRED",
    "line": 10
   },
   {
-   "from": "Phase A5",
-   "to": "Phase A4.9",
-   "relation": "requires",
-   "confidence": "INFERRED",
-   "line": 20
-  },
-  {
-   "from": "Final performance test",
-   "to": "Phase A9",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 120
-  },
-  {
-   "from": "Recolour the existing rocks to the ruins' stone",
-   "to": "World props batch 1: ruins and nature fillers",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 12
-  },
-  {
-   "from": "Replace the plants' twig by one limb part in model_kit.py",
-   "to": "Plants for the bare biomes",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 17
-  },
-  {
-   "from": "Replace the plants' twig by one limb part in model_kit.py",
-   "to": "code:tools/blender_pixel/props/model_kit.py",
+   "from": "Phase A9",
+   "to": "Final performance test before the alpha release",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 17
+   "line": 21
   },
   {
-   "from": "Plant rustle and ember crackle sounds",
+   "from": "Final performance test before the alpha release",
+   "to": "doc:Documentation/progress/performance.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 131
+  },
+  {
+   "from": "World props batch 1: ruins and nature fillers",
+   "to": "Recolour existing rocks to the ruins' stone",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Bare-biome plants follow-ups: limb part, plant rustle, ember crackle",
    "to": "Plants for the bare biomes",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 18
+   "line": 17
   },
   {
-   "from": "Basalt and slag props for A4.9",
-   "to": "Phase A4.9",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 25
-  },
-  {
-   "from": "Forest groves dormant until the A4.8 merge",
+   "from": "Forest composition: groves with clearings",
    "to": "Phase A4.8",
    "relation": "requires",
    "confidence": "EXTRACTED",
    "line": 47
   },
   {
-   "from": "Forest groves dormant until the A4.8 merge",
-   "to": "class:WorldDescriptor",
+   "from": "Forest composition: groves with clearings",
+   "to": "WorldDescriptor",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 46
+   "line": 47
   },
   {
-   "from": "Ground-cover work: ash-field cover and ground_cover.gd split",
+   "from": "Groves density stays as in the mockup, looked at again after A4.8",
+   "to": "Forest composition: groves with clearings",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 48
+  },
+  {
+   "from": "Woodland set: 17 self-modelled tree models with three turns each",
+   "to": "Remaining GLB trees stay unturned",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "Basalt and slag props: mockups next",
+   "to": "Phase A4.9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 26
+  },
+  {
+   "from": "Open tree and prop checks: in-world grove look, berry bush cover check, bp_rock_05_bare re-run",
+   "to": "Forest composition: groves with clearings",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 49
+  },
+  {
+   "from": "Open tree and prop checks: in-world grove look, berry bush cover check, bp_rock_05_bare re-run",
+   "to": "GroundCover",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 53
+  },
+  {
+   "from": "Open tree and prop checks: in-world grove look, berry bush cover check, bp_rock_05_bare re-run",
+   "to": "doc:Documentation/progress/prop-and-ground-decisions.md",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 54
+  },
+  {
+   "from": "Ash-field ground cover",
    "to": "Phase A4.9",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 59
   },
   {
-   "from": "Tree rework and woodland set",
-   "to": "Phase A4.9",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 32
-  },
-  {
-   "from": "Replace remaining tile-pack assets with own art before A9",
-   "to": "Phase A9",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 57
-  },
-  {
-   "from": "Creatures and animation open items",
-   "to": "Phase A7",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 62
-  },
-  {
-   "from": "Ancients order: Gaiathyr phase 2 next",
+   "from": "Ancients are produced one after another",
    "to": "Gaiathyr",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 69
+   "line": 68
   },
   {
-   "from": "Ancients order: Gaiathyr phase 2 next",
-   "to": "Sylvaroth",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 67
-  },
-  {
-   "from": "World contact and locomotion quality work",
-   "to": "Locomotion rework order",
-   "relation": "references",
+   "from": "Locomotion rework figure by figure, each in its own session",
+   "to": "Locomotion quality rule",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 80
   },
   {
-   "from": "World contact and locomotion quality work",
-   "to": "doc:Documentation/plan/creatures.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 91
-  },
-  {
-   "from": "Locomotion rework order",
+   "from": "Locomotion rework figure by figure, each in its own session",
    "to": "Moosling",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 83
   },
   {
-   "from": "Locomotion rework order",
+   "from": "Locomotion rework figure by figure, each in its own session",
    "to": "Rifthollow",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 84
   },
   {
-   "from": "Locomotion rework order",
+   "from": "Locomotion quality rule",
+   "to": "doc:Documentation/plan/creatures.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 100
+  },
+  {
+   "from": "No game tests before the user releases the Rifthollow play test",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 86
+  },
+  {
+   "from": "Locomotion rework order: Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime",
+   "to": "Locomotion rework figure by figure, each in its own session",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 88
+  },
+  {
+   "from": "Locomotion rework order: Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime",
    "to": "Fadenfuchs",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 84
+   "line": 88
   },
   {
-   "from": "Locomotion rework order",
+   "from": "Locomotion rework order: Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime",
    "to": "Kiesel-Molch",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 84
+   "line": 88
   },
   {
-   "from": "Locomotion rework order",
+   "from": "Locomotion rework order: Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime",
    "to": "Glutkäfer",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 84
+   "line": 89
   },
   {
-   "from": "Locomotion rework order",
+   "from": "Locomotion rework order: Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime",
    "to": "Eisschnepfe",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 84
+   "line": 89
   },
   {
-   "from": "Locomotion rework order",
+   "from": "Locomotion rework order: Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime",
    "to": "Slime",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 84
+   "line": 89
   },
   {
-   "from": "Mob world-contact known limits",
-   "to": "class:MobFooting",
+   "from": "Locomotion rework known limits",
+   "to": "Locomotion rework figure by figure, each in its own session",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 90
+  },
+  {
+   "from": "Locomotion rework known limits",
+   "to": "Rifthollow",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 95
+   "line": 94
   },
   {
-   "from": "Mob world-contact known limits",
-   "to": "class:ActorContact",
+   "from": "Locomotion rework known limits",
+   "to": "Moosling",
    "relation": "references",
-   "confidence": "INFERRED",
+   "confidence": "EXTRACTED",
    "line": 92
   },
   {
-   "from": "Blow known limits",
-   "to": "class:WorldImpacts",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 96
+   "from": "WP2 known limits: ponds, MobFooting headroom, mob-mob collision",
+   "to": "World contact work packages WP1 to WP3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 101
   },
   {
-   "from": "Locomotion known limits",
-   "to": "class:CameraTremor",
+   "from": "WP2 known limits: ponds, MobFooting headroom, mob-mob collision",
+   "to": "MobFooting",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 109
+   "line": 103
   },
   {
-   "from": "Gaiathyr",
+   "from": "WP2 known limits: ponds, MobFooting headroom, mob-mob collision",
+   "to": "ActorContact",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 101
+  },
+  {
+   "from": "WP3 known limits: no fight-back, no knockback clip, no ripple shader",
+   "to": "World contact work packages WP1 to WP3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 106
+  },
+  {
+   "from": "WP3 known limits: no fight-back, no knockback clip, no ripple shader",
+   "to": "WorldImpacts",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 106
+  },
+  {
+   "from": "Other open locomotion points: 45 degree snap, charge clips, Sylvaroth beats, CameraTremor settings",
+   "to": "CameraTremor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 118
+  },
+  {
+   "from": "Gaiathyr phase 2 in its own session",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 122
+  },
+  {
+   "from": "Gaiathyr phase 2 in its own session",
+   "to": "AncientActor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 122
+  },
+  {
+   "from": "Gaiathyr phase 2 in its own session",
+   "to": "Nerevyth",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 124
+  },
+  {
+   "from": "Gaiathyr phase 2 in its own session",
    "to": "doc:docs/pipeline/README.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 116
+   "line": 125
+  },
+  {
+   "from": "Carried over from A4.7: material warm-up at world start, starter reachability for A7",
+   "to": "Phase A7",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 126
+  },
+  {
+   "from": "ActorContact",
+   "to": "class:ActorContact",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 75
+  },
+  {
+   "from": "WorldImpacts",
+   "to": "class:WorldImpacts",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 77
+  },
+  {
+   "from": "MobFooting",
+   "to": "class:MobFooting",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 103
+  },
+  {
+   "from": "CameraTremor",
+   "to": "class:CameraTremor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 118
+  },
+  {
+   "from": "WorldDescriptor",
+   "to": "class:WorldDescriptor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 47
+  },
+  {
+   "from": "AncientActor",
+   "to": "class:AncientActor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 122
+  },
+  {
+   "from": "GroundCover",
+   "to": "class:GroundCover",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 53
   }
  ]
 }

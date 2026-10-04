@@ -367,8 +367,7 @@ not curve (octant hysteresis); the mobs not reworked yet keep their
 per-direction pivot until their turn.
 
 Rifthollow (runtime `game/assets/runtime/characters/rifthollow/v2/`, approved
-2026-10-03, on branch `claude/practical-vaughan-4f0ada`, merge into main pending
-the user's OK): paces stay (walk 1.9, run 3.9 m/s; physics, movement and input
+2026-10-03, merged into main 2026-10-04): paces stay (walk 1.9, run 3.9 m/s; physics, movement and input
 untouched). The legs are short, so every planned gait strikes at most 0.125
 master m ahead of the rest spot and the hips drop until each leg reaches its
 foot (no stretched leg; consequence: no true walk at 1.9 m/s, a float of about

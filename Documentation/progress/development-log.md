@@ -3,7 +3,8 @@
 ## 2026-10-03 — Locomotion rework: Rifthollow
 
 Branch `claude/practical-vaughan-4f0ada`, built 2026-10-02/03; approved by the
-user 2026-10-03, merge into main pending the user's OK. Second figure of the
+user 2026-10-03 (commit `54157882`, Sonnet code review before it), merged into
+main 2026-10-04. Second figure of the
 locomotion rework package (after the Moosling); the player's character now
 meets the locomotion quality rule. Next: the Fadenfuchs, in a fresh session.
 
@@ -44,8 +45,8 @@ meets the locomotion quality rule. Next: the Fadenfuchs, in a fresh session.
   keyed clips bit-identical to v1; prop stage identical to the baseline (night:
   only the player's glow). Details in
   `Project_Knowledge/project-state/06-validation-status.md`.
-- Open: the merge into main; the Fadenfuchs next; trudging not seen in the game
-  yet; known limits: a standing foot moves 29 mm per step on diagonals.
+- Open: the Fadenfuchs next; trudging and the swim gait's rest not seen in the
+  game yet (the user's play test); known limits: a standing foot moves 29 mm per step on diagonals.
 ## 2026-10-03 — Gaiathyr phase 1 approved and merged
 
 The user approved Gaiathyr's phase 1 (the 39 clips, the look) and kept the

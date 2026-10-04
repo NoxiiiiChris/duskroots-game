@@ -237,8 +237,7 @@ respawn screen with a timer in A5.
 ## Planned locomotion (2026-10-03)
 
 The locomotion rework brought the player to the locomotion quality rule
-(approved by the user 2026-10-03, on branch `claude/practical-vaughan-4f0ada`,
-merge into main pending the user's OK; runtime v2 `game/assets/runtime/characters/rifthollow/v2/`,
+(approved by the user 2026-10-03, merged into main 2026-10-04; runtime v2 `game/assets/runtime/characters/rifthollow/v2/`,
 details and numbers in
 [docs/pipeline/README.md](../../../docs/pipeline/README.md) "Rifthollow (runtime v2").
 Walk, run, wade and trudge are planned gaits (4, 4, 6 and 4 poses at the 100 ms

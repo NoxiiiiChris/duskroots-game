@@ -182,9 +182,9 @@
   - Not done in phase 1 (phase 2, own session): runtime
     export, `AncientActor` on the test stage, ground contact, blows with test
     values, sounds.
-- 2026-10-03 locomotion rework, Rifthollow (runtime v2; branch
-  `claude/practical-vaughan-4f0ada`; approved by the user 2026-10-03, merge
-  into main pending):
+- 2026-10-03 locomotion rework, Rifthollow (runtime v2; commit `54157882`,
+  branch `claude/practical-vaughan-4f0ada`; approved by the user 2026-10-03,
+  merged into main 2026-10-04):
   - Measured in the game (scenario, grass stage): a standing foot stays within
     4 mm walking straight, in stops, turns on the spot and the hop in motion;
     on diagonals it moves 29 mm per step (sprites rendered at 25 degrees, the
@@ -203,5 +203,15 @@
     v1 (hash compare against the v1 provenance). Prop stage "creatures": day
     pixel-identical to the baseline before the package, night only the
     player's pulsing glow (channel difference 1).
+  - Code review by Sonnet before the commit; findings fixed: the swim gait
+    froze the stride (it now rests), a one-shot clip hung when the key turned
+    away from its way, a missing stop guard, duplicated octant helpers, dead
+    code. The swim fix is checked by review only (deep water is parked).
+  - After merging `main` into the branch (2026-10-04, Gaiathyr's planner
+    changes): the planned motions of the Rifthollow, the Moosling and
+    Gaiathyr sample identically before and after, all three `gaits.check()`
+    clean; the static checks of `tools/check.py` pass, its Godot part was not
+    run (no engine in the worktree; no game tests until the user's play test,
+    user 2026-10-04).
 
 Older state (2026-09-23 and before): [history/2026-09-23/06-validation-status.md](history/2026-09-23/06-validation-status.md).

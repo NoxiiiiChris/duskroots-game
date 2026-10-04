@@ -543,8 +543,8 @@ Turns on the spot: `turn_left_45` / `turn_right_45` 8 poses, `turn_left_90` / `t
 
 The locomotion rework package (branch `claude/charming-yalow-d31da3`) brings the Rifthollow and the six mobs to the
 locomotion quality rule (AGENTS.md; [creatures §8.2](../../Documentation/plan/creatures.md)). Its shared foundation
-and the **Moosling pilot** are built and approved (user 2026-10-02); the **Rifthollow** follows, approved 2026-10-03 (on
-branch `claude/practical-vaughan-4f0ada`, merge into main pending the user's OK); the other figures follow one by one
+and the **Moosling pilot** are built and approved (user 2026-10-02); the **Rifthollow** follows, approved 2026-10-03 (merged into
+main 2026-10-04); the other figures follow one by one
 (Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime), each with its own questions, review and approval.
 
 User decisions 2026-10-02 (binding for every figure of the package unless a figure's review says otherwise):
@@ -588,7 +588,7 @@ User decisions 2026-10-02 (binding for every figure of the package unless a figu
 ### Rifthollow (runtime v2, approved 2026-10-03)
 
 The player's figure, second of the package; branch `claude/practical-vaughan-4f0ada`, built 2026-10-02/03, approved by the
-user 2026-10-03, merge into main pending the user's OK. A physics-driven figure: the body is not led by a `GaitWalker`.
+user 2026-10-03, merged into main 2026-10-04. A physics-driven figure: the body is not led by a `GaitWalker`.
 
 | Topic | State |
 |---|---|

@@ -81,8 +81,10 @@ what is open right now.
   by figure, each figure in its own session with its own questions, review and
   approval: the shared foundation and the Moosling are done and approved
   2026-10-02 (`76d1353b`, branch `claude/charming-yalow-d31da3`); the
-  Rifthollow is done and approved 2026-10-03 on branch
-  `claude/practical-vaughan-4f0ada`, its merge into main awaits the user's OK;
+  Rifthollow is done, approved 2026-10-03 and merged into main 2026-10-04
+  (still to see in the user's play test: trudging on snow and the swim
+  gait's rest after the code review's fix; no game tests before the user
+  releases that play test, user 2026-10-04);
   open, in this order: Fadenfuchs (next, in a fresh session), Kiesel-Molch,
   Glutkäfer, Eisschnepfe, Slime (per figure the user is asked how the rule
   reads for it); known limits: a
