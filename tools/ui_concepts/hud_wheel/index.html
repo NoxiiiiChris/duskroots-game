@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duskroot · Modus-Rad (Konzept)</title>
+<link rel="stylesheet" href="wheel.css">
+</head>
+<body>
+<header>
+  <h1>Modus-Rad · Konzept</h1>
+  <div class="group"><span>Ansicht</span>
+    <button data-set="view" data-value="new">Neu</button><button data-set="view" data-value="old">Heute</button></div>
+  <div class="group"><span>Ruhezustand</span>
+    <button data-set="autoCollapse" data-value="true">klappt ein</button><button data-set="autoCollapse" data-value="false">bleibt offen</button></div>
+  <div class="group"><span>Grundstück</span>
+    <button data-set="ownPlot" data-value="true">eigenes</button><button data-set="ownPlot" data-value="false">fremd</button></div>
+</header>
+<main>
+  <canvas id="stage"></canvas>
+  <p class="hint new-only">Maus über die Bühne: <kbd>Mausrad</kbd> dreht die Einträge · <kbd>Tab</kbd> wechselt den Modus · <kbd>Rechtsklick</kbd> wechselt die Ebene · linke Maustaste halten zeichnet.</p>
+  <p class="hint old-only">Heute: <kbd>1</kbd>–<kbd>5</kbd> wählt den Modus · <kbd>Rechtsklick</kbd> halten öffnet das Radial am Zeiger · <kbd>G</kbd> halten öffnet den Möbel-Ring · das Mausrad zoomt.</p>
+
+  <div class="notes">
+    <section class="new-only">
+      <h2>Bedienung (Vorschlag)</h2>
+      <table>
+        <tr><td><kbd>Mausrad</kbd></td><td>Eintrag der aktiven Liste</td></tr>
+        <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Modus vor / zurück, <kbd>1</kbd>–<kbd>4</kbd> direkt</td></tr>
+        <tr><td><kbd>Rechtsklick</kbd></td><td>nächste Ebene (<kbd>Shift</kbd> zurück), überspringt Ebenen ohne Wirkung; auch <kbd>Shift</kbd>+<kbd>Mausrad</kbd></td></tr>
+        <tr><td><kbd>Strg</kbd>/<kbd>Cmd</kbd>+<kbd>Mausrad</kbd></td><td>Kamera-Zoom, dazu <kbd>=</kbd> und <kbd>-</kbd></td></tr>
+        <tr><td>Linke Maustaste</td><td>halten zeichnet; dabei stellt das Mausrad die Höhe, Rechtsklick bricht ab</td></tr>
+        <tr><td><kbd>M</kbd> halten</td><td>volle Materie-Liste</td></tr>
+        <tr><td><kbd>H</kbd> <kbd>[</kbd> <kbd>]</kbd></td><td>hart/weich und Höhe, wie heute</td></tr>
+        <tr><td>Gamepad</td><td>Steuerkreuz links/rechts Modus · LT halten + rechter Stick: links/rechts Ebene, hoch/runter Eintrag</td></tr>
+      </table>
+    </section>
+    <section>
+      <h2>Was wohin wandert</h2>
+      <table>
+        <tr><td>Modusleiste (1–5)</td><td>Nabe des Rads mit einem Stein je Modus; Formen + Auflösen werden „Bauen“</td></tr>
+        <tr><td>Radial: Vorlagen</td><td>Liste „Vorlage“ (unentdeckte Formen als „?“)</td></tr>
+        <tr><td>Radial: Materialien</td><td>Liste „Material“, der Bestand steht am Eintrag</td></tr>
+        <tr><td>Radial: Bauten</td><td>Liste „Bauten“</td></tr>
+        <tr><td>Möbel-Ring (G)</td><td>Liste „Einrichten“, nur auf dem eigenen Grundstück</td></tr>
+        <tr><td>Materie-Liste</td><td>im Rad; Zu- und Abgang blitzt kurz auf, <kbd>M</kbd> zeigt alles</td></tr>
+        <tr><td>Statuszeile, Kosten, Meldungen</td><td>links neben dem Rad: was die linke Maustaste jetzt tut und „Kosten / Bestand“ (Warnfarbe, wenn es nicht reicht)</td></tr>
+        <tr><td>Orientierung</td><td>nach einem Wechsel stehen kurz die Namen aller Modi bzw. Ebenen da; Punkte am Band zeigen die Position in langen Listen</td></tr>
+        <tr><td>Kampf</td><td>neu: Fokusform wählen (Klinge, Wucht, Faden, Splitter)</td></tr>
+        <tr><td>Magie</td><td>neu: Zauber und Element wählen; das Element färbt die Zauber</td></tr>
+      </table>
+    </section>
+    <section>
+      <h2>Noch offen</h2>
+      <ul>
+        <li>Tasten für Modus und Ebene (Vorschlag: Tab, Rechtsklick), <kbd>M</kbd> für die Materie-Liste</li>
+        <li>Gamepad-Belegung (im Konzept nicht ausprobierbar)</li>
+        <li>Was Kampf und Magie zeigen, bevor A6 Fokusformen und Zauber bringt</li>
+        <li>Rechtsklick im Kampf (bleibt vorerst frei)</li>
+      </ul>
+      <p class="hint">Bestände, Kosten, Zauber und Fokusformen sind Beispielwerte. Die Zauber- und Fokus-Icons sind im Code gezeichnete Konzept-Icons nach deinen Vorlagen (Kern mit Schweif, ein Farbverlauf je Element), keine fertige Grafik.</p>
+    </section>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="draw.js"></script>
+<script src="spell_icons.js"></script>
+<script src="wheel.js"></script>
+<script src="legacy.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
