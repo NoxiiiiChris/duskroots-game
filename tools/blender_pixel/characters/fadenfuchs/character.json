@@ -5,7 +5,6 @@
  "direction_root": "FADENFUCHS_ROOT",
  "rig": "FADENFUCHS_RIG",
  "prefix": "FADENFUCHS",
- "game_pivot_by_direction": "static",
  "decisions": {
   "note": "User decisions 2026-09-26, each asked with options",
   "name": "Fadenfuchs, id fadenfuchs (named in the pipeline brief Phase 2 and the old migration plan)",
@@ -22,7 +21,9 @@
   "clips_2026_09_26": "idle, walk, flee, curious, tame (Moosling base) + sit and sleep (each with a transition in), pounce (mouse jump), jump (physics phases like the player), attack (companion leap-bite with active/impact events), fall (off ledges); start counts/timings from the proposal table, each clip rendered neutral/deutlich/stark, the user picks per clip; order: idle, walk, flee first",
   "style_levels": "idle neutral, walk deutlich, flee stark (user 2026-09-26, after comparing all three); walk: the short thick legs read only from deutlich on; curious neutral, sit deutlich, sleep deutlich; jump, fall, pounce, attack, tame deutlich (pounce stark leaves the 128 px frame)",
   "integration_2026_09_26": "Game integration (user 2026-09-26): everything except taming goes in now - wild behaviour (idle, wander, curious, flee, sit/sleep at rest, pounce, jump/fall at ledges), rare spawns (~8 % of chunks, element per individual like the Slime, 30 % juveniles). Taming comes later as its own mechanic, and with it the companion behaviour (follow, attack against slimes, tame clip); the clips are exported but unused until then. Companion slot for later: taming a second animal swaps the companion, the previous one is not released but stored (later parked in the base). Juveniles are catchable and grow up later (A7); in the alpha they stay small.",
-  "pixel_look_2026_09_27": "'pixeliger' (user 2026-09-27): variant B = three hard fur tones + noise cleanup + 1-px top rim light (style.cel), chosen over A (tones only), C (coarser areas) and a stronger variant"
+  "pixel_look_2026_09_27": "'pixeliger' (user 2026-09-27): variant B = three hard fur tones + noise cleanup + 1-px top rim light (style.cel), chosen over A (tones only), C (coarser areas) and a stronger variant",
+  "locomotion_2026_10_04": "Locomotion rework (user 2026-10-04, each asked with options): gaits walk 0.3 m/s (the curious approach walks at it too), trot 1.0 m/s (new: longer wander legs now, the companion's follow later), gallop 2.6 m/s (flee); poses per cycle: walk 8 and 6, gallop 6 and 4 built side by side, the user picks on the review page; on the spot it turns in steps when calm and with a hop when in a hurry; one pivot for every direction; its own step sound every 0.3 m of the way; the juvenile walks the same clips at 70 % of the pace (same 100 ms beat); the pounce clip stays pixel-identical, the game moves the body per pose in its three air poses; no Godot window for this package (no prop-stage baseline), the standing clips are proven unchanged by hash",
+  "tail_2026_10_04": "Tail (user 2026-10-04, after the test sheet: today's clip, 5 bones with a wave, 8 bones with a wave): the five tail bones stay (eight showed no difference at this pixel size); every planned gait and every keyed clip (idle, curious, sit, sleep, jump, fall, pounce, attack, tame) gets a wave that runs from the root to the tip (poses.tail_wave); the nine keyed clips are re-rendered with it and reviewed again. Before the wave was added, the nine keyed clips rendered hash-identical to runtime v1 from the rebuilt master (536 frames)"
  },
  "source_model": {
   "file": "art/blender/creatures/fadenfuchs/source/fox_source.glb",
@@ -168,7 +169,9 @@
     "height_px": 72.8
    }
   },
-  "reshape": null
+  "reshape": null,
+  "game_pixel_size": 0.0079,
+  "game_pixel_size_note": "game AnimatedSprite3D pixel_size (fadenfuchs.gd PIXEL_SIZE, user 2026-09-29 size check: ~0.9 m to the tail tip beside the player); game metres = master metres x game_pixel_size / (profile metres per px)"
  },
  "reference": {
   "sheet": "art/blender/creatures/fadenfuchs/reference/fadenfuchs_reference_8dir.png",
@@ -859,6 +862,116 @@
     0.15,
     0.5
    ]
+  },
+  "plan": {
+   "note": "Rig points the planned locomotion works with (gaits.py, poses.py; master metres of the adult, +X = the model's left, -Y = forward), measured on the built rig; build_master.check_plan fails when the rig differs. limbs in the order of rig_setup.legs (the planner's limb order and the order of feet_m): paw = the IK control, root = the head of the chain's first bone, length = the chain's stretched length, pole = the IK pole, glide = the direction in which a front leg's root bone moves by its loc Z (the shoulder gliding with the paw). pivot = the head of HIPS and SPINE (the body bends about it), cog = the COG's foot on the ground, tail = the tail bones' lengths from the root to the tip.",
+   "limbs": [
+    {
+     "name": "HL",
+     "paw": [
+      0.1459,
+      0.1851,
+      0.0475
+     ],
+     "root": [
+      0.1459,
+      0.1751,
+      0.3327
+     ],
+     "length": 0.3382,
+     "pole": [
+      0.1459,
+      -0.1549,
+      0.2326
+     ]
+    },
+    {
+     "name": "FL",
+     "paw": [
+      0.0908,
+      -0.1801,
+      0.0475
+     ],
+     "root": [
+      0.0758,
+      -0.1251,
+      0.3677
+     ],
+     "length": 0.3313,
+     "pole": [
+      0.1009,
+      0.1649,
+      0.2977
+     ],
+     "glide": [
+      -0.04,
+      -0.99,
+      0.13
+     ],
+     "root_bone": "FRONT_ARM.L"
+    },
+    {
+     "name": "HR",
+     "paw": [
+      -0.1393,
+      0.1851,
+      0.0475
+     ],
+     "root": [
+      -0.1443,
+      0.1751,
+      0.3327
+     ],
+     "length": 0.3386,
+     "pole": [
+      -0.1443,
+      -0.1549,
+      0.2326
+     ]
+    },
+    {
+     "name": "FR",
+     "paw": [
+      -0.0842,
+      -0.1801,
+      0.0475
+     ],
+     "root": [
+      -0.0742,
+      -0.1251,
+      0.3677
+     ],
+     "length": 0.3317,
+     "pole": [
+      -0.0992,
+      0.1649,
+      0.2977
+     ],
+     "glide": [
+      0.04,
+      -0.99,
+      0.13
+     ],
+     "root_bone": "FRONT_ARM.R"
+    }
+   ],
+   "pivot": [
+    0.0008,
+    0.055,
+    0.3527
+   ],
+   "cog": [
+    0.0008,
+    0.055,
+    0.0
+   ],
+   "tail": [
+    0.1461,
+    0.1867,
+    0.1769,
+    0.1832,
+    0.3216
+   ]
   }
  },
  "animations": {
@@ -954,132 +1067,6 @@
     ]
    },
    "pose_style_level": "neutral (user 2026-09-26)"
-  },
-  "walk": {
-   "action": "FADENFUCHS_WALK",
-   "frame_start": 1,
-   "frame_end": 16,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7,
-    9,
-    11,
-    13,
-    15
-   ],
-   "fps": 10,
-   "loop": true,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "contact_HL",
-    "passing",
-    "contact_FL",
-    "passing",
-    "contact_HR",
-    "passing",
-    "contact_FR",
-    "passing"
-   ],
-   "frame_count_rationale": "Proposal accepted 2026-09-26: lateral-sequence walk, one paw contact every 2 poses, 8 poses x 100 ms = 0.8 s",
-   "ground_cycle_note": "game metres per loop: a stance paw slides 2*A over 4 poses (4*A per loop) x stride 1.4 (deutlich) = 0.252 master m; x 0.0079/(1.706667/128) = x0.5925 converts master metres to game metres (PIXEL_SIZE 0.0079; was 0.02 until the 2026-09-29 size check). Planted at 0.187 m/s; fadenfuchs.gd scales playback with the real ground speed",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1
-    ]
-   },
-   "pose_style_level": "deutlich (user 2026-09-26)",
-   "pose_style": {
-    "body": 1.3,
-    "squash": 1.3,
-    "stride": 1.4
-   },
-   "ground_cycle_m": 0.1493
-  },
-  "flee": {
-   "action": "FADENFUCHS_FLEE",
-   "frame_start": 1,
-   "frame_end": 12,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7,
-    9,
-    11
-   ],
-   "fps": 10,
-   "loop": true,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "gathered_flight",
-    "hind_strike",
-    "hind_push",
-    "extended_flight",
-    "front_strike",
-    "front_push"
-   ],
-   "frame_count_rationale": "Proposal accepted 2026-09-26: gallop with flight phase, 6 poses x 100 ms = 0.6 s",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     1,
-     1,
-     1,
-     1,
-     1,
-     1
-    ]
-   },
-   "pose_style_level": "stark (user 2026-09-26)",
-   "pose_style": {
-    "body": 1.6,
-    "squash": 1.6,
-    "stride": 2.0
-   },
-   "ground_cycle_m": 0.7821,
-   "ground_cycle_note": "game metres per loop: in the gallop a stance paw sweeps 0.11 master m in one 100 ms pose (front strike->push, hind strike->push) x stride 2.0 (stark) x0.5925 = 1.30 game m/s planted, x 0.6 s loop = 0.782 m"
   },
   "curious": {
    "action": "FADENFUCHS_CURIOUS",
@@ -1660,6 +1647,2743 @@
     "body": 1.3,
     "squash": 1.3,
     "stride": 1.4
+   }
+  },
+  "stance": {
+   "action": "FADENFUCHS_STANCE",
+   "frame_start": 1,
+   "frame_end": 2,
+   "sample_frames": [
+    1
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100
+   ],
+   "frame_semantics": [
+    "stance"
+   ],
+   "frame_count_rationale": "the rest pose every clip starts from and ends in",
+   "game": {
+    "height_px": [
+     0
+    ],
+    "movement_weights": [
+     0
+    ]
+   }
+  },
+  "walk": {
+   "action": "FADENFUCHS_WALK",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "stand_HL_FR",
+    "strike_FL",
+    "stand_HL_FL",
+    "strike_HR",
+    "stand_FL_HR",
+    "strike_FR",
+    "stand_HR_FR"
+   ],
+   "frame_count_rationale": "8 poses at the world's 100 ms beat: 0.3 m/s in the game",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_start": {
+   "action": "FADENFUCHS_WALK_START",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_HL_FL_HR_FR",
+    "stand_FL_HR",
+    "strike_FR",
+    "stand_HR_FR"
+   ],
+   "frame_count_rationale": "out of the stance: the body gathers speed, the first paws step out and the clip ends on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_stop_l": {
+   "action": "FADENFUCHS_WALK_STOP_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "stand_HL_FR",
+    "stand_HL_FL",
+    "stand_HL_FL_HR"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_left_l": {
+   "action": "FADENFUCHS_WALK_LEFT_L",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "stand_HL_FR",
+    "strike_FL",
+    "stand_HL_FL",
+    "strike_HR",
+    "stand_FL_HR",
+    "strike_FR",
+    "stand_HR_FR"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_right_l": {
+   "action": "FADENFUCHS_WALK_RIGHT_L",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "stand_HL_FR",
+    "strike_FL",
+    "stand_HL_FL",
+    "strike_HR",
+    "stand_FL_HR",
+    "strike_FR",
+    "stand_HR_FR"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_stop_r": {
+   "action": "FADENFUCHS_WALK_STOP_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HR",
+    "stand_FL_HR",
+    "stand_HR_FR",
+    "stand_HL_HR_FR"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_left_r": {
+   "action": "FADENFUCHS_WALK_LEFT_R",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HR",
+    "stand_FL_HR",
+    "strike_FR",
+    "stand_HR_FR",
+    "strike_HL",
+    "stand_HL_FR",
+    "strike_FL",
+    "stand_HL_FL"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_right_r": {
+   "action": "FADENFUCHS_WALK_RIGHT_R",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HR",
+    "stand_FL_HR",
+    "strike_FR",
+    "stand_HR_FR",
+    "strike_HL",
+    "stand_HL_FR",
+    "strike_FL",
+    "stand_HL_FL"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot": {
+   "action": "FADENFUCHS_TROT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL_FR",
+    "stand_HL_FR",
+    "strike_FL_HR",
+    "stand_FL_HR"
+   ],
+   "frame_count_rationale": "4 poses at the world's 100 ms beat: 1.0 m/s in the game",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_start": {
+   "action": "FADENFUCHS_TROT_START",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_HL_FL_HR_FR",
+    "stand_FL_HR"
+   ],
+   "frame_count_rationale": "out of the stance: the body gathers speed, the first paws step out and the clip ends on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_stop_l": {
+   "action": "FADENFUCHS_TROT_STOP_L",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL_FR",
+    "stand_HL_FR"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_left_l": {
+   "action": "FADENFUCHS_TROT_LEFT_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL_FR",
+    "stand_HL_FR",
+    "strike_FL_HR",
+    "stand_FL_HR"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_right_l": {
+   "action": "FADENFUCHS_TROT_RIGHT_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL_FR",
+    "stand_HL_FR",
+    "strike_FL_HR",
+    "stand_FL_HR"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_stop_r": {
+   "action": "FADENFUCHS_TROT_STOP_R",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL_HR",
+    "stand_FL_HR"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_left_r": {
+   "action": "FADENFUCHS_TROT_LEFT_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL_HR",
+    "stand_FL_HR",
+    "strike_HL_FR",
+    "stand_HL_FR"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_right_r": {
+   "action": "FADENFUCHS_TROT_RIGHT_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL_HR",
+    "stand_FL_HR",
+    "strike_HL_FR",
+    "stand_HL_FR"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee": {
+   "action": "FADENFUCHS_FLEE",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "strike_HR",
+    "flight",
+    "strike_FL",
+    "strike_FR",
+    "flight.2"
+   ],
+   "frame_count_rationale": "6 poses at the world's 100 ms beat: 2.6 m/s in the game",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_start": {
+   "action": "FADENFUCHS_FLEE_START",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_HL_FL_HR_FR",
+    "flight"
+   ],
+   "frame_count_rationale": "out of the stance: the body gathers speed, the first paws step out and the clip ends on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_stop_l": {
+   "action": "FADENFUCHS_FLEE_STOP_L",
+   "frame_start": 1,
+   "frame_end": 18,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "strike_HR",
+    "flight",
+    "strike_FL",
+    "strike_FR",
+    "stand_FR",
+    "strike_HL.2",
+    "strike_HR.2",
+    "stand_HL_HR_FR"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_left_l": {
+   "action": "FADENFUCHS_FLEE_LEFT_L",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "strike_HR",
+    "flight",
+    "strike_FL",
+    "strike_FR",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_right_l": {
+   "action": "FADENFUCHS_FLEE_RIGHT_L",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "strike_HR",
+    "flight",
+    "strike_FL",
+    "strike_FR",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_stop_r": {
+   "action": "FADENFUCHS_FLEE_STOP_R",
+   "frame_start": 1,
+   "frame_end": 18,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL",
+    "strike_FR",
+    "flight",
+    "strike_HL",
+    "strike_HR",
+    "stand_HR",
+    "strike_FL.2",
+    "strike_FR.2",
+    "stand_FL_HR_FR"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_left_r": {
+   "action": "FADENFUCHS_FLEE_LEFT_R",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL",
+    "strike_FR",
+    "flight",
+    "strike_HL",
+    "strike_HR",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_right_r": {
+   "action": "FADENFUCHS_FLEE_RIGHT_R",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL",
+    "strike_FR",
+    "flight",
+    "strike_HL",
+    "strike_HR",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk6": {
+   "action": "FADENFUCHS_WALK6",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "stand_HL_FR",
+    "strike_FL",
+    "strike_HR",
+    "stand_FL_HR",
+    "strike_FR"
+   ],
+   "frame_count_rationale": "6 poses at the world's 100 ms beat: 0.3 m/s in the game",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk6_start": {
+   "action": "FADENFUCHS_WALK6_START",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_HL_FL_HR_FR",
+    "stand_FL_HR",
+    "strike_FR"
+   ],
+   "frame_count_rationale": "out of the stance: the body gathers speed, the first paws step out and the clip ends on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk6_stop_l": {
+   "action": "FADENFUCHS_WALK6_STOP_L",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "stand_HL_FR",
+    "stand_HL_FL_HR"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk6_left_l": {
+   "action": "FADENFUCHS_WALK6_LEFT_L",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "stand_HL_FR",
+    "strike_FL",
+    "strike_HR",
+    "stand_FL_HR",
+    "strike_FR"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk6_right_l": {
+   "action": "FADENFUCHS_WALK6_RIGHT_L",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "stand_HL_FR",
+    "strike_FL",
+    "strike_HR",
+    "stand_FL_HR",
+    "strike_FR"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk6_stop_r": {
+   "action": "FADENFUCHS_WALK6_STOP_R",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HR",
+    "stand_FL_HR",
+    "stand_HL_HR_FR"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk6_left_r": {
+   "action": "FADENFUCHS_WALK6_LEFT_R",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HR",
+    "stand_FL_HR",
+    "strike_FR",
+    "strike_HL",
+    "stand_HL_FR",
+    "strike_FL"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk6_right_r": {
+   "action": "FADENFUCHS_WALK6_RIGHT_R",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HR",
+    "stand_FL_HR",
+    "strike_FR",
+    "strike_HL",
+    "stand_HL_FR",
+    "strike_FL"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee4": {
+   "action": "FADENFUCHS_FLEE4",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL_HR",
+    "flight",
+    "strike_FL_FR",
+    "flight.2"
+   ],
+   "frame_count_rationale": "4 poses at the world's 100 ms beat: 2.6 m/s in the game",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee4_start": {
+   "action": "FADENFUCHS_FLEE4_START",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_HL_FL_HR_FR",
+    "flight"
+   ],
+   "frame_count_rationale": "out of the stance: the body gathers speed, the first paws step out and the clip ends on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee4_stop_l": {
+   "action": "FADENFUCHS_FLEE4_STOP_L",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL_HR",
+    "flight",
+    "strike_FL_FR",
+    "flight.2",
+    "strike_HL_HR.2",
+    "stand_HL_HR"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee4_left_l": {
+   "action": "FADENFUCHS_FLEE4_LEFT_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL_HR",
+    "flight",
+    "strike_FL_FR",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee4_right_l": {
+   "action": "FADENFUCHS_FLEE4_RIGHT_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL_HR",
+    "flight",
+    "strike_FL_FR",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee4_stop_r": {
+   "action": "FADENFUCHS_FLEE4_STOP_R",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL_FR",
+    "flight",
+    "strike_HL_HR",
+    "flight.2",
+    "strike_FL_FR.2",
+    "stand_FL_FR"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee4_left_r": {
+   "action": "FADENFUCHS_FLEE4_LEFT_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL_FR",
+    "flight",
+    "strike_HL_HR",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee4_right_r": {
+   "action": "FADENFUCHS_FLEE4_RIGHT_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL_FR",
+    "flight",
+    "strike_HL_HR",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_to_trot_l": {
+   "action": "FADENFUCHS_WALK_TO_TROT_L",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "stand_HL_FR"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_to_trot_r": {
+   "action": "FADENFUCHS_WALK_TO_TROT_R",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HR",
+    "stand_FL_HR"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_to_walk_l": {
+   "action": "FADENFUCHS_TROT_TO_WALK_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL_FR",
+    "stand_FL",
+    "stand_HR",
+    "stand_HL_FR"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_to_walk_r": {
+   "action": "FADENFUCHS_TROT_TO_WALK_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL_HR",
+    "stand_HR",
+    "stand_FR",
+    "stand_HL_FL"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_to_flee_l": {
+   "action": "FADENFUCHS_TROT_TO_FLEE_L",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL_FR",
+    "stand_HR"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "trot_to_flee_r": {
+   "action": "FADENFUCHS_TROT_TO_FLEE_R",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL_HR",
+    "stand_FR"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_to_trot_l": {
+   "action": "FADENFUCHS_FLEE_TO_TROT_L",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "flight"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_to_trot_r": {
+   "action": "FADENFUCHS_FLEE_TO_TROT_R",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL",
+    "flight"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_to_flee_l": {
+   "action": "FADENFUCHS_WALK_TO_FLEE_L",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "stand_HL"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_to_flee_r": {
+   "action": "FADENFUCHS_WALK_TO_FLEE_R",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HR",
+    "stand_HR"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_to_walk_l": {
+   "action": "FADENFUCHS_FLEE_TO_WALK_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL",
+    "stand_FL",
+    "stand_HR_FR",
+    "stand_HL"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "flee_to_walk_r": {
+   "action": "FADENFUCHS_FLEE_TO_WALK_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL",
+    "stand_HR",
+    "stand_HL_FR",
+    "stand_FL"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_left": {
+   "action": "FADENFUCHS_TURN_LEFT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_HL_FL_HR_FR",
+    "stand_FL_HR",
+    "strike_HL_FR",
+    "stand_HL_FR"
+   ],
+   "frame_count_rationale": "an octant on the spot in two steps: a hind paw and the opposite front paw step round together, then the other pair",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_right": {
+   "action": "FADENFUCHS_TURN_RIGHT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_HL_FL_HR_FR",
+    "stand_HL_FR",
+    "strike_FL_HR",
+    "stand_FL_HR"
+   ],
+   "frame_count_rationale": "an octant on the spot in two steps: a hind paw and the opposite front paw step round together, then the other pair",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_hop": {
+   "action": "FADENFUCHS_TURN_HOP",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "crouch",
+    "air",
+    "air.2",
+    "landing"
+   ],
+   "frame_count_rationale": "a hop on the spot: the game turns the facing while the paws are in the air",
+   "game": {
+    "height_px": [
+     0,
+     6,
+     6,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "runtime": {
+  "note": "game presentation of the Fadenfuchs' locomotion (fadenfuchs.gd, exported into library.json runtime; the juvenile's export scales the paces and the paw radius by its size): the rest clip, each paw's own ground contact (push radius in the cover, the surface step sound's trim under its own step, how close to its rest height a paw in the motion data stands on the ground: a planned paw stands at exactly 0 and a paw that has just lifted is 2 mm up) and the gait table written by tools/blender_pixel/gait_specs.py from gaits.py (gaits, enters, turns, stand_turns)",
+  "rest_clip": "stance",
+  "foot_radius_m": 0.035,
+  "footfall_surface_db": -6.0,
+  "foot_planted_m": 0.001,
+  "gaits": {
+   "walk": {
+    "speed_mps": 0.3,
+    "loop": "walk",
+    "start": "walk_start",
+    "exits": {
+     "0": {
+      "stop": "walk_stop_l",
+      "left": "walk_left_l",
+      "right": "walk_right_l",
+      "to": {
+       "trot": "walk_to_trot_l",
+       "flee": "walk_to_flee_l"
+      }
+     },
+     "4": {
+      "stop": "walk_stop_r",
+      "left": "walk_left_r",
+      "right": "walk_right_r",
+      "to": {
+       "trot": "walk_to_trot_r",
+       "flee": "walk_to_flee_r"
+      }
+     }
+    },
+    "hop_turn": false
+   },
+   "trot": {
+    "speed_mps": 1.0,
+    "loop": "trot",
+    "start": "trot_start",
+    "exits": {
+     "0": {
+      "stop": "trot_stop_l",
+      "left": "trot_left_l",
+      "right": "trot_right_l",
+      "to": {
+       "walk": "trot_to_walk_l",
+       "flee": "trot_to_flee_l"
+      }
+     },
+     "2": {
+      "stop": "trot_stop_r",
+      "left": "trot_left_r",
+      "right": "trot_right_r",
+      "to": {
+       "walk": "trot_to_walk_r",
+       "flee": "trot_to_flee_r"
+      }
+     }
+    },
+    "hop_turn": false
+   },
+   "flee": {
+    "speed_mps": 2.6,
+    "loop": "flee",
+    "start": "flee_start",
+    "exits": {
+     "0": {
+      "stop": "flee_stop_l",
+      "left": "flee_left_l",
+      "right": "flee_right_l",
+      "to": {
+       "trot": "flee_to_trot_l",
+       "walk": "flee_to_walk_l"
+      }
+     },
+     "3": {
+      "stop": "flee_stop_r",
+      "left": "flee_left_r",
+      "right": "flee_right_r",
+      "to": {
+       "trot": "flee_to_trot_r",
+       "walk": "flee_to_walk_r"
+      }
+     }
+    },
+    "hop_turn": true
+   },
+   "walk6": {
+    "speed_mps": 0.3,
+    "loop": "walk6",
+    "start": "walk6_start",
+    "exits": {
+     "0": {
+      "stop": "walk6_stop_l",
+      "left": "walk6_left_l",
+      "right": "walk6_right_l",
+      "to": {}
+     },
+     "3": {
+      "stop": "walk6_stop_r",
+      "left": "walk6_left_r",
+      "right": "walk6_right_r",
+      "to": {}
+     }
+    },
+    "hop_turn": false
+   },
+   "flee4": {
+    "speed_mps": 2.6,
+    "loop": "flee4",
+    "start": "flee4_start",
+    "exits": {
+     "0": {
+      "stop": "flee4_stop_l",
+      "left": "flee4_left_l",
+      "right": "flee4_right_l",
+      "to": {}
+     },
+     "2": {
+      "stop": "flee4_stop_r",
+      "left": "flee4_left_r",
+      "right": "flee4_right_r",
+      "to": {}
+     }
+    },
+    "hop_turn": true
+   }
+  },
+  "enters": {
+   "walk_start": [
+    "walk",
+    0
+   ],
+   "walk_left_l": [
+    "walk",
+    0
+   ],
+   "walk_right_l": [
+    "walk",
+    0
+   ],
+   "walk_left_r": [
+    "walk",
+    4
+   ],
+   "walk_right_r": [
+    "walk",
+    4
+   ],
+   "trot_start": [
+    "trot",
+    0
+   ],
+   "trot_left_l": [
+    "trot",
+    0
+   ],
+   "trot_right_l": [
+    "trot",
+    0
+   ],
+   "trot_left_r": [
+    "trot",
+    2
+   ],
+   "trot_right_r": [
+    "trot",
+    2
+   ],
+   "flee_start": [
+    "flee",
+    0
+   ],
+   "flee_left_l": [
+    "flee",
+    0
+   ],
+   "flee_right_l": [
+    "flee",
+    0
+   ],
+   "flee_left_r": [
+    "flee",
+    3
+   ],
+   "flee_right_r": [
+    "flee",
+    3
+   ],
+   "walk6_start": [
+    "walk6",
+    0
+   ],
+   "walk6_left_l": [
+    "walk6",
+    0
+   ],
+   "walk6_right_l": [
+    "walk6",
+    0
+   ],
+   "walk6_left_r": [
+    "walk6",
+    3
+   ],
+   "walk6_right_r": [
+    "walk6",
+    3
+   ],
+   "flee4_start": [
+    "flee4",
+    0
+   ],
+   "flee4_left_l": [
+    "flee4",
+    0
+   ],
+   "flee4_right_l": [
+    "flee4",
+    0
+   ],
+   "flee4_left_r": [
+    "flee4",
+    2
+   ],
+   "flee4_right_r": [
+    "flee4",
+    2
+   ],
+   "walk_to_trot_l": [
+    "trot",
+    2
+   ],
+   "walk_to_trot_r": [
+    "trot",
+    0
+   ],
+   "trot_to_walk_l": [
+    "walk",
+    3
+   ],
+   "trot_to_walk_r": [
+    "walk",
+    5
+   ],
+   "trot_to_flee_l": [
+    "flee",
+    3
+   ],
+   "trot_to_flee_r": [
+    "flee",
+    0
+   ],
+   "flee_to_trot_l": [
+    "trot",
+    2
+   ],
+   "flee_to_trot_r": [
+    "trot",
+    0
+   ],
+   "walk_to_flee_l": [
+    "flee",
+    1
+   ],
+   "walk_to_flee_r": [
+    "flee",
+    4
+   ],
+   "flee_to_walk_l": [
+    "walk",
+    5
+   ],
+   "flee_to_walk_r": [
+    "walk",
+    7
+   ]
+  },
+  "turns": {
+   "walk_left_l": -1,
+   "walk_right_l": 1,
+   "walk_left_r": -1,
+   "walk_right_r": 1,
+   "trot_left_l": -1,
+   "trot_right_l": 1,
+   "trot_left_r": -1,
+   "trot_right_r": 1,
+   "flee_left_l": -1,
+   "flee_right_l": 1,
+   "flee_left_r": -1,
+   "flee_right_r": 1,
+   "walk6_left_l": -1,
+   "walk6_right_l": 1,
+   "walk6_left_r": -1,
+   "walk6_right_r": 1,
+   "flee4_left_l": -1,
+   "flee4_right_l": 1,
+   "flee4_left_r": -1,
+   "flee4_right_r": 1,
+   "turn_left": -1,
+   "turn_right": 1
+  },
+  "stand_turns": {
+   "left": "turn_left",
+   "right": "turn_right",
+   "hop": "turn_hop",
+   "hop_pose": 1
+  }
+ },
+ "gait_review": {
+  "note": "review page (gait_review.py): the old look beside the new until the user's approval; rate = how much faster than its own timing the game played the old clip at the gait's pace (pace / (ground_cycle_m / cycle seconds)). Goes with runtime v1 after the approval.",
+  "old_version": "v1",
+  "old": {
+   "walk": {
+    "clip": "walk",
+    "rate": 1.607,
+    "label": "Alt (v1) · walk, 8 Posen, im Spiel 1,6-fach abgespielt, Körper gleitet"
+   },
+   "walk6": {
+    "clip": "walk",
+    "rate": 1.607,
+    "label": "Alt (v1) · walk, 8 Posen, im Spiel 1,6-fach abgespielt, Körper gleitet"
+   },
+   "flee": {
+    "clip": "flee",
+    "rate": 1.995,
+    "label": "Alt (v1) · flee, 6 Posen, im Spiel 2-fach abgespielt, Körper gleitet"
+   },
+   "flee4": {
+    "clip": "flee",
+    "rate": 1.995,
+    "label": "Alt (v1) · flee, 6 Posen, im Spiel 2-fach abgespielt, Körper gleitet"
    }
   }
  }

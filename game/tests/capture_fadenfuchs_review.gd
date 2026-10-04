@@ -89,7 +89,6 @@ func run() -> void:
 			fox.global_position = hit.position if not hit.is_empty() else at
 			fox.entity.primary_element = elements[i] if i<elements.size() else "frost"
 			fox.facing = shot.dirs[mini(i,shot.dirs.size()-1)]
-			fox._apply_pivot()
 			var parts: Array = shot.get("parts",[])
 			var part: String = parts[i] if i<parts.size() else shot.part
 			fox.visual.play(part+"_"+fox.facing)

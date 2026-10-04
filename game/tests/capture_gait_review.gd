@@ -192,6 +192,13 @@ func _spawn(at: Vector3) -> CharacterBody3D:
 			moosling.configure(Entity.create("review@moosling","moosling",1,AncientRegistry.fragment_element("moosling"),"wild",40.0),app.player,app.mobs.ground,1)
 			moosling.walker.lead(Vector3.ZERO,"")
 			return moosling
+		"fadenfuchs":
+			var fox := Fadenfuchs.new()
+			fox.configure(Entity.create("review@fadenfuchs","fadenfuchs",1,"frost","wild",40.0),app.player,app.mobs.ground,1)
+			app.world_root.add_child(fox)
+			fox.global_position = spot
+			fox.walker.lead(Vector3.ZERO,"")
+			return fox
 	return null
 
 func _frames(count: int) -> void:
