@@ -1,370 +1,443 @@
 {
  "source": "docs/pipeline/README.md",
- "sha256": "b34dfe14af308d90b564320a73b5e5cb092295ee4405bc6ce5f1041618995581",
- "summary": "Implementation state and decisions of the Blender pixel-sprite pipeline: Rifthollow, mobs, Ancients (Sylvaroth, Gaiathyr), locomotion, world contact, blows, FX layer, world props, ground cover and the Daemmerkodex book.",
+ "sha256": "297c4d831e12ee55c2e91148e013302faf61d6f2e42b507dd7e480a52f3139cb",
+ "summary": "Implementation state, decisions and per-figure records of the Blender pixel-sprite pipeline: Rifthollow clips, Slime, Moosling, Fadenfuchs, fragment mobs, Ancients (Sylvaroth, Gaiathyr), locomotion rework, world contact and blows, FX layer, world props, ground cover and the Dämmerkodex.",
  "nodes": [
   {
    "label": "Blender pixel pipeline",
    "kind": "tool",
    "line": 1,
-   "note": "The only character and asset production path: 3D master, rig, stepped Blender actions, 8-direction pixel render, frames, sheets, Godot. Brief DUSKROOT_BLENDER_PIXEL_PIPELINE.md is the source of truth; this file holds state and decisions."
-  },
-  {
-   "label": "Old player and old pipelines archived",
-   "kind": "decision",
-   "line": 14,
-   "note": "The old duskroot_default player and the old pipelines were archived 2026-09-24 when the Rifthollow became the binding player."
-  },
-  {
-   "label": "Eight-direction renders, never mirrored",
-   "kind": "rule",
-   "line": 223,
-   "note": "Brief: eight real renders N NE E SE S SW W NW from a rotating direction root with a fixed camera; no mirroring. Creatures use OctantFacing."
+   "note": "The only character and asset production path; this file holds the implementation state and decisions, the canonical brief stays the source of truth."
   },
   {
    "label": "Rifthollow",
    "kind": "entity",
    "line": 12,
-   "note": "The binding player character, integrated 2026-09-24/25 (192x192 frames, 8 directions, active profile duskroot_pixel_192, master rifthollow_master.blend)."
+   "note": "Binding player character, integrated and merged into main 2026-09-25; runtime v1 in the game, master built by tools/blender_pixel/characters/rifthollow/build_master.py."
   },
   {
-   "label": "Stepped key-pose animation style",
+   "label": "Stepped key poses on a 10 fps grid",
    "kind": "rule",
    "line": 26,
-   "note": "Binding user 2026-09-25: every exported frame is its own key pose, keys CONSTANT, at least 2 timeline frames apart, durations on a 10 fps grid (multiples of 100 ms); exaggeration per animation via pose_style (neutral, deutlich, stark)."
+   "note": "Binding (user 2026-09-25): every exported frame is its own key pose, keys CONSTANT, at least 2 timeline frames apart at 24 fps; clip durations are multiples of 100 ms; exaggeration chosen per animation."
   },
   {
-   "label": "Rifthollow animation clip set",
-   "kind": "asset",
-   "line": 111,
-   "note": "Clips integrated 2026-09-30 (turn, transitions, strike combo, idles, gestures, sits) and 2026-10-01 (wade, trudge, stagger, knockback, death, respawn, swim); user-approved, all eight directions except chair sits (4 diagonals)."
+   "label": "Rifthollow render profile duskroot_pixel_192",
+   "kind": "decision",
+   "line": 220,
+   "note": "User decision 2026-09-24 from the 128/160/192/256 comparison: 192 px native, camera elevation 25 deg, anchor (96,144), 8 real renders without mirroring."
   },
   {
    "label": "Rifthollow ladder and bed clips",
    "kind": "asset",
    "line": 81,
-   "note": "climb, climb_exit, lie_down, sleep, get_up; four diagonals only; style neutral; integrated 2026-09-28 for the rope ladder and bed; scripted player states keep physics and input untouched."
+   "note": "Climb, climb_exit, lie_down, sleep, get_up; four diagonals only, style neutral, approved in pose review round 5 and integrated 2026-09-28."
   },
   {
-   "label": "Swim, pull-up and glide scheduled after Phase A4.8",
+   "label": "Rifthollow clips 2026-09-30",
+   "kind": "asset",
+   "line": 111,
+   "note": "31 clips (turn, transitions, strike combo, idles, gestures, four sit kinds), integrated and approved by the user 2026-09-30; chair clips use four diagonals only."
+  },
+  {
+   "label": "Rifthollow movement clips 2026-10-01",
+   "kind": "asset",
+   "line": 165,
+   "note": "Nine clips (wade, wade_idle, trudge, stagger, knockback, death, respawn, swim, swim_idle) integrated and approved 2026-10-01; death falls onto the back."
+  },
+  {
+   "label": "Swim clips submerged tint at 50 percent",
+   "kind": "decision",
+   "line": 191,
+   "note": "User pick 2026-10-01: pixels under the water surface get the water colour mixed in at 50 percent (holdout plane at water_level; the swim clips have one authored version)."
+  },
+  {
+   "label": "Rifthollow swimming, pull-up and glide scheduled",
    "kind": "decision",
    "line": 208,
-   "note": "User 2026-10-01: the swimming mechanic, a ledge pull-up and a glide come in the movement package after the A4.8 merge; a respawn screen with a timer comes in A5. Swim clips exist but are parked until deep water opens."
+   "note": "Scheduled 2026-10-01: swimming mechanic, ledge pull-up and glide in the movement package after the A4.8 merge; a respawn screen with a timer in A5."
   },
   {
    "label": "Slime",
    "kind": "entity",
    "line": 249,
-   "note": "Slime v3 integrated 2026-09-26: grey gel toon, blob rig, 96x96 frames, 8 directions with OctantFacing, palette-ramp shader tinted by Entity.ELEMENT_TINTS; height stays game-driven."
+   "note": "Slime v3 integrated 2026-09-26: 96 px frames, 8 directions, OctantFacing, palette-ramp shader tinted by element, height stays game-driven; v1/v2 removed after in-game approval."
   },
   {
    "label": "Moosling",
    "kind": "entity",
    "line": 278,
-   "note": "Rebuilt from a user GLB 2026-09-26, 112x112 frames; locomotion reworked 2026-10-02 into runtime v4 (planned gaits, GaitWalker); always nature element; cracks glow in the element tint."
+   "note": "Rebuilt and integrated 2026-09-26 (full-colour 32-colour palette, own rig, cracks glow in the element tint); locomotion reworked to runtime v4 and approved 2026-10-02."
   },
   {
-   "label": "Moosling stands on one pivot in every direction",
+   "label": "Moosling runtime v4 locomotion",
+   "kind": "decision",
+   "line": 579,
+   "note": "User 2026-10-02: four gaits (walk, trot, flee, sprint), body steps with each pose, own step sound every 0.3 m, one pivot for all directions, calm turns in steps, hurried turns with a hop."
+  },
+  {
+   "label": "One pivot per figure is asked, not a standard",
    "kind": "decision",
    "line": 566,
-   "note": "User 2026-10-02: library.json pivot, so feet keep their place through a turn; not a standard, asked again for each further figure. The per-direction pivot (pivot_by_direction) remains for mobs not reworked yet."
+   "note": "The Moosling stands on one pivot in every direction (user 2026-10-02) so feet keep their place through a turn; asked again for each further figure; older per-direction pivots made a foot jump up to 4 px."
+  },
+  {
+   "label": "Frame colours in creature shaders are read as sRGB",
+   "kind": "rule",
+   "line": 317,
+   "note": "Measured 2026-10-03: in the Compatibility renderer a spatial shader samples the stored sRGB values and ALBEDO/EMISSION are read as sRGB, so shaders compare exact frame colours directly; the Slime ramp shader's two conversions partly cancel and the approved look is its output."
   },
   {
    "label": "Fadenfuchs",
    "kind": "entity",
    "line": 336,
-   "note": "Fox rebuilt from a user GLB, integrated 2026-09-27 as a wild animal, 128x128 frames, each individual rolls an element, cel pixel look; adult plus 70 % juvenile; spawned by MobDirector in ~8 % of the chunks."
+   "note": "Fox rebuilt and integrated 2026-09-27 as a wild animal; each individual rolls an element like the Slime; cel pixel look 'pixeliger' (user 2026-09-27); adult plus 70 percent juvenile."
   },
   {
    "label": "Fadenfuchs taming and companion swap later",
    "kind": "decision",
    "line": 353,
-   "note": "User 2026-09-26: taming comes as its own mechanic with companion behaviour; a second tamed animal swaps the companion slot, the previous one is stored, later parked in the base; the save then needs the animal kind."
+   "note": "User 2026-09-26: taming comes as its own mechanic with companion behaviour; a second tamed animal swaps the companion slot, the previous one is stored, not released; the save then needs the animal kind."
+  },
+  {
+   "label": "Fragment mobs",
+   "kind": "entity",
+   "line": 372,
+   "note": "Glutkäfer, Eisschnepfe and Kiesel-Molch built entirely from the shared creature kit from the user's Meshy GLBs and 8-view references (branch feature/fragment-mobs, 2026-09-29)."
   },
   {
    "label": "Glutkäfer",
    "kind": "entity",
-   "line": 372,
-   "note": "Fragment mob (beetle) built 2026-09-29 from the shared creature kit; 160 px frames, look C chunky with 1-px outer outline, magma cracks and eyes glow."
+   "line": 405,
+   "note": "Fragment mob beetle, 0.54 x 0.84 m, look C (chunky + contrast grade, clear 1-px outer outline), glow in magma cracks and eyes."
   },
   {
    "label": "Eisschnepfe",
    "kind": "entity",
-   "line": 372,
-   "note": "Fragment mob (bird) built 2026-09-29 from the shared creature kit; 256 px frames, look A; flight clips hold the body flight_lift_m above the anchor."
+   "line": 405,
+   "note": "Fragment mob bird, about 0.55 m perched and 1.6 m span, look A, glow in eyes, chest crystal and wing-tip rime; flight clips hold the body flight_lift_m above the anchor."
   },
   {
    "label": "Kiesel-Molch",
    "kind": "entity",
-   "line": 372,
-   "note": "Fragment mob (newt) built 2026-09-29 from the shared creature kit; 192 px frames, look A, eyes glow subtly; ram and stomp attacks."
+   "line": 405,
+   "note": "Fragment mob newt, 1.3 m long, look A, subtle eye glow; clips include curl, ram and stomp."
   },
   {
    "label": "Shared creature kit",
    "kind": "tool",
-   "line": 378,
-   "note": "creature_master, creature_material, creature_rig, master_common, creature_actions, clip_motion, creature_limbs, creature_fx and more; fragment mobs build entirely from it; approved characters were checked pixel-identical after moves into it."
+   "line": 377,
+   "note": "creature_master, creature_material, creature_rig, master_common, creature_actions, clip_motion, creature_limbs, creature_fx and further modules that every creature and Ancient builder uses instead of copies."
   },
   {
-   "label": "Frame colours in creature shaders are stored sRGB",
+   "label": "Shared creature kit changes need a pixel-identity check",
    "kind": "rule",
-   "line": 315,
-   "note": "Measured 2026-10-03: in the Compatibility renderer a spatial shader's sampler returns stored sRGB values with or without source_color, and ALBEDO/EMISSION are read as sRGB, so shaders compare exact frame colours on the sampled value directly."
+   "line": 456,
+   "note": "A change to the shared creature kit needs the pixel-identity check of every approved character; shared code is lifted into the shared modules instead of copied."
   },
   {
-   "label": "Ancients built one at a time in registry order",
+   "label": "Ancients production order and pattern",
    "kind": "decision",
    "line": 425,
-   "note": "User 2026-09-30/10-02: the eight Ancients follow AncientRegistry order, each in its own fresh session; when one is finished it is documented and the next handed over. Sylvaroth is the worked example."
-  },
-  {
-   "label": "Ancients never appear in normal play",
-   "kind": "rule",
-   "line": 431,
-   "note": "Plan 14.3: no Ancient appears in normal play; all Ancient work ends on the promo/dev test stage."
-  },
-  {
-   "label": "Ancient production pattern: master, game integration, documentation",
-   "kind": "decision",
-   "line": 447,
-   "note": "Phase 1 Blender master and review; phase 2 export, AncientActor on the test stage, ground contact, blows, sounds; phase 3 docs and handover. Design, art and scope points are asked, each phase merged only with the user's OK."
-  },
-  {
-   "label": "Shared code first for Ancients",
-   "kind": "rule",
-   "line": 453,
-   "note": "What a new Ancient needs is lifted into shared modules instead of copied (creature_gait, clip_motion, creature_limbs); a change to the shared creature kit needs the pixel-identity check of every approved character."
-  },
-  {
-   "label": "Ancients are Blender masters rendered to sprites",
-   "kind": "decision",
-   "line": 463,
-   "note": "User 2026-09-30: Blender masters, sprites later, no GLB export to Godot (the 2.5D sprite rule stands); pilot first (Sylvaroth); procedural motion sampled then keyed CONSTANT; Sylvaroth about 6 m."
+   "note": "User 2026-09-30 and 2026-10-02: the eight Ancients are built one after another in AncientRegistry order, each in a fresh session in three phases (Blender master, game integration and sounds, documentation and handover); Sylvaroth is the worked example."
   },
   {
    "label": "Sylvaroth",
    "kind": "entity",
    "line": 435,
-   "note": "Ancient 1 (nature), complete 2026-10-02: master, 29 clips, FX layer, C+ look, runtime v2, test stage and script API, 17 sounds, locomotion and world contact."
+   "note": "Ancient 1 (nature), complete 2026-10-02: master, 29 clips, FX layer, C+ look, runtime v2, test stage and script API, 17 sounds, locomotion and world contact; about 6 m tall."
   },
   {
    "label": "Gaiathyr",
    "kind": "entity",
-   "line": 436,
-   "note": "Ancient 2 (earth), phase 1 approved 2026-10-03 and in main: master, 39 clips at 100 ms, FX layer, C+ look; not in the game yet."
+   "line": 506,
+   "note": "Ancient 2 (earth), phase 1 approved by the user 2026-10-03 and in main; 39 clips at 100 ms, FX layer, C+ look; not in the game yet."
   },
   {
-   "label": "Sylvaroth fight and idle beat designed with the encounter",
-   "kind": "open_question",
-   "line": 435,
-   "note": "Idle, emerge and the attacks keep their approved slower beats until the user decides; all blow numbers are test values until his encounter is designed."
+   "label": "Nerevyth",
+   "kind": "entity",
+   "line": 437,
+   "note": "Ancient 3 (water), serpentine leviathan without legs, queued; its source back is too flat and has 15 joints."
   },
   {
-   "label": "Ancient test stage",
-   "kind": "system",
-   "line": 502,
-   "note": "Promo/dev only: a small bounded stage in the grass biome (seed 1, forced grass climate, mobs disabled, prop-free glade) where captures steer an Ancient by script; started with --stage=ancient."
+   "label": "No Ancient in normal play",
+   "kind": "rule",
+   "line": 431,
+   "note": "Everything about Ancients ends on the promo/dev test stage (plan section 14.3); no Ancient appears in normal play."
   },
   {
-   "label": "Gaiathyr stays two-armed knuckle-walker",
+   "label": "Gaiathyr stays two-armed",
    "kind": "decision",
    "line": 517,
-   "note": "User 2026-10-02: model stays two-armed as delivered (briefing's four-armed rig does not apply), 6 m, game_pixel_size 0.030, fists and feet as four ground contacts, every clip at the 100 ms beat, C+ body and FX."
+   "note": "User 2026-10-02: the model stays two-armed as delivered (knuckle-walker on fists and feet, four ground contacts, 6 m, game_pixel_size 0.030, C+ body and FX); the briefing's four-armed rig does not apply."
+  },
+  {
+   "label": "Gaiathyr start and stop lengths follow from planted limbs",
+   "kind": "decision",
+   "line": 522,
+   "note": "A limb that stands through a start must end where the loop has it, so lengths are not a free choice; kept as built (user 2026-10-03). Charge is a gallop, other gaits four-beat."
   },
   {
    "label": "Gaiathyr phase 2 game integration",
    "kind": "open_question",
    "line": 529,
-   "note": "Open for its own session: runtime export, AncientActor on the test stage, ground contact, blows with test values, sounds (asked, then generated)."
+   "note": "Open for its own session: runtime export, AncientActor on the test stage, ground contact, blows with test values, and sounds (asked, then generated)."
+  },
+  {
+   "label": "Sylvaroth idle, emerge and attacks stay on slower beats",
+   "kind": "open_question",
+   "line": 435,
+   "note": "Idle, emerge and the attacks are to move to the 100 ms beat together with his fight design; until the user decides they stay as approved."
+  },
+  {
+   "label": "Sylvaroth blow values are test values",
+   "kind": "open_question",
+   "line": 501,
+   "note": "All ability numbers (reach, damage, push, dents) are test values; his fight is designed with the encounter."
+  },
+  {
+   "label": "Sylvaroth test stage",
+   "kind": "system",
+   "line": 481,
+   "note": "User 2026-09-30: small bounded stage generated in the normal grass biome where promo captures steer him by script; he tramples cover and leaves prints, only the body casts the sun shadow, no promo video until the user asks."
   },
   {
    "label": "Locomotion quality rule",
    "kind": "rule",
    "line": 544,
-   "note": "Everything that walks and is built through the pipeline moves at the 100 ms beat with gaits as functions of time, start/stop clips, step turns and planted feet with per-foot contact; the rework package brings Rifthollow and six mobs to it (user 2026-10-02)."
+   "note": "Binding (AGENTS.md): everything that walks is built with gaits as functions of time at the 100 ms beat, start and stop transitions, step turns and planted feet with per-foot ground contact."
+  },
+  {
+   "label": "Locomotion rework package",
+   "kind": "phase",
+   "line": 542,
+   "note": "Brings the Rifthollow and six mobs to the locomotion rule, figure by figure with own review; foundation and Moosling done 2026-10-02; open: Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime."
   },
   {
    "label": "Body steps on with each pose",
    "kind": "decision",
    "line": 554,
-   "note": "User 2026-10-02: the body moves with each pose change, no gliding between poses, for all mobs; every gait gets start, stops after both strikes, gait-change and curve clips; on the spot a figure turns in 45 degree steps."
-  },
-  {
-   "label": "Locomotion rework of remaining figures",
-   "kind": "open_question",
-   "line": 547,
-   "note": "Moosling is done; Rifthollow, Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe and Slime follow one by one, each with its own questions, review and approval."
+   "note": "User 2026-10-02 for all mobs: no gliding between poses; on the spot a figure turns in 45 degree steps; open choices are built switchable and the losers deleted after the user's pick; step sound of small mobs decided per figure."
   },
   {
    "label": "Step planner creature_gait",
    "kind": "tool",
    "line": 561,
-   "note": "Pure-Python planner for any leg count: a clip is a Motion of body travel and heading plus each foot's steps, so planted feet hold by construction; builds loop, start, stop, change, curve and step_turn; clip_faults is the one check of planned clips."
+   "note": "Pure-Python planner in tools/blender_pixel/creature_gait.py: a foot keeps its world spot while planted, so planted feet hold by construction; gait_specs.py writes the clip specs and the runtime gait table; clip_faults checks the clips."
   },
   {
-   "label": "ActorContact is the one world contact for mob bodies",
+   "label": "World contact rule",
    "kind": "rule",
-   "line": 589,
-   "note": "One rule for how a mob body meets the world (user 2026-10-01): ground under rift edits, steps hopped, drops fallen, water pace by the player's rule, lava, knockback, terrain-edit occupancy by real radius; what is seen and heard follows its signals."
+   "line": 587,
+   "note": "User 2026-10-01: a mob's body meets the world through ActorContact (ground under rift edits, hops, falls, wading, lava, knockback, terrain-edit occupancy by real radius); every stride is shown and heard through Footfalls."
   },
   {
-   "label": "Every footfall is reported to Footfalls",
+   "label": "Abilities are blows resolved by WorldImpacts",
    "kind": "rule",
-   "line": 603,
-   "note": "Every creature stride, landing and splash reports through Footfalls (surface sound, puff or splash, prints, tremor); footfall weights scale by creature (Rifthollow 1, Sylvaroth 8)."
+   "line": 608,
+   "note": "Every ability of every actor is a blow resolved by WorldImpacts (damage, knockback, scarred cover, rocking props, water and lava answering); decisions of the user of 2026-10-01 and 2026-10-02."
   },
   {
-   "label": "Every ability is a blow resolved by WorldImpacts",
-   "kind": "rule",
-   "line": 612,
-   "note": "Every ability of every actor (slash, bite, ram, stomp, slam) is a blow as plain data: who is hit, what the world answers and what it keeps; props only rock, water and lava answer (user 2026-10-01)."
-  },
-  {
-   "label": "Only heavy blows dent terrain, never on a plot",
+   "label": "Only heavy blows dent the terrain",
    "kind": "decision",
    "line": 618,
-   "note": "User 2026-10-01: only heavy blows (Ancients, future big mobs) dent terrain permanently like rift edits, as the world actor; plots with a rift core stay protected; small mobs leave only marks that regenerate."
+   "note": "User 2026-10-01: only heavy blows (Ancients, future big mobs) dent terrain permanently; plots with a rift core stay protected; small mobs leave regenerating marks; props only rock and nothing breaks."
   },
   {
-   "label": "Player thrown back only by a hard blow",
+   "label": "Mobs hold blows instead of striking each other",
    "kind": "decision",
    "line": 619,
-   "note": "User 2026-10-02: a push of 5 m/s or more throws the player (knockback 0.3 s); a lighter blow only nudges about 0.2 m with the hurt gesture."
+   "note": "User 2026-10-02: mobs do not strike each other on purpose; a creature holds its blow while another stands in it, waits 0.6 s, then circles to a free side so nobody blocks for good."
   },
   {
-   "label": "Mobs hold their blow and circle instead of striking each other",
+   "label": "Hard blow throws the player, light blow nudges",
    "kind": "decision",
-   "line": 626,
-   "note": "User 2026-10-02: mobs do not strike each other on purpose but nobody blocks for good: a creature holds its blow while another stands in it, waits 0.6 s, then circles to a free side (BlowHold)."
+   "line": 619,
+   "note": "User 2026-10-02: a push of 5 m/s or more applies the knockback status for 0.3 s; a lighter blow applies a quiet nudge of about 0.2 m for 0.15 s next to the hurt gesture."
   },
   {
-   "label": "Creature hit by anyone but the player flinches and resumes",
+   "label": "Creature hit by another creature flinches and resumes",
    "kind": "decision",
    "line": 626,
-   "note": "User 2026-10-02: a creature hit by another creature or an Ancient flinches and goes on with what it was doing; only the player's blow turns it on the player."
+   "note": "User 2026-10-02: a creature hit by anyone but the player flinches and goes on with what it was doing; only the player's blow turns it on the player."
+  },
+  {
+   "label": "Creature hurt by another creature does not fight back",
+   "kind": "open_question",
+   "line": 631,
+   "note": "Mobs only know the player as a target; offered 2026-10-02 but not chosen, it would be its own package."
+  },
+  {
+   "label": "FX layer for environment attacks",
+   "kind": "system",
+   "line": 633,
+   "note": "Optional fixed pipeline component with self-modelled effects rendered in a separate pass, posted in C+; for player, mobs and animals the workflow asks which clips get one."
   },
   {
    "label": "FX layer mandatory for every Ancient",
    "kind": "rule",
    "line": 635,
-   "note": "Environment attacks with self-modelled effects are a fixed pipeline component (user 2026-09-30), mandatory for every Ancient; for player, mobs and animals the workflow asks which clips get one."
+   "note": "User decision 2026-09-30: the FX layer is mandatory for every Ancient."
   },
   {
-   "label": "No polygon limit for new effects and trees",
+   "label": "No polygon limit for new FX and trees",
    "kind": "decision",
    "line": 640,
-   "note": "User 2026-10-02: Blender-rendered effects and trees are built efficiently without a triangle limit; replaces the 5-10k per effect group of 2026-09-30 for new work (Sylvaroth keeps his budget, Gaiathyr has none)."
+   "note": "User 2026-10-02: Blender-rendered effects and trees are built efficiently without a polygon limit, replacing the 5-10k triangles per effect group; Sylvaroth keeps his approved budget; ruins and flora keep a 10,000-triangle limit."
   },
   {
-   "label": "Look C+ binding for all props and effects",
-   "kind": "decision",
+   "label": "Torn-out ground wears the ground",
+   "kind": "rule",
+   "line": 641,
+   "note": "User 2026-09-30: effect parts torn out of the ground sample the game's terrain textures; the sprite phase should use the real ground under the attack."
+  },
+  {
+   "label": "C+ look binding for all props",
+   "kind": "rule",
    "line": 666,
-   "note": "C+ is the binding look for ALL props, future and non-replaced ones (user 2026-09-27) and for the Ancients' FX layer and bodies; decisions in prop-and-ground-decisions.md."
+   "note": "User 2026-09-27: the C+ look is binding for all props, including future and non-replaced ones; also the look of Ancient bodies and FX."
   },
   {
    "label": "All 2D pack props removed",
    "kind": "decision",
    "line": 665,
-   "note": "User 2026-09-27: the existing 2D props (trees, bushes, plants, rocks, pebbles, wood) are removed entirely; only the Ancient props and crystals stay; new props share the pack's former biome weight sums."
+   "note": "User 2026-09-27: trees, bushes, plants, rocks, pebbles and wood of the 2D pack removed in favour of Blender props; only the Ancient props and crystals stay; backup in the Desktop archive."
   },
   {
-   "label": "Rocks are seated in the ground",
+   "label": "World props",
+   "kind": "system",
+   "line": 649,
+   "note": "Blender-built trees, rocks, bushes, crystal rocks and Ancient traces from the user's GLBs (queue 4), catalogue entries in biome_props.json with status review."
+  },
+  {
+   "label": "Rocks seated in the ground",
    "kind": "rule",
    "line": 695,
-   "note": "The build lowers a rock whose base floats above the ground (SEAT_MIN_M 2 cm) and cuts away what lies under it; a base above 0.15 m stops the build; checked with contour_seat.py (strict for new low props)."
+   "note": "Seat step 2026-10-02: a rock whose base is higher than 2 cm is lowered to the ground and cut below it; a base above 0.15 m stops the build; check with contour_seat.py."
   },
   {
-   "label": "Self-modelled ruins, flora and woodland sets",
-   "kind": "asset",
-   "line": 778,
-   "note": "Props modelled in Blender from primitives with model_kit.py and prop_sets.py, rendered in C+, status review, in main since 2026-10-02: ruins (hard limit 10,000 triangles), flora, and the woodland trees (no triangle limit, three turns each)."
-  },
-  {
-   "label": "Biome guards for ruins and plants",
-   "kind": "rule",
-   "line": 844,
-   "note": "User 2026-10-02: each biome in tile_pack/catalog.py names its ruin_cap and cover_density; prop_sets.py refuses a build when a biome has no ruin cap or element, or cover density and cover props disagree."
-  },
-  {
-   "label": "Remaining GLB trees stay unturned",
+   "label": "Magic biome built but not generated",
    "kind": "decision",
-   "line": 950,
-   "note": "User 2026-10-02: the GLB trees (without 05, 15, 16) cannot be turned (relief models, front only); they stay unturned and mirrored at random; forest variety comes from the 17 self-modelled models with three turns."
-  },
-  {
-   "label": "Groves",
-   "kind": "feature",
-   "line": 931,
-   "note": "Forest composition 2026-10-03: woodland trees stand in stands with clearings; active only when WorldDescriptor.GENERATOR_VERSION >= 4 (dormant until the A4.8 branch is merged); density stays as in the mockup, looked at again once A4.8 is in."
+   "line": 675,
+   "note": "User: 'So lassen'; magic props stay built but the world does not generate the biome."
   },
   {
    "label": "Props at rendered size with square texels",
    "kind": "rule",
-   "line": 956,
-   "note": "Binding 2026-09-29: prop quads stand pixel_size/cos(elevation) per texel row (row_metres), props at their rendered size; the Rifthollow frame is 3.4 m in the game; every new prop is checked on the prop stage."
+   "line": 978,
+   "note": "Binding 2026-09-29: prop quads stand pixel_size/cos(elevation) per texel row; the Rifthollow frame is 3.4 m; every new prop is checked on the prop stage; creatures re-rendered at the player's density in A7."
   },
   {
-   "label": "Creature sizes fixed until the A7 re-render",
+   "label": "Creatures re-rendered at the player's density in A7",
    "kind": "decision",
-   "line": 967,
-   "note": "User 2026-09-29: fox 0.9 m (juvenile 0.63), moosling 0.9 m, slimes 0.5/0.7/1.0 m via game PIXEL_SIZE; until A7 creature texels are finer than the player's; A7 re-renders them at the player's density."
+   "line": 1001,
+   "note": "User decision: until A7 creature texels are finer than the player's; A7 re-renders every creature at the player's density."
   },
   {
-   "label": "Standing ground cover: everything stands in it",
+   "label": "Self-modelled ruins and flora",
+   "kind": "asset",
+   "line": 778,
+   "note": "World props batch 1 (user 2026-10-01/02): ruins and plants modelled in Blender from primitives, hard limit 10,000 triangles per prop, C+ look, in main since 2026-10-02 with status review; plants of the bare biomes added."
+  },
+  {
+   "label": "Biome guards for ruin caps and plants",
    "kind": "rule",
-   "line": 981,
-   "note": "User rule 2026-09-28 (binding): grass is higher and creatures and props stand IN it, bending in pixel steps, springing back, with trail and stepped wind; follows for swamp, magic, snow, desert, stone and ash with the same rule."
+   "line": 849,
+   "note": "User 2026-10-02: BIOMES in catalog.py names each biome's ruin_cap and cover_density; prop_sets.py refuses a build when a biome lacks a ruin cap or element or its cover density and cover props disagree."
   },
   {
-   "label": "Snow is a continuous layer",
+   "label": "Woodland set",
+   "kind": "asset",
+   "line": 894,
+   "note": "17 self-modelled trees, stumps and berry bushes with three turns each, no triangle limit, in main since 2026-10-02; scatter weights share the pack's weight sums per biome."
+  },
+  {
+   "label": "Groves dormant until generator version 4",
    "kind": "decision",
-   "line": 1052,
-   "note": "User 2026-09-29: single humps read as pimples, so snow is a continuous layer mesh with hills and drifting prints (GroundCoverTrail); creatures sink at most 1/4 of their body height."
+   "line": 962,
+   "note": "Forest composition 2026-10-03: groves are active only when WorldDescriptor.GENERATOR_VERSION is 4 or more; dormant in main until the A4.8 branch is merged; density to be looked at again then."
   },
   {
-   "label": "No cover under built structures",
-   "kind": "rule",
-   "line": 1099,
-   "note": "User 2026-09-29 (binding for all current and future cover): no tuft, rim or layer grows where a piece, plate or flat piece lies within the cover's reach; actors on a structure are not in the cover."
+   "label": "GLB trees stay unturned",
+   "kind": "decision",
+   "line": 972,
+   "note": "User 2026-10-02: the remaining GLB trees (relief models with a front only) stay unturned and mirrored at random; forest variety comes from the 17 self-modelled models."
   },
   {
-   "label": "Prop paving stays free of cover",
+   "label": "Standing ground cover rule",
    "kind": "rule",
-   "line": 1111,
-   "note": "2026-10-02: a prop in the PAVED_GROUP keeps the whole footprint of its Footprint collision shapes free of tufts, rim tufts and layers; no tussock, and actors on it are not in the cover."
+   "line": 1005,
+   "note": "Binding user rule: grass is higher and everything standing in it stands in it, bends in pixel steps, springs back, keeps a trampled trail and receives contact shadows; applies to swamp, magic, snow, desert and stone too."
   },
   {
-   "label": "Every mob prints and tramples the cover",
+   "label": "Structures keep cover away",
    "kind": "rule",
-   "line": 1138,
-   "note": "User 2026-09-30, binding for every current and future mob: every mob leaves prints in snow and sand and pushes and tramples the cover like the player; creatures keep their body on the ground and lift only the sprite."
+   "line": 1121,
+   "note": "User 2026-09-29, binding for all current and future cover: no tuft, rim or layer grows where a piece, plate or flat piece lies within the cover's reach; actors on a structure are not in the cover."
+  },
+  {
+   "label": "Prop paving frees cover",
+   "kind": "rule",
+   "line": 1133,
+   "note": "2026-10-02, the structures rule for world props: a prop in the PAVED_GROUP keeps its Footprint collision shapes free of tufts, rim tufts and layers and gets no tussock."
+  },
+  {
+   "label": "Creatures leave prints and push cover",
+   "kind": "rule",
+   "line": 1160,
+   "note": "A4.8 part 4, user 2026-09-30, binding for every current and future mob: prints in snow and sand, pushing and trampling cover like the player; snow sink share capped at a quarter of body height."
   },
   {
    "label": "Dämmerkodex",
    "kind": "feature",
-   "line": 1183,
-   "note": "Animated 3D book combining the A7 discovery book and bestiary (EN Dusk Codex), 70 degrees, 2x full menu, ten coloured chapter tabs; built 2026-09-29, in review, not integrated into the game."
+   "line": 1205,
+   "note": "Animated 3D book combining the A7 discovery book and bestiary, built on branch feature/dusk-codex, in review and not integrated into the game; 70 deg view, 2x native pixels, ten coloured chapters."
   },
   {
-   "label": "Dämmerkodex entries are data-driven",
+   "label": "Dämmerkodex data-driven and bilingual",
    "kind": "decision",
-   "line": 1196,
-   "note": "User 2026-09-29: a new being, Ancient or chapter plugs in without code; entries are JSON files, the Ancients come from AncientRegistry, findings live apart in the save."
+   "line": 1218,
+   "note": "User 2026-09-29: new beings, Ancients or chapters plug in without code through JSON entries and the AncientRegistry; the book exists in German and English and the build fails when an entry lacks a language."
   },
   {
-   "label": "Dämmerkodex in German and English",
-   "kind": "decision",
-   "line": 1226,
-   "note": "User 2026-09-29: the book exists in DE and EN; the build fails when any entry lacks a language; undiscovered Ancients stay concealed (runes and question marks, no portrait)."
+   "label": "Phase A4.5",
+   "kind": "phase",
+   "line": 83,
+   "note": "Branch feature/a4.5-ledges-floors-furnishing; the ladder and bed clips and the furniture props belong to it."
   },
   {
-   "label": "Furniture batch 1",
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 208,
+   "note": "Depth and water; Rifthollow movement package II follows its merge."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 210,
+   "note": "Respawn screen with a timer is scheduled here."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 1207,
+   "note": "Discovery book and bestiary; creatures re-rendered at the player's density."
+  },
+  {
+   "label": "Furniture props",
    "kind": "asset",
-   "line": 768,
-   "note": "User-approved 2026-09-29: bed (stands on its four posts, mattress top 0.35 m for the sleep clips), table, chair, floor lamp; modelled in Blender at game sizes, four placement rotations each; batch 2 follows."
+   "line": 747,
+   "note": "Furniture modelled in Blender (batch 1 user-approved 2026-09-29: bed, table, chair, floor lamp) and drawn through FurnitureSprites in four placement rotations."
   }
  ],
  "edges": [
+  {
+   "from": "Blender pixel pipeline",
+   "to": "doc:docs/pipeline/DUSKROOT_BLENDER_PIXEL_PIPELINE.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
   {
    "from": "Rifthollow",
    "to": "Blender pixel pipeline",
@@ -374,87 +447,24 @@
   },
   {
    "from": "Rifthollow",
-   "to": "Old player and old pipelines archived",
-   "relation": "supersedes",
+   "to": "class:OctantFacing",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 14
   },
   {
-   "from": "Eight-direction renders, never mirrored",
-   "to": "Blender pixel pipeline",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 223
-  },
-  {
-   "from": "Eight-direction renders, never mirrored",
-   "to": "class:OctantFacing",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 261
-  },
-  {
-   "from": "Stepped key-pose animation style",
+   "from": "Stepped key poses on a 10 fps grid",
    "to": "Blender pixel pipeline",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 26
   },
   {
-   "from": "Rifthollow animation clip set",
+   "from": "Rifthollow render profile duskroot_pixel_192",
    "to": "Rifthollow",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 111
-  },
-  {
-   "from": "Rifthollow animation clip set",
-   "to": "class:PlayerClips",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 158
-  },
-  {
-   "from": "Rifthollow animation clip set",
-   "to": "class:PlayerSeat",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 158
-  },
-  {
-   "from": "Rifthollow animation clip set",
-   "to": "class:PlayerStrike",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 158
-  },
-  {
-   "from": "Rifthollow animation clip set",
-   "to": "class:PlayerFate",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 203
-  },
-  {
-   "from": "Rifthollow animation clip set",
-   "to": "class:PlayerBodyFx",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 203
-  },
-  {
-   "from": "Rifthollow animation clip set",
-   "to": "class:StatusFeedback",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 203
-  },
-  {
-   "from": "Rifthollow animation clip set",
-   "to": "class:FootstepDust",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 203
+   "line": 214
   },
   {
    "from": "Rifthollow ladder and bed clips",
@@ -475,35 +485,91 @@
    "to": "class:BaseController",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 91
+   "line": 92
   },
   {
-   "from": "Swim, pull-up and glide scheduled after Phase A4.8",
+   "from": "Rifthollow clips 2026-09-30",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 111
+  },
+  {
+   "from": "Rifthollow clips 2026-09-30",
+   "to": "class:PlayerClips",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 158
+  },
+  {
+   "from": "Rifthollow clips 2026-09-30",
+   "to": "class:PlayerSeat",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 159
+  },
+  {
+   "from": "Rifthollow clips 2026-09-30",
+   "to": "class:PlayerStrike",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 160
+  },
+  {
+   "from": "Rifthollow movement clips 2026-10-01",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 165
+  },
+  {
+   "from": "Rifthollow movement clips 2026-10-01",
+   "to": "class:PlayerFate",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 203
+  },
+  {
+   "from": "Rifthollow movement clips 2026-10-01",
+   "to": "class:PlayerBodyFx",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 204
+  },
+  {
+   "from": "Rifthollow movement clips 2026-10-01",
+   "to": "class:GeneratedWorld",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 201
+  },
+  {
+   "from": "Rifthollow movement clips 2026-10-01",
+   "to": "class:StatusFeedback",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 204
+  },
+  {
+   "from": "Swim clips submerged tint at 50 percent",
+   "to": "Rifthollow movement clips 2026-10-01",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 191
+  },
+  {
+   "from": "Rifthollow swimming, pull-up and glide scheduled",
    "to": "Phase A4.8",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 208
   },
   {
-   "from": "Swim, pull-up and glide scheduled after Phase A4.8",
+   "from": "Rifthollow swimming, pull-up and glide scheduled",
    "to": "Phase A5",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 210
-  },
-  {
-   "from": "Swim, pull-up and glide scheduled after Phase A4.8",
-   "to": "Rifthollow",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 181
-  },
-  {
-   "from": "Slime",
-   "to": "Blender pixel pipeline",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 249
   },
   {
    "from": "Slime",
@@ -514,17 +580,17 @@
   },
   {
    "from": "Slime",
-   "to": "code:game/art/shaders/character/dr_creature_palette_ramp.gdshader",
+   "to": "class:OctantFacing",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 262
+   "line": 261
   },
   {
-   "from": "Moosling",
+   "from": "Slime",
    "to": "Blender pixel pipeline",
    "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 278
+   "confidence": "INFERRED",
+   "line": 249
   },
   {
    "from": "Moosling",
@@ -535,31 +601,59 @@
   },
   {
    "from": "Moosling",
+   "to": "class:WorldSpriteLight",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 306
+  },
+  {
+   "from": "Moosling runtime v4 locomotion",
+   "to": "Moosling",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 575
+  },
+  {
+   "from": "Moosling runtime v4 locomotion",
    "to": "class:GaitWalker",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 583
   },
   {
-   "from": "Moosling stands on one pivot in every direction",
-   "to": "Moosling",
+   "from": "Moosling runtime v4 locomotion",
+   "to": "Locomotion rework package",
    "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 546
+  },
+  {
+   "from": "One pivot per figure is asked, not a standard",
+   "to": "Moosling",
+   "relation": "references",
    "confidence": "EXTRACTED",
    "line": 566
   },
   {
-   "from": "Moosling stands on one pivot in every direction",
+   "from": "One pivot per figure is asked, not a standard",
    "to": "class:GaitMotion",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 566
   },
   {
-   "from": "Fadenfuchs",
-   "to": "Blender pixel pipeline",
-   "relation": "part_of",
+   "from": "Frame colours in creature shaders are read as sRGB",
+   "to": "Slime",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 336
+   "line": 329
+  },
+  {
+   "from": "Frame colours in creature shaders are read as sRGB",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 324
   },
   {
    "from": "Fadenfuchs",
@@ -583,228 +677,130 @@
    "line": 353
   },
   {
-   "from": "Glutkäfer",
+   "from": "Fragment mobs",
    "to": "Shared creature kit",
    "relation": "requires",
    "confidence": "EXTRACTED",
-   "line": 378
+   "line": 377
+  },
+  {
+   "from": "Glutkäfer",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 372
   },
   {
    "from": "Eisschnepfe",
-   "to": "Shared creature kit",
-   "relation": "requires",
+   "to": "Fragment mobs",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 378
+   "line": 372
   },
   {
    "from": "Kiesel-Molch",
-   "to": "Shared creature kit",
-   "relation": "requires",
+   "to": "Fragment mobs",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 378
+   "line": 372
   },
   {
    "from": "Glutkäfer",
    "to": "class:Glutkaefer",
    "relation": "references",
    "confidence": "INFERRED",
-   "line": 372
+   "line": 405
   },
   {
    "from": "Eisschnepfe",
    "to": "class:Eisschnepfe",
    "relation": "references",
    "confidence": "INFERRED",
-   "line": 372
+   "line": 405
   },
   {
    "from": "Kiesel-Molch",
    "to": "class:Kieselmolch",
    "relation": "references",
    "confidence": "INFERRED",
-   "line": 372
-  },
-  {
-   "from": "Glutkäfer",
-   "to": "class:FragmentMob",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 624
-  },
-  {
-   "from": "Eisschnepfe",
-   "to": "class:FragmentMob",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 624
-  },
-  {
-   "from": "Kiesel-Molch",
-   "to": "class:FragmentMob",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 624
+   "line": 405
   },
   {
    "from": "Shared creature kit",
    "to": "Blender pixel pipeline",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 378
+   "line": 377
   },
   {
-   "from": "Shared creature kit",
-   "to": "code:tools/blender_pixel/creature_master.py",
-   "relation": "references",
+   "from": "Shared creature kit changes need a pixel-identity check",
+   "to": "Shared creature kit",
+   "relation": "rationale_for",
    "confidence": "EXTRACTED",
-   "line": 385
+   "line": 456
   },
   {
-   "from": "Shared creature kit",
-   "to": "code:tools/blender_pixel/clip_motion.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 390
-  },
-  {
-   "from": "Shared creature kit",
-   "to": "code:tools/blender_pixel/creature_fx.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 392
-  },
-  {
-   "from": "Frame colours in creature shaders are stored sRGB",
-   "to": "Slime",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 329
-  },
-  {
-   "from": "Frame colours in creature shaders are stored sRGB",
-   "to": "Moosling",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 322
-  },
-  {
-   "from": "Ancients built one at a time in registry order",
+   "from": "Ancients production order and pattern",
    "to": "class:AncientRegistry",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 427
   },
   {
-   "from": "Ancients built one at a time in registry order",
-   "to": "doc:Documentation/plan/ancients.md",
+   "from": "Ancients production order and pattern",
+   "to": "Sylvaroth",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 431
-  },
-  {
-   "from": "Ancients never appear in normal play",
-   "to": "Ancient test stage",
-   "relation": "rationale_for",
-   "confidence": "EXTRACTED",
-   "line": 431
-  },
-  {
-   "from": "Ancient production pattern: master, game integration, documentation",
-   "to": "Ancients built one at a time in registry order",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 444
-  },
-  {
-   "from": "Shared code first for Ancients",
-   "to": "Ancient production pattern: master, game integration, documentation",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 453
-  },
-  {
-   "from": "Shared code first for Ancients",
-   "to": "code:tools/blender_pixel/creature_gait.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 455
-  },
-  {
-   "from": "Shared code first for Ancients",
-   "to": "code:tools/blender_pixel/clip_motion.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 456
-  },
-  {
-   "from": "Shared code first for Ancients",
-   "to": "code:tools/blender_pixel/creature_limbs.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 456
-  },
-  {
-   "from": "Ancients are Blender masters rendered to sprites",
-   "to": "Blender pixel pipeline",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 463
+   "line": 429
   },
   {
    "from": "Sylvaroth",
-   "to": "Ancients built one at a time in registry order",
+   "to": "Ancients production order and pattern",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 435
   },
   {
    "from": "Gaiathyr",
-   "to": "Ancients built one at a time in registry order",
+   "to": "Ancients production order and pattern",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 436
   },
   {
-   "from": "Sylvaroth",
-   "to": "class:AncientActor",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 497
-  },
-  {
-   "from": "Sylvaroth fight and idle beat designed with the encounter",
-   "to": "Sylvaroth",
+   "from": "Nerevyth",
+   "to": "Ancients production order and pattern",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 435
+   "line": 437
   },
   {
-   "from": "Ancient test stage",
-   "to": "class:AncientStage",
-   "relation": "references",
+   "from": "No Ancient in normal play",
+   "to": "Ancients production order and pattern",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 502
+   "line": 431
   },
   {
-   "from": "Ancient test stage",
-   "to": "Sylvaroth",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 481
-  },
-  {
-   "from": "Gaiathyr stays two-armed knuckle-walker",
+   "from": "Gaiathyr stays two-armed",
    "to": "Gaiathyr",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 517
   },
   {
-   "from": "Gaiathyr",
-   "to": "code:tools/blender_pixel/characters/gaiathyr/gaits.py",
-   "relation": "references",
+   "from": "Gaiathyr start and stop lengths follow from planted limbs",
+   "to": "Gaiathyr",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 519
+   "line": 522
+  },
+  {
+   "from": "Gaiathyr start and stop lengths follow from planted limbs",
+   "to": "Step planner creature_gait",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 522
   },
   {
    "from": "Gaiathyr phase 2 game integration",
@@ -828,543 +824,473 @@
    "line": 529
   },
   {
-   "from": "Gaiathyr phase 2 game integration",
-   "to": "class:ActorFeet",
+   "from": "Gaiathyr",
+   "to": "FX layer for environment attacks",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 524
+  },
+  {
+   "from": "Sylvaroth idle, emerge and attacks stay on slower beats",
+   "to": "Sylvaroth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 435
+  },
+  {
+   "from": "Sylvaroth blow values are test values",
+   "to": "Sylvaroth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 501
+  },
+  {
+   "from": "Sylvaroth blow values are test values",
+   "to": "class:AncientBlows",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 529
+   "line": 501
+  },
+  {
+   "from": "Sylvaroth test stage",
+   "to": "Sylvaroth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 481
+  },
+  {
+   "from": "Sylvaroth test stage",
+   "to": "class:AncientStage",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 502
+  },
+  {
+   "from": "Sylvaroth test stage",
+   "to": "class:AncientActor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 497
+  },
+  {
+   "from": "Sylvaroth test stage",
+   "to": "class:AncientLook",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 497
+  },
+  {
+   "from": "Sylvaroth test stage",
+   "to": "No Ancient in normal play",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 481
   },
   {
    "from": "Locomotion quality rule",
-   "to": "doc:AGENTS.md",
-   "relation": "references",
+   "to": "Locomotion rework package",
+   "relation": "rationale_for",
    "confidence": "EXTRACTED",
    "line": 544
   },
   {
-   "from": "Locomotion quality rule",
-   "to": "doc:Documentation/plan/creatures.md",
-   "relation": "references",
+   "from": "Locomotion rework package",
+   "to": "Step planner creature_gait",
+   "relation": "requires",
    "confidence": "EXTRACTED",
-   "line": 545
+   "line": 546
   },
   {
    "from": "Body steps on with each pose",
-   "to": "Locomotion quality rule",
+   "to": "Locomotion rework package",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 554
   },
   {
-   "from": "Locomotion rework of remaining figures",
-   "to": "Locomotion quality rule",
-   "relation": "part_of",
+   "from": "Step planner creature_gait",
+   "to": "code:tools/blender_pixel/creature_gait.py",
+   "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 547
+   "line": 561
   },
   {
    "from": "Step planner creature_gait",
-   "to": "Locomotion quality rule",
-   "relation": "implements",
-   "confidence": "INFERRED",
-   "line": 561
-  },
-  {
-   "from": "code:tools/blender_pixel/creature_gait.py",
-   "to": "Step planner creature_gait",
-   "relation": "implements",
+   "to": "class:GaitWalker",
+   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 561
-  },
-  {
-   "from": "class:GaitWalker",
-   "to": "Locomotion quality rule",
-   "relation": "implements",
-   "confidence": "INFERRED",
    "line": 568
   },
   {
-   "from": "ActorContact is the one world contact for mob bodies",
-   "to": "class:ActorContact",
+   "from": "Step planner creature_gait",
+   "to": "class:GaitMotion",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 596
+   "line": 567
   },
   {
-   "from": "ActorContact is the one world contact for mob bodies",
-   "to": "class:MobFooting",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 597
-  },
-  {
-   "from": "ActorContact is the one world contact for mob bodies",
-   "to": "class:WorldGait",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 598
-  },
-  {
-   "from": "ActorContact is the one world contact for mob bodies",
-   "to": "doc:Documentation/plan/creatures.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 589
-  },
-  {
-   "from": "Every footfall is reported to Footfalls",
-   "to": "ActorContact is the one world contact for mob bodies",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 592
-  },
-  {
-   "from": "Every footfall is reported to Footfalls",
-   "to": "class:Footfalls",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 603
-  },
-  {
-   "from": "Every footfall is reported to Footfalls",
-   "to": "class:CreatureVoice",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 603
-  },
-  {
-   "from": "Every footfall is reported to Footfalls",
+   "from": "Step planner creature_gait",
    "to": "class:ActorFeet",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 569
   },
   {
-   "from": "Every ability is a blow resolved by WorldImpacts",
-   "to": "class:WorldImpacts",
+   "from": "World contact rule",
+   "to": "class:ActorContact",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 596
+  },
+  {
+   "from": "World contact rule",
+   "to": "class:Footfalls",
    "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 603
+  },
+  {
+   "from": "World contact rule",
+   "to": "class:MobFooting",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 597
+  },
+  {
+   "from": "World contact rule",
+   "to": "class:WorldGait",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 598
+  },
+  {
+   "from": "Abilities are blows resolved by WorldImpacts",
+   "to": "class:WorldImpacts",
+   "relation": "implements",
    "confidence": "EXTRACTED",
    "line": 620
   },
   {
-   "from": "Every ability is a blow resolved by WorldImpacts",
-   "to": "class:RiftToolFight",
-   "relation": "references",
+   "from": "Abilities are blows resolved by WorldImpacts",
+   "to": "World contact rule",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 625
+   "line": 610
   },
   {
-   "from": "Every ability is a blow resolved by WorldImpacts",
-   "to": "class:AncientBlows",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 627
-  },
-  {
-   "from": "Only heavy blows dent terrain, never on a plot",
-   "to": "Every ability is a blow resolved by WorldImpacts",
+   "from": "Only heavy blows dent the terrain",
+   "to": "Abilities are blows resolved by WorldImpacts",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 618
   },
   {
-   "from": "Only heavy blows dent terrain, never on a plot",
+   "from": "Only heavy blows dent the terrain",
    "to": "class:TerrainEditAuthority",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 622
   },
   {
-   "from": "Only heavy blows dent terrain, never on a plot",
+   "from": "Only heavy blows dent the terrain",
    "to": "class:StructureAuthority",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 622
   },
   {
-   "from": "Player thrown back only by a hard blow",
-   "to": "Every ability is a blow resolved by WorldImpacts",
+   "from": "Mobs hold blows instead of striking each other",
+   "to": "class:BlowHold",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 626
+  },
+  {
+   "from": "Mobs hold blows instead of striking each other",
+   "to": "Abilities are blows resolved by WorldImpacts",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 619
   },
   {
-   "from": "Player thrown back only by a hard blow",
-   "to": "class:StatusEffects",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 623
-  },
-  {
-   "from": "Player thrown back only by a hard blow",
+   "from": "Hard blow throws the player, light blow nudges",
    "to": "class:ActorContact",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 623
   },
   {
-   "from": "Mobs hold their blow and circle instead of striking each other",
-   "to": "Every ability is a blow resolved by WorldImpacts",
+   "from": "Hard blow throws the player, light blow nudges",
+   "to": "class:StatusEffects",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 623
+  },
+  {
+   "from": "Hard blow throws the player, light blow nudges",
+   "to": "Abilities are blows resolved by WorldImpacts",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 626
+   "line": 619
   },
   {
-   "from": "Mobs hold their blow and circle instead of striking each other",
-   "to": "class:BlowHold",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 626
-  },
-  {
-   "from": "Mobs hold their blow and circle instead of striking each other",
-   "to": "class:SlimeBrain",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 626
-  },
-  {
-   "from": "Creature hit by anyone but the player flinches and resumes",
-   "to": "Every ability is a blow resolved by WorldImpacts",
+   "from": "Creature hit by another creature flinches and resumes",
+   "to": "Abilities are blows resolved by WorldImpacts",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 626
+   "line": 619
   },
   {
-   "from": "Creature hit by anyone but the player flinches and resumes",
-   "to": "class:FragmentMob",
-   "relation": "references",
+   "from": "Creature hurt by another creature does not fight back",
+   "to": "Creature hit by another creature flinches and resumes",
+   "relation": "conceptually_related_to",
    "confidence": "EXTRACTED",
-   "line": 626
+   "line": 631
+  },
+  {
+   "from": "FX layer for environment attacks",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 633
   },
   {
    "from": "FX layer mandatory for every Ancient",
-   "to": "Ancient production pattern: master, game integration, documentation",
+   "to": "FX layer for environment attacks",
    "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 449
-  },
-  {
-   "from": "FX layer mandatory for every Ancient",
-   "to": "code:tools/blender_pixel/fx_meshes.py",
-   "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 640
+   "line": 635
   },
   {
-   "from": "No polygon limit for new effects and trees",
-   "to": "FX layer mandatory for every Ancient",
+   "from": "No polygon limit for new FX and trees",
+   "to": "FX layer for environment attacks",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 640
   },
   {
-   "from": "No polygon limit for new effects and trees",
-   "to": "Gaiathyr",
-   "relation": "references",
+   "from": "No polygon limit for new FX and trees",
+   "to": "Woodland set",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 640
+   "line": 902
   },
   {
-   "from": "FX layer mandatory for every Ancient",
-   "to": "Look C+ binding for all props and effects",
+   "from": "Torn-out ground wears the ground",
+   "to": "FX layer for environment attacks",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 641
+  },
+  {
+   "from": "C+ look binding for all props",
+   "to": "World props",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 666
+  },
+  {
+   "from": "C+ look binding for all props",
+   "to": "FX layer for environment attacks",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 646
   },
   {
-   "from": "Look C+ binding for all props and effects",
-   "to": "doc:Documentation/domains/art-and-presentation/prop-and-ground-decisions.md",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 666
-  },
-  {
    "from": "All 2D pack props removed",
-   "to": "Look C+ binding for all props and effects",
-   "relation": "conceptually_related_to",
+   "to": "World props",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 665
   },
   {
-   "from": "Rocks are seated in the ground",
-   "to": "code:tools/blender_pixel/props/contour_seat.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 693
-  },
-  {
-   "from": "Rocks are seated in the ground",
-   "to": "code:tools/blender_pixel/props/world_props.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 696
-  },
-  {
-   "from": "Self-modelled ruins, flora and woodland sets",
-   "to": "Look C+ binding for all props and effects",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 784
-  },
-  {
-   "from": "Self-modelled ruins, flora and woodland sets",
-   "to": "class:RuinSites",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 865
-  },
-  {
-   "from": "Self-modelled ruins, flora and woodland sets",
-   "to": "class:WorldPropCatalog",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 865
-  },
-  {
-   "from": "Self-modelled ruins, flora and woodland sets",
-   "to": "code:tools/blender_pixel/props/model_kit.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 792
-  },
-  {
-   "from": "Biome guards for ruins and plants",
-   "to": "Self-modelled ruins, flora and woodland sets",
+   "from": "Rocks seated in the ground",
+   "to": "World props",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 844
+   "line": 695
   },
   {
-   "from": "Biome guards for ruins and plants",
-   "to": "code:tools/tile_pack/catalog.py",
-   "relation": "references",
+   "from": "Magic biome built but not generated",
+   "to": "World props",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 845
-  },
-  {
-   "from": "Biome guards for ruins and plants",
-   "to": "class:WorldPropCatalog",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 850
-  },
-  {
-   "from": "Remaining GLB trees stay unturned",
-   "to": "Self-modelled ruins, flora and woodland sets",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 953
-  },
-  {
-   "from": "Remaining GLB trees stay unturned",
-   "to": "code:tools/blender_pixel/props/world_props.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 953
-  },
-  {
-   "from": "Groves",
-   "to": "Self-modelled ruins, flora and woodland sets",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 931
-  },
-  {
-   "from": "Groves",
-   "to": "class:WorldDescriptor",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 940
-  },
-  {
-   "from": "Groves",
-   "to": "Phase A4.8",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 940
-  },
-  {
-   "from": "Groves",
-   "to": "code:tools/tile_pack/catalog.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 933
+   "line": 675
   },
   {
    "from": "Props at rendered size with square texels",
    "to": "class:WorldPropScatter",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 958
+   "line": 980
   },
   {
    "from": "Props at rendered size with square texels",
-   "to": "Rifthollow",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 960
-  },
-  {
-   "from": "Creature sizes fixed until the A7 re-render",
-   "to": "Phase A7",
+   "to": "World props",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 978
   },
   {
-   "from": "Creature sizes fixed until the A7 re-render",
-   "to": "Moosling",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 968
-  },
-  {
-   "from": "Creature sizes fixed until the A7 re-render",
-   "to": "Fadenfuchs",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 968
-  },
-  {
-   "from": "Creature sizes fixed until the A7 re-render",
-   "to": "Slime",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 969
-  },
-  {
-   "from": "Standing ground cover: everything stands in it",
-   "to": "class:GroundCover",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 991
-  },
-  {
-   "from": "Standing ground cover: everything stands in it",
-   "to": "class:GroundCoverField",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 993
-  },
-  {
-   "from": "Snow is a continuous layer",
-   "to": "Standing ground cover: everything stands in it",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 1052
-  },
-  {
-   "from": "Snow is a continuous layer",
-   "to": "class:GroundCoverLayer",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 1054
-  },
-  {
-   "from": "Snow is a continuous layer",
-   "to": "class:GroundCoverTrail",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 1059
-  },
-  {
-   "from": "No cover under built structures",
-   "to": "Standing ground cover: everything stands in it",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 1099
-  },
-  {
-   "from": "No cover under built structures",
-   "to": "class:StructureLayer",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 1102
-  },
-  {
-   "from": "No cover under built structures",
-   "to": "class:GroundCover",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 1102
-  },
-  {
-   "from": "Prop paving stays free of cover",
-   "to": "Standing ground cover: everything stands in it",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 1111
-  },
-  {
-   "from": "Prop paving stays free of cover",
-   "to": "class:GroundCoverProps",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 1112
-  },
-  {
-   "from": "Every mob prints and tramples the cover",
-   "to": "Standing ground cover: everything stands in it",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 1138
-  },
-  {
-   "from": "Every mob prints and tramples the cover",
-   "to": "class:GroundCoverField",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 1141
-  },
-  {
-   "from": "Dämmerkodex",
+   "from": "Creatures re-rendered at the player's density in A7",
    "to": "Phase A7",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 1185
+   "line": 1001
   },
   {
-   "from": "Dämmerkodex",
-   "to": "class:AncientRegistry",
+   "from": "Self-modelled ruins and flora",
+   "to": "World props",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 778
+  },
+  {
+   "from": "Self-modelled ruins and flora",
+   "to": "class:RuinSites",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 1196
+   "line": 886
   },
   {
-   "from": "Dämmerkodex entries are data-driven",
-   "to": "Dämmerkodex",
+   "from": "Self-modelled ruins and flora",
+   "to": "class:WorldPropCatalog",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 888
+  },
+  {
+   "from": "Biome guards for ruin caps and plants",
+   "to": "Self-modelled ruins and flora",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 1196
+   "line": 849
   },
   {
-   "from": "Dämmerkodex in German and English",
-   "to": "Dämmerkodex",
+   "from": "Woodland set",
+   "to": "World props",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 1226
+   "line": 894
   },
   {
-   "from": "Furniture batch 1",
+   "from": "Groves dormant until generator version 4",
+   "to": "Woodland set",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 953
+  },
+  {
+   "from": "Groves dormant until generator version 4",
+   "to": "Phase A4.8",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 962
+  },
+  {
+   "from": "GLB trees stay unturned",
+   "to": "World props",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 972
+  },
+  {
+   "from": "Furniture props",
+   "to": "World props",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 747
+  },
+  {
+   "from": "Furniture props",
+   "to": "class:FurnitureSprites",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 765
+  },
+  {
+   "from": "Furniture props",
    "to": "Phase A4.5",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 747
   },
   {
-   "from": "Furniture batch 1",
-   "to": "class:FurnitureSprites",
-   "relation": "references",
+   "from": "Standing ground cover rule",
+   "to": "class:GroundCover",
+   "relation": "implements",
    "confidence": "EXTRACTED",
-   "line": 764
+   "line": 1013
   },
   {
-   "from": "Furniture batch 1",
-   "to": "class:StructurePieces",
+   "from": "Standing ground cover rule",
+   "to": "class:GroundCoverField",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 765
+   "line": 1018
+  },
+  {
+   "from": "Structures keep cover away",
+   "to": "Standing ground cover rule",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1121
+  },
+  {
+   "from": "Structures keep cover away",
+   "to": "class:StructureLayer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 1125
+  },
+  {
+   "from": "Prop paving frees cover",
+   "to": "Structures keep cover away",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 1133
+  },
+  {
+   "from": "Prop paving frees cover",
+   "to": "class:GroundCoverProps",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 1135
+  },
+  {
+   "from": "Creatures leave prints and push cover",
+   "to": "Standing ground cover rule",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1160
+  },
+  {
+   "from": "Creatures leave prints and push cover",
+   "to": "class:GroundCoverField",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 1163
+  },
+  {
+   "from": "Dämmerkodex",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1207
+  },
+  {
+   "from": "Dämmerkodex data-driven and bilingual",
+   "to": "Dämmerkodex",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1218
+  },
+  {
+   "from": "Dämmerkodex data-driven and bilingual",
+   "to": "class:AncientRegistry",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 1218
   }
  ]
 }

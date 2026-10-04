@@ -1,0 +1,237 @@
+{
+ "source": "Documentation/progress/bare-biome-plants.md",
+ "sha256": "5e1b8d86d1791147aa94cbd8645a925b1dc8ab3d1f3e896d15ce109ab2d1413f",
+ "summary": "Progress log of the plants for the stone, snow, desert and ash biomes: decisions, what was built, verification and open points; merged into main 2026-10-04.",
+ "nodes": [
+  {
+   "label": "Plants for the bare biomes",
+   "kind": "phase",
+   "line": 1,
+   "note": "Follow-up of world props batch 1 (user 2026-10-02): four plant kinds in each of stone, snow, desert and ash, 17 models; merged into main 2026-10-04, registry status review."
+  },
+  {
+   "label": "World props batch 1: ruins and nature fillers",
+   "kind": "phase",
+   "line": 4,
+   "note": "The package this one follows up."
+  },
+  {
+   "label": "Sixteen plant kinds, four per biome",
+   "kind": "decision",
+   "line": 20,
+   "note": "Stone: alpine flower, houseleek, mountain grass, dwarf heath. Snow: snowdrop, frost fern, winterberry twigs, frosted seed stalks. Desert: cacti, agave, thorn bush, desert flower. Ash: ember bloom, fireweed, ember mushrooms, ash rose."
+  },
+  {
+   "label": "One faintly glowing detail per biome",
+   "kind": "decision",
+   "line": 21,
+   "note": "Glow in the plant's own colour: ember bloom and ember mushrooms 0.5, frost fern tips 0.25, alpine flower and desert flower 0.15."
+  },
+  {
+   "label": "Bare biome plant density doubled to cover_density 0.12 and 0.08",
+   "kind": "decision",
+   "line": 22,
+   "note": "Staggered, stone and snow denser than desert and ash; first 0.06 / 0.04, doubled by the user on in-game captures 2026-10-04; four table values, no sprite changed."
+  },
+  {
+   "label": "Stone plants keep a patchy pebble foot below the 50 % cover gate",
+   "kind": "decision",
+   "line": 23,
+   "note": "User 2026-10-04: leafy stone plants stand a little above the ground with a pebble ring 41-71 % covered; the cover check's 50 % gate is for hard-based props."
+  },
+  {
+   "label": "Every bare-biome plant carries its biome's cap",
+   "kind": "decision",
+   "line": 24,
+   "note": "Decided 'Alle mit Auflage': snow, sand dust and ash dust on the plants of those biomes; stone has no cap; clean variants not built."
+  },
+  {
+   "label": "Only cacti are obstacles",
+   "kind": "rule",
+   "line": 27,
+   "note": "Every other new plant is walked through."
+  },
+  {
+   "label": "No game starts for testing",
+   "kind": "rule",
+   "line": 28,
+   "note": "Released for this package only (prop stage, cover check per biome, density captures); the rule stays otherwise."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 9,
+   "note": "Build tools and commands live in docs/pipeline/README.md; tools in tools/blender_pixel/props/."
+  },
+  {
+   "label": "Flora build tools in tools/blender_pixel/props",
+   "kind": "tool",
+   "line": 32,
+   "note": "flora_bare.py (colours, kinds per biome, glow, dust), flora_props.py, model_kit.py parts twig, lathe, split_end, prop_sets.py fields dusted, dust_free, glow; catalog.py holds cover densities."
+  },
+  {
+   "label": "Flat plant colours stay outside the glow key range",
+   "kind": "rule",
+   "line": 58,
+   "note": "A colour with hue 0.425-0.59 and saturation above 0.3 counts as the crystal key edge in prop_sets.passes and turns grey; flora_props.py checks every flat colour before a build."
+  },
+  {
+   "label": "Plants are built from few wide parts",
+   "kind": "rule",
+   "line": 65,
+   "note": "Thin crossing parts turn into dark lines in the C+ look."
+  },
+  {
+   "label": "Seat check skips the cover layer",
+   "kind": "open_question",
+   "line": 139,
+   "note": "contour_seat.py checks the main layer only; a --layers option would let it check the cacti, the only hard-based plants."
+  },
+  {
+   "label": "Replace the plants' twig by limb after the tree branch merges",
+   "kind": "open_question",
+   "line": 129,
+   "note": "model_kit.limb from claude/reverent-stonebraker-7154da is a tube through any points; whoever merges second replaces twig by limb and deletes it; conflicts expected in prop_sets.post and entries."
+  },
+  {
+   "label": "Plant rustle and ember crackle sounds",
+   "kind": "open_question",
+   "line": 126,
+   "note": "Nothing built; open rows in the sound backlog (per-phase audio check 2026-10-02)."
+  },
+  {
+   "label": "Key-edge step in prop_sets.passes limited to glow props",
+   "kind": "open_question",
+   "line": 136,
+   "note": "Cleaner than the colour guard but not done: it is the ruins' path and needs their sprites byte-identical as proof."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Plants for the bare biomes",
+   "to": "World props batch 1: ruins and nature fillers",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "Sixteen plant kinds, four per biome",
+   "to": "Plants for the bare biomes",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "One faintly glowing detail per biome",
+   "to": "Plants for the bare biomes",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Bare biome plant density doubled to cover_density 0.12 and 0.08",
+   "to": "Plants for the bare biomes",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "Stone plants keep a patchy pebble foot below the 50 % cover gate",
+   "to": "Plants for the bare biomes",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "Every bare-biome plant carries its biome's cap",
+   "to": "Plants for the bare biomes",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 24
+  },
+  {
+   "from": "Only cacti are obstacles",
+   "to": "Plants for the bare biomes",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "Flora build tools in tools/blender_pixel/props",
+   "to": "Plants for the bare biomes",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "Flora build tools in tools/blender_pixel/props",
+   "to": "Blender pixel pipeline",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "Flora build tools in tools/blender_pixel/props",
+   "to": "code:tools/blender_pixel/props/flora_bare.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "Flat plant colours stay outside the glow key range",
+   "to": "code:tools/blender_pixel/props/flora_props.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 58
+  },
+  {
+   "from": "Plants are built from few wide parts",
+   "to": "Plants for the bare biomes",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 65
+  },
+  {
+   "from": "Seat check skips the cover layer",
+   "to": "code:tools/blender_pixel/props/contour_seat.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 139
+  },
+  {
+   "from": "Replace the plants' twig by limb after the tree branch merges",
+   "to": "code:tools/blender_pixel/props/model_kit.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 129
+  },
+  {
+   "from": "Plant rustle and ember crackle sounds",
+   "to": "Plants for the bare biomes",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 126
+  },
+  {
+   "from": "Key-edge step in prop_sets.passes limited to glow props",
+   "to": "code:tools/blender_pixel/props/prop_sets.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 136
+  },
+  {
+   "from": "No game starts for testing",
+   "to": "Plants for the bare biomes",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "Plants for the bare biomes",
+   "to": "doc:Documentation/domains/art-and-presentation/prop-and-ground-decisions.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 7
+  }
+ ]
+}
