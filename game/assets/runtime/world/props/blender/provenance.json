@@ -2104,6 +2104,126 @@
       ],
       "sha256": "13ce1a209def483a4a6a1ea6ac0f547f24818a7f9bcdedaa1e1b46141cd5dd76",
       "height_m": 0.9
+    },
+    "bp_crystal_00_magic": {
+      "object": "rocks_bushes_00",
+      "size": [
+        47,
+        47
+      ],
+      "sha256": "402fcecb60405d2de5c5a007c92c65e8ee9974f81309f583fe210ffbf46f3f3b",
+      "height_m": 1.547
+    },
+    "bp_rock_02_magic": {
+      "object": "rocks_bushes_02",
+      "size": [
+        83,
+        47
+      ],
+      "sha256": "47b4f6cbde196b4230d45973ced56f0d98a42c570c654a148727a85a55e30854",
+      "height_m": 1.27
+    },
+    "bp_crystal_14_magic": {
+      "object": "rocks_bushes_14",
+      "size": [
+        29,
+        34
+      ],
+      "sha256": "df427f057725b1db9542269a3da4c887f80f7252320a4d32fa40f236366f61d6",
+      "height_m": 1.484
+    },
+    "bp_crystal_18_magic": {
+      "object": "rocks_bushes_18",
+      "size": [
+        55,
+        55
+      ],
+      "sha256": "46925b79dc8d5c118c160b229e696ae85c59107b32d97305673f959b85adf9e1",
+      "height_m": 2.151,
+      "seat_sink_m": 0.131
+    },
+    "bp_rock_20_magic": {
+      "object": "rocks_bushes_20",
+      "size": [
+        26,
+        30
+      ],
+      "sha256": "51e7dba494f5fc8439ceec2f9f10c7c762af144c989f2397132e5525334536ba",
+      "height_m": 1.173,
+      "seat_sink_m": 0.045
+    },
+    "bp_rock_25_magic": {
+      "object": "rocks_bushes_25",
+      "size": [
+        54,
+        39
+      ],
+      "sha256": "7be1fddf77210d57d777038e2c40cefcf0ac9a050461a555a9bd3fcba5fd335a",
+      "height_m": 0.926
+    },
+    "bp_crystal_26_magic": {
+      "object": "rocks_bushes_26",
+      "size": [
+        21,
+        32
+      ],
+      "sha256": "6c680bf79a2c2cfc1bebcbe4dd0a3b7e457f1c9059d84c9db3bf8ae396f90816",
+      "height_m": 1.246
+    },
+    "bp_crystal_31_magic": {
+      "object": "rocks_bushes_31",
+      "size": [
+        38,
+        48
+      ],
+      "sha256": "002b7f901c1f2e358097808090035ed87b6821b7da3ccf498319e06ba24b0d89",
+      "height_m": 1.793
+    },
+    "bp_crystal_36_magic": {
+      "object": "rocks_bushes_36",
+      "size": [
+        41,
+        50
+      ],
+      "sha256": "b8de4370cc918b5581d6774607cdee9760feef5be8796ee38e6a693545de70c7",
+      "height_m": 1.908
+    },
+    "bp_crystal_37_magic": {
+      "object": "rocks_bushes_37",
+      "size": [
+        47,
+        60
+      ],
+      "sha256": "4e8b290b249d8a3633dd1247a5a0205754031cb8db396f90ce89d89467a2523d",
+      "height_m": 1.934
+    },
+    "bp_crystal_39_magic": {
+      "object": "rocks_bushes_39",
+      "size": [
+        22,
+        29
+      ],
+      "sha256": "a6a9a6daa83b119a401877a50ce6d59e4f6caa0449ed7bab63b99c94c6a888ed",
+      "height_m": 0.958
+    },
+    "bp_crystal_46_magic": {
+      "object": "rocks_bushes_46",
+      "size": [
+        45,
+        50
+      ],
+      "sha256": "c4d7f19c67d9d83198e1a3429f290e555b2179563c78cc4178026003cb3b237b",
+      "height_m": 1.987
+    },
+    "bp_crystal_50_magic": {
+      "object": "rocks_bushes_50",
+      "size": [
+        56,
+        55
+      ],
+      "sha256": "f840dd3f753f71b748ee0b3646974a365de308eb242ad2423ae8e27eec63d9fb",
+      "height_m": 2.006,
+      "seat_sink_m": 0.096
     }
   },
   "tool": "tools/blender_pixel/props/world_props.py",

@@ -26,7 +26,7 @@ its lowest point is lowered onto that base and cut at the ground
 (`seat_in_ground`).
 
 Rocks get a cap per biome on upward faces (moss, swamp moss, snow, sand
-dust, bare). Crystal rocks keep their prisms light grey; a mask texture lets
+dust, bare; the magic biome's violet moss on the rocks it scatters). Crystal rocks keep their prisms light grey; a mask texture lets
 the prop shader tint them with the biome's element (`crystal_element`,
 `WorldRemnants.BIOME_FORCE`) and make them glow.
 
@@ -148,20 +148,24 @@ CAPS = {
     "swamp": {"colour": (66, 98, 62), "cover": 0.85, "biomes": ["swamp"]},
     "snow": {"colour": (226, 236, 246), "cover": 0.95, "biomes": ["snow"]},
     "sand": {"colour": (206, 180, 124), "cover": 0.45, "biomes": ["desert"]},
-    "bare": {"colour": None, "cover": 0.0, "biomes": ["stone", "magic"]},
-    # Ash dust and the magic biome's violet moss: ruins only (prop_sets.py,
-    # their biomes from the registry's biome table); the rocks keep ROCK_CAPS.
+    "bare": {"colour": None, "cover": 0.0, "biomes": ["stone"]},
+    # Ash dust: ruins and the volcanic set only (prop_sets.py, their biomes
+    # from the registry's biome table). The magic biome's violet moss: the
+    # ruins, and the rocks that biome scatters (MAGIC_ROCKS and the crystal
+    # rocks; user 2026-10-04: the ruins' stone with violet moss there too).
     "ash": {"colour": (74, 70, 84), "cover": 0.6},
-    "magic": {"colour": (98, 80, 163), "cover": 0.75},
+    "magic": {"colour": (98, 80, 163), "cover": 0.75, "biomes": ["magic"]},
 }
 ROCK_CAPS = ["moss", "swamp", "snow", "sand", "bare"]
+CRYSTAL_CAPS = ["bare", "snow", "magic"]
+MAGIC_CAP = "magic"
 # The ruins' blue-grey stone (ruin_props.STONE takes it from here). Under
 # these caps the rocks' stone takes its hue and saturation too (user
 # 2026-10-04 on a mockup: the full ruin tone where the ruins are blue-grey),
 # so rocks and ruins read as one stone; under sand and bare both keep the
 # game's stone tones.
 RUIN_STONE = (100, 114, 148)
-RUIN_STONE_CAPS = ("moss", "swamp", "snow")
+RUIN_STONE_CAPS = ("moss", "swamp", "snow", MAGIC_CAP)
 CRYSTAL_GREYS = [(58, 62, 78), (104, 110, 128), (158, 166, 184), (206, 214, 228), (240, 244, 252)]
 BIOME_FORCE = {"grass": "nature", "grove": "nature", "forest": "nature", "swamp": "nature", "magic": "nature",
                "stone": "earth", "beach": "water", "desert": "flame", "snow": "frost", "ash": "flame"}
@@ -182,7 +186,13 @@ BUSHES = {45: (1.4, ["grass", "grove", "magic"]),
           51: (1.3, ["grass", "grove", "magic"]), 53: (1.1, ["forest", "swamp"]), 55: (1.6, ["grass", "grove"]),
           56: (0.9, ["forest", "swamp", "snow"])}
 CRYSTALS = [0, 14, 18, 26, 31, 36, 37, 39, 46, 50]
+# Models of the rocks-and-bushes source that left the game (bush 44, replaced
+# by the berry bush on 2026-10-02): no job, or they would build as rocks.
+RETIRED = [44]
 GROUPS = [3, 35, 42, 49, 52]
+# The rocks the magic biome scatters (its subset since the pack weights were
+# frozen): only they get a sprite under the magic cap.
+MAGIC_ROCKS = [2, 20, 25]
 ROCK_SCALE = 11.0         # model units -> metres, one factor for all rocks
 CRYSTAL_SHARE = {"stone": 0.05, "snow": 0.05, "magic": 0.4}
 WIND = {"tree": 1.0, "bush": 0.6, "rock": 0.0, "trace": 0.0}
@@ -230,7 +240,9 @@ ROCKS_LIKE = {"ash": "stone"}
 SHARED = ("tree", "bush")
 TURN_SUFFIX = re.compile(r"_r\d+$")
 WEIGHT_MAX = 100          # WorldPropCatalog's limit for a scatter weight
-# Catalogue fields a partial build (--only) takes over from the existing entry.
+# Catalogue fields a partial build (--only) takes over from the existing
+# entry, unless the build holds every prop of the entry's category (then its
+# weights are complete and fresh).
 PARTIAL_KEEPS = ("biomes", "crystal_elements")
 
 
@@ -249,6 +261,8 @@ def jobs_from_sources() -> list[dict]:
     index = json.loads((REPO / "art/blender/props/rocks_bushes/source/rocks_bushes_split.json").read_text())
     for entry in index["objects"]:
         i = split_index(entry["id"])
+        if i in RETIRED:
+            continue
         model_height = entry["size"][2]
         if i in BUSHES:
             jobs.append({"set": "rocks_bushes", "object": entry["id"], "category": "bush", "height": BUSHES[i][0]})
@@ -961,7 +975,9 @@ def refresh_depth(jobs: list[dict]) -> None:
 def post(jobs: list[dict], partial: bool = False) -> None:
     """`partial` (--only): the built props cannot share out the biome weights among
     themselves, so their catalogue entries keep the weights and the place they have
-    (a prop the catalogue does not know yet needs a full build for its weights)."""
+    (a prop the catalogue does not know yet needs a full build for its weights),
+    unless the build holds every prop of the entry's category: then its weights
+    are complete and fresh (PARTIAL_KEEPS)."""
     import tree_look
     meta = json.loads((BUILD / "render.json").read_text())
     RUNTIME.mkdir(parents=True, exist_ok=True)
@@ -990,7 +1006,12 @@ def post(jobs: list[dict], partial: bool = False) -> None:
             bark(px)
         depth = depth_fields(px, info, job["height"])
         if category == "rock":
-            caps = ["moss", "swamp"] if i in GROUPS else (["bare", "snow"] if job.get("crystal") else ROCK_CAPS)
+            if i in GROUPS:
+                caps = ["moss", "swamp"]
+            elif job.get("crystal"):
+                caps = CRYSTAL_CAPS
+            else:
+                caps = ROCK_CAPS + ([MAGIC_CAP] if i in MAGIC_ROCKS else [])
         else:
             caps = [None]
         for cap in caps:
@@ -1028,7 +1049,12 @@ def post(jobs: list[dict], partial: bool = False) -> None:
     provenance.pop("replaced_pack_biomes", None)
     if partial:
         known = {p["id"]: p for p in registry["props"]}
+        built_jobs = Counter(job["category"] for job in jobs)
+        whole = {category for category, count in Counter(j["category"] for j in jobs_from_sources()).items()
+                 if built_jobs[category] == count}
         for entry in entries:
+            if entry["category"] in whole:
+                continue
             for key in PARTIAL_KEEPS:
                 if key in known.get(entry["id"], {}):
                     entry[key] = known[entry["id"]][key]
@@ -1090,8 +1116,6 @@ def catalogue_entries(built: dict) -> list[dict]:
             biomes = TREES[i][1]
         elif job["category"] == "bush":
             biomes = BUSHES[i][1]
-        elif job.get("crystal"):
-            biomes = ["stone", "magic"] if cap == "bare" else ["snow"]
         else:
             biomes = CAPS[cap]["biomes"]
         for biome in biomes:
@@ -1145,7 +1169,6 @@ def catalogue_entries(built: dict) -> list[dict]:
                  "normal_texture": f"{RES_ROOT}/{stem}_n.png", "depth_strength": DEPTH_STRENGTH[category]}
         if b["mask"]:
             entry["crystal_mask"] = f"{RES_ROOT}/{stem}_crystal.png"
-            # A biome without a force (ash) leaves its crystals untinted.
             entry["crystal_elements"] = {biome: BIOME_FORCE[biome] for biome in weights[stem] if biome in BIOME_FORCE}
         entry.update(b["depth"])
         entries.append(entry)
