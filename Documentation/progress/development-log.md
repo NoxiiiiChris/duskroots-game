@@ -1,5 +1,39 @@
 # Development log
 
+## 2026-10-04 — Gaiathyr phase 2: game integration and sounds (branch, not merged)
+
+Built on branch `claude/peaceful-shaw-dea9e4` (commits `4cbf35963` integration,
+`dc2f32fe8` sounds); the merge into main waits for the user.
+
+- Runtime export `creature_export.py gaiathyr --version v1 --layers` into
+  `game/assets/runtime/ancients/gaiathyr/v1/` (schema 3): 968 strips for the 39 clips, body 384 px, FX canvas 768 px, five ground sets, `feet_m` for
+  four limbs, `travel_m` for the 16 gait clips and `tectonic_leap`. Made from the
+  reviewed phase-1 pixel frames (26,200, unchanged; the master's sha256 equals
+  main's), nothing re-rendered. Strips are saved as palette PNGs with identical
+  pixels when they have at most 256 colours (verified): 127 MB instead of 398 MB.
+  Sylvaroth's v2 export is untouched.
+- `AncientActor` (590 lines): `VERSIONS` and `data_root(id)`; `runtime.feet` per
+  limb (radius, shadow, weight, step sound) through `ActorFeet.shape`; a limb's
+  step sound where it lands; a walk's turn picks the widest turn clip that fits
+  (no facing snap for Gaiathyr); `runtime.travel_clips` (the leap carries him
+  about 4.05 m). Stage: `--stage=ancient --ancient=gaiathyr`.
+- User decisions 2026-10-04: runtime values confirmed on the captures (glow and
+  light "passt so"); fists weight 10, feet 7; the session's proposal for the test
+  values of all blows accepted; dents only for the slam, the leap and the boulder
+  throw; rock shell and chest drum both act (push, no damage). Sounds: "stone
+  with a deep voice"; 24 events `sfx_cr_gaia_*`, 84 takes (steps 4, voice 5, the
+  rest 3 variations), all signed off and imported (catalogue 299 events).
+- Checked: a headless scratch check on the stage (deleted afterwards), 0 faults
+  (spawn from v1, four contacts 10/10/7/7, every gait walked in three directions,
+  turns, blows, dents accepted by the terrain authority, leap, flinch / stagger /
+  no reaction in the rock shell, cues, Sylvaroth unchanged); size check
+  Gaiathyr 5.80 m (target 6), Sylvaroth 6.58 m as before; stage captures (sheets,
+  strides, contact, blows). `tools/check.py` not run. Sonnet code review: no bugs,
+  two small fixes applied.
+- Open: the merge; phase 3 (state table, canon row, handover of Nerevyth) in its
+  own session; the stage's glade is narrow for his body; `ancient_actor.gd` is at
+  590 lines (split with the next addition); the export weighs 127 MB in git.
+
 ## 2026-10-03 — Gaiathyr phase 1 approved and merged
 
 The user approved Gaiathyr's phase 1 (the 39 clips, the look) and kept the

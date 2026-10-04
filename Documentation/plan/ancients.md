@@ -137,8 +137,10 @@ Decisions for building the Ancients (test stage only; §14.3 stays):
 State: **Sylvaroth complete** (2026-10-02; open: idle, emerge and the attacks
 move to the 100 ms beat with his fight design, §14.5). **Gaiathyr phase 1
 (Blender master, clips, FX layer, pixel look, review page) is approved by the
-user (2026-10-03) and in main; not in the game yet** (§14.7); phase 2 follows
-in its own session. The
+user (2026-10-03) and in main; **phase 2 (game integration and sounds) is
+built (2026-10-04) on branch `claude/peaceful-shaw-dea9e4`, not merged yet**
+(§14.7); phase 3 (state table, canon row, handover of Nerevyth) follows in its
+own session. The
 others are queued; known source notes: Nerevyth's back is too flat and its
 source has only 15 joints (`art/blender/ancients/README.md`).
 
@@ -163,8 +165,18 @@ FX layer, pixel look and the review page; approved by the user 2026-10-03):
 | FX polygon limit | **Lifted:** the Blender-rendered effects have no polygon limit, but are built efficiently (replaces the 5-10k triangles per effect group of 2026-09-30 for new work; Sylvaroth keeps his approved budget). Gaiathyr's effects total about 25k triangles |
 
 Built (phase 1, 2026-10-02) and approved by the user (2026-10-03: the clips,
-the look, the start and stop lengths and the chest core above); in main, not in
-the game yet. Phase 2 in its own session: the runtime export,
-`AncientActor` on the test stage, ground contact, blows with test values and
-the sounds (asked, then generated). State and technical details:
+the look, the start and stop lengths and the chest core above); in main.
+Phase 2 (the runtime export, `AncientActor` on the test stage, ground contact,
+blows with test values and the sounds) was built on 2026-10-04 on branch
+`claude/peaceful-shaw-dea9e4` and awaits the user's merge; phase 3 follows in
+its own session. Decisions of phase 2 (user 2026-10-04):
+
+| Topic | Decision |
+|---|---|
+| Blows | The session's proposal for the **test values** of all blows is accepted; his fight is designed with the encounter. Dents in the terrain only for the two-fist slam, the leap and the boulder throw (not the columns, not the fist combo); the rock shell and the chest drum both act (a push without damage) |
+| Limb weights | Footfall weight: fists 10, feet 7 |
+| Glow and light | The chest glow and the amber light are right as captured ("passt so") |
+| Sounds | Character "stone with a deep voice": grinding rock, rumbling earth, a deep mineral hum and low crystal ring; roar and breath with a deep throaty animal voice. Variations: steps 4, voice (breath in and out, roar, hurt, calm) 5, the rest 3. 24 events `sfx_cr_gaia_*`, 84 takes, all signed off |
+
+State and technical details:
 [docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-approved-2026-10-03).

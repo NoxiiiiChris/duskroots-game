@@ -106,10 +106,13 @@ what is open right now.
   (the user decides later); `CameraTremor` has no settings entry yet
   (accessibility).
 - Gaiathyr (the second Ancient; phase 1 approved by the user 2026-10-03 and in
-  main, not in the game yet): next is phase 2 in its own session: the runtime
-  export, `AncientActor` on the test stage, ground contact, blows with test
-  values and the sounds (asked, then generated; see the sound backlog); after
-  it the documentation and the handover of Nerevyth
+  main; phase 2, the game integration and the 24 sounds, built 2026-10-04 on
+  branch `claude/peaceful-shaw-dea9e4`, not merged): the merge waits for the
+  user; then phase 3 in its own session (state table, canon row, handover of
+  Nerevyth). Open points: the stage's 6.5 m glade is narrow for his 2 m body
+  radius and his 10 m column line; `ancient_actor.gd` is at 590 lines (split
+  with the next addition); the export weighs 127 MB in git; heavy-step variants
+  per surface come later with the audio package
   ([docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-approved-2026-10-03)).
 - Carried over from A4.7, not decided: material warm-up at world start,
   starter reachability for A7 (the ruins as Blender props are built, see the
