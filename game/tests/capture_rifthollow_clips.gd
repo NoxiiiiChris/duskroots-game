@@ -22,6 +22,7 @@ const TRAVEL_SETTLE_FRAMES := 60
 const TRAVEL_SETTLE_MSEC := 20000
 const WATER_SEARCH_CELLS := 200
 const DEATH_LOG_SECONDS := 4.5
+const START_WAIT_MSEC := 180000
 ## The death shot: the clip has ended and the figure is half dissolved.
 const DISSOLVE_SHOT_SECONDS := 1.45
 
@@ -50,9 +51,11 @@ func run() -> void:
 	root.add_child(app)
 	await process_frame
 	app.begin()
-	for i in range(900):
+	var waiting := Time.get_ticks_msec()
+	while not app.world_ready and Time.get_ticks_msec()-waiting<START_WAIT_MSEC:
+		# A capture waits for the world (a busy machine): the start deadline is the game's.
+		(app.world_root as GeneratedWorld).started_usec = Time.get_ticks_usec()
 		await process_frame
-		if app.world_ready: break
 	world_ok = (app.world_root as GeneratedWorld).status=="READY"
 	if not world_ok: print("world not ready (",(app.world_root as GeneratedWorld).status,"): terrain scenarios are skipped")
 	directory = ProjectSettings.globalize_path("res://../artifacts/rifthollow-clips")

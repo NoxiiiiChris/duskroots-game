@@ -1,38 +1,16 @@
-"""Rifthollow locomotion feel and strike clips (user request 2026-09-30).
+"""Rifthollow sprint skids and strike clips (user request 2026-09-30).
 
-Turn steps between facings, the 180-degree run turn, the start/stop and
-walk<->run transitions, and the two-hit strike combo that carries the rift
-tool's element slash. All in place (the game moves the body), stepped keys
-3 timeline frames apart, one exported frame per key. Frame meaning for the
-game lives in character.json "phases".
+The 180-degree run turn and the run stop (approved skids the planned sprint
+keeps, gaits.py SKID, REVERSE) and the two-hit strike combo that carries the
+rift tool's element slash. All in place (the game moves the body), stepped
+keys 3 timeline frames apart, one exported frame per key. Frame meaning for
+the game lives in character.json "phases". The other locomotion clips are
+planned in gaits.py.
 """
 from __future__ import annotations
 
 from pose_kit import _arm, _foot, _limb, _run_phase, spaced_keys
 
-
-# --- TURN: shown on each intermediate octant while the facing swings by 90
-# degrees or more (the game steps through the octants). Frames 0-1 turn left
-# (toward the character's .L side, counter-clockwise on screen), 2-3 right.
-# Step 0: the head leads and the inner foot steps out; step 1: the torso
-# follows and the outer foot catches up.
-def _turn(left: bool, step: int):
-    s = 1 if left else -1
-    inner, outer = ("L", "R") if left else ("R", "L")
-    if step == 0:
-        return {"COG": {"loc": (-0.012 * s, -0.012, 0)}, "SPINE": {"rot": (4, 12 * s, 0)},
-                "HEAD": {"rot": (0, 22 * s, 0)},
-                **_foot(inner, y=0.02, z=0.05, pitch=-10, out=0.03, yaw=20),
-                **_foot(outer),
-                **_arm(inner, -14, 20, 16), **_arm(outer, 18, 24, 6)}
-    return {"COG": {"loc": (0.006 * s, -0.016, 0), "scale": (1.02, 0.98, 1.02)}, "SPINE": {"rot": (3, 6 * s, 0)},
-            "HEAD": {"rot": (0, 12 * s, 0)},
-            **_foot(inner, y=0.01, out=0.02, yaw=15),
-            **_foot(outer, y=-0.02, z=0.04, pitch=-8, yaw=-10),
-            **_arm(inner, -6, 14, 10), **_arm(outer, 8, 16, 6)}
-
-
-TURN_POSES = [_turn(True, 0), _turn(True, 1), _turn(False, 0), _turn(False, 1)]
 
 # --- RUN TURN (180 degrees from a sprint): rendered in the NEW facing. The
 # ROOT carries the whole body round (still facing the old way while braking,
@@ -55,37 +33,6 @@ RUN_TURN_POSES = [
     _run_phase("L", "R", 0),
 ]
 
-# --- WALK START (standing -> walk): weight forward, then the first stride
-# into the walk's first contact pose.
-WALK_START_POSES = [
-    {"COG": {"loc": (0, -0.012, 0)}, "SPINE": {"rot": (7, 0, 0)}, "HEAD": {"rot": (-4, 0, 0)},
-     **_foot("L", y=-0.02, z=0.035, pitch=-16), **_foot("R", y=0.01),
-     **_arm("L", 12, 10, 4), **_arm("R", -10, 8, 4)},
-    {"COG": {"loc": (0, -0.016, 0)}, "SPINE": {"rot": (5, 3, 0)}, "HEAD": {"rot": (-3, -2, 0)},
-     **_foot("L", y=0.075, z=0.02, pitch=4), **_foot("R", y=-0.05, pitch=-8),
-     **_arm("L", -18, 12, 4), **_arm("R", 18, 20, 4)},
-]
-
-# --- WALK STOP (walk -> standing): the back foot closes up, weight settles.
-WALK_STOP_POSES = [
-    {"COG": {"loc": (0, -0.012, 0)}, "SPINE": {"rot": (-2, 0, 0)}, "HEAD": {"rot": (2, 0, 0)},
-     **_foot("L", y=0.06, pitch=8), **_foot("R", y=-0.02, z=0.03, pitch=-8),
-     **_arm("L", -8, 10, 5), **_arm("R", 8, 12, 5)},
-    {"COG": {"loc": (0, -0.018, 0), "scale": (1.03, 0.97, 1.03)}, "SPINE": {"rot": (2, 0, 0)},
-     **_foot("L", y=0.01), **_foot("R"), **_arm("L", 4, 8, 4), **_arm("R", 4, 8, 4)},
-]
-
-# --- RUN START (standing or walking -> sprint): low push-off, then the knee
-# drives up into the run's first contact pose.
-RUN_START_POSES = [
-    {"COG": {"loc": (0, -0.035, 0)}, "SPINE": {"rot": (20, 0, 0)}, "HEAD": {"rot": (-12, 0, 0)},
-     **_foot("L", y=0.04, pitch=6), **_foot("R", y=-0.13, z=0.02, pitch=-30),
-     **_arm("L", -35, 60), **_arm("R", 40, 75)},
-    {"COG": {"loc": (0, 0.01, 0), "scale": (0.96, 1.05, 0.96)}, "SPINE": {"rot": (16, 0, 0)}, "HEAD": {"rot": (-10, 0, 0)},
-     **_foot("L", y=0.10, z=0.11, pitch=-10), **_foot("R", y=-0.15, z=0.03, pitch=-34),
-     **_arm("L", 40, 75), **_arm("R", -35, 70)},
-]
-
 # --- RUN STOP (sprint -> standing): the braking skid, the catch, upright.
 RUN_STOP_POSES = [
     {"COG": {"loc": (0, -0.05, 0)}, "SPINE": {"rot": (-10, 0, 0)}, "HEAD": {"rot": (4, 0, 0)},
@@ -97,18 +44,6 @@ RUN_STOP_POSES = [
     {"COG": {"loc": (0, -0.02, 0)}, "SPINE": {"rot": (3, 0, 0)},
      **_foot("L", y=0.03), **_foot("R", y=-0.02), **_arm("L", 6, 10, 6), **_arm("R", 6, 10, 6)},
 ]
-
-# --- RUN TO WALK (sprint released while moving): the body straightens, the
-# arms drop out of the pump, then the walk loop picks up.
-RUN_TO_WALK_POSES = [
-    {"COG": {"loc": (0, -0.01, 0)}, "SPINE": {"rot": (9, 0, 0)}, "HEAD": {"rot": (-6, 0, 0)},
-     **_foot("L", y=0.10, pitch=10), **_foot("R", y=-0.10, z=0.04, pitch=-20),
-     **_arm("L", -26, 45), **_arm("R", 26, 50)},
-    {"COG": {"loc": (0, 0.004, 0)}, "SPINE": {"rot": (5, 0, 0)}, "HEAD": {"rot": (-4, 0, 0)},
-     **_foot("L", y=0.0), **_foot("R", y=0.0, z=0.07, pitch=-6),
-     **_arm("L", -4, 20), **_arm("R", 4, 24)},
-]
-
 
 # --- STRIKE (two-hit combo, alternating hands; the rift tool's element slash
 # leaves the hand in the contact frame 1). Wind-up, contact, follow-through,
@@ -140,13 +75,8 @@ def _strike(hand: str, phase: int):
 
 
 KEYS = {
-    "RIFTHOLLOW_TURN": spaced_keys(TURN_POSES),
     "RIFTHOLLOW_RUN_TURN": spaced_keys(RUN_TURN_POSES),
-    "RIFTHOLLOW_WALK_START": spaced_keys(WALK_START_POSES),
-    "RIFTHOLLOW_WALK_STOP": spaced_keys(WALK_STOP_POSES),
-    "RIFTHOLLOW_RUN_START": spaced_keys(RUN_START_POSES),
     "RIFTHOLLOW_RUN_STOP": spaced_keys(RUN_STOP_POSES),
-    "RIFTHOLLOW_RUN_TO_WALK": spaced_keys(RUN_TO_WALK_POSES),
     "RIFTHOLLOW_STRIKE_RIGHT": spaced_keys([_strike("R", p) for p in range(4)]),
     "RIFTHOLLOW_STRIKE_LEFT": spaced_keys([_strike("L", p) for p in range(4)]),
 }

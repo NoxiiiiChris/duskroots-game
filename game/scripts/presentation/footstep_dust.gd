@@ -1,22 +1,18 @@
 class_name FootstepDust
 extends Node
-## The player's strides (A3 feedback 2026-09-26): watches the player from
-## outside (position, velocity, floor contact, gait; the character's scripts
-## and sprites stay untouched) and reports a footfall every stride,
-## alternating left/right, and each landing to Footfalls (the step sound of
-## the surface or the gait, the puff in the ground's colours, splashes and
-## water rings while wading, snow or mud kicked up while trudging; user
-## 2026-09-30). Standing in water it sends out a ring now and then; wading
-## from dry ground into water gets its own sound. Gaits come from Player.gait.
+## What the player's way over the ground sounds and looks like beside its
+## footfalls (A3 feedback 2026-09-26; each foot's own footfall is the
+## Player's ActorFeet since the locomotion rework 2026-10-02): watches the
+## player from outside (position, velocity, floor contact, gait) and reports
+## each landing to Footfalls, a stroke every so far while swimming (no foot
+## touches ground there), a ring now and then while standing in water and
+## the splash of wading from dry ground into water. Gaits come from
+## Player.gait.
 
-const STRIDE := 0.62
-const SPRINT_STRIDE := 0.9
+## Way between two strokes of a gait without footfalls (m; Player.NO_FEET_GAITS).
+const STROKE := 0.62
 const MIN_SPEED := 0.6
 const SIDE_OFFSET := 0.09
-const SPRINT_SPEED := 4.5
-const SPRINT_STEP_DB := 2.0
-## A sprinting stride kicks up this much more on dry ground.
-const SPRINT_PUFF := 1.4
 ## A landing after this much air time plays a (louder) step.
 const LAND_MIN_AIR_S := 0.25
 const LAND_STEP_DB := 4.0
@@ -64,17 +60,14 @@ func _physics_process(delta: float) -> void:
 	_last = feet
 	var speed := Vector2(player.velocity.x,player.velocity.z).length()
 	if gait in Footfalls.WATER_GAITS and speed<MIN_SPEED: _idle_ripples(gait,feet,delta)
-	if speed<MIN_SPEED or flat.length()>1.0: return
+	if not gait in player.NO_FEET_GAITS or speed<MIN_SPEED or flat.length()>1.0: return
 	_travel += flat.length()
-	var stride := SPRINT_STRIDE if speed>SPRINT_SPEED else STRIDE
-	if _travel<stride: return
+	if _travel<STROKE: return
 	_travel = 0.0
 	_left = not _left
 	var along := Vector3(player.velocity.x,0.0,player.velocity.z).normalized()
 	var side := along.cross(Vector3.UP)*(SIDE_OFFSET if _left else -SIDE_OFFSET)
-	var sprinting := speed>SPRINT_SPEED
-	# Radius 0: the cover field presses the player's prints by distance.
-	footfalls.land(feet+side,1.0,0.0,along,SPRINT_STEP_DB if sprinting else 0.0,SPRINT_PUFF if sprinting else 1.0,gait)
+	footfalls.land(feet+side,1.0,0.0,along,0.0,1.0,gait)
 
 func _idle_ripples(gait: String, feet: Vector3, delta: float) -> void:
 	_ripple_wait -= delta

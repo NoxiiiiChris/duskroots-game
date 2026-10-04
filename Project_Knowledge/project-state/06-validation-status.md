@@ -1,4 +1,4 @@
-# Validation — 2026-10-02
+# Validation — 2026-10-03
 
 - A4.5 review captures (`game/tests/capture_a45_review.gd`, 17 shots in
   `artifacts/a45-review/`) checked at native and zoomed scale on 2026-09-29.
@@ -182,5 +182,36 @@
   - Not done in phase 1 (phase 2, own session): runtime
     export, `AncientActor` on the test stage, ground contact, blows with test
     values, sounds.
+- 2026-10-03 locomotion rework, Rifthollow (runtime v2; commit `54157882`,
+  branch `claude/practical-vaughan-4f0ada`; approved by the user 2026-10-03,
+  merged into main 2026-10-04):
+  - Measured in the game (scenario, grass stage): a standing foot stays within
+    4 mm walking straight, in stops, turns on the spot and the hop in motion;
+    on diagonals it moves 29 mm per step (sprites rendered at 25 degrees, the
+    physics walks the true diagonal: unavoidable with the physics untouched);
+    a 45 degree turn moves it at most 50 mm (under 3 px); a change into the
+    run 38 mm. Wading seen in the generated world (wade, change to walk,
+    stop). Trudging not seen in the game (the snow did not load in time on the
+    busy machine); its clips pass every plan check.
+  - Exported data: `godot_export.py` refuses data in which a planted foot
+    drifts more than 0.5 mm; the review page checks every row for a planted
+    foot that moves (`gait_review` `_row_drift`); `gaits.check()` refuses a
+    pose out of the legs' reach. The Moosling's planned poses are
+    byte-identical after the planner changes (fingerprint checked).
+  - 65 planned clips, 104 poses, runtime v2 with 2048 frames and 824
+    directional clips; 42 approved keyed clips (1216 frames) bit-identical to
+    v1 (hash compare against the v1 provenance). Prop stage "creatures": day
+    pixel-identical to the baseline before the package, night only the
+    player's pulsing glow (channel difference 1).
+  - Code review by Sonnet before the commit; findings fixed: the swim gait
+    froze the stride (it now rests), a one-shot clip hung when the key turned
+    away from its way, a missing stop guard, duplicated octant helpers, dead
+    code. The swim fix is checked by review only (deep water is parked).
+  - After merging `main` into the branch (2026-10-04, Gaiathyr's planner
+    changes): the planned motions of the Rifthollow, the Moosling and
+    Gaiathyr sample identically before and after, all three `gaits.check()`
+    clean; the static checks of `tools/check.py` pass, its Godot part was not
+    run (no engine in the worktree; no game tests until the user's play test,
+    user 2026-10-04).
 
 Older state (2026-09-23 and before): [history/2026-09-23/06-validation-status.md](history/2026-09-23/06-validation-status.md).
