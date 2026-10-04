@@ -7,10 +7,9 @@ changes into its neighbour gaits; on the spot the fox turns in steps (diagonal p
 at the world's 100 ms beat (character.json frame_durations_ms, written from here by
 tools/blender_pixel/gait_specs.py).
 
-User decisions 2026-10-04: walk 0.3 m/s (a four-beat walk: hind left, front left, hind right, front right),
-trot 1.0 m/s (diagonal pairs), gallop 2.6 m/s (the flight: hind paws, then front paws); the walk with 8 and
-with 6 poses and the gallop with 6 and with 4 poses are built side by side until the user has picked (WALK6,
-FLEE4: the losers and this note go then); calm it turns in steps, in a hurry with the hop.
+User decisions 2026-10-04: walk 0.3 m/s (a four-beat walk of 8 poses: hind left, front left, hind right, front
+right; picked over a 6-pose variant), trot 1.0 m/s (diagonal pairs), gallop 2.6 m/s (the flight, 6 poses: each
+paw strikes on its own pose; picked over a 4-pose bound); calm it turns in steps, in a hurry with the hop.
 
 The front legs stand almost stretched at rest, so a paw ahead or behind pulls the body down: the body comes
 down until every leg reaches its paw (poses.body_drop), which is the gaits' bob; check() refuses a pose in
@@ -85,26 +84,20 @@ class Gait:
 
 
 FOUR_BEAT = (0.0, 0.25, 0.5, 0.75)         # hind left, front left, hind right, front right
-FOUR_BEAT_6 = (0.0, 2 / 6, 0.5, 5 / 6)     # on the six poses: a front paw two poses after its hind paw
 DIAGONAL = (0.0, 0.5, 0.5, 0.0)            # hind left with front right, then the other pair
-GALLOP_6 = (0.0, 0.5, 1 / 6, 4 / 6)        # hind left, hind right, flight, front left, front right, flight
-BOUND_4 = (0.0, 0.5, 0.0, 0.5)             # both hind paws, flight, both front paws, flight
-_WALK = dict(ride="walk", lift=0.04, flex=4.0, nod=2.0, tail_side=10.0, tail_pitch=3.0)
-_FLEE = dict(ride="gallop", lift=0.09, reach=0.165, crouch=0.045, hop=0.04, lean=5.0, flex=14.0, head=5.0, ears=-26.0,
-             tail_pitch=8.0, tail_back=30.0, brake=0.4, brake_travel=False, hop_turn=True, starts=(0.2,))
+GALLOP = (0.0, 0.5, 1 / 6, 4 / 6)          # hind left, hind right, flight, front left, front right, flight
 GAITS = {
-    # the quiet walk of a wandering fox: three or two paws on the ground, the tail swaying behind
-    "walk": Gait(0.3, 0.8, FOUR_BEAT, stance=0.5, starts=(0.4,), brake=0.4, stop_cycles=0.75, **_WALK),
+    # the quiet walk of a wandering fox: two paws on the ground, the tail swaying behind
+    "walk": Gait(0.3, 0.8, FOUR_BEAT, ride="walk", lift=0.04, stance=0.5, starts=(0.4,), brake=0.4, stop_cycles=0.75,
+                 flex=4.0, nod=2.0, tail_side=10.0, tail_pitch=3.0),
     # a light trot for longer ways: diagonal pairs with a short flight between them
     "trot": Gait(1.0, 0.4, DIAGONAL, ride="trot", lift=0.05, reach=0.1, crouch=0.005, hop=0.015, lean=2.0, flex=2.0,
                  nod=1.5, ears=-8.0, tail_side=8.0, tail_pitch=5.0, tail_back=12.0, starts=(0.2,)),
     # the flight from a hectic player: a gallop, the back arching and stretching, ears flat, the tail streaming
-    "flee": Gait(2.6, 0.6, GALLOP_6, **_FLEE),
+    "flee": Gait(2.6, 0.6, GALLOP, ride="gallop", lift=0.09, reach=0.165, crouch=0.045, hop=0.04, lean=5.0,
+                 flex=14.0, head=5.0, ears=-26.0, tail_pitch=8.0, tail_back=30.0, brake=0.4, brake_travel=False,
+                 hop_turn=True, starts=(0.2,)),
 }
-# built beside them until the user has picked the poses per cycle (see the module's note)
-VARIANTS = {"walk6": Gait(0.3, 0.6, FOUR_BEAT_6, stance=0.5, starts=(0.3,), brake=0.3, stop_cycles=5 / 6, **_WALK),
-            "flee4": Gait(2.6, 0.4, BOUND_4, **_FLEE)}
-ALL_GAITS = {**GAITS, **VARIANTS}
 # the gait changes that get their own clip (the others go through a stop and a start) and how long each lasts
 CHANGES = {("walk", "trot"): 0.2, ("trot", "walk"): 0.4, ("trot", "flee"): 0.2, ("flee", "trot"): 0.2,
            ("walk", "flee"): 0.2, ("flee", "walk"): 0.4}
@@ -189,7 +182,7 @@ def _change(a: str, b: str, strike: float, seconds: float, clips: dict[str, Clip
     of four paws rarely share a footfall, so the cycle clock may run on by any whole number of b's poses
     during the change: the run nearest to both gaits' own rates is taken that joins both loops without a
     slide and keeps every paw in reach."""
-    before, after = ALL_GAITS[a].pattern(), ALL_GAITS[b].pattern()
+    before, after = GAITS[a].pattern(), GAITS[b].pattern()
     count = _count(after.period)
     phase0 = cg.same_strike(before, after, strike)
     natural = seconds * (1.0 / before.period + 1.0 / after.period) / 2.0
@@ -213,7 +206,7 @@ def _change(a: str, b: str, strike: float, seconds: float, clips: dict[str, Clip
 
 def _clips() -> dict[str, Clip]:
     clips = {"stance": Clip(None, 1, True, why="the rest pose every clip starts from and ends in")}
-    for name, gait in ALL_GAITS.items():
+    for name, gait in GAITS.items():
         pattern = gait.pattern()
         count = _count(pattern.period)
         clips[name] = Clip(cg.loop(REST, pattern), count, True, name,
@@ -297,9 +290,9 @@ def _body(clip: Clip, t: float) -> tuple[dict, list, float]:
     motion = clip.motion
     phase = motion.phase(t)
     stance = poses.p()
-    pose = body_pose(ALL_GAITS[clip.gait], phase) if clip.gait else stance
+    pose = body_pose(GAITS[clip.gait], phase) if clip.gait else stance
     if clip.into:
-        pose = cg.blend(pose, body_pose(ALL_GAITS[clip.into], phase), motion.mix(t))
+        pose = cg.blend(pose, body_pose(GAITS[clip.into], phase), motion.mix(t))
     if clip.gait:
         pose = cg.blend(pose, stance, motion.stand(t))
     if motion.turn:
@@ -349,7 +342,7 @@ def _semantics(clip: Clip) -> list[str]:
             before = clip.motion.feet(t - cg.DT)
             struck = [LIMB_NAMES[k] for k, f in enumerate(now) if f.planted and not before[k].planted]
         else:
-            strikes = ALL_GAITS[clip.gait].strikes if on_strike else ()
+            strikes = GAITS[clip.gait].strikes if on_strike else ()
             struck = [LIMB_NAMES[k] for k, s in enumerate(strikes) if abs(s - clip.strike) < cg.PHASE_EPS]
         standing = [LIMB_NAMES[k] for k, f in enumerate(now) if f.planted]
         label = ("strike_" + "_".join(struck) if struck else
@@ -382,7 +375,7 @@ def runtime() -> dict:
     """The gait table the game walks by (library.json runtime): per gait its pace, loop, start and, per loop
     pose it may be left on, the clips that may follow; where each clip leads and how it turns."""
     gaits, enters, turns = {}, {}, {}
-    for name, gait in ALL_GAITS.items():
+    for name, gait in GAITS.items():
         pattern = gait.pattern()
         exits = {}
         for side, strike in EXITS:
