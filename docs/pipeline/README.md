@@ -426,15 +426,16 @@ python3 tools/blender_pixel/creature_export.py <id> --version v1
 
 The eight Ancients are built one after another in the order of `AncientRegistry`, each in its own fresh
 session (user 2026-09-30: when one is completely finished it is documented and the next one is handed over,
-same pattern). Sylvaroth is the worked example for every step; the user's briefing with each Ancient's rig
+same pattern). Sylvaroth is the worked example for every step and Gaiathyr the one for a figure with four
+ground contacts and clips planned from a timeline; the user's briefing with each Ancient's rig
 archetype is [ancients_briefing.md](ancients_briefing.md). No Ancient appears in normal play
 ([plan §14.3](../../Documentation/plan/ancients.md)): everything below ends on the promo/dev test stage.
 
 | # | Ancient | Force | Archetype (briefing) | State |
 |---|---|---|---|---|
 | 1 | Sylvaroth | nature | heavy humanoid biped | **complete** (2026-10-02): master, 29 clips, FX layer, C+ look, runtime v2, test stage and script API, 17 sounds, locomotion and world contact. Open: idle, emerge and the attacks move to the 100 ms beat with his fight design |
-| 2 | Gaiathyr | earth | colossus on fists and feet (two-armed as delivered, user 2026-10-02) | **phases 1 and 2 done** (phase 1 built 2026-10-02, approved by the user 2026-10-03, in main: master, 39 clips at 100 ms, FX layer, C+ look, review page; phase 2 built 2026-10-04 on branch `claude/peaceful-shaw-dea9e4` and merged into main 2026-10-04: runtime export v1, `AncientActor` on the test stage, ground contact, blows with test values, 24 sounds); phase 3 next (see "Gaiathyr" below) |
-| 3 | Nerevyth | water | serpentine leviathan, no legs | queued (source: back too flat, 15 joints) |
+| 2 | Gaiathyr | earth | colossus on fists and feet (two-armed as delivered, user 2026-10-02) | **complete** (2026-10-04): master, 39 clips at 100 ms, FX layer, C+ look, runtime v1, test stage (`--stage=ancient --ancient=gaiathyr`), four ground contacts, blows with test values, 24 sounds. Open: his fight (the blows are test values), heavy-step variants per surface with the audio package, the size of the export in git (see "Gaiathyr" below) |
+| 3 | Nerevyth | water | serpentine leviathan, no legs | **next**: phase 1 handed to a fresh session (2026-10-04); source: back too flat, 15 joints (see "Carried over to the next Ancient" below) |
 | 4 | Pyrathos | flame | four-legged volcanic reptile | queued |
 | 5 | Iskariel | frost | slender quadruped, antlers | queued |
 | 6 | Aurelion | sun | four-winged bird, floating | queued |
@@ -448,7 +449,7 @@ The pattern per Ancient. Design, art and scope points are asked, never decided (
 |---|---|---|
 | 1. Blender master and review (fresh session, own worktree) | Ask first: size, clip list (movement, combat, calming), gaits, environment attacks and their effects, glow parts. Inspect the source in Blender. `tools/blender_pixel/characters/<id>/` with the rig after the briefing's archetype, a natural stance, procedural-then-stepped clips, locomotion by the locomotion quality rule (gaits as functions of time at 100 ms, start and stop, step turns, `"travel": true`; a character that plans its clips from `gaits.py` and `timeline.py` (Gaiathyr) gets its character.json entries and the runtime gait table from `python3 tools/blender_pixel/gait_specs.py <id>`), the FX layer, the data pass and the C+ look (`creature_cplus.py derive <id> --write`). Review page `ancients_preview.py --render --only <id>` (`--jobs N`: N Blender renders at a time); the user reviews, then the merge | "Ancients pilot: Sylvaroth", "Locomotion" row, "Environment attacks with self-modelled effects"; for a figure with four ground contacts "Gaiathyr" |
 | 2. Game integration and sounds (fresh session) | `creature_export.py <id> --version v1 --layers` (layered strips with `feet_m`, `travel_m`, `cues`, `abilities`) into `game/assets/runtime/ancients/<id>/v1/`; `AncientActor` on the test stage (`--stage=ancient --ancient=<id>`; the export version of each Ancient is in `AncientActor.VERSIONS`) with the `runtime` block (gaits, feet, `runtime.feet` for limbs that differ in radius, shadow, weight and step sound, `runtime.travel_clips` for one-shots that carry the body, turns, hit clips); `creature_export.py` saves every strip as a palette PNG with identical pixels when it has at most 256 colours, ground contact through `ActorContact` / `ActorFeet` / `Footfalls`, abilities as blows through `WorldImpacts` with test values; the stage and prop-stage captures as evidence; sounds through the `duskroot-audio` skill (asked, then generated); the TikTok session gets the commit hash | "Sylvaroth in the game", "World contact of every mob", "Abilities act on the world" |
-| 3. Documentation and handover | The state table above, [art/blender/ancients/README.md](../../art/blender/ancients/README.md), `Documentation/plan/ancients.md`, the Ancients lane in `Documentation/roadmap/roadmap.json` (then `build_roadmap.py`, after the merge `--desktop`), the document layer; then the next Ancient goes to a fresh session | this section |
+| 3. Documentation and handover | The state table above, [art/blender/ancients/README.md](../../art/blender/ancients/README.md), the canon row ([ancients.md](../../Documentation/domains/narrative-and-cultures/ancients.md)) when the build changed the archetype, `Documentation/plan/ancients.md`, `Project_Knowledge/project-state/`, the progress log, the per-phase audio check, the Ancients lane in `Documentation/roadmap/roadmap.json` (then `build_roadmap.py`, after the merge `--desktop`), the document layer; then the next Ancient goes to a fresh session | this section |
 
 Shared code first: what a new Ancient needs and Sylvaroth's modules already hold (gait machinery, pose parts,
 FX motion, the stage and the actor) is lifted into the shared modules instead of copied (`creature_gait.py`
@@ -457,6 +458,20 @@ limbs on IK controls that a clip swings free); a change to the shared creature k
 check of every approved character. Sylvaroth's locomotion and
 world contact were added after his first version (2026-10-01/02); for the other seven both are part of
 phases 1 and 2 from the start.
+
+### Carried over to the next Ancient (Nerevyth; user decisions 2026-10-04)
+
+- **Capture tools:** `game/tests/capture_ancient_stage.gd` is still sized for Sylvaroth: the strides mode cuts a
+  slow walk at `STRIDE_MAX_CELLS` (160 poses) and the contact mode's `CONTACT_CELL` (200 x 120 px) is too small
+  for Gaiathyr. They are adapted with Nerevyth's phase 2 (user 2026-10-04: not before), per Ancient like the
+  stage glade.
+- **`ancient_actor.gd` is at 590 lines:** the next addition splits it by responsibility first (CLAUDE.md §4.3).
+- **Export size:** Gaiathyr's runtime export weighs 127 MB in git (Sylvaroth 47 MB). Left as it is for now (user
+  2026-10-04); the question returns when more Ancients arrive and is asked then, not decided.
+- **Nerevyth's source:** the back is too flat and the source has only 15 joints for a serpent body
+  ([art/blender/ancients/README.md](../../art/blender/ancients/README.md) "Known fixes before the rebuild"); the
+  briefing's archetype is a serpentine leviathan without legs (16 to 24 spine bones, fins), so the locomotion
+  quality rule and the ground contact need their own answer for a body without feet: asked in phase 1.
 
 ## Ancients pilot: Sylvaroth (branch `feature/ancients-pilot`, 2026-09-30, Blender master only)
 
@@ -503,15 +518,16 @@ asks (Blender frames and review images are allowed).
 | Evidence | `tests/capture_ancient_stage.gd -- sheets` (every clip x 8 directions x pose at 1 texel = 1 px, night and noon), `-- sequence` (the promo choreography through the API, every frame + events.json with the cues), `-- strides` (per gait and direction one cell per pose at a fixed camera), `-- contact` (48 consecutive game frames cropped round the feet: frame differences only at pose changes and at the grass wind step) and `-- blows` (per clip a strip of stills of his blows, see "Abilities act on the world"; `--steady` for steady shots: view tremor off and the player out of the blows, `AncientStage.steady(app)`); `tests/capture_prop_stage.gd -- ancients` for the size check (unchanged: reads 6.58 m, target 6). The Animation Lab (F6) tab "Ancients" has a gait picker and "Gehen (hin und zurück)", which walks toward the picked direction in the picked gait and back. The user approved the new gaits on 2026-10-01 ("Die Animationen sind sehr gut geworden") and wants this quality for all other Ancients and for all mobs and characters |
 | Sounds | 17 events `sfx_cr_sylv_*` (Documentation/audio/sfx-master-plan.md §4.10), cued per pose semantic and played positionally through `AudioDirector` |
 
-## Gaiathyr (Ancient 2, phase 1 approved 2026-10-03)
+## Gaiathyr (Ancient 2, complete 2026-10-04)
 
-Gaiathyr phase 1 (Blender master, clips, FX layer, pixel look, review page) was built on branch
+**Gaiathyr is complete as the second Ancient (2026-10-04)** and plays on the promo/dev test stage only.
+Phase 1 (Blender master, clips, FX layer, pixel look, review page) was built on branch
 `claude/amazing-neumann-ff3c25` and approved by the user on 2026-10-03 (the clips, the look, the start and stop
-lengths, the chest core); it is in main. Phase 2 (game integration and sounds) was built on 2026-10-04 on branch
-`claude/peaceful-shaw-dea9e4` (commits `4cbf35963` integration, `dc2f32fe8` sounds) and is merged into main (2026-10-04). The decisions in the table are the user's of
-2026-10-02 and 2026-10-03. The pattern is
-Sylvaroth's ("Ancients: order and production pattern"); Gaiathyr is the worked example for a figure with four
-ground contacts.
+lengths, the chest core); phase 2 (game integration and sounds) was built on 2026-10-04 on branch
+`claude/peaceful-shaw-dea9e4` (commits `4cbf35963` integration, `dc2f32fe8` sounds) and merged into main the same
+day (`9f0f0a02a`); phase 3 (documentation, handover of Nerevyth) closed him on 2026-10-04. The decisions in the
+table are the user's of 2026-10-02, 2026-10-03 and 2026-10-04. The pattern is Sylvaroth's ("Ancients: order and
+production pattern"); Gaiathyr is the worked example for a figure with four ground contacts.
 
 | Item | State |
 |---|---|
@@ -533,7 +549,7 @@ ground contacts.
 | Sounds | 24 events `sfx_cr_gaia_*` (step_fist, step_foot, breath_in, breath_out, grind, emerge, submerge, stir, pulse, core, roar, slam, fist, pillars, boulder_tear, boulder_land, shards, shards_land, drum, shell_close, shell_open, leap, hurt, calm), 84 takes (rows in Documentation/audio/sfx-master-plan.md §4.10; catalogue now 299 events). Character "stone with a deep voice" (user 2026-10-04: grinding rock, rumbling earth, a deep mineral hum and low crystal ring, roar and breath with a deep throaty animal voice); variations: steps 4, voice (breath in and out, roar, hurt, calm) 5, the rest 3 (user 2026-10-04). Generated with a new ElevenLabs key the user placed himself, about 1,700 credits; the chest drum takes came out near-silent twice, the prompt was changed to a rock-on-rock knock and the three takes were raised to the import level for the listening page; the user signed off all 84 takes (the six takes flagged "bright", crystal and column sounds, stay). Hook: steps per limb where it lands (`runtime.feet` cue), everything else by the clips' pose semantics (character.json animation `cues`) |
 | Checked (2026-10-04) | A headless scratch check on the stage (deleted afterwards), 0 faults: he spawns from v1, four ground contacts with weights 10/10/7/7, every gait (slow, walk, march, charge) walked east, south and north-east and arrived on the goal, planted limbs move at most by the stride fit, turns of 45 / 90 / 135 degrees pick `turn_*_45`, `turn_*_90`, or 90 then 45, every clip's blows are dealt (charge per loop), the dents of slam, leap and boulder throw are accepted by the terrain authority, the leap carries him, flinch / stagger / no reaction in the rock shell, every cue is one of his sound ids, Sylvaroth spawns and walks as before. Size check `capture_prop_stage.gd -- ancients`: Gaiathyr reads 5.80 m (target 6, ok), Sylvaroth 6.58 m as before. Stage captures (`capture_ancient_stage.gd -- <mode> ancient=gaiathyr`): sheets for all 39 clips night and noon, strides for the four gaits east and south, contact, blows (`--steady`) for 12 clips. `tools/check.py` was not run (the project has no test suites for this area). Sonnet code review of the integration diff: no bugs, two small fixes applied |
 | Stage glade | user 2026-10-04: the prop-free glade depends on the Ancient the stage is laid out for (`AncientStage.CLEARINGS_M`: Gaiathyr 11 m for his column line and boulder, else `CLEARING_M` 6.5 m). `App.developer_ancient` names it (`--ancient=<id>` at launch, or a script sets it before `open_world(null)`, as `capture_ancient_stage.gd` does); checked headless: he walks 9 m east without a stop |
-| Open | **Phase 3** (own session; phase 2 is merged into main, 2026-10-04): the state table, [art/blender/ancients/README.md](../../art/blender/ancients/README.md) and the canon row, then the handover of Nerevyth (the third Ancient). Open points: the stride capture cuts a slow walk at 160 poses; the contact capture's cell is sized for Sylvaroth; `ancient_actor.gd` is at 590 lines, the next addition should split it; the export weighs 127 MB in git; heavy-step variants per surface come later with the audio package |
+| Open | Nothing blocks him: all three phases are done (2026-10-04). Left open on purpose: **his fight** (all blow numbers are test values; it is designed with the encounter); **heavy-step variants per surface** come later with the audio package (not decided); **the export weighs 127 MB in git** (left for now, user 2026-10-04; asked again when more Ancients arrive). Carried to Nerevyth: the capture tools' sizes and the split of `ancient_actor.gd` (see "Carried over to the next Ancient") |
 
 Gaiathyr's gaits (clip names with their pose counts at 100 ms; the pace is the game's):
 

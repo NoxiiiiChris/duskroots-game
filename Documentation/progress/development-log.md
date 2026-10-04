@@ -38,6 +38,25 @@ then deleted.
 - Lesson: a figure the camera follows must be drawn on the body; see the skill
   `duskroot-blender-sprites` section 4D.
 
+## 2026-10-04 — Gaiathyr phase 3: documented as complete, Nerevyth handed over
+
+Branch `claude/bold-cartwright-02d7b3`; documentation only, no code, no asset
+and no sound changed.
+
+- Gaiathyr is complete as the second Ancient: the state table and his section
+  in `docs/pipeline/README.md`, `art/blender/ancients/README.md`, plan §14.6 /
+  §14.7, the roadmap's Ancients lane, the project state and the document layer
+  say so. The canon row already names him a colossus on fists and feet
+  (two-armed, user 2026-10-02); no four-armed statement is left outside the
+  user's verbatim briefing, which carries the exception at its top.
+- Open points recorded, nothing changed (user 2026-10-04): the export's 127 MB
+  in git, the capture tools sized for Sylvaroth (adapted with Nerevyth),
+  `ancient_actor.gd` at 590 lines (split with the next addition), heavy-step
+  variants per surface, his fight (test values).
+- Audio check: no new sound events.
+- Nerevyth (water, serpentine leviathan without legs) is handed to a fresh
+  session for its phase 1.
+
 ## 2026-10-04 — Gaiathyr phase 2: game integration and sounds (merged into main)
 
 Built on branch `claude/peaceful-shaw-dea9e4` (commits `4cbf35963` integration,
@@ -73,8 +92,7 @@ Built on branch `claude/peaceful-shaw-dea9e4` (commits `4cbf35963` integration,
   `CLEARING_M` 6.5 m; `App.developer_ancient` names it, `--ancient=<id>` or a
   script before `open_world(null)`); checked headless: he walks 9 m east without
   a stop.
-- Open: phase 3 (state table, canon row, handover of Nerevyth) in its
-  own session; `ancient_actor.gd` is at
+- Open then (phase 3 is done, see the entry above): `ancient_actor.gd` is at
   590 lines (split with the next addition); the export weighs 127 MB in git.
 
 ## 2026-10-03 — Locomotion rework: Rifthollow
@@ -146,9 +164,10 @@ the chest and face seams. Merged into main.
 
 ## 2026-10-02 — Gaiathyr phase 1: Blender master, clips, FX layer, pixel look
 
-Branch `claude/amazing-neumann-ff3c25`, not merged; the second Ancient's phase 1
-(Blender master, clips, FX layer, pixel look, review page) awaits the user's
-review. Not in the game.
+Branch `claude/amazing-neumann-ff3c25`; the second Ancient's phase 1
+(Blender master, clips, FX layer, pixel look, review page). State at the time:
+not merged, awaiting the user's review, not in the game (approved and merged
+2026-10-03, on the test stage since 2026-10-04, see the entries above).
 
 - Source finding and user decisions: the source GLB is not four-armed but a
   colossus on fists and feet (two huge arms, two short pillar legs, no lower

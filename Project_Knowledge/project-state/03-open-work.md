@@ -124,10 +124,9 @@ what is open right now.
     for a dent, a body thud for a thrown creature's landing, a lava sizzle for
     sparks; see the sound backlog); more music from the user;
   - Ancients: Sylvaroth is complete and the TikTok clips 05 and 06 are
-    delivered (merged into main 2026-10-02, `556a5708`); Gaiathyr phase 1
-    (Blender master) is approved (2026-10-03) and in main, his phase 2 (game
-    integration, sounds) is next; the other six Ancients follow one after
-    another;
+    delivered (merged into main 2026-10-02, `556a5708`); Gaiathyr is complete too
+    (2026-10-04, test stage only); Nerevyth is next (phase 1 in its own
+    session), then the other five one after another;
   - promo: clip 03 waits for the user's capture release.
 - World contact and locomotion quality (user 2026-10-01; branch
   `feature/actor-world-contact`, merged into main 2026-10-02): WP1 (Sylvaroth locomotion,
@@ -177,14 +176,15 @@ what is open right now.
   clips; Sylvaroth's idle, emerge and attacks keep their approved slower beats
   (the user decides later); `CameraTremor` has no settings entry yet
   (accessibility).
-- Gaiathyr (the second Ancient; phase 1 approved by the user 2026-10-03 and in
-  main; phase 2, the game integration and the 24 sounds, built 2026-10-04 on
-  branch `claude/peaceful-shaw-dea9e4`, merged into main 2026-10-04): next
-  phase 3 in its own session (state table, canon row, handover of
-  Nerevyth). Open points: `ancient_actor.gd` is at 590 lines (split
-  with the next addition); the export weighs 127 MB in git; heavy-step variants
-  per surface come later with the audio package
-  ([docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-approved-2026-10-03)).
+- Ancients after Gaiathyr (complete 2026-10-04): Nerevyth's phase 1 runs in
+  its own session. Open points: `capture_ancient_stage.gd` is sized for
+  Sylvaroth (stride cut at 160 poses, contact cell) and is adapted with
+  Nerevyth (user 2026-10-04); `ancient_actor.gd` is at 590 lines (split with
+  the next addition); Gaiathyr's export weighs 127 MB in git (left for now,
+  asked again when more Ancients arrive); heavy-step variants per surface
+  come later with the audio package; the Ancients' fights are designed with
+  the encounter (all blows are test values)
+  ([docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-complete-2026-10-04)).
 - Carried over from A4.7, not decided: material warm-up at world start,
   starter reachability for A7 (the ruins as Blender props are built, see the
   world props batch 1 item above).

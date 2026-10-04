@@ -35,10 +35,12 @@ from the archive and check its hash.
 Header inspection (glTF JSON, 2026-09-26): each file has one mesh, one skin
 (auto-rig with generic `Bone_NNN` names, like Moosling/Fox), no animations and
 one `BakedMaterial` with three images (base colour, metallic/roughness,
-normal). Sylvaroth is opened and rebuilt. Gaiathyr is opened (2026-10-02): it
+normal). Sylvaroth is opened and rebuilt. Gaiathyr is opened and rebuilt
+(2026-10-02 to 2026-10-04): it
 faces -Y, is 1.70 GLB units tall to the crystal tip, 1.56 wide and 1.22 deep, has
 one stray object (`Icosphere`) and is **not four-armed**: a colossus on fists and
-feet with two huge arms, two short pillar legs and no lower utility arms. The
+feet with two huge arms, two short pillar legs and no lower utility arms.
+Nerevyth is next (phase 1 in its own session since 2026-10-04). The
 other six are not yet opened in Blender (orientation, scale, stray objects
 unknown).
 
@@ -54,16 +56,20 @@ looks). In the game he plays on the promo/dev test stage only (runtime `game/ass
 `AncientActor`, 17 sounds, locomotion and world contact). Details: `docs/pipeline/README.md` ("Ancients
 pilot", "Sylvaroth in the game", "Environment attacks").
 
-**Gaiathyr: phase 1 done** (built 2026-10-02, approved by the user 2026-10-03, in main; not in the game
-yet): Blender master `gaiathyr/gaiathyr_master.blend` + `textures/`, built by
+**Gaiathyr: complete (2026-10-04).** Rebuilt second (phase 1 built 2026-10-02 and approved by the user
+2026-10-03, phase 2 built and merged 2026-10-04): Blender master `gaiathyr/gaiathyr_master.blend` + `textures/`, built by
 `tools/blender_pixel/characters/gaiathyr/build_master.py`; its own rig after the briefing's hierarchy, all four limbs
 (fists and feet) on IK, 39 clips at the world's 100 ms beat (gaits planned with `creature_gait.py`), the FX layer,
 the C+ look and the review page. The model stays two-armed as delivered (user 2026-10-02): the briefing's
-four-armed rig does not apply to it. Phase 2 (runtime export, test stage, ground contact, blows, sounds) follows in
-its own session. Details: `docs/pipeline/README.md` "Gaiathyr", plan
-`Documentation/plan/ancients.md` §14.7.
+four-armed rig does not apply to it. In the game he plays on the promo/dev test stage only
+(`--stage=ancient --ancient=gaiathyr`): runtime `game/assets/runtime/ancients/gaiathyr/v1/` (968 palette strips,
+127 MB), `AncientActor` with four ground contacts, blows with test values, 24 sounds. Open: his fight (designed with
+the encounter), heavy-step variants per surface, the export's size in git. Details: `docs/pipeline/README.md`
+"Gaiathyr", plan `Documentation/plan/ancients.md` §14.7.
 
-Then Nerevyth, Pyrathos, Iskariel, Aurelion, Selunara and Astravae, each by the same pattern
+**Nerevyth: next** (phase 1 handed to a fresh session on 2026-10-04; see "Known fixes before the rebuild").
+
+Then Pyrathos, Iskariel, Aurelion, Selunara and Astravae, each by the same pattern
 (`docs/pipeline/README.md` "Ancients: order and production pattern"). User decisions 2026-09-30: the briefing's
 rigs apply to every Ancient (Gaiathyr is the exception, above); every Ancient gets combat clips with
 environment attacks and FX; boss fights end in calming, never death.

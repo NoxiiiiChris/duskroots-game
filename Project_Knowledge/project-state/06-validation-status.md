@@ -181,6 +181,11 @@
     identical to the old one (224 frames, stance and slam on grass and snow).
   - Not done in phase 1: the runtime export, `AncientActor`, ground contact,
     blows and sounds (phase 2, below).
+- 2026-10-04 Gaiathyr phase 3 (documentation and handover, branch
+  `claude/bold-cartwright-02d7b3`): documents only, nothing to run. Checked by
+  search: no document still names phase 2 or 3 as open or Gaiathyr as
+  four-armed (the user's verbatim briefing keeps its heading and carries the
+  exception at its top); the roadmap builds; the document layer is refreshed.
 - 2026-10-04 Gaiathyr phase 2 (branch `claude/peaceful-shaw-dea9e4`, merged into main 2026-10-04):
   - A headless scratch check on the stage (deleted afterwards), 0 faults: spawn
     from v1, four ground contacts with weights 10/10/7/7, every gait walked east,

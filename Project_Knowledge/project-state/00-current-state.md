@@ -121,7 +121,8 @@ target Spring 2027), then the only performance test, then the alpha release
     Eisschnepfe and Slime do not meet the rule yet
     ([docs/pipeline/README.md](../../docs/pipeline/README.md) "Planned
     locomotion", "Rifthollow (runtime v4").
-- Gaiathyr, the second Ancient: phase 1 (Blender master, clips, FX layer,
+- Gaiathyr, the second Ancient, is **complete** (2026-10-04; test stage
+  only): phase 1 (Blender master, clips, FX layer,
   pixel look, review page) was built on branch `claude/amazing-neumann-ff3c25`
   (2026-10-02), approved by the user (2026-10-03: the clips, the look, the start
   and stop lengths, the chest core) and merged into main. Phase 2 (built 2026-10-04 on branch
@@ -141,9 +142,10 @@ target Spring 2027), then the only performance test, then the alpha release
   sprite density 0.030. Shared code lifted out of Sylvaroth's modules:
   `clip_motion.py`, `creature_limbs.py`; Sylvaroth and the Moosling are
   unchanged (checked, see [06-validation-status.md](06-validation-status.md)).
-  Next: phase 3 in its own session (state table,
-  canon row, handover of Nerevyth)
-  ([docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-approved-2026-10-03),
+  Phase 3 (documentation) closed him on 2026-10-04; open: his fight (test
+  values), heavy-step variants per surface, the export's size in git. Next:
+  Nerevyth (water, the third Ancient), phase 1 in its own session
+  ([docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-complete-2026-10-04),
   [plan §14.7](../../Documentation/plan/ancients.md)).
 - In progress: A4.8 depth, water and caves (the former A4.6 is its part 4),
   branch `claude/jovial-lamarr-218ce6`.
