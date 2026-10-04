@@ -98,7 +98,9 @@ what is open right now.
   approval: the shared foundation and the Moosling are done and approved
   2026-10-02 (`76d1353b`, branch `claude/charming-yalow-d31da3`); the
   Rifthollow is done, approved 2026-10-03 and merged into main 2026-10-04
-  (still to see in the user's play test: trudging on snow and the swim
+  (open choice 2026-10-04: 4 or 6 poses for the walk, the run and the
+  trudge, both in runtime v3, switched in the Animation Lab, the user picks
+  in the game and the losing set is deleted; still to see in the user's play test: trudging on snow and the swim
   gait's rest after the code review's fix; no game tests before the user
   releases that play test, user 2026-10-04);
   open, in this order: Fadenfuchs (next, in a fresh session), Kiesel-Molch,

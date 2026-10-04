@@ -322,6 +322,13 @@ func _walk_ancient() -> void:
 ## The locomotion review (user 2026-10-02): a demo walk of the nearest
 ## creature that walks by its gaits.
 func build_gait_controls(column: VBoxContainer) -> void:
+	# The player's own switch, an open choice (user 2026-10-04): deleted with
+	# the losing pose set after the pick. The rest leads the nearest creature.
+	var six := CheckButton.new()
+	six.text = "Spieler: Gehen, Rennen, Stapfen mit 6 Posen (aus: 4)"
+	six.button_pressed = PlayerStride.six_poses
+	six.toggled.connect(func(pressed: bool) -> void: PlayerStride.six_poses = pressed)
+	column.add_child(six)
 	walker_status = app.label("",14,Color("c9ceb5"))
 	walker_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	walker_status.custom_minimum_size.x = NOTE_WIDTH

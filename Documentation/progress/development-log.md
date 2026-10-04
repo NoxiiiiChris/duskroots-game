@@ -1,5 +1,29 @@
 # Development log
 
+## 2026-10-04 — Rifthollow: 6-pose gaits as an open choice (runtime v3)
+
+The user found the 4-pose walk and run jerky in the game and asked for 6 poses
+at the same 100 ms beat (asked twice in the harness; told beforehand that the
+figure's way per pose stays 19 cm walking and 39 cm running, because it steps
+with each pose).
+
+- `gaits.py`: `walk6`, `run6`, `trudge6` (`SIX_POSES`; the trudge follows the
+  walk) beside the 4-pose gaits: the same steps on the ground, a longer float
+  (147, 225, 120 ms a step). 50 more planned clips (115 in all, 207 poses);
+  changes only inside a pose set, the wade belongs to both; a change out of
+  the sprint lasts at most two beats (`SPRINT_CHANGE`).
+- Runtime v3: 2872 frames, 1224 directional clips; the 2048 frames and the
+  motion data of v2 bit-identical; v2 removed (backup with sha256 in the
+  archive). `MAX_SEQUENCE_CLIPS` 1536.
+- Game: `PlayerStride.six_poses` (static developer switch, Animation Lab tab
+  "Gangarten") maps the wanted state to its 6-pose gait; a gait entry names
+  the player state it shows (`role`).
+- Checked: `gaits.check()` clean, the 65 approved clips plan identically, the
+  export's drift check and the review page's row check pass, headless import
+  without script errors, Sonnet code review (no bug; four nits fixed). Not
+  seen in the game (no game tests until the user's play test).
+- Open: the user's pick; then the losing set, the switch and its clips go.
+
 ## 2026-10-03 — Locomotion rework: Rifthollow
 
 Branch `claude/practical-vaughan-4f0ada`, built 2026-10-02/03; approved by the
