@@ -52,6 +52,12 @@ const OFF_WAY_COS := 0.5
 ## A stride straight ahead (to its right, forward): the way of a pose without travel.
 const FORWARD := Vector2(0.0,1.0)
 
+## The walk, the run and the trudge with 6 poses a cycle instead of 4 (runtime
+## "six_poses"; an open choice, user 2026-10-04: switched in the Animation
+## Lab, tab "Gangarten", until the user has picked; the losing set and this
+## switch are deleted then).
+static var six_poses := false
+
 ## The owning player (player.gd has no class_name, so it stays untyped).
 var player
 var data: Dictionary
@@ -59,8 +65,8 @@ var runtime: Dictionary
 var phase := Phase.REST
 var clip := ""
 var pose := 0
-## The gait walked ("" at rest and while turning on the spot); each gait is
-## named after the player state it shows.
+## The gait walked ("" at rest and while turning on the spot); the player
+## state it shows is its "role".
 var gait := ""
 ## The direction the figure shows (it follows the player's facing in steps).
 var shown_facing := "south"
@@ -106,7 +112,7 @@ func walks_planned() -> bool:
 
 ## The player state the figure shows (PlayerClips base state).
 func state() -> String:
-	return gait if not gait.is_empty() else TURNING
+	return str(runtime.gaits[gait].get("role",gait)) if not gait.is_empty() else TURNING
 
 ## Back to the stance at once (a jump, a fall, a seat, a strike take the figure).
 func rest() -> void:
@@ -129,7 +135,8 @@ func rest() -> void:
 ## stance.
 func walk(delta: float, moved: Vector3, role: String, facing: String, pace: float) -> bool:
 	if not walks_planned(): return false
-	_wanted_gait = role if runtime.gaits.has(role) else ""
+	var wanted := str(runtime.get("six_poses",{}).get(role,role)) if six_poses else role
+	_wanted_gait = wanted if runtime.gaits.has(wanted) else ""
 	_wanted_facing = facing
 	_pace = pace
 	# A state with a clip of its own (swimming): the stride stands aside.

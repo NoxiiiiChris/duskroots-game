@@ -108,7 +108,8 @@ target Spring 2027), then the only performance test, then the alpha release
     own session (user 2026-10-02): the shared foundation (step planner, gait
     walker, motion-data export) and the Moosling (runtime v4, four gaits) are
     done and approved 2026-10-02 (`76d1353b`, branch
-    `claude/charming-yalow-d31da3`); the Rifthollow (runtime v2) is done and
+    `claude/charming-yalow-d31da3`); the Rifthollow (runtime v2; v3 since 2026-10-04 with 6-pose variants of the
+    walk, the run and the trudge as an open choice for the user's pick) is done and
     approved by the user 2026-10-03 (branch `claude/practical-vaughan-4f0ada`,
     merged into main 2026-10-04): walk, run, wade and trudge are
     planned gaits (65 planned clips, 104 poses), the figure steps with each

@@ -33,6 +33,11 @@ further than the leg is long): a foot strikes at most REACH ahead of its rest sp
 until every leg reaches its foot (_hip_drop; check() refuses a pose in which one cannot). The legs are too
 short for a walk at these paces with one foot always on the ground: between two steps the figure floats for
 a moment (4 poses: about 50 ms, shown by no pose).
+
+Open (user 2026-10-04: the 4-pose walk and run read as jerky in the game): the walk, the run and the trudge
+also exist with 6 poses a cycle at the same beat (SIX_POSES: "walk6", "run6", "trudge6"; the same steps on
+the ground, a longer float between them), switched in the game (PlayerStride.six_poses) until the user has
+picked; the losing set is deleted then.
 """
 from __future__ import annotations
 
@@ -87,6 +92,7 @@ REACH = 0.125
 MAX_STRETCH = 0.99           # a leg is never longer than this share of its stretched length (the knee stays soft)
 SKID, REVERSE = "run_stop", "run_turn"   # the sprint's approved keyed skids: its stop and its reversal
 REVERSE_ENTERS = 1           # the loop pose the skid turn leads into: its last pose is the left strike (pose 0)
+SPRINT_CHANGE = 2 * BEAT     # s a change out of the sprint lasts at most: in a longer step its standing leg outstretches
 SETTLE_SQUASH = (1.03, 0.97, 1.03)   # the small squash a stop ends in
 SETTLE_DROP = 0.008
 
@@ -138,7 +144,29 @@ GAITS = {
                  twist=6.5, head_twist=5.2, roll=3.9, head_roll=2.6, sway=0.018),
     # snow and swamp: heavy high-knee steps, leaning in
     "trudge": Gait(WALK_SPEED * TRUDGE_SHARE, 4, 0.19, **_TRUDGE),
+    # the same three with 6 poses a cycle: three poses a step (the strike, two in the air)
+    "walk6": Gait(WALK_SPEED, 6, 0.09, **_WALK),
+    "run6": Gait(RUN_SPEED, 6, 0.14, **_RUN),
+    "trudge6": Gait(WALK_SPEED * TRUDGE_SHARE, 6, 0.19, **_TRUDGE),
 }
+# The player state each 6-pose gait shows instead of the 4-pose gait of that name (runtime "six_poses").
+SIX_POSES = {"walk": "walk6", "run": "run6", "trudge": "trudge6"}
+
+
+def role(name: str) -> str:
+    """The player state a gait shows (PlayerClips.gait_state)."""
+    return next((state for state, six in SIX_POSES.items() if six == name), name)
+
+
+def _changes(a: str, b: str) -> bool:
+    """Whether gait `a` changes into gait `b` in the game: into another state's gait of its own pose set
+    (the wade belongs to both)."""
+    return role(a) != role(b) and not {4, 6} <= {_pose_set(a), _pose_set(b)}
+
+
+def _pose_set(name: str) -> int | None:
+    """The pose set a gait belongs to: 4 or 6, None for a gait that has one form (the wade)."""
+    return 6 if name in SIX_POSES.values() else 4 if name in SIX_POSES else None
 STANCE = pose_kit.stylize(pose_kit.IDLE_POSES[0], {**pose_kit.DEFAULT_STYLE, **CHAR["animations"]["idle"]["pose_style"]})
 # turn_hop: a hop on the spot, keyed pose by pose; the game turns the facing from the "air" pose on
 HOP_POSES = [
@@ -231,10 +259,12 @@ def _clips() -> dict[str, Clip]:
                                                       why="an octant out of this pose: the way turns at once, the "
                                                           "body after it until the next strike, the foot that "
                                                           "stands keeps its spot")
-    for a, b in ((a, b) for a in GAITS for b in GAITS if a != b):
+    for a, b in ((a, b) for a in GAITS for b in GAITS if _changes(a, b)):
         before, after = GAITS[a].pattern(), GAITS[b].pattern()
         # one step, as long as the quicker gait's (a long one out of a run would outstretch the leg that stands)
         seconds = min(before.period, after.period) / 2.0
+        if not GAITS[a].stops:
+            seconds = min(seconds, SPRINT_CHANGE)
         for foot, strike in zip(FOOT_NAMES, STRIKES):
             enters = (b, _beats(((strike + 0.5) % 1.0) * after.period))
             clips[f"{a}_to_{b}_{foot}"] = Clip(cg.change(REST, before, after, strike, seconds, 0.5), _after(seconds, False),
@@ -414,10 +444,11 @@ def specs() -> dict:
 
 
 def runtime() -> dict:
-    """The gait table the game walks by (motion.json runtime): per gait its pace, its loop and start, the loop
-    poses its feet strike on and, per loop pose, the clips that may follow (a stop; a turn to either side
-    where a foot stands into the next pose; on a foot's strike a change into each other gait); where each
-    clip leads and how it turns."""
+    """The gait table the game walks by (motion.json runtime): per gait the player state it shows, its pace,
+    its loop and start, the loop poses its feet strike on and, per loop pose, the clips that may follow (a
+    stop; a turn to either side where a foot stands into the next pose; on a foot's strike a change into
+    each other state's gait of its pose set); the 6-pose gait of each state that has one; where each clip
+    leads and how it turns."""
     gaits, enters, turns = {}, {}, {}
     for name, gait in GAITS.items():
         exits = {}
@@ -427,11 +458,11 @@ def runtime() -> dict:
                 leave.update({"left": f"{name}_left_{pose}", "right": f"{name}_right_{pose}"})
             foot = _strike_of(pose, gait.poses)
             if foot is not None:
-                leave["to"] = {b: f"{name}_to_{b}_{FOOT_NAMES[foot]}" for b in GAITS if b != name}
+                leave["to"] = {b: f"{name}_to_{b}_{FOOT_NAMES[foot]}" for b in GAITS if _changes(name, b)}
             if leave:
                 exits[str(pose)] = leave
         strikes = [_beats(strike * gait.poses * BEAT) for strike in STRIKES]
-        gaits[name] = {"speed_mps": round(gait.speed_mps, 4), "loop": name, "start": f"{name}_start",
+        gaits[name] = {"role": role(name), "speed_mps": round(gait.speed_mps, 4), "loop": name, "start": f"{name}_start",
                        "strikes": strikes, "exits": exits}
         if not gait.stops:
             gaits[name].update({"skid": SKID, "reverse": REVERSE, "reverse_enters": REVERSE_ENTERS})
@@ -440,7 +471,7 @@ def runtime() -> dict:
             enters[name] = list(clip.enters)
         if clip.motion and clip.motion.turn:
             turns[name] = -1 if clip.motion.turn > 0 else 1      # OctantFacing.DIRECTIONS runs clockwise
-    return {"gaits": gaits, "enters": enters, "turns": turns,
+    return {"gaits": gaits, "six_poses": SIX_POSES, "enters": enters, "turns": turns,
             "stand_turns": {"left": "turn_left", "right": "turn_right", "hop": "turn_hop",
                             "hop_pose": HOP_SEMANTICS.index("air")}}
 

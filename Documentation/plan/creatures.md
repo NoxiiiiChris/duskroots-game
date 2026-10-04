@@ -366,7 +366,7 @@ limits: a gait pair without its own change clip goes through stop and start
 not curve (octant hysteresis); the mobs not reworked yet keep their
 per-direction pivot until their turn.
 
-Rifthollow (runtime `game/assets/runtime/characters/rifthollow/v2/`, approved
+Rifthollow (runtime `game/assets/runtime/characters/rifthollow/v3/`; open choice 2026-10-04: the user found the 4-pose walk and run jerky in the game (2026-10-04) and asked for 6 poses at the same 100 ms beat: `walk6`, `run6` and `trudge6` (the trudge follows the walk) exist beside the 4-pose gaits in runtime v3 (50 more planned clips: loops, starts, stops, turns and the changes inside the 6-pose set and to and from the wade), switched by `PlayerStride.six_poses` in the Animation Lab (tab "Gangarten"); the user picks in the game, the losing set and the switch are deleted then; approved
 2026-10-03, merged into main 2026-10-04): paces stay (walk 1.9, run 3.9 m/s; physics, movement and input
 untouched). The legs are short, so every planned gait strikes at most 0.125
 master m ahead of the rest spot and the hips drop until each leg reaches its

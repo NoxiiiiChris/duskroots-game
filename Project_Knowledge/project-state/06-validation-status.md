@@ -231,5 +231,17 @@
     clean; the static checks of `tools/check.py` pass, its Godot part was not
     run (no engine in the worktree; no game tests until the user's play test,
     user 2026-10-04).
+- 2026-10-04 Rifthollow runtime v3 (6-pose walk, run and trudge beside the
+  4-pose gaits, an open choice):
+  - `gaits.check()` clean for all 115 planned clips; the 65 clips of v2 plan
+    identically (poses, travel, lead and beats hashed before and after).
+  - All 2048 frames of v2 are bit-identical in v3 (sha256 per file), 824 new
+    frames; the motion data of the v2 clips is identical; render QA passed
+    for every new clip; the export's planted-foot drift check and the review
+    page's row check pass.
+  - Headless Godot import without script errors. Sonnet code review: no bug,
+    no path on which a 6-pose gait name reaches code that expects a player
+    state, the 4-pose path unchanged with the switch off.
+  - Not seen in the game (no game tests until the user's play test).
 
 Older state (2026-09-23 and before): [history/2026-09-23/06-validation-status.md](history/2026-09-23/06-validation-status.md).

@@ -2251,6 +2251,579 @@
       "frame_count_rationale": "an octant out of this pose: the way turns at once, the body after it until the next strike, the foot that stands keeps its spot",
       "travel": true
     },
+    "walk6": {
+      "action": "RIFTHOLLOW_WALK6",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_L",
+        "stand_L",
+        "flight",
+        "strike_R",
+        "stand_R",
+        "flight.2"
+      ],
+      "frame_count_rationale": "6 poses at the 100 ms beat: 1.9 m/s in the game",
+      "travel": true
+    },
+    "walk6_start": {
+      "action": "RIFTHOLLOW_WALK6_START",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        3,
+        5
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "stand_R.2",
+        "flight"
+      ],
+      "frame_count_rationale": "out of the stance: the body gathers speed, the left foot steps out and strikes on the loop's first pose",
+      "travel": true
+    },
+    "walk6_stop_0": {
+      "action": "RIFTHOLLOW_WALK6_STOP_0",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "stand_LR"
+      ],
+      "frame_count_rationale": "out of the loop's pose 0 when the key is released: the foot in the air sets down, the other closes up, a small settle",
+      "travel": true
+    },
+    "walk6_stop_1": {
+      "action": "RIFTHOLLOW_WALK6_STOP_1",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "stand_LR"
+      ],
+      "frame_count_rationale": "out of the loop's pose 1 when the key is released: the foot in the air sets down, the other closes up, a small settle",
+      "travel": true
+    },
+    "walk6_stop_2": {
+      "action": "RIFTHOLLOW_WALK6_STOP_2",
+      "frame_start": 1,
+      "frame_end": 2,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100
+      ],
+      "frame_semantics": [
+        "stand_LR"
+      ],
+      "frame_count_rationale": "out of the loop's pose 2 when the key is released: the foot in the air sets down, the other closes up, a small settle",
+      "travel": true
+    },
+    "walk6_stop_3": {
+      "action": "RIFTHOLLOW_WALK6_STOP_3",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "stand_LR"
+      ],
+      "frame_count_rationale": "out of the loop's pose 3 when the key is released: the foot in the air sets down, the other closes up, a small settle",
+      "travel": true
+    },
+    "walk6_stop_4": {
+      "action": "RIFTHOLLOW_WALK6_STOP_4",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "stand_LR"
+      ],
+      "frame_count_rationale": "out of the loop's pose 4 when the key is released: the foot in the air sets down, the other closes up, a small settle",
+      "travel": true
+    },
+    "walk6_stop_5": {
+      "action": "RIFTHOLLOW_WALK6_STOP_5",
+      "frame_start": 1,
+      "frame_end": 2,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100
+      ],
+      "frame_semantics": [
+        "stand_LR"
+      ],
+      "frame_count_rationale": "out of the loop's pose 5 when the key is released: the foot in the air sets down, the other closes up, a small settle",
+      "travel": true
+    },
+    "walk6_left_0": {
+      "action": "RIFTHOLLOW_WALK6_LEFT_0",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "flight"
+      ],
+      "frame_count_rationale": "an octant out of this pose: the way turns at once, the body after it until the next strike, the foot that stands keeps its spot",
+      "travel": true
+    },
+    "walk6_right_0": {
+      "action": "RIFTHOLLOW_WALK6_RIGHT_0",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "flight"
+      ],
+      "frame_count_rationale": "an octant out of this pose: the way turns at once, the body after it until the next strike, the foot that stands keeps its spot",
+      "travel": true
+    },
+    "walk6_left_3": {
+      "action": "RIFTHOLLOW_WALK6_LEFT_3",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "flight"
+      ],
+      "frame_count_rationale": "an octant out of this pose: the way turns at once, the body after it until the next strike, the foot that stands keeps its spot",
+      "travel": true
+    },
+    "walk6_right_3": {
+      "action": "RIFTHOLLOW_WALK6_RIGHT_3",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "flight"
+      ],
+      "frame_count_rationale": "an octant out of this pose: the way turns at once, the body after it until the next strike, the foot that stands keeps its spot",
+      "travel": true
+    },
+    "run6": {
+      "action": "RIFTHOLLOW_RUN6",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_L",
+        "flight",
+        "flight.2",
+        "strike_R",
+        "flight.3",
+        "flight.4"
+      ],
+      "frame_count_rationale": "6 poses at the 100 ms beat: 3.9 m/s in the game",
+      "travel": true
+    },
+    "run6_start": {
+      "action": "RIFTHOLLOW_RUN6_START",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        3,
+        5
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "flight",
+        "flight.2"
+      ],
+      "frame_count_rationale": "out of the stance: the body gathers speed, the left foot steps out and strikes on the loop's first pose",
+      "travel": true
+    },
+    "trudge6": {
+      "action": "RIFTHOLLOW_TRUDGE6",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_L",
+        "stand_L",
+        "flight",
+        "strike_R",
+        "stand_R",
+        "flight.2"
+      ],
+      "frame_count_rationale": "6 poses at the 100 ms beat: 1.61 m/s in the game",
+      "travel": true
+    },
+    "trudge6_start": {
+      "action": "RIFTHOLLOW_TRUDGE6_START",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        3,
+        5
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "stand_R.2",
+        "flight"
+      ],
+      "frame_count_rationale": "out of the stance: the body gathers speed, the left foot steps out and strikes on the loop's first pose",
+      "travel": true
+    },
+    "trudge6_stop_0": {
+      "action": "RIFTHOLLOW_TRUDGE6_STOP_0",
+      "frame_start": 1,
+      "frame_end": 2,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100
+      ],
+      "frame_semantics": [
+        "stand_LR"
+      ],
+      "frame_count_rationale": "out of the loop's pose 0 when the key is released: the foot in the air sets down, the other closes up, a small settle",
+      "travel": true
+    },
+    "trudge6_stop_1": {
+      "action": "RIFTHOLLOW_TRUDGE6_STOP_1",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "stand_LR"
+      ],
+      "frame_count_rationale": "out of the loop's pose 1 when the key is released: the foot in the air sets down, the other closes up, a small settle",
+      "travel": true
+    },
+    "trudge6_stop_2": {
+      "action": "RIFTHOLLOW_TRUDGE6_STOP_2",
+      "frame_start": 1,
+      "frame_end": 2,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100
+      ],
+      "frame_semantics": [
+        "stand_LR"
+      ],
+      "frame_count_rationale": "out of the loop's pose 2 when the key is released: the foot in the air sets down, the other closes up, a small settle",
+      "travel": true
+    },
+    "trudge6_stop_3": {
+      "action": "RIFTHOLLOW_TRUDGE6_STOP_3",
+      "frame_start": 1,
+      "frame_end": 2,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100
+      ],
+      "frame_semantics": [
+        "stand_LR"
+      ],
+      "frame_count_rationale": "out of the loop's pose 3 when the key is released: the foot in the air sets down, the other closes up, a small settle",
+      "travel": true
+    },
+    "trudge6_stop_4": {
+      "action": "RIFTHOLLOW_TRUDGE6_STOP_4",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "stand_LR"
+      ],
+      "frame_count_rationale": "out of the loop's pose 4 when the key is released: the foot in the air sets down, the other closes up, a small settle",
+      "travel": true
+    },
+    "trudge6_stop_5": {
+      "action": "RIFTHOLLOW_TRUDGE6_STOP_5",
+      "frame_start": 1,
+      "frame_end": 2,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100
+      ],
+      "frame_semantics": [
+        "stand_LR"
+      ],
+      "frame_count_rationale": "out of the loop's pose 5 when the key is released: the foot in the air sets down, the other closes up, a small settle",
+      "travel": true
+    },
+    "trudge6_left_0": {
+      "action": "RIFTHOLLOW_TRUDGE6_LEFT_0",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "flight"
+      ],
+      "frame_count_rationale": "an octant out of this pose: the way turns at once, the body after it until the next strike, the foot that stands keeps its spot",
+      "travel": true
+    },
+    "trudge6_right_0": {
+      "action": "RIFTHOLLOW_TRUDGE6_RIGHT_0",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "flight"
+      ],
+      "frame_count_rationale": "an octant out of this pose: the way turns at once, the body after it until the next strike, the foot that stands keeps its spot",
+      "travel": true
+    },
+    "trudge6_left_3": {
+      "action": "RIFTHOLLOW_TRUDGE6_LEFT_3",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "flight"
+      ],
+      "frame_count_rationale": "an octant out of this pose: the way turns at once, the body after it until the next strike, the foot that stands keeps its spot",
+      "travel": true
+    },
+    "trudge6_right_3": {
+      "action": "RIFTHOLLOW_TRUDGE6_RIGHT_3",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "flight"
+      ],
+      "frame_count_rationale": "an octant out of this pose: the way turns at once, the body after it until the next strike, the foot that stands keeps its spot",
+      "travel": true
+    },
     "walk_to_run_l": {
       "action": "RIFTHOLLOW_WALK_TO_RUN_L",
       "frame_start": 1,
@@ -2575,6 +3148,132 @@
       "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
       "travel": true
     },
+    "wade_to_walk6_l": {
+      "action": "RIFTHOLLOW_WADE_TO_WALK6_L",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "wade_to_walk6_r": {
+      "action": "RIFTHOLLOW_WADE_TO_WALK6_R",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "wade_to_run6_l": {
+      "action": "RIFTHOLLOW_WADE_TO_RUN6_L",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "wade_to_run6_r": {
+      "action": "RIFTHOLLOW_WADE_TO_RUN6_R",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "wade_to_trudge6_l": {
+      "action": "RIFTHOLLOW_WADE_TO_TRUDGE6_L",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "stand_L.2"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "wade_to_trudge6_r": {
+      "action": "RIFTHOLLOW_WADE_TO_TRUDGE6_R",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "stand_R.2"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
     "trudge_to_walk_l": {
       "action": "RIFTHOLLOW_TRUDGE_TO_WALK_L",
       "frame_start": 1,
@@ -2683,6 +3382,366 @@
       "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
       "travel": true
     },
+    "walk6_to_wade_l": {
+      "action": "RIFTHOLLOW_WALK6_TO_WADE_L",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "stand_L.2"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "walk6_to_wade_r": {
+      "action": "RIFTHOLLOW_WALK6_TO_WADE_R",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "stand_R.2"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "walk6_to_run6_l": {
+      "action": "RIFTHOLLOW_WALK6_TO_RUN6_L",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "walk6_to_run6_r": {
+      "action": "RIFTHOLLOW_WALK6_TO_RUN6_R",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "walk6_to_trudge6_l": {
+      "action": "RIFTHOLLOW_WALK6_TO_TRUDGE6_L",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "walk6_to_trudge6_r": {
+      "action": "RIFTHOLLOW_WALK6_TO_TRUDGE6_R",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "run6_to_wade_l": {
+      "action": "RIFTHOLLOW_RUN6_TO_WADE_L",
+      "frame_start": 1,
+      "frame_end": 2,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100
+      ],
+      "frame_semantics": [
+        "stand_L"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "run6_to_wade_r": {
+      "action": "RIFTHOLLOW_RUN6_TO_WADE_R",
+      "frame_start": 1,
+      "frame_end": 2,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100
+      ],
+      "frame_semantics": [
+        "stand_R"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "run6_to_walk6_l": {
+      "action": "RIFTHOLLOW_RUN6_TO_WALK6_L",
+      "frame_start": 1,
+      "frame_end": 2,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100
+      ],
+      "frame_semantics": [
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "run6_to_walk6_r": {
+      "action": "RIFTHOLLOW_RUN6_TO_WALK6_R",
+      "frame_start": 1,
+      "frame_end": 2,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100
+      ],
+      "frame_semantics": [
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "run6_to_trudge6_l": {
+      "action": "RIFTHOLLOW_RUN6_TO_TRUDGE6_L",
+      "frame_start": 1,
+      "frame_end": 2,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100
+      ],
+      "frame_semantics": [
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "run6_to_trudge6_r": {
+      "action": "RIFTHOLLOW_RUN6_TO_TRUDGE6_R",
+      "frame_start": 1,
+      "frame_end": 2,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100
+      ],
+      "frame_semantics": [
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "trudge6_to_wade_l": {
+      "action": "RIFTHOLLOW_TRUDGE6_TO_WADE_L",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "stand_L.2"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "trudge6_to_wade_r": {
+      "action": "RIFTHOLLOW_TRUDGE6_TO_WADE_R",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "stand_R.2"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "trudge6_to_walk6_l": {
+      "action": "RIFTHOLLOW_TRUDGE6_TO_WALK6_L",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "trudge6_to_walk6_r": {
+      "action": "RIFTHOLLOW_TRUDGE6_TO_WALK6_R",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "trudge6_to_run6_l": {
+      "action": "RIFTHOLLOW_TRUDGE6_TO_RUN6_L",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_L",
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
+    "trudge6_to_run6_r": {
+      "action": "RIFTHOLLOW_TRUDGE6_TO_RUN6_R",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_R",
+        "flight"
+      ],
+      "frame_count_rationale": "one step after this foot's strike in which the pace and the body's ride change into the other gait",
+      "travel": true
+    },
     "turn_left": {
       "action": "RIFTHOLLOW_TURN_LEFT",
       "frame_start": 1,
@@ -2758,6 +3817,7 @@
     "foot_planted_m": 0.002,
     "gaits": {
       "walk": {
+        "role": "walk",
         "speed_mps": 1.9,
         "loop": "walk",
         "start": "walk_start",
@@ -2795,6 +3855,7 @@
         }
       },
       "run": {
+        "role": "run",
         "speed_mps": 3.9,
         "loop": "run",
         "start": "run_start",
@@ -2823,6 +3884,7 @@
         "reverse_enters": 1
       },
       "wade": {
+        "role": "wade",
         "speed_mps": 1.045,
         "loop": "wade",
         "start": "wade_start",
@@ -2838,7 +3900,10 @@
             "to": {
               "walk": "wade_to_walk_l",
               "run": "wade_to_run_l",
-              "trudge": "wade_to_trudge_l"
+              "trudge": "wade_to_trudge_l",
+              "walk6": "wade_to_walk6_l",
+              "run6": "wade_to_run6_l",
+              "trudge6": "wade_to_trudge6_l"
             }
           },
           "1": {
@@ -2856,7 +3921,10 @@
             "to": {
               "walk": "wade_to_walk_r",
               "run": "wade_to_run_r",
-              "trudge": "wade_to_trudge_r"
+              "trudge": "wade_to_trudge_r",
+              "walk6": "wade_to_walk6_r",
+              "run6": "wade_to_run6_r",
+              "trudge6": "wade_to_trudge6_r"
             }
           },
           "4": {
@@ -2870,6 +3938,7 @@
         }
       },
       "trudge": {
+        "role": "trudge",
         "speed_mps": 1.615,
         "loop": "trudge",
         "start": "trudge_start",
@@ -2903,6 +3972,123 @@
           },
           "3": {
             "stop": "trudge_stop_3"
+          }
+        }
+      },
+      "walk6": {
+        "role": "walk",
+        "speed_mps": 1.9,
+        "loop": "walk6",
+        "start": "walk6_start",
+        "strikes": [
+          0,
+          3
+        ],
+        "exits": {
+          "0": {
+            "stop": "walk6_stop_0",
+            "left": "walk6_left_0",
+            "right": "walk6_right_0",
+            "to": {
+              "wade": "walk6_to_wade_l",
+              "run6": "walk6_to_run6_l",
+              "trudge6": "walk6_to_trudge6_l"
+            }
+          },
+          "1": {
+            "stop": "walk6_stop_1"
+          },
+          "2": {
+            "stop": "walk6_stop_2"
+          },
+          "3": {
+            "stop": "walk6_stop_3",
+            "left": "walk6_left_3",
+            "right": "walk6_right_3",
+            "to": {
+              "wade": "walk6_to_wade_r",
+              "run6": "walk6_to_run6_r",
+              "trudge6": "walk6_to_trudge6_r"
+            }
+          },
+          "4": {
+            "stop": "walk6_stop_4"
+          },
+          "5": {
+            "stop": "walk6_stop_5"
+          }
+        }
+      },
+      "run6": {
+        "role": "run",
+        "speed_mps": 3.9,
+        "loop": "run6",
+        "start": "run6_start",
+        "strikes": [
+          0,
+          3
+        ],
+        "exits": {
+          "0": {
+            "to": {
+              "wade": "run6_to_wade_l",
+              "walk6": "run6_to_walk6_l",
+              "trudge6": "run6_to_trudge6_l"
+            }
+          },
+          "3": {
+            "to": {
+              "wade": "run6_to_wade_r",
+              "walk6": "run6_to_walk6_r",
+              "trudge6": "run6_to_trudge6_r"
+            }
+          }
+        },
+        "skid": "run_stop",
+        "reverse": "run_turn",
+        "reverse_enters": 1
+      },
+      "trudge6": {
+        "role": "trudge",
+        "speed_mps": 1.615,
+        "loop": "trudge6",
+        "start": "trudge6_start",
+        "strikes": [
+          0,
+          3
+        ],
+        "exits": {
+          "0": {
+            "stop": "trudge6_stop_0",
+            "left": "trudge6_left_0",
+            "right": "trudge6_right_0",
+            "to": {
+              "wade": "trudge6_to_wade_l",
+              "walk6": "trudge6_to_walk6_l",
+              "run6": "trudge6_to_run6_l"
+            }
+          },
+          "1": {
+            "stop": "trudge6_stop_1"
+          },
+          "2": {
+            "stop": "trudge6_stop_2"
+          },
+          "3": {
+            "stop": "trudge6_stop_3",
+            "left": "trudge6_left_3",
+            "right": "trudge6_right_3",
+            "to": {
+              "wade": "trudge6_to_wade_r",
+              "walk6": "trudge6_to_walk6_r",
+              "run6": "trudge6_to_run6_r"
+            }
+          },
+          "4": {
+            "stop": "trudge6_stop_4"
+          },
+          "5": {
+            "stop": "trudge6_stop_5"
           }
         }
       }
@@ -2988,6 +4174,50 @@
         "trudge",
         0
       ],
+      "walk6_start": [
+        "walk6",
+        0
+      ],
+      "walk6_left_0": [
+        "walk6",
+        3
+      ],
+      "walk6_right_0": [
+        "walk6",
+        3
+      ],
+      "walk6_left_3": [
+        "walk6",
+        0
+      ],
+      "walk6_right_3": [
+        "walk6",
+        0
+      ],
+      "run6_start": [
+        "run6",
+        0
+      ],
+      "trudge6_start": [
+        "trudge6",
+        0
+      ],
+      "trudge6_left_0": [
+        "trudge6",
+        3
+      ],
+      "trudge6_right_0": [
+        "trudge6",
+        3
+      ],
+      "trudge6_left_3": [
+        "trudge6",
+        0
+      ],
+      "trudge6_right_3": [
+        "trudge6",
+        0
+      ],
       "walk_to_run_l": [
         "run",
         2
@@ -3060,6 +4290,30 @@
         "trudge",
         0
       ],
+      "wade_to_walk6_l": [
+        "walk6",
+        3
+      ],
+      "wade_to_walk6_r": [
+        "walk6",
+        0
+      ],
+      "wade_to_run6_l": [
+        "run6",
+        3
+      ],
+      "wade_to_run6_r": [
+        "run6",
+        0
+      ],
+      "wade_to_trudge6_l": [
+        "trudge6",
+        3
+      ],
+      "wade_to_trudge6_r": [
+        "trudge6",
+        0
+      ],
       "trudge_to_walk_l": [
         "walk",
         2
@@ -3083,6 +4337,78 @@
       "trudge_to_wade_r": [
         "wade",
         0
+      ],
+      "walk6_to_wade_l": [
+        "wade",
+        3
+      ],
+      "walk6_to_wade_r": [
+        "wade",
+        0
+      ],
+      "walk6_to_run6_l": [
+        "run6",
+        3
+      ],
+      "walk6_to_run6_r": [
+        "run6",
+        0
+      ],
+      "walk6_to_trudge6_l": [
+        "trudge6",
+        3
+      ],
+      "walk6_to_trudge6_r": [
+        "trudge6",
+        0
+      ],
+      "run6_to_wade_l": [
+        "wade",
+        3
+      ],
+      "run6_to_wade_r": [
+        "wade",
+        0
+      ],
+      "run6_to_walk6_l": [
+        "walk6",
+        3
+      ],
+      "run6_to_walk6_r": [
+        "walk6",
+        0
+      ],
+      "run6_to_trudge6_l": [
+        "trudge6",
+        3
+      ],
+      "run6_to_trudge6_r": [
+        "trudge6",
+        0
+      ],
+      "trudge6_to_wade_l": [
+        "wade",
+        3
+      ],
+      "trudge6_to_wade_r": [
+        "wade",
+        0
+      ],
+      "trudge6_to_walk6_l": [
+        "walk6",
+        3
+      ],
+      "trudge6_to_walk6_r": [
+        "walk6",
+        0
+      ],
+      "trudge6_to_run6_l": [
+        "run6",
+        3
+      ],
+      "trudge6_to_run6_r": [
+        "run6",
+        0
       ]
     },
     "turns": {
@@ -3102,6 +4428,14 @@
       "trudge_right_0": 1,
       "trudge_left_2": -1,
       "trudge_right_2": 1,
+      "walk6_left_0": -1,
+      "walk6_right_0": 1,
+      "walk6_left_3": -1,
+      "walk6_right_3": 1,
+      "trudge6_left_0": -1,
+      "trudge6_right_0": 1,
+      "trudge6_left_3": -1,
+      "trudge6_right_3": 1,
       "turn_left": -1,
       "turn_right": 1
     },
@@ -3110,6 +4444,11 @@
       "right": "turn_right",
       "hop": "turn_hop",
       "hop_pose": 1
+    },
+    "six_poses": {
+      "walk": "walk6",
+      "run": "run6",
+      "trudge": "trudge6"
     }
   }
 }
