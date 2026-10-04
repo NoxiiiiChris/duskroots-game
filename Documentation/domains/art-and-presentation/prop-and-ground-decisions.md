@@ -629,7 +629,8 @@ in the in-game look and in the final performance test before the alpha release
   a released capture.
 - Berry bush cover checks, a look at the new trees in the game world, and the
   `bp_rock_05_bare` re-run (all game starts the user has not released yet).
-- Next in this queue: the rock recolour mockup, the `ground_cover.gd` split,
+- Next in this queue: the rock recolour mockup (done 2026-10-04, see
+  "Old rocks in the ruins' stone tone" below), the `ground_cover.gd` split,
   the magic cover check; ash crystals take the flame element with the next rock
   build. (Basalt and slag props: built as the volcanic set, next section.)
 
@@ -681,7 +682,7 @@ sheet `sheet_volcanic_built.png`.
   and not wired yet (the user generates the sounds from prompts; row in
   `Documentation/audio/sfx-backlog.md`).
 - **Next in the props queue: the rock recolour mockup** (the old rocks in the
-  ruins' stone tone, mockup first).
+  ruins' stone tone, mockup first; done 2026-10-04, next section).
 
 **Mechanism.**
 
@@ -721,13 +722,73 @@ user):** prop stage size check, cover check, the in-game look, the night glow.
 
 **Open.**
 
-- Whether basalt columns also stand outside the ash fields (not asked again).
+- Closed 2026-10-04: basalt columns stay in the ash fields only ("Nur in der
+  Asche"); the question whether they also stand elsewhere is answered.
 - The glowing slag's crackle and the cone's hiss: decided 2026-10-04, still to
   generate and wire (audio backlog).
 - The prop stage size check, the cover check, the in-game look and the night
   glow (game starts the user has not released yet).
 - A basalt rock set for ash cliffs stays a roadmap item and is not part of
   this package.
+
+## 2026-10-04 — Old rocks in the ruins' stone tone (user decisions)
+
+Status: **built (commit 0205b69d0) and merged into main 2026-10-04** by
+fast-forward on the user's word ("Passt, jetzt in main"; dated backup bundle of
+the old main:
+`~/Desktop/Duskroot_Archive/2026-10-04_main_before_rock_recolour.bundle`). The
+in-game look is open (no game start released). Closes the follow-up
+"recolour the existing rocks to the ruins' stone" of world props batch 1 (user
+2026-10-01).
+
+**User decisions of 2026-10-04 (each asked with options).**
+
+- **"C: voller Ruinen-Ton"**, on the mockup
+  `artifacts/rock-recolour/mockup_rock_recolour_v1.png` (A today, B halfway, C
+  the ruins' tone, shown for moss and snow). Where the ruins are blue-grey ("Wo
+  Ruinen blaugrau sind"), the old rocks take the ruins' blue-grey stone: the
+  rocks `bp_rock_*` and the stone of the snow crystal rocks `bp_crystal_*_snow`,
+  under the caps **moss** (grass, forest), **swamp** and **snow**. Rocks under
+  **sand** (desert) and **bare** (stone, ash; magic for now) keep the game's
+  stone tones, as the ruins do there.
+- **Basalt columns stay in the ash fields only** ("Nur in der Asche"): the open
+  point "basalt outside the ash fields" of the volcanic set is closed.
+- **The magic biome's rocks get their own sprites** in the ruins' tone with the
+  violet moss cap ("Ja, mit violettem Moos"; mockup
+  `artifacts/rock-recolour/mockup_rocks_magic_v1.png`). Decided, built next,
+  not built yet.
+- **Next after that:** the ash fields' crystal rocks take the flame element
+  (decided 2026-10-02, applied with this rock build series; not built yet).
+
+**Mechanism.** `tools/blender_pixel/props/world_props.py` holds `RUIN_STONE`
+(100, 114, 148), the single source of the ruins' stone colour
+(`ruin_props.STONE` takes it), and `RUIN_STONE_CAPS` ("moss", "swamp", "snow").
+`ruin_stone_ramp` lets a grey rock material keep its luma and take
+`RUIN_STONE`'s hue and saturation; plants and crystal glints keep their own
+ramp. `cool_stone_ramp` is the light tone that keeps the cool hue (moved from
+`prop_sets.hewn_ramp`, which now calls it; the ruins' ramps are unchanged,
+checked on 5011 colours). Two corrections during the build: at equal HSV value
+the blue read darker than the mockup (now equal luma), and the stone ramp's
+light tone turned teal on blue (now the ruins' cool light tone).
+
+**Result.** 127 sprites rebuilt, colour only: alpha, normal maps, crystal
+masks, anchors and the registry are unchanged; `provenance.json` hashes
+updated. The build was `world_props.py build --only <all rock objects>` (a
+render of all 51 rock models, since the worktree had no cached passes), then
+`--post-only`. Check picture: `artifacts/rock-recolour/built_rocks_ruin_tone.png`.
+Backup of the old sprites (265 files + SHA256SUMS):
+`~/Desktop/Duskroot_Archive/2026-10-04_rocks_before_recolour/`.
+
+**Checks done without a game start:** a Sonnet review found nothing beyond two
+nits (fixed); the catalogue loads headless (1107 props, 0 errors).
+
+**Open.**
+
+- The in-game look of the recoloured rocks (a game start the user has not
+  released).
+- The magic biome's rocks (own sprites, violet moss cap): decided, being built
+  next.
+- The ash fields' crystal rocks taking the flame element.
 
 ## 2026-10-02 — World props batch 1: ruins and nature fillers (user decisions)
 
@@ -843,7 +904,8 @@ scatter's cover layer. Details and commands:
 progress log [world-props-batch1.md](../../progress/world-props-batch1.md).
 
 Follow-ups after this package: recolour the existing rocks to the ruins'
-stone (user 2026-10-01; mockup first; not started), and fitting plants for
+stone (user 2026-10-01; mockup first; done 2026-10-04, see "Old rocks in the
+ruins' stone tone" above), and fitting plants for
 the bare biomes stone, snow, desert and ash (user 2026-10-02; built, see the
 next section).
 

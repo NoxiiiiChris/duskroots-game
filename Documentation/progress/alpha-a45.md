@@ -502,3 +502,47 @@ split, the magic cover check, ash crystals taking the flame element with the
 next rock build, a basalt rock set for ash cliffs (roadmap item), the open
 game-start checks (berry bush cover check, the new trees in the world,
 `bp_rock_05_bare` re-run, groves in the world after A4.8).
+
+## Old rocks in the ruins' stone tone (2026-10-04, props queue)
+
+User decision on a mockup (`artifacts/rock-recolour/mockup_rock_recolour_v1.png`,
+A today, B halfway, C the ruins' tone): "C: voller Ruinen-Ton", where the ruins
+are blue-grey. The old rocks (`bp_rock_*`) and the stone of the snow crystal
+rocks (`bp_crystal_*_snow`) take the ruins' blue-grey stone under the caps
+moss, swamp and snow; sand (desert) and bare (stone, ash; magic for now) keep
+the game's stone tones. Built in commit 0205b69d0 and merged into main
+2026-10-04 by fast-forward ("Passt, jetzt in main"; backup bundle of the old
+main `~/Desktop/Duskroot_Archive/2026-10-04_main_before_rock_recolour.bundle`).
+
+Mechanism (`tools/blender_pixel/props/world_props.py`): `RUIN_STONE` (100, 114,
+148) is the single source of the ruins' stone colour (`ruin_props.STONE` takes
+it), `RUIN_STONE_CAPS` ("moss", "swamp", "snow"), `ruin_stone_ramp` (a grey
+rock material keeps its luma and takes `RUIN_STONE`'s hue and saturation;
+plants and crystal glints keep their own ramp) and `cool_stone_ramp` (the light
+tone that keeps the cool hue, moved from `prop_sets.hewn_ramp`, which now
+calls it; the ruins' ramps are unchanged, checked on 5011 colours). Build:
+`world_props.py build --only <all rock objects>` (a render of all 51 rock
+models, since the worktree had no cached passes), then `--post-only`. Result:
+127 sprites rebuilt, colour only (alpha, normal maps, crystal masks, anchors
+and the registry unchanged; `provenance.json` hashes updated). Two corrections
+during the build: at equal HSV value the blue read darker than the mockup (now
+equal luma), and the stone ramp's light tone turned teal on blue (now the
+ruins' cool light tone). Check picture
+`artifacts/rock-recolour/built_rocks_ruin_tone.png`. Backup of the old sprites:
+`~/Desktop/Duskroot_Archive/2026-10-04_rocks_before_recolour/` (265 files +
+SHA256SUMS).
+
+Checks: a Sonnet review found nothing beyond two nits (fixed); the catalogue
+loads headless (1107 props, 0 errors). No game start; the in-game look is open.
+
+Further decisions of 2026-10-04: basalt columns stay in the ash fields only
+("Nur in der Asche"; the open question is closed); the magic biome's rocks get
+their own sprites in the ruins' tone with the violet moss cap ("Ja, mit
+violettem Moos"; mockup `artifacts/rock-recolour/mockup_rocks_magic_v1.png`;
+decided, being built next, not built yet); after that the ash fields' crystal
+rocks take the flame element (decided 2026-10-02, not built yet). Queue
+otherwise: the `ground_cover.gd` split, the magic cover check, a basalt rock
+set for ash cliffs (roadmap item), the open game-start checks (berry bush
+cover check, the new trees in the world, `bp_rock_05_bare` re-run, groves in
+the world after A4.8, the recoloured rocks in the world). Decisions in full:
+[prop-and-ground-decisions.md](../domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-04--old-rocks-in-the-ruins-stone-tone-user-decisions).

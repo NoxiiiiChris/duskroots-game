@@ -9,8 +9,8 @@ what is open right now.
   and water"); cave mockup questions open.
 - A4.9 the rest of the magic and ash biomes: next, mockups first.
 - World props batch 1 (ruins and nature fillers): in main since 2026-10-02.
-  Follow-ups, not started: recolour the existing rocks to the ruins' stone
-  (mockup first; in the cover and props queue). Stone steps on the plaza are
+  Follow-up done 2026-10-04: the existing rocks are recoloured to the ruins'
+  stone (see the rock recolour bullet below). Stone steps on the plaza are
   done (2026-10-02), with stone dust under the feet and no trudging on the
   paving in snow and swamp (user 2026-10-02).
 - Plants for the bare biomes (stone, snow, desert, ash): in main since
@@ -27,12 +27,24 @@ what is open right now.
   crackle and the spatter cone a quiet vent hiss (decided, not generated and
   not wired yet, sound backlog). Open: the game starts the user has not
   released (prop stage size check, cover check, the in-game look, the night
-  glow); whether basalt columns also stand outside the ash fields (not asked
-  again). A basalt rock set for ash cliffs stays a roadmap item. Next in the
-  props queue (user 2026-10-04): the rock recolour mockup (old rocks in the
-  ruins' stone tone, mockup first). Still in the props queue: the
-  `ground_cover.gd` split, the magic cover check, the ash crystals taking the
-  flame element with the next rock build.
+  glow). Decided 2026-10-04: basalt columns stay in the ash fields only ("Nur
+  in der Asche"; the open point is closed). A basalt rock set for ash cliffs
+  stays a roadmap item.
+- Old rocks in the ruins' stone tone (rock recolour, 2026-10-04): in main since
+  2026-10-04 (fast-forward on the user's word; package commit 0205b69d0;
+  backup bundle of the old main
+  `~/Desktop/Duskroot_Archive/2026-10-04_main_before_rock_recolour.bundle`,
+  backup of the old sprites
+  `~/Desktop/Duskroot_Archive/2026-10-04_rocks_before_recolour/`). User
+  decision on a mockup: "C: voller Ruinen-Ton" where the ruins are blue-grey:
+  `bp_rock_*` and the stone of `bp_crystal_*_snow` take the ruins' stone
+  (`RUIN_STONE` (100, 114, 148) in `world_props.py`) under the caps moss, swamp
+  and snow; sand and bare keep the game's stone tones. 127 sprites rebuilt,
+  colour only. Open: the in-game look (no game start released). Next in the
+  props queue (user 2026-10-04): the magic biome's rocks get their own sprites
+  in the ruins' tone with the violet moss cap (decided, not built yet), then
+  the ash crystals take the flame element. Still in the props queue: the
+  `ground_cover.gd` split and the magic cover check.
 - Then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures,
   A7.5 villages and NPCs, A8.5 visual finish, A9 closed Playtest (Spring
   2027), the final performance test, the alpha release.
@@ -67,8 +79,9 @@ what is open right now.
     (after the A4.8 merge or with a released capture), the cover checks of the berry
     bush, a look at the new trees in the game and the `bp_rock_05_bare`
     re-run (starts not released), then (basalt and slag props: built, see
-    below) the rock recolour mockup, the `ground_cover.gd` split and the
-    magic cover check; the audit
+    below) the magic biome's own rocks (the rock recolour is in main since
+    2026-10-04), the `ground_cover.gd` split and the magic cover check; the
+    audit
     and decisions are in `prop-and-ground-decisions.md`), the ash fields'
     crystal rocks taking the flame element with the next reviewed rock build
     (`BIOME_FORCE` carries it since the world props merge), the replacement

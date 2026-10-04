@@ -43,7 +43,7 @@ are out of scope. Looks approved on mockups ("Passt, so bauen").
 | 2026-10-01 | The gate | Decoration, recorded as the place of the later rift sites, no function; a portal that does something is gameplay and stays the user's decision; the Ancients stay teased only |
 | 2026-10-01 | Density | "Dezent": a small ruin group about every 100 m, one composed site on every ruin landmark region, about four cover plants per 16 m chunk in the green biomes, round bushes about one in four of them; final numbers tuned by the user on in-game captures before any merge |
 | 2026-10-01 | Sound | The glowing parts get a quiet hum; a row in the sound backlog, generated only after the user's release |
-| 2026-10-01 | Follow-up | Recolour the existing rocks to the ruins' stone (mockup first) |
+| 2026-10-01 | Follow-up | Recolour the existing rocks to the ruins' stone (mockup first). Done 2026-10-04: "C: voller Ruinen-Ton" under the caps moss, swamp and snow; in main 2026-10-04, see [prop-and-ground-decisions.md](../domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-04--old-rocks-in-the-ruins-stone-tone-user-decisions) |
 | 2026-10-02 | Wide pieces | Gate, arch and walls never stand with their narrow end to the camera (the 90 degree turn reads as a post); their 90 degree sprites stay in the stock but are not placed; pillars, rubble and pedestals use all turns |
 | 2026-10-02 | Later biomes | Every biome gets its props, also biomes generated later; the biome table names each biome's `ruin_cap` and `cover_density`, the build refuses a biome without them, the game reads the cap from the catalogue |
 | 2026-10-02 | Magic biome | Built, not generated yet: blue-grey ruins with a violet moss cap; own plant variants (violet leaves, pale blossoms that glow softly); ten of the twelve plants grow there (not the red and yellow flowers); approved on mockups |
@@ -163,8 +163,9 @@ are out of scope. Looks approved on mockups ("Passt, so bauen").
 
 ## Open points
 
-- Follow-ups: recolour the existing rocks to the ruins' stone
-  (user 2026-10-01; mockup first; recorded in the cover and props queue);
+- Follow-ups: the recolour of the existing rocks to the ruins' stone is done
+  (2026-10-04, in main; see
+  [prop-and-ground-decisions.md](../domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-04--old-rocks-in-the-ruins-stone-tone-user-decisions));
   the plants for stone, snow, desert and ash are built as their own package
   ([bare-biome-plants.md](bare-biome-plants.md)).
 - Stone steps on the plaza are done (2026-10-02), with two user decisions
