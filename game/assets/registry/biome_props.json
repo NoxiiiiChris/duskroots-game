@@ -37030,7 +37030,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37061,7 +37061,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37092,7 +37092,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37123,7 +37123,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37154,7 +37154,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37185,7 +37185,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37216,7 +37216,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37247,7 +37247,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37278,7 +37278,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37864,6 +37864,768 @@
       "depth_strength": 0.7,
       "depth_m": 5.044,
       "depth_origin_m": 4.104
+    },
+    {
+      "id": "volc_basalt_fallen_r0_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_fallen_r0_ash.png",
+      "anchor_px": [
+        32.0,
+        17.0
+      ],
+      "world_height_m": 1.5,
+      "collision_radius_m": 0.619,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 9
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.918,
+        1.237
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_fallen_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.333,
+      "depth_origin_m": 1.122
+    },
+    {
+      "id": "volc_basalt_fallen_r1_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_fallen_r1_ash.png",
+      "anchor_px": [
+        13.0,
+        27.1
+      ],
+      "world_height_m": 1.583,
+      "collision_radius_m": 0.755,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 9
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.511,
+        1.794
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_fallen_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.895,
+      "depth_origin_m": 0.618
+    },
+    {
+      "id": "volc_basalt_fallen_r2_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_fallen_r2_ash.png",
+      "anchor_px": [
+        39.2,
+        26.8
+      ],
+      "world_height_m": 1.5,
+      "collision_radius_m": 0.719,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 9
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.438,
+        1.663
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_fallen_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.76,
+      "depth_origin_m": 0.521
+    },
+    {
+      "id": "volc_basalt_low_r0_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_low_r0_ash.png",
+      "anchor_px": [
+        21.5,
+        23.4
+      ],
+      "world_height_m": 1.583,
+      "collision_radius_m": 0.75,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.6,
+        1.5
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.6,
+            1.5
+          ],
+          "offset": [
+            0.0,
+            -0.0
+          ],
+          "yaw_deg": 0.0
+        }
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_low_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.699,
+      "depth_origin_m": 0.908
+    },
+    {
+      "id": "volc_basalt_low_r1_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_low_r1_ash.png",
+      "anchor_px": [
+        21.6,
+        20.8
+      ],
+      "world_height_m": 1.458,
+      "collision_radius_m": 1.05,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        2.099,
+        2.136
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.6,
+            1.5
+          ],
+          "offset": [
+            -0.0,
+            -0.0
+          ],
+          "yaw_deg": 120.0
+        }
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_low_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.799,
+      "depth_origin_m": 1.006
+    },
+    {
+      "id": "volc_basalt_low_r2_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_low_r2_ash.png",
+      "anchor_px": [
+        26.5,
+        22.1
+      ],
+      "world_height_m": 1.5,
+      "collision_radius_m": 1.05,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        2.099,
+        2.136
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.6,
+            1.5
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "yaw_deg": 240.0
+        }
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_low_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.775,
+      "depth_origin_m": 0.984
+    },
+    {
+      "id": "volc_basalt_tall_r0_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_tall_r0_ash.png",
+      "anchor_px": [
+        26.5,
+        58.0
+      ],
+      "world_height_m": 3.0,
+      "collision_radius_m": 0.6,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 8
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.3,
+        1.2
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.3,
+            1.2
+          ],
+          "offset": [
+            0.0,
+            -0.0
+          ],
+          "yaw_deg": 0.0
+        }
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_tall_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 2.504,
+      "depth_origin_m": 1.716
+    },
+    {
+      "id": "volc_basalt_tall_r1_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_tall_r1_ash.png",
+      "anchor_px": [
+        26.4,
+        57.2
+      ],
+      "world_height_m": 2.958,
+      "collision_radius_m": 0.845,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 8
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.689,
+        1.726
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.3,
+            1.2
+          ],
+          "offset": [
+            -0.0,
+            -0.0
+          ],
+          "yaw_deg": 120.0
+        }
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_tall_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 2.648,
+      "depth_origin_m": 1.858
+    },
+    {
+      "id": "volc_basalt_tall_r2_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_tall_r2_ash.png",
+      "anchor_px": [
+        21.5,
+        58.1
+      ],
+      "world_height_m": 3.0,
+      "collision_radius_m": 0.845,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 8
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.689,
+        1.726
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.3,
+            1.2
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "yaw_deg": 240.0
+        }
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_tall_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 2.515,
+      "depth_origin_m": 1.725
+    },
+    {
+      "id": "volc_slag_boulder_cold_r0_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_cold_r0_ash.png",
+      "anchor_px": [
+        18.6,
+        17.7
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.469,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.266,
+        0.938
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_cold_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.103,
+      "depth_origin_m": 0.603
+    },
+    {
+      "id": "volc_slag_boulder_cold_r1_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_cold_r1_ash.png",
+      "anchor_px": [
+        18.5,
+        17.9
+      ],
+      "world_height_m": 1.167,
+      "collision_radius_m": 0.548,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.097,
+        1.18
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_cold_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.33,
+      "depth_origin_m": 0.672
+    },
+    {
+      "id": "volc_slag_boulder_cold_r2_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_cold_r2_ash.png",
+      "anchor_px": [
+        16.5,
+        16.5
+      ],
+      "world_height_m": 1.208,
+      "collision_radius_m": 0.488,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        0.976,
+        1.291
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_cold_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.359,
+      "depth_origin_m": 0.737
+    },
+    {
+      "id": "volc_slag_boulder_r0_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r0_ash.png",
+      "anchor_px": [
+        18.4,
+        15.9
+      ],
+      "world_height_m": 1.042,
+      "collision_radius_m": 0.479,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.268,
+        0.958
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r0_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.08,
+      "depth_origin_m": 0.601
+    },
+    {
+      "id": "volc_slag_boulder_r1_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r1_ash.png",
+      "anchor_px": [
+        19.1,
+        16.4
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.539,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.079,
+        1.165
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r1_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.247,
+      "depth_origin_m": 0.62
+    },
+    {
+      "id": "volc_slag_boulder_r2_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r2_ash.png",
+      "anchor_px": [
+        16.6,
+        17.8
+      ],
+      "world_height_m": 1.292,
+      "collision_radius_m": 0.499,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        0.998,
+        1.274
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r2_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.344,
+      "depth_origin_m": 0.759
+    },
+    {
+      "id": "volc_slag_cone_r0_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r0_ash.png",
+      "anchor_px": [
+        23.9,
+        26.2
+      ],
+      "world_height_m": 1.792,
+      "collision_radius_m": 0.65,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 6
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.3,
+        1.3
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.3,
+            1.3
+          ],
+          "offset": [
+            0.0,
+            -0.0
+          ],
+          "yaw_deg": 0.0
+        }
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r0_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.745,
+      "depth_origin_m": 0.97
+    },
+    {
+      "id": "volc_slag_cone_r1_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r1_ash.png",
+      "anchor_px": [
+        30.7,
+        26.8
+      ],
+      "world_height_m": 1.75,
+      "collision_radius_m": 0.888,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 6
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.776,
+        1.776
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.3,
+            1.3
+          ],
+          "offset": [
+            -0.0,
+            -0.0
+          ],
+          "yaw_deg": 120.0
+        }
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r1_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.689,
+      "depth_origin_m": 0.872
+    },
+    {
+      "id": "volc_slag_cone_r2_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r2_ash.png",
+      "anchor_px": [
+        29.7,
+        27.0
+      ],
+      "world_height_m": 1.833,
+      "collision_radius_m": 0.888,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 6
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.776,
+        1.776
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.3,
+            1.3
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "yaw_deg": 240.0
+        }
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r2_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 2.0,
+      "depth_origin_m": 1.013
+    },
+    {
+      "id": "volc_slag_heap_r0_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r0_ash.png",
+      "anchor_px": [
+        21.1,
+        16.0
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r0_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.234,
+      "depth_origin_m": 0.656
+    },
+    {
+      "id": "volc_slag_heap_r1_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r1_ash.png",
+      "anchor_px": [
+        21.5,
+        15.7
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r1_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.358,
+      "depth_origin_m": 0.699
+    },
+    {
+      "id": "volc_slag_heap_r2_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r2_ash.png",
+      "anchor_px": [
+        21.6,
+        16.2
+      ],
+      "world_height_m": 1.167,
+      "collision_radius_m": 0.0,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r2_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.279,
+      "depth_origin_m": 0.696
     }
   ]
 }

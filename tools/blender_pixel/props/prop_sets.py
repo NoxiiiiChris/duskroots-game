@@ -35,6 +35,10 @@ Prop table, id -> spec:
   cap_share  share of the up faces a cap may take (paving: sparse; default 1)
   capped     plants: the cap also settles on the plant's blue-grey parts (a
              blue blossom under the magic moss; default: only on hewn stone)
+  glow       plants: {"colours": [sRGB, ...], "strength": s}: the faces in
+             these flat colours keep their colour and glow (`_glow.png`,
+             catalogue `glow_mask`, `glow_strength`); with "unlit": True
+             they show the flat colour itself, unshaded (embers)
   flat       lies on the ground (paving, catalogue `flat`: a walkable ground
              quad): no foot shading, tops a tone darker
   yaws       model turns in degrees, one sprite each (default [0]: the front
@@ -99,6 +103,10 @@ MAGIC_LEAF_VALUE = 1.25
 MAGIC_BLOSSOM = (201, 184, 255)
 MAGIC_BLOSSOM_SHARE = 0.6
 MAGIC_GLOW = 0.4
+# A rendered face counts as one of a plant's flat colours (`glow`,
+# `dust_free`) within this distance per channel (the render's colour
+# transform shifts dark tones).
+FLAT_NEAR = 24
 # Leaves and stems: their hue range, the hue the range turns round, the
 # share of a green's distance from it that its violet keeps (so two greens
 # stay two violets) and the saturation above which a colour is a leaf.
@@ -253,6 +261,16 @@ def magic_tone(colour) -> tuple:
     return tuple(int(round(c * 255)) for c in violet)
 
 
+def flat_match(colour, flats) -> bool:
+    """A rendered face in one of the flat colours `flats`."""
+    return any(all(abs(a - b) <= FLAT_NEAR for a, b in zip(colour, flat)) for flat in flats)
+
+
+def glows(spec: dict, colour) -> bool:
+    """A face in one of the plant's `glow` colours."""
+    return flat_match(colour, spec.get("glow", {}).get("colours", ()))
+
+
 def magic_ramp(colour) -> list[tuple]:
     """hewn_ramp with every plant colour in its magic tone."""
     return hewn_ramp(colour) if hewn(colour) else wp.ramp(magic_tone(colour))
@@ -382,17 +400,23 @@ def post(pset: PropSet, table: dict, folder: Path) -> dict:
                                                                  turns_of(spec)):
             name = obj + render
             info, height = meta[name], index[obj]["height"]
-            glow, crystal = set(), set()
+            glow, crystal, strength = set(), set(), spec.get("glow", {}).get("strength", 0.0)
             if "look" in spec:
                 px = wp.load_passes(name, info["size"], pset.build_dir)
                 art = tree_look.stylise(px, info["size"], info["depth_m"], height, spec["look"])
             else:
                 px = passes(pset, name, info["size"], spec, cap)
-                # A magic plant's blossoms glow (before the look recolours them).
+                # A magic plant's blossoms glow (before the look recolours
+                # them); elsewhere a plant's own `glow` colours.
                 if cap == MAGIC and spec["stylise"] != "rock":
-                    glow = {p for p, v in px.items() if not leafy(v["albedo"])}
+                    glow, strength = {p for p, v in px.items() if not leafy(v["albedo"])}, MAGIC_GLOW
+                elif "glow" in spec:
+                    glow = {p for p, v in px.items() if glows(spec, v["albedo"])}
                 art, crystal = wp.stylise(px, info["size"], info["depth_m"], cap, name, spec["stylise"], None, height,
                                           look_of(spec, cap))
+            if spec.get("glow", {}).get("unlit"):
+                for p in glow:
+                    art.putpixel(p, tuple(px[p]["albedo"]) + (255,))
             foot = {p for p, v in px.items() if v["height"] * height < wp.FOOT_M}
             final, normal, mask, box = wp.outline_and_crop(art, px, crystal, foot)
             stem = f"{pset.prefix}_{prop_id}{turn}" + (f"_{cap}" if cap else "")
@@ -412,7 +436,7 @@ def post(pset: PropSet, table: dict, folder: Path) -> dict:
             built[stem] = {"prop": prop_id, "spec": spec, "cap": cap, "object": obj, "yaw": yaw, "size": final.size,
                            "anchor": [round(info["anchor"][0] - box[0], 1), round(info["anchor"][1] - box[1], 1)],
                            "footprint": spec.get("footprint", measured), "colliders": colliders(spec, yaw),
-                           "mask": mask is not None, "glow": bool(glow),
+                           "mask": mask is not None, "glow": bool(glow), "glow_strength": strength,
                            "path": folder / f"{stem}.png", "height": height,
                            "depth": wp.depth_fields(px, info, height)}
         print("built", prop_id, len(spec.get("caps", [None])) * len(turns_of(spec)))
@@ -476,7 +500,7 @@ def entries(pset: PropSet, built: dict) -> list[dict]:
             entry["crystal_mask"] = f"{pset.res_root}/{stem}_crystal.png"
             entry["crystal_elements"] = {biome: wp.BIOME_FORCE[biome] for biome in biomes}
         if b["glow"]:
-            entry.update({"glow_mask": f"{pset.res_root}/{stem}_glow.png", "glow_strength": MAGIC_GLOW})
+            entry.update({"glow_mask": f"{pset.res_root}/{stem}_glow.png", "glow_strength": b["glow_strength"]})
         entry.update(b["depth"])
         result.append(entry)
     return result
