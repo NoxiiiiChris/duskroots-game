@@ -798,8 +798,8 @@ world props batch 1. User decisions of
 
 How it is built: `tools/blender_pixel/props/flora_bare.py` (tables and
 builders; `flora_props.py` builds the flower clumps and rosettes among them
-with its own builders), two new parts in `model_kit.py` (`twig`, `lathe`)
-and `split_end`, and two prop table fields in `prop_sets.py` (`dusted`,
+with its own builders), the new part `lathe` in `model_kit.py`
+and `split_end` (stems and twigs are the trees' `limb` through two points), and two prop table fields in `prop_sets.py` (`dusted`,
 `glow`). A plant colour must not lie in the glow key's edge range (cyan to
 teal): such faces count as the blended edge of a glow face and lose their
 colour; `flora_props.py` refuses the build. Log:

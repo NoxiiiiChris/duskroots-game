@@ -14,9 +14,8 @@ what is open right now.
   done (2026-10-02), with stone dust under the feet and no trudging on the
   paving in snow and swamp (user 2026-10-02).
 - Plants for the bare biomes (stone, snow, desert, ash): in main since
-  2026-10-04. Follow-ups, not started: one `limb` part in `model_kit.py`
-  (replace the plants' straight `twig`; re-renders them), the plant rustle
-  and the ember crackle (sound backlog).
+  2026-10-04. Follow-ups, not started: the plant rustle and the ember crackle
+  (sound backlog).
 - Then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures,
   A7.5 villages and NPCs, A8.5 visual finish, A9 closed Playtest (Spring
   2027), the final performance test, the alpha release.
