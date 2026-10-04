@@ -21,6 +21,9 @@ const DEFAULT_ANCIENT := "sylvaroth"
 ## A glade round the Ancient's spot kept free of props (m): room for the body,
 ## its effects and a few steps toward the camera; the trees stand round it.
 const CLEARING_M := 6.5
+## An Ancient whose body and effects need a wider glade (user 2026-10-04:
+## per Ancient; Gaiathyr's column line and boulder reach 10 m).
+const CLEARINGS_M := {"gaiathyr":11.0}
 
 var app: Node
 ## The Ancient an interactive start spawned (the Animation Lab steers it).
@@ -37,7 +40,12 @@ static func configure(world: GeneratedWorld) -> void:
 ## Once the stage world is in the tree (its spawn anchor known), before any
 ## chunk is admitted: the glade round the Ancient's spot.
 static func prepare(world: GeneratedWorld, owner_app: Node) -> void:
-	world.prop_field.clearings.append([spot(owner_app),CLEARING_M])
+	world.prop_field.clearings.append([spot(owner_app),float(CLEARINGS_M.get(guest(owner_app),CLEARING_M))])
+
+## The Ancient the stage is laid out for (App.developer_ancient).
+static func guest(owner_app: Node) -> String:
+	var id := str(owner_app.developer_ancient)
+	return id if not id.is_empty() else DEFAULT_ANCIENT
 
 ## The Ancient's default spot on the open stage (ground height is snapped by
 ## AncientActor.spawn).
@@ -66,9 +74,7 @@ static func attach(owner_app: Node) -> AncientStage:
 	var launched := false
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--stage="): launched = true
-		if argument.begins_with("--ancient="): stage._spawn_id = argument.trim_prefix("--ancient=")
-	if launched and stage._spawn_id.is_empty(): stage._spawn_id = DEFAULT_ANCIENT
-	if not launched: stage._spawn_id = ""
+	if launched: stage._spawn_id = guest(owner_app)
 	owner_app.add_child(stage)
 	return stage
 

@@ -33,7 +33,7 @@ const PRESETS := {
 	"creatures": ["creature:slime@small","creature:slime","creature:slime@large","creature:moosling",
 		"creature:fadenfuchs","creature:fadenfuchs@juvenile","creature:glutkaefer","creature:eisschnepfe","creature:kieselmolch"],
 	"fragments": ["creature:glutkaefer","creature:eisschnepfe","creature:kieselmolch"],
-	"ancients": ["ancient:sylvaroth"],
+	"ancients": ["ancient:sylvaroth","ancient:gaiathyr"],
 	"ruins": ["prop:ruin_pillar_short_intact_r0_moss","prop:ruin_pillar_mid_chipped_r1_moss","prop:ruin_pillar_tall_intact_r0_moss",
 		"prop:ruin_pillar_tall_broken_r1_moss","prop:ruin_pillar_tall_split_r0_moss","prop:ruin_rubble_c_r0_moss",
 		"prop:ruin_rubble_d_r1_moss","prop:ruin_rubble_e_r0_moss","prop:ruin_pedestal_r0_moss"],
@@ -70,7 +70,7 @@ const TARGET_READS_M := {"slime small":0.5,"slime":0.7,"slime large":1.0,"moosli
 	# 0.55 m perched, molch 1.3 m long with its tail up) projected at 25 deg, the highest point at mid-body.
 	"glutkaefer":0.76,"eisschnepfe":0.77,"kieselmolch":0.97,
 	# Ancients (user 2026-09-30): Sylvaroth about 6 m tall (antler tips).
-	"sylvaroth":6.0}
+	"sylvaroth":6.0,"gaiathyr":6.0}
 ## Reference person for the size check (an upright box of this height and depth).
 const PERSON_M := 1.75
 const PERSON_DEPTH_M := 0.3
@@ -288,7 +288,7 @@ func _creature(kind: String, variant: String) -> Dictionary:
 
 ## An Ancient as its stage builds it (AncientActor), in its rest pose facing south.
 func _ancient(id: String) -> Dictionary:
-	if not FileAccess.file_exists(AncientActor.DATA_ROOT % id+"library.json"): return {}
+	if not FileAccess.file_exists(AncientActor.data_root(id)+"library.json"): return {}
 	var actor := AncientActor.new()
 	actor.ancient_id = id
 	stage.add_child(actor)
@@ -300,7 +300,7 @@ func _ancient(id: String) -> Dictionary:
 	actor._process(0.0)
 	var visual := actor.visual
 	var used := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame).get_image().get_used_rect()
-	var library := _json(AncientActor.DATA_ROOT % id+"library.json")
+	var library := _json(AncientActor.data_root(id)+"library.json")
 	var profile := _json(PROFILES+str(library.get("profile",""))+".json")
 	# The master stands at the game texel density: its render texels are game texels.
 	return {"name":id,"kind":id,"node":actor,"shadow":actor.feet,"model_m":-1.0,

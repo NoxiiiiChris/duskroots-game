@@ -22,9 +22,11 @@ const PLANTED_M := 0.03
 class Foot extends Node3D:
 	var contact_shadow: ContactShadow
 	var planted := false
+	## Its push radius in the cover and its print (m), and how heavily it
+	## sets down (Footfalls weights).
+	var radius := 0.4
+	var weight := 1.0
 
-var radius := 0.4
-var weight := 1.0
 ## Trim of the surface's step sound under this actor's own step sound (dB).
 var surface_db := 0.0
 ## Ground metres between two footfalls that are heard (0: every one). The
@@ -50,14 +52,14 @@ var _last_sound := Vector3.INF
 func configure(count: int, foot_radius: float, foot_weight: float, shadow_m: Vector2, surface_volume_db: float, own_slots: bool = true) -> void:
 	name = "Feet"
 	top_level = true
-	radius = foot_radius
-	weight = foot_weight
 	surface_db = surface_volume_db
 	cover_slots = own_slots
 	if not cover_slots: get_parent().set_meta(GroundCoverField.OWN_PRINTS_META,true)
 	for index in range(count):
 		var foot := Foot.new()
 		foot.name = "Foot%d" % index
+		foot.radius = foot_radius
+		foot.weight = foot_weight
 		if shadow_m!=Vector2.ZERO:
 			foot.contact_shadow = ContactShadow.create(shadow_m)
 			foot.add_child(foot.contact_shadow)
@@ -70,6 +72,14 @@ func configure(count: int, foot_radius: float, foot_weight: float, shadow_m: Vec
 			foot.add_to_group(GroundCoverField.ACTOR_GROUP)
 		add_child(foot)
 		feet.append(foot)
+
+## One foot's own size and weight, for a figure whose limbs differ (the
+## fists and feet of a knuckle-walker); `shadow_m` is its contact shadow.
+func shape(index: int, foot_radius: float, foot_weight: float, shadow_m: Vector2) -> void:
+	var foot := feet[index]
+	foot.radius = foot_radius
+	foot.weight = foot_weight
+	if foot.contact_shadow!=null: foot.contact_shadow.base_size = shadow_m
 
 ## Places every foot: `spots` are their world positions on the ground plane
 ## (x, z) with the foot's height above the ground in y; `ground` gives the
@@ -90,7 +100,7 @@ func place(spots: Array[Vector3], ground: Callable, heading: Vector3, standing: 
 			foot.contact_shadow.global_position = Vector3(spot.x,floor_y+ContactShadow.GROUND_LIFT,spot.z)
 			foot.contact_shadow.follow(lift)
 		foot.visible = standing
-		if cover_slots: foot.set_meta(GroundCoverField.PUSH_RADIUS_META,radius if down else 0.0)
+		if cover_slots: foot.set_meta(GroundCoverField.PUSH_RADIUS_META,foot.radius if down else 0.0)
 		if down and not foot.planted and _placed and not quiet: _land(index,Vector3(spot.x,floor_y,spot.z),heading)
 		foot.planted = down
 	_placed = standing
@@ -99,5 +109,5 @@ func _land(index: int, at: Vector3, heading: Vector3) -> void:
 	var sounded := step_gap_m<=0.0 or _last_sound==Vector3.INF or Vector2(at.x-_last_sound.x,at.z-_last_sound.z).length()>=step_gap_m
 	if sounded: _last_sound = at
 	var falls := Footfalls.of(self)
-	if falls!=null: falls.land(at,weight,radius,heading,surface_db,1.0,null,not sounded)
+	if falls!=null: falls.land(at,feet[index].weight,feet[index].radius,heading,surface_db,1.0,null,not sounded)
 	landed.emit(index,at,sounded)
