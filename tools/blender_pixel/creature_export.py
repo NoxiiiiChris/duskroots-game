@@ -216,6 +216,7 @@ LAYERED_SCHEMA = 3
 CROP_MARGIN = 3
 # Transparent texels between two frames of a strip, so the halo never samples the neighbouring frame.
 STRIP_GAP = 3
+PALETTE_SIZE = 256   # colours a palette PNG holds
 FX_OWN = "own"   # the FX strips of a clip without ground-torn parts
 
 
@@ -257,8 +258,24 @@ def _pack_strip(paths: list[Path], size: tuple[int, int], out: Path) -> tuple[li
         for crop, at in crops:
             strip.paste(crop, (at, 0))
         out.parent.mkdir(parents=True, exist_ok=True)
-        strip.save(out, optimize=True)
+        _indexed(strip).save(out, optimize=True)
     return entries, tops
+
+
+def _indexed(strip):
+    """The strip as a palette PNG with the same pixels (a quarter of the bytes for a big figure); a strip
+    with more colours than a palette holds stays RGBA."""
+    from PIL import Image
+    pixels = memoryview(strip.tobytes()).cast("I")
+    colours = sorted(set(pixels))
+    if len(colours) > PALETTE_SIZE:
+        return strip
+    index = {colour: i for i, colour in enumerate(colours)}
+    out = Image.frombytes("P", strip.size, bytes(map(index.__getitem__, pixels)))
+    out.putpalette(b"".join(colour.to_bytes(4, sys.byteorder) for colour in colours), "RGBA")
+    if out.convert("RGBA").tobytes() != strip.tobytes():
+        raise SystemExit("an indexed strip differs from its frames")
+    return out
 
 
 def _frame_paths(folder: Path, count: int, what: str) -> list[Path]:

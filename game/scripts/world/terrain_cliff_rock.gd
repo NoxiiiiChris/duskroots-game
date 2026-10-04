@@ -122,7 +122,7 @@ const WALL_KEY := 1024
 ## Form size per rock set (TerrainCliffRelief.ROCK): mountain rock breaks in
 ## larger columns and blocks (sizes, depths, bevels and noise scales; not the
 ## foot limit).
-const SCALE := [1.0,1.5,1.5,1.2,1.0,1.2]
+const SCALE := [1.0,1.5,1.5,1.2,1.0,1.2,1.5]
 ## Rock noise: seed offset from the world seed, octaves, and how far apart
 ## (in noise units) its independent fields lie.
 const NOISE_SEED := 4099

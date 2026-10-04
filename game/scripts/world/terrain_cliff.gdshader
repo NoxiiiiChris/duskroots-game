@@ -70,17 +70,20 @@ const float AZIMUTH_GUARD = 0.00001;
 
 // Direction toward the sun (or the moon); App.apply_atmosphere sets it.
 global uniform vec3 sun_direction;
-// Linear rock palettes: 6 sets x TONES (cap, lit, mid, dark, deep).
-uniform vec3 rock_tones[30];
-// The tops' atlas (TerrainPresenter) and per cover set (7) its slot, a shade,
+// Linear rock palettes: 7 sets x TONES (cap, lit, mid, dark, deep).
+uniform vec3 rock_tones[35];
+// The cover set of the ash fields' ground (TerrainCliffRelief.ASH_COVER):
+// the stone tile in grey, without its moss.
+uniform int ash_cover;
+// The tops' atlas (TerrainPresenter) and per cover set its slot, a shade,
 // the share of caps it covers and its fringe (0 none, 1 blades, 2 lumps).
 uniform sampler2D base_atlas : source_color, filter_nearest, repeat_disable;
 uniform float atlas_slots = 7.0;
 uniform float tile_metres = 8.0;
-uniform int cover_slot[9];
-uniform float cover_shade[9];
-uniform float cover_chance[9];
-uniform int fringe_style[9];
+uniform int cover_slot[10];
+uniform float cover_shade[10];
+uniform float cover_chance[10];
+uniform int fringe_style[10];
 // Sun tones: facing = the normal's horizontal part against the sun's azimuth
 // plus tilt_gain times its tilt toward the sky; lit above lit_from, mid
 // above mid_from, else dark.
@@ -144,7 +147,8 @@ vec3 top_colour(vec2 point, int cover, vec3 tint) {
 	vec2 ground;
 	vec2 px = terrain_texel(point, centre, ground);
 	vec3 base = texture(base_atlas, terrain_atlas_uv(cover_slot[cover], centre / tile_metres, atlas_slots)).rgb;
-	if (cover_slot[cover] == moss_slot) base = terrain_stone_moss(base, px, ground);
+	if (cover == ash_cover) base = vec3(dot(base, vec3(0.299, 0.587, 0.114)));
+	else if (cover_slot[cover] == moss_slot) base = terrain_stone_moss(base, px, ground);
 	return base * tint * cover_shade[cover] * terrain_macro(ground);
 }
 

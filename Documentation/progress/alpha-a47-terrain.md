@@ -150,6 +150,14 @@ refined, rock from 0.5 m, warm grey rock under grass, cover as built.
   packed emit API.
 - Captures: `artifacts/cliff-stage/rock_walls_review*.png`,
   `artifacts/terrain-spots/` (the pillar prototype in `pillars/`).
+- Update 2026-10-04 (props queue, commit 4169300a9, merged into main): the ash
+  fields' cliff walls take their own rock set 6 "basalt"
+  (`TerrainCliffRelief.ROCK["ash"] = 6`, a seventh `ROCK_TONES` row, scale 1.5,
+  same geometry as the mountain set; user "A: Blockform", no glowing joints);
+  ledges of ash cliffs use cover set 9 "ash ground" (`ASH_COVER`, shader
+  uniform `ash_cover`: the stone tile greyed, no moss); `capture_cliff_stage.gd`
+  gains `--ash`. Checked on the cliff stage only, not in a real world. Details
+  in `alpha-a45.md`.
 
 ## Digging on the new terrain (2026-09-29)
 

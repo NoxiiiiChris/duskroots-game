@@ -179,6 +179,24 @@
     inside the FX canvas (a check of every FX frame finds no content on the
     canvas edge); Sylvaroth's C+ post with the changed `creature_cplus.py` is
     identical to the old one (224 frames, stance and slam on grass and snow).
+  - Not done in phase 1: the runtime export, `AncientActor`, ground contact,
+    blows and sounds (phase 2, below).
+- 2026-10-04 Gaiathyr phase 2 (branch `claude/peaceful-shaw-dea9e4`, merged into main 2026-10-04):
+  - A headless scratch check on the stage (deleted afterwards), 0 faults: spawn
+    from v1, four ground contacts with weights 10/10/7/7, every gait walked east,
+    south and north-east and arrived, planted limbs within the stride fit, turns
+    of 45 / 90 / 135 degrees, every clip's blows dealt, the dents of slam, leap
+    and boulder throw accepted by the terrain authority, the leap carries him,
+    flinch / stagger / no reaction in the rock shell, every cue one of his sound
+    ids, Sylvaroth spawns and walks as before.
+  - Stage glade (user decision 2026-10-04: 11 m for Gaiathyr, 6.5 m for the
+    others, `App.developer_ancient`): checked headless, he walks 9 m east
+    without a stop.
+  - Size check `capture_prop_stage.gd -- ancients`: Gaiathyr 5.80 m (target 6),
+    Sylvaroth 6.58 m as before. Stage captures: sheets for all 39 clips (night and
+    noon), strides, contact, blows for 12 clips; the user confirmed glow and light.
+  - `tools/check.py` was not run (no test suites for this area). Sonnet code
+    review of the integration diff: no bugs, two small fixes applied.
   - Not done in phase 1 (phase 2, own session): runtime
     export, `AncientActor` on the test stage, ground contact, blows with test
     values, sounds.

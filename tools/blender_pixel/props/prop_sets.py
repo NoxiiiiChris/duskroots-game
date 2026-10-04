@@ -122,15 +122,10 @@ LEAFY_HUE = (0.17, 0.47)
 LEAFY_MID = 0.32
 LEAFY_SPREAD = 0.4
 LEAFY_SAT = 0.2
-# Hewn stone (cool blue-grey, hue and saturation range): its light tone is
-# lighter and mixed towards a warm white. The rocks' hue turn towards yellow
-# runs through teal on blue.
+# Hewn stone (cool blue-grey, hue and saturation range): it takes
+# world_props.cool_stone_ramp, whose light tone keeps the cool hue.
 HEWN_HUE = (0.55, 0.8)
 HEWN_SAT = 0.5
-HEWN_LIGHT = 1.3
-LIGHT_TONE = 4            # index of the light tone in a five-tone ramp
-WARM_WHITE = (255, 236, 200)
-WARM_SHARE = 0.18
 # The game's stone tile tones (8a8794): hue and the share of the blue-grey
 # stone's saturation they keep (user 2026-10-01: both stone colours, by biome).
 GREY_HUE = 0.705
@@ -231,10 +226,7 @@ def hewn_ramp(colour) -> list[tuple]:
     hue; their moss and ivy take the plant ramp."""
     if not hewn(colour):
         return wp.ramp(colour)
-    tones = wp.stone_ramp(colour)
-    tones[LIGHT_TONE] = tuple(int(round(min(255.0, c * HEWN_LIGHT) * (1.0 - WARM_SHARE) + w * WARM_SHARE))
-                     for c, w in zip(colour, WARM_WHITE))
-    return tones
+    return wp.cool_stone_ramp(colour)
 
 
 def grey_ramp(colour) -> list[tuple]:

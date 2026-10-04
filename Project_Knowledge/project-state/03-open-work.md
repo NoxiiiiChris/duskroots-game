@@ -9,8 +9,8 @@ what is open right now.
   and water"); cave mockup questions open.
 - A4.9 the rest of the magic and ash biomes: next, mockups first.
 - World props batch 1 (ruins and nature fillers): in main since 2026-10-02.
-  Follow-ups, not started: recolour the existing rocks to the ruins' stone
-  (mockup first; in the cover and props queue). Stone steps on the plaza are
+  Follow-up done 2026-10-04: the existing rocks are recoloured to the ruins'
+  stone (see the rock recolour bullet below). Stone steps on the plaza are
   done (2026-10-02), with stone dust under the feet and no trudging on the
   paving in snow and swamp (user 2026-10-02).
 - Plants for the bare biomes (stone, snow, desert, ash): in main since
@@ -24,14 +24,57 @@ what is open right now.
   (catalogue field `matter`, read by `MaterialRegistry.prop_yield`; slag and
   all other rocks keep yielding stone); glowing slag gets a quiet ember
   crackle and the spatter cone a quiet vent hiss (decided, not generated and
-  not wired yet, sound backlog). Open: the game starts the user has not
-  released (prop stage size check, cover check, the in-game look, the night
-  glow); whether basalt columns also stand outside the ash fields (not asked
-  again). A basalt rock set for ash cliffs stays a roadmap item. Next in the
-  props queue (user 2026-10-04): the rock recolour mockup (old rocks in the
-  ruins' stone tone, mockup first). Still in the props queue: the
-  `ground_cover.gd` split, the magic cover check, the ash crystals taking the
-  flame element with the next rock build.
+  not wired yet, sound backlog). Prop stage size check done 2026-10-04 (game
+  start released): the seven props read at factor 1.00 (the cone 1.01), all ok,
+  the embers glow at night (`artifacts/prop-stage/volcanic_day.png`,
+  `volcanic_night.png`, `volcanic_sizes.txt`). Open: the cover check and the
+  in-game look in a real world. Decided 2026-10-04: basalt columns stay in the
+  ash fields only ("Nur in der Asche"; the open point is closed).
+- Basalt rock set for the ash fields' cliffs (a terrain change, commit
+  4169300a9): merged into main 2026-10-04 by fast-forward ("Gleich, nach Doku +
+  Gedächtnis"; backup bundle
+  `~/Desktop/Duskroot_Archive/2026-10-04_main_before_basalt_cliffs.bundle`).
+  The natural cliff walls of the ash fields take rock set 6 "basalt"
+  (`TerrainCliffRelief.ROCK["ash"] = 6`, a seventh `ROCK_TONES` row, scale 1.5
+  like the mountain set; before, ash walls used the mountain stone set). User
+  decisions 2026-10-04 on the mockups: "A: Blockform" (the column form and the
+  glowing joints, "Nein", were built switchable and deleted). Ledges of ash
+  cliffs no longer show green moss: new cover set 9 "ash ground". The cliff
+  stage tool gains `--ash`. Checked on the cliff stage only (geometry and
+  collision unchanged); open: the look in a real world (no game start
+  released). The user handed a terrain generation requirement to the A4.8
+  water look session; that session knows about this cliff change.
+- Old rocks in the ruins' stone tone (rock recolour, 2026-10-04): merged into
+  main 2026-10-04 with the whole branch state ("Passt, jetzt in main", "Ja,
+  alles in main"; fast-forward; main had moved with the Rifthollow locomotion
+  rework, so main was merged into the branch
+  `claude/reverent-stonebraker-7154da` first, merge commit 54b208d96; package
+  commit 0205b69d0; backup of the old sprites
+  `~/Desktop/Duskroot_Archive/2026-10-04_rocks_before_recolour/`; backup bundle
+  of the old main (7469c1d3f) `~/Desktop/Duskroot_Archive/2026-10-04_main_before_rock_tones.bundle`). User
+  decision on a mockup: "C: voller Ruinen-Ton" where the ruins are blue-grey:
+  `bp_rock_*` and the stone of `bp_crystal_*_snow` take the ruins' stone
+  (`RUIN_STONE` (100, 114, 148) in `world_props.py`) under the caps moss, swamp
+  and snow; sand and bare keep the game's stone tones. 127 sprites rebuilt,
+  colour only. Magic rocks and flame crystals (commit 18dfb4be1, merged into
+  main 2026-10-04; user 2026-10-04 "Ja, mit violettem Moos" on
+  the mockup `artifacts/rock-recolour/mockup_rocks_magic_v1.png`): the magic
+  biome's rocks get their own sprites, `bp_rock_{02,20,25}_magic` and
+  `bp_crystal_*_magic` (13 registry entries, 39 sprite files), in the ruins'
+  blue-grey stone with the violet moss cap (`CAPS["magic"]`, (98, 80, 163)); the
+  `*_bare` entries lose the magic biome; weights unchanged; the nine bare
+  crystal rocks with a mask carry `crystal_elements` `ash: flame` (user
+  2026-10-02), so the ash fields' prisms take the flame element. Registry 1120
+  props, catalogue loads headless with 0 errors, seat check none hangs; tool
+  rules (partial builds write fresh category weights, `RETIRED = [44]`) in
+  `docs/pipeline/README.md`. Open: the in-game look (no game start released).
+  The basalt rock set for the ash cliffs followed the same day (see the
+  bullet above). The props queue is paused on the user's word ("Pause",
+  2026-10-04); open items: the `ground_cover.gd` split, the magic cover check,
+  the slag sounds (to generate and wire), the world checks (cover checks of the
+  berry bush and the volcanic props, in-game look of the trees, the rocks' new
+  tones and the basalt cliffs, the groves after A4.8) and the
+  `bp_rock_05_bare` re-run.
 - Then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures,
   A7.5 villages and NPCs, A8.5 visual finish, A9 closed Playtest (Spring
   2027), the final performance test, the alpha release.
@@ -39,7 +82,8 @@ what is open right now.
   - props and world art: the A4.5 remainders (furniture batch 2 and the new
     chest look, batches 3-4, world props, final UI art for the placeholder
     icons), basalt and slag props for A4.9 (built as the volcanic set, in
-    main since 2026-10-04, see the bullet above), seating the 17 existing rock
+    main since 2026-10-04, see the bullet above; the basalt rock set for the ash
+    cliffs is built and in main since 2026-10-04, a terrain change), seating the 17 existing rock
     sprites (seated 2026-10-02 by a seat step in `world_props.py`, 0 hang, in
     main since 2026-10-02; the prop stage size check passed with factor
     1.00; the stone cover check ran with 48 of 50 passing: `bp_bush_44` fails
@@ -65,12 +109,11 @@ what is open right now.
     looked at again once A4.8 is in); open: the in-world look of the groves
     (after the A4.8 merge or with a released capture), the cover checks of the berry
     bush, a look at the new trees in the game and the `bp_rock_05_bare`
-    re-run (starts not released), then (basalt and slag props: built, see
-    below) the rock recolour mockup, the `ground_cover.gd` split and the
-    magic cover check; the audit
-    and decisions are in `prop-and-ground-decisions.md`), the ash fields'
-    crystal rocks taking the flame element with the next reviewed rock build
-    (`BIOME_FORCE` carries it since the world props merge), the replacement
+    re-run (starts not released), then (basalt and slag props and the basalt
+    rock set for ash cliffs: built, see above) the `ground_cover.gd` split and the magic cover check (the magic
+    biome's own rocks, the flame crystals and the rock recolour are merged into
+    main 2026-10-04); the audit
+    and decisions are in `prop-and-ground-decisions.md`), the replacement
     of the remaining tile-pack assets with own art before A9;
   - ground cover: the ash-field cover (A4.9);
   - creatures and animation: a gamepad binding for the wave emote (key V
@@ -136,10 +179,12 @@ what is open right now.
   (the user decides later); `CameraTremor` has no settings entry yet
   (accessibility).
 - Gaiathyr (the second Ancient; phase 1 approved by the user 2026-10-03 and in
-  main, not in the game yet): next is phase 2 in its own session: the runtime
-  export, `AncientActor` on the test stage, ground contact, blows with test
-  values and the sounds (asked, then generated; see the sound backlog); after
-  it the documentation and the handover of Nerevyth
+  main; phase 2, the game integration and the 24 sounds, built 2026-10-04 on
+  branch `claude/peaceful-shaw-dea9e4`, merged into main 2026-10-04): next
+  phase 3 in its own session (state table, canon row, handover of
+  Nerevyth). Open points: `ancient_actor.gd` is at 590 lines (split
+  with the next addition); the export weighs 127 MB in git; heavy-step variants
+  per surface come later with the audio package
   ([docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-approved-2026-10-03)).
 - Carried over from A4.7, not decided: material warm-up at world start,
   starter reachability for A7 (the ruins as Blender props are built, see the
