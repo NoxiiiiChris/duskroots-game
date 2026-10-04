@@ -57,6 +57,12 @@ const FORWARD := Vector2(0.0,1.0)
 ## Lab, tab "Gangarten", until the user has picked; the losing set and this
 ## switch are deleted then).
 static var six_poses := true
+## The figure moves on with the body between two poses instead of standing
+## where the pose began (an open choice, user 2026-10-04: stepping with each
+## pose read as a camera that jumps, because the camera follows the body;
+## switched in the Animation Lab like six_poses, the loser is deleted after
+## the pick). The feet's ground contact keeps the planned spots either way.
+static var glide := true
 
 ## The owning player (player.gd has no class_name, so it stays untyped).
 var player
@@ -162,9 +168,13 @@ func walk(delta: float, moved: Vector3, role: String, facing: String, pace: floa
 	_show()
 	return true
 
-## Where the figure stands against the body: on the spot where the pose
-## shown began.
+## Where the figure is drawn against the body: on it (glide), or on the
+## spot where the pose shown began.
 func offset() -> Vector3:
+	return Vector3.ZERO if glide else _stand()
+
+## Where the figure's planned ground spot lies, seen from the body.
+func _stand() -> Vector3:
 	if phase==Phase.REST: return Vector3.ZERO
 	return Vector3(_anchor.x-player.global_position.x,0.0,_anchor.z-player.global_position.z)
 
@@ -172,7 +182,7 @@ func offset() -> Vector3:
 func foot_spots() -> Array[Vector3]:
 	var feet: Array = runtime.rest_feet_m
 	if phase!=Phase.REST and not _keyed: feet = data.feet_m[clip][pose]
-	return GaitMotion.foot_spots(feet,shown_facing,player.global_position+offset(),_share)
+	return GaitMotion.foot_spots(feet,shown_facing,player.global_position+_stand(),_share)
 
 ## Out of the stance (both feet on the ground): turn toward the facing,
 ## then start the gait.
