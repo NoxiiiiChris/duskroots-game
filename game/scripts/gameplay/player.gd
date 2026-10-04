@@ -34,6 +34,10 @@ const VISUAL_LOGICAL_HEIGHT := 3.4
 const IDLE_BREATH_CYCLES_PER_SECOND := 0.32
 const GRAVITY := 24.0
 const JUMP_VELOCITY := 7.0
+## Fall guard: below the lowest ground there can be (TerrainEdits.MIN_HEIGHT,
+## A4.8: dug pits and depth forms reach 16 m below the lakes) by this much
+## (m), the player has left the world and goes back to the spawn.
+const FALL_GUARD_METRES := 4.0
 # Recovery after landing. Without it a held Space key retriggers on the first
 # grounded frame and the character chain-hops.
 const JUMP_COOLDOWN := 0.15
@@ -925,7 +929,7 @@ func _physics_process(delta: float) -> void:
 			step_land_elapsed = 0.0
 	position.x = clampf(position.x, bounds.x, bounds.y)
 	position.z = clampf(position.z, bounds.z, bounds.w)
-	if position.y < safe_spawn.y-8.0:
+	if position.y < float(TerrainEdits.MIN_HEIGHT)*TerrainEdits.STEP_METRES-FALL_GUARD_METRES:
 		position = safe_spawn
 		velocity = Vector3.ZERO
 	var actual := get_real_velocity()

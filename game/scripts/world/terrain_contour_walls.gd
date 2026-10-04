@@ -55,6 +55,9 @@ static func build(m: TerrainContourMesher, polygon: Array, walls: Array, ground:
 		var line := crossing(polygon,int(wall[0]))
 		if line.is_empty(): continue
 		collision(m,line,float(wall[1]),float(wall[2]),ground)
+		# A fall hangs from its own wall's top, also where the walls above it
+		# show as one (a bank standing right on the lip).
+		if m.stream_zone.has(Vector2i(floori(line.mid.x/CELL),floori(line.mid.y/CELL))): TerrainContourStream.fall(m,line,int(wall[2]))
 		if not run.is_empty() and coincide(run.line,line):
 			run.top = float(wall[2])
 			continue
@@ -64,18 +67,24 @@ static func build(m: TerrainContourMesher, polygon: Array, walls: Array, ground:
 
 ## Where field `index` crosses the triangle: {p0, p1 (x, z), edges ([i, t]
 ## per end: from corner i toward the next), normal (toward the low side),
-## mid}, or {} when it does not.
+## mid, across (the direction the collision reads the ground across the wall
+## in, cliff_across)}, or {} when it does not.
 static func crossing(polygon: Array, index: int) -> Dictionary:
 	var ends := []
 	var edges := []
 	var high_side := Vector2.ZERO
+	var low_side := Vector2.ZERO
+	var positives := 0
 	var count := polygon.size()
 	for i in range(count):
 		var a: Array = polygon[i]
 		var b: Array = polygon[(i+1)%count]
 		var va := float(a[index])
 		var vb := float(b[index])
-		if va>=0.0: high_side += Vector2(a[0],a[1])
+		if va>=0.0:
+			high_side += Vector2(a[0],a[1])
+			positives += 1
+		else: low_side += Vector2(a[0],a[1])
 		if (va>=0.0)!=(vb>=0.0):
 			var t := va/(va-vb)
 			ends.append(Vector2(lerpf(a[0],b[0],t),lerpf(a[1],b[1],t)))
@@ -84,12 +93,16 @@ static func crossing(polygon: Array, index: int) -> Dictionary:
 	var along: Vector2 = ends[1]-ends[0]
 	var normal := Vector2(-along.y,along.x).normalized()
 	var mid: Vector2 = (ends[0]+ends[1])*0.5
-	# Face the low side; the high side is where the field is positive.
-	var positives := 0
-	for vertex: Array in polygon:
-		if float(vertex[index])>=0.0: positives += 1
-	if positives>0 and normal.dot(high_side/positives-mid)>0.0: normal = -normal
-	return {"p0":ends[0],"p1":ends[1],"edges":edges,"normal":normal,"mid":mid}
+	# The collision's side of the wall: away from the high corners' middle.
+	# A hard edit's wall runs through its high corners, so there this side
+	# follows the wall's line, not its fall: the movement on dug walls stays
+	# as it is until cliffs are reworked (physics change only on the user's
+	# word).
+	var across := -normal if normal.dot(high_side/positives-mid)>0.0 else normal
+	# Face the low side: from where the field is positive toward where it is
+	# not (the corners themselves, which also tells a hard edit's wall).
+	if normal.dot(high_side/positives-low_side/(count-positives))>0.0: normal = -normal
+	return {"p0":ends[0],"p1":ends[1],"edges":edges,"normal":normal,"mid":mid,"across":across}
 
 ## True when two wall lines of a triangle run within MERGE_METRES.
 static func coincide(a: Dictionary, b: Dictionary) -> bool:
@@ -108,7 +121,7 @@ static func collision(m: TerrainContourMesher, line: Dictionary, bottom: float, 
 	var y0 := bottom*STEP
 	var y1 := top*STEP
 	var quad := [Vector3(p0.x,y1,p0.y),Vector3(p1.x,y1,p1.y),Vector3(p1.x,y0,p1.y),Vector3(p0.x,y0,p0.y)]
-	if top-minf(bottom,ground)>=CLIFF_LEVELS or cliff_across(m,line.mid,line.normal):
+	if top-minf(bottom,ground)>=CLIFF_LEVELS or cliff_across(m,line.mid,line.across):
 		var rail := [quad[0]+Vector3.UP*RAIL,quad[1]+Vector3.UP*RAIL]
 		m.piece.walls.append_array(PackedVector3Array([quad[3],rail[0],rail[1],quad[3],rail[1],quad[2]]))
 	else:
@@ -125,7 +138,6 @@ static func look(m: TerrainContourMesher, line: Dictionary, bottom: float, top: 
 	var mid: Vector2 = line.mid
 	var y0 := bottom*STEP
 	var y1 := top*STEP
-	if m.stream_zone.has(Vector2i(floori(mid.x/CELL),floori(mid.y/CELL))): TerrainContourStream.fall(m,line,int(bottom),int(top))
 	var biome := terrace_biome(m,mid-normal*TERRACE_PROBE,int(top))
 	var surface := TerrainPresenter._surface(biome)
 	var key := "side:"+TerrainPresenter._side_set(str(surface[0]))

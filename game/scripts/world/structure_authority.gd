@@ -214,7 +214,8 @@ func top_material(column: Vector2i, top: int) -> String:
 
 ## Validates and applies one intent. Returns {ok, reason, revision, placed,
 ## removed (ids), plates (changed plate keys), chunks (changed chunks),
-## costs, refund, piece (the placed/changed piece, if any)}.
+## costs, refund, piece (the placed/changed piece, if any), flowed (columns
+## whose water changed: solid pieces are high ground for it, A4.8)}.
 func submit(intent: Variant) -> Dictionary:
 	var reason := StructureIntentSchema.check(intent)
 	if not reason.is_empty(): return reject(reason)
@@ -614,7 +615,8 @@ static func _merge(into: Dictionary, add: Dictionary) -> void:
 func accept(at_revision: int, fields: Dictionary) -> Dictionary:
 	var result := {"ok":true,"reason":"","revision":at_revision,"placed":[],"removed":[],"plates":[],"costs":{},"refund":{},"piece":{}}
 	result.merge(fields,true)
+	result["flowed"] = terrain.flow(layer.touched_columns(result,false))
 	return result
 
 static func reject(reason: String) -> Dictionary:
-	return {"ok":false,"reason":reason,"revision":-1,"placed":[],"removed":[],"plates":[],"costs":{},"refund":{},"piece":{}}
+	return {"ok":false,"reason":reason,"revision":-1,"placed":[],"removed":[],"plates":[],"costs":{},"refund":{},"piece":{},"flowed":[]}

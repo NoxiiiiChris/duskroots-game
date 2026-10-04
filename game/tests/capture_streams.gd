@@ -9,16 +9,19 @@ extends SceneTree
 ## (--stats: numbers only, runs headless). Writes
 ## artifacts/streams/seed_<seed>_<spot>.png (1280x800).
 
+const CaptureStart := preload("res://tests/capture_start.gd")
+const CoverSpot := preload("res://tests/cover_spot.gd")
+
 const DEFAULT_SEEDS := ["1","2","3"]
 const REGIONS := 4
 const FALL_STEPS := 4
 ## Chunks around the spawn searched for a pond and a puddle.
 const POOL_CHUNKS := 6
-const HOP_METRES := 10.0
-const HOP_LIFT := 2.0
-const HOP_FRAMES := 30
-const READY_FRAMES := 1200
 const SETTLE_FRAMES := 360
+## Tries to reach a spot, and how near (m) the player must still be after
+## settling.
+const ARRIVE_TRIES := 3
+const ARRIVED_METRES := 2.0
 const ZOOM := 16.0
 const NOON := 720
 ## The player stands this far (m) from the spot, toward the camera.
@@ -49,19 +52,27 @@ func run() -> void:
 		if stats: continue
 		app.developer_seed = seed_text
 		app.open_world(null)
-		for i in range(READY_FRAMES):
-			await process_frame
-			if app.world_ready: break
-		print("seed %s: world ready after %.0f ms (deadline %.0f ms)" % [seed_text,app.world_root.ready_msec,GeneratedWorld.START_DEADLINE_USEC/1000.0])
+		if not await CaptureStart.wait_ready(self,app):
+			print("seed %s: world fell back: %s" % [seed_text,app.world_root.failure])
+			quit(1)
+			return
+		print("seed %s: world ready after %.0f ms" % [seed_text,app.world_root.ready_msec])
 		app.begin()
 		app.session.time_frozen = true
 		app.session.world.state.minute = NOON
 		for name: String in spots:
 			var spot: Vector3 = spots[name]
-			await _go(app,spot+Vector3(STAND_OFF.x,0.0,STAND_OFF.y))
-			app.zoom_target = ZOOM
-			app.camera.size = ZOOM
-			for i in range(SETTLE_FRAMES): await process_frame
+			var target := spot+Vector3(STAND_OFF.x,0.0,STAND_OFF.y)
+			# A fall or a burn can send the player back to the spawn: go again.
+			for attempt in range(ARRIVE_TRIES):
+				await CoverSpot.go(self,app,target)
+				var vitals: PlayerVitalsState = app.session.world.player_vitals("local")
+				vitals.health = vitals.health_max
+				app.zoom_target = ZOOM
+				app.camera.size = ZOOM
+				for i in range(SETTLE_FRAMES): await process_frame
+				if Vector2(app.player.position.x-target.x,app.player.position.z-target.z).length()<=ARRIVED_METRES: break
+				print("  %s: player left the spot (now %s), again" % [name,app.player.position])
 			await RenderingServer.frame_post_draw
 			var path := "%s/seed_%s_%s.png" % [directory,seed_text,name]
 			root.get_texture().get_image().save_png(path)
@@ -115,14 +126,3 @@ func _survey(seed_text: String, generator: TerracedWorldGenerator, spawn: Vector
 		result[name] = best[name][0]
 		print("  nearest %s at %s (%.0f m)" % [name,best[name][0],best[name][1]])
 	return result
-
-func _go(app: Node, target: Vector3) -> void:
-	while Vector2(app.player.position.x-target.x,app.player.position.z-target.z).length()>0.5:
-		var next: Vector3 = app.player.position.move_toward(Vector3(target.x,app.player.position.y,target.z),HOP_METRES)
-		next.y = maxf(target.y,app.player.position.y)+HOP_LIFT
-		app.player.position = next
-		app.player.velocity = Vector3.ZERO
-		app.last_safe_position = next
-		app.focus = next
-		for i in range(HOP_FRAMES): await physics_frame
-	for i in range(HOP_FRAMES): await physics_frame

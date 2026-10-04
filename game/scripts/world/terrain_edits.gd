@@ -22,14 +22,16 @@ extends RefCounted
 const CHUNK_COLUMNS := 32
 const COLUMN_METRES := 0.5
 const STEP_METRES := 0.25
-## Absolute limits (user decisions): -8 m .. +48 m (raised from 32 m with
-## the taller mountains, 2026-09-29).
-const MIN_HEIGHT := -32
+## Absolute limits (user decisions): -16 m (A4.8, 2026-09-30, from -8 m:
+## the depth forms reach 16 m) .. +48 m (raised from 32 m with the taller
+## mountains, 2026-09-29).
+const MIN_HEIGHT := -64
 const MAX_HEIGHT := 192
 const NO_WATER := TerrainContourMesher.NO_WATER
 const SOFT := TerrainContourMesher.SOFT
 const HARD := TerrainContourMesher.HARD
-## A natural-height column that only holds flood water (no shape change).
+## A natural-height column that only holds a pool of the water model (no
+## shape change). Window-only (TerrainWater.merge_pools): never stored.
 const WATER_ONLY := 2
 const REGION_CHUNKS := 8
 const MAGIC := "DKED"
@@ -310,7 +312,7 @@ static func decode(bytes: PackedByteArray) -> Dictionary:
 		for k in range(count):
 			var index := buffer.get_u16()
 			var value := Vector3i(buffer.get_16(),buffer.get_u8(),buffer.get_16())
-			if index>=CHUNK_COLUMNS*CHUNK_COLUMNS or value.x<MIN_HEIGHT or value.x>MAX_HEIGHT or value.y>WATER_ONLY: return {}
+			if index>=CHUNK_COLUMNS*CHUNK_COLUMNS or value.x<MIN_HEIGHT or value.x>MAX_HEIGHT or value.y>HARD: return {}
 			var local := Vector2i(index%CHUNK_COLUMNS,index/CHUNK_COLUMNS)
 			if chunk.columns.has(local): return {}
 			chunk.columns[local] = value

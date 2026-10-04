@@ -17,7 +17,8 @@ const EXTENT := Vector3(15.0,4.0,15.0)
 const TEXTURES_PER_GROUP := 3
 const WIND := Vector3(1.0,0.0,0.35)
 ## Emitter groups switched on near the focus -> their radius (m).
-const LOCAL_EMITTERS := {TreeLeafEmitter.GROUP:TreeLeafEmitter.ACTIVE_METRES,WaterfallSpray.GROUP:WaterfallSpray.ACTIVE_METRES}
+const LOCAL_EMITTERS := {TreeLeafEmitter.GROUP:TreeLeafEmitter.ACTIVE_METRES,WaterfallSpray.GROUP:WaterfallSpray.ACTIVE_METRES,
+	MeetSteam.GROUP:MeetSteam.ACTIVE_METRES}
 ## Motion per group: [amount per texture, gravity y, speed, spin, glows].
 const MOTION := {
 	"leaf_green":[3,-0.35,1.3,1.6,false],"leaf_orange":[3,-0.35,1.3,1.6,false],"leaf_red":[3,-0.35,1.3,1.6,false],
