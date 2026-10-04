@@ -583,3 +583,34 @@ alike today (a big block with rounded corners), which does not read as
 natural. The terrain is generated naturally random, with real, noticeable
 variance in shape, in every biome. It is part of the package "organic depth
 forms" (roadmap A4.8 part 2, `plan/world.md` row "Depth variation A4.8").
+
+Answers of the user (2026-10-04):
+- Forms, mixed at random: ridges and chains (a crest line, spurs,
+  saddles), single peaks (narrowing to the top, steps of uneven height, one
+  steep and one gentler side), broken massifs (several summits with valleys,
+  cirques and bays, a jagged outline), table mountains (a flat top, steep
+  walls, an irregular outline, single rocks before it).
+- An own character per biome, weighted, every form possible everywhere:
+  desert table mountains and rock towers, snow and stone rugged ridges and
+  peaks, forest and grass soft ridges and chains of hills, swamp low knolls,
+  ash broken.
+- Flanks: a mix of walls and slopes. Wall heights vary (about 2-10 m),
+  between them walkable slopes, scree ramps and ledges; each mountain has
+  steep and gentle sides at random; passes and rock stairs stay.
+- Review: headless relief maps (top view with shading, several seeds and
+  biomes, before and after) as a sheet first, then a few targeted game
+  captures of the forms for the approval (the user allows those).
+
+Where the block shape comes from today (`TerrainRelief`): the mountain mask
+is one low-frequency noise (750 m, two octaves), so its outline is round;
+inside it the height is `_peaks(noise) * tall`, which stays near half the
+massif's height almost everywhere, and the cliff bands floor it to 6 m
+tiers of the two-octave relief: a slab in the mask's outline. Starting
+points for the rework: a form per massif chosen by low-frequency noise and
+the climate's weights; a warped, ragged mask outline; height profiles per
+form (ridged noise along a crest, distance to jittered summits, a plateau
+threshold); an uneven ladder of tier heights in place of the fixed 6 m
+band; gentle sides through the pass mechanism (`way`: smooth relief snapped
+to 0.5 m rock steps). `test_terrain_v6.gd`, `test_water_fit.gd` and the
+stream tracer read this relief and must stay clean.
+
