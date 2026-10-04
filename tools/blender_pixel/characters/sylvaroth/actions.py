@@ -17,10 +17,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import creature_actions as ca  # noqa: E402
 import creature_fx  # noqa: E402
+from clip_motion import merge  # noqa: E402
 
 # his own helpers, loaded fresh from this folder (another Ancient's poses / fx may be cached in a live session)
 poses, fx, move, combat = ca.local_modules(HERE, ["poses", "fx", "clips_move", "clips_combat"])
-antlers, arms, body, feet, merge, moss = poses.antlers, poses.arms, poses.body, poses.feet, poses.merge, poses.moss
+antlers, arms, body, feet, moss = poses.antlers, poses.arms, poses.body, poses.feet, poses.moss
 
 CHAR = json.loads((HERE / "character.json").read_text())
 ANIMS = CHAR["animations"]
