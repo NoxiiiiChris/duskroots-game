@@ -195,10 +195,17 @@ func _run_arm(front: Array, level: int, distance: int, cap: int) -> void:
 	_end(END_LIMIT,NONE,-1)
 
 ## Notes in the result how a way of the course ended (each kind of end
-## once), the stream cell it joined and the trace index it came back at.
+## once), the stream cell it joined, the other liquid's column it met (with
+## the height of its surface: a lake's or a pool's level, a stream's bed)
+## and the trace index it came back at.
 func _end(end: String, at: Vector2i, rejoin: int) -> void:
 	if not (result.ends as Array).has(end): (result.ends as Array).append(end)
 	if end==END_JOIN: result.joins[TerrainWater.cell_of(at)] = true
+	if end==END_MEET and at!=NONE:
+		var level := water.lake_level(at)
+		var held: Variant = water.columns.get(at)
+		if level==NO_WATER: level = (held as Vector4i).x if held!=null else water.height(at)
+		result.meets[at] = level
 	if rejoin>=0 and (_rejoin<0 or rejoin<_rejoin): _rejoin = rejoin
 
 ## Wets a column with water flowing over its ground toward the column
@@ -335,12 +342,17 @@ func _own_lake(column: Vector2i) -> bool:
 
 ## How a course ends on reaching `column` (its ground at `ground`, at or
 ## below the course's level), "" when it goes on: a lake's water (lava meets
-## it), its own trace below the diversion (never its cells above it), a
-## generator stream of its liquid in that stream's bed (never a basin's
-## cell, nor a cell the edits touched), or the other liquid where it still
-## flows (its dried bed is ground like any other).
+## it), another source's water (lava meets it: the water wins, it runs on as
+## if the lava were not there and the lava ends on it), its own trace below
+## the diversion (never its cells above it), a generator stream of its liquid
+## in that stream's bed (never a basin's cell, nor a cell the edits
+## touched), or the other liquid where it still flows (its dried bed is
+## ground like any other).
 func _ends(column: Vector2i, ground: int) -> String:
 	if water.lake_level(column)!=NO_WATER: return END_MEET if lava else END_MOUTH
+	if lava:
+		var held: Variant = water.columns.get(column)
+		if held!=null and (held as Vector4i).z&TerrainWater.FLAG_LAVA==0: return END_MEET
 	var cell := TerrainWater.cell_of(column)
 	var field := water.field
 	if own.has(cell): return END_REJOIN

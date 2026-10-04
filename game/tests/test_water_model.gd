@@ -24,6 +24,10 @@ extends SceneTree
 ##     stays dry; a level dead-end channel fills from wall to wall;
 ##   * lava follows the same rules: a pit dug into a lava stream's bed fills
 ##     with lava and the stream comes back below it;
+##   * lava led into water ends on it: no column holds both liquids, the
+##     meeting points are noted (crust and steam), undoing brings both back;
+##   * the fill animation's record: a pit's fresh pool rises as one surface
+##     (WaterFill.plan), a load fills nothing;
 ##   * water never climbs, and a course stays within its reach;
 ##   * edits saved and loaded give the same water (it is recomputed).
 
@@ -83,6 +87,7 @@ func run() -> void:
 	_gate()
 	_join()
 	_lava()
+	_meet()
 	_dams()
 	print("WATER MODEL TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
@@ -105,6 +110,15 @@ func _pit(trace: Array) -> void:
 		if water.dry.has(trace[k]): dry_below += 1
 	check(dry_below==0,"The stream comes back to its bed below the pit (%d cells dry)" % dry_below)
 	check(_ended(water,TerrainWaterCourse.END_REJOIN),"The pit's course ends by coming back to its bed (%s)" % str(water.ends().values()))
+	# The fill animation: the pit's pool was dry before and rises as one
+	# surface; a load (the same edits solved fresh) fills nothing.
+	var fill := WaterFill.plan(water)
+	var rises := {}
+	for column: Vector2i in changed: rises[(fill.get(column,Vector2(-1.0,-1.0)) as Vector2).y] = true
+	check(rises.size()==1 and float(rises.keys()[0])>0.0,"The pit's fresh pool rises as one surface (rises %s m)" % str(rises.keys()))
+	var loaded := scenes.water(edits)
+	loaded.solve_all()
+	check(WaterFill.plan(loaded).is_empty(),"A load fills nothing (%d columns planned)" % WaterFill.plan(loaded).size())
 	_never_climbs(water,"pit")
 	_fresh(water,edits,"pit")
 
@@ -132,6 +146,7 @@ func _undo(trace: Array) -> void:
 	for column: Vector2i in changed: edits.restore(column,[false,Vector3i.ZERO,PackedByteArray()],REVISION+1)
 	water.update(changed)
 	check(water.columns.is_empty() and water.dry.is_empty(),"Undoing the edits restores the streams (%d columns, %d dry cells left)" % [water.columns.size(),water.dry.size()])
+	check(not WaterFill.drained(water).is_empty(),"The undone pit's pool drains away (WaterFill.drained)")
 
 ## No damming: a bed filled a step above its banks makes no pool; the
 ## water takes the next way round and comes back to its bed, or ends before
@@ -386,6 +401,25 @@ func _lava() -> void:
 	_never_climbs(water,"lava pit")
 	_fresh(water,edits,"lava pit")
 
+## Lava led into water (WaterScenes.lava_meet) ends on it: where both come
+## to the same ground the water takes it (no column is both liquids'), the
+## meeting points are noted, and the trench undone leaves no meeting point.
+func _meet() -> void:
+	var meet: Variant = scenes.lava_meet()
+	check(meet!=null,"Seed %s: a lava stream near water to lead into it" % SEED)
+	if meet==null: return
+	var edits := TerrainEdits.new()
+	var water := scenes.water(edits)
+	var changed := WaterScenes.apply(edits,scenes.meet_plan(meet))
+	water.update(changed)
+	check(_ended(water,TerrainWaterCourse.END_MEET) and not water.meets.is_empty(),"Lava led into water meets it (%d meeting points, courses end %s)" % [water.meets.size(),str(water.ends().values())])
+	check(water.contested().is_empty(),"No column holds both liquids (%d do)" % water.contested().size())
+	_never_climbs(water,"lava meet")
+	_fresh(water,edits,"lava meet")
+	for column: Vector2i in changed: edits.restore(column,[false,Vector3i.ZERO,PackedByteArray()],REVISION+1)
+	water.update(changed)
+	check(water.columns.is_empty() and water.dry.is_empty() and water.meets.is_empty(),"The trench undone brings both streams back (%d columns, %d dry cells, %d meeting points)" % [water.columns.size(),water.dry.size(),water.meets.size()])
+
 ## A water's state reached step by step equals the one solved fresh from
 ## its edits (and pieces).
 func _fresh(water: TerrainWater, edits: TerrainEdits, name: String, blocked: Variant = null, blockers: Variant = null) -> void:
@@ -393,7 +427,7 @@ func _fresh(water: TerrainWater, edits: TerrainEdits, name: String, blocked: Var
 	if blocked!=null: again.blocked = blocked
 	if blockers!=null: again.blockers = blockers
 	again.solve_all()
-	check(again.columns==water.columns and again.dry==water.dry,"%s: the state equals the one solved fresh (%d / %d columns, %d / %d dry cells)" % [name,water.columns.size(),again.columns.size(),water.dry.size(),again.dry.size()])
+	check(again.columns==water.columns and again.dry==water.dry and again.meets==water.meets,"%s: the state equals the one solved fresh (%d / %d columns, %d / %d dry cells, %d / %d meeting points)" % [name,water.columns.size(),again.columns.size(),water.dry.size(),again.dry.size(),water.meets.size(),again.meets.size()])
 
 ## Whether one of a water's courses ended as `end`.
 static func _ended(water: TerrainWater, end: String) -> bool:

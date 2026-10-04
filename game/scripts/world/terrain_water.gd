@@ -26,12 +26,14 @@ extends RefCounted
 ##     stairs and the home core with them); fences and furniture stand in
 ##     the water (user 2026-10-02).
 ##   * Lava follows the same rules (user 2026-09-30: "wie Wasser, überall");
-##     a liquid ends where it meets the other still flowing.
+##     a liquid ends where it meets the other still flowing, and where both
+##     come to the same ground the water takes it and the lava ends on it
+##     (`meets`: it cools to a crust there, steam rises).
 ## Every source (a diverted trace, a lake gate) is solved from the terrain
 ## alone; what one source's result depends on of another's is followed until
 ## nothing changes (_resolve): a trace comes back where another source joins
-## its dried bed, and a course crosses the other liquid's bed only where that
-## has dried. Water runs downhill, so these dependencies never circle and the
+## its dried bed, a course crosses the other liquid's bed only where that
+## has dried, and lava ends on the columns another source's water holds. Water runs downhill, so these dependencies never circle and the
 ## state is the same whatever the order of the edits, and the same after a
 ## reload (solve_all).
 ## Main-thread owned (TerrainNaturalField); pure data, headless.
@@ -79,22 +81,34 @@ var blockers := func() -> Array: return []
 ## stream included).
 var columns := {}
 var dry := {}
+## Where the two liquids meet: column -> the height (steps) of the other
+## liquid's surface on the column a course ended on (TerrainWaterCourse
+## END_MEET); the lava there cools to a crust and steam rises
+## (presentation).
+var meets := {}
+## What the last update changed (the fill animation, WaterFill): column ->
+## its water before (Vector4i, null: none), cell -> whether it was dry
+## before. Empty after a load (solve_all): nothing fills then.
+var before := {}
+var dry_before := {}
 ## How many of `columns` hold lava (the cover's ash layer asks before it
 ## looks round a point, WorldGround.lava_near).
 var lava_columns := 0
 ## The generator's field of the current solve (TerrainWaterCourse reads it).
 var field: TerracedWorldGenerator.Field
 ## source key -> {columns, dry (its trace's cells), cells (the 2 m cells its
-## course read), joins (stream cells its water joins), ends (the ways its
-## courses ended, each kind once), lava, and its definition: trace (the
+## course read), joins (stream cells its water joins), meets (columns of the
+## other liquid it ended on -> their surface), ends (the ways its courses
+## ended, each kind once), lava, and its definition: trace (the
 ## TerrainStreams record) or gate ({columns, level})}.
 var _sources := {}
 ## Indexes, each -> {source key: true}: 2 m cell read, column held, trace
-## cell dried, stream cell joined, cell of a source's trace.
+## cell dried, stream cell joined, meeting column, cell of a source's trace.
 var _by_cell := {}
 var _holders := {}
 var _dry_marks := {}
 var _join_marks := {}
+var _meet_marks := {}
 var _trace_cells := {}
 ## cell -> whether it was dry before the source being resolved changed it.
 var _dry_was := {}
@@ -115,7 +129,10 @@ func solve_all() -> Array[Vector2i]:
 	var changed: Array = blockers.call()
 	for owner: Vector2i in edits.chunks:
 		for local: Vector2i in edits.chunks[owner].columns: changed.append(owner*TerrainEdits.CHUNK_COLUMNS+local)
-	return update(changed)
+	var result := update(changed)
+	before.clear()
+	dry_before.clear()
+	return result
 
 ## Re-solves the sources a change of `changed` columns (edits, pieces) can
 ## reach. Returns the columns whose water may have changed (every column of
@@ -123,6 +140,8 @@ func solve_all() -> Array[Vector2i]:
 ## stream cell that dried or came back), for the re-mesh.
 func update(changed: Array) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
+	before.clear()
+	dry_before.clear()
 	if changed.is_empty(): return result
 	field = TerracedWorldGenerator.Field.new(generator)
 	var cells := {}
@@ -179,6 +198,12 @@ func _resolve(queue: Dictionary) -> Dictionary:
 			_note(touched,solved)
 		for cell: Vector2i in _differing(old.get("joins",{}),solved.get("joins",{})):
 			for other: String in _trace_cells.get(cell,{}): _enqueue(queue,rounds,other,key)
+		# Lava ends on water (TerrainWaterCourse._ends): where this source's
+		# water came or went, the lava sources that read the cell follow.
+		if not bool(solved.get("lava",old.get("lava",false))):
+			for column: Vector2i in _differing(old.get("columns",{}),solved.get("columns",{})):
+				for other: String in _by_cell.get(cell_of(column),{}):
+					if bool(_sources[other].lava): _enqueue(queue,rounds,other,key)
 		for cell: Vector2i in _dry_was:
 			if bool(_dry_was[cell])==dry.has(cell): continue
 			touched[cell*CELL_COLUMNS] = true
@@ -212,22 +237,26 @@ static func _differing(a: Dictionary, b: Dictionary) -> Array:
 		if not a.has(key): result.append(key)
 	return result
 
-## Notes a source's columns and one column per dry cell in `touched`.
+## Notes a source's columns, its meeting columns and one column per dry cell
+## in `touched`.
 static func _note(touched: Dictionary, solved: Dictionary) -> void:
 	if solved.is_empty(): return
 	for column: Vector2i in solved.columns: touched[column] = true
+	for column: Vector2i in solved.meets: touched[column] = true
 	for cell: Vector2i in solved.dry: touched[cell*CELL_COLUMNS] = true
 
 ## The window of the state around a chunk (chunk columns plus `margin`), a
 ## fresh dictionary for a worker: {columns: {column: Vector4i}, dry: {cell:
-## true}}; empty dictionaries without water there.
+## true}, meets: {column: surface}}; empty dictionaries without water there.
 func window(chunk: Vector2i, margin: int) -> Dictionary:
-	var result := {"columns":{},"dry":{}}
+	var result := {"columns":{},"dry":{},"meets":{}}
 	if columns.is_empty() and dry.is_empty(): return result
 	var low := chunk*TerrainEdits.CHUNK_COLUMNS-Vector2i(margin,margin)
 	var high := chunk*TerrainEdits.CHUNK_COLUMNS+Vector2i(TerrainEdits.CHUNK_COLUMNS+margin-1,TerrainEdits.CHUNK_COLUMNS+margin-1)
 	for column: Vector2i in columns:
 		if column.x>=low.x and column.y>=low.y and column.x<=high.x and column.y<=high.y: result.columns[column] = columns[column]
+	for column: Vector2i in meets:
+		if column.x>=low.x and column.y>=low.y and column.x<=high.x and column.y<=high.y: result.meets[column] = meets[column]
 	var cell_low := cell_of(low)
 	var cell_high := cell_of(high)
 	for cell: Vector2i in dry:
@@ -259,6 +288,16 @@ func at(column: Vector2i) -> Variant:
 func ends() -> Dictionary:
 	var result := {}
 	for key: String in _sources: result[key] = _sources[key].ends
+	return result
+
+## The columns that sources of both liquids hold (none in a solved state:
+## the lava ends on the water; tests).
+func contested() -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for column: Vector2i in _holders:
+		var liquids := {}
+		for key: String in _holders[column]: liquids[bool(_sources[key].lava)] = true
+		if liquids.size()>1: result.append(column)
 	return result
 
 ## The flow direction of a packed water value (ZERO: still).
@@ -327,7 +366,7 @@ static func _passes(trace: Dictionary, cells: Dictionary) -> bool:
 # --- sources -------------------------------------------------------------------
 
 static func _blank(lava: bool) -> Dictionary:
-	return {"columns":{},"dry":{},"cells":{},"joins":{},"ends":[],"lava":lava}
+	return {"columns":{},"dry":{},"cells":{},"joins":{},"meets":{},"ends":[],"lava":lava}
 
 ## A generator trace with its edits: its untouched stretches keep their
 ## generated water; from the cell before each touched one a course runs on
@@ -449,6 +488,9 @@ func _add(key: String, solved: Dictionary) -> void:
 	_sources[key] = solved
 	for cell: Vector2i in solved.cells: _mark(_by_cell,cell,key)
 	for cell: Vector2i in solved.joins: _mark(_join_marks,cell,key)
+	for column: Vector2i in solved.meets:
+		_mark(_meet_marks,column,key)
+		meets[column] = solved.meets[column]
 	if solved.has("trace"):
 		for cell: Vector2i in solved.trace.cells: _mark(_trace_cells,cell,key)
 	for column: Vector2i in solved.columns:
@@ -464,6 +506,9 @@ func _drop(key: String) -> void:
 	_sources.erase(key)
 	for cell: Vector2i in solved.cells: _unmark(_by_cell,cell,key)
 	for cell: Vector2i in solved.joins: _unmark(_join_marks,cell,key)
+	for column: Vector2i in solved.meets:
+		_unmark(_meet_marks,column,key)
+		if not _meet_marks.has(column): meets.erase(column)
 	if solved.has("trace"):
 		for cell: Vector2i in solved.trace.cells: _unmark(_trace_cells,cell,key)
 	for column: Vector2i in solved.columns:
@@ -476,6 +521,7 @@ func _drop(key: String) -> void:
 ## A column's water from every source holding it (`wins`, in key order).
 func _compose(column: Vector2i) -> void:
 	var old: Variant = columns.get(column)
+	if not before.has(column): before[column] = old
 	if old!=null and (old as Vector4i).z&FLAG_LAVA: lava_columns -= 1
 	var keys: Array = _holders.get(column,{}).keys()
 	if keys.is_empty():
@@ -512,5 +558,6 @@ func _set_dry(cell: Vector2i, value: bool) -> void:
 	value = value and not field.holds_lake(cell.x,cell.y)
 	if dry.has(cell)==value: return
 	if not _dry_was.has(cell): _dry_was[cell] = not value
+	if not dry_before.has(cell): dry_before[cell] = not value
 	if value: dry[cell] = true
 	else: dry.erase(cell)

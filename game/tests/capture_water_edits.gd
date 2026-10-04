@@ -17,20 +17,35 @@ extends SceneTree
 ##            with lava), then the stream diverted above it like the water
 ##   snow     the nearest stream bend in the snow diverted: the course in a
 ##            cover layer, and its dried bed there
+##   sand     the same in the desert
+##   meet     a trench leads the nearest lava stream into water
+##            (WaterScenes.lava_meet): the lava ends on it, cooled to a
+##            crust, and steam rises
+## After each edit the fill animation (WaterFill) is held and shot at
+## FILL_SHOTS seconds, then it runs out before the "after" shot.
 ## Prints the water model's courses per edit (TerrainWater state).
 ## Usage: Godot --path game --script res://tests/capture_water_edits.gd -- [seed] [--only=step,step]
-## Writes artifacts/water-edits/seed_<seed>_<step>_<before|after>.png (1280x800).
+## Writes artifacts/water-edits/seed_<seed>_<step>_<before|fill<n>|after>.png (1280x800).
+
+const CaptureStart := preload("res://tests/capture_start.gd")
 
 const DEFAULT_SEED := "1"
 ## --only=<step,step>: divert (with undo, pit and fill), channel, outflow,
-## lava, snow.
-const STEPS := ["divert","channel","outflow","lava","snow"]
-## Stream regions searched for a bend in the snow (it lies high up).
+## lava, snow, sand, meet.
+const STEPS := ["divert","channel","outflow","lava","snow","sand","meet"]
+## Stream regions searched for a bend in the snow (it lies high up) and in
+## the desert.
 const SNOW_REGIONS := 14
+const SAND_REGIONS := 14
+## The fill animation's shots (s into it) and the frames each gets.
+const FILL_SHOTS := [0.2,0.5,0.9,1.3]
+const FILL_FRAMES := 6
+## The meet trench is dug in stretches of this length (m), within an edit's
+## reach of the player.
+const MEET_STRETCH := 5.0
 const HOP_METRES := 10.0
 const HOP_LIFT := 2.0
 const HOP_FRAMES := 30
-const READY_FRAMES := 1200
 const SETTLE_FRAMES := 300
 const IDLE_FRAMES := 1200
 const ZOOM := 18.0
@@ -73,6 +88,8 @@ var world: GeneratedWorld
 var serial := 0
 var directory := ""
 var prefix := ""
+## The fill animations of the last edit, held for their shots.
+var _fills: Array = []
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -89,12 +106,11 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(directory)
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
+	node_added.connect(_hold)
 	await process_frame
 	app.developer_seed = seed_text
 	app.open_world(null)
-	for i in range(READY_FRAMES):
-		await process_frame
-		if app.world_ready: break
+	await CaptureStart.wait_ready(self,app)
 	app.begin()
 	app.session.time_frozen = true
 	app.session.world.state.minute = NOON
@@ -126,6 +142,10 @@ func run() -> void:
 	var snow: Variant = _bend(generator,false,"snow",SNOW_REGIONS) if steps.has("snow") else null
 	if snow!=null: await _divert(snow,"snow")
 	elif steps.has("snow"): print("no stream bend in the snow found")
+	var sand: Variant = _bend(generator,false,"desert",SAND_REGIONS) if steps.has("sand") else null
+	if sand!=null: await _divert(sand,"sand")
+	elif steps.has("sand"): print("no stream bend in the desert found")
+	if steps.has("meet"): await _meet(seed_text)
 	quit(0)
 
 # --- steps --------------------------------------------------------------------
@@ -148,6 +168,7 @@ func _divert(bend: Dictionary, name: String = "divert") -> void:
 	var result := _edit(targets,"cut")
 	await _settle()
 	_report(name,result)
+	await _fill_shots(name)
 	await _shot(name+"_after")
 	if name=="divert":
 		# Out of the trench first: an undo never fills ground into the player.
@@ -155,6 +176,7 @@ func _divert(bend: Dictionary, name: String = "divert") -> void:
 		var undone := world.submit_undo({"intent_id":_id(),"actor":"local","op":"undo"})
 		await _settle()
 		_report("undo",undone)
+		await _fill_shots("undo")
 		await _shot("undo_after")
 
 func _pit(bend: Dictionary, name: String = "pit") -> void:
@@ -171,7 +193,42 @@ func _pit(bend: Dictionary, name: String = "pit") -> void:
 	var result := _edit(targets,"cut")
 	await _settle()
 	_report(name,result)
+	await _fill_shots(name)
 	await _shot(name+"_after")
+
+## A trench leads the nearest lava stream into water (the scene of the
+## water tests): shots from the meeting point.
+func _meet(seed_text: String) -> void:
+	var scenes := WaterScenes.create(seed_text)
+	var meet: Variant = scenes.lava_meet()
+	if meet==null:
+		print("no lava stream near water found")
+		return
+	var plan := scenes.meet_plan(meet)
+	print("meet: lava %s into water %s" % [meet.from,meet.to])
+	var from := (Vector2(meet.from as Vector2i)+Vector2(0.5,0.5))*TerrainPresenter.CELL_METRES
+	var to := (Vector2(meet.to as Vector2i)+Vector2(0.5,0.5))*TerrainPresenter.CELL_METRES
+	await _stand(to)
+	await _shot("meet_before")
+	# The trench is longer than an edit reaches: dug in stretches from the
+	# water's end up to the lava, the player beside each.
+	var stretches := ceili(from.distance_to(to)/MEET_STRETCH)
+	var result := {}
+	for index in range(stretches):
+		var targets := []
+		for column: Vector2i in plan:
+			var centre := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+			var along := clampf((centre-to).dot(from-to)/(from-to).length_squared(),0.0,0.9999)
+			if floori(along*stretches)==index: targets.append([column.x,column.y,int(plan[column])])
+		if targets.is_empty(): continue
+		await _stand(to.lerp(from,(float(index)+0.5)/float(stretches)),0.0)
+		result = _edit(targets,"cut")
+		await _settle()
+	await _stand(to)
+	_report("meet",result)
+	print("meet: meeting points ",world.water.meets)
+	await _fill_shots("meet")
+	await _shot("meet_after")
 
 func _fill(bend: Dictionary) -> void:
 	var cells: Array = bend.after
@@ -192,6 +249,7 @@ func _fill(bend: Dictionary) -> void:
 	var result := _edit(targets,"fill")
 	await _settle()
 	_report("fill",result)
+	await _fill_shots("fill")
 	await _shot("fill_after")
 
 func _channel(shore: Dictionary) -> void:
@@ -205,6 +263,7 @@ func _channel(shore: Dictionary) -> void:
 	var result := _edit(targets,"cut")
 	await _settle()
 	_report("channel",result)
+	await _fill_shots("channel")
 	await _shot("channel_after")
 
 func _outflow(lake: Dictionary) -> void:
@@ -220,6 +279,7 @@ func _outflow(lake: Dictionary) -> void:
 	var result := _edit(targets,"cut")
 	await _settle()
 	_report("outflow",result)
+	await _fill_shots("outflow")
 	await _shot("outflow_after")
 
 # --- finding spots ---------------------------------------------------------------
@@ -362,12 +422,36 @@ func _frame() -> void:
 	vitals.health = vitals.health_max
 	await process_frame
 
-func _shot(name: String) -> void:
-	for i in range(SETTLE_FRAMES): await _frame()
+func _shot(name: String, frames: int = SETTLE_FRAMES) -> void:
+	for i in range(frames): await _frame()
 	await RenderingServer.frame_post_draw
 	var path := "%s_%s.png" % [prefix,name]
 	root.get_texture().get_image().save_png(path)
 	print("Captured ",path)
+
+## Holds every fill animation that starts (the edits' swaps come over
+## several frames) until _fill_shots has shot it.
+func _hold(node: Node) -> void:
+	var fill := node as WaterFill
+	if fill==null: return
+	# After its _ready (that switches its processing on).
+	fill.set_process.call_deferred(false)
+	fill.seek.call_deferred(0.0)
+	_fills.append(fill)
+
+## Shoots the held fill animations at FILL_SHOTS, then lets them run out.
+func _fill_shots(name: String) -> void:
+	var held: Array[WaterFill] = []
+	for fill: Variant in _fills:
+		if is_instance_valid(fill): held.append(fill)
+	_fills.clear()
+	if held.is_empty():
+		print("%s: no fill animation" % name)
+		return
+	for index in range(FILL_SHOTS.size()):
+		for fill: WaterFill in held: fill.seek(FILL_SHOTS[index])
+		await _shot("%s_fill%d" % [name,index+1],FILL_FRAMES)
+	for fill: WaterFill in held: fill.set_process(true)
 
 func _id() -> String:
 	serial += 1

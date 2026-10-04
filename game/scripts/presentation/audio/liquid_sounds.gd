@@ -3,8 +3,11 @@ extends SpotLoops
 ## Liquid sounds of the world (A8, user 2026-09-30: lava and water in one
 ## system): positional loops (SpotLoops) at the nearest liquid around the
 ## local player, read from the terrain data the resident chunks already
-## hold. Stream beds (`stream` cells), lake shores (lake water beside dry
-## ground), waterfalls (the chunk bodies' "falls" from the mesher) and lava
+## hold and from the water model of the edits (TerrainWater, A4.8). Stream
+## beds (`stream` cells; a bed the edits dried is silent), the model's
+## courses (diverted streams, lava led away; a pit full of lava too, still
+## water is silent), lake shores (lake water beside dry ground), waterfalls
+## (the chunk bodies' "falls" from the mesher) and lava
 ## (TerrainAsh.live_lava; lava falls count as lava) each sound at their
 ## nearest few spots; lava throws a bubble burst now and then.
 
@@ -58,10 +61,28 @@ func spots(at: Vector3) -> Dictionary:
 			elif str(cell.get("kind","")) in LAKE_KINDS: kind = "shore"
 			if kind.is_empty() or maxi(absi(c.x-home.x),absi(c.y-home.y))>SCAN_CELLS: continue
 			if (kind=="lava" and not TerrainAsh.live_lava(world,cell)) or (kind=="shore" and not _shore(cells,c)): continue
+			if kind=="stream" and world.water!=null and world.water.dry.has(c): continue
 			(found[kind] as Array).append(Vector3((c.x+0.5)*metres,float(cell.get("level",0))*TerrainPresenter.STEP_METRES,(c.y+0.5)*metres))
 		for fall: Dictionary in body.get_meta("falls",[]):
 			(found.lava if bool(fall.get("lava",false)) else found.waterfall).append(body.to_global(fall.at))
+	_courses(home,found)
 	return found
+
+## The water model's liquid within SCAN_CELLS of the cell `home` into
+## `found`: one spot per 2 m cell, at its surface, a stream where water
+## flows, lava where lava flows or stands (a filled pit).
+func _courses(home: Vector2i, found: Dictionary) -> void:
+	if world.water==null or world.water.columns.is_empty(): return
+	var metres := TerrainPresenter.CELL_METRES
+	var seen := {}
+	for column: Vector2i in world.water.columns:
+		var value: Vector4i = world.water.columns[column]
+		var lava := value.z&TerrainWater.FLAG_LAVA!=0
+		if value.z&TerrainWater.FLAG_POOL and not lava: continue
+		var cell := TerrainWater.cell_of(column)
+		if seen.has(cell) or maxi(absi(cell.x-home.x),absi(cell.y-home.y))>SCAN_CELLS: continue
+		seen[cell] = true
+		(found["lava" if lava else "stream"] as Array).append(Vector3((cell.x+0.5)*metres,float(value.x)*TerrainPresenter.STEP_METRES,(cell.y+0.5)*metres))
 
 ## Whether a lake cell borders dry ground.
 static func _shore(cells: Dictionary, at: Vector2i) -> bool:

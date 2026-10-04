@@ -6,20 +6,25 @@ extends SceneTree
 ## with and without a lake, sinkhole, mountain lake with and without an
 ## outflow; round forms framed from their near half) and at the nearest deep
 ## natural lake (its stepped bed), plus a shot on the floor of the nearest
-## mountain gorge. A player sent back to the spawn (a fall, a burn) goes
-## again; health is refilled before each shot.
-## Usage: Godot --path game --script res://tests/capture_depths.gd -- [seed,seed,...] [--stats] [--only=name,name]
-## Writes artifacts/depths/seed_<seed>_<form>.png (1280x800).
+## mountain gorge, and beside the nearest pond of the desert (an oasis) and
+## of the snow (frozen). A player sent back to the spawn (a fall, a burn)
+## goes again; health is refilled before each shot.
+## --looks=<file.json> ({"name": {uniform: value, ...}, ...}; a list of 2 to
+## 4 numbers is a vector or a colour) shoots every spot once as shipped and
+## once per look of the lake water (terrain_water.gdshader uniforms).
+## Usage: Godot --path game --script res://tests/capture_depths.gd -- [seed,seed,...] [--stats] [--only=name,name] [--looks=file.json]
+## Writes artifacts/depths/seed_<seed>_<form>[_<look>].png (1280x800).
+
+const CaptureStart := preload("res://tests/capture_start.gd")
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
 const DEFAULT_SEEDS := ["1","2","3"]
 const REGIONS := 3
-const READY_FRAMES := 1200
 const SETTLE_FRAMES := 360
 const NOON := 720
 ## Camera size per shot kind (m) and how far beyond a round form's rim the
 ## player stands, toward the camera (m).
-const ZOOMS := {"gorge":30.0,"round":26.0,"lake_bed":24.0,"floor":16.0}
+const ZOOMS := {"gorge":30.0,"round":26.0,"lake_bed":24.0,"floor":16.0,"pond":12.0}
 const STAND_OFF := 4.0
 ## Craters are framed from this share of their radius toward the camera,
 ## sinkholes and mountain lakes from this far (m) beyond their rim.
@@ -29,14 +34,17 @@ const RIM_STAND := 3.0
 ## settling.
 const ARRIVE_TRIES := 3
 const ARRIVED_METRES := 2.0
-## The clearer lake variant (terrain_water.gdshader alphas) and the frames
-## it gets to draw.
-const CLEAR_ALPHAS := {"mid_alpha":0.4,"deep_alpha":0.55}
-const SHOT_FRAMES := 20
 ## Deep natural lakes: searched within this many cells of the spawn, at
 ## least this many steps deep.
 const LAKE_SEARCH := 200
 const LAKE_DEEP_STEPS := 6
+## Climates whose nearest pond is shot (CoverSpot.find_pond).
+const POND_BIOMES := ["desert","snow"]
+## Frames a look gets before its shot.
+const LOOK_FRAMES := 8
+
+## The lake water uniforms the last look set.
+var _look: Array[String] = []
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -45,9 +53,12 @@ func run() -> void:
 	var seeds: Array = DEFAULT_SEEDS
 	var stats := false
 	var only := PackedStringArray()
+	# "" is the water as shipped.
+	var looks := {"":{}}
 	for argument: String in OS.get_cmdline_user_args():
 		if argument=="--stats": stats = true
 		elif argument.begins_with("--only="): only = argument.trim_prefix("--only=").split(",")
+		elif argument.begins_with("--looks="): looks.merge(JSON.parse_string(FileAccess.get_file_as_string(argument.trim_prefix("--looks="))) as Dictionary)
 		elif not argument.begins_with("--"): seeds = argument.split(",")
 	var app: Node = null
 	var directory := ProjectSettings.globalize_path("res://../artifacts/depths")
@@ -66,14 +77,11 @@ func run() -> void:
 		if stats: continue
 		app.developer_seed = seed_text
 		app.open_world(null)
-		for i in range(READY_FRAMES):
-			await process_frame
-			if app.world_ready: break
-		print("seed %s: world ready after %.0f ms" % [seed_text,app.world_root.ready_msec])
-		if app.world_root.status=="FAILED_FALLBACK":
+		if not await CaptureStart.wait_ready(self,app):
 			print("seed %s: world fell back: %s" % [seed_text,app.world_root.failure])
 			quit(1)
 			return
+		print("seed %s: world ready after %.0f ms" % [seed_text,app.world_root.ready_msec])
 		app.begin()
 		app.session.time_frozen = true
 		app.session.world.state.minute = NOON
@@ -90,20 +98,32 @@ func run() -> void:
 				for i in range(SETTLE_FRAMES): await process_frame
 				if Vector2(app.player.position.x-target.x,app.player.position.z-target.z).length()<=ARRIVED_METRES: break
 				print("  %s: player left the spot (now %s), again" % [name,app.player.position])
-			await RenderingServer.frame_post_draw
-			var path := "%s/seed_%s_%s.png" % [directory,seed_text,name.replace(":","_")]
-			root.get_texture().get_image().save_png(path)
-			print("Captured ",path," at ",spot[0])
-			if name=="lake_bed":
-				# A/B for the user: clearer mid and deep water over the beds.
-				_lake_alphas(app.world_root,CLEAR_ALPHAS)
-				for i in range(SHOT_FRAMES): await process_frame
+			for look: String in looks:
+				_show(looks[look])
+				for i in range(LOOK_FRAMES): await process_frame
 				await RenderingServer.frame_post_draw
-				path = "%s/seed_%s_lake_bed_clear.png" % [directory,seed_text]
+				var path := "%s/seed_%s_%s%s.png" % [directory,seed_text,name.replace(":","_"),"" if look=="" else "_"+look]
 				root.get_texture().get_image().save_png(path)
-				print("Captured ",path)
-				_lake_alphas(app.world_root,{})
+				print("Captured ",path," at ",spot[0]," (player at ",app.player.position,")")
+			_show({})
 	quit(0)
+
+## Shows the lake water with `look`'s uniforms (the shared material of
+## TerrainPresenter); the uniforms of the look before return to their
+## shipped values.
+func _show(look: Dictionary) -> void:
+	var material := TerrainPresenter.pool_material("water")
+	for parameter: String in _look: material.set_shader_parameter(parameter,null)
+	_look.clear()
+	for parameter: String in look:
+		var value: Variant = look[parameter]
+		if value is Array:
+			match (value as Array).size():
+				2: value = Vector2(value[0],value[1])
+				3: value = Color(value[0],value[1],value[2])
+				4: value = Vector4(value[0],value[1],value[2],value[3])
+		material.set_shader_parameter(parameter,value)
+		_look.append(parameter)
 
 ## Forms around the spawn: name -> [stand point, camera size].
 func _survey(seed_text: String, generator: TerracedWorldGenerator) -> Dictionary:
@@ -135,7 +155,10 @@ func _survey(seed_text: String, generator: TerracedWorldGenerator) -> Dictionary
 				var reach := float(site.radius)*(ROUND_STAND if int(site.kind)==TerrainDepths.CRATER else 1.0+TerrainDepths.WOBBLE)+(0.0 if int(site.kind)==TerrainDepths.CRATER else RIM_STAND)
 				best[name] = [_at(field,(site.centre as Vector2)+toward*reach),ZOOMS.round,distance]
 	var lake: Variant = _deep_lake(field,spawn)
-	if lake!=null: best["lake_bed"] = [lake,ZOOMS.lake_bed,0.0]
+	if lake!=null: best["lake_bed"] = [lake,ZOOMS.lake_bed,Vector2(lake.x,lake.z).distance_to(spawn)]
+	for biome: String in POND_BIOMES:
+		var pond: Variant = CoverSpot.find_pond(generator,WorldRoot.SPAWN,biome)
+		if pond!=null: best["pond_"+biome] = [pond,ZOOMS.pond,Vector2(pond.x,pond.z).distance_to(spawn)]
 	print("seed %s: sites %s in %.0f ms" % [seed_text,counts,(Time.get_ticks_usec()-started)/1000.0])
 	var result := {}
 	for name: String in best:
@@ -189,13 +212,3 @@ static func _deep_lake(field: TerracedWorldGenerator.Field, spawn: Vector2) -> V
 				return _at(field,(Vector2(shore)+Vector2(0.5,0.5))*field.metres)
 	return null
 
-## Sets `alphas` on every resident chunk's lake water material (a missing
-## key: back to the shader's default).
-static func _lake_alphas(world: GeneratedWorld, alphas: Dictionary) -> void:
-	for body: StaticBody3D in world.terrain.values():
-		var mesh := (body.get_node("GroundMesh") as MeshInstance3D).mesh as ArrayMesh
-		for index in range(mesh.get_surface_count()):
-			var material := mesh.surface_get_material(index) as ShaderMaterial
-			if material==null or material.shader!=TerrainPresenter.shader("water"): continue
-			for key: String in ["mid_alpha","deep_alpha"]:
-				material.set_shader_parameter(key,alphas.get(key))

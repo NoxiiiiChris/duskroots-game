@@ -475,10 +475,13 @@ static func _cell_at(cells: Array, origin: Vector2, size: float, x: float, z: fl
 
 ## The columns of set `texture_set` round a quadrant (the layer's padded
 ## grid, GroundCoverLayer.REACH) that carry its layer: covered ground, not
-## edited, not under the water model's water (a course, a filled pit: the
-## layer tapers to it). One lookup per column instead of per layer vertex.
+## edited, not under the water model's water (a course, a filled pit) and
+## not in a pond (an oasis in the sand, a frozen pond in the snow, A4.8):
+## the layer tapers to them. One lookup per column instead of per layer
+## vertex.
 static func _layer_columns(world: GeneratedWorld, texture_set: String, origin: Vector2, size: float) -> Dictionary:
 	var reach := GroundCoverLayer.REACH
+	var pools := GroundCoverClear.pools_near(world,origin,size,reach)
 	var first := TerrainEdits.column_at(origin.x-reach,origin.y-reach)
 	var last := TerrainEdits.column_at(origin.x+size+reach,origin.y+size+reach)
 	var cell_sets := {}   # 2 m cell -> covered set ("" none)
@@ -495,6 +498,7 @@ static func _layer_columns(world: GeneratedWorld, texture_set: String, origin: V
 				var cover: Variant = cover_of(world.cell_at(x,z))
 				cell_sets[key] = "" if cover==null else str(cover[0])
 			if cell_sets[key]!=texture_set or world.edits.has_column(column) or world.ground.liquid_at(column)!=null: continue
+			if GroundCoverClear.in_pool(pools,x,z): continue
 			if lava_clear>0.0 and _near_lava(world,x,z,lava_clear,lava_cells): continue
 			result[column] = true
 	return result

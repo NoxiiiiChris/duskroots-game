@@ -195,7 +195,7 @@ func _body_states() -> void:
 	# Travel to the nearest snow / swamp first (the generator's biome search).
 	for entry: Array in ([] if not world_ok else [["trudge","snow",["trudge"]],["wade","water",["wade","pond","stream"]]]):
 		var gait: String = entry[0]
-		var area: Variant = _shallow_water(player.global_position) if entry[1]=="water" else world.biome_point(str(entry[1]),player.global_position)
+		var area: Variant = _shallow_water(player.global_position) if entry[1]=="water" else world.ground.biome_point(str(entry[1]),player.global_position)
 		if area==null:
 			print("  no ",entry[1]," biome found")
 			continue

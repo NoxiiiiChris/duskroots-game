@@ -36,6 +36,13 @@ const JOIN_CELLS := 5
 const JOIN_DROP := 2
 const JOIN_MARGIN := 3
 const JOIN_BLOCK := 4
+## A meeting of lava and water: a lava stream cell within MEET_CELLS cells of
+## water (a stream's bed, a lake's level) at least MEET_DROP steps below its
+## bed, no water within MEET_CLEAR cells of the lava cell (the trench alone
+## brings them together).
+const MEET_CELLS := 10
+const MEET_DROP := 2
+const MEET_CLEAR := 3
 ## Edit revision of the scenes' columns.
 const REVISION := 1
 
@@ -89,13 +96,13 @@ func fill_plan(cell: Vector2i) -> Dictionary:
 	return plan
 
 ## A trench two columns wide from a stream cell to a lower one: its floor
-## falls from a step below the first bed to the second bed and never rises
-## (it cuts only; ground already lower stays).
-func trench_plan(from: Vector2i, to: Vector2i) -> Dictionary:
+## falls from a step below the first bed to the second bed (or to `low`) and
+## never rises (it cuts only; ground already lower stays).
+func trench_plan(from: Vector2i, to: Vector2i, low: int = TerracedWorldGenerator.ANY_LEVEL) -> Dictionary:
 	var a := from*TerrainContourMesher.CELL_COLUMNS+MIDDLE
 	var b := to*TerrainContourMesher.CELL_COLUMNS+MIDDLE
 	var high := field.level(from.x,from.y)-1
-	var low := field.level(to.x,to.y)
+	if low==TerracedWorldGenerator.ANY_LEVEL: low = field.level(to.x,to.y)
 	var count := maxi(absi(b.x-a.x),absi(b.y-a.y))
 	var plan := {}
 	var floor := high
@@ -156,6 +163,80 @@ static func gate_plan(shore: Dictionary, columns: int, steps: int) -> Dictionary
 	var plan := {}
 	for i in range(columns): plan[(shore.column as Vector2i)+(shore.inland as Vector2i)*i] = int(shore.level)-steps
 	return plan
+
+## The lava stream cell and the water it can be led into by the shortest
+## way (see MEET_CELLS), within REGIONS stream regions of the spawn: {from
+## (the lava cell), to (the cell of a water stream or a lake), low (the
+## trench's last floor: the stream's bed, or the lake's level, its dry shore,
+## so no lake water enters the trench)}; null without one. The trench cuts
+## into the ground all the way (the lava cannot leave it sideways).
+func lava_meet() -> Variant:
+	var home := home_region()*TerrainStreams.REGION_CELLS
+	var best: Variant = null
+	var nearest := INF
+	var seen := {}
+	for ry in range(-REGIONS,REGIONS+1):
+		for rx in range(-REGIONS,REGIONS+1):
+			for record: Dictionary in generator.stream_network().traces_around(generator,home+Vector2i(rx,ry)*TerrainStreams.REGION_CELLS):
+				if not bool(record.lava) or seen.has(record.key): continue
+				seen[record.key] = true
+				var cells: Array = record.cells
+				# Not its first cell (the course starts a cell above the trench).
+				for k in range(1,cells.size()):
+					var cell: Vector2i = cells[k]
+					var bed := field.level(cell.x,cell.y)
+					if not _dry_round(cell): continue
+					for dy in range(-MEET_CELLS,MEET_CELLS+1):
+						for dx in range(-MEET_CELLS,MEET_CELLS+1):
+							var other := cell+Vector2i(dx,dy)
+							var distance := Vector2(dx,dy).length()
+							if distance>=nearest: continue
+							var low := _water_floor(other)
+							if low==TerracedWorldGenerator.ANY_LEVEL or low>bed-MEET_DROP or not _cuts(cell,other,low): continue
+							nearest = distance
+							best = {"from":cell,"to":other,"low":low}
+	return best
+
+## The floor a trench into the water of `cell` ends at: a lake's level, a
+## water stream's bed; ANY_LEVEL without water there.
+func _water_floor(cell: Vector2i) -> int:
+	if field.lake_ground(cell.x,cell.y): return field.water_table(cell.x,cell.y)
+	var info := field.stream_info(cell.x,cell.y)
+	if info.is_empty() or info.has("lava") or TerrainStreams.basin_only(info) or int(info.get("count",0))!=1: return TerracedWorldGenerator.ANY_LEVEL
+	return field.level(cell.x,cell.y)
+
+## No water within MEET_CLEAR cells of `cell`.
+func _dry_round(cell: Vector2i) -> bool:
+	for dy in range(-MEET_CLEAR,MEET_CLEAR+1):
+		for dx in range(-MEET_CLEAR,MEET_CLEAR+1):
+			if _wet(cell+Vector2i(dx,dy)): return false
+	return true
+
+## Whether a cell holds water: a lake, a water stream, its source or basin.
+func _wet(cell: Vector2i) -> bool:
+	var info := field.stream_info(cell.x,cell.y)
+	return field.is_water(cell.x,cell.y) or (not info.is_empty() and not info.has("lava"))
+
+## Whether the trench from `from` to `to` (trench_plan) cuts into the ground
+## on every column of its line outside the cell it ends in, and through no
+## other cell that holds water.
+func _cuts(from: Vector2i, to: Vector2i, low: int) -> bool:
+	var plan := trench_plan(from,to,low)
+	for column: Vector2i in plan:
+		var cell := TerrainWater.cell_of(column)
+		if cell!=to and _wet(cell): return false
+	var a := from*TerrainContourMesher.CELL_COLUMNS+MIDDLE
+	var b := to*TerrainContourMesher.CELL_COLUMNS+MIDDLE
+	var count := maxi(absi(b.x-a.x),absi(b.y-a.y))
+	for i in range(count+1):
+		var t := float(i)/float(maxi(count,1))
+		var middle := Vector2i(roundi(lerpf(a.x,b.x,t)),roundi(lerpf(a.y,b.y,t)))
+		if TerrainWater.cell_of(middle)!=to and not plan.has(middle): return false
+	return true
+
+## The trench that leads a lava stream into water (lava_meet).
+func meet_plan(meet: Dictionary) -> Dictionary:
+	return trench_plan(meet.from,meet.to,int(meet.low))
 
 ## The stream region of the spawn.
 func home_region() -> Vector2i:

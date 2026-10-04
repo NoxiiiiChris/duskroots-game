@@ -77,6 +77,10 @@ var _edit_started := {}
 ## Chunks whose rebuilt mesh waits in the job queue: their next rebuild must
 ## start from the swapped-in pieces, so it waits too.
 var _swapping := {}
+## chunk key -> the fresh columns its next swap fills in (WaterFill.plan)
+## and the columns whose water drains away then (WaterFill.drained).
+var _fills := {}
+var _drains := {}
 func _ready() -> void:
 	configure_substrate(ChunkRuntimeCoordinator.STREAMING)
 	super._ready()
@@ -261,6 +265,8 @@ func _detach(key: String) -> void:
 	_swapping.erase(key)
 	_edit_started.erase(key)
 	_dirty.erase(key)
+	_fills.erase(key)
+	_drains.erase(key)
 	prop_field.detach(key)
 	cover.forget(key)
 	if not terrain.has(key): return
@@ -372,6 +378,24 @@ func _schedule(changed: Array, flowed: Array = []) -> void:
 		if not _edit_started.has(key): _edit_started[key] = now
 	for column: Vector2i in changed:
 		_edited_cells[Vector2i(floori(column.x/4.0),floori(column.y/4.0))] = true
+	_plan_fill()
+
+## Hands the water the last change brought and took (WaterFill.plan,
+## drained) to the resident chunks that show it with their next swap; the
+## change counts once.
+func _plan_fill() -> void:
+	if water==null: return
+	_hand(_fills,WaterFill.plan(water))
+	_hand(_drains,WaterFill.drained(water))
+	water.before.clear()
+	water.dry_before.clear()
+
+func _hand(into: Dictionary, plan: Dictionary) -> void:
+	for column: Vector2i in plan:
+		var key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(floori(float(column.x)/TerrainEdits.CHUNK_COLUMNS),floori(float(column.y)/TerrainEdits.CHUNK_COLUMNS)))
+		if not terrain.has(key): continue
+		if not into.has(key): into[key] = {}
+		into[key][column] = plan[column]
 
 func _mark_dirty(key: String, cells: Dictionary) -> void:
 	if not _dirty.has(key): _dirty[key] = {}
@@ -433,7 +457,9 @@ func _collect_rebuilds() -> void:
 		_swapping[key] = true
 		queue_job("swap",key,func() -> void:
 			_swapping.erase(key)
-			TerrainPresenter.swap(body,job.out.mesh,job.window,job.only)
+			TerrainPresenter.swap(body,job.out.mesh,job.window,job.only,job.flows,_fills.get(key,{}),_drains.get(key,{}))
+			_fills.erase(key)
+			_drains.erase(key)
 			body.set_meta("edits",job.window)
 			body.set_meta("flows",job.flows)
 			prop_field.hide_cover(body)
@@ -546,6 +572,8 @@ func fail(reason: String) -> void:
 	_dirty.clear()
 	_swapping.clear()
 	_edit_started.clear()
+	_fills.clear()
+	_drains.clear()
 	_jobs.clear()
 	if cover!=null: cover.clear_queue()
 	for body: StaticBody3D in terrain.values():

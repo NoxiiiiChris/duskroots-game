@@ -44,7 +44,7 @@ static func at(world: GeneratedWorld, position: Vector3) -> String:
 	if kind=="water_deep": return "swim"
 	if kind=="water_shallow":
 		return "stream" if cell.has("stream") and str(cell.get("biome",""))!="water" else "wade"
-	if TerrainAsh.live_lava(world,cell) or world.pool_at(position.x,position.z).get("kind","")=="pond": return "pond"
+	if TerrainAsh.live_lava(world,cell) or TerrainPools.open_water(world.pool_at(position.x,position.z)): return "pond"
 	if _brook(world,cell) and _in_stream(position,int(cell.level)): return "brook"
 	return "trudge" if str(cell.get("biome","")) in TRUDGE_BIOMES and _on_terrain(world,position) else ""
 

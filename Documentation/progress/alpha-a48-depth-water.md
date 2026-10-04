@@ -438,7 +438,7 @@ need captures and wait for the user's word, see the open points):
   open water, not lava, not frozen, not dried by the water model; a course
   of the model), while the body stands in it (the banks inside a stream
   cell and a plate over the water lie higher). Plain clips, with splashes
-  and rings at the water's surface (`FootstepDust`), the catalogue's
+  and rings at the water's surface (`Footfalls`), the catalogue's
   shallow-water step `sfx_step_water`. Gait `stream` (stream cells at lake
   level, wade clip) slows to 85 % too.
 - **Plunge pools under stacked falls** (`TerrainStreams._basins`,
@@ -466,6 +466,79 @@ frozen with its lake is no brook, the stack rule above, the exact division
 of a partly frozen lake, shared helpers (`mark_around`, `_column_at`,
 `StructureLayer._is`, one `frozen`), the named `NO_FIELD`.
 
-Not done here, they need captures: clear water with normal maps, the fill
-animation, crust and steam where lava meets water, ponds in desert (oasis)
-and snow (frozen).
+The look parts followed with captures (work package 5).
+
+## Work package 5: the water look (2026-10-03/04)
+
+Built with capture runs (user 2026-10-03: targeted captures for the water
+look are allowed), the user's choices of 2026-10-04 on a contact sheet
+(`artifacts/water-look-sheet.png`).
+
+- **One water everywhere** (user 2026-10-04: puddles and every other water
+  use the same new shader, no duplicates). The surface lives in
+  `terrain_water_surface.gdshaderinc`: its depth over the bed (read from the
+  depth texture) picks three tones (shallow, mid, deep) across a Bayer
+  dither, so the stepped beds read through and nothing else patterns the
+  water (no blotches); a height map of two noise layers, stretched into
+  wavelets along the screen rows, is lit against the sun (normal map) and
+  its steepest sunward texels glint; a foam line and a dark rim at the
+  shore. `terrain_water.gdshader` draws lakes, the water model's pools,
+  flood water and, as flat decals with a rounded outline
+  (`terrain_pool_outline.gdshaderinc`), ponds and puddles;
+  `terrain_stream.gdshader` draws the streams with the same surface, its
+  ripples carried downstream. Gone: `terrain_pond.gdshader`,
+  `terrain_puddle.gdshader`, `terrain_water_glint.gdshaderinc`. Colour
+  variant "tief" (user's pick of three). Swamp ponds are the same water in
+  swamp tones (`TerrainPresenter.MURKY_POND`); algae and the ripple ring
+  went (user: water plants come later, under and above water, for every
+  water but puddles).
+- **Ice without cell-shaped patches** (`terrain_ice.gdshader`): the mesh's
+  shore distance is exact only for about a metre, so the pale band ends
+  inside that; the deep-blue centre comes from the 2 m corner field through
+  a wide dither. Frozen ponds are the same ice on a decal.
+- **Ponds in the desert (a rare oasis, `TerrainPools.OASIS_CHANCE`) and the
+  snow (frozen)**; no puddles there. The sand and snow cover layers leave
+  ponds open (`GroundCover._layer_columns`), they lay over them before.
+- **Fill and drain animation** (`WaterFill`; user 2026-09-30: settled state
+  plus a 1 to 2 s animation; 2026-10-04: draining too). The water model
+  notes what an update changed (`TerrainWater.before`, `dry_before`);
+  `WaterFill.plan` makes the fresh columns of it (a course runs in along
+  its distance from the source, a pool rises as one surface from its pit's
+  bottom, a pit dug into a stream fills), `WaterFill.drained` the columns
+  whose water went or sank. A chunk's swap gets per-chunk copies of its
+  liquid materials with a mask of those columns
+  (`terrain_water_fill.gdshaderinc`); draining keeps the old mesh's liquid
+  surfaces until they have sunk. An animation goes on across a second swap
+  of its chunk. Lava fills and drains the same way. A load animates nothing.
+- **Lava meets water** (user 2026-10-04: the water wins). A course notes
+  the other liquid's column it ended on (`TerrainWater.meets`). New rule:
+  lava also ends on the water another source holds (before, two diverted
+  liquids could lie on the same columns); the water runs as if the lava
+  were not there, and lava sources are solved again where water came or
+  went in a cell they read. `terrain_lava.gdshader` cools the lava round a
+  meeting point to a crust with glowing cracks; `MeetSteam` puffs rise
+  there. `test_water_model.gd` checks it on a trench that leads a lava
+  stream into a stream (`WaterScenes.lava_meet`): meeting points, no column
+  held by both liquids, equal to a fresh solve, undo.
+- **Sounds**: `LiquidSounds` follows the water model (dried stream cells
+  are silent, courses and lava pools sound).
+- Review tools: `capture_start.gd` holds the 10 s start deadline off in
+  capture tools only; `capture_depths.gd` shoots look variants
+  (`--looks`) and the desert and snow ponds; `capture_water_edits.gd` holds
+  the fill animation and shoots its stages, with the steps `sand` and
+  `meet`; `capture_streams.gd` goes again when the player was sent back.
+
+Verified: `test_water_model.gd` 76, `test_terrain_v6.gd` 45,
+`test_water_fit.gd` 23 checks, 0 failures; captures in `artifacts/depths`,
+`artifacts/streams`, `artifacts/water-edits` (seed 1 and 2).
+
+Open after this package:
+- Water plants (under and above water, every water but puddles; user
+  2026-10-04: later).
+- Sounds to ask for: a hiss where lava meets water, water running in.
+- Water a world dent lets in does not stop at a plot's edge any more (the
+  water model follows the terrain alone).
+- No splash when the player steps into the water model's water; mobs slow
+  to 85 % in stream water like the player.
+- `generated_world.gd` stands at 600 lines, `structure_authority.gd` at 622:
+  split with their next change.

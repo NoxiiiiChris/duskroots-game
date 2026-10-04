@@ -24,16 +24,18 @@ const RAIL_METRES := 1.2
 const DEEP_BLOCK_METRES := 2.0
 const WATER_SURFACE_METRES := 0.02
 const POOL_SURFACE_METRES := 0.015
-## Clear ponds (look "clear": outside the swamp, streams' end ponds) in the
-## lake palette of terrain_water.gdshader: shore foam, dark rim, shallow and
-## mid water over a sandy bed like the lakes' (denser than the lake's: a small
-## pond is nearly all shallows and read as sand at the lake's alphas), no
-## algae, glint-coloured ripples.
-const CLEAR_POND := {"mud_color":Color(0.886,0.949,0.918),"rim_color":Color(0.184,0.408,0.439),
-	"shallow_color":Color(0.459,0.769,0.745),"deep_color":Color(0.255,0.576,0.643),"ripple_color":Color(0.847,0.957,0.933),
-	"shore_alpha":0.9,"rim_alpha":0.75,"shallow_alpha":0.62,"deep_alpha":0.8,"algae_share":0.0,"bed_opacity":0.95}
+## Meeting points of lava and water one chunk's lava cools round (the size
+## of terrain_lava.gdshader's meets array).
+const MAX_MEETS := 8
+## Murky ponds (look "murky": the swamp) are the one water in swamp tones
+## (terrain_water_surface.gdshaderinc uniforms); every other pond and
+## every puddle is the water as it is, a frozen pond the lakes' ice.
+const MURKY_POND := {"shallow_color":Color(0.365,0.557,0.408),"mid_color":Color(0.216,0.435,0.376),"deep_color":Color(0.114,0.259,0.255),
+	"shallow_alpha":0.7,"mid_alpha":0.88,"deep_alpha":0.94}
+## A pool's depth per metre inside its outline (terrain_water.gdshader
+## pool_slope): a pond reaches the mid tone, a puddle stays a film.
+const POOL_SLOPES := {"pond":0.5,"puddle":0.0}
 const SHADERS := {"water":"res://scripts/world/terrain_water.gdshader","ice":"res://scripts/world/terrain_ice.gdshader",
-	"pond":"res://scripts/world/terrain_pond.gdshader","puddle":"res://scripts/world/terrain_puddle.gdshader",
 	"stream":"res://scripts/world/terrain_stream.gdshader","lava":"res://scripts/world/terrain_lava.gdshader"}
 ## Surface biome -> pack texture set and a tone multiplied over it.
 const SURFACES := {
@@ -110,8 +112,9 @@ static func shader(kind: String) -> Shader:
 	if not _shaders.has(kind): _shaders[kind] = load(SHADERS[kind])
 	return _shaders[kind]
 
-## Per-chunk lake material: the shader reads this chunk's shore-distance
-## corner field, so bands continue seamlessly across chunk seams.
+## Per-chunk ice material: the shader reads this chunk's shore-distance
+## corner field, so bands continue seamlessly across chunk seams (lake water
+## reads its depth from the depth texture and needs none).
 static func lake_material(kind: String, depths: PackedFloat32Array, origin: Vector2) -> ShaderMaterial:
 	var samples := int(round(sqrt(depths.size())))
 	var image := Image.create_from_data(samples,samples,false,Image.FORMAT_RF,depths.to_byte_array())
@@ -119,6 +122,20 @@ static func lake_material(kind: String, depths: PackedFloat32Array, origin: Vect
 	result.shader = shader(kind)
 	result.set_shader_parameter("shore_field",ImageTexture.create_from_image(image))
 	result.set_shader_parameter("chunk_origin",origin)
+	return result
+
+## Per-chunk lava material with the points where it meets water (`meets`,
+## column -> surface; the first MAX_MEETS in column order): the lava
+## round them is a cooled crust (terrain_lava.gdshader).
+static func lava_material(meets: Dictionary) -> ShaderMaterial:
+	var result := pool_material(TerrainContourStream.LAVA_KEY).duplicate() as ShaderMaterial
+	var columns := meets.keys()
+	columns.sort()
+	var points := PackedVector2Array()
+	for column: Vector2i in columns.slice(0,MAX_MEETS): points.append((Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES)
+	points.resize(MAX_MEETS)
+	result.set_shader_parameter("meets",points)
+	result.set_shader_parameter("meet_count",mini(columns.size(),MAX_MEETS))
 	return result
 
 ## Per-chunk blended top material: shared biome textures plus this chunk's
@@ -221,13 +238,15 @@ static func _atlas(kind: String, sets: Array = TOP_SETS) -> ImageTexture:
 	_atlases[kind] = ImageTexture.create_from_image(atlas)
 	return _atlases[kind]
 
+## The shared material of a liquid surface of `kind` (SHADERS), or of the
+## ponds of `look` ("murky": MURKY_POND, "frozen": ice with no shore field).
 static func pool_material(kind: String, look: String = "") -> ShaderMaterial:
 	var key := "pool:"+kind+":"+look
 	if not _materials.has(key):
 		var result := ShaderMaterial.new()
-		result.shader = shader(kind)
-		if kind=="pond" and look=="clear":
-			for parameter: String in CLEAR_POND: result.set_shader_parameter(parameter,CLEAR_POND[parameter])
+		result.shader = shader("ice" if look=="frozen" else kind)
+		if look=="murky":
+			for parameter: String in MURKY_POND: result.set_shader_parameter(parameter,MURKY_POND[parameter])
 		_materials[key] = result
 	return _materials[key]
 
@@ -311,9 +330,10 @@ static func build_visual(row: Dictionary) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = "Terrain_"+row.request.chunk_key.replace("/","_").replace(",","_").replace("-","n")
 	body.collision_layer = PhysicsLayers.GROUND
+	var meets: Dictionary = (row.get("flows",{}) as Dictionary).get("meets",{})
 	var visual := MeshInstance3D.new()
 	visual.name = "GroundMesh"
-	visual.mesh = array_mesh(data,cells,depths,cx,cy)
+	visual.mesh = array_mesh(data,cells,depths,cx,cy,meets)
 	body.add_child(visual)
 	var pools: Array = row.get("pools",[])
 	for index in range(pools.size()):
@@ -328,6 +348,7 @@ static func build_visual(row: Dictionary) -> StaticBody3D:
 	body.set_meta("chunk_hash",row.chunk_hash)
 	update_pools(body,row.get("edits",{}))
 	_attach_spray(body,data)
+	_attach_steam(body,meets,Vector2i(cx,cy)*TerrainWater.CELL_COLUMNS)
 	return body
 
 ## Spray at the feet of the chunk's waterfalls; a swap replaces it only when
@@ -341,6 +362,18 @@ static func _attach_spray(body: StaticBody3D, data: Dictionary) -> void:
 			body.remove_child(node)
 			node.queue_free()
 	for spray: WaterfallSpray in WaterfallSpray.create_all(falls): body.add_child(spray)
+
+## Steam over the chunk's meeting points of lava and water (`meets`:
+## TerrainWater.meets in the chunk's window); a swap replaces it only when
+## they changed.
+static func _attach_steam(body: StaticBody3D, meets: Dictionary, origin: Vector2i) -> void:
+	if body.has_meta("meets") and body.get_meta("meets")==meets: return
+	body.set_meta("meets",meets)
+	for node: Node in body.get_children():
+		if node is MeetSteam:
+			body.remove_child(node)
+			node.queue_free()
+	for steam: MeetSteam in MeetSteam.create_all(meets,origin): body.add_child(steam)
 
 ## Stage 2 (one job per quadrant): walkable ground collision.
 static func attach_floor(body: StaticBody3D, part: int) -> void:
@@ -387,11 +420,17 @@ static func attach_sides(body: StaticBody3D) -> void:
 		body.add_child(walls)
 
 ## Atomic rebuild swap (edits): new mesh and all collision faces replace the
-## old ones in the same frame, so there is never a hole or a flicker.
-static func swap(body: StaticBody3D, data: Dictionary, edits: Dictionary = {}, changed_cells: Array = []) -> void:
+## old ones in the same frame, so there is never a hole or a flicker. `flows`
+## is the chunk's new water window (TerrainWater.window), `fill` the fresh
+## columns its new water fills in (WaterFill.plan), `drain` the columns
+## whose old water drains away (WaterFill.drained).
+static func swap(body: StaticBody3D, data: Dictionary, edits: Dictionary = {}, changed_cells: Array = [], flows: Dictionary = {}, fill: Dictionary = {}, drain: Dictionary = {}) -> void:
+	var running := WaterFill.stop(body)
+	WaterFill.drain(body,_origin(str(body.get_meta("chunk_key")))*TerrainWater.CELL_COLUMNS,drain)
 	var cells: Dictionary = body.get_meta("cells")
 	var origin := _origin(str(body.get_meta("chunk_key")))
-	var mesh := array_mesh(data,cells,body.get_meta("depths"),origin.x,origin.y)
+	var meets: Dictionary = flows.get("meets",{})
+	var mesh := array_mesh(data,cells,body.get_meta("depths"),origin.x,origin.y,meets)
 	body.set_meta("mesh_data",data)
 	body.set_meta("faces",data.floor)
 	(body.get_node("GroundMesh") as MeshInstance3D).mesh = mesh
@@ -408,6 +447,8 @@ static func swap(body: StaticBody3D, data: Dictionary, edits: Dictionary = {}, c
 	attach_sides(body)
 	update_pools(body,edits)
 	_attach_spray(body,data)
+	_attach_steam(body,meets,origin*TerrainWater.CELL_COLUMNS)
+	WaterFill.attach(body,origin*TerrainWater.CELL_COLUMNS,fill,running)
 
 ## Chunk origin in cells from its key "overworld/x,y".
 static func _origin(key: String) -> Vector2i:
@@ -449,8 +490,9 @@ static func _deep_lids(cells: Dictionary, cx: int, cy: int) -> PackedVector3Arra
 				faces.append_array(PackedVector3Array([low[0],lid[0],lid[1],low[0],lid[1],low[1]]))
 	return faces
 
-## Ground mesh with its materials from mesher output.
-static func array_mesh(data: Dictionary, cells: Dictionary, depths: PackedFloat32Array, cx: int, cy: int) -> ArrayMesh:
+## Ground mesh with its materials from mesher output; `meets` (TerrainWater
+## meets in the chunk's window) cool the lava round them to a crust.
+static func array_mesh(data: Dictionary, cells: Dictionary, depths: PackedFloat32Array, cx: int, cy: int, meets: Dictionary = {}) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	var surfaces: Dictionary = data.surfaces
 	var keys := surfaces.keys()
@@ -469,9 +511,11 @@ static func array_mesh(data: Dictionary, cells: Dictionary, depths: PackedFloat3
 		var index := mesh.get_surface_count()-1
 		if key=="top:blend":
 			mesh.surface_set_material(index,blend_material(cells,cx,cy))
-		elif key in [TerrainContourStream.KEY,TerrainContourStream.LAVA_KEY]:
+		elif key==TerrainContourStream.LAVA_KEY and not meets.is_empty():
+			mesh.surface_set_material(index,lava_material(meets))
+		elif key in [TerrainContourStream.KEY,TerrainContourStream.LAVA_KEY,"water"]:
 			mesh.surface_set_material(index,pool_material(key))
-		elif key in ["water","ice"]:
+		elif key=="ice":
 			mesh.surface_set_material(index,lake_material(key,depths,Vector2(cx,cy)*CELL_METRES))
 		else:
 			mesh.surface_set_material(index,material(key))
@@ -495,10 +539,12 @@ static func _pool(pool: Dictionary, index: int) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.name = "Pool%d_%s" % [index,pool.kind]
 	instance.mesh = plane
-	instance.material_override = pool_material(str(pool.kind),str(pool.get("look","")))
+	var look := str(pool.get("look",""))
+	instance.material_override = pool_material("water",look if look in ["murky","frozen"] else "")
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	instance.position = Vector3(float(pool.x),float(pool.level)*STEP_METRES+POOL_SURFACE_METRES,float(pool.z))
 	instance.set_instance_shader_parameter("pool_center",Vector2(float(pool.x),float(pool.z)))
 	instance.set_instance_shader_parameter("pool_radius",float(pool.radius))
 	instance.set_instance_shader_parameter("pool_phase",pool.phase)
+	instance.set_instance_shader_parameter("pool_slope",POOL_SLOPES[str(pool.kind)])
 	return instance

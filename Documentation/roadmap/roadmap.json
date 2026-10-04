@@ -201,6 +201,7 @@
         "Water fit (user 2026-10-01: \"no water standing past its ground\"): every edge of every liquid ends at a bank, at a fall, at more liquid or as a film that has run out, on generated and on edited terrain; measured headless on the chunk meshes (game/tests/test_water_fit.gd, part of tools/check.py).",
         "Edit water (user 2026-10-02): a dried stream bed stays bare in every biome; water splits into every open way (a side channel at bed level becomes an arm, a pit with a connection fills, a deeper channel still takes the whole stream; at most 16 arms per stream); diverted water on level ground with no channel is a thin film that runs out at its edge. A pit never fills higher than the ground its water came over; a blocked bed ends in a puddle that reaches the block.",
         "Lakes freeze as a whole (2026-10-02, fixing square ice patches): the snow climate at the height of the water's surface decides, and where the cold ends inside a lake the ice ends along a smooth line with no ice over open water.",
+        "Water look (user 2026-10-03/04): one water everywhere (lakes, model pools, ponds, puddles and streams share one surface: depth tones from the real bed, ripples lit against the sun, glints; variant \"tief\"), swamp ponds in swamp tones; ice without cell-shaped patches; a rare oasis in the desert, frozen ponds in the snow; edit water fills in and drains away in 1 to 2 s; where lava and water come to the same ground the water takes it and the lava ends on it as a crust under steam.",
         "Caves: stepped layer look, own cave view (not the cut view), multi-storey to about -48 m, content as in part 4.",
         "Cliff drops (user 2026-10-01), built with this phase because it reworks the terrain collision and adds gorges and craters up to 16 m: the player may drop from every cliff, gorge and crater edge (the invisible rail no longer stops the player on the way down; nothing climbs a cliff wall without a way up); a fall from a threshold height costs health and a very high one can kill. A glide unlocked in the energy tree (A6) prevents it later.",
         "Fall damage (user 2026-10-01): none below 4 m, rising evenly from 4 m, lethal from about 12 m. Landing in water (lake, filled pit; not lava) takes no damage, a deep snow layer halves it, ground cover does not soften a fall.",
@@ -220,9 +221,8 @@
       ],
       "open": [
         "Asked with the cave mockups: cave view details, sideways digging and building (tool targeting), which finds and materials, which creatures, light values.",
-        "Water look, waiting for captures (the user wants no game starts for testing since 2026-10-02): clear water with normal maps and no blotches, the 1-2 s fill animation, crust and steam where lava meets water, ponds in desert (oasis) and snow (frozen). Carried over from A4.7 and done: stream water slows to 85 %, plunge pools under stacked falls.",
         "For the cliff-drop part: dug walls keep an old quirk in their collision (a steep dug staircase is a railed cliff or a climbable step depending on its direction); that part decides it with the user.",
-        "Owed captures once game starts are allowed again: the cascades before and after (the lips of falls are straight lines now), moved water in tufts, sand, ash and snow for the cover session."
+        "Water plants (under and above water, every water but puddles; user 2026-10-04: later). Sounds to ask for: a hiss where lava meets water, water running in. Whether a plot's edge should hold water a world dent lets in."
       ],
       "links": [
         {
