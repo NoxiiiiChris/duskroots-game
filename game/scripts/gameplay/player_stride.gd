@@ -56,7 +56,7 @@ const FORWARD := Vector2(0.0,1.0)
 ## "six_poses"; an open choice, user 2026-10-04: switched in the Animation
 ## Lab, tab "Gangarten", until the user has picked; the losing set and this
 ## switch are deleted then).
-static var six_poses := false
+static var six_poses := true
 
 ## The owning player (player.gd has no class_name, so it stays untyped).
 var player
