@@ -329,6 +329,11 @@ func build_gait_controls(column: VBoxContainer) -> void:
 	six.button_pressed = PlayerStride.six_poses
 	six.toggled.connect(func(pressed: bool) -> void: PlayerStride.six_poses = pressed)
 	column.add_child(six)
+	var glide := CheckButton.new()
+	glide.text = "Spieler: Figur gleitet mit dem Körper (aus: tritt mit jeder Pose)"
+	glide.button_pressed = PlayerStride.glide
+	glide.toggled.connect(func(pressed: bool) -> void: PlayerStride.glide = pressed)
+	column.add_child(glide)
 	walker_status = app.label("",14,Color("c9ceb5"))
 	walker_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	walker_status.custom_minimum_size.x = NOTE_WIDTH
