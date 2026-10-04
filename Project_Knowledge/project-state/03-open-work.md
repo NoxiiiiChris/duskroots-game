@@ -29,21 +29,35 @@ what is open right now.
   glow). Decided 2026-10-04: basalt columns stay in the ash fields only ("Nur
   in der Asche"; the open point is closed). A basalt rock set for ash cliffs
   stays a roadmap item.
-- Old rocks in the ruins' stone tone (rock recolour, 2026-10-04): in main since
-  2026-10-04 (fast-forward on the user's word; package commit 0205b69d0;
-  backup bundle of the old main
-  `~/Desktop/Duskroot_Archive/2026-10-04_main_before_rock_recolour.bundle`,
-  backup of the old sprites
-  `~/Desktop/Duskroot_Archive/2026-10-04_rocks_before_recolour/`). User
+- Old rocks in the ruins' stone tone (rock recolour, 2026-10-04): merged into
+  main 2026-10-04 with the whole branch state ("Passt, jetzt in main", "Ja,
+  alles in main"; fast-forward; main had moved with the Rifthollow locomotion
+  rework, so main was merged into the branch
+  `claude/reverent-stonebraker-7154da` first, merge commit 54b208d96; package
+  commit 0205b69d0; backup of the old sprites
+  `~/Desktop/Duskroot_Archive/2026-10-04_rocks_before_recolour/`; backup bundle
+  of the old main (7469c1d3f) `~/Desktop/Duskroot_Archive/2026-10-04_main_before_rock_tones.bundle`). User
   decision on a mockup: "C: voller Ruinen-Ton" where the ruins are blue-grey:
   `bp_rock_*` and the stone of `bp_crystal_*_snow` take the ruins' stone
   (`RUIN_STONE` (100, 114, 148) in `world_props.py`) under the caps moss, swamp
   and snow; sand and bare keep the game's stone tones. 127 sprites rebuilt,
-  colour only. Open: the in-game look (no game start released). Next in the
-  props queue (user 2026-10-04): the magic biome's rocks get their own sprites
-  in the ruins' tone with the violet moss cap (decided, not built yet), then
-  the ash crystals take the flame element. Still in the props queue: the
-  `ground_cover.gd` split and the magic cover check.
+  colour only. Magic rocks and flame crystals (commit 18dfb4be1, merged into
+  main 2026-10-04; user 2026-10-04 "Ja, mit violettem Moos" on
+  the mockup `artifacts/rock-recolour/mockup_rocks_magic_v1.png`): the magic
+  biome's rocks get their own sprites, `bp_rock_{02,20,25}_magic` and
+  `bp_crystal_*_magic` (13 registry entries, 39 sprite files), in the ruins'
+  blue-grey stone with the violet moss cap (`CAPS["magic"]`, (98, 80, 163)); the
+  `*_bare` entries lose the magic biome; weights unchanged; the nine bare
+  crystal rocks with a mask carry `crystal_elements` `ash: flame` (user
+  2026-10-02), so the ash fields' prisms take the flame element. Registry 1120
+  props, catalogue loads headless with 0 errors, seat check none hangs; tool
+  rules (partial builds write fresh category weights, `RETIRED = [44]`) in
+  `docs/pipeline/README.md`. Open: the in-game look (no game start released).
+  Next in the props queue (user 2026-10-04): the basalt rock set for the
+  ash cliffs (mockups first); other open items: the `ground_cover.gd` split,
+  the magic cover check, the slag sounds (to generate and wire), all game-start checks (prop
+  stage of the volcanic props, cover checks, in-game look of the trees, the
+  groves after A4.8, the rocks' new tone).
 - Then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures,
   A7.5 villages and NPCs, A8.5 visual finish, A9 closed Playtest (Spring
   2027), the final performance test, the alpha release.
@@ -78,12 +92,10 @@ what is open right now.
     (after the A4.8 merge or with a released capture), the cover checks of the berry
     bush, a look at the new trees in the game and the `bp_rock_05_bare`
     re-run (starts not released), then (basalt and slag props: built, see
-    below) the magic biome's own rocks (the rock recolour is in main since
-    2026-10-04), the `ground_cover.gd` split and the magic cover check; the
-    audit
-    and decisions are in `prop-and-ground-decisions.md`), the ash fields'
-    crystal rocks taking the flame element with the next reviewed rock build
-    (`BIOME_FORCE` carries it since the world props merge), the replacement
+    below) the `ground_cover.gd` split and the magic cover check (the magic
+    biome's own rocks, the flame crystals and the rock recolour are merged into
+    main 2026-10-04); the audit
+    and decisions are in `prop-and-ground-decisions.md`), the replacement
     of the remaining tile-pack assets with own art before A9;
   - ground cover: the ash-field cover (A4.9);
   - creatures and animation: a gamepad binding for the wave emote (key V

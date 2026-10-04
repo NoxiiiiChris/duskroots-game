@@ -1025,13 +1025,14 @@ python3 tools/blender_pixel/props/volcanic_props.py build [--post-only] [--revie
 python3 tools/blender_pixel/props/contour_seat.py --ids volc_   # 21 sprites: 18 seated, 3 to check (the slag heap), 0 hang
 ```
 
-**Old rocks in the ruins' stone tone (2026-10-04, merged into main 2026-10-04,
-commit 0205b69d0).** User decision on a mockup: "C: voller Ruinen-Ton". In the
+**Old rocks in the ruins' stone tone (2026-10-04, commit 0205b69d0; merged into
+main 2026-10-04; magic rocks and flame crystals below, commit 18dfb4be1, merged
+into main 2026-10-04).** User decision on a mockup: "C: voller Ruinen-Ton". In the
 biomes where the ruins are blue-grey, the old rocks (`bp_rock_*`) and the stone
 of the snow crystal rocks (`bp_crystal_*_snow`) take the ruins' stone under the
-caps in `world_props.RUIN_STONE_CAPS` ("moss", "swamp", "snow"); under sand and
-bare (and magic for now) they keep the game's stone tones, like the ruins
-(`grey_caps`). `world_props.RUIN_STONE` (100, 114, 148) is the single source of
+caps in `world_props.RUIN_STONE_CAPS` ("moss", "swamp", "snow", and since the
+magic rocks "magic"); under sand and bare they keep the game's stone tones, like
+the ruins (`grey_caps`). `world_props.RUIN_STONE` (100, 114, 148) is the single source of
 the ruins' stone colour (`ruin_props.STONE` takes it).
 `world_props.ruin_stone_ramp` lets a grey rock material keep its luma and take
 `RUIN_STONE`'s hue and saturation (plants and crystal glints keep their own
@@ -1042,9 +1043,26 @@ masks, anchors and the registry stay, `provenance.json` hashes are updated (127
 sprites). Build: `world_props.py build --only <all rock objects>` (a render of
 all 51 rock models when no cached passes exist), then `--post-only`. Backup of
 the old sprites: `~/Desktop/Duskroot_Archive/2026-10-04_rocks_before_recolour/`.
-Decided, not built yet: the magic biome's rocks get their own sprites in the
-ruins' tone with the violet moss cap, then the ash fields' crystal rocks take
-the flame element. Decisions:
+Magic rocks (2026-10-04, "Ja, mit violettem Moos", mockup
+`artifacts/rock-recolour/mockup_rocks_magic_v1.png`, check picture
+`artifacts/rock-recolour/built_rocks_magic.png`): the three rocks the magic
+biome scatters (`MAGIC_ROCKS` = 02, 20, 25) and the ten crystal rocks get their
+own sprites under the magic cap (`MAGIC_CAP`, `CRYSTAL_CAPS`): the ruins'
+blue-grey stone with the ruins' violet moss cap (`CAPS["magic"]`, colour (98, 80,
+163), cover 0.75). 13 new registry entries `bp_rock_{02,20,25}_magic` and
+`bp_crystal_*_magic` (39 new sprite files incl. normal maps and crystal masks);
+the 13 `*_bare` entries lose the magic biome; weights unchanged (magic rocks 6,
+magic crystals 10; stone and ash 180 rocks + 10 crystals each); registry total
+1120 props; seat check of the new sprites: none hangs. Flame crystals (user
+2026-10-02, applied 2026-10-04): the nine bare crystal rocks with a mask carry
+`crystal_elements` `ash: flame` (`BIOME_FORCE["ash"]`), so in the ash fields
+their prisms are tinted and lit with the flame element. Crystals take their
+biomes from `CAPS` like rocks (bare: stone; magic: magic; snow: snow). Partial
+builds: a `--only` build that holds every prop of a category now writes fresh
+weights for that category (before, a partial build always kept the old `biomes`
+and `crystal_elements`). `RETIRED = [44]` excludes the old bush model 44
+(removed 2026-10-02) from the job list, where a full build would have turned it
+into a rock. Decisions:
 [prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-04--old-rocks-in-the-ruins-stone-tone-user-decisions).
 
 Checked without a game start: the catalogue loads headless (1107 props), the

@@ -43,7 +43,7 @@ are out of scope. Looks approved on mockups ("Passt, so bauen").
 | 2026-10-01 | The gate | Decoration, recorded as the place of the later rift sites, no function; a portal that does something is gameplay and stays the user's decision; the Ancients stay teased only |
 | 2026-10-01 | Density | "Dezent": a small ruin group about every 100 m, one composed site on every ruin landmark region, about four cover plants per 16 m chunk in the green biomes, round bushes about one in four of them; final numbers tuned by the user on in-game captures before any merge |
 | 2026-10-01 | Sound | The glowing parts get a quiet hum; a row in the sound backlog, generated only after the user's release |
-| 2026-10-01 | Follow-up | Recolour the existing rocks to the ruins' stone (mockup first). Done 2026-10-04: "C: voller Ruinen-Ton" under the caps moss, swamp and snow; in main 2026-10-04, see [prop-and-ground-decisions.md](../domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-04--old-rocks-in-the-ruins-stone-tone-user-decisions) |
+| 2026-10-01 | Follow-up | Recolour the existing rocks to the ruins' stone (mockup first). Done 2026-10-04: "C: voller Ruinen-Ton" under the caps moss, swamp and snow; merged into main 2026-10-04, with the magic rocks and flame crystals of the same day, see [prop-and-ground-decisions.md](../domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-04--old-rocks-in-the-ruins-stone-tone-user-decisions) |
 | 2026-10-02 | Wide pieces | Gate, arch and walls never stand with their narrow end to the camera (the 90 degree turn reads as a post); their 90 degree sprites stay in the stock but are not placed; pillars, rubble and pedestals use all turns |
 | 2026-10-02 | Later biomes | Every biome gets its props, also biomes generated later; the biome table names each biome's `ruin_cap` and `cover_density`, the build refuses a biome without them, the game reads the cap from the catalogue |
 | 2026-10-02 | Magic biome | Built, not generated yet: blue-grey ruins with a violet moss cap; own plant variants (violet leaves, pale blossoms that glow softly); ten of the twelve plants grow there (not the red and yellow flowers); approved on mockups |
@@ -53,7 +53,7 @@ are out of scope. Looks approved on mockups ("Passt, so bauen").
 | 2026-10-02 | Blue magic flower | Both variants are built and share the flower's weight: pale blossoms, and the violet moss settled on the blossoms ("Baue beide ein") |
 | 2026-10-02 | Hum | One hum for all biomes; generated only after the user's release |
 | 2026-10-02 | Density review | On a map of seed 1 and in-game captures: the ruins fit ("Passt so"); "Mehr Pflanzen": the cover density doubled (grass, grove and magic 0.14, forest 0.12, swamp 0.08: about seven plants per 16 m chunk, six in forest, four in swamp) |
-| 2026-10-02 | Ash crystals | The ash fields' element is flame for the rocks' crystals too ("Flammen Element passt für das Aschebiome und die Kristalle"); they take the tint with the props queue's next rock build |
+| 2026-10-02 | Ash crystals | The ash fields' element is flame for the rocks' crystals too ("Flammen Element passt für das Aschebiome und die Kristalle"); they take the tint since the rock build of 2026-10-04 (merged into main 2026-10-04) |
 | 2026-10-02 | Stone steps on the plaza | Yes, as a follow-up task in the sound backlog, not in this package |
 | 2026-10-02 | Rubble seat | The five rubble pieces sit in the ground like the rocks (plan approved by the user in the cover session): blocks are built deeper than the ground line and cut there, the fallen shaft sinks with its far end; proven with the seat check `tools/blender_pixel/props/contour_seat.py` (the cover session's tool and rule) |
 
@@ -164,7 +164,7 @@ are out of scope. Looks approved on mockups ("Passt, so bauen").
 ## Open points
 
 - Follow-ups: the recolour of the existing rocks to the ruins' stone is done
-  (2026-10-04, in main; see
+  (2026-10-04, merged into main; see
   [prop-and-ground-decisions.md](../domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-04--old-rocks-in-the-ruins-stone-tone-user-decisions));
   the plants for stone, snow, desert and ash are built as their own package
   ([bare-biome-plants.md](bare-biome-plants.md)).
