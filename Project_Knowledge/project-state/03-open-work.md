@@ -24,11 +24,26 @@ what is open right now.
   (catalogue field `matter`, read by `MaterialRegistry.prop_yield`; slag and
   all other rocks keep yielding stone); glowing slag gets a quiet ember
   crackle and the spatter cone a quiet vent hiss (decided, not generated and
-  not wired yet, sound backlog). Open: the game starts the user has not
-  released (prop stage size check, cover check, the in-game look, the night
-  glow). Decided 2026-10-04: basalt columns stay in the ash fields only ("Nur
-  in der Asche"; the open point is closed). A basalt rock set for ash cliffs
-  stays a roadmap item.
+  not wired yet, sound backlog). Prop stage size check done 2026-10-04 (game
+  start released): the seven props read at factor 1.00 (the cone 1.01), all ok,
+  the embers glow at night (`artifacts/prop-stage/volcanic_day.png`,
+  `volcanic_night.png`, `volcanic_sizes.txt`). Open: the cover check and the
+  in-game look in a real world. Decided 2026-10-04: basalt columns stay in the
+  ash fields only ("Nur in der Asche"; the open point is closed).
+- Basalt rock set for the ash fields' cliffs (a terrain change, commit
+  4169300a9): merged into main 2026-10-04 by fast-forward ("Gleich, nach Doku +
+  Gedächtnis"; backup bundle
+  `~/Desktop/Duskroot_Archive/2026-10-04_main_before_basalt_cliffs.bundle`).
+  The natural cliff walls of the ash fields take rock set 6 "basalt"
+  (`TerrainCliffRelief.ROCK["ash"] = 6`, a seventh `ROCK_TONES` row, scale 1.5
+  like the mountain set; before, ash walls used the mountain stone set). User
+  decisions 2026-10-04 on the mockups: "A: Blockform" (the column form and the
+  glowing joints, "Nein", were built switchable and deleted). Ledges of ash
+  cliffs no longer show green moss: new cover set 9 "ash ground". The cliff
+  stage tool gains `--ash`. Checked on the cliff stage only (geometry and
+  collision unchanged); open: the look in a real world (no game start
+  released). The user handed a terrain generation requirement to the A4.8
+  water look session; that session knows about this cliff change.
 - Old rocks in the ruins' stone tone (rock recolour, 2026-10-04): merged into
   main 2026-10-04 with the whole branch state ("Passt, jetzt in main", "Ja,
   alles in main"; fast-forward; main had moved with the Rifthollow locomotion
@@ -53,11 +68,13 @@ what is open right now.
   props, catalogue loads headless with 0 errors, seat check none hangs; tool
   rules (partial builds write fresh category weights, `RETIRED = [44]`) in
   `docs/pipeline/README.md`. Open: the in-game look (no game start released).
-  Next in the props queue (user 2026-10-04): the basalt rock set for the
-  ash cliffs (mockups first); other open items: the `ground_cover.gd` split,
-  the magic cover check, the slag sounds (to generate and wire), all game-start checks (prop
-  stage of the volcanic props, cover checks, in-game look of the trees, the
-  groves after A4.8, the rocks' new tone).
+  The basalt rock set for the ash cliffs followed the same day (see the
+  bullet above). The props queue is paused on the user's word ("Pause",
+  2026-10-04); open items: the `ground_cover.gd` split, the magic cover check,
+  the slag sounds (to generate and wire), the world checks (cover checks of the
+  berry bush and the volcanic props, in-game look of the trees, the rocks' new
+  tones and the basalt cliffs, the groves after A4.8) and the
+  `bp_rock_05_bare` re-run.
 - Then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures,
   A7.5 villages and NPCs, A8.5 visual finish, A9 closed Playtest (Spring
   2027), the final performance test, the alpha release.
@@ -65,7 +82,8 @@ what is open right now.
   - props and world art: the A4.5 remainders (furniture batch 2 and the new
     chest look, batches 3-4, world props, final UI art for the placeholder
     icons), basalt and slag props for A4.9 (built as the volcanic set, in
-    main since 2026-10-04, see the bullet above), seating the 17 existing rock
+    main since 2026-10-04, see the bullet above; the basalt rock set for the ash
+    cliffs is built and in main since 2026-10-04, a terrain change), seating the 17 existing rock
     sprites (seated 2026-10-02 by a seat step in `world_props.py`, 0 hang, in
     main since 2026-10-02; the prop stage size check passed with factor
     1.00; the stone cover check ran with 48 of 50 passing: `bp_bush_44` fails
@@ -91,8 +109,8 @@ what is open right now.
     looked at again once A4.8 is in); open: the in-world look of the groves
     (after the A4.8 merge or with a released capture), the cover checks of the berry
     bush, a look at the new trees in the game and the `bp_rock_05_bare`
-    re-run (starts not released), then (basalt and slag props: built, see
-    below) the `ground_cover.gd` split and the magic cover check (the magic
+    re-run (starts not released), then (basalt and slag props and the basalt
+    rock set for ash cliffs: built, see above) the `ground_cover.gd` split and the magic cover check (the magic
     biome's own rocks, the flame crystals and the rock recolour are merged into
     main 2026-10-04); the audit
     and decisions are in `prop-and-ground-decisions.md`), the replacement

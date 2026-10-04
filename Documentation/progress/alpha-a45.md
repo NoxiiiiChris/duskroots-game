@@ -482,8 +482,10 @@ open, magic numbers named, glow only on the ember props. Mockups and built
 sheet: `artifacts/volcanic-props/`.
 
 Checked without a game start: the catalogue loads headless (1107 props), the
-seat check. Not done (no game start released): prop stage size check, cover
-check, in-game look, night glow.
+seat check. Not done at that time (no game start released): prop stage size
+check, cover check, in-game look, night glow. Done 2026-10-04 (see "Basalt rock
+set for the ash fields' cliffs" below): the prop stage size check and the night
+glow.
 
 Decisions of 2026-10-04 (each asked with options): merge into main ("Ja, jetzt
 in main"); dissolved basalt columns (the three basalt props) yield the material
@@ -500,8 +502,8 @@ rocks in the ruins' stone tone, mockup first). Still open: whether basalt
 columns also stand outside the ash fields (not asked again). Queue otherwise:
 the rock recolour mockup, the `ground_cover.gd`
 split, the magic cover check, ash crystals taking the flame element with the
-next rock build, a basalt rock set for ash cliffs (roadmap item), the open
-game-start checks (berry bush cover check, the new trees in the world,
+next rock build, a basalt rock set for ash cliffs (roadmap item; built
+2026-10-04, see the last entry), the open game-start checks (berry bush cover check, the new trees in the world,
 `bp_rock_05_bare` re-run, groves in the world after A4.8).
 
 ## Old rocks in the ruins' stone tone (2026-10-04, props queue)
@@ -590,6 +592,57 @@ errors. No game start; the in-game look is open. Queue otherwise: nothing chosen
 yet; open items stay: the `ground_cover.gd` split, the magic cover check, a
 basalt rock set for ash cliffs, the slag sounds (to generate and wire), all
 game-start checks (prop stage of the volcanic props, cover checks, the in-game
-look of the trees, the groves after A4.8, the rocks' new tone).
+look of the trees, the groves after A4.8, the rocks' new tone). (The basalt rock
+set for ash cliffs, listed here as open, was built the same day: see the next
+entry.)
 Decisions in full:
 [prop-and-ground-decisions.md](../domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-04--old-rocks-in-the-ruins-stone-tone-user-decisions).
+
+## Basalt rock set for the ash fields' cliffs and the volcanic prop stage (2026-10-04, props queue)
+
+A terrain change, built in commit 4169300a9 and merged into main 2026-10-04 by
+fast-forward on the user's word ("Gleich, nach Doku + Gedächtnis"); backup
+bundle of the old main
+`~/Desktop/Duskroot_Archive/2026-10-04_main_before_basalt_cliffs.bundle`. The
+natural cliff walls of the ash fields take a rock set of their own, set 6
+"basalt" (`TerrainCliffRelief.ROCK["ash"] = 6`, a seventh `ROCK_TONES` row
+`908d9a 807e8c 6f6d7c 55535f 2a2933`, `TerrainCliffRock.SCALE` 1.5 like the
+mountain set; `terrain_cliff.gdshader` `rock_tones[35]`). Before, ash walls used
+the mountain stone set. On screen the basalt reads in the tones of the basalt
+props and Gaiathyr's basalt columns; the palette is lighter than those sprite
+colours because the scene's light darkens dark tones more than light ones
+(measured on the stage: stone mid `8a8794` shows about (114, 100, 105)).
+
+- **User decisions 2026-10-04** on the cliff-stage mockups
+  `artifacts/cliff-stage/mockup_basalt_cliffs_v1.png` (A basalt tones on
+  today's block form, B column form, C columns with glowing joints, C at
+  night): **"A: Blockform"**, glowing joints **"Nein"**. The column form and the
+  ember joints were built switchable for the mockups and removed again with
+  their switches.
+- **Fixed on the way:** ledges of ash cliffs showed the stone tile with green
+  moss; a new cover set 9 "ash ground" (`ASH_COVER`, `GROUND["ash"]`, shader
+  uniform `ash_cover`) shows the stone tile greyed and without moss, as
+  `terrain_top.gdshader` shows the ash ground.
+- **Tool:** `game/tests/capture_cliff_stage.gd` gains `--ash` (the whole stage
+  becomes ash fields). Final captures `artifacts/cliff-stage/basalt_{mountain,
+  lowland,low}.png`, regression `after_basalt_{mountain,lowland,desert}.png`
+  (other biomes unchanged).
+- **Checks:** cliff stage captures (game start released by the user for the
+  cliff stage and the prop stage, 2026-10-04); a Sonnet review without findings
+  beyond comment nits; geometry and collision unchanged (same form size as the
+  mountain set, so stone and ash walls share their geometry). Not checked in a
+  real world.
+- **Prop stage of the volcanic props (released 2026-10-04):** the seven
+  volcanic props read at factor 1.00 (the cone 1.01), all ok; the embers glow at
+  night (`artifacts/prop-stage/volcanic_day.png`, `volcanic_night.png`,
+  `volcanic_sizes.txt`). This closes the open "prop stage size check of the
+  volcanic props".
+- The user handed a terrain generation requirement to the A4.8 water look
+  session at the same time; that session was told about this cliff change.
+- Props queue paused on the user's word ("Pause"). Still open: the
+  `ground_cover.gd` split, the magic cover check, the slag sounds (to generate
+  and wire), the world checks (cover checks of the berry bush and the volcanic
+  props, in-world look of the trees, the rocks' new tones, the basalt cliffs,
+  the groves after A4.8) and the `bp_rock_05_bare` re-run.
+Decisions in full:
+[prop-and-ground-decisions.md](../domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-04--basalt-rock-set-for-the-ash-fields-cliffs-user-decisions).
